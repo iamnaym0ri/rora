@@ -1,0 +1,105 @@
+// Activate only with the reviewed combined release and its counts migration.
+export const POST_COUNTS_RELEASE = Object.freeze({ enabled: false, contract: 'walkthrough-2026-11-04.4' });
+export const COUNT_ACTIONS = Object.freeze({ likeCount: 'like', commentCount: 'comments', shareCount: 'shares' });
+export const validPostCount = value => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+const postId = value => typeof value === 'string' && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? value : null;
+
+// contentId may be a native work ID. Only a canonical Main post action identifies
+// the reference accepted by the counts endpoint; never borrow a Verse/persona ID.
+export function packetCountPostId(packet) {
+  const ids = new Set();
+  for (const action of packet?.payload?.actions || []) {
+    const match = typeof action.endpoint === 'string' && action.endpoint.match(/^\/rora\/main\/(?:feed\/posts|content)\/([1-9]\d*)\/(?:like|interaction)$/);
+    if (match && postId(match[1])) ids.add(match[1]);
+  }
+  return ids.size === 1 ? [...ids][0] : null;
+}
+
+export const hasPostCounts = data => data != null && Object.hasOwn(data, 'counts');
+export function validatedPostCounts(counts, expectedId) {
+  if (!expectedId || postId(counts?.postId) !== expectedId || !Object.keys(COUNT_ACTIONS).every(key => validPostCount(counts[key]))) return null;
+  if (typeof counts.measuredAt !== 'string' || !Number.isFinite(Date.parse(counts.measuredAt))) return null;
+  return counts;
+}
+
+export function acknowledgedLikeCount(data, packet, previous) {
+  if (hasPostCounts(data)) return validatedPostCounts(data.counts, packetCountPostId(packet))?.likeCount ?? previous;
+  return validPostCount(data?.likeCount) ? data.likeCount : previous;
+}
+
+// A count read owns totals only, never liked/saved flags, uncertainty or access.
+// A mutation or newer count read retires only the fields it changed.
+export function prepareCountUpdates(packets, items, versions, snapshot) {
+  const rows = new Map();
+  for (const item of items || []) {
+    if (!postId(item?.postId) || rows.has(item.postId)) return new Map();
+    rows.set(item.postId, item.counts);
+  }
+  const updates = new Map();
+  for (const packet of packets) {
+    const id = packetCountPostId(packet);
+    const counts = validatedPostCounts(rows.get(id), id);
+    if (!counts) continue;
+    const fields = {};
+    for (const [field, action] of Object.entries(COUNT_ACTIONS)) {
+      const key = `count:${field}`;
+      if (versions.changed(packet, action, snapshot) || versions.changed(packet, key, snapshot)) continue;
+      fields[field] = { value: counts[field], version: versions.advance(packet, key) };
+    }
+    if (Object.keys(fields).length) updates.set(String(packet.packetId), fields);
+  }
+  return updates;
+}
+
+export function countUpdateCurrent(packet, field, update, versions, snapshot) {
+  return update && versions.current(packet, `count:${field}`, update.version) && !versions.changed(packet, COUNT_ACTIONS[field], snapshot);
+}
+
+export function applyCountUpdates(packet, updates, versions, snapshot) {
+  const fields = updates.get(String(packet.packetId));
+  const stats = {};
+  for (const [field, update] of Object.entries(fields || {})) {
+    if (countUpdateCurrent(packet, field, update, versions, snapshot)) stats[field] = update.value;
+  }
+  return Object.keys(stats).length ? { ...packet, payload: { ...packet.payload, stats: { ...packet.payload?.stats, ...stats } } } : packet;
+}
+
+export function visibleCountPostIds(root, viewport = { width: innerWidth, height: innerHeight }) {
+  if (!root || !root.getClientRects().length || root.closest('[inert], [hidden], [aria-hidden="true"]')) return [];
+  const bounds = root.getBoundingClientRect();
+  const top = Math.max(0, bounds.top), bottom = Math.min(viewport.height, bounds.bottom);
+  const left = Math.max(0, bounds.left), right = Math.min(viewport.width, bounds.right);
+  if (bottom <= top || right <= left) return [];
+  return [...new Set([...root.querySelectorAll('[data-count-post-id]')].filter(node => {
+    if (!node.getClientRects().length) return false;
+    const rect = node.getBoundingClientRect();
+    return rect.bottom > top && rect.top < bottom && rect.right > left && rect.left < right;
+  }).map(node => postId(node.dataset.countPostId)).filter(Boolean))];
+}
+
+export function createVisibleCountsReader({ get, visibleIds, current, capture, apply }) {
+  let stopped = false, running = false, controller;
+  const live = () => !stopped && current();
+  return {
+    async read() {
+      if (!live() || running) return;
+      const ids = [...new Set(visibleIds())].filter(id => postId(id));
+      if (!ids.length) return;
+      running = true; controller = new AbortController();
+      const snapshot = capture();
+      try {
+        for (let index = 0; index < ids.length && live(); index += 50) {
+          const visible = new Set(visibleIds());
+          const batch = ids.slice(index, index + 50).filter(id => visible.has(id));
+          if (!batch.length) continue;
+          const response = await get('/rora/main/content/counts', { params: { postIds: batch.join(',') }, signal: controller.signal, timeout: 15000 });
+          if (!live()) return;
+          const nowVisible = new Set(visibleIds());
+          if (Array.isArray(response?.data?.items)) apply(response.data.items.filter(item => batch.includes(item.postId) && nowVisible.has(item.postId)), snapshot);
+        }
+      } catch { /* Quiet read: failures and opaque nulls keep the last known totals. */ }
+      finally { running = false; }
+    },
+    stop() { stopped = true; controller?.abort(); },
+  };
+}

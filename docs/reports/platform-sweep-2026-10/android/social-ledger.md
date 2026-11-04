@@ -278,3 +278,8 @@ Zero phone access, live product requests, social actions, uploads or installs. I
 ## android-mw1hd2ie-hapqj - W08 Main DM island source/fixture checkpoint
 
 Zero phone access, live product requests, social actions, uploads or installs. Chromium synthetic account900001/sender900002 uses mocked authenticated GETs; all writes forbidden and external requests aborted. Avatar is generated geometric SVG. No real Main/Verse DM sent or read. No reversal owed. Historical A16 preservation carries; fresh read required before future device action.
+
+
+## android-mw1i4qc6-hcnjx - W04 Feed count source/fixture checkpoint
+
+No phone access or live product request. Browser synthetic account900001, post42 and comments80/81 exist only in mocked HTTP/local browser fixture storage. Like/comment create/edit/delete are fixture callbacks, not production writes. Images are geometric SVG rectangles. Zero live social actions, uploads, installs or reversal owed. Historical A16 preservation carries; fresh read required before future device action.

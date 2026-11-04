@@ -1,0 +1,4 @@
+{
+  "case": "actual quiet hook retires hidden read and refreshes after visible return",
+  "errors": []
+}

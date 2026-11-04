@@ -1,5 +1,5 @@
 {
-  "base": "cdeac623628dac19c08515efee48a43e37d6860d",
+  "base": "776784c3d910f576cc0797f22be5415136b89159",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -57,7 +57,7 @@
     },
     "rora-frontend/src/main/sections/FeedSection.jsx": {
       "current": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
-      "required": "a41e52ffbc37518c2b0adca33702475fc2721970ddf40a19ed952317ec12617b"
+      "required": "721cfddb00884d4b9ceed34c62749469026a731a1b291f248894fe03b8a5ff17"
     },
     "rora-frontend/src/verseNav.jsx": {
       "current": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f",
@@ -145,10 +145,10 @@
       "sha256": "bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016"
     },
     "walkthrough-225": {
-      "version": "walkthrough-2026-11-04.2",
-      "sha256": "ddb2bb6ecfb21b1bc663db60000f9c630608e21d05f9cdb1602a2517c777a25c",
-      "source": "9ef449034be442c59e41f331b8d4dda379b8ef77",
-      "usage": "scope correction fixture: comments withdrawn, provider-only Hub scope, mixed-media ordinary checks deferred P3. No transport shape change or feature activation; gate remains false until reviewed combined release."
+      "version": "walkthrough-2026-11-04.4",
+      "sha256": "1310430d25d4d136ee54b69956dc7ca8d06e9a8ae6f08771ac453e0fdaf71f61",
+      "source": "80bbb62441617940252de2aad5a422ecb11ae782",
+      "usage": "Exact fetched source fixture, bytes unchanged from499aa21f/#1910. W04 actor counts and quiet batch read; no merge, migration or feature activation. Prior .2 provider scope correction retained."
     }
   },
   "newFiles": {
@@ -161,8 +161,10 @@
     "rora-frontend/src/main/messages/notifications/activeMainConversation.js": "b4a91c6f3a32d7b0f5a4e2646a0b9baba4384ab33986d2823312fde028d77cdc",
     "rora-frontend/src/main/messages/notifications/main-dm-island.css": "363bf7c1a99353b1f45201feb7ce653b490a4fc56a12024b1d89001b60e99c7f",
     "rora-frontend/src/main/messages/notifications/mainDmIsland.js": "2ed2db322b1c154dce57129eb1e9ead1840facff264710dd1cdbaa0b2c6e1b33",
-    "rora-frontend/src/main/messages/notifications/MainDmIsland.jsx": "417c3dbe00b69a7f2a9796f27941bf453e447ffc8785a08d5460406022004def"
+    "rora-frontend/src/main/messages/notifications/MainDmIsland.jsx": "417c3dbe00b69a7f2a9796f27941bf453e447ffc8785a08d5460406022004def",
+    "rora-frontend/src/main/feed/postCounts.js": "36fe029cf0e40b69644e5d2d59754d279b57dffb95ab3153381c39bb6ceb1135",
+    "rora-frontend/src/main/feed/useVisiblePostCounts.js": "58310ae5b97d46bc88b616a2a959c08d089e5391bccfd4b30291d08a1450fbd2"
   },
-  "note": "W08 Main DM notification island. Seven cumulative binding mismatches (350/357 exact), only main.jsx newly bound this chunk. Final client-source fold only; no intermediate refresh. BOUND FILES FINAL:no. W07 cold metadata still pending; provider GIF gate remains false.",
-  "deltaReviewBase": "cdeac623628dac19c08515efee48a43e37d6860d"
+  "note": "W04 Feed actor counts and gated visible-only quiet refresh, plus tile state preservation. Same seven cumulative binding mismatches (350/357 exact); only existing FeedSection bound bytes changed this chunk. Final client-source fold only, no intermediate refresh. W04 other consumers and combined activation remain. W07 cold metadata pending. Counts and provider GIF release gates remain false.",
+  "deltaReviewBase": "776784c3d910f576cc0797f22be5415136b89159"
 }

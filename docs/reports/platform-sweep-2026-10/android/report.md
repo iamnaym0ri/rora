@@ -741,3 +741,8 @@ PS-UX-WEB-425: partially implemented, register remains open. Warm recipe present
 ## Release 2.2.5 W08 Main DM island checkpoint
 
 PS-UX-WEB-427 fixed-unverified on source. Main DM sender picture/name/preview island opens existing conversation route; active Main thread, Verse/Look Into, muted/restricted/removed content suppressed. Source/fixture evidence:24 focused tests,13 Chromium scenarios,lint0errors/0warnings. Ordinary build stops only at seven coordinated legal hashes (350/357 exact); cumulative request current. No physical, installed, independent-review or owner-acceptance claim. MAIN UI TOUCHED: approved W08 Main DM notification island and visibility seam. Social delta0. Detailed report release225-island.md; evidence/release225-island/.
+
+
+## Release 2.2.5 W04 Feed count checkpoint
+
+PS-FUNC-WEB-428 open/partial: Feed actor acknowledgments consume canonical counts; unavailable counts retain known totals with no mutation retry. Quiet visible-only batch polling implemented behind an OFF release gate. Other consumers and combined migration/activation remain. PS-UX-WEB-429 fixed-unverified: count updates preserve card discussion, editor, carousel and unrelated liked state. 29 focused tests,16 Chromium scenarios,lint0/0; exact-base3 failures/2 controls. Ordinary build stops at the same7 coordinated legal hashes;350/357 exact. MAIN UI TOUCHED: approved W04 count behavior and state preservation. Social0; no phone, installed, live or owner-acceptance claim. release225-counts.md; evidence/release225-counts/.

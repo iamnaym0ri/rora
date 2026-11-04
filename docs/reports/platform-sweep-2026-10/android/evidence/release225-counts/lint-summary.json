@@ -1,0 +1,13 @@
+{
+  "errors": 0,
+  "warnings": 0,
+  "files": [
+    "C:/rw/main-b4/rora-frontend/src/components/discussion/useCommentController.js",
+    "C:/rw/main-b4/rora-frontend/src/main/feed/JoinedVerseMediaTile.jsx",
+    "C:/rw/main-b4/rora-frontend/src/main/feed/packetReconciliation.js",
+    "C:/rw/main-b4/rora-frontend/src/main/feed/postCounts.js",
+    "C:/rw/main-b4/rora-frontend/src/main/feed/useVisiblePostCounts.js",
+    "C:/rw/main-b4/rora-frontend/src/main/sections/FeedSection.jsx",
+    "C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-counts.jsx"
+  ]
+}

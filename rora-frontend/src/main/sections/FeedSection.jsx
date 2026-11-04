@@ -1,3 +1,5 @@
+import { acknowledgedLikeCount, hasPostCounts, validatedPostCounts, packetCountPostId, prepareCountUpdates, applyCountUpdates, countUpdateCurrent } from '../feed/postCounts.js';
+import useVisiblePostCounts from '../feed/useVisiblePostCounts.js';
 import PostOpenView, { postOpenState } from '../feed/PostOpenView.jsx';
 import { isAutomaticPostHold } from '../contracts/postAdmission.js';
 import JoinedFeedPost from '../feed/JoinedFeedPost.jsx';
@@ -389,8 +391,15 @@ export default function FeedSection({ versePriorityContext = null }) {
     }
   }, [advancePacket, user?.id]);
   const openComments = useCallback(packet => setCommentsSelection({ packet, open: true }), []);
-  const changeCommentCount = useCallback((packet, delta) => {
+  const changeCommentCount = useCallback((packet, delta, acknowledgment) => {
     advancePacket(packet, "comments");
+    if (hasPostCounts(acknowledgment)) {
+      const counts = validatedPostCounts(acknowledgment.counts, packetCountPostId(packet));
+      if (counts) setPackets(previous => previous.map(row => row.packetId === packet.packetId ? {
+        ...row, payload: { ...row.payload, stats: { ...row.payload?.stats, commentCount: counts.commentCount } },
+      } : row));
+      return; // The write succeeded even if its count read was unavailable.
+    }
     if (delta) setPackets(previous => previous.map(row => row.packetId === packet.packetId ? {
       ...row, payload: { ...row.payload, stats: { ...row.payload?.stats, commentCount: Math.max(0, Number(row.payload?.stats?.commentCount || 0) + delta) } },
     } : row));
@@ -404,6 +413,21 @@ export default function FeedSection({ versePriorityContext = null }) {
   const [isTabletFeedLayout, setIsTabletFeedLayout] = useState(false);
   const [mobileFriendsOpen, setMobileFriendsOpen] = useState(Boolean(friendsSnapshot));
   const packetListRef = useRef(null);
+  const applyVisibleCounts = useCallback((items, snapshot) => {
+    const updates = prepareCountUpdates(packets, items, packetVersions.current, snapshot);
+    setPackets(previous => previous.map(packet => applyCountUpdates(packet, updates, packetVersions.current, snapshot)));
+    // The authoritative share total already includes earlier local increments.
+    setShareIncrementsByPacketId(previous => {
+      const next = { ...previous };
+      for (const packet of packets) {
+        const update = updates.get(String(packet.packetId))?.shareCount;
+        if (countUpdateCurrent(packet, 'shareCount', update, packetVersions.current, snapshot)) delete next[String(packet.packetId)];
+      }
+      return next;
+    });
+  }, [packets]);
+  useVisiblePostCounts({ rootRef: packetListRef, accountId: user?.id,
+    capture: () => packetVersions.current.snapshot(), apply: applyVisibleCounts });
   const restoredOriginRef = useRef("");
   const feedAutoLoadLockRef = useRef(false);
   const { isPhone: isPhoneFeedLayout } = useMobileViewport();
@@ -735,11 +759,10 @@ export default function FeedSection({ versePriorityContext = null }) {
     try {
       const res = await axios.post(endpoint);
       if (!current()) return;
-      if (typeof res?.data?.liked !== "boolean" || !Number.isFinite(Number(res.data.likeCount))) throw new Error("Like acknowledgment missing");
+      if (typeof res?.data?.liked !== "boolean") throw new Error("Like acknowledgment missing");
       advancePacket(packet, "like");
       const liked = res.data.liked;
-      const count = Number(res?.data?.likeCount);
-      handleLikeChanged(packet, liked, Number.isFinite(count) ? count : Math.max(0, countBefore + (liked === likedBefore ? 0 : liked ? 1 : -1)));
+      handleLikeChanged(packet, liked, acknowledgedLikeCount(res.data, packet, countBefore));
     } catch (error) {
       if (!current()) return;
       const definite = [400, 403, 404, 422, 429].includes(error?.response?.status);
@@ -1093,13 +1116,14 @@ export default function FeedSection({ versePriorityContext = null }) {
         navTarget: packet?.nav || null,
       },
       onInternalShareSuccess: () => {
+        advancePacket(packet, "shares");
         setShareIncrementsByPacketId((prev) => ({
           ...prev,
           [packetId]: Number(prev[packetId] || 0) + 1,
         }));
       },
     };
-  }, [metaMap]);
+  }, [advancePacket, metaMap]);
 
   const openShareModal = useCallback((packet) => {
     if (!packet) return;
@@ -1152,6 +1176,7 @@ export default function FeedSection({ versePriorityContext = null }) {
         contentPreview: String(packet?.payload?.text || "").trim().slice(0, 100) || null,
         navTarget: packet?.nav || null,
       });
+      advancePacket(packet, "shares");
       setShareIncrementsByPacketId((prev) => ({
         ...prev,
         [String(packet.packetId)]: Number(prev[String(packet.packetId)] || 0) + 1,
@@ -1162,7 +1187,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       toast.error(error?.response?.data?.error || "Failed to share post.");
       setSharingFriendId(null);
     }
-  }, [closeShareModal, shareModalState.packet]);
+  }, [advancePacket, closeShareModal, shareModalState.packet]);
 
   const submitAppeal = useCallback(async (event) => {
     event.preventDefault();
@@ -1352,7 +1377,7 @@ export default function FeedSection({ versePriorityContext = null }) {
       viewerUserId={user?.id} mobileMode={isPhoneFeedLayout} />;
 
     return (
-      <div key={packetKey} id={packetAnchorId} className="main-feed-packet-shell" tabIndex={-1}>
+      <div key={packetKey} id={packetAnchorId} className="main-feed-packet-shell" data-count-post-id={packetCountPostId(packet) || undefined} tabIndex={-1}>
         <JoinedPostChrome packet={packet} onSave={toggleSave}>{card}</JoinedPostChrome>
         {appealMeta && !hiddenAppeals[appealMeta.key] ? (
           <PacketModerationNotice

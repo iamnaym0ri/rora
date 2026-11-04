@@ -1,0 +1,41 @@
+{
+  "base": "776784c3d910f576cc0797f22be5415136b89159",
+  "inputSeq": 1916,
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-island.md",
+      "sha256": "8f7e626cd67609a0c9361db5928ca83e31cb72b1448935eba2f442fef62992f8",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "f7bb433c73400351b76a4d6c60164a2cbcbb31ccd5a9e50d9ce9606f994f6337",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-island/verification.json",
+      "sha256": "30ac13351a0f202d58c3bd2a333f56f1c96513fe692f5f060785dde24f94f927",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-island/browser-results.json",
+      "sha256": "0d2395ec4490a5c691eaa79fc917ed672ab547fc28c60ccedbb729eaa54f3770",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-island/build-result.json",
+      "sha256": "181f2878d35d914d4a90448868b43962e96acddaae5c587b492e82cbc7f37355",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-island/inputs.json",
+      "sha256": "dee0c1350108df485bff99d5b4f9b91778d69456f52cf5748d518c073760804a",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "ae99e315d94d80e1d1cad8b3043286ca2211101fd542b73273dc1d8ecbcc3a14",
+      "matches": true
+    }
+  ]
+}

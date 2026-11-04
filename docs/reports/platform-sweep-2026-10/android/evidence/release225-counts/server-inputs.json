@@ -1,0 +1,24 @@
+[
+  {
+    "source": "499aa21f18d4b916d74835b251f91a79a5eca7c7",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+    "sha256": "1310430d25d4d136ee54b69956dc7ca8d06e9a8ae6f08771ac453e0fdaf71f61"
+  },
+  {
+    "source": "499aa21f18d4b916d74835b251f91a79a5eca7c7",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-fixtures.json",
+    "sha256": "594ea7f94b9b1050fe8a630dad55752bdfd82629ffff58eb28a7f764c817972e"
+  },
+  {
+    "source": "80bbb62441617940252de2aad5a422ecb11ae782",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+    "sha256": "1310430d25d4d136ee54b69956dc7ca8d06e9a8ae6f08771ac453e0fdaf71f61",
+    "unchangedFrom1910": true
+  },
+  {
+    "source": "80bbb62441617940252de2aad5a422ecb11ae782",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-fixtures.json",
+    "sha256": "594ea7f94b9b1050fe8a630dad55752bdfd82629ffff58eb28a7f764c817972e",
+    "unchangedFrom1910": true
+  }
+]

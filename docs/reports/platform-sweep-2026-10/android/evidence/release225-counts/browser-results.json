@@ -1,0 +1,124 @@
+{
+  "proof": "actual Feed/tile/controller and enabled quiet hook wrapper with mocked HTTP; no physical proof",
+  "results": [
+    {
+      "case": "actual Feed unavailable counts keeps 7, settles liked, one POST/no recovery GET"
+    },
+    {
+      "case": "actual Feed authoritative zero"
+    },
+    {
+      "case": "actual Feed new-route gate off"
+    },
+    {
+      "case": "actual tile count refresh preserves open comments, draft and carousel page"
+    },
+    {
+      "case": "actual tile identity change still resets carousel"
+    },
+    {
+      "case": "tile fallback unavailable count preserves 7"
+    },
+    {
+      "case": "count-only prop change preserves fallback liked flag"
+    },
+    {
+      "case": "actual hook 30s visible-only GET",
+      "first": {
+        "reads": [
+          {
+            "url": "/rora/main/content/counts",
+            "params": {
+              "postIds": "42"
+            }
+          }
+        ],
+        "applied": [
+          {
+            "items": [
+              {
+                "postId": "42",
+                "counts": {
+                  "postId": "42",
+                  "likeCount": 12,
+                  "commentCount": 8,
+                  "shareCount": 5,
+                  "measuredAt": "2026-11-04T01:00:00Z"
+                }
+              }
+            ],
+            "snapshot": "fixture-snapshot"
+          }
+        ]
+      }
+    },
+    {
+      "case": "modal/inert suppression and newly visible card"
+    },
+    {
+      "case": "quiet failure and next-interval recovery"
+    },
+    {
+      "case": "actual hook unmount ignores late response"
+    },
+    {
+      "case": "actual shared controller create/edit/delete forwards counts including null",
+      "events": [
+        {
+          "delta": 1,
+          "counts": {
+            "postId": "42",
+            "likeCount": 12,
+            "commentCount": 8,
+            "shareCount": 5,
+            "measuredAt": "2026-11-04T01:00:00Z"
+          }
+        },
+        {
+          "delta": 0,
+          "counts": {
+            "postId": "42",
+            "likeCount": 12,
+            "commentCount": 8,
+            "shareCount": 5,
+            "measuredAt": "2026-11-04T01:00:00Z"
+          }
+        },
+        {
+          "delta": -1,
+          "counts": null
+        }
+      ]
+    },
+    {
+      "case": "Feed viewport 360",
+      "geo": {
+        "w": 61,
+        "h": 38,
+        "text": "Like post, 7 likes"
+      }
+    },
+    {
+      "case": "Feed viewport 768",
+      "geo": {
+        "w": 47,
+        "h": 28,
+        "text": "Like post, 7 likes"
+      }
+    },
+    {
+      "case": "Feed viewport 1440",
+      "geo": {
+        "w": 47,
+        "h": 28,
+        "text": "Like post, 7 likes"
+      }
+    },
+    {
+      "case": "actual quiet hook retires hidden read and refreshes after visible return",
+      "errors": []
+    }
+  ],
+  "errors": [],
+  "external": []
+}

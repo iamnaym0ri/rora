@@ -1,0 +1,13 @@
+{
+  "base": "776784c3d910f576cc0797f22be5415136b89159",
+  "command": "CP_TEST_SOURCE_REF=<base> node --test --test-name-pattern=\"actual Feed like callback|actual Feed comment callback|actual tile effects\" src/main/feed/postCounts.test.mjs",
+  "tests": 5,
+  "pass": 2,
+  "fail": 3,
+  "failures": [
+    "unavailable like count becomes zero",
+    "comment callback ignores canonical count metadata",
+    "count-dependent tile effect resets discussion/carousel/liked state"
+  ],
+  "proof": "actual callbacks and extracted effect bodies; dependency bindings injected, not a full React baseline run"
+}

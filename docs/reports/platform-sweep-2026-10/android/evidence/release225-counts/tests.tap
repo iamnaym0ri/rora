@@ -1,0 +1,37 @@
+✔ service retry read preserves a save acknowledgment without masking fresh likes/comments (1.3215ms)
+✔ concurrent like/save/comments updates and uncertainty survive an older view read (0.4793ms)
+✔ fresh read without overlapping action can replace old projection (1.3654ms)
+✔ delayed like read settles only like state/count, preserving acknowledged save and comment/share counts (2.753ms)
+✔ save and comment reads cannot settle another uncertain toggle or reset its counts (0.6058ms)
+✔ acknowledgments and newer reads retire old same-action reads without blocking unrelated reconciliation (1.6123ms)
+✔ missing/malformed or wrong-work projections cannot clear uncertainty or fabricate false/zero (0.3527ms)
+✔ new route gate remains off; only canonical Main post action IDs qualify (1.7612ms)
+✔ null, malformed and other-post counts never become zero; actual zero is valid (0.3524ms)
+✔ quiet totals preserve flags and retire older view reads (1.03ms)
+✔ concurrent mutations retire only their fields, including changes before React applies state (0.1767ms)
+✔ null, duplicate rows and older reads retain totals without clearing uncertainty (0.2421ms)
+✔ visible cards intersect both viewport and root; inert/hidden roots yield no IDs (0.357ms)
+✔ quiet reader batches at most 50 visible IDs, ignores unrequested IDs and never writes (0.5863ms)
+✔ late count read cannot cross hidden boundary (0.2229ms)
+✔ late count read cannot cross account boundary (0.1708ms)
+✔ late count read cannot cross offscreen boundary (0.2068ms)
+✔ late count read cannot cross stop boundary (0.1721ms)
+✔ 503 remains quiet and reader can recover on the next interval (0.3349ms)
+✔ actual Feed like callback: unavailable acknowledgment settles once without retry (118.8801ms)
+✔ actual Feed like callback: zero acknowledgment settles once without retry (48.9271ms)
+✔ actual Feed like callback: fresh acknowledgment settles once without retry (37.4325ms)
+✔ actual Feed comment callback applies canonical ACK and keeps null without another request (36.1181ms)
+✔ actual Feed quiet callback replaces totals and absorbs prior share increments without changing action flags (25.6952ms)
+✔ actual comment ACK forwards count metadata: recovered=false, reply=false (31.4182ms)
+✔ actual comment ACK forwards count metadata: recovered=true, reply=false (20.4027ms)
+✔ actual comment ACK forwards count metadata: recovered=false, reply=true (16.1441ms)
+✔ actual comment ACK forwards count metadata: recovered=true, reply=true (20.1386ms)
+✔ actual tile effects: stats update preserves discussion/editor/carousel state (15.7297ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 803.6195

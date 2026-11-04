@@ -1,3 +1,4 @@
+import { COUNT_ACTIONS } from './postCounts.js';
 // Mutation starts, acknowledgments, and reads each retire older reads for the
 // same action. An unrelated like/save/comment operation does not own its fields.
 export function createPacketActionVersions() {
@@ -25,6 +26,11 @@ export function preserveNewerPacketActions(fresh, current, versions, snapshot) {
     merged = reconcilePacketAction(merged, current, action) || merged;
     const flag = action === 'like' ? 'likeUncertain' : action === 'save' ? 'saveUncertain' : null;
     if (flag) merged = { ...merged, meta: { ...merged.meta, [flag]: current.meta?.[flag] } };
+  }
+  for (const field of Object.keys(COUNT_ACTIONS)) {
+    if (versions.changed(current, `count:${field}`, snapshot)) {
+      merged = { ...merged, payload: { ...merged.payload, stats: { ...merged.payload?.stats, [field]: current.payload?.stats?.[field] } } };
+    }
   }
   return merged;
 }

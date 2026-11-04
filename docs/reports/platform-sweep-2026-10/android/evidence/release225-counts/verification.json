@@ -1,0 +1,40 @@
+{
+  "base": "776784c3d910f576cc0797f22be5415136b89159",
+  "criterion": "Owner walkthrough-225.md pinned2026-11-03 W04, directive308, PLATFORM-SWEEP r3; walkthrough-2026-11-04.4",
+  "implementation": "source/fixture only; W04 partial",
+  "unit": {
+    "tests": 29,
+    "pass": 29,
+    "fail": 0,
+    "command": "node --test src/main/feed/postCounts.test.mjs src/main/feed/packetReconciliation.test.mjs src/main/feed/packetReadRecovery.test.mjs"
+  },
+  "baseline": {
+    "tests": 5,
+    "pass": 2,
+    "fail": 3
+  },
+  "browser": {
+    "scenarios": 16,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "liveWrites": 0,
+    "actual": "FeedSection, JoinedVerseMediaTile, shared comment controller; enabled quiet-hook wrapper, mocked HTTP",
+    "limits": "No integrated enabled Feed polling in final artifact; actual Feed gate off verified. Native lifecycle source-traced; physical touch, IME and Back unverified. Existing action geometry unchanged; no new 48px claim."
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "build": "same seven cumulative bindings stop ordinary build; no artifact",
+  "mainUiTouched": "Approved W04 Feed action counts and gated quiet count refresh; discussion and carousel state preservation, no styling/copy change",
+  "socialLedgerDelta": 0,
+  "phoneAccess": false,
+  "serverMerge": false,
+  "countsEnabled": false,
+  "providerGifEnabled": false,
+  "boundFilesFinal": false,
+  "skills": [
+    "Playwright"
+  ],
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e"
+}

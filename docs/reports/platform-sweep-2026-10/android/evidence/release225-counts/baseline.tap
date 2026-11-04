@@ -1,0 +1,78 @@
+✖ actual Feed like callback: unavailable acknowledgment settles once without retry (210.2939ms)
+✔ actual Feed like callback: zero acknowledgment settles once without retry (92.2606ms)
+✔ actual Feed like callback: fresh acknowledgment settles once without retry (81.2956ms)
+✖ actual Feed comment callback applies canonical ACK and keeps null without another request (68.2441ms)
+✖ actual tile effects: stats update preserves discussion/editor/carousel state (68.5408ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 844.0372
+
+✖ failing tests:
+
+test at rora-frontend\src\main\feed\postCounts.test.mjs:76:277
+✖ actual Feed like callback: unavailable acknowledgment settles once without retry (210.2939ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   count: 0,
+  -   count: 7,
+      liked: true
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/feed/postCounts.test.mjs:79:27)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { liked: true, count: 0 },
+    expected: { liked: true, count: 7 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\feed\postCounts.test.mjs:81:1
+✖ actual Feed comment callback applies canonical ACK and keeps null without another request (68.2441ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  4 !== 8
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/feed/postCounts.test.mjs:84:53)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 8,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\feed\postCounts.test.mjs:108:1
+✖ actual tile effects: stats update preserves discussion/editor/carousel state (68.5408ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + true
+  - undefined
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/feed/postCounts.test.mjs:116:48)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: undefined,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

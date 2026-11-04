@@ -549,5 +549,40 @@
     ],
     "proposed_fix": "Source implementation complete. Coordinator review, final legal fold/build and ONE final physical parity remain.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-428",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "W04 Feed count acknowledgments and quiet visible counts require client integration",
+    "criterion": "Owner walkthrough-225.md pinned 2026-11-03 W-04, directive308, PLATFORM-SWEEP revision3; server walkthrough-2026-11-04.4; confirmed bugs fixed along the way",
+    "severity": "P2",
+    "status": "open",
+    "supersedes": [
+      "W-04"
+    ],
+    "evidence": [
+      "SOURCE/FIXTURE base776784c3: successful like counts:null converted to zero; comment callback disregards counts. Focused actual callback failures reproduced; see baseline-results.json.",
+      "SOURCE/FIXTURE containing commit: Feed/null-safe tile likes and shared-comment metadata consumed; successful null keeps known count without retry. Read-only 30s visible canonical-post batches<=50, per-field mutation/read version protection, opaque null/failure retention, session/visibility/unmount boundaries. Release gate stays false.",
+      "29 focused tests and16 Chromium scenarios,0 page errors/external requests/live writes. Actual Feed gate off, separate enabled hook wrapper. release225-counts.md and evidence/release225-counts/."
+    ],
+    "proposed_fix": "Partial W04: this Feed source chunk implemented; finish other Profile/Verse/legacy consumers, integrate reviewed server/migration36 and enable only in combined release. Final binding fold/build, review and physical parity remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-WEB-429",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Count changes reset card discussion, editor and carousel state",
+    "criterion": "Owner walkthrough-225.md pinned 2026-11-03 W-04, directive308, PLATFORM-SWEEP revision3; server walkthrough-2026-11-04.4; confirmed bugs fixed along the way",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "SOURCE/FIXTURE base776784c3: initial count/liked dependencies run the same effect as packet identity, closing comments, clearing editor state and resetting carousel. Extracted actual effect fails regression on exact base.",
+      "SOURCE/FIXTURE containing commit: identity-only UI reset; separate liked/like/comment synchronization effects. Browser preserves open discussion, draft, selected media page and locally acknowledged like after count-only update; replacement identity still resets carousel."
+    ],
+    "proposed_fix": "Source fix complete with Node and mounted Chromium proof; independent review, ordinary artifact and physical parity remain.",
+    "owner_decision_needed": false
   }
 ]

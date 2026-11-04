@@ -1,3 +1,4 @@
+import { acknowledgedLikeCount } from './postCounts.js';
 import { PostImage, PostVideo } from './PostMedia.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp, Bookmark, ChevronLeft, ChevronRight, ExternalLink, Flag, Heart, MessageCircle, Send } from 'lucide-react';
@@ -308,8 +309,15 @@ export default function JoinedVerseMediaTile({
 
   useEffect(() => {
     setLikedByMe(initialLiked);
+  }, [packet?.packetId, initialLiked]);
+  useEffect(() => {
     setLikeCount(initialLikeCount);
+  }, [packet?.packetId, initialLikeCount]);
+  useEffect(() => {
     setCommentCount(initialCommentCount);
+  }, [packet?.packetId, initialCommentCount]);
+
+  useEffect(() => {
     setCommentsOpen(false);
     setCommentsLoading(false);
     setCommentsLoaded(false);
@@ -326,7 +334,7 @@ export default function JoinedVerseMediaTile({
     if (viewport) {
       viewport.scrollTo({ left: 0, behavior: "auto" });
     }
-  }, [packet?.packetId, initialLiked, initialLikeCount, initialCommentCount]);
+  }, [packet?.packetId]);
 
   const shareCount = Math.max(0, initialShareCount + Number(shareIncrement || 0));
   const { parents, repliesByParent } = useMemo(() => buildCommentTree(commentsRows), [commentsRows]);
@@ -395,9 +403,8 @@ export default function JoinedVerseMediaTile({
       const res = await axios.post(endpoint);
       const hasLikedResponse = typeof res?.data?.liked === "boolean";
       const nextLiked = hasLikedResponse ? !!res.data.liked : optimisticLike;
-      const nextCountRaw = Number(res?.data?.likeCount);
       setLikedByMe(nextLiked);
-      const resolvedCount = Number.isFinite(nextCountRaw) ? nextCountRaw : Math.max(0, likeCount + (nextLiked ? 1 : -1));
+      const resolvedCount = acknowledgedLikeCount(res?.data, packet, likeCount);
       setLikeCount(resolvedCount);
       if (nextLiked && !optimisticLike) {
         setLikeBurstKey((prev) => prev + 1);

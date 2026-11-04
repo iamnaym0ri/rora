@@ -1,3 +1,4 @@
+import { hasPostCounts } from '../../main/feed/postCounts.js';
 import { commentCapabilities, commentMuteFailure, commentMuteNotice } from './commentCapabilities.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import axios from '../../axios.jsx';
@@ -282,7 +283,8 @@ export default function useCommentController({ resource, open, onClose, onCountC
     mutations.current.set(row.id, { revision: ++revision.current, row });
     setRows(previous => mergeComments(previous, [row]));
     if (row.parentId && composer.current.open && composer.current.reply?.id === row.parentId) setRevealedReplies(previous => ({ ...previous, ...Object.fromEntries([...commentAncestors(rows, row.parentId)].map(id => [id, row.id])) }));
-    if ((!row.parentId || resource.countReplies) && !counted.current.has(row.id)) { counted.current.add(row.id); onCountChange?.(packet, recovered ? 0 : 1); }
+    if ((!row.parentId || resource.countReplies) && !counted.current.has(row.id)) { counted.current.add(row.id); onCountChange?.(packet, recovered ? 0 : 1, data); }
+    else if (hasPostCounts(data)) onCountChange?.(packet, 0, data);
     // The composer is one text/parent pair. A later draft under the same root
     // must retain its reply target when an earlier operation is acknowledged.
     if (!composer.current.edit && String(composer.current.draft || '').trim() === String(fields.body || fields.text || optimistic?.text || '').trim()
@@ -449,14 +451,16 @@ export default function useCommentController({ resource, open, onClose, onCountC
         for (const removedId of removed) mutations.current.set(removedId, { id: removedId, deleted: true, revision: ++revision.current });
         const wasRoot = rows.some(row => row.id === String(id) && !row.parentId);
         setRows(previous => previous.filter(row => !removed.has(row.id)));
-        if (resource.countReplies) onCountChange?.(packet, -removed.size);
-        else if (wasRoot) onCountChange?.(packet, -1);
+        if (resource.countReplies) onCountChange?.(packet, -removed.size, response.data);
+        else if (wasRoot) onCountChange?.(packet, -1, response.data);
+        else if (hasPostCounts(response.data)) onCountChange?.(packet, 0, response.data);
         setReply(previous => removed.has(String(previous?.id || '')) ? false : previous);
       } else {
         const row = (resource.normalize || normalizeSheetComment)(response.data?.comment || response.data?.interaction);
         if (!row || row.id !== String(id) || row.text !== text.trim() || !row.editedAt) throw new Error('The edited comment could not be confirmed. Refresh to check it.');
         mutations.current.set(row.id, { row, revision: ++revision.current });
         setRows(previous => mergeComments(previous, [row]));
+        if (hasPostCounts(response.data)) onCountChange?.(packet, 0, response.data);
       }
       if (keyed && !editAction.clear()) throw new Error("Could not save the receipt locally");
       setLocalMutations(previous => { const next = { ...previous }; delete next[id]; return next; });
