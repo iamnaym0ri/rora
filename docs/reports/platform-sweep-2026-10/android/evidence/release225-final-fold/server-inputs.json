@@ -1,0 +1,10 @@
+{
+  "source": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+  "receiptSource": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+  "mode": "fetched source fixture only; no merge/review claim",
+  "files": {
+    "backend-logic/tests/commandPanelFreeze/contexts.mjs": "b68daa69aa1d76e2f0e04194601b65b4f32969670cc34993e6635b019fa83799",
+    "backend-logic/tests/commandPanelOperationsContract.mjs": "b51cc078d2545c08d5e4fe71e38ce05feff0b11d7909ca5966746c18018d57c7",
+    "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json": "d9f6ba9c4c01ecb92c7e2489931a96f4d24e1d8a34d642f5fd9119b923e4d0e0"
+  }
+}

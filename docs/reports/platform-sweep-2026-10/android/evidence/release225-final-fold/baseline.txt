@@ -1,0 +1,448 @@
+✖ actual rendered BoardDetail in verses/aestheticPhone/AestheticPhoneBoards.jsx, total null (86.0664ms)
+✔ actual rendered BoardDetail in verses/aestheticPhone/AestheticPhoneBoards.jsx, total 0 (57.4113ms)
+✖ actual rendered BoardDetail in verses/aestheticPhone/AestheticPhoneBoards.jsx, total 17 (57.7187ms)
+✖ actual rendered BoardFocusPane in blocks/features/grunge/aestheticProfileSharedView.jsx, total null (79.544ms)
+✔ actual rendered BoardFocusPane in blocks/features/grunge/aestheticProfileSharedView.jsx, total 0 (70.373ms)
+✖ actual rendered BoardFocusPane in blocks/features/grunge/aestheticProfileSharedView.jsx, total 17 (61.3553ms)
+✖ actual rendered BoardFocusPane in blocks/features/grunge/AestheticProfileExpandedBlock.jsx, total null (77.9945ms)
+✔ actual rendered BoardFocusPane in blocks/features/grunge/AestheticProfileExpandedBlock.jsx, total 0 (74.3722ms)
+✖ actual rendered BoardFocusPane in blocks/features/grunge/AestheticProfileExpandedBlock.jsx, total 17 (65.6628ms)
+✖ actual rendered ProfileBoards total null (55.1931ms)
+✔ actual rendered ProfileBoards total 0 (61.3433ms)
+✖ actual phone board normalization null (0.479ms)
+✔ actual phone board normalization 0 (0.0993ms)
+✔ actual phone board normalization 17 (0.0665ms)
+✖ actual blocks/features/grunge/postFocusBlock.jsx count null (61.35ms)
+✔ actual blocks/features/grunge/postFocusBlock.jsx count 0 (63.6332ms)
+✔ actual blocks/features/grunge/postFocusBlock.jsx count 17 (52.3055ms)
+✖ actual blocks/features/grunge/aestheticTabletBoardBlock.jsx count null (41.6082ms)
+✔ actual blocks/features/grunge/aestheticTabletBoardBlock.jsx count 0 (41.1965ms)
+✔ actual blocks/features/grunge/aestheticTabletBoardBlock.jsx count 17 (38.3524ms)
+✖ actual Main Overview board count null (79.8919ms)
+✔ actual Main Overview board count 0 (67.6484ms)
+✔ actual Main Overview board count 17 (70.8875ms)
+✖ actual phone save summary {"board":{"id":41,"itemCount":0},"added":true} (57.5046ms)
+✔ actual phone save summary {"board":{"id":41,"itemCount":null,"countsUnavailable":true,"items":[{"id":1},{"id":2}]},"added":true} (57.4903ms)
+✔ actual phone save summary {"board":null,"boardUnavailable":true,"added":true} (50.4736ms)
+✖ actual phone save summary {"board":null,"boardUnavailable":true,"added":false} (51.2831ms)
+✔ actual phone save summary {"board":{"id":99,"itemCount":0},"added":true} (53.8623ms)
+✖ actual phone list refresh 200 retains count only under authority (48.8468ms)
+✖ actual phone list refresh 403 retains count only under authority (45.527ms)
+✔ actual phone list refresh 503 retains count only under authority (47.2408ms)
+✖ actual legacy save partial summary {"id":41,"itemCount":null,"countsUnavailable":true,"items":[{"id":1},{"id":2}]} (65.8241ms)
+✖ actual legacy save partial summary null (53.7811ms)
+✔ actual legacy save partial summary {"id":41,"itemCount":0} (55.3982ms)
+✖ actual legacy save partial summary {"id":99,"itemCount":0} (60.0508ms)
+✖ actual phone detail refresh 200 retains only authorized count (46.3238ms)
+✖ actual phone detail refresh 403 retains only authorized count (57.8688ms)
+✔ actual phone detail refresh 503 retains only authorized count (49.7632ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 18
+ℹ fail 20
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2551.0898
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:21:39
+✖ actual rendered BoardDetail in verses/aestheticPhone/AestheticPhoneBoards.jsx, total null (86.0664ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(markup.includes(value == null ? '—' : String(value)))
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:27:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:21:39
+✖ actual rendered BoardDetail in verses/aestheticPhone/AestheticPhoneBoards.jsx, total 17 (57.7187ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:28:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:21:39
+✖ actual rendered BoardFocusPane in blocks/features/grunge/aestheticProfileSharedView.jsx, total null (79.544ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(markup.includes(value == null ? '—' : String(value)))
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:27:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:21:39
+✖ actual rendered BoardFocusPane in blocks/features/grunge/aestheticProfileSharedView.jsx, total 17 (61.3553ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(markup.includes(value == null ? '—' : String(value)))
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:27:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:21:39
+✖ actual rendered BoardFocusPane in blocks/features/grunge/AestheticProfileExpandedBlock.jsx, total null (77.9945ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(markup.includes(value == null ? '—' : String(value)))
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:27:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:21:39
+✖ actual rendered BoardFocusPane in blocks/features/grunge/AestheticProfileExpandedBlock.jsx, total 17 (65.6628ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(markup.includes(value == null ? '—' : String(value)))
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:27:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:31:32
+✖ actual rendered ProfileBoards total null (55.1931ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(markup.includes(`<em>${value == null ? '—' : '0'} items</em>`))
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:36:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:69:3
+✖ actual phone board normalization null (0.479ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:71:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:76:69
+✖ actual blocks/features/grunge/postFocusBlock.jsx count null (61.35ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:78:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:76:69
+✖ actual blocks/features/grunge/aestheticTabletBoardBlock.jsx count null (41.6082ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:78:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:81:70
+✖ actual Main Overview board count null (79.8919ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  '0' !== '—'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:83:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '0',
+    expected: '—',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:92:4
+✖ actual phone save summary {"board":{"id":41,"itemCount":0},"added":true} (57.5046ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  7 !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:105:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 7,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:92:4
+✖ actual phone save summary {"board":null,"boardUnavailable":true,"added":false} (51.2831ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   1
+  -   0
+    ]
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:106:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1 ],
+    expected: [ 0 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:109:39
+✖ actual phone list refresh 200 retains count only under authority (48.8468ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 7
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:122:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 7,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:109:39
+✖ actual phone list refresh 403 retains count only under authority (45.527ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   {
+  +     id: '41',
+  +     itemCount: 7
+  +   }
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:121:30)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { id: '41', itemCount: 7 } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:126:3
+✖ actual legacy save partial summary {"id":41,"itemCount":null,"countsUnavailable":true,"items":[{"id":1},{"id":2}]} (65.8241ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:141:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:126:3
+✖ actual legacy save partial summary null (53.7811ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:141:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:126:3
+✖ actual legacy save partial summary {"id":99,"itemCount":0} (60.0508ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:141:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:145:39
+✖ actual phone detail refresh 200 retains only authorized count (46.3238ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  null !== 8
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:157:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 8,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep225BoardCounts.test.mjs:145:39
+✖ actual phone detail refresh 403 retains only authorized count (57.8688ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   id: 41,
+  +   itemCount: 8,
+  +   items: [
+  +     {
+  +       id: 'old'
+  +     }
+  +   ]
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225BoardCounts.test.mjs:156:30)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: 41, itemCount: 8, items: [ [Object] ] },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

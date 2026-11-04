@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: channel_hub: Operational control "rooms" references missing command "owner:create-room".; Operational control "rooms" declares a surface for missing command "owner:create-room".
+
+false !== true
+
+    at file:///C:/rw/main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:96:12
+    at check (file:///C:/rw/main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:34:3)
+    at file:///C:/rw/main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:92:1 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

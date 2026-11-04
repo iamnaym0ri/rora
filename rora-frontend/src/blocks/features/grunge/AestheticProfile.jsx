@@ -1,3 +1,4 @@
+import { boardCountLabel } from "../../../verses/boardCounts.js";
 import VersePostCount from "../../../verses/VersePostCount.jsx";
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { Sparkles } from "lucide-react";
@@ -836,7 +837,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
                   }
 
                   const cover = getBoardCover(b);
-                  const count = b?.itemCount ?? (Array.isArray(b.items) ? b.items.length : 0);
+                  const count = boardCountLabel(b);
                   const isPrivateBoard = isBoardPrivate(b);
                   const deleting = deletingBoardIds.has(String(b?.id));
 

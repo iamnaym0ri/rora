@@ -1,3 +1,4 @@
+import { boardCountLabel } from "../../verses/boardCounts.js";
 import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
 import OverviewVerseBackground from '../components/OverviewVerseBackground.jsx';
 import { buildOverviewVerseEntryPath, overviewEntryState, restoredOverviewSelection } from '../utils/overviewEntry.js';
@@ -651,10 +652,7 @@ function boardCoverFromItem(item) {
 }
 
 function boardItemCount(item) {
-  if (Number.isFinite(Number(item?.itemCount))) return Number(item.itemCount);
-  if (Number.isFinite(Number(item?.count))) return Number(item.count);
-  if (Array.isArray(item?.items)) return item.items.length;
-  return 0;
+  return boardCountLabel(item);
 }
 
 function isBoardPrivate(item) {

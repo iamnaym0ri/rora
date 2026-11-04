@@ -1,0 +1,28 @@
+{
+  "focused": {
+    "exitCode": 0,
+    "counts": [
+      "tests 50",
+      "pass 50",
+      "fail 0"
+    ]
+  },
+  "baseline": {
+    "exitCode": 1,
+    "counts": [
+      "tests 38",
+      "pass 18",
+      "fail 20"
+    ]
+  },
+  "incoming-context": {
+    "exitCode": 0,
+    "counts": [],
+    "tail": "retired recipes remain covered by the same supply gate\nPASS the frozen role-gated capability worklist is empty\nPASS schema rejects an unsafe declared attachment endpoint\nPASS declared attachment transports preserve both live routes\nCommand Panel operations contract \u2014 18/18 checks passed\nPASS 120 actual peer command cases: six layouts, four actors, allowed/denied/missing/string/null\nPASS 69 actual peer room command cases; independent owner gate, false-wins, Aesthetic refusal\nPASS only upstream context injected; current client; no files modified\n"
+  },
+  "local-context-control": {
+    "exitCode": 1,
+    "counts": [],
+    "tail": ":create-room\".; Operational control \"rooms\" declares a surface for missing command \"owner:create-room\".\n\nfalse !== true\n\n    at file:///C:/rw/main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:96:12\n    at check (file:///C:/rw/main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:34:3)\n    at file:///C:/rw/main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:92:1 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: false,\n  expected: true,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.21.0\n"
+  }
+}

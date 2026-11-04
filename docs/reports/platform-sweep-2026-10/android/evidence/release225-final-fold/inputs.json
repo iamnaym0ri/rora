@@ -1,0 +1,41 @@
+{
+  "source": "953f94a6433ec298deda5e5ed8382003bf678462",
+  "verified": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-room-composer.md",
+      "sha256": "07ab19e13d041816e89170e4d137b411a5910962e7d0c3c5a38a3ff7afdc111f"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "735e30e061ad09936db563f7968aa06e6dd889a89c5a97198e6e65c24ae4eb88"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-room-composer/verification.json",
+      "sha256": "6607b265621a0f667944b101ae5f92aadbb5ccf8aba73febfd3a0eb4b13d1f0f"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-room-composer/browser-results.json",
+      "sha256": "79998fb2d5440d5b6b35395af04b4794d89ad294a008ea328f7365ba49c6ce31"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-room-composer/build-result.json",
+      "sha256": "bec053247e5e7fe5e2281048c7afb2abe948dbbe22608012b93603f8ba8b6a29"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-room-composer/inputs.json",
+      "sha256": "353a6c6b4694de8fc13ac84dcb3b64fbddd5734e778d6c2ad1c27df3086cad35"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-room-composer/server-inputs.json",
+      "sha256": "d8b336feb68830a4b35bf7b281c92b6cb377c15b97055fee013707f75881e103"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/share-capability-contract-request.json",
+      "sha256": "ff1f3a36771fc7701470df6a26a27a6a1f857f2010b2e1f348ef6cfec014e06a"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "1e320461d78f45b86671cbebd52f83ec17c9c2c498349b18c8c6cde830ad5150"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "command": "node --test rora-frontend/tests/contracts/sweep225AestheticNavigation.test.mjs rora-frontend/tests/contracts/release223Client.test.mjs",
+  "pass": 19,
+  "fail": 0,
+  "proof": "this-turn terminal execution; unchanged adjacent tests"
+}

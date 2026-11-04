@@ -1,3 +1,4 @@
+import { boardCountLabel, preserveBoardCounts } from "../boardCounts.js";
 import VersePostCount from "../VersePostCount.jsx";
 import useProfilePullRefresh from '../../main/mobile/useProfilePullRefresh.js';
 import { PostImage, PostVideo } from '../../main/feed/PostMedia.jsx';
@@ -377,7 +378,7 @@ export default function AestheticPhoneProfile({
           setPosts(rows.map(normalizePost).filter((post) => post.id));
         } else if (resource === "boards") {
           const rows = Array.isArray(result.value?.data?.boards) ? result.value.data.boards : [];
-          setBoards(rows.map(normalizeBoard).filter((board) => board.id));
+          setBoards((previous) => preserveBoardCounts(rows.map(normalizeBoard).filter((board) => board.id), previous));
         } else {
           const rows = readRowsFromPayload(result.value?.data || {}, ["savedPosts", "posts", "saved"]);
           setSavedPosts(rows.map(normalizeSavedPostRow).filter(Boolean));
@@ -1582,7 +1583,7 @@ function ProfileBoards({ boards, loading, error, onRetry, onOpenBoard }) {
           <AestheticPhoneBoardCover board={board} />
           <span className="av-phone-board-card__meta">
             <b>{board.title}</b>
-            <em>{formatCount(board.itemCount)} items{board.isPrivate ? " · private" : ""}</em>
+            <em>{boardCountLabel(board, formatCount)} items{board.isPrivate ? " · private" : ""}</em>
           </span>
         </button>
       ))}

@@ -1,0 +1,16 @@
+{
+  "errors": 0,
+  "warnings": 17,
+  "baseline": [
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "messages": 16,
+      "exactBaseEquivalentIgnoringLineNumbers": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx",
+      "messages": 1,
+      "exactBaseEquivalentIgnoringLineNumbers": true
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "stagedDiffCheck": "pass",
+  "requestHashEntriesVerified": {
+    "bound": 24,
+    "unbound": 117
+  },
+  "filesStagedBeforeThisReceipt": 33,
+  "productPaths": [
+    "rora-frontend/src/blocks/features/grunge/AestheticProfile.jsx",
+    "rora-frontend/src/blocks/features/grunge/AestheticProfileExpandedBlock.jsx",
+    "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+    "rora-frontend/src/blocks/features/grunge/aestheticTabletBoardBlock.jsx",
+    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx",
+    "rora-frontend/src/main/sections/OverviewSection.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneBoards.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneProfile.jsx",
+    "rora-frontend/src/verses/aestheticPhone/aestheticPhoneUtils.js",
+    "rora-frontend/src/verses/boardCounts.js"
+  ],
+  "preexistingUntrackedEntries": [
+    "?? .playwright-cli/page-2026-11-04T00-06-15-059Z.yml",
+    "?? .playwright-cli/page-2026-11-04T00-07-42-901Z.yml",
+    "?? .playwright-cli/page-2026-11-04T00-23-37-100Z.yml",
+    "?? .playwright-cli/page-2026-11-04T00-39-42-041Z.yml",
+    "?? docs/reports/self-verse-variant-layer/",
+    "?? docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "?? docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "?? docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "?? output/",
+    "?? rora-frontend/.playwright-cli/",
+    "?? rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "?? rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "?? rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "?? rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "?? rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "?? rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "logNormalization": "TXT evidence trailing whitespace removed only; outcomes unchanged",
+  "mainUI": "approved W04/C-P3 Overview board-count label only",
+  "socialLedgerDelta": 0,
+  "skillsUsed": []
+}

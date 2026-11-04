@@ -1,3 +1,4 @@
+import { boardItemCount, boardCountLabel, adjustBoardItemCount, preserveBoardCount } from "../../../verses/boardCounts.js";
 import usePostImageGallery from '../../../components/media/usePostImageGallery.jsx';
 import ImageSaveAction from '../../../components/media/ImageSaveAction.jsx';
 import PostViewerImage from '../../../components/media/PostViewerImage.jsx';
@@ -80,10 +81,7 @@ function isBoardActive(board) {
 }
 
 function getBoardItemCount(board) {
-  const itemCount = Number(board?.itemCount ?? board?.item_count);
-  if (Number.isFinite(itemCount)) return Math.max(0, itemCount);
-  if (Array.isArray(board?.items)) return board.items.length;
-  return 0;
+  return boardItemCount(board);
 }
 
 function isBoardPrivate(board) {
@@ -1349,9 +1347,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
     const boardKey = String(boardId);
     const prevSaveCount = Math.max(0, Number(post?.saveCount || 0));
-    const prevBoardCount = Number(
-      board?.itemCount ?? board?.item_count ?? getBoardItemCount(board)
-    );
+    const prevBoardCount = getBoardItemCount(board);
 
     try {
       setSavingBoardId(boardId);
@@ -1372,10 +1368,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
           String(b?.id) === boardKey
             ? {
                 ...b,
-                itemCount: Math.max(
-                  0,
-                  Number(b?.itemCount ?? b?.item_count ?? 0) + 1
-                ),
+                itemCount: adjustBoardItemCount(b, 1),
               }
             : b
         )
@@ -1391,18 +1384,24 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       const nextSaveCount = Number(res?.data?.postSaveCount);
       const nextBoard = res?.data?.board || null;
 
-      if (nextBoard?.id) {
+      if (String(nextBoard?.id) === boardKey) {
         setAvailableBoards((prev) =>
           (Array.isArray(prev) ? prev : []).map((b) =>
             String(b?.id) === String(nextBoard.id)
               ? {
                   ...b,
-                  itemCount: Number(nextBoard.itemCount ?? b?.itemCount ?? 0),
+                  itemCount: boardItemCount(preserveBoardCount(nextBoard, { ...board, itemCount: prevBoardCount })),
+                  countsUnavailable: nextBoard.countsUnavailable === true,
                   items: Array.isArray(nextBoard.items) ? nextBoard.items : b?.items,
                 }
               : b
           )
         );
+      }
+
+      if (String(nextBoard?.id) !== boardKey) {
+        setAvailableBoards((prev) => prev.map((b) => String(b?.id) === boardKey
+          ? { ...b, itemCount: prevBoardCount, countsUnavailable: true } : b));
       }
 
       setPost((p) => {
@@ -1431,7 +1430,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
       setAvailableBoards((prev) =>
         (Array.isArray(prev) ? prev : []).map((b) =>
           String(b?.id) === boardKey
-            ? { ...b, itemCount: Math.max(0, prevBoardCount) }
+            ? { ...b, itemCount: prevBoardCount }
             : b
         )
       );
@@ -1813,7 +1812,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                               ? "Saving..."
                               : alreadySaved
                               ? "Saved"
-                              : `${count} item${count === 1 ? "" : "s"}`}
+                              : `${boardCountLabel(board)} item${count === 1 ? "" : "s"}`}
                           </span>
                         </button>
                       );

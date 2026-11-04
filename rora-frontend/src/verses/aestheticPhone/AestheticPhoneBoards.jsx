@@ -1,3 +1,5 @@
+import { boardIsEmpty, boardCountLabel, preserveBoardCounts, preserveBoardCount } from "../boardCounts.js";
+import { useAuth } from "../../useAuth.js";
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
@@ -54,6 +56,7 @@ export default function AestheticPhoneBoards({
 }) {
   const { emitIntent, routeState } = useVerse();
   const runtime = useVerseRuntime();
+  const { user } = useAuth();
   const verseType = normalizeVerseAvailabilityKey(runtime.verseType) || "aesthetics";
   const verseId = runtime.verseId;
   const [boards, setBoards] = useState([]);
@@ -70,6 +73,15 @@ export default function AestheticPhoneBoards({
   const boardsRequestRef = useRef(0);
   const detailRequestRef = useRef(0);
   const boardsRef = useRef(boards);
+  const boardScope = JSON.stringify([user?.id ?? null, verseId, verseType, ownerSubAccId, readOnly]);
+
+  useEffect(() => {
+    boardsRequestRef.current += 1;
+    detailRequestRef.current += 1;
+    setBoards([]);
+    setBoardDetail(null);
+    return () => { boardsRequestRef.current += 1; detailRequestRef.current += 1; };
+  }, [boardScope]);
 
   useEffect(() => {
     boardsRef.current = boards;
@@ -105,9 +117,10 @@ export default function AestheticPhoneBoards({
       });
       const rows = Array.isArray(response.data?.boards) ? response.data.boards : [];
       if (requestId !== boardsRequestRef.current) return;
-      setBoards(rows.map(normalizeBoard).filter((board) => board.id));
+      setBoards((previous) => preserveBoardCounts(rows.map(normalizeBoard).filter((board) => board.id), previous));
     } catch (error) {
       if (requestId !== boardsRequestRef.current) return;
+      if ([401, 403, 404].includes(error?.response?.status)) setBoards([]);
       setBoardsError(error?.response?.data?.error || "Could not load boards.");
     } finally {
       if (requestId === boardsRequestRef.current) setBoardsLoading(false);
@@ -117,7 +130,7 @@ export default function AestheticPhoneBoards({
   useEffect(() => {
     void loadBoards();
     return () => { boardsRequestRef.current += 1; };
-  }, [loadBoards, routeState?.boardMutationNonce]);
+  }, [loadBoards, boardScope, routeState?.boardMutationNonce]);
 
   const loadBoardDetail = useCallback(async (requestedBoardId = null) => {
     const targetBoardId = requestedBoardId && typeof requestedBoardId !== "object"
@@ -139,10 +152,11 @@ export default function AestheticPhoneBoards({
       });
       if (requestId !== detailRequestRef.current) return;
       const nextBoard = response.data?.board || null;
-      setBoardDetail(nextBoard);
+      setBoardDetail((previous) => preserveBoardCount(nextBoard, previous));
       if (!nextBoard) setDetailError("This board is no longer available.");
     } catch (error) {
       if (requestId !== detailRequestRef.current) return;
+      if ([401, 403, 404].includes(error?.response?.status)) setBoardDetail(null);
       setDetailError(error?.response?.data?.error || "Could not load board.");
     } finally {
       if (requestId === detailRequestRef.current) setDetailLoading(false);
@@ -152,7 +166,7 @@ export default function AestheticPhoneBoards({
   useEffect(() => {
     void loadBoardDetail();
     return () => { detailRequestRef.current += 1; };
-  }, [loadBoardDetail, routeState?.boardMutationNonce]);
+  }, [loadBoardDetail, boardScope, routeState?.boardMutationNonce]);
 
   const selectedBoard = useMemo(() => (
     boardDetail ? normalizeBoard(boardDetail) : null
@@ -313,7 +327,7 @@ export default function AestheticPhoneBoards({
                 <AestheticPhoneBoardCover board={board} />
                 <span className="av-phone-board-card__meta">
                   <b>{board.title}</b>
-                  <em>{formatCount(board.itemCount)} items{board.isPrivate ? " · private" : ""}</em>
+                  <em>{boardCountLabel(board, formatCount)} items{board.isPrivate ? " · private" : ""}</em>
                 </span>
               </button>
             ))}
@@ -373,7 +387,7 @@ function BoardDetail({
       <div className="av-phone-board-detail__head">
         <div>
           <h2>{board?.title || "Board"}</h2>
-          <p>{board?.description || `${formatCount(board?.itemCount || 0)} saved items`}</p>
+          <p>{board?.description || `${boardCountLabel(board, formatCount)} saved items`}</p>
         </div>
         <div className="av-phone-board-detail__actions">
           <button type="button" onClick={onShare} aria-label="Share board" disabled={!board?.id}><Share2 size={17} /></button>
@@ -394,7 +408,7 @@ function BoardDetail({
           <button type="button" onClick={onRetry}>Try again</button>
         </div>
       ) : null}
-      {!loading && !error && board && !items.length ? (
+      {!loading && !error && board && !items.length && boardIsEmpty(board) ? (
         <div className="av-phone-state" data-state="empty">
           <h3>This board is empty.</h3>
           <p>Saved posts will appear here as a masonry board.</p>

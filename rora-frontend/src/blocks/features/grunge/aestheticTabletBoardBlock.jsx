@@ -1,3 +1,4 @@
+import { boardItemCount, boardIsEmpty } from "../../../verses/boardCounts.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import axios from "../../../axios.jsx";
 import { Back, PrivateI, SendI, XI } from "../../../assets/svg.jsx";
@@ -38,9 +39,7 @@ function resolveBoardCover(board, apiBase) {
 }
 
 function getBoardItemCount(board) {
-  const explicit = Number(board?.itemCount ?? board?.item_count);
-  if (Number.isFinite(explicit)) return Math.max(0, explicit);
-  return Array.isArray(board?.items) ? board.items.length : 0;
+  return boardItemCount(board);
 }
 
 export default function AestheticTabletBoardBlock() {
@@ -286,7 +285,7 @@ export default function AestheticTabletBoardBlock() {
             </div>
           ) : (
             <div className="aest-boardDetail__body">
-              {!detailItems.length ? (
+              {!detailItems.length && boardIsEmpty(boardDetail) ? (
                 <div className="aest-boardDetail__empty">This board is empty.</div>
               ) : (
                 <div className="aest-boardDetail__grid">
@@ -366,7 +365,7 @@ export default function AestheticTabletBoardBlock() {
 
                   <div className="aest-boardShelf__meta">
                     <span className="aest-boardShelf__name">{board?.name || board?.title || "Untitled Board"}</span>
-                    <span className="aest-boardShelf__count">{count}</span>
+                    <span className="aest-boardShelf__count">{count ?? "—"}</span>
                   </div>
                 </button>
               );

@@ -1,3 +1,4 @@
+import { boardIsEmpty, boardCountLabel } from "../../../verses/boardCounts.js";
 import { acknowledgedVerseLikeCount } from "../../../verses/postCountsStore.js";
 import { withVersePostCounts } from "../../../verses/versePostCountClient.js";
 import VersePostCount from "../../../verses/VersePostCount.jsx";
@@ -386,7 +387,7 @@ export function BoardFocusPane({
           <div className="aprofX2__paneTitle">{board.name || board.title || "Untitled Board"}</div>
         </div>
         <div className="aprofX2__paneMeta">
-          <span>{items.length} items</span>
+          <span>{boardCountLabel(board)} items</span>
           <button
             type="button"
             className="aprofX2__removeModeBtn"
@@ -416,7 +417,7 @@ export function BoardFocusPane({
         </div>
       </div>
 
-      {!items.length ? (
+      {!items.length && boardIsEmpty(board) ? (
         <div className="aprofX2__hint">This board is empty.</div>
       ) : (
         <div className="aprofX2__boardGrid">

@@ -1,3 +1,4 @@
+import { boardItemCount } from "../boardCounts.js";
 import {
   getPacketAuthorUsername,
   getPacketMetricCounts,
@@ -298,13 +299,13 @@ export function normalizeBoard(board) {
   );
   const itemCovers = items.map(getBoardItemMedia).filter(Boolean).slice(0, 4);
   const covers = explicitCover ? [explicitCover] : itemCovers;
-  const explicitCount = Number(board?.itemCount ?? board?.item_count);
   return {
     id: asText(board?.id),
     title: asText(board?.name || board?.title || "Board"),
     description: asText(board?.description || ""),
     isPrivate: board?.isPrivate === true || board?.is_private === true,
-    itemCount: Number.isFinite(explicitCount) ? Math.max(0, explicitCount) : items.length,
+    itemCount: boardItemCount(board),
+    countsUnavailable: board?.countsUnavailable === true,
     explicitCover,
     itemCovers,
     covers,

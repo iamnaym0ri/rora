@@ -248,7 +248,7 @@
     "severity": "P2",
     "evidence": [
       "Installed s2-ux2r APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b, account30/thread2: existing shared message334 -> member Post dialog -> Enter Verse -> /verse/myarchive/feed -> hardware Back. Settled /main/messages shows conversation list, selected2 but phone detail hidden",
-      "evidence/journeys/phone-actions.jsonl native inputs01:35:34\u201301:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
+      "evidence/journeys/phone-actions.jsonl native inputs01:35:34–01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
       "rora-frontend/src/main/components/SharedVersePostDialog.jsx:151 @ 8a8e286e806cf057154b9418394f78fd3a08c49d navigates without conversation return state; MessagesSection.jsx:650 initializes phoneThreadOpen from return state/URL while711 and2074 preserve conversation state on other entry paths",
       "No content/social mutation or product fix. Existing thread can be reopened; iPhone recheck is not part of this Android verdict",
       "Source/fixture Phase3 F round at containing commit: MessagesSection.jsx remembers conversationReturn before opening the member dialog; SharedVersePostDialog.jsx hands it to existing deepLinkDestinationState. Actual MessagesSection and dialog restore40rows, thread991, anchor1018/1020 and exact offsets via helper return/browser Back; next Back opens list. Verse destination is a fixture, not the complete native runtime. Native Back/iPhone parity remain pending. round2-main-f.md; evidence/round2-main-f/verification.json.",
@@ -569,7 +569,8 @@
       "29 focused tests and16 Chromium scenarios,0 page errors/external requests/live writes. Actual Feed gate off, separate enabled hook wrapper. release225-counts.md and evidence/release225-counts/.",
       "SOURCE/FIXTURE current Profile checkpoint: typed own/other Main-post links and legacy/saved projections use canonical like/root-comment totals; strict action-derived saved IDs, per-field write/read ownership, null retention and scoped quiet refresh.49 focused tests,13 actual Profile Chromium scenarios. Product counts gate remains OFF. release225-profile-counts.md and evidence/release225-profile-counts/.",
       "SOURCE/FIXTURE this checkpoint: ordinary ProfileVerseLibrary and shared Verse-card engagement use existing like ACK and visible quiet read with lifetime/version guards.35 tests and12 browser scenarios. Comment/share/board total semantics remain separate server P3. release225-library-counts.md.",
-      "SOURCE/FIXTURE remaining client canonical-post surfaces and typed Reader/Showcase discussions implemented in release225-verse-counts.md.68/68 tests,14 Chromium scenarios; exact-base18 callbacks6fail/12controls nowpass. No physical/live claim."
+      "SOURCE/FIXTURE remaining client canonical-post surfaces and typed Reader/Showcase discussions implemented in release225-verse-counts.md.68/68 tests,14 Chromium scenarios; exact-base18 callbacks6fail/12controls nowpass. No physical/live claim.",
+      "SOURCE/FIXTURE FINAL-FOLD CHECK: PS458 addresses nullable board count/empty-state consumers. Contract .17 answers the separate Verse engagement request. POST_COUNTS_RELEASE remains false until reviewed server incorporation; installed/live W04 proof still open. See release225-final-fold.md."
     ],
     "proposed_fix": "Client consumers implemented on source/fixtures across Feed, Profile, Library, Aesthetic phone, legacy posts and typed Reader/Showcase discussions. Still open for server Verse-card/board total gaps in verse-engagement-count-request.json, combined release count gate/migration36, final8-hash binding fold/build, review and physical parity.",
     "owner_decision_needed": false
@@ -1033,6 +1034,21 @@
       "SOURCE/FIXTURE: release225-room-composer.md and evidence/release225-room-composer.91focused tests;33Chromium checks;exact-base negative controls. No physical/live claim."
     ],
     "proposed_fix": "Implemented in containing source; independent review and final physical parity pending.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-458",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Board views fabricate totals or empty state from unavailable or truncated board summaries",
+    "criterion": "PLATFORM-SWEEP r3; owner walkthrough-225.md pinned2026-11-03 W04/C-P3; walkthrough-2026-11-04.17 counts.boardReadTotals SHA256 d9f6ba9c4c01ecb92c7e2489931a96f4d24e1d8a34d642f5fd9119b923e4d0e0",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "SOURCE/FIXTURE: release225-final-fold.md and evidence/release225-final-fold.50/50 focused tests including11 actual component SSR cases;38 exact-base cases20fail/18positive before,all pass now. No browser, physical or live proof."
+    ],
+    "proposed_fix": "Implemented nullable board totals, known-count preservation, canonical summary handling and truthful empty-state checks. Independent review, final incorporation and physical parity pending.",
     "owner_decision_needed": false
   }
 ]

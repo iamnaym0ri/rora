@@ -1,3 +1,4 @@
+import { boardIsEmpty, boardCountLabel, adjustBoardItemCount } from "../../../verses/boardCounts.js";
 import { acknowledgedVerseLikeCount } from "../../../verses/postCountsStore.js";
 import { withVersePostCounts } from "../../../verses/versePostCountClient.js";
 import VersePostCount from "../../../verses/VersePostCount.jsx";
@@ -599,7 +600,7 @@ export default function AestheticProfileExpandedBlock({
           [String(boardId)]: {
             ...board,
             items: (board.items || []).filter((x) => String(x.id) !== key),
-            itemCount: Math.max(0, (board.itemCount || 0) - 1),
+            itemCount: adjustBoardItemCount(board, -1),
           },
         };
       });
@@ -613,7 +614,7 @@ export default function AestheticProfileExpandedBlock({
             return {
               ...b,
               items: nextItems,
-              itemCount: Math.max(0, Number(b?.itemCount || 0) - 1),
+              itemCount: adjustBoardItemCount(b, -1),
             };
           })
         )
@@ -2254,7 +2255,7 @@ function BoardsCarouselCard({
                 first?.image ||
                 null
             );
-            const count = b?.itemCount ?? (Array.isArray(b?.items) ? b.items.length : 0);
+            const count = boardCountLabel(b);
             const isPrivateBoard = isBoardPrivate(b);
             const key = String(b?.id);
             const deleting = deletingBoardIds?.has(key);
@@ -2408,7 +2409,7 @@ function BoardFocusPane({
           <div className="aprofX2__paneTitle">{board.name || "Untitled Board"}</div>
         </div>
         <div className="aprofX2__paneMeta">
-          <span>{items.length} items</span>
+          <span>{boardCountLabel(board)} items</span>
           {items.length > 0 ? (
             !removeMode ? (
               <button
@@ -2431,7 +2432,7 @@ function BoardFocusPane({
         </div>
       </div>
 
-      {!items.length ? (
+      {!items.length && boardIsEmpty(board) ? (
         <div className="aprofX2__hint">This board is empty.</div>
       ) : (
         <div className="aprofX2__boardGrid">

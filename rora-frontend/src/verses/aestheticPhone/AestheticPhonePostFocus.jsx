@@ -1,3 +1,4 @@
+import { boardItemCount, boardCountLabel, preserveBoardCount, adjustBoardItemCount } from "../boardCounts.js";
 import ImageSaveAction from '../../components/media/ImageSaveAction.jsx';
 import PostViewerImage from '../../components/media/PostViewerImage.jsx';
 import useDismissLayer from '../../platform/useDismissLayer.js';
@@ -1795,9 +1796,11 @@ function SaveSheet({ open, postId, verseType, verseId, subAccId, onClose, onSave
             next.delete(key);
             return next;
           });
+          setBoards((previous) => previous.map((row) => String(row.id) === key
+            ? { ...row, itemCount: adjustBoardItemCount(row, -1) } : row));
           onSaveDelta?.(-1);
         } else {
-          await axios.post(`/verses/boards/${boardId}/items`, {
+          const response = await axios.post(`/verses/boards/${boardId}/items`, {
             verseType,
             verseId,
             postId,
@@ -1807,7 +1810,12 @@ function SaveSheet({ open, postId, verseType, verseId, subAccId, onClose, onSave
             next.add(key);
             return next;
           });
-          onSaveDelta?.(1);
+          const summary = response.data?.board;
+          if (summary && String(summary.id) === key) {
+            setBoards((previous) => previous.map((row) => String(row.id) === key
+              ? { ...row, itemCount: boardItemCount(preserveBoardCount(summary, row)), countsUnavailable: summary.countsUnavailable === true } : row));
+          }
+          onSaveDelta?.(response.data?.added === false ? 0 : 1);
           toast.success(`Saved to ${board?.name || "board"}`);
         }
         onBoardMutation?.();
@@ -1866,7 +1874,7 @@ function SaveSheet({ open, postId, verseType, verseId, subAccId, onClose, onSave
                 board?.isPrivate === true ||
                 board?.is_private === true ||
                 String(board?.visibility || "").toLowerCase() === "private";
-              const itemCount = Number(board?.itemCount ?? board?.item_count ?? 0);
+              const itemCount = boardItemCount(board);
               return (
                 <li key={`av-pf-board-${id}`} className="av-phone-postFocus__boardRow">
                   <button
@@ -1884,7 +1892,7 @@ function SaveSheet({ open, postId, verseType, verseId, subAccId, onClose, onSave
                       {isPrivate ? <Lock size={12} aria-hidden="true" /> : null}
                       <b>{board?.name || "Untitled board"}</b>
                       <em>
-                        {itemCount} item{itemCount === 1 ? "" : "s"}
+                        {boardCountLabel(board)} item{itemCount === 1 ? "" : "s"}
                       </em>
                     </span>
                     <span className="av-phone-postFocus__boardSavedTag">

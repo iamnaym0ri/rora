@@ -13,12 +13,12 @@
     "Verse-card comment/share totals still require an engagement read; canonical Main PostCounts are a different ID domain. Publish the minimal existing P3 total semantics if immediate ACK counts are added."
   ],
   "clientBehavior": "Existing like ACK boolean/numeric count applied; null/invalid retains known; quiet activity read and status-first uncertain toggle preserved. No new mutation or invented contract.",
-  "blocking": "Does not block independent client-work; blocks claiming W04 all surfaces complete.",
+  "blocking": "No outstanding server contract question for this request. W04 combined activation and final installed/live proof remain open.",
   "response": {
-    "source": "28ab80dba2165baaa575c8943b4333fc96c62f19",
-    "contract": "walkthrough-2026-11-04.12",
-    "status": "first gap answered on source; other total semantics and live proof carry",
-    "answered": "Existing Verse-like POSTs preserve the committed liked result and return likeCount:null/countsUnavailable:true if the count read fails; real zero is valid. Existing Android consumer already compatible,26 focused tests pass unchanged.",
-    "proof": "hash-verified source fixture only; no server merge/deployment"
+    "source": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+    "contract": "walkthrough-2026-11-04.17",
+    "status": "Both request gaps answered in the cumulative contract; final incorporation and installed proof pending.",
+    "answered": "Verse likes retain committed liked with nullable count; Verse-card comment/share totals use the existing quiet engagement GET with 503 on unavailable. No new mutation ACK fields required. Board totals are independently nullable and now consumed by PS458. Whole-Verse metrics retain the published scope/available semantics.",
+    "proof": "Hash-verified contract fixture only. Final board count tests:50/50; no server merge/deployment."
   }
 }

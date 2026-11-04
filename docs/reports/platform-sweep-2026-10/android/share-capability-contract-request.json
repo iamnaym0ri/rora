@@ -1,14 +1,14 @@
 {
   "owner": "server",
-  "clientBase": "ac2383af290fbfb7759c2a7248b657ed0276defc",
+  "clientBase": "953f94a6433ec298deda5e5ed8382003bf678462",
   "clientSource": "containing commit; exact handoff source",
   "requirement": "W24 and W26 / walkthrough-2026-11-04.17",
-  "serverSource": "b1e666f7fcfdb1060759fce477ba9f60eb097a8f",
-  "status": "canShare folded upstream b1e666f7 (not incorporated); canCreateRooms remains required before final ordinary build.",
+  "serverSource": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+  "status": "BOTH_FIXTURE_GAPS_ADDRESSED_UPSTREAM; independent review and final incorporation pending.",
   "files": {
     "backend-logic/tests/commandPanelFreeze/contexts.mjs": {
       "localBaseSha256": "2bfae0f9395621903edd82cd2258f061f12dda6d324c78c89c097d272bec1bf2",
-      "serverSourceSha256": "62b1823df6c5f5efe73b23e6c6a7ce80ea55920bab288e01e0bebeae68e81af2"
+      "serverSourceSha256": "b68daa69aa1d76e2f0e04194601b65b4f32969670cc34993e6635b019fa83799"
     },
     "backend-logic/tests/commandPanelOperationsContract.mjs": {
       "localBaseSha256": "b51cc078d2545c08d5e4fe71e38ce05feff0b11d7909ca5966746c18018d57c7",
@@ -17,10 +17,7 @@
   },
   "observedFailure": "W26 fails earlier in the same operations supply check: channel_hub rooms references missing owner:create-room because the fixture omits canCreateRooms. W24 missing canShare remains behind that first assertion.",
   "requestedChange": [
-    "Also model explicit canCreateRooms:true for an authorized non-Aesthetic owner in the same command contexts; deny/missing/false must omit owner:create-room. Predefined Aesthetic remains false; the existing owner gate remains mandatory. Keep the supply assertions.",
-    "Model the explicit server-issued share permission in commandPanelFreeze contexts. Supply coverage must include a public/allowed read with recipeState.capabilities.canShare=true; private/denied and missing/unknown reads must lack both reader:share-archive and showcase:share-wall.",
-    "Keep the declared command supply assertion, ownership checks and all existing matrix cases; add negative controls for false/missing permissions. Refresh only exact approved W24 visibility differences in frozen command inventory if needed.",
-    "Carry the two already-folded W22 GET inventory additions at final incorporation. Do not weaken guards or change backend authority. No intermediate legal-binding fold."
+    "No additional capability fixture change requested. Include the exact canShare + canCreateRooms context fold from83dcb9dc in the final folded server-source. Preserve the operations/supply assertions and two approved GET inventory entries."
   ],
-  "evidence": "evidence/release225-room-composer/ordinary-build.txt; W26 client capability tests carry. Final build first stops at missing canCreateRooms; W24 fixture fold confirmed by server #1979 and exact fetched b1e666f7."
+  "evidence": "evidence/release225-final-fold/command-supply-probe.mjs: unchanged operations18/18,120share+69room boundaries pass with the exact upstream context and current client. Local-context negative control fails at canCreateRooms. This is an isolated fixture proof, not an ordinary build or review."
 }

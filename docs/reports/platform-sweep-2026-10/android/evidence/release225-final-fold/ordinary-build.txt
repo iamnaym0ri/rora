@@ -1,0 +1,26 @@
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Sheet elimination census — 13 registered, 8 removed, 0 still to move (none), 10 retained for the Verse runtime
+npm notice run rora-frontend@0.0.0 prebuild
+npm notice run npm --prefix ../backend-logic run test:command-panel-phase2
+npm notice run backend-logic@1.0.0 test:command-panel-phase2
+npm notice run node tests/commandPanelOperationsIsolation.mjs && node tests/commandPanelOperationsContract.mjs && node tests/commandPanelFreeze.contract.mjs
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: channel_hub: Operational control "rooms" references missing command "owner:create-room".; Operational control "rooms" declares a surface for missing command "owner:create-room".
+
+false !== true
+
+    at file:///C:/rw/main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:96:12
+    at check (file:///C:/rw/main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:34:3)
+    at file:///C:/rw/main-b4/backend-logic/tests/commandPanelOperationsContract.mjs:92:1 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.21.0

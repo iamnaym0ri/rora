@@ -1,0 +1,11 @@
+{
+  "action": "android-build",
+  "checkGo": "allowed; android-mw1ubwv5-5ua7w",
+  "command": "npm run build",
+  "exitCode": 1,
+  "ordinary": true,
+  "overrides": false,
+  "artifactProduced": false,
+  "firstFailure": "command supply: local server context lacks canCreateRooms; exact upstream context passes isolated proof",
+  "laterGuards": "freeze, legal and Vite not reached"
+}
