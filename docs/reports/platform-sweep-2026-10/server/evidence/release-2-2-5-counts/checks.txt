@@ -1,0 +1,26 @@
+PLATFORM-SWEEP r3 / server-mw1fdk8l-qsvoe
+Base/input 9ef449034be442c59e41f331b8d4dda379b8ef77
+PASS input docs/reports/platform-sweep-2026-10/server/release-2-2-5-gif-wording.md sha256=ce2617f8b837d95d716f5b3739134fbb2d713b224494ee1b757a5f1bdab08ab7
+PASS input docs/reports/platform-sweep-2026-10/server/context.md sha256=73ee51f278cf358e49cf3ba175438b22b030f7c00c7541ff1b1e1c600c084533
+PASS input docs/reports/platform-sweep-2026-10/server/findings.json sha256=166b8cee28ef2e8ce07951e13ea69461a5d18609d75538cec795d35f39f02229
+PASS input docs/reports/platform-sweep-2026-10/server/contracts/provider-gif-copy-request.json sha256=6a58470c5ebef8722061b6f4feb25f4e8eab475c3ef8719a8bdcbe949c3dbcfd
+PASS input docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json sha256=ddb2bb6ecfb21b1bc663db60000f9c630608e21d05f9cdb1602a2517c777a25c
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-gif-wording/checks.txt sha256=15df1b3eb79db6255a5caadec15f50e26bd9a3b335016a7b0476eea333deab42
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-gif-wording/readers.txt sha256=644e92b761e70b88adf0fbcc329dee67794ff3cbc6c460da4c74956963438a2b
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-gif-wording/vitest.txt sha256=6e9f0bfad2ad097181c6d57e87765ebf516590463a399471fb0c2f701c847392
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-gif-wording/reader-regressions.txt sha256=6378d45f3f734299d52274e56c6d0ffa7e482f62504e9af71604debed435100a
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-gif-wording/contracts.txt sha256=7372c3ddaf683ea70109a15f614208e2599173e0d2c28e40f506622698452e74
+PASS 10/10 input hashes; exact fetch/push dry-run succeeded at start; tracked tree clean at dispatch;1903 delivered
+PASS 3/3 deployment guards=false
+PASS 357/357 bindings; exactly two own hashes refreshed; activationAllowed=false
+PASS source route auth/rate/order; HTTP handler tested with isolated edges, no live HTTP claim
+RELEASE GRANT INPUT backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_36_post_counts.sql sha256=25bbd14436e6cba59186ebbeba20d25c5051fbfcd9892334e3fe8bdc0f93d95c
+RELEASE GRANT INPUT backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_36_post_counts.rollback.sql sha256=001c3298832ab2bbb055f7dfa68e7b0df3b38bcc495026af3e696f2ec4b93437
+PASS syntax on all four touched product JS files
+PASS 38/38 Vitest (3 files),16/16 disposable PG17,12/12 contract probes(44 examples); sanitized runner/no .env, no build/install
+Live READ ONLY rora_audit_ro catalog:4 functions+4 dependencies,71 columns,21 indexes,21 constraints; helper absent. No production writes/deploy/env/email/social.
+CARRIED legal readiness guard NOT READY: release_prerequisites_unresolved,terms_selection_mismatch,privacy_selection_mismatch,release_evidence_incomplete. Non-binding release fields and catalog unchanged vs base; 357 binding hashes pass. No activation attempted.
+PASS changed JSON and owned paths only; 25 files
+Secret scan passed: 25 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.
+PASS final scan25 files; previous finding objects byte-semantics unchanged; only076 appended.
+PASS final staged whitespace and owned-path review;25 files.

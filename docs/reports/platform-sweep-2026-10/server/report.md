@@ -647,3 +647,20 @@ No new backend/worker/migration, build or production action. No installed/live
 claim. Next W-04, then package order; not comments/mixed isolation.
 Report: release-2-2-5-gif-wording.md. Resume: context.md. MAIN UI TOUCHED:none;
 SWEEP-SOCIAL delta0;skills:none. Client copy adoption/review/release proof pending.
+
+
+## 2.2.5 W-04 counts checkpoint — server-fix-continue
+
+PS-FUNC-API-076/W-04 OPEN/partial. GET /rora/main/content/counts now accepts
+1–50 canonical unique IDs with authentication/rate limiting/no-store. Existing
+Main/Verse authority before/after the aggregate; unreadable references uniformly
+null; read failure503, never fabricated zero. Migration36 counts current like
+and top-level comment rows with privacy/moderation/lifecycle exclusions. Shares
+remain the persisted total (external shares have no per-event rows), clarified
+in walkthrough-2026-11-04.3. Actor mutation-response additions remain next.
+38 focused Vitest checks,16 disposable PG17 checks and12 contract probes pass.
+READ ONLY catalog capture under rora_audit_ro; new helper absent live. Migration
+applied only disposable, runtime service_role proven, data-retaining ACL rollback
+and reapply proven. Two own legal bindings refreshed; activation staysfalse.
+Full report release-2-2-5-counts.md and evidence/release-2-2-5-counts/. No Main UI,
+phone/social, production write, deploy, env change or email. Source/fixture only.

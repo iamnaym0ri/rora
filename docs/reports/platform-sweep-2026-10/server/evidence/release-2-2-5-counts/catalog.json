@@ -1,0 +1,758 @@
+{
+  "queries": {
+    "functions": "SELECT p.oid::regprocedure::text signature,pg_get_functiondef(p.oid) definition,p.prosecdef definer,p.proconfig config,p.proacl::text acl FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('allowed_contact_content_v1','lifecycle_hidden_subjects','account_is_hidden','account_content_hidden_v1','users_blocked_v1','post_counts_for_reader_v1') ORDER BY 1",
+    "columns": "SELECT c.relname table_name,a.attname column_name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname IN ('rora_posts','rora_post_likes','rora_comments','user_blocks','moderation_subject_state','rora_post_shares') AND a.attnum>0 AND NOT a.attisdropped ORDER BY 1,a.attnum",
+    "indexes": "SELECT tablename,indexname,indexdef FROM pg_indexes WHERE schemaname='public' AND tablename IN ('rora_post_likes','rora_comments','user_blocks','moderation_subject_state') ORDER BY 1,2",
+    "constraints": "SELECT c.relname table_name,k.conname name,pg_get_constraintdef(k.oid) definition FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname IN ('rora_comments','rora_post_likes','user_blocks','moderation_subject_state') ORDER BY 1,2",
+    "dependencies": "SELECT p.oid::regprocedure::text signature,pg_get_functiondef(p.oid) definition,p.prosecdef definer,p.proconfig config,p.proacl::text acl FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('contact_allowed_v1','contact_content_actor_v1','lifecycle_hidden_subjects_before_copyright_v1','lifecycle_hidden_existing_subjects') ORDER BY 1"
+  },
+  "startedAt": "2026-11-04T01:37:41.915Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "functions": {
+      "label": "functions",
+      "ok": true,
+      "rows": [
+        {
+          "signature": "account_content_hidden_v1(bigint)",
+          "definition": "CREATE OR REPLACE FUNCTION public.account_content_hidden_v1(p_user_id bigint)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n SELECT account_is_hidden(p_user_id) OR account_is_banned_v1(p_user_id);\n$function$\n",
+          "definer": true,
+          "config": [
+            "search_path=public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}"
+        },
+        {
+          "signature": "account_is_hidden(bigint)",
+          "definition": "CREATE OR REPLACE FUNCTION public.account_is_hidden(p_user_id bigint)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n SELECT EXISTS(SELECT 1 FROM rora WHERE id=p_user_id AND eligibility_review_required)\n OR EXISTS(SELECT 1 FROM account_deletion_requests WHERE cleanup_user_id=p_user_id AND status IN ('pending','purging'))\n OR EXISTS(SELECT 1 FROM account_erasure_ledger WHERE user_id=p_user_id)\n OR EXISTS(SELECT 1 FROM account_restore_restrictions WHERE user_id=p_user_id);\n$function$\n",
+          "definer": true,
+          "config": [
+            "search_path=public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}"
+        },
+        {
+          "signature": "allowed_contact_content_v1(bigint,text,text[])",
+          "definition": "CREATE OR REPLACE FUNCTION public.allowed_contact_content_v1(p_viewer bigint, p_kind text, p_ids text[])\n RETURNS SETOF text\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE i text; related text; allowed boolean;\nBEGIN\n IF cardinality(p_ids)>500 THEN RAISE EXCEPTION 'contact_batch_too_large'; END IF;\n FOREACH i IN ARRAY p_ids LOOP\n  allowed:=public.contact_allowed_v1(p_viewer,public.contact_content_actor_v1(p_kind,i));\n  IF allowed AND p_kind='main_dm_message' THEN\n   SELECT meta #>> '{forwardedFrom,messageId}' INTO related FROM public.main_messages WHERE id::text=i;\n   IF related IS NOT NULL THEN allowed:=public.contact_allowed_v1(p_viewer,public.contact_content_actor_v1('main_dm_message',related)); END IF;\n  END IF;\n  IF allowed THEN RETURN NEXT i; END IF;\n END LOOP;\nEND $function$\n",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}"
+        },
+        {
+          "signature": "lifecycle_hidden_subjects(text,text[])",
+          "definition": "CREATE OR REPLACE FUNCTION public.lifecycle_hidden_subjects(p_type text, p_ids text[])\n RETURNS TABLE(subject_id text)\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n SELECT subject_id FROM lifecycle_hidden_subjects_before_copyright_v1(p_type,p_ids)\n UNION\n SELECT c.source_id FROM copyright_use_restrictions c WHERE c.active AND c.object_scope='00000000-0000-0000-0000-000000000000'\n AND c.source_id=ANY(p_ids) AND c.source_table=CASE p_type WHEN 'post' THEN 'rora_posts'\n WHEN 'main_dm_message' THEN 'main_messages' WHEN 'verse_dm_message' THEN 'dm_messages'\n WHEN 'verse_chat_message' THEN 'verse_chat_messages' WHEN 'user_profile' THEN 'user_profiles'\n WHEN 'verse_profile' THEN 'verse_sub_accounts' WHEN 'resource' THEN 'verse_resources' END\n$function$\n",
+          "definer": true,
+          "config": [
+            "search_path=public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}"
+        }
+      ],
+      "rowCount": 4
+    },
+    "columns": {
+      "label": "columns",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "id",
+          "type": "uuid",
+          "not_null": true
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "subject_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "subject_id",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "origin_architecture",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "verse_type",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "owner_user_id",
+          "type": "bigint",
+          "not_null": false
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "owner_subaccount_id",
+          "type": "bigint",
+          "not_null": false
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "visibility_state",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "decision_state",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "reason_codes",
+          "type": "jsonb",
+          "not_null": false
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "confidence_scores",
+          "type": "jsonb",
+          "not_null": false
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "policy_version",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "actioned_by",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "updated_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "assigned_to",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "owner_notified_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "notification_type",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "column_name": "metadata",
+          "type": "jsonb",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_comments",
+          "column_name": "id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_comments",
+          "column_name": "post_id",
+          "type": "bigint",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_comments",
+          "column_name": "parent_comment_id",
+          "type": "bigint",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_comments",
+          "column_name": "user_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_comments",
+          "column_name": "text",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_comments",
+          "column_name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_comments",
+          "column_name": "verse_subaccount_id",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_comments",
+          "column_name": "edited_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_comments",
+          "column_name": "client_operation_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_comments",
+          "column_name": "client_request_hash",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_post_likes",
+          "column_name": "post_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_post_likes",
+          "column_name": "user_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_post_likes",
+          "column_name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_post_likes",
+          "column_name": "verse_subaccount_id",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_post_shares",
+          "column_name": "id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_post_shares",
+          "column_name": "post_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_post_shares",
+          "column_name": "user_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_post_shares",
+          "column_name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "user_id",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "verse_subaccount_id",
+          "type": "integer",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "post_type",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "text_content",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "media",
+          "type": "jsonb",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "hashtags",
+          "type": "text[]",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "mentions",
+          "type": "integer[]",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "post_location",
+          "type": "jsonb",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "visibility",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "metadata",
+          "type": "jsonb",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "created_at",
+          "type": "timestamp without time zone",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "updated_at",
+          "type": "timestamp without time zone",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "like_count",
+          "type": "bigint",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "comment_count",
+          "type": "bigint",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "share_count",
+          "type": "bigint",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "scope",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "verse_type",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "verse_id",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "view_count",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "save_count",
+          "type": "integer",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "content_family",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "layout_family",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "focus_mode",
+          "type": "text",
+          "not_null": true
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "composition_mode",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "video_duration_class",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "recipe_instance_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "client_operation_id",
+          "type": "uuid",
+          "not_null": false
+        },
+        {
+          "table_name": "rora_posts",
+          "column_name": "client_request_hash",
+          "type": "text",
+          "not_null": false
+        },
+        {
+          "table_name": "user_blocks",
+          "column_name": "id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "user_blocks",
+          "column_name": "user_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "user_blocks",
+          "column_name": "blocked_user_id",
+          "type": "bigint",
+          "not_null": true
+        },
+        {
+          "table_name": "user_blocks",
+          "column_name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true
+        },
+        {
+          "table_name": "user_blocks",
+          "column_name": "kind",
+          "type": "text",
+          "not_null": true
+        }
+      ],
+      "rowCount": 71
+    },
+    "indexes": {
+      "label": "indexes",
+      "ok": true,
+      "rows": [
+        {
+          "tablename": "moderation_subject_state",
+          "indexname": "idx_mod_subject_decision",
+          "indexdef": "CREATE INDEX idx_mod_subject_decision ON public.moderation_subject_state USING btree (decision_state) WHERE (decision_state <> 'clean'::text)"
+        },
+        {
+          "tablename": "moderation_subject_state",
+          "indexname": "idx_mod_subject_owner",
+          "indexdef": "CREATE INDEX idx_mod_subject_owner ON public.moderation_subject_state USING btree (owner_user_id)"
+        },
+        {
+          "tablename": "moderation_subject_state",
+          "indexname": "idx_mod_subject_state_assigned_to",
+          "indexdef": "CREATE INDEX idx_mod_subject_state_assigned_to ON public.moderation_subject_state USING btree (assigned_to) WHERE (assigned_to IS NOT NULL)"
+        },
+        {
+          "tablename": "moderation_subject_state",
+          "indexname": "idx_mod_subject_unique",
+          "indexdef": "CREATE UNIQUE INDEX idx_mod_subject_unique ON public.moderation_subject_state USING btree (subject_type, subject_id)"
+        },
+        {
+          "tablename": "moderation_subject_state",
+          "indexname": "idx_mod_subject_updated",
+          "indexdef": "CREATE INDEX idx_mod_subject_updated ON public.moderation_subject_state USING btree (updated_at DESC)"
+        },
+        {
+          "tablename": "moderation_subject_state",
+          "indexname": "idx_mod_subject_visibility",
+          "indexdef": "CREATE INDEX idx_mod_subject_visibility ON public.moderation_subject_state USING btree (visibility_state) WHERE (visibility_state <> 'visible'::text)"
+        },
+        {
+          "tablename": "moderation_subject_state",
+          "indexname": "moderation_subject_state_pkey",
+          "indexdef": "CREATE UNIQUE INDEX moderation_subject_state_pkey ON public.moderation_subject_state USING btree (id)"
+        },
+        {
+          "tablename": "rora_comments",
+          "indexname": "idx_comments_parent_id",
+          "indexdef": "CREATE INDEX idx_comments_parent_id ON public.rora_comments USING btree (parent_comment_id)"
+        },
+        {
+          "tablename": "rora_comments",
+          "indexname": "idx_comments_post_id_created",
+          "indexdef": "CREATE INDEX idx_comments_post_id_created ON public.rora_comments USING btree (post_id, created_at DESC)"
+        },
+        {
+          "tablename": "rora_comments",
+          "indexname": "idx_comments_subaccount",
+          "indexdef": "CREATE INDEX idx_comments_subaccount ON public.rora_comments USING btree (verse_subaccount_id) WHERE (verse_subaccount_id IS NOT NULL)"
+        },
+        {
+          "tablename": "rora_comments",
+          "indexname": "idx_rora_comments_post_created",
+          "indexdef": "CREATE INDEX idx_rora_comments_post_created ON public.rora_comments USING btree (post_id, created_at DESC)"
+        },
+        {
+          "tablename": "rora_comments",
+          "indexname": "rora_comments_pkey",
+          "indexdef": "CREATE UNIQUE INDEX rora_comments_pkey ON public.rora_comments USING btree (id)"
+        },
+        {
+          "tablename": "rora_post_likes",
+          "indexname": "idx_post_likes_user",
+          "indexdef": "CREATE INDEX idx_post_likes_user ON public.rora_post_likes USING btree (user_id)"
+        },
+        {
+          "tablename": "rora_post_likes",
+          "indexname": "idx_rora_post_likes_post_user",
+          "indexdef": "CREATE INDEX idx_rora_post_likes_post_user ON public.rora_post_likes USING btree (post_id, user_id)"
+        },
+        {
+          "tablename": "rora_post_likes",
+          "indexname": "rora_post_likes_pkey",
+          "indexdef": "CREATE UNIQUE INDEX rora_post_likes_pkey ON public.rora_post_likes USING btree (post_id, user_id)"
+        },
+        {
+          "tablename": "rora_post_likes",
+          "indexname": "uq_post_likes_subaccount",
+          "indexdef": "CREATE UNIQUE INDEX uq_post_likes_subaccount ON public.rora_post_likes USING btree (post_id, verse_subaccount_id) WHERE (verse_subaccount_id IS NOT NULL)"
+        },
+        {
+          "tablename": "rora_post_likes",
+          "indexname": "uq_rora_post_likes_post_user",
+          "indexdef": "CREATE UNIQUE INDEX uq_rora_post_likes_post_user ON public.rora_post_likes USING btree (post_id, user_id)"
+        },
+        {
+          "tablename": "user_blocks",
+          "indexname": "idx_user_blocks_blocked_user_id",
+          "indexdef": "CREATE INDEX idx_user_blocks_blocked_user_id ON public.user_blocks USING btree (blocked_user_id)"
+        },
+        {
+          "tablename": "user_blocks",
+          "indexname": "idx_user_blocks_user_id",
+          "indexdef": "CREATE INDEX idx_user_blocks_user_id ON public.user_blocks USING btree (user_id)"
+        },
+        {
+          "tablename": "user_blocks",
+          "indexname": "user_blocks_pkey",
+          "indexdef": "CREATE UNIQUE INDEX user_blocks_pkey ON public.user_blocks USING btree (id)"
+        },
+        {
+          "tablename": "user_blocks",
+          "indexname": "user_blocks_user_id_blocked_user_id_key",
+          "indexdef": "CREATE UNIQUE INDEX user_blocks_user_id_blocked_user_id_key ON public.user_blocks USING btree (user_id, blocked_user_id)"
+        }
+      ],
+      "rowCount": 21
+    },
+    "constraints": {
+      "label": "constraints",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "moderation_subject_state",
+          "name": "moderation_subject_state_actioned_by_fkey",
+          "definition": "FOREIGN KEY (actioned_by) REFERENCES privileged_accounts(id)"
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "name": "moderation_subject_state_assigned_to_fkey",
+          "definition": "FOREIGN KEY (assigned_to) REFERENCES privileged_accounts(id)"
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "name": "moderation_subject_state_decision_state_check",
+          "definition": "CHECK ((decision_state = ANY (ARRAY['clean'::text, 'flagged'::text, 'pending_review'::text, 'actioned'::text])))"
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "name": "moderation_subject_state_origin_architecture_check",
+          "definition": "CHECK ((origin_architecture = ANY (ARRAY['main'::text, 'verse'::text])))"
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "name": "moderation_subject_state_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "name": "moderation_subject_state_policy_version_fkey",
+          "definition": "FOREIGN KEY (policy_version) REFERENCES moderation_policy_versions(id)"
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "name": "moderation_subject_state_subject_type_check",
+          "definition": "CHECK ((subject_type = ANY (ARRAY['post'::text, 'comment'::text, 'seed_asset'::text, 'main_dm_message'::text, 'verse_dm_message'::text, 'verse_chat_message'::text, 'user_profile'::text, 'verse_profile'::text])))"
+        },
+        {
+          "table_name": "moderation_subject_state",
+          "name": "moderation_subject_state_visibility_state_check",
+          "definition": "CHECK ((visibility_state = ANY (ARRAY['visible'::text, 'soft_hidden'::text, 'quarantined'::text, 'removed'::text])))"
+        },
+        {
+          "table_name": "rora_comments",
+          "name": "rora_comments_parent_comment_id_fkey",
+          "definition": "FOREIGN KEY (parent_comment_id) REFERENCES rora_comments(id) ON DELETE CASCADE"
+        },
+        {
+          "table_name": "rora_comments",
+          "name": "rora_comments_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "rora_comments",
+          "name": "rora_comments_post_id_fkey",
+          "definition": "FOREIGN KEY (post_id) REFERENCES rora_posts(id) ON DELETE CASCADE"
+        },
+        {
+          "table_name": "rora_comments",
+          "name": "rora_comments_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+        },
+        {
+          "table_name": "rora_comments",
+          "name": "rora_comments_verse_subaccount_id_fkey",
+          "definition": "FOREIGN KEY (verse_subaccount_id) REFERENCES verse_sub_accounts(id)"
+        },
+        {
+          "table_name": "rora_post_likes",
+          "name": "rora_post_likes_pkey",
+          "definition": "PRIMARY KEY (post_id, user_id)"
+        },
+        {
+          "table_name": "rora_post_likes",
+          "name": "rora_post_likes_post_id_fkey",
+          "definition": "FOREIGN KEY (post_id) REFERENCES rora_posts(id) ON DELETE CASCADE"
+        },
+        {
+          "table_name": "rora_post_likes",
+          "name": "rora_post_likes_user_id_fkey",
+          "definition": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+        },
+        {
+          "table_name": "rora_post_likes",
+          "name": "rora_post_likes_verse_subaccount_id_fkey",
+          "definition": "FOREIGN KEY (verse_subaccount_id) REFERENCES verse_sub_accounts(id)"
+        },
+        {
+          "table_name": "rora_post_likes",
+          "name": "uq_rora_post_likes_post_user",
+          "definition": "UNIQUE (post_id, user_id)"
+        },
+        {
+          "table_name": "user_blocks",
+          "name": "user_blocks_kind_check",
+          "definition": "CHECK ((kind = ANY (ARRAY['block'::text, 'restrict'::text])))"
+        },
+        {
+          "table_name": "user_blocks",
+          "name": "user_blocks_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "user_blocks",
+          "name": "user_blocks_user_id_blocked_user_id_key",
+          "definition": "UNIQUE (user_id, blocked_user_id)"
+        }
+      ],
+      "rowCount": 21
+    },
+    "dependencies": {
+      "label": "dependencies",
+      "ok": true,
+      "rows": [
+        {
+          "signature": "contact_allowed_v1(bigint,bigint)",
+          "definition": "CREATE OR REPLACE FUNCTION public.contact_allowed_v1(a bigint, b bigint)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\n SELECT a IS NOT NULL AND b IS NOT NULL AND NOT EXISTS(SELECT 1 FROM public.user_blocks\n WHERE kind='block' AND ((user_id=a AND blocked_user_id=b) OR (user_id=b AND blocked_user_id=a)))\n$function$\n",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres}"
+        },
+        {
+          "signature": "contact_content_actor_v1(text,text)",
+          "definition": "CREATE OR REPLACE FUNCTION public.contact_content_actor_v1(k text, i text)\n RETURNS bigint\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE actor bigint;\nBEGIN\n CASE k\n WHEN 'post' THEN SELECT user_id INTO actor FROM public.rora_posts WHERE id::text=i;\n WHEN 'comment' THEN SELECT user_id INTO actor FROM public.rora_comments WHERE id::text=i;\n WHEN 'main_dm_message' THEN SELECT sender_id INTO actor FROM public.main_messages WHERE id::text=i;\n WHEN 'verse_dm_message' THEN SELECT s.user_id INTO actor FROM public.dm_messages m JOIN public.verse_sub_accounts s ON s.id=m.sender_subaccount_id WHERE m.id::text=i;\n WHEN 'verse_chat_message' THEN SELECT s.user_id INTO actor FROM public.verse_chat_messages m JOIN public.verse_sub_accounts s ON s.id=m.sender_subaccount_id WHERE m.id::text=i;\n ELSE RAISE EXCEPTION 'unsupported_contact_content'; END CASE;\n RETURN actor;\nEND $function$\n",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres}"
+        },
+        {
+          "signature": "lifecycle_hidden_existing_subjects(text,text[])",
+          "definition": "CREATE OR REPLACE FUNCTION public.lifecycle_hidden_existing_subjects(p_type text, p_ids text[])\n RETURNS TABLE(subject_id text)\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nBEGIN\n IF p_type='post' THEN\n  RETURN QUERY SELECT p.id::text FROM rora_posts p LEFT JOIN verses v ON v.verse_id::text=p.verse_id::text\n   WHERE p.id::text=ANY(p_ids) AND (account_content_hidden_v1(p.user_id) OR v.status IN ('archived','discarded','deleted','removed'));\n ELSIF p_type='comment' THEN\n  RETURN QUERY SELECT c.id::text FROM rora_comments c LEFT JOIN rora_posts p ON p.id=c.post_id LEFT JOIN verses v ON v.verse_id::text=p.verse_id::text\n   WHERE c.id::text=ANY(p_ids) AND (account_content_hidden_v1(c.user_id) OR account_content_hidden_v1(p.user_id) OR v.status IN ('archived','discarded','deleted','removed'));\n ELSIF p_type='main_dm_message' THEN\n  RETURN QUERY SELECT m.id::text FROM main_messages m WHERE m.id::text=ANY(p_ids) AND account_content_hidden_v1(m.sender_id);\n ELSIF p_type='verse_dm_message' THEN\n  RETURN QUERY SELECT m.id::text FROM dm_messages m JOIN verse_sub_accounts s ON s.id=m.sender_subaccount_id\n   WHERE m.id::text=ANY(p_ids) AND account_content_hidden_v1(s.user_id);\n ELSIF p_type='verse_chat_message' THEN\n  RETURN QUERY SELECT m.id::text FROM verse_chat_messages m JOIN verse_sub_accounts s ON s.id=m.sender_subaccount_id LEFT JOIN verses v ON v.verse_id=s.verse_id\n   WHERE m.id::text=ANY(p_ids) AND (account_content_hidden_v1(s.user_id) OR v.status IN ('archived','discarded','deleted','removed'));\n ELSIF p_type='user_profile' THEN\n  RETURN QUERY SELECT u.id::text FROM rora u WHERE u.id::text=ANY(p_ids) AND account_content_hidden_v1(u.id);\n ELSIF p_type='verse_profile' THEN\n  RETURN QUERY SELECT s.id::text FROM verse_sub_accounts s WHERE s.id::text=ANY(p_ids) AND account_content_hidden_v1(s.user_id);\n ELSIF p_type='resource' THEN\n  RETURN QUERY SELECT r.id::text FROM verse_resources r JOIN verses v ON v.verse_id=r.verse_id\n   WHERE r.id::text=ANY(p_ids) AND (account_content_hidden_v1(r.created_by_user_id) OR v.status IN ('archived','discarded','deleted','removed'));\n ELSIF p_type='seed_asset' THEN\n  RETURN; -- Independent licensed assets have a separate permission/AI gate.\n ELSE RAISE EXCEPTION 'unknown_lifecycle_subject';\n END IF;\nEND;\n$function$\n",
+          "definer": true,
+          "config": [
+            "search_path=public"
+          ],
+          "acl": "{postgres=X/postgres}"
+        },
+        {
+          "signature": "lifecycle_hidden_subjects_before_copyright_v1(text,text[])",
+          "definition": "CREATE OR REPLACE FUNCTION public.lifecycle_hidden_subjects_before_copyright_v1(p_type text, p_ids text[])\n RETURNS TABLE(subject_id text)\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE target_table text; existing_ids text[];\nBEGIN\n IF p_type='seed_asset' THEN RETURN; END IF;\n target_table:=CASE p_type WHEN 'post' THEN 'rora_posts' WHEN 'comment' THEN 'rora_comments'\n WHEN 'main_dm_message' THEN 'main_messages' WHEN 'verse_dm_message' THEN 'dm_messages'\n WHEN 'verse_chat_message' THEN 'verse_chat_messages' WHEN 'user_profile' THEN 'rora'\n WHEN 'verse_profile' THEN 'verse_sub_accounts' WHEN 'resource' THEN 'verse_resources' END;\n IF target_table IS NULL THEN RAISE EXCEPTION 'unknown_lifecycle_subject'; END IF;\n EXECUTE format('SELECT coalesce(array_agg(id::text),ARRAY[]::text[]) FROM public.%I WHERE id::text=ANY($1)',target_table)\n INTO existing_ids USING p_ids;\n RETURN QUERY SELECT unnest(p_ids) EXCEPT SELECT unnest(existing_ids);\n RETURN QUERY SELECT h.subject_id FROM lifecycle_hidden_existing_subjects(p_type,p_ids) h;\nEND;\n$function$\n",
+          "definer": true,
+          "config": [
+            "search_path=public"
+          ],
+          "acl": "{postgres=X/postgres,service_role=X/postgres}"
+        }
+      ],
+      "rowCount": 4
+    }
+  }
+}

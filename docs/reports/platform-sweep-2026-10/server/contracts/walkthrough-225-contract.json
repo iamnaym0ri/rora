@@ -1,6 +1,6 @@
 {
   "contract": "walkthrough-225",
-  "version": "walkthrough-2026-11-04.2",
+  "version": "walkthrough-2026-11-04.3",
   "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
   "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
   "report": "../release-2-2-5-contracts.md",
@@ -118,7 +118,14 @@
     "unreadable": "null, no reason or existence distinction",
     "readFailure": "503; never fabricated zero",
     "quietRefreshSeconds": 30,
-    "pollOnlyWhileVisible": true
+    "pollOnlyWhileVisible": true,
+    "semantics": {
+      "likeCount": "Current like rows, excluding actors blocked in either direction or hidden by account lifecycle.",
+      "commentCount": "Current top-level comment rows only, excluding held, removed, pending-review, blocked or lifecycle-hidden comments; replies do not increment the existing post counter.",
+      "shareCount": "Current persisted post share total, including external shares with no individual event row. Not an enumeration of visible sharing actors.",
+      "heldAuthor": "This counts route follows Main reference visibility; counts:null also for author-held posts, without changing own-post rendering or exposing a review reason.",
+      "implementation": "Batch route source/disposable-proven; mutation additions still pending. New route unavailable on old release."
+    }
   },
   "publicShare": {
     "ids": [

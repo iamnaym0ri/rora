@@ -101,9 +101,12 @@ Private/protected media retains the approved byte path and reader authority.
 Like and comment create/edit/delete responses retain their existing envelope
 and add `counts: {postId,likeCount,commentCount,shareCount,measuredAt}`. `postId`
 is the canonical post ID as a decimal string, counts are nonnegative integers,
-`measuredAt` is server ISO time. Counts include only interactions visible to
-that reader, excluding held/removed comments. Existing `likeCount` fields must
-agree. A committed action whose follow-up count read fails remains committed:
+`measuredAt` is server ISO time. Likes and top-level comments count current rows visible to that reader,
+excluding blocked or lifecycle-hidden actors and held/removed/pending-review
+comments. Replies do not increase the existing top-level comment count.
+`shareCount` reads the current persisted total, including external shares that
+have no individual event row; it is not a list of visible sharing actors.
+Existing `likeCount` fields must agree. A committed action whose follow-up count read fails remains committed:
 return `counts:null, countsUnavailable:true`; never turn it into a retryable
 mutation failure. A reliable-operation replay reads current counts rather than
 repeating stale counts from the original receipt.
@@ -117,6 +120,11 @@ route before `/:postId`. While visible, clients can coalesce existing realtime
 invalidation into this read, plus a quiet 30-second refresh and focus refresh;
 cancel background polling and discard out-of-order responses. This guarantees
 fresh actor responses and bounded refresh for others, not zero network latency.
+
+Counts clarification `walkthrough-2026-11-04.3`: the batch route is implemented
+in source with migration36; actor-response additions still await wiring.
+Counts use Main reference visibility, so an author-held post also has null
+counts, with no review reason; own-post rendering is unchanged.
 
 ## W-05 / W-06 — crawler and platform links
 

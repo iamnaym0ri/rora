@@ -118,6 +118,7 @@ import { deleteContentBatchSchema } from "./schemas/deleteContentBatchSchema.js"
 import { shareContentSchema } from "./schemas/shareContentSchema.js";
 import { externalShareSchema } from "./schemas/externalShareSchema.js";
 import { profileVerseCommentSchema } from "./schemas/profileVerseCommentSchema.js";
+import { postCounts } from "./services/postCountsService.js";
 import { profileVerseCommentEditSchema } from "./schemas/profileVerseCommentMutationSchema.js";
 import { profileVersePublicationSchema } from "./schemas/profileVersePublicationSchema.js";
 import { verseJoinRequestSchema } from "./schemas/verseJoinRequestSchema.js";
@@ -1378,6 +1379,7 @@ router.post("/content/uploads/:operationId/:slot", requireAuth, rateLimit("creat
 router.post("/content/uploads/:operationId/:slot/status", requireAuth, rateLimit("create-upload-read", 60, 120), mainPostStage.status);
 router.post("/content/create", requireAuth, rateLimit("create", 60, 10), upload.array("media"), validate(createContentSchema), mainContent.createContent);
 router.get("/content/list", requireAuth, mainContent.listContent);
+router.get("/content/counts", requireAuth, rateLimit("post-counts", 60, 120), postCounts.get);
 router.post("/content/delete-batch", requireAuth, rateLimit("delete-batch", 60, 5), validate(deleteContentBatchSchema), mainContent.deleteContentBatch);
 router.delete("/content/:postId", requireAuth, rateLimit("delete", 60, 20), mainContent.deleteContent);
 router.get("/content/:postId", requireAuth, mainContent.getContent);

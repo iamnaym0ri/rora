@@ -234,6 +234,24 @@ describe('mainPostAccess composition', () => {
     expect(keys(anonymous)).toEqual([1, 3, 7]);
   });
 
+  test('counts projection keeps every Main/Verse authority field and excludes bodies/media', async () => {
+    const tables = base();
+    tables.rora_posts.push(post({ id: 9, metadata: { reader: { kind: 'work', archivedAt: '2026-10-01' } } }));
+    tables.rora_posts.push(post({ id: 10, visibility: 'private' }));
+    tables.rora_posts.forEach(row => { row.text = 'fixture body'; row.media_url = 'fixture media'; });
+    const ids = tables.rora_posts.map(row => row.id);
+    const moderate = async rows => rows.map(row => row.id === 3 ? { ...row, _moderation: { moderationState: 'soft_hidden' } } : row);
+    for (const viewer of [2, 5, 6, null]) {
+      const full = await access.visiblePostReferences(ids, viewer, { database: fakeDatabase(tables, { project:true, hidden:[9] }), moderate });
+      const small = await access.visiblePostReferences(ids, viewer, { database: fakeDatabase(tables, { project:true, hidden:[9] }), moderate, accessOnly:true });
+      expect(keys(small)).toEqual(keys(full));
+      for (const row of small.values()) { expect(row).not.toHaveProperty('text'); expect(row).not.toHaveProperty('media_url'); }
+      expect(small.has('9')).toBe(false);
+      expect(small.has('3')).toBe(false);
+      expect(small.has('10')).toBe(viewer === 2);
+    }
+  });
+
   test('reads are batched per page, and eligibility passed by the caller skips the age read', async () => {
     const database = fakeDatabase(base());
     await access.visiblePostReferences([1, 2, 3, 4, 5, 6, 7, 8], 5, { database, moderate: async (rows) => rows,
