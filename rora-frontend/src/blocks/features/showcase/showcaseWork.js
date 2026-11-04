@@ -180,6 +180,8 @@ export function normalizeWork(post) {
     coverUrl: mediaUrls[0] || "",
     mediaUrls,
     caption,
+    capabilities: { canShare: post.capabilities?.canShare === true },
+    share: post.share || null,
     visibility: String(post.visibility || "public"),
     author: pickAuthor(post),
     rawPost: post,

@@ -1,0 +1,7 @@
+{
+  "source": "1411632c32059fc8865cc54895d19303249fed7a",
+  "fetched": true,
+  "sha256": "d9f6ba9c4c01ecb92c7e2489931a96f4d24e1d8a34d642f5fd9119b923e4d0e0",
+  "contract": "walkthrough-2026-11-04.17",
+  "status": "fixture only; iMac #1969 accepts source facets but hosted CI missing; not merged"
+}

@@ -1,3 +1,6 @@
+import { recipeWorkShareTarget } from "../recipeShare.js";
+import useRecipeShareGuard from "../useRecipeShareGuard.js";
+import { trustedShareUrl } from "../../../platform/sharePolicy.js";
 import useResourceImageViewer from "../../../components/media/useResourceImageViewer.js";
 import useBackgroundRefresh from '../../../components/discussion/useBackgroundRefresh.js';
 import { visibleVerseEngagement } from '../../../main/engagement/visibleVerseEngagement.js';
@@ -102,6 +105,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     };
   }
   const generation = generationRef.current.value;
+  const captureShare = useRecipeShareGuard(`reader:${accountId}:${verseId}`);
   const resourceClient = useMemo(() => createVerseResourcesClient(axios), []);
   const [runtime, setRuntime] = useState(null);
   const [workListRequest, setWorkListRequest] = useState(0);
@@ -258,7 +262,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     canEditFavourites: runtime?.capabilities?.canEditFavourites === true,
     canEditOwnProfile: runtime?.capabilities?.canEditOwnProfile === true,
     canManageReferences: resourceCapabilities.canManageReferences === true,
-    canShare: runtime?.capabilities?.canShare !== false,
+    canShare: runtime?.capabilities?.canShare === true,
   }), [runtime, resourceCapabilities]);
 
   const applyUrl = useCallback((next, { replace = false } = {}) => {
@@ -586,6 +590,21 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     setActiveWork((current) => current?.id === work.id ? work : current);
   }, []);
 
+  const refreshShareProjection = useCallback((work) => {
+    if (!work?.id) return;
+    const live = captureShare();
+    if (!live()) return;
+    void fetchWork(work.id).then(current => {
+      if (!live() || current?.id !== work.id || current.updatedAt !== work.updatedAt) return;
+      const apply = item => item?.id === work.id && item.updatedAt === work.updatedAt
+        ? { ...item, capabilities: current.capabilities, share: current.share } : item;
+      setWorks(items => items.map(apply));
+      setArchivedWorks(items => items.map(apply));
+      setSavedWorks(items => items.map(apply));
+      setActiveWork(apply);
+    }).catch(() => { /* Accepted content stays visible; sharing remains unavailable. */ });
+  }, [captureShare, fetchWork]);
+
   const saveDraft = useCallback(async () => {
     if (!compose || !draft || pending.save || inFlight.current.has("save") || inFlight.current.has("file-change")) return;
     if (!online) { setDraftError("You are offline. Your draft is still here."); return; }
@@ -706,6 +725,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
         setActiveWork(saved);
         applyUrl({ section: "archive", topic: nav.topic, workId: saved.id }, { replace: true });
       }
+      if (compose.mode === "edit" && saved) refreshShareProjection(saved);
       raiseNotice(compose.mode === "edit" ? "Changes saved." : accepted?.outcome === "recovered" ? "Publication confirmed." : "Work published.", "success");
     } catch (err) {
       const fileFailure = readerFileFailure(err);
@@ -735,7 +755,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       inFlight.current.delete("save");
       if (mounted.current) setPending((value) => ({ ...value, save: false }));
     }
-  }, [applyUrl, compose, draft, draftBaseline, draftCache, fetchWork, nav.topic, online, pending.save, raiseNotice, replaceWork, fileGuard, fileStages, setDraft, verseId, verseType, completeToContent]);
+  }, [applyUrl, compose, draft, draftBaseline, draftCache, fetchWork, nav.topic, online, pending.save, raiseNotice, replaceWork, fileGuard, fileStages, setDraft, verseId, verseType, completeToContent, refreshShareProjection]);
 
   const mutateWork = useCallback(async (work, operation, extra = {}) => {
     if (!work || !capabilities.canManageWorks) return;
@@ -763,9 +783,11 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       } else if (operation === "restore") {
         setArchivedWorks((current) => current.filter((item) => item.id !== work.id));
         setWorks((current) => mergeReaderPages([saved], current));
+        refreshShareProjection(saved);
         raiseNotice("Work restored to the published archive.", "success");
       } else {
         replaceWork(saved);
+        refreshShareProjection(saved);
         if (operation === "feature") {
           raiseNotice(saved.featured ? "Work featured." : "Work unfeatured.", "success");
         }
@@ -779,7 +801,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       inFlight.current.delete(pendingKey);
       if (mounted.current) setPending((value) => ({ ...value, [pendingKey]: false }));
     }
-  }, [activeWork?.id, capabilities.canManageWorks, closeWork, load, online, pending, raiseNotice, replaceWork, verseId]);
+  }, [activeWork?.id, capabilities.canManageWorks, closeWork, load, online, pending, raiseNotice, replaceWork, verseId, refreshShareProjection]);
 
   const featureWork = useCallback((work) => mutateWork(work, "feature", { featured: !work.featured }), [mutateWork]);
   const requestArchive = useCallback((work) => setConfirmAction({
@@ -945,39 +967,43 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
 
   const shareArchive = useCallback(async () => {
     if (typeof window === "undefined") return false;
-    const url = runtime?.share?.archiveUrl;
+    const live = captureShare();
+    if (!live()) return false;
+    const url = capabilities.canShare === true ? trustedShareUrl(runtime?.share?.archiveUrl) : null;
     if (!url) { raiseNotice("The archive link is unavailable. Try again after the archive updates."); return false; }
     try {
       if (typeof navigator.share === "function") {
         await navigator.share({ title: runtime?.identity?.title || "Reader archive", url });
+        if (!live()) return false;
         showToast("Archive shared");
       } else {
         await navigator.clipboard.writeText(url);
+        if (!live()) return false;
         showToast("Archive link copied");
       }
       if (capabilities.canManageWorks) {
         try {
           await axios.post(`/verses/${encodeURIComponent(verseId)}/setupTasks/share-reader/done`, {});
           const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/runtime`);
-          if (mounted.current) setRuntime(response.data?.runtime || response.data);
-        } catch { raiseNotice("The link was shared, but setup progress could not be confirmed.", "review"); }
+          if (live()) setRuntime(response.data?.runtime || response.data);
+        } catch { if (live()) raiseNotice("The link was shared, but setup progress could not be confirmed.", "review"); }
       }
       return true;
     } catch (err) {
-      if (err?.name === "AbortError") return false;
+      if (!live() || err?.name === "AbortError") return false;
       raiseNotice("The archive link could not be shared. Try again.");
       return false;
     }
-  }, [capabilities.canManageWorks, raiseNotice, runtime?.identity?.title, runtime?.share?.archiveUrl, showToast, verseId]);
+  }, [captureShare, capabilities.canShare, capabilities.canManageWorks, raiseNotice, runtime?.identity?.title, runtime?.share?.archiveUrl, showToast, verseId]);
 
   const shareWork = useCallback((work) => {
-    if (String(work?.visibility || "") !== "public") {
-      raiseNotice("Only public works can be shared."); return;
-    }
+    if (!captureShare()()) return;
+    const target = recipeWorkShareTarget(work);
+    if (!target) { raiseNotice("This work cannot be shared right now."); return; }
     emitIntent?.({ type: "SHARE_POST", from: "ReaderRuntimeModel", payload: {
-      postId: work.id, post: work.rawPost, verseType, recipeKey: "reader", title: work.title, text: work.excerpt,
+      postId: target.id, canonicalUrl: target.url, post: work.rawPost, verseType, recipeKey: "reader", title: work.title, text: work.excerpt,
     } });
-  }, [emitIntent, raiseNotice, verseType]);
+  }, [captureShare, emitIntent, raiseNotice, verseType]);
 
   const openResourceImage = resourceImage.open;
   const openResource = useCallback(async (resource) => {

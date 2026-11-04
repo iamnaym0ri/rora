@@ -146,18 +146,20 @@ export function buildCommands(ctx) {
   }
 
   // ── Share (everyone) ────────────────────────────────────────────────────
-  out.push({
-    id: "reader:share-archive",
-    label: "Share this archive",
-    description: `Copy a link to invite readers into the ${recipeLabel}.`,
-    group: GROUP_KEYS.NAVIGATION,
-    keywords: ["share", "link", "invite", "copy", "archive"],
-    ...ARCHIVE("share-archive"),
-    enabled: true,
-    source: COMMAND_SOURCE.RECIPE,
-    priority: 70,
-    telemetryKey: "command.reader.share_archive",
+  if (ctx?.recipeState?.capabilities?.canShare === true) {
+    out.push({
+      id: "reader:share-archive",
+      label: "Share this archive",
+      description: `Copy a link to invite readers into the ${recipeLabel}.`,
+      group: GROUP_KEYS.NAVIGATION,
+      keywords: ["share", "link", "invite", "copy", "archive"],
+      ...ARCHIVE("share-archive"),
+      enabled: true,
+      source: COMMAND_SOURCE.RECIPE,
+      priority: 70,
+      telemetryKey: "command.reader.share_archive",
   });
+  }
 
   // ── Design (owner-only) ─────────────────────────────────────────────────
   //

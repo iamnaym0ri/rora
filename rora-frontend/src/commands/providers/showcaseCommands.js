@@ -127,18 +127,20 @@ export function buildCommands(ctx) {
   }
 
   // ── Share (everyone) ─────────────────────────────────────────────────────
-  out.push({
-    id: "showcase:share-wall",
-    label: "Share this wall",
-    description: "Copy a link to this gallery wall to invite visitors.",
-    group: GROUP_KEYS.NAVIGATION,
-    keywords: ["share", "link", "copy", "invite", "wall", "gallery", "url"],
-    ...WALL("share-wall"),
-    enabled: true,
-    source: COMMAND_SOURCE.RECIPE,
-    priority: 60,
-    telemetryKey: "command.showcase.share_wall",
+  if (ctx?.recipeState?.capabilities?.canShare === true) {
+    out.push({
+      id: "showcase:share-wall",
+      label: "Share this wall",
+      description: "Copy a link to this gallery wall to invite visitors.",
+      group: GROUP_KEYS.NAVIGATION,
+      keywords: ["share", "link", "copy", "invite", "wall", "gallery", "url"],
+      ...WALL("share-wall"),
+      enabled: true,
+      source: COMMAND_SOURCE.RECIPE,
+      priority: 60,
+      telemetryKey: "command.showcase.share_wall",
   });
+  }
 
   // ── Setup (owner-only) ───────────────────────────────────────────────────
   if (caps.setup !== false) {

@@ -130,7 +130,7 @@ export default function ReaderInkArchiveRoot({
             <PenLine size={14} strokeWidth={1.9} aria-hidden="true" /> New work
           </button>
         ) : null}
-        {!isFirstRun && !preview ? (
+        {!isFirstRun && !preview && capabilities.canShare === true ? (
           <button type="button" className="rd-mastbtn" onClick={actions.shareArchive}>
             <Share2 size={14} strokeWidth={1.8} aria-hidden="true" /> Share
           </button>

@@ -130,6 +130,8 @@ export function normalizeWork(post) {
     sourceLabel: asString(reader.sourceLabel, 120) || "",
     body: text,
     author: pickAuthor(post),
+    capabilities: { canShare: post.capabilities?.canShare === true },
+    share: post.share || null,
     visibility: String(post.visibility || "public"),
     updatedAt: post.updatedAt || post.updated_at || null,
     saved: post.saved === true,

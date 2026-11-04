@@ -1,5 +1,5 @@
 {
-  "base": "0bdad3c48746430ac9831d3b43605012b47fc335",
+  "base": "673cd4aabc60501b5607b3586652e1e233831a74",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -101,7 +101,7 @@
     }
   },
   "instruction": "No intermediate fold requested. Keep activationAllowed=false. Request remains cumulative for final2.2.5 client-source.",
-  "candidate": "Release2.2.5 W22 Main Feed, Profile and remaining legacy image viewers",
+  "candidate": "Release 2.2.5 W24 native recipe sharing capability",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": false,
   "status": "RELEASE225_PROGRESS_EIGHT_CUMULATIVE_BINDING_MISMATCHES",
@@ -148,7 +148,7 @@
       "version": "walkthrough-2026-11-04.17",
       "source": "1411632c32059fc8865cc54895d19303249fed7a",
       "sha256": "d9f6ba9c4c01ecb92c7e2489931a96f4d24e1d8a34d642f5fd9119b923e4d0e0",
-      "usage": "Fetched fixture only; W22 unchanged. Server review and final incorporation pending; calls W18 last."
+      "usage": "Hash-verified fixture only; iMac #1969 accepted source facets, exact-head hosted CI pending. Final incorporation pending."
     }
   },
   "newFiles": {
@@ -181,8 +181,8 @@
     "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx": "71847f8baedd06a5f86abe5e3c8ed95daac4e43dbfacb96e787e1f1b3ef06fc6",
     "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx": "842e65b01a8a75b40729af0f3a415dce152b2d07174af2e59a1b8bae789f7cf2",
     "rora-frontend/src/blocks/features/postBlock.jsx": "3d5b661850e6899b9b86a312577b79f986f2e0c24592a1722cd26f031a7f1156",
-    "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx": "beb71fe0936b5676ed56fdd7060eae0fdb5d443cc4bc82badf6a4090ecbd3df5",
-    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "cdf096cc2e6b97cc30e549eb90a728fcbd996612553f1329d24b88e22f7380a1",
+    "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx": "832d72bb8818e0e3cf77d19d6552a1919e4f0df5b069537616136b484707b677",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "2e9d7ce81aae91ab8491a5743923b1650b4bbe513e88352c11ebd4ad4ad9a774",
     "rora-frontend/src/blocks/features/verseWatchBlock.jsx": "30002533a5eab102a7e4710385d39f320dc8b559c8bc4b8967adc82da15ca82e",
     "rora-frontend/src/components/discussion/NativeWorkDiscussion.jsx": "653a066301b3a9fd7e73896bd295c0e089b5c5eb83ed0719a6f5719c07861b9b",
     "rora-frontend/src/components/discussion/useCommentController.js": "f9ddc0fdf4eb19d2ab01f78ffaf923233b457ccc37bb875f7c7a07b20b141166",
@@ -214,9 +214,9 @@
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx": "86acefb8fb8b54b24eb5f9d05292bf847178f3b2a11c9e365166082e4db2b7ba",
     "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardMessageList.jsx": "789a22ef147cdf7e28c2a5741fa3d14bee8d9a4825c1ba014cf5f02d695eb2f5",
     "rora-frontend/src/blocks/features/reader/parts/ReaderOverlays.jsx": "bb56dd511609748675a23e11baaba2668a397953a8bd0c2c754a941995f1f96b",
-    "rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx": "7728da605007537ab4ea6f5e33c0c01274925297b8e6388b878f3329bcdaaab7",
-    "rora-frontend/src/blocks/features/showcase/ShowcaseWorkView.jsx": "3efe29e579e6ee078eac7695138348b9b13867939431eccf8ce12e4cdd70f03e",
-    "rora-frontend/src/blocks/features/showcase/presentation/ShowcaseLayoutParts.jsx": "1e81f635151cc39827e7b61012de0f4c94b1ba15a65d0fdbd87a5e3cf1c72a90",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx": "684c93402752c89a8254e455e412101ddc2b0cd779dea8e86119b97166a891c4",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseWorkView.jsx": "033f8d75f50f35b670e152cd7bb0c90bb732f1730af10b2979b0679e59fd3940",
+    "rora-frontend/src/blocks/features/showcase/presentation/ShowcaseLayoutParts.jsx": "17492531f73e56fd783468008bb13bf8bed69be99ed7b9190de93a35708a2462",
     "rora-frontend/src/blocks/features/verseReaderBlock.jsx": "c4e273154d76e16453e60e1880e71c030d63ea80ce4f125e88e03bab59e6293d",
     "rora-frontend/src/components/media/ResourceImageViewer.jsx": "3287c57fd7e9679cd52026a74c8b2e0b660120be5033ff958e658e5abd134438",
     "rora-frontend/src/components/media/useResourceImageViewer.js": "62ab6b837117214bfa1bda8badca8451ee3265bc97c4483173c9e2c0966e38ca",
@@ -236,8 +236,22 @@
     "rora-frontend/src/main/components/renderers/RendererFamilies.jsx": "e38cd009e4469116bf2c045d074a33948999f146a2cd1c1401b504e4fea84d46",
     "rora-frontend/src/main/feed/JoinedVerseMediaTile.jsx": "eacc024851b106564cd4a2513c6846b972d1bcc7c8b25b90c3093b3a80662c49",
     "rora-frontend/src/main/feed/PostOpenView.jsx": "ed44441e58bb97fe688325e15814a66afee759086418f33b00e89333182f97ec",
-    "rora-frontend/src/main/profileLibrary/SavedContentFocusOverlay.jsx": "362e0272a19cdff3a8c156c8674c1a7fb403b8deb426926d21699419e94a13b2"
+    "rora-frontend/src/main/profileLibrary/SavedContentFocusOverlay.jsx": "362e0272a19cdff3a8c156c8674c1a7fb403b8deb426926d21699419e94a13b2",
+    "rora-frontend/src/blocks/features/reader/ReaderView.jsx": "53d938ff5dee65eb7e25d5e36c5dc18a4fe23ea7e1844988130dfdbd84d1b1bb",
+    "rora-frontend/src/blocks/features/reader/readerWork.js": "d1d350cfc5ff342d101240dc236596a65b8a36f3c25443ebe13aa39b9c862c97",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx": "9f21768ae22da111ff14294c86084452705af0a5fa8dddab6fa689709f2beca0",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderInkArchiveRoot.jsx": "aa605530253beac38789d9797cb14ee21d2c48cf2d1a0dd38d329796bf43e527",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderReadingRoomRoot.jsx": "95232c9888c2995ce4ace5a41266988b48174c32568359e1c3baf02bd96c7dc4",
+    "rora-frontend/src/blocks/features/recipeShare.js": "74b0548a3bfb4496aaf87d64831e23dc187acaeb8d238877d81fd4cbc6495444",
+    "rora-frontend/src/blocks/features/showcase/roots/ShowcaseCabinetRoot.jsx": "0dc483c4f9ad9515fd5913e5f7d4125cf60b9f39155799a40f2d6a6bf7a5d96d",
+    "rora-frontend/src/blocks/features/showcase/roots/ShowcasePromenadeRoot.jsx": "91a531bd31e92afe8559978cd7d2964e1ec7f186c406e0fe496726ecf0fd322c",
+    "rora-frontend/src/blocks/features/showcase/showcaseRuntimeModel.js": "e28f9e187d5fdb0f0a0914d2a8bbf8e7171a685444b662b778a0039aab63ba26",
+    "rora-frontend/src/blocks/features/showcase/showcaseWork.js": "1cd47e34188a4c04784d97e6911cde38d1630658d899161db6ba4ad33ec61e3c",
+    "rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js": "e46643da470fe7633f93c89e7273c1abf3c52b80c788e24891c212551235b6b8",
+    "rora-frontend/src/blocks/features/useRecipeShareGuard.js": "ff293286cd7722fb9dc291aecfc6b24cea895dd5b8b80916880717ccdd66f04a",
+    "rora-frontend/src/commands/providers/readerCommands.js": "39b1d380042bf905ec3efdea9935a9ff801062a325e36fb7d68bb02d7e97ab93",
+    "rora-frontend/src/commands/providers/showcaseCommands.js": "1a3fa8ab03c6ce39b24d604f6a6b692733cb7aae3a4af260154647ae66421720"
   },
-  "note": "No bound bytes changed this turn; same eight cumulative mismatches,349/357 exact. Unbound Main/Profile/legacy/gallery hashes current. W22 source coverage complete, independent and physical/OS Save verification pending. Next W24 and ordered walkthrough; W18 last. Both GET freeze additions folded upstream1411632, not yet incorporated. No intermediate legal refresh.",
-  "deltaReviewBase": "0bdad3c48746430ac9831d3b43605012b47fc335"
+  "note": "No bound bytes changed. Same eight cumulative mismatches;349/357 exact. Current W24 unbound hashes retained. Final ordinary build now stops at command supply fixture lacking explicit canShare; share-capability-contract-request.json. Both W22 GET corrections folded upstream1411632. Final legal fold only; next W25/26/27 and ordered walkthrough, calls last.",
+  "deltaReviewBase": "673cd4aabc60501b5607b3586652e1e233831a74"
 }

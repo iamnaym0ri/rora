@@ -1,3 +1,4 @@
+import { canShareRecipeWork } from "../../recipeShare.js";
 import useMobileViewport from '../../../../main/mobile/useMobileViewport.js';
 import ReaderPhoneLayout from './ReaderPhoneLayout.jsx';
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
@@ -245,9 +246,9 @@ function ReaderBroadsheetDesktopRoot({
               <Bookmark size={13} fill={lead.saved ? "currentColor" : "none"} aria-hidden="true" />
               {lead.saved ? "Saved" : "Save"}
             </button>
-            <button type="button" className="rd-mastbtn" onClick={() => actions.shareWork(lead)}>
+            {canShareRecipeWork(lead) ? <button type="button" className="rd-mastbtn" onClick={() => actions.shareWork(lead)}>
               <Share2 size={13} aria-hidden="true" /> Share
-            </button>
+            </button> : null}
             {capabilities.canManageWorks && !phone ? (
               <>
                 <button type="button" className="rd-mastbtn" onClick={() => actions.beginCompose(lead)}>
@@ -636,7 +637,7 @@ function ReaderBroadsheetDesktopRoot({
               <PenLine size={13} aria-hidden="true" /> New work
             </button>
           ) : null}
-          {!phone && !isFirstRun && !preview ? (
+          {!phone && !isFirstRun && !preview && capabilities.canShare === true ? (
             <button type="button" className="rd-mastbtn sm" onClick={actions.shareArchive}>
               <Share2 size={13} aria-hidden="true" /> Share
             </button>

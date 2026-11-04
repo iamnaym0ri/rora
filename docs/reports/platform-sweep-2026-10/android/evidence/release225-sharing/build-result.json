@@ -1,0 +1,16 @@
+{
+  "checkGo": "allowed immediately before npm run build",
+  "command": "npm run build",
+  "exitCode": 1,
+  "isolation": {
+    "pass": 17,
+    "total": 17
+  },
+  "operations": "first supply assertion fails because server-owned context lacks canShare; exact request published",
+  "freezeReached": false,
+  "legalReached": false,
+  "viteReached": false,
+  "artifact": null,
+  "guardBypass": false,
+  "carry": "Prior two exact W22 GET inventory additions are folded upstream1411632, not incorporated."
+}

@@ -1,0 +1,351 @@
+TAP version 13
+# Subtest: Reader share handler refuses missing capability despite public label
+not ok 1 - Reader share handler refuses missing capability despite public label
+  ---
+  duration_ms: 83.4474
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:37:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    1 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:41:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: Reader share handler refuses false capability despite public label
+not ok 2 - Reader share handler refuses false capability despite public label
+  ---
+  duration_ms: 66.8725
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:37:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    1 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:41:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: Reader share handler refuses truthy string capability despite public label
+not ok 3 - Reader share handler refuses truthy string capability despite public label
+  ---
+  duration_ms: 64.3681
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:37:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    1 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:41:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: Reader shares the returned target even when the legacy visibility label is missing
+not ok 4 - Reader shares the returned target even when the legacy visibility label is missing
+  ---
+  duration_ms: 60.8648
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    0 !== 1
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:47:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: reader command uses recipe_state capability, not owner role or declaration
+not ok 5 - reader command uses recipe_state capability, not owner role or declaration
+  ---
+  duration_ms: 0.7134
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:55:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:56:60)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: showcase command uses recipe_state capability, not owner role or declaration
+not ok 6 - showcase command uses recipe_state capability, not owner role or declaration
+  ---
+  duration_ms: 0.5331
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:55:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    true !== false
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:56:60)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: public Showcase work uses canonical target without a resolver write or wall URL guess
+not ok 7 - public Showcase work uses canonical target without a resolver write or wall URL guess
+  ---
+  duration_ms: 57.24
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:68:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + 'https://rorasocial.com/s/verse-post/41'
+    - 'https://rorasocial.com/s/verse-post/91/work'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'https://rorasocial.com/s/verse-post/91/work'
+  actual: 'https://rorasocial.com/s/verse-post/41'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:70:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: member Showcase resolves current authority using native work id, returns canonical post target
+not ok 8 - member Showcase resolves current authority using native work id, returns canonical post target
+  ---
+  duration_ms: 48.2239
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:72:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    undefined !== '91'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '91'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:75:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: private work under a public wall cannot call resolve; missing runtime flag cannot share wall
+not ok 9 - private work under a public wall cannot call resolve; missing runtime flag cannot share wall
+  ---
+  duration_ms: 46.3006
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:77:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:79:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: unknown target and vanished work are refused without network
+not ok 10 - unknown target and vanished work are refused without network
+  ---
+  duration_ms: 47.5543
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:83:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:84:29)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: later denial is returned once with no resend
+ok 11 - later denial is returned once with no resend
+  ---
+  duration_ms: 42.9324
+  type: 'test'
+  ...
+# Subtest: resolver cannot return a private, foreign or mismatched canonical target
+not ok 12 - resolver cannot return a private, foreign or mismatched canonical target
+  ---
+  duration_ms: 52.3049
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:91:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:93:74)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: late Showcase resolver cannot escape after its account or route departs
+not ok 13 - late Showcase resolver cannot escape after its account or route departs
+  ---
+  duration_ms: 50.0676
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:96:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected rejection.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  operator: 'rejects'
+  stack: |-
+    async TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:99:3)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: late host response cannot open Main Share or toast on a departed mount
+not ok 14 - late host response cannot open Main Share or toast on a departed mount
+  ---
+  duration_ms: 50.4405
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:101:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    1 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:106:29)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: Showcase host opens existing Main Share with the canonical post identity
+not ok 15 - Showcase host opens existing Main Share with the canonical post identity
+  ---
+  duration_ms: 44.5638
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:108:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    '41' !== '91'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '91'
+  actual: '41'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:113:29)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: Main Share adapter preserves the returned target through the existing integration seam
+ok 16 - Main Share adapter preserves the returned target through the existing integration seam
+  ---
+  duration_ms: 93.1195
+  type: 'test'
+  ...
+# Subtest: Reader archive is fail closed and a cancelled native share never records setup
+not ok 17 - Reader archive is fail closed and a cancelled native share never records setup
+  ---
+  duration_ms: 107.2335
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\sweep225Sharing.test.mjs:123:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    2 !== 1
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Sharing.test.mjs:132:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 2
+# fail 15
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1415.2211

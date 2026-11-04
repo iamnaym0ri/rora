@@ -1,3 +1,4 @@
+import { canShareRecipeWork } from "../../recipeShare.js";
 import ShowcasePhoneHome from "../presentation/ShowcasePhoneHome.jsx";
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // CATALOGUE CABINET — showcase.layout.cabinet.v1
@@ -405,7 +406,7 @@ function LeadRecord({ model, work }) {
           </dl>
           <div className="acts">
             <button type="button" className="sw-btn sm" onClick={() => model.openWork(work)}>Open the record</button>
-            {model.canShare ? (
+            {canShareRecipeWork(work) ? (
               <button type="button" className="sw-ghostbtn" onClick={() => void model.shareWork(work)}><Share2 size={13} /> Share</button>
             ) : null}
             {model.canEdit ? (

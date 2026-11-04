@@ -1,0 +1,190 @@
+{
+  "results": [
+    {
+      "name": "row: server permission exposes working control",
+      "pass": true
+    },
+    {
+      "name": "row: false permission hides Share",
+      "pass": true
+    },
+    {
+      "name": "row: null permission hides Share",
+      "pass": true
+    },
+    {
+      "name": "row: true permission hides Share",
+      "pass": true
+    },
+    {
+      "name": "row: invalid permission hides Share",
+      "pass": true
+    },
+    {
+      "name": "reader-view: server permission exposes working control",
+      "pass": true
+    },
+    {
+      "name": "reader-view: false permission hides Share",
+      "pass": true
+    },
+    {
+      "name": "reader-view: null permission hides Share",
+      "pass": true
+    },
+    {
+      "name": "reader-view: true permission hides Share",
+      "pass": true
+    },
+    {
+      "name": "reader-view: invalid permission hides Share",
+      "pass": true
+    },
+    {
+      "name": "showcase-view: server permission exposes working control",
+      "pass": true
+    },
+    {
+      "name": "showcase-view: false permission hides Share",
+      "pass": true
+    },
+    {
+      "name": "showcase-view: null permission hides Share",
+      "pass": true
+    },
+    {
+      "name": "showcase-view: true permission hides Share",
+      "pass": true
+    },
+    {
+      "name": "showcase-view: invalid permission hides Share",
+      "pass": true
+    },
+    {
+      "name": "both curator surfaces show archive share with permission",
+      "pass": true
+    },
+    {
+      "name": "both curator surfaces hide archive share without permission",
+      "pass": true
+    },
+    {
+      "name": "exact-base base-row incorrectly exposes Share",
+      "pass": true,
+      "baseline": true
+    },
+    {
+      "name": "exact-base base-reader incorrectly exposes Share",
+      "pass": true,
+      "baseline": true
+    },
+    {
+      "name": "exact-base base-showcase incorrectly exposes Share",
+      "pass": true,
+      "baseline": true
+    },
+    {
+      "name": "Reader INK: public archive and work controls",
+      "pass": true
+    },
+    {
+      "name": "Reader INK: unavailable controls hidden",
+      "pass": true
+    },
+    {
+      "name": "Reader ROOM: public archive and work controls",
+      "pass": true
+    },
+    {
+      "name": "Reader ROOM: unavailable controls hidden",
+      "pass": true
+    },
+    {
+      "name": "Reader BROAD: public archive and work controls",
+      "pass": true
+    },
+    {
+      "name": "Reader BROAD: unavailable controls hidden",
+      "pass": true
+    },
+    {
+      "name": "Showcase HOME_RAIL: public wall and work controls",
+      "pass": true
+    },
+    {
+      "name": "Showcase HOME_RAIL: unavailable controls hidden",
+      "pass": true
+    },
+    {
+      "name": "Showcase HOME_RAIL: parent cannot grant work share",
+      "pass": true
+    },
+    {
+      "name": "Showcase PROMENADE: public wall and work controls",
+      "pass": true
+    },
+    {
+      "name": "Showcase PROMENADE: unavailable controls hidden",
+      "pass": true
+    },
+    {
+      "name": "Showcase PROMENADE: parent cannot grant work share",
+      "pass": true
+    },
+    {
+      "name": "Showcase CABINET: public wall and work controls",
+      "pass": true
+    },
+    {
+      "name": "Showcase CABINET: unavailable controls hidden",
+      "pass": true
+    },
+    {
+      "name": "Showcase CABINET: parent cannot grant work share",
+      "pass": true
+    },
+    {
+      "name": "live continuation remains available",
+      "pass": true
+    },
+    {
+      "name": "late continuation after route change is retired",
+      "pass": true
+    },
+    {
+      "name": "departed callback cannot capture the new route owner",
+      "pass": true
+    },
+    {
+      "name": "late continuation after account change is retired",
+      "pass": true
+    },
+    {
+      "name": "late continuation after unmount is retired",
+      "pass": true
+    },
+    {
+      "name": "draft preserved across every permission and layout change",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "fixture": {
+    "events": [
+      {
+        "kind": "work",
+        "id": "41"
+      },
+      {
+        "kind": "work",
+        "id": "41"
+      },
+      {
+        "kind": "work",
+        "id": "41"
+      }
+    ],
+    "requests": []
+  }
+}

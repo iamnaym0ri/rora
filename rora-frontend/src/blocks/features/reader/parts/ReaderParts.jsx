@@ -1,3 +1,4 @@
+import { canShareRecipeWork } from "../../recipeShare.js";
 import NativeFileInput from "../../../../platform/NativeFileInput.jsx";
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 // Reader — the SHARED presentation primitive layer.
@@ -364,9 +365,9 @@ export function ReaderWorkRow({ work, ctx, archived = false, columns = false, pr
                 : <Bookmark size={12} fill={work.saved ? "currentColor" : "none"} aria-hidden="true" />}
               <span className="rd-utility-label">{work.saved ? "Saved" : "Save"}</span><span className="rd-sr"> “{work.title}”</span>
             </button>
-            <button type="button" className="rd-alink" onClick={() => actions.shareWork(work)}>
+            {canShareRecipeWork(work) ? <button type="button" className="rd-alink" onClick={() => actions.shareWork(work)}>
               <Share2 size={12} aria-hidden="true" /><span className="rd-utility-label">Share</span><span className="rd-sr"> “{work.title}”</span>
-            </button>
+            </button> : null}
           </>
         ) : null}
       </div>
@@ -567,9 +568,9 @@ export function ReaderCuratorCard({ identity, capabilities, actions, stats, coun
             : "This curator has not written a biography yet.")}
         </p>
         <div className="links">
-          <button type="button" className="rd-ghostbtn" onClick={actions.shareArchive}>
+          {capabilities.canShare === true ? <button type="button" className="rd-ghostbtn" onClick={actions.shareArchive}>
             <Share2 size={13} aria-hidden="true" /><span className="rd-utility-label">Share archive</span>
-          </button>
+          </button> : null}
           {capabilities.canEditArchiveIdentity ? (
             <button type="button" className="rd-ghostbtn" onClick={actions.openIdentityEditor}>
               <PenLine size={13} aria-hidden="true" /><span className="rd-utility-label">Edit archive identity</span>
@@ -618,9 +619,9 @@ export function ReaderCuratorPage({
         <p className="rd-chandle">{archiveTitle}</p>
       </div>
       <div className="rd-cacts">
-        <button type="button" className="rd-ghostbtn" onClick={actions.shareArchive}>
+        {capabilities.canShare === true ? <button type="button" className="rd-ghostbtn" onClick={actions.shareArchive}>
           <Share2 size={13} aria-hidden="true" /><span className="rd-utility-label">Share archive</span>
-        </button>
+        </button> : null}
         {capabilities.canEditArchiveIdentity ? (
           <button type="button" className="rd-ghostbtn" onClick={actions.openIdentityEditor}>
             <PenLine size={13} aria-hidden="true" /><span className="rd-utility-label">Edit archive identity</span>

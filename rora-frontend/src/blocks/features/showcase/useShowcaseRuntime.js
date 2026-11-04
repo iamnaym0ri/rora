@@ -1,6 +1,7 @@
 import useCommandOperation from '../../../commands/pages/useCommandOperation.js';
 import { checkShowcaseMutation, showcaseDefiniteFailure } from './showcaseOperations.js';
-import { publicShowcaseShareUrl } from "./showcaseShare.js";
+import { recipeWorkShareTarget } from "../recipeShare.js";
+import useRecipeShareGuard from "../useRecipeShareGuard.js";
 import { trustedShareUrl } from "../../../platform/sharePolicy.js";
 // SHOWCASE — runtime hook (gallery_showcase.showcase_wall).
 //
@@ -63,6 +64,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     ? `/verses/showcase/public/${encodeURIComponent(String(publicSlug))}`
     : `/verses/${encodeURIComponent(String(verseId ?? ""))}/showcase`;
   const ready = isPublic ? Boolean(publicSlug) : Boolean(verseId);
+  const captureShare = useRecipeShareGuard(base);
 
   const operation = useCommandOperation(`showcase:${verseId}:work-management`);
   const managementFlight = useRef(false);
@@ -437,19 +439,30 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
    * persisted by that same call, as the outcome of producing a real link.
    */
   const share = useCallback(async (target = "wall", targetWorkId = null) => {
+    const live = captureShare();
+    const work = String(activeWork?.id) === String(targetWorkId) ? activeWork
+      : works.find(item => String(item.id) === String(targetWorkId));
+    const shareTarget = target === 'work' ? recipeWorkShareTarget(work) : null;
+    const allowed = target === 'work' ? Boolean(shareTarget)
+      : target === 'wall' && runtime?.capabilities?.canShare === true;
+    if (!live() || !allowed) throw new Error('The gallery link is unavailable.');
     if (isPublic) {
-      const url = publicShowcaseShareUrl(runtime?.share?.wallUrl, target, targetWorkId);
+      const url = target === 'work' ? shareTarget.url : trustedShareUrl(runtime?.share?.wallUrl);
       if (!url) throw new Error('The gallery link is unavailable.');
-      return { url, publiclyReadable: true };
+      return { url, share: shareTarget, publiclyReadable: true };
     }
+    // The existing resolver rechecks authority and records setup only on success.
     const res = await axios.post(`${base}/share`, {
       target, ...(targetWorkId ? { workId: String(targetWorkId) } : {}),
     }, LOCAL_OUTCOME);
     const data = res.data || {};
     const url = trustedShareUrl(data.url);
-    if (!url) throw new Error('The gallery link is unavailable.');
-    return { url, publiclyReadable: data.publiclyReadable === true, setupPersisted: data.setupPersisted === true };
-  }, [base, isPublic, runtime?.share]);
+    if (!live() || !url || data.publiclyReadable !== true
+      || (shareTarget && !recipeWorkShareTarget({ capabilities: { canShare: true }, share: { ...shareTarget, url } }))) {
+      throw new Error('The gallery link is unavailable.');
+    }
+    return { url, share: shareTarget ? { ...shareTarget, url } : null, publiclyReadable: true, setupPersisted: data.setupPersisted === true };
+  }, [activeWork, base, captureShare, isPublic, runtime?.capabilities?.canShare, runtime?.share, works]);
 
   // ── Work views ────────────────────────────────────────────────────────────
   //

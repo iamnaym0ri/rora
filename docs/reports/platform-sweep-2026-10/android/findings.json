@@ -816,5 +816,21 @@
     ],
     "proposed_fix": "Keep each preview portal host stable for its mounted lifetime. Implemented; independent and physical verification pending. See release225-main-images.md.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-444",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Recipe Share controls ignore per-work permission and lose the canonical share target",
+    "criterion": "PLATFORM-SWEEP r3; owner walkthrough-225.md pinned2026-11-03 W24, directive308 confirmed-bug rule; walkthrough-2026-11-04.17",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "SOURCE/FIXTURE exact base673cd4a: Reader missing flag permits share; adapters drop capabilities/target; private works show controls; public Showcase derives a work URL from wall instead of server target. Seventeen callback cases15fail/2positive before, allpass now.",
+      "SOURCE/FIXTURE41 Chromium cases including3exact-base component reproductions;78focusedtests. No live proof of the original owner-reported public work; its exact coordinate remains UNKNOWN."
+    ],
+    "proposed_fix": "Implemented native recipe capability gates, canonical target propagation and scoped continuations. Server-owned command fixture fold, independent review and physical parity remain. See release225-sharing.md.",
+    "owner_decision_needed": false
   }
 ]

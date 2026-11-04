@@ -1,0 +1,15 @@
+{
+  "base": "673cd4aabc60501b5607b3586652e1e233831a74",
+  "callbacks": {
+    "total": 17,
+    "failBefore": 15,
+    "positiveBefore": 2,
+    "currentPass": 17
+  },
+  "newAssertions": 7,
+  "browser": {
+    "cases": 3,
+    "result": "base Reader row/view and Showcase detail expose Share with false permission; current same surfaces hide it"
+  },
+  "limits": "Baseline callbacks execute exact git source with injected closure dependencies. Normalizer/helper new assertions use current source. Browser base components use current CSS; no historical geometry claim. Fixture-only, no live owner reproduction."
+}

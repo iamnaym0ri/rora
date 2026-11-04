@@ -122,6 +122,8 @@ export function normalizeRuntimeWork(entry) {
     dimensions: String(showcase.dimensions || "").trim(),
     processNote: String(showcase.processNote || "").trim(),
     image,
+    capabilities: { canShare: entry.capabilities?.canShare === true },
+    share: entry.share || null,
     visibility: String(entry.visibility || "public"),
     // Server-owned. The surface never increments it locally beyond echoing what
     // the view call returned.

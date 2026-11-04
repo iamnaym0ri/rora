@@ -1,0 +1,100 @@
+{
+  "base": "673cd4aabc60501b5607b3586652e1e233831a74",
+  "source": "containing commit; exact handoff source",
+  "serverFixture": "1411632c32059fc8865cc54895d19303249fed7a",
+  "requirements": [
+    "W24",
+    "PS-FUNC-WEB-444"
+  ],
+  "tests": {
+    "pass": 78,
+    "fail": 0,
+    "newFocusedCases": 24,
+    "command": "node --test tests/contracts/sweep225Sharing.test.mjs tests/verse-b6-showcase-operations.test.mjs tests/showcase-draft-recovery.test.mjs src/platform/sharePolicy.test.mjs src/blocks/features/reader/readerCreateFailure.test.mjs"
+  },
+  "browser": {
+    "cases": 41,
+    "current": 38,
+    "exactBase": 3,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "httpRequests": 0,
+    "liveWrites": 0,
+    "scope": "Actual Reader roots/row/curator/work, Showcase roots/work and live React lifetime hook; fixture models and callback spies, not full signed-in routes or physical touch"
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 4,
+    "inheritedWarnings": 4,
+    "newWarnings": 0
+  },
+  "bindingMatches": 349,
+  "bindingTotal": 357,
+  "mismatches": {
+    "rora-frontend/src/main.jsx": {
+      "current": "5c280eaefd2e335ca90815c3b4f9bfeb04a72667a22d303b926a550518214bd3",
+      "required": "e4b2d90362511f55a0c684e38c8a00d54f0c19deecd02de2a0585473022ae28d"
+    },
+    "rora-frontend/src/main/MainShell.jsx": {
+      "current": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
+      "required": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44"
+    },
+    "rora-frontend/src/main/sections/FeedSection.jsx": {
+      "current": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "required": "721cfddb00884d4b9ceed34c62749469026a731a1b291f248894fe03b8a5ff17"
+    },
+    "rora-frontend/src/main/sections/VersesSection.jsx": {
+      "current": "0b8f9fa33de7b36da4cbe23a51056ff6f78367eae24bc029758ab1c404a205b2",
+      "required": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762"
+    },
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx": {
+      "current": "c7c395a303b9fd37503f321cf403a3e5049882809e2cede6e9815b49599edd2e",
+      "required": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba"
+    },
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx": {
+      "current": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900",
+      "required": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469"
+    },
+    "rora-frontend/src/verseNav.jsx": {
+      "current": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f",
+      "required": "3fbae91a1f7fdc8855ff71f7850cb60da78a783b1ca1367ff3dcb8027603aef3"
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
+      "current": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef",
+      "required": "13cd99bd4436081bd634b6b3267d5664041a7e53716e4f19973655cf78c31539"
+    }
+  },
+  "changedBoundFiles": [],
+  "productHashes": {
+    "rora-frontend/src/blocks/features/reader/ReaderView.jsx": "53d938ff5dee65eb7e25d5e36c5dc18a4fe23ea7e1844988130dfdbd84d1b1bb",
+    "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx": "832d72bb8818e0e3cf77d19d6552a1919e4f0df5b069537616136b484707b677",
+    "rora-frontend/src/blocks/features/reader/readerWork.js": "d1d350cfc5ff342d101240dc236596a65b8a36f3c25443ebe13aa39b9c862c97",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderBroadsheetRoot.jsx": "9f21768ae22da111ff14294c86084452705af0a5fa8dddab6fa689709f2beca0",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderInkArchiveRoot.jsx": "aa605530253beac38789d9797cb14ee21d2c48cf2d1a0dd38d329796bf43e527",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderReadingRoomRoot.jsx": "95232c9888c2995ce4ace5a41266988b48174c32568359e1c3baf02bd96c7dc4",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "2e9d7ce81aae91ab8491a5743923b1650b4bbe513e88352c11ebd4ad4ad9a774",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx": "684c93402752c89a8254e455e412101ddc2b0cd779dea8e86119b97166a891c4",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseWorkView.jsx": "033f8d75f50f35b670e152cd7bb0c90bb732f1730af10b2979b0679e59fd3940",
+    "rora-frontend/src/blocks/features/showcase/presentation/ShowcaseLayoutParts.jsx": "17492531f73e56fd783468008bb13bf8bed69be99ed7b9190de93a35708a2462",
+    "rora-frontend/src/blocks/features/showcase/roots/ShowcaseCabinetRoot.jsx": "0dc483c4f9ad9515fd5913e5f7d4125cf60b9f39155799a40f2d6a6bf7a5d96d",
+    "rora-frontend/src/blocks/features/showcase/roots/ShowcasePromenadeRoot.jsx": "91a531bd31e92afe8559978cd7d2964e1ec7f186c406e0fe496726ecf0fd322c",
+    "rora-frontend/src/blocks/features/showcase/showcaseRuntimeModel.js": "e28f9e187d5fdb0f0a0914d2a8bbf8e7171a685444b662b778a0039aab63ba26",
+    "rora-frontend/src/blocks/features/showcase/showcaseWork.js": "1cd47e34188a4c04784d97e6911cde38d1630658d899161db6ba4ad33ec61e3c",
+    "rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js": "e46643da470fe7633f93c89e7273c1abf3c52b80c788e24891c212551235b6b8",
+    "rora-frontend/src/commands/providers/readerCommands.js": "39b1d380042bf905ec3efdea9935a9ff801062a325e36fb7d68bb02d7e97ab93",
+    "rora-frontend/src/commands/providers/showcaseCommands.js": "1a3fa8ab03c6ce39b24d604f6a6b692733cb7aae3a4af260154647ae66421720",
+    "rora-frontend/src/blocks/features/recipeShare.js": "74b0548a3bfb4496aaf87d64831e23dc187acaeb8d238877d81fd4cbc6495444",
+    "rora-frontend/src/blocks/features/useRecipeShareGuard.js": "ff293286cd7722fb9dc291aecfc6b24cea895dd5b8b80916880717ccdd66f04a"
+  },
+  "boundFilesFinal": false,
+  "activationAllowed": false,
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "limitations": [
+    "Command Panel server-owned contexts must model W24 permission before final guarded build; no guard weakening",
+    "Server exact-head hosted CI, incorporation, two carried GET inventory additions and final eight bindings remain",
+    "Full signed-in sharing journeys, OS share/clipboard, physical Android/iPhone parity unverified",
+    "Owner exact refused public Reader work UNKNOWN; no claim of live reproduction",
+    "No independent review, installation or owner acceptance"
+  ],
+  "preservation": "16 prior untracked retained. No phone/social/merge/production/env/email. Task browser and Vite5223 closed."
+}

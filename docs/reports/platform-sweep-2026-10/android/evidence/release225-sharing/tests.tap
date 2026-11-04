@@ -1,0 +1,478 @@
+TAP version 13
+# Subtest: Retry-After seconds and dates are respected without granting resend
+ok 1 - Retry-After seconds and dates are respected without granting resend
+  ---
+  duration_ms: 1.8044
+  type: 'test'
+  ...
+# Subtest: only definite typed noncommit permits correcting a rejected upload
+ok 2 - only definite typed noncommit permits correcting a rejected upload
+  ---
+  duration_ms: 3.192
+  type: 'test'
+  ...
+# Subtest: share URL refuses credentials, fragments, foreign origins and oversized input
+ok 3 - share URL refuses credentials, fragments, foreign origins and oversized input
+  ---
+  duration_ms: 2.4095
+  type: 'test'
+  ...
+# Subtest: every social target copies, toasts and paints before opening on both phones
+ok 4 - every social target copies, toasts and paints before opening on both phones
+  ---
+  duration_ms: 2.6861
+  type: 'test'
+  ...
+# Subtest: failed copy offers native sheet without opening an app; cancellation is not Sent
+ok 5 - failed copy offers native sheet without opening an app; cancellation is not Sent
+  ---
+  duration_ms: 3.4217
+  type: 'test'
+  ...
+# Subtest: failure report excludes message content and narrows diagnostic metadata
+ok 6 - failure report excludes message content and narrows diagnostic metadata
+  ---
+  duration_ms: 0.7088
+  type: 'test'
+  ...
+# Subtest: Android launcher fallback copies and paints first; absent/failed apps use native share sheet
+ok 7 - Android launcher fallback copies and paints first; absent/failed apps use native share sheet
+  ---
+  duration_ms: 1.4674
+  type: 'test'
+  ...
+# Subtest: lost edit response retries PATCH only after typed absence with same ID and payload
+ok 8 - lost edit response retries PATCH only after typed absence with same ID and payload
+  ---
+  duration_ms: 3.862
+  type: 'test'
+  ...
+# Subtest: status unavailable blocks edit resend; committed status returns receipt without another PATCH
+ok 9 - status unavailable blocks edit resend; committed status returns receipt without another PATCH
+  ---
+  duration_ms: 0.9797
+  type: 'test'
+  ...
+# Subtest: canonical target preserves post identity, never guesses it from native work id
+ok 10 - canonical target preserves post identity, never guesses it from native work id
+  ---
+  duration_ms: 1.8294
+  type: 'test'
+  ...
+# Subtest: Reader adapter retains share projection; mutation echo stays unavailable
+ok 11 - Reader adapter retains share projection; mutation echo stays unavailable
+  ---
+  duration_ms: 0.5404
+  type: 'test'
+  ...
+# Subtest: Showcase adapter retains share projection; mutation echo stays unavailable
+ok 12 - Showcase adapter retains share projection; mutation echo stays unavailable
+  ---
+  duration_ms: 0.2425
+  type: 'test'
+  ...
+# Subtest: legacy Showcase adapter retains share projection; mutation echo stays unavailable
+ok 13 - legacy Showcase adapter retains share projection; mutation echo stays unavailable
+  ---
+  duration_ms: 0.4422
+  type: 'test'
+  ...
+# Subtest: Reader share handler refuses missing capability despite public label
+ok 14 - Reader share handler refuses missing capability despite public label
+  ---
+  duration_ms: 49.2297
+  type: 'test'
+  ...
+# Subtest: Reader share handler refuses false capability despite public label
+ok 15 - Reader share handler refuses false capability despite public label
+  ---
+  duration_ms: 31.2178
+  type: 'test'
+  ...
+# Subtest: Reader share handler refuses truthy string capability despite public label
+ok 16 - Reader share handler refuses truthy string capability despite public label
+  ---
+  duration_ms: 25.0556
+  type: 'test'
+  ...
+# Subtest: Reader shares the returned target even when the legacy visibility label is missing
+ok 17 - Reader shares the returned target even when the legacy visibility label is missing
+  ---
+  duration_ms: 21.3203
+  type: 'test'
+  ...
+# Subtest: reader command uses recipe_state capability, not owner role or declaration
+ok 18 - reader command uses recipe_state capability, not owner role or declaration
+  ---
+  duration_ms: 0.7064
+  type: 'test'
+  ...
+# Subtest: showcase command uses recipe_state capability, not owner role or declaration
+ok 19 - showcase command uses recipe_state capability, not owner role or declaration
+  ---
+  duration_ms: 0.5072
+  type: 'test'
+  ...
+# Subtest: public Showcase work uses canonical target without a resolver write or wall URL guess
+ok 20 - public Showcase work uses canonical target without a resolver write or wall URL guess
+  ---
+  duration_ms: 19.014
+  type: 'test'
+  ...
+# Subtest: member Showcase resolves current authority using native work id, returns canonical post target
+ok 21 - member Showcase resolves current authority using native work id, returns canonical post target
+  ---
+  duration_ms: 13.5367
+  type: 'test'
+  ...
+# Subtest: private work under a public wall cannot call resolve; missing runtime flag cannot share wall
+ok 22 - private work under a public wall cannot call resolve; missing runtime flag cannot share wall
+  ---
+  duration_ms: 21.768
+  type: 'test'
+  ...
+# Subtest: unknown target and vanished work are refused without network
+ok 23 - unknown target and vanished work are refused without network
+  ---
+  duration_ms: 10.4862
+  type: 'test'
+  ...
+# Subtest: later denial is returned once with no resend
+ok 24 - later denial is returned once with no resend
+  ---
+  duration_ms: 7.7193
+  type: 'test'
+  ...
+# Subtest: resolver cannot return a private, foreign or mismatched canonical target
+ok 25 - resolver cannot return a private, foreign or mismatched canonical target
+  ---
+  duration_ms: 27.26
+  type: 'test'
+  ...
+# Subtest: late Showcase resolver cannot escape after its account or route departs
+ok 26 - late Showcase resolver cannot escape after its account or route departs
+  ---
+  duration_ms: 6.9576
+  type: 'test'
+  ...
+# Subtest: late host response cannot open Main Share or toast on a departed mount
+ok 27 - late host response cannot open Main Share or toast on a departed mount
+  ---
+  duration_ms: 11.0689
+  type: 'test'
+  ...
+# Subtest: Showcase host opens existing Main Share with the canonical post identity
+ok 28 - Showcase host opens existing Main Share with the canonical post identity
+  ---
+  duration_ms: 8.7939
+  type: 'test'
+  ...
+# Subtest: Main Share adapter preserves the returned target through the existing integration seam
+ok 29 - Main Share adapter preserves the returned target through the existing integration seam
+  ---
+  duration_ms: 52.4428
+  type: 'test'
+  ...
+# Subtest: Reader archive is fail closed and a cancelled native share never records setup
+ok 30 - Reader archive is fail closed and a cancelled native share never records setup
+  ---
+  duration_ms: 35.9434
+  type: 'test'
+  ...
+# Subtest: post-edit read updates only share fields of the same version, never an intervening edit
+ok 31 - post-edit read updates only share fields of the same version, never an intervening edit
+  ---
+  duration_ms: 27.3288
+  type: 'test'
+  ...
+# Subtest: failed post-edit read keeps accepted content without granting a share
+ok 32 - failed post-edit read keeps accepted content without granting a share
+  ---
+  duration_ms: 25.6519
+  type: 'test'
+  ...
+# Subtest: post-edit read does not publish after unmount or account departure
+ok 33 - post-edit read does not publish after unmount or account departure
+  ---
+  duration_ms: 17.7687
+  type: 'test'
+  ...
+# Subtest: legacy selection is uncertain, known selection is discardable, pending rows never expire as drafts
+ok 34 - legacy selection is uncertain, known selection is discardable, pending rows never expire as drafts
+  ---
+  duration_ms: 2.3168
+  type: 'test'
+  ...
+# Subtest: upload intent is durable before POST; only resource identity is saved, no URL or bytes
+ok 35 - upload intent is durable before POST; only resource identity is saved, no URL or bytes
+  ---
+  duration_ms: 5.8965
+  type: 'test'
+  ...
+# Subtest: lost response, malformed success and HTTP refusal keep the original key and block another upload/discard
+ok 36 - lost response, malformed success and HTTP refusal keep the original key and block another upload/discard
+  ---
+  duration_ms: 6.8634
+  type: 'test'
+  ...
+# Subtest: CS-1 definite stage refusals retain prose and a durable marker, retire bytes and never restage that upload
+ok 37 - CS-1 definite stage refusals retain prose and a durable marker, retire bytes and never restage that upload
+  ---
+  duration_ms: 2.9306
+  type: 'test'
+  ...
+# Subtest: lookalike codes, ambiguous status and whole-request limits remain unresolved
+ok 38 - lookalike codes, ambiguous status and whole-request limits remain unresolved
+  ---
+  duration_ms: 1.2708
+  type: 'test'
+  ...
+# Subtest: late CS-1 refusal preserves newer text but never overwrites another account, coordinate or resource
+ok 39 - late CS-1 refusal preserves newer text but never overwrites another account, coordinate or resource
+  ---
+  duration_ms: 1.8523
+  type: 'test'
+  ...
+# Subtest: failed refusal persistence never permits restaging the rejected upload
+ok 40 - failed refusal persistence never permits restaging the rejected upload
+  ---
+  duration_ms: 0.9796
+  type: 'test'
+  ...
+# Subtest: flush failure prevents upload; expired caller prevents a side effect
+ok 41 - flush failure prevents upload; expired caller prevents a side effect
+  ---
+  duration_ms: 0.5307
+  type: 'test'
+  ...
+# Subtest: late upload preserves newer text; changed account or coordinate cannot overwrite another row
+ok 42 - late upload preserves newer text; changed account or coordinate cannot overwrite another row
+  ---
+  duration_ms: 1.0974
+  type: 'test'
+  ...
+# Subtest: text/selected-file draft discard deletes only this row and sends nothing
+ok 43 - text/selected-file draft discard deletes only this row and sends nothing
+  ---
+  duration_ms: 0.6117
+  type: 'test'
+  ...
+# Subtest: pending save, legacy upload and unknown discard cannot be forgotten or resent
+ok 44 - pending save, legacy upload and unknown discard cannot be forgotten or resent
+  ---
+  duration_ms: 1.3258
+  type: 'test'
+  ...
+# Subtest: confirmed staged image removal precedes local discard; upload failure never masquerades as discard
+ok 45 - confirmed staged image removal precedes local discard; upload failure never masquerades as discard
+  ---
+  duration_ms: 1.644
+  type: 'test'
+  ...
+# Subtest: replacement keeps text and rotates upload key only after acknowledged image removal
+ok 46 - replacement keeps text and rotates upload key only after acknowledged image removal
+  ---
+  duration_ms: 0.8068
+  type: 'test'
+  ...
+# Subtest: failed removal flush retains the acknowledged receipt and retries local removal without DELETE
+ok 47 - failed removal flush retains the acknowledged receipt and retries local removal without DELETE
+  ---
+  duration_ms: 0.5602
+  type: 'test'
+  ...
+# Subtest: local discard is marked before delayed storage acknowledgement so a reopened editor stays locked
+ok 48 - local discard is marked before delayed storage acknowledgement so a reopened editor stays locked
+  ---
+  duration_ms: 0.621
+  type: 'test'
+  ...
+# Subtest: authoritative absent releases the legacy image but only explicit discard removes the local draft
+ok 49 - authoritative absent releases the legacy image but only explicit discard removes the local draft
+  ---
+  duration_ms: 1.2526
+  type: 'test'
+  ...
+# Subtest: staged pending/clear recovers only resource identity, retains the newest text and does not publish
+ok 50 - staged pending/clear recovers only resource identity, retains the newest text and does not publish
+  ---
+  duration_ms: 1.2003
+  type: 'test'
+  ...
+# Subtest: in-flight and bound remain protected from replacement, resending and discard
+ok 51 - in-flight and bound remain protected from replacement, resending and discard
+  ---
+  duration_ms: 0.9345
+  type: 'test'
+  ...
+# Subtest: failed status, unknown states, mismatched identity and malformed receipts cannot release recovery
+ok 52 - failed status, unknown states, mismatched identity and malformed receipts cannot release recovery
+  ---
+  duration_ms: 1.8636
+  type: 'test'
+  ...
+# Subtest: status cannot cross account, upload coordinate, save intent or staged-resource identity
+ok 53 - status cannot cross account, upload coordinate, save intent or staged-resource identity
+  ---
+  duration_ms: 0.8261
+  type: 'test'
+  ...
+# Subtest: a running upload from a previous editor blocks status reads until its outcome settles
+ok 54 - a running upload from a previous editor blocks status reads until its outcome settles
+  ---
+  duration_ms: 1.382
+  type: 'test'
+  ...
+# Subtest: a delayed status cannot erase a later durable upload receipt
+ok 55 - a delayed status cannot erase a later durable upload receipt
+  ---
+  duration_ms: 0.4458
+  type: 'test'
+  ...
+# Subtest: lost DELETE then confirmed complete needs no second server mutation
+ok 56 - lost DELETE then confirmed complete needs no second server mutation
+  ---
+  duration_ms: 0.6704
+  type: 'test'
+  ...
+# Subtest: cleanup retry keeps intent, requires a read, and retries exactly the known resource on explicit discard
+ok 57 - cleanup retry keeps intent, requires a read, and retries exactly the known resource on explicit discard
+  ---
+  duration_ms: 0.8849
+  type: 'test'
+  ...
+# Subtest: cleanup retry without a resource receipt cannot guess a deletion path or forget the draft
+ok 58 - cleanup retry without a resource receipt cannot guess a deletion path or forget the draft
+  ---
+  duration_ms: 0.3987
+  type: 'test'
+  ...
+# Subtest: v2 cleanup read restores its resource from the original upload ID; changed handles fail closed
+ok 59 - v2 cleanup read restores its resource from the original upload ID; changed handles fail closed
+  ---
+  duration_ms: 1.419
+  type: 'test'
+  ...
+# Subtest: expired and discarded upload IDs retire without replay; explicit removal is local after expiry
+ok 60 - expired and discarded upload IDs retire without replay; explicit removal is local after expiry
+  ---
+  duration_ms: 1.9451
+  type: 'test'
+  ...
+# Subtest: staged after lost DELETE permits one explicit retry; bound-after-check refusal keeps the removal intent
+ok 61 - staged after lost DELETE permits one explicit retry; bound-after-check refusal keeps the removal intent
+  ---
+  duration_ms: 0.8652
+  type: 'test'
+  ...
+# Subtest: confirmed absence after lost replacement preserves original replacement coordinate and text
+ok 62 - confirmed absence after lost replacement preserves original replacement coordinate and text
+  ---
+  duration_ms: 0.5864
+  type: 'test'
+  ...
+# Subtest: unknown legacy cleanup receipts and failed status flush are never reported as durable removal
+ok 63 - unknown legacy cleanup receipts and failed status flush are never reported as durable removal
+  ---
+  duration_ms: 0.5683
+  type: 'test'
+  ...
+# Subtest: CS-1 typed refusals show safe exact copy instead of transport or provider detail
+ok 64 - CS-1 typed refusals show safe exact copy instead of transport or provider detail
+  ---
+  duration_ms: 1.684
+  type: 'test'
+  ...
+# Subtest: owner rule 286: accepted saves use ordinary author display for every hold, without recipient authority claims
+ok 65 - owner rule 286: accepted saves use ordinary author display for every hold, without recipient authority claims
+  ---
+  duration_ms: 1.1552
+  type: 'test'
+  ...
+# Subtest: definite refusals allow a new request; mismatch, expiry and ambiguity preserve the original
+ok 66 - definite refusals allow a new request; mismatch, expiry and ambiguity preserve the original
+  ---
+  duration_ms: 0.619
+  type: 'test'
+  ...
+# Subtest: create recovery reads, never republishes or infers a receipt from a title
+ok 67 - create recovery reads, never republishes or infers a receipt from a title
+  ---
+  duration_ms: 0.4647
+  type: 'test'
+  ...
+# Subtest: edit recovery matches canonical id, every field, visibility and resource identities
+ok 68 - edit recovery matches canonical id, every field, visibility and resource identities
+  ---
+  duration_ms: 0.6129
+  type: 'test'
+  ...
+# Subtest: feature and delete recover by resource state; denied reads do not claim deletion
+ok 69 - feature and delete recover by resource state; denied reads do not claim deletion
+  ---
+  duration_ms: 0.9688
+  type: 'test'
+  ...
+# Subtest: local outcome ownership is opt-in and cannot suppress Main notices
+ok 70 - local outcome ownership is opt-in and cannot suppress Main notices
+  ---
+  duration_ms: 3.9706
+  type: 'test'
+  ...
+# Subtest: registered Showcase V2 launches only for its exact server descriptor; V1 stays the default
+ok 71 - registered Showcase V2 launches only for its exact server descriptor; V1 stays the default
+  ---
+  duration_ms: 100.4213
+  type: 'test'
+  ...
+# Subtest: create receipt resolves only its canonical native work and marks review unknown
+ok 72 - create receipt resolves only its canonical native work and marks review unknown
+  ---
+  duration_ms: 0.5672
+  type: 'test'
+  ...
+# Subtest: absent, malformed, foreign-key receipts and denied native work never authorize replay
+ok 73 - absent, malformed, foreign-key receipts and denied native work never authorize replay
+  ---
+  duration_ms: 0.6679
+  type: 'test'
+  ...
+# Subtest: receipt-local errors require a separate explicit caller flag; Main defaults never change
+ok 74 - receipt-local errors require a separate explicit caller flag; Main defaults never change
+  ---
+  duration_ms: 0.3864
+  type: 'test'
+  ...
+# Subtest: Showcase upload status owns only an explicitly opted-in exact GET path
+ok 75 - Showcase upload status owns only an explicitly opted-in exact GET path
+  ---
+  duration_ms: 0.2433
+  type: 'test'
+  ...
+# Subtest: legacy Verse image outcomes require opt-in and an exact read/upload path
+ok 76 - legacy Verse image outcomes require opt-in and an exact read/upload path
+  ---
+  duration_ms: 0.2463
+  type: 'test'
+  ...
+# Subtest: create replay needs a typed absent receipt, fresh exact capability and live durable owner
+ok 77 - create replay needs a typed absent receipt, fresh exact capability and live durable owner
+  ---
+  duration_ms: 0.4841
+  type: 'test'
+  ...
+# Subtest: each ambiguous create replay rechecks the backend; rollback or failed read cannot resend
+ok 78 - each ambiguous create replay rechecks the backend; rollback or failed read cannot resend
+  ---
+  duration_ms: 0.2419
+  type: 'test'
+  ...
+1..78
+# tests 78
+# suites 0
+# pass 78
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1003.0772

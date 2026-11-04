@@ -160,7 +160,7 @@ function ReaderReadingRoomDesktopRoot({
             <PenLine size={14} strokeWidth={1.9} aria-hidden="true" /> New work
           </button>
         ) : null}
-        {!isFirstRun && !preview ? (
+        {!isFirstRun && !preview && capabilities.canShare === true ? (
           <button type="button" className="rd-mastbtn" onClick={actions.shareArchive}>
             <Share2 size={13} strokeWidth={1.8} aria-hidden="true" /> Share
           </button>
@@ -537,7 +537,7 @@ function ReaderReadingRoomDesktopRoot({
                   <PenLine size={13} aria-hidden="true" /> New work
                 </button>
               ) : null}
-              {!isFirstRun && !preview ? <button type="button" className="rd-mastbtn sm" onClick={actions.shareArchive}>
+              {!isFirstRun && !preview && capabilities.canShare === true ? <button type="button" className="rd-mastbtn sm" onClick={actions.shareArchive}>
                 <Share2 size={13} aria-hidden="true" /> Share
               </button> : null}
             </div>
@@ -579,7 +579,7 @@ function ReaderReadingRoomDesktopRoot({
             <button type="button" className="rd-mastbtn sm primary" onClick={() => actions.beginCompose(null)}>
               <PenLine size={14} aria-hidden="true" /><span className="lb">New</span>
             </button>
-          ) : !capabilities.canManageWorks && !isFirstRun && !preview ? (
+          ) : !capabilities.canManageWorks && !isFirstRun && !preview && capabilities.canShare === true ? (
             <button type="button" className="rd-mastbtn sm" onClick={actions.shareArchive}>
               <Share2 size={14} aria-hidden="true" /><span className="lb">Share</span>
             </button>
@@ -601,7 +601,7 @@ function ReaderReadingRoomDesktopRoot({
                   <PenLine size={14} aria-hidden="true" /> New work
                 </button>
               ) : null}
-              {!preview ? (
+              {!preview && capabilities.canShare === true ? (
                 <button type="button" className="rd-mastbtn" onClick={() => { actions.shareArchive(); setSheetOpen(false); }}>
                   <Share2 size={13} aria-hidden="true" /> Share
                 </button>

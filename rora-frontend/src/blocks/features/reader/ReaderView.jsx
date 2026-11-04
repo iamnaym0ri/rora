@@ -1,3 +1,4 @@
+import { canShareRecipeWork } from "../recipeShare.js";
 // READER — focused Reader View (editorial_journal.reader, Phase 3).
 //
 // Presentational, recipe-shared. Renders a single Reader work from the
@@ -474,7 +475,7 @@ export default function ReaderView({
             aria-pressed={Boolean(work.saved)} aria-busy={savePending || undefined} disabled={savePending} onClick={() => onToggleSave(work)}>
             {savePending ? <Loader2 className="rd-skel-spin" size={16} aria-hidden="true" /> : <Bookmark size={16} fill={work.saved ? "currentColor" : "none"} aria-hidden="true" />}
           </button>}
-          {onShare && <button type="button" className="rd-rv-circle" aria-label="Share work" onClick={() => onShare(work)}><Share2 size={16} aria-hidden="true" /></button>}
+          {canShareRecipeWork(work) && onShare && <button type="button" className="rd-rv-circle" aria-label="Share work" onClick={() => onShare(work)}><Share2 size={16} aria-hidden="true" /></button>}
         </div>
       )}
       {focusToggle}
@@ -527,7 +528,7 @@ export default function ReaderView({
               {work.saved ? "Saved" : "Save"}
             </button>
           ) : null}
-          {onShare && !phoneReading ? (
+          {canShareRecipeWork(work) && onShare && !phoneReading ? (
             <button type="button" className="rd-ghostbtn" onClick={() => onShare(work)}>
               <Share2 size={14} strokeWidth={1.8} aria-hidden="true" /> Share
             </button>

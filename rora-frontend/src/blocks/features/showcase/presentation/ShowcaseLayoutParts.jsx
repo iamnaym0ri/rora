@@ -1,3 +1,4 @@
+import { canShareRecipeWork } from "../../recipeShare.js";
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 /* eslint-disable react-refresh/only-export-components -- this module is the deliberate shared presentation primitive seam. */
 import { useEffect, useState } from "react";
@@ -53,7 +54,7 @@ export function showcaseDestinations(model) {
 
 export function ShowcaseFeaturedHero({ work, canEdit, onOpen, onEdit, onShare }) {
   const src = workImageSrc(work.image);
-  const isPublic = String(work.visibility || "public") === "public";
+  const isPublic = canShareRecipeWork(work);
   const unavailable = workImageUnavailableReason(work.image);
   return (
     <div className="sw-feat" data-orient={workImageOrientation(work.image) || undefined}>

@@ -1,3 +1,4 @@
+import { canShareRecipeWork } from "../recipeShare.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import ImageSaveAction from "../../../components/media/ImageSaveAction.jsx";
@@ -164,11 +165,10 @@ export default function ShowcaseWorkView({
             <Trash2 size={13} strokeWidth={1.8} aria-hidden="true" /> Delete
           </button>
         ) : null}
-        {/* A Members/Private work still gets a link; the server states plainly
-            whether it is publicly readable, and a share never grants access. */}
-        {onShare ? (
+        {/* Only the work read projection can grant sharing. */}
+        {canShareRecipeWork(work) && onShare ? (
           <button type="button" className="sw-ghostbtn" onClick={() => onShare(work)}
-            title={isPublic ? "Copy a public link" : "Copy a link — the recipient still needs access"}>
+            title="Share this work">
             <Share2 size={13} strokeWidth={1.8} aria-hidden="true" /> Share
           </button>
         ) : null}
@@ -205,7 +205,7 @@ export default function ShowcaseWorkView({
             <div className="sw-wv-titlerow">
               <WorkHeading data-showcase-work-heading tabIndex={-1}>{work.title}</WorkHeading>
               <div className="sw-wv-actions" role="group" aria-label="Work actions">
-                {onShare && <button type="button" className="sw-wv-circle" aria-label="Share work" onClick={() => onShare(work)}>
+                {canShareRecipeWork(work) && onShare && <button type="button" className="sw-wv-circle" aria-label="Share work" onClick={() => onShare(work)}>
                   <Share2 size={16} aria-hidden="true" />
                 </button>}
                 {discussion?.available && <button ref={discussTriggerRef} type="button" className="sw-wv-circle" aria-label="Open discussion"

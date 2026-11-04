@@ -1,3 +1,4 @@
+import { canShareRecipeWork } from "../../recipeShare.js";
 import ShowcasePhoneHome from "../presentation/ShowcasePhoneHome.jsx";
 // EXHIBITION PROMENADE — showcase.layout.promenade.v1
 //
@@ -166,7 +167,7 @@ function FeaturedBody({ model, work }) {
         <button type="button" className="sw-ghostbtn light" data-work-id={work.id} onClick={() => model.openWork(work)}>
           <ArrowRight size={13} /> Approach the work
         </button>
-        {model.canShare ? (
+        {canShareRecipeWork(work) ? (
           <button type="button" className="sw-ghostbtn light" onClick={() => void model.shareWork(work)}><Share2 size={13} /> Share</button>
         ) : null}
         {model.canEdit ? (

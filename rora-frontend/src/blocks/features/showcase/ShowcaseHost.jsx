@@ -1,3 +1,5 @@
+import { recipeWorkShareTarget } from "../recipeShare.js";
+import useRecipeShareGuard from "../useRecipeShareGuard.js";
 import ResourceImageViewer from "../../../components/media/ResourceImageViewer.jsx";
 import useResourceImageViewer from "../../../components/media/useResourceImageViewer.js";
 import useRecipePanelReturn from '../../../commands/useRecipePanelReturn.js';
@@ -67,6 +69,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   const layoutId = showcaseLayoutIdFromProjection(verse?.recipeState?.layoutKey ?? runtime?.layoutKey);
   const LayoutRoot = resolveShowcaseLayoutRoot(layoutId);
 
+  const captureShare = useRecipeShareGuard(`showcase:${verseId}:${publicSlug}`);
   const capabilities = runtime?.capabilities || {};
   const canPublish = capabilities.canPublishWorks === true;
   const canEdit = capabilities.canEditWorks === true;
@@ -280,35 +283,39 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   }, [applySeriesFilter, resetScroll]);
 
   const shareWall = useCallback(async () => {
+    const live = captureShare();
+    if (!live() || !canShare) return;
     try {
       const result = await actions.share("wall");
-      const message = result.publiclyReadable
-        ? "Wall link copied — anyone with the link can view it."
-        : "Wall link copied — visitors will still need access to this Verse.";
+      if (!live()) return;
+      const message = "Wall link copied — anyone with the link can view it.";
       if (navigator?.clipboard?.writeText) {
         await navigator.clipboard.writeText(result.url);
+        if (!live()) return;
         confirmRora(message);
       } else failRora("Copy is unavailable on this device.");
       void refresh();
     } catch (err) {
-      failRora(err?.message === "The gallery link is unavailable." ? err.message : "Could not create a wall link.");
+      if (live()) failRora(err?.message === "The gallery link is unavailable." ? err.message : "Could not create a wall link.");
     }
-  }, [actions, refresh]);
+  }, [actions, canShare, captureShare, refresh]);
 
   const shareWork = useCallback(async (work) => {
-    if (!work) return;
+    const live = captureShare();
+    if (!live() || !recipeWorkShareTarget(work)) return;
     try {
       const result = await actions.share("work", work.id);
+      if (!live()) return;
       if (isPublic) {
         if (navigator.share) await navigator.share({ title: work.title, url: result.url });
-        else { await navigator.clipboard.writeText(result.url); confirmRora("Link copied"); }
+        else { await navigator.clipboard.writeText(result.url); if (live()) confirmRora("Link copied"); }
         return;
       }
       emitIntent?.({
         type: "SHARE_POST",
         from: "ShowcaseWallBlock",
         payload: {
-          postId: work.id,
+          postId: result.share.id,
           post: work.rawPost || work,
           verseType: verse?.verseType || verse?.verseName,
           recipeKey: "showcase_wall",
@@ -319,9 +326,9 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
         },
       });
     } catch (err) {
-      if (err?.name !== "AbortError") failRora(err?.message === "The gallery link is unavailable." ? err.message : "Could not create a link for this work.");
+      if (live() && err?.name !== "AbortError") failRora(err?.message === "The gallery link is unavailable." ? err.message : "Could not create a link for this work.");
     }
-  }, [actions, emitIntent, isPublic, verse?.verseName, verse?.verseType]);
+  }, [actions, captureShare, emitIntent, isPublic, verse?.verseName, verse?.verseType]);
 
   const toggleFeature = useCallback(async (work) => {
     if (!work || !canFeature) return;
