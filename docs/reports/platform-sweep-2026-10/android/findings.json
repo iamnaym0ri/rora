@@ -248,7 +248,7 @@
     "severity": "P2",
     "evidence": [
       "Installed s2-ux2r APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b, account30/thread2: existing shared message334 -> member Post dialog -> Enter Verse -> /verse/myarchive/feed -> hardware Back. Settled /main/messages shows conversation list, selected2 but phone detail hidden",
-      "evidence/journeys/phone-actions.jsonl native inputs01:35:34\u201301:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
+      "evidence/journeys/phone-actions.jsonl native inputs01:35:34–01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
       "rora-frontend/src/main/components/SharedVersePostDialog.jsx:151 @ 8a8e286e806cf057154b9418394f78fd3a08c49d navigates without conversation return state; MessagesSection.jsx:650 initializes phoneThreadOpen from return state/URL while711 and2074 preserve conversation state on other entry paths",
       "No content/social mutation or product fix. Existing thread can be reopened; iPhone recheck is not part of this Android verdict",
       "Source/fixture Phase3 F round at containing commit: MessagesSection.jsx remembers conversationReturn before opening the member dialog; SharedVersePostDialog.jsx hands it to existing deepLinkDestinationState. Actual MessagesSection and dialog restore40rows, thread991, anchor1018/1020 and exact offsets via helper return/browser Back; next Back opens list. Verse destination is a fixture, not the complete native runtime. Native Back/iPhone parity remain pending. round2-main-f.md; evidence/round2-main-f/verification.json.",
@@ -567,9 +567,10 @@
       "SOURCE/FIXTURE base776784c3: successful like counts:null converted to zero; comment callback disregards counts. Focused actual callback failures reproduced; see baseline-results.json.",
       "SOURCE/FIXTURE containing commit: Feed/null-safe tile likes and shared-comment metadata consumed; successful null keeps known count without retry. Read-only 30s visible canonical-post batches<=50, per-field mutation/read version protection, opaque null/failure retention, session/visibility/unmount boundaries. Release gate stays false.",
       "29 focused tests and16 Chromium scenarios,0 page errors/external requests/live writes. Actual Feed gate off, separate enabled hook wrapper. release225-counts.md and evidence/release225-counts/.",
-      "SOURCE/FIXTURE current Profile checkpoint: typed own/other Main-post links and legacy/saved projections use canonical like/root-comment totals; strict action-derived saved IDs, per-field write/read ownership, null retention and scoped quiet refresh.49 focused tests,13 actual Profile Chromium scenarios. Product counts gate remains OFF. release225-profile-counts.md and evidence/release225-profile-counts/."
+      "SOURCE/FIXTURE current Profile checkpoint: typed own/other Main-post links and legacy/saved projections use canonical like/root-comment totals; strict action-derived saved IDs, per-field write/read ownership, null retention and scoped quiet refresh.49 focused tests,13 actual Profile Chromium scenarios. Product counts gate remains OFF. release225-profile-counts.md and evidence/release225-profile-counts/.",
+      "SOURCE/FIXTURE this checkpoint: ordinary ProfileVerseLibrary and shared Verse-card engagement use existing like ACK and visible quiet read with lifetime/version guards.35 tests and12 browser scenarios. Comment/share/board total semantics remain separate server P3. release225-library-counts.md."
     ],
-    "proposed_fix": "Partial W04: Feed and Profile Main-post/legacy count consumers implemented. NEXT ordinary ProfileVerseLibrary, remaining Verse/native/legacy consumers; reviewed combined release/migration36 and final activation, binding fold/build, review and physical parity remain.",
+    "proposed_fix": "Partial W04: Feed/Profile Main-post plus ordinary Verse publication/shared-card consumers implemented. Remaining native/Aesthetic/legacy canonical-post and discussion consumers, server Verse/board total semantics, final fold/build, review and physical parity.",
     "owner_decision_needed": false
   },
   {
@@ -634,6 +635,38 @@
       "SOURCE/FIXTURE containing commit: separate inline/desktop ref slots, surface-owned detach, select visible nonzero-width viewport. Actual Chromium now scrolls one full viewport to green second image; counts preserve measured scroll position and2/2."
     ],
     "proposed_fix": "Source/fixture fix complete; independent review, installed native gesture proof and physical parity remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-433",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Verse-card activity reads discard known totals or overwrite a newer like",
+    "criterion": "PLATFORM-SWEEP r3; owner walkthrough-225.md pinned2026-11-03 W04 and confirmed-bug rule; directive308; walkthrough-2026-11-04.9 canonical counts unchanged from.4; existing Verse engagement API",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "SOURCE/FIXTURE exact based115f4b3:20 failures/6 positive controls across new store tests; failed reads erase item, old reads overwrite, unmounted callbacks continue.",
+      "SOURCE/FIXTURE this commit: existing ACK immediate, lifetime/version ownership, null retention, quiet visible batching and no uncertain-toggle resend.35 focused tests/12 browser scenarios; physical unverified."
+    ],
+    "proposed_fix": "Source/fixture fix complete; independent review and installed physical parity remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-WEB-434",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Enlarged Profile Verse action row clips Preview beyond the card",
+    "criterion": "PLATFORM-SWEEP r3; owner walkthrough-225.md pinned2026-11-03 W04 and confirmed-bug rule; directive308; walkthrough-2026-11-04.9 canonical counts unchanged from.4; existing Verse engagement API",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "SOURCE/FIXTURE360px/200% text: old style button right365.03 exceeds card345; remove-only-new-stylesheet negative control reproduces.",
+      "SOURCE/FIXTURE wrap and bounded Preview: right206.27 inside card345;390px normal row stays single-line; screenshot and geometry evidence. Physical unverified."
+    ],
+    "proposed_fix": "Source/fixture fix complete; independent review and installed physical parity remain.",
     "owner_decision_needed": false
   }
 ]

@@ -1,0 +1,17 @@
+{
+  "id": "W04-VERSE-ENGAGEMENT-COUNTS",
+  "scope": "Existing W04 / C-P3 Verse and board counts; no native unread expansion",
+  "source": "44c3c573ec936a3f4ef67ac913d2cd64fe3f5c02",
+  "proof": "source trace, not live proof",
+  "existingEndpoints": [
+    "GET /rora/main/verses/engagement",
+    "POST /rora/main/verses/:verseId/like",
+    "POST /rora/main/profile/verses/:verseId/comments"
+  ],
+  "gaps": [
+    "applyVerseLike in backend-logic/roraArch/services/profileVerseLibraryService.js destructures count without error then emits Number(count || 0); cannot distinguish count failure from measured zero. Preserve successful action outcome, use unknown count on read failure.",
+    "Verse-card comment/share totals still require an engagement read; canonical Main PostCounts are a different ID domain. Publish the minimal existing P3 total semantics if immediate ACK counts are added."
+  ],
+  "clientBehavior": "Existing like ACK boolean/numeric count applied; null/invalid retains known; quiet activity read and status-first uncertain toggle preserved. No new mutation or invented contract.",
+  "blocking": "Does not block independent client-work; blocks claiming W04 all surfaces complete."
+}

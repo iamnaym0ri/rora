@@ -1,0 +1,150 @@
+{
+  "results": [
+    {
+      "case": "ACK before follow-up, shared duplicate",
+      "batches": [
+        "7,8",
+        "7"
+      ],
+      "writes": [
+        "/rora/main/verses/7/like"
+      ],
+      "unexpected": [],
+      "held": 1
+    },
+    {
+      "case": "quiet refresh preserves draft/comment selection/liked; visible ID only",
+      "batches": [
+        "7"
+      ],
+      "writes": [
+        "/rora/main/verses/7/like"
+      ],
+      "unexpected": [],
+      "held": 0
+    },
+    {
+      "case": "quiet failure retains totals with no Retry/error",
+      "batches": [
+        "7"
+      ],
+      "writes": [
+        "/rora/main/verses/7/like"
+      ],
+      "unexpected": [],
+      "held": 0
+    },
+    {
+      "case": "inert background no polling"
+    },
+    {
+      "case": "scroll changes eligible Verse ID",
+      "batches": [
+        "8"
+      ],
+      "writes": [
+        "/rora/main/verses/7/like"
+      ],
+      "unexpected": [],
+      "held": 0
+    },
+    {
+      "case": "canonical zero at actual controls"
+    },
+    {
+      "case": "viewport quiet refresh and unclipped Preview",
+      "width": 360,
+      "height": 800,
+      "large": true,
+      "geometry": {
+        "right": 206.265625,
+        "cardRight": 345,
+        "left": 11,
+        "cardLeft": 0,
+        "wrapped": true,
+        "scrollWidth": 193,
+        "clientWidth": 193
+      },
+      "batches": [
+        "7"
+      ],
+      "writes": [],
+      "unexpected": [],
+      "held": 0
+    },
+    {
+      "case": "viewport quiet refresh and unclipped Preview",
+      "width": 768,
+      "height": 900,
+      "large": false,
+      "geometry": {
+        "right": 740,
+        "cardRight": 753,
+        "left": 593.390625,
+        "cardLeft": 0,
+        "wrapped": false,
+        "scrollWidth": 145,
+        "clientWidth": 145
+      },
+      "batches": [
+        "7"
+      ],
+      "writes": [],
+      "unexpected": [],
+      "held": 0
+    },
+    {
+      "case": "viewport quiet refresh and unclipped Preview",
+      "width": 1440,
+      "height": 900,
+      "large": false,
+      "geometry": {
+        "right": 1079.5,
+        "cardRight": 1092.5,
+        "left": 932.890625,
+        "cardLeft": 332.5,
+        "wrapped": false,
+        "scrollWidth": 145,
+        "clientWidth": 145
+      },
+      "batches": [
+        "7"
+      ],
+      "writes": [],
+      "unexpected": [],
+      "held": 0
+    },
+    {
+      "case": "unmount during read stops late state and future reads",
+      "batches": [],
+      "writes": [],
+      "unexpected": [],
+      "held": 0
+    },
+    {
+      "case": "account retirement during read",
+      "batches": [],
+      "writes": [
+        "/rora/main/verses/7/like"
+      ],
+      "unexpected": [],
+      "held": 0
+    },
+    {
+      "case": "confirmed Preview clipping, only new stylesheet removed as negative control",
+      "before": {
+        "buttonRight": 365.03125,
+        "cardRight": 345,
+        "clipped": true
+      },
+      "after": {
+        "buttonRight": 206.265625,
+        "cardRight": 345,
+        "clipped": false
+      }
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "proof": "actual ProfileVerseLibrary and VerseEngagementActions, mocked HTTP and browser clock; no phone/full signed-in application proof"
+}

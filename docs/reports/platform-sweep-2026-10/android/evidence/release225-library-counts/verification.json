@@ -1,0 +1,76 @@
+{
+  "base": "d115f4b3eedde692632f246ee39d0fad1caaad9b",
+  "execution": "android-mw1kgcum-6trsm",
+  "proof": "source/isolated fixture, not installed/live",
+  "tests": {
+    "passed": 35,
+    "failed": 0,
+    "command": "node --test rora-frontend/tests/verseEngagement.test.mjs rora-frontend/tests/verseEngagementRefresh.test.mjs rora-frontend/src/main/profileLibrary/profileVerseCommentResource.test.mjs"
+  },
+  "baseline": {
+    "source": "d115f4b3eedde692632f246ee39d0fad1caaad9b",
+    "exitCode": 1,
+    "tests": 26,
+    "pass": 6,
+    "fail": 20,
+    "cancelled": 0
+  },
+  "browserScenarios": 12,
+  "pageErrors": 0,
+  "externalRequests": 0,
+  "liveWrites": 0,
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "build": {
+    "check_go": true,
+    "command": "npm run build",
+    "exitCode": 1,
+    "CP17": true,
+    "operations": {
+      "passed": 18,
+      "total": 18
+    },
+    "freeze": {
+      "passed": 9813,
+      "total": 9813
+    },
+    "modulesTransformed": 0,
+    "reason": "Same seven coordinated legal binding mismatches",
+    "mismatches": [
+      "rora-frontend/src/main.jsx",
+      "rora-frontend/src/main/MainShell.jsx",
+      "rora-frontend/src/main/sections/FeedSection.jsx",
+      "rora-frontend/src/main/sections/VersesSection.jsx",
+      "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+      "rora-frontend/src/verseNav.jsx"
+    ],
+    "artifactProduced": false
+  },
+  "products": {
+    "rora-frontend/src/main/engagement/verseEngagementStore.js": "f0b24784a88c94ff9aa9e296e7312778c429c54d19398a779d5d6517bb11ff25",
+    "rora-frontend/src/main/engagement/useVerseEngagement.js": "86d642de389ab04d889bf0b38dbebcba0ef901190844954d9495ea3ae355929a",
+    "rora-frontend/src/main/engagement/visibleVerseEngagement.js": "056f0b8555e62a23ca5f91aa3c3870669fb8f4572fdf0202cc564736776e5df6",
+    "rora-frontend/src/main/engagement/VerseEngagementActions.jsx": "ef288736e4e5b2eb1b7b4f78e21084b08982b66c7c42856b40d1d62c919580c3",
+    "rora-frontend/src/main/engagement/VerseEngagementHost.jsx": "0424b859f20695ed35886da366046b26d0f6e46d92518b58885614a8dd3dbf81",
+    "rora-frontend/src/main/profileLibrary/ProfileVerseLibrary.jsx": "4c9ebdce0b1a369551c7b268665e4a067f81051494516eba2d4474f7b07b7383",
+    "rora-frontend/src/main/profileLibrary/profileVerseLibrary.css": "0ada9100ff67ce5ab697ee52857b8eec744b84699abddce8a272c479ce1670f7"
+  },
+  "countGate": false,
+  "providerGifGate": false,
+  "socialDelta": 0,
+  "phoneActions": 0,
+  "skills": [
+    "Playwright"
+  ],
+  "unverified": [
+    "independent review",
+    "physical parity",
+    "full signed-in app",
+    "native app-state events",
+    "server-defined Verse comment/share totals",
+    "remaining native/legacy post consumers"
+  ]
+}

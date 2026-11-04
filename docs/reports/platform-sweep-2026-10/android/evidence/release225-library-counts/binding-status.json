@@ -1,0 +1,15 @@
+{
+  "total": 357,
+  "match": 350,
+  "mismatches": [
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx",
+    "rora-frontend/src/main/sections/VersesSection.jsx",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "rora-frontend/src/verseNav.jsx"
+  ],
+  "changedBoundFiles": [],
+  "activationAllowed": false
+}

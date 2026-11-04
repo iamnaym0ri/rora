@@ -1,0 +1,42 @@
+{
+  "errors": 0,
+  "warnings": 0,
+  "files": [
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\src\\main\\engagement\\VerseEngagementActions.jsx",
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\src\\main\\engagement\\VerseEngagementHost.jsx",
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\src\\main\\engagement\\useVerseEngagement.js",
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\src\\main\\engagement\\verseEngagementStore.js",
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\src\\main\\engagement\\visibleVerseEngagement.js",
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\src\\main\\profileLibrary\\ProfileVerseLibrary.jsx",
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\tests\\fixtures\\sweep225-library-counts.jsx",
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\tests\\fixtures\\sweep225-library-counts.vite.mjs",
+      "messages": []
+    },
+    {
+      "path": "C:\\rw\\main-b4\\rora-frontend\\tests\\verseEngagementRefresh.test.mjs",
+      "messages": []
+    }
+  ]
+}

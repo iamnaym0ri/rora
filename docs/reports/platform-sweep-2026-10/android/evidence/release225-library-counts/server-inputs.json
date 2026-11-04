@@ -1,0 +1,38 @@
+{
+  "source": "44c3c573ec936a3f4ef67ac913d2cd64fe3f5c02",
+  "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+  "sha256": "cade80299d5b468647038478741deedfa3b0433eeb5f0129f6df7c30e3ec48f7",
+  "version": "walkthrough-2026-11-04.9",
+  "keys": [
+    "contract",
+    "version",
+    "status",
+    "baselineCommit",
+    "report",
+    "fixtures",
+    "compatibility",
+    "gif",
+    "overviewVisual",
+    "counts",
+    "publicShare",
+    "association",
+    "unread",
+    "imageSave",
+    "shareCapability",
+    "aesthetic",
+    "calls",
+    "coldEntry"
+  ],
+  "use": "fixture; no merge or live proof",
+  "countsUnchangedFrom7": true,
+  "existingEndpoints": [
+    {
+      "path": "backend-logic/roraArch/services/profileVerseLibraryService.js",
+      "sha256": "6b4eba1a9334996021483bd7dc64f6fd55f45942207e1960862daf002653de2c"
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseEngagementService.js",
+      "sha256": "876c2b6f116ec4888febbcdfbb6cebbf0fe73d1e478a0e0de7e148c5e640f160"
+    }
+  ]
+}

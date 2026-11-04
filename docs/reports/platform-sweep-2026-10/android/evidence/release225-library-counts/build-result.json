@@ -1,0 +1,26 @@
+{
+  "check_go": true,
+  "command": "npm run build",
+  "exitCode": 1,
+  "CP17": true,
+  "operations": {
+    "passed": 18,
+    "total": 18
+  },
+  "freeze": {
+    "passed": 9813,
+    "total": 9813
+  },
+  "modulesTransformed": 0,
+  "reason": "Same seven coordinated legal binding mismatches",
+  "mismatches": [
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx",
+    "rora-frontend/src/main/sections/VersesSection.jsx",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "rora-frontend/src/verseNav.jsx"
+  ],
+  "artifactProduced": false
+}

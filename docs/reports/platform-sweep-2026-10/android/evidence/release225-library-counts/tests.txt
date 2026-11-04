@@ -1,0 +1,43 @@
+✔ publication comments keep exact Verse identity, Main author projection and body wire shape (5.1639ms)
+✔ a publication without a receipt contract never offers resubmission or receipt lookup (0.6567ms)
+✔ simultaneously mounted duplicate cards share batched reads, capped at 50 (10.2001ms)
+✔ one like flight, authoritative counts, uncertain toggle is checked without resending (1.4311ms)
+✔ in-flight duplication is suppressed and vanished/private cards discard stale permissions (0.6377ms)
+✔ disposed account never accepts late data (3.9963ms)
+✔ all six external taps send exactly one counter request each; failed counts never retry (1.2694ms)
+✔ anonymous inbox identity keeps its projected picture and name but has no profile (0.5277ms)
+✔ empty legacy page preserves server continuation instead of inventing a last-row cursor (0.2954ms)
+✔ like ACK 0 updates before a held follow-up read; never guesses null (10.0746ms)
+✔ like ACK 9 updates before a held follow-up read; never guesses null (1.0332ms)
+✔ like ACK null updates before a held follow-up read; never guesses null (0.9899ms)
+✔ a read started before a like cannot roll back its ACK, even while next read is held (30.2387ms)
+✔ comment/share refresh retires an older read before scheduling the authoritative follow-up (31.4002ms)
+✔ quiet network failure retains known totals and produces no new error (0.5286ms)
+✔ failed post-ACK optional read keeps confirmed like without retrying or reporting the action failed (0.2939ms)
+✔ denial 401 clears cached authority even in quiet refresh (0.2076ms)
+✔ denial 403 clears cached authority even in quiet refresh (0.1701ms)
+✔ denial 404 clears cached authority even in quiet refresh (0.2168ms)
+✔ authorized omission clears cached authority (0.2168ms)
+✔ invalid read count null retains known total, not authority (0.1989ms)
+✔ invalid read count 0 retains known total, not authority (0.1157ms)
+✔ invalid read count -1 retains known total, not authority (0.0748ms)
+✔ invalid read count 9007199254740992 retains known total, not authority (0.0623ms)
+✔ duplicate/malformed response does not replace known counts or fabricate disappearance (0.1937ms)
+✔ unmounted read cannot replace cached rows; next mount reads afresh (28.0085ms)
+✔ unmounted like ACK cannot publish, refresh or produce an obsolete action error (1.2188ms)
+✔ uncertain action survives unmount; next like checks only, never sends again (14.4646ms)
+✔ failed uncertainty check keeps uncertainty and never retries write (0.6332ms)
+✔ quiet reads batch only visible subscriptions and drop a response hidden meanwhile (15.2428ms)
+✔ unsubscribe before queued initial read prevents HTTP; dispose aborts reads and cannot publish (30.84ms)
+✔ invalid Verse IDs never enter an HTTP batch (0.5129ms)
+✔ duplicate card background timers coalesce across separate tasks; explicit refresh still runs (61.3869ms)
+✔ a hidden document neither dispatches nor accepts a quiet response (30.4891ms)
+✔ remount during an unresolved toggle cannot start a second toggle or an early uncertainty check (31.2808ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 464.9259

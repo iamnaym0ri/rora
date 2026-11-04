@@ -1,0 +1,10 @@
+/* Preserve the single row when it fits; enlarged text can use another row
+   instead of placing the Preview action beyond the card's clipped edge. */
+.main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-actions {
+  flex-wrap: wrap;
+}
+.main-shell-root.is-phone :is(.main-profile-section.is-phone-profile, .main-profile-card-placement) .main-profile-verse-preview-btn {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}

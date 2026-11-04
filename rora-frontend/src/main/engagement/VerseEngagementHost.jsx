@@ -14,7 +14,7 @@ export default function VerseEngagementHost() {
 }
 function VerseOverlay({ verseId, mode, verse, onClose }) {
   const { user } = useMain();
-  const model = useVerseEngagement(verseId);
+  const model = useVerseEngagement(verseId, user?.id, { overlay: true });
   const resource = useMemo(() => profileVerseCommentResource({ verseId, name: 'Verse' }, { card: true }), [verseId]);
   const packet = useMemo(() => ({ ...verseDisplayPacket({ ...verse, ...model.item, verseId }), payload: { stats: model.item?.stats } }), [verseId, model.item, verse]);
   const comments = useCommentController({ resource, packet, open: mode === 'comments', accountId: user?.id, mainSurface: true, onCountChange: model.refresh });

@@ -756,3 +756,8 @@ PS-UX-WEB-425 proposed fixed-unverified: published canonical recipe metadata now
 ## Release 2.2.5 W04 Profile checkpoint
 
 PS-FUNC-WEB-428 remains open/partial: typed Main-post Profile and legacy/saved count projections integrated. PS-FUNC-WEB-431 and PS-UX-WEB-432 proposed fixed-unverified: transient/stale interaction read ownership and visible-carousel ref ownership.49 focused tests,13 actual Profile Chromium fixture cases;13 baseline failures/6 positive controls. Same7 legal binding mismatches; no artifact or phone proof. See release225-profile-counts.md and evidence/release225-profile-counts/.
+
+
+## Release2.2.5 W04 ordinary Profile Verse library
+
+PS428 stays open/partial; PS433/434 proposed fixed-unverified: Verse-card refresh/like ownership and enlarged Preview clipping.35 tests,26 exact-base cases20fail/6controls,12 Chromium scenarios,lint0/0. Same7 legal binding mismatches; no artifact/phone/independent review. Existing server Verse count gap recorded in verse-engagement-count-request.json. MAIN UI TOUCHED: approvedW04 count behavior and confirmed Preview wrapping bug. Social0. release225-library-counts.md; evidence/release225-library-counts/.

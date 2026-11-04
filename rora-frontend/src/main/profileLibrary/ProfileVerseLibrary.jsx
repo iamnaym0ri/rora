@@ -10,6 +10,7 @@ import { confirmRora, failRora } from '../../platform/confirmRora.js';
 import VersePostPresentation from './VersePostPresentation.jsx';
 import { buildVerseShareTarget } from './verseShareTarget.js';
 import ProfileVerseComments from './ProfileVerseComments.jsx';
+import './profileVerseLibrary.css';
 import { profileVerseCommentResource } from './profileVerseCommentResource.js';
 import useCommentController from '../../components/discussion/useCommentController.js';
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
@@ -275,7 +276,7 @@ export function VerseLibraryCard(props) {
 
 function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, onShareTarget, onHidden, resource,
   commentsOpen: sharedCommentsOpen, onCommentsToggle }) {
-  const engagement = useVerseEngagement(verse.verseId);
+  const engagement = useVerseEngagement(verse.verseId, viewer?.id);
   const stats = engagement.item?.stats || verse.stats || {};
   const liked = stats.viewerLiked === true, likeCount = Number(stats.likeCount || 0), shareCount = Number(stats.shareCount || 0), commentCount = Number(stats.commentCount || 0);
   const likePending = engagement.busy;
@@ -341,7 +342,7 @@ function VerseCard({ verse, owner, viewer, timeline, onPreview, onRequireAuth, o
     <VersePostPresentation {...{ verse, owner, packet, publication, timeline }}
       onManage={canManage ? () => setManageOpen(true) : undefined} commentPreview={activeOverlayComment} onComments={toggleComments}>
       {/* Each count shows only a number; the names say what it counts. */}
-      <div className="main-profile-verse-actions">
+      <div className="main-profile-verse-actions" ref={engagement.activityRef}>
         <div>
           <button type="button" className={liked ? "is-liked" : ""} onClick={toggleLike} disabled={likePending} aria-label={`${liked ? "Unlike" : "Like"} Verse, ${countLabel(likeCount)} like${Number(likeCount) === 1 ? "" : "s"}`}>
             <Heart size={23} fill={liked ? "currentColor" : "none"} /><span>{countLabel(likeCount)}</span>

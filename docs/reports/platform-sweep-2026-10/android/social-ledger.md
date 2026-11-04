@@ -288,3 +288,8 @@ No phone access or live product request. Browser synthetic account900001, post42
 ## android-mw1iz1xy-zkf58 - W06/W07 source and fixture checkpoint
 
 No phone access or live product HTTP. Browser account900001 and Verse900010/900012 are synthetic fixtures with mocked resolver/entry replies. Public payloads fetched only from own localhost5214. Zero live social actions, uploads, installs, user emails or reversal owed. Historical A16 preservation carries; fresh read required before any future device action.
+
+
+## android-mw1kgcum-6trsm — W04 library source/fixture checkpoint
+
+Zero live social actions or phone access. Mocked account900001, Verse7/8 and comment81 only; like requests and usage heartbeats intercepted by local Axios fixture. Unsubmitted comment draft remains only in isolated browser storage. No production request, upload, install or reversal owed.

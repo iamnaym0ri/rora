@@ -1,0 +1,50 @@
+{
+  "base": "d115f4b3eedde692632f246ee39d0fad1caaad9b",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-profile-counts.md",
+      "sha256": "fabd44cda77f71ea245b723d778012c50e30b9bd4bafa856809bcd80ccc4870b",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "88b262996fef9845b279f730abe94caef17db4d157beffa19844ed9553181a47",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-profile-counts/verification.json",
+      "sha256": "3e63dfee544c0178a6fe9dc58b3697fa70e4037075c96e9b9107e25bf3708479",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-profile-counts/browser-results.json",
+      "sha256": "8087588b4779851bbe87c424973be057079126777a4f945370c8852961822f86",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-profile-counts/baseline-results.json",
+      "sha256": "96ddf1a7ca7b249291711a31421a5da258d17e9364c2b2e3c594e971badb4f4d",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-profile-counts/build-result.json",
+      "sha256": "d7283ebbf0a29276764cc9c93c8f3a63d5b873b758441e629fa02d45fcd34232",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-profile-counts/inputs.json",
+      "sha256": "aa5e53bb73c0499de55881ef9df8b76ff057d535b313a0fd707008b49bc6de16",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-profile-counts/server-inputs.json",
+      "sha256": "e4be5cb7953092279d6a72d35edb85b8b58ce80b5a991b4a267e255a08678607",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "ed97617b2bad33bfbd9122af1fa905894c0d5b72dc0bc29b5a0f88c09f265e76",
+      "match": true
+    }
+  ]
+}
