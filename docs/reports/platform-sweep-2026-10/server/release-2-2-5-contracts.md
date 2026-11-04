@@ -1,4 +1,10 @@
-# Release 2.2.5 — early server contracts
+# Release 2.2.5 — early server contracts (historical)
+
+Current consumable JSON: `walkthrough-2026-11-04.17`, server source ready;
+client/release/live verification pending. See `release-2-2-5-server-source.md`
+for the cumulative disposition and grant prerequisites. The dated early text
+below records the original proposals and intermediate status; it is not the
+current implementation ledger. Current shapes are in the JSON contract.
 
 Contract version: `walkthrough-2026-11-04.2` (W-10 scope correction only; other shapes unchanged). Source baseline:
 `e3465cd9caacbdc515634e5e6e85c440ac25cac8`, product R2.2.4

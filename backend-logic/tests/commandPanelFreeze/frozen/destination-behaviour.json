@@ -369,6 +369,10 @@
             "url": "/verses/archived"
           },
           {
+            "method": "GET",
+            "url": "/verses/showcase/public/:x/wall"
+          },
+          {
             "method": "PATCH",
             "url": "/rora/main/verses/:x/engagement-settings"
           },

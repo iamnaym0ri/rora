@@ -1,0 +1,581 @@
+{
+  "cumulativeBase": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
+  "productionReceiptSource": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "baselineProductTreesEqual": true,
+  "productRoots": [
+    "backend-logic",
+    "embed-worker",
+    "shared",
+    "infra",
+    "rora-admin-portal",
+    ".github"
+  ],
+  "changes": [
+    {
+      "path": ".github/workflows/backend-suites.yml",
+      "sha256": "5b74def671eb003bdd76469216acd49acc33fa953aa8753164a0cd1cbebe7635"
+    },
+    {
+      "path": "backend-logic/mediaArch/knownContent/providerGifClearance.js",
+      "sha256": "8129f2062eed883eb5c95f6983dbeb0b14c6bd60bbb6b8f48fb6071969d8aeb0"
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/readFilter.js",
+      "sha256": "1dbf0b0f83a4afcf964a986308252502d7bc9f4b599836fc51068cc22a8e6430"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-ClnFKp6z.js",
+      "sha256": "9a4b057bd4bd40391ac627ac0d6be7be708d52d333dc5fe2960e06e7c0f7df83"
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-DYLFmCtH.js",
+      "sha256": null
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/index.html",
+      "sha256": "53472ee24892a3c3ec2305d83734bbaa8423d5b83cd6a1d073c5bb4eed72e1f0"
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/accountDeletion.js",
+      "sha256": "315d72a42ba1d2987352e640a7281489d4d092774bc6b54c0f9eb6f4caaa37c5"
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/callSetup.js",
+      "sha256": "94686d398e5ffc85cb3fcf50e255ebdde8a0a5848ecf29587c4f871f3c6a2d5b"
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/unreadCount.js",
+      "sha256": "429c4ce5c64f5ac03d8d04e3f734982fd46212cae94ce3e26b3d63534d6a327c"
+    },
+    {
+      "path": "backend-logic/roraArch/mainController.js",
+      "sha256": "a4185896ddc95e4208f1858855eddb3c81bf9cb02ecd79ab1bfb7b91cd24a3ed"
+    },
+    {
+      "path": "backend-logic/roraArch/models/mainContentModel.js",
+      "sha256": "62357b4cb79229a6c401b25c52768d5039860d6f1ee296f1d63fd8df6b64ef36"
+    },
+    {
+      "path": "backend-logic/roraArch/models/messagingModel.js",
+      "sha256": "e3a2d3d8e82e773cec64a8de678ab31b091872ab2af9a4985aac1121a322adbf"
+    },
+    {
+      "path": "backend-logic/roraArch/models/postCounterCache.js",
+      "sha256": "80d8bb0d97d626d42dbc788e9d6aeae41e677272a601f5db6555d9dd817f37e6"
+    },
+    {
+      "path": "backend-logic/roraArch/reliability/operationService.js",
+      "sha256": "7cda817d9d168a2ee141c973114ab693ab94417404fc0d93123f70b9bba52bed"
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/sendLookIntoMessageSchema.js",
+      "sha256": "088e96db3def04f2673eb9af0b97d94643954db4add587821555508624dc7f70"
+    },
+    {
+      "path": "backend-logic/roraArch/services/callService.js",
+      "sha256": "69c7abca5374cad38d1e02f1beda163084aa3ef26c1a24ae66ad681d26116add"
+    },
+    {
+      "path": "backend-logic/roraArch/services/feedInteractionService.js",
+      "sha256": "8b46016e03060462c9fce6832a88f0553bbcf0a4121e64c81cc5fadacad1db14"
+    },
+    {
+      "path": "backend-logic/roraArch/services/gifProxyService.js",
+      "sha256": "a57a16c510300b75a90e8d3398d0af9ba57da46c8ac244c6126d7b59bc1fff5b"
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoDiscovery.js",
+      "sha256": "df6d480183a81f3c9798204c86e26c21740b0dfca8794e4e6b106577aae0c00b"
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoService.js",
+      "sha256": "68248cc6acc6bbf8c2e22b6da1a50070eaebbcf54894b8c760b9f48a2dc27db3"
+    },
+    {
+      "path": "backend-logic/roraArch/services/mainContentService.js",
+      "sha256": "b6985357dd2e877b3fc6ab96e35bd8f46a44337c9e3ac774b88c4fab8d39f176"
+    },
+    {
+      "path": "backend-logic/roraArch/services/mainPostAccess.js",
+      "sha256": "c803c223c7ecfad61732ecce075b315b82fb56f90278881a6f748724cbcbcc21"
+    },
+    {
+      "path": "backend-logic/roraArch/services/messagingService.js",
+      "sha256": "221bfd890579edb62667c3399a47614a682142a6f1d8f296088cb73e3754ea09"
+    },
+    {
+      "path": "backend-logic/roraArch/services/postCountsService.js",
+      "sha256": "fbfa487b56db4870c559c8dcc75b2f1f98df03ca7ed9b4a2f4d8c9fcadb186b2"
+    },
+    {
+      "path": "backend-logic/roraArch/services/postMutationCounts.js",
+      "sha256": "638fe15be706375e71e27b1fe38643585d05b3cc9ec89213cd604c680d0a8e95"
+    },
+    {
+      "path": "backend-logic/roraArch/services/profileVerseLibraryService.js",
+      "sha256": "833547cc9c3505beb9abe8e41d22694b2012f49d272398a78439603c6e69c945"
+    },
+    {
+      "path": "backend-logic/roraArch/services/stagedLookIntoMessage.js",
+      "sha256": "87f822fb7fe5df81cd68a564f0beb3f3a47e9dbd2c557d972e7df5443f794ff4"
+    },
+    {
+      "path": "backend-logic/roraArch/services/subaccountContentService.js",
+      "sha256": "f7ae361dd4cca7851563126af8ceada6fabb5078f54fc25af029f5447ec4ba4c"
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseEngagementService.js",
+      "sha256": "c44df99982557f6ee235c5bbb4a0883a9d16bc0c97e3579ba7e6969ab35de106"
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseLikeCount.js",
+      "sha256": "6bb80b0695df4137f2f437b71c8aaae83d2e7616adf2a351a1b158b593928476"
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseLikeService.js",
+      "sha256": "9e6e3d7678a1a864c58da542f4a1b17690e2963c66e82cf94f44b29db36ef953"
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseMembershipPayloadService.js",
+      "sha256": "eca6bd0ba76a26b12a4a1c090ee7b1b3116f7e24ee07962d1c9fbd684e295c70"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_31_provider_gif_clearances.rollback.sql",
+      "sha256": "110d4b8e271ab7d4d2d04a75073fb6bad4b69b90e29b66b30de59be8f6e9be0b"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_31_provider_gif_clearances.sql",
+      "sha256": "31a47a1c6456b7fae561825eeef04036bf0407245a537d63a2d523bdad323d43"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_32_provider_gif_dm_delivery.rollback.sql",
+      "sha256": "d8daa7a463ed7d9c03dc02ffb3fd592fb35bce0f9da6d80ba2d2d51ffa11fe07"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_32_provider_gif_dm_delivery.sql",
+      "sha256": "77a19af8d68f4eaf6d3a43a60311b8d298dc3e60dcc1947597be94f067466996"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_33_provider_gif_mixed.rollback.sql",
+      "sha256": "fa6415372a7f8433823b3f0dc2169b751504ecb9e2cffbced81639cb08fa0c5a"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_33_provider_gif_mixed.sql",
+      "sha256": "62fb4a8e1cd4981063b2023ba83a922bf76e862c9a8c40621650619fab06f864"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_34_hub_provider_gif_stage.rollback.sql",
+      "sha256": "8ea6153cc1c6c78ced17bb1ec9d2637a7b1d3eb22f5d5b6aad5a2b1b9ed010a8"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_34_hub_provider_gif_stage.sql",
+      "sha256": "e0483ef0b42b3fc1a35dba59355b67a0665bd885302fe8602384b3b53625000f"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_35_hub_provider_gif_delivery.rollback.sql",
+      "sha256": "52f8613345d473f3e35adb84e3811156a205fde2b2cccc29f9ad99de40b85724"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_35_hub_provider_gif_delivery.sql",
+      "sha256": "f35439fccdaa066378354b5adc8ae59b213b46a12336a4d77027468a536caf4b"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_36_post_counts.rollback.sql",
+      "sha256": "001c3298832ab2bbb055f7dfa68e7b0df3b38bcc495026af3e696f2ec4b93437"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_36_post_counts.sql",
+      "sha256": "25bbd14436e6cba59186ebbeba20d25c5051fbfcd9892334e3fe8bdc0f93d95c"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_37_verse_content_policy.rollback.sql",
+      "sha256": "a08b18234f10994bd24f4ec9039466a2e7c82f8d34cb787f57385a835ad6d15e"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_37_verse_content_policy.sql",
+      "sha256": "2b5e5a7b16ff645e9aa269210316b41bf32caf4fdd5ae63e007cac160c3c5356"
+    },
+    {
+      "path": "backend-logic/server.js",
+      "sha256": "504565307504e9f79fa3a171ed6b425671cd66f99457109e1a2ef32e2d832258"
+    },
+    {
+      "path": "backend-logic/shareArch/shareController.js",
+      "sha256": "f9712fe4f6e231f07496d1ead456c8623fabd2c384543a4c34eed05a26a05c48"
+    },
+    {
+      "path": "backend-logic/shareArch/shareMetaHtml.js",
+      "sha256": "451eec14599ec69585e51b376e313c340386a254a66732db2c2b78b90ad7aab5"
+    },
+    {
+      "path": "backend-logic/shareArch/shareModel.js",
+      "sha256": "70a38a386c43e0684ced6e60188538ebb3ef1a07ae9c1c4550ae574d0b8cb005"
+    },
+    {
+      "path": "backend-logic/shareArch/sharePreviewImage.js",
+      "sha256": "dac2870eea07a3191ee44771b679c9b7124f7d5e9b4c6f36c78f8a7a0e3764e9"
+    },
+    {
+      "path": "backend-logic/shareArch/shareService.js",
+      "sha256": "7ffae48952ec3c5fa421deb5e11ad9c86661cd58344073c6b0296b0cfaf0259c"
+    },
+    {
+      "path": "backend-logic/shared/externalMediaImport.js",
+      "sha256": "5ef9b5fb62c6befcc0577b5f0a5e438dbfd8f218d76d0024058d6ffc86ae8d2f"
+    },
+    {
+      "path": "backend-logic/shared/httpRequestLogging.js",
+      "sha256": "3cc2e8b17fe4d7e52c0e89a4fb15d2180694db6a029ed63a94193c0c5544c058"
+    },
+    {
+      "path": "backend-logic/shared/mediaAdmission.js",
+      "sha256": "0dfce04770428aa263e363c30ad85224ae1c8484ed054c5360bad4db5dd1bce0"
+    },
+    {
+      "path": "backend-logic/shared/stagedMediaUpload.js",
+      "sha256": "365931e693e24f4c1ae5004441591f199710342098a3c82a9290f13d71d2f906"
+    },
+    {
+      "path": "backend-logic/tests/aestheticWalkthrough.test.mjs",
+      "sha256": "3128e18f65b888983b0551811446591b7c8953efacdc252165d626b01c828f15"
+    },
+    {
+      "path": "backend-logic/tests/callHangup225.test.mjs",
+      "sha256": "cb1a3568870c5f582c5fc73ef2d38a446ecb822b9504f1f2800f54fe8844d541"
+    },
+    {
+      "path": "backend-logic/tests/callSetup225.test.mjs",
+      "sha256": "daa333fb5b9bbdeb49349ae3b781b583603f3e0ce3640c6c4ec393be9892287c"
+    },
+    {
+      "path": "backend-logic/tests/channelHubPrivateAttachmentLifecycle.contract.mjs",
+      "sha256": "bd813c4dca3c5914bdf8b509cde12a64b876b3ba9f9d818ff4fc31374e279245"
+    },
+    {
+      "path": "backend-logic/tests/childSafetyL1Stage.test.mjs",
+      "sha256": "d169face67cca06bf0e1f7465e90e9611d8bbfe616412c3a2bdc3d3e965d4d91"
+    },
+    {
+      "path": "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
+      "sha256": "10940311fadee00ac399e3144e6c8d5005e5104e26ff106765c3fd6fcb6c8cc7"
+    },
+    {
+      "path": "backend-logic/tests/feedBatch2CommentProjection.test.mjs",
+      "sha256": "d643685f53d061751b89438ab3579283fd0f6745f5e79954ae02b24b6fb353b1"
+    },
+    {
+      "path": "backend-logic/tests/feedBatch2NativeAvatar.test.mjs",
+      "sha256": "81b1a0968a3cc661dadacbccf2925f4d516951fa614101f0e603dabc9b777544"
+    },
+    {
+      "path": "backend-logic/tests/heldPostReads.test.mjs",
+      "sha256": "a4c52b72bd3d9a5e733022c2f0aca91dce8e03eda86be184316aeeadfa834c98"
+    },
+    {
+      "path": "backend-logic/tests/hubProviderGifDelivery.pgproof.mjs",
+      "sha256": "13099ef24c685338cc49fc8ccdc4944584d4008aab237081256395200f1e5ec1"
+    },
+    {
+      "path": "backend-logic/tests/hubProviderGifDelivery.test.mjs",
+      "sha256": "4c5f5fca83a3a22fbb1ebc5495fa2fe6bb7ad2ff9830045f6027c1c998563234"
+    },
+    {
+      "path": "backend-logic/tests/hubProviderGifStage.pgproof.mjs",
+      "sha256": "918390cfd47029bf7d26c6b04f68ea54c89cd7043656f8301a9e5bf48ed1fa38"
+    },
+    {
+      "path": "backend-logic/tests/hubProviderGifStage.test.mjs",
+      "sha256": "8ba3b07350098cd8b20d1d8b31f1403426109bce49b2e1bffd05e1b2ff95f442"
+    },
+    {
+      "path": "backend-logic/tests/lookIntoChannelHubParticipation.test.mjs",
+      "sha256": "a86abb645411c3fafe6af38352861cc1910fbbae169d00df6eea4f4adedc8eff"
+    },
+    {
+      "path": "backend-logic/tests/lookIntoSummaryConcurrency.test.mjs",
+      "sha256": "e5e8238153ad34d16a99ecc72026cd042f59697a40b60ae703f4015dcefc88c5"
+    },
+    {
+      "path": "backend-logic/tests/mainBatch4PreviewAvatar.test.mjs",
+      "sha256": "4166616886de44d37032ddd826607906958fb3777ab42a406dbc92dcea19fee0"
+    },
+    {
+      "path": "backend-logic/tests/mainBatch4StagedLookIntoMessage.test.mjs",
+      "sha256": "d7de8de6265084c86b469fcbd16cac5332998fc91f2e239717bb4a8ba99a3263"
+    },
+    {
+      "path": "backend-logic/tests/mainBatch5CommentReceipts.test.mjs",
+      "sha256": "12a26d38ccd7a531bba3a46ce27e3b5adc8daff55df460ead1b45b74f08eba57"
+    },
+    {
+      "path": "backend-logic/tests/mainBatch5LinkPages.test.mjs",
+      "sha256": "c31a4fe8ab5cc950cb1614a56298c1ee7c0ca7247652b3a38ee8c10b5947376b"
+    },
+    {
+      "path": "backend-logic/tests/mainBatch5R2LinkPreviews.test.mjs",
+      "sha256": "ab6118305d99952db22df65d999c879af089be2b198dee0d1986d5cfde821a8b"
+    },
+    {
+      "path": "backend-logic/tests/mainBatch5R2SharePayloadPrivacy.test.mjs",
+      "sha256": "66fc3d7272b9d26acf61959066f8bf2074a1626c650e07102b9e720fe9725a76"
+    },
+    {
+      "path": "backend-logic/tests/mainBatch5R2VerseEngagement.test.mjs",
+      "sha256": "2ff8f992e0eba5dfa5c05badf28c380524c30d97c1ccbd892296463f8fb86ce0"
+    },
+    {
+      "path": "backend-logic/tests/mainBatch5R3PreviewCatalog.test.mjs",
+      "sha256": "6b16a0ff3bf1184a381fcac79e9f6e1415d289312d105fa879e8b0568dec1470"
+    },
+    {
+      "path": "backend-logic/tests/moderationSuppressionFailClosed.test.mjs",
+      "sha256": "1c611713cfdfc7c864e306a25c0631e5cac5121438dd05699d7495e538987b9c"
+    },
+    {
+      "path": "backend-logic/tests/msgMediaSafetySend.test.mjs",
+      "sha256": "a2d0756168707da3d6f8ced696e29bd0d4f5bd4b94b66c02ce921c34be1b9ab9"
+    },
+    {
+      "path": "backend-logic/tests/portalAdmissionProjection.test.mjs",
+      "sha256": "b275f17cfdf508b46293d6d30c4222ad7e08dfd74fce09a8a3253cf8101e7afa"
+    },
+    {
+      "path": "backend-logic/tests/postCounts.pgproof.mjs",
+      "sha256": "6e4757025ec0bcf8c174f45fa44d5be4b8407f3b784bf690ff4f82c92ee81c8f"
+    },
+    {
+      "path": "backend-logic/tests/postCounts.test.mjs",
+      "sha256": "35d7d72aa216e823f6e476563f9c19d85957e35a07424687d8f443c6c6fab86e"
+    },
+    {
+      "path": "backend-logic/tests/postMutationCounts.test.mjs",
+      "sha256": "b10eb0f474fbed69f39114dafdaeb1566510e521ce2e02f033e0300dc7dc95a4"
+    },
+    {
+      "path": "backend-logic/tests/providerGifClearance.pgproof.mjs",
+      "sha256": "1a43962a46a071b44933a53707db1b479e1b39e9165724213ec46518bea0059f"
+    },
+    {
+      "path": "backend-logic/tests/providerGifClearance.test.mjs",
+      "sha256": "6ca018370754f6672d48c052bd469698ad57244210866c8982ebed1ff3228e3d"
+    },
+    {
+      "path": "backend-logic/tests/providerGifDelivery.pgproof.mjs",
+      "sha256": "f70d6fc033a62576da9eec8a7a815d77ae627f51a86583e75ed7f06b5b756303"
+    },
+    {
+      "path": "backend-logic/tests/providerGifMixed.pgproof.mjs",
+      "sha256": "0d8069fea65ca78f02970c4f5d8a24b337ea0f565095e09eac25b55461df889d"
+    },
+    {
+      "path": "backend-logic/tests/publicationGateEdits.test.mjs",
+      "sha256": "c65461a7e0315eb5d0fc678c9c8f6f4927039a52db9319338a8ec3b2f004d654"
+    },
+    {
+      "path": "backend-logic/tests/recipeShareCapabilities.test.mjs",
+      "sha256": "74242858fca41aa162f1e836446136c78aa9e2be17960a47cd1662a489f4df06"
+    },
+    {
+      "path": "backend-logic/tests/requestCompletionLogs.test.mjs",
+      "sha256": "5c377b307ededab17a2cd467348e88dbc1394aaab3261293363781971928fec3"
+    },
+    {
+      "path": "backend-logic/tests/resourceDeletionCompletes.test.mjs",
+      "sha256": "0d13a87e0ac93050470e4e55aeea3deeca55da8f86c4468db99b6820053cbe67"
+    },
+    {
+      "path": "backend-logic/tests/shareMainPostSnapshot.test.mjs",
+      "sha256": "ea67a026e20cf0452ab9f5c1f7dd9e553b3199ff5ec04fff3796173b5f81d8c2"
+    },
+    {
+      "path": "backend-logic/tests/stagedMediaUpload.test.mjs",
+      "sha256": "606edaa429f73798805510aa1b6377d6e009af98dce4152dcca4c9cb672f90a2"
+    },
+    {
+      "path": "backend-logic/tests/unreadMainAggregate.test.mjs",
+      "sha256": "ec39af1c171f28e16c00107e88405bfc8b5b050874f183f02db088be9e676b9a"
+    },
+    {
+      "path": "backend-logic/tests/unreadSummaryAvailability.test.mjs",
+      "sha256": "5f4911bff884386c16ce459a5d242b2cae980b781879b6933b4f17bdc667d01d"
+    },
+    {
+      "path": "backend-logic/tests/verseB6ChannelAccessMembers.test.mjs",
+      "sha256": "fa3b300dcb2a68d558f751be3f22eb4666673013bb128612d0913842c2005362"
+    },
+    {
+      "path": "backend-logic/tests/verseB6ColdEntryIdentity.test.mjs",
+      "sha256": "876b91c5c4b44b98cdc5c0f4cf8376d22cc58ebca9b8d12c9d8f7e1795f07177"
+    },
+    {
+      "path": "backend-logic/tests/verseB6ReaderCreateReplay.test.mjs",
+      "sha256": "bfb35f00cba3aa425c3f3771435c86483c5755bee3a2dfc0c36f502e4b3c2c84"
+    },
+    {
+      "path": "backend-logic/tests/verseB6ReaderSetupWiring.test.mjs",
+      "sha256": "2e09be9246887a283a613e8173b2ab7aac7acbc14be6f2ce7390dc974e626f37"
+    },
+    {
+      "path": "backend-logic/tests/verseB6S2CommandPanelSettings.test.mjs",
+      "sha256": "b8a1a427273335f319dcb3a5e8513a93c5aaab067f9a056fda616cc71b0e31f0"
+    },
+    {
+      "path": "backend-logic/tests/verseB6ShowcaseOwnerDecisions.test.mjs",
+      "sha256": "13427b9f4c02694d975a406a49e174514ecfcc99075d38b06c97db93a89f4eb1"
+    },
+    {
+      "path": "backend-logic/tests/verseContentMetrics.test.mjs",
+      "sha256": "7aeffaf4099b297f6c637b492eab6da76b91949b57d7325b53f53b6b8ff8e7b2"
+    },
+    {
+      "path": "backend-logic/tests/verseContentPolicy.pgproof.mjs",
+      "sha256": "f23b3e05378c0d2680b4eaa515b05104e50fe58fcd3f957e4f1149949efcec92"
+    },
+    {
+      "path": "backend-logic/tests/verseContentPolicy.test.mjs",
+      "sha256": "92fa8af23d9681dbfae256caf981c0a0eeedc634ea4fe9886959eafb9fc9643a"
+    },
+    {
+      "path": "backend-logic/tests/verseMembershipPayload.contract.mjs",
+      "sha256": "5e0760c39868adf55888736ea6334030c91393e465c47ff9c2706c18fc9a00e3"
+    },
+    {
+      "path": "backend-logic/tests/verseOwnerMetrics.test.mjs",
+      "sha256": "183517756109a1e61de1e9e87295df2273ce7f715f51c85d246ca8dd98d36238"
+    },
+    {
+      "path": "backend-logic/tests/versePostReadRule.test.mjs",
+      "sha256": "f83f5f17a93bffed57ae3c45dbff064fffea338b969035a848458bd6de47be38"
+    },
+    {
+      "path": "backend-logic/tests/walkthrough225GifImport.test.mjs",
+      "sha256": "b35d970bf5bc83298f5f8eb5e9e5ce70b14b13230f1a360def52c89ddac7ebbd"
+    },
+    {
+      "path": "backend-logic/tests/walkthrough225GifResolver.test.mjs",
+      "sha256": "194f19b06ec29bd60526d6ae4c37b8686e3873fc428fa924e954c682011666da"
+    },
+    {
+      "path": "backend-logic/tests/walkthrough225GifSchemas.test.mjs",
+      "sha256": "8709ec28d8c6a97d5774204c17c04bd348201d25c15c074943d687caf4643da1"
+    },
+    {
+      "path": "backend-logic/tests/walkthrough225Overview.test.mjs",
+      "sha256": "92db4a5ae8326f951f9781a26db069d71b43065ba2a31f01c2efc5ead1ae1178"
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentHandler.js",
+      "sha256": "03fd12414460ed83b24513f116fcdd53b21af77bf13cbeab190b9d416f4ed1b7"
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentModel.js",
+      "sha256": "32a1e31331f0166336c0a4db87916a175b495d6d89f0f78393a5f681d4bd37b5"
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js",
+      "sha256": "95f02d205f2d70e971f888ac067765c22dec5eaf90ae09c036b5fb2ff192fc93"
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentSchemas.js",
+      "sha256": "1dd58789a51c85c144578773a58031705e7a0c1e0e4991c44997be73fc3f6893"
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentService.js",
+      "sha256": "aaf57f1abc39a15bee721fa892665b811d52b9060908f4bcd9049cd05b05c53b"
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/send/reliableSendService.js",
+      "sha256": "6b281f74e7830a07966c182a89c805a8b92c80ec9cb80b3d42c9c6890a703eb3"
+    },
+    {
+      "path": "backend-logic/verseArch/contentPolicy/contentPolicyProjection.js",
+      "sha256": "a9d31304e66b1ee89c36ab9e030d5fdc863e8245b2a1afd8f036d4677f6d51c1"
+    },
+    {
+      "path": "backend-logic/verseArch/contentPolicy/contentPolicyRoutes.js",
+      "sha256": "5302d6015ccef100cedf9b165b77614c9b7ced76f8be75628a1aaa108c9ecd02"
+    },
+    {
+      "path": "backend-logic/verseArch/contentPolicy/contentPolicyService.js",
+      "sha256": "d163c8b7845b8d62a86d2cf8c500156513b7c2d944680b85b0b3f2e54880b4d7"
+    },
+    {
+      "path": "backend-logic/verseArch/controlPlane/controlOverviewService.js",
+      "sha256": "7106f0ae5c90178c9239d2525dc6861cddda23a32bebdb022592bf268de88248"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/aestheticRoomPolicy.js",
+      "sha256": "90bf976b008422ef5e560505aa61b20e5ac7eadf9afb87badaba47e45cf322cf"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/readerRuntimeService.js",
+      "sha256": "d6c358ae6acd58da47ec2a3df61489725462f8080df2d507dae0a5ef60307036"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/recipeShareCapabilities.js",
+      "sha256": "2b17fb64f2ad8584e1059ca611f7bcc5777409da49f0ee80679ecea7756c75d5"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/showcaseRuntimeService.js",
+      "sha256": "fbfabee005a0384deb5ef1eafcab6da8e89098904b5872a10e5c6e813496955d"
+    },
+    {
+      "path": "backend-logic/verseArch/services/verseContentMetrics.js",
+      "sha256": "de891b3df82e71b915d804df44886da18500fbdd77f509ad5f44ce3168769ddc"
+    },
+    {
+      "path": "backend-logic/verseArch/verseController.js",
+      "sha256": "43f1cd824234b8beb0fd138a48fe6abeb3c8323b4000ae5c34360f6f2b6c8cc0"
+    },
+    {
+      "path": "backend-logic/verseArch/verseModel.js",
+      "sha256": "642586d3d17e347aa1eb044c17d730e622ffc0eda3cf288b200537ccbafaa9ab"
+    },
+    {
+      "path": "backend-logic/verseArch/verseService.js",
+      "sha256": "12afe1e6c993c9273f57618af56e333959d6b002c71c0606b1db01e6a15ed6c0"
+    },
+    {
+      "path": "embed-worker/media_result.py",
+      "sha256": "a993e1285707e72d30899d2312d35c5d82b09290f221770a9edf17c3dff4b183"
+    },
+    {
+      "path": "embed-worker/proofs/provider_gif_contract.py",
+      "sha256": "b0cb3e11d84be251ff5643eb9de41ada8fc29fd886269ecb690d9da383c7ac51"
+    },
+    {
+      "path": "embed-worker/proofs/run_worker_proofs.py",
+      "sha256": "188556b83454d899875b7105ba645d2d7d5bb27c36b97bae97f1da6645eaeaf2"
+    },
+    {
+      "path": "embed-worker/proofs/scan_failed_contract.py",
+      "sha256": "52285e21b720bfa0f35ed39aedfa4f4397080b9a55b9ea9a4d2d302fbac63368"
+    },
+    {
+      "path": "embed-worker/rora_embed_worker.py",
+      "sha256": "8097f1a413c4b29031d909a2068d500c1eb68e0aac7556b117ff6395bfaf016b"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/mediaSafety.js",
+      "sha256": "8df8701f697fb08cb1f8128effaf32dbdd9690a1f6cbd581a6116eb16a201ca5"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ContentDetailScreen.jsx",
+      "sha256": "cb4700d2f2fe36bcd92d057dca314d6215e9a7b14aead5e884419e8550219c01"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/QueueScreen.jsx",
+      "sha256": "3f6c4c0b17a2252b3a61767de9cce692ee11f1153807b3602e6384d419ac658f"
+    },
+    {
+      "path": "shared/legal/catalog.json",
+      "sha256": "4a58bacf3aa700101e80afe0695ef2b2e374ccc2ae7c8e61a7354ac107821e72"
+    },
+    {
+      "path": "shared/legal/release.json",
+      "sha256": "eb357bdc048f6d409fb4732a04064c48ae63fdf8fe828090863b1d73e444b649"
+    }
+  ],
+  "turnBase": "aa899c449af63c46cc7cd5c2b7a5c277053899d5",
+  "source": "commit containing this manifest; exact SHA in structured handoff"
+}

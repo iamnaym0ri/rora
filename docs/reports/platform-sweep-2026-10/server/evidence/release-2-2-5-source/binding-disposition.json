@@ -1,0 +1,9 @@
+{
+  "source": "0bdad3c48746430ac9831d3b43605012b47fc335",
+  "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+  "sha256": "cd14f932d45287d06f16bce9650b28eac6f2a3efe205f075afade40bf927dd23",
+  "boundFilesFinal": false,
+  "status": "RELEASE225_PROGRESS_EIGHT_CUMULATIVE_BINDING_MISMATCHES",
+  "instruction": "No intermediate fold requested. Keep activationAllowed=false. Request remains cumulative for final2.2.5 client-source.",
+  "folded": false
+}

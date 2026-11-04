@@ -1,0 +1,113 @@
+{
+  "source": "aa899c449af63c46cc7cd5c2b7a5c277053899d5",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-setup.md",
+      "sha256": "1e08101af71bc319e965c1f4497138eb6e13ad2b01f8f1ac6bcf81fa390385cb",
+      "actual": "1e08101af71bc319e965c1f4497138eb6e13ad2b01f8f1ac6bcf81fa390385cb",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "39c6e4e86b088dfd2dc6fc9bfb9d141d178b36b1f1842b5d151d9d130df330f0",
+      "actual": "39c6e4e86b088dfd2dc6fc9bfb9d141d178b36b1f1842b5d151d9d130df330f0",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "sha256": "a8f37d0e33ad9be8713f435fdf7551c650c375e7b1f7b8c6d63eb2328393f80d",
+      "actual": "a8f37d0e33ad9be8713f435fdf7551c650c375e7b1f7b8c6d63eb2328393f80d",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+      "sha256": "6f4e083f01f05a8ea8df7e1ea700a5caaddfc870aea22063e92a709e3cf5f428",
+      "actual": "6f4e083f01f05a8ea8df7e1ea700a5caaddfc870aea22063e92a709e3cf5f428",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-fixtures.json",
+      "sha256": "37ce5cdfd1a1609005ca2a2af02ac84c80c223f84cfe8a7cbe03bdb0bb486226",
+      "actual": "37ce5cdfd1a1609005ca2a2af02ac84c80c223f84cfe8a7cbe03bdb0bb486226",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/baseline-final.txt",
+      "sha256": "ad5ac11fae92fc8e561b13dd1ac19d792cbb1d997c861ce152d18d7afbba9610",
+      "actual": "ad5ac11fae92fc8e561b13dd1ac19d792cbb1d997c861ce152d18d7afbba9610",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/baseline.config.mjs",
+      "sha256": "0eebb2f06b335620b7fecb39bb484230029d476d8c8d21b9f013b18a733f911e",
+      "actual": "0eebb2f06b335620b7fecb39bb484230029d476d8c8d21b9f013b18a733f911e",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/carried-capabilities.json",
+      "sha256": "96acf448ad83cb01f6721dcfb0d032e1affe4936e37b36f9131c82b974362b67",
+      "actual": "96acf448ad83cb01f6721dcfb0d032e1affe4936e37b36f9131c82b974362b67",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/checks.txt",
+      "sha256": "94357b0fa67af67eb26017a6e8b6673cdece20ee6104123a2bd23150a95ea5a1",
+      "actual": "94357b0fa67af67eb26017a6e8b6673cdece20ee6104123a2bd23150a95ea5a1",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/contracts.txt",
+      "sha256": "3bf29b395c3b3d03669f5e4f28ce864d7c97213ecb151d435267674fc6829fa4",
+      "actual": "3bf29b395c3b3d03669f5e4f28ce864d7c97213ecb151d435267674fc6829fa4",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/freeze-peer.mjs",
+      "sha256": "a2f127bbd55f0a34bbca8b23ea4675480314f2c332c9b3fb68aef355951656bd",
+      "actual": "a2f127bbd55f0a34bbca8b23ea4675480314f2c332c9b3fb68aef355951656bd",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/freeze-peer.txt",
+      "sha256": "d362f35c286e68f4fe3d2f708094f0b45e11866e4d40a025c79299560217e382",
+      "actual": "d362f35c286e68f4fe3d2f708094f0b45e11866e4d40a025c79299560217e382",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/legal-readiness.json",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "actual": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/peer-input.json",
+      "sha256": "7b560f78f03029139439eb96a306e00f9f292d1b9cdd74a8a77a3d6bd3f2b6bd",
+      "actual": "7b560f78f03029139439eb96a306e00f9f292d1b9cdd74a8a77a3d6bd3f2b6bd",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/secrets.txt",
+      "sha256": "980571d7b35abc7425de7ba4cf1f9b4c7f83e7444a0b86c3e2dd775bcafcacba",
+      "actual": "980571d7b35abc7425de7ba4cf1f9b4c7f83e7444a0b86c3e2dd775bcafcacba",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/validated-inputs.json",
+      "sha256": "6d7d7bd2d4a939571a0dcf88b56dd67edf8bd75566f2182dd10165668e4e64be",
+      "actual": "6d7d7bd2d4a939571a0dcf88b56dd67edf8bd75566f2182dd10165668e4e64be",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/verify.mjs",
+      "sha256": "5058663752ec79a214d92fb8b243abcd9bd999c054fcffaa5c899e9c90082cc7",
+      "actual": "5058663752ec79a214d92fb8b243abcd9bd999c054fcffaa5c899e9c90082cc7",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/vitest.txt",
+      "sha256": "42072c41b17d8cfd500acce81988d7c5d3affc54d49793e17d68be4f604dd320",
+      "actual": "42072c41b17d8cfd500acce81988d7c5d3affc54d49793e17d68be4f604dd320",
+      "match": true
+    }
+  ]
+}

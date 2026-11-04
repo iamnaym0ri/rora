@@ -10,7 +10,7 @@ import { channelHubAttachmentStageReceiptSchema } from '../../../../../../backen
 const read = name => JSON.parse(readFileSync(new URL(`../../contracts/${name}`, import.meta.url), 'utf8'));
 const contract = read('walkthrough-225-contract.json');
 const fixtures = read('walkthrough-225-fixtures.json');
-assert.equal(contract.status, 'CONTRACT_ONLY_IMPLEMENTATION_PENDING');
+assert.equal(contract.status, 'SERVER_SOURCE_READY_CLIENT_RELEASE_VERIFICATION_PENDING');
 assert.equal(fixtures.evidenceClass, 'DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS');
 assert.equal(fixtures.contractVersion, contract.version);
 assert.equal(new Set(fixtures.cases.map(c => c.id)).size, fixtures.cases.length);

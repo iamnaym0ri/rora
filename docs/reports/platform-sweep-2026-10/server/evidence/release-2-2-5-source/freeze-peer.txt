@@ -1,0 +1,3 @@
+PASS exact Android 69e83457108f94343098dfa28845efbe0cc2a297 derived Command Panel direct HTTP inventory
+PASS exact two cumulative GET additions; all other frozen entries preserved
+PASS 94 client blobs read virtually; no client file writes

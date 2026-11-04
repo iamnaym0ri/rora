@@ -91,7 +91,9 @@ jobs:
       # migration 24's rolling re-check of stored media (CS-6 item 5; ships OFF), and migration 25's Channel Hub
       # receipt tombstones (review R4), and (release 2.2.2, PS-FUNC-API-728) migration 26's one consuming parent per
       # composer stage, and (release 2.2.3) migration 28's predefined-Verse room media binding (PS-FUNC-IOS-732) and
-      # migration 29's resource deletion completion (PS-FUNC-API-070, the 069 settle).
+      # migration 29's resource deletion completion (PS-FUNC-API-070, the 069 settle), and
+      # release 2.2.5 migrations 31–37: provider GIF provenance/delivery, current post counts
+      # and owner-controlled image-save policy. Each includes its runtime and rollback proof.
       - name: Migration and security proofs (disposable PostgreSQL 17)
         working-directory: backend-logic
         run: |
@@ -116,7 +118,14 @@ jobs:
             tests/readerWorkFileStages.pgproof.mjs \
             tests/roomMediaSeatBinding.pgproof.mjs \
             tests/roomOnlyMediaBinding.pgproof.mjs \
-            tests/resourceDeletionCompletes.pgproof.mjs; do
+            tests/resourceDeletionCompletes.pgproof.mjs \
+            tests/providerGifClearance.pgproof.mjs \
+            tests/providerGifDelivery.pgproof.mjs \
+            tests/providerGifMixed.pgproof.mjs \
+            tests/hubProviderGifStage.pgproof.mjs \
+            tests/hubProviderGifDelivery.pgproof.mjs \
+            tests/postCounts.pgproof.mjs \
+            tests/verseContentPolicy.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"

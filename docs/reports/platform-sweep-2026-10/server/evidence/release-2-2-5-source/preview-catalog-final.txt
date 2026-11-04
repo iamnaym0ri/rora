@@ -1,0 +1,10 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ✓ tests/mainBatch5R3PreviewCatalog.test.mjs (8 tests) 66ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs (86 tests) 282ms
+
+ Test Files  2 passed (2)
+      Tests  94 passed (94)
+   Start at  05:53:27
+   Duration  5.02s (transform 3.10s, setup 49ms, import 4.36s, tests 348ms, environment 0ms)

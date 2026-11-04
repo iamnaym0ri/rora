@@ -889,3 +889,25 @@ Next cumulative package/source preparation; review/live/provider/parity pending.
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-setup.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/
+
+
+## Release 2.2.5 cumulative server source — server-mw1ozsbg
+
+Ordered server implementation complete through disabled call setup; cumulative
+review base e3465cd9 (product equals receipt-bound R2.2.4), turn base aa899c449.
+Walkthrough.17 readiness metadata only, all92examples unchanged. New102 CI proof
+coverage31–37;103 stale Hub L1 assertion corrected;104 catalog SQL double
+corrected. All proposedfixed-unverified; no runtime repair in this turn.082exact
+Android69e83457 second requested freeze GET added;94virtual Git blobs prove both
+cumulative additions. No guard/client change or intermediate binding fold.
+Fresh whole Vitest4,609/4,609 in294files; focused52+94; worker7/7files;
+CI gate11/11;14contractprobes. Carried disposable110/110 and portalbuild pinned
+by source/log/output hashes.357localbindingsvalid,3guardsfalse,activationfalse;
+same4legalreadinessissues. Review, finalclient, combinedownergrant, www200JSON,
+C-PRIV/provider live matrix and finalphysicalparity remain. E2EE OFF.
+MAIN UI TOUCHED:none; SWEEP-SOCIALdelta0; skills:none applicable. No production,
+build/install/deploy/environment/email/phone action. Full current index supersedes
+historical NEXT sections; it is a server-source, not an approved combined release.
+
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-server-source.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-source/

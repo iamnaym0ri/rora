@@ -1,0 +1,18 @@
+{
+  "base": "aa899c449af63c46cc7cd5c2b7a5c277053899d5",
+  "priorProofCount": 20,
+  "currentProofCount": 27,
+  "added": [
+    "tests/providerGifClearance.pgproof.mjs",
+    "tests/providerGifDelivery.pgproof.mjs",
+    "tests/providerGifMixed.pgproof.mjs",
+    "tests/hubProviderGifStage.pgproof.mjs",
+    "tests/hubProviderGifDelivery.pgproof.mjs",
+    "tests/postCounts.pgproof.mjs",
+    "tests/verseContentPolicy.pgproof.mjs"
+  ],
+  "priorProofsPreserved": true,
+  "jobTriggersTimeoutConcurrencyPermissionsAndOtherJobsUnchanged": true,
+  "noNewSecretsOrInstall": true,
+  "hostedRun": "not executed here; exact combined commit required at assembly"
+}

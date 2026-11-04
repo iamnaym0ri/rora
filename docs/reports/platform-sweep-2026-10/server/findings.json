@@ -1583,7 +1583,8 @@
       "Basee2bd8fa source and read-only audit catalog: no persisted allow_image_save/content_policy_revision or owner mutation function; catalog receipt queries/metadata in evidence/release-2-2-5-image-save/.",
       "release-2-2-5-image-save.md: migration37 additive defaults/revision CHECK and service-only locked actual-owner CAS; authenticated GET/PATCH and Reader/Showcase/recipe-state policy projection implemented. Public Showcase management remainsfalse; missing schema failsclosed.",
       "138/138 isolated Vitest across6files (30new W22 cases) plus25/25 public-wall rerun;9/9 disposablePG including runtime role, concurrency, ownership change and data-preserving rollback;12/12 contract probes53desired examples. Not applied live or installed.",
-      "Android1954/972bd13f exact content-policy freeze request folded: one GET /verses/:x/content-policy entry, existing guards/inventory preserved. Derived from94 exact peer blobs without client writes; release-2-2-5-call-setup.md. Criterion .9 implementation unchanged; .16 calls-only addition."
+      "Android1954/972bd13f exact content-policy freeze request folded: one GET /verses/:x/content-policy entry, existing guards/inventory preserved. Derived from94 exact peer blobs without client writes; release-2-2-5-call-setup.md. Criterion .9 implementation unchanged; .16 calls-only addition.",
+      "Cumulative source: Android1958/69e83457 adds exactly the existing public Showcase wall GET to the content-policy freeze. Real scanner on exact peer blobs confirms both cumulative entries; no client files or guards changed."
     ],
     "status": "fixed-unverified",
     "supersedes": [
@@ -1976,5 +1977,59 @@
     ],
     "proposed_fix": "Implemented server groundwork only. Independent review, Android integration and combined grant/installed proof remain. No actual E2EE enablement or claim.",
     "owner_decision_needed": false
+  },
+  {
+    "workstream": "D",
+    "surface": "ci",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 directives305–307 confirmed-bug rule; owner C6 and zero-red-test release rule; pinned3November2026",
+    "proof": "source + isolated verification; not a hosted Actions run or live proof",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "id": "PS-SEC-CI-102",
+    "title": "Migration proof CI omits the seven new 2.2.5 migrations",
+    "severity": "P3",
+    "supersedes": [],
+    "evidence": [
+      "Exact aa899c449 workflow lists20 existing migration proofs but none of the seven new31–37 proofs.",
+      "Added all seven existing disposable proofs to the same release-only Security Node Suites job; unchanged triggers, timeouts, concurrency, permissions, dependencies and secrets.",
+      "release-2-2-5-server-source.md; evidence/release-2-2-5-source/ci-coverage.json; prior disposable proof results carried by source/log hashes. Hosted exact-commit CI still required at assembly."
+    ],
+    "proposed_fix": "Implemented CI coverage; independently review delta and require exact combined-commit hosted green jobs before release."
+  },
+  {
+    "workstream": "D",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 directives305–307 confirmed-bug rule; owner C6 and zero-red-test release rule; pinned3November2026",
+    "proof": "source + isolated verification; not a hosted Actions run or live proof",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "id": "PS-TEST-API-103",
+    "title": "L1 storage-order assertion still names the pre-provider Hub allocation expression",
+    "severity": "P3",
+    "supersedes": [],
+    "evidence": [
+      "Cumulative suite reproduces the static assertion failure: model.allocateStage( no longer exists after W10 introduced one conditional ordinary/provider allocation seam.",
+      "Updated the assertion to pin the exact shared conditional allocation after original-byte L1. Writer allowlist, test-seam ban, original/prepare/upload order and real blocked/refused/unavailable runtime checks retained. No production behavior changed.",
+      "release-2-2-5-server-source.md; l1-entry-baseline.txt and l1-entry-final.txt. This is an audit/test mismatch, not a demonstrated L1 bypass."
+    ],
+    "proposed_fix": "Corrected stale test expectation without retiring coverage; cumulative suite and hosted CI required."
+  },
+  {
+    "workstream": "D",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 directives305–307 confirmed-bug rule; owner C6 and zero-red-test release rule; pinned3November2026",
+    "proof": "source + isolated verification; not a hosted Actions run or live proof",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "id": "PS-TEST-API-104",
+    "title": "Catalog preview fixture supplies no aggregate rows for existing Verses",
+    "severity": "P3",
+    "supersedes": [],
+    "evidence": [
+      "Whole-suite reconciliation reproduced five catalog-preview failures after 091 correctly stopped treating a missing aggregate snapshot as zero. The fixture returned [] for every existing requested Verse; the real SQL emits a row with zero counts.",
+      "Updated only the fixture to return the real SQL row shape for requested existing Verses, with real zero interaction counts and active membership count. All catalog/private/no-count/blocked assertions retained. Product missing-snapshot handling remains fail-closed.",
+      "release-2-2-5-server-source.md; preview-catalog-baseline.txt:5fail/3pass; preview-catalog-final.txt:94/94 including 086/091 unavailable-count controls. Audit/test mismatch, not a reproduced new privacy defect."
+    ],
+    "proposed_fix": "Corrected the isolated SQL double; no runtime or authorization change. Cumulative green verification and exact combined hosted CI remain required."
   }
 ]

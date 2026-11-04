@@ -1,0 +1,46 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+[05:49:39.270] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+ ✓ tests/childSafetyL1Stage.test.mjs (16 tests) 649ms
+[05:49:40.335] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+ ✓ tests/childSafetyCs1Parts.test.mjs (21 tests) 8242ms
+     ✓ a mocked match on an unused image whose /Subtype (and Width, Height, Filter) are references sends the WHOLE ORIGINAL PDF through match handling  663ms
+     ✓ drawn, Flate-predicted, in a form, in an annotation and never drawn: each image and the rendered page reach the matcher as plain JPEGs (never the PDF)  382ms
+     ✓ a match on ANY part — drawn, nested in a form, in an annotation, never drawn, or only visible on the rendered page — sends the WHOLE ORIGINAL PDF through match handling, then the generic refusal  1557ms
+     ✓ over a limit (31 pages), an embedded file, an image that can't be decoded, or a file PDFium can't open: refused, nothing sent  773ms
+     ✓ MP3, WAV and OGG artwork is scanned; a marked picture sends the whole ORIGINAL audio through match handling; audio without artwork sends nothing  1384ms
+     ✓ video: the file AND its cover pictures (MP4 covr, WebM image attachment); a marked cover sends the whole ORIGINAL video through match handling  352ms
+     ✓ still images stored elsewhere in a container (a QuickTime thumbnail, ISO item images) and non-image WebM attachments are refused  409ms
+     ✓ one worker at a time, four waiting: a fifth concurrent file holds instead of queueing without bound  1055ms
+     ✓ L1 before storage: a PDF whose part matches makes NO storage or registry call  335ms
+[05:49:49.170] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+ ✓ tests/hubProviderGifStage.test.mjs (15 tests) 1323ms
+   ✓ storage read outage preserves identity; byte mismatch records terminal cleanup  303ms
+[05:49:52.266] INFO: Channel Hub attachment staged
+    service: "rora-backend"
+    outcome: "replayed"
+[05:49:52.266] INFO: Channel Hub attachment staging rejected
+    service: "rora-backend"
+    outcome: "rejected"
+    category: "external_media_unverified"
+[05:49:52.266] ERROR: Channel Hub attachment operation failed
+    service: "rora-backend"
+    outcome: "temporary_failure"
+
+ Test Files  3 passed (3)
+      Tests  52 passed (52)
+   Start at  05:49:38
+   Duration  13.55s (transform 1.74s, setup 56ms, import 2.87s, tests 10.21s, environment 0ms)
