@@ -21,8 +21,8 @@
  *
  * COST (B5-2.P.1): rendering happens only when a preview URL is requested
  * (crawlers), at most two at a time, each source fetch bounded in time and
- * size, and results kept in a small in-memory cache keyed by the model's
- * content hash. The API's own routes never wait for it.
+ * size. Only the content-free brand card is cached; item media is fetched
+ * afresh so a revoked object cannot survive in a rendered-image cache.
  */
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -43,7 +43,6 @@ export const PREVIEW_SIZE = Object.freeze({
 
 const FETCH_TIMEOUT_MS = 4000;
 const MAX_SOURCE_BYTES = 8 * 1024 * 1024;
-const CACHE_LIMIT = 48;
 const MAX_CONCURRENT = 2;
 
 // The Rora star (rora-frontend/src/components/LoadingState.jsx), as SVG.
@@ -284,28 +283,26 @@ export function resetPreviewImageCache() {
 
 /**
  * A JPEG for this preview model. `kind` is verse | profile | post | generic.
- * Cached by content; concurrent requests for one model share one render.
+ * Only the generic brand card is cached/shared. An item request must perform
+ * its own anonymous source fetches, including when another render is in flight.
  */
 export async function renderPreviewImage(kind, model = {}) {
   const renderer = RENDERERS[kind] || RENDERERS.generic;
-  const key = previewVersion(kind, model);
-  const hit = cache.get(key);
+  const cacheable = renderer === RENDERERS.generic;
+  const hit = cacheable && cache.get("generic");
   if (hit) {
-    cache.delete(key);
-    cache.set(key, hit);
     return hit;
   }
-  if (inflight.has(key)) return inflight.get(key);
+  if (cacheable && inflight.has("generic")) return inflight.get("generic");
   const job = slot(async () => {
     const { width, height, layers, background = "#000000" } = await renderer(model);
     const jpeg = await sharp({ create: { width, height, channels: 3, background } })
       .composite(layers.filter(Boolean))
       .jpeg({ quality: 84, mozjpeg: true })
       .toBuffer();
-    cache.set(key, jpeg);
-    while (cache.size > CACHE_LIMIT) cache.delete(cache.keys().next().value);
+    if (cacheable) cache.set("generic", jpeg);
     return jpeg;
-  }).finally(() => inflight.delete(key));
-  inflight.set(key, job);
+  }).finally(() => { if (cacheable) inflight.delete("generic"); });
+  if (cacheable) inflight.set("generic", job);
   return job;
 }

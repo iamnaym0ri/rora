@@ -9,7 +9,7 @@ import request from 'supertest';
 import sharp from 'sharp';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ store: null, visibility: new Map(), contained: new Set(), fetched: [] }));
+const h = vi.hoisted(() => ({ store: null, visibility: new Map(), contained: new Set(), fetched: [], hidden: false, ownerHidden: false, containmentUnknown: false, opens: 0, failures: {} }));
 vi.mock('../shared/db.js', () => ({ supabase: { from: (...a) => h.store.client.from(...a), rpc: (...a) => h.store.client.rpc(...a) } }));
 vi.mock('../shared/logger.js', () => ({ logger: { info() {}, warn() {}, error() {}, debug() {} } }));
 vi.mock('../roraArch/contracts/profileVisibility.js', async (importOriginal) => ({
@@ -18,7 +18,7 @@ vi.mock('../roraArch/contracts/profileVisibility.js', async (importOriginal) => 
 }));
 vi.mock('../verseSupportArch/verseContainmentGate.js', () => ({
   containedVerseIds: async () => new Set([...h.contained].map(String)),
-  containmentFor: async (verseId) => ({ contained: h.contained.has(Number(verseId)), state: 'quarantined' }),
+  containmentFor: async (verseId) => ({ contained: h.contained.has(Number(verseId)), state: 'quarantined', unknown: h.containmentUnknown }),
 }));
 vi.mock('../verseArch/outreach/outreachDraftGuardInstance.js', () => ({
   outreachDraftGuard: { filterRows: async (rows) => rows, hidesVerse: async () => false, exclusion: async () => null,
@@ -45,7 +45,7 @@ const app = express(); app.use('/s', publicEntryRouter); app.use('/api/share', a
 let png;
 
 function seed() {
-  h.visibility = new Map(); h.contained = new Set(); h.fetched = [];
+  h.visibility = new Map(); h.contained = new Set(); h.fetched = []; h.hidden = false; h.ownerHidden = false; h.containmentUnknown = false; h.opens = 0; h.failures = {};
   h.store = createMemoryTables({
     verses: [
       { verse_id: 303, owner_user_id: OWNER, slug: 'my-liblary', template_key: 'aesthetic_club', visibility: 'public', status: 'active', is_predefined: false,
@@ -63,10 +63,12 @@ function seed() {
     rora: [{ id: OWNER, username: 'fixture_owner', name: 'Fixture Owner' }],
     user_profiles: [{ user_id: OWNER, profile_picture: null, banner_picture: null, privacy_settings: {} }],
     friends: [], verse_sub_accounts: [], verse_memberships: [], rora_main_settings: [], rora_posts: [],
-  }, { rpc: {
+  }, { failures: h.failures, rpc: {
     get_profile_verse_engagement_counts: ({ p_verse_ids }) => p_verse_ids.map((id) => ({ verse_id: id, like_count: 4, comment_count: 2,
       share_count: 1, member_count: id === 304 ? 9 : 120, viewer_liked: false })),
-    account_content_hidden_v1: async () => false, account_is_hidden: async () => false,
+    account_content_hidden_v1: async () => h.ownerHidden, account_is_hidden: async () => false,
+    lifecycle_hidden_subjects: async () => h.hidden ? [{ subject_id: '501' }] : [],
+    increment_share_count: async () => { h.opens += 1; return null; },
   } });
 }
 beforeEach(async () => {
@@ -131,22 +133,22 @@ describe('C5-2.04.2 people always land on the website share page', () => {
 describe('C5-2.04.3 the generated preview image', () => {
   const image = (path) => request(app).get(path).buffer(true).parse((res, done) => { const chunks = []; res.on('data', (c) => chunks.push(c)); res.on('end', () => done(null, Buffer.concat(chunks))); });
 
-  test('a Verse renders as a 1080 square JPEG, cached publicly for 15 minutes, from Rora\'s own media origin only', async () => {
+  test('a Verse renders as a 1080 square JPEG, never publicly cached, from Rora\'s own media origin only', async () => {
     const response = await image('/api/share/preview/verse/303.jpg?v=anything');
     expect(response.status).toBe(200);
     expect(response.headers['content-type']).toBe('image/jpeg');
-    expect(response.headers['cache-control']).toBe('public, max-age=900');
+    expect(response.headers['cache-control']).toBe('private, no-store, max-age=0, must-revalidate');
     const meta = await sharp(response.body).metadata();
     expect([meta.format, meta.width, meta.height]).toEqual(['jpeg', 1080, 1080]);
     expect(h.fetched.length).toBeGreaterThan(0);
     expect(h.fetched.every((url) => url.startsWith('https://api.rorasocial.com/') || url.startsWith('https://rorasocial.com/'))).toBe(true);
   });
 
-  test('a second request is served from the cache (no new source fetches)', async () => {
+  test('W-05: a second request repeats anonymous source fetches', async () => {
     await image('/api/share/preview/verse/303.jpg');
     const before = h.fetched.length;
     await image('/api/share/preview/verse/303.jpg');
-    expect(h.fetched.length).toBe(before);
+    expect(h.fetched.length).toBeGreaterThan(before);
   });
 
   test('a public profile renders its 1200×630 card; a private one, a missing one and an unknown type do not describe anyone', async () => {
@@ -161,7 +163,7 @@ describe('C5-2.04.3 the generated preview image', () => {
     expect((await request(app).get('/api/share/preview/verse/303.png')).status).toBe(404);
   });
 
-  test('G1 model: an invite-only post previews as its Verse\'s card with the notice; the generic card for anything not described', async () => {
+  test('W-05: an unreadable post has the generic model', async () => {
     const model = await service.previewFromResolution({ type: 'post', id: '7', error: new (await import('../shared/apiError.js')).ApiError('post_not_found', 'x', 404) });
     expect(model).toEqual({ kind: 'generic', model: {} });
   });
@@ -196,5 +198,148 @@ describe('C5-2.04.3 source images are fetched like an anonymous visitor, from Ro
     expect(await preview.fetchSourceImage('https://api.rorasocial.com/x', { fetchImpl: async () => new Response('', { status: 403 }) })).toBeNull();
     expect((await preview.fetchSourceImage('/brand/default-avatar.png'))?.length).toBe(png.length);
     expect(h.fetched).toEqual(['https://rorasocial.com/brand/default-avatar.png']);
+  });
+});
+
+// PLATFORM-SWEEP 2.2.5 W-05: actual routes/resolver/anonymous post authority,
+// moderation repository/filter, card authority and image renderer, isolated IO.
+describe('W-05 public-only crawler cards', () => {
+  const image = (path) => request(app).get(path).buffer(true).parse((res, done) => {
+    const chunks = []; res.on('data', c => chunks.push(c)); res.on('end', () => done(null, Buffer.concat(chunks)));
+  });
+  const card = (type, id = 501) => request(app).get(`/s/${type}/${id}/old-private-title?card=1`);
+  const generic = response => {
+    expect(response.status).toBe(200);
+    expect(response.headers['cache-control']).toContain('no-store');
+    expect(response.text).toContain('<meta property="og:title" content="Rora" />');
+    expect(response.text).toContain('<meta name="twitter:title" content="Rora" />');
+    expect(response.text).not.toMatch(/Private marker|old-private-title|My Library|Inner Circle|fixture_owner|hero-303|501\.jpg/);
+  };
+  const post = (type = 'post') => ({ id: 501, user_id: OWNER, verse_type: type === 'post' ? null : 'self_verse',
+    verse_id: type === 'post' ? null : '303', verse_subaccount_id: type === 'post' ? null : 90, visibility: 'public',
+    text_content: 'Private marker', media: [], metadata: {}, post_type: 'post' });
+  function seedPost(type = 'post') {
+    h.store.tables.rora_posts.push(post(type));
+    h.store.tables.verse_sub_accounts.push({ id: 90, user_id: OWNER, verse_id: 303, versetype: 'aesthetic_club',
+      deactivated_at: null, purged_at: null, acc_settings: {}, profiledata: {} });
+  }
+  test.each(['post', 'verse-post'])('%s public text has a snippet; every denial is the identical brand HTML/image', async type => {
+    seedPost(type);
+    const good = await card(type);
+    expect(good.text).toContain('<meta property="og:description" content="Private marker" />');
+    expect(good.text).toContain('<meta name="twitter:description" content="Private marker" />');
+    expect(good.headers['content-security-policy']).toContain("script-src https://rorasocial.com");
+    let refusedHtml, refusedImage;
+    for (const state of ['private', 'followers', 'missing-visibility', 'soft_hidden', 'quarantined', 'removed', 'archived', 'lifecycle', 'missing']) {
+      const current = post(type);
+      h.store.tables.rora_posts = [current]; h.store.tables.moderation_subject_state = []; h.hidden = false;
+      if (['private', 'followers'].includes(state)) current.visibility = state;
+      if (state === 'missing-visibility') current.visibility = null;
+      if (['soft_hidden', 'quarantined', 'removed'].includes(state)) h.store.tables.moderation_subject_state = [
+        { subject_type: 'post', subject_id: '501', owner_user_id: OWNER, visibility_state: state, decision_state: 'pending_review', metadata: {} }];
+      if (state === 'archived') {
+        if (type === 'post') { current.visibility = 'private'; } // native archive applies to Verse works
+        else current.metadata = { reader: { kind: 'work', archivedAt: '2026-11-04T00:00:00Z' } };
+      }
+      if (state === 'lifecycle') h.hidden = true;
+      if (state === 'missing') h.store.tables.rora_posts = [];
+      h.fetched = [];
+      const denied = await card(type); generic(denied);
+      const bytes = await image(`/api/share/preview/${type}/501.jpg?v=old-public-version`);
+      expect(bytes.status).toBe(200); expect(bytes.headers['cache-control']).toContain('no-store');
+      refusedHtml ??= denied.text; refusedImage ??= bytes.body;
+      expect(denied.text, state).toBe(refusedHtml); expect(bytes.body.equals(refusedImage), state).toBe(true);
+      expect(h.fetched, state).toEqual([]);
+    }
+    // Public control after all refusals: no negative permission cache either.
+    h.store.tables.rora_posts = [post(type)]; h.store.tables.moderation_subject_state = []; h.hidden = false;
+    expect((await card(type)).text).toContain('Private marker');
+  });
+  test.each(['invite_only', 'private', 'unlisted', 'missing', 'archived', 'held', 'hidden-owner', 'unknown-owner', 'contained', 'unknown-containment', 'first-generation'])
+    ('Verse %s never leaks catalog fields and the JSON catalog contract stays separate', async state => {
+      const verse = h.store.tables.verses[0];
+      if (['invite_only', 'private', 'unlisted'].includes(state)) verse.visibility = state;
+      if (state === 'missing') h.store.tables.verses = [];
+      if (state === 'archived') verse.status = 'archived';
+      if (state === 'held') h.store.tables.moderation_subject_state = [{ subject_type: 'verse', subject_id: '303', visibility_state: 'soft_hidden' }];
+      if (state === 'hidden-owner') h.ownerHidden = true;
+      if (state === 'unknown-owner') h.ownerHidden = null;
+      if (state === 'contained') h.contained.add(303);
+      if (state === 'unknown-containment') h.containmentUnknown = true;
+      if (state === 'first-generation') { verse.verse_id = 140; verse.recipeKey = null; h.store.tables.verse_recipe_instances = []; }
+      const target = state === 'first-generation' ? 140 : 303;
+      generic(await card('verse', target));
+      h.fetched = [];
+      const bytes = await image(`/api/share/preview/verse/${target}.jpg?v=previous`);
+      expect(bytes.status).toBe(200); expect(h.fetched).toEqual([]);
+      expect(bytes.body.equals((await image('/api/share/preview/verse/99999.jpg')).body)).toBe(true);
+      if (['invite_only', 'unlisted'].includes(state)) expect((await request(app).get('/api/share/resolve/verse/303')).status).toBe(200);
+    });
+  test.each(['moderation_subject_state', 'verses', 'verse_recipe_instances'])('failed %s read is not public authority', async table => {
+    h.failures[table] = { code: 'fixture_offline', message: 'Private marker' };
+    generic(await card('verse', 303));
+    h.fetched = [];
+    expect((await image('/api/share/preview/verse/303.jpg')).status).toBe(200);
+    expect(h.fetched).toEqual([]);
+    delete h.failures[table];
+    expect((await card('verse', 303)).text).toContain('My Library');
+  });
+  test('real post suppression read failure stays generic, then recovers', async () => {
+    seedPost(); h.failures.moderation_subject_state = { code: 'fixture_offline', message: 'Private marker' };
+    generic(await card('post')); h.fetched = [];
+    expect((await image('/api/share/preview/post/501.jpg')).status).toBe(200); expect(h.fetched).toEqual([]);
+    delete h.failures.moderation_subject_state;
+    expect((await card('post')).text).toContain('Private marker');
+  });
+  test('a legacy name-keyed predefined post still resolves through the canonical authority', async () => {
+    seedPost('verse-post'); const row = h.store.tables.rora_posts[0];
+    row.verse_id = 'aesthetics'; row.verse_type = 'aesthetics';
+    h.store.tables.verse_sub_accounts[0].verse_id = 1; h.store.tables.verse_sub_accounts[0].versetype = 'aesthetics';
+    h.store.tables.media_legacy_context_aliases = [{ context_label: 'aesthetics', verse_type: 'aesthetics' }];
+    expect((await card('verse-post')).text).toContain('Private marker');
+    h.store.tables.verses.find(v => v.verse_id === 1).status = 'archived'; generic(await card('verse-post'));
+  });
+  test.each(['board', 'tracker'])('legacy %s JSON is distinct from its unproven crawler model', async type => {
+    const payload = { type, id: 501, title: 'Private marker', previewImage: 'https://api.rorasocial.com/media/hidden' };
+    const spy = vi.spyOn(service, 'resolveShare').mockResolvedValue(payload);
+    generic(await card(type));
+    expect((await request(app).get(`/api/share/resolve/${type}/501`)).body.share).toEqual(payload);
+    h.fetched = []; await image(`/api/share/preview/${type}/501.jpg`); expect(h.fetched).toEqual([]);
+    spy.mockRestore();
+  });
+  test.each([true, null])('hidden or unknown profile lifecycle %s is generic; public is the control', async hidden => {
+    expect((await card('profile', OWNER)).text).toContain('Fixture Owner');
+    h.ownerHidden = hidden; generic(await card('profile', OWNER));
+  });
+  test('public metadata is HTML escaped and never changes script policy', async () => {
+    seedPost(); h.store.tables.rora_posts[0].text_content = 'A <script>fixture</script> & "quoted"';
+    const html = await card('post');
+    expect(html.text).toContain('A &lt;script&gt;fixture&lt;/script&gt; &amp; &quot;quoted&quot;');
+    expect(html.text).not.toContain('<script>fixture');
+    expect(html.headers['content-security-policy']).not.toContain('unsafe-inline');
+    expect(html.text).toContain('/share-card-redirect.js'); expect(html.text).not.toContain('http-equiv="refresh"');
+  });
+  test('old rendered bytes cannot survive an object fence while the public post still exists', async () => {
+    seedPost(); h.store.tables.rora_posts[0].media = [{ kind: 'image', url: 'https://api.rorasocial.com/media/v1/o/benign-fixture' }];
+    const html = await card('post'); expect(html.text).toMatch(/api\/share\/preview\/post\/501\.jpg\?v=[a-f0-9]+/);
+    const first = await image('/api/share/preview/post/501.jpg?v=constant');
+    expect(h.fetched).toContain('https://api.rorasocial.com/media/v1/o/benign-fixture');
+    vi.stubGlobal('fetch', async url => { h.fetched.push(String(url)); return new Response('', { status: 403 }); });
+    h.fetched = [];
+    const revoked = await image('/api/share/preview/post/501.jpg?v=constant');
+    expect(h.fetched).toContain('https://api.rorasocial.com/media/v1/o/benign-fixture');
+    expect(revoked.body.equals(first.body)).toBe(false);
+    expect(revoked.headers['cache-control']).toContain('no-store');
+  });
+  test('authority errors are generic in both crawler endpoints but retain JSON error status; no GET attribution writes', async () => {
+    const spy = vi.spyOn(service, 'resolveShare').mockRejectedValue(new Error('private internal marker'));
+    generic(await card('post'));
+    const unavailable = await image('/api/share/preview/post/501.jpg');
+    spy.mockRestore();
+    const unknown = await image('/api/share/preview/post/501.jpg');
+    expect(unavailable.body.equals(unknown.body)).toBe(true);
+    const api = await request(app).get('/api/share/resolve/post/501'); expect(api.status).toBe(404);
+    seedPost(); await card('post'); await image('/api/share/preview/post/501.jpg');
+    expect(h.opens).toBe(0);
   });
 });

@@ -50,8 +50,8 @@ beforeEach(() => {
     ],
     profile_verse_publications: [{ verse_id: 305, owner_user_id: 30, audience: 'self', status: 'published' },
       { verse_id: 303, owner_user_id: 30, audience: 'public', status: 'published' }],
-    verse_recipe_instances: [], verse_engagement_settings: [], friends: [], rora: [{ id: 30, username: 'owner_account', name: 'Owner Account' }], user_profiles: [],
-  });
+    moderation_subject_state: [], verse_recipe_instances: [], verse_engagement_settings: [], friends: [], rora: [{ id: 30, username: 'owner_account', name: 'Owner Account' }], user_profiles: [],
+  }, { rpc: { account_content_hidden_v1: async () => false } });
 });
 
 test('#423 R4: the anonymous owner is absent from the whole payload, the canonical URL and the crawler card', async () => {

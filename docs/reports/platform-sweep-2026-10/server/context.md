@@ -4,7 +4,44 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — 2.2.5 W-04 committed action counts source checkpoint
+## 1. RESUME HERE — 2.2.5 W-05 public crawler cards source checkpoint
+
+Current task server-fix-continue, execution server-mw1h8qcu-bcwuk, attempt1.
+Base/input and last delivered server-work #1910 (4de233c1-4efb-44ea-b13b-85a24d1be7ee)
+=499aa21f18d4b916d74835b251f91a79a5eca7c7. Clean start, exact remote fetched,
+SSH push dry-run passed,10/10 artifact hashes match. Inbox read once through1911,
+1910 delivered, no peer group input. Current source is the commit containing
+this context. Handoff owed with dedup server-225-share-cards-mw1h8qcu; retry
+checks delivery first rather than redoing this implementation.
+
+PS-SEC-API-077/W-05 server FIXED-UNVERIFIED: crawler public/live/released checks,
+strict current Verse containment/moderation/owner lifecycle; unreadable/unknown
+cards generic with no parent Verse or cosmetic slug; fresh anonymous image
+fetch on every item request and no-store; brand-only cache; no raw URL fallback.
+Main resolver uses the approved reread, not its earlier snapshot. Crawler GETs
+no longer increment shares. Legacy board/tracker crawlers are generic because
+no released model is proven; JSON and human navigation remain. Explicit review
+of that conservative disposition belongs with this source. No new contract
+shape: walkthrough-2026-11-04.4 remains.122/122 Vitest (30 new cases) across8files,
+12/12 contract probes/47 examples PASS. Isolated IO, not live/installed proof.
+Report release-2-2-5-share-cards.md; evidence same basename. No touched source
+is legally bound:357 bindings valid/unchanged, activationfalse. No client fold.
+Legal readiness still NOT READY for carried prerequisites/selection/evidence.
+
+NEXT W-06: direct200 JSON association files incl www (Android #1898 certs;
+iMac #1869 team9W8CN9V8NR/bundlecom.rorasocial.app), then W-09/22/24/26,
+C-PRIV/P3; call server needs/E2EE groundwork OFF last. Android owns website
+client/config files; send precise needs if they require edits. W-04 done in
+server scope at #1910; W-10 done server scope, mixed Hub P3 and comments withdrawn.
+Publish server-work per chunk; one final server-source only when complete.
+Final cumulative Android binding request is due at candidate, no intermediate
+fold. Live/phones remainR2.2.4; independent review, combined release and final
+phone parity remain. No production reads/writes/build/install/deploy/env/email/
+social this turn. MAIN UI TOUCHED:none. SWEEP-SOCIAL delta0. Skills:none.
+Phones, accounts, Photo312/event1917, Video323/event1928 and recovery proof unchanged.
+Do not redo accepted older work or apply migrations through relay.
+
+### Carried #1910 — 2.2.5 W-04 committed action counts source checkpoint
 
 Current task `server-fix-continue`, execution `server-mw1gm38z-yarov`, attempt1.
 Base/input and last delivered server-work #1908 (`fe8357f9-17b4-40dc-9603-4af481eff8b8`)

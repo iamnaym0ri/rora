@@ -1460,5 +1460,24 @@
     ],
     "proposed_fix": "Server scope implemented: authorized batch reads and fresh counts on post like/comment success/replay/status; optional read failure preserves success with counts:null/countsUnavailable:true, nullable legacy like-count alias. Client retains last known totals and polls quietly while visible. Independent review, combined migration36/API/client release and installed/live verification remain. Verse-card and board/Verse totals are the separate P3 scope; share count remains persisted aggregate.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-077",
+    "workstream": "A",
+    "surface": "api",
+    "title": "W-05 crawler fallbacks and cached images outlive anonymous public authority",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-05 directive306, pinned 3 November 2026; walkthrough-2026-11-04.4 publicShare contract",
+    "severity": "P1",
+    "evidence": [
+      "Source at499aa21: unreadable-post G1 Verse fallback, private Verse catalog preview, public900s JPEG caching and process item cache; Main resolver builds older raw snapshot after anonymous reread. No production reproduction claimed.",
+      "release-2-2-5-share-cards.md: public-preview checks, opaque failure HTML/JPEG, fresh anonymous media fetches and approved Main snapshot implemented. JSON errors/navigation retained; legacy board/tracker crawler models fail closed to brand card.",
+      "evidence/release-2-2-5-share-cards/vitest.txt:122/122 isolated tests,30 new cases; actual routes/authority/moderation/rendering with public controls, refusal equality, object revocation, query failure/recovery and no GET share-count writes.12/12 contract probes,47 examples."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-05"
+    ],
+    "proposed_fix": "Server W-05 implemented; independently review and verify the combined release, including website proxy behavior and stale external-cache limits. Generic board/tracker crawler disposition needs explicit review; their JSON contracts are unchanged. No migration or production action.",
+    "owner_decision_needed": false
   }
 ]

@@ -1,4 +1,4 @@
-import { accessiblePostReference, outreachHiddenVerseIds, sharedVersePostAccess, SHARED_POST_ACCESS } from "../roraArch/services/mainPostAccess.js";
+import { accessiblePostReference, outreachHiddenVerseIds, sharedVersePostAccess } from "../roraArch/services/mainPostAccess.js";
 import { verseShareCards } from "../roraArch/services/verseShareCard.js";
 import { loadVerseCard } from "../roraArch/services/verseEngagementService.js";
 /**
@@ -921,13 +921,27 @@ async function assertShareTargetNotOutreachDraft(payload) {
   return payload;
 }
 
-export async function resolveShare({ type, id }) {
+export async function resolveShare({ type, id, publicPreview = false }) {
   return projectMediaDeep(
-    await assertShareTargetNotContained(await assertShareTargetNotOutreachDraft(await resolveShareTarget({ type, id })))
+    await assertShareTargetNotContained(await assertShareTargetNotOutreachDraft(await resolveShareTarget({ type, id, publicPreview })))
   );
 }
 
-async function resolveShareTarget({ type, id }) {
+// Catalog metadata and anonymous public previews have different authority.
+// W-05 requires public/live/released, with fresh, fail-closed containment.
+async function requirePublicPreviewVerse(verseId) {
+  const card = await loadVerseCard(verseId, null);
+  if (!card || card.inviteOnly || card.verse?.visibility !== "public" || card.verse?.status !== "active") {
+    throw new ApiError("verse_not_found", "Verse not found.", 404);
+  }
+  const containment = await containmentFor(card.verseId, { useCache: false });
+  if (containment.unknown || containment.contained
+    || !(await shareModel.isVerseReleasedForPreview(card.verseId, card.ownerUserId))) {
+    throw new ApiError("verse_not_found", "Verse not found.", 404);
+  }
+}
+
+async function resolveShareTarget({ type, id, publicPreview }) {
   const normalizedType = String(type || "").trim().toLowerCase();
   if (!isValidShareType(normalizedType)) {
     throw new ApiError("invalid_share_type", "Unknown share type.", 400);
@@ -946,8 +960,14 @@ async function resolveShareTarget({ type, id }) {
         const status = rule.code === "post_not_found" ? 404 : 403;
         throw new ApiError(rule.code, rule.message, status);
       }
-      if (!(await accessiblePostReference(rawId, null))) throw new ApiError("post_not_found", "Post not found.", 404);
-      return await buildMainPostPayload(row);
+      const permitted = await accessiblePostReference(rawId, null);
+      if (!permitted || permitted.verse_type != null || !isMainPostShareable(permitted).shareable
+        || (publicPreview && permitted.visibility !== "public")) {
+        throw new ApiError("post_not_found", "Post not found.", 404);
+      }
+      // The moderation read may return an approved revision, or a newer row.
+      // Never build from the earlier, unauthoritative snapshot.
+      return await buildMainPostPayload(permitted);
     }
     case SHARE_TYPES.VERSE_POST: {
       const row = await shareModel.getVersePostForShare(rawId);
@@ -968,6 +988,17 @@ async function resolveShareTarget({ type, id }) {
       if ((await outreachHiddenVerseIds([permitted.verse_id])).size) {
         throw new ApiError("verse_post_not_found", "Post not found.", 404);
       }
+      if (publicPreview) {
+        if (permitted.visibility !== "public" || !isVersePostShareable(permitted).shareable) {
+          throw new ApiError("verse_post_not_found", "Post not found.", 404);
+        }
+        // Legacy name-keyed posts use the existing canonical Verse resolver;
+        // never guess a Verse id from a template name or a persona id.
+        const numericVerse = /^[1-9]\d*$/.test(String(permitted.verse_id || ""));
+        const verseId = numericVerse ? permitted.verse_id
+          : (await sharedVersePostAccess([rawId], null)).get(rawId)?.verseId;
+        await requirePublicPreviewVerse(verseId);
+      }
       return await buildVersePostPayload(permitted);
     }
     case SHARE_TYPES.BOARD: {
@@ -983,7 +1014,7 @@ async function resolveShareTarget({ type, id }) {
       const found = await shareModel.getProfileForShare(rawId);
       // MAIN-B5 C5-9.15: a deleted, banned or suspended account's profile does
       // not unfurl or resolve, the same lifecycle rule its content follows.
-      if (found?.user?.id && await shareModel.isAccountHiddenForShare(found.user.id)) {
+      if (found?.user?.id && await shareModel.isAccountHiddenForShare(found.user.id, { strict: publicPreview })) {
         throw new ApiError("profile_not_found", "Profile not found.", 404);
       }
       const rule = isProfileShareable(found || {});
@@ -999,6 +1030,7 @@ async function resolveShareTarget({ type, id }) {
       // and terminal states are refused by the card rule itself.
       const card = (await verseShareCards([Number(rawId)], null)).get(Number(rawId));
       if (!card) throw new ApiError("verse_not_found", "Verse not found.", 404);
+      if (publicPreview) await requirePublicPreviewVerse(card.verseId);
       return await buildVersePayload(card);
     }
     case SHARE_TYPES.TRACKER: {
@@ -1072,25 +1104,14 @@ function verseCardModel(card, notice = null) {
   };
 }
 
-/**
- * The preview an ANONYMOUS visitor (a crawler) may get for a link (U10), as
- * `{ kind, model, payload?, verseCard?, locked? }` for sharePreviewImage:
- *   - a public post, Verse post, Verse or public profile: its own card;
- *   - a Verse post the visitor may not read, whose Verse is listed (G1): that
- *     Verse's generic card with "Join to see this post", never the post;
- *   - an anonymous Verse (G2): its anonymous author, here and as a post's
- *     creator when the owner wrote it;
- *   - anything else (missing, private, held, a private author, a draft,
- *     contained, a non-public profile): the generic Rora card.
- * Errors other than a refusal propagate (the caller answers 5xx). The caller
- * resolves the link (`resolveShare`) and hands in its payload or refusal.
+/** W-05: refusals and authority failures have the same anonymous brand card.
+ * Never reveal a locked post's parent Verse. JSON resolution keeps its errors.
  */
-export async function previewFromResolution({ type, id, payload = null, error = null }) {
-  const normalized = String(type || "").trim().toLowerCase();
-  const rawId = String(id || "").trim();
-  if (payload) {
+export async function previewFromResolution({ payload = null, error = null }) {
+  if (payload && !error) {
     switch (payload.type) {
       case SHARE_TYPES.VERSE:
+        if (payload.verse?.visibility !== "public") return { kind: "generic", model: {} };
         return { kind: "verse", payload, model: verseCardModel(payload.verse) };
       case SHARE_TYPES.PROFILE:
         return { kind: "profile", payload, model: {
@@ -1107,19 +1128,9 @@ export async function previewFromResolution({ type, id, payload = null, error = 
           author: previewAuthor(payload.creator),
         } };
       default:
-        return { kind: "legacy", payload, model: null };
-    }
-  }
-  if (!(error instanceof ApiError) || error.status >= 500) throw error || new Error("share_preview_unresolved");
-  if (normalized === SHARE_TYPES.VERSE_POST && /^[1-9]\d{0,18}$/.test(rawId)) {
-    const position = (await sharedVersePostAccess([rawId], null)).get(rawId);
-    if (position?.access === SHARED_POST_ACCESS.JOINABLE && position.verseId) {
-      const verseId = Number(position.verseId);
-      const card = (await verseShareCards([verseId], null)).get(verseId);
-      if (card && !(await outreachHiddenVerseIds([verseId])).size) {
-        const verseCard = projectMediaDeep(card);
-        return { kind: "verse", locked: true, verseCard, model: verseCardModel(verseCard, JOIN_TO_SEE_POST) };
-      }
+        // Boards/trackers have legacy JSON projections, not a proven
+        // public/released preview model. Never advertise their raw media.
+        return { kind: "generic", model: {} };
     }
   }
   return { kind: "generic", model: {} };
@@ -1128,9 +1139,8 @@ export async function previewFromResolution({ type, id, payload = null, error = 
 /** previewFromResolution over this module's own resolution. */
 export async function previewForLink({ type, id }) {
   try {
-    return await previewFromResolution({ type, id, payload: await resolveShare({ type, id }) });
+    return await previewFromResolution({ type, id, payload: await resolveShare({ type, id, publicPreview: true }) });
   } catch (error) {
-    if (error instanceof ApiError && error.status < 500) return previewFromResolution({ type, id, error });
-    throw error;
+    return previewFromResolution({ type, id, error });
   }
 }

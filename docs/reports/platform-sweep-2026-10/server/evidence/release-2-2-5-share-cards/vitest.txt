@@ -1,0 +1,89 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+
+Fontconfig error: No writable cache directories
+	/var/cache/fontconfig
+	/.cache/fontconfig
+
+Fontconfig error: No writable cache directories
+	/var/cache/fontconfig
+	/.cache/fontconfig
+
+Fontconfig error: No writable cache directories
+	/var/cache/fontconfig
+	/.cache/fontconfig
+
+Fontconfig error: No writable cache directories
+	/var/cache/fontconfig
+	/.cache/fontconfig
+
+Fontconfig error: No writable cache directories
+	/var/cache/fontconfig
+	/.cache/fontconfig
+
+Fontconfig error: No writable cache directories
+	/var/cache/fontconfig
+	/.cache/fontconfig
+
+Fontconfig error: No writable cache directories
+	/var/cache/fontconfig
+	/.cache/fontconfig
+
+Fontconfig error: No writable cache directories
+	/var/cache/fontconfig
+	/.cache/fontconfig
+
+Fontconfig error: No writable cache directories
+	/var/cache/fontconfig
+	/.cache/fontconfig
+
+Fontconfig error: No writable cache directories
+	/var/cache/fontconfig
+	/.cache/fontconfig
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs (47 tests) 2369ms
+     ✓ W-05: a second request repeats anonymous source fetches  341ms
+[02:19:05.364] WARN: Share API resolve rejected
+    service: "rora-backend"
+    code: "verse_post_not_found"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+[02:19:05.373] WARN: Share API resolve rejected
+    service: "rora-backend"
+    code: "verse_post_not_found"
+    status: 404
+    context: "shareController.apiResolve"
+    type: "verse-post"
+    id: "3460"
+ ✓ tests/mainBatch5ShareAccess.test.mjs (19 tests) 179ms
+[02:19:06.182] WARN: Share preview withheld
+    service: "rora-backend"
+    code: "share_authority_unavailable"
+    context: "shareController.previewAuthority"
+ ✓ tests/mainBatch5LinkPages.test.mjs (12 tests) 51ms
+ ✓ tests/mainBatch5R2SharePayloadPrivacy.test.mjs (2 tests) 27ms
+ ✓ tests/shareCardRedirectScript.test.mjs (3 tests) 26ms
+[02:19:07.543] WARN: Share preview withheld
+    service: "rora-backend"
+    code: "share_authority_unavailable"
+    context: "shareController.previewAuthority"
+[02:19:07.782] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+ ✓ tests/recipePublicationShare.test.mjs (18 tests) 13ms
+ ✓ tests/feedBatch3ShareProjection.test.mjs (16 tests) 13ms
+[02:19:08.777] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+ ✓ tests/shareMainPostSnapshot.test.mjs (5 tests) 7ms
+
+ Test Files  8 passed (8)
+      Tests  122 passed (122)
+   Start at  02:18:59
+   Duration  9.29s (transform 1.83s, setup 84ms, import 5.46s, tests 2.68s, environment 1ms)

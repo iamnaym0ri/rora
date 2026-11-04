@@ -680,3 +680,16 @@ Three own bindings refreshed,357 valid, activationfalse. Client integration and
 review/release/live/installed proof pending. No Main UI/social delta or production
 action. Report release-2-2-5-count-outcomes.md; evidence same-name folder; resume
 context.md. Next W-05, then package order; calls/E2EE OFF last. Skills:none.
+
+## 2.2.5 W-05 public crawler cards — server-fix-continue
+
+PS-SEC-API-077/W-05 server scope FIXED-UNVERIFIED. Public/released/live preview
+authority, identical generic refusal/failure cards, no parent-Verse fallback,
+no item image caches or raw-media fallback, approved Main reread, no crawler
+share-count writes. JSON errors/catalog and human navigation retained; unproven
+legacy board/tracker crawler models use brand cards.122/122 Vitest (30 new),
+12/12 contract probes/47 examples; source and isolated IO only. No migration,
+production read/write, deployment or phone action.357 bindings unchanged/valid;
+activationfalse. Independent review/combined release/live proof remain.
+Full report: release-2-2-5-share-cards.md; evidence directory of same name.
+Next W-06 then W-09/22/24/26 and remaining package order.

@@ -243,11 +243,25 @@ export async function getProfileForShare(idOrUsername) {
  * use (`account_content_hidden_v1`, then `account_is_hidden`). A failed check
  * hides: a link card is not worth showing a hidden account.
  */
-export async function isAccountHiddenForShare(userId) {
+export async function isAccountHiddenForShare(userId, { strict = false } = {}) {
   for (const fn of ["account_content_hidden_v1", "account_is_hidden"]) {
     const { data, error } = await supabase.rpc(fn, { p_user_id: Number(userId) });
-    if (!error) return data === true;
+    if (!error) return strict ? data !== false : data === true;
+    if (strict) throw error;
     if (!["PGRST202", "42883"].includes(String(error.code || "").toUpperCase())) throw error;
+  }
+  return true;
+}
+
+/** W-05 crawler authority: no catalog-card exception for a withheld Verse. */
+export async function isVerseReleasedForPreview(verseId, ownerId) {
+  const { data, error } = await supabase.from("moderation_subject_state")
+    .select("visibility_state").eq("subject_type", "verse").eq("subject_id", String(verseId)).maybeSingle();
+  if (error) throw error;
+  if (data && data.visibility_state !== "visible") return false;
+  if (ownerId != null) {
+    // Unlike the legacy JSON fallback, unknown/missing authority is not public.
+    if (await isAccountHiddenForShare(ownerId, { strict: true })) return false;
   }
   return true;
 }
