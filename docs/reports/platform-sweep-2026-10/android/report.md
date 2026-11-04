@@ -716,3 +716,8 @@ W20 source implemented/fixture verified: Main DM, Look Into and three Hub layout
 ## Release 2.2.5 W01/W03/W12 checkpoint
 
 Main feed scrollbar hidden; shared Profile pull-to-refresh with pending spinner/error and safe disposal; plain48px DM/Look Into Back.42/42tests,13browsercases,0pageerrors,lint0errors/2devfixturewarnings. Ordinary prebuild passes; intact legal guard stops on FeedSection.jsx binding only. Requiredhash in cumulative request;no intermediate fold. Physical/review pending;PS3.11 staysin_progress. Approved Main UI touched;no phone/social actions. Full report release225-feed.md and evidence/release225-feed/. W06 next;W18 last.
+
+
+## Release 2.2.5 W06 checkpoint
+
+Shared native exact www origin and Android verified website product filter implemented. Five baseline fixture failures reproduced;36/36 focused tests pass,lint0errors/0warnings,guarded Gradle debug manifest merge passes. No APK/install or physical resolver proof. PS-SEC-ANDROID-417/R-020 remains fixed-unverified;PS3.11 in_progress. Server association/upload-certificate step and final phone parity remain. Only inherited FeedSection legal mismatch;no intermediate fold. W06 Main routing seam only;no visual edit. No phone/social action. Skills:none. Details release225-links.md and evidence/release225-links/. W13/W14 next;W18 last.

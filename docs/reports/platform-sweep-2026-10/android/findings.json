@@ -345,12 +345,13 @@
     "workstream": "A",
     "surface": "android",
     "title": "Legacy native deep-link and packaging closure remains partial",
-    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; OWASP MASVS v2.1.0 / ASVS5.0.0 applicability",
+    "criterion": "PLATFORM-SWEEP revision1 legacy reconciliation; OWASP MASVS v2.1.0 / ASVS5.0.0 applicability; owner walkthrough W-06 2026-11-03",
     "severity": "P2",
     "evidence": [
       "evidence/asset-links.json, apk-manifest.txt, source-audit.json and security-tests.tap: current association files, exported-link validation and native URL boundaries exist;50 isolated/config checks passed in checkpoint1",
       "The original blanket claim that no App Links/Universal Links exist is obsolete. This sweep did not prove physical cold app-link opening or the old web main-chunk size condition",
-      "Emulator offline fallback is observed, not an offline web cache. New PWA/offline features remain outside this batch"
+      "Emulator offline fallback is observed, not an offline web cache. New PWA/offline features remain outside this batch",
+      "SOURCE/FIXTURE W06: containing release225-links.md commit adds exact www alias to shared native origins and Android verified product-path filter. Five baseline runtime failures now pass;36/36 focused tests,lint0errors/0warnings,Gradle merged manifest pass (default debug identity,not release). Physical/association/provider and older packaging limits remain; R-020 not closed."
     ],
     "status": "fixed-unverified",
     "supersedes": [

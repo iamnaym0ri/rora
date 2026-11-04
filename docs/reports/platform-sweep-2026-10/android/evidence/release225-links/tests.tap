@@ -1,0 +1,226 @@
+TAP version 13
+# Subtest: connected builds need explicit isolated HTTPS origins; preparation stays inert
+ok 1 - connected builds need explicit isolated HTTPS origins; preparation stays inert
+  ---
+  duration_ms: 3.5293
+  type: 'test'
+  ...
+# Subtest: association resources bind exact identities and reject placeholders/production host
+ok 2 - association resources bind exact identities and reject placeholders/production host
+  ---
+  duration_ms: 2.4161
+  type: 'test'
+  ...
+# Subtest: release links cover the app host and existing website links without claiming marketing paths
+ok 3 - release links cover the app host and existing website links without claiming marketing paths
+  ---
+  duration_ms: 1.2957
+  type: 'test'
+  ...
+# Subtest: association requests bypass the SPA fallback, including when the file is absent
+ok 4 - association requests bypass the SPA fallback, including when the file is absent
+  ---
+  duration_ms: 0.9587
+  type: 'test'
+  ...
+# Subtest: W06 Android www alias uses verified website product paths and keeps single-task delivery
+ok 5 - W06 Android www alias uses verified website product paths and keeps single-task delivery
+  ---
+  duration_ms: 2.2836
+  type: 'test'
+  ...
+# Subtest: Android-only association equals the full generator's Android entry and still validates fingerprints
+ok 6 - Android-only association equals the full generator's Android entry and still validates fingerprints
+  ---
+  duration_ms: 1.0591
+  type: 'test'
+  ...
+# Subtest: W06 bundled origins cover all three exact public hosts and deduplicate the configured alias
+ok 7 - W06 bundled origins cover all three exact public hosts and deduplicate the configured alias
+  ---
+  duration_ms: 7.8067
+  type: 'test'
+  ...
+# Subtest: W06 public aliases resolve the same destinations and keep the existing query allowlist
+ok 8 - W06 public aliases resolve the same destinations and keep the existing query allowlist
+  ---
+  duration_ms: 42.6284
+  type: 'test'
+  ...
+# Subtest: W06 www does not widen scheme, origin, path, numeric ID or credential boundaries
+ok 9 - W06 www does not widen scheme, origin, path, numeric ID or credential boundaries
+  ---
+  duration_ms: 11.7482
+  type: 'test'
+  ...
+# Subtest: W06 www cold launch goes through the existing account-bound content acknowledgement
+ok 10 - W06 www cold launch goes through the existing account-bound content acknowledgement
+  ---
+  duration_ms: 6.5154
+  type: 'test'
+  ...
+# Subtest: W06 warm event before launch is delivered once, while a later deliberate tap still opens
+ok 11 - W06 warm event before launch is delivered once, while a later deliberate tap still opens
+  ---
+  duration_ms: 1.922
+  type: 'test'
+  ...
+# Subtest: W06 www browser escape keeps its browser path and never enters the protected content gate
+ok 12 - W06 www browser escape keeps its browser path and never enters the protected content gate
+  ---
+  duration_ms: 1.2496
+  type: 'test'
+  ...
+# Subtest: all four content types dispatch cold/warm separately from OAuth and acknowledge exact account/target
+ok 13 - all four content types dispatch cold/warm separately from OAuth and acknowledge exact account/target
+  ---
+  duration_ms: 6.1662
+  type: 'test'
+  ...
+# Subtest: malformed handoffs never enter product routing or OAuth
+ok 14 - malformed handoffs never enter product routing or OAuth
+  ---
+  duration_ms: 0.4537
+  type: 'test'
+  ...
+# Subtest: authenticated destinations use published routes; no signed-out profile mode or guessed Verse slug
+ok 15 - authenticated destinations use published routes; no signed-out profile mode or guessed Verse slug
+  ---
+  duration_ms: 0.4764
+  type: 'test'
+  ...
+# Subtest: DM-bound reads never fall back to a by-ID route when message binding is malformed
+ok 16 - DM-bound reads never fall back to a by-ID route when message binding is malformed
+  ---
+  duration_ms: 0.7966
+  type: 'test'
+  ...
+# Subtest: inner scroll only cancels native movement at an edge, not within its scroll range
+ok 17 - inner scroll only cancels native movement at an edge, not within its scroll range
+  ---
+  duration_ms: 0.2616
+  type: 'test'
+  ...
+# Subtest: iOS X retains prefilled web composer and copies before handoff; completion is not delivery
+ok 18 - iOS X retains prefilled web composer and copies before handoff; completion is not delivery
+  ---
+  duration_ms: 1.4054
+  type: 'test'
+  ...
+# Subtest: OS links allow product destinations, strip credentials and never accept external routes
+ok 19 - OS links allow product destinations, strip credentials and never accept external routes
+  ---
+  duration_ms: 3.9149
+  type: 'test'
+  ...
+# Subtest: the associated app host routes like the website; no other host, scheme or malformed origin is accepted
+ok 20 - the associated app host routes like the website; no other host, scheme or malformed origin is accepted
+  ---
+  duration_ms: 1.0932
+  type: 'test'
+  ...
+# Subtest: OAuth return accepts only the exact callback and unambiguous one-use proof
+ok 21 - OAuth return accepts only the exact callback and unambiguous one-use proof
+  ---
+  duration_ms: 0.9243
+  type: 'test'
+  ...
+# Subtest: account change invalidates delayed work and clears every registered private resource
+ok 22 - account change invalidates delayed work and clears every registered private resource
+  ---
+  duration_ms: 0.5503
+  type: 'test'
+  ...
+# Subtest: leaving an account retires module caches through a fresh trusted document
+ok 23 - leaving an account retires module caches through a fresh trusted document
+  ---
+  duration_ms: 0.2622
+  type: 'test'
+  ...
+# Subtest: Android back dismisses nested surfaces before navigation and unregisters safely
+ok 24 - Android back dismisses nested surfaces before navigation and unregisters safely
+  ---
+  duration_ms: 2.0013
+  type: 'test'
+  ...
+# Subtest: the outreach preview link opens in the app, read-only
+ok 25 - the outreach preview link opens in the app, read-only
+  ---
+  duration_ms: 0.6019
+  type: 'test'
+  ...
+# Subtest: a preview link is rejected unless the token is exactly the agreed shape
+ok 26 - a preview link is rejected unless the token is exactly the agreed shape
+  ---
+  duration_ms: 0.6148
+  type: 'test'
+  ...
+# Subtest: the privilege portal path on the API host is never a deep-link target
+ok 27 - the privilege portal path on the API host is never a deep-link target
+  ---
+  duration_ms: 0.4078
+  type: 'test'
+  ...
+# Subtest: a preview link carries no consequential query state
+ok 28 - a preview link carries no consequential query state
+  ---
+  duration_ms: 0.9797
+  type: 'test'
+  ...
+# Subtest: a mail link goes to the phone; nothing else is widened
+ok 29 - a mail link goes to the phone; nothing else is widened
+  ---
+  duration_ms: 0.6194
+  type: 'test'
+  ...
+# Subtest: the native link handler lets a mail link through before refusing anything else
+ok 30 - the native link handler lets a mail link through before refusing anything else
+  ---
+  duration_ms: 2.1086
+  type: 'test'
+  ...
+# Subtest: LINK-02 post query survives both validation passes, remains an opaque string, and invalid IDs fail closed
+ok 31 - LINK-02 post query survives both validation passes, remains an opaque string, and invalid IDs fail closed
+  ---
+  duration_ms: 6.2511
+  type: 'test'
+  ...
+# Subtest: event before delayed launch snapshot: one native listener, one launch read, no replay on bridge remount
+ok 32 - event before delayed launch snapshot: one native listener, one launch read, no replay on bridge remount
+  ---
+  duration_ms: 9.1861
+  type: 'test'
+  ...
+# Subtest: launch first and alias duplicate, then remount, keep one pending target until its exact content acknowledges
+ok 33 - launch first and alias duplicate, then remount, keep one pending target until its exact content acknowledges
+  ---
+  duration_ms: 3.7367
+  type: 'test'
+  ...
+# Subtest: profile/read errors keep an explicit retry screen, retry invalidates stale completion, session change cannot release it
+ok 34 - profile/read errors keep an explicit retry screen, retry invalidates stale completion, session change cannot release it
+  ---
+  duration_ms: 0.8928
+  type: 'test'
+  ...
+# Subtest: unrestored auth does not consume the read deadline; a settled read times out safely
+ok 35 - unrestored auth does not consume the read deadline; a settled read times out safely
+  ---
+  duration_ms: 84.8975
+  type: 'test'
+  ...
+# Subtest: browser escape and OAuth stay in their own delivery paths; no link can choose an untrusted origin
+ok 36 - browser escape and OAuth stay in their own delivery paths; no link can choose an untrusted origin
+  ---
+  duration_ms: 1.0927
+  type: 'test'
+  ...
+1..36
+# tests 36
+# suites 0
+# pass 36
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 295.4858

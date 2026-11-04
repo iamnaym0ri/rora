@@ -1,5 +1,5 @@
 {
-  "base": "87853222a0f9e8c191b7b56ee385b8592247c46e",
+  "base": "53d49f457d1f556aa2a915886e7625e5b7861e4e",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -89,10 +89,10 @@
     }
   },
   "instruction": "No intermediate fold requested. Keep activationAllowed=false. Request remains cumulative for final2.2.5 client-source.",
-  "candidate": "Release2.2.5 Overview client-work W-15/W-16/W-17",
+  "candidate": "Release2.2.5 W06 shared/Android links client-work",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": false,
-  "status": "RELEASE225_PROGRESS_NO_BOUND_DELTA",
+  "status": "RELEASE225_PROGRESS_CARRIED_FEED_BINDING",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -142,6 +142,6 @@
     "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68",
     "rora-frontend/src/main/messages/lib/hubProviderGif.js": "6419d1591d868b170331c0430cdbac3917ac5d8f90f4f18c5079863f54c15db0"
   },
-  "note": "W01/W03 Main feed scrollbar and shared pull refresh;W12 plain DM Back. One known bound-source mismatch: FeedSection.jsx;356/357 source bindings match. Carry this cumulative request to final client-source; no intermediate fold. BOUND FILES FINAL:no for whole2.2.5. Provider GIF gate remains false.",
-  "deltaReviewBase": "87853222a0f9e8c191b7b56ee385b8592247c46e"
+  "note": "W06 exact www shared/native alias; no new bound-file edits. Carry the sole FeedSection.jsx mismatch from53d49f457,356/357 source bindings match. No intermediate fold. BOUND FILES FINAL:no for whole2.2.5;provider GIF gatefalse.",
+  "deltaReviewBase": "53d49f457d1f556aa2a915886e7625e5b7861e4e"
 }

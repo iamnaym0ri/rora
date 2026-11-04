@@ -75,12 +75,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${trialLinkHost}" />
             </intent-filter>
-            <!-- Existing website share URLs remain valid alongside the official app host. -->
+            <!-- Website aliases share the same product paths, never a wildcard subdomain. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="${webLinkHost}" />
+                <data android:scheme="https" android:host="www.rorasocial.com" />
                 <data android:path="/app" />
                 <data android:pathPrefix="/s/" />
                 <data android:pathPrefix="/p/" />

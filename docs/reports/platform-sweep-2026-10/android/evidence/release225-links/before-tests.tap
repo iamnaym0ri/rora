@@ -1,0 +1,88 @@
+✖ W06 bundled origins cover all three exact public hosts and deduplicate the configured alias (2.4751ms)
+✖ W06 public aliases resolve the same destinations and keep the existing query allowlist (14.7153ms)
+✔ W06 www does not widen scheme, origin, path, numeric ID or credential boundaries (8.1846ms)
+✖ W06 www cold launch goes through the existing account-bound content acknowledgement (7.9223ms)
+✖ W06 warm event before launch is delivered once, while a later deliberate tap still opens (2.1747ms)
+✖ W06 www browser escape keeps its browser path and never enters the protected content gate (1.3865ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129.7596
+
+✖ failing tests:
+
+test at rora-frontend\src\platform\appLinks.test.mjs:22:1
+✖ W06 bundled origins cover all three exact public hosts and deduplicate the configured alias (2.4751ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      'https://rorasocial.com',
+      'https://app.rorasocial.com',
+  -   'https://www.rorasocial.com'
+    ]
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/appLinks.test.mjs:23:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'https://rorasocial.com', 'https://app.rorasocial.com' ],
+    expected: [ 'https://rorasocial.com', 'https://app.rorasocial.com', 'https://www.rorasocial.com' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\platform\appLinks.test.mjs:28:1
+✖ W06 public aliases resolve the same destinations and keep the existing query allowlist (14.7153ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + null
+  - '/s/post/42'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/appLinks.test.mjs:34:39)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: '/s/post/42',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\platform\appLinks.test.mjs:52:1
+✖ W06 www cold launch goes through the existing account-bound content acknowledgement (7.9223ms)
+  TypeError: Cannot read properties of null (reading 'path')
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/appLinks.test.mjs:59:24)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at rora-frontend\src\platform\appLinks.test.mjs:72:1
+✖ W06 warm event before launch is delivered once, while a later deliberate tap still opens (2.1747ms)
+  TypeError: Cannot read properties of null (reading 'token')
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/appLinks.test.mjs:81:22)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at rora-frontend\src\platform\appLinks.test.mjs:89:1
+✖ W06 www browser escape keeps its browser path and never enters the protected content gate (1.3865ms)
+  TypeError: Cannot read properties of undefined (reading 'path')
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/appLinks.test.mjs:94:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

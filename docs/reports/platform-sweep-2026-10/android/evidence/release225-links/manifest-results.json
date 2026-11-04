@@ -1,0 +1,53 @@
+{
+  "proof": "Gradle merged manifest, debug defaults; not a release artifact or Android resolver/verified association observation",
+  "task": ":app:processDebugMainManifest --offline --no-daemon --console=plain",
+  "exitCode": 0,
+  "package": "com.rorasocial.trial",
+  "launchMode": "singleTask",
+  "mergedSha256": "f1d819b56727d2b9c6e982edcb0974136bda5d4cae7fbdd7518d742069a59338",
+  "wwwFilter": {
+    "autoVerify": "true",
+    "actions": [
+      "android.intent.action.VIEW"
+    ],
+    "categories": [
+      "android.intent.category.DEFAULT",
+      "android.intent.category.BROWSABLE"
+    ],
+    "data": [
+      {
+        "host": "mobile-trial.invalid",
+        "scheme": "https"
+      },
+      {
+        "host": "www.rorasocial.com",
+        "scheme": "https"
+      },
+      {
+        "path": "/app"
+      },
+      {
+        "pathPrefix": "/s/"
+      },
+      {
+        "pathPrefix": "/p/"
+      },
+      {
+        "pathPrefix": "/verse/"
+      },
+      {
+        "pathPrefix": "/join/"
+      },
+      {
+        "pathPrefix": "/profile/"
+      },
+      {
+        "pathPrefix": "/main/"
+      },
+      {
+        "pathPrefix": "/showcase/"
+      }
+    ]
+  },
+  "repositoryManifestSha256": "7120848949cf35962f53455cb5814df9c98bce3ae949679b2bdb6ae83587c60a"
+}

@@ -1,0 +1,18 @@
+{
+  "sourceBindingsTotal": 357,
+  "mismatches": [
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "expected": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "actual": "a41e52ffbc37518c2b0adca33702475fc2721970ddf40a19ed952317ec12617b"
+    }
+  ],
+  "activationAllowed": false,
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "vercelGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "providerGifGate": false
+}

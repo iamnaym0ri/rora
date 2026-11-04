@@ -45,6 +45,24 @@ test('association requests bypass the SPA fallback, including when the file is a
   assert.ok(spa.test('/'));
 });
 
+test('W06 Android www alias uses verified website product paths and keeps single-task delivery', () => {
+  const manifest = readFileSync(new URL('../../android/app/src/main/AndroidManifest.xml', import.meta.url), 'utf8');
+  const filters = [...manifest.matchAll(/<intent-filter\b[^>]*>[\s\S]*?<\/intent-filter>/g)].map(match => match[0]);
+  const www = filters.filter(filter => filter.includes('android:host="www.rorasocial.com"'));
+  assert.equal(www.length, 1);
+  assert.match(www[0], /android:autoVerify="true"/);
+  assert.match(www[0], /android:host="\$\{webLinkHost\}"/);
+  assert.deepEqual([...www[0].matchAll(/android:scheme="([^"]+)"/g)].map(match => match[1]), ['https', 'https']);
+  assert.deepEqual([...www[0].matchAll(/android:path="([^"]+)"/g)].map(match => match[1]), ['/app']);
+  assert.deepEqual([...www[0].matchAll(/android:pathPrefix="([^"]+)"/g)].map(match => match[1]),
+    ['/s/', '/p/', '/verse/', '/join/', '/profile/', '/main/', '/showcase/']);
+  assert.match(www[0], /android.intent.action.VIEW/);
+  assert.match(www[0], /android.intent.category.BROWSABLE/);
+  assert.match(www[0], /android.intent.category.DEFAULT/);
+  assert.match(manifest, /android:launchMode="singleTask"/);
+  assert.doesNotMatch(manifest, /android:host="\*/);
+});
+
 test('Android-only association equals the full generator\'s Android entry and still validates fingerprints', () => {
   const fp = '4B:7C:F5:6F:16:6D:D5:DD:68:50:21:73:FD:F0:5C:06:C3:B9:A9:8C:6B:5F:EB:42:00:D3:1F:10:D7:C8:4C:A6';
   const full = associationResources('ABCDE12345', fp, 'app.rorasocial.com', 'production',

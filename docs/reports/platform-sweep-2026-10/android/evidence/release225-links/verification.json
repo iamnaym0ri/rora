@@ -1,0 +1,109 @@
+{
+  "base": "53d49f457d1f556aa2a915886e7625e5b7861e4e",
+  "execution": "android-mw1eeqf1-ebe8r",
+  "requirements": [
+    "W-06",
+    "PS-SEC-ANDROID-417"
+  ],
+  "proof": "source/configuration and isolated runtime fixtures",
+  "tests": {
+    "passed": 36,
+    "failed": 0,
+    "skipped": 0,
+    "baselineWwwFailuresReproduced": 5
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "nativeManifest": {
+    "proof": "Gradle merged manifest, debug defaults; not a release artifact or Android resolver/verified association observation",
+    "task": ":app:processDebugMainManifest --offline --no-daemon --console=plain",
+    "exitCode": 0,
+    "package": "com.rorasocial.trial",
+    "launchMode": "singleTask",
+    "mergedSha256": "f1d819b56727d2b9c6e982edcb0974136bda5d4cae7fbdd7518d742069a59338",
+    "wwwFilter": {
+      "autoVerify": "true",
+      "actions": [
+        "android.intent.action.VIEW"
+      ],
+      "categories": [
+        "android.intent.category.DEFAULT",
+        "android.intent.category.BROWSABLE"
+      ],
+      "data": [
+        {
+          "host": "mobile-trial.invalid",
+          "scheme": "https"
+        },
+        {
+          "host": "www.rorasocial.com",
+          "scheme": "https"
+        },
+        {
+          "path": "/app"
+        },
+        {
+          "pathPrefix": "/s/"
+        },
+        {
+          "pathPrefix": "/p/"
+        },
+        {
+          "pathPrefix": "/verse/"
+        },
+        {
+          "pathPrefix": "/join/"
+        },
+        {
+          "pathPrefix": "/profile/"
+        },
+        {
+          "pathPrefix": "/main/"
+        },
+        {
+          "pathPrefix": "/showcase/"
+        }
+      ]
+    },
+    "repositoryManifestSha256": "7120848949cf35962f53455cb5814df9c98bce3ae949679b2bdb6ae83587c60a"
+  },
+  "ordinaryBuild": {
+    "rerun": false,
+    "lastAttemptSource": "53d49f457d1f556aa2a915886e7625e5b7861e4e",
+    "exitCode": 1,
+    "carriedReason": "FeedSection binding mismatch only; no source-bound file changed in W06",
+    "artifactProducedThisTurn": false
+  },
+  "sourceIntegrity": {
+    "sourceBindingsTotal": 357,
+    "mismatches": [
+      {
+        "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+        "expected": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+        "actual": "a41e52ffbc37518c2b0adca33702475fc2721970ddf40a19ed952317ec12617b"
+      }
+    ],
+    "activationAllowed": false,
+    "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "vercelGuards": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    },
+    "providerGifGate": false
+  },
+  "phoneAccess": false,
+  "installs": 0,
+  "socialActions": 0,
+  "serverMerge": false,
+  "skills": [],
+  "rawLocalEvidenceSha256": {
+    "before-tests.tap": "4e1a89144e243ef7d1cdecada60fd93f87a71d044cbe0e28bf55a268a4ee8c23",
+    "tests.tap": "5819072f5454de08d2d680f92106e6f21d9da38f4de377d7d2a2ad3b178b96b9",
+    "manifest-build.txt": "3a9ecc9a39106e8306bb64f5740821da39d02d19e1ef4dabd5373e8126d67d9a",
+    "merged-AndroidManifest.xml": "f1d819b56727d2b9c6e982edcb0974136bda5d4cae7fbdd7518d742069a59338"
+  },
+  "evidenceTextNormalization": "Committed logs/XML normalize line endings and strip trailing whitespace; raw local output/release225-links bytes hashed separately."
+}
