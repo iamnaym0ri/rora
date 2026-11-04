@@ -1,4 +1,5 @@
 import { contentPolicyCapabilities } from '../contentPolicy/contentPolicyProjection.js';
+import { canShareRecipeVerse, recipeWorkShareMap, recipeWorkShareProjection } from './recipeShareCapabilities.js';
 import { withPostMutationCounts } from "../../roraArch/services/postMutationCounts.js";
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
 import { assertNativeDiscussionNotMuted, createNativeDiscussionRow, readNativeDiscussionMute } from "./discussionOperation.js";
@@ -1020,6 +1021,7 @@ export async function updateReaderFavourites({ verseId, userId, workIds }) {
 
 export async function getReaderRuntimeProjection({ verseId, userId }) {
   const context = await resolveReaderRuntimeAuthority({ verseId, userId });
+  const canShare = await canShareRecipeVerse(context.verse);
   const readerFeature = findReaderFeature(context.verse.compiled_payload) || {};
   const configUi = isObject(readerFeature?.props?.ui) ? readerFeature.props.ui : {};
   const ownerSubaccount = await fetchOwnerSubaccount(context);
@@ -1069,9 +1071,9 @@ export async function getReaderRuntimeProjection({ verseId, userId }) {
       // members retain the self-subaccount profile editor; exposing both to the
       // owner would present two controls for the same underlying document.
       canEditOwnProfile: !context.isOwner,
-      canShare: true,
+      canShare,
     },
-    share: readerArchiveShareTarget(context.verse, context.verseId),
+    share: canShare ? readerArchiveShareTarget(context.verse, context.verseId) : null,
     // E-CREATE-RECOVERY-01: this backend honours create keys (C6-OP.1).
     operations: { ...CREATE_OPERATION_SIGNAL },
     // Owner-only, server-derived (L2). Each row is the compiled task plus the
@@ -1089,6 +1091,7 @@ export function projectReaderWork(row, curator = null, extras = {}) {
     media: Array.isArray(row.media) ? row.media : (row.media || null),
     hashtags: Array.isArray(row.hashtags) ? row.hashtags.map(String) : [],
     visibility: String(row.visibility || "public"),
+    ...recipeWorkShareProjection(extras.share),
     reader,
     ...(row._moderation ? { _moderation: row._moderation } : {}),
     author: curator ? { name: curator.displayName, avatar: curator.avatar, subaccountId: curator.subaccountId } : null,
@@ -1267,7 +1270,8 @@ export async function getReaderWorkProjection({ verseId, userId, workId }) {
   const row = await fetchReaderWorkRow({ context, workId, includeArchivedOwner: context.isOwner });
   const curator = await loadStableCurator(context);
   const extras = await loadReaderWorkExtras(context, [row]);
-  return projectReaderWork(row, curator, extras.get(String(row.id)));
+  const shares = await recipeWorkShareMap(context, [row]);
+  return projectReaderWork(row, curator, { ...extras.get(String(row.id)), share: shares.get(String(row.id)) });
 }
 
 function baseReaderWorksQuery(context, state, featured, fetchLimit, decoded = null) {
@@ -1340,7 +1344,8 @@ export async function listReaderWorks({ verseId, userId, lifecycle = "active", l
   const page = visible.slice(0, pageSize);
   const curator = await loadStableCurator(context);
   const extras = await loadReaderWorkExtras(context, page);
-  const works = page.map((row) => projectReaderWork(row, curator, extras.get(String(row.id)))).filter(Boolean);
+  const shares = await recipeWorkShareMap(context, page);
+  const works = page.map((row) => projectReaderWork(row, curator, { ...extras.get(String(row.id)), share: shares.get(String(row.id)) })).filter(Boolean);
   const last = rawPage[rawPage.length - 1];
   return {
     works,
@@ -1409,7 +1414,8 @@ export async function listReaderSavedWorks({ verseId, userId, limit = 24 }) {
   }).canView).map((row) => [String(row.id), row]));
   const ordered = (saves || []).map((save) => byId.get(String(save.content_id))).filter(Boolean);
   const [curator, extras] = await Promise.all([loadStableCurator(context), loadReaderWorkExtras(context, ordered)]);
-  const works = ordered.map((row) => projectReaderWork(row, curator, { ...extras.get(String(row.id)), saved: true }));
+  const shares = await recipeWorkShareMap(context, ordered);
+  const works = ordered.map((row) => projectReaderWork(row, curator, { ...extras.get(String(row.id)), saved: true, share: shares.get(String(row.id)) }));
   return { works, meta: { countKind: "loaded", loaded: works.length, pageSize } };
 }
 

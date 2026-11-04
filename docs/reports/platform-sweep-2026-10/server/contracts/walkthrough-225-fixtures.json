@@ -1,5 +1,5 @@
 {
-  "contractVersion": "walkthrough-2026-11-04.9",
+  "contractVersion": "walkthrough-2026-11-04.10",
   "evidenceClass": "DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS",
   "syntheticOnly": true,
   "cases": [
@@ -895,6 +895,51 @@
       "expected": {
         "nextAction": "GET current policy and revision",
         "automaticReplay": false
+      }
+    },
+    {
+      "id": "share-unknown-authority",
+      "section": "shareCapability",
+      "response": {
+        "id": "910002",
+        "capabilities": {
+          "canShare": false
+        },
+        "share": null
+      },
+      "expected": {
+        "existingAuthorizedContentPreserved": true,
+        "automaticVisibilityPromotion": false
+      }
+    },
+    {
+      "id": "share-mutation-awaits-fresh-read",
+      "section": "shareCapability",
+      "response": {
+        "id": "910002",
+        "capabilities": {
+          "canShare": false
+        },
+        "share": null
+      },
+      "expected": {
+        "existingAuthorizedContentPreserved": true,
+        "automaticVisibilityPromotion": false
+      }
+    },
+    {
+      "id": "share-missing-public-origin",
+      "section": "shareCapability",
+      "response": {
+        "id": "910002",
+        "capabilities": {
+          "canShare": false
+        },
+        "share": null
+      },
+      "expected": {
+        "existingAuthorizedContentPreserved": true,
+        "automaticVisibilityPromotion": false
       }
     }
   ]

@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => {
   process.env.DOTENV_CONFIG_PATH = "/nonexistent/b6-access-members.env";
   process.env.SUPABASE_URL = "https://storage.b6-access.invalid";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "b6-access-tests-not-a-real-key";
-  return { memory: null, failSeats: false, policy: {} };
+  return { memory: null, failSeats: false, policy: {}, shareFails: false };
 });
 
 const { createMemoryTables } = await import("./helpers/memoryTables.mjs");
@@ -38,6 +38,11 @@ vi.mock("../verseArch/services/recipeInstanceService.js", async (importOriginal)
   ...(await importOriginal()),
   getActiveRecipeInstanceForVerse: vi.fn(async () => null),
 }));
+
+vi.mock("../shareArch/shareService.js", () => ({ requirePublicPreviewVerse: async () => {
+  if (mocks.shareFails) throw new Error("isolated public authority unavailable");
+} }));
+vi.mock("../shareArch/publicOrigin.js", () => ({ publicSiteOrigin: () => "https://rorasocial.example" }));
 
 const { getVerseRecipeStateHandler } = await import("../verseArch/verseService.js");
 
@@ -97,7 +102,7 @@ function state(res) {
   return { statusCode: res.statusCode, body: res.body?.recipe_state };
 }
 
-beforeEach(() => { mocks.memory = createMemoryTables(seed()); mocks.policy = {}; });
+beforeEach(() => { mocks.memory = createMemoryTables(seed()); mocks.policy = {}; mocks.shareFails = false; });
 
 describe("S-GRANT-NAME: owner access lists carry the member's Verse persona", () => {
   test("W22 recipe-state exposes the persisted policy to readers and actual-owner capability only", async () => {
@@ -181,4 +186,16 @@ describe("S-GRANT-NAME: owner access lists carry the member's Verse persona", ()
     const res = await recipeState(OWNER);
     expect(res.body.channel_grants.find((grant) => grant.userId === 22).member.displayName).toHaveLength(96);
   });
+});
+
+
+test("W24 recipe-state shares only a public active Verse, for owner and reader", async () => {
+  mocks.policy = { visibility: "public", status: "active" };
+  expect((await recipeState(OWNER)).body.capabilities.canShare).toBe(true);
+  expect((await recipeState(21)).body.capabilities.canShare).toBe(true);
+  mocks.policy.visibility = "private";
+  expect((await recipeState(OWNER)).body.capabilities.canShare).toBe(false);
+  mocks.policy.visibility = "public"; mocks.shareFails = true;
+  const failed = await recipeState(21);
+  expect(failed.statusCode).toBe(200); expect(failed.body.capabilities.canShare).toBe(false);
 });

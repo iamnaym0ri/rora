@@ -1,6 +1,6 @@
 {
   "contract": "walkthrough-225",
-  "version": "walkthrough-2026-11-04.9",
+  "version": "walkthrough-2026-11-04.10",
   "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
   "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
   "report": "../release-2-2-5-contracts.md",
@@ -344,14 +344,33 @@
     "workPath": "capabilities.canShare",
     "workShare": "{type:verse-post,id:canonical post ID,url:canonical URL}|null",
     "predicate": [
-      "public Verse",
-      "public work",
-      "released",
-      "live",
-      "reader permitted"
+      "public active Verse passing the existing strict crawler gate (fresh containment, moderation and owner lifecycle)",
+      "public unarchived work passing the existing batched anonymous post read (visibility, lifecycle, moderation, age and audience rules)",
+      "canonical post ID bound to the same Verse; no author-held exception"
     ],
     "missingCapability": false,
-    "authorHoldMayShare": false
+    "authorHoldMayShare": false,
+    "implementation": {
+      "status": "SERVER_IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "report": "../release-2-2-5-share-capability.md",
+      "verseSurfaces": [
+        "Reader runtime",
+        "Showcase runtime and authorized public wall",
+        "recipe_state including Channel Hub"
+      ],
+      "workSurfaces": [
+        "Reader works list, detail and saved list",
+        "Showcase works list and detail, including authorized public wall"
+      ],
+      "canonicalWorkUrl": "<configured public origin>/s/verse-post/<canonical post ID>/work; cosmetic slug is constant and never contains an owner-only revision",
+      "runtimeNoShare": "Reader/Showcase runtime share:null; public Showcase wall retains share:{wallUrl:null}. capabilities.canShare:false in all cases.",
+      "failure": "Missing configuration or failed public-authority dependency gives canShare:false/share:null for the item, while the authorized work and owner-held rendering remain unchanged. Never infer permission from title, parent visibility or missing fields.",
+      "mutationAcknowledgements": "Pure work projections default canShare:false/share:null. Refresh the existing work GET/list after a mutation to obtain current public-read capability; do not infer from the write echo.",
+      "showcaseShareAction": "Existing resolve action rechecks public Verse and item authority. Private/held/unavailable -> HTTP403 SHOWCASE_SHARE_UNAVAILABLE before setup completion. Successful envelope retained; publiclyReadable:true.",
+      "clientAction": "Preserve capabilities and share in Reader/Showcase work adapters. Render archive/wall/item Share only when the server flag is exactlytrue; use the returned canonical work target. Missingfalse; no client visibility promotion. Preserve generic error on a later access change.",
+      "authority": "Capabilities are presentation hints only. Existing anonymous resolver and every media/read gate recheck current access. No new endpoint, schema, migration, production setting or permission.",
+      "incidentLimit": "The exact owner-reported work visibility is UNKNOWN. Isolated baseline public work succeeds; members/private work reproduces the exact refusal despite a public parent and an offered Share button."
+    }
   },
   "aesthetic": {
     "ids": [

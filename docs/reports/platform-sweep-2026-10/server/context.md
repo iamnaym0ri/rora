@@ -1,81 +1,77 @@
 # Server context file: PLATFORM-SWEEP
 
-Read this first after a fresh session/retry. If work is already complete, check
-handoff delivery and publish only the owed handoff; do not redo it.
+Read this first after a fresh session/retry. If work is complete, check handoff
+delivery and publish only the owed handoff; do not redo it.
 
-## 1. RESUME HERE — 2.2.5 W22 source implemented
+## 1. RESUME HERE — 2.2.5 W24 server capabilities implemented
 
-Task server-fix-continue, execution server-mw1jh71t-bxdsb, attempt1.
-Base/input and last delivered server-work #1928 (2d40ab4d-8f10-4862-9076-ae1edc7c02bc)
-=e2bd8fa64c80e5f5844588fd108d6e8825a38515. Clean start, exact remote fetched,
-SSH push dry-run passed,9/9 validated artifact hashes match. Implementation checkpoint01b65ff1e; final source includes evidence-format cleanup.
-Current source is the commit containing this context. One handoff owed, dedup
-server-225-image-save-mw1jh71t; retry checks delivery before repeating work.
-Group1926/1927 read together: Android9a89582003d8aaba9168b15f23156da6e8cd36e6 fetched
-(W06 website + W07 cold recipe progress). No client merge/intermediate binding
-fold. No board wait or poll;1928 already delivered.
+Task server-fix-continue, execution server-mw1k6iiv-b2frl, attempt1.
+Base/input and last delivered server-work #1930 (3a7153c1-f16e-43d1-a6eb-04235accb1cd)
+=44c3c573ec936a3f4ef67ac913d2cd64fe3f5c02. Clean start, exact source fetched,
+push dry-run passed,14/14 validated artifact hashes match. No group updates.
+Current source is the commit containing this context. One handoff owed with
+dedup server-225-share-capability-mw1k6iiv; retry checks delivery before repeating.
 
-PS-FUNC-API-082/W22 fixed-unverified in source: persisted allowImageSave defaulttrue
-and safe revision; owner-only GET/PATCH content-policy contract from early package.
-Read authority actualowner/active scoped member/existing predefined activepersona;
-inactive/quarantined/outsider refused. Strict payload, rate limits, private no-store.
-Locked SQL rechecks actualowner and revision; conflicting or raced ownership writes
-refused. Reader, Showcase member/public wall and recipe_state project saved flags;
-public canManage=false, unknown policy failsclosed. Migration37 prepared and APPLIED
-ONLY disposablePG: additivecolumns/CHECK/new service-only definerfunction; no table
-RLS/ACL change or data rewrite. Data-preserving rollback revokes new function only.
-Live audit READONLY catalog before editing shows columns/function absent; query
-log/metadata receipt in evidence/release-2-2-5-image-save/catalog.json. No user rows.
+PS-FUNC-API-083/W24 fixed-unverified for the SERVER capability gap: strict existing
+crawler Verse check + batched anonymous work read; Reader/Showcase/recipe_state
+Verse capability, work list/detail/saved capability and canonical target. Unknown,
+private, held or archived cannot share; authorized own-held rendering unchanged.
+Showcase share action now403 before setup write for unavailable targets. Pure
+mutation echoes false/null until fresh work GET. No new endpoint or migration.
+Actual baseline Reader normalizer/callback: public work succeeds; members/private
+work reproduces exact refusal while roots offered Share. Exact owner's work
+visibility UNKNOWN; do not claim reproduced public-work bug/live incident closure.
 
-138/138 focused Vitest6files incl30new W22,25/25 public-wall rerun,9/9 disposablePG,
-12/12 desired-contract probes53examples. Actual route/service/runtime with isolatedIO;
-runtimeDB SELECT/EXECUTE, concurrent revision/ownership and preserved rollback.
-walkthrough-2026-11-04.9 changes imageSave/unread/version; other sections carry.
-5 own bindings refreshed/357valid,activationfalse;3guardsfalse; same4carried legal
-NOT READY issues. Report release-2-2-5-image-save.md; evidence same-name folder.
-No source-review/live/installed/owner-accepted claim. Combined release grant pending.
+178 distinct passing Vitest cases across7files,41new:176/176 followed by40/40 final
+Showcase/recipe-state extension.12/12 contract probes56desired examples. Actual
+runtime/list/detail/saved/action with isolatedIO; underlying existing crawler and
+publication suites pass. No live/SQL/installed proof. walkthrough-2026-11-04.10
+changes version/shareCapability only;53prior examples and other sections unchanged.
+Two own existing bindings refreshed/357valid; activationfalse,3guardsfalse; same
+four legal NOT READY issues, no binding mismatch. Report release-2-2-5-share-capability.md;
+evidence same-name folder. No client changes or intermediate Android binding fold.
 
 ## 2. NEXT STEP
 
-W24 public Reader sharing/canShare now, then W26 Aesthetic rooms/tracker, C-PRIV
-and P3s; call UI server needs and E2EE groundwork OFF last. Continue server-work
-per coherent chunk; full server-source only when server package is complete.
+W26 Aesthetic new-room refusal and tracker verification now; then C-PRIV and P3s;
+call UI server needs and E2EE groundwork OFF last. Continue server-work per
+coherent chunk; full server-source only when server package is complete.
 
-IMPORTANT latest coordinator review63daa339 STOP supersedes prior .8 native Hub
-aggregate: W09 is DM-only. This source removes aggregate native adapter reads,
-adds lookIntoScope:direct_messages; native rows unreadAvailable=false and
-unreadIncludedInTotal=false, native targets unreadAvailable=false. Existing native
-selection IDs/payloads and legacy numeric values retained, not measured badges.
-Main2+LookIntoDM6 with legacyHub8 returns total8, not16. No newnative discovery,
-delivery counts or Reader/Showcase markers in2.2.5. Finding081 carries coordinator
-aliasPS-FUNC-API-080b under supersedes; no duplicate finding. Do not expand W09.
+Android consumes .10: preserve capabilities/share through Reader/Showcase work
+adapters; Share only on exacttrue, missingfalse, use canonical post ID target;
+fresh work GET after mutation. Never promote visibility or expose held scanstate.
+Final cumulative Android legal request is folded at its candidate only.
 
-Final cumulative Android legal request at candidate only. Carry W06 www owner
-hosting correction and one final phone parity, W07 recipeKey alreadyconsumed.
-No waiting for website or phone action before W24. No production write/deploy/env
-or user email. Migration37 joins31–36 in combined owner-grant proposal; applybefore
-API, verify livecatalog+runtime read at grant. No per-migration question needed.
+W09 STOP remains: aggregate DM-only with lookIntoScope:direct_messages. Native
+rows/targets unreadAvailable=false, unreadIncludedInTotal=false; no measured native
+badges. Existing IDs and legacy values remain for compatibility only. No native
+count/discovery/delivery or Reader/Showcase markers in2.2.5.081 carries080b P3.
+
+W22 source from44c3c573: persisted allowImageSave/revision, actual-owner CAS and
+reader projections. Migration37 applied ONLY disposablePG,9/9 proofs inclruntime
+SELECT/EXECUTE and concurrency/rollback. Live audit metadata before edit showed
+columns/function absent. No application in relay. Migration37 joins31–36 in the
+combined grant before API; verify live catalog/runtime read then. Carry W06 www
+owner hosting correction and one final phone parity. No production action now.
 
 ## 3. OPEN ITEMS / REGISTER
 
-082W22 fixed-unverified source/disposable; Android integration/review/grant/live and
-installedSave proof remain.080W09 fixed-unverified DMscope;081/080b deferredP3 all
-native/discussion count work (Hub1000/24/1001 boundedcounts andcreated_at markers;
-Reader/Showcase zero placeholders/no markers/per-work omissions). SQLpolicyparity
-and liveload unverified. Native counts excluded explicitly, never claim fullcount.
+083W24 server fixed-unverified; client integration, independent review, release,
+installed behavior and exact-owner-incident correlation remain.082W22 source/
+disposable fixed-unverified; migration37/grant/live/installed Save remain.
+080W09 fixed-unverified DMscope;081/080b deferredP3 native/discussion counts.
 078W06 website/www finalgrant/parity remains; Play signing key UNKNOWN.079W07 source
 fixed-unverified.073W10 sourcecomplete;075mixedHub deferredP3/commentswithdrawn.
 076W04 and077W05 sourcecomplete/reviewreleasepending.31–37 onlydisposable-applied;
-production stillR2.2.4. PS-3.11 remainsin_progress. Other carried pinboarditemsremain.
+production stillR2.2.4. PS-3.11 remainsin_progress. Other pinboard items carry.
 
 ## 4. PHONE / PRESERVATION STATE
 
 No phone/install/account/social/email. SWEEP-SOCIAL delta0; no reversal.
 Photo312/event1917, Video323/event1928 and closed recovery evidence unchanged.
-MAIN UI TOUCHED:none. Skills:none. Only liveaction was audit-role READONLY catalog,
-names/counts/schemaonly. No productionwrite/build/install/deploy/env or check_go-
-dependent action. No backend.env/secret values read or copied; auditlogin usedonly
-by restricted helper at querytime, neverprinted.
+MAIN UI TOUCHED:none. Skills:none applicable. No production read/write, build,
+install, deploy, variable or check_go-dependent action this turn. No backend.env,
+credentials or secret values read. All testing synthetic/isolated.
 
 ## 5. WHAT NOT TO REDO
 

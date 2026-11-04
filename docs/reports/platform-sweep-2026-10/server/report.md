@@ -768,3 +768,16 @@ and targets explicitly unavailable/excluded. 081 carries aliasPS-FUNC-API-080b
 as deferredP3. No native expansion next; proceed W24,W26,C-PRIV/P3,calls/E2EE OFF.
 Full report: release-2-2-5-image-save.md; evidence same-name folder; context.md.
 MAIN UI TOUCHED:none; socialdelta0; skills:none; no production write/deploy/env/email.
+
+## Release 2.2.5 W24 sharing capabilities — 4 November 2026
+
+PS-FUNC-API-083 fixed-unverified for the server capability gap. Reader/Showcase
+and recipe_state expose public share permission; work reads add canonical targets
+using existing anonymous authority. Private/held/unknown targets cannot share;
+own-held rendering stays intact. Exact owner incident remains uncorrelated.
+Baseline public work succeeds; members/private work reproduces the exact refusal
+while Share was offered. Android consumes walkthrough.10; no visibility promotion.
+178 distinct passing isolated Vitest cases (41new),12/12 probes56desired examples.
+No new migration, production read/write or installed proof. NextW26, then C-PRIV/P3
+and calls/E2EE OFF. Full report release-2-2-5-share-capability.md and same-name
+evidence folder. MAIN UI TOUCHED:none; socialdelta0; skills:none.

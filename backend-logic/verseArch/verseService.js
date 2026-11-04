@@ -1,4 +1,5 @@
 import { contentPolicyCapabilities } from './contentPolicy/contentPolicyProjection.js';
+import { canShareRecipeVerse } from './recipes/recipeShareCapabilities.js';
 import { withPostMutationCounts } from "../roraArch/services/postMutationCounts.js";
 import { isFirstGenerationVerse, hasExistingFirstGenerationAccess } from "./shared/firstGenerationAdmission.js";
 import { summarizeSetup } from "./recipes/setupSummary.js";
@@ -21980,7 +21981,7 @@ export async function getVerseRecipeStateHandler(req, res) {
       generated_resources: { rooms: [], channels: [] },
       user_activity_summary: null,
     };
-    out.capabilities = contentPolicyCapabilities(access.verse, userId);
+    out.capabilities = { ...contentPolicyCapabilities(access.verse, userId), canShare: await canShareRecipeVerse(access.verse) };
     const setupControl = buildChannelHubSetupControl({ isOwner: access.isOwner });
     if (setupControl) out.setup_control = setupControl;
     if (access.isOwner) {

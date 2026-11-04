@@ -929,7 +929,7 @@ export async function resolveShare({ type, id, publicPreview = false }) {
 
 // Catalog metadata and anonymous public previews have different authority.
 // W-05 requires public/live/released, with fresh, fail-closed containment.
-async function requirePublicPreviewVerse(verseId) {
+export async function requirePublicPreviewVerse(verseId) {
   const card = await loadVerseCard(verseId, null);
   if (!card || card.inviteOnly || card.verse?.visibility !== "public" || card.verse?.status !== "active") {
     throw new ApiError("verse_not_found", "Verse not found.", 404);

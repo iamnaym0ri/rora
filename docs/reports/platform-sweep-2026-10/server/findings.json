@@ -1579,5 +1579,26 @@
     ],
     "proposed_fix": "Source/disposable-proven; Android consumes saved policy and owner revision contract. Independent review, combined owner-grant migration37 before API and client release, live catalog/runtime-read receipt and installed Save behavior remain. No new env or production action in relay.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-083",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-24 Reader/Showcase offer sharing without a current per-Verse/item public capability",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-24 directive307, pinned3November2026; walkthrough-2026-11-04.10 shareCapability",
+    "severity": "P2",
+    "evidence": [
+      "Exact base44c3c573 baseline fixture runs actual Reader normalizer/share callback: public work succeeds; members/private work reproduces the exact refusal despite a public parent. Exact owner work visibility UNKNOWN; no claim of reproduced public-work failure.",
+      "Source: Reader roots offer Share for non-archived work; runtime canShare:true unconditional, work capability absent. Showcase has the sibling gap and issued publiclyReadable:false private/member links.",
+      "release-2-2-5-share-capability.md: reused strict crawler Verse guard and batched anonymous post authority; canonical work targets, false on unknown/held/private, own-held content retained. Reader/Showcase/recipe_state and work list/detail/saved projections implemented; Showcase refuses before setup writes.",
+      "178 distinct passing Vitest cases in7files (41new):176/176 then40/40 final two-file extension.12/12 package probes56desired examples; no SQL/live/installed proof."
+    ],
+    "proof": "source + isolated fixture",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-24"
+    ],
+    "proposed_fix": "Server capability gap implemented. Android preserves fields, gates Share on exacttrue and refreshes work reads after mutation; independent review, combined release and installed check remain. Exact owner incident must not be marked live-resolved from this fixture. No migration or new variable.",
+    "owner_decision_needed": false
   }
 ]
