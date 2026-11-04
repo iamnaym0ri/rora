@@ -1,0 +1,37 @@
+{
+  "execution": "imac-mw1wlvmq-afgf3",
+  "source": "3863279de129cc8d2064596fd94fad43c4373f7f",
+  "method": "existing WebDriverAgent runner, xcodebuild test-without-building",
+  "startAttempts": 1,
+  "automationAvailable": false,
+  "error": "The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.)",
+  "foregroundApp": "UNKNOWN",
+  "visiblePrompt": "UNKNOWN",
+  "account28FreshlyVerified": false,
+  "draftsAndPendingWorkFreshlyVerified": false,
+  "installedBuildFreshlyVerified": false,
+  "roraBuildAttempts": 0,
+  "roraInstallAttempts": 0,
+  "flowActions": 0,
+  "socialLedgerDelta": 0,
+  "nativePhotoSaveDescriptionPresent": true,
+  "nativeChangeNeeded": false,
+  "ownerAction": "Unlock iPhone, enable Settings > Developer > Enable UI Automation, handle any device prompt, open Rora Main Feed and keep it awake; then admin retry imac imac-mw1wlvmq-afgf3.",
+  "cleanup": {
+    "stopReturnedOk": true,
+    "stoppedForwardPids": [
+      12369,
+      12370
+    ],
+    "runnerExited": true,
+    "finalStatus": {
+      "ok": false,
+      "wda": null,
+      "forwards": {
+        "8100": null,
+        "9100": null
+      },
+      "runner_pid": null
+    }
+  }
+}

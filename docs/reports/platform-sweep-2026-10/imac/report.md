@@ -1,5 +1,13 @@
 # PLATFORM-SWEEP — iMac report
 
+**Current iPhone parity: BLOCKED before build/install on 3863279d.**
+[client-parity-3863279d.md](client-parity-3863279d.md) records one failed automation
+start: Xcode timed out while enabling automation mode. Fresh account/draft/build
+preservation could not be obtained. No Rora build, install or flow action occurred.
+All 13 artifact hashes match; server trees equal reviewed 8044e7af, and the native
+Photos save description already exists. Owner phone readiness and retry are
+required. No client-parity verdict or product finding; earlier reviews carry.
+
 **Current 2.2.5 server review: REVIEW-PASS on 8044e7af.**
 [server-review-8044e7af.md](server-review-8044e7af.md) accepts the final fold from
 83dcb9dc: eight legal binding values and two W26 freeze hashes only. Independent

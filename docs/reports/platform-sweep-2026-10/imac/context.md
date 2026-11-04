@@ -1,52 +1,45 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — final 2.2.5 server fold reviewed
+## 1. RESUME HERE — iPhone parity blocked before build/install
 
-PLATFORM-SWEEP r3, imac-review-server, execution imac-mw1vr9cm-dqs49 attempt 1.
-Input #1992 / 33fab888-12b2-4549-940c-77b2ff14b45e. Reviewed source
-8044e7af4f58e2b58dd885aa93c780051d4f28c8 on server/platform-sweep-22-r.
-Review base 83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306: PASS #1987 DELIVERED,
-review docs e992654cd2a3ff64a28e5eee943bb7c9a05e1962. Android request/client
-is a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587 (#1988). Both exact source branches
-were fetched. Five inherited untracked paths preserved; tracked start was clean.
+PLATFORM-SWEEP r3 / imac-parity-client / imac-mw1wlvmq-afgf3 attempt 1.
+Input #1996 / 67fe1326-fdda-421e-9066-e7fce3ce943c. Exact fetched client
+3863279de129cc8d2064596fd94fad43c4373f7f; native d2c298e715dafa0a30bcee6260f50e8eefd36601.
+Last delivered handoff #1995 REVIEW-PASS server 8044e7af, documentation
+82d3d471529545d3509173804fe55806246104f0. Server fold complete; never repeat it.
+Current docs base is that same 82d3d4715. Inbox through #1998 read together.
 
-VERDICT: REVIEW-PASS on 8044e7af. Delta from 83dcb9dc changes only eight
-sourceBindings values in shared/legal/release.json and two W26 frozen handler
-hashes, plus documentation. Independent checks: 15 supplied artifact hashes,
-24 requested bindings, 117 listed file hashes and all 357 final bindings match
-fetched Git bytes. Old manifest negative: exactly eight mismatches. Full metadata
-comparison and recursive freeze comparison prove no other values changed.
-The unchanged intentSurface.mjs extractor independently derives the new
-7d353fa49e5130b6 hash from Android a0dd0cc8; source 83dcb9dc derives the old
-3f10b2590b1914b6 value. Both frozen fields match the new value. Client files,
-runtime, assertions, workflows and guards were not edited. All 28 migration
-artifacts are unchanged; activationAllowed and all three deploy guards are false.
+OUTCOME: BLOCKED, no client-parity verdict. One existing WebDriverAgent start
+failed: “The test runner failed to initialize for UI testing. (Underlying Error:
+Timed out while enabling automation mode.)” No automation service, screen or
+foreground app obtained. Visible prompt/lock state UNKNOWN. No fresh account 28,
+draft/failed-action/pending-work or installed-build identity. No Rora build,
+install, app activation, tap or social action attempted; no check_go reached.
+Automation stop and final cleanup are recorded in evidence/readiness.json.
 
-FINAL FOLD expressly permits [skip ci] and no hosted CI on this mechanical head.
-No hosted check was requested or rerun. BOTH the combined Android client-source
-and release-source MUST pass every required hosted job, no exception. Accepted
-#1987/#1969 runtime, authorization, media/privacy and migration facets carry.
-Source receipts retain actual freeze 9813/9813, operations 18/18, share 120,
-room 69 and legal guard 357/357; those suites were not rerun for this fold.
-The same four legal-readiness issues remain. R225-CI-1's earlier server exception
-does not authorize any failure on either combined head.
+OWNER PREREQUISITE: unlock iPhone, check Settings > Developer > Enable UI
+Automation, handle any device prompt, open Rora Main Feed and keep it awake;
+then admin retry imac imac-mw1wlvmq-afgf3. Never request/pass a passcode in text.
+On retry: inspect current device/app/board state first. This attempt built or
+installed nothing, so there is no artifact/install to replay. Complete the
+source/fixture delta review, ONE guarded ordinary composition build and ONE
+in-place install only after fresh preservation. Production is still R2.2.4 per
+coordinator; 2.2.5-dependent features must degrade gracefully.
 
-Report server-review-8044e7af.md; evidence/server-review-8044e7af/.
-ONE handoff dedup imac-server-review-8044e7af-mw1vr9cm; documentation/context
-commit is the commit containing this context. On retry, check delivery and
-publish only an owed verdict; never repeat completed work. Last delivered
-handoff remains #1987 until that post is accepted. No new product finding or
-closure: PS-FUNC-API-084 remains fixed-unverified; PS-LEGAL-API-044 historical
-status carries. PS-3.11 stays in_progress. No installed/live/acceptance claim.
+C: all 13 supplied input artifact hashes verified. Client backend-logic/shared/
+rora-admin-portal/embed-worker trees equal reviewed 8044e7af. Native Info.plist
+already has NSPhotoLibraryAddUsageDescription; no native fix needed. 266 changed
+source/test paths inventoried since prior parity d90d4f01; behavioral review
+not completed and no fixture pass claimed. Android hosted/test claims remain
+supplied evidence, not independently executed here. No defect/finding/closure.
+PS-3.11 remains in_progress. W-06/PS-FUNC-IOS-741 remains physically unverified.
 
-NEXT: Android incorporates reviewed 8044e7af once, performs the ordinary build
-and all-green hosted CI, then publishes combined client-source. Do not repeat
-the pinned fix-phase binding fold or W26 regeneration; both are complete.
-One final iPhone parity then follows the coordinator's gate. W18 drafts/call UI
-remain later work. Contract .17 definitions and 92 examples carry unchanged.
-W06 www 200 JSON, C-PRIV/provider/portal live checks, migrations 31–37 owner grant,
-live catalog/D-066 runtime reads, phone/store/legal gates remain separate.
-No re-review of unchanged accepted source facets.
+Report client-parity-3863279d.md; evidence/client-parity-3863279d/.
+ONE handoff dedup imac-client-parity-3863279d-mw1wlvmq-readiness. Documentation
+commit is the commit containing this context. Check delivery on retry; do not
+post a duplicate. No phone/live/owner-acceptance claim. The 8044e7af fold and
+accepted earlier server facets carry; full release-source hosted CI remains
+mandatory with every required job green. W18 drafts remain after fix parity.
 
 Native carry: #1869 delivered d2c298e7; implementation
 0a7ac8fc2c304bfcfe8022a7d4ca9e42eb043e30 from3d0b831ae88d4200d1f9bc29a955cfab8be63169;
@@ -59,18 +52,17 @@ at .b6-builds/platform-sweep-225-w06/Rora-225-w06-native.app.zip was built once,
 NOT installed and NOT a combined release. Do not repeat its completed build.
 Report release225-universal-links.md; evidence/release225-w06/ carries.
 
-PHONE: no access in this review. Last W-06 readiness showed SpringBoard/no Rora
-inspector page and generic version1.0.0(1); no account/draft/SHA verification.
-That WDA session was stopped. Historical installed/account evidence below carries
-only as history. Latest directive: NO PHONE WORK until ONE parity on Android's
-FINAL2.2.5 client-source; include C-731,W-02,W-11,W-25/W-27,cold/warm linkframes.
-Fresh account28/session/drafts/failed-actions/pending-work/assets/owner-safe-state
-read is required then. No AppleID/consent/call/video taps. Ledger delta0 here.
+PHONE: current automation readiness failed as above. No new Rora screen or
+preservation evidence. Historical installed/account evidence below is history
+only. The ONE final 2.2.5 parity is now authorized but awaits the owner prerequisite.
+It must include C-731, W-02, W-11, W-20/21/22/23/25/27, W-12, W-08/09 and W-06
+cold/warm bare/app link frames, plus safe areas/VoiceOver/text size. www awaits
+hosting. No Apple ID/consent/call/video taps; generated test images only.
 
-MAIN UI TOUCHED:none. Skills:none applicable. No build/install/production/env/
-SQL/user-email/store action. Only own report/context/evidence docs changed.
-Five inherited untracked entries preserved. Next step is section4 with this
-current review and final-parity scheduling taking precedence over older history.
+MAIN UI TOUCHED: none. SWEEP-SOCIAL ledger delta: 0. Skill: rora-iphone.
+No Rora build/install, production/env/SQL/user-email/store action. Only own
+report/context/evidence docs changed. Five inherited untracked paths preserved.
+Current blocked readiness and retry instructions supersede older next steps.
 
 ## 2. HISTORICAL installed artifact and phone — #1847, not a fresh read
 
@@ -140,18 +132,18 @@ PHONE timestamps. 3NovUTC is 2Novlocal. Social-ledger.md records this turn.
 ## 4. Next step and carried evidence
 
 2.2.5 is AUTHORIZED: the owner lifted the walkthrough hold on 3 November.
-Do not restore the stale hold from #1859/#1861/#1862/#1863. Native W-06 is already implemented. The current metadata review creates no
-shared-client parity or release receipt.
+Do not restore the stale hold from #1859/#1861/#1862/#1863. Native W-06 is already implemented. Current parity is blocked on phone
+automation readiness, before any Rora build or install.
 
 Next, in order:
 1. Carry source pass 8044e7af and accepted 83dcb9dc/1411632c facets. The final
    eight bindings and two W26 hashes are complete for pinned Android a0dd0cc8.
    No hosted CI is required on this mechanical source under FINAL FOLD.
-2. Android incorporates 8044e7af once and publishes the combined client-source
-   after the ordinary build and every required hosted job passes. Release-source
-   separately requires every hosted job green. No exception on either head.
-3. ONE final iPhone parity only, as the current directive requires. Before that,
-   no phone work. At parity take fresh account28/draft/failed-action/pending/build
+2. Android incorporation is complete at 3863279d (#1996), with all-green hosted
+   CI reported. No further fold/incorporation requested. Release-source still
+   separately requires every hosted job green.
+3. Owner resolves the current automation prerequisite, then retries this task.
+   Resume ONE final iPhone parity as the current directive requires. At parity take fresh account28/draft/failed-action/pending/build
    preservation, owner-safe foreground and UI Automation readiness. Include W-02
    keyboard overlays, W-11 GIF search, W-25/W-27 Aesthetic edge Back, C-731 cold
    direct-link deletion/focus close and cold/warm Universal Link frames.
