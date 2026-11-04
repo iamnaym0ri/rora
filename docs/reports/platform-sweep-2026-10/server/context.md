@@ -1,42 +1,49 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — room/share supply complete; final new-source CI next
+## 1. RESUME HERE — 2.2.5 source ready with the approved CI fold exception
 
-server-address-review server-mw1qjclb-rjis4 attempt3; base/remote e26c7882,
-clean start. Prior #1979 blocked handoff delivered; no owed previous message.
-Input iMac1969 reviewed1411632c; accepted source facets carry. Android1980
-ac2383af exact request fetched, original file hashes verified. Board read through
-1982 once. No device/install/deploy performed or repeated; no such action needed.
+server-address-review server-mw1qjclb-rjis4 attempt3. Turn base:
+e26c7882ece38ed3053c9ed4651089c4c0982f7b. Exact CI-bearing source:
+83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306, pushed to server/platform-sweep-22-r.
+This docs-only receipt follows it with [skip ci]; source bytes remain unchanged.
+Last delivered handoff: #1979, prior blocked attempt on sourceb1e666f7 / receipt
+e26c7882. Attempt3 source handoff is owed, dedup server-225-room-source-mw1qjclb-a3;
+check delivery before repeating it. Input review #1969 is on1411632c; all accepted
+source facets carry. Android #1980 ac2383af was fetched and exact request hashes
+verified. Inbox read through1982 once; no phone/install/deploy action needed.
 
-Owner restored budget. Fresh b1e666f7 hosted reads:9 required jobs green,
-frontend fails ONLY approved two-GET freeze mismatch9812/9813; full log comparison
-proves it. This clears the account stop; raw ciGate still refuses and is unchanged.
-New roomPermission allowed/denied/missing fixture complements existing canShare.
-Only contexts.mjs test data changes; original assertions/matrix preserved.
-Exact ac2383af operations18, share120, room69 pass; base fails original supply.
-Whole Vitest4609, disposable31–37 assertions110,ciGate11 freshly pass.
+Only contexts.mjs fixture data changed cumulatively since1411632c: explicit
+canShare plus canCreateRooms allowed/denied/missing; independent owner gate and
+all original assertions/matrix preserved. Exact peer operations18, share120,
+room69 pass; exact turn-base fixture fails the original room supply assertion.
+Fresh whole Vitest4609/4609 in294 files, migration31–37 disposable assertions
+110/110, ciGate11/11. Bindings357/357, three guards false, activation false.
 
-Full peer freeze9811/9813: two intended Android W26 room-intent handler hashes
-3f10b2590b1914b6 ->7d353fa49e5130b6 must refresh at FINAL client fold. No baseline
-changed now; these are not extra server-only CI exceptions. Android bindings
-still not final; no intermediate fold. Report release-2-2-5-room-supply.md,
-evidence same basename. Final source is the CI-bearing commit named in handoff;
-any following docs receipt commit must have [skip ci].
+Owner budget stop resolved. Source83dcb9dc push runs41796832658 (backend) and
+41796832635 (secrets) succeeded;41796832536 (baseline) has ONLY the approved
+frontend two-GET mismatch9812/9813. Nine required jobs green, one required failure,
+one configured skip; all completed, attempt1. Exact frontend log comparison
+(job126462806006) proves no other HTTP delta. Raw ciGate=false is retained;
+coordinator exception is separate and applies only to this server-source fold.
+Report release-2-2-5-room-supply.md; evidence same basename, ci-exact-head.json,
+freeze-verification.json, ci-disposition.json and source-integrity.json.
 
 ## 2. NEXT STEP
 
-Push final source once without skip ci; read exact-source hosted jobs and its
-failed frontend log. Only coordinator-approved two-GET freeze mismatch may be
-red. Preserve raw gate result and record exception separately. Then publish ONE
-server-source (source=CI-bearing commit), docs receipts/context with [skip ci].
-No CI rerun, feature expansion, workflow/guard/check_go change or production step.
-On retry inspect delivery/current state first and do only missing work.
+Publish the owed ONE server-source with source=83dcb9dc and artifacts from this
+docs-only receipt. Do not rerun or push that source again. Then end the turn.
+iMac reviews actual delta1411632c..83dcb9dc plus exact CI under the approved
+exception. Android incorporates the reviewed server source. No new owner input
+is required for this source-only accepted exception.
 
-After handoff iMac reviews delta since1411632c plus exact-source CI; android
-incorporates reviewed server source. Final candidate/fold/combined checks remain
-separately scheduled. Include W26 two handler hashes in final fold; combined
-release must be green on EVERY job. Existing R2.2.5 package/grants/live/phone/legal
-limits remain. No new owner input needed for source-only accepted exception.
+Exact Android ac2383af full peer freeze is9811/9813: two intended W26 room-intent
+handler hashes3f10b2590b1914b6 ->7d353fa49e5130b6 need mechanical refresh during
+FINAL reviewed client incorporation. They are NOT extra server-only exceptions;
+no frozen baseline changed here. Original guard output and disposition are saved.
+Android binding request still says boundFilesFinal=false; do not fold intermediate
+bindings. Final candidate/fold, combined CI, live grant and phone parity are
+separately scheduled. Combined release must be green on EVERY required job.
+No feature expansion, workflow/guard/check_go change or production step.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 
@@ -90,7 +97,8 @@ No phone/install/account/social/email action this turn. GitHub metadata GETs onl
 no reversal. Photo312/event1917,Video323/event1928 andclosedrecoverypreserved.
 MAIN UI TOUCHED:none. Skills:noneapplicable. No subagents. Test IOisolated,
 provider mocked; no realcalls/video. No productionread/write,deploy,variable,
-build,SQLapplication orbackend.env access; one denied CI-rerun gate. Guardedbranchpushonly.
+build,SQLapplication orbackend.env access. Prior attempt's denied CI-rerun gate
+was not repeated or bypassed. Guarded branch push only.
 
 ## 5. WHAT NOT TO REDO
 

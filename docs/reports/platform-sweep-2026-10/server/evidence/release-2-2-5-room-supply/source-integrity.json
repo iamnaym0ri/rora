@@ -1,0 +1,10 @@
+{
+  "source": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+  "reviewBase": "1411632c32059fc8865cc54895d19303249fed7a",
+  "changedProductTestPaths": [
+    "backend-logic/tests/commandPanelFreeze/contexts.mjs"
+  ],
+  "assertionsWorkflowsRuntimeClientBindingsUntouched": true,
+  "carriedMigrationArtifactsMatching": 28,
+  "sourceContextSha256": "b68daa69aa1d76e2f0e04194601b65b4f32969670cc34993e6635b019fa83799"
+}

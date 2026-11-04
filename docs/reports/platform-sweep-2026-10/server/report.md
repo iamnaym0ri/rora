@@ -959,3 +959,16 @@ Exact peer freeze9811/9813 identifies two intended W26 handler hashes for final
 client fold, not an additional server-only exception. No runtime/baseline change.
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-room-supply.md
+
+
+### 2.2.5 room/share supply — final hosted receipt
+
+Source83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306 is ready for delta review from1411632c.
+Fresh hosted checks:9 required jobs passed; frontend only the approved two-GET
+freeze mismatch9812/9813;1configured skip. Raw ciGate remains false and no guard
+changed. Combined release still requires every job green. Context and full report:
+`release-2-2-5-room-supply.md`; exact receipts under its matching evidence folder.
+PS-FUNC-API-084 and PS-SEC-CI-102 remain fixed-unverified; PS-3.01/3.11 in_progress.
+No runtime/client/native/production change in this delta. MAIN UI TOUCHED:none;
+SWEEP-SOCIAL delta0; skills:none. Final client fold still owns the two W26 handler
+hash refreshes and final bindings, as explicitly recorded in the report.

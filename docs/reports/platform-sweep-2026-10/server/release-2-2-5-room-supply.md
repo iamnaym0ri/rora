@@ -60,6 +60,30 @@ failed frontend log are read on that exact source. Final source/result are in
 the handoff and a docs-only `[skip ci]` receipt checkpoint. No rerun is triggered.
 Only this exact approved freeze mismatch may remain red.
 
+## Final source and hosted receipt
+
+Source: `83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306`, pushed on
+`server/platform-sweep-22-r`. Final read: `2026-11-04T08:13:09.435Z`.
+All three push runs completed on attempt 1; this turn triggered no rerun.
+
+| Workflow | Run | Result |
+| --- | --- | --- |
+| Rora Backend Suites | [41796832658](https://github.com/iamnaym0ri/rora/actions/runs/41796832658) | All four required jobs passed |
+| Secret Scan | [41796832635](https://github.com/iamnaym0ri/rora/actions/runs/41796832635) | Both required jobs passed |
+| Rora Baseline Checks | [41796832536](https://github.com/iamnaym0ri/rora/actions/runs/41796832536) | Three required jobs passed; frontend has only the approved fold exception; configured schema skip |
+
+Nine required jobs passed. Frontend job126462806006 is the sole required failure,
+with the exact 9,812/9,813 two-GET mismatch verified above. No additional failure
+is accepted. The unchanged raw release gate returns false for that workflow and
+job; `ci-disposition.json` records the coordinator exception separately. This is
+source review readiness, not release readiness. The combined release must pass
+every required job.
+
+`source-integrity.json` confirms the cumulative product/test delta from1411632c
+is only the command context fixture and all28 carried migration artifacts retain
+their hashes. Following receipt/context commits are docs-only with `[skip ci]`;
+independent review and hosted CI remain bound to source83dcb9dc.
+
 ## Final client fold limit
 
 The exact ac2383af client intentionally adds permission checks to both room-create
