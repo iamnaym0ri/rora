@@ -12,6 +12,8 @@ import { VerseContext } from "./verseContext.js";
 import { readLayoutViewport, toLayoutLength } from "./displayScale/displayScale.js";
 import axios from "./axios.jsx";
 import Verse from "./Verse.jsx";
+import VerseEntryLoading from "./verses/VerseEntryLoading.jsx";
+import { verseEntryPresentation } from "./verses/verseEntryPresentation.js";
 import VerseUpdateRequired from "./verses/VerseUpdateRequired.jsx";
 import { recipeCompatibilityForBuild } from "./main/contracts/installedClient.js";
 import { isNativeTrial as isInstalledBuild } from "./platform/native.js";
@@ -476,27 +478,6 @@ function AestheticTabletTrackerRail({ active, onOpenTracker, initialTheme, userS
   );
 }
 
-const VERSE_LOADING_NAME_MAP = Object.freeze({
-  aesthetics: "Aesthetic Verse",
-  tech: "Tech",
-  anime: "Anime",
-  car: "Car",
-});
-
-const VERSE_LOADING_STYLE_CLASS_MAP = Object.freeze({
-  aesthetics: "is-aesthetics",
-  tech: "is-tech",
-  anime: "is-anime",
-  car: "is-car",
-});
-
-function toLoadingVerseName(rawVerseName) {
-  const key = String(rawVerseName || "").trim().toLowerCase();
-  if (!key) return "Verse";
-  if (VERSE_LOADING_NAME_MAP[key]) return VERSE_LOADING_NAME_MAP[key];
-  return "Verse";
-}
-
 function toVerseEntryError(error, stage) {
   const service = serviceFailureText(error, null);
   if (service) return service;
@@ -715,6 +696,7 @@ export default function VerseNav() {
   const resolveEntryRequestRef = useRef(0);
   const enterEntryRequestRef = useRef(0);
   const loadedVerseIdentityRef = useRef("");
+  const resolvedEntryTargetRef = useRef(null);
 
   useEffect(() => {
     if (verseRouteUnauthorized) return;
@@ -730,9 +712,11 @@ export default function VerseNav() {
     resolveEntryRequestRef.current = requestId;
     const controller = new AbortController();
 
+    resolvedEntryTargetRef.current = null;
     setRawPayload(null);
     setResolvedEntryIdentity(null);
     if (verseIdFromState) {
+      resolvedEntryTargetRef.current = { slug: verseName, id: verseIdFromState };
       setResolvedVerseId(verseIdFromState);
       setEntryState({ phase: "entering", message: "" });
       return () => controller.abort();
@@ -749,6 +733,7 @@ export default function VerseNav() {
         if (requestId !== resolveEntryRequestRef.current || controller.signal.aborted) return;
         const nextVerseId = res?.data?.verseId;
         if (!nextVerseId) throw new Error("Verse resolution returned no identity");
+        resolvedEntryTargetRef.current = { slug: verseName, id: nextVerseId };
         setResolvedEntryIdentity({ slug: verseName, identity: res?.data?.identity || null });
         setResolvedVerseId(nextVerseId);
         setEntryState({ phase: "entering", message: "" });
@@ -764,6 +749,10 @@ export default function VerseNav() {
 
   const refetchVerse = useCallback(async ({ entryRequest = false, signal } = {}) => {
     if (verseRouteUnauthorized || !resolvedVerseId) return null;
+    // A retry/route change can run this effect before React has committed the
+    // resolver's state reset. Never dispatch using that previous target.
+    const target = resolvedEntryTargetRef.current;
+    if (target?.slug !== verseName || target?.id !== resolvedVerseId) return null;
     const requestId = enterEntryRequestRef.current + 1;
     enterEntryRequestRef.current = requestId;
     if (entryRequest) setEntryState({ phase: "entering", message: "" });
@@ -791,6 +780,8 @@ export default function VerseNav() {
     resolveEntryRequestRef.current += 1;
     enterEntryRequestRef.current += 1;
     loadedVerseIdentityRef.current = "";
+    resolvedEntryTargetRef.current = null;
+    if (!verseIdFromState) setResolvedVerseId(null);
     setEntryState({ phase: verseIdFromState ? "entering" : "resolving", message: "" });
     setEntryAttempt((value) => value + 1);
   }, [verseIdFromState]);
@@ -5926,14 +5917,6 @@ export default function VerseNav() {
   if (verseRouteUnauthorized) return null;
 
   if (!rawPayload) {
-    // A created Verse's template is not its identity. Only a predefined route
-    // may supply a predefined loading name before the entry payload arrives.
-    const loadingVerseKey = normalizeVerseAvailabilityKey(verseName);
-    const entryIdentity = state?.verseEntry?.name ? state.verseEntry
-      : resolvedEntryIdentity?.slug === verseName ? resolvedEntryIdentity.identity : null;
-    const loadingVerseNativeName = String(entryIdentity?.name || '').trim()
-      || toLoadingVerseName(loadingVerseKey || verseName);
-    const loadingVerseStyleClass = VERSE_LOADING_STYLE_CLASS_MAP[loadingVerseKey] || "";
     const entryFailed = entryState.phase === "error";
 
     return (
@@ -5943,14 +5926,13 @@ export default function VerseNav() {
         data-verse-phone={isVersePhone ? "true" : undefined}
         data-archetype={verseRuntimeArchetype}
       >
-        <div
+        {entryFailed ? <div
           className={`verse-nav-loading-screen${entryFailed ? " is-error" : ""}`}
           data-role={entryFailed ? "verse-entry-error" : "verse-entry-loading"}
           role={entryFailed ? "alert" : "status"}
           aria-live={entryFailed ? "assertive" : "polite"}
           aria-busy={entryFailed ? "false" : "true"}
         >
-          {entryFailed ? (
             <div className="verse-nav-entry-error-card">
               <span className="verse-nav-entry-error-mark" aria-hidden="true">!</span>
               <p className="verse-nav-entry-error-eyebrow">Entry interrupted</p>
@@ -5961,21 +5943,9 @@ export default function VerseNav() {
                 <button type="button" onClick={exitFailedVerseEntry}>Leave Verse</button>
               </div>
             </div>
-          ) : (
-            <>
-              <div className="verse-nav-loading-spinner" aria-hidden="true" />
-              <p className="verse-nav-loading-copy">
-                Entering The{" "}
-                {/* A full title ("Aesthetic Verse") carries its own "Verse"; its
-                    words keep the same gap as the line's other words. */}
-                <span className={`verse-nav-loading-native ${loadingVerseStyleClass}`.trim()} style={{ wordSpacing: "0.28em", fontFamily: entryIdentity?.nativeFontFamily || undefined }}>
-                  {loadingVerseNativeName}
-                </span>
-                {/(?:^|\s)verse$/i.test(loadingVerseNativeName) ? null : " Verse"}
-              </p>
-            </>
-          )}
-        </div>
+        </div> : <VerseEntryLoading presentation={verseEntryPresentation({
+          slug: verseName, hint: state?.verseEntry, resolved: resolvedEntryIdentity,
+        })} />}
       </div>
     );
   }

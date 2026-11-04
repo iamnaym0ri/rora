@@ -1,3 +1,4 @@
+import { verseEntryIdentity } from "../../verses/verseEntryPresentation.js";
 import VerseDescription from '../engagement/VerseDescription.jsx';
 import VerseFavouriteIcon from '../components/VerseFavouriteIcon.jsx';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
@@ -323,7 +324,7 @@ function navigateToOwnedVerse(navigate, verse) {
   if (!path) return;
   const verseId = Number(verse?.verseId || verse?.verse_id);
   navigate(path, Number.isFinite(verseId) && verseId > 0 ? { state: {
-    verseId, verseEntry: { name: verseDisplayName(verse), nativeFontFamily: verse?.identity?.nativeFontFamily || null },
+    verseId, verseEntry: verseEntryIdentity(verse),
   } } : undefined);
 }
 

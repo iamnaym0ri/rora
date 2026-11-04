@@ -268,3 +268,8 @@ Zero phone access, live product requests, social actions, uploads or installs. S
 ## android-mw1f9kks-7t3i9 - W14 info and W10 summary source/fixture checkpoint
 
 Zero phone access, live product requests, social actions, uploads or installs. Synthetic account900001 in isolated Chromium; mocked reads, mutation methods refused and external requests aborted. No Assemble, policy acceptance or user email. No reversal owed. Historical A16 preservation carries; fresh read required before future device action.
+
+
+## android-mw1gltwi-i4ayp - W07 entry source/fixture checkpoint
+
+Zero phone access, live product requests, social actions, uploads or installs. Isolated Chromium synthetic account900001/Verse900010 uses mocked resolve/enter reads; other mutations refused and external requests aborted. No real Verse entered or analytics sent. No reversal owed. Historical A16 preservation carries; fresh read required before future device action.

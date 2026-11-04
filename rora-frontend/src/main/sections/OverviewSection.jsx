@@ -2607,6 +2607,9 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
       isPredefined: row?.isPredefined === true || row?.is_predefined === true,
       defaultSurface: String(row?.defaultSurface || row?.default_surface || "").trim(),
       deepLink: nextDeepLink,
+      identity: selectedPayload?.verseId != null && normalizeVerseId(selectedPayload.verseId) === normalizeVerseId(row?.verseId || row?.verse_id) ? selectedPayload.identity : row?.identity,
+      recipeKey: selectedPayload?.verseId != null && normalizeVerseId(selectedPayload.verseId) === normalizeVerseId(row?.verseId || row?.verse_id) ? selectedPayload.recipeKey : row?.recipeKey,
+      name: row?.instanceName || row?.verseName,
     };
     const path = buildOverviewVerseEntryPath(target, { tablet: isTabletOverviewLayout });
     if (!path) return;
@@ -2619,7 +2622,7 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     navigate(path, { state: overviewEntryState(target, {
       location, accountId: user?.id, subaccountId: row?.id || selectedSubId,
     }) });
-  }, [isTabletOverviewLayout, location, navigate, selectedPanelKey, selectedSubId, user?.id]);
+  }, [isTabletOverviewLayout, location, navigate, selectedPanelKey, selectedPayload, selectedSubId, user?.id]);
 
   useEffect(() => {
     if (!selectedSubaccount?.id) {

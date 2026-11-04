@@ -1,0 +1,135 @@
+✖ entry refuses dispatch for unresolved (209.7379ms)
+✖ entry refuses dispatch for previous slug (120.8267ms)
+✖ entry refuses dispatch for previous ID (95.218ms)
+✔ resolved matching target retains exact request and response behavior (103.6115ms)
+✖ retry invalidates target before scheduling attempt (known ID: false) (97.2638ms)
+✖ retry invalidates target before scheduling attempt (known ID: true) (96.1545ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1148.9795
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\verseEntryLifecycle.test.mjs:10:140
+✖ entry refuses dispatch for unresolved (209.7379ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   fixture: true
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseEntryLifecycle.test.mjs:11:38)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { fixture: true },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseEntryLifecycle.test.mjs:10:140
+✖ entry refuses dispatch for previous slug (120.8267ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   fixture: true
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseEntryLifecycle.test.mjs:11:38)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { fixture: true },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseEntryLifecycle.test.mjs:10:140
+✖ entry refuses dispatch for previous ID (95.218ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   fixture: true
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseEntryLifecycle.test.mjs:11:38)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { fixture: true },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseEntryLifecycle.test.mjs:19:33
+✖ retry invalidates target before scheduling attempt (known ID: false) (97.2638ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   id: 900010,
+  +   slug: 'archive'
+  + }
+  - null
+
+      at setEntryAttempt (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseEntryLifecycle.test.mjs:22:101)
+      at subject (eval at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:33:10), <anonymous>:8:5)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseEntryLifecycle.test.mjs:23:59)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { slug: 'archive', id: 900010 },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\verseEntryLifecycle.test.mjs:19:33
+✖ retry invalidates target before scheduling attempt (known ID: true) (96.1545ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   id: 900010,
+  +   slug: 'archive'
+  + }
+  - null
+
+      at setEntryAttempt (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseEntryLifecycle.test.mjs:22:101)
+      at subject (eval at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:33:10), <anonymous>:8:5)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/verseEntryLifecycle.test.mjs:23:59)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { slug: 'archive', id: 900010 },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

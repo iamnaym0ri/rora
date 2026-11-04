@@ -1,3 +1,4 @@
+import { verseEntryIdentity } from "../../verses/verseEntryPresentation.js";
 import { normalizeVerseKey } from './verseVisuals.js';
 import { buildDeepLinkOrigin, deepLinkDestinationState } from './deepLinkReturn.js';
 
@@ -27,7 +28,8 @@ export function overviewEntryState(target, { location, accountId, subaccountId }
     state: { ...location?.state, overviewSelection: { accountId, subaccountId } },
   });
   const verseId = Number(target?.verseId);
-  return deepLinkDestinationState(origin, Number.isFinite(verseId) && verseId > 0 ? { verseId } : null);
+  const verseEntry = verseEntryIdentity(target, accountId);
+  return deepLinkDestinationState(origin, Number.isFinite(verseId) && verseId > 0 ? { verseId, ...(verseEntry ? { verseEntry } : {}) } : null);
 }
 
 export function restoredOverviewSelection(state, accountId) {

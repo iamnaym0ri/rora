@@ -248,7 +248,7 @@
     "severity": "P2",
     "evidence": [
       "Installed s2-ux2r APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b, account30/thread2: existing shared message334 -> member Post dialog -> Enter Verse -> /verse/myarchive/feed -> hardware Back. Settled /main/messages shows conversation list, selected2 but phone detail hidden",
-      "evidence/journeys/phone-actions.jsonl native inputs01:35:34–01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
+      "evidence/journeys/phone-actions.jsonl native inputs01:35:34\u201301:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
       "rora-frontend/src/main/components/SharedVersePostDialog.jsx:151 @ 8a8e286e806cf057154b9418394f78fd3a08c49d navigates without conversation return state; MessagesSection.jsx:650 initializes phoneThreadOpen from return state/URL while711 and2074 preserve conversation state on other entry paths",
       "No content/social mutation or product fix. Existing thread can be reopened; iPhone recheck is not part of this Android verdict",
       "Source/fixture Phase3 F round at containing commit: MessagesSection.jsx remembers conversationReturn before opening the member dialog; SharedVersePostDialog.jsx hands it to existing deepLinkDestinationState. Actual MessagesSection and dialog restore40rows, thread991, anchor1018/1020 and exact offsets via helper return/browser Back; next Back opens list. Verse destination is a fixture, not the complete native runtime. Native Back/iPhone parity remain pending. round2-main-f.md; evidence/round2-main-f/verification.json.",
@@ -494,6 +494,41 @@
       "W-14"
     ],
     "proposed_fix": "W14 owner follow-up implemented and fixture checked; exact AI disclosure available through info control without an always-visible paragraph. Await delta review, final binding fold/build and physical parity. No intermediate fold requested.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-WEB-425",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Recipe-specific Verse entry loading is missing; cold resolver omits recipe metadata",
+    "criterion": "Owner walkthrough-225.md pinned 2026-11-03 W-07, directive #308, PLATFORM-SWEEP revision3; owner instruction to fix confirmed bugs found along the way",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE base4d968d4d: VerseNav generic spinner and Entering The title across all recipes. Resolver returns name/font without recipeKey.",
+      "SOURCE/FIXTURE containing commit: Reader archive, Channel Hub community, Showcase photo and Aesthetic motif, native names/fonts and reduced motion. Scoped warm hints wired through owned/Main/Overview/Preview entry callbacks. Twelve component geometries and five actual VerseNav lifecycle cases pass; release225-entry.md and evidence/release225-entry/browser-results.json.",
+      "PARTIAL: Cold links stay neutral, using only authorized resolver name/font. entry-loading-contract-request.json requests additive canonical identity.recipeKey under existing gates; no server implementation or physical proof claimed."
+    ],
+    "status": "open",
+    "supersedes": [
+      "W-07"
+    ],
+    "proposed_fix": "Warm entry implemented, cold recipe presentation pending server metadata. Continue independent W08; final fold/build, coordinator review and physical parity remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-426",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Retry and route replacement can dispatch entry with a stale resolved Verse ID",
+    "criterion": "Owner walkthrough-225.md pinned 2026-11-03 W-07, directive #308, PLATFORM-SWEEP revision3; owner instruction to fix confirmed bugs found along the way",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE/FIXTURE exact base4d968d4d: five of six focused callback cases fail; unchanged matching-target request positive control passes. Before-fix actual router retry after403 sends old-ID entry while new resolver is pending. evidence/release225-entry/baseline-results.json and before-retry-fix-results.json.",
+      "SOURCE/FIXTURE containing commit: resolver owns slug/ID ref; dispatch requires matching current target; retry invalidates it before scheduling. Six callback cases now pass and actual router checks retry/route replacement/late responses/known-ID ready/Leave. Existing POST payload, options, refusal and manual retry behavior retained."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Source fix complete with focused runtime evidence; independent review, final guarded artifact and physical parity remain.",
     "owner_decision_needed": false
   }
 ]

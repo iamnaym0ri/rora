@@ -1,5 +1,5 @@
 {
-  "base": "1605c2745cc68a6fb0d465e17fa913c2d19e2778",
+  "base": "4d968d4da6a3830da78cf87ba818b6d969b8c41f",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -13,7 +13,7 @@
     },
     "rora-frontend/src/main/MainShell.jsx": {
       "current": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
-      "required": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced"
+      "required": "8957b9bfcf1a3cadffe20c219635e9b2f07564edca1c03d41024cb2c0c021d25"
     },
     "rora-frontend/src/main/settings/SettingsPage.jsx": {
       "current": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b",
@@ -61,7 +61,7 @@
     },
     "rora-frontend/src/verseNav.jsx": {
       "current": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f",
-      "required": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f"
+      "required": "3fbae91a1f7fdc8855ff71f7850cb60da78a783b1ca1367ff3dcb8027603aef3"
     },
     "rora-frontend/src/axios.jsx": {
       "current": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
@@ -90,6 +90,10 @@
     "rora-frontend/src/pages/VerseGenerateFlow.jsx": {
       "current": "c7c395a303b9fd37503f321cf403a3e5049882809e2cede6e9815b49599edd2e",
       "required": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba"
+    },
+    "rora-frontend/src/main/sections/VersesSection.jsx": {
+      "current": "0b8f9fa33de7b36da4cbe23a51056ff6f78367eae24bc029758ab1c404a205b2",
+      "required": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762"
     }
   },
   "instruction": "No intermediate fold requested. Keep activationAllowed=false. Request remains cumulative for final2.2.5 client-source.",
@@ -151,6 +155,6 @@
     "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68",
     "rora-frontend/src/main/messages/lib/hubProviderGif.js": "6419d1591d868b170331c0430cdbac3917ac5d8f90f4f18c5079863f54c15db0"
   },
-  "note": "W14 owner-directed AI info popup in the same creator bound file; W10 exact server summary copy. Three source mismatches carried;354/357 bindings match. Server folds at final client-source, no intermediate fold. BOUND FILES FINAL:no;provider GIF gatefalse.",
-  "deltaReviewBase": "1605c2745cc68a6fb0d465e17fa913c2d19e2778"
+  "note": "W07 warm recipe entry/loading and confirmed entry retry/route race fix. Six cumulative source mismatches (351/357 exact); server folds at final client-source, no intermediate fold requested. BOUND FILES FINAL:no. Cold recipe needs additive resolver metadata; provider GIF gate stays false.",
+  "deltaReviewBase": "4d968d4da6a3830da78cf87ba818b6d969b8c41f"
 }

@@ -731,3 +731,8 @@ PS-UX-WEB-423/424 fixed-unverified: preview pencil top-right32x32/transparent/wh
 ## Release 2.2.5 W14 AI info and W10 summary checkpoint
 
 Owner W14 follow-up implemented: muted48px About AI setup beside Assemble opens exact notice and Privacy Policy, with isolated focus/Back and preserved form. Server9ef449034 exact provider-GIF summary copied; walkthrough.2 fixture pinned, no server merge and provider gate staysfalse. PS424 remainsfixed-unverified;priorPS423coordinatorPASS carries.8 actual-component Chromium scenarios,0pageerrors/0writes,6/6legaltests,lint0/0. Ordinary prebuild passes; legal guard stops on exactly FeedSection/VerseGenerateFlow/UpcomingPolicy hashes.354/357bindingsmatch; cumulative requestcurrent, no intermediatefold. PS3.11in_progress. ApprovedMainW14UIonly;social0/device0. SkillsPlaywright. Full reportrelease225-notices.md,evidence/release225-notices/. W07next;W18last.
+
+
+## Release 2.2.5 W07 entry checkpoint
+
+PS-UX-WEB-425: partially implemented, register remains open. Warm recipe presentation and scoped hints complete; cold recipe metadata is requested from server. PS-FUNC-WEB-426: fixed-unverified stale-target entry retry/route race. Source/fixture evidence:27 focused tests and17 Chromium scenarios pass; lint0errors/3 inherited warnings. Ordinary build stops only at six coordinated legal hashes;351/357 exact, cumulative request current. No installed, independent review or owner acceptance claim. Detailed report: release225-entry.md; evidence/release225-entry/; entry-loading-contract-request.json. MAIN UI TOUCHED: approved W07 Main-to-Verse entry seams. Social delta0.

@@ -1,3 +1,4 @@
+import { verseEntryIdentity } from "../verses/verseEntryPresentation.js";
 import { parentLinkNoticePath } from "./settings/parentLink.js";
 import VerseEngagementHost from './engagement/VerseEngagementHost.jsx';
 import { openVerseEngagement } from './engagement/verseEngagementEvents.js';
@@ -1549,7 +1550,7 @@ function MainShellInner({ customStageContent = null }) {
         ? `/verse/${encodeURIComponent(verseRow.slug)}/${encodeURIComponent(surface)}`
         : `/verse/${encodeURIComponent(verseRow.slug)}`;
       const verseId = Number(verseRow.verseId || verseRow.verse_id);
-      navigate(path, Number.isFinite(verseId) && verseId > 0 ? { state: { verseId } } : undefined);
+      navigate(path, Number.isFinite(verseId) && verseId > 0 ? { state: { verseId, verseEntry: verseEntryIdentity(verseRow) } } : undefined);
       return true;
     }
     // PHASE 3 — never route a self-verse to `/verse/aesthetic_club`. The template

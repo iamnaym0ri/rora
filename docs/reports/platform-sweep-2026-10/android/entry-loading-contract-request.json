@@ -1,0 +1,22 @@
+{
+  "id": "W07-ENTRY-RECIPE-METADATA",
+  "status": "requested; not an agreed contract or deployed behavior",
+  "criterion": "Owner walkthrough-225.md W07, directive308, PLATFORM-SWEEP r3 (2026-11-03)",
+  "sourceBase": "4d968d4da6a3830da78cf87ba818b6d969b8c41f",
+  "observed": "GET /verses/resolve/:slug currently returns verseId and identity{name,nativeFontFamily}; no recipe metadata is available to cold entry before runtime. See backend-logic/verseArch/verseService.js resolver response; server territory read only.",
+  "request": {
+    "route": "GET /verses/resolve/:slug",
+    "additiveField": "identity.recipeKey",
+    "values": [
+      "reader",
+      "channel_hub",
+      "showcase_wall",
+      null
+    ],
+    "source": "canonical recipe of the resolved instance; never infer from template/name/font",
+    "authority": "same existing resolver authorization, preview eligibility and containment gates; no additional runtime/persona/content data; denied and hidden targets retain existing refusal",
+    "compatibility": "existing verseId/name/font and callers unchanged; missing/unknown recipe stays neutral; no artificial delay, additional network request or admission decision in client"
+  },
+  "clientCurrent": "Warm same-account/same-slug authorized projection hints render recipe artwork. Cold resolver renders authorized native title with neutral artwork. No guessed support for requested field.",
+  "requestedAction": "coordinator: route additive resolver metadata request to server, while Android continues W08 and remaining independent walkthrough. No separate legal fold requested."
+}

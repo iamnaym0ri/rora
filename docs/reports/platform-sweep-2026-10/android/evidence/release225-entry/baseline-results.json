@@ -1,0 +1,20 @@
+{
+  "base": "4d968d4da6a3830da78cf87ba818b6d969b8c41f",
+  "proof": "source callback execution via cpSourceHarness with CP_TEST_SOURCE_REF on child process only; no working tree rollback",
+  "lifecycleTests": {
+    "tests": 6,
+    "pass": 1,
+    "fail": 5,
+    "currentPass": 6
+  },
+  "failingBoundaries": [
+    "unresolved target dispatch",
+    "previous slug dispatch",
+    "previous ID dispatch",
+    "retry invalidation unknown ID",
+    "retry invalidation known ID"
+  ],
+  "positiveControl": "matching target preserves existing POST payload/options and response",
+  "browserBeforeFix": "before-retry-fix-results.json: W07 presentation was present; entry lifecycle still matched exact base, retry emitted stale-ID POST before resolver response",
+  "limitations": "before-fix browser is not a pristine full base render; exact-base callback failures establish inherited defect"
+}

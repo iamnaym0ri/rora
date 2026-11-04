@@ -1,0 +1,47 @@
+{
+  "command": "npm run build",
+  "checkGo": "android-build allowed for android-mw1gltwi-i4ayp",
+  "exit": 1,
+  "passed": {
+    "commandPanelPhase2": 17,
+    "operations": 18,
+    "freeze": 9813
+  },
+  "failure": "coordinated-legal-release-check only; 0 modules transformed",
+  "sourceBindings": 357,
+  "matchingBindings": 351,
+  "mismatches": [
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "current": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
+      "required": "8957b9bfcf1a3cadffe20c219635e9b2f07564edca1c03d41024cb2c0c021d25"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "current": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "required": "a41e52ffbc37518c2b0adca33702475fc2721970ddf40a19ed952317ec12617b"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/VersesSection.jsx",
+      "current": "0b8f9fa33de7b36da4cbe23a51056ff6f78367eae24bc029758ab1c404a205b2",
+      "required": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762"
+    },
+    {
+      "path": "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "current": "c7c395a303b9fd37503f321cf403a3e5049882809e2cede6e9815b49599edd2e",
+      "required": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+      "current": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900",
+      "required": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469"
+    },
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "current": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f",
+      "required": "3fbae91a1f7fdc8855ff71f7850cb60da78a783b1ca1367ff3dcb8027603aef3"
+    }
+  ],
+  "artifactProduced": false,
+  "activationAllowed": false
+}

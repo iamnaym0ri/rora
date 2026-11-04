@@ -1,3 +1,4 @@
+import { verseEntryIdentity } from "../verses/verseEntryPresentation.js";
 import { verseDisplayName, verseDescription } from '../main/utils/verseDisplay.js';
 import { verseTitlePresentation } from '../main/utils/verseCardData.js';
 import { AnonymousAuthorEditor } from '../main/engagement/VerseOwnerControls.jsx';
@@ -338,8 +339,11 @@ export default function VersePreviewPage({ embeddedShell = false }) {
   const ctaDisabled = joining || join.busy || isDormant;
 
   const enterVerse = useCallback((slug, surface) => {
-    navigate(`/verse/${encodeURIComponent(slug)}/${surface || previewDefaultSurface}`);
-  }, [navigate, previewDefaultSurface]);
+    const verseEntry = slug === preview?.verse?.slug ? verseEntryIdentity({
+      ...preview.verse, identity: preview.identity, recipeKey: preview.verse.recipe_key || preview.product?.recipeKey,
+    }) : null;
+    navigate(`/verse/${encodeURIComponent(slug)}/${surface || previewDefaultSurface}`, { state: { verseEntry } });
+  }, [navigate, previewDefaultSurface, preview]);
 
   const handlePrimaryAction = useCallback(async () => {
     if (!preview?.verse?.slug) return;

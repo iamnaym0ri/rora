@@ -1,0 +1,35 @@
+✔ Overview keeps recipe, predefined and board entry destinations (1.1556ms)
+✔ Overview entry carries the exact Verse ID and returns to Overview with selection, once (1.3203ms)
+✔ a mounted Verse keeps the Overview exit after a long visit (1.1821ms)
+✔ untrusted route segments remain encoded and invalid IDs are never relabelled (0.4616ms)
+✔ reader: exact permitted identity and native font; template/author not identity (5.7139ms)
+✔ channel_hub: exact permitted identity and native font; template/author not identity (0.3254ms)
+✔ showcase_wall: exact permitted identity and native font; template/author not identity (0.2684ms)
+✔ cold unknown remains neutral and never prints a slug (0.2284ms)
+✔ resolver name/font replaces warm identity without discarding its same-destination recipe (0.2694ms)
+✔ cold resolver has no recipe; no inference from font or names (0.2935ms)
+✔ history hint from another account is ignored (28) (0.2102ms)
+✔ history hint from another account is ignored (null) (0.1373ms)
+✔ different target, old resolver and legacy unscoped hint cannot name the next destination (0.3244ms)
+✔ unknown recipe remains neutral, predefined name never comes from shared template (0.4597ms)
+✔ a missing official name or destination is not synthesized from private content or slug (0.221ms)
+✔ entry refuses dispatch for unresolved (188.7727ms)
+✔ entry refuses dispatch for previous slug (93.8096ms)
+✔ entry refuses dispatch for previous ID (55.8838ms)
+✔ resolved matching target retains exact request and response behavior (53.8523ms)
+✔ retry invalidates target before scheduling attempt (known ID: false) (49.7911ms)
+✔ retry invalidates target before scheduling attempt (known ID: true) (43.103ms)
+✔ owned Verse navigation carries only presentation plus existing numeric ID (173.8366ms)
+✔ Main shared entry preserves the destination, admission check and numeric ID (85.5183ms)
+✔ Preview preserves resolver path and adds metadata only for its matching slug (17.7017ms)
+✔ Overview hint uses only the destination's selected payload (true) and keeps return state (61.0503ms)
+✔ Overview hint uses only the destination's selected payload (false) and keeps return state (57.8403ms)
+✔ Overview predefined route without a selected payload keeps its original path (48.9886ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 908.2416
