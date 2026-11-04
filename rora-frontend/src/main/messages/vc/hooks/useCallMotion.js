@@ -44,8 +44,8 @@ export default function useCallMotion(containerRef, keys, mode, onTap, onDoubleT
         const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
         drag.moved ||= Math.hypot(dx, dy) > 8;
         const b = bodies[drag.index], radius = b.diameter / 2;
-        b.x = Math.max(radius, Math.min(width - radius, drag.startX + dx));
-        b.y = Math.max(radius, Math.min(height - radius, drag.startY + dy)); paint();
+        b.x = Math.max(radius, Math.min(width - radius, drag.startX + dx * .62));
+        b.y = Math.max(radius, Math.min(height - radius, drag.startY + dy * .62)); paint();
       },
       up(event, cancelled = false) {
         if (!drag || drag.pointer !== event.pointerId) return;

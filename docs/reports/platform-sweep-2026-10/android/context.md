@@ -2,6 +2,14 @@
 
 ## 1. RESUME HERE
 
+
+CURRENT DIRECT OWNER CHECKPOINT (4 Nov 21:38Z): iteration1 UI source written, NOT BUILT/INSTALLED. Build gate denied owner pause; checkpoint and stop. See release225-call-owner-iteration1.md for exact requested changes and unfinished real-call adapters. Owner confirmed call title updates EVERYONE. Base e37680a1; containing commit is [skip ci], no relay post. Fresh account30/6drafts/0actions/0mutations journal750f9411 exact; installed APK still bd560541. Existing preview left foreground; own lock released. Next: direct manual build/install gate needs enabling with dispatcher still paused, then compile preview, package incremental debug APK preserving last ordinary app bundle, install in place and open one-person/no-camera preview. Full tests deferred by owner. Real shared-title delivery, real Main profile adapter, global call lifecycle remain integration work; current preview only simulates these. Do not mislabel them implemented. Product code has only shared scene/motion plus new profile/bubble UI and isolated preview. No relay handoff while owner session is active.
+
+Older checkpoint follows:
+
+OWNER DIRECT SESSION (4 Nov 21:07Z): relay board paused for Android while the owner and Android refine W18 directly. After each requested change: implement, install in place on A16 with preservation, push [skip ci], NO relay handoff. Owner defers full tests/review until design is finished. This supersedes the earlier stop/wait-for-draft2 cadence. Current installed product27dd7845 / APKbd560541; prior handoff#2008 published at e37680a189804e9c1be59b396e135b99bd7d7a95. Preview opened for owner interaction, own lock released and intentionally left foreground. Fresh account30 journal unchanged,6drafts/0actions/0mutations. No new product change/build/install this opening step. Await the owner's first visual change; do not act on board dispatches meanwhile.
+
+
 Phase3 W18 call UI DRAFT1 COMPLETE, awaiting owner review. C:/rw/main-b4 android/platform-sweep. Base3863279de129cc8d2064596fd94fad43c4373f7f; implemented4f3e394402c262fc141eea1e62ec9d04590da521, final product27dd7845fc8ef4934d4b9f6ad2fcf61ebd19b98a. Containing evidence commit is docs-only. Task android-address-contract execution android-mw1wsprq-xw4dm attempt2, causation35e49805-cfe0-446d-815c-9dadab88fd26 (#1999 scheduling-only). Last delivered prior handoff#1996; ONE client-work W18draft1 is owed after this checkpoint. If rerun, inspect board for this execution's handoff and remote before repeating anything. No reinstall/rebuild if bd560541 is installed.
 
 ## 2. Next step

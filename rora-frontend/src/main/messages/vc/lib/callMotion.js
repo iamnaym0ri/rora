@@ -29,8 +29,8 @@ export function springStep(bodies, targets, elapsed, { reduced = false, dragged 
     const target = targets[i];
     if (i === dragged) return { ...b, vx: 0, vy: 0 };
     if (reduced) return { ...target, vx: 0, vy: 0 };
-    const vx = (b.vx || 0) + ((target.x - b.x) * 130 - (b.vx || 0) * 19) * dt;
-    const vy = (b.vy || 0) + ((target.y - b.y) * 130 - (b.vy || 0) * 19) * dt;
+    const vx = (b.vx || 0) + ((target.x - b.x) * 62 - (b.vx || 0) * 14) * dt;
+    const vy = (b.vy || 0) + ((target.y - b.y) * 62 - (b.vy || 0) * 14) * dt;
     return { ...target, x: b.x + vx * dt, y: b.y + vy * dt, vx, vy };
   });
   if (collide && !reduced) for (let i = 0; i < next.length; i++) for (let j = i + 1; j < next.length; j++) {
