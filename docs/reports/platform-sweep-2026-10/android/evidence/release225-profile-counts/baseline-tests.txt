@@ -1,0 +1,281 @@
+✖ actual formatLikeSentence: canonical zero overrides stale actors; absent metadata preserves legacy names (245.5858ms)
+✖ actual formatTweetReplySentence: canonical zero overrides stale actors; absent metadata preserves legacy names (124.8995ms)
+✖ actual like canonical: counts settle once with actor flag independent (101.6503ms)
+✖ actual like unavailable: counts settle once with actor flag independent (101.3633ms)
+✖ actual submitCommentDraft/root consumes canonical root total once (100.7014ms)
+✖ actual submitCommentDraft/reply consumes canonical root total once (103.3771ms)
+✖ actual saveOwnedComment/root consumes canonical root total once (113.8921ms)
+✖ actual deleteOwnedComment/root consumes canonical root total once (92.6788ms)
+✖ actual old-profile like ACK cannot set state or start a refresh (100.7744ms)
+✖ actual failed interaction refresh preserves last-known actors/comments (115.045ms)
+✖ actual stale interaction response cannot undo a newer read (91.6635ms)
+✖ actual saved normalization uses canonical action ID, never a native content ID for count reads (83.8419ms)
+✔ actual legacy numeric like response still settles actor and existing count (107.9347ms)
+✔ actual policy refusal never posts and leaves count/model untouched (96.1536ms)
+✔ actual successful interaction read still renders normalized rows (88.177ms)
+✖ actual carousel Next scrolls visible phone node despite hidden desktop sibling; detach is surface-owned (179.643ms)
+✔ actual denied interaction read 401 still clears protected rows (91.4936ms)
+✔ actual denied interaction read 403 still clears protected rows (100.3721ms)
+✔ actual denied interaction read 404 still clears protected rows (75.9184ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 6
+ℹ fail 13
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2466.6328
+
+✖ failing tests:
+
+test at rora-frontend\src\main\profileLibrary\profilePostCounts.test.mjs:51:72
+✖ actual formatLikeSentence: canonical zero overrides stale actors; absent metadata preserves legacy names (245.5858ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'fixture-other liked your post'
+  - 'No likes yet.'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs:53:77)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'fixture-other liked your post',
+    expected: 'No likes yet.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\profileLibrary\profilePostCounts.test.mjs:51:72
+✖ actual formatTweetReplySentence: canonical zero overrides stale actors; absent metadata preserves legacy names (124.8995ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'fixture-other replied to your tweet'
+  - 'No replies yet.'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs:53:77)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'fixture-other replied to your tweet',
+    expected: 'No replies yet.',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\profileLibrary\profilePostCounts.test.mjs:69:208
+✖ actual like canonical: counts settle once with actor flag independent (101.6503ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 12
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs:70:87)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 12,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\profileLibrary\profilePostCounts.test.mjs:69:208
+✖ actual like unavailable: counts settle once with actor flag independent (101.3633ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 7
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs:70:87)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 7,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\profileLibrary\profilePostCounts.test.mjs:72:231
+✖ actual submitCommentDraft/root consumes canonical root total once (100.7014ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs:73:104)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\profileLibrary\profilePostCounts.test.mjs:72:231
+✖ actual submitCommentDraft/reply consumes canonical root total once (103.3771ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs:73:104)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\profileLibrary\profilePostCounts.test.mjs:72:231
+✖ actual saveOwnedComment/root consumes canonical root total once (113.8921ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs:73:104)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\profileLibrary\profilePostCounts.test.mjs:72:231
+✖ actual deleteOwnedComment/root consumes canonical root total once (92.6788ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 0
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs:73:104)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\profileLibrary\profilePostCounts.test.mjs:75:1
+✖ actual old-profile like ACK cannot set state or start a refresh (100.7744ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + {
+  +   '42': true
+  + }
+  - {}
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs:78:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '42': true },
+    expected: {},
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\profileLibrary\profilePostCounts.test.mjs:85:1
+✖ actual failed interaction refresh preserves last-known actors/comments (115.045ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be reference-equal to "expected":
+  + actual - expected
+
+    {
+      '42': {
+        comments: {
+  +       parents: []
+  -       parents: [
+  -         {
+  -           id: 80
+  -         }
+  -       ]
+        },
+  +     likes: []
+  -     likes: [
+  -       {
+  -         userId: 2
+  -       }
+  -     ]
+      }
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs:86:135)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { '42': { likes: [], comments: [Object] } },
+    expected: { '42': { likes: [Array], comments: [Object] } },
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\profileLibrary\profilePostCounts.test.mjs:88:1
+✖ actual stale interaction response cannot undo a newer read (91.6635ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 3
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs:90:119)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\profileLibrary\profilePostCounts.test.mjs:94:1
+✖ actual saved normalization uses canonical action ID, never a native content ID for count reads (83.8419ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== '42'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs:97:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '42',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\src\main\profileLibrary\profilePostCounts.test.mjs:109:1
+✖ actual carousel Next scrolls visible phone node despite hidden desktop sibling; detach is surface-owned (179.643ms)
+  TypeError: viewport.getBoundingClientRect is not a function
+      at subject (eval at sourceFunction (file:///C:/rw/main-b4/rora-frontend/tests/contracts/cpSourceHarness.mjs:33:10), <anonymous>:12:56)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs:113:46)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

@@ -6,7 +6,7 @@ import { recoveryOwner } from '../../platform/browserRecovery.js';
 import useBackgroundRefresh from '../../components/discussion/useBackgroundRefresh.js';
 import { POST_COUNTS_RELEASE, createVisibleCountsReader, visibleCountPostIds } from './postCounts.js';
 
-export default function useVisiblePostCounts({ rootRef, accountId, capture, apply, enabled = POST_COUNTS_RELEASE.enabled }) {
+export default function useVisiblePostCounts({ rootRef, accountId, scopeKey, capture, apply, enabled = POST_COUNTS_RELEASE.enabled }) {
   const latest = useRef({ capture, apply }); latest.current = { capture, apply };
   const reader = useRef(null);
   useEffect(() => {
@@ -30,6 +30,6 @@ export default function useVisiblePostCounts({ rootRef, accountId, capture, appl
       active = isActive; reset();
     }).then(handle => { if (retired) void handle.remove(); else listener = handle; }).catch(() => {});
     return () => { retired = true; reset(); void listener?.remove(); document.removeEventListener('visibilitychange', reset); };
-  }, [accountId, enabled, rootRef]);
+  }, [accountId, scopeKey, enabled, rootRef]);
   useBackgroundRefresh(() => reader.current?.read(), enabled && Boolean(accountId), 30000);
 }

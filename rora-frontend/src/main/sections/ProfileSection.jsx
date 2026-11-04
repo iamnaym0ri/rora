@@ -1,3 +1,7 @@
+import { createProfilePostCounts, mainPostCountId } from '../profileLibrary/profilePostCounts.js';
+import { packetCountPostId, POST_COUNTS_RELEASE } from '../feed/postCounts.js';
+import useVisiblePostCounts from '../feed/useVisiblePostCounts.js';
+import { recoveryOwner } from '../../platform/browserRecovery.js';
 import { unusableFileError, unusableFileMessage } from '../../platform/mediaRefusal.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import useHeldText from '../../platform/useHeldText.js';
@@ -10,7 +14,7 @@ import useDismissLayer from "../../platform/useDismissLayer.js";
 import { useProtectedMedia } from "../../platform/useProtectedMedia.js";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
-import { createElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createElement, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { toLayoutLength } from "../../displayScale/displayScale.js";
 import { createPortal } from "react-dom";
 import { ArrowUpRight, Bookmark, Check, CheckCheck, ChevronLeft, ChevronRight, EllipsisVertical, Heart, Image as ImageIcon, ImagePlus, MessageCircle, RotateCcw, Send, SendHorizontal, Settings, Settings2, Share2, SquarePen, Trash2, UserPlus, UserRound, Wallpaper, X } from "lucide-react";
@@ -386,6 +390,7 @@ function formatLikeSentence({
   viewerUserId = null,
   viewerUsername = "",
   fallbackCount = 0,
+  canonicalCount = null,
   ownerPerspective = "your",
 }) {
   const viewerId = Number(viewerUserId);
@@ -397,6 +402,12 @@ function formatLikeSentence({
     if (!key || seen.has(key)) continue;
     seen.add(key);
     unique.push(actor);
+  }
+
+  if (Number.isSafeInteger(canonicalCount) && canonicalCount >= 0 && canonicalCount !== unique.length) {
+    const noun = ownerPerspective === "the" ? "the post" : "your post";
+    return { text: canonicalCount === 0 ? "No likes yet." : canonicalCount === 1
+      ? `1 person liked ${noun}` : `${canonicalCount} people liked ${noun}`, hiddenActors: [] };
   }
 
   const viewerLiked = unique.some((actor) => {
@@ -452,6 +463,7 @@ function formatTweetReplySentence({
   viewerUsername = "",
   ownerPerspective = "your",
   fallbackCount = 0,
+  canonicalCount = null,
 }) {
   const viewerId = Number(viewerUserId);
   const viewerHandle = normalizeHandle(viewerUsername).toLowerCase();
@@ -464,6 +476,11 @@ function formatTweetReplySentence({
     unique.push(actor);
   }
 
+  if (Number.isSafeInteger(canonicalCount) && canonicalCount >= 0 && canonicalCount !== unique.length) {
+    const noun = ownerPerspective === "the" ? "the tweet" : "your tweet";
+    return canonicalCount === 0 ? "No replies yet." : canonicalCount === 1
+      ? `1 reply to ${noun}` : `${canonicalCount} replies to ${noun}`;
+  }
   const viewerReplied = unique.some((actor) => {
     if (Number.isFinite(viewerId) && Number.isFinite(Number(actor?.userId)) && Number(actor.userId) === viewerId) return true;
     return normalizeHandle(actor?.username).toLowerCase() === viewerHandle;
@@ -725,6 +742,7 @@ function normalizeContentTimelineItems(rows = [], profileCore = {}) {
     return {
       id: `content-${row?.id ?? index}`,
       rawPostId: row?.id ?? null,
+      countPostId: mainPostCountId(row?.id),
       source: "content",
       kind,
       review: row?.review || null,
@@ -821,7 +839,8 @@ function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
 
     return {
       id: `saved-${row?.id ?? row?.contentId ?? index}`,
-      rawPostId: row?.contentId ?? row?.id ?? null,
+      rawPostId: packetCountPostId(savedPacket) ?? row?.contentId ?? row?.id ?? null,
+      countPostId: packetCountPostId(savedPacket),
       source: "saved",
       kind,
       createdAt: row?.savedAt || null,
@@ -1281,6 +1300,18 @@ export default function ProfileSection() {
     const fallbackUserId = Number(profileTargetUserId || user?.id);
     return Number.isFinite(fallbackUserId) && fallbackUserId > 0 ? fallbackUserId : null;
   }, [isRouteDrivenProfile, profileTargetUserId, routeProfileState.userId, user?.id]);
+  const profileCountVisit = useRef(null);
+  const profileCountsModel = useMemo(() => {
+    const ownsAccount = recoveryOwner(user?.id);
+    const model = createProfilePostCounts(() => profileCountVisit.current?.model === model && profileCountVisit.current?.scope === targetUserId && ownsAccount());
+    return model;
+  }, [user?.id, targetUserId]);
+  profileCountVisit.current = { model: profileCountsModel, scope: targetUserId };
+  useEffect(() => {
+    profileCountVisit.current = { model: profileCountsModel, scope: targetUserId };
+    return () => { if (profileCountVisit.current?.model === profileCountsModel) profileCountVisit.current = null; };
+  }, [profileCountsModel, targetUserId]);
+  const profilePostCounts = useSyncExternalStore(profileCountsModel.subscribe, profileCountsModel.snapshot);
   const canLoadAggregatedProfile = !isRouteDrivenProfile || routeProfileState.status === "ready";
   const viewerRelation = profile?.viewerRelation || (targetUserId === Number(user?.id) ? "self" : "outsider");
   const isSelf = viewerRelation === "self";
@@ -1871,12 +1902,13 @@ export default function ProfileSection() {
         fetchedAt: Date.now(),
       };
 
+      if (!profileCountsModel.current()) return null;
       setContentPolicyByPostId((prev) => ({ ...prev, [postId]: nextPolicy }));
       return nextPolicy;
     } catch {
       return contentPolicyByPostId[postId] || null;
     }
-  }, [contentPolicyByPostId]);
+  }, [contentPolicyByPostId, profileCountsModel]);
 
   const resolveCommentRestriction = useCallback((policyEntry = null, { postKind = "post", authorUserId = null } = {}) => {
     if (!policyEntry) return "";
@@ -2408,16 +2440,18 @@ export default function ProfileSection() {
     likeCountHint = 0,
     forceLikeActorFetch = false,
   } = {}) => {
-    if (isGuestProfileShareMode) return;
+    if (isGuestProfileShareMode || !profileCountsModel.current()) return;
     const key = String(rawPostId || "");
     if (!key) return;
     if (!force && fetchedPostInteractionsRef.current.has(key)) return;
     if (force) fetchedPostInteractionsRef.current.delete(key);
     fetchedPostInteractionsRef.current.add(key);
 
+    const read = profileCountsModel.beginActors(key);
     setLoadingPostInteractionsById((prev) => ({ ...prev, [key]: true }));
     try {
       const res = await axios.get(`/rora/main/content/${key}/interactions`);
+      if (!profileCountsModel.canApplyActors(read)) return;
       const payload = Array.isArray(res.data?.interactions) ? res.data.interactions : (Array.isArray(res.data?.payload) ? res.data.payload : []);
       let normalized = normalizePostInteractions(payload, user?.id);
 
@@ -2451,6 +2485,7 @@ export default function ProfileSection() {
         }
       }
 
+      if (!profileCountsModel.canApplyActors(read)) return;
       setPostInteractionsById((prev) => ({
         ...prev,
         [key]: normalized,
@@ -2458,15 +2493,18 @@ export default function ProfileSection() {
       if (normalized.viewerLiked) {
         setPersistedLike(key, true);
       }
-    } catch {
-      setPostInteractionsById((prev) => ({
-        ...prev,
-        [key]: normalizePostInteractions([], user?.id),
-      }));
+    } catch (error) {
+      if (profileCountsModel.latestActors(read)) {
+        fetchedPostInteractionsRef.current.delete(key);
+        // Keep the existing denial clearing; transient read failure is not zero.
+        if ([401, 403, 404].includes(error?.response?.status)) {
+          setPostInteractionsById((prev) => ({ ...prev, [key]: normalizePostInteractions([], user?.id) }));
+        }
+      }
     } finally {
-      setLoadingPostInteractionsById((prev) => ({ ...prev, [key]: false }));
+      if (profileCountsModel.latestActors(read)) setLoadingPostInteractionsById((prev) => ({ ...prev, [key]: false }));
     }
-  }, [isGuestProfileShareMode, setPersistedLike, user?.id, user?.username]);
+  }, [profileCountsModel, isGuestProfileShareMode, setPersistedLike, user?.id, user?.username]);
 
   // Scroll / highlight / pagination for deep-link focus.
   // Panel state is already set by the reset effect above — this effect only
@@ -3039,6 +3077,19 @@ export default function ProfileSection() {
     () => normalizeSavedTimelineItems(savedItems, profile?.core || {}),
     [savedItems, profile?.core]
   );
+  const profileCountItems = useMemo(() => mode === 'saved' ? savedTimelineItems
+    : [...linkedPostRows, ...(profile?.content?.contentModel === 'profile_verse_library_v1' ? [] : contentTimelineItems)],
+    [mode, savedTimelineItems, contentTimelineItems, linkedPostRows, profile?.content?.contentModel]);
+  const profileCountIdsByKey = useMemo(() => new Map(profileCountItems.map(item => [String(item.rawPostId || item.id), item.countPostId])), [profileCountItems]);
+  const beginProfileCount = useCallback((key, field) => {
+    const item = profileCountItems.find(row => String(row.rawPostId || row.id) === String(key));
+    const id = mainPostCountId(key); // The existing mutation endpoint owns this Main post ID.
+    const fallback = profilePostCounts[id]?.[field] ?? (field === 'likeCount' ? postLikeCountOverrideById[key] : undefined) ?? item?.[field];
+    return profileCountsModel.begin(id, field, fallback);
+  }, [profileCountItems, profileCountsModel, profilePostCounts, postLikeCountOverrideById]);
+  useVisiblePostCounts({ rootRef: streamWrapperRef, accountId: user?.id, scopeKey: targetUserId,
+    enabled: POST_COUNTS_RELEASE.enabled && !isGuestProfileShareMode && !loading && resolvedProfileId === targetUserId,
+    capture: profileCountsModel.capture, apply: profileCountsModel.apply });
   const contentTimeline = useMemo(
     () => buildTimelineGroups(contentTimelineItems),
     [contentTimelineItems]
@@ -4136,14 +4187,15 @@ export default function ProfileSection() {
     scrollFriendsPanelTop("auto");
   }, [friendsPanelMode, focusedPostId, scrollFriendsPanelTop]);
 
-  const setFocusedCarouselViewportRef = useCallback((postKey, node) => {
+  const setFocusedCarouselViewportRef = useCallback((postKey, node, surface = "inline") => {
     const key = String(postKey || "");
     if (!key) return;
-    if (!node) {
-      delete focusedCarouselViewportRefs.current[key];
-      return;
-    }
-    focusedCarouselViewportRefs.current[key] = node;
+    // Phone/tablet and desktop copies can coexist, with one hidden by CSS.
+    const surfaces = focusedCarouselViewportRefs.current[key] || {};
+    if (node) surfaces[surface] = node;
+    else delete surfaces[surface];
+    if (Object.keys(surfaces).length) focusedCarouselViewportRefs.current[key] = surfaces;
+    else delete focusedCarouselViewportRefs.current[key];
   }, []);
 
   const scrollFocusedPostMediaTo = useCallback((postId, nextIndex, mediaLength, behavior = "smooth") => {
@@ -4152,7 +4204,7 @@ export default function ProfileSection() {
     if (!key) return;
 
     const bounded = ((Number(nextIndex) % mediaLength) + mediaLength) % mediaLength;
-    const viewport = focusedCarouselViewportRefs.current[key];
+    const viewport = Object.values(focusedCarouselViewportRefs.current[key] || {}).find(node => node.clientWidth > 0 && node.getClientRects().length > 0);
     if (viewport) {
       const width = viewport.clientWidth || viewport.getBoundingClientRect().width || 1;
       viewport.scrollTo({ left: bounded * width, behavior });
@@ -4243,8 +4295,11 @@ export default function ProfileSection() {
     const key = String(postKey || "");
     if (!key) return;
 
+    const countAction = beginProfileCount(key, 'likeCount');
+    if (!countAction) return;
     try {
       const policyEntry = await fetchContentPolicy(key);
+      if (!profileCountsModel.current()) return;
       const likeDisabled = policyEntry?.allowLikes === false;
       if (likeDisabled) {
         toast.error("Likes disabled");
@@ -4252,9 +4307,10 @@ export default function ProfileSection() {
       }
 
       const res = await axios.post(`/rora/main/content/${key}/like`);
+      if (!profileCountsModel.finish(countAction, res.data)) return;
       const payload = res.data?.payload || res.data || {};
       const likedValue = payload?.liked;
-      const likeCountValue = Number(payload?.like_count ?? payload?.likeCount);
+      const likeCountValue = payload?.like_count ?? payload?.likeCount;
       if (typeof likedValue === "boolean") {
         setViewerLikedOverrideByPostId((prev) => ({ ...prev, [key]: likedValue }));
         setPersistedLike(key, likedValue);
@@ -4262,11 +4318,12 @@ export default function ProfileSection() {
           setLikeBurstByPostKey((prev) => ({ ...prev, [key]: (prev[key] || 0) + 1 }));
         }
       }
-      if (Number.isFinite(likeCountValue)) {
+      if (Number.isSafeInteger(likeCountValue) && likeCountValue >= 0 && !Object.hasOwn(res.data || {}, 'counts')) {
         setPostLikeCountOverrideById((prev) => ({ ...prev, [key]: likeCountValue }));
       }
       await loadPostInteractions(key, { force: true });
     } catch (error) {
+      if (!profileCountsModel.current()) return;
       const message = error?.response?.data?.error
         || error?.response?.data?.message
         || "Failed to toggle like.";
@@ -4274,8 +4331,8 @@ export default function ProfileSection() {
         applyPolicyHintFromError(key, message);
       }
       toast.error(message);
-    }
-  }, [applyPolicyHintFromError, fetchContentPolicy, guardGuestProfileInteraction, loadPostInteractions, setPersistedLike]);
+    } finally { profileCountsModel.finish(countAction); }
+  }, [beginProfileCount, profileCountsModel, applyPolicyHintFromError, fetchContentPolicy, guardGuestProfileInteraction, loadPostInteractions, setPersistedLike]);
 
   const triggerFocusedPostDoubleLike = useCallback((postKey, {
     liked = false,
@@ -4458,12 +4515,15 @@ export default function ProfileSection() {
     if (!text) return;
 
     const policyEntry = await fetchContentPolicy(postId);
+    if (!profileCountsModel.current()) return;
     const restriction = resolveCommentRestriction(policyEntry, { postKind, authorUserId });
     if (restriction) {
       toast.error(restriction);
       return;
     }
 
+    const countAction = beginProfileCount(postId, 'commentCount');
+    if (!countAction) return;
     if (parentCommentId == null) {
       setSubmittingCommentByPostId((prev) => ({ ...prev, [postId]: true }));
     } else {
@@ -4471,10 +4531,11 @@ export default function ProfileSection() {
     }
 
     try {
-      await axios.post(`/rora/main/content/${postId}/interaction`, {
+      const response = await axios.post(`/rora/main/content/${postId}/interaction`, {
         text,
         parent_comment_id: parentCommentId,
       });
+      if (!profileCountsModel.finish(countAction, response.data)) return;
 
       if (parentCommentId == null) {
         setNewCommentDraftByPostId((prev) => ({ ...prev, [postId]: "" }));
@@ -4487,6 +4548,7 @@ export default function ProfileSection() {
 
       await loadPostInteractions(postId, { force: true });
     } catch (error) {
+      if (!profileCountsModel.current()) return;
       const message = error?.response?.data?.error
         || error?.response?.data?.message
         || "Failed to submit comment.";
@@ -4495,13 +4557,18 @@ export default function ProfileSection() {
       }
       toast.error(message);
     } finally {
-      if (parentCommentId == null) {
-        setSubmittingCommentByPostId((prev) => ({ ...prev, [postId]: false }));
-      } else {
-        setSubmittingReplyByCommentKey((prev) => ({ ...prev, [targetKey]: false }));
+      profileCountsModel.finish(countAction);
+      if (profileCountsModel.current()) {
+        if (parentCommentId == null) {
+          setSubmittingCommentByPostId((prev) => ({ ...prev, [postId]: false }));
+        } else {
+          setSubmittingReplyByCommentKey((prev) => ({ ...prev, [targetKey]: false }));
+        }
       }
     }
   }, [
+    beginProfileCount,
+    profileCountsModel,
     applyPolicyHintFromError,
     fetchContentPolicy,
     loadPostInteractions,
@@ -4516,35 +4583,45 @@ export default function ProfileSection() {
     const key = `${postId}:${commentId}`;
     const text = String(editingComment?.key === key ? editingComment.text : "").trim();
     if (!postId || !commentId || !text || mutatingCommentKey) return;
+    const countAction = beginProfileCount(postId, 'commentCount');
+    if (!countAction) return;
     setMutatingCommentKey(key);
     try {
-      await axios.patch(`/rora/main/content/${postId}/interactions/${commentId}`, { text });
+      const response = await axios.patch(`/rora/main/content/${postId}/interactions/${commentId}`, { text });
+      if (!profileCountsModel.finish(countAction, response.data)) return;
       setEditingComment(null);
       await loadPostInteractions(postId, { force: true });
     } catch (error) {
+      if (!profileCountsModel.current()) return;
       toast.error(error?.response?.data?.error || "Could not edit this comment.");
     } finally {
-      setMutatingCommentKey("");
+      profileCountsModel.finish(countAction);
+      if (profileCountsModel.current()) setMutatingCommentKey("");
     }
-  }, [editingComment, loadPostInteractions, mutatingCommentKey]);
+  }, [beginProfileCount, editingComment, loadPostInteractions, mutatingCommentKey, profileCountsModel]);
 
   const deleteOwnedComment = useCallback(async ({ postKey, comment }) => {
     const postId = String(postKey || "");
     const commentId = String(comment?.id || "");
     const key = `${postId}:${commentId}`;
     if (!postId || !commentId || mutatingCommentKey) return;
+    const countAction = beginProfileCount(postId, 'commentCount');
+    if (!countAction) return;
     setMutatingCommentKey(key);
     try {
-      await axios.delete(`/rora/main/content/${postId}/interactions/${commentId}`);
+      const response = await axios.delete(`/rora/main/content/${postId}/interactions/${commentId}`);
+      if (!profileCountsModel.finish(countAction, response.data)) return;
       setConfirmDeleteCommentKey("");
       setEditingComment(null);
       await loadPostInteractions(postId, { force: true });
     } catch (error) {
+      if (!profileCountsModel.current()) return;
       toast.error(error?.response?.data?.error || "Could not delete this comment.");
     } finally {
-      setMutatingCommentKey("");
+      profileCountsModel.finish(countAction);
+      if (profileCountsModel.current()) setMutatingCommentKey("");
     }
-  }, [loadPostInteractions, mutatingCommentKey]);
+  }, [beginProfileCount, loadPostInteractions, mutatingCommentKey, profileCountsModel]);
 
   const resolvePostOverlayCopy = useCallback((item) => {
     const postKey = String(item?.rawPostId || item?.id || "");
@@ -4738,6 +4815,7 @@ export default function ProfileSection() {
             likes = likes.filter((actor) => actorKey(actor) !== actorKey(viewerActor));
           }
           const likeFallbackCount = Number(
+            profilePostCounts[post.countPostId]?.likeCount ??
             postLikeCountOverrideById[postKey] ??
             (hasInteractionData ? likes.length : null) ??
             post.likeCount ??
@@ -4748,6 +4826,7 @@ export default function ProfileSection() {
             viewerUserId: user?.id,
             viewerUsername: user?.username,
             fallbackCount: likeFallbackCount,
+            canonicalCount: profilePostCounts[post.countPostId]?.likeCount,
             ownerPerspective,
           });
           const likesHidden = likeSummary.hiddenActors || [];
@@ -4789,7 +4868,7 @@ export default function ProfileSection() {
             ? Number(postBaselineAspectByPostId[postKey] || 0.72)
             : null;
           const parentComments = interactionData?.comments?.parents || [];
-          const commentsCount = Math.max(parentComments.length, Number(post.commentCount || 0));
+          const commentsCount = profilePostCounts[post.countPostId]?.commentCount ?? Math.max(parentComments.length, Number(post.commentCount || 0));
           const commentsExpanded = !!commentsExpandedByPostId[postKey];
           const commentsPanelOpen = commentsExpanded || !!newCommentOpenByPostId[postKey];
           const isHighlightedPost = highlightedPostKey === postKey;
@@ -4801,6 +4880,7 @@ export default function ProfileSection() {
               key={`focused-post-${postKey}`}
               className={`main-profile-focused-post-card${isHighlightedPost ? " is-focus-hit" : ""}${isDeleteTarget ? " is-delete-target" : ""}${canLongPressDelete ? " can-long-press-delete" : ""}`}
               data-post-key={postKey}
+              data-count-post-id={profileCountIdsByKey.get(postKey) || undefined}
             >
               <header className="main-profile-focused-post-head">
                 <div className="main-profile-focused-post-user">
@@ -5980,6 +6060,7 @@ export default function ProfileSection() {
                                   return (
                                     <article
                                       key={item.id}
+                                      data-count-post-id={item.countPostId || undefined}
                                       className={`main-profile-media-card${item.mediaUrl ? " has-media" : ""} is-clickable${isDesktopDeleteSelectionMode ? " is-delete-selectable" : ""}${isSelectedForDelete ? " is-selected" : ""}${isDeleteTarget ? " is-delete-target" : ""}${canLongPressDelete ? " can-long-press-delete" : ""}`}
                                       role="button"
                                       tabIndex={0}
@@ -6042,7 +6123,7 @@ export default function ProfileSection() {
                                           />
                                         </p>
                                         <div>
-                                          <span>{item.likeCount} likes · {item.commentCount} comments</span>
+                                          <span>{profilePostCounts[item.countPostId]?.likeCount ?? item.likeCount} likes · {profilePostCounts[item.countPostId]?.commentCount ?? item.commentCount} comments</span>
                                           <small>{item.metaLine}</small>
                                         </div>
                                       </div>
@@ -6079,6 +6160,7 @@ export default function ProfileSection() {
                             likes = likes.filter((actor) => actorKey(actor) !== actorKey(viewerActor));
                           }
                           const likeCount = Number(
+                            profilePostCounts[item.countPostId]?.likeCount ??
                             postLikeCountOverrideById[postKey] ??
                             (hasInteractionData ? likes.length : null) ??
                             item.likeCount ??
@@ -6086,13 +6168,14 @@ export default function ProfileSection() {
                           ) || 0;
                           const replyActors = extractUniqueReplyActors(interactionData?.comments);
                           const replyParents = interactionData?.comments?.parents || [];
-                          const replyCount = Math.max(replyParents.length, Number(item.commentCount || 0));
+                          const replyCount = profilePostCounts[item.countPostId]?.commentCount ?? Math.max(replyParents.length, Number(item.commentCount || 0));
                           const replySentence = formatTweetReplySentence({
                             actors: replyActors,
                             viewerUserId: user?.id,
                             viewerUsername: user?.username,
                             ownerPerspective,
                             fallbackCount: replyCount,
+                            canonicalCount: profilePostCounts[item.countPostId]?.commentCount,
                           });
                           const repliesOpen = !!expandedReplies[item.replyKey];
                           const tweetActor = {
@@ -6117,6 +6200,7 @@ export default function ProfileSection() {
                               key={row.key}
                               className={`main-profile-tweet-row${item.kind === "saved" ? " is-saved" : ""}${isDesktopDeleteSelectionMode ? " is-delete-selectable" : ""}${isSelectedForDelete ? " is-selected" : ""}${isDeleteTarget ? " is-delete-target" : ""}${canLongPressDelete ? " can-long-press-delete" : ""}`}
                               data-post-key={postKey}
+                              data-count-post-id={profileCountIdsByKey.get(postKey) || undefined}
                               role={isDesktopDeleteSelectionMode ? "button" : undefined}
                               tabIndex={isDesktopDeleteSelectionMode ? 0 : undefined}
                               onClick={isDesktopDeleteSelectionMode ? () => toggleDeleteSelectedId(postKey) : undefined}
@@ -6272,17 +6356,19 @@ export default function ProfileSection() {
                                 const hasInteractionData = Object.prototype.hasOwnProperty.call(postInteractionsById, postKey);
                                 const interactionData = postInteractionsById[postKey] || normalizePostInteractions([], user?.id);
                                 const dynamicLikeCount = Number(
+                                  profilePostCounts[item.countPostId]?.likeCount ??
                                   postLikeCountOverrideById[postKey] ??
                                   (hasInteractionData ? (interactionData?.likes || []).length : null) ??
                                   item.likeCount
                                 ) || 0;
-                                const dynamicCommentCount = Math.max(
+                                const dynamicCommentCount = profilePostCounts[item.countPostId]?.commentCount ?? Math.max(
                                   Number(item.commentCount || 0),
                                   Number(hasInteractionData ? (interactionData?.comments?.parents || []).length : 0)
                                 );
                                 return (
                                   <article
                                     key={item.id}
+                                    data-count-post-id={item.countPostId || undefined}
                                     className={`main-profile-media-card is-saved${item.mediaUrl ? " has-media" : ""} is-clickable`}
                                     role="button"
                                     tabIndex={0}
@@ -6357,6 +6443,7 @@ export default function ProfileSection() {
                           likes = likes.filter((actor) => actorKey(actor) !== actorKey(viewerActor));
                         }
                         const likeCount = Number(
+                          profilePostCounts[item.countPostId]?.likeCount ??
                           postLikeCountOverrideById[postKey] ??
                           (hasInteractionData ? likes.length : null) ??
                           item.likeCount ??
@@ -6364,13 +6451,14 @@ export default function ProfileSection() {
                         ) || 0;
                         const replyActors = extractUniqueReplyActors(interactionData?.comments);
                         const replyParents = interactionData?.comments?.parents || [];
-                        const replyCount = Math.max(replyParents.length, Number(item.commentCount || 0));
+                        const replyCount = profilePostCounts[item.countPostId]?.commentCount ?? Math.max(replyParents.length, Number(item.commentCount || 0));
                         const replySentence = formatTweetReplySentence({
                           actors: replyActors,
                           viewerUserId: user?.id,
                           viewerUsername: user?.username,
                           ownerPerspective,
                           fallbackCount: replyCount,
+                          canonicalCount: profilePostCounts[item.countPostId]?.commentCount,
                         });
                         const repliesOpen = !!expandedReplies[item.replyKey];
                         const tweetActor = {
@@ -6392,6 +6480,7 @@ export default function ProfileSection() {
                             key={row.key}
                             className={`main-profile-tweet-row${item.kind === "saved" ? " is-saved" : ""}`}
                             data-post-key={postKey}
+                            data-count-post-id={profileCountIdsByKey.get(postKey) || undefined}
                           >
                             {verseMeta ? <span className="main-profile-source-pill">{verseMeta.displayName}</span> : null}
                             <div className="main-profile-tweet-head">
@@ -6585,6 +6674,7 @@ export default function ProfileSection() {
                     likes = likes.filter((actor) => actorKey(actor) !== actorKey(viewerActor));
                   }
                   const likeFallbackCount = Number(
+                    profilePostCounts[post.countPostId]?.likeCount ??
                     postLikeCountOverrideById[postKey] ??
                     (hasInteractionData ? likes.length : null) ??
                     post.likeCount ??
@@ -6595,6 +6685,7 @@ export default function ProfileSection() {
                     viewerUserId: user?.id,
                     viewerUsername: user?.username,
                     fallbackCount: likeFallbackCount,
+                    canonicalCount: profilePostCounts[post.countPostId]?.likeCount,
                     ownerPerspective,
                   });
                   const likesHidden = likeSummary.hiddenActors || [];
@@ -6636,7 +6727,7 @@ export default function ProfileSection() {
                     ? Number(postBaselineAspectByPostId[postKey] || 0.72)
                     : null;
                   const parentComments = interactionData?.comments?.parents || [];
-                  const commentsCount = Math.max(parentComments.length, Number(post.commentCount || 0));
+                  const commentsCount = profilePostCounts[post.countPostId]?.commentCount ?? Math.max(parentComments.length, Number(post.commentCount || 0));
                   const commentsExpanded = !!commentsExpandedByPostId[postKey];
                   const commentsPanelOpen = commentsExpanded || !!newCommentOpenByPostId[postKey];
                   const isHighlightedPost = highlightedPostKey === postKey;
@@ -6646,6 +6737,7 @@ export default function ProfileSection() {
                       key={`focused-post-${postKey}`}
                       className={`main-profile-focused-post-card${isHighlightedPost ? " is-focus-hit" : ""}`}
                       data-post-key={postKey}
+                      data-count-post-id={profileCountIdsByKey.get(postKey) || undefined}
                     >
                       <header className="main-profile-focused-post-head">
                         <div className="main-profile-focused-post-user">
@@ -6702,7 +6794,7 @@ export default function ProfileSection() {
                       <div className="main-profile-focused-post-media">
                         {mediaUrls.length > 0 ? (
                           <div
-                            ref={(node) => setFocusedCarouselViewportRef(postKey, node)}
+                            ref={(node) => setFocusedCarouselViewportRef(postKey, node, "desktop")}
                             className="main-profile-focused-post-media-viewport"
                             data-profile-carousel={mediaUrls.length > 1 ? "true" : undefined}
                             style={baselineAspect ? { aspectRatio: `${baselineAspect}`, minHeight: "300px", maxHeight: "1200px" } : undefined}

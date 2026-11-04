@@ -1,0 +1,38 @@
+{
+  "commit": "9a89582003d8aaba9168b15f23156da6e8cd36e6",
+  "verified": 8,
+  "artifacts": [
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/9a89582003d8aaba9168b15f23156da6e8cd36e6/docs/reports/platform-sweep-2026-10/android/release225-associations.md",
+      "sha256": "633e76789ba95194c004483a183b554d161347799ebf06ae70c95bdf1db86fb1"
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/9a89582003d8aaba9168b15f23156da6e8cd36e6/docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "7061b11e5d5e3a3cf70fe8587e08586e112e09d81c021fc59c37de3d50fae2b3"
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/9a89582003d8aaba9168b15f23156da6e8cd36e6/docs/reports/platform-sweep-2026-10/android/evidence/release225-associations/verification.json",
+      "sha256": "5f893267399b97aa938b6ea0c78e56e8e4435452a41efe5ebdf4c13ff6ab8698"
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/9a89582003d8aaba9168b15f23156da6e8cd36e6/docs/reports/platform-sweep-2026-10/android/evidence/release225-associations/browser-results.json",
+      "sha256": "709458ea4a47bbd2e2fd52bdfe6d9fd4ca01fc289b44abc0e5fb75d233eb1d09"
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/9a89582003d8aaba9168b15f23156da6e8cd36e6/docs/reports/platform-sweep-2026-10/android/evidence/release225-associations/binding-status.json",
+      "sha256": "88f9ffb97894aaa7f4559e7d34f1f4a16f90473e17687abd2cbf91ad27aea9dc"
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/9a89582003d8aaba9168b15f23156da6e8cd36e6/docs/reports/platform-sweep-2026-10/android/evidence/release225-associations/inputs.json",
+      "sha256": "cb6ea5d7b2e2d6452063c1c8dc4ad81aec8444610a52bf8054d520299aef4e8e"
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/9a89582003d8aaba9168b15f23156da6e8cd36e6/docs/reports/platform-sweep-2026-10/android/evidence/release225-associations/server-inputs.json",
+      "sha256": "518f321a7552cb44132d5a23cd5c51c2459f34de78c9d33ff6dc2aa2de6c0beb"
+    },
+    {
+      "uri": "https://raw.githubusercontent.com/iamnaym0ri/rora/9a89582003d8aaba9168b15f23156da6e8cd36e6/docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "7866cb39920bd9aa3d9561fd43b810c96bf7d9ef2a1f7eb1f85c48cb8ca7c6f0"
+    }
+  ]
+}

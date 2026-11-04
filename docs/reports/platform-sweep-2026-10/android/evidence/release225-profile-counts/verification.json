@@ -1,0 +1,40 @@
+{
+  "base": "9a89582003d8aaba9168b15f23156da6e8cd36e6",
+  "criterion": "PLATFORM-SWEEP r3; owner walkthrough-225.md pinned2026-11-03 W04, directive308 and confirmed-bug rule; server walkthrough-2026-11-04.7 counts subtree identical to .4",
+  "implementation": "W04 partial; Profile Main-post/legacy projections implemented, native Verse/library consumers remain",
+  "unit": {
+    "tests": 49,
+    "pass": 49,
+    "fail": 0,
+    "command": "node --test rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs rora-frontend/src/main/feed/postCounts.test.mjs"
+  },
+  "baseline": {
+    "tests": 19,
+    "pass": 6,
+    "fail": 13
+  },
+  "browser": {
+    "scenarios": 13,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "liveWrites": 0,
+    "countsGate": "enabled ONLY by serve-only dev config; product gate false"
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 1,
+    "inherited": "exact base Profile ref-cleanup warning, no new warnings"
+  },
+  "build": "same7 inherited legal mismatches; no artifact",
+  "mainUiTouched": "Approved W04 Profile Main-post count updates; failed/stale reads and phone/desktop carousel ownership corrected under confirmed-bug rule. No new styling/controls/copy. Existing count wording now uses canonical totals.",
+  "socialLedgerDelta": 0,
+  "phoneAccess": false,
+  "serverMerge": false,
+  "countsEnabled": false,
+  "providerGifEnabled": false,
+  "boundFilesFinal": false,
+  "skills": [
+    "Playwright"
+  ],
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e"
+}

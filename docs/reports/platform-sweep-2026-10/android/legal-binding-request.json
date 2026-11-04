@@ -1,5 +1,5 @@
 {
-  "base": "b9741a2d704800693dae4a3a16ec42ada5a57250",
+  "base": "9a89582003d8aaba9168b15f23156da6e8cd36e6",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -163,9 +163,11 @@
     "rora-frontend/src/main/messages/notifications/mainDmIsland.js": "2ed2db322b1c154dce57129eb1e9ead1840facff264710dd1cdbaa0b2c6e1b33",
     "rora-frontend/src/main/messages/notifications/MainDmIsland.jsx": "417c3dbe00b69a7f2a9796f27941bf453e447ffc8785a08d5460406022004def",
     "rora-frontend/src/main/feed/postCounts.js": "36fe029cf0e40b69644e5d2d59754d279b57dffb95ab3153381c39bb6ceb1135",
-    "rora-frontend/src/main/feed/useVisiblePostCounts.js": "58310ae5b97d46bc88b616a2a959c08d089e5391bccfd4b30291d08a1450fbd2",
-    "rora-frontend/src/verses/verseEntryPresentation.js": "16369442eb45c522949ad7f45cafade4fa147d889f32e83d9d5d0bf755ee4e6b"
+    "rora-frontend/src/main/feed/useVisiblePostCounts.js": "84a86c668b1443c5fc62fc03705e2c0884b824deb2b22f2265a9f2568d9d4013",
+    "rora-frontend/src/verses/verseEntryPresentation.js": "16369442eb45c522949ad7f45cafade4fa147d889f32e83d9d5d0bf755ee4e6b",
+    "rora-frontend/src/main/profileLibrary/profilePostCounts.js": "f83223f2f32a2709751bea1055d5715bfeeba0b5afa6f58bbc982cd951827d14",
+    "rora-frontend/src/main/sections/ProfileSection.jsx": "76a59083837c8652564f264dbfa2b7f57629e6d488cc1252ac7fe9a5daebef7f"
   },
-  "note": "W06 website payload + generator browser-escape fix; W07 cold-entry canonical recipe metadata. No changed bound-file bytes this chunk; same seven cumulative source mismatches. Helpers current in newFiles. Final fold only; BOUND FILES FINAL:no. 818c7200 W06/W07 contracts consumed as fixtures, unchanged at d178e55ce, not merged/deployed. Provider GIF and count release gates remain false.",
-  "deltaReviewBase": "b9741a2d704800693dae4a3a16ec42ada5a57250"
+  "note": "W04 Profile Main-post count consumers (typed links, legacy and canonical saved projections); count-only model, scoped quiet reads, transient actor read retention/denial clearing, visible carousel ownership. No bound file bytes changed; same seven mismatches,350/357 exact. Unbound changed-file hashes supplied in newFiles for final review/fold only. W04 Verse library/native/legacy consumers remain. Counts/providerGIF gates stay false.",
+  "deltaReviewBase": "9a89582003d8aaba9168b15f23156da6e8cd36e6"
 }

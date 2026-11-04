@@ -1,0 +1,36 @@
+{
+  "errors": 0,
+  "warnings": 1,
+  "files": [
+    {
+      "path": "C:/rw/main-b4/rora-frontend/src/main/feed/useVisiblePostCounts.js",
+      "messages": []
+    },
+    {
+      "path": "C:/rw/main-b4/rora-frontend/src/main/profileLibrary/profilePostCounts.js",
+      "messages": []
+    },
+    {
+      "path": "C:/rw/main-b4/rora-frontend/src/main/sections/ProfileSection.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The ref value 'profileStreamGeometryRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'profileStreamGeometryRef.current' to a variable inside the effect, and use that variable in the cleanup function.",
+          "line": 1264,
+          "column": 49,
+          "endLine": 1264,
+          "endColumn": 56
+        }
+      ]
+    },
+    {
+      "path": "C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-profile-counts.jsx",
+      "messages": []
+    },
+    {
+      "path": "C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-profile-counts.vite.mjs",
+      "messages": []
+    }
+  ]
+}

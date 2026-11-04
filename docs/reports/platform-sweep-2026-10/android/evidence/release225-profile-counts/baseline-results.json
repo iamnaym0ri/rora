@@ -1,0 +1,25 @@
+{
+  "base": "9a89582003d8aaba9168b15f23156da6e8cd36e6",
+  "tests": 19,
+  "pass": 6,
+  "fail": 13,
+  "command": "CP_TEST_SOURCE_REF=<base> node --test --test-name-pattern=actual rora-frontend/src/main/profileLibrary/profilePostCounts.test.mjs",
+  "proof": "Actual callback bodies, injected dependencies; no source-pattern assertions.",
+  "failures": [
+    "Two actor summaries override canonical zero",
+    "Like canonical/null ACK metadata ignored",
+    "Create/reply/edit/delete ignore canonical root totals",
+    "Late profile receipt changes state",
+    "Failed/stale interaction read overwrites loaded rows",
+    "Saved projection uses native contentId instead of canonical post action ID",
+    "Hidden desktop ref hijacks visible phone carousel"
+  ],
+  "positiveControls": [
+    "Legacy numeric ACK",
+    "Policy refusal",
+    "Successful interaction read",
+    "401 denial clears",
+    "403 denial clears",
+    "404 denial clears"
+  ]
+}

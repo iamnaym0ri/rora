@@ -1,0 +1,17 @@
+[
+  {
+    "errorCount": 0,
+    "warningCount": 1,
+    "messages": [
+      {
+        "ruleId": "react-hooks/exhaustive-deps",
+        "severity": 1,
+        "message": "The ref value 'profileStreamGeometryRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'profileStreamGeometryRef.current' to a variable inside the effect, and use that variable in the cleanup function.",
+        "line": 1245,
+        "column": 49,
+        "endLine": 1245,
+        "endColumn": 56
+      }
+    ]
+  }
+]

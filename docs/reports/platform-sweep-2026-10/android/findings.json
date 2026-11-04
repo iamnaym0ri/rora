@@ -556,8 +556,8 @@
     "id": "PS-FUNC-WEB-428",
     "workstream": "B",
     "surface": "web and mobile shell",
-    "title": "W04 Feed count acknowledgments and quiet visible counts require client integration",
-    "criterion": "Owner walkthrough-225.md pinned 2026-11-03 W-04, directive308, PLATFORM-SWEEP revision3; server walkthrough-2026-11-04.4; confirmed bugs fixed along the way",
+    "title": "W04 Main and Verse count consumers require canonical acknowledgments and quiet refresh",
+    "criterion": "PLATFORM-SWEEP r3; owner walkthrough-225.md pinned2026-11-03 W04, directive308 and confirmed-bug rule; walkthrough-2026-11-04.7 counts unchanged from .4",
     "severity": "P2",
     "status": "open",
     "supersedes": [
@@ -566,9 +566,10 @@
     "evidence": [
       "SOURCE/FIXTURE base776784c3: successful like counts:null converted to zero; comment callback disregards counts. Focused actual callback failures reproduced; see baseline-results.json.",
       "SOURCE/FIXTURE containing commit: Feed/null-safe tile likes and shared-comment metadata consumed; successful null keeps known count without retry. Read-only 30s visible canonical-post batches<=50, per-field mutation/read version protection, opaque null/failure retention, session/visibility/unmount boundaries. Release gate stays false.",
-      "29 focused tests and16 Chromium scenarios,0 page errors/external requests/live writes. Actual Feed gate off, separate enabled hook wrapper. release225-counts.md and evidence/release225-counts/."
+      "29 focused tests and16 Chromium scenarios,0 page errors/external requests/live writes. Actual Feed gate off, separate enabled hook wrapper. release225-counts.md and evidence/release225-counts/.",
+      "SOURCE/FIXTURE current Profile checkpoint: typed own/other Main-post links and legacy/saved projections use canonical like/root-comment totals; strict action-derived saved IDs, per-field write/read ownership, null retention and scoped quiet refresh.49 focused tests,13 actual Profile Chromium scenarios. Product counts gate remains OFF. release225-profile-counts.md and evidence/release225-profile-counts/."
     ],
-    "proposed_fix": "Partial W04: this Feed source chunk implemented; finish other Profile/Verse/legacy consumers, integrate reviewed server/migration36 and enable only in combined release. Final binding fold/build, review and physical parity remain.",
+    "proposed_fix": "Partial W04: Feed and Profile Main-post/legacy count consumers implemented. NEXT ordinary ProfileVerseLibrary, remaining Verse/native/legacy consumers; reviewed combined release/migration36 and final activation, binding fold/build, review and physical parity remain.",
     "owner_decision_needed": false
   },
   {
@@ -601,6 +602,38 @@
       "SOURCE/FIXTURE containing commit adds ordered exclusion ahead of /s/* claim, preserving all existing product paths. Generated Apple object matches the reviewed payload, tests pass. Public AASA is not regenerated and Git bytes unchanged."
     ],
     "proposed_fix": "Generator source corrected with meaningful runtime comparison; independent review/final artifact and physical escape proof remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-431",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Profile failed or stale interaction reads erase or replace current rows",
+    "criterion": "PLATFORM-SWEEP r3; owner walkthrough-225.md pinned2026-11-03 W04, directive308 and confirmed-bug rule; walkthrough-2026-11-04.7 counts unchanged from .4",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "SOURCE/FIXTURE exact base9a895820: failed refresh writes empty likes/comments; older read overwrites newer result; prior-profile mutation response changes current state. Executed callbacks fail before and pass after.",
+      "SOURCE/FIXTURE containing commit: account/profile visit ownership, last-read ownership and intervening-write fences; transient errors retain loaded rows,401/403/404 keep existing denial clearing. Browser covers failed refresh, profile change and unmount with pending receipt."
+    ],
+    "proposed_fix": "Source fix and fixture verification complete; independent review, ordinary artifact and physical parity remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-WEB-432",
+    "workstream": "B",
+    "surface": "web and mobile shell",
+    "title": "Hidden desktop carousel steals Profile phone scroll target",
+    "criterion": "PLATFORM-SWEEP r3; owner walkthrough-225.md pinned2026-11-03 W04, directive308 and confirmed-bug rule; walkthrough-2026-11-04.7 counts unchanged from .4",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "SOURCE/FIXTURE exact base9a895820: both rendered copies register the same post key; hidden desktop overwrites phone node. Actual setter/scroll callback regression fails; browser screenshot initially shows purple first image with2/2 indicator.",
+      "SOURCE/FIXTURE containing commit: separate inline/desktop ref slots, surface-owned detach, select visible nonzero-width viewport. Actual Chromium now scrolls one full viewport to green second image; counts preserve measured scroll position and2/2."
+    ],
+    "proposed_fix": "Source/fixture fix complete; independent review, installed native gesture proof and physical parity remain.",
     "owner_decision_needed": false
   }
 ]

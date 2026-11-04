@@ -1,0 +1,57 @@
+{
+  "proof": "Actual ProfileSection with mocked Axios, local serve-only gate transform enabling counts. Desktop Chromium only; not physical/installed/live. Baseline proof executes actual callbacks with injected dependencies.",
+  "results": [
+    {
+      "case": "actual linked own Profile count-only refresh retains editor/comment/carousel/liked state"
+    },
+    {
+      "case": "canonical zero updates before held actor reload with independent liked flag"
+    },
+    {
+      "case": "unavailable ACK keeps total, settles toggle once"
+    },
+    {
+      "case": "unavailable quiet totals retain known totals"
+    },
+    {
+      "case": "root comment ACK updates before failed reload; last-known rows retained"
+    },
+    {
+      "case": "unmounted write ignores late receipt"
+    },
+    {
+      "case": "actual linked Profile count ACK viewport 360"
+    },
+    {
+      "case": "actual linked Profile count ACK viewport 768"
+    },
+    {
+      "case": "actual linked Profile count ACK viewport 1440"
+    },
+    {
+      "case": "actual profile change rejects prior-profile write ACK",
+      "unexpected": []
+    },
+    {
+      "case": "other-profile linked Main post count updates"
+    },
+    {
+      "case": "saved Main post uses action ID42; native content999/888 never queried",
+      "queries": [
+        "42"
+      ]
+    },
+    {
+      "case": "legacy tweet mutation endpoint unchanged; wrong-post count metadata is ignored"
+    }
+  ],
+  "pageErrors": 0,
+  "externalRequests": 0,
+  "liveWrites": 0,
+  "fixtureMutationMethods": [
+    "post",
+    "patch",
+    "delete"
+  ],
+  "limits": "Browser covers own/other typed Main-post links, legacy/saved projections. No ordinary ProfileVerseLibrary, native Verse counts or full signed-in app. Mock usage heartbeat is background only. Native app-state and physical touch/IME/Back not certified."
+}

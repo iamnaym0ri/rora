@@ -751,3 +751,8 @@ PS-FUNC-WEB-428 open/partial: Feed actor acknowledgments consume canonical count
 ## Release2.2.5 W06 website + W07 cold entry
 
 PS-UX-WEB-425 proposed fixed-unverified: published canonical recipe metadata now selects cold loading presentation; absent/null/unknown neutral, stale resolver refused. PS-SEC-ANDROID-417/R-020 remains fixed-unverified: exact reviewed website assetlinks adds upload certificate, AASA browser escape unchanged. PS-FUNC-WEB-430 fixed-unverified: generator omission reproduced and fixed without regenerating public AASA.46 tests,13 Chromium scenarios,6 server checks,lint0/0. No changed bound files; same7 inherited legal mismatches. No ordinary build repeated, no new artifact/physical/live proof. MAIN UI TOUCHED: approved W07 entry seam only. Social0. release225-associations.md; evidence/release225-associations/.
+
+
+## Release 2.2.5 W04 Profile checkpoint
+
+PS-FUNC-WEB-428 remains open/partial: typed Main-post Profile and legacy/saved count projections integrated. PS-FUNC-WEB-431 and PS-UX-WEB-432 proposed fixed-unverified: transient/stale interaction read ownership and visible-carousel ref ownership.49 focused tests,13 actual Profile Chromium fixture cases;13 baseline failures/6 positive controls. Same7 legal binding mismatches; no artifact or phone proof. See release225-profile-counts.md and evidence/release225-profile-counts/.
