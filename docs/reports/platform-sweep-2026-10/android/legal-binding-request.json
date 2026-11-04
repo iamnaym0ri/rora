@@ -279,7 +279,7 @@
     "rora-frontend/src/main/messages/vc/__tests__/callMinimize.test.mjs": "d80e3bfe059f8904fa6a8be3c0fc3e9c035685f278f9c46a24e3c1d37f21ee30",
     "rora-frontend/src/main/messages/vc/components/CallScene.jsx": "779db6fd251baef9baeaed91dde40055c5987ce5e6983d8adb4d16b328268e64",
     "rora-frontend/src/main/messages/vc/components/RemoteAudioRenderer.jsx": "c8d5505de9d7da65cabf28660a7d6b73bbf103c8bde5f23164a6a41047f5cf34",
-    "rora-frontend/src/main/messages/vc/components/callScene.css": "38a5033e1630da026e1d1fe6689ea3a8dd13ef07420e4d2fe47b20f7100c19c0",
+    "rora-frontend/src/main/messages/vc/components/callScene.css": "dc65587a083c3e571df95769ab5670fa0733649f9d2b235f4d3f2c631e34fd85",
     "rora-frontend/src/main/messages/vc/hooks/useCallDeafen.js": "fc285004198007fdc31d94896306395cfb595f1296ca41cd85b9b1d4b6605247",
     "rora-frontend/src/main/messages/vc/hooks/useCallMotion.js": "1f862e3c71a2a9c9584e2b523ea75eaafa25341b9536997377f5fdb90b2af1f0",
     "rora-frontend/src/main/messages/vc/hooks/useLiveKitRoom.js": "91e5e2d7d1ea1621537a8926ca6fec7c425b494aa2616285031b5a90dcbbfa97",

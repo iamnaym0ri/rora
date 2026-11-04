@@ -1,0 +1,4 @@
+npm notice run npx
+npm notice run playwright-cli -s=w18-draft1 run-code --filename docs/reports/platform-sweep-2026-10/android/evidence/release225-call-draft1/browser-checks.cjs
+### Error
+Error: both top-row grid full controls clear heading

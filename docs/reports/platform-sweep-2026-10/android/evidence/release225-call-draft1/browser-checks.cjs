@@ -17,6 +17,7 @@ async page => {
     check(`${count} people/${cameras} cameras`,await page.locator('.call-scene').getAttribute('data-call-mode')===mode);
     await page.screenshot({path:dir+`browser-${count}-${cameras}.png`});
   }
+  check('both top-row grid full controls clear heading',await page.locator('.call-grid-cell').evaluateAll(cells=>cells.slice(0,2).every(cell=>{const b=cell.querySelector('.call-full'),r=b.getBoundingClientRect(),h=document.querySelector('.call-heading').getBoundingClientRect();return r.top>=h.bottom&&r.top>=90&&r.width>=48&&r.height>=48&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));})));
   await scenarios(2,2);
   await page.locator('.call-orb').dblclick();
   check('double tap two camera feeds splits',await page.locator('.call-scene').getAttribute('data-call-mode')==='split');

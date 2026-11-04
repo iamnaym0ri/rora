@@ -17,3 +17,5 @@ MAIN UI TOUCHED: explicitly approved W18 call screen and existing hang-up/minimi
 Remaining limits: owner draft review/draft2; iPhone physical motion parity; real multi-device provider/camera/audio behavior remains unverified (prohibited real-call testing). Existing release/migration/store/legal gates carry. Hosted10-job green evidence belongs to base3863279de only; this intermediate draft uses[skip ci]. BOUND FILES FINAL:no (draft iterations); existing24 bound hashes unchanged, no refresh requested.
 
 Guarded ordinary mobile build PASS: operations18/18, freeze9813/9813, legal guard accepted, Vite complete, private-data-plane69text assets/9,086,693bytes/0forbidden findings. No guard bypass. Native debug packaging and physical preview receipt remain next.
+
+Physical preview caught PS-UX-WEB-460: the second first-row grid Full control overlapped top chrome. Both first-row controls now use the same clearance. The exact old preview fails the new browser geometry check (grid-baseline.txt); corrected build and installed receipt follow.

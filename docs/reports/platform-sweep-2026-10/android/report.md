@@ -823,3 +823,5 @@ Source/build checkpoint: see release225-incorporation.md and evidence/release225
 
 
 W18 draft1 / PS-FUNC-WEB-459: shared call scene and debug-only preview; source/fixture checks and physical receipts in release225-call-draft1.md. No live call or owner acceptance claim.
+
+W18 draft1 physical correction: PS-UX-WEB-460, second top-row grid Full control behind top chrome. CSS clearance aligned; exact old-asset browser negative recorded. See release225-call-draft1.md.
