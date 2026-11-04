@@ -35,14 +35,14 @@ export default function AttachmentPicker({
   files = [],
   onRemove,
   onReorder,
-  uploadPercent = 0,
+  sending = false,
 }) {
   const stripRef = useRef(null);
   useAttachmentDrag(stripRef, onReorder, files.length > 0);
   if (!Array.isArray(files) || files.length === 0) return null;
 
   return (
-    <div className="main-chat-compose-files" ref={stripRef} role="list" aria-label="Attachments. Hold and drag to reorder, or use Alt and arrow keys.">
+    <div className={`main-chat-compose-files${sending ? ' is-pending' : ''}`} ref={stripRef} role="list" aria-label="Attachments. Hold and drag to reorder, or use Alt and arrow keys.">
       {files.map((draft) => {
         const name = draft.name || "attachment";
         const media = draft.previewUrl && /^(image|video)\//.test(draft.type || '');
@@ -56,7 +56,6 @@ export default function AttachmentPicker({
             {media ? <div className="main-chat-compose-preview"><LocalPreview key={draft.previewUrl} draft={draft} /></div> : <FileText size={20} aria-hidden="true" />}
             <div className="main-chat-compose-file-meta">
               {!media ? <span className="main-chat-compose-file-name" title={name}>{name}</span> : null}
-              {uploadPercent > 0 && uploadPercent < 100 ? <small>{uploadPercent}%</small> : null}
               <button
                 type="button"
                 className="main-chat-compose-file-remove"
@@ -66,11 +65,6 @@ export default function AttachmentPicker({
                 <X size={12} />
               </button>
             </div>
-            {uploadPercent > 0 && uploadPercent < 100 ? (
-              <div className="main-upload-progress">
-                <span style={{ width: `${uploadPercent}%` }} />
-              </div>
-            ) : null}
           </div>
         );
       })}

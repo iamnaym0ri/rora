@@ -1,6 +1,5 @@
 import { attachmentRules } from "../../../../main/messages/lib/attachmentTypes.js";
 import NativeFileInput from "../../../../platform/NativeFileInput.jsx";
-import HubUnknownChoice from '../runtime/send/HubUnknownChoice.jsx';
 // Channel Hub Switchboard — composer frame (Phase 4A-R3A visual, R4B interaction).
 //
 // Presentation only. Every control and state is driven by the mapped reliable-
@@ -40,11 +39,10 @@ function localAttachmentRejection(error) {
 }
 
 function AttachmentChip({ attachment, canRemove, onRemove, onRetry }) {
-  const busy = attachment.busy;
   const failed = attachment.key === ATTACHMENT_DISPLAY_KEY.FAILED_RETRYABLE
     || attachment.key === ATTACHMENT_DISPLAY_KEY.FAILED_TERMINAL;
   return (
-    <div className={`sbw-attach-chip sbw-attach-${attachment.key}${attachment.previewUrl ? " has-preview" : ""}`} role="group" aria-label={`Attachment ${attachment.name}`}>
+    <div className={`sbw-attach-chip sbw-attach-${attachment.key}${attachment.busy ? " is-pending" : ""}${attachment.previewUrl ? " has-preview" : ""}`} role="group" aria-label={`Attachment ${attachment.name}`}>
       {/* A picked image shows itself, as in Main's composer. */}
       {attachment.previewUrl
         ? <span className="sbw-attach-chip-thumb" aria-hidden="true"><img src={attachment.previewUrl} alt="" decoding="async" /></span>
@@ -53,19 +51,8 @@ function AttachmentChip({ attachment, canRemove, onRemove, onRetry }) {
         <span className="sbw-attach-chip-name" title={attachment.name}>{attachment.name}</span>
         <span className="sbw-attach-chip-meta">
           {attachment.sizeLabel && <span className="sbw-attach-chip-size">{attachment.sizeLabel}</span>}
-          <span className={`sbw-attach-chip-status sbw-attach-status-${attachment.key}`}>{attachment.statusLabel}</span>
+
         </span>
-        {busy && (
-          <span className="sbw-attach-chip-progress" role="progressbar"
-            aria-valuemin={0} aria-valuemax={100}
-            aria-valuenow={attachment.indeterminate ? undefined : attachment.progressPercent ?? undefined}
-            aria-label={attachment.indeterminate ? "Working" : `${attachment.progressPercent}%`}>
-            <span
-              className={`sbw-attach-chip-bar ${attachment.indeterminate ? "sbw-attach-chip-bar-indeterminate" : ""}`.trim()}
-              style={attachment.indeterminate ? undefined : { width: `${attachment.progressPercent ?? 0}%` }}
-            />
-          </span>
-        )}
         {failed && attachment.failureReason && (
           <span className="sbw-attach-chip-error">{attachment.failureReason}</span>
         )}
@@ -121,12 +108,10 @@ export default function SwitchboardComposerFrame({
     writable = false,
     offline = false,
     sendControl = { available: false },
-    retryControl = { available: false },
     attachControl = { available: false, reason: null },
     attachment = null,
     attachments = [],
     attachmentLimit = 1,
-    failure = null,
     savedMessage = null,
     review = null,
     delivery = null,
@@ -139,7 +124,8 @@ export default function SwitchboardComposerFrame({
   // takes five: channelHubAttachmentRelease.js). A sent one leaves the
   // composer: the message shows it now (owner, 24 Oct).
   const draftAttachments = attachments.length ? attachments : attachment ? [attachment] : [];
-  const shownAttachments = draftAttachments.filter((item) => item.key !== ATTACHMENT_DISPLAY_KEY.COMMITTED);
+  const shownAttachments = composer?.pending || composer?.failure ? []
+    : draftAttachments.filter((item) => item.key !== ATTACHMENT_DISPLAY_KEY.COMMITTED);
   const keptAttachments = shownAttachments.length;
   const requirement = channelComposerRequirement(channelKind);
   const requirementMet = channelComposerRequirementMet({
@@ -157,10 +143,6 @@ export default function SwitchboardComposerFrame({
   const canAttach = attachControl.available === true;
   const canPickGif = canAttach && typeof actions.selectGif === "function";
   const editable = writable && !offline;
-
-  const retryAfterMs = failure?.retryAfterMs || 0;
-  const retrySeconds = retryAfterMs > 0 ? Math.ceil(retryAfterMs / 1000) : 0;
-  const canRetry = retryControl.available === true && retrySeconds === 0;
 
   const doSend = () => {
     if (!canSend) return;
@@ -251,48 +233,17 @@ export default function SwitchboardComposerFrame({
       data-phase={delivery?.key || "idle"}
     >
       {storageNotice && <p role="status" className="sbw-composer-note">{storageNotice}</p>}
-      {failure && (
-        <div className={`sbw-composer-failed sbw-composer-failed-${failure.delivery}`} role="group">
-          {/* Only the failure message is a live region. The Retry control is a
-              sibling so its per-second countdown never becomes a live-region
-              announcement loop (§11). */}
-          <span
-            className="sbw-composer-failed-msg"
-            role="status"
-            aria-live={delivery?.live === "assertive" ? "assertive" : "polite"}
-          >
-            <span className="sbw-composer-failed-tag">{delivery?.label || (failure.delivery === "unknown" ? "Delivery uncertain" : "Not sent")}</span>
-            {failure.reason && <span className="sbw-composer-failed-body">{failure.reason}</span>}
-            {failure.guidelines && <a href="/community-guidelines" target="_blank" rel="noopener noreferrer">Community guidelines (opens separately)</a>}
-          </span>
-          {failure.retryable && (
-            <button
-              type="button"
-              className="sbw-composer-retry"
-              onClick={() => actions.retry?.()}
-              disabled={!canRetry}
-              aria-disabled={!canRetry}
-              aria-label={retrySeconds > 0 ? `Check available in ${retrySeconds} seconds` : retryControl.checkOnly ? "Check delivery" : "Retry the same message safely"}
-            >
-              {retrySeconds > 0 ? `Check in ${retrySeconds}s` : retryControl.checkOnly ? "Check delivery" : "Retry"}
-            </button>
-          )}
-        </div>
-      )}
-
-      {(savedMessage || review?.items?.length > 0 || review?.error || review?.notice) && <section className="sbw-composer-review" aria-label="Your saved messages and review status">
+      {(savedMessage?.waiting || review?.items?.length > 0 || review?.error || review?.notice) && <section className="sbw-composer-review" aria-label="Your saved messages and review status">
         {review?.notice && <p role="status">{review.notice}</p>}
-        {savedMessage && <article>
+        {savedMessage?.waiting && <article>
           <strong>{savedMessage.waiting ? 'Your message is waiting for review status' : 'Your saved message'}</strong>
           <p className="sbw-composer-review-text">{savedMessage.text}</p>
           {savedMessage.waiting && <p role="status">{savedMessage.message}</p>}
           {savedMessage.waiting && <a href="/community-guidelines" target="_blank" rel="noopener noreferrer">Community guidelines (opens separately)</a>}
           {savedMessage.canWithdraw && <button type="button" onClick={() => actions.withdrawReview?.()}>Withdraw from review</button>}
           {savedMessage.canRevise && <button type="button" onClick={() => actions.revise?.()}>Edit saved message</button>}
-          {savedMessage.canDiscardUnknown && <HubUnknownChoice onDiscard={() => actions.discardUnknown?.()} />}
           {savedMessage.canDismiss && <button type="button" style={{ minHeight: 48, minWidth: 48 }} onClick={() => actions.dismissTerminal?.()}>Dismiss saved message</button>}
           {savedMessage.hasAttachments && <p>Keep this text. To send a revised message, select its attachments again.</p>}
-          {!savedMessage.waiting && !failure?.ambiguous && draftText && <p>Your newer draft is kept. Clear or save it before editing this message.</p>}
         </article>}
         {review?.items?.filter(item => item.heldId !== savedMessage?.heldId).map(item => <article key={item.heldId}>
           <strong>Your message is waiting for review</strong>

@@ -154,7 +154,7 @@ export default function SwitchboardStage({
           accessState={attachmentAccess?.accessState || {}}
           previewState={attachmentAccess?.previewState || {}}
           messageActions={messageActions}
-          emptyLabel={
+          emptyLabel={composerState?.composer?.pending || composerState?.composer?.failure ? '' :
             stage.messageState === "loading"
               ? "Loading conversation…"
               : stage.messageState === "error"
@@ -162,10 +162,10 @@ export default function SwitchboardStage({
                 : "No messages yet."
           }
         />
+        <SwitchboardSendPending {...(composerState || {})} />
         {messageActions?.recoveryRows}
       </div>
 
-      <SwitchboardSendPending pending={composerState?.composer?.pending} />
 
       <div className="sbw-stage-foot">
         {stage.history?.older ? <button type="button" className="sbw-history-button" aria-label="Return to latest messages and composer"

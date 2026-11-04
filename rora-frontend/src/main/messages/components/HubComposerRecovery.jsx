@@ -1,3 +1,4 @@
+import MessageDelivery from './MessageDelivery.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { composingHubAttachments } from '../../../platform/useReliableAction.js';
 import { recoveryOwner } from '../../../platform/browserRecovery.js';
@@ -40,12 +41,12 @@ export default function HubComposerRecovery({ account, scope, target, sending, r
     } finally { flight.current = false; setBusy(false); }
   };
   return <>
-    {(terminal || row?.action && !row.held && !row.stopped) && !sending && <section className="verse-dm-failure" aria-label="Saved Hub message">
+    {(terminal || row?.action && !row.held && !row.stopped) && !sending && <section className="main-chat-row is-self" aria-label="Saved Hub message">
       {terminal !== 'committed_unavailable' && <p>{row.action?.body}</p>}
       {terminal ? <><p role="status">{hubTerminalMessage(terminal)}</p>
         {['refused', 'content_refused'].includes(terminal) && <InfoLink to="/community-guidelines">Community guidelines</InfoLink>}
         <button type="button" style={{ minHeight: 48, minWidth: 48 }} disabled={busy} onClick={() => void run('dismiss')}>Dismiss saved message</button></> : <>
-      <button type="button" style={{ minHeight: 48, minWidth: 48 }} disabled={busy} onClick={() => void run('check')}>Check delivery</button>
+      <MessageDelivery unknown check={() => run('check')} disabled={busy} />
       {!row.receipt && <HubUnknownChoice disabled={busy} onDiscard={() => void run('discard')} />}</>}
     </section>}
     {notice?.identity === identity && <p className="verse-dm-failure" role="status">{notice.text}</p>}

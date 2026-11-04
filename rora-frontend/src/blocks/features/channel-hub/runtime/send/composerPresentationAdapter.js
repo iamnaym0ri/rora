@@ -254,6 +254,8 @@ export function mapComposerViewModel(viewModel) {
         deliveryKey: delivery.key,
         deliveryLabel: delivery.label,
         tone: delivery.tone,
+        confirmed: Boolean(vm.receipt),
+        attachments,
       }
     : null;
 

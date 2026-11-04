@@ -182,6 +182,7 @@ export default function SwitchboardMessageList({
     setBusyId(null);
   };
   if (list.length === 0) {
+    if (emptyLabel === '') return null;
     return (
       <div className="sbw-msglist sbw-msglist-empty">
         {draftPreview
@@ -217,7 +218,7 @@ export default function SwitchboardMessageList({
         // actions. Unmounting MessageAttachment releases its local preview.
         if (m.isOwn && m.mediaView?.failed) {
           return <li key={m.id} className="sbw-msg" data-message-id={String(m.id)}>
-            {messageActions?.failureControls ? messageActions.failureControls(m) : <p role="status">Couldn't be sent</p>}
+            {messageActions?.failureControls ? messageActions.failureControls(m) : <p role="status">Not sent</p>}
           </li>;
         }
 

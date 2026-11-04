@@ -4,7 +4,9 @@ import { openSharedVersePost } from '../components/SharedVersePostDialog.jsx';
 import NativeVerseTitle from '../feed/NativeVerseTitle.jsx';
 import { verseDisplayPacket } from '../utils/verseDisplay.js';
 import { reorderAttachments } from './lib/reorderAttachments.js';
-import CommentDelivery from '../../components/discussion/CommentDelivery.jsx';
+import { clearLookIntoSendGuard, guardLookIntoSend, lookIntoSendFailure, restoreLookIntoGuardDraft } from './lib/lookIntoSendGuard.js';
+import LookIntoSendRecovery from './components/LookIntoSendRecovery.jsx';
+import MessageDelivery from './components/MessageDelivery.jsx';
 import useHeldText from '../../platform/useHeldText.js';
 import { mainMessageHeldTarget, mainMessageHeldReceipt, mainMessageHeldItems } from './lib/heldMainMessage.js';
 import { lookIntoHeldScope, lookIntoHeldReceipt, lookIntoHeldItems, lookIntoScreeningOutcome } from './lib/heldLookIntoMessage.js';
@@ -43,7 +45,7 @@ import useMessageScroll from "./hooks/useMessageScroll.js";
 import usePhoneListNavigation from "./hooks/usePhoneListNavigation.js";
 import { realtimeStatus, subscribeToMessageSignals, subscribeToThreadInserts } from "../lib/roraRealtimeAdapter.js";
 import { isNativeTrial } from "../../platform/native.js";
-import { sendFailureDecision, stoppedSendLabel, uploadRequestFailureReason } from "../../platform/reliableSendPolicy.js";
+import { sendFailureDecision, stoppedSendLabel } from "../../platform/reliableSendPolicy.js";
 import { createCoalescedRuns } from "../../platform/coalescedRuns.js";
 import { classifyThreadEvent, createOwnReadEchoFold } from "../../platform/ownReadEcho.js";
 import { createThreadLoadOrder } from "../../platform/threadLoadOrder.js";
@@ -665,7 +667,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const [callSession, setCallSession] = useState(null);
   const [lkSession, setLkSession] = useState({ wsUrl: "", token: "", roomName: "" });
   const [vcOverlayOpen, setVcOverlayOpen] = useState(false);
-  const [uploadPercent, setUploadPercent] = useState(0);
+  const [, setUploadPercent] = useState(0);
   const [attachmentsNotice, setAttachmentsNotice] = useState("");
   const [mainUnreadMarkerMessageId, setMainUnreadMarkerMessageId] = useState(null);
   const lookIntoAttachmentAccess = useAttachmentAccess({
@@ -2768,7 +2770,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       ? "Slow down. GIF search is temporarily limited."
       : (gifAvailability.status === "unknown" ? (gifAvailability.message || "") : "");
   const lookIntoFileRefusal = activeMode === 'lookInto' && unusableFileCode(savedDraft.fileRefusal) ? savedDraft.fileRefusal : '';
-  const canSendNow = composerCanReply && !activeSending && !lookIntoFileRefusal && (
+  const canSendNow = composerCanReply && !activeSending && !lookIntoFileRefusal && !(activeMode === 'lookInto' && savedDraft.sendGuard?.unknown) && (
     composerText.trim().length > 0 ||
     composerFiles.length > 0 ||
     !!selectedGif
@@ -3930,7 +3932,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   }, [savedSubmissionsKey, selectedThreadId]);
 
   const sendLookIntoMessage = useCallback(async () => {
-    if (lookIntoFileRefusal) return;
+    if (lookIntoFileRefusal || savedDraft.sendGuard?.unknown) return;
     const target = lookIntoThread;
     if (!target?.verseKey || !target?.threadId) return;
     if (target.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION) return;
@@ -3948,7 +3950,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const current = () => owned() && draftScopeRef.current === startedScope && sameLookIntoThread(lookIntoThreadRef.current, target);
     const submitted = () => {
       if (!current()) return false;
-      setSavedDraft(old => old.text.trim() === body ? { text: '', reply: null, files: [], selection: 0, gifHint: false } : old);
+      setSavedDraft(old => old.text.trim() === body ? { text: '', reply: null, files: [], selection: 0, gifHint: false } : clearLookIntoSendGuard(old));
       setComposerFiles(old => old === pendingFiles ? [] : old);
       setSelectedGif(old => old === selectedGif ? null : old);
       return true;
@@ -4033,10 +4035,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
 
     try {
       if (isNativeLookIntoTarget(target)) {
-        const hubMedia = target.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL && (pendingFiles.length > 0 || gif);
+        const hubMedia = target.surfaceKind === LOOK_INTO_MEDIUM.CHANNEL;
         const result = hubMedia ? await composingHubAttachments.send(user.id, draftScope,
           { verseId: Number(target.verseId), roomId: Number(target.roomId), channelId: Number(target.channelId) },
-          { text: body, files: pendingFiles.length ? pendingFiles.map(draft => draft.file) : [providerGifAttachment(gif)], replyToMessageId: activeReply?.messageId || null })
+          { text: body, files: pendingFiles.length ? pendingFiles.map(draft => draft.file) : gif ? [providerGifAttachment(gif)] : [], replyToMessageId: activeReply?.messageId || null })
           : await sendNativeLookIntoReply(axios, target, {
           text: body,
           files: pendingFiles,
@@ -4057,7 +4059,17 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           setUploadPercent(0);
           return;
         }
-        if (hubMedia) await composingHubAttachments.consumed(user.id, draftScope);
+        if (hubMedia) {
+          await composingHubAttachments.consumed(user.id, draftScope);
+          if (!current()) return;
+          // Verified identity replaces the local row; media reads still use the
+          // authorized attachment path, never a retained upload URL.
+          setLookIntoMessages(prev => prev.map(row => String(row.id) === optimisticId ? {
+            ...row, id: result.messageId, messageId: result.messageId, sendAccepted: true,
+            createdAt: result.createdAt,
+            attachments: (result.attachments || []).map(file => ({ attachmentId: file.id, name: file.name, type: file.mimeType })),
+          } : row));
+        }
         if (!submitted()) return;
         pendingFiles.forEach(revokeComposerDraft);
         await loadLookIntoThread(target, { silent: true, markReadOnLoad: true });
@@ -4079,13 +4091,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       }
       pendingFiles.forEach((draft) => form.append("attachments", draft.file, draft.name));
 
-      const res = await axios.post("/rora/main/messages/look-into/send", form, {
+      const res = await guardLookIntoSend({ draft: savedDraft, text: body, hasMedia: pendingFiles.length > 0 || Boolean(gif),
+        persist: draftRecovery.persist, current,
+        post: () => axios.post("/rora/main/messages/look-into/send", form, {
         onUploadProgress: (event) => {
           if (!current() || !event?.total) return;
           const percent = Math.max(1, Math.min(100, Math.round((event.loaded / event.total) * 100)));
           setUploadPercent(percent);
         },
-      });
+      }) });
       if (!current()) return;
       const held = lookIntoHeldReceipt(res, target, { text: body, hasAttachments: pendingFiles.length > 0 || Boolean(gif), replyToMessageId });
       if (held) {
@@ -4095,8 +4109,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         setUploadPercent(0);
         return;
       }
-      if (!submitted()) return;
       const payload = toLookIntoMessage(res.data?.message || {});
+      if (!payload?.id) throw Error("Delivery receipt is missing.");
+      if (!submitted()) return;
       if (payload?.id) {
         setLookIntoMessages((prev) => prev.map((row) => (
           String(row.id) === optimisticId
@@ -4122,14 +4137,15 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         pendingFiles.forEach(revokeComposerDraft);
         setComposerFiles(old => old === pendingFiles ? [] : old);
         setSelectedGif(old => old === selectedGif ? null : old);
-        setSavedDraft(old => ({ ...old, files: [], gifHint: false, fileRefusal }));
+        setSavedDraft(old => clearLookIntoSendGuard({ ...old, files: [], gifHint: false, fileRefusal }));
         setAttachmentsNotice('');
       } else if (screening) {
+        setSavedDraft(old => isNativeLookIntoTarget(target) ? clearLookIntoSendGuard(old) : ({ ...old, sendGuard: lookIntoSendFailure(error, body, pendingFiles.length > 0 || Boolean(gif)) }));
         showTextScreeningNotice(screening);
-      } else if (errorCode === "invalid_gif") {
-        toast.error("That GIF couldn’t be sent. Try another.");
+      } else if (!isNativeLookIntoTarget(target)) {
+        setSavedDraft(old => ({ ...old, sendGuard: lookIntoSendFailure(error, body, pendingFiles.length > 0 || Boolean(gif)) }));
       } else {
-        toast.error(uploadRequestFailureReason(error) || (error?.response ? error.response.data?.error || "Could not send this reply." : "The outcome is unknown. Check the conversation before trying again."));
+        setAttachmentsNotice('This message could not be confirmed. Your draft is kept.');
       }
       setLookIntoMessages((prev) => prev.filter((row) => String(row.id) !== optimisticId));
       setUploadPercent(0);
@@ -4137,7 +4153,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (nativeSendLock.current === sendFlight) nativeSendLock.current = false;
       if (current()) setLookIntoSending(false);
     }
-  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id, nativeSubmissions, rememberNativeFiles, settleNativeSubmission, heldLookInto, lookIntoFileRefusal]);
+  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id, nativeSubmissions, rememberNativeFiles, settleNativeSubmission, heldLookInto, lookIntoFileRefusal, savedDraft, draftRecovery]);
 
   const recoverNativeSubmission = async (entry, retry = false) => {
     if (nativeFlights.current.has(entry.scope)) return;
@@ -5656,15 +5672,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                         {message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
                                       </p>
                                     ) : message.editedAt ? <span className="main-chat-row-edited is-inline">(edited)</span> : null}
-                                    {message.failed && !mediaView.removed ? <CommentDelivery
+                                    {message.failed && !mediaView.removed ? <MessageDelivery
                                       message={message.failLabel || 'Not sent'}
-                                      retry={message.failRetry === false ? undefined : () => void retryFailedMainMessage(message)}
+                                      unknown={message.failUnknown === true}
+                                      check={message.failRetry === false ? undefined : () => retryFailedMainMessage(message)}
+                                      retry={message.failRetry === false ? undefined : () => retryFailedMainMessage(message)}
                                       report={() => reportCommentFailure(failedSendsRef.current.get(String(message.id))?.actions?.get(), 'messages.thread')}
                                     /> : null}
                                     {mediaView.failed && <div className="main-chat-row-status" role="status">
-                                      <span>Couldn't be sent</span>
-                                      {!recoveryStore.get(user?.id, scanRetryKey(selectedThreadId, message.id)) && <button type="button"
-                                        disabled={isMutating} onClick={() => void retryScannedMainMessage(message)}>Retry</button>}
+                                      {!recoveryStore.get(user?.id, scanRetryKey(selectedThreadId, message.id)) ? <button type="button"
+                                        disabled={isMutating} onClick={() => void retryScannedMainMessage(message)}>Not sent · Tap to try again</button> : <span>Not sent</span>}
                                       <button type="button" disabled={isMutating} onClick={() => void removeScannedMainMessage(message)}>Remove</button>
                                     </div>}
                                   </>
@@ -5783,10 +5800,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                                   </div>
                                 ) : null}
                                 {mediaView.removed ? <MediaRemoval guidelines={mediaView.guidelines} /> : mediaView.failed ? <div role="status" className="rora-comment-delivery">
-                                  <small>Couldn't be sent</small>
+                                  <small>Not sent</small>
                                   {message.text && message.text !== '[attachment]' ? <p className="main-chat-text">{linkifyMessage(message.text)}</p> : null}
                                   <div>
-                                    <button type="button" style={{ minHeight: 48, minWidth: 48 }} disabled={isMutating} onClick={() => void recoverFailedLookInto(message)}>{recoveryStore.get(user?.id, nativeRetryKey(lookIntoThread, String(messageId))) ? 'Finish removal' : 'Retry'}</button>
+                                    <button type="button" style={{ minHeight: 48, minWidth: 48 }} disabled={isMutating} onClick={() => void recoverFailedLookInto(message)}>{recoveryStore.get(user?.id, nativeRetryKey(lookIntoThread, String(messageId))) ? 'Finish removal' : 'Not sent · Tap to try again'}</button>
                                     <button type="button" style={{ minHeight: 48, minWidth: 48 }} disabled={isMutating} onClick={() => void recoverFailedLookInto(message, true)}>Remove</button>
                                   </div>
                                 </div> : isEditing ? (
@@ -5853,6 +5870,18 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     && <HubComposerRecovery account={user?.id} scope={draftScope} target={composingHubTarget}
                     sending={lookIntoSending} restoreDraft={restoreHubDraft}
                     refresh={() => loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false })} />}
+                  {activeMode === 'lookInto' && !lookIntoReturnPending && !loadingLookIntoThread && !lookIntoThreadError && <LookIntoSendRecovery
+                    guard={savedDraft.sendGuard} sending={lookIntoSending}
+                    check={() => loadLookIntoThread(lookIntoThread, { silent: true, markReadOnLoad: false })}
+                    retry={!lookIntoFileRefusal && composerCanReply && !savedDraft.sendGuard?.hasMedia && composerText.trim() === savedDraft.sendGuard?.text ? () => sendLookIntoMessage() : undefined}
+                    discard={async () => {
+                      const owned = recoveryOwner(user?.id), scope = draftScope;
+                      const restored = restoreLookIntoGuardDraft(savedDraft);
+                      if (restored && await draftRecovery.persist(restored) && owned() && draftScopeRef.current === scope) {
+                        setComposerFiles(old => { old.forEach(revokeComposerDraft); return []; }); setSelectedGif(null); return true;
+                      }
+                      return false;
+                    }} />}
                   <div ref={bottomRef} />
                 </div>
                 {/* Over the bottom of the list, centred on the whole conversation:
@@ -5891,7 +5920,6 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   onRemoveComposerFile={removeComposerFile}
                   onReorderComposerFiles={reorderComposerFiles}
                   composerFiles={composerFiles}
-                  uploadPercent={uploadPercent}
                   gifEnabled={gifEnabled}
                   selectedGif={selectedGif}
                   onRemoveSelectedGif={removeSelectedGif}

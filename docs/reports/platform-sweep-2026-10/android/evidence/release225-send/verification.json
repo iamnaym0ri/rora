@@ -1,0 +1,64 @@
+{
+  "execution": "android-mw1bv02h-boe15",
+  "task": "android-fix-continue",
+  "base": "fa8c6235335dc5691c2959b9a1ce4bc441d175d0",
+  "recordedAt": "2026-11-04T00:01:37.848319+00:00",
+  "requirements": [
+    "W-21"
+  ],
+  "proof": "source and isolated fixtures only",
+  "tests": {
+    "pass": 213,
+    "fail": 0,
+    "skip": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 3,
+    "notes": [
+      "Two inherited Fast Refresh export warnings",
+      "One dev fixture Fast Refresh warning"
+    ]
+  },
+  "browser": {
+    "states": 19,
+    "pageErrors": 0,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "physicalProof": false,
+    "fullMainRootMounted": false
+  },
+  "ordinaryBuild": {
+    "exitCode": 0,
+    "cpIsolation": 17,
+    "operationsPassed": 18,
+    "freezePassed": 9813,
+    "viteModules": 3002,
+    "entry": "index-CQh-wGzW.js",
+    "privatePlaneAssets": 94,
+    "forbiddenFindings": 0,
+    "fixtureMarkerHits": 0,
+    "diagnostic": "Existing public document renderer emits dependency-scan cancellation errors when its temporary middleware server closes; build and postbuild complete."
+  },
+  "legal": {
+    "bindingsMatched": 357,
+    "activationAllowed": false,
+    "boundSourceDelta": false,
+    "intermediateFoldRequested": false
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "vercelDeploymentGuards": false,
+  "phoneAccess": false,
+  "installs": 0,
+  "socialMutations": 0,
+  "newServerMerge": false,
+  "exactHeadCIClaim": false,
+  "providerGifGateEnabled": false,
+  "priorUntrackedPathsPreserved": 12,
+  "skills": [
+    "playwright"
+  ],
+  "logArchival": "Terminal logs retain all content; trailing whitespace and line endings normalized for git. Original logs remain in output/playwright/."
+}

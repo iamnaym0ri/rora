@@ -64,9 +64,9 @@ export default function useChannelFailureRecovery({ enabled, account, verseId, r
     const id = String(message.id), actionable = enabled && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
     const row = actionable ? recoveryStore.get(account, channelRetryKey(target, id)) : null;
     return <div className="verse-dm-failure" data-channel-failed={id}>
-      {message.safeText && <p>{message.safeText}</p>}<p role="status">Couldn't be sent</p>
+      {message.safeText && <p>{message.safeText}</p>}<p role="status">Not sent</p>
       {actionable && <div>{<>
-        {hubTerminalState(row) ? button(id, 'Dismiss saved message', 'dismiss') : button(id, row?.receipt ? 'Finish removal' : row ? 'Check delivery' : 'Retry', row ? 'check' : 'retry')}
+        {hubTerminalState(row) ? button(id, 'Dismiss saved message', 'dismiss') : button(id, row?.receipt ? 'Finish removal' : row ? 'Check delivery' : 'Not sent · Tap to try again', row ? 'check' : 'retry')}
         {!row && button(id, 'Remove', 'remove')}</>}</div>}
     </div>;
   };

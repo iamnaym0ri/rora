@@ -37077,7 +37077,10 @@ small.main-thread-restricted {
 .main-chat-row.is-pending .main-chat-media,
 .main-chat-row.is-failed .main-chat-text,
 .main-chat-row.is-failed .main-chat-media,
-.main-native-message.is-pending .main-chat-text {
+.main-chat-row.is-pending .shared-post-card,
+.main-chat-compose-files.is-pending,
+.main-native-message.is-pending .main-chat-text,
+.main-native-message.is-pending .main-chat-media {
   opacity: .45;
   transition: opacity .2s ease;
 }

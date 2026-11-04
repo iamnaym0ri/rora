@@ -259,7 +259,7 @@ function PostCardContent({ sharedContent, messageBody, createdAt, pending, onOpe
         </span> : null}
       </div> : null}
 
-      <time className="shared-post-card-time">{pending ? "Sending..." : formatShortDate(createdAt)}</time>
+      <time className="shared-post-card-time">{pending ? '' : formatShortDate(createdAt)}</time>
     </div>
   );
 }

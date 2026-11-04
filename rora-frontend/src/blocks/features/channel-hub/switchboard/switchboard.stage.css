@@ -402,23 +402,25 @@
 .sbw-attach-chip-error { font-size: 10.5px; color: var(--sbw-danger); }
 .sbw-attach-chip-retry, .sbw-attach-chip-remove {
   flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
-  width: 26px; height: 26px; min-width: 26px; border-radius: var(--sbw-r-sm);
+  width: 48px; height: 48px; min-width: 48px; border-radius: var(--sbw-r-sm);
   border: 1px solid var(--sbw-line); background: transparent; color: var(--sbw-text-dim); cursor: pointer;
 }
 .sbw-attach-chip-retry:hover, .sbw-attach-chip-remove:hover { color: var(--sbw-text); border-color: var(--sbw-line-strong); }
 .sbw-attach-chip-retry svg, .sbw-attach-chip-remove svg { flex-shrink: 0; }
 
-/* Single pending / reconciling overlay — visually related to the stream, */
-/* never inserted into the canonical ChatBlock history.                    */
-.sbw-stage-pending {
-  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-  margin: 0 16px 6px; padding: 6px 12px;
-  border: 1px dashed var(--sbw-line-strong); border-radius: var(--sbw-r-sm);
-  background: var(--sbw-elevated); font-size: 12px; color: var(--sbw-text-dim);
-}
-.sbw-stage-pending-body { color: var(--sbw-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 60%; }
-.sbw-stage-pending-status { font-family: var(--sbw-font-mono); font-size: 10px; color: var(--sbw-text-mute); }
-.sbw-stage-pending-warning { border-color: rgba(224, 97, 110, 0.4); }
+/* The local outgoing row uses the conversation's own typography and spacing. */
+.sbw-outgoing { border: 0; background: transparent; }
+.sbw-outgoing .sbw-msg-body { min-width: 0; width: 100%; }
+.sbw-outgoing.is-pending .sbw-msg-text,
+.sbw-outgoing.is-pending .sbw-outgoing-media,
+.sbw-attach-chip.is-pending .sbw-attach-chip-main,
+.sbw-attach-chip.is-pending .sbw-attach-chip-thumb { opacity: .45; }
+.sbw-outgoing-media { display: grid; gap: 6px; max-width: 360px; }
+.sbw-outgoing-media img { display: block; max-width: 100%; max-height: 300px; object-fit: contain; }
+.sbw-outgoing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.sbw-outgoing-actions > small { flex-basis: 100%; }
+.sbw-outgoing-actions button { min-height: 48px; min-width: 48px; border: 0; background: transparent; color: inherit; padding: 4px 0; }
+.sbw-outgoing .verse-dm-failure { background: transparent; border: 0; margin: 0; padding: 0; }
 
 /* Canonical committed attachment on a message (authorized Open only). */
 .sbw-msg-attach {

@@ -25,6 +25,23 @@ function harness() {
   return { store, boundary, transport, calls, flush: value => durable = value, lost: value => lost = value,
     factory: () => createComposingHubAttachments({ store, boundary, transport, uuid: () => id(1) }) };
 }
+
+test('Look Into text-only Hub uses the durable action without inventing an attachment', async () => {
+  const h = harness();
+  await h.factory().send(999, 'text', target, { files: [], text: 'saved text' });
+  assert.equal(h.calls.length, 1);
+  assert.deepEqual(h.calls[0].send.attachments, []);
+  assert.equal(h.store.get(999, 'draft-hub-media:text').action.body, 'saved text');
+});
+
+test('Look Into text-only Hub lost ACK survives restart and never sends again on unknown', async () => {
+  const h = harness(); h.lost(true);
+  h.transport.readReceipt = async () => ({ state: 'unknown', exactReplayAllowed: false });
+  const send = () => h.factory().send(999, 'text', target, { files: [], text: 'saved text' });
+  await assert.rejects(send()); await assert.rejects(send(), /not confirmed/);
+  assert.equal(h.calls.filter(item => item.send).length, 1);
+  assert.equal(h.store.get(999, 'draft-hub-media:text').action.body, 'saved text');
+});
 test('Look Into Hub stages at pick; Send edits text without uploading again', async () => {
   const h = harness(), composing = h.factory(), files = [file()];
   await composing.select(999, 'fixture', target, files); assert.equal(h.calls.length, 1);

@@ -580,7 +580,7 @@ export default function CommunityMapLayoutRoot({
                   accessState={attachmentAccess?.accessState || {}}
                   previewState={attachmentAccess?.previewState || {}}
                   messageActions={messageActions}
-                  emptyLabel={
+                  emptyLabel={composerState?.composer?.pending || composerState?.composer?.failure ? '' :
                     stage.messageState === "loading"
                       ? "Loading conversation…"
                       : stage.messageState === "error"
@@ -593,10 +593,10 @@ export default function CommunityMapLayoutRoot({
                   No history, members or material were read. The channel keeps its place on the map.
                 </TypedEmpty>
               )}
+              <SwitchboardSendPending {...(composerState || {})} />
             </div>
           </div>
 
-          <SwitchboardSendPending pending={composerState?.composer?.pending} />
 
           <div className="chxm-composer">
             <div className="chxm-measure">

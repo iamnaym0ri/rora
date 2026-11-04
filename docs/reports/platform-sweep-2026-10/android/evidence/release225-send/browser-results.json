@@ -1,0 +1,305 @@
+{
+  "results": [
+    {
+      "surface": "hub",
+      "state": "pending",
+      "text": "Fixture\nChannel\nYou\n\nA rectangle and a file\n\nnotes.pdf",
+      "textOpacity": [
+        "0.45"
+      ],
+      "mediaOpacity": [
+        "0.45"
+      ],
+      "progress": 0,
+      "actions": [],
+      "inside": true
+    },
+    {
+      "surface": "hub",
+      "state": "confirmed",
+      "text": "Fixture\nChannel\nYou\n\nA rectangle and a file\n\nnotes.pdf",
+      "textOpacity": [
+        "1"
+      ],
+      "mediaOpacity": [
+        "1"
+      ],
+      "progress": 0,
+      "actions": [],
+      "inside": true
+    },
+    {
+      "surface": "hub",
+      "state": "failed",
+      "text": "Fixture\nChannel\nYou\n\nA rectangle and a file\n\nNot sent \u00b7 Tap to try again\nThe connection was unavailable.\nYour text is kept. To send a revised message, select its attachments again.",
+      "textOpacity": [
+        "1"
+      ],
+      "mediaOpacity": [],
+      "progress": 0,
+      "actions": [
+        {
+          "text": "Not sent \u00b7 Tap to try again",
+          "height": 48,
+          "width": 145.96875
+        }
+      ],
+      "inside": true
+    },
+    {
+      "surface": "hub",
+      "state": "unknown",
+      "text": "Fixture\nChannel\nYou\n\nA rectangle and a file\n\nDelivery not confirmed \u00b7 Check delivery\nThe earlier message may still appear.\n\nDelivery was not confirmed. The earlier message may still appear. Discarding returns the text to your draft; pick attachments again before sending as a new message.\n\nDiscard to draft\nYour text is kept. To send a revised message, select its attachments again.",
+      "textOpacity": [
+        "1"
+      ],
+      "mediaOpacity": [],
+      "progress": 0,
+      "actions": [
+        {
+          "text": "Delivery not confirmed \u00b7 Check delivery",
+          "height": 48,
+          "width": 220.234375
+        }
+      ],
+      "inside": true
+    },
+    {
+      "surface": "main",
+      "state": "pending",
+      "text": "A rectangle and a file\n\nnotes.pdf\nnotes.pdf",
+      "textOpacity": [
+        "0.45"
+      ],
+      "mediaOpacity": [
+        "0.45"
+      ],
+      "progress": 0,
+      "actions": [],
+      "inside": false
+    },
+    {
+      "surface": "main",
+      "state": "confirmed",
+      "text": "A rectangle and a file\n\nnotes.pdf",
+      "textOpacity": [
+        "1"
+      ],
+      "mediaOpacity": [
+        "1"
+      ],
+      "progress": 0,
+      "actions": [],
+      "inside": false
+    },
+    {
+      "surface": "main",
+      "state": "failed",
+      "text": "A rectangle and a file\n\nnotes.pdf\nNot sent \u00b7 Tap to try again",
+      "textOpacity": [
+        "1"
+      ],
+      "mediaOpacity": [
+        "1"
+      ],
+      "progress": 0,
+      "actions": [
+        {
+          "text": "Not sent \u00b7 Tap to try again",
+          "height": 48,
+          "width": 150.46875
+        }
+      ],
+      "inside": false
+    },
+    {
+      "surface": "main",
+      "state": "unknown",
+      "text": "A rectangle and a file\n\nnotes.pdf\nDelivery not confirmed \u00b7 Check delivery",
+      "textOpacity": [
+        "1"
+      ],
+      "mediaOpacity": [
+        "1"
+      ],
+      "progress": 0,
+      "actions": [
+        {
+          "text": "Delivery not confirmed \u00b7 Check delivery",
+          "height": 48,
+          "width": 228.515625
+        }
+      ],
+      "inside": false
+    },
+    {
+      "surface": "look",
+      "state": "pending",
+      "text": "CHANNEL HUB\n# Fixture\nYesterday\nY\nYou\n6:00 PM\nnotes.pdf\n\nA rectangle and a file\n\nnotes.pdf",
+      "textOpacity": [
+        "0.45"
+      ],
+      "mediaOpacity": [
+        "0.45"
+      ],
+      "progress": 0,
+      "actions": [],
+      "inside": false
+    },
+    {
+      "surface": "look",
+      "state": "confirmed",
+      "text": "CHANNEL HUB\n# Fixture\nYesterday\nY\nYou\n6:00 PM\nLoad image\nnotes.pdf\n\nA rectangle and a file",
+      "textOpacity": [
+        "1"
+      ],
+      "mediaOpacity": [
+        "1"
+      ],
+      "progress": 0,
+      "actions": [],
+      "inside": false
+    },
+    {
+      "surface": "native",
+      "state": "pending",
+      "text": "You\nnotes.pdf\n\nA rectangle and a file\n\nnotes.pdf",
+      "textOpacity": [
+        "0.45"
+      ],
+      "mediaOpacity": [
+        "0.45"
+      ],
+      "progress": 0,
+      "actions": [],
+      "inside": false
+    },
+    {
+      "surface": "native",
+      "state": "confirmed",
+      "text": "You\nnotes.pdf\n\nA rectangle and a file",
+      "textOpacity": [
+        "1"
+      ],
+      "mediaOpacity": [
+        "1"
+      ],
+      "progress": 0,
+      "actions": [],
+      "inside": false
+    },
+    {
+      "surface": "native",
+      "state": "failed",
+      "text": "You\nnotes.pdf\n\nA rectangle and a file\n\nNot sent \u00b7 Tap to try again\nReport bug",
+      "textOpacity": [
+        "1"
+      ],
+      "mediaOpacity": [
+        "1"
+      ],
+      "progress": 0,
+      "actions": [
+        {
+          "text": "Not sent \u00b7 Tap to try again",
+          "height": 48,
+          "width": 150.46875
+        },
+        {
+          "text": "Report bug",
+          "height": 48,
+          "width": 62.375
+        }
+      ],
+      "inside": false
+    },
+    {
+      "surface": "native",
+      "state": "unknown",
+      "text": "You\nnotes.pdf\n\nA rectangle and a file\n\nDelivery not confirmed \u00b7 Check delivery\nReport bug",
+      "textOpacity": [
+        "0.519868"
+      ],
+      "mediaOpacity": [
+        "0.519868"
+      ],
+      "progress": 0,
+      "actions": [
+        {
+          "text": "Delivery not confirmed \u00b7 Check delivery",
+          "height": 48,
+          "width": 228.515625
+        },
+        {
+          "text": "Report bug",
+          "height": 48,
+          "width": 62.375
+        }
+      ],
+      "inside": false
+    },
+    {
+      "surface": "native",
+      "state": "removed",
+      "media": 0,
+      "text": "You\nThis message was removed."
+    },
+    {
+      "surface": "legacy",
+      "state": "pending",
+      "text": "notes.pdf",
+      "textOpacity": [],
+      "mediaOpacity": [],
+      "progress": 0,
+      "actions": [],
+      "inside": false
+    },
+    {
+      "surface": "legacy",
+      "state": "confirmed",
+      "text": "",
+      "textOpacity": [],
+      "mediaOpacity": [],
+      "progress": 0,
+      "actions": [],
+      "inside": false
+    },
+    {
+      "surface": "legacy",
+      "state": "failed",
+      "text": "Kept text\n\nNot sent \u00b7 Tap to try again",
+      "textOpacity": [
+        "0.45"
+      ],
+      "mediaOpacity": [],
+      "progress": 0,
+      "actions": [
+        {
+          "text": "Not sent \u00b7 Tap to try again",
+          "height": 48,
+          "width": 150.46875
+        }
+      ],
+      "inside": false
+    },
+    {
+      "surface": "legacy",
+      "state": "unknown",
+      "text": "Kept text\n\nDelivery not confirmed \u00b7 Check delivery\n\nDelivery was not confirmed. The earlier message may still appear. Discarding returns the text to your draft; pick attachments again before sending as a new message.\n\nDiscard to draft",
+      "textOpacity": [
+        "0.45"
+      ],
+      "mediaOpacity": [],
+      "progress": 0,
+      "actions": [
+        {
+          "text": "Delivery not confirmed \u00b7 Check delivery",
+          "height": 48,
+          "width": 228.515625
+        }
+      ],
+      "inside": false
+    }
+  ],
+  "errors": []
+}

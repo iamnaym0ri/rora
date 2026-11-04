@@ -696,3 +696,8 @@ Base61dc04c4; W02/W11 source and isolated browser fixes, PS-3.17 remains in_prog
 ## 2.2.5 provider GIF staging checkpoint
 
 Base f1d7441dc; W10 native Hub/Look Into provider staging built as fixtures, source gate OFF pending reviewed server incorporation. W17 coordinator analytics catch fixed. Node14new+136Hub+55DM pass, lint0errors, guardedbuildPASS,357bindingsexact. PS3.26/PS3.17 remain in_progress. No phone/social/production actions. Details: release225-gif.md and evidence/release225-gif/.
+
+
+## Release2.2.5 W21 checkpoint (3 Nov 2026)
+
+W21 source implemented, isolated fixture verified; review and physical parity pending. Base fa8c6235335dc5691c2959b9a1ce4bc441d175d0. Binary send presentation and retained failure recovery; legacy Look Into uncertainty is persisted before dispatch, never auto-resends.213/213 tests,lint0errors/3documented warnings,19 browser states,ordinary build exit0 with inherited renderer shutdown diagnostic retained. PS3.26/PS3.17 remainin_progress. No phone or social action. Details: release225-send.md and evidence/release225-send/. W23 next; W18 last.

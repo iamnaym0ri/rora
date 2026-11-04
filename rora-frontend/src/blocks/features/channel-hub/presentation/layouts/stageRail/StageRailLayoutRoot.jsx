@@ -669,7 +669,7 @@ export default function StageRailLayoutRoot({
                           accessState={attachmentAccess?.accessState || {}}
                           previewState={attachmentAccess?.previewState || {}}
                           messageActions={messageActions}
-                          emptyLabel={
+                          emptyLabel={composerState?.composer?.pending || composerState?.composer?.failure ? '' :
                             stage.messageState === "loading"
                               ? "Loading conversation…"
                               : stage.messageState === "error"
@@ -682,10 +682,10 @@ export default function StageRailLayoutRoot({
                           No history, members or material were read for this channel.
                         </TypedEmpty>
                       )}
+                      <SwitchboardSendPending {...(composerState || {})} />
                     </div>
                   </div>
 
-                  <SwitchboardSendPending pending={composerState?.composer?.pending} />
 
                   <div className="chxr-composer">
                     <div className="chxr-measure">

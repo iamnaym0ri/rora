@@ -2,7 +2,8 @@ import { useEffect } from "react";
 import { FileText, Hash, Image as ImageIcon, MessageCircle } from "lucide-react";
 import LookIntoWorkPreview from './LookIntoWorkPreview.jsx';
 import { dateKeyFromIso, formatDateHeading, formatMessageTime } from "../lib/cursorUtils.js";
-import { isImageMime, isImageUrl, isVideoMime, isVideoUrl, messageMedia } from "../lib/messageNormalize.js";
+import { isImageMime, isImageUrl, isVideoMime, isVideoUrl } from "../lib/messageNormalize.js";
+import { lookIntoDisplayMedia } from '../lib/pendingMessageMedia.js';
 import { useAttachmentAccess } from "../../../blocks/features/channel-hub/runtime/send/useAttachmentAccess.js";
 import MessageRow from "../../../components/threadActions/MessageRow.jsx";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
@@ -86,7 +87,7 @@ function ProtectedNativeImage({ messageId, item, attachmentAccess, onOpenImage, 
 }
 
 function NativeMedia({ message, onOpenImage, attachmentAccess, loadingOnError }) {
-  const media = messageMedia(message, "lookInto");
+  const media = lookIntoDisplayMedia(message);
   if (!media.length) return null;
   return (
     <div className={`main-chat-media${media.length > 1 ? " is-grouped-media" : ""}`} data-media-count={media.length}>
@@ -148,7 +149,8 @@ function NativeMedia({ message, onOpenImage, attachmentAccess, loadingOnError })
             </button>
           );
         }
-        return null;
+        // A selected local file has no canonical attachment ID yet.
+        return message.pending ? <span key={key} className="main-chat-attachment-link is-file"><FileText size={14} /><span>{item?.name || 'Attachment'}</span></span> : null;
       })}
     </div>
   );
@@ -206,7 +208,7 @@ export default function LookIntoNativeConversation({
           // senderPfp is the native Verse persona projection. A missing or
           // withheld picture must never fall back to the viewer's Main profile.
           const avatar = message.senderPfp;
-          const media = unavailable ? [] : messageMedia(message, "lookInto");
+          const media = unavailable ? [] : lookIntoDisplayMedia(message);
           const hideBody = String(message.text || "").trim() === "[attachment]" && media.length > 0;
           const canManage = !unavailable && mine && (!discussion || message.canManage === true);
           const canEdit = canManage && !message.pending && media.length === 0 && String(message.text || "").trim();
@@ -224,13 +226,13 @@ export default function LookIntoNativeConversation({
               <MessageRow
                 as="article"
                 rowAttrs={{ "data-message-id": message.pending ? undefined : id }}
-                className={`main-native-message${mine ? " is-self" : ""}${discussion && Number(message.depth || 0) > 0 ? " is-discussion-reply" : ""}${message.pending ? " is-pending" : ""}`}
+                className={`main-native-message${mine ? " is-self" : ""}${discussion && Number(message.depth || 0) > 0 ? " is-discussion-reply" : ""}${message.pending && !message.sendAccepted ? " is-pending" : ""}`}
                 selectable={isPhone}
                 replySwipe={isPhone ? "left" : "right"}
                 triggerIcon={isPhone ? "vertical" : undefined}
                 selected={String(selectedActionMessageId || "") === String(id)}
                 onSelectedChange={(next) => onSelectedActionMessageChange?.(next ? String(id) : null)}
-                canReply={!unavailable && target?.capabilities?.canReply !== false}
+                canReply={!unavailable && !message.pending && target?.capabilities?.canReply !== false}
                 canEdit={Boolean(canEdit && !isEditing)}
                 canDelete={canManage && !message.pending}
                 messageText={hideBody || unavailable ? "" : message.text}
@@ -262,7 +264,7 @@ export default function LookIntoNativeConversation({
                   </div>
                   {discussion && Number(message.depth || 0) > 0 ? <span className="main-native-reply-label">Reply</span> : null}
                   {mediaView.failed ? (failureControls?.({ id, safeText: String(message.text || '').trim() === '[attachment]' ? '' : message.text })
-                    || <p role="status">Couldn't be sent</p>) : mediaView.removed ? <MediaRemoval guidelines={mediaView.guidelines} /> : isEditing ? (
+                    || <p role="status">Not sent</p>) : mediaView.removed ? <MediaRemoval guidelines={mediaView.guidelines} /> : isEditing ? (
                     <form className="main-chat-inline-edit" onSubmit={(event) => { event.preventDefault(); onSaveEdit?.(message); }}>
                       <textarea aria-label="Edit message" value={editDraft || ""} onChange={(event) => onEditDraftChange?.(event.target.value)} rows={2} maxLength={discussion ? 2000 : 5000} autoFocus />
                       <div className="main-chat-inline-edit-actions"><button type="submit" className="main-chat-inline-edit-save" disabled={isMutating || !String(editDraft || "").trim()}>{isMutating ? "Saving..." : "Save edit"}</button><button type="button" className="main-chat-inline-edit-cancel" onClick={onCancelEdit}>Cancel</button></div>

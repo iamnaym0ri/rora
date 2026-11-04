@@ -1,0 +1,11 @@
+.rora-message-delivery {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px;
+  color: #e498a0; font-size: .8rem;
+}
+.rora-message-delivery > small { flex-basis: 100%; }
+.rora-message-delivery > button {
+  min-height: 48px; min-width: 48px; padding: 4px 0; border: 0;
+  background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.rora-message-delivery > button:disabled { opacity: .55; cursor: default; }
+.main-chat-row .verse-dm-failure { background: transparent; border: 0; padding: 0; }

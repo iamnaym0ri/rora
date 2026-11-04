@@ -1,5 +1,5 @@
 import NativeFileInput from "../../../platform/NativeFileInput.jsx";
-import { ImagePlay, Loader2, Paperclip, ArrowUp, X as XIcon } from "lucide-react";
+import { ImagePlay, Paperclip, ArrowUp, X as XIcon } from "lucide-react";
 import AttachmentPicker from "./AttachmentPicker.jsx";
 import { attachmentAccept as acceptFor } from "../lib/attachmentTypes.js";
 import { unusableFileMessage } from '../../../platform/mediaRefusal.js';
@@ -29,7 +29,6 @@ export default function MessageComposer({
   onRemoveComposerFile,
   onReorderComposerFiles,
   composerFiles,
-  uploadPercent,
   gifEnabled,
   selectedGif,
   onRemoveSelectedGif,
@@ -86,7 +85,7 @@ export default function MessageComposer({
         files={composerFiles}
         onRemove={onRemoveComposerFile}
         onReorder={onReorderComposerFiles}
-        uploadPercent={uploadPercent}
+        sending={activeSending}
       />
 
       <div className="main-chat-compose-row">
@@ -142,7 +141,7 @@ export default function MessageComposer({
           disabled={!canSendNow}
           aria-label="Send message"
         >
-          {activeSending ? <Loader2 size={15} className="spin" /> : <ArrowUp size={15} />}
+          <ArrowUp size={15} />
         </button>
       </div>
 
