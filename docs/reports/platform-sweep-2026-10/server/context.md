@@ -1,33 +1,38 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — W18 scheduled draft request
+## 1. RESUME HERE — assembly explicitly held
 
-Task `server-review-client`, execution `server-mw1wlyij-lerff`. Documentation
-base and last delivered server-source #1992:
-`8044e7af4f58e2b58dd885aa93c780051d4f28c8`. The iMac passed this final eight-binding
-and two-freeze-hash delta in #1995. Android incorporated it into client-source
-#1996:`3863279de129cc8d2064596fd94fad43c4373f7f`.
+Task `server-assemble`, execution `server-mw1w3h5b-k061h`.
+Documentation base `8bcf25eb4891bfd61746face4a7f365a41a88c59`; clean local and
+remote state verified at start. Last handoff #1999 on client commit
+`3863279de129cc8d2064596fd94fad43c4373f7f` was delivered: W18 draft 1 scheduling
+only, not a defect or new review. Android started that task in #2000.
 
-The coordinator already reviewed that client source: PASS, all ten required
-hosted jobs green. This is carried coordinator evidence, not a new server review.
-The current coordinator note authorizes only the W18 scheduling handoff below.
-No review, tests, build, product change or binding work in this turn. Exact client
-commit fetched from origin; remote branch matches. Inbox #1993–1998 read once.
+The coordinator note explicitly says assembly is HELD because its exact release
+2.1 approval note is not written. Do not infer a 2.2.5 assembly approval from the
+reviewed input. Server-source #1992:`8044e7af4f58e2b58dd885aa93c780051d4f28c8`
+retains iMac PASS #1995. Android client #1996:`3863279de129cc8d2064596fd94fad43c4373f7f`
+retains the coordinator PASS and ten green required hosted jobs, carried only.
+Exact server/review commits fetched. Inbox #1998–2002 read once.
+
+The iMac #2001 reports phone automation readiness blocked; no client-parity
+verdict, no Rora build/install, no corrective product work requested. Physical
+proofs remain pending. No assembly, tests, build or release-source in this turn.
 
 ## 2. NEXT STEP
 
-Publish ONE changes-required/client-contract on exact client commit
-`3863279de129cc8d2064596fd94fad43c4373f7f`, recipient Android, dedup key
-`server-225-w18-dispatch-mw1wlyij`. The sole item is scheduled work, not a defect:
+Publish ONE blocked handoff for `server-mw1w3h5b-k061h`, dedup
+`server-assembly-held-mw1w3h5b`. Coordinator must provide the exact approval note
+naming release number, approved input commits and target branch; then owner:
+`admin retry server server-mw1w3h5b-k061h` when ready. Do not resend if delivered.
+The separate iMac phone prerequisite is recorded in #2001; do not infer readiness.
 
-> W-18: build the call UI (sweep/specs/call-ui-v1.md) as owner-reviewed draft 1 on top of 3863279d, per the coordinator note.
-
-On retry, check delivery and publish only if owed. Do not repeat a client review,
-tests, final binding fold or frozen-hash regeneration. The source handoff stays
-bound to the client commit; this documentation checkpoint is not a new product
-source. No finding or pinboard state advances. Full hosted CI on the eventual
-release-source must also pass every required job. Release/live/phone/legal limits
-below remain separate; this scheduling handoff grants no production action.
+Do not merge, build, select fallback sources or publish a release-source under
+this hold. `server/platform-sweep-r` remains untouched at
+`5549b38626219121faa3ba2b663fe2fe47c9be5d`. No finding or pinboard state advances.
+W18 remains Android's scheduled draft work; no repeated server review, binding
+fold or freeze regeneration. A later authorized release-source still needs every
+required hosted job green. All release/live/phone/legal boundaries below remain.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 
@@ -103,5 +108,8 @@ Full report paths:
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/findings.json
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json
 
-Current scheduling report:
+Previous scheduling report:
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-w18-dispatch.md
+
+Current assembly hold report:
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/assembly-hold-mw1w3h5b.md
