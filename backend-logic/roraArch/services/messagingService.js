@@ -52,6 +52,7 @@ import { mediaClassForMime } from "../../shared/mediaClasses.js";
 import { noteMediaAdmissionPending, wakeMediaReleaseDrainer } from "./mediaReleaseDrainer.js";
 import { MESSAGE_ATTACHMENT_MAX_FILES } from "../schemas/messageAttachmentSchema.js";
 import { isMediaObjectWithheld } from '../../mediaArch/withheldObjects.js';
+import { unreadCount } from '../contracts/unreadCount.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -575,10 +576,11 @@ export async function getContacts(req, res) {
  * they surface instead, and until now nothing served it: `countUnreadThreads`
  * existed in the model with no route, and the dock button had no badge at all.
  *
- * Look Into is best-effort: a failure there reports `lookInto: 0` rather than
- * failing the whole summary and blanking the DM count too.
+ * Rails fail independently. Legacy numeric fallbacks remain, but availability
+ * explicitly distinguishes them from an authoritative zero.
  */
 export async function getUnreadSummary(req, res) {
+  res.set("Cache-Control", "private, no-store");
   try {
     const userId = req.user.id;
 
@@ -586,32 +588,29 @@ export async function getUnreadSummary(req, res) {
     // this endpoint paid both round-trip chains end to end on every poll, on
     // every authenticated page.
     //
-    // `allSettled`, not `all`: Look Into is best-effort. A failure there must
-    // report `lookInto: 0` rather than reject the whole summary and blank the
-    // DM count with it.
+    // `allSettled`, not `all`: retain a successful rail when the other fails.
     const { countUnreadLookInto } = await import("./lookIntoService.js");
     const [directResult, lookIntoResult] = await Promise.allSettled([
-      messagingModel.countUnreadThreads(userId),
-      countUnreadLookInto(userId),
+      messagingModel.countUnreadThreads(userId).then(unreadCount),
+      countUnreadLookInto(userId).then(unreadCount),
     ]);
 
-    if (directResult.status === "rejected") throw directResult.reason;
-    const direct = directResult.value;
-
-    let lookInto = 0;
-    if (lookIntoResult.status === "fulfilled") {
-      lookInto = lookIntoResult.value;
-    } else {
-      logger.warn(
-        { err: lookIntoResult.reason, context: "messaging.getUnreadSummary.lookInto", userId },
-        "Look Into unread count unavailable"
-      );
+    for (const [rail, result] of [["direct", directResult], ["lookInto", lookIntoResult]]) {
+      if (result.status === "rejected") {
+        logger.warn({ err: result.reason, context: `messaging.getUnreadSummary.${rail}`, userId },
+          "Unread count unavailable");
+      }
     }
+    const available = { direct: directResult.status === "fulfilled", lookInto: lookIntoResult.status === "fulfilled" };
+    const direct = available.direct ? directResult.value : 0;
+    const lookInto = available.lookInto ? lookIntoResult.value : 0;
 
     return res.status(200).json({
       direct,
       lookInto,
-      total: Number(direct || 0) + Number(lookInto || 0),
+      total: unreadCount(direct + lookInto),
+      available,
+      measuredAt: new Date().toISOString(),
     });
   } catch (error) {
     logger.error({ err: error, context: "messaging.getUnreadSummary" }, "Failed to fetch unread summary");

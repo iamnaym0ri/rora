@@ -13,7 +13,7 @@
 //   - the response order is the serial loop's: seat order through the stable
 //     sortLookIntoSummaries, ties included, whatever order seats finish in
 //   - Verse metadata is read once per request, not once per seat
-//   - a recipe adapter that throws drops only its seat (warning logged): 200
+//   - a recipe adapter that throws refuses the response; no partial fresh rail
 //   - an exception on the DM path is still a 500, and nothing is sent after it
 //   - dm_threads and dm_members are issued together, before either resolves
 
@@ -30,6 +30,8 @@ const h = vi.hoisted(() => {
     failingAdapterSeats: new Set(),
     meta: new Map(),
     targetFor: null,
+    rpcTransform: null,
+    queryErrors: {},
   };
 
   // Per-seat work. A seat is "in flight" from the moment its adapter call or
@@ -49,7 +51,7 @@ const h = vi.hoisted(() => {
     },
     start(seatId) {
       const id = Number(seatId);
-      if (this.started.includes(id)) throw new Error(`seat ${id} started twice`);
+      if (!this.auto && this.started.includes(id)) throw new Error(`seat ${id} started twice`);
       this.started.push(id);
       if (this.auto) {
         this.peak = Math.max(this.peak, this.active.size + 1);
@@ -125,6 +127,7 @@ const h = vi.hoisted(() => {
 vi.mock("../shared/db.js", () => {
   const compare = (left, right) => (left === right ? 0 : (left < right ? -1 : 1));
   function evaluate(record) {
+    if (h.queryErrors[record.table]) return { data: null, error: h.queryErrors[record.table] };
     let rows = (h.tables[record.table] || []).map((row) => ({ ...row }));
     const orders = [];
     let limit = null;
@@ -208,7 +211,7 @@ vi.mock("../shared/db.js", () => {
         && (row.visible_at != null || row.media_admission == null)
         && (!m.last_read_at || (row.visible_at || row.created_at) > m.last_read_at)).length,
     }));
-    return { data, error: null };
+    return h.rpcTransform ? h.rpcTransform({ data, seatId, args }) : { data, error: null };
   }
   return { supabase: { from: (table) => builder(table), rpc } };
 });
@@ -250,7 +253,7 @@ vi.mock("../roraArch/models/messageSignalModel.js", () => ({
   clearUnreadSignals: vi.fn(),
 }));
 
-import { getLookIntoSummaries } from "../roraArch/services/lookIntoService.js";
+import { getLookIntoSummaries, countUnreadLookInto } from "../roraArch/services/lookIntoService.js";
 import { sortLookIntoSummaries } from "../roraArch/contracts/lookIntoContract.js";
 import { logger } from "../shared/logger.js";
 
@@ -454,6 +457,7 @@ beforeEach(() => {
   h.failingUnreadSeats.clear();
   h.failingAdapterSeats.clear();
   h.work.reset();
+  h.rpcTransform=null; h.queryErrors={};
   vi.clearAllMocks();
   warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
   errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
@@ -520,22 +524,25 @@ describe("Look Into summaries: seats run six at a time", () => {
   });
 });
 
-describe("Look Into summaries: failures behave as the serial loop's did", () => {
+describe("Look Into summaries: failure must not masquerade as missing seats", () => {
   it.each([
     ["Channel Hub", 204, 304, "channel_hub"],
     ["Reader", 203, 303, "reader"],
-  ])("a %s adapter that throws drops only its seat, logs a warning, and the request answers 200", async (_label, seatId, verseId, recipeKey) => {
+  ])("a %s adapter failure refuses the whole fresh projection", async (_label, seatId, verseId, recipeKey) => {
     h.failingAdapterSeats.add(seatId);
     const run = startRequest();
     await finish(run);
-    expect(run.res.status).not.toHaveBeenCalled();
+    expect(run.res.statusCode).toBe(500);
     expect(run.res.json).toHaveBeenCalledTimes(1);
-    expect(run.res.body.summaries.map((summary) => summary.subaccountId)).toEqual(SERIAL_ORDER.filter((id) => id !== seatId));
+    expect(run.res.body.summaries).toBeUndefined();
     const adapterWarnings = warnSpy.mock.calls.filter(([fields]) => fields?.context === "lookInto.getLookIntoSummaries.recipeAdapter");
     expect(adapterWarnings).toHaveLength(1);
     expect(adapterWarnings[0][0]).toMatchObject({ verseId, recipeKey, err: { message: `synthetic adapter failure for seat ${seatId}` } });
     expect(adapterWarnings[0][1]).toBe("Recipe communication targets could not be projected");
-    expect(errorSpy).not.toHaveBeenCalled();
+    expect(errorSpy).toHaveBeenCalled();
+    for (const pending of h.work.inFlight()) h.work.release(pending);
+    await flush();
+    expect(run.res.json).toHaveBeenCalledTimes(1);
   });
 
   it("an exception on the DM path is still a 500, and nothing is sent after it", async () => {
@@ -590,5 +597,65 @@ describe("Look Into summaries: thread reads", () => {
       threadId: threadIdOf(SEAT_BY_ID.get(202)),
     });
     expect(dm.threads.map((thread) => thread.otherParties)).toEqual([[{ subaccountId: 901, displayName: "Other 901", pfp: null }]]);
+  });
+});
+
+
+describe("W-09 exact DM counters and truthful failures", () => {
+  const onlyDm = () => {
+    h.tables.verse_sub_accounts = h.tables.verse_sub_accounts.filter(row => row.user_id !== USER || row.versetype !== 'aesthetic_club');
+    h.work.auto = true;
+  };
+  it('latest own reply and stale/null thread tail cannot hide unread incoming deliveries', async () => {
+    onlyDm();
+    for (const thread of h.tables.dm_threads) {
+      thread.last_sender_subaccount_id = h.tables.dm_members.find(m => m.thread_id === thread.id).subaccount_id;
+      thread.last_message_at = null;
+    }
+    const run = startRequest(); await run.promise;
+    expect(run.res.statusCode).toBe(200);
+    expect(run.res.body.summaries.reduce((n,s) => n+s.unreadCount,0)).toBe(6);
+    expect(run.res.body.summaries.flatMap(s=>s.targets).reduce((n,t)=>n+t.unreadCount,0)).toBe(6);
+    h.work.reset(); h.work.auto = true;
+    expect(await countUnreadLookInto(USER)).toBe(6);
+    expect(h.calls.some(c=>c.table==='dm_messages')).toBe(false);
+  });
+  it('deactivated and purged seats contribute neither aggregate nor rows', async () => {
+    onlyDm();
+    h.tables.verse_sub_accounts.find(s=>s.id===202).deactivated_at=AT.t3;
+    h.tables.verse_sub_accounts.find(s=>s.id===207).purged_at=AT.t3;
+    const run=startRequest(); await run.promise;
+    expect(run.res.body.summaries.map(s=>s.subaccountId).sort(byNumber)).toEqual([205,210]);
+    h.work.reset();h.work.auto=true;
+    expect(await countUnreadLookInto(USER)).toBe(0);
+  });
+  it.each([
+    {label:'missing function', map:()=>({data:null,error:{code:'PGRST202'}})},
+    {label:'missing data',map:()=>({data:null,error:null})},
+    {label:'missing row',map:()=>({data:[],error:null})},
+    {label:'wrong thread',map:({data})=>({data:data.map(r=>({...r,thread_id:'wrong'})),error:null})},
+    {label:'invalid count',map:({data})=>({data:data.map(r=>({...r,unread_count:null})),error:null})},
+    {label:'negative count',map:({data})=>({data:data.map(r=>({...r,unread_count:-1})),error:null})},
+  ])('$label is unavailable for both rows and aggregate, with no content-scan fallback',async({map})=>{
+    onlyDm(); h.rpcTransform=map;
+    const run=startRequest(); await run.promise; expect(run.res.statusCode).toBe(500);
+    expect(run.res.body.summaries).toBeUndefined();
+    h.work.reset();h.work.auto=true;
+    await expect(countUnreadLookInto(USER)).rejects.toBeDefined();
+    expect(h.calls.some(c=>c.table==='dm_messages')).toBe(false);
+  });
+  it.each(['verses','dm_threads','dm_members'])('%s query failure cannot produce an empty successful rail',async(table)=>{
+    h.work.auto=true; h.queryErrors[table]={code:'XX000'};
+    const run=startRequest();await run.promise;
+    expect(run.res.statusCode).toBe(500);expect(run.res.body.summaries).toBeUndefined();
+  });
+  it('RPC requests are batched below the provider row ceiling and duplicates are refused',async()=>{
+    onlyDm();h.tables.verse_sub_accounts=h.tables.verse_sub_accounts.filter(s=>s.id===202);
+    h.tables.dm_members=Array.from({length:1001},(_,i)=>({subaccount_id:202,thread_id:`fixture-${i}`}));
+    h.tables.dm_messages=[];
+    const batches=[];h.rpcTransform=({data,args})=>{batches.push(args.p_thread_ids.length);return {data,error:null};};
+    expect(await countUnreadLookInto(USER)).toBe(0);expect(batches).toEqual([500,500,1]);
+    h.rpcTransform=({data})=>({data:data.length>1?[data[0],data[0],...data.slice(2)]:data,error:null});
+    await expect(countUnreadLookInto(USER)).rejects.toThrow('identity mismatch');
   });
 });

@@ -1516,5 +1516,25 @@
     ],
     "proposed_fix": "Server implemented additive field; Android consumes exact response contract with absent/null neutral fallback. Independent review, combined release and physical parity remain. No authorization, database or client change.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-080",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-09 unread reads conceal failures and Look Into totals diverge from authorized targets",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-09 directive306, pinned 3 November 2026; walkthrough-2026-11-04.6 unread contract",
+    "severity": "P2",
+    "evidence": [
+      "Source at818c7200: Look Into read failure becomes zero without availability; Main null scalar coerces to zero; latest-own DM reply suppresses older unread; missing counter falls back to capped/approximate content scans.",
+      "release-2-2-5-unread.md: independent availability, strict scalar and per-thread results, bounded counter batches, active/unpurged seats, removal of stale-tail heuristics and dependency error propagation implemented.",
+      "evidence/release-2-2-5-unread/vitest.txt:61/61 isolated tests across3 files,53 new;13/13 Overview polling contracts;12/12 desired-contract probes,48 examples. No SQL, production or installed proof.",
+      "Remaining source gaps: DM-only aggregate differs from row authority; discovery ceilings and ten-target display cap; native Hub bounded content counts, Reader/Showcase zero/read-marker gap and internal per-target failures. Counter batching test does not prove complete discovery."
+    ],
+    "status": "open",
+    "supersedes": [
+      "W-09"
+    ],
+    "proposed_fix": "Partially implemented, not release-ready. Next complete canonical authorized aggregate/row/selection parity, bounded complete discovery, native delivery-aware counters and persisted discussion read markers. Then independent review, combined release and installed/live verification. Existing count SQL is unchanged; no migration or owner decision this turn.",
+    "owner_decision_needed": false
   }
 ]

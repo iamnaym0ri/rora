@@ -1,0 +1,26 @@
+PLATFORM-SWEEP r3 / server-mw1i90tg-hxy4n
+Base/input 818c7200e37bf5380ae889b1b56b666b701578f7
+PASS input docs/reports/platform-sweep-2026-10/server/release-2-2-5-links.md sha256=dff7688d2cb0d113ce18a519847bc0f3ed8e2d1506ad7ad07fe80cdf01d8743f
+PASS input docs/reports/platform-sweep-2026-10/server/context.md sha256=4223222dce58ac369a66ab4176c815e91a197c3c40295661a8e9d83d99fb5554
+PASS input docs/reports/platform-sweep-2026-10/server/findings.json sha256=cb47cddddfdee71b00c498a41f18d2e521ee974f59e7a900de28047440e7d5ec
+PASS input docs/reports/platform-sweep-2026-10/server/contracts/website-association-request.json sha256=f1b3f8f02acce16a2387ed60f2a98d0b02f5e46db5dc3d2dbc8c9abffbca161b
+PASS input docs/reports/platform-sweep-2026-10/server/contracts/entry-loading-response.json sha256=1cd6f742db0a2d77e0651b7d6f4a6fd8b1c698dc3cfb21a32d5478d07ecbfb2d
+PASS input docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json sha256=b3e6d1c39973dca64ff3fa64edba0837f054372a4346c9e551dbe0cf332fccbb
+PASS input docs/reports/platform-sweep-2026-10/server/contracts/association/assetlinks.json sha256=d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171
+PASS input docs/reports/platform-sweep-2026-10/server/contracts/association/apple-app-site-association sha256=ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-links/checks.txt sha256=95c5c106d885a2c64ffe0018bd560c929150d15025c9211e31db38683e95267d
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-links/vitest.txt sha256=9b52ccb7da2cf5cfc3d21c3ed9e60e70a81b4c4f26fc02588a644572520450dd
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-links/access-regressions.txt sha256=664bfd9917d79c040422ffa91b256b6907a1ced288688054672bd77ea0fd96a8
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-links/associations.txt sha256=616892ec06d7eff25eed781164bdf240be19cb085bad6d9e59da075c46fce809
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-links/live-associations.json sha256=08f5f22f1acf5d643fb0d12be3ada9955e432ae21a72cf0a13ed57aa6dd1536c
+PASS 13/13 inputs; exact remote fetched; clean start; SSH push dry-run;1918 delivered. Inbox once through1919: grouped1916/1917 plus1918/1919.
+PASS 2 own legal bindings refreshed;357 bindings valid; non-binding fields unchanged; activationAllowed=false; no intermediate Android fold.
+PASS deploy guard false rora-frontend/vercel.json
+PASS deploy guard false rora-landing/vercel.json
+PASS deploy guard false rora-waitlist/vercel.json
+PASS other package sections and47 old fixtures unchanged as JSON values; only080 appended to register.
+CARRIED legal readiness NOT READY: prerequisites, terms/privacy selection, release evidence; identical prior result, no binding mismatch.
+PASS61/61 Vitest in3files (53 new),13/13 Overview polling contracts,12/12 package probes/48 desired examples. Actual JavaScript with isolated IO; no SQL or installed proof.
+NO PRODUCTION reads/writes, SQL, build, install, deploy, environment, user email or social actions. No check_go-dependent action attempted.
+PASS syntax/JSON/owned-path review;19 changed/new files; whitespace clean.
+Secret scan passed: 19 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.

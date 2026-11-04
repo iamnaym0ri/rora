@@ -12,6 +12,7 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { unreadCount } from "../contracts/unreadCount.js";
 import * as blockModel from "../models/blockModel.js";
 import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { buildLookIntoSummary, sortLookIntoSummaries } from "../contracts/lookIntoContract.js";
@@ -197,161 +198,75 @@ async function mapInOrderWithConcurrency(items, limit, fn) {
 // ─── GET /rora/main/messages/look-into ──────────────────────────────
 
 /**
- * Returns sorted Look Into summaries for all joined verses.
- * Uses batched queries to avoid N+1 patterns.
+ * Current DM contribution for active Look Into seats. Recipe-native aggregate
+ * parity is tracked separately in W-09; this function does not fetch content.
+ * Delivery/read marks, not cached thread tails, determine unread messages.
  */
-/**
- * Total unread Look Into messages for a user, across every Verse subaccount.
- *
- * A lean sibling of `getLookIntoSummaries`, which computes the same number as
- * a by-product of building the whole rail. The Messages dock badge polls this
- * on its own every 20s, so it must not pay for adapter dispatch, profile
- * hydration or route building — and it must not scan the message table.
- *
- * Bounding, in order, because a badge query that grows with total history is
- * a table scan on a timer:
- *   1. skip threads whose `last_message_at` is not newer than the member's
- *      `last_read_at` — most threads, most of the time, cost nothing
- *   2. floor the message fetch at the earliest relevant `last_read_at`
- *   3. cap the fetch at UNREAD_SCAN_CAP rows
- *
- * The cap makes the answer exact up to that many unread messages and a floor
- * beyond it. The badge renders "99+" long before then, so the cap is invisible
- * and the query stays O(unread), not O(history).
- *
- * Counted per (thread, subaccount): messages after that member's own
- * `last_read_at`, excluding messages the member sent. A member who has never
- * read a thread counts every message in it, which is what "unread" means on a
- * first visit.
- *
- * @returns {Promise<number>}
- */
-const UNREAD_SCAN_CAP = 500;
-
 export async function countUnreadLookInto(userId) {
   const numericUserId = Number(userId);
-  if (!Number.isFinite(numericUserId) || numericUserId <= 0) return 0;
-
+  if (!Number.isSafeInteger(numericUserId) || numericUserId <= 0) return 0;
   const { data: subaccounts, error: saError } = await supabase
     .from("verse_sub_accounts")
     .select("id")
-    .eq("user_id", numericUserId);
+    .eq("user_id", numericUserId)
+    .is("deactivated_at", null)
+    .is("purged_at", null);
   if (saError) throw saError;
-
-  const subaccountIds = (subaccounts || []).map((row) => Number(row.id)).filter(Boolean);
+  if (!Array.isArray(subaccounts)) throw new Error("Unread seats unavailable");
+  const subaccountIds = subaccounts.map((row) => Number(row.id));
   if (subaccountIds.length === 0) return 0;
-
   const { data: members, error: memberError } = await supabase
     .from("dm_members")
     .select("thread_id, subaccount_id, last_read_at")
     .in("subaccount_id", subaccountIds);
   if (memberError) throw memberError;
-
-  const memberships = members || [];
-  if (memberships.length === 0) return 0;
-
-  // (1) Thread-level prefilter. `dm_threads.last_message_at` is maintained on
-  // send, so this rules out quiet threads without touching dm_messages.
-  const { data: threads, error: threadError } = await supabase
-    .from("dm_threads")
-    .select("id, last_message_at")
-    .in("id", [...new Set(memberships.map((row) => row.thread_id))]);
-  if (threadError) throw threadError;
-
-  const lastMessageAt = new Map((threads || []).map((row) => [String(row.id), row.last_message_at]));
-  const live = memberships.filter((membership) => {
-    const newest = lastMessageAt.get(String(membership.thread_id));
-    if (!newest) return false; // no messages at all
-    return !membership.last_read_at || newest > membership.last_read_at;
-  });
-  if (live.length === 0) return 0;
-
-  // (2) Exact counts from the database's delivery rule (media safety §3.2):
-  // a held or hidden message is nobody's unread, and a released one counts
-  // from its release. One call per subaccount with new activity.
+  if (!Array.isArray(members)) throw new Error("Unread memberships unavailable");
   const bySubaccount = new Map();
-  for (const membership of live) {
+  for (const membership of members) {
     const key = Number(membership.subaccount_id);
     if (!bySubaccount.has(key)) bySubaccount.set(key, []);
     bySubaccount.get(key).push(membership.thread_id);
   }
-  const counted = await dmUnreadCounts(bySubaccount);
-  if (counted) return counted.total;
-  return countUnreadLookIntoLegacy({ live, subaccountIds });
+  return (await dmUnreadCounts(bySubaccount)).total;
 }
 
-/**
- * dm_thread_unread_counts_v1 for each subaccount (thread → count), or null
- * when this schema does not have the function yet (old schema: legacy path).
- */
+// Each response fits below the provider's row ceiling. One call covers many
+// threads, and a bounded pool covers seats. Never fall back to a capped content
+// scan or treat a missing/revoked membership row as a proven zero.
+const DM_COUNT_BATCH = 500;
 async function dmUnreadCounts(threadIdsBySubaccount) {
-  const entries = [...threadIdsBySubaccount.entries()];
-  const answers = await Promise.all(entries.map(([subaccountId, threadIds]) => supabase.rpc("dm_thread_unread_counts_v1", {
-    p_subaccount_id: subaccountId, p_thread_ids: threadIds,
-  })));
-  const missing = answers.find(({ error }) => error && /PGRST202|42883/.test(String(error.code || "")));
-  if (missing) return null;
-  const failed = answers.find(({ error }) => error);
-  if (failed) throw failed.error;
+  const jobs = [];
+  for (const [subaccountId, ids] of threadIdsBySubaccount) {
+    const threadIds = [...new Set(ids.map(String))];
+    for (let offset = 0; offset < threadIds.length; offset += DM_COUNT_BATCH) {
+      jobs.push({ subaccountId, threadIds: threadIds.slice(offset, offset + DM_COUNT_BATCH) });
+    }
+  }
+  const answers = await mapInOrderWithConcurrency(jobs, LOOK_INTO_SEAT_CONCURRENCY, async (job) => {
+    const { data, error } = await supabase.rpc("dm_thread_unread_counts_v1", {
+      p_subaccount_id: job.subaccountId, p_thread_ids: job.threadIds,
+    });
+    if (error) throw error;
+    if (!Array.isArray(data) || data.length !== job.threadIds.length) throw new Error("Unread counts incomplete");
+    const wanted = new Set(job.threadIds);
+    const counts = new Map();
+    for (const row of data) {
+      const id = String(row.thread_id);
+      if (!wanted.has(id) || counts.has(id)) throw new Error("Unread count identity mismatch");
+      counts.set(id, unreadCount(row.unread_count));
+    }
+    return { ...job, counts };
+  });
   const bySubaccount = new Map();
   let total = 0;
-  answers.forEach(({ data }, index) => {
-    const counts = new Map((data || []).map((row) => [String(row.thread_id), Number(row.unread_count) || 0]));
-    bySubaccount.set(entries[index][0], counts);
-    for (const value of counts.values()) total += value;
-  });
+  for (const { subaccountId, counts } of answers) {
+    if (!bySubaccount.has(subaccountId)) bySubaccount.set(subaccountId, new Map());
+    for (const [id, count] of counts) {
+      bySubaccount.get(subaccountId).set(id, count);
+      total = unreadCount(total + count);
+    }
+  }
   return { total, bySubaccount };
-}
-
-// The pre-migration count (no dm_thread_unread_counts_v1): bounded scan.
-async function countUnreadLookIntoLegacy({ live, subaccountIds }) {
-  // (2) Floor the scan. A membership that has never been read has no floor,
-  // so the whole fetch is unfloored in that case — correct, and still capped.
-  const floors = live.map((membership) => membership.last_read_at);
-  const floor = floors.includes(null) || floors.includes(undefined)
-    ? null
-    : floors.slice().sort()[0];
-
-  // Unread follows delivery (visible_at): a held message is nobody's unread.
-  const { data: messages, error: messageError } = await withDmDelivery((column) => {
-    let query = supabase
-      .from("dm_messages")
-      .select(`thread_id, sender_subaccount_id, created_at${column ? ", visible_at" : ""}`)
-      .in("thread_id", [...new Set(live.map((membership) => membership.thread_id))])
-      .not("sender_subaccount_id", "in", `(${subaccountIds.join(",")})`);
-    if (column) {
-      query = orderByDelivery(deliveredBetween(query, { table: "dm_messages", after: floor || null }), { ascending: false });
-    } else {
-      query = query.order("created_at", { ascending: false });
-      if (floor) query = query.gt("created_at", floor);
-    }
-    return query.limit(UNREAD_SCAN_CAP); // (3)
-  });
-  if (messageError) throw messageError;
-
-  // Index by thread once, then fold. The previous shape compared every
-  // membership against every message — O(memberships x messages) per poll.
-  const byThread = new Map();
-  for (const message of messages || []) {
-    const key = String(message.thread_id);
-    if (!byThread.has(key)) byThread.set(key, []);
-    byThread.get(key).push(message);
-  }
-
-  // Fold per membership, not per thread: one user can hold two subaccounts in
-  // the same Verse thread, each with its own read position.
-  let total = 0;
-  for (const membership of live) {
-    const bucket = byThread.get(String(membership.thread_id));
-    if (!bucket) continue;
-    for (const message of bucket) {
-      if (Number(message.sender_subaccount_id) === Number(membership.subaccount_id)) continue;
-      if (membership.last_read_at && !((message.visible_at || message.created_at) > membership.last_read_at)) continue;
-      total += 1;
-    }
-  }
-
-  return total;
 }
 
 export async function getLookIntoSummaries(req, res) {
@@ -364,7 +279,8 @@ export async function getLookIntoSummaries(req, res) {
       .from("verse_sub_accounts")
       .select("id, versetype, verse_id")
       .eq("user_id", userId)
-      .is("deactivated_at", null);
+      .is("deactivated_at", null)
+      .is("purged_at", null);
 
     if (saErr) throw saErr;
     if (!subaccounts || subaccounts.length === 0) {
@@ -374,8 +290,7 @@ export async function getLookIntoSummaries(req, res) {
     // Batch-load verse rows for the instance-aware subaccounts so we can
     // pass slug / defaultSurface / isPredefined into the Look Into summary.
     // Predefined-only subaccounts (verse_id NULL) keep the legacy
-    // template-keyed path. Failure here is non-fatal — Look Into degrades
-    // to the verseKey route.
+    // template-keyed path. Query failure must not masquerade as absent seats.
     const verseIdSet = [...new Set(
       (subaccounts || [])
         .map((sa) => Number(sa?.verse_id))
@@ -386,7 +301,7 @@ export async function getLookIntoSummaries(req, res) {
     // each self-verse subaccount, not just slug/defaultSurface.
     const versesById = new Map();
     if (verseIdSet.length > 0) {
-      const { data: verseRows } = await supabase
+      const { data: verseRows, error: verseError } = await supabase
         .from("verses")
         .select("verse_id, slug, is_predefined, template_key, compiled_payload, owner_user_id, status, governance")
         .in("verse_id", verseIdSet)
@@ -394,6 +309,7 @@ export async function getLookIntoSummaries(req, res) {
         // offered as somewhere to look into. The seat survives archiving, so the
         // seat is dropped below rather than the Verse being rendered routeless.
         .not("status", "in", TERMINAL_STATUS_IN_LIST);
+      if (verseError) throw verseError;
       for (const v of verseRows || []) {
         versesById.set(Number(v.verse_id), v);
       }
@@ -461,7 +377,7 @@ export async function getLookIntoSummaries(req, res) {
     let threadsMap = new Map();
     let allDmMembers = [];
     if (allThreadIds.length > 0) {
-      const [{ data: allThreads }, { data: threadMemberRows }] = await Promise.all([
+      const [{ data: allThreads, error: threadError }, { data: threadMemberRows, error: memberError }] = await Promise.all([
         supabase
           .from("dm_threads")
           .select("id, title, last_message_text, last_message_text_enc, last_message_at, last_sender_subaccount_id, verse_type, is_group")
@@ -472,6 +388,9 @@ export async function getLookIntoSummaries(req, res) {
           .select("thread_id, subaccount_id")
           .in("thread_id", allThreadIds),
       ]);
+
+      if (threadError) throw threadError;
+      if (memberError) throw memberError;
 
       // A sealed preview lives in `last_message_text_enc`. The rows are opened
       // here, once, so every summary below reads plain text and no envelope
@@ -610,7 +529,7 @@ export async function getLookIntoSummaries(req, res) {
             verseId: instanceFields.verseId,
             recipeKey: instanceFields.recipeKey,
           }, "Recipe communication targets could not be projected");
-          return null;
+          throw adapterError;
         }
       }
 
@@ -652,7 +571,6 @@ export async function getLookIntoSummaries(req, res) {
         return null;
       }
 
-      const lastReadMap = new Map(memberships.map((m) => [String(m.thread_id), m.last_read_at]));
       const saThreadIds = memberships.map((m) => m.thread_id);
 
       // Filter threads for this verse
@@ -669,53 +587,10 @@ export async function getLookIntoSummaries(req, res) {
         return null;
       }
 
-      // Batch unread count: one query for all threads of this subaccount
-      // Count messages not from self, after last_read_at, grouped by thread
-      const unreadThreadIds = threads
-        .filter((t) => {
-          if (!t.last_message_at) return false;
-          if (t.last_sender_subaccount_id === sa.id) return false;
-          const lr = lastReadMap.get(String(t.id));
-          return !lr || t.last_message_at > lr;
-        })
-        .map((t) => t.id);
-
-      let unreadByThread = new Map();
-      // Exact per-thread counts by the database's delivery rule (held and
-      // hidden messages excluded); the legacy batch scan only on an old schema.
-      const counted = unreadThreadIds.length > 0 ? await dmUnreadCounts(new Map([[Number(sa.id), unreadThreadIds]])) : null;
-      if (counted) unreadByThread = counted.bySubaccount.get(Number(sa.id)) || new Map();
-      else if (unreadThreadIds.length > 0) {
-        // Get earliest last_read_at to use as floor filter
-        const minLastRead = memberships
-          .filter((m) => unreadThreadIds.includes(m.thread_id) && m.last_read_at)
-          .map((m) => m.last_read_at)
-          .sort()[0] || null;
-
-        // Fetch unread messages in batch
-        const { data: unreadRows } = await withDmDelivery((column) => {
-          let unreadQuery = supabase
-            .from("dm_messages")
-            .select("thread_id")
-            .in("thread_id", unreadThreadIds)
-            .neq("sender_subaccount_id", sa.id);
-          if (column) return deliveredBetween(unreadQuery, { table: "dm_messages", after: minLastRead || null });
-          if (minLastRead) {
-            unreadQuery = unreadQuery.gt("created_at", minLastRead);
-          }
-          return unreadQuery;
-        });
-        for (const row of unreadRows || []) {
-          const tid = String(row.thread_id);
-          const lr = lastReadMap.get(tid);
-          // We fetched from minLastRead but each thread has its own last_read_at
-          // For threads without last_read_at, all messages count
-          // For threads with last_read_at > minLastRead, we already filtered globally
-          // This is an approximation; for exact counts we'd need per-thread filtering
-          // but it's much better than N+1
-          unreadByThread.set(tid, (unreadByThread.get(tid) || 0) + 1);
-        }
-      }
+      // An own latest reply does not prove older incoming messages were read.
+      // Nor can a cached last_message_at prefilter a newly released older row.
+      const counted = await dmUnreadCounts(new Map([[Number(sa.id), threads.map((t) => t.id)]]));
+      const unreadByThread = counted.bySubaccount.get(Number(sa.id)) || new Map();
 
       let totalUnread = 0;
       for (const [, count] of unreadByThread) totalUnread += count;

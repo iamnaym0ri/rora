@@ -4,78 +4,88 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — 2.2.5 W-06 delivery / W-07 cold entry checkpoint
+## 1. RESUME HERE — 2.2.5 W-09 count failures / DM correction checkpoint
 
-Current task server-fix-continue, execution server-mw1hsqu2-rga0m, attempt1.
-Base/input and last delivered server-work1914 (60dfbde7-cc74-4513-9dec-433130dc7ab6)
-=80bbb62441617940252de2aad5a422ecb11ae782. Clean start, exact remote fetched,
-SSH push dry-run passed;7/7 supplied artifact hashes match. Inbox once through1915:
-1912 Androidsource cdeac623,1913 Androidstart,1914 delivered,1915 ownstart.
+Current task server-fix-continue, execution server-mw1i90tg-hxy4n, attempt1.
+Base/input and last delivered server-work1918 (7d329af7-6c90-499d-85ac-2b5d6446db97)
+=818c7200e37bf5380ae889b1b56b666b701578f7. Clean start; exact remote fetched,
+SSH push dry-run passed;13/13 input artifact hashes match. Inbox read once
+through1919: Android1916/1917 together, own1918 delivered/1919 start. Android
+776784c3 W08 work is context only; no final binding request or source incorporated.
 Current source is the commit containing this context. Handoff owed with dedup
-server-225-links-mw1hsqu2; retry checks delivery before redoing any work.
+server-225-unread-mw1i90tg; retry checks delivery before redoing any work.
 
-PS-FUNC-WEB-078/W-06 OPEN/partially prepared: exact website payload and Android
-request contracts/website-association-request.json, with contracts/association/
-assetlinks.json (upload cert added; existing dev/legacy retained) and unchanged
-AASA (team9W8CN9V8NR/bundlecom.rorasocial.app, paths/browser escape preserved).
-Read exact Android1bfa75ae and iMacd2c298e7 fetched attestations;5 offline checks
-pass. Six passive live association GETs: bare/app200 JSON, www307 for both;
-no upload cert yet. Cause of redirect UNKNOWN hosting config (CLI unavailable,
-source no redirects). Android owns all website/client files: it applies assetlinks
-and any necessary canonical-host path rule. Combined owner grant inspects/corrects
-www hosting redirect and proves all six direct200JSON/exact payload hashes.
-No setting or frontend edit here; no new owner-input request. W-06 remains open
-through website integration, grant and final phone parity. Play signing key is
-UNKNOWN at later store console; existing upload key is NOT that key. Preserve
-AASA bytes: current generator omits its existing rora_web exclusion.
-
-PS-FUNC-API-079/W-07 FIXED-UNVERIFIED: actual resolveVerse now adds
-identity.recipeKey after existing preview/membership/first-generation/containment
-gates. Active canonical instance => reader/channel_hub/showcase_wall; absent,
-archived,unknown or optional read failure=>null, never template/name guesses.
-Predefined identity omission retained. No authority/runtime/content expansion.
-contracts/entry-loading-response.json answers Android1912/cdeac623 exactly;
-walkthrough-2026-11-04.5 adds coldEntry/association facts only, other shapes stay.
-39 resolver/access Vitest (15 new),4 existing header tests,5 association checks,
-12 package probes/47 examples PASS. Isolated IO/source, not installed/live API.
-One own legal binding refreshed,357 valid,activationfalse; no intermediate fold.
-Legal readiness remains NOT READY for carried prerequisites/selection/evidence.
-Report release-2-2-5-links.md; evidence same-name folder; full pin in handoff.
+PS-FUNC-API-080 / W-09 OPEN, PARTIAL_NOT_RELEASE_READY. Implemented independent
+Main/Look Into availability and measuredAt; strict Main scalar and DM results;
+remove latest-own/cached-tail suppression and capped/approximate message scans;
+active/unpurged owned seats; dependency errors refuse rows instead of partial200.
+Existing DM counter batches500 with6-helper workers; row seat pool nests this
+(up to36 calls in many-batch case). No SQL/send/read-mark/authority change.
+Legacy failed-rail0 is compatibility only, available=false, retain last-known.
+Total fresh only bothtrue; invalid/unsafe result unavailable. measuredAt is
+completion time, not atomic snapshot. Desired all-target parity NOT completed.
+61/61 isolated Vitest in3files,53new;13/13 Overview contracts;12/12 package probes,
+48 desired examples. Two prior adapter-failure tests now expect500 rather than
+silent partial200, intentionally. No PG/production/installed proof this turn.
+walkthrough-2026-11-04.6 records unread semantics/partial status only;47 earlier
+examples unchanged plus1failure example.2 own bindings refreshed,357 valid,
+activationfalse, no intermediate client fold. Legal readiness still NOT READY.
+Report release-2-2-5-unread.md; evidence same-name folder; full pin in handoff.
 
 ## 2. NEXT STEP
 
-Continue server W-09 unread counts, then W-22/24/26, C-PRIV/P3, call server needs
-and E2EE groundwork OFF last. Do not wait on Android's W-06 website application.
-Publish server-work per coherent chunk; final server-source only when complete.
-Review any new coordinator note first. Final cumulative Android binding request
-is due with candidate; do not fold intermediate client hashes. W-04/W-05 server
-source complete; carry earlier evidence rather than rerunning all of it.
+Continue W-09 before W-22. Make aggregate/rows/selection use the same authorized
+canonical targets and count model. Remaining: aggregate still DM-only with
+less Verse filtering; discovery may truncate at provider ceiling; ten displayed
+DM targets versus total across all threads. Native lookIntoCommunicationService
+uses bounded Hub message content, Reader/Showcase hardcoded0/canMarkReadfalse,
+per-work content reads and internal partial failure dropping. Need exact Hub
+read counts and persisted discussion read markers under existing native access,
+block/lifecycle/visibility rules. No existing discussion read marker was found.
+If migration needed, standing approval applies: read-only catalog first,
+disposablePG proof/runtime identity, sensitivity/rollback, combined grant only.
+No owner decision required. RPC500/500/1 fixture proves counter batching only,
+not full initial discovery or SQL semantics. Do not declare W-09 done or ship
+this partial checkpoint independently. Keep existing call/media gates intact.
+Then W-22/24/26, C-PRIV/P3, call server needs and E2EE groundwork OFF last.
+Publish server-work per coherent chunk, final server-source when complete.
+Review coordinator notes first; final cumulative Android bindings at candidate
+only. Do not wait on W-06 website/hosting. Carry unchanged earlier proofs.
 
 ## 3. OPEN ITEMS / REGISTER
 
-078 W-06 website/hosting/review/phone as above.079 W-07 review/combined/live.
-073 W-10 server scope fixed-unverified;075 mixed Hub deferred P3, comments
-withdrawn.076 W-04 and077 W-05 source fixed-unverified, review/release pending.
-Package remaining W-09/22/24/26 + C-PRIV/P3/calls.31–36 migrations prepared and
-applied ONLY disposable; owner's combined grant applies and verifies them.
-No new migration/env variable this turn. Live/phones remainR2.2.4; no new release.
-PS-3.11 andPS-4.04 stay in_progress, this turn only advances source/readiness.
+080 W09 open/partial as above.078 W06 website/hosting/review/phone remains open:
+contracts/website-association-request.json supplies assetlinks with upload cert
+and preserved dev/legacy keys; AASA unchanged (9W8CN9V8NR/com.rorasocial.app).
+Prior six passive GETs: bare/app200JSON,www307; hosting cause UNKNOWN. Android
+owns website edit; owner combined grant inspects/corrects www and verifies six
+direct200 JSON/hash matches. No owner-input stop. Play signing key UNKNOWN at
+later console; do not regenerate AASA with helper lacking rora_web exclusion.
+079 W07 fixed-unverified: cold resolver identity.recipeKey after existing gates,
+canonical active reader/channel_hub/showcase_wall ornull; predefined omission.
+contracts/entry-loading-response.json answers Android1912/cdeac623;39 prior
+resolver/access tests,4headers,5associationchecks carried from818c7200/#1918.
+073 W10 server fixed-unverified;075 mixedHub deferredP3,commentGIFrouteswithdrawn.
+076 W04 and077 W05 server source complete, review/release pending. Migrations
+31–36 prepared/applied ONLY disposable, combined owner grant applies/verifies.
+No migration/env variable this turn. Live/phones remainR2.2.4. PS-3.11 remains
+in_progress; this turn advances source correctness only. PS-4.04 unchanged.
 
 ## 4. PHONE / PRESERVATION STATE
 
 No phone touch/install/account/social/email. SWEEP-SOCIAL delta0; no reversal.
 Photo312/event1917, Video323/event1928 and recovery evidence unchanged.
-MAIN UI TOUCHED:none. Skills:none. Only production reads: six association GETs.
-No production writes/deploy/env or build; no check_go-dependent action attempted.
+MAIN UI TOUCHED:none. Skills:none. No production reads/writes/deploy/env or
+build; no check_go-dependent action attempted. No secret/env files read.
 
 ## 5. WHAT NOT TO REDO
 
-Do not re-run previous accepted proofs, apply migrations, activate legal, scan
+Do not rerun accepted older proofs, apply migrations, activate legal, scan
 existing media, create store records or send user email. No comment GIF routes
-or mixed Hub isolation. No client/native editing. No phone parity before final
-candidate. No main/prod-pin push, forbidden replay/deploy, parking files, env
-secrets or daemon changes. Keep3Vercelguardsfalse. Source on managed-22-r only.
-The prior checkpoint text below is historical, not a second pending handoff.
+or mixedHub isolation. No client/native editing. No phone parity before final
+candidate. No main/prod-pin push, forbidden replay/deploy, parking files,
+secrets or daemon changes. Keep3Vercelguardsfalse,activationfalse. Source on
+managed-22-r only. Earlier checkpoint text below is historical, no owed handoff.
 
 ### Carried #1914 — W-05 public crawler cards source checkpoint
 

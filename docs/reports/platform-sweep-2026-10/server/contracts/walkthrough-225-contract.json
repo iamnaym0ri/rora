@@ -1,6 +1,6 @@
 {
   "contract": "walkthrough-225",
-  "version": "walkthrough-2026-11-04.5",
+  "version": "walkthrough-2026-11-04.6",
   "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
   "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
   "report": "../release-2-2-5-contracts.md",
@@ -231,7 +231,36 @@
       "targetId"
     ],
     "missingRail": "retain last successful rail; total only fresh if both available",
-    "noPerTargetContentFetch": true
+    "noPerTargetContentFetch": true,
+    "failureSemantics": {
+      "summaryStatus": 200,
+      "failedRailNumericFallback": 0,
+      "failedRailAvailable": false,
+      "bothRailsFailed": "200; both available flags false; total0 is not fresh",
+      "totalFresh": "only when both available flags are true; overflow returns500",
+      "measuredAt": "response measurement completion, not a cross-query snapshot",
+      "rowDependencyFailure": "non-2xx; no partial summaries[] success; retain last successful rows",
+      "dmCounterFailure": "missing function, missing/duplicate/wrong-thread result, invalid or unsafe count => unavailable; never a capped message scan"
+    },
+    "implementationCheckpoint": {
+      "status": "PARTIAL_NOT_RELEASE_READY",
+      "implemented": [
+        "availability flags and measuredAt",
+        "strict Main scalar result",
+        "bounded exact-result validation of existing DM counter",
+        "remove latest-own-sender/cached-tail unread suppression",
+        "exclude deactivated/purged seats",
+        "refuse row projection on dependency failure"
+      ],
+      "remaining": [
+        "shared aggregate/target authority including native recipe contributions",
+        "complete seat/target discovery beyond provider row ceilings",
+        "DM target-list cap versus row total parity",
+        "Channel Hub exact delivery-aware unread aggregation",
+        "Reader/Showcase persisted read-marker/count semantics",
+        "live and installed verification"
+      ]
+    }
   },
   "imageSave": {
     "ids": [

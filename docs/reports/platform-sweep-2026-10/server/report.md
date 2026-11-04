@@ -709,3 +709,19 @@ adds cold-entry contract and association attestations; other shapes unchanged.
 production write/build/deploy/env/install/email. Six passive association GETs
 only. Report release-2-2-5-links.md; evidence same-name folder; context.md.
 Next server W-09, then package order. Website/hosting/review/parity outstanding.
+
+
+## 2.2.5 W-09 unread count failures / DM correction — server-fix-continue
+
+PS-FUNC-API-080/W-09 OPEN, partially implemented, not release-ready. Independent
+rail availability and measuredAt; strict Main scalar/DM per-thread counters;
+remove own-latest/cached-tail unread suppression and capped content fallbacks;
+exclude purged/deactivated seats and propagate row dependency errors. Legacy
+numeric zero with available=false is not a fresh zero. walkthrough-2026-11-04.6
+records failure semantics and remaining work; other sections unchanged.
+61 isolated Vitest cases (53 new),13 Overview polling contracts,12 package
+probes/48 desired examples pass. No SQL/production/installed proof. Native recipe
+aggregate/target authority, discovery ceilings, ten-target parity and discussion
+read markers remain required next, before W-22. Two own bindings refreshed,
+357 valid,activationfalse. No client fold, UI/social delta or production action.
+Full report: release-2-2-5-unread.md; evidence directory same basename; context.md.
