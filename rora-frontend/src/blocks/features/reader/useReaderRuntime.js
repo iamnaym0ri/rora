@@ -1,3 +1,5 @@
+import useBackgroundRefresh from '../../../components/discussion/useBackgroundRefresh.js';
+import { visibleVerseEngagement } from '../../../main/engagement/visibleVerseEngagement.js';
 import { unusableFileMessage } from '../../../platform/mediaRefusal.js';
 import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import { describeAttachment, sameAttachmentSource } from '../../../main/messages/lib/mainAttachmentActions.js';
@@ -139,6 +141,12 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const [identityEditor, setIdentityEditor] = useState(null);
   const [curatorEditor, setCuratorEditor] = useState(null);
   const [profileOverlay, setProfileOverlay] = useState(null);
+  const visibleCountWorks = useRef(new Map());
+  const signalReads = useRef(new Map());
+  const trackCountVisibility = useCallback((token, workId, node) => {
+    if (node) visibleCountWorks.current.set(token, { workId, node });
+    else visibleCountWorks.current.delete(token);
+  }, []);
   const discussion = { verseId, recipeKey: "reader", workId: activeWork?.id };
   const [textNote, setTextNote] = useState(null);
   const [toast, setToast] = useState("");
@@ -1407,21 +1415,39 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     return () => { stopped = true; window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisibility); };
   }, [activeWork?.archivedAt, activeWork?.id, verseId]);
 
+  const signalOwner = useRef(null);
+  const signalScope = `${accountId}:${verseId}`;
+  if (signalOwner.current?.scope !== signalScope) signalOwner.current = { scope: signalScope };
   useEffect(() => {
-    if (activeWork || compose || nav.section !== "archive") return undefined;
-    const refreshSignals = async () => {
-      if (document.visibilityState === "hidden") return;
-      try {
-        const response = await axios.get(`/verses/${encodeURIComponent(verseId)}/reader/works`, { params: { lifecycle: "active", limit: 48 } });
-        const incoming = new Map(normalizeWorks(response.data?.works || []).map((work) => [work.id, work]));
-        if (mounted.current) setWorks((current) => current.map((work) => incoming.has(work.id)
-          ? { ...work, presence: incoming.get(work.id).presence, discussion: incoming.get(work.id).discussion, saved: incoming.get(work.id).saved }
-          : work));
-      } catch { /* supplementary signal refresh is non-destructive */ }
-    };
-    const timer = window.setInterval(refreshSignals, 30000);
-    return () => window.clearInterval(timer);
-  }, [activeWork, compose, nav.section, verseId]);
+    const owner = signalOwner.current; owner.active = true;
+    return () => { owner.active = false; };
+  }, [signalScope]);
+  const refreshWorkSignal = useCallback(async (id) => {
+    if (!id || document.visibilityState === 'hidden') return;
+    const owner = signalOwner.current, owned = recoveryOwner(accountId), ticket = {};
+    signalReads.current.set(id, ticket);
+    try {
+      const work = await fetchWork(id);
+      if (!owned() || !owner.active || signalOwner.current !== owner || signalReads.current.get(id) !== ticket || document.visibilityState === 'hidden' || work?.id !== id) return;
+      const total = work.rawPost?.discussion?.total;
+      if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) return;
+      const apply = current => current?.id === id
+        ? { ...current, presence: work.presence ?? current.presence, discussion: { ...current.discussion, total } } : current;
+      setWorks(current => current.map(apply));
+      setArchivedWorks(current => current.map(apply));
+      setSavedWorks(current => current.map(apply));
+      setActiveWork(apply);
+    } catch { /* Typed native read; failure retains totals, draft and authority. */ }
+  }, [accountId, fetchWork]);
+  discussion.onCountChange = () => { void refreshWorkSignal(activeWork?.id); };
+  useBackgroundRefresh(async () => {
+    const ids = [...new Set([...visibleCountWorks.current.values()]
+      .filter(({ node }) => visibleVerseEngagement(node)).map(({ workId }) => workId))];
+    // Existing native authority, bounded concurrency, all visible loaded pages.
+    for (let index = 0; index < ids.length; index += 4) {
+      await Promise.all(ids.slice(index, index + 4).map(refreshWorkSignal));
+    }
+  }, !activeWork && !compose && ['archive', 'saved', 'archived'].includes(nav.section));
 
   // The server observes all pages and durable completion, unlike this loaded
   // collection. An unavailable projection is not a false unfinished checklist.
@@ -1495,6 +1521,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
       identityEditor, curatorEditor, profileOverlay, profileReview, discussion, setupVisible, textNote, toast, notice,
     },
     actions: {
+      trackCountVisibility,
       returnToPanel,
       exitToMain: () => requestTransition(() => emitIntent?.({ type: "EXIT_VERSE", from: "ReaderFrame" }), "Discard this draft and exit the Verse?"),
       load, loadMore, loadMoreArchived, loadMoreResources, retryWorks, retryResources, retryAll,

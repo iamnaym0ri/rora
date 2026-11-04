@@ -1,3 +1,4 @@
+import VersePostCount from "../../verses/VersePostCount.jsx";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import { useEffect, useMemo, useState } from "react";
 import axios from "../../axios.jsx";
@@ -165,8 +166,8 @@ export default function VerseWatchBlock({
             <div className="v-watch-card">
               <h3>Stats</h3>
               <p><span>Views</span><strong>{Number(state.stats?.view_count || state.stats?.views || 0).toLocaleString()}</strong></p>
-              <p><span>Likes</span><strong>{Number(post?.likeCount || post?.like_count || state.stats?.like_count || 0).toLocaleString()}</strong></p>
-              <p><span>Comments</span><strong>{Number(post?.commentCount || post?.comment_count || state.comments.length || 0).toLocaleString()}</strong></p>
+              <p><span>Likes</span><strong><VersePostCount item={{ id: currentPostId }} field="likeCount" value={post?.likeCount ?? post?.like_count ?? state.stats?.like_count ?? 0} format={count => Number(count).toLocaleString()} /></strong></p>
+              <p><span>Comments</span><strong><VersePostCount item={{ id: currentPostId }} field="commentCount" value={post?.commentCount ?? post?.comment_count ?? 0} format={count => Number(count).toLocaleString()} /></strong></p>
             </div>
 
             {viewerMode === "rail" && orderedSeedItems.length > 1 ? (

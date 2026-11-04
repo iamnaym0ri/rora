@@ -1,3 +1,4 @@
+import VersePostCount from "../../../verses/VersePostCount.jsx";
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import { Sparkles } from "lucide-react";
 import { CommentI, FullI, HeartI, PrivateI, StarI, TrashI, XI } from "../../../assets/svg.jsx";
@@ -986,11 +987,11 @@ function ProfileEntryCard({ identity, item, apiBase, onOpen, tabletSection = fal
             <div className="aprof__mediaStats" aria-hidden="true">
               <span className="aprof__mediaStat">
                 <HeartI size={15} />
-                <span>{formatCount(likeCount)}</span>
+                <span><VersePostCount item={item} field="likeCount" value={likeCount} format={formatCount} /></span>
               </span>
               <span className="aprof__mediaStat">
                 <CommentI size={15} />
-                <span>{formatCount(commentCount)}</span>
+                <span><VersePostCount item={item} field="commentCount" value={commentCount} format={formatCount} /></span>
               </span>
               <span className="aprof__mediaStat">
                 <StarI size={15} />
@@ -1000,8 +1001,8 @@ function ProfileEntryCard({ identity, item, apiBase, onOpen, tabletSection = fal
           ) : null}
         </div>
         <div className="aprof__cardRow">
-          <span>♡ {likeCount}</span>
-          <span>💬 {commentCount}</span>
+          <span>♡ <VersePostCount item={item} field="likeCount" value={likeCount} /></span>
+          <span>💬 <VersePostCount item={item} field="commentCount" value={commentCount} /></span>
         </div>
       </button>
     );
@@ -1020,11 +1021,11 @@ function ProfileEntryCard({ identity, item, apiBase, onOpen, tabletSection = fal
       <div className={`aprof__tweetRow${tabletSection ? " is-tabletStats" : ""}`}>
         <span className="aprof__tweetStat">
           <HeartI size={15} />
-          <span>{formatCount(likeCount)}</span>
+          <span><VersePostCount item={item} field="likeCount" value={likeCount} format={formatCount} /></span>
         </span>
         <span className="aprof__tweetStat">
           <CommentI size={15} />
-          <span>{formatCount(commentCount)}</span>
+          <span><VersePostCount item={item} field="commentCount" value={commentCount} format={formatCount} /></span>
         </span>
         <span className="aprof__tweetStat">
           <StarI size={15} />

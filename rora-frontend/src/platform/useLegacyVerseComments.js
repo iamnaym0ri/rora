@@ -1,3 +1,4 @@
+import { withVersePostCounts } from "../verses/versePostCountClient.js";
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import axios from '../axios.jsx';
 import { AuthContext } from '../authContext.js';
@@ -69,11 +70,15 @@ export default function useLegacyVerseComments({ postId, verseType, verseId = nu
     update(editing ? { mutatingId: commentId, actionError: '' } : { sending: true, actionError: '' });
     try {
       if (!await storage.persist(snapshot) || !current()) return;
-      const response = editing
-        ? await axios.patch(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}`, { text }, { params: { verseType, verseId } })
-        : await axios.post(urlFor(addComment, postId), { verseType, verseId, text, parent_comment_id: parentId });
+      let item;
+      const response = await withVersePostCounts(postId, 'commentCount', async () => {
+        const response = editing
+          ? await axios.patch(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(commentId)}`, { text }, { params: { verseType, verseId } })
+          : await axios.post(urlFor(addComment, postId), { verseType, verseId, text, parent_comment_id: parentId });
+        item = legacyCommentReceipt(response, scope, { text, commentId, parentId });
+        return response;
+      }, !editing && parentId == null ? 1 : 0);
       if (!current()) return;
-      const item = legacyCommentReceipt(response, scope, { text, commentId, parentId });
       if (item) held.accept(item);
       // Only the submitted draft is acknowledged; typing/reply changes during
       // the flight and another post/account's drafts remain untouched.
@@ -81,7 +86,7 @@ export default function useLegacyVerseComments({ postId, verseType, verseId = nu
         ? (old.editing?.id === snapshot.editing.id && old.editing?.text === snapshot.editing.text ? { ...old, editing: null } : old)
         : (old.text === snapshot.text && String(old.replyTo?.id ?? '') === String(parentId ?? '') ? { ...old, text: '', replyTo: null } : old));
       if (!item) {
-        if (!editing && parentId == null) latest.current.onAdded?.();
+        if (!editing && parentId == null) latest.current.onAdded?.(response.data);
         if (!editing && parentId != null) latest.current.onReplySent?.(parentId);
         await refresh();
       }

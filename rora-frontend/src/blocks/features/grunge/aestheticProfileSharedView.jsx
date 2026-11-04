@@ -1,3 +1,6 @@
+import { acknowledgedVerseLikeCount } from "../../../verses/postCountsStore.js";
+import { withVersePostCounts } from "../../../verses/versePostCountClient.js";
+import VersePostCount from "../../../verses/VersePostCount.jsx";
 import useLegacyVerseComments from "../../../platform/useLegacyVerseComments.js";
 import HeldComments from "../../../components/discussion/HeldComments.jsx";
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
@@ -645,10 +648,10 @@ export function PostViewerPane({
     setLiking(true);
 
     try {
-      const res = await axios.post(`/verses/posts/${item.id}/like`, { verseType, verseId });
+      const res = await withVersePostCounts(item.id, "likeCount", () => axios.post(`/verses/posts/${item.id}/like`, { verseType, verseId }));
       const payload = res.data?.payload || {};
       const nextLiked = !!payload.liked;
-      const nextLikes = Number(payload.like_count ?? optimisticLikes);
+      const nextLikes = acknowledgedVerseLikeCount(res.data, item.id, prevLikes);
 
       setLikedByMe(nextLiked);
       setCounts((prev) => ({ ...prev, likes: nextLikes }));
@@ -807,7 +810,7 @@ export function PostViewerPane({
               title={likedByMe ? "Unlike" : "Like"}
             >
               <HeartI filled={likedByMe} size={20} />
-              {counts.likes}
+              <VersePostCount item={item} field="likeCount" value={counts.likes} />
             </button>
             <button
               type="button"
@@ -816,7 +819,7 @@ export function PostViewerPane({
               title={commentsOpen ? "Hide comments" : "View comments"}
             >
               <CommentI size={20} />
-              {counts.comments}
+              <VersePostCount item={item} field="commentCount" value={counts.comments} />
             </button>
             <span className="viewetStatsStyle"><EyeI /> {counts.views}</span>
             <span className="viewetStatsStyle"><StarI size={20} /> {counts.saves}</span>
@@ -1133,10 +1136,7 @@ function PostCommentsDropdown({
     setMutatingId(comment.id);
     setError("");
     try {
-      await axios.delete(
-        `/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(comment.id)}`,
-        { params: { verseType, verseId } }
-      );
+      await withVersePostCounts(postId, "commentCount", () => axios.delete(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(comment.id)}`, { params: { verseType, verseId } }), comment.parent_comment_id == null ? -1 : 0);
       if (!current()) return;
       setRows((current) => current.filter((entry) => (
         String(entry.id) !== String(comment.id)

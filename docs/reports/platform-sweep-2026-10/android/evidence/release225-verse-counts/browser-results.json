@@ -1,0 +1,63 @@
+{
+  "results": [
+    {
+      "name": "actual Feed receipt updates duplicate counters",
+      "pass": true
+    },
+    {
+      "name": "quiet zero and root total preserve draft and liked state; visible ID only",
+      "pass": true
+    },
+    {
+      "name": "quiet failure retains totals",
+      "pass": true
+    },
+    {
+      "name": "actual Feed null receipt retains prior total with no resend",
+      "pass": true
+    },
+    {
+      "name": "older quiet read cannot overwrite receipt",
+      "pass": true
+    },
+    {
+      "name": "actual legacy hook applies canonical comment total and settles draft once",
+      "pass": true
+    },
+    {
+      "name": "reader actual discussion refresh preserves draft and typed authority",
+      "pass": true
+    },
+    {
+      "name": "showcase_wall actual discussion refresh preserves draft and typed authority",
+      "pass": true
+    },
+    {
+      "name": "inert counters do not poll",
+      "pass": true
+    },
+    {
+      "name": "account retirement ignores held reads",
+      "pass": true
+    },
+    {
+      "name": "actual Feed 360 text/reduced-motion ACK",
+      "pass": true
+    },
+    {
+      "name": "actual Feed 768 text/reduced-motion ACK",
+      "pass": true
+    },
+    {
+      "name": "actual Feed 1440 text/reduced-motion ACK",
+      "pass": true
+    },
+    {
+      "name": "actual phone PostFocus receipt updates shared counters",
+      "pass": true
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "proof": "actual components, mock HTTP, browser clock; no physical or live proof"
+}

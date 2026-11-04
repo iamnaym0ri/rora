@@ -1,3 +1,6 @@
+import { acknowledgedVerseLikeCount } from "../../verses/postCountsStore.js";
+import { withVersePostCounts } from "../../verses/versePostCountClient.js";
+import VersePostCount from "../../verses/VersePostCount.jsx";
 import { useEffect, useMemo, useState } from "react";
 import axios from "../../axios.jsx";
 import Contain from "../../MainComponents/Contain.jsx";
@@ -136,11 +139,11 @@ function PostItem({ data, variant, canInteract, onOpenProfile, onOpenComments, o
     });
 
     try {
-      const res = await axios.post(`/verses/posts/${data.id}/like`);
+      const res = await withVersePostCounts(data.id, "likeCount", () => axios.post(`/verses/posts/${data.id}/like`));
       const payload = res.data?.payload;
       if (payload) {
         setLiked(!!payload.liked);
-        setLikeCount(payload.like_count ?? 0);
+        setLikeCount(acknowledgedVerseLikeCount(res.data, data.id, likeCount));
       }
     } catch (e) {
       console.error("Like failed", e);
@@ -172,10 +175,10 @@ function PostItem({ data, variant, canInteract, onOpenProfile, onOpenComments, o
             onClick={toggleLike}
             disabled={!canInteract || busy}
             title="Like"
-            aria-label={`${liked ? "Unlike" : "Like"}, ${likeCount ?? 0} like${Number(likeCount) === 1 ? "" : "s"}`}
+            aria-label={liked ? "Unlike" : "Like"}
           >
             <HeartI liked={liked} />
-            <span className="v-post-actionCount">{likeCount}</span>
+            <span className="v-post-actionCount"><VersePostCount item={data} field="likeCount" value={likeCount} /></span>
           </button>
 
           <button
@@ -184,10 +187,10 @@ function PostItem({ data, variant, canInteract, onOpenProfile, onOpenComments, o
             onClick={() => onOpenComments?.(data.id)}
             disabled={!canInteract}
             title="Comments"
-            aria-label={`Comments, ${data.comment_count ?? 0}`}
+            aria-label="Comments"
           >
             <CommentI />
-            <span className="v-post-actionCount">{data.comment_count ?? 0}</span>
+            <span className="v-post-actionCount"><VersePostCount item={data} field="commentCount" value={data.comment_count ?? 0} /></span>
           </button>
 
           <button

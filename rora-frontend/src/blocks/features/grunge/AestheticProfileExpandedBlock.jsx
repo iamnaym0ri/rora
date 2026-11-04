@@ -1,3 +1,6 @@
+import { acknowledgedVerseLikeCount } from "../../../verses/postCountsStore.js";
+import { withVersePostCounts } from "../../../verses/versePostCountClient.js";
+import VersePostCount from "../../../verses/VersePostCount.jsx";
 import useLegacyVerseComments from "../../../platform/useLegacyVerseComments.js";
 import HeldComments from "../../../components/discussion/HeldComments.jsx";
 import ProtectedVideo from "../../../components/media/ProtectedVideo.jsx";
@@ -2347,7 +2350,7 @@ function CompactFeedGrid({ items = [], apiBase, username, badgeState = null, onO
               </div>
               <div className="aprofX2__compactBottom">
                 {cap ? <div className="aprofX2__compactCap">{cap}</div> : null}
-                <div className="aprofX2__compactStats">♡ {counts.likes} • 💬 {counts.comments} • ★ {counts.saves}</div>
+                <div className="aprofX2__compactStats">♡ <VersePostCount item={it} field="likeCount" value={counts.likes} /> • 💬 <VersePostCount item={it} field="commentCount" value={counts.comments} /> • ★ {counts.saves}</div>
               </div>
             </button>
           );
@@ -2369,7 +2372,7 @@ function CompactFeedGrid({ items = [], apiBase, username, badgeState = null, onO
               <span>{it?.kind || "post"}</span>
             </div>
             <div className="aprofX2__compactTextBody">{cap || "…"}</div>
-            <div className="aprofX2__compactTextStats">♡ {counts.likes} • 💬 {counts.comments} • ★ {counts.saves}</div>
+            <div className="aprofX2__compactTextStats">♡ <VersePostCount item={it} field="likeCount" value={counts.likes} /> • 💬 <VersePostCount item={it} field="commentCount" value={counts.comments} /> • ★ {counts.saves}</div>
           </button>
         );
       })}
@@ -2670,10 +2673,10 @@ function PostViewerPane({
     setLiking(true);
 
     try {
-      const res = await axios.post(`/verses/posts/${displayItem.id}/like`, { verseType, verseId });
+      const res = await withVersePostCounts(displayItem.id, "likeCount", () => axios.post(`/verses/posts/${displayItem.id}/like`, { verseType, verseId }));
       const payload = res.data?.payload || {};
       const nextLiked = !!payload.liked;
-      const nextLikes = Number(payload.like_count ?? optimisticLikes);
+      const nextLikes = acknowledgedVerseLikeCount(res.data, displayItem.id, prevLikes);
 
       setLikedByMe(nextLiked);
       setCounts((prev) => ({ ...prev, likes: nextLikes }));
@@ -2782,7 +2785,7 @@ function PostViewerPane({
               title={likedByMe ? "Unlike" : "Like"}
             >
               <HeartI filled={likedByMe} size={20} />
-              {counts.likes}
+              <VersePostCount item={item} field="likeCount" value={counts.likes} />
             </button>
             <button
               type="button"
@@ -2791,7 +2794,7 @@ function PostViewerPane({
               title={commentsOpen ? "Hide comments" : "View comments"}
             >
               <CommentI size={20} />
-              {counts.comments}
+              <VersePostCount item={item} field="commentCount" value={counts.comments} />
             </button>
             <span className="viewetStatsStyle"><EyeI /> {counts.views}</span>
             <span className="viewetStatsStyle"><StarI size={20} /> {counts.saves}</span>

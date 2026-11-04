@@ -1,0 +1,130 @@
+✔ actual phone Feed ACK 0 preserves count contract (143.7663ms)
+✔ actual phone Feed ACK 17 preserves count contract (75.6682ms)
+✖ actual phone Feed ACK null preserves count contract (65.2926ms)
+✔ actual verses/aestheticPhone/AestheticPhonePostFocus.jsx ACK 0 (93.7554ms)
+✔ actual verses/aestheticPhone/AestheticPhonePostFocus.jsx ACK 17 (75.9332ms)
+✖ actual verses/aestheticPhone/AestheticPhonePostFocus.jsx ACK null (77.9153ms)
+✔ actual blocks/features/grunge/postFocusBlock.jsx ACK 0 (81.8321ms)
+✔ actual blocks/features/grunge/postFocusBlock.jsx ACK 17 (135.6004ms)
+✖ actual blocks/features/grunge/postFocusBlock.jsx ACK null (84.2626ms)
+✔ actual blocks/features/grunge/aestheticProfileSharedView.jsx ACK 0 (55.8212ms)
+✔ actual blocks/features/grunge/aestheticProfileSharedView.jsx ACK 17 (53.6965ms)
+✖ actual blocks/features/grunge/aestheticProfileSharedView.jsx ACK null (57.7639ms)
+✔ actual blocks/features/grunge/AestheticProfileExpandedBlock.jsx ACK 0 (67.4975ms)
+✔ actual blocks/features/grunge/AestheticProfileExpandedBlock.jsx ACK 17 (65.9352ms)
+✖ actual blocks/features/grunge/AestheticProfileExpandedBlock.jsx ACK null (66.5827ms)
+✔ actual blocks/features/postBlock.jsx ACK 0 (49.4621ms)
+✔ actual blocks/features/postBlock.jsx ACK 17 (40.089ms)
+✖ actual blocks/features/postBlock.jsx ACK null (44.9893ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 12
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1734.9703
+
+✖ failing tests:
+
+test at rora-frontend\tests\versePostCounts.test.mjs:76:36
+✖ actual phone Feed ACK null preserves count contract (65.2926ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  4 !== 3
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/versePostCounts.test.mjs:84:34)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\versePostCounts.test.mjs:89:38
+✖ actual verses/aestheticPhone/AestheticPhonePostFocus.jsx ACK null (77.9153ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  4 !== 3
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/versePostCounts.test.mjs:104:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\versePostCounts.test.mjs:89:38
+✖ actual blocks/features/grunge/postFocusBlock.jsx ACK null (84.2626ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  4 !== 3
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/versePostCounts.test.mjs:104:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\versePostCounts.test.mjs:89:38
+✖ actual blocks/features/grunge/aestheticProfileSharedView.jsx ACK null (57.7639ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  4 !== 3
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/versePostCounts.test.mjs:104:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\versePostCounts.test.mjs:89:38
+✖ actual blocks/features/grunge/AestheticProfileExpandedBlock.jsx ACK null (66.5827ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  4 !== 3
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/versePostCounts.test.mjs:104:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\versePostCounts.test.mjs:89:38
+✖ actual blocks/features/postBlock.jsx ACK null (44.9893ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 3
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/versePostCounts.test.mjs:104:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

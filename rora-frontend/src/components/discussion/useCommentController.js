@@ -21,7 +21,7 @@ const mutationStorageType = value => Object.keys(value || {}).length ? 'mutation
 
 // One controller and journal for Main sheets and native recipe discussions.
 // Callers key the owning component by account and canonical resource identity.
-export default function useCommentController({ resource, open, onClose, onCountChange, packet, accountId, mainSurface = false }) {
+export default function useCommentController({ resource, open, onClose, onCountChange, packet, accountId, mainSurface = false, backgroundRefresh = mainSurface, isVisible = () => true }) {
   const user = { id: accountId };
   const scope = `comment:${resource.key}`;
   const legacyScope = `comment:${resource.endpoint}`;
@@ -223,13 +223,13 @@ export default function useCommentController({ resource, open, onClose, onCountC
   loadRef.current = load;
   useEffect(() => { if (open) void loadRef.current(); }, [open]);
 
-  const refresh = async ({ allowBusy = false } = {}) => {
+  const refresh = async ({ allowBusy = false, quiet = false } = {}) => {
     if (!open || !loaded || loading || busy && !allowBusy || readRetryBlocked || refreshFlight.current || replyRequests.current.size) return;
     // A refresh must not disturb a text selection. An open composer itself is
     // safe: drafts, focus, disclosure state and pending actions are independent.
     if (window.getSelection()?.toString()) return;
     const owns = currentOwner(), generation = request.current, started = revision.current, windowVersion = windowRevision.current;
-    const current = () => owns() && composer.current.open && generation === request.current && windowVersion === windowRevision.current;
+    const current = () => owns() && composer.current.open && generation === request.current && windowVersion === windowRevision.current && (!quiet || document.visibilityState !== 'hidden' && isVisible());
     refreshFlight.current = true;
     try {
       const result = await readCommentWindow({ resource, get: (...args) => axios.get(...args),
@@ -252,11 +252,11 @@ export default function useCommentController({ resource, open, onClose, onCountC
     } catch (failure) {
       if (!current()) return;
       const disposition = commentReadFailure(failure, resource.recipeKey);
-      setError(disposition.message); setReadRetryBlocked(!disposition.canRetry);
+      if (!quiet || disposition.unavailable) { setError(disposition.message); setReadRetryBlocked(!disposition.canRetry); }
       if (disposition.unavailable) { setRows([]); setCursor(null); setCapabilities({ canComment: false, canReply: false }); }
     } finally { refreshFlight.current = false; }
   };
-  useBackgroundRefresh(refresh, open && mainSurface);
+  useBackgroundRefresh(() => isVisible() ? refresh({ quiet: true }) : undefined, open && backgroundRefresh);
   const heldTarget = commentHeldTarget(resource);
   const heldText = useHeldText(accountId, heldTarget, open && loaded && !readRetryBlocked && capabilities.commentAccess !== 'counts_only', refresh, 'comments',
     { query: { surface: heldTarget?.surface }, read: commentHeldItems });

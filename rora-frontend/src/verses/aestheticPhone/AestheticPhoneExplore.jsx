@@ -1,3 +1,4 @@
+import VersePostCount from "../VersePostCount.jsx";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Heart, History, MessageCircle, RefreshCw, Search, Sparkles, Trash2, UserRound, X } from "lucide-react";
 import axios from "../../axios.jsx";
@@ -975,8 +976,8 @@ function ExploreTrendingRail({ loading, items, onOpen }) {
                 <span className="av-phone-trending-card__copy">
                   <b>{pickTrendingTitle(item)}</b>
                   <em>
-                    <span><Heart size={13} /> {Number(item?.like_count ?? item?.likes_count ?? item?.likeCount ?? 0) || 0}</span>
-                    <span><MessageCircle size={13} /> {Number(item?.comment_count ?? item?.commentCount ?? 0) || 0}</span>
+                    <span><Heart size={13} /> <VersePostCount item={item} field="likeCount" value={Number(item?.like_count ?? item?.likes_count ?? item?.likeCount ?? 0) || 0} /></span>
+                    <span><MessageCircle size={13} /> <VersePostCount item={item} field="commentCount" value={Number(item?.comment_count ?? item?.commentCount ?? 0) || 0} /></span>
                   </em>
                 </span>
               </button>

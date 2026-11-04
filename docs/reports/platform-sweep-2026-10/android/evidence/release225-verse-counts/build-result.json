@@ -1,0 +1,27 @@
+{
+  "check_go": true,
+  "command": "npm run build",
+  "exitCode": 1,
+  "CP17": true,
+  "operations": {
+    "passed": 18,
+    "total": 18
+  },
+  "freeze": {
+    "passed": 9813,
+    "total": 9813
+  },
+  "modulesTransformed": 0,
+  "reason": "Eight coordinated legal binding mismatches (seven inherited, AestheticPhonePostFocus.jsx changed this turn)",
+  "mismatches": [
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx",
+    "rora-frontend/src/main/sections/VersesSection.jsx",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "rora-frontend/src/verseNav.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx"
+  ],
+  "artifactProduced": false
+}

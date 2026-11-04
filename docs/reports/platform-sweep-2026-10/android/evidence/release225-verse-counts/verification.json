@@ -1,0 +1,43 @@
+{
+  "base": "21ca37e9198fa6386af759a5e4bf9d29ef0a08ad",
+  "execution": "android-mw1l9idg-ibz5u",
+  "proof": "source/isolated fixture; not installed/live",
+  "tests": {
+    "passed": 68,
+    "failed": 0,
+    "command": "node --test tests/versePostCounts.test.mjs src/platform/legacyVerseComments.test.mjs src/components/discussion/readCommentWindow.test.mjs src/main/feed/commentDelivery.test.mjs src/main/feed/commentReadFailure.test.mjs src/components/discussion/commentCapabilities.test.mjs"
+  },
+  "baseline": {
+    "tests": 18,
+    "pass": 12,
+    "fail": 6,
+    "cancelled": 0,
+    "source": "21ca37e9198fa6386af759a5e4bf9d29ef0a08ad",
+    "exitCode": 1,
+    "command": "CP_TEST_SOURCE_REF=21ca37e9198fa6386af759a5e4bf9d29ef0a08ad node --test --test-name-pattern=\"actual .*ACK\" tests/versePostCounts.test.mjs"
+  },
+  "browserScenarios": 14,
+  "pageErrors": 0,
+  "externalRequests": 0,
+  "liveWrites": 0,
+  "lint": {
+    "errors": 0,
+    "warnings": 22,
+    "exactInheritedIgnoringLineNumbers": true
+  },
+  "build": "build-result.json",
+  "bindings": "binding-status.json",
+  "postCountGate": false,
+  "providerGifGate": false,
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "socialDelta": 0,
+  "phoneAccess": false,
+  "serverMerged": false,
+  "fixtureOnlyGateOverride": true,
+  "ordinaryArtifactProduced": false,
+  "skills": [
+    "playwright"
+  ],
+  "ownBrowserClosed": true,
+  "ownVite5217Stopped": true
+}

@@ -1,3 +1,6 @@
+import { acknowledgedVerseLikeCount } from "../../../verses/postCountsStore.js";
+import { withVersePostCounts } from "../../../verses/versePostCountClient.js";
+import VersePostCount from "../../../verses/VersePostCount.jsx";
 import useLegacyVerseComments from "../../../platform/useLegacyVerseComments.js";
 import HeldComments from "../../../components/discussion/HeldComments.jsx";
 import { PostImage, PostVideo, PostEmptyMedia } from "../../../main/feed/PostMedia.jsx";
@@ -1043,11 +1046,11 @@ export default function PostFocusBlock({ data, ui, behavior }) {
 
     try {
       const url = buildUrl(cfg.endpoints.toggleLike, { postId: post.id });
-      const res = await axios.post(url, { verseType, verseId });
+      const res = await withVersePostCounts(post.id, "likeCount", () => axios.post(url, { verseType, verseId }));
 
       const payload = res.data?.payload || {};
       const liked = !!payload.liked;
-      const likeCount = Number(payload.like_count ?? optimisticCount);
+      const likeCount = acknowledgedVerseLikeCount(res.data, post.id, prevCount);
 
       setPost((p) => (p ? { ...p, likedByMe: liked, likeCount } : p));
     } catch (e) {
@@ -1561,10 +1564,10 @@ export default function PostFocusBlock({ data, ui, behavior }) {
               className={`v-postFocus-tabletAction${post?.likedByMe ? " is-on" : ""}`}
               onClick={toggleLike}
               disabled={liking || (isSeedAssetPost && post?.likedByMe)}
-              aria-label={`${post?.likedByMe ? "Unlike" : "Like"} post, ${post?.likeCount ?? 0} like${Number(post?.likeCount) === 1 ? "" : "s"}`}
+              aria-label={`${post?.likedByMe ? "Unlike" : "Like"} post`}
             >
               <span className="v-postFocus-tabletActionIcon"><HeartI filled={!!post?.likedByMe} /></span>
-              <span className="v-postFocus-tabletActionValue">{post?.likeCount ?? 0}</span>
+              <span className="v-postFocus-tabletActionValue"><VersePostCount item={post} field="likeCount" value={post?.likeCount ?? 0} /></span>
             </button>
             {!isSeedAssetPost ? (
               <>
@@ -1572,10 +1575,10 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                   type="button"
                   className="v-postFocus-tabletAction"
                   onClick={openTabletComments}
-                  aria-label={`Comments, ${post?.commentCount ?? 0}`}
+                  aria-label="Comments"
                 >
                   <span className="v-postFocus-tabletActionIcon"><CommentI /></span>
-                  <span className="v-postFocus-tabletActionValue">{post?.commentCount ?? 0}</span>
+                  <span className="v-postFocus-tabletActionValue"><VersePostCount item={post} field="commentCount" value={post?.commentCount ?? 0} /></span>
                 </button>
                 <button
                   type="button"
@@ -1928,10 +1931,10 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                         onClick={toggleLike}
                         disabled={liking || (isSeedAssetPost && post?.likedByMe)}
                         aria-pressed={Boolean(post?.likedByMe)}
-                        aria-label={`${post?.likedByMe ? "Unlike" : "Like"} post; ${post?.likeCount ?? 0} likes`}
+                        aria-label={`${post?.likedByMe ? "Unlike" : "Like"} post`}
                         style={{ color: "inherit", font: "inherit" }}
                       >
-                        <HeartI filled={Boolean(post?.likedByMe)} /> {post?.likeCount ?? 0}
+                        <HeartI filled={Boolean(post?.likedByMe)} /> <VersePostCount item={post} field="likeCount" value={post?.likeCount ?? 0} />
                       </button>
                       <div className="v-postFocus-statLabel-T"><EyeI /> {post?.viewCount ?? 0}</div>
                     </div>
@@ -1944,7 +1947,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
                           style={{ color: "inherit", font: "inherit", textAlign: "inherit" }}
                         >
                           <span className="v-postFocus-statLabel"><CommentI /><span>Comments</span></span>
-                          <span className="v-postFocus-statValue">{post?.commentCount ?? 0}</span>
+                          <span className="v-postFocus-statValue"><VersePostCount item={post} field="commentCount" value={post?.commentCount ?? 0} /></span>
                         </button>
                         <button
                           type="button"
@@ -2380,7 +2383,7 @@ function PostFocusCommentsPanel({
     const current = capture();
     setMutatingId(comment.id);
     try {
-      await axios.delete(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(comment.id)}`, { params: { verseType, verseId } });
+      await withVersePostCounts(postId, "commentCount", () => axios.delete(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(comment.id)}`, { params: { verseType, verseId } }), comment.parent_comment_id == null ? -1 : 0);
       if (!current()) return;
       setRows((current) => current.filter((entry) => String(entry.id) !== String(comment.id) && String(entry.parent_comment_id || "") !== String(comment.id)));
       if (comment.parent_comment_id == null) onOptimisticRollback?.();

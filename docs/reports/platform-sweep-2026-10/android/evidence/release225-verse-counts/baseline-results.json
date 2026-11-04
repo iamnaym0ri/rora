@@ -1,0 +1,9 @@
+{
+  "tests": 18,
+  "pass": 12,
+  "fail": 6,
+  "cancelled": 0,
+  "source": "21ca37e9198fa6386af759a5e4bf9d29ef0a08ad",
+  "exitCode": 1,
+  "command": "CP_TEST_SOURCE_REF=21ca37e9198fa6386af759a5e4bf9d29ef0a08ad node --test --test-name-pattern=\"actual .*ACK\" tests/versePostCounts.test.mjs"
+}

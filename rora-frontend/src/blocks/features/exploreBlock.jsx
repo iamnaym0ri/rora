@@ -1,3 +1,4 @@
+import VersePostCount from "../../verses/VersePostCount.jsx";
 //exploreBlock.jsx
 import { useEffect, useMemo, useCallback, useState, useRef } from "react";
 import axios from "../../axios.jsx";
@@ -396,8 +397,8 @@ function ExploreTrending({ loading, items, onOpen, state, reason, onRetry }) {
                     {p?.aesthetic_id || p?.aestheticId || p?.top_aesthetics?.[0]?.id || "Trending"}
                   </div>
                   <div className="af-trendingMeta">
-                    <span>❤ {Number(p?.like_count ?? p?.likes_count ?? 0) || 0}</span>
-                    <span>💬 {Number(p?.comment_count ?? 0) || 0}</span>
+                    <span>❤ <VersePostCount item={p} field="likeCount" value={Number(p?.like_count ?? p?.likes_count ?? 0) || 0} /></span>
+                    <span>💬 <VersePostCount item={p} field="commentCount" value={Number(p?.comment_count ?? 0) || 0} /></span>
                   </div>
                 </div>
               </button>

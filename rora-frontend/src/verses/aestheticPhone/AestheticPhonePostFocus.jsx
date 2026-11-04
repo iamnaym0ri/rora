@@ -1,3 +1,6 @@
+import { acknowledgedVerseLikeCount } from "../postCountsStore.js";
+import { withVersePostCounts } from "../versePostCountClient.js";
+import VersePostCount from "../VersePostCount.jsx";
 import useLegacyVerseComments from "../../platform/useLegacyVerseComments.js";
 import HeldComments from "../../components/discussion/HeldComments.jsx";
 import { PostImage, PostVideo, PostEmptyMedia } from "../../main/feed/PostMedia.jsx";
@@ -726,16 +729,14 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
     const nextCount = Math.max(0, prevCount + (nextLiked ? 1 : -1));
     setPost((p) => (p ? { ...p, likedByMe: nextLiked, likeCount: nextCount } : p));
     try {
-      const res = await axios.post(`/verses/posts/${post.id}/like`, { verseType, verseId });
+      const res = await withVersePostCounts(post.id, "likeCount", () => axios.post(`/verses/posts/${post.id}/like`, { verseType, verseId }));
       const payload = res.data?.payload || res.data || {};
       setPost((p) =>
         p
           ? {
               ...p,
               likedByMe: typeof payload.liked === "boolean" ? payload.liked : nextLiked,
-              likeCount: Number.isFinite(Number(payload.like_count ?? payload.likeCount))
-                ? Number(payload.like_count ?? payload.likeCount)
-                : nextCount,
+              likeCount: acknowledgedVerseLikeCount(res.data, post.id, prevCount),
             }
           : p
       );
@@ -1144,7 +1145,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
                 aria-label="Like post"
               >
                 <Heart size={18} fill={post.likedByMe ? "currentColor" : "none"} />
-                <span>{post.likeCount}</span>
+                <span><VersePostCount item={post} field="likeCount" value={post.likeCount} /></span>
               </button>
               {!isSeedAsset ? (
                 <button
@@ -1155,7 +1156,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
                   aria-label="Open comments"
                 >
                   <MessageCircle size={18} />
-                  <span>{post.commentCount}</span>
+                  <span><VersePostCount item={post} field="commentCount" value={post.commentCount} /></span>
                 </button>
               ) : null}
               <button
@@ -1642,7 +1643,7 @@ function CommentsSheet({ open, postId, verseType, verseId, ownerSubAccId, ownerU
     const current = capture();
     setMutatingId(row.id);
     try {
-      await axios.delete(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(row.id)}`, { params: { verseType, verseId } });
+      await withVersePostCounts(postId, "commentCount", () => axios.delete(`/verses/posts/${encodeURIComponent(postId)}/comments/${encodeURIComponent(row.id)}`, { params: { verseType, verseId } }), row.parent_comment_id == null ? -1 : 0);
       if (!current()) return;
       setConfirmRemoveId(null);
       setRows((current) => current.filter((entry) => String(entry.id) !== String(row.id) && String(entry.parent_comment_id || "") !== String(row.id)));

@@ -29,7 +29,7 @@
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
       "current": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef",
-      "required": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef"
+      "required": "513f0426bd2e43a818538c2dad3e86fbe2630b0e8806230967ca02ef8ef771c6"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
       "current": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
@@ -101,10 +101,10 @@
     }
   },
   "instruction": "No intermediate fold requested. Keep activationAllowed=false. Request remains cumulative for final2.2.5 client-source.",
-  "candidate": "Release2.2.5 W14 AI setup info and W10 provider summary client-work",
+  "candidate": "Release 2.2.5 W04 remaining Verse/native count consumers",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": false,
-  "status": "RELEASE225_PROGRESS_CARRIED_FEED_CREATOR_AND_UPCOMING_BINDINGS",
+  "status": "RELEASE225_PROGRESS_EIGHT_CUMULATIVE_BINDING_MISMATCHES",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -173,8 +173,27 @@
     "rora-frontend/src/main/engagement/VerseEngagementActions.jsx": "ef288736e4e5b2eb1b7b4f78e21084b08982b66c7c42856b40d1d62c919580c3",
     "rora-frontend/src/main/engagement/VerseEngagementHost.jsx": "0424b859f20695ed35886da366046b26d0f6e46d92518b58885614a8dd3dbf81",
     "rora-frontend/src/main/profileLibrary/ProfileVerseLibrary.jsx": "4c9ebdce0b1a369551c7b268665e4a067f81051494516eba2d4474f7b07b7383",
-    "rora-frontend/src/main/profileLibrary/profileVerseLibrary.css": "0ada9100ff67ce5ab697ee52857b8eec744b84699abddce8a272c479ce1670f7"
+    "rora-frontend/src/main/profileLibrary/profileVerseLibrary.css": "0ada9100ff67ce5ab697ee52857b8eec744b84699abddce8a272c479ce1670f7",
+    "rora-frontend/src/blocks/features/exploreBlock.jsx": "abd01e06ab4f226474000be2ee206bdafd1093e4dec674b0ae3f247da2f284df",
+    "rora-frontend/src/blocks/features/feedBlock.jsx": "c61420a974e7681a50d9edc2b9903720578d7aa19dfda88a0df6c2ed7ec2bae1",
+    "rora-frontend/src/blocks/features/grunge/AestheticProfile.jsx": "6e7aa4fc108f987e227906ae0e9fd154e2c750206d0aa62ff4b35ae90276a2b1",
+    "rora-frontend/src/blocks/features/grunge/AestheticProfileExpandedBlock.jsx": "ce605bd3ff7606a521e6bba2a16f545c47a0e51a4bf8c770bf803fff9359a2bb",
+    "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx": "71847f8baedd06a5f86abe5e3c8ed95daac4e43dbfacb96e787e1f1b3ef06fc6",
+    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx": "17b1b84768d4c4a9340036ecb0f0ff9cc2d443502e3d4069f1f1b277f3e02d88",
+    "rora-frontend/src/blocks/features/postBlock.jsx": "3d5b661850e6899b9b86a312577b79f986f2e0c24592a1722cd26f031a7f1156",
+    "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx": "beb71fe0936b5676ed56fdd7060eae0fdb5d443cc4bc82badf6a4090ecbd3df5",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "927ec25a52b76724911f9a12d63133486b9357be4d9e80995f39dc8ca1869b60",
+    "rora-frontend/src/blocks/features/verseWatchBlock.jsx": "30002533a5eab102a7e4710385d39f320dc8b559c8bc4b8967adc82da15ca82e",
+    "rora-frontend/src/components/discussion/NativeWorkDiscussion.jsx": "653a066301b3a9fd7e73896bd295c0e089b5c5eb83ed0719a6f5719c07861b9b",
+    "rora-frontend/src/components/discussion/useCommentController.js": "f9ddc0fdf4eb19d2ab01f78ffaf923233b457ccc37bb875f7c7a07b20b141166",
+    "rora-frontend/src/platform/useLegacyVerseComments.js": "d1e190ec55ff593c2acd19bd17242c127f36466eaf24db3385d83fb1d2b84e57",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneExplore.jsx": "961602de7a52b2e4f3d1608dbc02fa67f4c07d14c34cc499b292d85166e5b723",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneFeed.jsx": "71e60a9b5a3afed9199b4f4e9a314ab98b3498dfa779be38c39c7fc23d721e97",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneProfile.jsx": "9dfcd7a6cbddd870c56c9fbc50dbf2595e8f4cdedbf49f55e96ca772b817a1cc",
+    "rora-frontend/src/verses/postCountsStore.js": "79f4879e1ac54576428acc567522e686c376abffcbdbfb3e2768c8c0d5b78a68",
+    "rora-frontend/src/verses/versePostCountClient.js": "b24ca14dd8fd92391345859839ba4149cb087998cbfd3396754ac397e746c373",
+    "rora-frontend/src/verses/VersePostCount.jsx": "73b59764632fcfa79051b7184b8c30ce8f9bbb099d807cdddf0c65166ab20f0d"
   },
-  "note": "W04 Verse publication/card engagement and clipped Preview controls; seven existing bound mismatches unchanged. Current unbound product hashes supplied. No intermediate refresh; final fold at client-source. Native/legacy consumers remain.",
-  "deltaReviewBase": "d115f4b3eedde692632f246ee39d0fad1caaad9b"
+  "note": "W04 remaining canonical-post and typed native discussion consumers complete on source/fixtures. Eight cumulative mismatches: seven inherited plus AestheticPhonePostFocus.jsx. Current unbound source hashes supplied. No intermediate fold; final fold and ordinary build before client-source. Server Verse/board total gaps remain under verse-engagement-count-request.json.",
+  "deltaReviewBase": "21ca37e9198fa6386af759a5e4bf9d29ef0a08ad"
 }

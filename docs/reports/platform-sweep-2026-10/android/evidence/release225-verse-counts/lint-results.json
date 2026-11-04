@@ -1,0 +1,118 @@
+{
+  "errors": 0,
+  "warnings": 22,
+  "baselineWarnings": 22,
+  "sameMessagesIgnoringLineNumbers": true,
+  "messages": [
+    {
+      "path": "rora-frontend/src/blocks/features/feedBlock.jsx",
+      "rule": "react-hooks/exhaustive-deps",
+      "message": "React Hook useCallback has an unnecessary dependency: 'filtersKey'. Either exclude it or remove the dependency array."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx",
+      "rule": "react-hooks/exhaustive-deps",
+      "message": "The 'toggleLike' function makes the dependencies of useCallback Hook (at line 1065) change on every render. To fix this, wrap the definition of 'toggleLike' in its own useCallback() Hook."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx",
+      "rule": "react-refresh/only-export-components",
+      "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+    }
+  ]
+}

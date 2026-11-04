@@ -11,6 +11,7 @@ import useComposerReveal from './useComposerReveal.js';
 import './discussion.css';
 import { useUserModeration } from '../../main/moderation/userModerationContext.js';
 import { commentReportSubject } from '../../main/moderation/reportSubmission.js';
+import { visibleVerseEngagement } from '../../main/engagement/visibleVerseEngagement.js';
 import { MobileBottomSheet } from '../../main/mobile/MobileOverlayPrimitives.jsx';
 
 // `sheet` ({ open, onClose, returnFocus, verseTitle }) shows the discussion in
@@ -22,13 +23,15 @@ export default function NativeWorkDiscussion({ coordinate, renderComment, notice
     content: { contentId: coordinate?.workId } }), [coordinate?.verseId, coordinate?.recipeKey, coordinate?.workId]);
   const resource = useMemo(() => commentResource(packet), [packet]);
   if (!resource?.native || !accountId) return null;
-  return <WorkDiscussion key={`${accountId}:${resource.key}`} {...{ resource, accountId, renderComment, notice, iconButtons, sheet }} />;
+  return <WorkDiscussion key={`${accountId}:${resource.key}`} {...{ resource, accountId, renderComment, notice, iconButtons, sheet, onCountChange: coordinate?.onCountChange }} />;
 }
 
-function WorkDiscussion({ resource, accountId, renderComment, notice, iconButtons, sheet }) {
+function WorkDiscussion({ resource, accountId, renderComment, notice, iconButtons, sheet, onCountChange }) {
   const { openReport } = useUserModeration();
   const reportTarget = row => commentReportSubject(row, { viewerId: accountId, verseType: 'self', verseOwned: true });
-  const model = useCommentController({ resource, accountId, open: true });
+  const visibilityRef = useRef(null);
+  const model = useCommentController({ resource, accountId, open: !sheet || sheet.open, backgroundRefresh: true, onCountChange,
+    isVisible: () => visibleVerseEngagement(visibilityRef.current) });
   const { edit, reply, composerText, busy, loading, loaded, capabilities, editBlocked, canEdit,
     replyTarget, input, submit, threads, cursor, error, readRetryBlocked, load, failedPage,
     beginEdit, replyTo, mutate, localMutations, pendingRow } = model;
@@ -112,10 +115,10 @@ function WorkDiscussion({ resource, accountId, renderComment, notice, iconButton
       title={<>{sheet.verseTitle ? <span className="rd-discussion-sheet-verse">{sheet.verseTitle}</span> : null} <span className="rd-discussion-sheet-suffix">discussion board</span></>}
       labelledBy="rd-discussion-sheet-title" expandable expanded={expanded} onExpandedChange={setExpanded} resizeWithHandle containViewport
       className={`rora-native-discussion ${reader ? 'rd-discussion-sheet' : 'sw-disc-sheet'}`} footer={composer}>
-      <section data-role={`${reader ? 'reader' : 'showcase'}-discussion`} aria-label="Discussion">{entries}</section>
+      <section ref={visibilityRef} data-role={`${reader ? 'reader' : 'showcase'}-discussion`} aria-label="Discussion">{entries}</section>
     </MobileBottomSheet>;
   }
-  return <section className={`${reader ? 'rd-discussion' : 'sw-disc'} rora-native-discussion`} data-role={`${reader ? 'reader' : 'showcase'}-discussion`} aria-label="Discussion">
+  return <section ref={visibilityRef} className={`${reader ? 'rd-discussion' : 'sw-disc'} rora-native-discussion`} data-role={`${reader ? 'reader' : 'showcase'}-discussion`} aria-label="Discussion">
     <div className={reader ? 'rd-sec' : 'sw-sec collection tight'}><h2 className={reader ? undefined : 'sw-collh'}>Discussion</h2></div>
     {composer}
     {entries}

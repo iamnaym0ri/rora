@@ -761,3 +761,8 @@ PS-FUNC-WEB-428 remains open/partial: typed Main-post Profile and legacy/saved c
 ## Release2.2.5 W04 ordinary Profile Verse library
 
 PS428 stays open/partial; PS433/434 proposed fixed-unverified: Verse-card refresh/like ownership and enlarged Preview clipping.35 tests,26 exact-base cases20fail/6controls,12 Chromium scenarios,lint0/0. Same7 legal binding mismatches; no artifact/phone/independent review. Existing server Verse count gap recorded in verse-engagement-count-request.json. MAIN UI TOUCHED: approvedW04 count behavior and confirmed Preview wrapping bug. Social0. release225-library-counts.md; evidence/release225-library-counts/.
+
+
+## Release2.2.5 W04 remaining Verse/native consumers
+
+PS428 client consumers implemented on source/fixtures; finding stays open for server totals and final release proof. PS435 proposed fixed-unverified: actual Feed authored projection discarded acknowledged like state; exact-base browser reproduces, current passes.68 tests,18 exact-base callback cases6fail/12controls,14 Chromium scenarios,lint0errors/22 exact inherited warnings. Eight cumulative legal mismatches (one new bound edit), no artifact or phone proof. MAIN UI TOUCHED: approved W04 shared discussion/count seams. Social0. release225-verse-counts.md; evidence/release225-verse-counts/.

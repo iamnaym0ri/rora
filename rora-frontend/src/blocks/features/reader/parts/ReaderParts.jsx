@@ -19,7 +19,7 @@ import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
 //   · it never reads a Resource URL, a storage identifier or a role. `ctx`
 //     carries already-resolved capabilities and nothing else.
 
-import { useRef } from "react";
+import { useCallback, useRef } from "react";
 import {
   Archive, BookOpen, Bookmark, ChevronRight, Clock, CloudOff, ExternalLink, FileText, Library, Link2,
   ListFilter, Loader2, Lock, MessageCircle, PenLine, Plus, RotateCcw, Send as Share2, Star, StickyNote, TriangleAlert,
@@ -269,6 +269,9 @@ export function ReaderTopicIndex({
 // capabilities, the pending map, the curator fallback name and the actions — a
 // root supplies placement (`columns`, `preview`) and nothing else.
 export function ReaderWorkRow({ work, ctx, archived = false, columns = false, preview = true }) {
+  const countToken = useRef({});
+  const trackCountVisibility = ctx.actions.trackCountVisibility;
+  const countRef = useCallback(node => trackCountVisibility?.(countToken.current, work.id, node), [trackCountVisibility, work.id]);
   const { capabilities, pending, actions, curatorName, compact = false } = ctx;
   const featurePending = Boolean(pending[`${work.id}:feature`]);
   const archivePending = Boolean(pending[`${work.id}:archive`]);
@@ -279,7 +282,7 @@ export function ReaderWorkRow({ work, ctx, archived = false, columns = false, pr
   const presenceCopy = readerPresenceCopy(work.presence);
   const spin = <Loader2 size={12} className="rd-skel-spin" aria-hidden="true" />;
   return (
-    <article className={`rd-work${columns ? " col" : ""}`} aria-busy={actionPending || undefined}>
+    <article ref={countRef} className={`rd-work${columns ? " col" : ""}`} aria-busy={actionPending || undefined}>
       <div className="topline">
         <span className="topic">{work.topic}</span><span aria-hidden="true">·</span><span>{formatWorkDate(work.publishedAt)}</span>
         {work.resourceIds.length ? <><span aria-hidden="true">·</span><span className="rd-resind">

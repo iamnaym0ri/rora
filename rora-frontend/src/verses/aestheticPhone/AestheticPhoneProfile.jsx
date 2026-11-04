@@ -1,3 +1,4 @@
+import VersePostCount from "../VersePostCount.jsx";
 import { PostImage, PostVideo } from '../../main/feed/PostMedia.jsx';
 import useAuthoredPosts from '../useAuthoredPosts.js';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
@@ -1199,10 +1200,7 @@ function ProfilePostScrollView({
           const comments = Array.isArray(commentsByPostId[postId]) ? commentsByPostId[postId] : [];
           const commentsLoading = !!commentsLoadingByPostId[postId];
           const commentsError = commentsErrorByPostId[postId] || "";
-          const commentCount = Math.max(
-            metricFromPost(post, ["commentCount", "comment_count", "comments"], 0),
-            comments.length
-          );
+          const commentCount = metricFromPost(post, ["commentCount", "comment_count", "comments"], 0);
           const likeCount = metricFromPost(post, ["likeCount", "like_count", "likes"], 0);
           const saveCount = metricFromPost(post, ["saveCount", "save_count", "saves"], 0);
           const caption = post.text || post.raw?.caption || "";
@@ -1243,13 +1241,13 @@ function ProfilePostScrollView({
 
               <div className="av-phone-profile-post__meta">
                 <div className="av-phone-profile-post__stats" data-role="profile-post-inline-stats">
-                  <span className="av-phone-profile-post__stat" aria-label={`${formatCount(likeCount)} likes`}>
+                  <span className="av-phone-profile-post__stat" aria-label="Likes">
                     <Heart size={17} />
-                    {formatCount(likeCount)}
+                    <VersePostCount item={post} field="likeCount" value={likeCount} format={formatCount} />
                   </span>
-                  <span className="av-phone-profile-post__stat" aria-label={`${formatCount(commentCount)} comments`}>
+                  <span className="av-phone-profile-post__stat" aria-label="Comments">
                     <MessageCircle size={17} />
-                    {formatCount(commentCount)}
+                    <VersePostCount item={post} field="commentCount" value={commentCount} format={formatCount} />
                   </span>
                   <span className="av-phone-profile-post__stat" aria-label={`${formatCount(saveCount)} saves`}>
                     <Bookmark size={17} />
@@ -1269,7 +1267,7 @@ function ProfilePostScrollView({
                   data-open={commentsOpen ? "true" : "false"}
                   onClick={() => onToggleComments?.(postId)}
                 >
-                  {commentsOpen ? "Hide comments" : `View comments${commentCount ? ` (${formatCount(commentCount)})` : ""}`}
+                  {commentsOpen ? "Hide comments" : <>View comments<VersePostCount item={post} field="commentCount" value={commentCount} format={count => count ? ` (${formatCount(count)})` : ""} /></>}
                 </button>
 
                 {commentsOpen ? (

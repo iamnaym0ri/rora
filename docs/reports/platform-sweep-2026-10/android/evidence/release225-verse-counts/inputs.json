@@ -1,0 +1,52 @@
+[
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/release225-library-counts.md",
+    "sha256": "7d16c4d1fadfc39d719ffdfa0d088e32aa64eb1800f20affa00f8e8446ca2da1",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+    "sha256": "d44f9afae15495cc1750d7586cff2273f6173998b6333f779c14197408268f3b",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-library-counts/verification.json",
+    "sha256": "8c3c880a9d9e49931ba852b57d0631c3b8c83d143b6a7b6a1358cf12ba51484e",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-library-counts/browser-results.json",
+    "sha256": "7649c619228044efa2a7af9e853a9f9459c5004cc668886e5a7f2f1225b9c1cb",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-library-counts/baseline-results.json",
+    "sha256": "7578c74d3c1046f0812a3c15615e203b49e78d6e6ced09f7428c0703244581ca",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-library-counts/build-result.json",
+    "sha256": "da24d94436e85e2a3dc15f22f5a19e67d9c4ee866f0e0fec90432bb6c97ce916",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-library-counts/inputs.json",
+    "sha256": "8879db695bfa2570deddf249e34ee78dc49750ab74c54808a63988277b7d0eb2",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-library-counts/server-inputs.json",
+    "sha256": "a3a4f612c3a2dc56d54c0ac801db0fb1a358785485aada31465af35bdb63b538",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/verse-engagement-count-request.json",
+    "sha256": "ba2b99537192a45c8be6164ecf3c45744fc3513ea4d2f252b1a7a7aee179969e",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+    "sha256": "a6d5b3bc5593c13458e0ee5663976bc7ec3c809ea0eee2d94ea971819e46c8a5",
+    "match": true
+  }
+]

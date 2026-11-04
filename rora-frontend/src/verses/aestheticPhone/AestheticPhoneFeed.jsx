@@ -1,3 +1,6 @@
+import { acknowledgedVerseLikeCount } from "../postCountsStore.js";
+import { withVersePostCounts } from "../versePostCountClient.js";
+import VersePostCount from "../VersePostCount.jsx";
 import { PostImage, PostVideo } from "../../main/feed/PostMedia.jsx";
 import { postMediaView } from "../../main/contracts/postAdmission.js";
 import VersePostNotice from "../VersePostNotice.jsx";
@@ -205,6 +208,14 @@ function searchChipStyle(seed) {
   };
 }
 
+function preserveFeedEngagement(normalized, current) {
+  const byId = new Map(current.map(item => [`${item.entityKind}:${item.id}`, item]));
+  return normalized.map(item => {
+    const local = item && byId.get(`${item.entityKind}:${item.id}`);
+    return local ? { ...item, likedByMe: local.likedByMe, likeCount: local.likeCount, commentCount: local.commentCount } : item;
+  });
+}
+
 export default function AestheticPhoneFeed({
   onOpenExplore,
   getScrollContainer = null,
@@ -235,8 +246,8 @@ export default function AestheticPhoneFeed({
   const authored = useAuthoredPosts({ account: runtime.userId, verseId, persona: runtime.subaccountId || userSubAccount?.id },
     items.map(item => item.raw), !error);
   const visibleItems = useMemo(
-    () => authored.map(normalizeItem).filter((item) => item?.id && !hiddenSet.has(String(item.id))),
-    [hiddenSet, authored]
+    () => preserveFeedEngagement(authored.map(normalizeItem), items).filter((item) => item?.id && !hiddenSet.has(String(item.id))),
+    [hiddenSet, authored, items]
   );
   const feedSeedChipStyle = useMemo(() => searchChipStyle(feedSeed), [feedSeed]);
 
@@ -538,16 +549,14 @@ export default function AestheticPhoneFeed({
           });
           return;
         }
-        const response = await axios.post(`/verses/posts/${item.id}/like`, { verseType, verseId });
+        const response = await withVersePostCounts(item.id, "likeCount", () => axios.post(`/verses/posts/${item.id}/like`, { verseType, verseId }));
         const payload = response.data?.payload || response.data || {};
         setItems((prev) => prev.map((row) => (
           row.id === item.id
             ? {
                 ...row,
                 likedByMe: typeof payload.liked === "boolean" ? payload.liked : nextLiked,
-                likeCount: Number.isFinite(Number(payload.like_count ?? payload.likeCount))
-                  ? Number(payload.like_count ?? payload.likeCount)
-                  : nextCount,
+                likeCount: acknowledgedVerseLikeCount(response.data, item.id, previous.likeCount),
               }
             : row
         )));
@@ -753,14 +762,14 @@ function FeedCard({ item, index, hideMode, onOpen, onHide, onLike, onOpenAuthor 
               event.stopPropagation();
               void onLike(item);
             }}
-            aria-label={`${item.likedByMe ? "Unlike" : "Like"} post, ${item.likeCount ?? 0} like${Number(item.likeCount) === 1 ? "" : "s"}`}
+            aria-label={`${item.likedByMe ? "Unlike" : "Like"} post`}
           >
             <Heart size={15} fill={item.likedByMe ? "currentColor" : "none"} />
-            {item.likeCount}
+            <VersePostCount item={item} field="likeCount" value={item.likeCount} />
           </button>
           <span>
             <MessageCircle size={15} aria-hidden="true" />
-            {item.commentCount}
+            <VersePostCount item={item} field="commentCount" value={item.commentCount} />
             {/* The number alone said nothing to a screen reader. */}
             <span className="rora-sr-only"> {Number(item.commentCount) === 1 ? "comment" : "comments"}</span>
           </span>

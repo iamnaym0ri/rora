@@ -1,0 +1,17 @@
+{
+  "sourceBase": "21ca37e9198fa6386af759a5e4bf9d29ef0a08ad",
+  "results": [
+    {
+      "surface": "feed-baseline",
+      "label": "Like post, 3 likes",
+      "liked": false,
+      "writes": 1
+    },
+    {
+      "surface": "feed",
+      "label": "Unlike post",
+      "liked": true,
+      "writes": 1
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import VersePostCount from "../../verses/VersePostCount.jsx";
 import { PostImage, PostVideo } from "../../main/feed/PostMedia.jsx";
 import { postMediaView } from "../../main/contracts/postAdmission.js";
 import VersePostNotice from "../../verses/VersePostNotice.jsx";
@@ -1081,8 +1082,8 @@ function FeedCard({
                 )}
 
                 <div className="fc-stats">
-                  <span><HeartI size={25} />{item.likeCount}</span>
-                  <span><CommentI size={25} /> {item.commentCount}</span>
+                  <span><HeartI size={25} /><VersePostCount item={item} field="likeCount" value={item.likeCount} /></span>
+                  <span><CommentI size={25} /> <VersePostCount item={item} field="commentCount" value={item.commentCount} /></span>
                 </div>
               </div>
 
@@ -1121,8 +1122,8 @@ function FeedCard({
               <h4 className="feed-title">{item.text?.slice(0, 96) || "Post"}</h4>
               <p className="fc-textBody">{item.text}</p>
               <div className="fc-inlineStats">
-                <span><HeartI size={20} />{item.likeCount}</span>
-                <span><CommentI size={20} />{item.commentCount}</span>
+                <span><HeartI size={20} /><VersePostCount item={item} field="likeCount" value={item.likeCount} /></span>
+                <span><CommentI size={20} /><VersePostCount item={item} field="commentCount" value={item.commentCount} /></span>
               </div>
             </div>
           </div>
@@ -1148,8 +1149,8 @@ function FeedCard({
           <h4 className="feed-title">{item.text?.slice(0, 96) || "Post"}</h4>
           <p className="fc-textBody">{item.text}</p>
           <div className="fc-inlineStats">
-            <span><HeartI size={20} />{item.likeCount}</span>
-            <span><CommentI size={20} />{item.commentCount}</span>
+            <span><HeartI size={20} /><VersePostCount item={item} field="likeCount" value={item.likeCount} /></span>
+            <span><CommentI size={20} /><VersePostCount item={item} field="commentCount" value={item.commentCount} /></span>
           </div>
           <div className="fc-readerHint">{focusMode === "reader" ? "Open in reader" : "Open post"}</div>
         </div>
