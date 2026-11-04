@@ -1,0 +1,52 @@
+{
+  "base": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+  "peer": "a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587",
+  "changedBindings": 8,
+  "bindingsVerified": 357,
+  "exactPeerBlobsRead": 77,
+  "serverOnly": {
+    "passed": false,
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/main.jsx",
+      "source_mismatch:rora-frontend/src/main/MainShell.jsx",
+      "source_mismatch:rora-frontend/src/main/sections/FeedSection.jsx",
+      "source_mismatch:rora-frontend/src/main/sections/VersesSection.jsx",
+      "source_mismatch:rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "source_mismatch:rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+      "source_mismatch:rora-frontend/src/verseNav.jsx",
+      "source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx"
+    ]
+  },
+  "combined": {
+    "passed": true,
+    "issues": []
+  },
+  "negative": {
+    "passed": false,
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/main.jsx",
+      "source_mismatch:rora-frontend/src/main/MainShell.jsx",
+      "source_mismatch:rora-frontend/src/main/sections/FeedSection.jsx",
+      "source_mismatch:rora-frontend/src/main/sections/VersesSection.jsx",
+      "source_mismatch:rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "source_mismatch:rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+      "source_mismatch:rora-frontend/src/verseNav.jsx",
+      "source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx"
+    ]
+  },
+  "readiness": {
+    "passed": false,
+    "code": "legal_release_not_ready",
+    "issues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "activationAllowed": false,
+  "allOtherReleaseMetadataUnchanged": true,
+  "proof": "actual guard with exact Git-backed client bytes; not a build, assembly, activation or CI waiver"
+}

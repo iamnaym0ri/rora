@@ -972,3 +972,15 @@ PS-FUNC-API-084 and PS-SEC-CI-102 remain fixed-unverified; PS-3.01/3.11 in_progr
 No runtime/client/native/production change in this delta. MAIN UI TOUCHED:none;
 SWEEP-SOCIAL delta0; skills:none. Final client fold still owns the two W26 handler
 hash refreshes and final bindings, as explicitly recorded in the report.
+
+
+### 2.2.5 final fix-phase binding fold — Android #1988
+
+Exactly8 requested existing hashes refreshed from pinned a0dd0cc8; all24 bound and
+117 listed inventory hashes verified. Actual guard357/357 with exact client bytes;
+base manifest and current server-only negative controls each fail precisely8 paths.
+Existing capability/GET fixtures unchanged; peer18+120+69 pass; full peer freeze
+retains exactly the two known W26 hash deltas9811/9813. No new CI exception.
+Intermediate server-work [skip ci] per coordinator note; reviewed83d source/CI
+carried, combined release still needs all jobs green. Report:
+`release-2-2-5-final-bindings.md`; PS-LEGAL-API-044 evidence only, statuses unchanged.

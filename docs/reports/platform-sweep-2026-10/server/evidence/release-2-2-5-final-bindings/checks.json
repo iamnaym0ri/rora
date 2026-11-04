@@ -1,0 +1,32 @@
+{
+  "base": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+  "carriedReviewedSource": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+  "onlyProductFileChanged": [
+    "shared/legal/release.json"
+  ],
+  "requestedBindingEdits": 8,
+  "inputHashesVerified": 11,
+  "exactPeerBoundHashes": 24,
+  "exactPeerInventoryHashes": 117,
+  "guardPinnedClientBindings": 357,
+  "serverOnlyBindings": 349,
+  "guardOldManifestNegativeMismatches": 8,
+  "capabilityOperations": 18,
+  "shareBoundaryCases": 120,
+  "roomBoundaryCases": 69,
+  "fullPeerFreeze": {
+    "pass": 9811,
+    "total": 9813,
+    "knownDifferences": 2
+  },
+  "releaseReady": false,
+  "releaseReadinessIssuesUnchanged": 4,
+  "activationAllowed": false,
+  "deploymentGuardsFalse": 3,
+  "findingsChanged": [
+    "PS-LEGAL-API-044"
+  ],
+  "allFindingStatusesAndCriteriaUnchanged": true,
+  "allRuntimeSqlClientWorkflowFreezeBytesEqualReviewedSource": true,
+  "manualBuildInstallDeployOrRerun": false
+}

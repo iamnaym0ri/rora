@@ -1,49 +1,46 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — 2.2.5 source ready with the approved CI fold exception
+## 1. RESUME HERE — final fix-phase binding fold complete
 
-server-address-review server-mw1qjclb-rjis4 attempt3. Turn base:
-e26c7882ece38ed3053c9ed4651089c4c0982f7b. Exact CI-bearing source:
-83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306, pushed to server/platform-sweep-22-r.
-This docs-only receipt follows it with [skip ci]; source bytes remain unchanged.
-Last delivered handoff: #1979, prior blocked attempt on sourceb1e666f7 / receipt
-e26c7882. Attempt3 source handoff is owed, dedup server-225-room-source-mw1qjclb-a3;
-check delivery before repeating it. Input review #1969 is on1411632c; all accepted
-source facets carry. Android #1980 ac2383af was fetched and exact request hashes
-verified. Inbox read through1982 once; no phone/install/deploy action needed.
+server-contract-request `server-mw1v7ojo-5m0oe`, base `e8a1cd7de1563fed42843d0f039d473b0d42da56`.
+Current source is this intermediate server-work commit with [skip ci].
+Last delivered server handoff #1985 is source83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306,
+receipt e8a1cd7de; iMac #1987 REVIEW-PASS applies under the precise server-only
+2-GET freeze exception. That handoff is delivered, not owed. Inbox1983–1989 read
+once. Input Android #1988 `a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587` fetched exactly;11/11 artifact hashes match.
 
-Only contexts.mjs fixture data changed cumulatively since1411632c: explicit
-canShare plus canCreateRooms allowed/denied/missing; independent owner gate and
-all original assertions/matrix preserved. Exact peer operations18, share120,
-room69 pass; exact turn-base fixture fails the original room supply assertion.
-Fresh whole Vitest4609/4609 in294 files, migration31–37 disposable assertions
-110/110, ciGate11/11. Bindings357/357, three guards false, activation false.
+Only8 requested existing legal binding hashes are refreshed;24 bound and117
+listed inventory hashes match exact Android Git blobs. All other349 bindings and
+all release metadata unchanged; activationAllowed=false. No runtime/client/native,
+SQL, dependency, baseline, workflow or guard change. Both prior capability fixtures
+and both GET additions remain exact. BOUND FILES FINAL: yes for fix phase beforeW18.
+Full details and reproducible proofs: release-2-2-5-final-bindings.md / same evidence
+folder. No additional contract shape or new fixture requested.
 
-Owner budget stop resolved. Source83dcb9dc push runs41796832658 (backend) and
-41796832635 (secrets) succeeded;41796832536 (baseline) has ONLY the approved
-frontend two-GET mismatch9812/9813. Nine required jobs green, one required failure,
-one configured skip; all completed, attempt1. Exact frontend log comparison
-(job126462806006) proves no other HTTP delta. Raw ciGate=false is retained;
-coordinator exception is separate and applies only to this server-source fold.
-Report release-2-2-5-room-supply.md; evidence same basename, ci-exact-head.json,
-freeze-verification.json, ci-disposition.json and source-integrity.json.
+Actual guard with pinned client + new bindings passes357/357. Exact old manifest
+negative control fails precisely8 paths. Server-only checkout also fails those8;
+this is not a new CI exception. Source/fixture proof only, not a build or assembly.
+Actual peer operations18/18, share120, room69 pass. Full peer freeze9811/9813 still
+has the same2 W26 handler hashes pending final reviewed client incorporation.
+Legal activation still has the same4 unresolved prerequisites/selection/evidence
+issues;3Vercel guards false. Historical whole4609, pg110 and CI on83dcb9dc carry for
+unchanged code. No hosted CI run or build on this [skip ci] intermediate fold.
 
 ## 2. NEXT STEP
 
-Publish the owed ONE server-source with source=83dcb9dc and artifacts from this
-docs-only receipt. Do not rerun or push that source again. Then end the turn.
-iMac reviews actual delta1411632c..83dcb9dc plus exact CI under the approved
-exception. Android incorporates the reviewed server source. No new owner input
-is required for this source-only accepted exception.
+Publish ONE server-work per this turn's coordinator note, with the exact fold
+commit and report. Dedup server-225-final-bindings-mw1v7ojo. On retry check delivery
+before repeating. The narrow fold is ready for independent review/incorporation;
+no production action or owner input needed to review it.
 
-Exact Android ac2383af full peer freeze is9811/9813: two intended W26 room-intent
-handler hashes3f10b2590b1914b6 ->7d353fa49e5130b6 need mechanical refresh during
-FINAL reviewed client incorporation. They are NOT extra server-only exceptions;
-no frozen baseline changed here. Original guard output and disposition are saved.
-Android binding request still says boundFilesFinal=false; do not fold intermediate
-bindings. Final candidate/fold, combined CI, live grant and phone parity are
-separately scheduled. Combined release must be green on EVERY required job.
-No feature expansion, workflow/guard/check_go change or production step.
+Coordinator/iMac: review8 substitutions only and carry #1987 unchanged facets.
+Android: one incorporation of reviewed83dcb9dc plus this binding fold, ordinary
+guarded build, then one client-source. The two W26 room-intent handler hashes
+3f10b2590b1914b6 ->7d353fa49e5130b6 need server-owned final reviewed incorporation
+refresh; no baseline refresh here. Combined release needs EVERY required job
+green, without the prior source exception. W18 last after fix parity, excluded
+from this final fix-phase binding request. Preserve all pending live/phone/legal
+limits below. Do not open more feature work or repeat historical tests.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 
@@ -80,7 +77,7 @@ no rebuildunlessreviewedsourcechanges, no heldreleasewithoutownerword.
 
 Legal: providerGIFcatalognotices plusAndroidUpcomingPolicysummaryship together;
 immutable r9docs/ownerreview/noticeclockcarry; activationAllowedfalseuntilseparate
-December2grant. No useremail. Localartifactintegrity357/357pass; fulllegalreadiness
+December2grant. No useremail. Pinned-clientartifactintegrity357/357pass; server-only349/357 until incorporation; fulllegalreadiness
 stillfalse for same4prerequisite/selection/evidenceissues. No claim ofactivation.
 
 Calls: transportonly, no recording/transcription/compositing/moderation ofmedia.

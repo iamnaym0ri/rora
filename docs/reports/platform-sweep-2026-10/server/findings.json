@@ -962,7 +962,8 @@
       "node scripts/checkLegalRelease.mjs on server/platform-sweep (9f0b33fa code): source_mismatch for privilegeRouter.js, accountCleanupService.js, server.js, operatorMediaUpload.js, stagedMediaUpload.js, attachmentService.js, messageUploadTransport.js, contracts.js",
       "shared/legal/releaseGuard.mjs: only activateLegalCatalog, riskPolicyRelease, applyLegalMigration and checkLegalRelease verify sources",
       "review round 1: refreshed exactly the 10 bound files L1 changed (the 8 above + shared/uploadBytes.js, roraArch/services/accountLifecycleScheduler.js) in shared/legal/release.json; activationAllowed false; checkLegalRelease shows only the 4 inherited issues",
-      "R 662e3cf2 carries the refreshed L1 bindings (checkLegalRelease at assembly: only the 4 inherited issues); activationAllowed=false"
+      "R 662e3cf2 carries the refreshed L1 bindings (checkLegalRelease at assembly: only the 4 inherited issues); activationAllowed=false",
+      "2.2.5 final fix-phase request Android1988/a0dd0cc8: exactly8 existing bindings refreshed;24 bound/117 inventory hashes verified. Actual guard on pinned client+current server357/357; exact old-manifest negative fails8, current server-only also fails8 until incorporation (not waived). All other349 bindings and activationfalse unchanged. release-2-2-5-final-bindings.md; no activation/build/live claim."
     ],
     "proof": "source + local run",
     "status": "verified",

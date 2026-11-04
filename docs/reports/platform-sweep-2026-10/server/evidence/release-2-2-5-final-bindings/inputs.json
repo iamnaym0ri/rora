@@ -1,0 +1,97 @@
+{
+  "base": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+  "peer": "a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587",
+  "sourceRequestSha256": "d946684e9fa1d2c000440f0da57fe4c021979bedd8bc4b606eb42d12f1b85eb4",
+  "validatedArtifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-final-fold.md",
+      "sha256": "514256f75cf7b3451ce68db84b843b1c6ef7b6e3e79825309c1a4784f3c437be"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "603325c71ee8a5d4d32a86a6ae93ef4c16f37cc05fab97a74d42535f3fa9dbed"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "d946684e9fa1d2c000440f0da57fe4c021979bedd8bc4b606eb42d12f1b85eb4"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/share-capability-contract-request.json",
+      "sha256": "a4f32850250fa6e65bb73f0c9fad0d84215ff4799d3cc55da7b80526edd2fa35"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/verse-engagement-count-request.json",
+      "sha256": "0f9b3e1ac58f4bdb21c74e58007b46db145d587e69344228fb4c6da10bd9ba0d"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-final-fold/verification.json",
+      "sha256": "5eb7b932488024e0be6395ab0281af4aaf999141fae24c1842e6660a4b3a5978"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-final-fold/test-results.json",
+      "sha256": "bbffe52f82b54ce612c0b4d11f8b63857774bdbb8def33376a3ec2725556bf17"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-final-fold/build-result.json",
+      "sha256": "f7422058dc083c40b2ed6f34895c8aa58fa1917e4ed0930893fd546297dfc03d"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-final-fold/inputs.json",
+      "sha256": "2bb72a6551503d95c0bae0f13139e1ed1de16fc0d78b2f921cde844be6b468d5"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-final-fold/server-inputs.json",
+      "sha256": "a5a16cbef5b90eed147349d7443e844246bb7e2a6fb1fbcbfdb1828311c4546d"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-final-fold/precommit.json",
+      "sha256": "07c4716af5bf60accd9dc48b503fe5c30b22c8ff4f72af8a1040d3ec351785fc"
+    }
+  ],
+  "boundFilesFinal": true,
+  "boundHashesVerified": 24,
+  "listedUnboundHashesVerified": 117,
+  "changes": [
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "before": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
+      "after": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44"
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "before": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef",
+      "after": "2f0968c187960acb606cb362827c7510a8725d37ed9070dc763f8564897d0189"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "before": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "after": "721cfddb00884d4b9ceed34c62749469026a731a1b291f248894fe03b8a5ff17"
+    },
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "before": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f",
+      "after": "c6f7ec4f464b5d256a5c45ade58e19bb447346414172c6d4ec176cc0d92668fc"
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+      "before": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900",
+      "after": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469"
+    },
+    {
+      "path": "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "before": "c7c395a303b9fd37503f321cf403a3e5049882809e2cede6e9815b49599edd2e",
+      "after": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba"
+    },
+    {
+      "path": "rora-frontend/src/main/sections/VersesSection.jsx",
+      "before": "0b8f9fa33de7b36da4cbe23a51056ff6f78367eae24bc029758ab1c404a205b2",
+      "after": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762"
+    },
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "before": "5c280eaefd2e335ca90815c3b4f9bfeb04a72667a22d303b926a550518214bd3",
+      "after": "e4b2d90362511f55a0c684e38c8a00d54f0c19deecd02de2a0585473022ae28d"
+    }
+  ],
+  "capabilityFixturesUnchangedAndExact": true
+}
