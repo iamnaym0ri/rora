@@ -1,0 +1,36 @@
+{
+  "source": "27dd7845fc8ef4934d4b9f6ad2fcf61ebd19b98a",
+  "firstPreviewSource": "4f3e394402c262fc141eea1e62ec9d04590da521",
+  "finalDelta": "only top-row grid full-button CSS clearance; unaffected prior physical checks carry",
+  "nativeActions": 43,
+  "doubleTapIntervalsMs": [
+    190,
+    124
+  ],
+  "allTargetsFreshlyRead": true,
+  "allActionsIsolatedPreview": true,
+  "emptyPreviewStorage": true,
+  "screenshots": {
+    "a16-deafened.png": "828a34cac38492963622aea1e76a8e961dff862508f6a4fd4bda55a50485d6df",
+    "a16-grid-full-fixed.png": "093e5d3684d563cdeeed9c69100224f2cc1007a53982eeff2534a62262a32752",
+    "a16-grid4-fixed.png": "3d8622dc7b2ba10fd59aea91c7769483d11a4b53ccbaad55c7782fda575a8a07",
+    "a16-grid4.png": "bffbf5a750a4e7fa70dbfa6c8f7013b6b1eb0a12ad6e414441f3854779f4a3b2",
+    "a16-group-stack.png": "c9aa029e754aecc623bd233f633ca1ee865c8b4fe82971bcc454ce6380d12d2d",
+    "a16-group-voice-camera.png": "6b90870e4772c4500b04301fdd402aea2bda41cfa2e6b96b4659f84bde5f16bc",
+    "a16-preview-panel.png": "a3803751370aaaeae3d214985d6b991da69d7d33f71d953e6cfc3f8a1b86b942",
+    "a16-promoted.png": "9501e2232756da50a07641f6a2fcf933e39c96a7d7f6943f5750753619dcefb3",
+    "a16-quiet.png": "df4567d40a68376403010008a32d7cfb1d80a45c8c77bd96034229e07b88e289",
+    "a16-split.png": "b9cad25466692d29c0d7be7e88306f0c2ccd75bbf0a18fc715f7b940541c7f48",
+    "a16-video1.png": "046c707d04f075cc59d66c9ebd99a68e35389fe04b4d4911dd6ee562a5fd870b",
+    "a16-video2.png": "c4530723fc8a370ab37ff512507b0dc7d733e4c686aed3332a63106569d20fe6",
+    "a16-voice1.png": "12d07a2089461ea9ac3a6ba5c0e748a73c8c8dfe99750168a90ef07f79bc2686",
+    "a16-voice2.png": "a34a0e222ce32837c4159a852f5a3064ad4124902e8e49453ea84d5184517659",
+    "a16-voice4.png": "7ce29b8587b3f15cde2d9c4efd88c94535195cad70f5f3ca3786a62b2381579d"
+  },
+  "actualCalls": 0,
+  "actualCameraMicrophoneUse": 0,
+  "socialLedgerDelta": 0,
+  "phoneReturnedHome": true,
+  "phoneLockReleased": true,
+  "forwardsRemaining": 0
+}

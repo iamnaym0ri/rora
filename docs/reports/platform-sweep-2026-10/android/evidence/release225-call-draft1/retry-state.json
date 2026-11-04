@@ -1,0 +1,13 @@
+{
+  "execution": "android-mw1wsprq-xw4dm.a2",
+  "source": "4f3e394402c262fc141eea1e62ec9d04590da521",
+  "remote": "4f3e394402c262fc141eea1e62ec9d04590da521",
+  "priorNativeBuild": "interrupted; no surviving process; old APK Oct27; no completion marker",
+  "installedApkSha256": "b86fd448d7a36a8272c341dd452f9c44dc445c740a571c2d2f626aae4dc0ca6f",
+  "installRepeated": false,
+  "webBuildRepeated": false,
+  "previewBuildRepeated": false,
+  "capSyncRepeated": false,
+  "journalSame": true,
+  "priorHandoff": false
+}

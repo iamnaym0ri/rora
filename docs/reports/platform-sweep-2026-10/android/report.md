@@ -825,3 +825,5 @@ Source/build checkpoint: see release225-incorporation.md and evidence/release225
 W18 draft1 / PS-FUNC-WEB-459: shared call scene and debug-only preview; source/fixture checks and physical receipts in release225-call-draft1.md. No live call or owner acceptance claim.
 
 W18 draft1 physical correction: PS-UX-WEB-460, second top-row grid Full control behind top chrome. CSS clearance aligned; exact old-asset browser negative recorded. See release225-call-draft1.md.
+
+W18 draft1 complete: source27dd7845; installed simulated preview APKbd560541;43 source tests,22 Chromium checks,43 native preview actions. PS459 source-only andPS460 installed-preview fixed-unverified. Account30 journal exact, HOME/lock released. Owner draft review next. Full report release225-call-draft1.md.

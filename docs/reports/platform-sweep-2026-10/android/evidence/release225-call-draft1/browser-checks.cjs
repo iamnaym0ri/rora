@@ -4,7 +4,7 @@ async page => {
   page.on('request', r => { if (!r.url().startsWith('http://127.0.0.1:5225/') && !r.url().startsWith('data:')) external.push(r.url()); });
   const check = (name, ok) => { checks.push({name,ok}); if (!ok) throw Error(name); };
   const dir = 'docs/reports/platform-sweep-2026-10/android/evidence/release225-call-draft1/';
-  await page.goto('http://127.0.0.1:5225/call-ui-preview.html');
+  await page.goto('http://127.0.0.1:5225/call-ui-preview.html?draft=grid-fix');
   await page.setViewportSize({width:390,height:844});
   const scenarios = async (count, cameras) => {
     if (!await page.getByRole('button',{name:'Hide panel',exact:true}).isVisible()) await page.getByRole('button',{name:'Preview scenarios'}).click();

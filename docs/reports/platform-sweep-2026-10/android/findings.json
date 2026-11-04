@@ -1077,7 +1077,8 @@
     "status": "fixed-unverified",
     "supersedes": [],
     "evidence": [
-      "INSTALLED simulated preview on4f3e394: a16-grid4.png second top-row full control crosses status/header area. FIXTURE: grid-baseline.txt fails both top-row grid full controls clear heading. CSS correction applies same header clearance to both first-row cells."
+      "INSTALLED simulated preview on4f3e394: a16-grid4.png second top-row full control crosses status/header area. FIXTURE: grid-baseline.txt fails both top-row grid full controls clear heading. CSS correction applies same header clearance to both first-row cells.",
+      "FIXTURE/INSTALLED:22 browser checks pass after correction; a16-grid4-fixed.png and a16-grid-full-fixed.png show corrected48px top-row control, native tap selects background. APKbd560541/source27dd7845."
     ],
     "proposed_fix": "Implemented in W18 draft1 correction; final device and browser recheck recorded in draft report.",
     "owner_decision_needed": false

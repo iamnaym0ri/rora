@@ -1,0 +1,17 @@
+{
+  "source": "27dd7845fc8ef4934d4b9f6ad2fcf61ebd19b98a",
+  "files": [
+    {
+      "path": "assets/call-ui-preview-B7SmtEUN.js",
+      "sha256": "51cf15e945bfc956671c2fc966344fa32a1b2d57f458f6d2073e39984cc717c5"
+    },
+    {
+      "path": "assets/call-ui-preview-D8fQMZi_.css",
+      "sha256": "0065e8d2ef294c069ad165e7e1c21260174600d8ea9d95ea84adb612942c2dba"
+    },
+    {
+      "path": "call-ui-preview.html",
+      "sha256": "411e71b7ceb2852a3fef1e3e85ee16e413878bfd7627668a7c1aa96e71fdbd47"
+    }
+  ]
+}

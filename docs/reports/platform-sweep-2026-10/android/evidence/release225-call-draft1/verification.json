@@ -1,0 +1,30 @@
+{
+  "source": "27dd7845fc8ef4934d4b9f6ad2fcf61ebd19b98a",
+  "base": "3863279de129cc8d2064596fd94fad43c4373f7f",
+  "focusedTests": 43,
+  "focusedFailed": 0,
+  "browserChecks": 22,
+  "browserPageErrors": 0,
+  "browserExternalRequests": 0,
+  "lintErrors": 0,
+  "lintWarnings": 0,
+  "ordinaryBuild": "PASS: operations18/18, freeze9813/9813, legal guard, Vite, private-plane69 text assets/9086758 bytes/0 forbidden",
+  "nativeBuild": "PASS:323 tasks",
+  "apkSha256": "bd56054120edb61bd8c551a7776a4151078138c276f430f47496d9a9477cdfda",
+  "sourceOnlyFinding": "PS-FUNC-WEB-459 fixed-unverified",
+  "installedPreviewFinding": "PS-UX-WEB-460 fixed-unverified; independent review pending",
+  "releasePreviewAbsent": true,
+  "boundRequestEntriesExact": 24,
+  "unboundRequestEntriesExact": 135,
+  "boundFilesFinal": false,
+  "activationAllowed": false,
+  "hostedCi": "not run for intermediate draft [skip ci]; base3863 all10green carries only for base",
+  "actualCalls": 0,
+  "phonePreservation": "account30,6drafts,0actions,0mutations; journal750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a exact",
+  "limits": [
+    "owner draft1 review then draft2",
+    "iPhone parity",
+    "live provider/media behavior not tested",
+    "release/store/legal gates unchanged"
+  ]
+}

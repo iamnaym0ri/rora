@@ -1,0 +1,1 @@
+Raw sync stdout unavailable: an evidence-cleanup encoding error truncated this log after the successful build. No sync was rerun. output/w18-package.ps1 gates Gradle on successful capacitor sync; completed Gradle and artifact-proof.json independently establish the packaged bytes.

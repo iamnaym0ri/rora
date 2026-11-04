@@ -1,0 +1,12 @@
+{
+  "source": "4f3e394402c262fc141eea1e62ec9d04590da521",
+  "apkSha256": "c5954a3f478bf382be70c3a32f54db308f89fa2548aeee2f5d85544ade4ebac4",
+  "apkBytes": 25117029,
+  "ordinaryAssetMatches": 152,
+  "previewAssetMatches": 3,
+  "debugClassPresent": true,
+  "releasePreviewAssets": [],
+  "releasePreviewActivity": false,
+  "releaseManifest": "android/app/build/intermediates/merged_manifests/release/processReleaseManifest/AndroidManifest.xml",
+  "releaseAssetRoot": "android/app/build/intermediates/assets/release/mergeReleaseAssets"
+}
