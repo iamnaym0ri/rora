@@ -1,0 +1,469 @@
+✔ placement preserves explicit Verse authority and refuses malformed identity (1.0887ms)
+✔ same URL never equates distinct post, Verse or profile scopes (0.3506ms)
+✖ retired Profile image selection never falls through to first unrelated post (275.2731ms)
+✖ Profile account retirement closes selection even before parent rerender (128.7369ms)
+✖ Profile target change cannot show prior image selection (93.2073ms)
+✖ known removal cannot open image gallery (105.8038ms)
+✖ selected Profile image passes its exact restriction and index, not content ordering (129.382ms)
+✔ closed Profile selection remains closed (89.7389ms)
+✔ empty Profile list has no image viewer (96.6769ms)
+✔ typed protected video without extension retains video controls (0.9248ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 5
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1259.5742
+
+✖ failing tests:
+
+test at tests\mainImageViewers.test.mjs:30:1
+✖ retired Profile image selection never falls through to first unrelated post (275.2731ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   children: [
+  +     {
+  +       children: [
+  +         {
+  +           children: [
+  +             {
+  +               children: [],
+  +               props: {
+  +                 size: 22
+  +               },
+  +               type: 'left'
+  +             },
+  +             {
+  +               children: [
+  +                 'Back'
+  +               ],
+  +               props: null,
+  +               type: 'span'
+  +             }
+  +           ],
+  +           props: {
+  +             'aria-label': 'Back to profile',
+  +             className: 'main-profile-phone-post-back',
+  +             onClick: [Function: closePhonePostViewer],
+  +             type: 'button'
+  +           },
+  +           type: 'button'
+  +         },
+  +         {
+  +           children: [
+  +             {
+  +               children: [
+  +                 [
+  +                   {
+  +                     children: [
+  +                       {
+  +                         children: [],
+  +                         props: {
+  +                           alt: 'Post media',
+  +                           className: 'main-profile-phone-post-media',
+  +                           draggable: false,
+  +                           src: 'https://example.test/43.png'
+  +                         },
+  +                         type: 'image'
+  +                       }
+  +                     ],
+  +                     props: {
+  +                       className: 'main-profile-phone-post-slide',
+  +                       key: 'phone-viewer-media-43-0'
+  +                     },
+  +                     type: 'div'
+  +                   }
+  +                 ]
+  +               ],
+  +               props: {
+  +                 className: 'main-profile-phone-post-strip',
+  +                 onScroll: undefined,
+  +                 ref: {}
+  +               },
+  +               type: 'div'
+  +             },
+  +             null
+  +           ],
+  +           props: {
+  +             className: 'main-profile-phone-post-stage'
+  +           },
+  +           type: 'div'
+  +         }
+  +       ],
+  +       props: {
+  +         'aria-label': 'Post media viewer',
+  +         'aria-modal': 'true',
+  +         'data-role': 'profile-post-viewer',
+  +         className: 'main-profile-phone-post-viewer',
+  +         role: 'dialog'
+  +       },
+  +       type: 'div'
+  +     }
+  +   ],
+  +   props: {
+  +     enabled: true
+  +   },
+  +   type: 'portal'
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/mainImageViewers.test.mjs:30:95)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\mainImageViewers.test.mjs:31:1
+✖ Profile account retirement closes selection even before parent rerender (128.7369ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   children: [
+  +     {
+  +       children: [
+  +         {
+  +           children: [
+  +             {
+  +               children: [],
+  +               props: {
+  +                 size: 22
+  +               },
+  +               type: 'left'
+  +             },
+  +             {
+  +               children: [
+  +                 'Back'
+  +               ],
+  +               props: null,
+  +               type: 'span'
+  +             }
+  +           ],
+  +           props: {
+  +             'aria-label': 'Back to profile',
+  +             className: 'main-profile-phone-post-back',
+  +             onClick: [Function: closePhonePostViewer],
+  +             type: 'button'
+  +           },
+  +           type: 'button'
+  +         },
+  +         {
+  +           children: [
+  +             {
+  +               children: [
+  +                 [
+  +                   {
+  +                     children: [
+  +                       {
+  +                         children: [],
+  +                         props: {
+  +                           alt: 'Post media',
+  +                           className: 'main-profile-phone-post-media',
+  +                           draggable: false,
+  +                           src: 'x'
+  +                         },
+  +                         type: 'image'
+  +                       }
+  +                     ],
+  +                     props: {
+  +                       className: 'main-profile-phone-post-slide',
+  +                       key: 'phone-viewer-media-42-0'
+  +                     },
+  +                     type: 'div'
+  +                   }
+  +                 ]
+  +               ],
+  +               props: {
+  +                 className: 'main-profile-phone-post-strip',
+  +                 onScroll: undefined,
+  +                 ref: {}
+  +               },
+  +               type: 'div'
+  +             },
+  +             null
+  +           ],
+  +           props: {
+  +             className: 'main-profile-phone-post-stage'
+  +           },
+  +           type: 'div'
+  +         }
+  +       ],
+  +       props: {
+  +         'aria-label': 'Post media viewer',
+  +         'aria-modal': 'true',
+  +         'data-role': 'profile-post-viewer',
+  +         className: 'main-profile-phone-post-viewer',
+  +         role: 'dialog'
+  +       },
+  +       type: 'div'
+  +     }
+  +   ],
+  +   props: {
+  +     enabled: true
+  +   },
+  +   type: 'portal'
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/mainImageViewers.test.mjs:31:91)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\mainImageViewers.test.mjs:32:1
+✖ Profile target change cannot show prior image selection (93.2073ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   children: [
+  +     {
+  +       children: [
+  +         {
+  +           children: [
+  +             {
+  +               children: [],
+  +               props: {
+  +                 size: 22
+  +               },
+  +               type: 'left'
+  +             },
+  +             {
+  +               children: [
+  +                 'Back'
+  +               ],
+  +               props: null,
+  +               type: 'span'
+  +             }
+  +           ],
+  +           props: {
+  +             'aria-label': 'Back to profile',
+  +             className: 'main-profile-phone-post-back',
+  +             onClick: [Function: closePhonePostViewer],
+  +             type: 'button'
+  +           },
+  +           type: 'button'
+  +         },
+  +         {
+  +           children: [
+  +             {
+  +               children: [
+  +                 [
+  +                   {
+  +                     children: [
+  +                       {
+  +                         children: [],
+  +                         props: {
+  +                           alt: 'Post media',
+  +                           className: 'main-profile-phone-post-media',
+  +                           draggable: false,
+  +                           src: 'x'
+  +                         },
+  +                         type: 'image'
+  +                       }
+  +                     ],
+  +                     props: {
+  +                       className: 'main-profile-phone-post-slide',
+  +                       key: 'phone-viewer-media-42-0'
+  +                     },
+  +                     type: 'div'
+  +                   }
+  +                 ]
+  +               ],
+  +               props: {
+  +                 className: 'main-profile-phone-post-strip',
+  +                 onScroll: undefined,
+  +                 ref: {}
+  +               },
+  +               type: 'div'
+  +             },
+  +             null
+  +           ],
+  +           props: {
+  +             className: 'main-profile-phone-post-stage'
+  +           },
+  +           type: 'div'
+  +         }
+  +       ],
+  +       props: {
+  +         'aria-label': 'Post media viewer',
+  +         'aria-modal': 'true',
+  +         'data-role': 'profile-post-viewer',
+  +         className: 'main-profile-phone-post-viewer',
+  +         role: 'dialog'
+  +       },
+  +       type: 'div'
+  +     }
+  +   ],
+  +   props: {
+  +     enabled: true
+  +   },
+  +   type: 'portal'
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/mainImageViewers.test.mjs:32:75)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\mainImageViewers.test.mjs:33:1
+✖ known removal cannot open image gallery (105.8038ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   children: [
+  +     {
+  +       children: [
+  +         {
+  +           children: [
+  +             {
+  +               children: [],
+  +               props: {
+  +                 size: 22
+  +               },
+  +               type: 'left'
+  +             },
+  +             {
+  +               children: [
+  +                 'Back'
+  +               ],
+  +               props: null,
+  +               type: 'span'
+  +             }
+  +           ],
+  +           props: {
+  +             'aria-label': 'Back to profile',
+  +             className: 'main-profile-phone-post-back',
+  +             onClick: [Function: closePhonePostViewer],
+  +             type: 'button'
+  +           },
+  +           type: 'button'
+  +         },
+  +         {
+  +           children: [
+  +             {
+  +               children: [
+  +                 [
+  +                   {
+  +                     children: [
+  +                       {
+  +                         children: [],
+  +                         props: {
+  +                           alt: 'Post media',
+  +                           className: 'main-profile-phone-post-media',
+  +                           draggable: false,
+  +                           src: 'x'
+  +                         },
+  +                         type: 'image'
+  +                       }
+  +                     ],
+  +                     props: {
+  +                       className: 'main-profile-phone-post-slide',
+  +                       key: 'phone-viewer-media-42-0'
+  +                     },
+  +                     type: 'div'
+  +                   }
+  +                 ]
+  +               ],
+  +               props: {
+  +                 className: 'main-profile-phone-post-strip',
+  +                 onScroll: undefined,
+  +                 ref: {}
+  +               },
+  +               type: 'div'
+  +             },
+  +             null
+  +           ],
+  +           props: {
+  +             className: 'main-profile-phone-post-stage'
+  +           },
+  +           type: 'div'
+  +         }
+  +       ],
+  +       props: {
+  +         'aria-label': 'Post media viewer',
+  +         'aria-modal': 'true',
+  +         'data-role': 'profile-post-viewer',
+  +         className: 'main-profile-phone-post-viewer',
+  +         role: 'dialog'
+  +       },
+  +       type: 'div'
+  +     }
+  +   ],
+  +   props: {
+  +     enabled: true
+  +   },
+  +   type: 'portal'
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/mainImageViewers.test.mjs:33:59)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\mainImageViewers.test.mjs:34:1
+✖ selected Profile image passes its exact restriction and index, not content ordering (129.382ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 81
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/mainImageViewers.test.mjs:36:29)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 81,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,3 +1,5 @@
+import usePostImageGallery from '../../../components/media/usePostImageGallery.jsx';
+import { postImageVerseId } from '../../../components/media/postImageScope.js';
 import { PostImage, PostVideo, RemovedPost } from '../../feed/PostMedia.jsx';
 import { postMediaView } from '../../contracts/postAdmission.js';
 import VerseDescription from '../../engagement/VerseDescription.jsx';
@@ -28,10 +30,13 @@ function firstMedia(packet) {
 
 function PacketMedia({ packet }) {
   const media = firstMedia(packet);
+  const gallery = usePostImageGallery({ post: packet, items: media ? [media] : [], verseId: postImageVerseId(packet) });
   if (!media?.url) return null;
   return /^video/.test(media.type || media.kind || '') || /\.(mp4|webm|mov)(\?|$)/i.test(media.url)
     ? <PostVideo post={packet} className="vf-media-hero" src={media.url} controls playsInline preload="metadata" />
-    : <PostImage post={packet} className="vf-media-hero" src={media.url} alt={media.alt || 'media'} width={media.width || undefined} height={media.height || undefined} />;
+    : <><PostImage post={packet} role="button" tabIndex={0} aria-label="Open image"
+      onClick={event => { event.stopPropagation(); event.currentTarget.focus({ preventScroll: true }); gallery.open(0); }}
+      onKeyDown={event => { if (['Enter', ' '].includes(event.key)) { event.preventDefault(); event.stopPropagation(); gallery.open(0); } }} className="vf-media-hero" src={media.url} alt={media.alt || 'media'} width={media.width || undefined} height={media.height || undefined} />{gallery.viewer}</>;
 }
 
 function metric(value) {

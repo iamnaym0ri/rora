@@ -1,0 +1,60 @@
+{
+  "source": "0bdad3c48746430ac9831d3b43605012b47fc335",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-post-images.md",
+      "sha256": "a619d4911eb3434fdcaf225cdc8449f73c650eaa35c36f77f01c8e8d3aef6689",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "5e865618668a3c13aedd5b0251253806145031309f840685654a689ea31fa557",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-post-images/verification.json",
+      "sha256": "08454f2971b1321bd901aa39695d6c438e873ab383f66dd4c8a03bd5300f9bbb",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-post-images/browser-results.json",
+      "sha256": "6df4e70f871f29241ad27082b7ed863f20fba572c6db5ef3a0a50534d9b75cc5",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-post-images/baseline-results.json",
+      "sha256": "ee7e5fb2ceed534cf927d363aa9f5733ce5c4d09a473dc30d6174fac04cf163a",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-post-images/keyboard-results.json",
+      "sha256": "4639c88a6f97ebcf7d3544c930ba39fd803dc13b2982aa8bfd6b2e68dd89be49",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-post-images/build-result.json",
+      "sha256": "bb83fb699cf9faafc81c47df23e9bc5a5b68c668d3b2ef60bd60f38017176c1e",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-post-images/inputs.json",
+      "sha256": "76dcb47760366fe58d73e1bbf9df5631b9b390b05ffaf81935ed64f07023e664",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-post-images/server-inputs.json",
+      "sha256": "e3f5659ab0e96f4c8834d24a5679e538fe3473d0ee276c2b36fc8578996e2adc",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/content-policy-freeze-request.json",
+      "sha256": "51a867b3ec4693ba3a0cdf40af488fb64516052eed3308ff89a2937896f45a67",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "cd14f932d45287d06f16bce9650b28eac6f2a3efe205f075afade40bf927dd23",
+      "verified": true
+    }
+  ]
+}

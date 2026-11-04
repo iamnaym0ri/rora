@@ -1,3 +1,5 @@
+import usePostImageGallery from '../../components/media/usePostImageGallery.jsx';
+import { postImageVerseId } from '../../components/media/postImageScope.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
@@ -28,6 +30,7 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
   const postOverlayState = postOpenState(packet, state.startIndex);
   const removed = postMediaView(packet).removed;
   const previewPresentation = useVersePresentation(packet, state.recipeKey === 'reader', { workTitle: true });
+  const portalRoot = useRef(document.querySelector('.main-shell-root') || document.body);
   const [postOverlayClosing, setPostOverlayClosing] = useState(false);
   const [overlayActiveIndex, setIndex] = useState(state.startIndex || 0);
   const postOverlayShellRef = useRef(null), overlayViewportRef = useRef(null), timer = useRef(null);
@@ -52,6 +55,7 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
     setIndex(Math.max(0, Math.min(overlayMediaCount - 1, Math.round(viewport.scrollLeft / (viewport.clientWidth || 1)))));
   };
   useEffect(() => { const viewport = overlayViewportRef.current; if (viewport) viewport.scrollLeft = (state.startIndex || 0) * viewport.clientWidth; }, [state.postKey, state.startIndex]);
+  const imageGallery = usePostImageGallery({ post: packet, items: overlayMediaItems, verseId: postImageVerseId(packet), onIndexChange: index => scrollOverlayToIndex(index, 'auto') });
   return createPortal(
         <div
           className={`main-feed-post-overlay-backdrop${postOverlayClosing ? " is-closing" : ""}`}
@@ -65,6 +69,7 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
             className={`main-feed-post-overlay-shell${postOverlayState.recipeKey === "reader" ? " is-reader-preview" : ""}`}
             onMouseDown={(event) => event.stopPropagation()}
           >
+            {imageGallery.viewer}
             {removed ? <>
               <button type="button" className="main-subtle-close" style={{ justifySelf: 'end', width: 48, height: 48, display: 'grid', placeItems: 'center' }} aria-label="Close post" onClick={closePostOverlay}><X size={17} /></button>
               <RemovedPost post={packet} />
@@ -99,7 +104,9 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
                           className="main-feed-post-overlay-media"
                         />
                       ) : (
-                        <PostImage post={packet}
+                        <PostImage post={packet} role="button" tabIndex={0} aria-label="Open image"
+                          onClick={event => { event.currentTarget.focus({ preventScroll: true }); imageGallery.open(index); }}
+                          onKeyDown={event => { if (['Enter', ' '].includes(event.key)) { event.preventDefault(); imageGallery.open(index); } }}
                           src={item.url}
                           alt={postOverlayState.text || "Focused post"}
                           className="main-feed-post-overlay-media"
@@ -179,5 +186,5 @@ export default function PostOpenView({ state, packet = state.packet, onClose, on
             </>}
           </div>
         </div>
-, document.querySelector('.main-shell-root') || document.body);
+, portalRoot.current);
 }

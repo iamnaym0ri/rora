@@ -1,0 +1,21 @@
+{
+  "results": [
+    {
+      "name": "development counter/Save overlap reproduced at 360 with 32px text",
+      "pass": true
+    },
+    {
+      "name": "counter/Save/Close disjoint with enlarged text 360",
+      "pass": true
+    },
+    {
+      "name": "counter/Save/Close disjoint with enlarged text 768",
+      "pass": true
+    },
+    {
+      "name": "counter/Save/Close disjoint with enlarged text 1440",
+      "pass": true
+    }
+  ],
+  "proof": "CSS development correction; source base had no shared gallery. Not an inherited finding."
+}

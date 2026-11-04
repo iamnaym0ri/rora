@@ -786,3 +786,8 @@ W22 partial advances Showcase/HUB/resource image viewing; PS438open and PS440fix
 ## android-mw1osgz9-ldsh8 — W22 source/fixture checkpoint
 
 W22 post/chat checkpoint:PS438open/partial,PS441fixed-unverified.66tests,25Chromium+3focus+keyboard comparison;0external/livewrites. Lint0errors/1exact inherited warning. Same2freeze additions/8bindings,noartifact. MAINnone;social0;Playwright. See release225-post-images.md.
+
+
+## android-mw1pgsk0-b641a a2 — W22 source/fixture checkpoint
+
+W22 final source coverage:PS438/442/443fixed-unverified.52tests,35Chromium+3geometry,5actualbaselinecases;0external/livewrites. Lint0errors/3exact inherited warnings. Same2freeze additions/8bindings,noartifact; upstream1411632 has freeze fix pending review/incorporation. MAINapprovedW22;social0;Playwright+phone-readonly. See release225-main-images.md.

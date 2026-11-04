@@ -1,3 +1,5 @@
+import usePostImageGallery from '../../components/media/usePostImageGallery.jsx';
+import { postImageVerseId } from '../../components/media/postImageScope.js';
 import { PostImage, PostVideo, RemovedPost } from '../feed/PostMedia.jsx';
 import { postMediaView } from '../contracts/postAdmission.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
@@ -47,6 +49,7 @@ function SavedFocusMedia({ packet, mediaItems, title }) {
   const viewportRef = useRef(null);
   const mediaDimensionsRef = useRef(new Map());
   const [activeIndex, setActiveIndex] = useState(0);
+  const imageGallery = usePostImageGallery({ post: packet, items: mediaItems, verseId: postImageVerseId(packet), onIndexChange: setActiveIndex });
 
   const applyMediaFit = useCallback((index) => {
     const viewport = viewportRef.current;
@@ -142,7 +145,9 @@ function SavedFocusMedia({ packet, mediaItems, title }) {
                 onLoadedMetadata={(event) => rememberMediaDimensions(index, event)}
               />
             ) : (
-              <PostImage post={packet}
+              <PostImage post={packet} role="button" tabIndex={index === activeIndex ? 0 : -1} aria-label="Open image"
+                onClick={event => { event.currentTarget.focus({ preventScroll: true }); imageGallery.open(index); }}
+                onKeyDown={event => { if (['Enter', ' '].includes(event.key)) { event.preventDefault(); imageGallery.open(index); } }}
                 src={media.url}
                 alt={title}
                 className="main-feed-post-overlay-media"
@@ -152,6 +157,7 @@ function SavedFocusMedia({ packet, mediaItems, title }) {
           </div>
         ))}
       </div>
+      {imageGallery.viewer}
       {mediaItems.length > 1 ? (
         <>
           <button type="button" className="main-feed-post-overlay-nav is-left" onClick={() => scrollTo(activeIndex - 1)} aria-label="Previous media">
@@ -191,6 +197,7 @@ export default function SavedContentFocusOverlay({
   onRequireAuth,
 }) {
   useBodyScrollLock(true);
+  const portalRoot = useRef(document.querySelector('.main-shell-root') || document.body);
   const [likePending, setLikePending] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [commentsLoading, setCommentsLoading] = useState(false);
@@ -446,5 +453,5 @@ export default function SavedContentFocusOverlay({
   );
 
   if (typeof document === "undefined") return modal;
-  return createPortal(modal, document.querySelector(".main-shell-root") || document.body);
+  return createPortal(modal, portalRoot.current);
 }

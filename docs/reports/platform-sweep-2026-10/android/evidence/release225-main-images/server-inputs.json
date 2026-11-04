@@ -1,0 +1,22 @@
+{
+  "source": "1411632c32059fc8865cc54895d19303249fed7a",
+  "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+  "sha256": "d9f6ba9c4c01ecb92c7e2489931a96f4d24e1d8a34d642f5fd9119b923e4d0e0",
+  "previous": {
+    "source": "aa899c449af63c46cc7cd5c2b7a5c277053899d5",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+    "sha256": "6f4e083f01f05a8ea8df7e1ea700a5caaddfc870aea22063e92a709e3cf5f428",
+    "changedTopKeys": [
+      "version",
+      "calls"
+    ],
+    "use": "fixture only, W22 unchanged; calls reserved W18 last; no merge"
+  },
+  "changedTopKeys": [
+    "calls",
+    "status",
+    "version"
+  ],
+  "version": "walkthrough-2026-11-04.17",
+  "use": "Fetched fixture only. W22 wire rules unchanged; readiness metadata .17; independent server review pending. No merge. Two exact freeze GET additions folded upstream, final incorporation pending."
+}

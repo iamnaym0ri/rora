@@ -1,5 +1,5 @@
 {
-  "base": "69e83457108f94343098dfa28845efbe0cc2a297",
+  "base": "0bdad3c48746430ac9831d3b43605012b47fc335",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -101,7 +101,7 @@
     }
   },
   "instruction": "No intermediate fold requested. Keep activationAllowed=false. Request remains cumulative for final2.2.5 client-source.",
-  "candidate": "Release2.2.5 W22 Aesthetic post and native/legacy chat images",
+  "candidate": "Release2.2.5 W22 Main Feed, Profile and remaining legacy image viewers",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": false,
   "status": "RELEASE225_PROGRESS_EIGHT_CUMULATIVE_BINDING_MISMATCHES",
@@ -145,10 +145,10 @@
       "sha256": "bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016"
     },
     "walkthrough-225": {
-      "version": "walkthrough-2026-11-04.15",
-      "source": "f834e60ff9686ba7cafd2e47c236b38155425d4b",
-      "sha256": "018e5c7f4bc2578cf805bfe68dc26959390ad70194fd5a097b2dcd40a07ae188",
-      "usage": "Fetched fixture only; W22 unchanged from .14. Calls delta reserved for W18 last."
+      "version": "walkthrough-2026-11-04.17",
+      "source": "1411632c32059fc8865cc54895d19303249fed7a",
+      "sha256": "d9f6ba9c4c01ecb92c7e2489931a96f4d24e1d8a34d642f5fd9119b923e4d0e0",
+      "usage": "Fetched fixture only; W22 unchanged. Server review and final incorporation pending; calls W18 last."
     }
   },
   "newFiles": {
@@ -166,7 +166,7 @@
     "rora-frontend/src/main/feed/useVisiblePostCounts.js": "84a86c668b1443c5fc62fc03705e2c0884b824deb2b22f2265a9f2568d9d4013",
     "rora-frontend/src/verses/verseEntryPresentation.js": "16369442eb45c522949ad7f45cafade4fa147d889f32e83d9d5d0bf755ee4e6b",
     "rora-frontend/src/main/profileLibrary/profilePostCounts.js": "f83223f2f32a2709751bea1055d5715bfeeba0b5afa6f58bbc982cd951827d14",
-    "rora-frontend/src/main/sections/ProfileSection.jsx": "76a59083837c8652564f264dbfa2b7f57629e6d488cc1252ac7fe9a5daebef7f",
+    "rora-frontend/src/main/sections/ProfileSection.jsx": "c31d53b19ac72c8f143efddd8c0d97ef6bed4688fd442916bb94729b6f481e9d",
     "rora-frontend/src/main/engagement/verseEngagementStore.js": "f0b24784a88c94ff9aa9e296e7312778c429c54d19398a779d5d6517bb11ff25",
     "rora-frontend/src/main/engagement/useVerseEngagement.js": "86d642de389ab04d889bf0b38dbebcba0ef901190844954d9495ea3ae355929a",
     "rora-frontend/src/main/engagement/visibleVerseEngagement.js": "056f0b8555e62a23ca5f91aa3c3870669fb8f4572fdf0202cc564736776e5df6",
@@ -179,7 +179,7 @@
     "rora-frontend/src/blocks/features/grunge/AestheticProfile.jsx": "6e7aa4fc108f987e227906ae0e9fd154e2c750206d0aa62ff4b35ae90276a2b1",
     "rora-frontend/src/blocks/features/grunge/AestheticProfileExpandedBlock.jsx": "ce605bd3ff7606a521e6bba2a16f545c47a0e51a4bf8c770bf803fff9359a2bb",
     "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx": "71847f8baedd06a5f86abe5e3c8ed95daac4e43dbfacb96e787e1f1b3ef06fc6",
-    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx": "f6050340ac36daf4c74da9402dd6707437695ccd4c02609fea7acde63b75201c",
+    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx": "842e65b01a8a75b40729af0f3a415dce152b2d07174af2e59a1b8bae789f7cf2",
     "rora-frontend/src/blocks/features/postBlock.jsx": "3d5b661850e6899b9b86a312577b79f986f2e0c24592a1722cd26f031a7f1156",
     "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx": "beb71fe0936b5676ed56fdd7060eae0fdb5d443cc4bc82badf6a4090ecbd3df5",
     "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "cdf096cc2e6b97cc30e549eb90a728fcbd996612553f1329d24b88e22f7380a1",
@@ -206,7 +206,7 @@
     "rora-frontend/src/components/media/ImageSaveAction.jsx": "b7c51bbbd3a8a5839d3e82531bc61cada7560b1300e4a053a6a7d7ab2ec6e79b",
     "rora-frontend/src/components/media/ImageViewer.jsx": "815a95756b4795da82a60f6a7a816a47288743dddd86b099c6dda25eab220f7e",
     "rora-frontend/src/components/media/contentPolicy.js": "ebbabaa7bc1facd0cea781474c48ac484d29cc9e287988fab7a5986915b9073d",
-    "rora-frontend/src/components/media/image-viewer.css": "24d78c4c68436a1dded882340ddd11ef04c8866703c0b99920027920de616e42",
+    "rora-frontend/src/components/media/image-viewer.css": "4bf5e5ab9f80c283e45fb856a0cf70e0729d3adf6f061c4f68e29a458cc47cd4",
     "rora-frontend/src/components/media/useImageSavePolicy.js": "94332d27d80a8700637b279612d9f7a1fa852de7de3981009286c57763eb55e1",
     "rora-frontend/src/components/threadActions/ThreadMessageActions.jsx": "2b70f257ac3a194f8c88fdecce3abc9d87dbe8a13b958e2aae7cb6eeee8e03fc",
     "rora-frontend/src/components/threadActions/threadActions.css": "4e4dce9ef125e39b0d8d8bc90f59f4517f1bce4a78f05146d6e0ecdaf2ec19f4",
@@ -228,8 +228,16 @@
     "rora-frontend/src/components/media/ChatImageAttachment.jsx": "a7dbcd10d10c2e4a2e9c31d5ba858eaf0cb9c7abbb934a7133a539cddd096f40",
     "rora-frontend/src/components/media/PostViewerImage.jsx": "77bfd6b1bf16a9f4e8b40667b9cd7031d4595ee00978e544799e86faec72298c",
     "rora-frontend/src/verse.css": "764f65cdefabc0b76f387fc2ae5a4e831b4aa8cf980ee54b5af2f2c3058ad342",
-    "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css": "e043040a77df31501a9d977a1fcd2f0681f83ec1c254770f78ca3f3b73806c45"
+    "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css": "e043040a77df31501a9d977a1fcd2f0681f83ec1c254770f78ca3f3b73806c45",
+    "rora-frontend/src/components/media/PostImageGallery.jsx": "9b542dd20f45a1bb002d4c5fc7fdb49290ec1653a6803112bfd62be2f8209949",
+    "rora-frontend/src/components/media/postImageScope.js": "02dcc51b955c5257a601e1d9b84ba3be6560065733fb54e0f132b995f5b0480c",
+    "rora-frontend/src/components/media/usePostImageGallery.jsx": "f130dc3a1002cab79d93e2fa0f41807c215c7e4ae2ce679d7e13d56b1af4c2e5",
+    "rora-frontend/src/main/components/renderers/RecipePacketCards.jsx": "34642f685dd85a134b9de972b20dde648bd13b5cf304d09dfbf016b7116e2e41",
+    "rora-frontend/src/main/components/renderers/RendererFamilies.jsx": "e38cd009e4469116bf2c045d074a33948999f146a2cd1c1401b504e4fea84d46",
+    "rora-frontend/src/main/feed/JoinedVerseMediaTile.jsx": "eacc024851b106564cd4a2513c6846b972d1bcc7c8b25b90c3093b3a80662c49",
+    "rora-frontend/src/main/feed/PostOpenView.jsx": "ed44441e58bb97fe688325e15814a66afee759086418f33b00e89333182f97ec",
+    "rora-frontend/src/main/profileLibrary/SavedContentFocusOverlay.jsx": "362e0272a19cdff3a8c156c8674c1a7fb403b8deb426926d21699419e94a13b2"
   },
-  "note": "AestheticPhonePostFocus sole changed bound file this turn; same eight cumulative mismatches,349/357 exact. Current unbound hashes include post/chat viewer integration. No intermediate fold. Two GET inventory additions carry. Final W22 Main Feed/Profile and other legacy non-tablet consumers, W24 and ordered walkthrough remain; W18 last.",
-  "deltaReviewBase": "69e83457108f94343098dfa28845efbe0cc2a297"
+  "note": "No bound bytes changed this turn; same eight cumulative mismatches,349/357 exact. Unbound Main/Profile/legacy/gallery hashes current. W22 source coverage complete, independent and physical/OS Save verification pending. Next W24 and ordered walkthrough; W18 last. Both GET freeze additions folded upstream1411632, not yet incorporated. No intermediate legal refresh.",
+  "deltaReviewBase": "0bdad3c48746430ac9831d3b43605012b47fc335"
 }

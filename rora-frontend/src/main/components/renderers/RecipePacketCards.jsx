@@ -1,3 +1,5 @@
+import usePostImageGallery from '../../../components/media/usePostImageGallery.jsx';
+import { postImageVerseId } from '../../../components/media/postImageScope.js';
 import { PostImage, PostVideo, PostEmptyMedia, RemovedPost } from '../../feed/PostMedia.jsx';
 import { postMediaView } from '../../contracts/postAdmission.js';
 import { useMain } from '../../useMain.js';
@@ -143,12 +145,16 @@ function MediaWell({ packet, className = "", onOpenOverlay, alt, staticPreview, 
   const [index, setIndex] = useState(0);
   const media = mediaItems(packet);
   const first = media[0];
+  const gallery = usePostImageGallery({ post: packet, items: media, verseId: postImageVerseId(packet) });
   if (!first) return <PostEmptyMedia post={packet} className={`main-recipe-media is-empty ${className}`.trim()} />;
   const activate = () => onOpenOverlay?.(packet, 0);
   if (expanded) return <div className={`main-recipe-media main-recipe-media-expanded ${className}`}>
     <div className="main-recipe-media-pages" onScroll={event => setIndex(Math.round(event.currentTarget.scrollLeft / Math.max(1, event.currentTarget.clientWidth)))}>
-      {media.map((item, i) => <div key={`${item.url}:${i}`}>{item.kind === 'video' ? <PostVideo post={packet} src={item.url} controls playsInline preload="metadata" /> : <PostImage post={packet} src={item.url} alt={alt || 'Verse work'} />}</div>)}
+      {media.map((item, i) => <div key={`${item.url}:${i}`}>{item.kind === 'video' ? <PostVideo post={packet} src={item.url} controls playsInline preload="metadata" /> : <PostImage post={packet} src={item.url} alt={alt || 'Verse work'} role="button" tabIndex={0} aria-label="Open image"
+        onClick={event => { event.currentTarget.focus({ preventScroll: true }); gallery.open(i); }}
+        onKeyDown={event => { if (['Enter', ' '].includes(event.key)) { event.preventDefault(); event.stopPropagation(); gallery.open(i); } }} />}</div>)}
     </div>
+    {gallery.viewer}
     {media.length > 1 ? <span className="main-recipe-media-count">{index + 1}/{media.length}</span> : null}
   </div>;
   return (

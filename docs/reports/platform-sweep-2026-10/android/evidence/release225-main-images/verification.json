@@ -1,0 +1,90 @@
+{
+  "base": "0bdad3c48746430ac9831d3b43605012b47fc335",
+  "source": "containing commit; exact handoff source",
+  "serverFixture": "1411632c32059fc8865cc54895d19303249fed7a",
+  "requirements": [
+    "W22",
+    "PS-FUNC-WEB-438",
+    "PS-FUNC-WEB-442",
+    "PS-UX-WEB-443"
+  ],
+  "tests": {
+    "pass": 52,
+    "fail": 0,
+    "commands": "node --test tests/mainImageViewers.test.mjs tests/imageSavePolicy.test.mjs tests/postImageGestures.test.mjs"
+  },
+  "browser": {
+    "behaviorScenarios": 35,
+    "finalGeometryScenarios": 3,
+    "developmentNegativeControls": 1,
+    "baselineComponentCases": 5,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "liveWrites": 0
+  },
+  "lint": {
+    "errors": 0,
+    "inheritedWarnings": 3,
+    "newWarnings": 0
+  },
+  "mismatches": {
+    "rora-frontend/src/main.jsx": {
+      "current": "5c280eaefd2e335ca90815c3b4f9bfeb04a72667a22d303b926a550518214bd3",
+      "required": "e4b2d90362511f55a0c684e38c8a00d54f0c19deecd02de2a0585473022ae28d"
+    },
+    "rora-frontend/src/main/MainShell.jsx": {
+      "current": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
+      "required": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44"
+    },
+    "rora-frontend/src/main/sections/FeedSection.jsx": {
+      "current": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "required": "721cfddb00884d4b9ceed34c62749469026a731a1b291f248894fe03b8a5ff17"
+    },
+    "rora-frontend/src/main/sections/VersesSection.jsx": {
+      "current": "0b8f9fa33de7b36da4cbe23a51056ff6f78367eae24bc029758ab1c404a205b2",
+      "required": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762"
+    },
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx": {
+      "current": "c7c395a303b9fd37503f321cf403a3e5049882809e2cede6e9815b49599edd2e",
+      "required": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba"
+    },
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx": {
+      "current": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900",
+      "required": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469"
+    },
+    "rora-frontend/src/verseNav.jsx": {
+      "current": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f",
+      "required": "3fbae91a1f7fdc8855ff71f7850cb60da78a783b1ca1367ff3dcb8027603aef3"
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
+      "current": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef",
+      "required": "13cd99bd4436081bd634b6b3267d5664041a7e53716e4f19973655cf78c31539"
+    }
+  },
+  "bindingMatches": 349,
+  "bindingTotal": 357,
+  "changedBoundFiles": [],
+  "productHashes": {
+    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx": "842e65b01a8a75b40729af0f3a415dce152b2d07174af2e59a1b8bae789f7cf2",
+    "rora-frontend/src/components/media/image-viewer.css": "4bf5e5ab9f80c283e45fb856a0cf70e0729d3adf6f061c4f68e29a458cc47cd4",
+    "rora-frontend/src/main/components/renderers/RecipePacketCards.jsx": "34642f685dd85a134b9de972b20dde648bd13b5cf304d09dfbf016b7116e2e41",
+    "rora-frontend/src/main/components/renderers/RendererFamilies.jsx": "e38cd009e4469116bf2c045d074a33948999f146a2cd1c1401b504e4fea84d46",
+    "rora-frontend/src/main/feed/JoinedVerseMediaTile.jsx": "eacc024851b106564cd4a2513c6846b972d1bcc7c8b25b90c3093b3a80662c49",
+    "rora-frontend/src/main/feed/PostOpenView.jsx": "ed44441e58bb97fe688325e15814a66afee759086418f33b00e89333182f97ec",
+    "rora-frontend/src/main/profileLibrary/SavedContentFocusOverlay.jsx": "362e0272a19cdff3a8c156c8674c1a7fb403b8deb426926d21699419e94a13b2",
+    "rora-frontend/src/main/sections/ProfileSection.jsx": "c31d53b19ac72c8f143efddd8c0d97ef6bed4688fd442916bb94729b6f481e9d",
+    "rora-frontend/src/components/media/PostImageGallery.jsx": "9b542dd20f45a1bb002d4c5fc7fdb49290ec1653a6803112bfd62be2f8209949",
+    "rora-frontend/src/components/media/usePostImageGallery.jsx": "f130dc3a1002cab79d93e2fa0f41807c215c7e4ae2ce679d7e13d56b1af4c2e5",
+    "rora-frontend/src/components/media/postImageScope.js": "02dcc51b955c5257a601e1d9b84ba3be6560065733fb54e0f132b995f5b0480c"
+  },
+  "boundFilesFinal": false,
+  "activationAllowed": false,
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "limitations": [
+    "Full signed-in routes, physical touch, real video playback and actual OS Save unverified",
+    "Current A16 account/draft/action read timed out in background; no phone flow/install",
+    "Server incorporation, same two freeze additions and eight cumulative bindings pending; no build artifact",
+    "No independent review, installation, owner acceptance or exact-head CI claim"
+  ],
+  "preservation": "No live social/install/merge/production/env/email.16 prior untracked retained. Own browser/Vite closed."
+}

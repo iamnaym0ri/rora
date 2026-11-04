@@ -1,0 +1,25 @@
+{
+  "execution": "android-mw1pgsk0-b641a",
+  "attempt": 2,
+  "localHeadAndExactHttpsRemote": "0bdad3c48746430ac9831d3b43605012b47fc335",
+  "remoteServer": "1411632c32059fc8865cc54895d19303249fed7a",
+  "board": "read once through1968;1964 server-source;1965-1967 imac starts;1968 this attempt start; no prior source handoff for execution",
+  "work": "17 owned source/test paths recovered; no commit/push from attempt1;16 old untracked retained",
+  "phone": {
+    "evidence": "observation",
+    "at": "2026-11-04T06:22:49.471Z",
+    "serial": "R5GL54K932P",
+    "foreground": "Samsung Launcher",
+    "roraPid": 32329,
+    "versionName": "1.0.0",
+    "versionCode": 2,
+    "lastUpdateTime": "2026-11-02 19:17:45",
+    "awake": true,
+    "keyguard": false,
+    "journalRead": "read-only web eval timed out while app backgrounded; current account/draft/action counts UNKNOWN, not certified",
+    "after": "06:23:42.402Z same launcher/install, no forwards or lock",
+    "interaction": "No launch/tap/install/app-data change. No device flow attempted."
+  },
+  "processes": "Existing task-owned Vite5222 and browser reused; both closed at checkpoint. No shared daemon restarted.",
+  "buildGo": "Allowed for final ordinary build, with state_verified retry evidence. No install/build artifact."
+}

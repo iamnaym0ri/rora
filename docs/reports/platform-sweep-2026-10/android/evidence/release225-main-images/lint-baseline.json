@@ -1,0 +1,55 @@
+[
+  {
+    "path": "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx",
+    "messages": [
+      [
+        "react-hooks/exhaustive-deps",
+        1,
+        "The 'toggleLike' function makes the dependencies of useCallback Hook (at line N) change on every render. To fix this, wrap the definition of 'toggleLike' in its own useCallback() Hook."
+      ]
+    ],
+    "same": true
+  },
+  {
+    "path": "rora-frontend/src/main/components/renderers/RecipePacketCards.jsx",
+    "messages": [],
+    "same": true
+  },
+  {
+    "path": "rora-frontend/src/main/components/renderers/RendererFamilies.jsx",
+    "messages": [],
+    "same": true
+  },
+  {
+    "path": "rora-frontend/src/main/feed/JoinedVerseMediaTile.jsx",
+    "messages": [],
+    "same": true
+  },
+  {
+    "path": "rora-frontend/src/main/feed/PostOpenView.jsx",
+    "messages": [
+      [
+        "react-refresh/only-export-components",
+        1,
+        "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components."
+      ]
+    ],
+    "same": true
+  },
+  {
+    "path": "rora-frontend/src/main/profileLibrary/SavedContentFocusOverlay.jsx",
+    "messages": [],
+    "same": true
+  },
+  {
+    "path": "rora-frontend/src/main/sections/ProfileSection.jsx",
+    "messages": [
+      [
+        "react-hooks/exhaustive-deps",
+        1,
+        "The ref value 'profileStreamGeometryRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'profileStreamGeometryRef.current' to a variable inside the effect, and use that variable in the cleanup function."
+      ]
+    ],
+    "same": true
+  }
+]

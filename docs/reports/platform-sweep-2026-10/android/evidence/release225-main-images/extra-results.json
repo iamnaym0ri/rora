@@ -1,0 +1,46 @@
+{
+  "results": [
+    {
+      "name": "recipe actual renderer keyboard/view/save/return",
+      "pass": true
+    },
+    {
+      "name": "generic actual renderer keyboard/view/save/return",
+      "pass": true
+    }
+  ],
+  "baselines": [
+    {
+      "mode": "tile",
+      "modalCount": 0,
+      "saveCount": 0,
+      "inertBeforeOpen": false
+    },
+    {
+      "mode": "open",
+      "modalCount": 0,
+      "saveCount": 0,
+      "inertBeforeOpen": true
+    },
+    {
+      "mode": "saved",
+      "modalCount": 0,
+      "saveCount": 0,
+      "inertBeforeOpen": false
+    },
+    {
+      "mode": "legacy",
+      "modalCount": 0,
+      "saveCount": 0,
+      "inertBeforeOpen": false
+    },
+    {
+      "mode": "profile",
+      "oldOverlay": 1,
+      "modalCount": 0,
+      "saveCount": 0
+    }
+  ],
+  "pageErrors": [],
+  "proof": "Actual baseline modules, current CSS; behavior only, not baseline geometry."
+}

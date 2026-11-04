@@ -1,3 +1,5 @@
+import usePostImageGallery from '../../components/media/usePostImageGallery.jsx';
+import { postImageVerseId } from '../../components/media/postImageScope.js';
 import { acknowledgedLikeCount } from './postCounts.js';
 import { PostImage, PostVideo } from './PostMedia.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -556,9 +558,12 @@ export default function JoinedVerseMediaTile({
     setCarouselIndex((prev) => (prev === nextIndex ? prev : nextIndex));
   }, [mediaItems.length]);
 
-  const openMediaOverlay = useCallback(() => {
-    onOpenOverlay?.(packet, carouselIndex);
-  }, [carouselIndex, onOpenOverlay, packet]);
+  const imageGallery = usePostImageGallery({ post: packet, items: mediaItems, verseId: postImageVerseId(packet), onIndexChange: index => scrollCarouselTo(index, 'auto') });
+  const openMediaOverlay = () => {
+    if (staticPreview) { onOpenOverlay?.(packet, carouselIndex); return; }
+    if (!isVideoMedia(mediaItems[carouselIndex])) imageGallery.open(carouselIndex);
+    else onOpenOverlay?.(packet, carouselIndex);
+  };
 
   const handleMediaDoubleLike = useCallback(() => {
     if (!enableDoubleTapLike || likedByMe || likePending || !likeAction?.endpoint) return;
@@ -568,17 +573,17 @@ export default function JoinedVerseMediaTile({
   const mediaDoubleTap = useDoubleTapAction({
     enabled: enableDoubleTapLike,
     onDoubleTap: handleMediaDoubleLike,
-    onSingleTap: mobileMode ? undefined : openMediaOverlay,
+    onSingleTap: openMediaOverlay,
   });
 
   const mediaInteractionHandlers = enableDoubleTapLike
     ? {
-        onClick: mediaDoubleTap.onClick,
-        onDoubleClick: mediaDoubleTap.onDoubleClick,
-        onTouchStart: mediaDoubleTap.onTouchStart,
-        onTouchMove: mediaDoubleTap.onTouchMove,
-        onTouchEnd: mediaDoubleTap.onTouchEnd,
-        onTouchCancel: mediaDoubleTap.onTouchCancel,
+        onClick: event => { if (!event.target.closest('video, button')) { event.currentTarget.closest('.main-media-tile-media')?.focus({ preventScroll: true }); mediaDoubleTap.onClick(event); } },
+        onDoubleClick: event => { if (!event.target.closest('video, button')) mediaDoubleTap.onDoubleClick(event); },
+        onTouchStart: event => { if (!event.target.closest('video, button')) mediaDoubleTap.onTouchStart(event); },
+        onTouchMove: event => { if (!event.target.closest('video, button')) mediaDoubleTap.onTouchMove(event); },
+        onTouchEnd: event => { if (!event.target.closest('video, button')) mediaDoubleTap.onTouchEnd(event); },
+        onTouchCancel: event => { if (!event.target.closest('video, button')) mediaDoubleTap.onTouchCancel(event); },
       }
     : {};
 
@@ -784,11 +789,11 @@ export default function JoinedVerseMediaTile({
 
       <div
         className={`main-media-tile-media${likeBurstKey > 0 ? " has-like-burst" : ""}`}
-        role={mobileMode ? undefined : "button"}
-        tabIndex={mobileMode ? undefined : 0}
-        onClick={!enableDoubleTapLike ? openMediaOverlay : undefined}
+        role="button"
+        tabIndex={0}
+        onClick={!enableDoubleTapLike ? event => { if (!event.target.closest('button, video, a')) { event.currentTarget.focus({ preventScroll: true }); openMediaOverlay(); } } : undefined}
         onKeyDown={(event) => {
-          if (mobileMode) return;
+          if (event.target !== event.currentTarget) return;
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             openMediaOverlay();
@@ -859,6 +864,7 @@ export default function JoinedVerseMediaTile({
       {/* On a phone the comments mount at the shell root, like the app's other
           sheets: every phone section is paint-contained for view transitions,
           so this fixed sheet was drawn inside the Feed and under the dock. */}
+      {imageGallery.viewer}
       {!staticPreview ? <MobileOverlayLayer enabled={mobileMode}>
         <div className={`main-media-tile-comments${commentsOpen ? " is-open" : ""}`}>
           <div

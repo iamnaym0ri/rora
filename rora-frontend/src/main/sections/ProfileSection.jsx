@@ -1,3 +1,6 @@
+import PostImageGallery from '../../components/media/PostImageGallery.jsx';
+import { postImageVerseId } from '../../components/media/postImageScope.js';
+import { postMediaView } from '../contracts/postAdmission.js';
 import { createProfilePostCounts, mainPostCountId } from '../profileLibrary/profilePostCounts.js';
 import { packetCountPostId, POST_COUNTS_RELEASE } from '../feed/postCounts.js';
 import useVisiblePostCounts from '../feed/useVisiblePostCounts.js';
@@ -10,7 +13,6 @@ import ProfileSaveReview from '../components/ProfileSaveReview.jsx';
 import useProfilePullRefresh from '../mobile/useProfilePullRefresh.js';
 import CommentTime, { EditedMark } from '../../components/discussion/CommentTime.jsx';
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
-import useDismissLayer from "../../platform/useDismissLayer.js";
 import { useProtectedMedia } from "../../platform/useProtectedMedia.js";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
@@ -744,6 +746,7 @@ function normalizeContentTimelineItems(rows = [], profileCore = {}) {
       rawPostId: row?.id ?? null,
       countPostId: mainPostCountId(row?.id),
       source: "content",
+      imageVerseId: postImageVerseId(row, true),
       kind,
       review: row?.review || null,
       publication: row?.publication || null,
@@ -842,6 +845,8 @@ function normalizeSavedTimelineItems(rows = [], profileCore = {}) {
       rawPostId: packetCountPostId(savedPacket) ?? row?.contentId ?? row?.id ?? null,
       countPostId: packetCountPostId(savedPacket),
       source: "saved",
+      imageVerseId: postImageVerseId(savedPacket),
+      moderation: savedPacket?.moderation || savedPacket?._moderation,
       kind,
       createdAt: row?.savedAt || null,
       text: cleanTitle || (kind === "post" ? "Shared on Main." : "Saved content"),
@@ -1117,9 +1122,8 @@ export default function ProfileSection() {
     background: null,
   });
   const focusedCarouselViewportRefs = useRef({});
-  // Horizontal scroll-snap strip for the phone full-screen post viewer, so the
-  // viewer supports native swipe (not just the prev/next buttons).
-  const phoneViewerStripRef = useRef(null);
+  // Bind the full-image selection to its profile and account.
+  const phoneViewerScopeRef = useRef(null);
   const focusedPostLastTapRef = useRef({ postKey: "", time: 0, x: 0, y: 0 });
   const focusedPostTouchStartRef = useRef(null);
   const focusedPostTouchMovedRef = useRef(false);
@@ -3378,37 +3382,6 @@ export default function ProfileSection() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [closeProfileEditOverlay, profileEditOpen, profileEditSaving]);
 
-  useEffect(() => {
-    if (!phonePostViewerOpen) return undefined;
-
-    const onKeyDown = (event) => {
-      if (event.key !== "Escape") return;
-      setPhonePostViewerOpen(false);
-      setPhoneViewerPostKey(null);
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [phonePostViewerOpen]);
-
-  // When the phone viewer opens (or switches post), jump its strip to the
-  // media that was tapped — without animation — so it appears already framed
-  // on the right slide. Native swipe takes over from there. Deliberately not
-  // keyed on postMediaIndexByPostId so it doesn't fight the user's swipes.
-  useEffect(() => {
-    if (!phonePostViewerOpen) return undefined;
-    const key = String(phoneViewerPostKey || "");
-    const raf = requestAnimationFrame(() => {
-      const strip = phoneViewerStripRef.current;
-      if (!strip) return;
-      const index = Number(postMediaIndexByPostId[key] || 0);
-      const width = strip.clientWidth || strip.getBoundingClientRect().width || 1;
-      strip.scrollTo({ left: index * width, behavior: "auto" });
-    });
-    return () => cancelAnimationFrame(raf);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phonePostViewerOpen, phoneViewerPostKey]);
-
   useEffect(() => () => resetDeleteLongPress(), [resetDeleteLongPress]);
 
   useEffect(() => {
@@ -3868,15 +3841,15 @@ export default function ProfileSection() {
     setPhoneViewerPostKey(null);
   }, []);
 
-  // Hardware back closes the full-image viewer and returns to the same post.
-  useDismissLayer(Boolean(phonePostViewerOpen), closePhonePostViewer);
+  useEffect(() => nativeSessionBoundary.onReset(closePhonePostViewer), [closePhonePostViewer]);
 
   const openPhoneFullImage = useCallback((postKey) => {
     const key = String(postKey || "");
     if (!key) return;
+    phoneViewerScopeRef.current = { targetUserId, account: nativeSessionBoundary.capture() };
     setPhoneViewerPostKey(key);
     setPhonePostViewerOpen(true);
-  }, []);
+  }, [targetUserId]);
 
   const backToFriendsList = useCallback(() => {
     setFriendsPanelMode("friends");
@@ -4223,32 +4196,6 @@ export default function ProfileSection() {
     const current = Number(postMediaIndexByPostId[key] || 0);
     scrollFocusedPostMediaTo(key, current + delta, mediaLength);
   }, [postMediaIndexByPostId, scrollFocusedPostMediaTo]);
-
-  // Phone full-screen viewer carousel: scrolls its own scroll-snap strip
-  // (distinct DOM node from the inline focused-post carousel), while sharing
-  // the same postMediaIndexByPostId so the active index stays in sync.
-  const scrollPhoneViewerMediaTo = useCallback((postId, nextIndex, mediaLength, behavior = "smooth") => {
-    if (!mediaLength || mediaLength <= 1) return;
-    const key = String(postId || "");
-    if (!key) return;
-    const bounded = ((Number(nextIndex) % mediaLength) + mediaLength) % mediaLength;
-    const strip = phoneViewerStripRef.current;
-    if (strip) {
-      const width = strip.clientWidth || strip.getBoundingClientRect().width || 1;
-      strip.scrollTo({ left: bounded * width, behavior });
-    }
-    setPostMediaIndexByPostId((prev) => (
-      prev[key] === bounded ? prev : { ...prev, [key]: bounded }
-    ));
-  }, []);
-
-  const shiftPhoneViewerMedia = useCallback((postId, delta, mediaLength) => {
-    if (!mediaLength || mediaLength <= 1) return;
-    const key = String(postId || "");
-    if (!key) return;
-    const current = Number(postMediaIndexByPostId[key] || 0);
-    scrollPhoneViewerMediaTo(key, current + delta, mediaLength);
-  }, [postMediaIndexByPostId, scrollPhoneViewerMediaTo]);
 
   const syncFocusedCarouselIndex = useCallback((postId, mediaLength, event) => {
     if (!mediaLength || mediaLength <= 1) return;
@@ -4989,7 +4936,9 @@ export default function ProfileSection() {
                             alt={post.text || "Focused post"}
                             className={`main-profile-focused-media-asset${isPhone ? " is-zoomable" : ""}`}
                             onLoad={mediaUrls.length > 1 && index === 0 ? (event) => captureCarouselBaseline(postKey, event) : undefined}
-                            onClick={isPhone ? () => openPhoneFullImage(postKey) : undefined}
+                            role="button" tabIndex={0} aria-label="Open image"
+                            onClick={event => { event.currentTarget.focus({ preventScroll: true }); openPhoneFullImage(postKey); }}
+                            onKeyDown={event => { if (['Enter', ' '].includes(event.key)) { event.preventDefault(); event.stopPropagation(); openPhoneFullImage(postKey); } }}
                           />
                         )}
                       </div>
@@ -5167,124 +5116,18 @@ export default function ProfileSection() {
   );
 
   const renderPhonePostViewer = () => {
-    if (!isPhone || !phonePostViewerOpen) return null;
-
-    const viewerKey = String(phoneViewerPostKey || "");
-    const post = (viewerKey
-      ? orderedFocusedPosts.find((p) => String(p.rawPostId || p.id || "") === viewerKey)
-      : null) || orderedFocusedPosts[0] || null;
-    if (!post) return null;
-
-    const postKey = String(post.rawPostId || post.id || "");
-    const mediaUrls = Array.isArray(post.mediaUrls) && post.mediaUrls.length > 0
-      ? post.mediaUrls
-      : (post.mediaUrl ? [post.mediaUrl] : []);
-    const activeIndex = mediaUrls.length > 0
-      ? Math.min(Number(postMediaIndexByPostId[postKey] || 0), mediaUrls.length - 1)
-      : 0;
-    const postVideoMeta = normalizeVideoMeta(post.videoMeta);
-    const postTrimStartSec = Number.isFinite(Number(postVideoMeta?.trimStartMs))
-      ? Number(postVideoMeta.trimStartMs) / 1000
-      : null;
-    const postTrimEndSec = Number.isFinite(Number(postVideoMeta?.trimEndMs))
-      ? Number(postVideoMeta.trimEndMs) / 1000
-      : null;
-    const postCoverSec = Number.isFinite(Number(postVideoMeta?.coverTimeMs))
-      ? Number(postVideoMeta.coverTimeMs) / 1000
-      : null;
-
-    return (
-      <PhoneOverlayPortal enabled={isPhone}>
-      <div className="main-profile-phone-post-viewer" role="dialog" aria-modal="true" aria-label="Post media viewer" data-role="profile-post-viewer">
-        <button
-          type="button"
-          className="main-profile-phone-post-back"
-          onClick={closePhonePostViewer}
-          aria-label="Back to profile"
-        >
-          <ChevronLeft size={22} />
-          <span>Back</span>
-        </button>
-
-        <div className="main-profile-phone-post-stage">
-          {mediaUrls.length > 0 ? (
-            <div
-              ref={phoneViewerStripRef}
-              className="main-profile-phone-post-strip"
-              onScroll={mediaUrls.length > 1
-                ? (event) => syncFocusedCarouselIndex(postKey, mediaUrls.length, event)
-                : undefined}
-            >
-              {mediaUrls.map((url, index) => (
-                <div key={`phone-viewer-media-${postKey}-${index}`} className="main-profile-phone-post-slide">
-                  {isVideoUrl(url) ? (
-                    <ProtectedVideo
-                      src={url}
-                      controls
-                      preload="metadata"
-                      className="main-profile-phone-post-media"
-                      onLoadedMetadata={(event) => {
-                        const media = event.currentTarget;
-                        const seek = Number.isFinite(postCoverSec) ? postCoverSec : postTrimStartSec;
-                        if (Number.isFinite(seek) && seek > 0) {
-                          try { media.currentTime = seek; } catch { /* ignore */ }
-                        }
-                      }}
-                      onPlay={(event) => {
-                        const media = event.currentTarget;
-                        if (Number.isFinite(postTrimStartSec) && media.currentTime < Math.max(0, postTrimStartSec - 0.05)) {
-                          try { media.currentTime = postTrimStartSec; } catch { /* ignore */ }
-                        }
-                      }}
-                      onTimeUpdate={(event) => {
-                        const media = event.currentTarget;
-                        if (Number.isFinite(postTrimEndSec) && media.currentTime >= postTrimEndSec) {
-                          media.pause();
-                          const fallback = Number.isFinite(postTrimStartSec) ? postTrimStartSec : 0;
-                          try { media.currentTime = fallback; } catch { /* ignore */ }
-                        }
-                      }}
-                    />
-                  ) : (
-                    <ProtectedImage
-                      src={url}
-                      alt={post.text || "Post media"}
-                      className="main-profile-phone-post-media"
-                      draggable={false}
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="main-profile-phone-post-empty">Preview unavailable</div>
-          )}
-
-          {mediaUrls.length > 1 ? (
-            <>
-              <button
-                type="button"
-                className="main-profile-phone-post-nav is-left"
-                onClick={() => shiftPhoneViewerMedia(postKey, -1, mediaUrls.length)}
-                aria-label="Previous media"
-              >
-                <ChevronLeft size={20} />
-              </button>
-              <button
-                type="button"
-                className="main-profile-phone-post-nav is-right"
-                onClick={() => shiftPhoneViewerMedia(postKey, 1, mediaUrls.length)}
-                aria-label="Next media"
-              >
-                <ChevronRight size={20} />
-              </button>
-              <span className="main-profile-phone-post-count">{activeIndex + 1}/{mediaUrls.length}</span>
-            </>
-          ) : null}
-        </div>
-      </div>
-      </PhoneOverlayPortal>
-    );
+    if (!phonePostViewerOpen || phoneViewerScopeRef.current?.targetUserId !== targetUserId
+      || !nativeSessionBoundary.current(phoneViewerScopeRef.current?.account)) return null;
+    const viewerKey = String(phoneViewerPostKey || '');
+    const post = orderedFocusedPosts.find(row => String(row.rawPostId || row.id || '') === viewerKey);
+    // A removed selection never falls back to a different person's post.
+    if (!post || post.unavailable || postMediaView(post).unavailable) return null;
+    const urls = post.mediaUrls?.length ? post.mediaUrls : post.mediaUrl ? [post.mediaUrl] : [];
+    if (!urls.length) return null;
+    return <PostImageGallery key={`${targetUserId}:${viewerKey}`} post={post} verseId={post.imageVerseId ?? (post.imageVerseId === null ? null : 0)}
+      items={urls.map(url => ({ url, kind: isVideoUrl(url) ? 'video' : 'image' }))}
+      startIndex={Math.min(Number(postMediaIndexByPostId[viewerKey] || 0), urls.length - 1)} videoMeta={normalizeVideoMeta(post.videoMeta)}
+      onIndexChange={index => scrollFocusedPostMediaTo(viewerKey, index, urls.length, 'auto')} onClose={closePhonePostViewer} />;
   };
 
   const renderThreadList = ({
@@ -6839,7 +6682,9 @@ export default function ProfileSection() {
                                   <ProtectedImage
                                     src={url}
                                     alt={post.text || "Focused post"}
-                                    className="main-profile-focused-media-asset"
+                                    className="main-profile-focused-media-asset" role="button" tabIndex={0} aria-label="Open image"
+                                    onClick={event => { event.currentTarget.focus({ preventScroll: true }); openPhoneFullImage(postKey); }}
+                                    onKeyDown={event => { if (['Enter', ' '].includes(event.key)) { event.preventDefault(); event.stopPropagation(); openPhoneFullImage(postKey); } }}
                                     onLoad={mediaUrls.length > 1 && index === 0 ? (event) => captureCarouselBaseline(postKey, event) : undefined}
                                   />
                                 )}

@@ -1,3 +1,4 @@
+import usePostImageGallery from '../../../components/media/usePostImageGallery.jsx';
 import ImageSaveAction from '../../../components/media/ImageSaveAction.jsx';
 import PostViewerImage from '../../../components/media/PostViewerImage.jsx';
 import useDismissLayer from '../../../platform/useDismissLayer.js';
@@ -1070,6 +1071,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     void toggleLike();
   }, [isAestheticTablet, liking, post?.id, post?.likedByMe, postUnavailable, toggleLike]);
 
+  const legacyImages = usePostImageGallery({ post, items: mediaItems.map(item => ({ ...item, url: resolveMediaUrl(item.url, BASE_URL) })), verseId: verseId || 0 });
   const openMediaOverlayRef = useRef(null);
 
   const handlePostMediaSingleTap = useCallback(() => {
@@ -1091,7 +1093,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         onTouchEnd: postMediaDoubleTap.onTouchEnd,
         onTouchCancel: postMediaDoubleTap.onTouchCancel,
       }
-    : null;
+    : { onClick: event => { if (!event.target.closest('button, video, a')) { event.currentTarget.focus({ preventScroll: true }); legacyImages.open(carouselIndexRef.current); } } };
 
   const onCarouselIndexChange = useCallback((idx) => {
     carouselIndexRef.current = idx;
@@ -1519,7 +1521,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
             baseUrl={BASE_URL}
             postId={post?.id}
             interactionHandlers={postMediaInteractionHandlers}
-            onOpenMedia={isAestheticTablet ? openMediaOverlay : null}
+            onOpenMedia={isAestheticTablet ? openMediaOverlay : legacyImages.open}
             onIndexChange={onCarouselIndexChange}
           />
         ) : postMediaView(post).loadingOnError ? <PostEmptyMedia post={post} className="v-carouselFrame" /> : null}
@@ -2137,6 +2139,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         </div>
       ) : null}
 
+      {legacyImages.viewer}
       {isAestheticTablet && mediaOverlayOpen && mediaItems.length > 0 ? (
         <dialog
           onCancel={event => { event.preventDefault(); closeMediaOverlay(); }}

@@ -1,8 +1,8 @@
 {
   "owner": "server",
-  "clientBase": "69e83457108f94343098dfa28845efbe0cc2a297",
+  "clientBase": "0bdad3c48746430ac9831d3b43605012b47fc335",
   "clientSource": "containing commit; exact handoff source",
-  "requirement": "W22 / walkthrough-2026-11-04.15 unchanged from .14",
+  "requirement": "W22 / walkthrough-2026-11-04.17 (W22 unchanged)",
   "path": "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
   "baseSha256": "9f6599a67c90242f1dcd3be04c6b738ea0e303e38c52a114215c6dd3d65fa14a",
   "jsonPath": "sheets.commandPanel.http.direct",
@@ -17,6 +17,10 @@
     }
   ],
   "reason": "Approved Content page imports the shared policy reader. The context-independent scanner discovers the member policy GET and the existing public Showcase wall GET used by public image Save. No new server route. Both literal paths remain statically inspectable; no inventory guard changes. PATCH continues to use read.path and its existing exact revision body.",
-  "verification": "Final ordinary build isolation17/17, operations18/18; freeze9812/9813, same exact two GET additions. See evidence/release225-post-images/build.txt. Legal/Vite not reached;349/357 bindings independently exact.",
-  "requestedAction": "Fold this narrow inventory correction on server source before final combined client-source/build; no client product files on server branch and no intermediate legal refresh."
+  "verification": "Final retry a2 guarded ordinary build: isolation17/17, operations18/18, freeze9812/9813, only same two GET additions. See evidence/release225-main-images/build.txt. Final Legal/Vite not reached;349/357 hashes independently exact.",
+  "requestedAction": "Carry the exact upstream inventory correction into reviewed final assembly. Retain final cumulative bindings; no intermediate legal refresh.",
+  "serverResolution": {
+    "source": "1411632c32059fc8865cc54895d19303249fed7a",
+    "state": "Folded upstream; reviewed incorporation still pending. No local backend edits."
+  }
 }

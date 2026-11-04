@@ -1,0 +1,141 @@
+{
+  "results": [
+    {
+      "name": "tile actual modal / natural full width / 48px / selected save / close focus and draft",
+      "pass": true
+    },
+    {
+      "name": "tile swipe next / correct image / mixed media controls / right exit",
+      "pass": true
+    },
+    {
+      "name": "open actual modal / natural full width / 48px / selected save / close focus and draft",
+      "pass": true
+    },
+    {
+      "name": "open swipe next / correct image / mixed media controls / right exit",
+      "pass": true
+    },
+    {
+      "name": "saved actual modal / natural full width / 48px / selected save / close focus and draft",
+      "pass": true
+    },
+    {
+      "name": "saved swipe next / correct image / mixed media controls / right exit",
+      "pass": true
+    },
+    {
+      "name": "legacy actual modal / natural full width / 48px / selected save / close focus and draft",
+      "pass": true
+    },
+    {
+      "name": "legacy swipe next / correct image / mixed media controls / right exit",
+      "pass": true
+    },
+    {
+      "name": "profile actual modal / natural full width / 48px / selected save / close focus and draft",
+      "pass": true
+    },
+    {
+      "name": "profile swipe next / correct image / mixed media controls / right exit",
+      "pass": true
+    },
+    {
+      "name": "tile Verse restriction hides Save",
+      "pass": true
+    },
+    {
+      "name": "tile policy rechecked on Save",
+      "pass": true
+    },
+    {
+      "name": "tile late Save cannot export after close",
+      "pass": true
+    },
+    {
+      "name": "open Verse restriction hides Save",
+      "pass": true
+    },
+    {
+      "name": "open policy rechecked on Save",
+      "pass": true
+    },
+    {
+      "name": "open late Save cannot export after close",
+      "pass": true
+    },
+    {
+      "name": "saved Verse restriction hides Save",
+      "pass": true
+    },
+    {
+      "name": "saved policy rechecked on Save",
+      "pass": true
+    },
+    {
+      "name": "saved late Save cannot export after close",
+      "pass": true
+    },
+    {
+      "name": "legacy Verse restriction hides Save",
+      "pass": true
+    },
+    {
+      "name": "legacy policy rechecked on Save",
+      "pass": true
+    },
+    {
+      "name": "legacy late Save cannot export after close",
+      "pass": true
+    },
+    {
+      "name": "Feed account retires gallery",
+      "pass": true
+    },
+    {
+      "name": "Feed replace retires gallery",
+      "pass": true
+    },
+    {
+      "name": "Feed verse retires gallery",
+      "pass": true
+    },
+    {
+      "name": "Feed remove retires gallery",
+      "pass": true
+    },
+    {
+      "name": "Feed unmount retires gallery",
+      "pass": true
+    },
+    {
+      "name": "existing double tap remains one like without gallery",
+      "pass": true
+    },
+    {
+      "name": "phone Feed keyboard activation and native Back stack",
+      "pass": true
+    },
+    {
+      "name": "actual Profile 360 enlarged text / focus isolation / reachable close",
+      "pass": true
+    },
+    {
+      "name": "actual Profile 768 enlarged text / focus isolation / reachable close",
+      "pass": true
+    },
+    {
+      "name": "actual Profile 1440 enlarged text / focus isolation / reachable close",
+      "pass": true
+    },
+    {
+      "name": "actual Profile account retirement",
+      "pass": true
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "unexpected": [],
+  "liveWrites": 0,
+  "proof": "Actual isolated consumers with mock HTTP/export and synthetic gestures; not full app, physical touch, real video playback or OS save."
+}

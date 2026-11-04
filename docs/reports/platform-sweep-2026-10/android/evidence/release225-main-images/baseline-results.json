@@ -1,0 +1,44 @@
+{
+  "base": "0bdad3c48746430ac9831d3b43605012b47fc335",
+  "executableProfileCallbacks": {
+    "total": 7,
+    "failBefore": 5,
+    "positiveBefore": 2,
+    "allCurrentPass": true
+  },
+  "newHelperTests": 3,
+  "browser": [
+    {
+      "mode": "tile",
+      "modalCount": 0,
+      "saveCount": 0,
+      "inertBeforeOpen": false
+    },
+    {
+      "mode": "open",
+      "modalCount": 0,
+      "saveCount": 0,
+      "inertBeforeOpen": true
+    },
+    {
+      "mode": "saved",
+      "modalCount": 0,
+      "saveCount": 0,
+      "inertBeforeOpen": false
+    },
+    {
+      "mode": "legacy",
+      "modalCount": 0,
+      "saveCount": 0,
+      "inertBeforeOpen": false
+    },
+    {
+      "mode": "profile",
+      "oldOverlay": 1,
+      "modalCount": 0,
+      "saveCount": 0
+    }
+  ],
+  "scope": "Actual base callbacks/components. Current CSS used for baseline browser: no baseline geometry claim. Three new helper tests are not baseline tests.",
+  "developmentCorrections": "Recipe fixture lacked MainContext and engagement mock; corrected. Screenshot caught new gallery counter/Save overlap at enlarged text; reproduced and fixed, geometry-results.json. Not inherited findings."
+}
