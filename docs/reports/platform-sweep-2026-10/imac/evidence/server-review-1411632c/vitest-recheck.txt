@@ -1,0 +1,563 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-1411632c/source/backend-logic
+
+ ✓ tests/versePostReadRule.test.mjs (17 tests) 1477ms
+     ✓ one moderation batch for Main and Verse rows; non-visible rows leave; step 8 for both  1458ms
+ ✓ tests/walkthrough225Overview.test.mjs (8 tests) 10ms
+[06:10:39.813] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[06:10:40.669] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640669_7c7f43cfdfbb7"
+    event: "deprecated_chatrooms_endpoint"
+    endpoint: "addAestheticChatroom"
+    userId: 7
+[06:10:40.670] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640670_566607287f247"
+    event: "deprecated_chatrooms_endpoint"
+    endpoint: "setAestheticChatrooms"
+    userId: 7
+[06:10:40.679] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640670_b599e13f01618"
+    event: "details_fetch"
+    userId: 7
+    verseType: "aesthetics"
+    source: "cached"
+    stale: false
+    detailRequested: false
+    status: "forming"
+    primary: null
+    confidence: null
+    evolutionStatus: null
+    timezone: "UTC"
+[06:10:40.681] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640680_d78cb868e65f5"
+    event: "compute_started"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+[06:10:40.682] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640680_d78cb868e65f5"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[06:10:40.685] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640680_d78cb868e65f5"
+    event: "compute_completed"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    status: "forming"
+    primary: null
+    confidence: 0
+    clarity: 0
+    distinctiveness: 0.5
+    stability: 1
+    evolutionStatus: "forming"
+    interactionCount: 3
+    latelyPrimary: null
+    latelyConfidence: 0
+    latelyStatus: "forming"
+    relationshipState: "forming"
+    widgetPriority: "balanced"
+    widgetEvent: null
+    formingReason: "not_enough_interactions"
+    chatRoutingSource: "fallback"
+    chatRoutingKey: "aesthetics-global"
+    timezone: "UTC"
+[06:10:40.685] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640680_d78cb868e65f5"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetics"
+    status: "forming"
+    primary: null
+    confidence: 0
+    timezone: "UTC"
+[06:10:40.686] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640686_70953a2500a49"
+    event: "details_fetch"
+    userId: 7
+    verseType: "aesthetics"
+    source: "cached"
+    stale: false
+    detailRequested: false
+    status: "forming"
+    primary: null
+    confidence: 0
+    evolutionStatus: "forming"
+    timezone: "UTC"
+[06:10:40.688] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640688_7ac4ab694894c"
+    event: "compute_started"
+    userId: 7
+    subAccId: 1041
+    verseType: "aesthetic_club"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+[06:10:40.688] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640688_88c61099eecb8"
+    event: "compute_started"
+    userId: 7
+    subAccId: 1042
+    verseType: "aesthetic_club"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+[06:10:40.688] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640688_7ac4ab694894c"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 1041
+    verseType: "aesthetic_club"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[06:10:40.690] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640688_88c61099eecb8"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 1042
+    verseType: "aesthetic_club"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[06:10:40.691] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640688_7ac4ab694894c"
+    event: "compute_completed"
+    userId: 7
+    subAccId: 1041
+    verseType: "aesthetic_club"
+    reason: "manual_refresh_endpoint"
+    status: "forming"
+    primary: null
+    confidence: 0
+    clarity: 0
+    distinctiveness: 0.5
+    stability: 1
+    evolutionStatus: "forming"
+    interactionCount: 3
+    latelyPrimary: null
+    latelyConfidence: 0
+    latelyStatus: "forming"
+    relationshipState: "forming"
+    widgetPriority: "balanced"
+    widgetEvent: null
+    formingReason: "not_enough_interactions"
+    chatRoutingSource: "fallback"
+    chatRoutingKey: "aesthetic_club-global"
+    timezone: "UTC"
+[06:10:40.691] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640688_88c61099eecb8"
+    event: "compute_completed"
+    userId: 7
+    subAccId: 1042
+    verseType: "aesthetic_club"
+    reason: "manual_refresh_endpoint"
+    status: "forming"
+    primary: null
+    confidence: 0
+    clarity: 0
+    distinctiveness: 0.5
+    stability: 1
+    evolutionStatus: "forming"
+    interactionCount: 3
+    latelyPrimary: null
+    latelyConfidence: 0
+    latelyStatus: "forming"
+    relationshipState: "forming"
+    widgetPriority: "balanced"
+    widgetEvent: null
+    formingReason: "not_enough_interactions"
+    chatRoutingSource: "fallback"
+    chatRoutingKey: "aesthetic_club-global"
+    timezone: "UTC"
+[06:10:40.691] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640688_7ac4ab694894c"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetic_club"
+    status: "forming"
+    primary: null
+    confidence: 0
+    timezone: "UTC"
+[06:10:40.691] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640688_88c61099eecb8"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetic_club"
+    status: "forming"
+    primary: null
+    confidence: 0
+    timezone: "UTC"
+[06:10:40.692] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640691_3e251b984fb29"
+    event: "compute_started"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+[06:10:40.692] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640691_3e251b984fb29"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[06:10:40.737] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640691_3e251b984fb29"
+    event: "compute_failed"
+    userId: 7
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    err: {
+      "type": "Error",
+      "message": "isolated write failure",
+      "frames": [
+        "at Proxy.writeTrackerSnapshot (aestheticWalkthrough.test.mjs:15:113)",
+        "at computeAestheticTrackerSnapshot (verseService.js:3403:38)",
+        "at <anonymous> (verseService.js:3034:22)",
+        "at Module.refreshAestheticTracker (verseService.js:8865:19)",
+        "at call (aestheticWalkthrough.test.mjs:27:3)",
+        "at <anonymous> (aestheticWalkthrough.test.mjs:79:31)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[06:10:40.738] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793772640691_3e251b984fb29"
+    where: "refreshAestheticTracker.unhandled"
+    userId: 7
+    extra: {}
+    ts: "2026-11-04T06:10:40.738Z"
+    err: {
+      "type": "Error",
+      "message": "isolated write failure",
+      "frames": [
+        "at Proxy.writeTrackerSnapshot (aestheticWalkthrough.test.mjs:15:113)",
+        "at computeAestheticTrackerSnapshot (verseService.js:3403:38)",
+        "at <anonymous> (verseService.js:3034:22)",
+        "at Module.refreshAestheticTracker (verseService.js:8865:19)",
+        "at call (aestheticWalkthrough.test.mjs:27:3)",
+        "at <anonymous> (aestheticWalkthrough.test.mjs:79:31)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[06:10:40.739] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640739_87c1906245803"
+    event: "snapshot_read_failed"
+    userId: 7
+    verseType: "aesthetics"
+    err: {
+      "type": "Error",
+      "message": "isolated read failure",
+      "frames": [
+        "at Proxy.readTrackerSnapshot (aestheticWalkthrough.test.mjs:14:93)",
+        "at ensureTrackerSnapshot (verseService.js:3482:54)",
+        "at Module.getAestheticTracker (verseService.js:8795:21)",
+        "at call (aestheticWalkthrough.test.mjs:27:3)",
+        "at <anonymous> (aestheticWalkthrough.test.mjs:82:30)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[06:10:40.739] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640739_87c1906245803"
+    event: "details_fetch"
+    userId: 7
+    verseType: "aesthetics"
+    source: "snapshot_read_failed_fallback"
+    stale: true
+    detailRequested: false
+    status: "forming"
+    primary: null
+    confidence: null
+    evolutionStatus: null
+    timezone: "UTC"
+[06:10:40.740] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640740_47a4bce4d680b"
+    event: "refresh_joined_inflight"
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+[06:10:40.740] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793772640740_b20e7617d5427"
+    event: "compute_started"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+ ✓ tests/aestheticWalkthrough.test.mjs (27 tests) 97ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs (22 tests) 19ms
+[06:10:41.746] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ✓ tests/hubProviderGifDelivery.test.mjs (12 tests) 20ms
+[06:10:41.780] INFO: Verse media release effects applied
+    service: "rora-backend"
+    admissionId: "fixture"
+    subjectType: "verse_chat_message"
+    delivery: "first_delivery"
+    effects: [
+      "publication",
+      "doorbell"
+    ]
+    skipped: null
+[06:10:41.780] INFO: Verse media release effects applied
+    service: "rora-backend"
+    admissionId: "fixture"
+    subjectType: "verse_chat_message"
+    delivery: "first_delivery"
+    effects: [
+      "publication",
+      "doorbell"
+    ]
+    skipped: null
+[06:10:41.781] INFO: Verse media release effects applied
+    service: "rora-backend"
+    admissionId: "fixture"
+    subjectType: "verse_chat_message"
+    delivery: "first_delivery"
+    effects: [
+      "publication",
+      "doorbell"
+    ]
+    skipped: null
+[06:10:41.782] INFO: Verse media release effects applied
+    service: "rora-backend"
+    admissionId: "fixture"
+    subjectType: "verse_chat_message"
+    delivery: "first_delivery"
+    effects: []
+    skipped: "not_visible"
+[06:10:41.783] INFO: Verse media release effects applied
+    service: "rora-backend"
+    admissionId: "fixture"
+    subjectType: "verse_chat_message"
+    delivery: "first_delivery"
+    effects: []
+    skipped: "subject_missing"
+[06:10:41.783] INFO: Verse media release effects applied
+    service: "rora-backend"
+    admissionId: "fixture"
+    subjectType: "verse_chat_message"
+    delivery: "revision"
+    effects: [
+      "doorbell"
+    ]
+    skipped: null
+[06:10:42.245] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ✓ tests/hubProviderGifStage.test.mjs (15 tests) 2822ms
+   ✓ L1 blocked/refused/unavailable and incomplete matcher proof fail before allocation/storage  428ms
+   ✓ allocation outage stores nothing; ambiguous upload is verified at one key  431ms
+   ✓ storage read outage preserves identity; byte mismatch records terminal cleanup  641ms
+[06:10:45.536] INFO: Channel Hub attachment staged
+    service: "rora-backend"
+    outcome: "replayed"
+[06:10:45.536] INFO: Channel Hub attachment staging rejected
+    service: "rora-backend"
+    outcome: "rejected"
+    category: "external_media_unverified"
+[06:10:45.536] ERROR: Channel Hub attachment operation failed
+    service: "rora-backend"
+    outcome: "temporary_failure"
+[06:10:46.480] WARN: Share preview withheld
+    service: "rora-backend"
+    code: "share_authority_unavailable"
+    context: "shareController.previewAuthority"
+ ✓ tests/mainBatch5LinkPages.test.mjs (12 tests) 58ms
+Fontconfig error: Cannot load default config file: File not found
+ ❯ tests/mainBatch5R2LinkPreviews.test.mjs (47 tests | 4 failed) 20102ms
+     ✓ a public Verse resolves to its card: canonical /s/verse link, preview path, real author (its post is public) 20ms
+     ✓ G2: an invite-only Verse whose post is friends-only is anonymous to a visitor: the owner's chosen name, never the owner 2ms
+     ✓ Rora's own Verse: the Rora author; missing, malformed, contained and non-numeric ids are 404 2ms
+     ✓ the crawler card: title, description, generated square image with its size, App Links handoff 19ms
+     ✓ verse 303 → 302, no body content 4ms
+     ✓ verse 999 → 302, no body content 3ms
+     ✓ verse-post 3452 → 302, no body content 2ms
+     ✓ profile nobody → 302, no body content 3ms
+     ✓ post 7 → 302, no body content 2ms
+     ✓ the link survives sign-up and login: OAuth `next` keeps /s/ paths on Rora's origin and refuses others 1ms
+     × a Verse renders as a 1080 square JPEG, never publicly cached, from Rora's own media origin only 5009ms
+     × W-05: a second request repeats anonymous source fetches 5002ms
+     × a public profile renders its 1200×630 card; a private one, a missing one and an unknown type do not describe anyone 5002ms
+     ✓ W-05: an unreadable post has the generic model 1ms
+     ✓ refuses http://api.rorasocial.com/media/x without fetching 0ms
+     ✓ refuses https://evil.example/x.png without fetching 0ms
+     ✓ refuses https://user:pw@api.rorasocial.com/x without fetching 0ms
+     ✓ refuses https://tsghhaohnxlbdsrawsbc.supabase.co/storage/v1/object/public/rora-media/x.png without fetching 0ms
+     ✓ refuses javascript:alert(1) without fetching 0ms
+     ✓ refuses  without fetching 0ms
+     ✓ #423 R5: a body with no Content-Length is read only up to the cap, then cancelled 7ms
+     ✓ refuses non-images and oversize answers; accepts a relative site path 3ms
+     × post public text has a snippet; every denial is the identical brand HTML/image 3670ms
+     ✓ verse-post public text has a snippet; every denial is the identical brand HTML/image 135ms
+     ✓ Verse invite_only never leaks catalog fields and the JSON catalog contract stays separate 61ms
+     ✓ Verse private never leaks catalog fields and the JSON catalog contract stays separate 55ms
+     ✓ Verse unlisted never leaks catalog fields and the JSON catalog contract stays separate 58ms
+     ✓ Verse missing never leaks catalog fields and the JSON catalog contract stays separate 55ms
+     ✓ Verse archived never leaks catalog fields and the JSON catalog contract stays separate 53ms
+     ✓ Verse held never leaks catalog fields and the JSON catalog contract stays separate 54ms
+     ✓ Verse hidden-owner never leaks catalog fields and the JSON catalog contract stays separate 55ms
+     ✓ Verse unknown-owner never leaks catalog fields and the JSON catalog contract stays separate 55ms
+     ✓ Verse contained never leaks catalog fields and the JSON catalog contract stays separate 54ms
+     ✓ Verse unknown-containment never leaks catalog fields and the JSON catalog contract stays separate 55ms
+     ✓ Verse first-generation never leaks catalog fields and the JSON catalog contract stays separate 55ms
+     ✓ failed moderation_subject_state read is not public authority 54ms
+     ✓ failed verses read is not public authority 54ms
+     ✓ failed verse_recipe_instances read is not public authority 53ms
+     ✓ real post suppression read failure stays generic, then recovers 55ms
+     ✓ a legacy name-keyed predefined post still resolves through the canonical authority 5ms
+     ✓ legacy board JSON is distinct from its unproven crawler model 55ms
+     ✓ legacy tracker JSON is distinct from its unproven crawler model 54ms
+     ✓ hidden or unknown profile lifecycle true is generic; public is the control 4ms
+     ✓ hidden or unknown profile lifecycle null is generic; public is the control 3ms
+     ✓ public metadata is HTML escaped and never changes script policy 2ms
+     ✓ old rendered bytes cannot survive an object fence while the public post still exists 149ms
+     ✓ authority errors are generic in both crawler endpoints but retain JSON error status; no GET attribution writes 113ms
+ ✓ tests/mainBatch5R2SharePayloadPrivacy.test.mjs (2 tests) 34ms
+ ✓ tests/postCounts.test.mjs (17 tests) 18ms
+ ✓ tests/postMutationCounts.test.mjs (9 tests) 11ms
+[06:11:10.078] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ✓ tests/providerGifClearance.test.mjs (6 tests) 1106ms
+   ✓ durable provider record follows L1 and stored completion, uses server digests, and retries one object  441ms
+   ✓ missing recorder/schema fails closed after storage; ordinary user GIFs do not require the recorder  657ms
+ ✓ tests/resourceDeletionCompletes.test.mjs (8 tests) 14ms
+[06:11:12.109] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ✓ tests/shareMainPostSnapshot.test.mjs (5 tests) 8ms
+ ✓ tests/verseContentMetrics.test.mjs (35 tests) 55ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 the generated preview image > a Verse renders as a 1080 square JPEG, never publicly cached, from Rora's own media origin only
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/mainBatch5R2LinkPreviews.test.mjs:136:3
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 the generated preview image > W-05: a second request repeats anonymous source fetches
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/mainBatch5R2LinkPreviews.test.mjs:147:3
+    145|   });
+    146|
+    147|   test('W-05: a second request repeats anonymous source fetches', asyn…
+       |   ^
+    148|     await image('/api/share/preview/verse/303.jpg');
+    149|     const before = h.fetched.length;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/mainBatch5R2LinkPreviews.test.mjs > C5-2.04.3 the generated preview image > a public profile renders its 1200×630 card; a private one, a missing one and an unknown type do not describe anyone
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ tests/mainBatch5R2LinkPreviews.test.mjs:154:3
+    152|   });
+    153|
+    154|   test('a public profile renders its 1200×630 card; a private one, a m…
+       |   ^
+    155|     const profile = await image('/api/share/preview/profile/fixture_ow…
+    156|     expect((await sharp(profile.body).metadata()).width).toBe(1200);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/mainBatch5R2LinkPreviews.test.mjs > W-05 public-only crawler cards > post public text has a snippet; every denial is the identical brand HTML/image
+AssertionError: private: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "https://rorasocial.com/brand/default-avatar.png",
++   "https://api.rorasocial.com/media/v1/o/hero-303",
++ ]
+
+ ❯ tests/mainBatch5R2LinkPreviews.test.mjs:252:32
+    250|       refusedHtml ??= denied.text; refusedImage ??= bytes.body;
+    251|       expect(denied.text, state).toBe(refusedHtml); expect(bytes.body.…
+    252|       expect(h.fetched, state).toEqual([]);
+       |                                ^
+    253|     }
+    254|     // Public control after all refusals: no negative permission cache…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 14 passed (15)
+      Tests  4 failed | 238 passed (242)
+   Start at  06:10:35
+   Duration  37.79s (transform 3.41s, setup 122ms, import 8.66s, tests 25.85s, environment 2ms)

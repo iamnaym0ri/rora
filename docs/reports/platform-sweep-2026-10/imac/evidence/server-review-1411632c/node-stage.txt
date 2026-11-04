@@ -1,0 +1,45 @@
+TAP version 13
+# [06:15:21.456] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:9"
+#     requestTimeoutMs: 10000
+# Subtest: registration failure cannot report success or upload untracked bytes
+ok 1 - registration failure cannot report success or upload untracked bytes
+  ---
+  duration_ms: 226.283547
+  type: 'test'
+  ...
+# Subtest: lost storage response verifies exact bytes; failed completion retries one object
+ok 2 - lost storage response verifies exact bytes; failed completion retries one object
+  ---
+  duration_ms: 1.62199
+  type: 'test'
+  ...
+# Subtest: conflicting preexisting bytes are never overwritten or published
+ok 3 - conflicting preexisting bytes are never overwritten or published
+  ---
+  duration_ms: 228.77992
+  type: 'test'
+  ...
+# Subtest: cleanup stays retryable when removal fails
+ok 4 - cleanup stays retryable when removal fails
+  ---
+  duration_ms: 0.527781
+  type: 'test'
+  ...
+# Subtest: provider metadata cleanup failure cannot stop existing stage cleanup
+ok 5 - provider metadata cleanup failure cannot stop existing stage cleanup
+  ---
+  duration_ms: 2.865868
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 807.921059

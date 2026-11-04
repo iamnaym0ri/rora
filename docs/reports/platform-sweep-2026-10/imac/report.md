@@ -1,5 +1,15 @@
 # PLATFORM-SWEEP — iMac report
 
+**Current 2.2.5 server review: CHANGES-REQUIRED on 1411632c, hosted CI evidence only.**
+[server-review-1411632c.md](server-review-1411632c.md) accepts the reviewed source
+and fixture facets without a confirmed product defect. Independent final results:
+1,187 Vitest tests in46 files,5 Node tests,7 worker proof files;26 supplied hashes,
+28 migration artifacts,141 product/test paths and357 bindings match. Exact-head
+hosted checks show10 failures without recorded steps and1 configured skip; cause
+UNKNOWN. Required correction: successful exact-source CI or a corrective delta
+and its checks. Migration/live/website/phone gates remain. No product change or
+phone/production action. Earlier summaries below are historical.
+
 **Current server binding fold: REVIEW-PASS on f6b4e0fb, carrying #1824.**
 [server-review-f6b4e0fb.md](server-review-f6b4e0fb.md) accepts only the six-entry
 binding delta from67101a60:25 requested hashes match Android3b011931;357

@@ -1,0 +1,284 @@
+{
+  "files": 46,
+  "tests": 1187,
+  "failed": 0,
+  "results": [
+    {
+      "file": "tests/msgMediaSafetySend.test.mjs",
+      "tests": 106,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/childSafetyL1Stage.test.mjs",
+      "tests": 16,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/heldPostReads.test.mjs",
+      "tests": 78,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/publicationGateEdits.test.mjs",
+      "tests": 88,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/lookIntoSummaryConcurrency.test.mjs",
+      "tests": 44,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/mainBatch5R2VerseEngagement.test.mjs",
+      "tests": 86,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/verseB6ReaderSetupWiring.test.mjs",
+      "tests": 35,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/verseB6ReaderCreateReplay.test.mjs",
+      "tests": 25,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/verseB6ShowcaseOwnerDecisions.test.mjs",
+      "tests": 30,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/versePostReadRule.test.mjs",
+      "tests": 17,
+      "failed": 0,
+      "evidence": "vitest-recheck.txt"
+    },
+    {
+      "file": "tests/mainBatch5R2LinkPreviews.test.mjs",
+      "tests": 47,
+      "failed": 0,
+      "evidence": "preview-isolated.txt"
+    },
+    {
+      "file": "tests/mainBatch5CommentReceipts.test.mjs",
+      "tests": 20,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/lookIntoChannelHubParticipation.test.mjs",
+      "tests": 11,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/mainBatch4PreviewAvatar.test.mjs",
+      "tests": 40,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/feedBatch2NativeAvatar.test.mjs",
+      "tests": 46,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/callHangup225.test.mjs",
+      "tests": 37,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/mainBatch4StagedLookIntoMessage.test.mjs",
+      "tests": 21,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/verseB6S2CommandPanelSettings.test.mjs",
+      "tests": 18,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/hubProviderGifStage.test.mjs",
+      "tests": 15,
+      "failed": 0,
+      "evidence": "vitest-recheck.txt"
+    },
+    {
+      "file": "tests/verseB6ChannelAccessMembers.test.mjs",
+      "tests": 11,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/aestheticWalkthrough.test.mjs",
+      "tests": 27,
+      "failed": 0,
+      "evidence": "vitest-recheck.txt"
+    },
+    {
+      "file": "tests/feedBatch2CommentProjection.test.mjs",
+      "tests": 22,
+      "failed": 0,
+      "evidence": "vitest-recheck.txt"
+    },
+    {
+      "file": "tests/verseContentMetrics.test.mjs",
+      "tests": 35,
+      "failed": 0,
+      "evidence": "vitest-recheck.txt"
+    },
+    {
+      "file": "tests/verseB6ColdEntryIdentity.test.mjs",
+      "tests": 19,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/mainBatch5R3PreviewCatalog.test.mjs",
+      "tests": 8,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/resourceDeletionCompletes.test.mjs",
+      "tests": 8,
+      "failed": 0,
+      "evidence": "vitest-recheck.txt"
+    },
+    {
+      "file": "tests/mainBatch5LinkPages.test.mjs",
+      "tests": 12,
+      "failed": 0,
+      "evidence": "vitest-recheck.txt"
+    },
+    {
+      "file": "tests/hubProviderGifDelivery.test.mjs",
+      "tests": 12,
+      "failed": 0,
+      "evidence": "vitest-recheck.txt"
+    },
+    {
+      "file": "tests/verseContentPolicy.test.mjs",
+      "tests": 27,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/callSetup225.test.mjs",
+      "tests": 22,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/requestCompletionLogs.test.mjs",
+      "tests": 23,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/portalAdmissionProjection.test.mjs",
+      "tests": 15,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/providerGifClearance.test.mjs",
+      "tests": 6,
+      "failed": 0,
+      "evidence": "vitest-recheck.txt"
+    },
+    {
+      "file": "tests/mainBatch5R2SharePayloadPrivacy.test.mjs",
+      "tests": 2,
+      "failed": 0,
+      "evidence": "vitest-recheck.txt"
+    },
+    {
+      "file": "tests/postCounts.test.mjs",
+      "tests": 17,
+      "failed": 0,
+      "evidence": "vitest-recheck.txt"
+    },
+    {
+      "file": "tests/recipeShareCapabilities.test.mjs",
+      "tests": 30,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/walkthrough225GifImport.test.mjs",
+      "tests": 19,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/verseOwnerMetrics.test.mjs",
+      "tests": 10,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/unreadSummaryAvailability.test.mjs",
+      "tests": 21,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/postMutationCounts.test.mjs",
+      "tests": 9,
+      "failed": 0,
+      "evidence": "vitest-recheck.txt"
+    },
+    {
+      "file": "tests/walkthrough225Overview.test.mjs",
+      "tests": 8,
+      "failed": 0,
+      "evidence": "vitest-recheck.txt"
+    },
+    {
+      "file": "tests/moderationSuppressionFailClosed.test.mjs",
+      "tests": 4,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/walkthrough225GifResolver.test.mjs",
+      "tests": 7,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/shareMainPostSnapshot.test.mjs",
+      "tests": 5,
+      "failed": 0,
+      "evidence": "vitest-recheck.txt"
+    },
+    {
+      "file": "tests/walkthrough225GifSchemas.test.mjs",
+      "tests": 8,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    },
+    {
+      "file": "tests/unreadMainAggregate.test.mjs",
+      "tests": 20,
+      "failed": 0,
+      "evidence": "vitest.txt"
+    }
+  ],
+  "note": "Latest result per file. Initial missing fixture environment corrected with CI closed-port values; renderer file isolated with testTimeout=30000 after 5-second cold renderer timeouts. No product/test source altered."
+}

@@ -1,0 +1,2453 @@
+{
+  "source": "1411632c32059fc8865cc54895d19303249fed7a",
+  "productChanges": [
+    {
+      "path": ".github/workflows/backend-suites.yml",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/knownContent/providerGifClearance.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/readFilter.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-ClnFKp6z.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-DYLFmCtH.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/index.html",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/accountDeletion.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/callSetup.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/unreadCount.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/mainController.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/mainContentModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/messagingModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/postCounterCache.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/reliability/operationService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/sendLookIntoMessageSchema.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/callService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/feedInteractionService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/gifProxyService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoDiscovery.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/mainContentService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/mainPostAccess.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/messagingService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/postCountsService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/postMutationCounts.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/profileVerseLibraryService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/stagedLookIntoMessage.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/subaccountContentService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseEngagementService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseLikeCount.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseLikeService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseMembershipPayloadService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_31_provider_gif_clearances.rollback.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_31_provider_gif_clearances.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_32_provider_gif_dm_delivery.rollback.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_32_provider_gif_dm_delivery.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_33_provider_gif_mixed.rollback.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_33_provider_gif_mixed.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_34_hub_provider_gif_stage.rollback.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_34_hub_provider_gif_stage.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_35_hub_provider_gif_delivery.rollback.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_35_hub_provider_gif_delivery.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_36_post_counts.rollback.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_36_post_counts.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_37_verse_content_policy.rollback.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_37_verse_content_policy.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/server.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shareArch/shareController.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shareArch/shareMetaHtml.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shareArch/shareModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shareArch/sharePreviewImage.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shareArch/shareService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/externalMediaImport.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/httpRequestLogging.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/mediaAdmission.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/stagedMediaUpload.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/aestheticWalkthrough.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/callHangup225.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/callSetup225.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/channelHubPrivateAttachmentLifecycle.contract.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/childSafetyL1Stage.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/feedBatch2CommentProjection.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/feedBatch2NativeAvatar.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/heldPostReads.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/hubProviderGifDelivery.pgproof.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/hubProviderGifDelivery.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/hubProviderGifStage.pgproof.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/hubProviderGifStage.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/lookIntoChannelHubParticipation.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/lookIntoSummaryConcurrency.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/mainBatch4PreviewAvatar.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/mainBatch4StagedLookIntoMessage.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/mainBatch5CommentReceipts.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/mainBatch5LinkPages.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/mainBatch5R2LinkPreviews.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/mainBatch5R2SharePayloadPrivacy.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/mainBatch5R2VerseEngagement.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/mainBatch5R3PreviewCatalog.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/moderationSuppressionFailClosed.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/msgMediaSafetySend.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/portalAdmissionProjection.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/postCounts.pgproof.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/postCounts.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/postMutationCounts.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/providerGifClearance.pgproof.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/providerGifClearance.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/providerGifDelivery.pgproof.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/providerGifMixed.pgproof.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/publicationGateEdits.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/recipeShareCapabilities.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/requestCompletionLogs.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/resourceDeletionCompletes.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/shareMainPostSnapshot.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/stagedMediaUpload.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/unreadMainAggregate.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/unreadSummaryAvailability.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseB6ChannelAccessMembers.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseB6ColdEntryIdentity.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseB6ReaderCreateReplay.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseB6ReaderSetupWiring.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseB6S2CommandPanelSettings.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseB6ShowcaseOwnerDecisions.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseContentMetrics.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseContentPolicy.pgproof.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseContentPolicy.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseMembershipPayload.contract.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseOwnerMetrics.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/versePostReadRule.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/walkthrough225GifImport.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/walkthrough225GifResolver.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/walkthrough225GifSchemas.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/walkthrough225Overview.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentHandler.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentSchemas.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/send/reliableSendService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/contentPolicy/contentPolicyProjection.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/contentPolicy/contentPolicyRoutes.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/contentPolicy/contentPolicyService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/controlPlane/controlOverviewService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/aestheticRoomPolicy.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/readerRuntimeService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/recipeShareCapabilities.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/showcaseRuntimeService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/services/verseContentMetrics.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/verseController.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/verseModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/verseService.js",
+      "match": true
+    },
+    {
+      "path": "embed-worker/media_result.py",
+      "match": true
+    },
+    {
+      "path": "embed-worker/proofs/provider_gif_contract.py",
+      "match": true
+    },
+    {
+      "path": "embed-worker/proofs/run_worker_proofs.py",
+      "match": true
+    },
+    {
+      "path": "embed-worker/proofs/scan_failed_contract.py",
+      "match": true
+    },
+    {
+      "path": "embed-worker/rora_embed_worker.py",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/mediaSafety.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ContentDetailScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/QueueScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "shared/legal/catalog.json",
+      "match": true
+    },
+    {
+      "path": "shared/legal/release.json",
+      "match": true
+    }
+  ],
+  "bindings": [
+    {
+      "path": "aestheticBuilder/discoverEmergentSeeds.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/usersAdapter.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/intelligenceArch/contract/legalInputBoundary.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/intelligenceArch/execute.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/intelligenceArch/invoke.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/cdnPurge.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/historicalMediaOwnership.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaContract.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaDeliveryProgress.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaDiagnostics.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaInvalidation.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaOperatorAlert.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaReference.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaRouter.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaRuntime.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/ownedMedia.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/storageObjectStream.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/middlewares/legalReleaseBoundary.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/middlewares/requireAuth.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/decisionService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/readFilter.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/caseNoteService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/contactAccessService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeAuditService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/reviewedErasureService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/observerArch/contextBuilder.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/package-lock.json",
+      "match": true
+    },
+    {
+      "path": "backend-logic/package.json",
+      "match": true
+    },
+    {
+      "path": "backend-logic/realtimeArch/realtimeEmit.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/realtimeArch/realtimeRoutes.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/accountDeletion.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/agePrivacyDefaults.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/audienceMetrics.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/audiencePrivacy.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/birthdayPolicy.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/connectorContract.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/directMessagePolicy.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/discordImport.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/legalCatalog.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/legalPolicy.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/mainSettingsSchema.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/oauthContracts.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/oauthStateStore.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/profileFieldPrivacy.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/profilePrivacy.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/sessionGuard.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/sessionUser.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/mainController.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/accountDeletionModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/audienceDailyModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/authOnboardingModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/inboxModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/lifecycleVisibility.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/recommendationV2Model.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/settingsModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/signupEligibilityModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/verseEventModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/birthdaySchema.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/loginSchema.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/signupCompleteProfileSchema.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountCleanupService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountDeletionService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountSecurityService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/audienceMetricsService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/authOnboardingService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/birthdayService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/blockService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/blockedCallCleanup.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/callService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/contactBoundary.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/emailSender.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/identityService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/learningCleanupService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/legalConsentService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/mainContentService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/messagingService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/oauthAccountLinkService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/passportSetup.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/recommendationService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/settingsService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/signupEligibilityService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseEventService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseOwnershipService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseRootSettingsService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/activateLegalCatalog.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/applyLegalMigration.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/backfillCanonicalAestheticImages.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/checkCookieSessionEvidence.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/checkLegalActivationDue.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/computeAudienceDaily.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/computeDailyStats.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/copyrightCase.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/expirePrivacyDeliveries.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/exportRestorePrivacy.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/inventoryHistoricalMedia.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/legalAdminRecords.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/legalCase.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/licensedAssetFetcher.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/prepareRiskPolicy.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/primeSeedEmb.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/registerHistoricalMedia.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/repairRiskContracts.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/repairVerseHub.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/restoreQuarantine.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskAgeSql.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskBlockOperationsSql.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskBlockSql.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskDiscordSql.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskLearningSql.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskPolicyRelease.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskPolicySql.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskSafetyFenceSql.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskSafetySql.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/runAccountDeletionSweep.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_account_lifecycle.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_assent_authority.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_catalog_seed.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_content_boundaries.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_learning_controls.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_media_authority.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_purge_authority.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_retention.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_admin_records.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_admin_transition.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_audience_controls.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_compatibility_repairs.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_eligibility.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_release_prepare.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_restore_authority.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_legal_essential_retention.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_legal_media_historical_alias.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_legal_media_integration.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_legal_media_invalidation.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_legal_media_legacy_context.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_legal_media_transition_postlude.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_media_cache_cutover.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_media_cache_preparation.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_owned_media_historical_inventory.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-09_legal_upcoming_notice.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-10_copyright_use_restrictions.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-10_media_case_retention.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-10_media_upload_aliases.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-10_media_upload_reference_match.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-10_user_media_staging.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/verifyBackendProductionLayout.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/verifyRiskRollout.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/watchLegalCases.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/server.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/copyrightCaseWorkflow.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/imageUploadWorker.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/legalCaseAlerts.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/legalCaseWatch.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/legalCaseWorkflow.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/logPrivacy.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/logger.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/mediaUpload.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/minimizeAuditPayload.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/operatorMediaUpload.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/privacyResponse.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/publicAssetFetch.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/resourceStorage.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/restorePrivacy.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/stagedMediaUpload.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/uploadByteLimits.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/uploadBytes.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/authOAuthContract.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/discordConnection.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/discordTransport.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/oauthStateStore.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseHubPagination.test.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseHubRepairs.pgproof.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/aestheticNaming/aestheticNamingService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentHandler.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/privateAttachmentStorage.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/contracts/versePreviewAccess.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/contracts/verseSettingsDeclaration.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourceController.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourceModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourceService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerseSignals/selfVerseSignalModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/translation/core/modelProvider.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/translation/translationRoutes.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/verseController.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/verseModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/verseService.js",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/liability-recommendation.md",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/readiness.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/age-boundaries-followup.log",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/browser-built-followup.log",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/canonical-preview-followup.log",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/changes-notice.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/combined-media-full-schema.log",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/combined-media-migration-rehearsal.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/essential-retention-proof.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/final-database-proofs.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/followup-ledger-rehearsal.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/full-schema-followup.log",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/migration-phases.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-full-schema-final.log",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-preparation-final.log",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-production-layout.log",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/owner-approval-2026-09-08.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/owner-approval-2026-09-09-privacy-r6.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/owner-decisions.md",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-amendment-migration-receipt.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-closure-state.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-essential-retention-receipt.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-media-after.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/public-cache-decoupling-tests.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/public-cache-migration-rehearsal.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/public-cache-production-preparation-receipt.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/rest-adapter-proof.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/restore-followup.log",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/schema-capture.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/t19-candidate.json",
+      "match": true
+    },
+    {
+      "path": "docs/reports/user-media-copyright-2026-09-10/migrations.json",
+      "match": true
+    },
+    {
+      "path": "embed-worker/legal_release.py",
+      "match": true
+    },
+    {
+      "path": "embed-worker/rora_embed_worker.py",
+      "match": true
+    },
+    {
+      "path": "infra/cloudflare/README.md",
+      "match": true
+    },
+    {
+      "path": "infra/cloudflare/cache-rules.json",
+      "match": true
+    },
+    {
+      "path": "infra/cloudflare/purge-runbook.md",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/backend.Dockerfile",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/backend.Dockerfile.dockerignore",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/embed.Dockerfile",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/embed.Dockerfile.dockerignore",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/rora-legal-case-watch.service",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/rora-legal-case-watch.timer",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/rora-privacy-delivery-expiry.service",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/rora-privacy-delivery-expiry.timer",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/TaskContactLookup.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AudienceScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/UserDetailScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/UsersScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/Auth.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/api/mediaDeliveryProgress.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/api/verseHubInvalidation.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/axios.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/components/DeletionRecovery.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/composer/steps/PublishSettingsStep.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/composer/steps/PublishStep.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/sections/VersesSection.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/SettingsPage.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsProviderRow.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/utils/createIdempotencyKey.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/utils/verseHeroStyle.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/utils/verseHubOrder.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/Contact.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/ForgotPassword.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/Login.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/Register.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/RegisterComplete.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/TermsOfService.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/AuthFooter.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/AuthShell.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/BirthdayCompletion.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/BirthdayFields.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/Galaxy.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/LoginLayout.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/LoginShowcase.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/SignupLayout.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/SignupPasswordField.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/SignupProgress.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/birthdayPolicy.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/passwordStrength.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/screenBirthday.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/signup-layout.css",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/signupValidation.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/useReducedMotion.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoLink.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoPageFrame.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoRouteHost.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/LegalContentsDropdown.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/LegalDocument.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/LegalHistory.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/archive/notices.json",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/currentLegal.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/infoNavigation.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/review/Review.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/review/drafts.json",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/review/entry.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/upcomingLegal.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/utils/mediaFallback.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/tests/unit/verseHubOrder.test.mjs",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/tests/visual/parking-repairs.spec.ts",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/vite.config.js",
+      "match": true
+    },
+    {
+      "path": "scripts/checkLegalRelease.mjs",
+      "match": true
+    },
+    {
+      "path": "shared/auth/birthdayPolicy.js",
+      "match": true
+    },
+    {
+      "path": "shared/legal/releaseGuard.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/middlewares/messageUploadTransport.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/sendMessageSchema.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/messageAttachmentSchema.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/mainMessageAttachments.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoMessageAccess.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoMessageAttachments.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/reliability/lookIntoOperationIdentity.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/postReportTarget.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/reportingService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/repository.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderationController.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/verseCollectionOrder.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseMembershipPayloadService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/batch4ReportDuplicateProposal.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/batch4VerseFavouriteProposal.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/outreach/outreachDraftModel.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/showcaseRuntimeService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/shared/legacyVerseCatalog.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/mobileRetentionService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/stagedLookIntoMessage.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/batch4HubLimitProposal.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/batch4NativeMessageProposal.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentInspection.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentSchemas.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/subaccountCockpit.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/versePostReadRule.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/starterVerseService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseHubService.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/batch4FirstGenerationProposal.mjs",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/shared/firstGenerationAdmission.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/batch4LifecycleCompatibility.mjs",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/attachmentRelease.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/reportSubmission.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/reportContext.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/shared/contracts.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/MAIN_B5_2026-10-17_report_reason_categories.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/MAIN_B5_2026-10-17_report_reason_categories.rollback.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/librarySections.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/MAIN_B5_2026-10-18_aesthetic_public.sql",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/MAIN_B5_2026-10-18_aesthetic_public.rollback.sql",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/platform/composerStages.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/platform/useComposerStages.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/platform/emptyMessageDraft.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/verses/authoredPosts.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/verses/useAuthoredPosts.js",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/platform/stageTransport.js",
+      "match": true
+    }
+  ],
+  "portal": [
+    {
+      "path": "rora-admin-portal/index.html",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/package-lock.json",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/package.json",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/App.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/AccessGate.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/AccountingBadge.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/CategoryBars.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/ChildSafetyReports.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/CommandPalette.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/ConfirmDialog.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/EmergencyOverlay.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/ErrorBoundary.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/HeldMediaDecisionPanel.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/HeldMediaList.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/InlineConfirmPanel.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/InlineStepUpPanel.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/JsonBlock.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/LiveStatus.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/LoadingScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/Modal.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/ModerationActionBar.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/OperationMeta.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/OperatorLabel.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/PageHeading.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/Paginator.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/PasswordInput.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/PortalShell.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/PortalTime.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/QrSecretPanel.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/QuarantineControls.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/QueueActionPanel.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/ReasonCodeField.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/SessionCountdown.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/StatusBadge.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/TaskContactLookup.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/TimeRangeControl.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/TimeSeriesChart.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/index.css",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/accountDirectory.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/api.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/appearance.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/caseClock.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/constants.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/contentPreview.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/deletionReview.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/format.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/mediaSafety.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/money.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/passwordPolicy.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/policyDraft.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/readiness.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/revealScope.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/runtime.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/stepUp.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/storeRevocations.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/takedownClock.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/lib/time.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/main.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/portal/PortalContext.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/portal/PortalLiveContext.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/portal/destinations.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/portal/usePageTitle.js",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AccountsScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AppealDetailScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AppealsScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AudienceScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AuditScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AutomationScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/BackerCodesScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/BugReportDetailScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/BugReportsScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ContentDetailScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ControlPlaneScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/DashboardScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/DeletionRequestsScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/EmergencyScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/FeedbackDetailScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/FeedbackScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/GateScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/GrowthScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/HeldTextsScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/IncidentsScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/IntelligenceScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ObservabilityScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/OperationsScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/PerformanceScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/PolicyScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/QueueScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ReadinessScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ReportsScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ReservationsScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/SafetyScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/SettingsScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/StoreRevocationsScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/SupportServicesScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/SystemScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/TakedownRequestsScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/TransparencyScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/UserDetailScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/UsersScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/VersesScreen.jsx",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/vite.config.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-CcOtrPp8.css",
+      "match": true
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-ClnFKp6z.js",
+      "match": true
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/index.html",
+      "match": true
+    }
+  ],
+  "baselineTrees": [
+    {
+      "path": "backend-logic",
+      "equal": true
+    },
+    {
+      "path": "embed-worker",
+      "equal": true
+    },
+    {
+      "path": "shared",
+      "equal": true
+    },
+    {
+      "path": "infra",
+      "equal": true
+    },
+    {
+      "path": "rora-admin-portal",
+      "equal": true
+    },
+    {
+      "path": ".github",
+      "equal": true
+    }
+  ],
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "activationAllowed": false
+}

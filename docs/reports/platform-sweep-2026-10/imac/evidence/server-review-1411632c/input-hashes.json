@@ -1,0 +1,158 @@
+[
+  {
+    "path": "release-2-2-5-server-source.md",
+    "expected": "5e2d918ff1fff52a8d1bfb7241d38fb1650cfb026a5b9408e538eb635de05627",
+    "actual": "5e2d918ff1fff52a8d1bfb7241d38fb1650cfb026a5b9408e538eb635de05627",
+    "match": true
+  },
+  {
+    "path": "context.md",
+    "expected": "07fab4811c332f2685bc4bd303922a9d0efea8f00008a0c2a5bbcdd94e6b6e6b",
+    "actual": "07fab4811c332f2685bc4bd303922a9d0efea8f00008a0c2a5bbcdd94e6b6e6b",
+    "match": true
+  },
+  {
+    "path": "findings.json",
+    "expected": "c839da8264cc102b50cc10d91ce658e6539a633dfd9e7259ecb12d619e0d6b33",
+    "actual": "c839da8264cc102b50cc10d91ce658e6539a633dfd9e7259ecb12d619e0d6b33",
+    "match": true
+  },
+  {
+    "path": "contracts/walkthrough-225-contract.json",
+    "expected": "d9f6ba9c4c01ecb92c7e2489931a96f4d24e1d8a34d642f5fd9119b923e4d0e0",
+    "actual": "d9f6ba9c4c01ecb92c7e2489931a96f4d24e1d8a34d642f5fd9119b923e4d0e0",
+    "match": true
+  },
+  {
+    "path": "contracts/walkthrough-225-fixtures.json",
+    "expected": "0430bdde4c7c6ad3ff14a79e23c9dff6afddd9e9a6c46bababd24d9c690eae71",
+    "actual": "0430bdde4c7c6ad3ff14a79e23c9dff6afddd9e9a6c46bababd24d9c690eae71",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/binding-disposition.json",
+    "expected": "b6bbab144cbfe07558f256c2e657383be15fe518b476b07563f711a895417304",
+    "actual": "b6bbab144cbfe07558f256c2e657383be15fe518b476b07563f711a895417304",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/checks.txt",
+    "expected": "d20fe668fa8ca970aa3d4f40dc0a48c70b2bec82a0393433733843a96b466103",
+    "actual": "d20fe668fa8ca970aa3d4f40dc0a48c70b2bec82a0393433733843a96b466103",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/ci-coverage.json",
+    "expected": "45225e302d3e4b79d8627163dd5593b90eb40dd0d5e3e0d197f9fed692aa318a",
+    "actual": "45225e302d3e4b79d8627163dd5593b90eb40dd0d5e3e0d197f9fed692aa318a",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/ci-gate.txt",
+    "expected": "d0c8d47166977109258f309407414a764f018e3a78503c6647a75804258290c2",
+    "actual": "d0c8d47166977109258f309407414a764f018e3a78503c6647a75804258290c2",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/contracts.txt",
+    "expected": "3bf29b395c3b3d03669f5e4f28ce864d7c97213ecb151d435267674fc6829fa4",
+    "actual": "3bf29b395c3b3d03669f5e4f28ce864d7c97213ecb151d435267674fc6829fa4",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/freeze-peer.mjs",
+    "expected": "91c788f6057934bc45455779b4d93088b6eae3fd5327f47aa70fe14322281154",
+    "actual": "91c788f6057934bc45455779b4d93088b6eae3fd5327f47aa70fe14322281154",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/freeze-peer.txt",
+    "expected": "1d128166a2596ea4f9004aa491b407a611dd0bd0cf41db09646015913595e09e",
+    "actual": "1d128166a2596ea4f9004aa491b407a611dd0bd0cf41db09646015913595e09e",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/l1-entry-baseline.txt",
+    "expected": "83ac142ea386ee4353f8e1e4f6715d4751e7beec6e8a375221f8acb7eded8da5",
+    "actual": "83ac142ea386ee4353f8e1e4f6715d4751e7beec6e8a375221f8acb7eded8da5",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/l1-entry-final.txt",
+    "expected": "d7483d0542b646081bb99236fce9bee81fa0c89312253b23f4c7af51b35465a2",
+    "actual": "d7483d0542b646081bb99236fce9bee81fa0c89312253b23f4c7af51b35465a2",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/legal-readiness.json",
+    "expected": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+    "actual": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/migration-manifest.json",
+    "expected": "93797575e6070ebf5e6438d9df0886fb181154640c872aaccd6cc48b7f941f6a",
+    "actual": "93797575e6070ebf5e6438d9df0886fb181154640c872aaccd6cc48b7f941f6a",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/package-manifest.json",
+    "expected": "97e658431f4eb649935ef1c3edf77b5ea31941ee4bb8c15e948c9508d412343b",
+    "actual": "97e658431f4eb649935ef1c3edf77b5ea31941ee4bb8c15e948c9508d412343b",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/peer-input.json",
+    "expected": "b2f15d7f845275fe33e376a8829003bf7884e80b068fe2247166c5cc194d55fc",
+    "actual": "b2f15d7f845275fe33e376a8829003bf7884e80b068fe2247166c5cc194d55fc",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/preview-catalog-baseline.txt",
+    "expected": "80445345acfa16610ea975e8368857762958702ca2409ef2045f9f406cc0fdc6",
+    "actual": "80445345acfa16610ea975e8368857762958702ca2409ef2045f9f406cc0fdc6",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/preview-catalog-final.txt",
+    "expected": "28611af35ed7033f955e0121d55e5fe8da9092359e3ef96e9bb63e0793ded767",
+    "actual": "28611af35ed7033f955e0121d55e5fe8da9092359e3ef96e9bb63e0793ded767",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/secrets.txt",
+    "expected": "351c83360127b35f9ecbed8f9c5b4f63650eca6a8156fafc08667f017b741369",
+    "actual": "351c83360127b35f9ecbed8f9c5b4f63650eca6a8156fafc08667f017b741369",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/validated-inputs.json",
+    "expected": "921ad019711679f6cb29f62d4a1f6022029d0a26dec5b8f1f17142141a1c15fb",
+    "actual": "921ad019711679f6cb29f62d4a1f6022029d0a26dec5b8f1f17142141a1c15fb",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/verify.mjs",
+    "expected": "fcfc9984876fa11a00481b0b4bda0095545c43208921e0290e6b7d3247766403",
+    "actual": "fcfc9984876fa11a00481b0b4bda0095545c43208921e0290e6b7d3247766403",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/vitest-final.txt",
+    "expected": "8e37d7a06bdc7a2e60058e1b9372d1439534c4bd671fb2edbdb3abf6d337bf34",
+    "actual": "8e37d7a06bdc7a2e60058e1b9372d1439534c4bd671fb2edbdb3abf6d337bf34",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/vitest-initial.txt",
+    "expected": "cf5cb8e7ef8a454f7ec56bc11b98ab13c9ef21db5892f7167473b21f52508a65",
+    "actual": "cf5cb8e7ef8a454f7ec56bc11b98ab13c9ef21db5892f7167473b21f52508a65",
+    "match": true
+  },
+  {
+    "path": "evidence/release-2-2-5-source/worker-ci.txt",
+    "expected": "3dbef2b108d828e32e6fd960fe4af794a1e2cefb06418dbac6ae23e238f45d21",
+    "actual": "3dbef2b108d828e32e6fd960fe4af794a1e2cefb06418dbac6ae23e238f45d21",
+    "match": true
+  }
+]

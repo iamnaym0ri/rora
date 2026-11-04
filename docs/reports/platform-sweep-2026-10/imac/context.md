@@ -1,61 +1,71 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 2.2.5 W-06 native delta ready; phone work pending
+## 1. RESUME HERE — 2.2.5 server review complete; CI correction required
 
-Task imac-fix-continue, execution imac-mw0cjwhp-wpdxx attempt 2, PLATFORM-SWEEP r3.
-Input #1859 / e8fc7e72-ec39-412f-abed-9cbe728ea92b. Prior attempt did publish:
-#1861 informational at 3d0b831ae88d4200d1f9bc29a955cfab8be63169 was delivered.
-Do not repeat it. The owner's 3 November HOLD LIFTED directive and #309 are new
-actionable input: 2.2.5 is running now.
+PLATFORM-SWEEP r3, imac-review-server, execution imac-mw1pn000-lb5x6 attempt3.
+Input #1964 / 5fdc51d8-5859-4a13-aebe-e9d882aa6efb. Reviewed server source
+1411632c32059fc8865cc54895d19303249fed7a (server/platform-sweep-22-r).
+Previous pass f6b4e0fb6f0203abf59449f00b6d90758b623fa8 #1830, carrying
+67101a60818a2d3e73b604315fafd83aa0ec030b #1824. Cumulative base
+e3465cd9caacbdc515634e5e6e85c440ac25cac8 equals released77f4db665 in six
+product roots. Final server-turn base aa899c449af63c46cc7cd5c2b7a5c277053899d5.
+All unreviewed 2.2.5 source and touched surfaces have now been reviewed.
 
-This turn publishes ONE ios-source, dedup key imac-225-w06-mw0cjwhp-a2. Check its
-delivery before repeating on retry. The last handoff before this source is #1861.
-Native implementation: 0a7ac8fc2c304bfcfe8022a7d4ca9e42eb043e30; base:
-3d0b831ae88d4200d1f9bc29a955cfab8be63169. The final report/context commit contains
-that exact native tree: 258a28115a53d5d4943b8b97312be97325cf438f.
-Report: release225-universal-links.md; evidence: evidence/release225-w06/.
+VERDICT: CHANGES-REQUIRED solely R225-CI-1, successful exact-head hosted CI
+missing. No confirmed product defect. Source/fixture facets accepted and carry.
+Ten failed jobs, no recorded steps, one configured schema skip across runs
+41782807029/41782806933/41782807080; cause UNKNOWN. No code/billing diagnosis.
+Local release-CI-gate tests are not a hosted pass. Do not weaken or assume an
+exception for these failures. Next source review checks CI plus actual delta only.
 
-DONE (C): www applinks entitlement and signed-build guard; cold SceneDelegate
-proxy registration precedes window visibility. Three native files only. Warm
-routing, bridge and outer-scroll hold are unchanged. No src/backend/shared/legal
-edit or binding refresh. W-06 maps to new P2 PS-FUNC-IOS-741 and remains OPEN
-overall: native implemented; www AASA 307, shared allowlist and physical proof
-still pending. PS-3.11 remains in_progress.
+Recovery: attempt1 saved evidence, no commit or verdict; attempt2 no side effects.
+Attempt3 checked remote refs and inbox #1965–1968: start messages only, no verdict.
+The ONE owed handoff uses dedup imac-server-review-1411632c-mw1pn000. Its docs
+commit is the commit containing this context/report; source stays server1411632c.
+Check delivery by this key on retry; never duplicate or repeat completed tests.
+Last delivered substantive iMac handoff before this review: #1869 at
+ d2c298e715dafa0a30bcee6260f50e8eefd36601 (native W-06 source).
 
-DONE (I): one GO ios-build with state_verified; Xcode 26.3 / SDK 26.2 build.
-Separate .b6-builds/platform-sweep-225-w06/source uses reviewed client d90d4f019
-plus exact new native. No frontend build or dependency install. All 154 public
-assets match the prior artifact; strict signature, three applinks, SIWA/Age Range
-and unchanged 15 privacy types. Existing link fixtures pass 16/16. Plist, shell
-syntax and diff checks pass. ZIP SHA-256:
-fedf60f7764e5ffaa47c89f82b3f0572a20e4cd5b7882847d376587b4f83bba8
-at .b6-builds/platform-sweep-225-w06/Rora-225-w06-native.app.zip.
-NOT installed, NOT a combined release, NOT a store archive. Do not repeat this
-build: private/build-attempt.json and build-result.json (exit 0) already exist.
+Report server-review-1411632c.md; evidence/server-review-1411632c/.
+Independent:26 input hashes,28 migration artifacts,141 product/test hashes,
+357 bindings,105 portal hashes,6 baseline roots exact;3 guardsfalse,activationfalse.
+Final per-file1187/1187 Vitest in46files,5/5 Node,7/7 worker proof files. Initial
+local fixture-env and cold-renderer failures resolved without source edits;
+logs retained. Existing dependency cache, not fresh npm-ci. Carried server whole
+4609/4609 and disposable110/110 are NOT independent totals. Migrations31–37
+read/hash-checked, not applied; live catalog and runtime D-06631 need the grant.
+Docker/psql unavailable locally. No product finding added for unknown CI cause.
 
-CURRENT PHONE (I): WDA started once; native capture showed Home Screen / SpringBoard.
-Inspector returned no Rora page. devicectl confirms com.rorasocial.app 1.0.0 (1)
-only. Current account, drafts and exact installed SHA remain UNVERIFIED. No
-activation, tap, gesture, keyboard or install. Safe owner stopping point was not
-confirmed. Runner 5781 and forwards 5779/5780 stopped; final status is empty.
-Private capture stays private. SWEEP-SOCIAL delta 0; ledger unchanged; no cleanup.
-Owner should leave the phone unlocked at Rora Main Feed before physical work,
-through the coordinator. No passcode or Apple ID in text.
+Next: server/coordinator supply successful exact-source checks or a corrective
+source with CI. Then final Android binding fold and reviewed combined assembly.
+Contract walkthrough-2026-11-04.17 retains wire definitions/92 examples from.16;
+Android final boundFilesFinal request still needed. No intermediate fold.
+W-06 www200JSON, C-PRIV/provider/portal live checks and final phone parity remain.
+PS-3.01/3.11/3.25 stay in_progress. No live closure or owner acceptance claimed.
 
-AASA (I), passive reads at 22:51:27 UTC: bare/app 200 JSON, expected app ID;
-www 307 redirect. Server needs direct www AASA; Android needs the exact www
-HTTPS origin in shared native.js. Existing development profile already permits
-Associated Domains ('*'); the new three-domain app signs. No owner portal change
-is needed now. If a later profile lacks it: Apple Developer > Certificates,
-Identifiers & Profiles > Identifiers > com.rorasocial.app (team 9W8CN9V8NR) >
-Associated Domains enable/save, then authorized automatic development profile
-refresh. Never create an ASC record or upload. Full instructions are in the report.
+Native carry: #1869 delivered d2c298e7; implementation
+0a7ac8fc2c304bfcfe8022a7d4ca9e42eb043e30 from3d0b831ae88d4200d1f9bc29a955cfab8be63169;
+iOS tree258a28115a53d5d4943b8b97312be97325cf438f. W-06 adds three applinks
+and cold SceneDelegate proxy before window visibility; bridge/outer-scroll hold
+unchanged. PS-FUNC-IOS-741 OPEN overall. Existing profile permits Associated
+Domains; no Apple portal step needed. Team9W8CN9V8NR/bundlecom.rorasocial.app.
+Native ZIPfedf60f7764e5ffaa47c89f82b3f0572a20e4cd5b7882847d376587b4f83bba8
+at .b6-builds/platform-sweep-225-w06/Rora-225-w06-native.app.zip was built once,
+NOT installed and NOT a combined release. Do not repeat its completed build.
+Report release225-universal-links.md; evidence/release225-w06/ carries.
 
-No independent review, physical pass, owner acceptance or seal is claimed for
-this delta. MAIN UI TOUCHED: none. Skill: rora-iphone, read-only readiness. Five
-inherited untracked entries and three false Vercel guards retained; legal
-activation stays false. No production write/deploy/env, user email, SQL, store
-operation or foreign-territory edit.
+PHONE: no access in this review. Last W-06 readiness showed SpringBoard/no Rora
+inspector page and generic version1.0.0(1); no account/draft/SHA verification.
+That WDA session was stopped. Historical installed/account evidence below carries
+only as history. Latest directive: NO PHONE WORK until ONE parity on Android's
+FINAL2.2.5 client-source; include C-731,W-02,W-11,W-25/W-27,cold/warm linkframes.
+Fresh account28/session/drafts/failed-actions/pending-work/assets/owner-safe-state
+read is required then. No AppleID/consent/call/video taps. Ledger delta0 here.
+
+MAIN UI TOUCHED:none. Skills:none applicable. No build/install/production/env/
+SQL/user-email/store action. Only own report/context/evidence docs changed.
+Five inherited untracked entries preserved. Next step is section4 with this
+current review and final-parity scheduling taking precedence over older history.
 
 ## 2. HISTORICAL installed artifact and phone — #1847, not a fresh read
 
@@ -129,20 +139,21 @@ Do not restore the stale hold from #1859/#1861/#1862/#1863. This turn implements
 W-06 native only; it does not create a shared-client parity or release receipt.
 
 Next, in order:
-1. Consume coordinator review of this native delta. Server's W-06 work must serve
-   www AASA directly (current 307), using 9W8CN9V8NR.com.rorasocial.app. Android's
-   final client must accept exact https://www.rorasocial.com in its existing link
-   owner. Do not implement either in iMac territory. Bare/app files already return 200.
-2. Owner safe stopping point: leave iPhone unlocked in Rora Main Feed, UI Automation
-   enabled. Fresh account28/drafts/failed actions/pending work/assets are mandatory.
-   Current Home Screen/no Rora page is not preserved-account proof.
-3. W-02 keyboard overlays; W-11 GIF search height; W-25/W-27 Aesthetic edge Back
-   stays inside the Verse; C-731 cold direct-link deletion/focus close and Back.
-   No native keyboard/swipe patch without measured evidence; shared fixes go to Android.
-4. ONE parity on Android's final 2.2.5 fix source, including cold/warm Universal
-   Link frames. Incorporate this native delta, not the old 35b27392 tree. Only
-   generated test content; reverse it. No Apple ID, consent, calls or video taps.
-5. Later call UI review; eventual combined release install under separate gates.
+1. Resolve R225-CI-1 on server1411632c, or review only its corrective delta.
+   Preserve accepted source facets in server-review-1411632c.md.
+2. Consume final Android client-source and its final cumulative binding request.
+   Server folds bindings once and coordinator schedules the combined gates.
+3. ONE final iPhone parity only, as the current directive requires. Before that,
+   no phone work. At parity take fresh account28/draft/failed-action/pending/build
+   preservation, owner-safe foreground and UI Automation readiness. Include W-02
+   keyboard overlays, W-11 GIF search, W-25/W-27 Aesthetic edge Back, C-731 cold
+   direct-link deletion/focus close and cold/warm Universal Link frames.
+   Incorporate native0a7ac8fc, not old35b27392. Shared fixes belong to Android.
+4. W-06 server/Android must deliver direct www well-known200 JSON; keep exact
+   www origin acceptance, rora_web escape and route/query rejection. Current
+   source review does not establish the hosting correction live.
+5. Later call UI review and combined release install use their separate gates.
+   Only generated test content; reverse it. No AppleID/consent/calls/video taps.
 
 Existing release 2.2.4 scope carries: server #1853/docs21dc27d4 verified seven
 phone-report hashes, three iOS reuse trees, 732/740 and 070. Removal steps 4/4;

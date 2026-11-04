@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-1411632c/source/backend-logic
+
+Fontconfig error: Cannot load default config file: File not found
+ ✓ tests/mainBatch5R2LinkPreviews.test.mjs (47 tests) 2497ms
+     ✓ a Verse renders as a 1080 square JPEG, never publicly cached, from Rora's own media origin only  648ms
+
+ Test Files  1 passed (1)
+      Tests  47 passed (47)
+   Start at  06:11:54
+   Duration  4.49s (transform 1.14s, setup 41ms, import 1.73s, tests 2.50s, environment 0ms)

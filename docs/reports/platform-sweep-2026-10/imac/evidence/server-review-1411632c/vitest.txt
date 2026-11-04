@@ -1,0 +1,804 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-1411632c/source/backend-logic
+
+ ✓ tests/msgMediaSafetySend.test.mjs (106 tests) 2185ms
+     ✓ forwarding does not copy a feed-share recipient authority marker  533ms
+     ✓ W-10 Look Into carries provider ID to verification and retains text plus GIF  1275ms
+[06:09:19.627] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ✓ tests/childSafetyL1Stage.test.mjs (16 tests) 906ms
+   ✓ entry points: every storage write of request bytes is behind the stage; the test seam is unused outside tests  333ms
+[06:09:22.522] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[06:09:23.351] ERROR: Failed to get subaccount posts
+    service: "rora-backend"
+    params: {
+      "subAccId": "701"
+    }
+    query: {}
+    context: "getSubAccountPosts"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readablePersonaPostRows (verseService.js:17622:20)",
+        "at listPersonaPostsForReader (verseService.js:17634:31)",
+        "at getSubAccountPosts (verseService.js:17681:20)",
+        "at <anonymous> (heldPostReads.test.mjs:326:15)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+ ✓ tests/heldPostReads.test.mjs (78 tests) 1554ms
+     ✓ 5000 readable entries survive storage limits with stable id ties  657ms
+     ✓ capped scan is unknown, never a partial/zero total or a false end of paging  642ms
+[06:09:25.880] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[06:09:26.177] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[06:09:26.178] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[06:09:26.181] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.183] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.187] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.191] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[06:09:26.205] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "feedService.post"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[06:09:26.207] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[06:09:26.208] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[06:09:26.209] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[06:09:26.210] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.211] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[06:09:26.231] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.231] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.233] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.233] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.234] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.235] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.235] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.245] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.256] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.257] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.258] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.258] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.259] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:26.262] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+ ✓ tests/publicationGateEdits.test.mjs (88 tests) 103ms
+ ✓ tests/lookIntoSummaryConcurrency.test.mjs (44 tests) 309ms
+ ✓ tests/mainBatch5R2VerseEngagement.test.mjs (86 tests) 344ms
+[06:09:29.155] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[06:09:29.396] WARN: Reader reference probe failed
+    service: "rora-backend"
+    verseId: 41
+    where: "reader.setup.resources"
+    err: {
+      "type": "Error",
+      "message": "isolated resource read failure",
+      "frames": [
+        "at Proxy.<anonymous> (verseB6ReaderSetupWiring.test.mjs:260:70)",
+        "at Proxy.Mock (index.js:332:34)",
+        "at readReaderSetup (readerRuntimeService.js:393:24)",
+        "at Module.readerSetupProgress (readerRuntimeService.js:428:22)",
+        "at progress (verseB6ReaderSetupWiring.test.mjs:216:52)",
+        "at <anonymous> (verseB6ReaderSetupWiring.test.mjs:263:12)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[06:09:29.397] WARN: Reader setup record read failed
+    service: "rora-backend"
+    verseId: 41
+    where: "reader.setup.persisted"
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "message": "statement timeout",
+      "frames": []
+    }
+ ✓ tests/verseB6ReaderSetupWiring.test.mjs (35 tests) 119ms
+[06:09:30.408] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ tests/verseB6ReaderCreateReplay.test.mjs (25 tests) 105ms
+[06:09:30.676] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[06:09:31.638] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.640] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.653] WARN: Verse card unavailable; artist shown anonymously
+    service: "rora-backend"
+    verseId: 41
+    where: "showcase.public.artist"
+    err: {
+      "type": "Error",
+      "message": "card read failed",
+      "frames": [
+        "at <anonymous> (verseB6ShowcaseOwnerDecisions.test.mjs:100:61)",
+        "at Mock (index.js:332:34)",
+        "at loadArtist (showcaseRuntimeService.js:660:20)",
+        "at Module.getPublicShowcaseWall (showcaseRuntimeService.js:1655:5)",
+        "at <anonymous> (verseB6ShowcaseOwnerDecisions.test.mjs:210:20)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[06:09:31.653] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.654] WARN: Verse card unavailable; artist shown anonymously
+    service: "rora-backend"
+    verseId: 41
+    where: "showcase.public.artist"
+    err: {
+      "type": "Error",
+      "message": "card read failed",
+      "frames": [
+        "at <anonymous> (verseB6ShowcaseOwnerDecisions.test.mjs:100:61)",
+        "at Mock (index.js:332:34)",
+        "at loadArtist (showcaseRuntimeService.js:660:20)",
+        "at listShowcaseWorks (showcaseRuntimeService.js:730:47)",
+        "at Module.getPublicShowcaseWall (showcaseRuntimeService.js:1654:49)",
+        "at <anonymous> (verseB6ShowcaseOwnerDecisions.test.mjs:210:20)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[06:09:31.655] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.656] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.657] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.659] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.660] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.660] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.661] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.661] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.661] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.663] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.665] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.665] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.666] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.666] WARN: Showcase work-details probe failed
+    service: "rora-backend"
+    verseId: 41
+    where: "showcase.setup.details"
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "message": "statement timeout",
+      "frames": []
+    }
+[06:09:31.684] WARN: Showcase create outcome unknown
+    service: "rora-backend"
+    where: "showcase.create.unknown"
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "message": "statement timeout",
+      "frames": []
+    }
+ ✓ tests/verseB6ShowcaseOwnerDecisions.test.mjs (30 tests) 71ms
+[06:09:31.685] WARN: Showcase create outcome unknown
+    service: "rora-backend"
+    where: "showcase.create.unknown"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "message": "connection failure",
+      "frames": []
+    }
+[06:09:31.686] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.687] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.689] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.694] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[06:09:31.695] WARN: Showcase wall summary unavailable; falling back to loaded-page counts
+    service: "rora-backend"
+    verseId: 41
+    where: "loadWallSummary"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+ ❯ tests/versePostReadRule.test.mjs (17 tests | 6 failed) 236ms
+     ✓ canonical types fold the legacy spelling, trim spaces, and keep null unequal to everything 2ms
+     ✓ a numeric label needs a persona of the author scoped to that Verse 1ms
+     ✓ a numeric predefined label accepts an unscoped persona of its template only 0ms
+     ✓ a name label maps through the alias table to exactly one predefined Verse of the persona type 0ms
+     ✓ availability: active, owner not hidden (predefined has none), no verse moderation 0ms
+     ✓ membership is the owner or an active seat, never anonymous 0ms
+     ✓ post tier: archive refuses everyone, then the author passes; predefined is public-only for others 1ms
+     ✓ a private author reaches only mutual followers whose persona is in R 1ms
+     ✓ the first failing step names the refusal; audience precedes the author exception 1ms
+     ✓ self-Verse: an active seat with its active persona, or the owner 1ms
+     ✓ predefined: an active persona of the template, preferring one scoped to R, then the newest 0ms
+     × one moderation batch for Main and Verse rows; non-visible rows leave; step 8 for both 225ms
+     × counts projection keeps every Main/Verse authority field and excludes bodies/media 0ms
+     × reads are batched per page, and eligibility passed by the caller skips the age read 0ms
+     × participation comes from the read that admitted the row, for that viewer only 0ms
+     × a contained (quarantined) Verse is refused, a restricted one is not, and an age read failure withholds mature 0ms
+     × a purged legacy persona admits nothing through the projected facts; an older active seat still does 0ms
+ ❯ tests/mainBatch5R2LinkPreviews.test.mjs (0 test)
+[06:09:33.797] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[06:09:33.902] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[06:09:33.904] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[06:09:33.908] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[06:09:33.911] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[06:09:33.915] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[06:09:33.918] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[06:09:33.928] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[06:09:33.930] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[06:09:33.933] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[06:09:33.937] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[06:09:33.939] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[06:09:33.942] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[06:09:33.944] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[06:09:33.950] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[06:09:33.953] ERROR: Failed to toggle like
+    service: "rora-backend"
+    context: "mainContent.toggleLike"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "isolated read failed",
+      "frames": []
+    }
+[06:09:33.961] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[06:09:33.965] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[06:09:33.967] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[06:09:33.967] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[06:09:33.969] ERROR: Failed to toggle like
+    service: "rora-backend"
+    context: "toggleLikeV2"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "isolated read failed",
+      "frames": []
+    }
+ ✓ tests/mainBatch5CommentReceipts.test.mjs (20 tests) 163ms
+ ✓ tests/lookIntoChannelHubParticipation.test.mjs (11 tests) 23ms
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs (40 tests) 128ms
+ ✓ tests/feedBatch2NativeAvatar.test.mjs (46 tests) 42ms
+ ✓ tests/callHangup225.test.mjs (37 tests) 30ms
+ ✓ tests/mainBatch4StagedLookIntoMessage.test.mjs (21 tests) 997ms
+   ✓ registered authenticated route seals one canonical message and returns a receipt, without delivery claims  580ms
+[06:09:39.387] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ tests/verseB6S2CommandPanelSettings.test.mjs (18 tests) 24ms
+[06:09:39.654] WARN: Reader favourites could not be checked
+    service: "rora-backend"
+    verseId: 41
+    where: "reader.favourites.project"
+    err: {
+      "type": "Error",
+      "message": "fixture outage",
+      "frames": []
+    }
+ ❯ tests/hubProviderGifStage.test.mjs (0 test)
+[06:09:41.031] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[06:09:41.300] WARN: isolated seat read failure
+    service: "rora-backend"
+    verseId: 41
+    where: "recipeState.channelAccessMembers"
+    err: {
+      "type": "Error",
+      "message": "isolated seat read failure",
+      "frames": [
+        "at <anonymous> (verseB6ChannelAccessMembers.test.mjs:151:84)",
+        "at <anonymous> (chunk-artifact.js:302:11)",
+        "at <anonymous> (chunk-artifact.js:1903:26)",
+        "at <anonymous> (chunk-artifact.js:2326:20)",
+        "at runWithCancel (chunk-artifact.js:2323:10)",
+        "at <anonymous> (chunk-artifact.js:2305:20)",
+        "at runWithTimeout (chunk-artifact.js:2272:10)",
+        "at <anonymous> (chunk-artifact.js:2956:64)"
+      ]
+    }
+ ✓ tests/verseB6ChannelAccessMembers.test.mjs (11 tests) 25ms
+ ❯ tests/aestheticWalkthrough.test.mjs (0 test)
+ ❯ tests/feedBatch2CommentProjection.test.mjs (0 test)
+ ❯ tests/verseContentMetrics.test.mjs (0 test)
+ ✓ tests/verseB6ColdEntryIdentity.test.mjs (19 tests) 15ms
+ ✓ tests/mainBatch5R3PreviewCatalog.test.mjs (8 tests) 73ms
+ ❯ tests/resourceDeletionCompletes.test.mjs (0 test)
+ ❯ tests/mainBatch5LinkPages.test.mjs (0 test)
+ ❯ tests/hubProviderGifDelivery.test.mjs (0 test)
+[06:09:46.847] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ tests/verseContentPolicy.test.mjs (27 tests) 87ms
+ ✓ tests/callSetup225.test.mjs (22 tests) 177ms
+ ✓ tests/requestCompletionLogs.test.mjs (23 tests) 128ms
+ ✓ tests/portalAdmissionProjection.test.mjs (15 tests) 15ms
+ ❯ tests/providerGifClearance.test.mjs (0 test)
+ ❯ tests/mainBatch5R2SharePayloadPrivacy.test.mjs (0 test)
+ ❯ tests/postCounts.test.mjs (0 test)
+ ✓ tests/recipeShareCapabilities.test.mjs (30 tests) 14ms
+ ✓ tests/walkthrough225GifImport.test.mjs (19 tests) 19ms
+ ✓ tests/verseOwnerMetrics.test.mjs (10 tests) 16ms
+ ✓ tests/unreadSummaryAvailability.test.mjs (21 tests) 14ms
+ ❯ tests/postMutationCounts.test.mjs (0 test)
+ ❯ tests/walkthrough225Overview.test.mjs (8 tests | 2 failed) 14ms
+     × predefined aesthetics uses its projected configured GIF 7ms
+     × predefined tech uses its projected configured GIF 1ms
+     ✓ predefined hero is retained when its GIF is absent 2ms
+     ✓ instance GIF wins over predefined metadata and hero 1ms
+     ✓ self-Verse hero serves both consumers even without a GIF 0ms
+     ✓ canonical compiled hero outranks frozen instance configuration 0ms
+     ✓ self-Verse cannot borrow template art or the full-page background 1ms
+     ✓ predefined background alone still means black 0ms
+ ✓ tests/moderationSuppressionFailClosed.test.mjs (4 tests) 14ms
+ ✓ tests/walkthrough225GifResolver.test.mjs (7 tests) 21ms
+ ❯ tests/shareMainPostSnapshot.test.mjs (0 test)
+ ✓ tests/walkthrough225GifSchemas.test.mjs (8 tests) 11ms
+ ✓ tests/unreadMainAggregate.test.mjs (20 tests) 11ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 13 ⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/aestheticWalkthrough.test.mjs [ tests/aestheticWalkthrough.test.mjs ]
+ FAIL  tests/feedBatch2CommentProjection.test.mjs [ tests/feedBatch2CommentProjection.test.mjs ]
+ FAIL  tests/mainBatch5R2LinkPreviews.test.mjs [ tests/mainBatch5R2LinkPreviews.test.mjs ]
+ FAIL  tests/mainBatch5R2SharePayloadPrivacy.test.mjs [ tests/mainBatch5R2SharePayloadPrivacy.test.mjs ]
+ FAIL  tests/postCounts.test.mjs [ tests/postCounts.test.mjs ]
+ FAIL  tests/postMutationCounts.test.mjs [ tests/postMutationCounts.test.mjs ]
+ FAIL  tests/providerGifClearance.test.mjs [ tests/providerGifClearance.test.mjs ]
+ FAIL  tests/verseContentMetrics.test.mjs [ tests/verseContentMetrics.test.mjs ]
+Error: supabaseUrl is required.
+ ❯ validateSupabaseUrl ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/lib/helpers.ts:86:10
+ ❯ new SupabaseClient ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/SupabaseClient.ts:117:20
+ ❯ createClient ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/index.ts:60:9
+ ❯ shared/supabaseAdmin.js:7:30
+      5| // requests, so its writes carry the request id too: a media delivery …
+      6| // belongs to whichever request changed media, through either client.
+      7| export const supabaseAdmin = createClient(
+       |                              ^
+      8|   process.env.SUPABASE_URL,
+      9|   process.env.SUPABASE_SERVICE_ROLE_KEY,
+ ❯ shared/stagedMediaUpload.js:5:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/21]⎯
+
+ FAIL  tests/hubProviderGifDelivery.test.mjs [ tests/hubProviderGifDelivery.test.mjs ]
+Error: ❌ Missing required environment variable: SUPABASE_URL
+ ❯ requireEnv shared/db.js:14:11
+     12|   const value = process.env[name];
+     13|   if (!value || value.trim() === "") {
+     14|     throw new Error(`❌ Missing required environment variable: ${name}`…
+       |           ^
+     15|   }
+     16|   return value;
+ ❯ shared/db.js:19:22
+ ❯ roraArch/services/mediaReleaseDrainer.js:29:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/21]⎯
+
+ FAIL  tests/hubProviderGifStage.test.mjs [ tests/hubProviderGifStage.test.mjs ]
+Error: supabaseUrl is required.
+ ❯ validateSupabaseUrl ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/lib/helpers.ts:86:10
+ ❯ new SupabaseClient ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/SupabaseClient.ts:117:20
+ ❯ createClient ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/index.ts:60:9
+ ❯ shared/supabaseAdmin.js:7:30
+      5| // requests, so its writes carry the request id too: a media delivery …
+      6| // belongs to whichever request changed media, through either client.
+      7| export const supabaseAdmin = createClient(
+       |                              ^
+      8|   process.env.SUPABASE_URL,
+      9|   process.env.SUPABASE_SERVICE_ROLE_KEY,
+ ❯ mediaArch/knownContent/admissionStage.js:37:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/21]⎯
+
+ FAIL  tests/mainBatch5LinkPages.test.mjs [ tests/mainBatch5LinkPages.test.mjs ]
+Error: [vitest] There was an error when mocking a module. If you are using "vi.mock" factory, make sure there are no top level variables inside, since this call is hoisted to top of the file. Read more: https://vitest.dev/api/vi.html#vi-mock
+ ❯ shareArch/shareService.js:1:1
+      1| import { accessiblePostReference, outreachHiddenVerseIds, sharedVerseP…
+       | ^
+      2| import { verseShareCards } from "../roraArch/services/verseShareCard.j…
+      3| import { loadVerseCard } from "../roraArch/services/verseEngagementSer…
+
+Caused by: Error: supabaseUrl is required.
+ ❯ validateSupabaseUrl ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/dist/index.mjs:150:25
+ ❯ new SupabaseClient ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/dist/index.mjs:199:19
+ ❯ createClient ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/dist/index.mjs:390:9
+ ❯ shared/supabaseAdmin.js:7:30
+ ❯ shared/stagedMediaUpload.js:5:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/21]⎯
+
+ FAIL  tests/resourceDeletionCompletes.test.mjs [ tests/resourceDeletionCompletes.test.mjs ]
+Error: ❌ Missing required environment variable: SUPABASE_URL
+ ❯ requireEnv shared/db.js:14:11
+     12|   const value = process.env[name];
+     13|   if (!value || value.trim() === "") {
+     14|     throw new Error(`❌ Missing required environment variable: ${name}`…
+       |           ^
+     15|   }
+     16|   return value;
+ ❯ shared/db.js:19:22
+ ❯ mediaArch/mediaInvalidation.js:1:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/21]⎯
+
+ FAIL  tests/shareMainPostSnapshot.test.mjs [ tests/shareMainPostSnapshot.test.mjs ]
+Error: ❌ Missing required environment variable: SUPABASE_URL
+ ❯ requireEnv shared/db.js:14:11
+     12|   const value = process.env[name];
+     13|   if (!value || value.trim() === "") {
+     14|     throw new Error(`❌ Missing required environment variable: ${name}`…
+       |           ^
+     15|   }
+     16|   return value;
+ ❯ shared/db.js:19:22
+ ❯ roraArch/contracts/verseMetadataRegistry.js:18:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/21]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/versePostReadRule.test.mjs > mainPostAccess composition > one moderation batch for Main and Verse rows; non-visible rows leave; step 8 for both
+ FAIL  tests/versePostReadRule.test.mjs > mainPostAccess composition > counts projection keeps every Main/Verse authority field and excludes bodies/media
+ FAIL  tests/versePostReadRule.test.mjs > mainPostAccess composition > reads are batched per page, and eligibility passed by the caller skips the age read
+ FAIL  tests/versePostReadRule.test.mjs > mainPostAccess composition > participation comes from the read that admitted the row, for that viewer only
+ FAIL  tests/versePostReadRule.test.mjs > mainPostAccess composition > a contained (quarantined) Verse is refused, a restricted one is not, and an age read failure withholds mature
+ FAIL  tests/versePostReadRule.test.mjs > mainPostAccess composition > a purged legacy persona admits nothing through the projected facts; an older active seat still does
+Error: supabaseUrl is required.
+ ❯ validateSupabaseUrl ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/lib/helpers.ts:86:10
+ ❯ new SupabaseClient ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/SupabaseClient.ts:117:20
+ ❯ createClient ../../../release-9a2ca7cc/backend-logic/node_modules/@supabase/supabase-js/src/index.ts:60:9
+ ❯ shared/supabaseAdmin.js:7:30
+      5| // requests, so its writes carry the request id too: a media delivery …
+      6| // belongs to whichever request changed media, through either client.
+      7| export const supabaseAdmin = createClient(
+       |                              ^
+      8|   process.env.SUPABASE_URL,
+      9|   process.env.SUPABASE_SERVICE_ROLE_KEY,
+ ❯ shared/stagedMediaUpload.js:5:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/21]⎯
+
+ FAIL  tests/walkthrough225Overview.test.mjs > W-15: Overview card and panel share GIF / hero / black, never background > predefined aesthetics uses its projected configured GIF
+ FAIL  tests/walkthrough225Overview.test.mjs > W-15: Overview card and panel share GIF / hero / black, never background > predefined tech uses its projected configured GIF
+AssertionError: expected null to be truthy
+
+- Expected:
+true
+
++ Received:
+null
+
+ ❯ tests/walkthrough225Overview.test.mjs:23:34
+     21|   it.each(['aesthetics', 'tech'])('predefined %s uses its projected co…
+     22|     const visuals = resolveVerseVisuals({ searchGifPath: `verse/${slug…
+     23|     expect(visuals.searchGifUrl).toBeTruthy();
+       |                                  ^
+     24|     const result = identity({ slug, is_predefined: true }, { visuals, …
+     25|     expect(result.browseAnimationUrl).toBe(visuals.searchGifUrl);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/21]⎯
+
+
+ Test Files  15 failed | 31 passed (46)
+      Tests  8 failed | 962 passed (970)
+   Start at  06:09:13
+   Duration  40.17s (transform 4.78s, setup 310ms, import 19.07s, tests 7.99s, environment 6ms)
