@@ -465,32 +465,35 @@
     "severity": "P3",
     "evidence": [
       "SOURCE/FIXTURE on base1bfa75ae: actual VersePreviewPage at390px renders declared32px pencil as15x32, border0 and56.8125px from right edge. General author-button rules override the icon class. evidence/release225-preview/baseline-results.json.",
-      "SOURCE/FIXTURE containing commit: scoped CSS restores32x32, transparent fill,1px white border at top-right. Nine combined browser scenarios include five preview layouts/text sizes, existing editor open/read/Close and noneditable negative; no writes. release225-preview.md; evidence/release225-preview/browser-results.json."
+      "SOURCE/FIXTURE containing commit: scoped CSS restores32x32, transparent fill,1px white border at top-right. Nine combined browser scenarios include five preview layouts/text sizes, existing editor open/read/Close and noneditable negative; no writes. release225-preview.md; evidence/release225-preview/browser-results.json.",
+      "REVIEW: coordinator PASS on1605c274 pencil delta, carried by dispatch android-mw1f9kks-7t3i9. No pencil edit/retest in this follow-up; final physical parity remains."
     ],
     "status": "fixed-unverified",
     "supersedes": [
       "W-13"
     ],
-    "proposed_fix": "W-13 implemented on source. Preserve existing editor, server projection and icon size. Independent review and final physical parity remain; no installed or owner acceptance claim.",
+    "proposed_fix": "W13 implemented on source with coordinator PASS at1605c274. Preserve existing editor, server projection and icon size. Final physical parity remains; no installed or owner acceptance claim.",
     "owner_decision_needed": false
   },
   {
     "id": "PS-UX-WEB-424",
     "workstream": "B",
     "surface": "web and mobile shell",
-    "title": "Create Verse retains the removed bottom notice and near-white placeholders",
-    "criterion": "Owner walkthrough-225.md pinned 2026-11-03 W-14, directive #308, PLATFORM-SWEEP revision3",
+    "title": "Create Verse disclosure and placeholder presentation needs the owner-approved compact info control",
+    "criterion": "Owner walkthrough-225.md pinned 2026-11-03 W-14, directive #308, PLATFORM-SWEEP revision3; owner W14 AI-info follow-up to coordinator review1605c274, dispatch android-mw1f9kks-7t3i9 (2026-11-04 UTC)",
     "severity": "P3",
     "evidence": [
       "SOURCE/FIXTURE on base1bfa75ae: actual VerseGenerateFlow shows the bottom Assemble disclosure and all three placeholders rgb(246,248,252). evidence/release225-preview/baseline-results.json.",
       "SOURCE/FIXTURE containing commit: only requested paragraph removed; placeholders use existing --vs-text-muted rgba(232,238,250,.64), hint and typed text retained. Actual form validation, private default, slug and focus return pass. release225-preview.md; evidence/release225-preview/browser-results.json.",
-      "BUILD: intact legal guard stops on new VerseGenerateFlow binding plus inherited FeedSection binding; both exact hashes carried in cumulative legal-binding-request.json for final server fold. No new ordinary artifact."
+      "BUILD: intact legal guard stops on new VerseGenerateFlow binding plus inherited FeedSection binding; both exact hashes carried in cumulative legal-binding-request.json for final server fold. No new ordinary artifact.",
+      "SOURCE/FIXTURE: owner follow-up implemented: muted48px About AI setup beside Assemble, exact notice and Privacy Policy in small Rora modal; eight browser scenarios include five geometries, focus trap, one-layer dismissal, actual privacy round-trip and unmount.0pageerrors/0writes; six existing legal tests pass. release225-notices.md; evidence/release225-notices/browser-results.json.",
+      "BUILD: final cumulative request carries FeedSection, updated VerseGenerateFlow and new UpcomingPolicy summary hashes;354/357 exact. Guard remains intact and no ordinary artifact produced. Prior1605c274 coordinator PASS covers pencil/placeholders; this follow-up review and physical parity remain pending."
     ],
     "status": "fixed-unverified",
     "supersedes": [
       "W-14"
     ],
-    "proposed_fix": "W-14 implemented on source. Await final binding fold/guarded build, independent review and physical parity; no intermediate fold requested.",
+    "proposed_fix": "W14 owner follow-up implemented and fixture checked; exact AI disclosure available through info control without an always-visible paragraph. Await delta review, final binding fold/build and physical parity. No intermediate fold requested.",
     "owner_decision_needed": false
   }
 ]

@@ -1,0 +1,7 @@
+{
+  "command": "node rora-frontend/node_modules/eslint/bin/eslint.js --config rora-frontend/eslint.config.js rora-frontend/src/pages/VerseGenerateFlow.jsx rora-frontend/src/pages/legal/UpcomingPolicy.jsx rora-frontend/tests/fixtures/sweep225-notices.jsx",
+  "exitCode": 0,
+  "errors": 0,
+  "warnings": 0,
+  "rawOutputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

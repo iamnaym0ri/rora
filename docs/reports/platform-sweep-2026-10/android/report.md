@@ -726,3 +726,8 @@ Shared native exact www origin and Android verified website product filter imple
 ## Release 2.2.5 W13/W14 checkpoint
 
 PS-UX-WEB-423/424 fixed-unverified: preview pencil top-right32x32/transparent/white border; creator bottom paragraph removed and placeholders use muted token.9 actual-component Chromium scenarios,7/7 engagement tests,lint0/0. Original editor/readonly projection,private default,validation and focus return pass;no real writes. Intact ordinary build guard stops on inheritedFeed and newVerseGenerateFlow hashes;355/357bindingsmatch,cumulative request current,no intermediate fold. PS3.11 in_progress. ApprovedW13/W14MainUIonly;social0/device0. SkillsPlaywright. Detailed report release225-preview.md,evidence/release225-preview/. W07 next;W18last.
+
+
+## Release 2.2.5 W14 AI info and W10 summary checkpoint
+
+Owner W14 follow-up implemented: muted48px About AI setup beside Assemble opens exact notice and Privacy Policy, with isolated focus/Back and preserved form. Server9ef449034 exact provider-GIF summary copied; walkthrough.2 fixture pinned, no server merge and provider gate staysfalse. PS424 remainsfixed-unverified;priorPS423coordinatorPASS carries.8 actual-component Chromium scenarios,0pageerrors/0writes,6/6legaltests,lint0/0. Ordinary prebuild passes; legal guard stops on exactly FeedSection/VerseGenerateFlow/UpcomingPolicy hashes.354/357bindingsmatch; cumulative requestcurrent, no intermediatefold. PS3.11in_progress. ApprovedMainW14UIonly;social0/device0. SkillsPlaywright. Full reportrelease225-notices.md,evidence/release225-notices/. W07next;W18last.

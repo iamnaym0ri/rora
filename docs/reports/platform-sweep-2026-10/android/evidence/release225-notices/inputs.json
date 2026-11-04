@@ -1,0 +1,54 @@
+{
+  "base": "1605c2745cc68a6fb0d465e17fa913c2d19e2778",
+  "inputSeq": 1902,
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-preview.md",
+      "sha256": "5a7b5c749ff3e725b8aa01711aaa6d343e1d15c3255595761e65d88146384766",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "7e0b465c25fb97c9542d3923b3808886967a9cacda13410eb88e0042478dee48",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-preview/verification.json",
+      "sha256": "d706abc1de66d196e2cd90b5bd189a0170d1c126161e30f3c85f46c069a443ce",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-preview/browser-results.json",
+      "sha256": "1e5e8c2192b82a4957c6c739300a7ecdbabf05aa30bf970a87189769b0e33d15",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-preview/baseline-results.json",
+      "sha256": "62a139ff8eb657efc4973baf9128cd68f9bc1d532af10770d9b91110df622cc2",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-preview/inputs.json",
+      "sha256": "101c4d66cdd9ff7e4f79c4e8c73bda1176bd6707f5070517db82c3219d3a8c29",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "00483c7806ba0b86e56763965d452ddb7d32c314c8092d55e748f6b4ea0866ee",
+      "matches": true
+    }
+  ],
+  "groupUpdates": [
+    1900,
+    1901,
+    1903
+  ],
+  "inboxThrough": 1905,
+  "serverFixture": {
+    "commit": "9ef449034be442c59e41f331b8d4dda379b8ef77",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/provider-gif-copy-request.json",
+    "sha256": "6a58470c5ebef8722061b6f4feb25f4e8eab475c3ef8719a8bdcbe949c3dbcfd",
+    "source": "exact fetched git object",
+    "serverMerged": false
+  }
+}

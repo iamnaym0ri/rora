@@ -1,0 +1,14 @@
+✔ applicable notice follows Overview as one normal section for contents and anchor rendering (106.5953ms)
+✔ absent notices and the Terms reader retain their original sections (9.7651ms)
+✔ switching current privacy retires the interim notice without editing or activating a document (6.2361ms)
+✔ multiple applicable notices preserve order; missing applicability is excluded (7.1587ms)
+✔ upcoming privacy carries applicable interim corrections after Overview without changing its document (112.0136ms)
+✔ wrong kind and wrong version notices do not enter the upcoming reader (36.6358ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 615.8548

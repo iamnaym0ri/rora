@@ -1,0 +1,118 @@
+{
+  "base": "1605c2745cc68a6fb0d465e17fa913c2d19e2778",
+  "execution": "android-mw1f9kks-7t3i9.a1",
+  "proof": [
+    "source",
+    "fixture"
+  ],
+  "scope": [
+    "W-14 owner AI-info follow-up",
+    "W-10 exact server provider-GIF summary"
+  ],
+  "register": {
+    "PS-UX-WEB-424": "fixed-unverified",
+    "PS-3.11": "in_progress"
+  },
+  "criteria": {
+    "walkthrough": "walkthrough-225.md 2026-11-03 directive308 PLATFORM-SWEEP r3",
+    "walkthroughSha256": "13d5ec72a5536e4f0637e473f5cbfb04143e8d8a26ada0fbdaf2467cfb621086",
+    "ownerFollowup": "dispatch coordinator review1605c274 W14 AI-info decision",
+    "serverContract": {
+      "version": "walkthrough-2026-11-04.2",
+      "sha256": "ddb2bb6ecfb21b1bc663db60000f9c630608e21d05f9cdb1602a2517c777a25c",
+      "source": "9ef449034be442c59e41f331b8d4dda379b8ef77",
+      "usage": "scope correction fixture: comments withdrawn, provider-only Hub scope, mixed-media ordinary checks deferred P3. No transport shape change or feature activation; gate remains false until reviewed combined release."
+    }
+  },
+  "tests": {
+    "command": "node --test src/pages/legal/UpcomingPolicy.test.mjs src/pages/legal/CurrentPolicy.test.mjs",
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "testsWeakened": false
+  },
+  "browser": {
+    "scenarios": 8,
+    "pageErrors": 0,
+    "externalOrBlockedRequests": 0,
+    "mutations": 0,
+    "trigger": "48x48 muted, next to Assemble",
+    "modalClose": "48x48",
+    "components": "actual VerseGenerateFlow/MainSurfaceModal/InfoRouteHost/PrivacyPolicy/UpcomingPolicy in isolated router fixture",
+    "physicalProof": false
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "ordinaryBuild": {
+    "checkGo": "android-build allowed",
+    "command": "npm run build",
+    "exitCode": 1,
+    "cpIsolationFiles": 17,
+    "operationsPassed": 18,
+    "freezePassed": 9813,
+    "modulesTransformed": 0,
+    "onlyReportedBlocker": "coordinated legal source binding mismatches",
+    "newArtifact": false,
+    "releaseFixtureAbsenceProof": false
+  },
+  "legalBindings": {
+    "total": 357,
+    "matching": 354,
+    "mismatches": [
+      {
+        "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+        "current": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+        "required": "a41e52ffbc37518c2b0adca33702475fc2721970ddf40a19ed952317ec12617b"
+      },
+      {
+        "path": "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+        "current": "c7c395a303b9fd37503f321cf403a3e5049882809e2cede6e9815b49599edd2e",
+        "required": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba"
+      },
+      {
+        "path": "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+        "current": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900",
+        "required": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469"
+      }
+    ],
+    "activationAllowed": false,
+    "intermediateFoldRequested": false,
+    "boundFilesFinal": false
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "vercelDeploymentEnabled": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "providerGifGate": false,
+  "serverMerged": false,
+  "exactUpcomingParagraphReplacement": true,
+  "sourceFixtureOnly": true,
+  "deviceActions": 0,
+  "socialLedgerDelta": 0,
+  "productionActions": 0,
+  "userEmail": 0,
+  "skills": [
+    "C:/Users/Joshua/.codex/skills/playwright/SKILL.md"
+  ],
+  "ownedResources": {
+    "browser": "sweep225-notices closed",
+    "vite": "port5196 stopped"
+  },
+  "rawLocalTextEvidenceSha256": {
+    "browser.cjs": "39e0282d082060e60a1d8bd9d9ee639ae194142958ac1d0333fa6e9db3efc960",
+    "tests.tap": "85c6cbd9ae10b3b7a8ca5c2895fa48d13e93d1473ecc033a3591d544a05d9f09",
+    "ordinary-build.txt": "0d9ab9cf735f1e51754281a7e921fb175188acb7627f8821a04be45c9154fe25"
+  },
+  "normalization": "Local text evidence stored UTF-8 LF with trailing spaces trimmed; remote fixture bytes copied exactly. Exact paragraph comparison normalizes CRLF/LF.",
+  "limitations": [
+    "Final binding fold and guarded build pending",
+    "No physical touch/IME/native hardware Back proof",
+    "No exact-head CI or new release artifact",
+    "Provider summary must ship with matching server catalog and behavior",
+    "No independent review or owner acceptance of this delta"
+  ]
+}

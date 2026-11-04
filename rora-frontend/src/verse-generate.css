@@ -779,6 +779,31 @@
   margin-top: 4px;
 }
 
+.vg-actions.vg-assembly-actions { flex-direction: row; flex-wrap: nowrap; }
+.vg-assembly-actions .vg-assemble { min-width: 0; min-height: 48px; }
+.vg-assembly-actions .vg-ai-setup-info {
+  flex: 0 0 48px; width: 48px; height: 48px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 50%; background: transparent; color: var(--vs-text-muted);
+  cursor: pointer;
+}
+.vg-ai-setup-info:focus-visible { outline: 2px solid var(--vs-text-primary); outline-offset: 2px; }
+.vg-ai-setup-overlay.main-surface-modal-overlay,
+.main-shell-root.is-phone .vg-ai-setup-overlay.main-surface-modal-overlay {
+  z-index: calc(var(--mobile-overlay-z, 2147483000) + 40);
+  place-items: center; padding: 20px;
+}
+.vg-ai-setup-overlay .main-surface-modal-card,
+.main-shell-root.is-phone .vg-ai-setup-overlay .main-surface-modal-card {
+  width: min(100%, 420px); max-height: 80dvh;
+  border: 1px solid rgba(255,255,255,.22); border-radius: 20px; background: #000;
+  animation: none;
+}
+.vg-ai-setup-overlay .main-surface-modal-close { min-width: 48px; min-height: 48px; flex: 0 0 48px; }
+.vg-ai-setup-overlay .main-surface-modal-body { line-height: 1.6; }
+.vg-ai-setup-overlay .main-surface-modal-body p { margin: 0 0 12px; }
+.vg-ai-setup-overlay .main-surface-modal-body a { display: inline-flex; align-items: center; min-height: 48px; color: #fff; text-decoration: underline; }
+
 .vg-primary {
   display: inline-flex;
   align-items: center;
@@ -1471,6 +1496,8 @@
     flex-direction: column;
     align-items: stretch;
   }
+
+  .vg-assembly-actions .vg-assemble { flex: 1; width: auto; }
 
   .vg-primary {
     width: 100%;

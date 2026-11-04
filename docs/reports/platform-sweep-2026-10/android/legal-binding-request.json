@@ -1,5 +1,5 @@
 {
-  "base": "1bfa75ae61974b3263f84d2ef45cc170e07b8e3f",
+  "base": "1605c2745cc68a6fb0d465e17fa913c2d19e2778",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -69,7 +69,7 @@
     },
     "rora-frontend/src/pages/legal/UpcomingPolicy.jsx": {
       "current": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900",
-      "required": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900"
+      "required": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469"
     },
     "rora-frontend/src/platform/composerStages.js": {
       "current": "91e505ca677f8be878d984f637b5d46da2f0d1f8070a544ab320d2987fce5236",
@@ -89,14 +89,14 @@
     },
     "rora-frontend/src/pages/VerseGenerateFlow.jsx": {
       "current": "c7c395a303b9fd37503f321cf403a3e5049882809e2cede6e9815b49599edd2e",
-      "required": "af27fb2cef5399fa5f36b110994ec64d0940f5743d6c036e10f2f79ff9bb8e8d"
+      "required": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba"
     }
   },
   "instruction": "No intermediate fold requested. Keep activationAllowed=false. Request remains cumulative for final2.2.5 client-source.",
-  "candidate": "Release2.2.5 W13/W14 preview and creator client-work",
+  "candidate": "Release2.2.5 W14 AI setup info and W10 provider summary client-work",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": false,
-  "status": "RELEASE225_PROGRESS_CARRIED_FEED_AND_CREATOR_BINDINGS",
+  "status": "RELEASE225_PROGRESS_CARRIED_FEED_CREATOR_AND_UPCOMING_BINDINGS",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -107,7 +107,12 @@
   "upcomingPolicy": {
     "file": "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
     "instruction": "Owner source incorporated via3bcc2c80; matching catalog interimNotices added after Overview. This is release2.2 work; no standalone web deployment authorized.",
-    "ownerFileSha256": "711c38a091abff89be1f88ff69b8475ad04175318ba94c980189ba92f6d70ad0"
+    "ownerFileSha256": "711c38a091abff89be1f88ff69b8475ad04175318ba94c980189ba92f6d70ad0",
+    "providerGifSummary": {
+      "source": "9ef449034be442c59e41f331b8d4dda379b8ef77",
+      "requestSha256": "6a58470c5ebef8722061b6f4feb25f4e8eab475c3ef8719a8bdcbe949c3dbcfd",
+      "instruction": "Exact requested paragraph applied. Combine with this server checkpoint provider-gifs-privacy and provider-gifs-terms catalog notices and corresponding behavior. No standalone release or activation."
+    }
   },
   "contracts": {
     "reader-work-file-stage": {
@@ -132,10 +137,10 @@
       "sha256": "bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016"
     },
     "walkthrough-225": {
-      "version": "walkthrough-2026-11-03.1",
-      "sha256": "8fbcf0f708557b9771064646e19d600cff86e1105f2bdef744824bb8e516f043",
-      "source": "7a8e993bb37449eae77c9c0904740b6bae02d70e",
-      "usage": "updated nullable-dimensions fixture; new route disabled until reviewed combined server release"
+      "version": "walkthrough-2026-11-04.2",
+      "sha256": "ddb2bb6ecfb21b1bc663db60000f9c630608e21d05f9cdb1602a2517c777a25c",
+      "source": "9ef449034be442c59e41f331b8d4dda379b8ef77",
+      "usage": "scope correction fixture: comments withdrawn, provider-only Hub scope, mixed-media ordinary checks deferred P3. No transport shape change or feature activation; gate remains false until reviewed combined release."
     }
   },
   "newFiles": {
@@ -146,6 +151,6 @@
     "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68",
     "rora-frontend/src/main/messages/lib/hubProviderGif.js": "6419d1591d868b170331c0430cdbac3917ac5d8f90f4f18c5079863f54c15db0"
   },
-  "note": "W13/W14 preview control and creator copy/placeholder source. New VerseGenerateFlow.jsx hash plus inherited FeedSection.jsx mismatch carried;355/357 bindings match. Server folds at final client-source, no intermediate fold. BOUND FILES FINAL:no;provider GIF gatefalse.",
-  "deltaReviewBase": "1bfa75ae61974b3263f84d2ef45cc170e07b8e3f"
+  "note": "W14 owner-directed AI info popup in the same creator bound file; W10 exact server summary copy. Three source mismatches carried;354/357 bindings match. Server folds at final client-source, no intermediate fold. BOUND FILES FINAL:no;provider GIF gatefalse.",
+  "deltaReviewBase": "1605c2745cc68a6fb0d465e17fa913c2d19e2778"
 }

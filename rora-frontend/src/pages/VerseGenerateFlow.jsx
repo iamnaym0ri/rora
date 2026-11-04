@@ -24,9 +24,11 @@ import { notifyVerseHubChanged } from "../api/verseHubInvalidation.js";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router";
-import { ArrowLeft, ArrowRight, Blocks, Check, ImagePlus, Move, RefreshCw, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Blocks, Check, ImagePlus, Info, Move, RefreshCw, X } from "lucide-react";
 
 import axios from "../axios.jsx";
+import MainSurfaceModal from "../main/components/MainSurfaceModal.jsx";
+import InfoLink from "./legal/InfoLink.jsx";
 import useBodyScrollLock from "../main/mobile/useBodyScrollLock.js";
 import useMobileViewport from "../main/mobile/useMobileViewport.js";
 import useKeyboardInset from "../main/mobile/useKeyboardInset.js";
@@ -722,13 +724,32 @@ function Form({
         </span>
       </label>
 
-      <div className="vg-actions">
+      <div className="vg-actions vg-assembly-actions">
         <button type="button" className="vg-primary vg-assemble" onClick={onGenerate} disabled={!canGenerate}>
           <Blocks size={17} /> Assemble my Verse
         </button>
+        <AISetupInfo />
       </div>
     </div>
   );
+}
+
+function AISetupInfo() {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef(null);
+  // A sibling of the creator lets the existing modal focus contract make
+  // that whole layer inert, including its Escape listener, on every viewport.
+  const host = triggerRef.current?.closest('.vc-root')?.parentElement;
+  return <>
+    <button ref={triggerRef} type="button" className="vg-ai-setup-info"
+      aria-label="About AI setup" aria-haspopup="dialog" aria-expanded={open}
+      onClick={() => setOpen(true)}><Info size={18} aria-hidden="true" /></button>
+    {open && host ? createPortal(<MainSurfaceModal open title="About AI setup"
+      onClose={() => setOpen(false)} overlayClassName="vg-ai-setup-overlay">
+      <p>Assemble sends your description and generated setup drafts to OpenAI to plan your Verse. Include only details you want processed for this setup.</p>
+      <InfoLink to="/privacy">Privacy Policy</InfoLink>
+    </MainSurfaceModal>, host) : null}
+  </>;
 }
 
 function VisualUploadButton({ label, visual, onSelect, onClear }) {

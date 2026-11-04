@@ -1,0 +1,143 @@
+{
+  "results": [
+    {
+      "case": "notice geometry, exact copy, focus trap, Escape/Back/X/outside preserve creator",
+      "width": 390,
+      "height": 844,
+      "large": false,
+      "trigger": {
+        "width": 48,
+        "height": 48,
+        "gap": 14,
+        "sameRow": true,
+        "color": "rgba(232, 238, 250, 0.64)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "shape": {
+        "x": 20,
+        "y": 278.3125,
+        "width": 350,
+        "height": 287.375,
+        "right": 370,
+        "bottom": 565.6875,
+        "closeWidth": 48,
+        "closeHeight": 48,
+        "overflow": false
+      }
+    },
+    {
+      "case": "notice geometry, exact copy, focus trap, Escape/Back/X/outside preserve creator",
+      "width": 360,
+      "height": 844,
+      "large": true,
+      "trigger": {
+        "width": 48,
+        "height": 48,
+        "gap": 14,
+        "sameRow": true,
+        "color": "rgba(232, 238, 250, 0.64)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "shape": {
+        "x": 20,
+        "y": 97.078125,
+        "width": 320,
+        "height": 649.828125,
+        "right": 340,
+        "bottom": 746.90625,
+        "closeWidth": 48,
+        "closeHeight": 48,
+        "overflow": false
+      }
+    },
+    {
+      "case": "notice geometry, exact copy, focus trap, Escape/Back/X/outside preserve creator",
+      "width": 768,
+      "height": 844,
+      "large": false,
+      "trigger": {
+        "width": 48,
+        "height": 48,
+        "gap": 14,
+        "sameRow": true,
+        "color": "rgba(232, 238, 250, 0.64)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "shape": {
+        "x": 174,
+        "y": 294.109375,
+        "width": 420,
+        "height": 255.78125,
+        "right": 594,
+        "bottom": 549.890625,
+        "closeWidth": 48,
+        "closeHeight": 48,
+        "overflow": false
+      }
+    },
+    {
+      "case": "notice geometry, exact copy, focus trap, Escape/Back/X/outside preserve creator",
+      "width": 1440,
+      "height": 900,
+      "large": false,
+      "trigger": {
+        "width": 48,
+        "height": 48,
+        "gap": 14,
+        "sameRow": true,
+        "color": "rgba(232, 238, 250, 0.64)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "shape": {
+        "x": 510,
+        "y": 322.109375,
+        "width": 420,
+        "height": 255.78125,
+        "right": 930,
+        "bottom": 577.890625,
+        "closeWidth": 48,
+        "closeHeight": 48,
+        "overflow": false
+      }
+    },
+    {
+      "case": "notice geometry, exact copy, focus trap, Escape/Back/X/outside preserve creator",
+      "width": 844,
+      "height": 390,
+      "large": false,
+      "trigger": {
+        "width": 48,
+        "height": 48,
+        "gap": 14,
+        "sameRow": true,
+        "color": "rgba(232, 238, 250, 0.64)",
+        "background": "rgba(0, 0, 0, 0)"
+      },
+      "shape": {
+        "x": 212,
+        "y": 67.109375,
+        "width": 420,
+        "height": 255.78125,
+        "right": 632,
+        "bottom": 322.890625,
+        "closeWidth": 48,
+        "closeHeight": 48,
+        "overflow": false
+      }
+    },
+    {
+      "case": "actual Privacy Policy route and Back preserve form and restore focus; two Escape closes one layer at a time"
+    },
+    {
+      "case": "creator unmount releases child/stack/inert holds"
+    },
+    {
+      "case": "actual UpcomingPolicy summary renders scoped provider exception and mixed-media caveat; read only"
+    }
+  ],
+  "errors": [],
+  "blocked": [],
+  "writes": 0,
+  "physicalProof": false,
+  "proof": "actual creator, shared modal/focus/Back stack, InfoLink/InfoRouteHost/PrivacyPolicy and UpcomingPolicy in isolated BrowserRouter fixture"
+}
