@@ -24,3 +24,4 @@ PASS61/61 Vitest in3files (53 new),13/13 Overview polling contracts,12/12 packag
 NO PRODUCTION reads/writes, SQL, build, install, deploy, environment, user email or social actions. No check_go-dependent action attempted.
 PASS syntax/JSON/owned-path review;19 changed/new files; whitespace clean.
 Secret scan passed: 19 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.
+Final staged check found a trailing blank in the new Vitest log; removed in follow-up commit before push. No code or result change. Final base..head check required.
