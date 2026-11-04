@@ -630,3 +630,20 @@ isolation and comments still pending; client gate false. No bound source changed
 357 bindings valid. No live/installed claim or Main UI/social action.
 Report/grant entry: release-2-2-5-hub-gif-delivery.md. Resume: context.md.
 MAIN UI TOUCHED:none; social delta0; skills:none.
+
+
+## 2.2.5 W-10 scope and public wording checkpoint (4 November UTC)
+
+Coordinator PASS on ea4014ff carries. Its newer scope decision withdraws the
+five comment GIF routes and defers mixed Hub isolation beyond2.2.5.073/W-10 is
+proposed FIXED-UNVERIFIED for server scope;075 is a separate DEFERRED P3 for
+mixed Hub messages retaining ordinary assessment for every attachment.
+Two scoped catalog notices qualify the broad nudity-screening claim, preserving
+published documents, hashes, acceptance and the2December date. Android's exact
+UpcomingPolicy summary correction is requested, not applied by the server.
+9 actual-reader/immutability checks,5 notice tests,6 reader regressions and
+12 contract probes/44 examples PASS.357 bindings unchanged/valid;activation=false.
+No new backend/worker/migration, build or production action. No installed/live
+claim. Next W-04, then package order; not comments/mixed isolation.
+Report: release-2-2-5-gif-wording.md. Resume: context.md. MAIN UI TOUCHED:none;
+SWEEP-SOCIAL delta0;skills:none. Client copy adoption/review/release proof pending.

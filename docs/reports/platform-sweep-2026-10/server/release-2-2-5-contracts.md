@@ -1,6 +1,6 @@
 # Release 2.2.5 — early server contracts
 
-Contract version: `walkthrough-2026-11-03.1`. Source baseline:
+Contract version: `walkthrough-2026-11-04.2` (W-10 scope correction only; other shapes unchanged). Source baseline:
 `e3465cd9caacbdc515634e5e6e85c440ac25cac8`, product R2.2.4
 `77f4db665eb4de6f95fadad6780ce5315615ce01`.
 
@@ -9,7 +9,7 @@ or deployed behavior.** This is the requested early `server-work` handoff.
 Android can implement against the fixtures; it must not call new endpoints on
 R2.2.4. Existing payload members remain unless explicitly specified here.
 Implementation progress is recorded separately in `release-2-2-5-media.md`;
-this specification still includes unimplemented routes and behavior.
+this specification still includes unimplemented routes and behavior. The 4 November coordinator decision withdraws the five comment GIF routes and carries mixed Hub assessment as P3 (PS-FUNC-API-075); those are not release-2.2.5 implementation requirements.
 The corresponding JSON is `contracts/walkthrough-225-contract.json`; examples
 are `contracts/walkthrough-225-fixtures.json`. Examples use synthetic IDs and
 URLs, not real accounts, uploads or provider content.
@@ -44,7 +44,7 @@ Reject an arbitrary URL, wrong ID/URL pair, unknown/disabled provider, private
 destination, unsafe redirect or invalid bytes. No client `trusted`/`skipScan`
 flag is accepted. Keep bounded public-fetch, byte-size and redirect checks.
 
-Verified provider GIF **bytes** run through L1 known-content admission only.
+Within Main DM and Look Into, and Hub messages containing only verified picker GIF attachments, provider GIF **bytes** run through L1 known-content admission only.
 On clearance, store the admitted Rora copy and deliver without L2, L3 or a
 pending moderation hold for those GIF bytes. An L1 match follows existing
 block/preserve/suspend/alert handling. L1/provider failure publishes nothing
@@ -69,21 +69,18 @@ Endpoints:
   reliable-send endpoint/receipt and exact action key. Do not add an unknown
   top-level GIF field to the strict v1 reliable-send body. A replayed stage
   must be bound to the same provider item and target, not merely the ordinal.
-- Comments: **new** `/gif` suffix on each existing comment-create endpoint:
-  `/rora/main/content/:postId/interaction/gif`,
-  `/rora/main/feed/posts/:postId/interaction/gif`,
-  `/verses/posts/:postId/comments/gif`,
-  `/verses/:id/reader/works/:workId/discussion/gif`, and
-  `/verses/:id/showcase/works/:workId/discussion/gif`.
-  Preserve the parent route's identity, parent-comment and operation fields;
-  add `gif`; `text` may be empty when a GIF is present. The response retains
-  the parent envelope, adding the admitted attachment to its comment entity
-  and W-04 counts. New paths avoid an older schema stripping the GIF and
-  committing only text. Legacy comment routes and text edits remain compatible.
+- Comments: the previously proposed five `/gif` endpoints are **withdrawn** from
+  this release. No comment surface has a picker (android #1878; coordinator
+  decision on ea4014ff). Do not add routes or picker UI. Existing comment APIs
+  and their ordinary-media screening remain unchanged.
+- Mixed Hub messages: a picker GIF plus an ordinary upload retains the ordinary
+  assessment for **all** its media. Provider-object isolation is deferred P3,
+  `PS-FUNC-API-075`, not a release-2.2.5 requirement. Existing send payloads,
+  receipts and recovery do not change. Text still uses its existing filter.
 
 Existing receipts are authoritative; no new GIF receipt protocol. Required
 proofs: text+GIF, GIF-only, replay/conflict, provider mismatch, malicious URL,
-L1 match/error, no L2/L3 invocation for trusted GIF bytes on each surface,
+L1 match/error, no L2/L3 invocation for trusted GIF bytes on the scoped surfaces above,
 and ordinary upload/text safeguards unchanged. Public policy wording must
 distinguish provider GIFs from uploaded images; no legal activation here.
 

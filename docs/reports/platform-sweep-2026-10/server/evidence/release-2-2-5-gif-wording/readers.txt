@@ -1,0 +1,11 @@
+PASS only two correction notices added; all documents, metadata and previous notices unchanged
+PASS current privacy: correct notice scope, once only, ordinary upload/mixed Hub caveats rendered
+PASS current terms: correct notice scope, once only, ordinary upload/mixed Hub caveats rendered
+PASS upcoming privacy: correct notice scope, once only, ordinary upload/mixed Hub caveats rendered
+PASS upcoming terms: correct notice scope, once only, ordinary upload/mixed Hub caveats rendered
+PASS corrections persist for both v2 documents when selected current in memory
+PASS wrong document or kind never injects the correction (current and upcoming readers)
+Source bindings verified: 357
+PASS legal source integrity passes and activation stays false
+PASS client copy request targets exactly one existing paragraph (implementation pending with Android)
+9/9 offline checks PASS. No app build, activation, acceptance, installed or live claim.

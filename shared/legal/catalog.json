@@ -1818,6 +1818,43 @@
       "source": "release 2.2, PS-OPS-INFRA-036 with LEGAL-SLIP-1 (coordinator: website-only wording; the current-policy interim paragraph and the v2 correction path; no 2 December move, no user email); coordinator 2.2 backups decision: off-site copies about 7 days, so the only new fact is where an encrypted copy is kept",
       "acceptance": "none",
       "note": "An added notice shown with each listed document, not a new version: no document id, hash or acceptance changes. It lists the current policy AND the 2 December policy, so it stays shown when that policy takes effect and corrects its backup sentences until a later version includes them. Publish it in the grant that starts the off-host copy, before the first copy. sha256 is over the paragraphs joined by a blank line (UTF-8)."
+    },
+    "provider-gifs-privacy": {
+      "id": "provider-gifs-privacy",
+      "kind": "privacy",
+      "appliesTo": [
+        "privacy:2026-09-05:067c5d437baa43d7",
+        "privacy:2026-10-31.r9:9540fa379d3d13ba"
+      ],
+      "title": "Safety checks for GIFs from the built-in picker",
+      "paragraphs": [
+        "GIFs selected from Rora's built-in GIPHY picker still need clearance from the known child sexual abuse material check using Arachnid Shield before Rora stores them. For verified picker GIFs sent in Main direct messages or Look Into, this is the only automated image-content check: they are not sent to Google Cloud Vision for nudity screening and do not wait for routine human media review.",
+        "Channel Hub uses the same exception when all of a message's attachments are verified picker GIFs. If a Channel Hub message also contains an ordinary uploaded attachment, all its media follow the ordinary screening process instead.",
+        "GIF files you upload yourself and other uploaded media follow the usual checks. Text sent with a GIF still goes through the text checks. The screening exception does not change Rora's rules against nudity and sexual content, or the reporting, restriction and removal processes.",
+        "This section qualifies the statements about nudity checks in the safety notices above and in the updated Privacy Policy taking effect on 2 December 2026. Where they say images and videos are checked for nudity, the picker-GIF exception described here applies. The known-material check still applies."
+      ],
+      "sha256": "99748377b4dd74c0f971f2c79e133c1b0bdb77bad743eaed79a02bd02ee493a3",
+      "source": "PLATFORM-SWEEP 2.2.5 W-10 owner directive305 (3 November 2026); coordinator review/scope decision on ea4014ff (4 November): comments excluded, mixed Hub ordinary assessment carried P3",
+      "acceptance": "none",
+      "note": "Correction notice for the listed published documents; preserve their exact IDs, hashes, acceptance and 2 December date. Publish only with the owner-granted 2.2.5 release that supplies the described behavior. No activation or user email. Keep the correction shown when the listed upcoming version becomes current; a later policy version can incorporate it. sha256 covers paragraphs joined by a blank line (UTF-8)."
+    },
+    "provider-gifs-terms": {
+      "id": "provider-gifs-terms",
+      "kind": "terms",
+      "appliesTo": [
+        "terms:2026-10-31.r9:55c1b023719c72cc"
+      ],
+      "title": "Safety checks for GIFs from the built-in picker",
+      "paragraphs": [
+        "GIFs selected from Rora's built-in GIPHY picker still need clearance from the known child sexual abuse material check using Arachnid Shield before Rora stores them. For verified picker GIFs sent in Main direct messages or Look Into, this is the only automated image-content check: they are not sent to Google Cloud Vision for nudity screening and do not wait for routine human media review.",
+        "Channel Hub uses the same exception when all of a message's attachments are verified picker GIFs. If a Channel Hub message also contains an ordinary uploaded attachment, all its media follow the ordinary screening process instead.",
+        "GIF files you upload yourself and other uploaded media follow the usual checks. Text sent with a GIF still goes through the text checks. The screening exception does not change Rora's rules against nudity and sexual content, or the reporting, restriction and removal processes.",
+        "This section qualifies the statements about nudity checks in these updated Terms of Service taking effect on 2 December 2026. Where they say images and videos are checked for nudity before others can see them, the picker-GIF exception described here applies. The known-material check and the rules on prohibited content still apply."
+      ],
+      "sha256": "4489965aba535a2444f76e9c2e654ee3f132e8c40c97b0465cdb67ccecbaa8c7",
+      "source": "PLATFORM-SWEEP 2.2.5 W-10 owner directive305 (3 November 2026); coordinator review/scope decision on ea4014ff (4 November): comments excluded, mixed Hub ordinary assessment carried P3",
+      "acceptance": "none",
+      "note": "Correction notice for the listed published documents; preserve their exact IDs, hashes, acceptance and 2 December date. Publish only with the owner-granted 2.2.5 release that supplies the described behavior. No activation or user email. Keep the correction shown when the listed upcoming version becomes current; a later policy version can incorporate it. sha256 covers paragraphs joined by a blank line (UTF-8)."
     }
   }
 }

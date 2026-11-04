@@ -45,7 +45,9 @@ check('baseline Hub rejects unknown GIF field; provider-stage contract preserves
     { clientAttachmentId: receipt.stageId, name: receipt.attachment.name, mediaType: receipt.attachment.mimeType },
   ] }).success, true);
 });
-check('baseline Verse comment strips unknown GIF: new GIF route avoids text-only old-server commit', () => {
+check('Verse comment has no picker route: withdrawn proposal must never be called', () => {
+  assert.deepEqual(contract.gif.newCommentRoutes, []);
+  assert.equal(contract.gif.releaseScope.comments.implement, false);
   const parsed = createVerseCommentSchema.parse({ verseType: 'aesthetic_club', ...byId('gif-text-and-gif').request });
   assert.equal(Object.hasOwn(parsed, 'gif'), false);
   assert.equal(createVerseCommentSchema.safeParse({ verseType: 'aesthetic_club', text: '', gif: byId('gif-only').request.gif }).success, false);
@@ -60,6 +62,8 @@ check('GIF fixture safety: failures never deliver; ordinary upload and text prot
     assert.equal(byId(id).expected.messageWrites, 0);
   }
   assert.equal(byId('gif-ordinary-upload').expected.ordinaryAdmissionRequired, true);
+  assert.equal(byId('hub-gif-plus-ordinary-carried-p3').expected.providerExemption, false);
+  assert.equal(contract.gif.releaseScope.mixedHub.status, 'DEFERRED_P3');
 });
 check('visual examples use GIF/hero/black and never the background', () => {
   for (const c of fixtures.cases.filter(c => c.section === 'overviewVisual')) {

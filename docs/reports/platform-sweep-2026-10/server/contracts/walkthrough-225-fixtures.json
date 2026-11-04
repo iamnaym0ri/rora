@@ -1,5 +1,5 @@
 {
-  "contractVersion": "walkthrough-2026-11-03.1",
+  "contractVersion": "walkthrough-2026-11-04.2",
   "evidenceClass": "DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS",
   "syntheticOnly": true,
   "cases": [
@@ -720,6 +720,22 @@
         "repeatSafe": true,
         "recording": false,
         "e2eeEnabled": false
+      }
+    },
+    {
+      "id": "hub-gif-plus-ordinary-carried-p3",
+      "section": "gif",
+      "input": {
+        "attachments": [
+          "verified-picker-gif",
+          "ordinary-upload"
+        ]
+      },
+      "expected": {
+        "ordinaryAdmissionRequired": true,
+        "providerExemption": false,
+        "finding": "PS-FUNC-API-075",
+        "state": "deferred"
       }
     }
   ]

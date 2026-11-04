@@ -1,0 +1,22 @@
+PLATFORM-SWEEP r3 / server-mw1ez103-c02ub
+Base/input ea4014ff76c9ecaac2fbab02505f22626470573a
+PASS input docs/reports/platform-sweep-2026-10/server/release-2-2-5-hub-gif-delivery.md sha256=8275fe0ceefc9044234a555e8b7c92a5fae83a058bb7dbe783796790026bf720
+PASS input docs/reports/platform-sweep-2026-10/server/context.md sha256=72320b51db5e6e3d646c4fbf9ed2012ba935d866e80e298c1ea1f488999ef3c6
+PASS input docs/reports/platform-sweep-2026-10/server/findings.json sha256=1800129ebf694b131d3637662a951dff46bddea771cb93f838f45e09ddb61f8f
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-hub-gif-delivery/checks.txt sha256=03503b910081b8b9fa0722eca53d2bc5e1e59c72749669c3c7747f163f919055
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-hub-gif-delivery/postgres.txt sha256=e8500ba5d1846273b73078a91f7325fbb66988a182c6a5bae3f2baa61a7b7b2b
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-hub-gif-delivery/vitest.txt sha256=6a785bda3735c5d2e9d5979ff368351d32358e86e78e39693d259feb28bb93c2
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-hub-gif-delivery/worker.txt sha256=02d85ed12ee732cee0507550c3017b5b701acd6c980766978e2880f96e81ec95
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-hub-gif-delivery/patched-functions.json sha256=05c1987770bda21f8122b3241c4316d078b07efa9d390346c71ab4951e53f463
+PASS input backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_35_hub_provider_gif_delivery.sql sha256=f35439fccdaa066378354b5adc8ae59b213b46a12336a4d77027468a536caf4b
+PASS input backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_35_hub_provider_gif_delivery.rollback.sql sha256=52f8613345d473f3e35adb84e3811156a205fde2b2cccc29f9ad99de40b85724
+PASS 10/10 exact input hashes; remote fetch and push dry-run succeeded at start; tracked tree clean at dispatch.
+PASS 3/3 deployment guards=false
+PASS 357/357 legal source bindings; no refresh; activationAllowed=false
+PASS working diff whitespace
+PASS 9/9 actual-reader/immutability checks; 5/5 notice Vitest; 6/6 existing reader regressions; 12/12 contract probes,44 examples.
+No build/install/SQL/production read/write/deploy/env/email/social. JSX transform is in-memory test only.
+No shared-client/native file modified. Android summary-copy request pending; no installed/live claim.
+PASS changed JSON parses; 16 owned paths only
+Secret scan passed: 16 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.
+PASS final staged diff whitespace (16 files) after removing runner trailing blank line; no unrelated paths staged.

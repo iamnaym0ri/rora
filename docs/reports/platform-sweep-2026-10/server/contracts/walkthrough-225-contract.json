@@ -1,6 +1,6 @@
 {
   "contract": "walkthrough-225",
-  "version": "walkthrough-2026-11-03.1",
+  "version": "walkthrough-2026-11-04.2",
   "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
   "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
   "report": "../release-2-2-5-contracts.md",
@@ -33,13 +33,7 @@
     ],
     "newHubStageRoute": "POST /verses/:id/channel-hub/attachments/provider-gif",
     "hubStageReceipt": "channelHubAttachmentStageReceiptSchema (unchanged); stageId -> clientAttachmentId",
-    "newCommentRoutes": [
-      "POST /rora/main/content/:postId/interaction/gif",
-      "POST /rora/main/feed/posts/:postId/interaction/gif",
-      "POST /verses/posts/:postId/comments/gif",
-      "POST /verses/:id/reader/works/:workId/discussion/gif",
-      "POST /verses/:id/showcase/works/:workId/discussion/gif"
-    ],
+    "newCommentRoutes": [],
     "providerBytesOnly": {
       "idUrlVerification": true,
       "l1Required": true,
@@ -47,11 +41,36 @@
       "l3": false,
       "moderationHoldAfterClearance": false,
       "ordinaryUploadsUnchanged": true,
-      "accompanyingTextScreened": true
+      "accompanyingTextScreened": true,
+      "appliesTo": "Verified provider bytes in Main DM and Look Into; Channel Hub only when every attachment is a verified picker GIF."
     },
     "clientMayAssertClearance": false,
     "l1FailureMayDeliver": false,
-    "serverCopyOnly": true
+    "serverCopyOnly": true,
+    "releaseScope": {
+      "decision": "coordinator review of ea4014ff, 4 November 2026",
+      "implementedSurfaces": [
+        "Main DM",
+        "Look Into",
+        "Channel Hub provider-only attachment messages"
+      ],
+      "comments": {
+        "status": "EXCLUDED_NO_PICKER",
+        "implement": false,
+        "withdrawnRoutes": [
+          "POST /rora/main/content/:postId/interaction/gif",
+          "POST /rora/main/feed/posts/:postId/interaction/gif",
+          "POST /verses/posts/:postId/comments/gif",
+          "POST /verses/:id/reader/works/:workId/discussion/gif",
+          "POST /verses/:id/showcase/works/:workId/discussion/gif"
+        ]
+      },
+      "mixedHub": {
+        "status": "DEFERRED_P3",
+        "finding": "PS-FUNC-API-075",
+        "behavior": "All media retain ordinary assessment when a Hub send combines a picker GIF and an ordinary upload."
+      }
+    }
   },
   "overviewVisual": {
     "ids": [

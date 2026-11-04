@@ -1382,7 +1382,7 @@
     "workstream": "B",
     "surface": "api",
     "title": "W-10 provider GIF delivery needs verified identity and L1-only admission; nullable picker dimensions reject Look Into JSON sends",
-    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-10 directive305, pinned 3 November 2026; ASVS 5.0.0 Level 2 external input validation",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-10 directive305, pinned 3 November 2026; ASVS 5.0.0 Level 2 external input validation; coordinator scope decision on ea4014ff, pinned 4 November 2026: comments excluded, mixed Hub carried P3",
     "severity": "P1",
     "evidence": [
       "backend-logic/roraArch/schemas/sendLookIntoMessageSchema.js:39 @3d0a69c030c86122562a070e5a701f20eb2cbb75 rejects null dimensions emitted by the picker; reproduced with invalid_union before patch",
@@ -1393,13 +1393,14 @@
       "release-2-2-5-gif-responses.md: correlated release + authorized current Main send/forward and legacy Look Into response; existing outbox wake and truthful postcommit unknown.204 Vitest/37 node checks; source/fixture only, no live claim.",
       "release-2-2-5-gif-mixed.md: migration33 and worker isolate provider GIFs within mixed Main/Look Into admissions; 15 disposable PG checks,10 new worker checks within7 CI proof files,5 released-job controls. Ordinary assessment, expiry retry and lock-first rollback proven; source/fixture only.",
       "release-2-2-5-hub-gif-stage.md: Hub JSON provider staging, receipt-first read and migration34 immutable original/stored L1 proof.21 Vitest,15 ordinary lifecycle and16 disposable PostgreSQL checks; runtime service_role, actual authority/allocator/mark writers and lock-first nonempty rollback. Staging only; Hub send consumer/comments remain. No live or installed claim.",
-      "release-2-2-5-hub-gif-delivery.md: migration35 releases provider-only Hub sends after every binding/stage commit through existing release/outbox.18 disposable PG checks,26 Vitest,14 reliable-service and6 worker checks; actual runtime writers, mixed/ordinary negatives, human/restricted rails, concurrency and nonempty lock-first rollback. Mixed Hub provider isolation/comments remain; no live/installed claim."
+      "release-2-2-5-hub-gif-delivery.md: migration35 releases provider-only Hub sends after every binding/stage commit through existing release/outbox.18 disposable PG checks,26 Vitest,14 reliable-service and6 worker checks; actual runtime writers, mixed/ordinary negatives, human/restricted rails, concurrency and nonempty lock-first rollback. Mixed Hub provider isolation/comments remain; no live/installed claim.",
+      "release-2-2-5-gif-wording.md: coordinator PASS on ea4014ff carries; revised W-10 server scope complete in source (Main DM/Look Into/provider-only Hub). Two scoped legal correction notices, 9 actual-reader/immutability checks, 5 notice-integrity and 6 existing-reader tests; 12 contract probes/44 examples. Android summary-copy request remains; mixed Hub separately deferred as PS-FUNC-API-075, comments excluded. No independent verdict on this new delta or live/installed claim."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "W-10"
     ],
-    "proposed_fix": "Finish mixed Hub provider isolation using canonical private stage/binding identity, then comment GIF routes, on top of migrations31-35; preserve ordinary media/text/recovery boundaries and keep client gate false until complete reviewed combined release. Align public wording and prove installed/live.",
+    "proposed_fix": "Server implementation complete under coordinator-revised W-10 scope, source/fixture only. Android applies provider-gif-copy-request.json and folds its final cumulative binding request. Review and combine migrations31-35, worker/API/client and legal wording in the owner-granted 2.2.5 release; prove installed/live. Keep new route gates disabled on old R. Do not build comment routes or mixed Hub isolation in this release.",
     "owner_decision_needed": false
   },
   {
@@ -1420,6 +1421,24 @@
       "W-15"
     ],
     "proposed_fix": "Consume the same carouselBackground descriptor on card and panel and verify on both installed phones after the combined release. Server projection is corrected.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-075",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Mixed Channel Hub messages retain ordinary assessment for verified picker GIFs alongside ordinary uploads",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-10 directive305, pinned 3 November 2026; coordinator scope decision on ea4014ff, pinned 4 November 2026 explicitly carries mixed Hub assessment as P3",
+    "severity": "P3",
+    "evidence": [
+      "release-2-2-5-hub-gif-delivery.md and evidence/release-2-2-5-hub-gif-delivery/postgres.txt @ea4014ff76c9ecaac2fbab02505f22626470573a: mixed/ordinary negative controls retain normal assessment rather than provider-only release; source/disposable proof, carried unchanged.",
+      "release-2-2-5-gif-wording.md: coordinator explicitly defers mixed Hub provider isolation; correction notices and walkthrough-2026-11-04.2 disclose all media in such a message use ordinary screening. No live/installed proof."
+    ],
+    "status": "deferred",
+    "supersedes": [
+      "W-10 mixed Channel Hub provider isolation"
+    ],
+    "proposed_fix": "Carried P3 outside release 2.2.5 by coordinator decision. A later authorized change must isolate provider bytes by canonical private bucket/key or stage/binding through worker/result/apply/release, preserving ordinary assessment and receipt-first recovery. No isolation work in this release.",
     "owner_decision_needed": false
   }
 ]

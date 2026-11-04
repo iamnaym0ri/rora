@@ -4,51 +4,64 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — 2.2.5 W-10 Hub provider-only delivery checkpoint
+## 1. RESUME HERE — 2.2.5 W-10 scope/wording complete in server source
 
-Current task `server-fix-continue`, execution `server-mw1ecv05-3pu1j`, attempt1.
-Base/input and last delivered server-work #1894 (`5b223d60-2de0-4520-8a7e-7008d4c98b2e`)
-= `33fc8a054aacfbb04d5e8fa3a8ee87f7eb751490`. Clean start, exact remote fetched;
-10/10 hashes match; SSH push dry-run passed. Inbox read once through1895.
-Android#1892 source87853222a0f9e8c191b7b56ee385b8592247c46e is chat scroll/jump;
-no binding or contract request. Current source is the commit containing this
-context. Current handoff owed, dedup `server-225-hub-gif-delivery-mw1ecv05`.
+Current task `server-fix-continue`, execution `server-mw1ez103-c02ub`, attempt1.
+Base/input and last delivered server-work #1900 (`7d2fadf9-4851-45b5-87aa-44085151f8d5`)
+= `ea4014ff76c9ecaac2fbab02505f22626470573a`. Clean start, exact remote fetched;
+10/10 input hashes match; SSH push dry-run passed. Inbox read once through1901.
+Current source is the commit containing this context; handoff owed with dedup
+`server-225-gif-wording-mw1ez103`. Retry checks delivery before doing anything.
 
-Migration35 and API wake are implemented for provider-only Hub sends: actual
-single/multi writers call the existing release function AFTER every binding and
-stage commit. Canonical private key/binding/stage + receipt/owner/target/action,
-current envelope/revision and L1 proof must agree. Never release in the
-per-binding trigger: mixed messages are incomplete there. Superseded revisions
-stay undelivered. No fake assessment. Existing human/restricted/removed/account
-rails and outbox remain; fresh/replayed receipts wake it without direct fanout.
+NEW COORDINATOR DECISION (review of ea4014ff): PASS for migration35/provider-only
+Hub delivery. DO NOT implement five comment GIF routes (no comment picker),
+or mixed Hub provider isolation this release. Mixed Hub messages keep ordinary
+assessment for ALL media, now separately carried P3 PS-FUNC-API-075. This replaces
+all older requests below to implement comments/mixed Hub. Next work is W-04.
 
-18/18 disposable PG17 checks,26/26 Vitest (12 new+14 multi-attachment),14/14
-reliable-service contract and6/6 offline actual-worker checks PASS. Actual
-captured writers/triggers; all41 Hub stage/binding/receipt constraints. Authority
-dependency tables and unrelated account/contact predicates are isolated fixtures.
-Known-match/expiry/current correlation, ordinary/mixed and shared Main controls,
-atomic outbox failure, concurrency and nonempty lock-first rollback/reapply.
-Legacy reliable-service publication warnings target only synthetic loopback DB.
+PS-FUNC-API-073/W-10: server scope FIXED-UNVERIFIED, no live/installed claim.
+Catalog adds provider-gifs-privacy (current/upcoming privacy) and provider-gifs-terms
+(upcoming terms) via existing interim notices: verified GIPHY picker GIFs get
+known-material-only checks in Main DM/Look Into and GIF-only Hub messages;
+mixed Hub retains ordinary screening; uploads/text/content rules unchanged.
+All published document bytes/IDs/hashes, prior notices, acceptance/date and
+release.json unchanged; activationAllowed=false. Publish with combined2.2.5,
+no separate web deploy, activation or user email. No source binding changed.
 
-W-10/PS-FUNC-API-073 stays OPEN/partial. Mixed Hub provider isolation is still
-pending (existing ordinary scanner includes provider there), then comments.
-Client HUB_PROVIDER_GIF_RELEASE.enabled stays false; no full Hub L1-only claim.
-Next mixed identity must use bucket/key or stage/binding: Hub objectId is null,
-so same-digest distinct private objects cannot use DM's current identity alone.
+PENDING CLIENT COPY: contracts/provider-gif-copy-request.json gives Android the
+exact old/replacement UpcomingPolicy.jsx summary paragraph. No shared-client
+edit here. Include its hash in Android's FINAL cumulative binding request, not
+an intermediate request. Combined release must contain summary AND notices.
+walkthrough-2026-11-04.2 only corrects GIF scope (comments withdrawn; mixed Hub
+P3); other shapes and existing request/response contracts unchanged.
 
-Fresh READ ONLY rora_audit_ro catalog:7+3+1 definitions,43 columns,16 triggers,
-20 binding/receipt constraints;2 new names absent. Exact queries/results in
-release-2-2-5-hub-gif-delivery evidence. No production write. Migration35 applied
-only on disposable DB. Grant31→32→33→34→35→remaining reviewed consumer, then API.
-Rollback API before35,35 before34; preserve data and delivered receipts. No new
-table/grants/RLS/row rewrite. No bound file changed;357 legal bindings valid,
-activationAllowed=false and3 deploy guards=false. No build/install/deploy/env/
-user email/social action. MAIN UI TOUCHED:none; skills:none. Full report and grant
-entry release-2-2-5-hub-gif-delivery.md. Final checks in its evidence/checks.txt.
+Fresh tests:9 actual-reader/immutability/integrity checks;5 notice Vitest;
+6 existing reader node tests;12 contract probes/44 examples PASS.357 bindings
+valid,3 deployment guards=false. No build/install/migration/production read or
+write/deploy/env/user email/social. MAIN UI TOUCHED:none; skills:none.
+Full report release-2-2-5-gif-wording.md; evidence folder of same name.
 
-Publish ONE server-work then end. Retry checks remote/board first; if delivered,
-do not redo. No release/assembly gate advanced. ios-review#1874 on d2c298e7
-carries; W-06 www200 and ONE final iPhone parity pending. Live/phones R2.2.4.
+Grouped Android#1896 source53d49f457d1f556aa2a915886e7625e5b7861e4e (Feed scroll,
+Back),#1898 source1bfa75ae61974b3263f84d2ef45cc170e07b8e3f (www link aliases),
+and starts#1897/#1899 read together. Exact1bfa75ae fetched; release225-links.md
+read. No merge/fold. FeedSection intermediate binding awaits final request
+(hash a41e52ffbc37518c2b0adca33702475fc2721970ddf40a19ed952317ec12617b).
+ios-source d2c298e7/review#1874 carries; ONE final iPhone parity only.
+
+### Carried Hub delivery checkpoint
+
+ea4014ff/#1900 migration35 + API wake: provider-only Hub sends release AFTER
+all bindings/stages commit. Canonical private key, stage/receipt, owner, target,
+action, envelope/revision and L1 agree; no per-binding early release and no
+fake assessment. Human/restricted/removed/account rails retained. Existing
+outbox handles effects; fresh/replayed receipts wake without direct fanout.
+18 PG17,26 Vitest,14 service and6 worker checks carry unchanged. Authority
+predicates isolated; real captured writers/triggers,41 constraints, concurrent
+replay, atomic failure and nonempty lock-first rollback/reapply. Coordinator
+PASS at this exact base is carried, not a verdict on the new wording delta.
+Migrations31→32→33→34→35 source/disposable-proven only; owner grant applies.
+No additional mixed-Hub/comment migration or consumer is required this release.
+Rollback API before35 and35 before34; preserve receipts/data. Live/phones R2.2.4.
 
 ### Carried Hub staging checkpoint
 
@@ -92,37 +105,39 @@ No fabricated assessment. Migration33 builds on these checkpoints; do not redo u
   preserved; no background fallback. Android owns expanded-panel rendering.
 - #1872 report release-2-2-5-media.md:144 Vitest,23 node,54 membership checks.
   Those accepted facets carry; the current chunk tests its touched boundaries.
-- Current contract walkthrough-2026-11-03.1 unchanged; no client binding request
-  folded. Legal activation and Vercel deployment guards remain false.
+- Current contract walkthrough-2026-11-04.2 corrects only W-10 scope; no client
+  binding request folded. Legal activation and Vercel deployment guards remain false.
 
-## 2. Next step — finish W-10, then remaining package
+## 2. Next step — W-04, then remaining package
 
-1. Finish W-10 before later work:31 provenance and32 pure-provider DM database
-   release plus fresh API projection/outbox wake and33 mixed-object isolation are
-   implemented; do not redo them. Hub provider stage34 and pure-provider delivery35 are implemented. Next finish mixed Hub provider isolation (canonical bucket/key or stage/binding identity, worker/result and apply/release proofs), then five comment /gif routes from walkthrough-225-contract.
-   Preserve receipt-first recovery, known-match fences, private ownership and
-   explicit policy holds. Do not fabricate a Vision assessment. Any further
-   migration remains preapproved, disposable-proven, owner-grant applied only.
-   Android's current Hub client gate is false; routes must stay disabled on old R.
-   Exact owner's failed-GIF request/surface is still uncorrelated. Public wording
-   must describe the provider exception honestly before the combined release.
-2. W-15 source is ready for client consumption: use carouselBackground for
-   both card and panel, same Verse ID. Physical/render-failure proof remains.
-3. W-04/05/06/09/22/24/26 per early contracts. W-22 policy migration is only a
-   specification now, no SQL file. W-06 website files belong to android; coordinate direct 200 JSON for BOTH www
-   association files (current AASA307), with bare/app preserved. iMac#1869
-   attests team9W8CN9V8NR/bundlecom.rorasocial.app, exact three associated hosts;
-   native source d2c298e7 independently reviewed here, physical proof pending.
-   Android must add exact www HTTPS origin and retain path/query validation and
-   rora_web escape; dev/upload certificate attestations still come from android.
+1. W-04 counts: implement the early contract using current authority and fresh
+   like/comment outcomes; existing invalidation or authorized batched polling.
+   Do not redo W-10 or build withdrawn comment routes/mixed Hub isolation.
+   W-15 server source is ready; client card/panel rendering proof remains.
+2. W-05 crawler cards: public/released/live only; generic otherwise. W-06 direct
+   200 application/json for BOTH www association files (AASA currently307),
+   preserve bare/app. Coordinate website-file ownership with Android. iMac#1869
+   attests team9W8CN9V8NR/bundlecom.rorasocial.app; d2c298e7 review carries.
+   Android#1898/1bfa75ae exact www aliases implemented, route/query/rora_web
+   guards retained; installed links unverified. The report's certificate facts
+   are CARRIED (not freshly read here): package com.rorasocial.app;
+   dev 28:83:AC:87:42:82:3C:A3:E6:4E:99:75:97:C4:C6:DE:5F:CA:8B:08:05:2B:01:18:07:84:17:44:A2:8B:15:56
+   from evidence/release224-installed/signature.txt;
+   upload 8A:CE:A3:D4:E8:0E:7B:72:88:CA:83:3F:50:3F:B9:AF:E1:32:F0:82:31:EA:E7:BC:AE:5B:2B:A7:E5:80:23:72
+   from evidence/social/signature-coverage.json. Play signing UNKNOWN owner later.
    All iPhone cold/warm links/C-731/keyboard/GIF/swipe checks wait for ONE final
-   client-source parity pass, not a new standalone native install.
-4. Carried signed-in/moderation C-PRIV proofs071/737/734/735/736, fix reproduced
-   gaps; P3s069 portal labels/projections + guarded rebuild,067 create-gate
-   details, board/Verse counts,061 route-less logs. Phone731/733 belong to peers.
-5. LAST call mute/deafen/camera and 1:1 hang-up; single setup endpoint and
-   encryption groundwork OFF. Calls encrypted in transit and not recorded;
-   DMs server-readable; no media inspection/recording or physical call tests.
+   client-source parity pass; no standalone native install.
+3. W-09/22/24/26 next per early contracts. W-22 migration is a specification,
+   no SQL file yet. Apply new migrations only to disposable DB in relay turns;
+   owner-granted combined release applies production with runtime/catalog proof.
+4. C-PRIV signed-in/moderation071/737/734/735/736; fix reproduced gaps. P3s069
+   portal projections + guarded rebuild,067 create-gate detail, board/Verse
+   counts,061 route-less logs.075 is specifically deferred beyond2.2.5.
+5. LAST call mute/deafen/camera and1:1 hang-up; one setup endpoint; encryption
+   groundwork OFF. Calls encrypted in transit/not recorded; DMs server-readable.
+6. Android applies provider-gif-copy-request.json; fold final cumulative bindings
+   at the client-source cadence. New routes remain disabled on old R. Review and
+   release wording with GIF behavior; no v2 activation/date change or email.
 
 Confirmed package bugs are fixed with evidence. Publish coherent server-work
 chunks, then ONE completed server-source. No deployment, environment change,
@@ -133,11 +148,12 @@ production write, user email, main/prod-pin push. check_go before any build.
 R77f4db665 combines server f6b4e0fb and client d90d4f01/product938dbc1c; native
 35b27392 unchanged. Product merge e7f4c266, tree
 141089e68d6f393a78ea080a7d8e08d1f03c7293. All 357 bindings match;
-activationAllowed=false. No binding request outstanding. Exact-R ten required
+activationAllowed=false. These are the carried R2.2.4 bindings; Android
+2.2.5 intermediate changes await its final cumulative request. Exact-R ten required
 CI jobs green in #1839 carry; no historical tests rerun.
 
-Role branch: server/platform-sweep-22-r; current Hub stage chunk builds on0fab51d25
-(#1890 mixed worker after #1886 responses, #1882 database and #1880 provenance). Live source is still R77f4db665. Carried remote prod-pin=R;
+Role branch: server/platform-sweep-22-r; current wording/scope chunk builds on
+ea4014ff/#1900 (migration35, coordinator PASS). Live source is still R77f4db665. Carried remote prod-pin=R;
 main=b4642c052118e47f296f9373b494e0deb673d1ae unchanged at reconciliation.
 Vercel guard false. Operator receipt501558f6 carries API8876b7ef sole active,
 worker8cba9d56 unchanged, pin build b8551e41 SKIPPED, web dpl_DVK1M on all three
