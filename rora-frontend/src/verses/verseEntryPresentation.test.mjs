@@ -10,10 +10,10 @@ for (const recipeKey of ['reader', 'channel_hub', 'showcase_wall']) test(`${reci
 test('cold unknown remains neutral and never prints a slug', () => {
   assert.deepEqual(verseEntryPresentation({ slug: 'secret-route', accountId: 30 }), { kind: 'neutral', name: 'Verse', nativeFontFamily: null });
 });
-test('resolver name/font replaces warm identity without discarding its same-destination recipe', () => {
+test('resolver name/font replaces warm identity and absent canonical recipe is neutral', () => {
   const hint = verseEntryIdentity({ slug: 'quiet', name: 'Old name', recipeKey: 'reader' }, 30);
   const resolved = { slug: 'quiet', identity: { name: 'Current name', nativeFontFamily: 'Spectral, serif' } };
-  assert.deepEqual(verseEntryPresentation({ slug: 'quiet', hint, resolved, accountId: 30 }), { kind: 'reader', name: 'Current name', nativeFontFamily: 'Spectral, serif' });
+  assert.deepEqual(verseEntryPresentation({ slug: 'quiet', hint, resolved, accountId: 30 }), { kind: 'neutral', name: 'Current name', nativeFontFamily: 'Spectral, serif' });
 });
 test('cold resolver has no recipe; no inference from font or names', () => {
   const resolved = { slug: 'quiet', identity: { name: 'Reader', nativeFontFamily: 'Georgia, serif' } };

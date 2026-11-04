@@ -93,7 +93,10 @@ export function associationResources(teamId, fingerprint, host, apsEnvironment =
   return {
     apple: {
       applinks: {
-        details: [{ appIDs: [`${teamId}.${appId}`], components: APP_LINK_PATHS.map((path) => ({ '/': path })) }],
+        details: [{ appIDs: [`${teamId}.${appId}`], components: APP_LINK_PATHS.flatMap((path) => path === '/s/*'
+          ? [{ '/': path, '?': { rora_web: '1' }, exclude: true,
+            comment: 'MAIN-B5: the web-open copy of a share link stays in the browser' }, { '/': path }]
+          : [{ '/': path }]) }],
       },
     },
     android: androidAssetLinks(fingerprints, appId),

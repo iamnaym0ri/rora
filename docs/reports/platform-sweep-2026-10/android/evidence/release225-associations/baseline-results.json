@@ -1,0 +1,20 @@
+{
+  "base": "b9741a2d704800693dae4a3a16ec42ada5a57250",
+  "command": "node --test tests/contracts/sweep225Associations.test.mjs src/verses/verseEntryCold.test.mjs",
+  "tests": 17,
+  "pass": 3,
+  "fail": 14,
+  "proof": "new regression tests executed on unchanged tracked product sources before edits",
+  "failures": {
+    "coldOrCanonicalRecipe": 12,
+    "missingUploadCertificate": 1,
+    "generatorDropsBrowserEscape": 1
+  },
+  "controls": [
+    "stale resolver presentation suppressed",
+    "predefined identity and presentation-only projection",
+    "JSON headers/SPA exclusions/no redirects/deploy guard"
+  ],
+  "logNormalization": "trailing spaces and CRLF normalized for committed evidence; original retained under output/release225-associations",
+  "originalLogSha256": "2b4bcf99ee5ceaaf7c29e6a994c3a1ae8661262bcc5b61984885502e67347e6d"
+}

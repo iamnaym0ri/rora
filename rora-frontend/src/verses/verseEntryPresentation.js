@@ -25,10 +25,10 @@ export function verseEntryPresentation({ slug, hint, resolved, accountId = nativ
   const key = keyOf(slug);
   const account = accountId == null ? null : String(accountId);
   const warm = keyOf(hint?.slug) === key && account !== null && hint?.accountId === account ? hint : null;
-  // The resolver is scoped by its request owner. It currently supplies name and
-  // font only; unknown recipe stays neutral until authorized runtime arrives.
+  // The resolver is scoped by its request owner. Its canonical recipe replaces
+  // any warm hint; absent/null/unknown metadata stays neutral (cold-entry .1).
   const identity = resolved?.slug === slug
-    ? { ...warm, ...resolved.identity, recipeKey: warm?.recipeKey } : warm;
+    ? resolved.identity : warm;
   const recipe = RECIPES.has(identity?.recipeKey) ? identity.recipeKey : 'neutral';
   return {
     kind: key === 'aesthetics' ? 'aesthetic' : recipe,

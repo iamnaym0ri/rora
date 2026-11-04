@@ -746,3 +746,8 @@ PS-UX-WEB-427 fixed-unverified on source. Main DM sender picture/name/preview is
 ## Release 2.2.5 W04 Feed count checkpoint
 
 PS-FUNC-WEB-428 open/partial: Feed actor acknowledgments consume canonical counts; unavailable counts retain known totals with no mutation retry. Quiet visible-only batch polling implemented behind an OFF release gate. Other consumers and combined migration/activation remain. PS-UX-WEB-429 fixed-unverified: count updates preserve card discussion, editor, carousel and unrelated liked state. 29 focused tests,16 Chromium scenarios,lint0/0; exact-base3 failures/2 controls. Ordinary build stops at the same7 coordinated legal hashes;350/357 exact. MAIN UI TOUCHED: approved W04 count behavior and state preservation. Social0; no phone, installed, live or owner-acceptance claim. release225-counts.md; evidence/release225-counts/.
+
+
+## Release2.2.5 W06 website + W07 cold entry
+
+PS-UX-WEB-425 proposed fixed-unverified: published canonical recipe metadata now selects cold loading presentation; absent/null/unknown neutral, stale resolver refused. PS-SEC-ANDROID-417/R-020 remains fixed-unverified: exact reviewed website assetlinks adds upload certificate, AASA browser escape unchanged. PS-FUNC-WEB-430 fixed-unverified: generator omission reproduced and fixed without regenerating public AASA.46 tests,13 Chromium scenarios,6 server checks,lint0/0. No changed bound files; same7 inherited legal mismatches. No ordinary build repeated, no new artifact/physical/live proof. MAIN UI TOUCHED: approved W07 entry seam only. Social0. release225-associations.md; evidence/release225-associations/.

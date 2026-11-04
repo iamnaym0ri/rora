@@ -1,0 +1,411 @@
+✖ W07 cold canonical reader is used without a warm hint (3.8618ms)
+✖ W07 cold canonical channel_hub is used without a warm hint (0.3955ms)
+✖ W07 cold canonical showcase_wall is used without a warm hint (0.2727ms)
+✖ W07 current canonical recipe overrides an older warm recipe (0.3526ms)
+✖ W07 absent/null/invalid canonical recipe is neutral (null) (0.2635ms)
+✖ W07 absent/null/invalid canonical recipe is neutral (undefined) (0.2089ms)
+✖ W07 absent/null/invalid canonical recipe is neutral ("future_recipe") (0.3478ms)
+✖ W07 absent/null/invalid canonical recipe is neutral ("Reader") (0.4797ms)
+✖ W07 absent/null/invalid canonical recipe is neutral ("") (0.5452ms)
+✖ W07 absent/null/invalid canonical recipe is neutral ({}) (0.6326ms)
+✖ W07 absent/null/invalid canonical recipe is neutral (["reader"]) (0.5173ms)
+✖ W07 omitted identity cannot revive an old warm recipe (0.8431ms)
+✔ W07 stale resolver cannot supply presentation to a different route (0.2926ms)
+✔ W07 predefined omission keeps its declared identity; metadata remains presentation only (0.25ms)
+✖ W06 website payloads match the reviewed association-2026-11-04.1 bytes (4.5347ms)
+✖ W06 generator preserves the reviewed app paths and ordered browser escape (3.503ms)
+✔ W06 website routing retains JSON headers, no redirect, SPA exclusions and deploy guard (2.0568ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 3
+ℹ fail 14
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.7483
+
+✖ failing tests:
+
+test at src\verses\verseEntryCold.test.mjs:7:69
+✖ W07 cold canonical reader is used without a warm hint (3.8618ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   kind: 'neutral',
+  -   kind: 'reader',
+      name: 'Canonical title',
+      nativeFontFamily: 'Georgia, serif'
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/verses/verseEntryCold.test.mjs:8:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'neutral', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    expected: { kind: 'reader', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\verses\verseEntryCold.test.mjs:7:69
+✖ W07 cold canonical channel_hub is used without a warm hint (0.3955ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   kind: 'neutral',
+  -   kind: 'channel_hub',
+      name: 'Canonical title',
+      nativeFontFamily: 'Georgia, serif'
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/verses/verseEntryCold.test.mjs:8:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'neutral', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    expected: { kind: 'channel_hub', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\verses\verseEntryCold.test.mjs:7:69
+✖ W07 cold canonical showcase_wall is used without a warm hint (0.2727ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   kind: 'neutral',
+  -   kind: 'showcase_wall',
+      name: 'Canonical title',
+      nativeFontFamily: 'Georgia, serif'
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/verses/verseEntryCold.test.mjs:8:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'neutral', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    expected: { kind: 'showcase_wall', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\verses\verseEntryCold.test.mjs:12:1
+✖ W07 current canonical recipe overrides an older warm recipe (0.3526ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'reader'
+  - 'channel_hub'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/verses/verseEntryCold.test.mjs:13:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'reader',
+    expected: 'channel_hub',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\verses\verseEntryCold.test.mjs:15:91
+✖ W07 absent/null/invalid canonical recipe is neutral (null) (0.2635ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   kind: 'reader',
+  -   kind: 'neutral',
+      name: 'Canonical title',
+      nativeFontFamily: 'Georgia, serif'
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/verses/verseEntryCold.test.mjs:16:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'reader', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    expected: { kind: 'neutral', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\verses\verseEntryCold.test.mjs:15:91
+✖ W07 absent/null/invalid canonical recipe is neutral (undefined) (0.2089ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   kind: 'reader',
+  -   kind: 'neutral',
+      name: 'Canonical title',
+      nativeFontFamily: 'Georgia, serif'
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/verses/verseEntryCold.test.mjs:16:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'reader', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    expected: { kind: 'neutral', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\verses\verseEntryCold.test.mjs:15:91
+✖ W07 absent/null/invalid canonical recipe is neutral ("future_recipe") (0.3478ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   kind: 'reader',
+  -   kind: 'neutral',
+      name: 'Canonical title',
+      nativeFontFamily: 'Georgia, serif'
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/verses/verseEntryCold.test.mjs:16:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'reader', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    expected: { kind: 'neutral', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\verses\verseEntryCold.test.mjs:15:91
+✖ W07 absent/null/invalid canonical recipe is neutral ("Reader") (0.4797ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   kind: 'reader',
+  -   kind: 'neutral',
+      name: 'Canonical title',
+      nativeFontFamily: 'Georgia, serif'
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/verses/verseEntryCold.test.mjs:16:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'reader', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    expected: { kind: 'neutral', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\verses\verseEntryCold.test.mjs:15:91
+✖ W07 absent/null/invalid canonical recipe is neutral ("") (0.5452ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   kind: 'reader',
+  -   kind: 'neutral',
+      name: 'Canonical title',
+      nativeFontFamily: 'Georgia, serif'
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/verses/verseEntryCold.test.mjs:16:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'reader', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    expected: { kind: 'neutral', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\verses\verseEntryCold.test.mjs:15:91
+✖ W07 absent/null/invalid canonical recipe is neutral ({}) (0.6326ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   kind: 'reader',
+  -   kind: 'neutral',
+      name: 'Canonical title',
+      nativeFontFamily: 'Georgia, serif'
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/verses/verseEntryCold.test.mjs:16:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'reader', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    expected: { kind: 'neutral', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\verses\verseEntryCold.test.mjs:15:91
+✖ W07 absent/null/invalid canonical recipe is neutral (["reader"]) (0.5173ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   kind: 'reader',
+  -   kind: 'neutral',
+      name: 'Canonical title',
+      nativeFontFamily: 'Georgia, serif'
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/verses/verseEntryCold.test.mjs:16:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'reader', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    expected: { kind: 'neutral', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\verses\verseEntryCold.test.mjs:19:1
+✖ W07 omitted identity cannot revive an old warm recipe (0.8431ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   kind: 'reader',
+  +   name: 'Old title',
+  -   kind: 'neutral',
+  -   name: 'Verse',
+      nativeFontFamily: null
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/verses/verseEntryCold.test.mjs:20:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'reader', name: 'Old title', nativeFontFamily: null },
+    expected: { kind: 'neutral', name: 'Verse', nativeFontFamily: null },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225Associations.test.mjs:13:1
+✖ W06 website payloads match the reviewed association-2026-11-04.1 bytes (4.5347ms)
+  AssertionError [ERR_ASSERTION]: assetlinks.json
+  + actual - expected
+
+  + '25eec099270020e50d5de5195ed2accf36aeb5582ff79bbfdad8cd05708f63b2'
+  - 'd73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Associations.test.mjs:17:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '25eec099270020e50d5de5195ed2accf36aeb5582ff79bbfdad8cd05708f63b2',
+    expected: 'd73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\sweep225Associations.test.mjs:20:1
+✖ W06 generator preserves the reviewed app paths and ordered browser escape (3.503ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+
+    {
+      applinks: {
+        details: [
+          {
+            appIDs: [
+  ...
+                '/': '/s/*',
+  -             '?': {
+  -               rora_web: '1'
+  -             },
+  -             comment: 'MAIN-B5: the web-open copy of a share link stays in the browser',
+  -             exclude: true
+              },
+              {
+  -             '/': '/s/*'
+  -           },
+  -           {
+                '/': '/verse/*'
+              },
+              {
+                '/': '/join/*'
+              },
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Associations.test.mjs:23:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { applinks: { details: [Array] } },
+    expected: { applinks: { details: [Array] } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

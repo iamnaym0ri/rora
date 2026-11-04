@@ -283,3 +283,8 @@ Zero phone access, live product requests, social actions, uploads or installs. C
 ## android-mw1i4qc6-hcnjx - W04 Feed count source/fixture checkpoint
 
 No phone access or live product request. Browser synthetic account900001, post42 and comments80/81 exist only in mocked HTTP/local browser fixture storage. Like/comment create/edit/delete are fixture callbacks, not production writes. Images are geometric SVG rectangles. Zero live social actions, uploads, installs or reversal owed. Historical A16 preservation carries; fresh read required before future device action.
+
+
+## android-mw1iz1xy-zkf58 - W06/W07 source and fixture checkpoint
+
+No phone access or live product HTTP. Browser account900001 and Verse900010/900012 are synthetic fixtures with mocked resolver/entry replies. Public payloads fetched only from own localhost5214. Zero live social actions, uploads, installs, user emails or reversal owed. Historical A16 preservation carries; fresh read required before any future device action.

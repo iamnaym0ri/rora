@@ -1,0 +1,43 @@
+{
+  "source": "818c7200e37bf5380ae889b1b56b666b701578f7",
+  "pins": [
+    {
+      "commit": "818c7200e37bf5380ae889b1b56b666b701578f7",
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/website-association-request.json",
+      "sha256": "f1b3f8f02acce16a2387ed60f2a98d0b02f5e46db5dc3d2dbc8c9abffbca161b"
+    },
+    {
+      "commit": "818c7200e37bf5380ae889b1b56b666b701578f7",
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/entry-loading-response.json",
+      "sha256": "1cd6f742db0a2d77e0651b7d6f4a6fd8b1c698dc3cfb21a32d5478d07ecbfb2d"
+    },
+    {
+      "commit": "818c7200e37bf5380ae889b1b56b666b701578f7",
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/association/apple-app-site-association",
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2"
+    },
+    {
+      "commit": "818c7200e37bf5380ae889b1b56b666b701578f7",
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/association/assetlinks.json",
+      "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171"
+    },
+    {
+      "commit": "818c7200e37bf5380ae889b1b56b666b701578f7",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-links/check-associations.mjs",
+      "sha256": "ebb3bc6ae6128bfc5008c84ef25a0f53d06d17418ba7937077467d9d7e193f7a"
+    },
+    {
+      "payload": "rora-frontend/public/.well-known/assetlinks.json",
+      "expected": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "verified": true
+    },
+    {
+      "payload": "rora-frontend/public/.well-known/apple-app-site-association",
+      "expected": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "verified": true
+    }
+  ],
+  "newerServer": "d178e55ce62adb01b81969bf3cabeee100e3309f",
+  "newerNote": "W09 partial/unavailable semantics deferred; no current W06/W07 contract change used",
+  "proof": "fetched Git objects, not merged/deployed"
+}

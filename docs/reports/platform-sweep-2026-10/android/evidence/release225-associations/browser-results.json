@@ -1,0 +1,174 @@
+{
+  "results": [
+    {
+      "case": "cold canonical recipe, native font, refusal/Leave",
+      "recipeKey": "reader",
+      "large": false,
+      "geometry": {
+        "width": 390,
+        "overflow": false,
+        "font": "Georgia, serif",
+        "animation": "vej-breathe"
+      }
+    },
+    {
+      "case": "cold canonical recipe, native font, refusal/Leave",
+      "recipeKey": "reader",
+      "large": true,
+      "geometry": {
+        "width": 360,
+        "overflow": false,
+        "font": "Georgia, serif",
+        "animation": "none"
+      }
+    },
+    {
+      "case": "cold canonical recipe, native font, refusal/Leave",
+      "recipeKey": "channel_hub",
+      "large": false,
+      "geometry": {
+        "width": 390,
+        "overflow": false,
+        "font": "Georgia, serif",
+        "animation": "vej-breathe"
+      }
+    },
+    {
+      "case": "cold canonical recipe, native font, refusal/Leave",
+      "recipeKey": "channel_hub",
+      "large": true,
+      "geometry": {
+        "width": 360,
+        "overflow": false,
+        "font": "Georgia, serif",
+        "animation": "none"
+      }
+    },
+    {
+      "case": "cold canonical recipe, native font, refusal/Leave",
+      "recipeKey": "showcase_wall",
+      "large": false,
+      "geometry": {
+        "width": 390,
+        "overflow": false,
+        "font": "Georgia, serif",
+        "animation": "vej-breathe"
+      }
+    },
+    {
+      "case": "cold canonical recipe, native font, refusal/Leave",
+      "recipeKey": "showcase_wall",
+      "large": true,
+      "geometry": {
+        "width": 360,
+        "overflow": false,
+        "font": "Georgia, serif",
+        "animation": "none"
+      }
+    },
+    {
+      "case": "warm recipe retired by unavailable canonical metadata",
+      "recipeKey": null
+    },
+    {
+      "case": "warm recipe retired by unavailable canonical metadata",
+      "recipeKey": "omitted"
+    },
+    {
+      "case": "warm recipe retired by unavailable canonical metadata",
+      "recipeKey": "unknown_recipe"
+    },
+    {
+      "case": "canonical replaces warm; route replacement retires presentation and ignores late entry"
+    },
+    {
+      "case": "stale resolver and unmount ignore late recipe/title"
+    },
+    {
+      "case": "predefined identity omission preserves declared Aesthetic"
+    },
+    {
+      "case": "local Vite serves exact public bytes, without redirects or SPA fallback",
+      "payloads": [
+        {
+          "file": "apple-app-site-association",
+          "status": 200,
+          "redirected": false,
+          "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+          "json": {
+            "applinks": {
+              "details": [
+                {
+                  "appIDs": [
+                    "9W8CN9V8NR.com.rorasocial.app"
+                  ],
+                  "components": [
+                    {
+                      "/": "/app"
+                    },
+                    {
+                      "/": "/s/*",
+                      "?": {
+                        "rora_web": "1"
+                      },
+                      "exclude": true,
+                      "comment": "MAIN-B5: the web-open copy of a share link stays in the browser"
+                    },
+                    {
+                      "/": "/s/*"
+                    },
+                    {
+                      "/": "/verse/*"
+                    },
+                    {
+                      "/": "/join/*"
+                    },
+                    {
+                      "/": "/profile/*"
+                    },
+                    {
+                      "/": "/main/*"
+                    },
+                    {
+                      "/": "/showcase/*"
+                    },
+                    {
+                      "/": "/p/*"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "file": "assetlinks.json",
+          "status": 200,
+          "redirected": false,
+          "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+          "json": [
+            {
+              "relation": [
+                "delegate_permission/common.handle_all_urls"
+              ],
+              "target": {
+                "namespace": "android_app",
+                "package_name": "com.rorasocial.app",
+                "sha256_cert_fingerprints": [
+                  "4B:7C:F5:6F:16:6D:D5:DD:68:50:21:73:FD:F0:5C:06:C3:B9:A9:8C:6B:5F:EB:42:00:D3:1F:10:D7:C8:4C:A6",
+                  "28:83:AC:87:42:82:3C:A3:E6:4E:99:75:97:C4:C6:DE:5F:CA:8B:08:05:2B:01:18:07:84:17:44:A2:8B:15:56",
+                  "8A:CE:A3:D4:E8:0E:7B:72:88:CA:83:3F:50:3F:B9:AF:E1:32:F0:82:31:EA:E7:BC:AE:5B:2B:A7:E5:80:23:72"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "blocked": [],
+  "writes": 0,
+  "physicalProof": false,
+  "proof": "actual VerseNav with mocked HTTP and local public-file delivery; Vercel routing checked as source, no hosting proof"
+}

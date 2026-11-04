@@ -1,0 +1,43 @@
+{
+  "id": "W07-ENTRY-RECIPE-METADATA",
+  "version": "cold-entry-2026-11-04.1",
+  "status": "IMPLEMENTED_NOT_DEPLOYED",
+  "requestSource": "cdeac623628dac19c08515efee48a43e37d6860d",
+  "requestPath": "docs/reports/platform-sweep-2026-10/android/entry-loading-contract-request.json",
+  "route": "GET /verses/resolve/:slug",
+  "field": "identity.recipeKey",
+  "values": [
+    "reader",
+    "channel_hub",
+    "showcase_wall",
+    null
+  ],
+  "authority": "Existing resolver preview/membership, first-generation and containment gates unchanged. Same visibility as name/font. No new runtime or member data.",
+  "source": "verse_recipe_instances.recipe_key for the resolved verse_id with status=active; never template/name/builder/compiled guesses",
+  "fallback": "null on absent/archived/unknown recipe or optional metadata lookup failure; existing identity name/font remain. Predefined Verses still omit identity entirely.",
+  "compatibility": "Existing verseId/name/font/traceId and refusal envelopes unchanged. Client treats absent or null as neutral. Not live until combined release.",
+  "examples": [
+    {
+      "verseId": 41,
+      "identity": {
+        "name": "Example Verse",
+        "nativeFontFamily": null,
+        "recipeKey": "reader"
+      },
+      "traceId": "fixture"
+    },
+    {
+      "verseId": 41,
+      "identity": {
+        "name": "Example Verse",
+        "nativeFontFamily": null,
+        "recipeKey": null
+      },
+      "traceId": "fixture"
+    },
+    {
+      "verseId": 1,
+      "traceId": "fixture"
+    }
+  ]
+}

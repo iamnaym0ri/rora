@@ -1,0 +1,49 @@
+{
+  "base": "b9741a2d704800693dae4a3a16ec42ada5a57250",
+  "source": "containing commit",
+  "criterion": "PLATFORM-SWEEP r3, owner walkthrough-225.md pinned2026-11-03 W06/W07 and directive308; association-2026-11-04.1/cold-entry-2026-11-04.1",
+  "unit": {
+    "tests": 46,
+    "pass": 46,
+    "fail": 0
+  },
+  "baseline": {
+    "tests": 17,
+    "fail": 14,
+    "pass": 3
+  },
+  "serverChecker": {
+    "pass": 6,
+    "checks": 6,
+    "source": "818c7200e37bf5380ae889b1b56b666b701578f7",
+    "exactScript": true,
+    "fixtureRoot": "extracted exact script/request/payload paths with current generator; --website=C:/rw/main-b4/rora-frontend"
+  },
+  "browser": {
+    "scenarios": 13,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "liveWrites": 0,
+    "physicalProof": false
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "build": "check_go allowed isolated Vite5214; ordinary build not repeated, identical seven inherited binding mismatches; no release artifact",
+  "mainUiTouched": "approved W07 Main-to-Verse loading presentation seam; no Main component/style edits. W06 website association configuration only.",
+  "socialLedgerDelta": 0,
+  "phoneAccess": false,
+  "serverMerge": false,
+  "independentReview": false,
+  "ownerAccepted": false,
+  "skills": [
+    "Playwright"
+  ],
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "boundFilesFinal": false,
+  "activationAllowed": false,
+  "vercelGuards": false,
+  "providerGifEnabled": false,
+  "countsEnabled": false
+}

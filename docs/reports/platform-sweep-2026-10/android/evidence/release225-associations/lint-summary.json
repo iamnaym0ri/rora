@@ -1,0 +1,11 @@
+{
+  "errors": 0,
+  "warnings": 0,
+  "files": [
+    "C:/rw/main-b4/rora-frontend/scripts/mobile/associations.mjs",
+    "C:/rw/main-b4/rora-frontend/src/verses/verseEntryCold.test.mjs",
+    "C:/rw/main-b4/rora-frontend/src/verses/verseEntryPresentation.js",
+    "C:/rw/main-b4/rora-frontend/src/verses/verseEntryPresentation.test.mjs",
+    "C:/rw/main-b4/rora-frontend/tests/contracts/sweep225Associations.test.mjs"
+  ]
+}
