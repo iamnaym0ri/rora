@@ -1,5 +1,5 @@
 {
-  "contractVersion": "walkthrough-2026-11-04.10",
+  "contractVersion": "walkthrough-2026-11-04.11",
   "evidenceClass": "DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS",
   "syntheticOnly": true,
   "cases": [
@@ -526,7 +526,7 @@
           "lookInto": true
         },
         "measuredAt": "2026-11-03T12:00:00.000Z",
-        "lookIntoScope": "direct_messages"
+        "lookIntoScope": "direct_messages_and_listed_channels"
       },
       "rows": [
         {
@@ -558,7 +558,7 @@
           "lookInto": false
         },
         "measuredAt": "2026-11-03T12:00:00.000Z",
-        "lookIntoScope": "direct_messages"
+        "lookIntoScope": "direct_messages_and_listed_channels"
       },
       "expected": {
         "replaceLookIntoWithZero": false,
@@ -811,7 +811,7 @@
           "lookInto": false
         },
         "measuredAt": "2026-11-04T00:00:00.000Z",
-        "lookIntoScope": "direct_messages"
+        "lookIntoScope": "direct_messages_and_listed_channels"
       },
       "expected": {
         "replaceLastKnownCounts": false,
@@ -846,18 +846,18 @@
       },
       "response": {
         "direct": 2,
-        "lookInto": 6,
-        "total": 8,
+        "lookInto": 14,
+        "total": 16,
         "available": {
           "direct": true,
           "lookInto": true
         },
-        "lookIntoScope": "direct_messages"
+        "lookIntoScope": "direct_messages_and_listed_channels"
       },
       "expected": {
         "lookIntoDmRowSum": 6,
-        "nativeCountsIncluded": false,
-        "nativeUnreadAvailable": false,
+        "nativeCountsIncluded": true,
+        "nativeUnreadAvailable": true,
         "newDiscovery": false,
         "newReadMarkers": false
       }
@@ -940,6 +940,100 @@
       "expected": {
         "existingAuthorizedContentPreserved": true,
         "automaticVisibilityPromotion": false
+      }
+    },
+    {
+      "id": "aesthetic-existing-rooms",
+      "section": "aesthetic",
+      "response": {
+        "rooms": [
+          {
+            "id": 901,
+            "name": "Existing"
+          }
+        ],
+        "capabilities": {
+          "canCreateRooms": false
+        }
+      },
+      "expected": {
+        "writes": 0,
+        "existingRoomsPreserved": true
+      }
+    },
+    {
+      "id": "aesthetic-tracker-persisted",
+      "section": "aesthetic",
+      "response": {
+        "ok": true,
+        "source": "cached",
+        "stale": false,
+        "tracker": {
+          "snapshot": {
+            "revision": 6
+          }
+        }
+      },
+      "expected": {
+        "legacySettingsWrites": 0,
+        "sameRevisionAsRefresh": true
+      }
+    },
+    {
+      "id": "aesthetic-tracker-write-failed",
+      "section": "aesthetic",
+      "expected": {
+        "status": 500,
+        "freshSuccess": false,
+        "automaticReplay": false
+      }
+    },
+    {
+      "id": "aesthetic-tracker-cas-lost",
+      "section": "aesthetic",
+      "response": {
+        "ok": true,
+        "source": "superseded",
+        "tracker": {
+          "snapshot": {
+            "revision": 9
+          }
+        }
+      },
+      "expected": {
+        "returnsCommittedWinner": true,
+        "writeAttempts": 1
+      }
+    },
+    {
+      "id": "aesthetic-tracker-read-failed",
+      "section": "aesthetic",
+      "response": {
+        "ok": true,
+        "source": "snapshot_read_failed_fallback",
+        "stale": true
+      },
+      "expected": {
+        "writes": 0,
+        "claimsFresh": false
+      }
+    },
+    {
+      "id": "unread-hub-unavailable",
+      "section": "unread",
+      "response": {
+        "direct": 2,
+        "lookInto": 0,
+        "total": 2,
+        "available": {
+          "direct": true,
+          "lookInto": false
+        },
+        "lookIntoScope": "direct_messages_and_listed_channels"
+      },
+      "expected": {
+        "replaceLookIntoWithZero": false,
+        "nativeCountsIncluded": false
       }
     }
   ]

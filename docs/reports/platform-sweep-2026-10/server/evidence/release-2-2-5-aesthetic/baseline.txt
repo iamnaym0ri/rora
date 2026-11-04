@@ -1,0 +1,709 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+[03:49:30.702] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[03:49:31.634] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171634_ee25eb56da7f88"
+    event: "deprecated_chatrooms_endpoint"
+    endpoint: "addAestheticChatroom"
+    userId: 7
+[03:49:31.635] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171635_c603e390bd431"
+    event: "deprecated_chatrooms_endpoint"
+    endpoint: "setAestheticChatrooms"
+    userId: 7
+[03:49:31.643] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171636_d961c7e28fb608"
+    event: "details_fetch"
+    userId: 7
+    verseType: "aesthetics"
+    source: "cached"
+    stale: false
+    detailRequested: false
+    status: "forming"
+    primary: null
+    confidence: null
+    evolutionStatus: null
+    timezone: "UTC"
+[03:49:31.646] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171645_73f8d4d935fe58"
+    event: "compute_started"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+[03:49:31.647] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171645_73f8d4d935fe58"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[03:49:31.650] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171645_73f8d4d935fe58"
+    event: "compute_completed"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    status: "forming"
+    primary: null
+    confidence: 0
+    clarity: 0
+    distinctiveness: 0.5
+    stability: 1
+    evolutionStatus: "forming"
+    interactionCount: 3
+    latelyPrimary: null
+    latelyConfidence: 0
+    latelyStatus: "forming"
+    relationshipState: "forming"
+    widgetPriority: "balanced"
+    widgetEvent: null
+    formingReason: "not_enough_interactions"
+    chatRoutingSource: "fallback"
+    chatRoutingKey: "aesthetics-global"
+    timezone: "UTC"
+[03:49:31.651] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171645_73f8d4d935fe58"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetics"
+    status: "forming"
+    primary: null
+    confidence: 0
+    timezone: "UTC"
+[03:49:31.651] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171651_bb06e2233f489"
+    event: "details_fetch"
+    userId: 7
+    verseType: "aesthetics"
+    source: "cached"
+    stale: false
+    detailRequested: false
+    status: "forming"
+    primary: null
+    confidence: null
+    evolutionStatus: null
+    timezone: "UTC"
+[03:49:31.657] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171656_713ebf7381dbb"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetics"
+    status: "forming"
+    primary: null
+    confidence: null
+    timezone: "UTC"
+[03:49:31.657] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171657_31ec6f00b6f518"
+    event: "refresh_joined_inflight"
+    subAccId: 7
+    verseType: "aesthetic_club"
+    reason: "manual_refresh_endpoint"
+[03:49:31.658] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171657_c089f215639488"
+    event: "compute_started"
+    userId: 7
+    subAccId: 1041
+    verseType: "aesthetic_club"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+ ❯ tests/aestheticWalkthrough.test.mjs (12 tests | 10 failed) 66ms
+   × W26 generic Aesthetic create refuses after authority and before room/audit writes 8ms
+   ✓ nonowner remains forbidden before the recipe refusal 1ms
+   ✓ shared aesthetic_club template is not Aesthetic identity; Hub creation remains usable 1ms
+   × existing Aesthetic rooms remain readable and creation capability is false 1ms
+   × addAestheticChatroom refuses without changing legacy data 1ms
+   × setAestheticChatrooms refuses without changing legacy data 1ms
+   × tracker GET reads latest persisted table revision, not stale legacy settings 10ms
+   × manual refresh writes a scoped snapshot and next GET returns it without recomputing 11ms
+   × tracker refresh cannot claim success without a subaccount 1ms
+   × overlapping refreshes for distinct Verse instances cannot join by the same Main user ID 3ms
+   × failed tracker persistence does not report a fresh successful refresh 27ms
+   × failed table read does not bootstrap/write over unknown persisted state 1ms
+[03:49:31.658] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171657_c089f215639488"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 1041
+    verseType: "aesthetic_club"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[03:49:31.659] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171657_c089f215639488"
+    event: "compute_completed"
+    userId: 7
+    subAccId: 1041
+    verseType: "aesthetic_club"
+    reason: "manual_refresh_endpoint"
+    status: "forming"
+    primary: null
+    confidence: 0
+    clarity: 0
+    distinctiveness: 0.5
+    stability: 1
+    evolutionStatus: "forming"
+    interactionCount: 3
+    latelyPrimary: null
+    latelyConfidence: 0
+    latelyStatus: "forming"
+    relationshipState: "forming"
+    widgetPriority: "balanced"
+    widgetEvent: null
+    formingReason: "not_enough_interactions"
+    chatRoutingSource: "fallback"
+    chatRoutingKey: "aesthetic_club-global"
+    timezone: "UTC"
+[03:49:31.659] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171657_c089f215639488"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetic_club"
+    status: "forming"
+    primary: null
+    confidence: 0
+    timezone: "UTC"
+[03:49:31.659] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171657_31ec6f00b6f518"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetic_club"
+    status: "forming"
+    primary: null
+    confidence: 0
+    timezone: "UTC"
+[03:49:31.660] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171660_db6c7254132ff8"
+    event: "compute_started"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+[03:49:31.660] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171660_db6c7254132ff8"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[03:49:31.686] WARN: Tracker snapshot persistence failed; serving the computed snapshot without storing it
+    service: "rora-backend"
+    context: "tracker.persistSnapshot"
+    subAccId: 107
+    verseType: "aesthetics"
+    err: {
+      "type": "Error",
+      "message": "isolated write failure",
+      "frames": [
+        "at Proxy.writeTrackerSnapshot (aestheticWalkthrough.test.mjs:14:113)",
+        "at computeAestheticTrackerSnapshot (verseService.js:3383:40)",
+        "at <anonymous> (verseService.js:3007:14)",
+        "at Module.refreshAestheticTracker (verseService.js:8831:19)",
+        "at call (aestheticWalkthrough.test.mjs:25:3)",
+        "at <anonymous> (aestheticWalkthrough.test.mjs:77:31)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:49:31.686] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171660_db6c7254132ff8"
+    event: "compute_completed"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    status: "forming"
+    primary: null
+    confidence: 0
+    clarity: 0
+    distinctiveness: 0.5
+    stability: 1
+    evolutionStatus: "forming"
+    interactionCount: 3
+    latelyPrimary: null
+    latelyConfidence: 0
+    latelyStatus: "forming"
+    relationshipState: "forming"
+    widgetPriority: "balanced"
+    widgetEvent: null
+    formingReason: "not_enough_interactions"
+    chatRoutingSource: "fallback"
+    chatRoutingKey: "aesthetics-global"
+    timezone: "UTC"
+[03:49:31.686] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171660_db6c7254132ff8"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetics"
+    status: "forming"
+    primary: null
+    confidence: 0
+    timezone: "UTC"
+[03:49:31.687] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764171687_2ee70388ced75"
+    event: "details_fetch"
+    userId: 7
+    verseType: "aesthetics"
+    source: "cached"
+    stale: false
+    detailRequested: false
+    status: "forming"
+    primary: null
+    confidence: null
+    evolutionStatus: null
+    timezone: "UTC"
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/aestheticWalkthrough.test.mjs > W26 generic Aesthetic create refuses after authority and before room/audit writes
+AssertionError: expected 201 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 201
+
+ ❯ tests/aestheticWalkthrough.test.mjs:34:26
+     32| test('W26 generic Aesthetic create refuses after authority and before …
+     33|   const res = await call('createVerseRoomHandler', { body: { name: 'Ne…
+     34|   expect(res.statusCode).toBe(409); expect(res.body.code).toBe('aesthe…
+       |                          ^
+     35|   expect(h.calls).toEqual([]);
+     36| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  tests/aestheticWalkthrough.test.mjs > existing Aesthetic rooms remain readable and creation capability is false
+TypeError: Cannot read properties of undefined (reading 'canCreateRooms')
+ ❯ tests/aestheticWalkthrough.test.mjs:48:81
+     46| test('existing Aesthetic rooms remain readable and creation capability…
+     47|   const res=await call('listVerseRoomsHandler'); expect(res.statusCode…
+     48|   expect(res.body.rooms[0].name).toBe('Existing'); expect(res.body.cap…
+       |                                                                                 ^
+     49|   expect(h.calls).toEqual([]);
+     50| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  tests/aestheticWalkthrough.test.mjs > addAestheticChatroom refuses without changing legacy data
+ FAIL  tests/aestheticWalkthrough.test.mjs > setAestheticChatrooms refuses without changing legacy data
+AssertionError: expected 410 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 410
+
+ ❯ tests/aestheticWalkthrough.test.mjs:52:76
+     50| });
+     51| test.each(['addAestheticChatroom','setAestheticChatrooms'])('%s refuse…
+     52|   const res=await call(name,{body:{rooms:['new']}});expect(res.statusC…
+       |                                                                            ^
+     53| });
+     54| test('tracker GET reads latest persisted table revision, not stale leg…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  tests/aestheticWalkthrough.test.mjs > tracker GET reads latest persisted table revision, not stale legacy settings
+AssertionError: expected 'legacy' to be 'persisted' // Object.is equality
+
+Expected: "persisted"
+Received: "legacy"
+
+ ❯ tests/aestheticWalkthrough.test.mjs:56:121
+     54| test('tracker GET reads latest persisted table revision, not stale leg…
+     55|   h.rows.set(107,{revision:5,payload:snapshot('persisted')});
+     56|   const res=await call('getAestheticTracker');expect(res.statusCode).t…
+       |                                                                                                                         ^
+     57|   expect(res.body.tracker.snapshot.revision).toBe(5);expect(h.calls.fi…
+     58| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  tests/aestheticWalkthrough.test.mjs > manual refresh writes a scoped snapshot and next GET returns it without recomputing
+AssertionError: expected { status: 'forming', …(3) } to deeply equal { Object (version, status, ...) }
+
+- Expected
++ Received
+
+  {
+-   "chatRouting": {
+-     "channelKey": "aesthetics-global",
+-     "clarity": 0,
+-     "confidence": 0,
+-     "interactionCount": 3,
+-     "layer": "fallback",
+-     "primaryAestheticId": null,
+-     "reason": "forming_or_low_confidence",
+-     "source": "fallback",
+-   },
+-   "computedAt": "2026-11-04T03:49:31.647Z",
+-   "engineRevision": "2026-09-02.reconstruction.r1",
+-   "explanation": {
+-     "bullets": [
+-       "Keep interacting with posts across the verse so your long-term identity can settle.",
+-     ],
+-     "formingReason": "not_enough_interactions",
+-     "headline": "Your core aesthetic is still forming.",
+-   },
+-   "histories": {
+-     "core": [
+-       {
+-         "at": "2026-11-04T03:49:31.647Z",
+-         "confidence": 0,
+-         "dayKey": "2026-11-04",
+-         "driftStrength": 1,
+-         "driftTargetId": null,
+-         "driftTargetLabel": null,
+-         "label": null,
+-         "note": "Core is evolving.",
+-         "primaryAestheticId": null,
+-         "stability": 1,
+-         "status": "forming",
+-       },
+-     ],
+-     "lately": [
+-       {
+-         "at": "2026-11-04T03:49:31.647Z",
+-         "confidence": 0,
+-         "dayKey": "2026-11-04",
+-         "interactionCount": 0,
+-         "label": null,
+-         "primaryAestheticId": null,
+-         "status": "forming",
+-       },
+-     ],
+-   },
+-   "history": [
+-     {
+-       "at": "2026-11-04T03:49:31.647Z",
+-       "blend": [],
+-       "confidence": 0,
+-       "primaryAestheticId": null,
+-       "stability": 1,
+-       "status": "forming",
+-     },
+-   ],
+-   "identity": {
+-     "blend": [],
+-     "clarity": 0,
+-     "confidence": 0,
+-     "image": null,
+-     "isBlend": false,
+-     "label": null,
+-     "primaryAestheticId": null,
+-     "subtitle": "",
+-   },
+-   "lastReason": "manual_refresh_endpoint",
+-   "latelyTasteVec": {},
+-   "layers": {
+-     "core": {
+-       "explanation": {
+-         "bullets": [
+-           "Keep interacting with posts across the verse so your long-term identity can settle.",
+-         ],
+-         "formingReason": "not_enough_interactions",
+-         "headline": "Your core aesthetic is still forming.",
+-       },
+-       "identity": {
+-         "blend": [],
+-         "clarity": 0,
+-         "confidence": 0,
+-         "image": null,
+-         "isBlend": false,
+-         "label": null,
+-         "primaryAestheticId": null,
+-         "subtitle": "",
+-       },
+-       "signals": {
+-         "alignmentWithLately": 0,
+-         "delta": 0,
+-         "distinctiveness": 0.5,
+-         "distinctivenessSource": "fallback_no_population",
+-         "driftStrength": 1,
+-         "driftTargetId": null,
+-         "driftTargetLabel": null,
+-         "evolutionStatus": "forming",
+-         "nearestSimilarity": null,
+-         "stability": 1,
+-       },
+-       "stats": {
+-         "interactionCount": 3,
+-         "nonZeroTasteKeys": 0,
+-       },
+-       "status": "forming",
+-       "tasteVec": {},
+-     },
+-     "lately": {
+-       "explanation": {
+-         "bullets": [
+-           "Interact with a few more posts so we can map what you are into lately.",
+-         ],
+-         "formingReason": "not_enough_interactions",
+-         "headline": "Your lately pulse is still forming.",
+-       },
+-       "identity": {
+-         "blend": [],
+-         "clarity": 0,
+-         "confidence": 0,
+-         "image": null,
+-         "isBlend": false,
+-         "label": null,
+-         "primaryAestheticId": null,
+-         "subtitle": "",
+-       },
+-       "signals": {
+-         "alignmentWithCore": 0,
+-         "delta": 0,
+-         "evolutionStatus": "forming",
+-         "stability": 1,
+-       },
+-       "stats": {
+-         "eventStats": {
+-           "eventsConsidered": 0,
+-           "eventsWithFeatureVec": 0,
+-           "eventsWithMetaVec": 0,
+-           "negativeEventCount": 0,
+-           "timezone": "UTC",
+-           "windowDays": 10,
+-         },
+-         "interactionCount": 0,
+-         "nonZeroTasteKeys": 0,
+-         "windowDays": 10,
+-       },
+-       "status": "forming",
+-       "tasteVec": {},
+-     },
+-     "relationship": {
+-       "alignment": 0,
+-       "driftStrength": 1,
+-       "driftTargetId": null,
+-       "driftTargetLabel": null,
+-       "state": "forming",
+-     },
+-   },
+-   "metrics": {
+-     "confidence": 0,
+-     "core": {
+-       "confidence": 0,
+-       "displayed": 33,
+-       "support": 0.3733,
+-     },
+-     "displayed": 33,
+-     "lately": {
+-       "confidence": 0,
+-       "displayed": 34,
+-       "support": 0,
+-     },
+-     "support": 0.3733,
+-   },
+-   "priority": "balanced",
+-   "revision": 6,
+-   "schemaVersion": 3,
+-   "signals": {
+-     "alignmentWithLately": 0,
+-     "delta": 0,
+-     "distinctiveness": 0.5,
+-     "distinctivenessSource": "fallback_no_population",
+-     "driftStrength": 1,
+-     "driftTargetId": null,
+-     "driftTargetLabel": null,
+-     "evolutionStatus": "forming",
+-     "nearestSimilarity": null,
+-     "stability": 1,
+-   },
+-   "sourceEventWatermark": null,
+-   "staleAfter": "2026-11-04T04:34:31.647Z",
+-   "stats": {
+-     "interactionCount": 3,
+-     "latelyInteractionCount": 0,
+-     "nonZeroTasteKeys": 0,
+-   },
++   "computedAt": "2026-11-04T03:49:31.651Z",
++   "marker": "legacy",
+    "status": "forming",
+-   "tasteVec": {},
+-   "theme": {
+-     "accent": "#9cb5d8",
+-     "bg": "#12151a",
+-     "border": "#3d4757",
+-   },
+    "timelines": {
+-     "core": [
+-       {
+-         "at": "2026-11-04T03:49:31.647Z",
+-         "confidence": 0,
+-         "dayKey": "2026-11-04",
+-         "driftStrength": 1,
+-         "driftTargetId": null,
+-         "driftTargetLabel": null,
+-         "label": null,
+-         "note": "Core is evolving.",
+-         "primaryAestheticId": null,
+-         "stability": 1,
+-         "status": "forming",
+-       },
+-     ],
+-     "generatedAt": "2026-11-04T03:49:31.647Z",
+-     "lately": [
+-       {
+-         "at": "2026-11-04T03:49:31.647Z",
+-         "confidence": 0,
+-         "dayKey": "2026-11-04",
+-         "interactionCount": 0,
+-         "label": null,
+-         "primaryAestheticId": null,
+-         "status": "forming",
+-       },
+-     ],
+      "timezone": "UTC",
+-   },
+-   "version": 2,
+-   "widget": {
+-     "headline": "Still forming",
+-     "mayDisplayIdentity": false,
+-     "metricLabel": "confidence",
+-     "priority": "balanced",
+    },
+  }
+
+ ❯ tests/aestheticWalkthrough.test.mjs:62:114
+     60|   const fresh=await call('refreshAestheticTracker');expect(fresh.statu…
+     61|   expect(fresh.body.tracker.snapshot.revision).toBe(6);
+     62|   const got=await call('getAestheticTracker');expect(got.statusCode).t…
+       |                                                                                                                  ^
+     63|   expect(h.calls.filter(([k])=>k==='write')).toHaveLength(1);
+     64| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  tests/aestheticWalkthrough.test.mjs > tracker refresh cannot claim success without a subaccount
+AssertionError: expected 200 to be 404 // Object.is equality
+
+- Expected
++ Received
+
+- 404
++ 200
+
+ ❯ tests/aestheticWalkthrough.test.mjs:66:86
+     64| });
+     65| test('tracker refresh cannot claim success without a subaccount',async…
+     66|   h.miss=true;const res=await call('refreshAestheticTracker');expect(r…
+       |                                                                                      ^
+     67| });
+     68| test('overlapping refreshes for distinct Verse instances cannot join b…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  tests/aestheticWalkthrough.test.mjs > overlapping refreshes for distinct Verse instances cannot join by the same Main user ID
+AssertionError: expected 1041 to be 1042 // Object.is equality
+
+- Expected
++ Received
+
+- 1042
++ 1041
+
+ ❯ tests/aestheticWalkthrough.test.mjs:73:105
+     71|   const b=call('refreshAestheticTracker',{body:{verseType:'aesthetic_c…
+     72|   await new Promise(r=>setImmediate(r)); release();h.pause=null;
+     73|   const [ra,rb]=await Promise.all([a,b]);expect(ra.body.subAcc.id).toB…
+       |                                                                                                         ^
+     74|   expect(h.rows.has(1041)).toBe(true);expect(h.rows.has(1042)).toBe(tr…
+     75| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  tests/aestheticWalkthrough.test.mjs > failed tracker persistence does not report a fresh successful refresh
+AssertionError: expected 200 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 200
+
+ ❯ tests/aestheticWalkthrough.test.mjs:77:92
+     75| });
+     76| test('failed tracker persistence does not report a fresh successful re…
+     77|   h.writeError=true;const res=await call('refreshAestheticTracker');ex…
+       |                                                                                            ^
+     78| });
+     79| test('failed table read does not bootstrap/write over unknown persiste…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  tests/aestheticWalkthrough.test.mjs > failed table read does not bootstrap/write over unknown persisted state
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/aestheticWalkthrough.test.mjs:80:120
+     78| });
+     79| test('failed table read does not bootstrap/write over unknown persiste…
+     80|   h.readError=true;const res=await call('getAestheticTracker');expect(…
+       |                                                                                                                        ^
+     81| });
+     82|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 2 passed (12)
+   Start at  03:49:27
+   Duration  4.21s (transform 2.99s, setup 46ms, import 3.94s, tests 66ms, environment 0ms)

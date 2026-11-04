@@ -781,3 +781,16 @@ while Share was offered. Android consumes walkthrough.10; no visibility promotio
 No new migration, production read/write or installed proof. NextW26, then C-PRIV/P3
 and calls/E2EE OFF. Full report release-2-2-5-share-capability.md and same-name
 evidence folder. MAIN UI TOUCHED:none; socialdelta0; skills:none.
+
+## Release 2.2.5 W26 and corrected W09 scope — 4 November 2026
+
+PS-FUNC-API-084/085 fixed-unverified: Aesthetic new-room refusal/capability and
+table-backed tracker readback, scoped refresh coalescing and truthful persistence
+outcomes. Existing rooms and tracker algorithm retained; no migration. Coordinator
+correction restores existing listed Hub counts to W09 rows/aggregate; Reader/
+Showcase placeholders excluded.080 fixed-unverified;081/080b deferredP3.
+123/123 Vitest in5files (28new),57 tracker contract checks,12/12 package probes
+with62 desired examples. IsolatedIO/source only, no SQL/live/installed claim.
+Next C-PRIV/P3, calls/E2EE OFF last. Full report release-2-2-5-aesthetic.md,
+evidence/release-2-2-5-aesthetic/, contracts/walkthrough-225-contract.json and
+context.md. MAIN UI TOUCHED:none; socialdelta0; skillsnone.

@@ -95,13 +95,13 @@ check('unread totals and row sums agree; unavailable rail is not a fresh zero', 
   for (const row of f.rows) assert.equal(row.unreadCount, row.targets.reduce((sum, t) => sum + t.unreadCount, 0));
   assert.equal(byId('unread-rail-unavailable').expected.replaceLookIntoWithZero, false);
   const known = byId('unread-known-dm-and-channels');
-  assert.equal(known.response.lookInto, known.input.lookIntoDm);
+  assert.equal(known.response.lookInto, known.input.lookIntoDm + known.input.listedHubChannelCounts.reduce((a, b) => a + b, 0));
   assert.equal(known.response.total, known.response.direct + known.response.lookInto);
-  assert.equal(known.response.lookIntoScope, 'direct_messages');
-  assert.equal(known.expected.nativeCountsIncluded, false);
-  assert.equal(known.expected.nativeUnreadAvailable, false);
+  assert.equal(known.response.lookIntoScope, 'direct_messages_and_listed_channels');
+  assert.equal(known.expected.nativeCountsIncluded, true);
+  assert.equal(known.expected.nativeUnreadAvailable, true);
   assert.equal(byId('unread-work-discussion-not-measured').expected.provesRead, false);
-  assert.equal(contract.unread.implementationCheckpoint.status, 'DM_ONLY_SERVER_SCOPE_IMPLEMENTED_REVIEW_RELEASE_PENDING');
+  assert.equal(contract.unread.implementationCheckpoint.status, 'BOUNDED_KNOWN_SCOPE_IMPLEMENTED_REVIEW_RELEASE_PENDING');
 });
 check('save policy fixtures keep owner-only writes and stale revision refusal', () => {
   assert.equal(byId('save-nonowner').expected.status, 403);
@@ -121,6 +121,9 @@ check('private/held work fixtures cannot share; canonical post ID retained', () 
 check('Aesthetic refusal preserves existing rooms; calls remain transport-only', () => {
   assert.equal(byId('aesthetic-new-room').expected.writes, 0);
   assert.equal(byId('aesthetic-new-room').expected.existingRoomsPreserved, true);
+  assert.equal(byId('aesthetic-tracker-write-failed').expected.freshSuccess, false);
+  assert.equal(byId('aesthetic-tracker-read-failed').response.stale, true);
+  assert.equal(byId('aesthetic-tracker-cas-lost').expected.writeAttempts, 1);
   assert.equal(contract.calls.mediaAccess, false);
   assert.equal(contract.calls.e2eeEnabled, false);
 });

@@ -199,3 +199,10 @@ test("W24 recipe-state shares only a public active Verse, for owner and reader",
   const failed = await recipeState(21);
   expect(failed.statusCode).toBe(200); expect(failed.body.capabilities.canShare).toBe(false);
 });
+
+test('W26 recipe-state room capability follows owner and predefined Aesthetic identity', async () => {
+  expect((await recipeState(OWNER)).body.capabilities.canCreateRooms).toBe(true);
+  expect((await recipeState(21)).body.capabilities.canCreateRooms).toBe(false);
+  mocks.policy = { is_predefined: true, template_key: 'aesthetics' };
+  expect((await recipeState(OWNER)).body.capabilities.canCreateRooms).toBe(false);
+});

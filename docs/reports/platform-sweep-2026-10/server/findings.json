@@ -1522,7 +1522,7 @@
     "workstream": "B",
     "surface": "api",
     "title": "W-09 unread reads conceal failures and Look Into totals diverge from authorized targets",
-    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-09 directive306, pinned3November2026; coordinator review63daa339 stop/scope, pinned4November2026; walkthrough-2026-11-04.9",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-09 directive306, pinned3November2026; coordinator correction after44c3c573, pinned4November2026; walkthrough-2026-11-04.11",
     "severity": "P2",
     "evidence": [
       "Source at818c7200: Look Into read failure becomes zero without availability; Main null scalar coerces to zero; latest-own DM reply suppresses older unread; missing counter falls back to capped/approximate content scans.",
@@ -1531,13 +1531,14 @@
       "Remaining source gaps: DM-only aggregate differs from row authority; discovery ceilings and ten-target display cap; native Hub bounded content counts, Reader/Showcase zero/read-marker gap and internal per-target failures. Counter batching test does not prove complete discovery.",
       "release-2-2-5-unread-targets.md: shared owned-seat/Verse/medium/thread-type DM candidate model; exact-count paging500/ID batches100 with10000-row collection budget; complete DM targets[]/threads[].57/57 isolated Vitest (16 new),12/12 desired probes/49 examples;1001-seat/thread and cross-batch budget controls. No live/SQL proof.",
       "release-2-2-5-unread-finish.md: source implements bounded W09 scope. Existing Hub target counts/read markers now included in aggregate with shared strict row summation and pool6; no new markers/discovery/SQL. 76/76 isolated tests in3files,13 new; mixed rows14 vs old aggregate6 now14, read-marker/own-latest/moderation-projection and failure controls. 12/12 probes,51 desired examples. No live or installed proof. Broader coverage carried under081 by coordinator scope decision.",
-      "release-2-2-5-image-save.md: latest coordinator stop supersedes .8 native aggregate. DM-only aggregate with lookIntoScope; native rows/targets explicitly unavailable and excluded. Mixed DM6+Hub8 yields Look Into6, Main2 total8. Actual summary/row regression fixtures pass; no new native count/marker work."
+      "release-2-2-5-image-save.md: latest coordinator stop supersedes .8 native aggregate. DM-only aggregate with lookIntoScope; native rows/targets explicitly unavailable and excluded. Mixed DM6+Hub8 yields Look Into6, Main2 total8. Actual summary/row regression fixtures pass; no new native count/marker work.",
+      "release-2-2-5-aesthetic.md: coordinator correction restores e2bd8fa6 existing LISTED Hub counts to rows/aggregate. DM6+Hub8=LookInto14; Main2 gives16. Strict summation/failure unavailable; Reader/Showcase placeholders excluded.65/65 affected unread regression cases within123/123 focused Vitest; no new discovery/marker/SQL."
     ],
     "status": "fixed-unverified",
     "supersedes": [
       "W-09"
     ],
-    "proposed_fix": "DM-only server scope fixed-unverified. Android honors scope/unavailable flags, no measured native badges or native total contributions. Independent review, combined release and installed checks remain. 081 carries coordinator alias080b for all native/discussion count work; continue W24 after W22.",
+    "proposed_fix": "Bounded existing DM+listed Hub server scope fixed-unverified. Android uses per-row/target availability and restores listed Hub badges; work discussions excluded. Independent review, combined release and installed checks remain.081 carries expansion P3.",
     "owner_decision_needed": false
   },
   {
@@ -1545,20 +1546,21 @@
     "workstream": "B",
     "surface": "api",
     "title": "Unread coverage beyond existing listed Look Into message surfaces remains bounded or unsupported",
-    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-09 directive306, pinned3November2026; coordinator review63daa339 stop/scope, pinned4November2026; walkthrough-2026-11-04.9",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-09 directive306, pinned3November2026; coordinator correction after44c3c573, pinned4November2026; walkthrough-2026-11-04.11",
     "severity": "P3",
     "evidence": [
       "Source lookIntoCommunicationService.js: Hub own-history scan1000, target cap24, wall message range0..1000; created_at compared with existing channel last_read_at, not a complete delivery-order aggregate. Counts cover known listed projections, not all history or every target.",
       "Source listWorkDiscussionTargets: Reader/Showcase keep unreadCount0/canMarkReadfalse; no persisted unread marker. Per-work read errors are omitted in the existing target projection; zero is not proof of read state.",
       "Coordinator W09 scope bound, pinned4November2026: no new Reader/Showcase markers or all-thread discovery; total=sum known existing DM/channel/room surfaces, broader work carried P3. release-2-2-5-unread-finish.md and walkthrough.8 document this; no SQL/live/installed coverage claim.",
-      "Latest coordinator review63daa339 explicitly stops W09: no native discovery/delivery-aware counts/discussion markers in2.2.5. release-2-2-5-image-save.md supersedes prior .8 scope: native row numbers retained only for compatibility with unreadAvailable:false/unreadIncludedInTotal:false, excluded from aggregate; coordinator080b maps to this existing single finding."
+      "Latest coordinator review63daa339 explicitly stops W09: no native discovery/delivery-aware counts/discussion markers in2.2.5. release-2-2-5-image-save.md supersedes prior .8 scope: native row numbers retained only for compatibility with unreadAvailable:false/unreadIncludedInTotal:false, excluded from aggregate; coordinator080b maps to this existing single finding.",
+      "Coordinator corrected prior stop interpretation: no NEW discovery/markers/SQL, not removal of existing e2bd8fa6 counts. Listed Hub counts restored with explicit availability. Reader/Showcase excluded; original Hub bounds/created_at limitations remain. release-2-2-5-aesthetic.md."
     ],
     "status": "deferred",
     "supersedes": [
       "W-09 expanded native discovery/read-marker scope",
       "PS-FUNC-API-080b"
     ],
-    "proposed_fix": "Deferred P3 outside2.2.5 by coordinator. No further native/discussion count or marker work in this package. Android excludes native contributions and honors explicit unavailable flags. Later expansion needs separate authorization and authority/delivery/SQL proofs; no live-load or installed claim.",
+    "proposed_fix": "Deferred P3 outside2.2.5: expanded native discovery, delivery-aware counts and Reader/Showcase markers. Existing listed Hub counts remain in bounded totals; Android must exclude only unsupported contributions. Later expansion needs separate authority/delivery/SQL proofs.",
     "owner_decision_needed": false
   },
   {
@@ -1599,6 +1601,46 @@
       "W-24"
     ],
     "proposed_fix": "Server capability gap implemented. Android preserves fields, gates Share on exacttrue and refreshes work reads after mutation; independent review, combined release and installed check remain. Exact owner incident must not be marked live-resolved from this fixture. No migration or new variable.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-084",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-26 Aesthetic room creation lacks an explicit generic-route refusal and capability",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-26 directive307, pinned3November2026; walkthrough-2026-11-04.11 aesthetic",
+    "severity": "P2",
+    "evidence": [
+      "Baseb802561f generic create accepts synthetic actual-owner predefined Aesthetic and inserts a room. Legacy add/set already refuse410; missing canCreateRooms prevents truthful client controls. This is a policy gap, not a proven production authorization bypass: real predefined ownership is not assumed.",
+      "release-2-2-5-aesthetic.md: predefined identity gate after unchanged actual-owner check;409 aesthetic_room_creation_disabled before mutation. Entry/rooms/recipe_state capability; legacy add/set409, remove410 unchanged. Existing room reads/data preserved; aesthetic_club self-Verse recipes unaffected.",
+      "28 new handler/engine regression cases within123/123 passing Vitest across5files;57 historical tracker contract checks. Actual service/serializer with isolated model IO. No live/installed/DB proof."
+    ],
+    "proof": "source + isolated fixture",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-26 rooms"
+    ],
+    "proposed_fix": "Server fixed-unverified. Android consumes exacttrue canCreateRooms on authorized entry/rooms/recipe_state; preserve existing rooms. Independent review, combined release and phone check remain; no migration.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-085",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-26 tracker reads obsolete snapshots, joins refreshes by the wrong identity and reports unpersisted updates as fresh",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-26 directive307, pinned3November2026; walkthrough-2026-11-04.11 aesthetic",
+    "severity": "P2",
+    "evidence": [
+      "Baseb802561f isolated reproduction: GET returns legacy settings after refresh persisted a new table snapshot; same Main user across two self-Verse instances joins one refresh and receives the first persona; failed write still200fresh; missing account200null.10/12 initial boundary cases failed (including room policy checks),2 controls passed.",
+      "release-2-2-5-aesthetic.md: table-backed GET/revision, response-only entry/refresh projection, resolved persona single-flight, no CAS bootstrap on failed read, persisted winner on CAS loss/no retry, failedwrite500, missingaccount404, GETfallbackstale. Existing predefined chat routing consults authoritative snapshot; tracker algorithm unchanged.",
+      "27 new Aesthetic handler/engine cases plus1 recipe_state case;123/123 Vitest in5files,57 existing tracker contracts. Sequential input change and readback, coalescing/isolation, CAS winner and failure controls. Model IO/CAS isolated; no claim of live event recording, SQL runtime authority, provider or installed observation."
+    ],
+    "proof": "source + isolated fixture",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-26 tracker"
+    ],
+    "proposed_fix": "Server fixed-unverified. Preserve revision/source/stale; refresh failures keep last-known view. Existing tracker table/RPC reused without SQL. Independent review, combined release and live/installed proof remain.",
     "owner_decision_needed": false
   }
 ]

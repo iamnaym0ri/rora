@@ -610,7 +610,7 @@ export async function getUnreadSummary(req, res) {
       lookInto,
       total: unreadCount(direct + lookInto),
       available,
-      lookIntoScope: 'direct_messages',
+      lookIntoScope: 'direct_messages_and_listed_channels',
       measuredAt: new Date().toISOString(),
     });
   } catch (error) {

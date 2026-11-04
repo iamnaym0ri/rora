@@ -1,0 +1,21 @@
+Base b802561febbe49b9026e025fbfd468c6e1ec7850; server-mw1kr1ye-lt1xy
+PASS exact source fetch, clean start and SSH push dry-run
+PASS12/12 supplied input hashes; Androidd115f4b3 context fetched/no client merge
+PASS node --check 9 changed/new JS/MJS files
+PASS123/123 Vitest5files,28new W26 tests; sanitized runner blocks envfile reads
+Executed suites: aestheticWalkthrough.test.mjs, verseB6ChannelAccessMembers.test.mjs,
+channelHubAuthorityHandlers.test.mjs, lookIntoSummaryConcurrency.test.mjs,
+unreadSummaryAvailability.test.mjs (backend-logic/tests/)
+Runner: node docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-media/run-tests.mjs <suites>
+PASS57/57: node backend-logic/tests/pipelineReconstructionPhase5.contract.mjs
+PASS12/12 probes62desired examples: node docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-contracts/check.mjs
+BASELINE expected10fail2pass initialW26 boundary fixtures on exactbase; baseline.txt
+PASS only080/081updated,084/085added; allother findings unchanged
+PASS onlycontractversion/unread/aesthetic changed; priornon-unread examples unchanged;6added
+PASS3own bindings refreshed/357valid; nonbinding legal fields unchanged; activationfalse
+PASS3Vercel guardsfalse
+CARRIED legal readiness exit1 with exactsame4issues; no source mismatch
+No migration/SQL/productionread/write/build/install/deploy/env/email/phone/social action
+PASS working diff whitespace
+PASS scoped secret scan 24 files,0 findings
+PASS final exact-base working/staged whitespace checks; 25 files

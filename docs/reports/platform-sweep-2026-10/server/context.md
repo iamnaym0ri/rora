@@ -3,67 +3,63 @@
 Read this first after a fresh session/retry. If work is complete, check handoff
 delivery and publish only the owed handoff; do not redo it.
 
-## 1. RESUME HERE — 2.2.5 W24 server capabilities implemented
+## 1. RESUME HERE — 2.2.5 W26 server implementation complete
 
-Task server-fix-continue, execution server-mw1k6iiv-b2frl, attempt1.
-Base/input and last delivered server-work #1930 (3a7153c1-f16e-43d1-a6eb-04235accb1cd)
-=44c3c573ec936a3f4ef67ac913d2cd64fe3f5c02. Clean start, exact source fetched,
-push dry-run passed,14/14 validated artifact hashes match. No group updates.
+Task server-fix-continue, execution server-mw1kr1ye-lt1xy, attempt1.
+Base/input and last delivered server-work #1934 (0a01a4ab-091c-4bcc-a15c-56d5858bd7c0)
+=b802561febbe49b9026e025fbfd468c6e1ec7850. Clean start, exact source fetched,
+push dry-run passed,12/12 supplied artifact hashes match. Group1932/1933 read once;
+Android d115f4b3 fetched, no client merge or intermediate bindings.
 Current source is the commit containing this context. One handoff owed with
-dedup server-225-share-capability-mw1k6iiv; retry checks delivery before repeating.
+dedup server-225-aesthetic-mw1kr1ye; retry checks delivery before repeating.
 
-PS-FUNC-API-083/W24 fixed-unverified for the SERVER capability gap: strict existing
-crawler Verse check + batched anonymous work read; Reader/Showcase/recipe_state
-Verse capability, work list/detail/saved capability and canonical target. Unknown,
-private, held or archived cannot share; authorized own-held rendering unchanged.
-Showcase share action now403 before setup write for unavailable targets. Pure
-mutation echoes false/null until fresh work GET. No new endpoint or migration.
-Actual baseline Reader normalizer/callback: public work succeeds; members/private
-work reproduces exact refusal while roots offered Share. Exact owner's work
-visibility UNKNOWN; do not claim reproduced public-work bug/live incident closure.
+084W26 rooms fixed-unverified: explicit predefined Aesthetic create409 after
+existing owner authority, additive canCreateRooms in entry/rooms/recipe_state.
+Legacy add/set409, remove410 retained. Existing room data untouched. Shared
+self-Verse aesthetic_club template is not Aesthetic identity; other recipes carry.
+085W26 tracker fixed-unverified: dedicated-table GET/revision, scoped persona
+single-flight, truthful failedwrite500/missing404/stalefallback, CASwinner/no retry;
+response-only entry/refresh current tracker; predefined chat routing reads same
+snapshot. Engine, table and RPC unchanged. No new migration.
 
-178 distinct passing Vitest cases across7files,41new:176/176 followed by40/40 final
-Showcase/recipe-state extension.12/12 contract probes56desired examples. Actual
-runtime/list/detail/saved/action with isolatedIO; underlying existing crawler and
-publication suites pass. No live/SQL/installed proof. walkthrough-2026-11-04.10
-changes version/shareCapability only;53prior examples and other sections unchanged.
-Two own existing bindings refreshed/357valid; activationfalse,3guardsfalse; same
-four legal NOT READY issues, no binding mismatch. Report release-2-2-5-share-capability.md;
-evidence same-name folder. No client changes or intermediate Android binding fold.
+123/123 Vitest5files,28new;57 tracker contract checks;12/12 package probes62desired
+examples. Initial base12tests:10fail2pass (room/tracker negative-control proof).
+IsolatedIO/engine/source only, not live/SQL/installed observation. Contract .11
+changes unread/aesthetic/version only.3own bindings refreshed/357valid,
+activationfalse,3guardsfalse; unchanged4legal readiness issues. Report
+release-2-2-5-aesthetic.md and evidence same-name folder.
 
 ## 2. NEXT STEP
 
-W26 Aesthetic new-room refusal and tracker verification now; then C-PRIV and P3s;
-call UI server needs and E2EE groundwork OFF last. Continue server-work per
-coherent chunk; full server-source only when server package is complete.
+C-PRIV signed-in/moderation proofs071/737/734/735/736; fix only reproduced bugs.
+Then P3s069 portal labels/projections/rebuild (check_go; refused build goes into
+grant),067 create-gate detail, board/Verse counts,061 route-less logs. Calls'
+server needs and next E2EE groundwork OFF last. Continue server-work per coherent
+chunk; full server-source only when package complete. No production action now.
 
-Android consumes .10: preserve capabilities/share through Reader/Showcase work
-adapters; Share only on exacttrue, missingfalse, use canonical post ID target;
-fresh work GET after mutation. Never promote visibility or expose held scanstate.
-Final cumulative Android legal request is folded at its candidate only.
+W09 LATEST correction supersedes .9/.10 DM-only narrowing: existing e2bd8fa6 LISTED
+Hub target counts are restored to rows/aggregate with strict sum/failureunavailable.
+lookIntoScope:direct_messages_and_listed_channels. Hub rows/targets availabletrue;
+Reader/Showcase work discussions unavailable/excluded. No NEW discovery, markers,
+SQL or delivery-aware engine. Existing bounds and081/080bP3 remain.
 
-W09 STOP remains: aggregate DM-only with lookIntoScope:direct_messages. Native
-rows/targets unreadAvailable=false, unreadIncludedInTotal=false; no measured native
-badges. Existing IDs and legacy values remain for compatibility only. No native
-count/discovery/delivery or Reader/Showcase markers in2.2.5.081 carries080b P3.
-
-W22 source from44c3c573: persisted allowImageSave/revision, actual-owner CAS and
-reader projections. Migration37 applied ONLY disposablePG,9/9 proofs inclruntime
-SELECT/EXECUTE and concurrency/rollback. Live audit metadata before edit showed
-columns/function absent. No application in relay. Migration37 joins31–36 in the
-combined grant before API; verify live catalog/runtime read then. Carry W06 www
-owner hosting correction and one final phone parity. No production action now.
+Android consumes .11: restore listed Hub badges, retain last-known unavailable
+rails; canCreateRooms onlyexacttrue; tracker revision/source/stale preserved and
+refresh failure never shownasupdated. Final cumulative legal request only at
+candidate; no intermediate folds. W24 .10 capabilities/share contract carries.
 
 ## 3. OPEN ITEMS / REGISTER
 
-083W24 server fixed-unverified; client integration, independent review, release,
-installed behavior and exact-owner-incident correlation remain.082W22 source/
-disposable fixed-unverified; migration37/grant/live/installed Save remain.
-080W09 fixed-unverified DMscope;081/080b deferredP3 native/discussion counts.
-078W06 website/www finalgrant/parity remains; Play signing key UNKNOWN.079W07 source
-fixed-unverified.073W10 sourcecomplete;075mixedHub deferredP3/commentswithdrawn.
-076W04 and077W05 sourcecomplete/reviewreleasepending.31–37 onlydisposable-applied;
-production stillR2.2.4. PS-3.11 remainsin_progress. Other pinboard items carry.
+084/085W26 sourcefixed-unverified; independent review/release/installed remains.
+083W24 sourcefixed-unverified; exact owner's work visibility UNKNOWN (do not claim
+public-work incident reproduced).082W22 fixed-unverified; migration37 onlyapplied
+to disposablePG,9/9proof inclruntimeSELECT/EXECUTE and concurrency/rollback. Live
+metadata precheck absent columns/function; productionapply onlycombinedgrant.
+080boundedW09 fixed-unverified;081/080b deferredP3 expansion.078W06 www ownerhosting
+correction/grant/parity, Play signing keyUNKNOWN.079W07 sourcefixed-unverified.
+073W10 sourcecomplete;075mixedHubP3/commentswithdrawn.076W04/077W05 sourcecomplete.
+31–37 disposableonly; production remainsR2.2.4. PS-3.11 in_progress; otherpinscarry.
+One final phone parity after final client candidate; combined ownergrant remains.
 
 ## 4. PHONE / PRESERVATION STATE
 
@@ -71,15 +67,16 @@ No phone/install/account/social/email. SWEEP-SOCIAL delta0; no reversal.
 Photo312/event1917, Video323/event1928 and closed recovery evidence unchanged.
 MAIN UI TOUCHED:none. Skills:none applicable. No production read/write, build,
 install, deploy, variable or check_go-dependent action this turn. No backend.env,
-credentials or secret values read. All testing synthetic/isolated.
+credentials or secret values read. Testing synthetic/isolated.
 
 ## 5. WHAT NOT TO REDO
 
-Do not rerun accepted historical proofs, apply productionmigrations, activatelegal,
-scan existingmedia, create store records, sendemail, expand W09, buildcommentGIF
+Do not redo W24 or prior accepted chunks, expand W09, apply productionmigrations,
+activatelegal, scan existingmedia, create store records, sendemail, buildcommentGIF
 routes or mixedHub isolation. No client/native edits, earlyphoneparity, main/prodpin
 push, forbiddenreplay/deploy, parkingfiles or daemonchanges. Keepguardsfalse and
-activationfalse. Managed-22-r only. Historicalcontextbelow hasno owedhandoff.
+activationfalse. Managed-22-r only. Historicalcontextbelow hasno owedhandoff;
+latest sections above govern W09 and current scope.
 
 ### Carried #1914 — W-05 public crawler cards source checkpoint
 

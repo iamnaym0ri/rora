@@ -1,3 +1,4 @@
+import { isAestheticVerse, roomCreationCapabilities, AESTHETIC_ROOM_REFUSAL } from './recipes/aestheticRoomPolicy.js';
 import { contentPolicyCapabilities } from './contentPolicy/contentPolicyProjection.js';
 import { canShareRecipeVerse } from './recipes/recipeShareCapabilities.js';
 import { withPostMutationCounts } from "../roraArch/services/postMutationCounts.js";
@@ -2470,6 +2471,18 @@ function getTrackerFromAccSettings(accSettings = {}) {
   return acc.aesthetic_tracker || acc.aestheticTracker || null;
 }
 
+function trackerSnapshotFromRow(row) {
+  return row?.payload && typeof row.payload === "object" && !Array.isArray(row.payload)
+    ? { ...row.payload, revision: row.revision }
+    : null;
+}
+
+function subaccountWithTracker(subAcc, snapshot) {
+  if (!subAcc || !snapshot) return subAcc;
+  // Response projection only; never write the legacy settings document.
+  return { ...subAcc, acc_settings: { ...(subAcc.acc_settings || {}), aesthetic_tracker: snapshot } };
+}
+
 function getTrackerHistoryFromAccSettings(accSettings = {}) {
   const acc = accSettings || {};
   const fromSnake = Array.isArray(acc.aesthetic_tracker_history) ? acc.aesthetic_tracker_history : null;
@@ -2980,8 +2993,17 @@ function trackerRefreshKey(subAccId, verseType) {
 }
 
 async function refreshAestheticTrackerSnapshot(args) {
-  const subAccId = args?.subAcc?.id ?? args?.subAccId ?? args?.userId;
-  const key = trackerRefreshKey(subAccId, args?.verseType || AESTHETIC_VERSE_TYPE);
+  // Resolve authority and the concrete persona BEFORE coalescing. Main user
+  // IDs and subaccount IDs are different namespaces; a user can hold several
+  // personas under the same self-Verse template.
+  const verseType = args?.verseType || AESTHETIC_VERSE_TYPE;
+  const subAcc = args?.subAcc || await verseModel.fetchSubAccountUser(
+    args?.userId, verseType, normalizeRuntimeVerseId(args?.verseId),
+  );
+  if (!subAcc) return { subAcc: null, snapshot: null, source: "missing_subaccount" };
+  const subAccId = subAcc.id;
+  args = { ...args, subAcc, verseType };
+  const key = trackerRefreshKey(subAccId, verseType);
 
   const inFlight = _trackerRefreshPromises.get(key);
   if (inFlight) {
@@ -3004,9 +3026,10 @@ async function refreshAestheticTrackerSnapshot(args) {
 
   const promise = (async () => {
     try {
-      return await computeAestheticTrackerSnapshot(args);
-    } finally {
+      const result = await computeAestheticTrackerSnapshot(args);
       _trackerLastComputeAt.set(key, Date.now());
+      return result;
+    } finally {
       _trackerRefreshPromises.delete(key);
     }
   })();
@@ -3049,18 +3072,12 @@ async function computeAestheticTrackerSnapshot({
     // bootstrap fallback for subaccounts not yet migrated. Reading the stored
     // revision here is what makes the compare-and-swap write below meaningful —
     // without it every writer would think it was the first.
-    let storedSnapshotRow = null;
-    try {
-      storedSnapshotRow = await verseModel.readTrackerSnapshot({
-        subaccountId: resolvedSubAcc.id,
-        verseType,
-      });
-    } catch (readErr) {
-      logger.warn(
-        { err: readErr, context: "tracker.readSnapshot", subAccId: resolvedSubAcc.id, verseType },
-        "Tracker snapshot read failed; falling back to the legacy acc_settings copy",
-      );
-    }
+    // An unavailable read is not proof of an absent row. Never bootstrap a
+    // compare-and-swap write from an unknown revision.
+    const storedSnapshotRow = await verseModel.readTrackerSnapshot({
+      subaccountId: resolvedSubAcc.id,
+      verseType,
+    });
     const existingSnapshotRevision = storedSnapshotRow?.revision ?? null;
     const existingSnapshot = storedSnapshotRow?.payload || getTrackerFromAccSettings(acc);
     const existingHistory = getTrackerHistoryFromAccSettings(acc);
@@ -3077,7 +3094,7 @@ async function computeAestheticTrackerSnapshot({
     if (!force && existingSnapshot && !isTrackerSnapshotStale(existingSnapshot)) {
       return {
         subAcc: resolvedSubAcc,
-        snapshot: existingSnapshot,
+        snapshot: trackerSnapshotFromRow(storedSnapshotRow) || existingSnapshot,
         source: "cached_fresh",
       };
     }
@@ -3378,38 +3395,29 @@ async function computeAestheticTrackerSnapshot({
     // A refused write is a normal outcome under coalescing, not an error:
     // another refresh got there first, and its result is at least as fresh as
     // this one. Retrying would just race again.
-    let persistedRevision = null;
-    try {
-      const written = await verseModel.writeTrackerSnapshot({
-        subaccountId: resolvedSubAcc.id,
-        verseType,
-        schemaVersion: TRACKER_SCHEMA_VERSION,
-        engineRevision: TRACKER_ENGINE_REVISION,
-        status: snapshot.status || TRACKER_STATUS.FORMING,
-        payload: snapshot,
-        sourceEventWatermark: snapshot.sourceEventWatermark,
-        expectedRevision: existingSnapshotRevision,
+    const written = await verseModel.writeTrackerSnapshot({
+      subaccountId: resolvedSubAcc.id,
+      verseType,
+      schemaVersion: TRACKER_SCHEMA_VERSION,
+      engineRevision: TRACKER_ENGINE_REVISION,
+      status: snapshot.status || TRACKER_STATUS.FORMING,
+      payload: snapshot,
+      sourceEventWatermark: snapshot.sourceEventWatermark,
+      expectedRevision: existingSnapshotRevision,
+    });
+    if (!written) {
+      trackerLog(traceId, "snapshot_write_superseded", {
+        userId, subAccId: resolvedSubAcc.id, verseType, expectedRevision: existingSnapshotRevision,
       });
-      persistedRevision = written?.out_revision ?? null;
-      if (!written) {
-        trackerLog(traceId, "snapshot_write_superseded", {
-          userId,
-          subAccId: resolvedSubAcc.id,
-          verseType,
-          expectedRevision: existingSnapshotRevision,
-        });
-      }
-    } catch (persistErr) {
-      logger.warn(
-        { err: persistErr, context: "tracker.persistSnapshot", subAccId: resolvedSubAcc.id, verseType },
-        "Tracker snapshot persistence failed; serving the computed snapshot without storing it",
-      );
+      const winner = trackerSnapshotFromRow(await verseModel.readTrackerSnapshot({
+        subaccountId: resolvedSubAcc.id, verseType,
+      }));
+      if (!winner) throw new Error("Tracker snapshot superseded but unavailable");
+      return { subAcc: resolvedSubAcc, snapshot: winner, source: "superseded" };
     }
-    // The row's `revision` column is the authority for compare-and-swap; the
-    // payload carries it only so a reader that already has the snapshot can see
-    // which revision it is holding. It is attached AFTER the write, so it is
-    // never part of the value the CAS compared.
-    if (persistedRevision != null) snapshot.revision = persistedRevision;
+    // Revision is row authority and is attached only after a successful write.
+    if (written.out_revision == null) throw new Error("Tracker snapshot write missing revision");
+    snapshot.revision = written.out_revision;
 
     const updatedSubAcc = resolvedSubAcc;
 
@@ -3464,7 +3472,20 @@ async function ensureTrackerSnapshot({
   const subAcc = await verseModel.fetchSubAccountUser(userId, verseType, normalizeRuntimeVerseId(verseId));
   if (!subAcc) return { subAcc: null, snapshot: null, source: "missing_subaccount", stale: false };
 
-  const cached = getTrackerFromAccSettings(subAcc.acc_settings || {});
+  let cached;
+  try {
+    cached = trackerSnapshotFromRow(await verseModel.readTrackerSnapshot({
+      subaccountId: subAcc.id, verseType,
+    })) || getTrackerFromAccSettings(subAcc.acc_settings || {});
+  } catch (err) {
+    trackerLog(traceId, "snapshot_read_failed", { userId, verseType, err: safeErr(err) });
+    return {
+      subAcc,
+      snapshot: getTrackerFromAccSettings(subAcc.acc_settings || {}) || buildFallbackTrackerSnapshot(verseType, "snapshot_read_failed"),
+      source: "snapshot_read_failed_fallback",
+      stale: true,
+    };
+  }
   const requestedTz = normalizeTrackerTimeZone(
     timezone || TRACKER_CONFIG?.v2?.time?.defaultTimeZone || "UTC"
   );
@@ -3506,6 +3527,7 @@ async function ensureTrackerSnapshot({
         newTimezone: requestedTz,
         err: safeErr(err),
       });
+      return { subAcc, snapshot: cached, source: "refresh_failed_fallback", stale: true };
     }
   }
 
@@ -6030,7 +6052,7 @@ async function ensureAestheticTrackerInitialized(userId, traceId, reqForLog) {
       forceRefresh: false,
     });
 
-    return ensured?.subAcc || null;
+    return subaccountWithTracker(ensured?.subAcc, ensured?.snapshot) || null;
   } catch (err) {
     logError({
       traceId,
@@ -8527,6 +8549,7 @@ export async function verse(req, res) {
       subAcc: projectMediaDeep(subAcc),
       verse: {
         ...entryProjection,
+        capabilities: { ...entryProjection?.capabilities, ...roomCreationCapabilities(verseRow, userId) },
         owner_user_id: verseRow.owner_user_id ?? null,
         // Track A / A2c — display only; grants nothing inside the runtime.
         founding_at: foundingAtFor(verseRow),
@@ -8839,6 +8862,8 @@ export async function refreshAestheticTracker(req, res) {
       timezone,
     });
 
+    if (!fresh?.subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
     trackerLog(traceId, "manual_refresh", {
       userId,
       verseType,
@@ -8857,7 +8882,7 @@ export async function refreshAestheticTracker(req, res) {
         summary: trackerSummaryFromSnapshot(fresh?.snapshot || null),
         snapshot: fresh?.snapshot || null,
       },
-      subAcc: fresh?.subAcc || null,
+      subAcc: subaccountWithTracker(fresh?.subAcc, fresh?.snapshot) || null,
     }));
   } catch (err) {
     logError({ traceId, where: "refreshAestheticTracker.unhandled", req, err });
@@ -8879,7 +8904,8 @@ export async function setAestheticChatrooms(req, res) {
       userId,
     });
 
-    return res.status(410).json({
+    return res.status(409).json({
+      ...AESTHETIC_ROOM_REFUSAL,
       ok: false,
       deprecated: true,
       traceId,
@@ -8905,7 +8931,8 @@ export async function addAestheticChatroom(req, res) {
       userId,
     });
 
-    return res.status(410).json({
+    return res.status(409).json({
+      ...AESTHETIC_ROOM_REFUSAL,
       ok: false,
       deprecated: true,
       traceId,
@@ -10586,7 +10613,7 @@ async function resolveAuthorizedPresenceLane({
     throw new ChannelHubChatAuthorityError("CHAT_ACCESS_DENIED", 403, "Chat access denied");
   }
   let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-  if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+  if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE) {
     const ensured = await ensureTrackerSnapshot({ userId: actorUserId, verseType, traceId, forceRefresh: false });
     if (ensured?.subAcc) subAcc = ensured.subAcc;
     if (ensured?.snapshot) snapshot = ensured.snapshot;
@@ -10807,7 +10834,7 @@ export async function getChatMessages(req, res) {
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-    if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+    if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE) {
       const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
       if (ensured?.subAcc) subAcc = ensured.subAcc;
       if (ensured?.snapshot) snapshot = ensured.snapshot;
@@ -11184,7 +11211,7 @@ export async function sendChatMessage(req, res) {
       if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
       snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-      if (sendIsPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+      if (sendIsPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE) {
         const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
         if (ensured?.subAcc) subAcc = ensured.subAcc;
         if (ensured?.snapshot) snapshot = ensured.snapshot;
@@ -20590,7 +20617,7 @@ export async function listVerseRoomsHandler(req, res) {
     if (!access.ok) return sendError(res, traceId, access.code, access.error);
 
     const rooms = await verseModel.listVerseRooms({ verseId, userId });
-    return res.json({ rooms: rooms.map(_serializeRoom), traceId });
+    return res.json({ rooms: rooms.map(_serializeRoom), capabilities: roomCreationCapabilities(access.verse, userId), traceId });
   } catch (err) {
     logError({ traceId, where: "listVerseRoomsHandler", req, err });
     return sendError(res, traceId, 500, "Failed to list rooms");
@@ -20609,6 +20636,10 @@ export async function createVerseRoomHandler(req, res) {
 
     const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
     if (!verse) return;
+
+    if (isAestheticVerse(verse)) {
+      return res.status(409).json({ ok: false, ...AESTHETIC_ROOM_REFUSAL, traceId });
+    }
 
     const rawName = String(req.body?.name || "").trim().slice(0, 40);
     const topic   = String(req.body?.topic || "").slice(0, 200);
@@ -21981,7 +22012,7 @@ export async function getVerseRecipeStateHandler(req, res) {
       generated_resources: { rooms: [], channels: [] },
       user_activity_summary: null,
     };
-    out.capabilities = { ...contentPolicyCapabilities(access.verse, userId), canShare: await canShareRecipeVerse(access.verse) };
+    out.capabilities = { ...roomCreationCapabilities(access.verse, userId), ...contentPolicyCapabilities(access.verse, userId), canShare: await canShareRecipeVerse(access.verse) };
     const setupControl = buildChannelHubSetupControl({ isOwner: access.isOwner });
     if (setupControl) out.setup_control = setupControl;
     if (access.isOwner) {

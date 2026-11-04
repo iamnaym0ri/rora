@@ -196,13 +196,29 @@ async function mapInOrderWithConcurrency(items, limit, fn) {
 
 // ─── GET /rora/main/messages/look-into ──────────────────────────────
 
-/** Existing DM contribution only; native counts are excluded per W09 scope. */
+/**
+ * Sum the existing Look Into message surfaces: DM counters and the same
+ * authorized Channel Hub targets/read marks used by the row projection.
+ * Work discussions have no unread marker and remain outside this known total.
+ * No new target discovery or per-target conversation request is introduced.
+ */
 export async function countUnreadLookInto(userId) {
-  const { membershipsBySa } = await discoverLookInto(userId);
+  const { membershipsBySa, servableSubaccounts, versesById,
+    communicationBySubaccount } = await discoverLookInto(userId);
   const bySubaccount = new Map([...membershipsBySa].map(([id, members]) => [
     Number(id), members.map(m => m.thread_id),
   ]));
-  return (await dmUnreadCounts(bySubaccount)).total;
+  const dmTotal = (await dmUnreadCounts(bySubaccount)).total;
+  const channelSeats = servableSubaccounts.filter(sa => (
+    communicationBySubaccount.get(String(sa.id))?.medium === LOOK_INTO_MEDIUM.CHANNEL
+  ));
+  const channelTotals = await mapInOrderWithConcurrency(channelSeats, LOOK_INTO_SEAT_CONCURRENCY, async sa => (
+    sumTargetUnread(await listRecipeCommunicationTargets({
+      profile: communicationBySubaccount.get(String(sa.id)),
+      verse: versesById.get(Number(sa.verse_id)), subaccount: sa, userId,
+    }))
+  ));
+  return channelTotals.reduce((sum, count) => unreadCount(sum + count), dmTotal);
 }
 
 function sumTargetUnread(targets) {
@@ -374,11 +390,12 @@ export async function getLookIntoSummaries(req, res) {
             communicationModel: communicationProfile,
             targets,
           });
-          // Native counts are not part of this release's measured DM total.
-          // Keep legacy projection fields, explicitly unavailable for badges.
-          summary.unreadAvailable = false;
-          summary.unreadIncludedInTotal = false;
-          summary.targets = targets.map(target => ({ ...target, unreadAvailable: false }));
+          // W09: existing listed channel markers are measured; discussions
+          // without a marker remain explicitly unavailable and excluded.
+          const unreadAvailable = communicationProfile.medium === LOOK_INTO_MEDIUM.CHANNEL;
+          summary.unreadAvailable = unreadAvailable;
+          summary.unreadIncludedInTotal = unreadAvailable;
+          summary.targets = targets.map(target => ({ ...target, unreadAvailable }));
           summary.capabilities = capabilityFlags;
           summary.enterVerseUrl = buildLookIntoEnterUrl(instanceRef, {
             surface: instanceFields.defaultSurface,
