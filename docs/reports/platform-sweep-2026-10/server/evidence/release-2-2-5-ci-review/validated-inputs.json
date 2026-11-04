@@ -1,0 +1,31 @@
+{
+  "reviewCommit": "1b7049fd3322054f2bb067e9d8a0791e33898e6f",
+  "reviewedSource": "1411632c32059fc8865cc54895d19303249fed7a",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/server-review-1411632c.md",
+      "sha256": "eb1a68166fc5c650cae29f983d45f41a55c0c21b8acf1bbc3957d559c7b61a2e",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "sha256": "ceda18ac6e112d3df86b954c27082ad550f9bf091b2675243faef54c224e1196",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-1411632c/ci-exact-head.json",
+      "sha256": "64e259267636eeceddd60a3145b4c773366ab3013790e2be64134bc4c87bf4e6",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-1411632c/test-summary.json",
+      "sha256": "b2193718fe895fa3198be8d121fa27d65aa9debaa2d9b7fb9bade8dad4630145",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-1411632c/source-integrity.json",
+      "sha256": "face8a78c99a170a8d5b477998e9a814030f635525a9503beada8acafb5455e4",
+      "match": true
+    }
+  ]
+}

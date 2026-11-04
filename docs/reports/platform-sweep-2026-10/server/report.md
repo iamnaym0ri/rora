@@ -911,3 +911,21 @@ historical NEXT sections; it is a server-source, not an approved combined releas
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-server-source.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-source/
+
+
+## R225-CI-1 hosted execution diagnosis — server-mw1qjclb
+
+Exact iMac1969 review accepts source/fixture facets of1411632c; only hosted CI
+remains required. Fresh read-only GitHub receipts confirm3failed workflows,
+10failed required jobs,0recordedsteps,1configuredskip. Cause UNKNOWN; no product
+or billing diagnosis. Read-only release credential gets403 onChecks; connector
+annotation endpoint unsupported400. Existing evaluateCi correctly refuses.
+check_go github-actions-rerun denied because task permits only dependency-update
+and admin-portal-build. No rerun/workaround. Owner annotations/execution restoration
+and reruns needed; coordinator must allow an explicit action for any agent rerun.
+CI102 evidence appended, states unchanged; no duplicate product finding. Accepted
+source/fixture evidence carries; no suites rerun or gates changed. MAIN UI TOUCHED:
+none; socialdelta0; skillsnone; no production/phone/email/build/install action.
+
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-ci-review.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-ci-review/

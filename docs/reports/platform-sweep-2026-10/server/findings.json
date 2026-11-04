@@ -1992,7 +1992,8 @@
     "evidence": [
       "Exact aa899c449 workflow lists20 existing migration proofs but none of the seven new31–37 proofs.",
       "Added all seven existing disposable proofs to the same release-only Security Node Suites job; unchanged triggers, timeouts, concurrency, permissions, dependencies and secrets.",
-      "release-2-2-5-server-source.md; evidence/release-2-2-5-source/ci-coverage.json; prior disposable proof results carried by source/log hashes. Hosted exact-commit CI still required at assembly."
+      "release-2-2-5-server-source.md; evidence/release-2-2-5-source/ci-coverage.json; prior disposable proof results carried by source/log hashes. Hosted exact-commit CI still required at assembly.",
+      "R225-CI-1 / iMac1969 accepts the source coverage and other source/fixture facets. Fresh GitHub reads on1411632c:3 failed workflows,10 failed required jobs with0steps,1configured skip. Cause UNKNOWN. Checks API403 for the read-only release credential; connector annotations unsupported; check_go github-actions-rerun denied. Hosted proof remains open; release-2-2-5-ci-review.md and exact receipts."
     ],
     "proposed_fix": "Implemented CI coverage; independently review delta and require exact combined-commit hosted green jobs before release."
   },

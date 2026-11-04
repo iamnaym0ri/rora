@@ -1,0 +1,6 @@
+PASS 5/5 exact fetched review artifact hashes
+PASS fresh exact-source receipts: 3 failed push workflows, 10 failed jobs, zero steps, 1 configured skip; GET only
+PASS connector corroborates 11 jobs; annotations inaccessible; rerun explicitly denied
+PASS unchanged real release CI gate refuses the observed 3 workflows and 10 required jobs
+PASS only server reports/evidence changed; only CI-102 evidence appended, all finding states preserved
+PASS 357 bindings valid and unchanged; activation false; all 3 deployment guards false
