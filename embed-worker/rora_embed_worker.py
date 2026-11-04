@@ -1527,6 +1527,27 @@ def _call_apply(job_id: int, attempts: int, admission: Dict[str, Any], policy: D
     return (response[0] if response else None), None, int((time.monotonic() - t0) * 1000)
 
 
+def provider_gif_objects(admission: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Optional[str]]:
+    """Read canonical, current L1-only exceptions; the decision writer rechecks them.
+
+    A lookup failure is retryable. No URL, client flag or same-bytes object can
+    substitute for the database's owner/stage/object proof.
+    """
+    try:
+        with _connect(autocommit=True) as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT public.media_safety_provider_objects_v1(%s,%s)",
+                            (admission["id"], admission["revision"]))
+                row = cur.fetchone()
+        objects = row[0] if row else None
+        if not isinstance(objects, list) or any(
+                not isinstance(o, dict) or o not in admission.get("objects", []) for o in objects):
+            return [], "provider_proof_invalid"
+        return objects, None
+    except Exception:  # noqa: BLE001 - no provider or SQL detail in the job result
+        return [], "provider_proof_unavailable"
+
+
 def screen_admission(job, admission: Dict[str, Any], *, function_mode: bool = False) -> Dict[str, Any]:
     """One admission revision → one assessment → one call to the decision writer.
 
@@ -1550,9 +1571,18 @@ def screen_admission(job, admission: Dict[str, Any], *, function_mode: bool = Fa
     if admission.get("required_capabilities"):
         extra = [c for c in admission["required_capabilities"] if c in media_policy.KNOWN_CAPABILITIES]
         policy = {**policy, "required": sorted(set(policy["required"]) | set(extra))}
+    provider_objects = []
+    if admission.get("subject_type") in ("main_dm_message", "verse_dm_message"):
+        provider_objects, failure = provider_gif_objects(admission)
+        if failure:
+            return {"action": "retry", "reason": failure}
     assessed, fetch_ms = [], 0
     for obj in objects:
         item = obj if isinstance(obj, dict) else {}
+        if item in provider_objects:
+            assessed.append({**{key: item.get(key) for key in ("objectId", "sha256", "mime", "bytes", "class")},
+                             "providerGifL1": True, "required": [], "capabilities": {}})
+            continue
         if media_assessment.covered_by_parts(item, objects):
             # A PDF or audio file whose every scanned part is in this admission: the parts decide it.
             assessed.append(media_assessment.covered_object(item))
@@ -1563,8 +1593,9 @@ def screen_admission(job, admission: Dict[str, Any], *, function_mode: bool = Fa
         if item.get("partOf") is not None:
             record["partOf"] = str(item["partOf"])
         assessed.append(record)
-    if assessed:
-        decision = media_assessment.decide_subject(assessed, attempt=attempts, max_attempts=max_attempts)
+    ordinary = [obj for obj in assessed if obj.get("providerGifL1") is not True]
+    if ordinary:
+        decision = media_assessment.decide_subject(ordinary, attempt=attempts, max_attempts=max_attempts)
     else:
         decision = {"action": "hold_review", "complete": False, "reasonCodes": [media_policy.SCREENING_UNAVAILABLE],
                     "suitability": {"verdict": "review", "reasonCodes": [media_policy.SCREENING_UNAVAILABLE]},

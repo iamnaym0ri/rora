@@ -589,3 +589,16 @@ carry recipient effects; staged receipts retain committed/refreshThread replay.
 Remaining W-10: mixed-provider isolation, Hub/comments and combined-release proof.
 Full report: release-2-2-5-gif-responses.md; resume in context.md.
 MAIN UI TOUCHED:none; social delta0; skills:none.
+
+## 2.2.5 W-10 mixed-provider checkpoint (4 November UTC)
+
+PS-FUNC-API-073 stays OPEN/partial. Migration33 and the worker exempt only
+canonical database-proven provider objects inside mixed Main/Look Into DMs.
+Ordinary media retains assessment; expiry at apply/release leaves retryable work.
+15 disposable PostgreSQL checks,10 new worker checks within7 passing CI proof
+files and5 released-job controls pass. Migration33 is preapproved, applied only
+on disposable DB, with sensitive authority/grant order and lock-first rollback
+recorded. One worker legal binding refreshed; no client/native/UI change.
+Next: Hub/comments, then remaining package. No live/installed claim.
+Report: release-2-2-5-gif-mixed.md; resume in context.md.
+MAIN UI TOUCHED:none; social delta0; skills:none.

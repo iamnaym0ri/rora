@@ -25,10 +25,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OFFLINE = ["media_policy_contract", "google_credentials_contract", "vision_rendition_contract",
            "video_adapter_contract", "specialist_and_result_contract", "safety_providers_contract",
            "safety_unanswered_contract", "content_tier_contract", "publication_pipeline_contract",
-           "verify_tool_contract", "database_url_contract", "scan_parts_contract"]
+           "verify_tool_contract", "database_url_contract", "scan_parts_contract", "provider_gif_contract"]
 DOCKER = ["media_dispatch_pg", "video_e2e_pg", "integration_real_migrations_pg"]
 CI = ["media_policy_contract", "content_tier_contract", "database_url_contract", "scan_parts_contract",
-      "scan_failed_contract", "prescreen_contract"]
+      "scan_failed_contract", "prescreen_contract", "provider_gif_contract"]
 
 
 def main() -> int:

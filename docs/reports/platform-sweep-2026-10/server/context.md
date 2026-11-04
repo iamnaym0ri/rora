@@ -4,44 +4,47 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — 2.2.5 W-10 fresh response checkpoint
+## 1. RESUME HERE — 2.2.5 W-10 mixed-provider checkpoint
 
-Current task `server-fix-continue`, execution `server-mw1ckp24-s3b09`, attempt1.
-Base/input and last delivered server-work #1882 (`c482c588-a004-42c1-b6f7-5b51f856eee0`)
-= `95eff93820cf23ced5a3b3449df740693c27eb23`. Clean start; exact input fetched;
-8/8 input hashes matched; SSH push dry-run passed. Inbox read once through1883:
-prior handoff delivered, only this start new. No peer review or binding request.
+Current task `server-fix-continue`, execution `server-mw1d24dr-2wfbx`, attempt1.
+Base/input and last delivered server-work #1886 (`e066dad9-fc4e-45a3-8986-4e05fc90c3e5`)
+= `7b7ffd6c384a27fac384fd246d4a84fc632cc174`. Clean start, exact input fetched;
+6/6 hashes match; SSH push dry-run passed. Inbox read once through1887.
+Android#1884 source5ad07210595f3da63042d0977419ff92272d7320 changes W-21 only,
+no binding fold requested. Current handoff owed on commit containing this context.
 
-This source fixes Main send/forward and legacy Look Into fresh responses after
-migration32's AFTER-trigger release. INSERT RETURNING can still be held. A
-released ledger must match the persisted admission ID, revision, subject and
-owner. The handler then performs a current authorized message read, opens sealed
-Look Into text, and applies the existing moderation/media projections. It never
-rebuilds a released response from outgoing text/attachments. Null/mismatched or
-unreadable current content and revoked authority return outcome_unknown, without
-cleanup or resend; even a late blocked_contact error cannot imply rollback.
-The correlated release prevents the old unheld-insert withdrawal. Ordinary held
-and precommit refusal paths remain. Main/Look Into hooks wake the existing release
-outbox; recipient effects remain exclusively there. Staged Look Into keeps its
-content-free committed/refreshThread receipt and receipt-first replay, plus wake.
+Migration33 + worker now isolate verified provider GIFs within mixed Main/Look
+Into admissions. DB canonical owner/stage/object/L1 proof is read before any
+fetch/classification, then rechecked by actual apply/release functions. Provider
+records carry identity + providerGifL1:true, empty capabilities; only ordinary
+media decides the assessment. One-to-one coverage, same-digest object separation,
+canonical class requirements and proof expiry/deletion/match are fenced. Expiry
+inside apply rolls back assessment/job completion for retry. Ordinary media,
+text, human/explicit holds and receipts remain. Pure-provider32 stays immediate
+and assessment-free. No new client contract or gate is enabled.
 
-204/204 focused Vitest (4 files),37/37 node release/media checks PASS. Fresh
-fixture proof only; database22/22 and worker5/5 from95eff carry unchanged. Three
-own backend bindings refreshed; all357 match, activation/deploy guards false.
-No new migration or production read/write/build/install/env/user-email action.
-MAIN UI TOUCHED:none; social delta0; skills:none. Full report
-release-2-2-5-gif-responses.md, evidence/release-2-2-5-gif-responses/.
+15/15 disposable PostgreSQL17 checks,10 new worker checks within7/7 CI proof files,
+5/5 existing released-job controls PASS. Actual input worker gap reproduced with
+isolated recorders (before.txt). Fresh audit-role READ ONLY captures3 function
+schemas/ACL/config/definitions plus five new helper names absent; queries in
+catalog.json and helper-catalog.json. SQL33 applied/rolled back
+only on disposable DB. No new table; runtime worker/service reads proven.
+One worker binding refreshed;357 valid, activation/deploy guards false.
+No build/install/production write/deploy/env/user email/social action.
+MAIN UI TOUCHED:none; skills:none. Report release-2-2-5-gif-mixed.md and evidence/
+release-2-2-5-gif-mixed/. Prior #1886 response/outbox implementation and204 Vitest/
+37 node proof carry unchanged; do not redo.
 
-W-10 / PS-FUNC-API-073 remains OPEN/partial: next mixed attachment isolation,
-Hub provider stage/send and comment routes. No installed or live delivery claim.
-Migration31 and32 await owner combined release grant; never apply through relay.
-Current client HUB_PROVIDER_GIF_RELEASE.enabled=false atandroidfa8c6235 carries.
-Public provider-exception wording must be aligned before shipping.
+W-10 / PS-FUNC-API-073 remains OPEN/partial: next Hub provider stage/send and
+comment routes. No installed/live claim.31/32/33 await owner combined grant;
+33 BEFORE updated worker. Roll back worker first, then33; no row loss. Full
+sensitivity, locks, hashes, runtime reads and verification steps in new report.
+Client HUB_PROVIDER_GIF_RELEASE.enabled=false carries. Align public wording.
 
-Owed this task: ONE server-work on the commit containing this context, dedup
-`server-225-gif-responses-mw1ckp24`; then end. Retry checks board/remote first.
-No release/assembly gate advanced. ios-review#1874 on exactd2c298e7 delivered;
-W-06 www200 and final iPhone parity remain pending. Live/phones remainR2.2.4.
+Owed: ONE server-work, dedup `server-225-gif-mixed-mw1d24dr`; then end. Retry
+checks board/remote first. No release/assembly gate advanced. ios-review#1874
+on d2c298e7 carries; W-06 www200 and ONE final iPhone parity remain pending.
+Live/phones remain R2.2.4.
 
 ### Carried provenance and database checkpoints
 
@@ -53,7 +56,7 @@ human/restricted/account/hold_all safeguards intact. Normal job created then
 skipped before commit. Expiry leaves normal job recovery.22 PG checks include
 runtime identity, nonempty concurrent lock-first rollback/reapply;5 offline
 actual-worker controls. Earlier143 Vitest/28 node/14 provenance PG checks carry.
-No fabricated assessment. No new SQL this turn; do not redo those checkpoints.
+No fabricated assessment. Migration33 builds on these checkpoints; do not redo unaffected proof.
 
 ### Carried implementation checkpoint (#1872)
 
@@ -71,9 +74,8 @@ No fabricated assessment. No new SQL this turn; do not redo those checkpoints.
 ## 2. Next step — finish W-10, then remaining package
 
 1. Finish W-10 before later work:31 provenance and32 pure-provider DM database
-   release plus fresh API projection/outbox wake are implemented; do not redo
-   them. Continue with mixed attachment isolation (provider skips L2, other media retains it), Hub
-   provider stage/send and five comment /gif routes from walkthrough-225-contract.
+   release plus fresh API projection/outbox wake and33 mixed-object isolation are
+   implemented; do not redo them. Continue with Hub provider stage/send and five comment /gif routes from walkthrough-225-contract.
    Preserve receipt-first recovery, known-match fences, private ownership and
    explicit policy holds. Do not fabricate a Vision assessment. Any further
    migration remains preapproved, disposable-proven, owner-grant applied only.
@@ -110,8 +112,8 @@ R77f4db665 combines server f6b4e0fb and client d90d4f01/product938dbc1c; native
 activationAllowed=false. No binding request outstanding. Exact-R ten required
 CI jobs green in #1839 carry; no historical tests rerun.
 
-Role branch: server/platform-sweep-22-r; current response chunk builds on95eff938
-(#1882 database checkpoint after #1880 provenance, #1874 native review and #1872). Live source is still R77f4db665. Carried remote prod-pin=R;
+Role branch: server/platform-sweep-22-r; current mixed-object chunk builds on7b7ffd6c
+(#1886 response checkpoint after #1882 database, #1880 provenance and #1872). Live source is still R77f4db665. Carried remote prod-pin=R;
 main=b4642c052118e47f296f9373b494e0deb673d1ae unchanged at reconciliation.
 Vercel guard false. Operator receipt501558f6 carries API8876b7ef sole active,
 worker8cba9d56 unchanged, pin build b8551e41 SKIPPED, web dpl_DVK1M on all three
