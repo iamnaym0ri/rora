@@ -6,6 +6,8 @@ import { verseDisplayPacket } from '../utils/verseDisplay.js';
 import { reorderAttachments } from './lib/reorderAttachments.js';
 import { clearLookIntoSendGuard, guardLookIntoSend, lookIntoSendFailure, restoreLookIntoGuardDraft } from './lib/lookIntoSendGuard.js';
 import LookIntoSendRecovery from './components/LookIntoSendRecovery.jsx';
+import ChatJump from './components/ChatJump.jsx';
+import { messageArrivalRows } from './lib/messageArrivals.js';
 import MessageDelivery from './components/MessageDelivery.jsx';
 import useHeldText from '../../platform/useHeldText.js';
 import { mainMessageHeldTarget, mainMessageHeldReceipt, mainMessageHeldItems } from './lib/heldMainMessage.js';
@@ -1590,6 +1592,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // the A16: a lost or late answer showed both for about 0.9 s; sendCopies.js).
   // (Every settle also changes `messages`, so the settled ids are current here.)
   const shownMessages = useMemo(() => withoutSendCopies(messages, user?.id, { settled: settledSendIdsRef.current }), [messages, user?.id]);
+  const arrivalRows = useMemo(() => messageArrivalRows(activeMode === 'main' ? shownMessages : lookIntoMessages,
+    activeMode === 'main' ? { mainUserId: user?.id } : { subaccountId: lookIntoSelfSubaccountId || lookIntoThread?.subaccountId }),
+  [activeMode, shownMessages, lookIntoMessages, user?.id, lookIntoSelfSubaccountId, lookIntoThread?.subaccountId]);
   const activeMessageCount = activeMode === "main" ? shownMessages.length : lookIntoMessages.length;
   const activeThreadLoading = activeMode === "main" ? loadingThread : loadingLookIntoThread;
   const lastActiveMessage = activeMode === "main" ? shownMessages[shownMessages.length - 1] : lookIntoMessages[lookIntoMessages.length - 1];
@@ -1597,14 +1602,16 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   // the hook reaches it through this ref.
   const loadOlderRef = useRef(null);
   const askOlderPage = useCallback(() => (loadOlderRef.current ? loadOlderRef.current() : false), []);
-  const { bottomRef, awayFromBottom, jumpToBottom, loadOlder: askForOlderPage } = useMessageScroll({
+  const { bottomRef, awayFromBottom, newMessageCount, jumpToBottom, loadOlder: askForOlderPage } = useMessageScroll({
     scrollerRef: chatBodyRef,
+    accountKey: user?.id,
+    arrivalRows,
     restoreRef: scrollRestoreRef,
     conversationKey: activeConversationKey,
     // The list renders only once its thread has loaded, and on a phone only while
     // the conversation panel is open; both loading flags change only on full
     // loads, never on silent refreshes.
-    ready: lookIntoReturnMounted && !activeThreadLoading && activeMessageCount > 0 && (!isPhone || phoneThreadOpen),
+    ready: lookIntoReturnMounted && !activeThreadLoading && (!isPhone || phoneThreadOpen),
     messageCount: activeMessageCount,
     // A message just sent from here always brings the view down to it. Only a
     // new newest message can be one: "Load older" and a restored list leave it.
@@ -3609,6 +3616,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
         } : {}),
       },
     };
+    jumpToBottom();
     setMessages((prev) => [...prev, row]);
 
     let payload;
@@ -3648,7 +3656,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     setSelectedGif((old) => (old === selectedGif ? null : old));
     enqueueMainMessage({ optimisticId, threadId: selectedThreadId, payload, files: pendingFiles, row, actions });
     preparingScopesRef.current.delete(actions.scope);
-  }, [enqueueMainMessage, mainSubmissions, setSavedDraft, draftScope, composerCanSendMedia, composerFiles, composerReply, composerText, selectedGif, selectedThreadId, user?.id]);
+  }, [jumpToBottom, enqueueMainMessage, mainSubmissions, setSavedDraft, draftScope, composerCanSendMedia, composerFiles, composerReply, composerText, selectedGif, selectedThreadId, user?.id]);
 
   // After a restart the journal still has a message's words, but not its files
   // (they are never stored): the same files are picked again and verified
@@ -3956,6 +3964,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       return true;
     };
     if (nativeSendLock.current) return;
+    jumpToBottom();
     if (MESSAGE_ATTACHMENT_RELEASE.enabled && pendingFiles.length && !isNativeLookIntoTarget(target)) {
       nativeSendLock.current = true; setLookIntoSending(true);
       const handle = nativeSubmissions.forSubmission(crypto.randomUUID());
@@ -4153,7 +4162,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       if (nativeSendLock.current === sendFlight) nativeSendLock.current = false;
       if (current()) setLookIntoSending(false);
     }
-  }, [composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id, nativeSubmissions, rememberNativeFiles, settleNativeSubmission, heldLookInto, lookIntoFileRefusal, savedDraft, draftRecovery]);
+  }, [jumpToBottom, composerCanReply, composerCanSendMedia, composerFiles, composerReply, composerText, loadLookInto, loadLookIntoThread, lookIntoReplyTargetSubaccountId, lookIntoSelfSubaccountId, lookIntoThread, markLookIntoRead, selectedGif, draftScope, setSavedDraft, user?.id, nativeSubmissions, rememberNativeFiles, settleNativeSubmission, heldLookInto, lookIntoFileRefusal, savedDraft, draftRecovery]);
 
   const recoverNativeSubmission = async (entry, retry = false) => {
     if (nativeFlights.current.has(entry.scope)) return;
@@ -5887,11 +5896,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                 {/* Over the bottom of the list, centred on the whole conversation:
                     outside the list, whose scrollbar takes width on Android. */}
                 {awayFromBottom && !editingMessageId ? (
-                  <div className="main-chat-jump-dock">
-                    <button type="button" className="main-chat-jump" onClick={jumpToBottom} aria-label="Jump to the latest message">
-                      <ChevronDown size={20} aria-hidden="true" />
-                    </button>
-                  </div>
+                  <ChatJump main awayFromBottom={awayFromBottom} newMessageCount={newMessageCount} jumpToBottom={jumpToBottom} />
                 ) : null}
 
                 {activeWorkDiscussion ? <div className="main-look-work-compose" ref={setWorkComposerTarget} /> : <MessageComposer

@@ -243,3 +243,8 @@ Source/fixture work only. No phone access, live request, social mutation, instal
 ## android-mw1csoru-7ddn8 — W23 source/fixture checkpoint
 
 Zero phone access, live requests, social actions, uploads or installs. Synthetic account900001 in isolated browser fixture only; all mutations denied, generated circle/rectangle served locally. No reversal owed. Historical A16 preservation carries.
+
+
+## android-mw1d9ud3-bne1a - W20 source/fixture checkpoint
+
+Zero phone access, live requests, social actions, uploads or installs. Synthetic accounts900001/900002 in isolated Chromium only; all API transports denied/count0. No reversal owed. Historical A16 preservation carries; require fresh read before next device use.

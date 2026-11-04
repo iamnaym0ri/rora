@@ -6,6 +6,8 @@
 // selected channel's policy-aware masthead, the bounded message list, and the
 // composer frame whose enabled controls come only from supplied control truth.
 
+import useChannelMessageScroll from '../presentation/useChannelMessageScroll.js';
+import ChatJump from '../../../../main/messages/components/ChatJump.jsx';
 import SwitchboardMessageList from "./SwitchboardMessageList.jsx";
 import { useLayoutEffect, useRef } from 'react';
 import { History, ChevronsDown } from 'lucide-react';
@@ -34,6 +36,7 @@ export default function SwitchboardStage({
   const draftPreview = useDraftPreview();
   const historyScroll = useRef(null);
   const anchor = useRef(null);
+  const scroll = useChannelMessageScroll({ scrollerRef: historyScroll, stage, active: view !== 'floor', composerState });
   useLayoutEffect(() => {
     if (!anchor.current || stage?.history?.loading) return;
     const saved = anchor.current;
@@ -167,12 +170,16 @@ export default function SwitchboardStage({
       </div>
 
 
+      <ChatJump {...scroll} jumpToBottom={() => {
+        scroll.jumpToBottom();
+        if (stage.history?.older) void messageActions?.showLatest?.();
+      }} />
       <div className="sbw-stage-foot">
         {stage.history?.older ? <button type="button" className="sbw-history-button" aria-label="Return to latest messages and composer"
           disabled={stage.history.loading} onClick={() => messageActions?.showLatest?.()}><ChevronsDown size={20} aria-hidden="true" /></button> : composerState ? (
           <SwitchboardComposerFrame
             key={stage.channelId}
-            {...composerState}
+            {...scroll.composer}
             channelName={name}
             channelKind={identity?.kind}
           />

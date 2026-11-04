@@ -1,0 +1,219 @@
+{
+  "results": [
+    {
+      "surface": "hub",
+      "layout": "switchboard",
+      "width": 390,
+      "initial": {
+        "top": 378,
+        "max": 628,
+        "height": 541
+      },
+      "control": {
+        "x": 171,
+        "y": 665,
+        "width": 48,
+        "height": 48
+      },
+      "passed": [
+        "open latest",
+        "up button",
+        "incoming count/anchor",
+        "refresh",
+        "jump/reset",
+        "own Send",
+        "ACK stays put",
+        "account reset",
+        "no transport"
+      ]
+    },
+    {
+      "surface": "hub",
+      "layout": "switchboard",
+      "width": 1280,
+      "initial": {
+        "top": 208,
+        "max": 458,
+        "height": 574
+      },
+      "control": {
+        "x": 782,
+        "y": 709,
+        "width": 48,
+        "height": 48
+      },
+      "passed": [
+        "open latest",
+        "up button",
+        "incoming count/anchor",
+        "refresh",
+        "jump/reset",
+        "own Send",
+        "ACK stays put",
+        "account reset",
+        "no transport"
+      ]
+    },
+    {
+      "surface": "hub",
+      "layout": "stage_forward_rail",
+      "width": 390,
+      "initial": {
+        "top": 378,
+        "max": 628,
+        "height": 541
+      },
+      "control": {
+        "x": 171,
+        "y": 665,
+        "width": 48,
+        "height": 48
+      },
+      "passed": [
+        "open latest",
+        "up button",
+        "incoming count/anchor",
+        "refresh",
+        "jump/reset",
+        "own Send",
+        "ACK stays put",
+        "account reset",
+        "no transport"
+      ]
+    },
+    {
+      "surface": "hub",
+      "layout": "stage_forward_rail",
+      "width": 1280,
+      "initial": {
+        "top": 117,
+        "max": 367,
+        "height": 665
+      },
+      "control": {
+        "x": 768,
+        "y": 704,
+        "width": 48,
+        "height": 48
+      },
+      "passed": [
+        "open latest",
+        "up button",
+        "incoming count/anchor",
+        "refresh",
+        "jump/reset",
+        "own Send",
+        "ACK stays put",
+        "account reset",
+        "no transport"
+      ]
+    },
+    {
+      "surface": "hub",
+      "layout": "community_map",
+      "width": 390,
+      "initial": {
+        "top": 378,
+        "max": 628,
+        "height": 541
+      },
+      "control": {
+        "x": 171,
+        "y": 665,
+        "width": 48,
+        "height": 48
+      },
+      "passed": [
+        "open latest",
+        "up button",
+        "incoming count/anchor",
+        "refresh",
+        "jump/reset",
+        "own Send",
+        "ACK stays put",
+        "account reset",
+        "no transport"
+      ]
+    },
+    {
+      "surface": "hub",
+      "layout": "community_map",
+      "width": 1280,
+      "initial": {
+        "top": 110,
+        "max": 360,
+        "height": 672
+      },
+      "control": {
+        "x": 782,
+        "y": 693,
+        "width": 48,
+        "height": 48
+      },
+      "passed": [
+        "open latest",
+        "up button",
+        "incoming count/anchor",
+        "refresh",
+        "jump/reset",
+        "own Send",
+        "ACK stays put",
+        "account reset",
+        "no transport"
+      ]
+    },
+    {
+      "surface": "main",
+      "width": 390,
+      "initial": {
+        "top": 1213,
+        "max": 1463,
+        "height": 777
+      },
+      "control": {
+        "x": 171,
+        "y": 717.203125,
+        "width": 48,
+        "height": 48
+      },
+      "passed": [
+        "open latest",
+        "up button",
+        "incoming count/anchor",
+        "refresh",
+        "jump/reset",
+        "own Send",
+        "ACK stays put",
+        "account reset",
+        "no transport"
+      ]
+    },
+    {
+      "surface": "look",
+      "width": 390,
+      "initial": {
+        "top": 1290,
+        "max": 1540,
+        "height": 777
+      },
+      "control": {
+        "x": 171,
+        "y": 717.203125,
+        "width": 48,
+        "height": 48
+      },
+      "passed": [
+        "open latest",
+        "up button",
+        "incoming count/anchor",
+        "refresh",
+        "jump/reset",
+        "own Send",
+        "ACK stays put",
+        "account reset",
+        "no transport"
+      ]
+    }
+  ],
+  "pageErrors": []
+}

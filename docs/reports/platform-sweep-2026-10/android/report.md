@@ -706,3 +706,8 @@ W21 source implemented, isolated fixture verified; review and physical parity pe
 ## Release2.2.5 W23 checkpoint (3 Nov owner walkthrough)
 
 W23 implemented on source/fixture verified across3Showcase roots: modal top layer,inert background,48pxX,zoom-safe right swipe and keyed work replacement.49/49tests,26browsercases,lint0errors/1devfixturewarning,ordinarybuildpass. Physical/independent/owner verification pending;PS3.11 staysin_progress. NoMainUI or phone/social action. Full details release225-showcase.md; evidence/release225-showcase/. W20 next;W18 last.
+
+
+## Release 2.2.5 W20 checkpoint (3 Nov owner walkthrough)
+
+W20 source implemented/fixture verified: Main DM, Look Into and three Hub layouts share 48px jump/count and explicit own-send navigation. Older history/refresh/own ACK excluded; account scope preserved. 51/51 tests,13 browser scenarios,0 page errors,lint0errors/4 documented warnings,guarded ordinary build pass. Physical and independent review pending;PS3.11 remains in_progress. Approved Main W20 UI touched. No phone/social action. Detailed report release225-scroll.md and evidence/release225-scroll/. Next W01/W03/W12; W18 last.

@@ -1,0 +1,51 @@
+{
+  "results": [
+    {
+      "surface": "main",
+      "passed": [
+        "empty",
+        "bounded100",
+        "99+",
+        "no refresh duplicate",
+        "older prepend excluded",
+        "latest reset",
+        "late media",
+        "channel reset"
+      ]
+    },
+    {
+      "surface": "look",
+      "passed": [
+        "empty",
+        "bounded100",
+        "99+",
+        "no refresh duplicate",
+        "older prepend excluded",
+        "latest reset",
+        "late media",
+        "channel reset"
+      ]
+    },
+    {
+      "surface": "hub",
+      "passed": [
+        "empty",
+        "bounded100",
+        "99+",
+        "no refresh duplicate",
+        "older prepend excluded",
+        "latest reset",
+        "late media",
+        "channel reset"
+      ]
+    },
+    {
+      "surface": "main",
+      "passed": [
+        "interrupted smooth jump",
+        "unmount timer cleanup"
+      ]
+    }
+  ],
+  "pageErrors": []
+}

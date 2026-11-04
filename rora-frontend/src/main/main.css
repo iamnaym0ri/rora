@@ -37120,14 +37120,14 @@ small.main-thread-restricted {
 
 .main-chat-jump {
   position: absolute;
-  /* Centred from one edge by half its 40 px: a transform belongs to its entry
+  /* Centred from one edge by half its 48 px: a transform belongs to its entry
      animation and press scale, and a left + right pair would stretch it
-     (`.main-shell-root button` sets width: auto over its 40 px). */
-  left: calc(50% - 20px);
+     (`.main-shell-root button` sets width: auto over its 48 px). */
+  left: calc(50% - 24px);
   bottom: 12px;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
   padding: 0;
   display: inline-flex;
   align-items: center;

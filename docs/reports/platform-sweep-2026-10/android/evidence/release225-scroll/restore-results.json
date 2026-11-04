@@ -1,0 +1,8 @@
+{
+  "before": {
+    "top": 901,
+    "offset": -5
+  },
+  "restoredAnchorClearedOnOwnSend": true,
+  "lateMediaFollowsLatest": true
+}

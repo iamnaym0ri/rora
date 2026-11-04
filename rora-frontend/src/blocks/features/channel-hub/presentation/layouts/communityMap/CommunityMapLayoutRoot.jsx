@@ -1,3 +1,5 @@
+import useChannelMessageScroll from '../../useChannelMessageScroll.js';
+import ChatJump from '../../../../../../main/messages/components/ChatJump.jsx';
 // Channel Hub — Alternative B: COMMUNITY MAP (channel_hub.layout.community_map.v1).
 //
 // THESIS: the community is the primary spatial anchor. The Floor is a GROUND
@@ -136,6 +138,9 @@ export default function CommunityMapLayoutRoot({
     quietStart,
   } = model;
 
+  const messageScroll = useRef(null);
+  const scroll = useChannelMessageScroll({ scrollerRef: messageScroll, stage,
+    active: stageView === 'channel' && !showFullStatusPanel, composerState });
   const band = useChannelHubLayoutBand(rootRef);
   const rank = bandRank(band);
   const wide = rank <= 2;
@@ -564,6 +569,7 @@ export default function CommunityMapLayoutRoot({
       {!showFullStatusPanel && (
         <>
           <div
+            ref={messageScroll}
             className="chxm-scroll chx-scr"
             tabIndex={0}
             role="region"
@@ -593,16 +599,17 @@ export default function CommunityMapLayoutRoot({
                   No history, members or material were read. The channel keeps its place on the map.
                 </TypedEmpty>
               )}
-              <SwitchboardSendPending {...(composerState || {})} />
+              <SwitchboardSendPending {...(scroll.composer || {})} />
             </div>
           </div>
 
 
-          <div className="chxm-composer">
+          <ChatJump {...scroll} />
+                  <div className="chxm-composer">
             <div className="chxm-measure">
               <SwitchboardComposerFrame
                 key={stage?.channelId ?? selectedChannelId ?? "none"}
-                {...(composerState || {})}
+                {...(scroll.composer || {})}
                 channelName={identity?.name || ""}
                 channelKind={identity?.kind || ""}
               />

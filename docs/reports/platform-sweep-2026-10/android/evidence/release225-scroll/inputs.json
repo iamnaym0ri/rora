@@ -1,0 +1,33 @@
+{
+  "commit": "bb90a9d63103c8da7ae4df2873a1053f8aca31da",
+  "artifacts": [
+    {
+      "path": "release225-showcase.md",
+      "sha256": "c2889a06af48ae517972baba4ec96895842de1b0e6eed8d83a942e9d2eb08872"
+    },
+    {
+      "path": "context.md",
+      "sha256": "38b6658868e843d627ac8a55e6c4494a64e2bee6a3d1ff4eb1fe7f93a00cd618"
+    },
+    {
+      "path": "evidence/release225-showcase/verification.json",
+      "sha256": "b2b03983c8d723c55b73cc33fdba7bf0d68236cbc5c49322dcdd4c0774d810cd"
+    },
+    {
+      "path": "evidence/release225-showcase/browser-results.json",
+      "sha256": "2636dac9806232ed39974f3bd94ec96505801a9e625727d10ea46295e1600a12"
+    },
+    {
+      "path": "evidence/release225-showcase/boundary-results.json",
+      "sha256": "f681a28a5749f82216a0e0f14b54702f202f18ea057819bc22901cb2f5d08935"
+    },
+    {
+      "path": "evidence/release225-showcase/inputs.json",
+      "sha256": "d74ed5cedb6a1db54af9e4fbcd09cda7ee478db6cb4bda6a78f47ad755ca53c2"
+    },
+    {
+      "path": "legal-binding-request.json",
+      "sha256": "673441492356f48358bf448957bca2d7210481698284c22cba6d43c40cb6ad3d"
+    }
+  ]
+}

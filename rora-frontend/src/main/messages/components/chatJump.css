@@ -1,0 +1,13 @@
+.hub-chat-jump-dock { position: relative; flex: 0 0 auto; height: 0; z-index: 40; }
+.hub-chat-jump-dock > .hub-chat-jump {
+  position: absolute; left: calc(50% - 24px); bottom: 12px;
+  width: 48px; height: 48px; min-width: 48px; padding: 0;
+  display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--sbw-line, #666); background: var(--sbw-panel, #151516);
+  color: var(--sbw-text, #f0f0f0); cursor: pointer;
+}
+.chat-jump-count {
+  position: absolute; top: -7px; right: -9px; min-width: 22px; padding: 2px 5px;
+  border-radius: 12px; background: #b51c32; color: #fff;
+  font: 600 12px/18px system-ui, sans-serif; text-align: center;
+}

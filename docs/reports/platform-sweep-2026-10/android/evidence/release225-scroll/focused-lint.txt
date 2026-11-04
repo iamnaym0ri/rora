@@ -1,0 +1,12 @@
+
+C:\rw\main-b4\rora-frontend\src\blocks\features\channel-hub\presentation\layouts\communityMap\CommunityMapLayoutRoot.jsx
+  64:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\rora-frontend\src\blocks\features\channel-hub\presentation\layouts\stageRail\StageRailLayoutRoot.jsx
+  77:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\rw\main-b4\rora-frontend\tests\fixtures\sweep225-scroll.jsx
+  26:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+  41:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+✖ 4 problems (0 errors, 4 warnings)

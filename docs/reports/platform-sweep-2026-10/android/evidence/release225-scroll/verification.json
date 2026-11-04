@@ -1,0 +1,58 @@
+{
+  "base": "bb90a9d63103c8da7ae4df2873a1053f8aca31da",
+  "execution": "android-mw1d9ud3-bne1a",
+  "requirement": "W-20",
+  "proof": "source and isolated fixture",
+  "tests": {
+    "passed": 51,
+    "failed": 0,
+    "skipped": 0,
+    "baselineFixtureFailureReproducedAndRepaired": true
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 4,
+    "details": "2 inherited layout export warnings; 2 dev fixture Fast Refresh warnings"
+  },
+  "browser": {
+    "matrixCases": 8,
+    "boundaryCases": 4,
+    "restoredAnchorCase": 1,
+    "pageErrors": 0,
+    "control": {
+      "width": 48,
+      "height": 48
+    },
+    "physicalProof": false,
+    "mainFullAppProof": false
+  },
+  "build": {
+    "exitCode": 0,
+    "cpIsolation": 17,
+    "operations": 18,
+    "freeze": 9813,
+    "viteModules": 3006,
+    "privatePlaneAssets": 94,
+    "forbiddenFindings": 0,
+    "entry": "index-BzSDLd9e.js",
+    "bindingsMatched": 357,
+    "bindingMismatches": [],
+    "activationAllowed": false,
+    "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "fixtureMarkerHits": [],
+    "vercelGuards": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    }
+  },
+  "phoneAccess": false,
+  "installs": 0,
+  "socialActions": 0,
+  "serverMerge": false,
+  "providerGifGateEnabled": false,
+  "exactHeadCIClaim": false,
+  "skills": [
+    "playwright"
+  ]
+}

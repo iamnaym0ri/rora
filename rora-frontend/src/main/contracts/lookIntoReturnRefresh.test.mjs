@@ -113,6 +113,7 @@ test('actual send/edit/delete handlers perform no mutation before return validat
   const context = vm.createContext({
     LOOK_INTO_MEDIUM: { WORK_DISCUSSION: 'work_discussion' },
     lookIntoReturnPending: true, composerCanReply: false, composerText: 'unsent', composerFiles: [], selectedGif: null,
+    savedDraft: {}, jumpToBottom: () => { writes++; },
     lookIntoFileRefusal: '', // The composer has no refused attachment in this authorization case.
     lookIntoThread: { verseKey: 'aesthetic_club', threadId: 'a' },
     lookIntoThreadRef: { current: { verseKey: 'aesthetic_club', threadId: 'a' } }, messageEditDraft: 'not saved',

@@ -1,3 +1,5 @@
+import useChannelMessageScroll from '../../useChannelMessageScroll.js';
+import ChatJump from '../../../../../../main/messages/components/ChatJump.jsx';
 // Channel Hub — Alternative A: STAGE RAIL (channel_hub.layout.stage_forward_rail.v1).
 //
 // THESIS: the conversation is the primary spatial anchor. There is no full-width
@@ -272,6 +274,9 @@ export default function StageRailLayoutRoot({
     quietStart,
   } = model;
 
+  const messageScroll = useRef(null);
+  const scroll = useChannelMessageScroll({ scrollerRef: messageScroll, stage,
+    active: stageView === 'channel' && !showFullStatusPanel, composerState });
   const band = useChannelHubLayoutBand(rootRef);
   const rank = bandRank(band);
   const phone = isPhoneBand(band);
@@ -653,7 +658,8 @@ export default function StageRailLayoutRoot({
               {!showFullStatusPanel && (
                 <>
                   <div
-                    className="chxr-scroll chx-scr"
+                    ref={messageScroll}
+            className="chxr-scroll chx-scr"
                     tabIndex={0}
                     role="region"
                     aria-label={`Conversation in ${identity?.name || "this channel"}`}
@@ -682,16 +688,17 @@ export default function StageRailLayoutRoot({
                           No history, members or material were read for this channel.
                         </TypedEmpty>
                       )}
-                      <SwitchboardSendPending {...(composerState || {})} />
+                      <SwitchboardSendPending {...(scroll.composer || {})} />
                     </div>
                   </div>
 
 
+                  <ChatJump {...scroll} />
                   <div className="chxr-composer">
                     <div className="chxr-measure">
                       <SwitchboardComposerFrame
                         key={stage?.channelId ?? selectedChannelId ?? "none"}
-                        {...(composerState || {})}
+                        {...(scroll.composer || {})}
                         channelName={identity?.name || ""}
                         channelKind={identity?.kind || ""}
                       />

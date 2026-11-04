@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { anchorMoved, shouldLoadOlder } from "../lib/olderHistory.js";
 import { readingAnchorOffset, readReadingAnchor, restoreReadingAnchor } from "../lib/readingAnchor.js";
+import { advanceMessageArrivals } from "../lib/messageArrivals.js";
 import { observeVideoFullscreen } from "../lib/videoFullscreen.js";
 
 // Within this distance of the bottom a reader is "at the latest message":
@@ -24,7 +25,7 @@ const SETTLE_MS = 2000;
  *   even when the newest one is the reader's own.
  * - The same holds when the list itself gets shorter or taller (the keyboard,
  *   a reply bar, a draft growing to more lines).
- * - `awayFromBottom` turns on once the reader is more than about a screen up;
+ * - `awayFromBottom` turns on once the reader leaves the latest-message threshold;
  *   `jumpToBottom` takes them back with one smooth scroll however far up they
  *   are, all the way to the latest message (owner, W-A), at once under Reduce
  *   Motion. While it runs, the button stays away and no older page is asked
@@ -47,6 +48,9 @@ export default function useMessageScroll({
   conversationKey,
   ready,
   messageCount,
+  arrivalRows = null,
+  accountKey = null,
+  historyView = false,
   lastMessageKey = null,
   lastMessageMine = false,
   restoreRef = null,
@@ -72,6 +76,8 @@ export default function useMessageScroll({
   const previousCountRef = useRef(messageCount);
   const previousLastKeyRef = useRef(lastMessageKey);
   const [awayFromBottom, setAwayFromBottom] = useState(false);
+  const [newMessageCount, setNewMessageCount] = useState(0);
+  const arrivalsRef = useRef(null);
   // An older page asked for and not landed yet: `{ key, anchor, began }`.
   const olderAskRef = useRef(null);
   const canLoadOlderRef = useRef(canLoadOlder);
@@ -136,9 +142,11 @@ export default function useMessageScroll({
     return true;
   }, [scrollerRef, landOlder]);
 
-  const jumpToBottom = useCallback(() => {
+  const jumpToBottom = useCallback((options = {}) => {
     const scroller = scrollerRef.current;
     if (!scroller || fullscreenRef.current) return;
+    jumpRef.current?.cancel?.();
+    setNewMessageCount(0);
     // An explicit destination takes ownership from Back/older-page restore.
     // Cancel before either motion path; late layout must not pull it back.
     settleUntilRef.current = 0;
@@ -149,7 +157,7 @@ export default function useMessageScroll({
     setAwayFromBottom(false);
     const reduceMotion = typeof window.matchMedia === "function"
       && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) {
+    if (reduceMotion || options.instant) {
       scroller.scrollTop = scroller.scrollHeight;
       atBottomRef.current = true;
       return;
@@ -188,6 +196,9 @@ export default function useMessageScroll({
 
   useLayoutEffect(() => {
     fullscreenRef.current = null;
+    arrivalsRef.current = advanceMessageArrivals(null, arrivalRows || []).boundary;
+    setNewMessageCount(0);
+    setAwayFromBottom(false);
     if (!ready) return;
     followLatestRef.current = false;
     settleUntilRef.current = performance.now() + SETTLE_MS;
@@ -206,18 +217,29 @@ export default function useMessageScroll({
       previousCountRef.current = messageCount;
       const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
       atBottomRef.current = distance <= AT_BOTTOM_PX;
-      setAwayFromBottom(distance > Math.max(320, scroller.clientHeight * 0.6));
+      setAwayFromBottom(distance > AT_BOTTOM_PX);
       return;
     }
     holdFromBottomRef.current = 0;
     holdAnchorRef.current = null;
-    jumpToBottom();
+    jumpToBottom({ instant: true });
     // Opening at the latest still follows pictures as they decode.
     settleUntilRef.current = performance.now() + SETTLE_MS;
     // restoreRef is a ref and messageCount the count at that moment: read when
     // the conversation opens, not triggers.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [conversationKey, ready, jumpToBottom]);
+  }, [conversationKey, accountKey, ready, jumpToBottom]);
+
+  // A late smooth-scroll timer must never move a replaced or unmounted list.
+  useLayoutEffect(() => () => { jumpRef.current?.cancel?.(); }, [conversationKey, accountKey, ready]);
+
+  // Own Send opts into following before its pending row is committed. This
+  // also covers durable media rows outside the canonical message array.
+  useLayoutEffect(() => {
+    if (ready && followLatestRef.current && !jumpRef.current && !fullscreenRef.current && scrollerRef.current) {
+      scrollerRef.current.scrollTop = scrollerRef.current.scrollHeight;
+    }
+  });
 
   useEffect(() => {
     const scroller = scrollerRef.current;
@@ -262,7 +284,7 @@ export default function useMessageScroll({
         // gesture/explicit Jump. It is not a native-animation timing claim.
         settleUntilRef.current = performance.now() + SETTLE_MS;
         atBottomRef.current = latest;
-        setAwayFromBottom(!latest && holdFromBottomRef.current > Math.max(320, scroller.clientHeight * 0.6));
+        setAwayFromBottom(!latest && holdFromBottomRef.current > AT_BOTTOM_PX);
       },
     });
     return () => { dispose(); fullscreenRef.current = null; };
@@ -324,21 +346,20 @@ export default function useMessageScroll({
 
   useEffect(() => {
     const grew = messageCount > previousCountRef.current;
-    // Only a newest message that is new can be one just sent from here: rows
-    // added above the reader leave the newest one as it was.
     const newestChanged = lastMessageKey !== previousLastKeyRef.current;
     previousCountRef.current = messageCount;
     previousLastKeyRef.current = lastMessageKey;
-    if (fullscreenRef.current || !ready || !grew) return;
+    const arrivals = arrivalRows ? advanceMessageArrivals(arrivalsRef.current, arrivalRows) : null;
+    if (arrivals && !historyView) arrivalsRef.current = arrivals.boundary;
+    if (!ready || historyView) return;
+    const incoming = arrivals ? arrivals.incoming : grew && newestChanged && !lastMessageMine ? 1 : 0;
+    if (incoming && (fullscreenRef.current || !atBottomRef.current)) setNewMessageCount(count => count + incoming);
     const scroller = scrollerRef.current;
-    if (!scroller) return;
-    if (atBottomRef.current || (lastMessageMine && newestChanged) || (performance.now() < settleUntilRef.current && holdFromBottomRef.current === 0)) {
-      // Automatic arrival scrolling resumes the latest destination after a
-      // reader manually returns to bottom. Keep following its late media too.
-      followLatestRef.current = true;
-      scroller.scrollTo({ top: scroller.scrollHeight, behavior: "smooth" });
+    if (!scroller || fullscreenRef.current) return;
+    if ((incoming || (!arrivalRows && grew && newestChanged && lastMessageMine)) && (atBottomRef.current || (!arrivalRows && lastMessageMine))) {
+      jumpToBottom();
     }
-  }, [messageCount, lastMessageKey, lastMessageMine, ready, scrollerRef]);
+  }, [messageCount, lastMessageKey, lastMessageMine, ready, scrollerRef, arrivalRows, historyView, jumpToBottom]);
 
   useEffect(() => {
     const scroller = scrollerRef.current;
@@ -356,9 +377,10 @@ export default function useMessageScroll({
       }
       const distance = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight;
       atBottomRef.current = distance <= AT_BOTTOM_PX;
+      if (atBottomRef.current) setNewMessageCount(0);
       // On the way down after the button, it stays away and nothing older loads.
       const jumping = Boolean(jumpRef.current && !jumpRef.current.done);
-      setAwayFromBottom(!jumping && distance > Math.max(320, scroller.clientHeight * 0.6));
+      setAwayFromBottom(!jumping && distance > AT_BOTTOM_PX);
       if (!jumping && shouldLoadOlder({
         canLoadOlder: canLoadOlderRef.current,
         asking: Boolean(olderAskRef.current),
@@ -370,6 +392,8 @@ export default function useMessageScroll({
     const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(read); };
     const takeOver = () => {
       if (fullscreenRef.current) return;
+      jumpRef.current?.cancel?.();
+      scroller.scrollTo({ top: scroller.scrollTop, behavior: "instant" });
       settleUntilRef.current = 0;
       holdAnchorRef.current = null;
       followLatestRef.current = false;
@@ -405,5 +429,5 @@ export default function useMessageScroll({
     };
   }, [scrollerRef, ready, conversationKey, loadOlder, keepAnchor]);
 
-  return { bottomRef, awayFromBottom, jumpToBottom, loadOlder };
+  return { bottomRef, awayFromBottom, newMessageCount, jumpToBottom, loadOlder };
 }
