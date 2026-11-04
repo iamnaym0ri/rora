@@ -1,0 +1,6 @@
+backend-logic/roraArch/services/lookIntoService.js
+backend-logic/roraArch/services/messagingService.js
+backend-logic/verseArch/recipes/showcaseRuntimeService.js
+backend-logic/verseArch/verseController.js
+backend-logic/verseArch/verseService.js
+5 own bindings refreshed; 357 valid; activationAllowed=false. No client binding fold.

@@ -85,6 +85,7 @@ import channelHubDockRoutes from "./channelHub/dock/dockRoutes.js";
 import channelHubProfileRoutes from "./channelHub/profile/profileRoutes.js";
 import readerRoutes from "./recipes/readerRoutes.js";
 import translationRoutes from "./translation/translationRoutes.js";
+import contentPolicyRoutes from './contentPolicy/contentPolicyRoutes.js';
 import verseLifecycleRoutes from "./lifecycle/verseLifecycleRoutes.js";
 import verseSupportRoutes from "../verseSupportArch/verseSupportRoutes.js";
 import showcaseRoutes from "./recipes/showcaseRoutes.js";
@@ -284,6 +285,7 @@ router.use("/", translationRoutes);
 // permanent. Mounted BEFORE the generic `/:id/...` handlers below so
 // `/verses/archived` is never swallowed by a parameterised route.
 router.use("/", verseLifecycleRoutes);
+router.use("/", contentPolicyRoutes);
 
 // PHASE 4 (Admin control plane) — the OWNER'S side of the Verse support
 // drawbridge: see pending requests, grant bounded read access, revoke it, and

@@ -1,84 +1,89 @@
 # Server context file: PLATFORM-SWEEP
 
-Read this first after a fresh session/retry. If the work is already complete,
-check handoff delivery and publish only the owed handoff; do not redo it.
+Read this first after a fresh session/retry. If work is already complete, check
+handoff delivery and publish only the owed handoff; do not redo it.
 
-## 1. RESUME HERE — 2.2.5 W-09 bounded server scope finished
+## 1. RESUME HERE — 2.2.5 W22 source implemented
 
-Current task server-fix-continue, execution server-mw1j3hl2-1glo8, attempt1.
-Base/input and last delivered server-work #1924 (2467e801-33e7-44bc-af30-6d52271ab3d4)
-=63daa339f214efa6327f5c4c0c7ce210eec253d4. Clean start, exact remote fetched,
-SSH push dry-run passed;9/9 input artifact hashes match. Current source is the
-commit containing this context. One handoff owed: dedup
-server-225-unread-finish-mw1j3hl2. Retry checks delivery before repeating work.
-Grouped #1922/#1923 read: Android W04 Feed work b9741a2d fetched, no client merge
-or intermediate binding fold. Initial inbox latest-N omitted1922; recovered
-existing message, no wait/poll for future input. #1924 is already delivered.
+Task server-fix-continue, execution server-mw1jh71t-bxdsb, attempt1.
+Base/input and last delivered server-work #1928 (2d40ab4d-8f10-4862-9076-ae1edc7c02bc)
+=e2bd8fa64c80e5f5844588fd108d6e8825a38515. Clean start, exact remote fetched,
+SSH push dry-run passed,9/9 validated artifact hashes match. Current source is
+the commit containing this context. One handoff owed, dedup
+server-225-image-save-mw1jh71t; retry checks delivery before repeating work.
+Group1926/1927 read together: Android9a89582003d8aaba9168b15f23156da6e8cd36e6 fetched
+(W06 website + W07 cold recipe progress). No client merge/intermediate binding
+fold. No board wait or poll;1928 already delivered.
 
-PS-FUNC-API-080/W09 fixed-unverified in the coordinator's narrowed server scope.
-Known aggregate = existing DM counters + same authorized listed Hub target
-counts/read markers as rows; six native seats max. Shared strict native target
-sum refuses malformed/unsafe counts. Failing Hub rail reaches .6 available=false
-handling; direct rail can still contribute. Selection and room identities stay.
-No new target discovery, read-marker system, schema, SQL or client route.
-76/76 Vitest3files,13new; actual aggregate/row/summary and separate native
-adapter/authority with isolated IO. Mixed rows14 vs old aggregate6 now14;
-read marks, own latest, moderation-projection negatives and read failures.
-12/12 desired-contract probes,51examples; all49 prior examples unchanged.
-walkthrough-2026-11-04.8 changes only unread scope/version.1 own binding refreshed,
-357 valid;activationfalse;3guardsfalse. Same four carried legal NOT READY issues.
-Report release-2-2-5-unread-finish.md; evidence same-name folder. No live/SQL/
-installed proof or release-ready package claim. Prior DM discovery proofs carry.
+PS-FUNC-API-082/W22 fixed-unverified in source: persisted allowImageSave defaulttrue
+and safe revision; owner-only GET/PATCH content-policy contract from early package.
+Read authority actualowner/active scoped member/existing predefined activepersona;
+inactive/quarantined/outsider refused. Strict payload, rate limits, private no-store.
+Locked SQL rechecks actualowner and revision; conflicting or raced ownership writes
+refused. Reader, Showcase member/public wall and recipe_state project saved flags;
+public canManage=false, unknown policy failsclosed. Migration37 prepared and APPLIED
+ONLY disposablePG: additivecolumns/CHECK/new service-only definerfunction; no table
+RLS/ACL change or data rewrite. Data-preserving rollback revokes new function only.
+Live audit READONLY catalog before editing shows columns/function absent; query
+log/metadata receipt in evidence/release-2-2-5-image-save/catalog.json. No user rows.
+
+138/138 focused Vitest6files incl30new W22,25/25 public-wall rerun,9/9 disposablePG,
+12/12 desired-contract probes53examples. Actual route/service/runtime with isolatedIO;
+runtimeDB SELECT/EXECUTE, concurrent revision/ownership and preserved rollback.
+walkthrough-2026-11-04.9 changes imageSave/unread/version; other sections carry.
+5 own bindings refreshed/357valid,activationfalse;3guardsfalse; same4carried legal
+NOT READY issues. Report release-2-2-5-image-save.md; evidence same-name folder.
+No source-review/live/installed/owner-accepted claim. Combined release grant pending.
 
 ## 2. NEXT STEP
 
-W-22 now, then W-24/W-26, C-PRIV + P3s, calls/server UI needs and E2EE groundwork
-OFF last. W09's new coordinator scope bound OVERRIDES #1924's expanded next-step
-request: DO NOT build Reader/Showcase unread markers, a new all-thread discovery
-engine or exact all-history native aggregation. Existing listed message surfaces
-and markers suffice; broader coverage is carried P3 PS-FUNC-API-081. No extra W09
-turn needed unless review finds a concrete bug within that bounded scope.
+W24 public Reader sharing/canShare now, then W26 Aesthetic rooms/tracker, C-PRIV
+and P3s; call UI server needs and E2EE groundwork OFF last. Continue server-work
+per coherent chunk; full server-source only when server package is complete.
 
-W22: persisted per-Verse owner-only allowImageSave defaulttrue per existing early
-contract; establish current schema need before migration, disposablePG proof,
-sensitivity/data-preserving rollback, combined owner-grant apply only. Then W24
-public Reader share/canShare and W26 Aesthetic room refusal/tracker. No production
-write, deploy, variable or user email. Publish server-work per coherent chunk;
-final server-source when package complete. Coordinator reviews every delta.
-Final cumulative Android binding request only at candidate. Carry W07 recipeKey
-response and W06 website request; no waiting on website/hosting to continue.
+IMPORTANT latest coordinator review63daa339 STOP supersedes prior .8 native Hub
+aggregate: W09 is DM-only. This source removes aggregate native adapter reads,
+adds lookIntoScope:direct_messages; native rows unreadAvailable=false and
+unreadIncludedInTotal=false, native targets unreadAvailable=false. Existing native
+selection IDs/payloads and legacy numeric values retained, not measured badges.
+Main2+LookIntoDM6 with legacyHub8 returns total8, not16. No newnative discovery,
+delivery counts or Reader/Showcase markers in2.2.5. Finding081 carries coordinator
+aliasPS-FUNC-API-080b under supersedes; no duplicate finding. Do not expand W09.
+
+Final cumulative Android legal request at candidate only. Carry W06 www owner
+hosting correction and one final phone parity, W07 recipeKey alreadyconsumed.
+No waiting for website or phone action before W24. No production write/deploy/env
+or user email. Migration37 joins31–36 in combined owner-grant proposal; applybefore
+API, verify livecatalog+runtime read at grant. No per-migration question needed.
 
 ## 3. OPEN ITEMS / REGISTER
 
-080 source fixed-unverified under bounded W09 scope;081 deferredP3: existing
-Hub1000-history/24-target/bounded-message limits and created_at read semantics;
-Reader/Showcase unreadCount0/canMarkReadfalse placeholders without markers,
-internal per-work failures can omit rows. Zero there is NOT proof of read state.
-Known supported aggregate excludes work discussions. SQL policy parity/load and
-installed/live verification remain unverified. Independent source review due.
-078 W06 website/www grant correction/final parity open; payload in
-contracts/website-association-request.json. Play signing key UNKNOWN.079 W07
-cold identity.recipeKey fixed-unverified; Android request answered at818c7200.
-073 W10 source complete;075 mixedHub deferredP3/comment routes withdrawn.
-076 W04 and077 W05 source complete, review/release pending. Migrations31–36
-prepared/applied ONLY disposable, combined owner grant applies/verifies. No new
-migration/env this turn. Live/phonesR2.2.4. PS-3.11 stays in_progress.
+082W22 fixed-unverified source/disposable; Android integration/review/grant/live and
+installedSave proof remain.080W09 fixed-unverified DMscope;081/080b deferredP3 all
+native/discussion count work (Hub1000/24/1001 boundedcounts andcreated_at markers;
+Reader/Showcase zero placeholders/no markers/per-work omissions). SQLpolicyparity
+and liveload unverified. Native counts excluded explicitly, never claim fullcount.
+078W06 website/www finalgrant/parity remains; Play signing key UNKNOWN.079W07 source
+fixed-unverified.073W10 sourcecomplete;075mixedHub deferredP3/commentswithdrawn.
+076W04 and077W05 sourcecomplete/reviewreleasepending.31–37 onlydisposable-applied;
+production stillR2.2.4. PS-3.11 remainsin_progress. Other carried pinboarditemsremain.
 
 ## 4. PHONE / PRESERVATION STATE
 
-No phone touch/install/account/social/email. SWEEP-SOCIAL delta0; no reversal.
-Photo312/event1917, Video323/event1928 and recovery evidence unchanged.
-MAIN UI TOUCHED:none. Skills:none. No production reads/writes, SQL, build/deploy/
-install/env or check_go-dependent action attempted. No secret/env files read.
+No phone/install/account/social/email. SWEEP-SOCIAL delta0; no reversal.
+Photo312/event1917, Video323/event1928 and closed recovery evidence unchanged.
+MAIN UI TOUCHED:none. Skills:none. Only liveaction was audit-role READONLY catalog,
+names/counts/schemaonly. No productionwrite/build/install/deploy/env or check_go-
+dependent action. No backend.env/secret values read or copied; auditlogin usedonly
+by restricted helper at querytime, neverprinted.
 
 ## 5. WHAT NOT TO REDO
 
-Do not rerun accepted historical proofs, apply migrations, activate legal,
-scan existing media, create store records or send user email. No expanded W09
-engine/markers, comment GIF routes or mixedHub isolation. No client/native edits,
-phone parity before final candidate, main/prod-pin push, forbidden replay/deploy,
-parking files, secrets or daemon changes. Keep3Vercelguardsfalse,activationfalse.
-Managed-22-r only. Historical context below carries no owed handoff.
+Do not rerun accepted historical proofs, apply productionmigrations, activatelegal,
+scan existingmedia, create store records, sendemail, expand W09, buildcommentGIF
+routes or mixedHub isolation. No client/native edits, earlyphoneparity, main/prodpin
+push, forbiddenreplay/deploy, parkingfiles or daemonchanges. Keepguardsfalse and
+activationfalse. Managed-22-r only. Historicalcontextbelow hasno owedhandoff.
 
 ### Carried #1914 — W-05 public crawler cards source checkpoint
 

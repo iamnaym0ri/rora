@@ -1,6 +1,6 @@
 {
   "contract": "walkthrough-225",
-  "version": "walkthrough-2026-11-04.8",
+  "version": "walkthrough-2026-11-04.9",
   "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
   "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
   "report": "../release-2-2-5-contracts.md",
@@ -214,13 +214,14 @@
       "lookInto",
       "total"
     ],
-    "unit": "known unread message counts from existing listed DM/channel surfaces and read markers",
+    "unit": "known unread DM message counts from existing Main and Look Into DM read markers",
     "additions": {
       "available": {
         "direct": "boolean",
         "lookInto": "boolean"
       },
-      "measuredAt": "ISO-8601 server time"
+      "measuredAt": "ISO-8601 server time",
+      "lookIntoScope": "direct_messages (native/channel/discussion counts excluded)"
     },
     "rowsRoute": "GET /rora/main/messages/look-into",
     "rowsPath": "summaries[].targets[].unreadCount",
@@ -243,8 +244,8 @@
       "dmCounterFailure": "missing function, missing/duplicate/wrong-thread result, invalid or unsafe count => unavailable; never a capped message scan"
     },
     "implementationCheckpoint": {
-      "status": "BOUNDED_SERVER_SCOPE_IMPLEMENTED_REVIEW_RELEASE_PENDING",
-      "scopeAuthority": "Coordinator W-09 scope bound, 4 November 2026: existing Main DM and listed Look Into DM/channel/room surfaces only; sum known counts. No new Reader/Showcase markers or all-thread discovery engine.",
+      "status": "DM_ONLY_SERVER_SCOPE_IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "scopeAuthority": "Coordinator review of63daa339, pinned4November2026: W09 stops; DM rows and aggregate only. Native/discussion contributions unavailable or honestly excluded; no further native discovery/count/read-marker work in2.2.5.",
       "implemented": [
         "availability flags and measuredAt",
         "strict Main scalar result",
@@ -255,14 +256,13 @@
         "shared DM candidate discovery for row and aggregate reads",
         "complete counted paging and bounded ID batches for seats, Verse rows, DM memberships/threads and row profile hydration",
         "complete DM target-list and row-total parity within resource budget",
-        "aggregate reuses the existing authorized Channel Hub row targets and read marks",
-        "shared strict target-count summation for native rows and aggregate; bounded native seat pool6"
+        "explicit DM-only aggregate scope and unavailable/excluded native row count flags"
       ],
       "remaining": [
         "independent review, combined owner-grant release and installed/live verification"
       ],
       "carriedP3": [
-        "PS-FUNC-API-081: all-history/native discovery and exact delivery-order counts beyond existing bounded channel projection; Reader/Showcase unread markers absent; no new system in this package"
+        "PS-FUNC-API-081 (coordinator alias PS-FUNC-API-080b): native/channel/discussion discovery, delivery-aware counts and read markers deferred; excluded from the aggregate"
       ]
     },
     "discovery": {
@@ -273,16 +273,16 @@
       "maxRowsPerCollection": 10000,
       "overBudget": "unavailable, never a successful truncated total",
       "pagination": "stable unique-key ordering with exact counts; changed count, duplicate, incomplete page or malformed count => unavailable; not a cross-query snapshot",
-      "aggregatePayload": "DM candidate IDs and Verse routing metadata only, no DM preview/body/profile hydration; native channel portion reuses the existing bounded row adapter/message projection and authority, with no work-discussion fetch"
+      "aggregatePayload": "DM candidate IDs and Verse routing metadata only, no preview/body/profile hydration or native adapter/content fetch"
     },
     "knownScope": {
       "direct": "existing Main unread counter",
-      "lookInto": "existing DM counters plus unreadCount of each currently listed authorized channel target; room identity remains on each channel target",
-      "workDiscussions": "existing unreadCount0/canMarkReadfalse retained for compatibility; zero is an unsupported placeholder, not proof that a discussion has been read; excluded from unread total",
-      "channelLimits": "existing participation scan1000, at most24 targets per Verse, bounded wall message scan1001 rows (range0..1000); existing created_at/read-marker semantics unchanged",
-      "availability": "true means existing supported rail read succeeded; does not certify unlisted or unsupported conversation coverage. A DM or channel read failure rejects Look Into rail; numeric fallback0 plus available.lookInto=false, total sums remaining known rail.",
-      "cost": "no new discovery, schema, per-target conversation call or client fetch needed; existing batched channel model/filter once per participating Hub seat, at most6 native seats concurrent",
-      "consistency": "row and aggregate agree for stable inputs; separate HTTP reads are not an atomic snapshot"
+      "lookInto": "existing Look Into DM counters only; sum known authorized DM targets and rows",
+      "nativeRows": "Existing channel/room/work-discussion selection payloads remain. Each native row has unreadAvailable:false and unreadIncludedInTotal:false; each native target has unreadAvailable:false. Legacy unreadCount numbers, including zero, are compatibility values and must not display as measured badges or contribute to totals.",
+      "availability": "available.lookInto refers only to the DM rail. A native adapter failure does not invalidate the independent DM aggregate. A DM read failure sets available.lookInto=false and numeric fallback0; total sums the remaining known rail. Retain last-known failed-rail counts.",
+      "cost": "Aggregate uses existing bounded DM queries/counters only. Existing row adapters still serve selection payloads; no additional discovery or per-target conversation fetch.",
+      "consistency": "DM rows and aggregate agree for stable inputs; separate HTTP reads are not an atomic snapshot",
+      "carriedLimits": "Native Hub participation1000/target24/bounded-message1001/created_at semantics; Reader/Showcase lack unread markers and can omit failed per-work reads. Carried P3 under081 / coordinator080b, not a fresh unread signal."
     }
   },
   "imageSave": {
@@ -309,16 +309,32 @@
     ],
     "default": true,
     "writeAuthority": "actual Verse owner only",
-    "readAuthority": "runtime reader authority",
+    "readAuthority": "Authenticated actual owner, current active Verse member, or existing active/unpurged predefined persona; active, non-quarantined Verse only. Outsiders and anonymous readers do not get this endpoint.",
     "errors": {
       "400": "invalid_content_policy",
       "403": "NOT_VERSE_OWNER",
       "404": "verse_not_found",
-      "409": "content_policy_conflict"
+      "409": "content_policy_conflict",
+      "401": "UNAUTHENTICATED (existing auth middleware envelope may vary)",
+      "429": "rate_limited",
+      "503": "content_policy_unavailable"
     },
     "missingRead": "no Save action until resolved",
-    "migration": "PLANNED ONLY: verses.allow_image_save boolean NOT NULL DEFAULT true; verses.content_policy_revision bigint NOT NULL DEFAULT 0; atomic owner/revision guarded write",
-    "productionApply": "owner grant only"
+    "migration": "37: verses.allow_image_save boolean NOT NULL DEFAULT true; verses.content_policy_revision bigint NOT NULL DEFAULT0 with safe-integer CHECK; service-role-only set_verse_content_policy_v1 atomic actual-owner/revision guarded write. Disposable-applied; production pending combined owner grant.",
+    "productionApply": "owner grant only",
+    "implementation": {
+      "status": "IMPLEMENTED_REVIEW_RELEASE_PENDING",
+      "runtimePaths": [
+        "Reader runtime capabilities",
+        "Showcase member runtime and existing authorized public wall capabilities (public management alwaysfalse)",
+        "recipe_state.capabilities (including Channel Hub)"
+      ],
+      "predefinedReader": "Use GET content-policy with existing active persona authority. No compiled config or client default overrides the stored false.",
+      "missingSchema": "Endpoint503; runtime allowImageSave:false and canManageContentPolicy:false. Defaulttrue comes from the database migration, never an unknown-read fallback.",
+      "recovery": "After a lost PATCH outcome, GET the current policy/revision. Do not blindly retry with an incremented revision; present the fresh state and let the owner choose again. Stale revision409 has no write.",
+      "limits": "Read120/min and write30/min per authenticated actor; private,no-store. Strict body rejects unknown fields. No new media access or download authorization.",
+      "rollback": "Roll API back, then revoke the new mutation function. Retain columns, constraint and every preference/revision; forward reapply restores execute without overwriting data."
+    }
   },
   "shareCapability": {
     "ids": [

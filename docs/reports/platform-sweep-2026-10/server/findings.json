@@ -1522,7 +1522,7 @@
     "workstream": "B",
     "surface": "api",
     "title": "W-09 unread reads conceal failures and Look Into totals diverge from authorized targets",
-    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-09 directive306, pinned 3 November 2026; coordinator W-09 scope bound pinned 4 November 2026; walkthrough-2026-11-04.8",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-09 directive306, pinned3November2026; coordinator review63daa339 stop/scope, pinned4November2026; walkthrough-2026-11-04.9",
     "severity": "P2",
     "evidence": [
       "Source at818c7200: Look Into read failure becomes zero without availability; Main null scalar coerces to zero; latest-own DM reply suppresses older unread; missing counter falls back to capped/approximate content scans.",
@@ -1530,13 +1530,14 @@
       "evidence/release-2-2-5-unread/vitest.txt:61/61 isolated tests across3 files,53 new;13/13 Overview polling contracts;12/12 desired-contract probes,48 examples. No SQL, production or installed proof.",
       "Remaining source gaps: DM-only aggregate differs from row authority; discovery ceilings and ten-target display cap; native Hub bounded content counts, Reader/Showcase zero/read-marker gap and internal per-target failures. Counter batching test does not prove complete discovery.",
       "release-2-2-5-unread-targets.md: shared owned-seat/Verse/medium/thread-type DM candidate model; exact-count paging500/ID batches100 with10000-row collection budget; complete DM targets[]/threads[].57/57 isolated Vitest (16 new),12/12 desired probes/49 examples;1001-seat/thread and cross-batch budget controls. No live/SQL proof.",
-      "release-2-2-5-unread-finish.md: source implements bounded W09 scope. Existing Hub target counts/read markers now included in aggregate with shared strict row summation and pool6; no new markers/discovery/SQL. 76/76 isolated tests in3files,13 new; mixed rows14 vs old aggregate6 now14, read-marker/own-latest/moderation-projection and failure controls. 12/12 probes,51 desired examples. No live or installed proof. Broader coverage carried under081 by coordinator scope decision."
+      "release-2-2-5-unread-finish.md: source implements bounded W09 scope. Existing Hub target counts/read markers now included in aggregate with shared strict row summation and pool6; no new markers/discovery/SQL. 76/76 isolated tests in3files,13 new; mixed rows14 vs old aggregate6 now14, read-marker/own-latest/moderation-projection and failure controls. 12/12 probes,51 desired examples. No live or installed proof. Broader coverage carried under081 by coordinator scope decision.",
+      "release-2-2-5-image-save.md: latest coordinator stop supersedes .8 native aggregate. DM-only aggregate with lookIntoScope; native rows/targets explicitly unavailable and excluded. Mixed DM6+Hub8 yields Look Into6, Main2 total8. Actual summary/row regression fixtures pass; no new native count/marker work."
     ],
     "status": "fixed-unverified",
     "supersedes": [
       "W-09"
     ],
-    "proposed_fix": "Bounded server W09 scope implemented, pending independent review, combined owner-grant release and installed checks. Android uses existing count/selection identity fields and .6 unavailable-rail retention. W09 broader coverage (new markers/discovery/exact all-history counts) explicitly deferred under PS-FUNC-API-081; proceed to W22. No new migration.",
+    "proposed_fix": "DM-only server scope fixed-unverified. Android honors scope/unavailable flags, no measured native badges or native total contributions. Independent review, combined release and installed checks remain. 081 carries coordinator alias080b for all native/discussion count work; continue W24 after W22.",
     "owner_decision_needed": false
   },
   {
@@ -1544,18 +1545,39 @@
     "workstream": "B",
     "surface": "api",
     "title": "Unread coverage beyond existing listed Look Into message surfaces remains bounded or unsupported",
-    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-09 directive306, pinned 3 November 2026; coordinator W-09 scope bound pinned 4 November 2026; walkthrough-2026-11-04.8",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-09 directive306, pinned3November2026; coordinator review63daa339 stop/scope, pinned4November2026; walkthrough-2026-11-04.9",
     "severity": "P3",
     "evidence": [
       "Source lookIntoCommunicationService.js: Hub own-history scan1000, target cap24, wall message range0..1000; created_at compared with existing channel last_read_at, not a complete delivery-order aggregate. Counts cover known listed projections, not all history or every target.",
       "Source listWorkDiscussionTargets: Reader/Showcase keep unreadCount0/canMarkReadfalse; no persisted unread marker. Per-work read errors are omitted in the existing target projection; zero is not proof of read state.",
-      "Coordinator W09 scope bound, pinned4November2026: no new Reader/Showcase markers or all-thread discovery; total=sum known existing DM/channel/room surfaces, broader work carried P3. release-2-2-5-unread-finish.md and walkthrough.8 document this; no SQL/live/installed coverage claim."
+      "Coordinator W09 scope bound, pinned4November2026: no new Reader/Showcase markers or all-thread discovery; total=sum known existing DM/channel/room surfaces, broader work carried P3. release-2-2-5-unread-finish.md and walkthrough.8 document this; no SQL/live/installed coverage claim.",
+      "Latest coordinator review63daa339 explicitly stops W09: no native discovery/delivery-aware counts/discussion markers in2.2.5. release-2-2-5-image-save.md supersedes prior .8 scope: native row numbers retained only for compatibility with unreadAvailable:false/unreadIncludedInTotal:false, excluded from aggregate; coordinator080b maps to this existing single finding."
     ],
     "status": "deferred",
     "supersedes": [
-      "W-09 expanded native discovery/read-marker scope"
+      "W-09 expanded native discovery/read-marker scope",
+      "PS-FUNC-API-080b"
     ],
-    "proposed_fix": "Carried outside2.2.5 under the coordinator scope bound. Any later expansion needs separate authorization, authority/visibility and delivery-order proofs, bounded query design and migration/disposable proofs if adding markers. Current counts remain limited to existing supported message surfaces. Runtime SQL parity and live load are unverified, not declared defects or repaired by these fixtures.",
+    "proposed_fix": "Deferred P3 outside2.2.5 by coordinator. No further native/discussion count or marker work in this package. Android excludes native contributions and honors explicit unavailable flags. Later expansion needs separate authorization and authority/delivery/SQL proofs; no live-load or installed claim.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-082",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-22 Verse owners cannot persist or expose an image-save preference",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-22 directive307, pinned3November2026; walkthrough-2026-11-04.9 imageSave",
+    "severity": "P2",
+    "evidence": [
+      "Basee2bd8fa source and read-only audit catalog: no persisted allow_image_save/content_policy_revision or owner mutation function; catalog receipt queries/metadata in evidence/release-2-2-5-image-save/.",
+      "release-2-2-5-image-save.md: migration37 additive defaults/revision CHECK and service-only locked actual-owner CAS; authenticated GET/PATCH and Reader/Showcase/recipe-state policy projection implemented. Public Showcase management remainsfalse; missing schema failsclosed.",
+      "138/138 isolated Vitest across6files (30new W22 cases) plus25/25 public-wall rerun;9/9 disposablePG including runtime role, concurrency, ownership change and data-preserving rollback;12/12 contract probes53desired examples. Not applied live or installed."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-22"
+    ],
+    "proposed_fix": "Source/disposable-proven; Android consumes saved policy and owner revision contract. Independent review, combined owner-grant migration37 before API and client release, live catalog/runtime-read receipt and installed Save behavior remain. No new env or production action in relay.",
     "owner_decision_needed": false
   }
 ]

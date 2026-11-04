@@ -1,3 +1,4 @@
+import { contentPolicyCapabilities } from '../contentPolicy/contentPolicyProjection.js';
 import { withPostMutationCounts } from "../../roraArch/services/postMutationCounts.js";
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
 import { assertNativeDiscussionNotMuted, createNativeDiscussionRow, readNativeDiscussionMute } from "./discussionOperation.js";
@@ -1055,6 +1056,7 @@ export async function getReaderRuntimeProjection({ verseId, userId }) {
     },
     viewer: resolvedViewer,
     capabilities: {
+      ...contentPolicyCapabilities(context.verse, userId),
       canManageWorks: context.isOwner,
       canEditArchiveIdentity: context.isOwner,
       // Curator bio/links are PROFILE content on the owner's own Verse-scoped

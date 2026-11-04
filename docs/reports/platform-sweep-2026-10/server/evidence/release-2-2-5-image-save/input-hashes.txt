@@ -1,0 +1,10 @@
+PASS 91096a14f362d4286ad4920f5893ca8a063c88267ff3863d9624465487dc8199  docs/reports/platform-sweep-2026-10/server/release-2-2-5-unread-finish.md
+PASS 022fb48d462baf07f227fa00dcb6faa9e1ada636709c97cd50d35b046e84d008  docs/reports/platform-sweep-2026-10/server/context.md
+PASS b5232c8a32ac23e4d7351b4cc61b7edc77d300181471f26e7da17e54a756b48b  docs/reports/platform-sweep-2026-10/server/findings.json
+PASS d842617636cf7676615a1afc434fd6ecd960f0a3c2760f15698c21cdb3ccd263  docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json
+PASS 34c46ef7cc1ceb2a76d34568fa38ea3571f093ff8295c76f57740aaa5c2b671f  docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-fixtures.json
+PASS 6b92f5b9ad428ba5b8bd36ae52eec4d0d3d43954173fbf6b7123dc2cb9495f70  docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-unread-finish/checks.txt
+PASS a9e7928db63899e0aae3e42fd30cdaa5de5c036f35802ed3361f855faad87b8b  docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-unread-finish/vitest.txt
+PASS 9812c47b27412b2c0f9bf0f37cce3684f66ef4138ecef5b10ad01dab061e4e1f  docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-unread-finish/contracts.txt
+PASS 6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b  docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-unread-finish/legal-readiness.json
+9/9 exact fetched input artifact hashes match.

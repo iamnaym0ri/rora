@@ -20,7 +20,7 @@ beforeEach(() => {
 test('actual handler preserves numeric fields and marks both successful rails fresh', async () => {
   f.direct='4'; const res=await invoke();
   expect(res.statusCode).toBe(200);
-  expect(res.body).toEqual({ direct:4, lookInto:7, total:11, available:{direct:true,lookInto:true}, measuredAt:expect.any(String) });
+  expect(res.body).toEqual({ direct:4, lookInto:7, total:11, available:{direct:true,lookInto:true}, lookIntoScope:'direct_messages', measuredAt:expect.any(String) });
   expect(Number.isFinite(Date.parse(res.body.measuredAt))).toBe(true);
   expect(res.headers['Cache-Control']).toBe('private, no-store');
   expect(f.main).toHaveBeenCalledExactlyOnceWith(501); expect(f.look).toHaveBeenCalledExactlyOnceWith(501);

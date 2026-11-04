@@ -1,0 +1,20 @@
+Base e2bd8fa64c80e5f5844588fd108d6e8825a38515; server-mw1jh71t-bxdsb
+PASS exact source fetch, clean start and SSH push dry-run before work
+PASS9/9 input artifact hashes; exact Android9a895820 fetched, no client merge/fold
+PASS node --check18 changed/new JS/MJS files
+PASS138/138 Vitest6files via sanitized runner:
+node docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-media/run-tests.mjs backend-logic/tests/verseContentPolicy.test.mjs backend-logic/tests/lookIntoSummaryConcurrency.test.mjs backend-logic/tests/unreadSummaryAvailability.test.mjs backend-logic/tests/verseB6S2CommandPanelSettings.test.mjs backend-logic/tests/verseB6ShowcaseOwnerDecisions.test.mjs backend-logic/tests/verseB6ChannelAccessMembers.test.mjs
+PASS25/25 Showcase rerun after adding authorized public-wall policy projection:
+node docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-media/run-tests.mjs backend-logic/tests/verseB6ShowcaseOwnerDecisions.test.mjs
+PASS9/9 disposable PostgreSQL proofs, last run includes stale-read negative control and observed ownership lock wait:
+node backend-logic/tests/verseContentPolicy.pgproof.mjs
+PASS12/12 contract probes53desired examples:
+node docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-contracts/check.mjs
+PASS catalog READONLY audit identity; metadata only; columns/function absent, ACL/RLS recorded
+PASS5 own binding refreshes/357valid; activationAllowed=false; three Vercel guardsfalse
+CARRIED node scripts/checkLegalRelease.mjs exit1, unchanged four readiness issues; no binding mismatch
+PASS contract onlyversion/unread/imageSave changed;45non-unread examples unchanged;2W22added
+PASS register only080/081updated,082added;081carries coordinator080b alias
+No productionwrite, build/install/deploy, envchange, useremail, phone or social action
+PASS scoped secret scan37files,0findings
+PASS final working/staged whitespace checks,37files

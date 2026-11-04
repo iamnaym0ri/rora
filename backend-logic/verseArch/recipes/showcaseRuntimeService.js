@@ -1,3 +1,4 @@
+import { contentPolicyCapabilities } from '../contentPolicy/contentPolicyProjection.js';
 import { withPostMutationCounts } from "../../roraArch/services/postMutationCounts.js";
 import { projectMediaUrl } from "../../mediaArch/mediaProjection.js";
 import { toRosterMediaDescriptor, PROFILE_MEDIA_RENDITIONS } from "../channelHub/profile/profileMedia.js";
@@ -974,6 +975,7 @@ export async function getShowcaseRuntimeProjection({ verseId, userId }) {
     // Server-issued capabilities. The surface renders actions from THIS and
     // never from a role label, a Resource-manager boolean or work authorship.
     capabilities: {
+      ...contentPolicyCapabilities(context.verse, userId),
       canPublishWorks: context.isOwner,
       canEditWorks: context.isOwner,
       canFeatureWorks: context.isOwner,
@@ -1662,6 +1664,7 @@ export async function getPublicShowcaseWall({ slug, limit, cursor, series }) {
     capabilities: {
       canPublishWorks: false, canEditWorks: false, canFeatureWorks: false,
       canEditWallIdentity: false, canManageMaterials: false, canCompleteSetup: false, canShare: true,
+      ...contentPolicyCapabilities(context.verse, null),
     },
     viewer: { scope: "public", subaccountId: null },
     share: publicWallShare(context),

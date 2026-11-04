@@ -752,3 +752,19 @@ rows14 vs prior aggregate6 now14. No new discovery, read-marker system, SQL or
 migration. No live/installed/owner acceptance claim. Expanded unread coverage
 is deferred; next W22. Full report: release-2-2-5-unread-finish.md and its evidence
 folder. MAIN UI TOUCHED:none; socialdelta0; skills:none; no production action.
+
+
+## Release2.2.5 W22 image-save policy and W09 scope correction — 4November2026
+
+PS-FUNC-API-082/W22 fixed-unverified: persisted defaulttrue preference, actual-owner
+revision-guarded PATCH and authorized GET, Reader/Showcase/public-wall/recipe-state
+capabilities; missing state failsclosed. Migration37 applied only disposablePG,
+9/9 proofs, runtime access and data-preserving rollback; owner grant applies live.
+138/138 focused Vitest6files (30new W22),25/25 public-wall rerun,12/12 desired
+probes53examples. Live catalog read-only before editing: columns/function absent,
+RLS/ACL recorded; no user rows. Five own bindings refreshed/357valid,activationfalse.
+Latest coordinator stop supersedes .8 Hub aggregate: W09 now DM-only; native rows
+and targets explicitly unavailable/excluded. 081 carries aliasPS-FUNC-API-080b
+as deferredP3. No native expansion next; proceed W24,W26,C-PRIV/P3,calls/E2EE OFF.
+Full report: release-2-2-5-image-save.md; evidence same-name folder; context.md.
+MAIN UI TOUCHED:none; socialdelta0; skills:none; no production write/deploy/env/email.

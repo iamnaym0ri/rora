@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => {
   process.env.DOTENV_CONFIG_PATH = "/nonexistent/b6-access-members.env";
   process.env.SUPABASE_URL = "https://storage.b6-access.invalid";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "b6-access-tests-not-a-real-key";
-  return { memory: null, failSeats: false };
+  return { memory: null, failSeats: false, policy: {} };
 });
 
 const { createMemoryTables } = await import("./helpers/memoryTables.mjs");
@@ -29,7 +29,7 @@ vi.mock("../shared/db.js", () => ({
 }));
 vi.mock("../verseArch/verseModel.js", async (importOriginal) => ({
   ...(await importOriginal()),
-  fetchVerseById: vi.fn(async () => ({ verse_id: 41, owner_user_id: 7, is_predefined: false, slug: "night-switchboard",
+  fetchVerseById: vi.fn(async () => ({ verse_id: 41, owner_user_id: 7, is_predefined: false, slug: "night-switchboard", ...mocks.policy,
     compiled_payload: { name: "Night Switchboard", manifest: { verseType: "chat_community", recipe: { key: "channel_hub" } } } })),
   fetchActiveMembership: vi.fn(async (_verseId, userId) => (Number(userId) === 21
     ? { verse_id: 41, user_id: 21, subaccount_id: 9121, status: "active", role: "member" } : null)),
@@ -97,9 +97,16 @@ function state(res) {
   return { statusCode: res.statusCode, body: res.body?.recipe_state };
 }
 
-beforeEach(() => { mocks.memory = createMemoryTables(seed()); });
+beforeEach(() => { mocks.memory = createMemoryTables(seed()); mocks.policy = {}; });
 
 describe("S-GRANT-NAME: owner access lists carry the member's Verse persona", () => {
+  test("W22 recipe-state exposes the persisted policy to readers and actual-owner capability only", async () => {
+    mocks.policy = { allow_image_save: false, content_policy_revision: 1 };
+    expect((await recipeState(OWNER)).body.capabilities).toMatchObject({ allowImageSave: false, canManageContentPolicy: true });
+    expect((await recipeState(21)).body.capabilities).toMatchObject({ allowImageSave: false, canManageContentPolicy: false });
+    mocks.policy.allow_image_save = true;
+    expect((await recipeState(21)).body.capabilities.allowImageSave).toBe(true);
+  });
   test("each grant names its member by their persona in this Verse; stable shape", async () => {
     const res = await recipeState(OWNER);
     expect(res.statusCode).toBe(200);

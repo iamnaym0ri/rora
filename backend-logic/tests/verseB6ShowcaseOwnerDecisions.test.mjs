@@ -243,6 +243,18 @@ describe("E-PUBLIC-SHARE-01: the signed-out wall shares the canonical Verse link
 });
 
 describe("E-CREATE-RECOVERY-01: the Showcase runtime carries the keyed-create signal", () => {
+  test("W22 runtime projects the saved policy without granting members management", async () => {
+    Object.assign(h.verse, { allow_image_save: false, content_policy_revision: 1 });
+    expect((await showcase.getShowcaseRuntimeProjection({ verseId: 41, userId: OWNER })).capabilities)
+      .toMatchObject({ allowImageSave: false, canManageContentPolicy: true });
+    expect((await showcase.getPublicShowcaseWall({ slug: 'harbour-wall' })).capabilities)
+      .toMatchObject({ allowImageSave: false, canManageContentPolicy: false });
+    h.verse.allow_image_save = true;
+    expect((await showcase.getShowcaseRuntimeProjection({ verseId: 41, userId: 8 })).capabilities)
+      .toMatchObject({ allowImageSave: true, canManageContentPolicy: false });
+    expect((await showcase.getPublicShowcaseWall({ slug: 'harbour-wall' })).capabilities)
+      .toMatchObject({ allowImageSave: true, canManageContentPolicy: false });
+  });
   test("the member runtime says keyedCreateReplay: true; the signed-out wall (no create) does not", async () => {
     const runtime = await showcase.getShowcaseRuntimeProjection({ verseId: 41, userId: OWNER });
     expect(runtime.operations).toEqual({ keyedCreateReplay: true });

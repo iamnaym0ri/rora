@@ -95,15 +95,20 @@ check('unread totals and row sums agree; unavailable rail is not a fresh zero', 
   for (const row of f.rows) assert.equal(row.unreadCount, row.targets.reduce((sum, t) => sum + t.unreadCount, 0));
   assert.equal(byId('unread-rail-unavailable').expected.replaceLookIntoWithZero, false);
   const known = byId('unread-known-dm-and-channels');
-  assert.equal(known.response.lookInto, known.input.lookIntoDm + known.input.listedHubChannelCounts.reduce((a, b) => a + b, 0));
+  assert.equal(known.response.lookInto, known.input.lookIntoDm);
   assert.equal(known.response.total, known.response.direct + known.response.lookInto);
+  assert.equal(known.response.lookIntoScope, 'direct_messages');
+  assert.equal(known.expected.nativeCountsIncluded, false);
+  assert.equal(known.expected.nativeUnreadAvailable, false);
   assert.equal(byId('unread-work-discussion-not-measured').expected.provesRead, false);
-  assert.equal(contract.unread.implementationCheckpoint.status, 'BOUNDED_SERVER_SCOPE_IMPLEMENTED_REVIEW_RELEASE_PENDING');
+  assert.equal(contract.unread.implementationCheckpoint.status, 'DM_ONLY_SERVER_SCOPE_IMPLEMENTED_REVIEW_RELEASE_PENDING');
 });
 check('save policy fixtures keep owner-only writes and stale revision refusal', () => {
   assert.equal(byId('save-nonowner').expected.status, 403);
   assert.equal(byId('save-conflict').expected.writes, 0);
   assert.equal(byId('save-reader-default').response.capabilities.canManageContentPolicy, false);
+  assert.equal(byId('save-schema-unavailable').expected.showSave, false);
+  assert.equal(byId('save-lost-response').expected.automaticReplay, false);
 });
 check('private/held work fixtures cannot share; canonical post ID retained', () => {
   const yes = byId('share-public-work').response;

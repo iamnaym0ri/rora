@@ -1,5 +1,5 @@
 {
-  "contractVersion": "walkthrough-2026-11-04.8",
+  "contractVersion": "walkthrough-2026-11-04.9",
   "evidenceClass": "DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS",
   "syntheticOnly": true,
   "cases": [
@@ -525,7 +525,8 @@
           "direct": true,
           "lookInto": true
         },
-        "measuredAt": "2026-11-03T12:00:00.000Z"
+        "measuredAt": "2026-11-03T12:00:00.000Z",
+        "lookIntoScope": "direct_messages"
       },
       "rows": [
         {
@@ -556,7 +557,8 @@
           "direct": true,
           "lookInto": false
         },
-        "measuredAt": "2026-11-03T12:00:00.000Z"
+        "measuredAt": "2026-11-03T12:00:00.000Z",
+        "lookIntoScope": "direct_messages"
       },
       "expected": {
         "replaceLookIntoWithZero": false,
@@ -808,7 +810,8 @@
           "direct": false,
           "lookInto": false
         },
-        "measuredAt": "2026-11-04T00:00:00.000Z"
+        "measuredAt": "2026-11-04T00:00:00.000Z",
+        "lookIntoScope": "direct_messages"
       },
       "expected": {
         "replaceLastKnownCounts": false,
@@ -843,15 +846,18 @@
       },
       "response": {
         "direct": 2,
-        "lookInto": 14,
-        "total": 16,
+        "lookInto": 6,
+        "total": 8,
         "available": {
           "direct": true,
           "lookInto": true
-        }
+        },
+        "lookIntoScope": "direct_messages"
       },
       "expected": {
-        "lookIntoRowSum": 14,
+        "lookIntoDmRowSum": 6,
+        "nativeCountsIncluded": false,
+        "nativeUnreadAvailable": false,
         "newDiscovery": false,
         "newReadMarkers": false
       }
@@ -864,13 +870,31 @@
         "unreadCount": 0,
         "capabilities": {
           "canMarkRead": false
-        }
+        },
+        "unreadAvailable": false
       },
       "expected": {
         "provesRead": false,
         "contributesToKnownTotal": false,
         "finding": "PS-FUNC-API-081",
         "state": "deferred"
+      }
+    },
+    {
+      "id": "save-schema-unavailable",
+      "section": "imageSave",
+      "expected": {
+        "status": 503,
+        "code": "content_policy_unavailable",
+        "showSave": false
+      }
+    },
+    {
+      "id": "save-lost-response",
+      "section": "imageSave",
+      "expected": {
+        "nextAction": "GET current policy and revision",
+        "automaticReplay": false
       }
     }
   ]
