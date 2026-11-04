@@ -32,6 +32,7 @@ const h = vi.hoisted(() => {
     targetFor: null,
     rpcTransform: null,
     queryErrors: {},
+    queryTransform: null,
   };
 
   // Per-seat work. A seat is "in flight" from the moment its adapter call or
@@ -132,6 +133,7 @@ vi.mock("../shared/db.js", () => {
     const orders = [];
     let limit = null;
     let single = false;
+    let range = null;
     for (const [op, column, value, extra] of record.ops) {
       if (op === "select") continue;
       if (op === "eq") rows = rows.filter((row) => String(row[column]) === String(value));
@@ -148,6 +150,7 @@ vi.mock("../shared/db.js", () => {
       else if (op === "or") rows = rows.filter((row) => h.orMatches(row, column));
       else if (op === "order") orders.push([column, value?.ascending !== false]);
       else if (op === "limit") limit = column;
+      else if (op === "range") range = [column, value];
       else if (op === "maybeSingle" || op === "single") single = true;
       else throw new Error(`db double: unsupported ${op} on ${record.table}`);
     }
@@ -158,8 +161,11 @@ vi.mock("../shared/db.js", () => {
       }
       return 0;
     });
+    const count = rows.length;
     if (limit != null) rows = rows.slice(0, limit);
-    return single ? { data: rows[0] ?? null, error: null } : { data: rows, error: null };
+    if (range) rows = rows.slice(range[0],range[1]+1);
+    const result = single ? { data: rows[0] ?? null, error: null } : { data: rows, count, error: null };
+    return h.queryTransform ? h.queryTransform(record, result) : result;
   }
   const seatOf = (record) => Number(record.ops.find(([op, column]) => op === "neq" && column === "sender_subaccount_id")?.[2]);
   function builder(table) {
@@ -457,7 +463,7 @@ beforeEach(() => {
   h.failingUnreadSeats.clear();
   h.failingAdapterSeats.clear();
   h.work.reset();
-  h.rpcTransform=null; h.queryErrors={};
+  h.rpcTransform=null; h.queryErrors={};h.queryTransform=null;
   vi.clearAllMocks();
   warnSpy = vi.spyOn(logger, "warn").mockImplementation(() => {});
   errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
@@ -651,11 +657,132 @@ describe("W-09 exact DM counters and truthful failures", () => {
   });
   it('RPC requests are batched below the provider row ceiling and duplicates are refused',async()=>{
     onlyDm();h.tables.verse_sub_accounts=h.tables.verse_sub_accounts.filter(s=>s.id===202);
-    h.tables.dm_members=Array.from({length:1001},(_,i)=>({subaccount_id:202,thread_id:`fixture-${i}`}));
+    h.tables.dm_members=Array.from({length:1001},(_,i)=>({subaccount_id:202,thread_id:`fixture-${String(i).padStart(5,'0')}`}));
+    h.tables.dm_threads=h.tables.dm_members.map(m=>({id:m.thread_id,verse_type:'aesthetics'}));
     h.tables.dm_messages=[];
     const batches=[];h.rpcTransform=({data,args})=>{batches.push(args.p_thread_ids.length);return {data,error:null};};
     expect(await countUnreadLookInto(USER)).toBe(0);expect(batches).toEqual([500,500,1]);
     h.rpcTransform=({data})=>({data:data.length>1?[data[0],data[0],...data.slice(2)]:data,error:null});
     await expect(countUnreadLookInto(USER)).rejects.toThrow('identity mismatch');
+  });
+});
+
+describe('W-09 shared DM discovery', () => {
+  const resetAuto = () => { h.work.reset(); h.work.auto = true; };
+  const dmRows = body => body.summaries.filter(s => s.communicationModel.medium === 'direct_message');
+  const readBoth = async () => {
+    resetAuto(); const run = startRequest(); await run.promise;
+    resetAuto(); const total = await countUnreadLookInto(USER);
+    return { response: run.res, total };
+  };
+  const manyThreads = n => {
+    h.tables.verse_sub_accounts = h.tables.verse_sub_accounts.filter(sa => sa.id === 202 || sa.id === 901);
+    h.tables.dm_threads = Array.from({length:n},(_,i)=>({ id:`thread-${String(i).padStart(5,'0')}`,
+      verse_type:'aesthetics', last_message_at:AT.t2, last_sender_subaccount_id:901 }));
+    h.tables.dm_members = h.tables.dm_threads.flatMap(t=>[
+      {thread_id:t.id,subaccount_id:202,last_read_at:READ_AT},
+      {thread_id:t.id,subaccount_id:901,last_read_at:READ_AT},
+    ]);
+    h.tables.dm_messages = h.tables.dm_threads.map((t,i)=>({id:i,thread_id:t.id,
+      sender_subaccount_id:901,created_at:AT.t2,visible_at:AT.t2}));
+  };
+  it('11 DM targets all appear and sum to the row and dock totals',async()=>{
+    manyThreads(11); const {response,total}=await readBoth();
+    expect(response.statusCode).toBe(200); expect(total).toBe(11);
+    expect(response.body.summaries).toHaveLength(1);
+    const row=response.body.summaries[0]; expect(row.threads).toHaveLength(11);
+    expect(row.targets).toHaveLength(11);expect(row.unreadCount).toBe(total);
+    expect(row.targets.reduce((sum,t)=>sum+t.unreadCount,0)).toBe(total);
+  });
+  it('1001 memberships survive provider-sized pages, with bounded ID queries and identical count sets',async()=>{
+    manyThreads(1001);const {response,total}=await readBoth();
+    expect(response.statusCode).toBe(200);expect(total).toBe(1001);
+    expect(response.body.summaries[0].targets).toHaveLength(1001);
+    const memberReads=h.calls.filter(c=>c.table==='dm_members'&&c.ops.some(([op,k])=>op==='in'&&k==='subaccount_id'));
+    expect(memberReads.map(c=>c.ops.find(([op])=>op==='range')[1])).toEqual([0,500,1000,0,500,1000]);
+    for(const call of h.calls) for(const [op,,values] of call.ops) if(op==='in') expect(values.length).toBeLessThanOrEqual(100);
+    expect(h.calls.some(c=>c.table==='dm_messages')).toBe(false);
+  });
+  it('1001 owned seats survive pagination and foreign/deactivated/purged seats do not enter counts',async()=>{
+    h.tables.verse_sub_accounts=Array.from({length:1001},(_,i)=>({id:i+1,user_id:USER,versetype:'aesthetics',verse_id:null}));
+    h.tables.verse_sub_accounts.push({id:5001,user_id:999,versetype:'aesthetics'},
+      {id:5002,user_id:USER,versetype:'aesthetics',deactivated_at:AT.t3},
+      {id:5003,user_id:USER,versetype:'aesthetics',purged_at:AT.t3});
+    h.tables.dm_members=[{subaccount_id:1001,thread_id:'last-seat'}];
+    h.tables.dm_threads=[{id:'last-seat',verse_type:'aesthetics'}];h.tables.dm_messages=[];
+    const {response,total}=await readBoth();expect(response.statusCode).toBe(200);expect(total).toBe(0);
+    expect(response.body.summaries.map(s=>s.subaccountId)).toEqual([1001]);
+    const ownership=h.calls.filter(c=>c.table==='verse_sub_accounts'&&c.ops.some(([op,k])=>op==='eq'&&k==='user_id'));
+    expect(ownership.map(c=>c.ops.find(([op])=>op==='range')[1])).toEqual([0,500,1000,0,500,1000]);
+  });
+  it('archived, missing, unknown-recipe and mismatched Verse threads cannot inflate the DM total',async()=>{
+    // Bind a predefined seat to an archived instance; preserve its legacy type.
+    h.tables.verse_sub_accounts.find(sa=>sa.id===202).verse_id=311;
+    h.tables.verse_sub_accounts.find(sa=>sa.id===207).verse_id=999;
+    const unknown={id:212,user_id:USER,versetype:'aesthetic_club',verse_id:312};
+    h.tables.verse_sub_accounts.push(unknown);
+    h.tables.verses.push({verse_id:312,slug:'unknown',is_predefined:false,template_key:'aesthetic_club',status:'active',compiled_payload:{manifest:{recipe:{key:'future'}}}});
+    h.tables.dm_threads.push({id:'wrong-medium',verse_type:'aesthetic_club'});
+    h.tables.dm_members.push({subaccount_id:212,thread_id:'wrong-medium'}, {subaccount_id:203,thread_id:'wrong-medium'});
+    h.tables.dm_threads.find(t=>t.id===threadIdOf(SEAT_BY_ID.get(205))).verse_type='car';
+    const {response,total}=await readBoth();expect(response.statusCode).toBe(200);expect(total).toBe(0);
+    expect(dmRows(response.body).map(s=>s.subaccountId)).toEqual([210]);
+    expect(response.body.summaries.some(s=>s.subaccountId===212)).toBe(false);
+    const countedSeats=h.calls.filter(c=>c.table==='rpc:dm_thread_unread_counts_v1').map(c=>c.ops[0][1]);
+    expect(countedSeats).toEqual([210,210]);
+  });
+  it('aggregate discovery does not hydrate previews, profiles or recipe content',async()=>{
+    resetAuto();expect(await countUnreadLookInto(USER)).toBe(6);
+    expect(h.adapter).not.toHaveBeenCalled();
+    for(const call of h.calls){
+      expect(call.table).not.toBe('dm_messages');
+      const selected=call.ops.find(([op])=>op==='select')?.[1]||'';
+      expect(selected).not.toMatch(/last_message_text|profiledata|content/);
+    }
+    expect(h.calls.filter(c=>c.table==='dm_members')).toHaveLength(1);
+  });
+  it.each(['truncated','missing-count','over-budget','malformed','foreign-owner','wrong-thread-scope'])(
+    '%s response is unavailable, never a complete row or numeric count',async kind=>{
+      manyThreads(11);
+      h.queryTransform=(record,result)=>{
+        const ownership=record.table==='verse_sub_accounts'&&record.ops.some(([op,k])=>op==='eq'&&k==='user_id');
+        if(kind==='wrong-thread-scope'&&record.table==='dm_threads') return {...result,data:result.data.map((r,i)=>i? r:{...r,id:'foreign'})};
+        if(!ownership)return result;
+        if(kind==='truncated')return {...result,data:[],count:1};
+        if(kind==='missing-count')return {...result,count:null};
+        if(kind==='over-budget')return {...result,count:10001};
+        if(kind==='malformed')return {...result,data:null};
+        if(kind==='foreign-owner')return {...result,data:result.data.map(r=>({...r,user_id:999}))};
+        return result;
+      };
+      resetAuto();const run=startRequest();await run.promise;expect(run.res.statusCode).toBe(500);
+      resetAuto();await expect(countUnreadLookInto(USER)).rejects.toBeDefined();
+      expect(h.calls.some(c=>c.table==='rpc:dm_thread_unread_counts_v1')).toBe(false);
+    });
+  it('the collection budget applies across ID batches, not just inside each response',async()=>{
+    h.tables.verse_sub_accounts=Array.from({length:101},(_,i)=>({id:i+1,user_id:USER,versetype:'aesthetics'}));
+    h.tables.dm_members=h.tables.verse_sub_accounts.flatMap(sa=>Array.from({length:100},(_,i)=>({
+      subaccount_id:sa.id,thread_id:`bounded-${String(i).padStart(4,'0')}`,
+    })));
+    resetAuto();await expect(countUnreadLookInto(USER)).rejects.toMatchObject({code:'look_into_discovery_unavailable'});
+    expect(h.calls.some(c=>c.table==='rpc:dm_thread_unread_counts_v1'||c.table==='dm_threads')).toBe(false);
+  });
+  it('row profile failure refuses the rows without requiring profile reads for the aggregate',async()=>{
+    manyThreads(11);h.queryTransform=(record,result)=>record.table==='verse_sub_accounts'
+      &&record.ops.some(([op,k])=>op==='in'&&k==='id')?{data:null,error:{code:'XX000'}}:result;
+    const {response,total}=await readBoth();expect(response.statusCode).toBe(500);expect(total).toBe(11);
+  });
+  it.each(['count-changed','duplicate-page','second-page-error'])('%s during membership discovery refuses partial totals',async kind=>{
+    manyThreads(1001);h.queryTransform=(record,result)=>{
+      const paging=record.table==='dm_members'&&record.ops.some(([op,k])=>op==='in'&&k==='subaccount_id');
+      const offset=record.ops.find(([op])=>op==='range')?.[1];
+      if(!paging||offset!==500)return result;
+      if(kind==='count-changed')return {...result,count:1002};
+      if(kind==='duplicate-page')return {...result,data:result.data.map((row,i)=>i?row:{...row,thread_id:'thread-00000'})};
+      return {data:null,error:{code:'XX000'}};
+    };
+    resetAuto();const run=startRequest();await run.promise;expect(run.res.statusCode).toBe(500);
+    resetAuto();await expect(countUnreadLookInto(USER)).rejects.toBeDefined();
+    expect(h.calls.some(c=>c.table==='rpc:dm_thread_unread_counts_v1')).toBe(false);
   });
 });

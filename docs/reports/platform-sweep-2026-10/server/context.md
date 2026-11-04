@@ -4,49 +4,50 @@ Read this first after a fresh session/retry. Check whether the task handoff is
 already delivered before any mutation. If work is complete, publish only the
 owed handoff and stop.
 
-## 1. RESUME HERE — 2.2.5 W-09 count failures / DM correction checkpoint
+## 1. RESUME HERE — 2.2.5 W-09 shared DM discovery checkpoint
 
-Current task server-fix-continue, execution server-mw1i90tg-hxy4n, attempt1.
-Base/input and last delivered server-work1918 (7d329af7-6c90-499d-85ac-2b5d6446db97)
-=818c7200e37bf5380ae889b1b56b666b701578f7. Clean start; exact remote fetched,
-SSH push dry-run passed;13/13 input artifact hashes match. Inbox read once
-through1919: Android1916/1917 together, own1918 delivered/1919 start. Android
-776784c3 W08 work is context only; no final binding request or source incorporated.
-Current source is the commit containing this context. Handoff owed with dedup
-server-225-unread-mw1i90tg; retry checks delivery before redoing any work.
+Current task server-fix-continue, execution server-mw1iqotx-f3tu3, attempt1.
+Base/input and last delivered server-work1920 (0f3c8e92-88e2-4eb4-94e8-6844dc6be075)
+=d178e55ce62adb01b81969bf3cabeee100e3309f. Clean start, exact remote fetched,
+SSH push dry-run passed;10/10 supplied input hashes match. Inbox once through1921,
+1920 delivered and own1921 start; no peer input. Current source is the commit
+containing this context. Handoff owed with dedup server-225-unread-targets-mw1iqotx;
+retry checks delivery before repeating work. No intermediate client binding fold.
 
-PS-FUNC-API-080 / W-09 OPEN, PARTIAL_NOT_RELEASE_READY. Implemented independent
-Main/Look Into availability and measuredAt; strict Main scalar and DM results;
-remove latest-own/cached-tail suppression and capped/approximate message scans;
-active/unpurged owned seats; dependency errors refuse rows instead of partial200.
-Existing DM counter batches500 with6-helper workers; row seat pool nests this
-(up to36 calls in many-batch case). No SQL/send/read-mark/authority change.
-Legacy failed-rail0 is compatibility only, available=false, retain last-known.
-Total fresh only bothtrue; invalid/unsafe result unavailable. measuredAt is
-completion time, not atomic snapshot. Desired all-target parity NOT completed.
-61/61 isolated Vitest in3files,53new;13/13 Overview contracts;12/12 package probes,
-48 desired examples. Two prior adapter-failure tests now expect500 rather than
-silent partial200, intentionally. No PG/production/installed proof this turn.
-walkthrough-2026-11-04.6 records unread semantics/partial status only;47 earlier
-examples unchanged plus1failure example.2 own bindings refreshed,357 valid,
-activationfalse, no intermediate client fold. Legal readiness still NOT READY.
-Report release-2-2-5-unread.md; evidence same-name folder; full pin in handoff.
+PS-FUNC-API-080/W09 OPEN, PARTIAL_NOT_RELEASE_READY. New lookIntoDiscovery.js
+shared by row handler and aggregate: owned active/unpurged seats, bound current
+nonterminal Verse, existing instance/medium resolver, matching DM thread type.
+Counted stable paging500, ID batches100,10000-row budget per logical collection
+including combined batches. Missing counts/data, short/duplicate/changed pages,
+foreign identities/query errors/overbudget => unavailable, never truncated total.
+All DM targets[] and legacy threads[] returned; removed ten-target cutoff so
+row target sum matches row total. Aggregate reads IDs/routing metadata only,
+no DM body/preview/profile hydration. This is candidate discovery, not a new
+native access or message authority. No send/read-marker/schema/SQL change.
+57/57 Vitest across2files,16 new;12/12 probes/49 desired examples.1001-seat and
+thread, negative scope and cross-batch budget proofs use recording IO doubles.
+No SQL/production/installed proof. Earlier Main model/Overview proofs carried.
+walkthrough-2026-11-04.7 adds discovery contract/limits and explicit partial state;
+48 earlier examples and other sections unchanged plus1 eleven-target example.
+One own binding refreshed,357 valid,activationfalse. Legal readiness still NOT
+READY with same carried issues. Report release-2-2-5-unread-targets.md; evidence
+same-name folder. Prior failure/counter correction at1920 is retained and tested.
 
 ## 2. NEXT STEP
 
-Continue W-09 before W-22. Make aggregate/rows/selection use the same authorized
-canonical targets and count model. Remaining: aggregate still DM-only with
-less Verse filtering; discovery may truncate at provider ceiling; ten displayed
-DM targets versus total across all threads. Native lookIntoCommunicationService
-uses bounded Hub message content, Reader/Showcase hardcoded0/canMarkReadfalse,
-per-work content reads and internal partial failure dropping. Need exact Hub
-read counts and persisted discussion read markers under existing native access,
-block/lifecycle/visibility rules. No existing discussion read marker was found.
-If migration needed, standing approval applies: read-only catalog first,
-disposablePG proof/runtime identity, sensitivity/rollback, combined grant only.
-No owner decision required. RPC500/500/1 fixture proves counter batching only,
-not full initial discovery or SQL semantics. Do not declare W-09 done or ship
-this partial checkpoint independently. Keep existing call/media gates intact.
+Continue W-09 before W-22. Native recipe aggregate is still absent: finish native
+Hub complete participation discovery and exact delivery-aware counts; Reader/
+Showcase bounded authorized work discovery and persisted discussion read markers,
+then aggregate integration using those same targets. Existing native adapters
+still use bounded content scans, hardcoded discussion0/canMarkReadfalse and
+internal per-target failure dropping. They are NOT a completed count model.
+Verify existing DM/Main counter SQL runtime visibility/block/lifecycle parity
+against catalog; no fresh SQL proof yet. LookInto discovery reuses row eligibility,
+not full native authority; tests do not certify message policy or live load.
+If migration needed: existing approval, read-only catalog first, disposablePG
+proof/runtime identity, sensitivity/rollback, combined owner grant only. No owner
+decision needed. Stable offset pages with exact counts catch tested changes but
+are not an atomic snapshot under same-cardinality concurrent replacement.
 Then W-22/24/26, C-PRIV/P3, call server needs and E2EE groundwork OFF last.
 Publish server-work per coherent chunk, final server-source when complete.
 Review coordinator notes first; final cumulative Android bindings at candidate

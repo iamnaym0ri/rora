@@ -104,7 +104,7 @@
     "backend-logic/roraArch/services/identityService.js": "da13fe0bec3a02e8fe7a2ff5f49e278ab672c91b28d37385153944a7b2bd9fb0",
     "backend-logic/roraArch/services/learningCleanupService.js": "07a16a1ec0ddbad3b2e3eab96e98994f9d686a1a59a2f1117f61d0de04e90454",
     "backend-logic/roraArch/services/legalConsentService.js": "94892aebbf4200d93bf625e87c0888a6ffeaea9e49e7e9c5a890649c013a1eb1",
-    "backend-logic/roraArch/services/lookIntoService.js": "80d4efc5e363faba61f0f51b69b312389e3d3e385a5d89a1418404c8aaddf3fb",
+    "backend-logic/roraArch/services/lookIntoService.js": "35b770a4f1db25e8f836592de56cd55117256a46dc73983af2ccdb012fd0cb28",
     "backend-logic/roraArch/services/mainContentService.js": "b6985357dd2e877b3fc6ab96e35bd8f46a44337c9e3ac774b88c4fab8d39f176",
     "backend-logic/roraArch/services/messagingService.js": "77cf210b2ca72de00c9edbe38d8421fb818312e5d42c6de0e7fb888492ab9a6d",
     "backend-logic/roraArch/services/oauthAccountLinkService.js": "76a35adbad79c38a1f3141380e9036b1b270530608567ff3154ecf545538d721",

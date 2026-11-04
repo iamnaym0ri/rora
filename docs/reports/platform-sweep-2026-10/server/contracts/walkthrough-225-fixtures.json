@@ -1,5 +1,5 @@
 {
-  "contractVersion": "walkthrough-2026-11-04.6",
+  "contractVersion": "walkthrough-2026-11-04.7",
   "evidenceClass": "DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS",
   "syntheticOnly": true,
   "cases": [
@@ -813,6 +813,20 @@
       "expected": {
         "replaceLastKnownCounts": false,
         "totalIsFresh": false
+      }
+    },
+    {
+      "id": "unread-dm-eleven-targets",
+      "section": "unread",
+      "input": {
+        "eligibleDmTargets": 11,
+        "deliveredUnreadPerTarget": 1
+      },
+      "expected": {
+        "rowUnread": 11,
+        "targetCount": 11,
+        "targetUnreadSum": 11,
+        "dmAggregateContribution": 11
       }
     }
   ]

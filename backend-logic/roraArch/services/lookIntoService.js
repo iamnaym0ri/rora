@@ -13,6 +13,7 @@
 
 import { supabase } from "../../shared/db.js";
 import { unreadCount } from "../contracts/unreadCount.js";
+import { discoverLookInto, readLookIntoRowsByIds } from "./lookIntoDiscovery.js";
 import * as blockModel from "../models/blockModel.js";
 import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { buildLookIntoSummary, sortLookIntoSummaries } from "../contracts/lookIntoContract.js";
@@ -20,7 +21,6 @@ import {
   buildCommunicationTargetId,
   isLookIntoCommunicationEligible,
   LOOK_INTO_MEDIUM,
-  resolveLookIntoCommunicationProfile,
 } from "../contracts/lookIntoCommunicationContract.js";
 import { isCapable } from "../contracts/verseCapabilityGate.js";
 import {
@@ -39,7 +39,6 @@ import {
 import { resolveLookIntoActor, assertLookIntoDmSendAllowed, authorizeLookIntoMessageTarget } from "./lookIntoMessageAccess.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { parseAndValidateGif } from "./gifProxyService.js";
-import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
 import { filterVerseDmMessages, moderateVerseDm } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import * as messageSignalModel from "../models/messageSignalModel.js";
@@ -203,30 +202,10 @@ async function mapInOrderWithConcurrency(items, limit, fn) {
  * Delivery/read marks, not cached thread tails, determine unread messages.
  */
 export async function countUnreadLookInto(userId) {
-  const numericUserId = Number(userId);
-  if (!Number.isSafeInteger(numericUserId) || numericUserId <= 0) return 0;
-  const { data: subaccounts, error: saError } = await supabase
-    .from("verse_sub_accounts")
-    .select("id")
-    .eq("user_id", numericUserId)
-    .is("deactivated_at", null)
-    .is("purged_at", null);
-  if (saError) throw saError;
-  if (!Array.isArray(subaccounts)) throw new Error("Unread seats unavailable");
-  const subaccountIds = subaccounts.map((row) => Number(row.id));
-  if (subaccountIds.length === 0) return 0;
-  const { data: members, error: memberError } = await supabase
-    .from("dm_members")
-    .select("thread_id, subaccount_id, last_read_at")
-    .in("subaccount_id", subaccountIds);
-  if (memberError) throw memberError;
-  if (!Array.isArray(members)) throw new Error("Unread memberships unavailable");
-  const bySubaccount = new Map();
-  for (const membership of members) {
-    const key = Number(membership.subaccount_id);
-    if (!bySubaccount.has(key)) bySubaccount.set(key, []);
-    bySubaccount.get(key).push(membership.thread_id);
-  }
+  const { membershipsBySa } = await discoverLookInto(userId);
+  const bySubaccount = new Map([...membershipsBySa].map(([id, members]) => [
+    Number(id), members.map(m => m.thread_id),
+  ]));
   return (await dmUnreadCounts(bySubaccount)).total;
 }
 
@@ -273,133 +252,13 @@ export async function getLookIntoSummaries(req, res) {
   try {
     const userId = req.session.user.id;
 
-    // 1. Get user's verse subaccounts (incl. instance verse_id so we can
-    //    surface slug + defaultSurface for self-verses on enter-verse).
-    const { data: subaccounts, error: saErr } = await supabase
-      .from("verse_sub_accounts")
-      .select("id, versetype, verse_id")
-      .eq("user_id", userId)
-      .is("deactivated_at", null)
-      .is("purged_at", null);
+    const { servableSubaccounts, versesById, contextBySubaccount,
+      communicationBySubaccount, membershipsBySa, threadsMap, allDmMembers } = await discoverLookInto(userId, { withThreadPreviews: true });
+    if (!servableSubaccounts.length) return res.json({ summaries: [] });
 
-    if (saErr) throw saErr;
-    if (!subaccounts || subaccounts.length === 0) {
-      return res.json({ summaries: [] });
-    }
-
-    // Batch-load verse rows for the instance-aware subaccounts so we can
-    // pass slug / defaultSurface / isPredefined into the Look Into summary.
-    // Predefined-only subaccounts (verse_id NULL) keep the legacy
-    // template-keyed path. Query failure must not masquerade as absent seats.
-    const verseIdSet = [...new Set(
-      (subaccounts || [])
-        .map((sa) => Number(sa?.verse_id))
-        .filter((id) => Number.isFinite(id) && id > 0)
-    )];
-    // Store the raw verse row so we can build the Phase 5 canonical instance
-    // context (verseId/slug/templateKey/recipeKey/defaultSurface/safe route) for
-    // each self-verse subaccount, not just slug/defaultSurface.
-    const versesById = new Map();
-    if (verseIdSet.length > 0) {
-      const { data: verseRows, error: verseError } = await supabase
-        .from("verses")
-        .select("verse_id, slug, is_predefined, template_key, compiled_payload, owner_user_id, status, governance")
-        .in("verse_id", verseIdSet)
-        // A3 (Translation Layer V2): an archived or discarded Verse must not be
-        // offered as somewhere to look into. The seat survives archiving, so the
-        // seat is dropped below rather than the Verse being rendered routeless.
-        .not("status", "in", TERMINAL_STATUS_IN_LIST);
-      if (verseError) throw verseError;
-      for (const v of verseRows || []) {
-        versesById.set(Number(v.verse_id), v);
-      }
-    }
-
-    // Drop every seat bound to a Verse that did not come back — it is archived
-    // or discarded. A seat with no `verse_id` at all is a legacy predefined seat
-    // and keeps the template-keyed path.
-    const servableSubaccounts = subaccounts.filter((sa) => {
-      const vid = Number(sa?.verse_id);
-      if (!Number.isFinite(vid) || vid <= 0) return true;
-      return versesById.has(vid);
-    });
-    if (servableSubaccounts.length === 0) {
-      return res.json({ summaries: [] });
-    }
-
-    // Communication is recipe-owned. Build the canonical instance context once
-    // per seat, then resolve a medium from the recipe registry. In particular,
-    // a self-Verse using the shared `aesthetic_club` template does NOT inherit
-    // DMs merely because that legacy template is DM-capable.
-    const contextBySubaccount = new Map();
-    const communicationBySubaccount = new Map();
-    for (const sa of servableSubaccounts) {
-      const verseRow = versesById.get(Number(sa.verse_id)) || null;
-      const context = buildLookIntoInstanceContext({
-        verse: verseRow,
-        subaccount: { id: sa.id, verse_id: sa.verse_id, versetype: sa.versetype, user_id: userId },
-        participant: { userId, subaccountId: sa.id },
-        legacy: { verseType: sa.versetype, versetype: sa.versetype },
-      });
-      contextBySubaccount.set(String(sa.id), context);
-      communicationBySubaccount.set(String(sa.id), resolveLookIntoCommunicationProfile({
-        recipeKey: context.lookIntoContext.recipeKey,
-        isPredefined: context.lookIntoContext.isPredefined === true,
-      }));
-    }
-
-    // 2. Batch: get ALL memberships for all subaccounts at once
-    const allSubAccIds = servableSubaccounts
-      .filter((sa) => communicationBySubaccount.get(String(sa.id))?.medium === LOOK_INTO_MEDIUM.DIRECT_MESSAGE)
-      .map((sa) => sa.id);
-    let allMemberships = [];
-    if (allSubAccIds.length > 0) {
-      const { data, error } = await supabase
-        .from("dm_members")
-        .select("thread_id, subaccount_id, last_read_at")
-        .in("subaccount_id", allSubAccIds);
-      if (error) throw error;
-      allMemberships = data || [];
-    }
-
-    // Group memberships by subaccount
-    const membershipsBySa = new Map();
-    for (const m of allMemberships || []) {
-      const key = String(m.subaccount_id);
-      if (!membershipsBySa.has(key)) membershipsBySa.set(key, []);
-      membershipsBySa.get(key).push(m);
-    }
-
-    // 3 + 4. Batch: get ALL threads, and ALL dm_members for thread-level
-    // member resolution. Both depend only on allThreadIds, so they share one
-    // round trip instead of two.
-    const allThreadIds = [...new Set((allMemberships || []).map((m) => m.thread_id))];
-    let threadsMap = new Map();
-    let allDmMembers = [];
-    if (allThreadIds.length > 0) {
-      const [{ data: allThreads, error: threadError }, { data: threadMemberRows, error: memberError }] = await Promise.all([
-        supabase
-          .from("dm_threads")
-          .select("id, title, last_message_text, last_message_text_enc, last_message_at, last_sender_subaccount_id, verse_type, is_group")
-          .in("id", allThreadIds)
-          .order("last_message_at", { ascending: false }),
-        supabase
-          .from("dm_members")
-          .select("thread_id, subaccount_id")
-          .in("thread_id", allThreadIds),
-      ]);
-
-      if (threadError) throw threadError;
-      if (memberError) throw memberError;
-
-      // A sealed preview lives in `last_message_text_enc`. The rows are opened
-      // here, once, so every summary below reads plain text and no envelope
-      // is ever a `lastMessagePreview`.
-      for (const t of openThreadRows({ rows: allThreads || [] })) {
-        threadsMap.set(String(t.id), t);
-      }
-      allDmMembers = threadMemberRows || [];
-    }
+    // Both totals and rows use this same candidate set. Only rows hydrate
+    // previews and participant labels; aggregate polling never opens content.
+    for (const t of openThreadRows({ rows: [...threadsMap.values()] })) threadsMap.set(String(t.id), t);
     const dmMembersByThread = new Map();
     for (const m of allDmMembers) {
       const key = String(m.thread_id);
@@ -419,10 +278,8 @@ export async function getLookIntoSummaries(req, res) {
 
     let profileMap = new Map();
     if (profileSubAccIds.size > 0) {
-      const { data: profiles } = await supabase
-        .from("verse_sub_accounts")
-        .select("id, profiledata")
-        .in("id", [...profileSubAccIds]);
+      const profiles = await readLookIntoRowsByIds([...profileSubAccIds], ids => supabase.from("verse_sub_accounts")
+        .select("id, profiledata", { count: "exact" }).in("id", ids), ["id"], "id");
 
       for (const p of profiles || []) {
         profileMap.set(p.id, p.profiledata || {});
@@ -610,7 +467,7 @@ export async function getLookIntoSummaries(req, res) {
       }
 
       // Build thread summaries from batched data (no per-thread queries)
-      const threadSummaries = threads.slice(0, 10).map((thread) => {
+      const threadSummaries = threads.map((thread) => {
         const memberIds = dmMembersByThread.get(String(thread.id)) || [];
         const otherIds = memberIds.filter((id) => id !== sa.id);
         const otherParties = otherIds.map((id) => {

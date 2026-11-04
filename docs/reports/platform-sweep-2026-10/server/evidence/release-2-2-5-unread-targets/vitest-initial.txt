@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ✓ tests/lookIntoSummaryConcurrency.test.mjs (20 tests) 103ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  02:53:02
+   Duration  676ms (transform 331ms, setup 53ms, import 390ms, tests 103ms, environment 0ms)

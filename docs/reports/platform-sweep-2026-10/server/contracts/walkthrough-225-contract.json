@@ -1,6 +1,6 @@
 {
   "contract": "walkthrough-225",
-  "version": "walkthrough-2026-11-04.6",
+  "version": "walkthrough-2026-11-04.7",
   "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
   "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
   "report": "../release-2-2-5-contracts.md",
@@ -250,16 +250,28 @@
         "bounded exact-result validation of existing DM counter",
         "remove latest-own-sender/cached-tail unread suppression",
         "exclude deactivated/purged seats",
-        "refuse row projection on dependency failure"
+        "refuse row projection on dependency failure",
+        "shared DM candidate discovery for row and aggregate reads",
+        "complete counted paging and bounded ID batches for seats, Verse rows, DM memberships/threads and row profile hydration",
+        "complete DM target-list and row-total parity within resource budget"
       ],
       "remaining": [
-        "shared aggregate/target authority including native recipe contributions",
-        "complete seat/target discovery beyond provider row ceilings",
-        "DM target-list cap versus row total parity",
+        "native recipe aggregate contributions and target discovery under existing authority",
         "Channel Hub exact delivery-aware unread aggregation",
         "Reader/Showcase persisted read-marker/count semantics",
-        "live and installed verification"
+        "counter SQL runtime visibility/block/lifecycle parity verification",
+        "live load and installed verification"
       ]
+    },
+    "discovery": {
+      "dmCandidateParity": "same owned active/unpurged seats, current nonterminal Verse/medium and matching thread type for rows and DM aggregate contribution",
+      "dmTargets": "all discovered eligible DM targets; legacy threads[] and targets[] share the complete set, no ten-target cutoff",
+      "pageSize": 500,
+      "idQueryBatch": 100,
+      "maxRowsPerCollection": 10000,
+      "overBudget": "unavailable, never a successful truncated total",
+      "pagination": "stable unique-key ordering with exact counts; changed count, duplicate, incomplete page or malformed count => unavailable; not a cross-query snapshot",
+      "aggregatePayload": "candidate IDs and Verse routing metadata only; no DM preview/body/profile hydration"
     }
   },
   "imageSave": {

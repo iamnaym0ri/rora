@@ -725,3 +725,18 @@ aggregate/target authority, discovery ceilings, ten-target parity and discussion
 read markers remain required next, before W-22. Two own bindings refreshed,
 357 valid,activationfalse. No client fold, UI/social delta or production action.
 Full report: release-2-2-5-unread.md; evidence directory same basename; context.md.
+
+
+## 2.2.5 W-09 shared DM target discovery — server-fix-continue
+
+PS-FUNC-API-080 remains OPEN/partial. Rows and DM aggregate now share owned
+active/unpurged seats, nonterminal Verse/medium and thread-type discovery.
+Exact-count paging500 and ID batches100 detect truncation; collection budget
+10000 refuses partial results. Complete DM targets[]/threads[] remove the ten
+item cutoff. Aggregate avoids preview/profile/body hydration.57 focused Vitest
+cases (16 new),12 package probes/49 desired examples pass;1001-seat/thread and
+cross-batch budget proofs use isolated IO. No SQL/live/installed claim.
+walkthrough-2026-11-04.7; other package sections unchanged.1 own binding refreshed,
+357 valid,activationfalse. Native counts/read markers, aggregate integration and
+SQL runtime policy verification remain next before W-22. No production or social
+action. Report release-2-2-5-unread-targets.md; evidence same-name folder; context.md.
