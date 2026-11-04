@@ -3,3 +3,4 @@ PASS 357 valid untouched bindings; activation false; three deployment guards fal
 PASS Fresh whole Vitest4609/4609,294files; disposable31–37 assertions110/110; ciGate11/11
 PASS Exact peer operations18/18,freeze9813/9813,120 permission cases; exact-base assertion negative control
 PASS Only083/102 evidence appended; finding states and pinned criteria preserved
+PASS exact-source hosted receipt consistency:3 failed workflows,10 failures with zero steps,1skip; gate refuses; account stop retained

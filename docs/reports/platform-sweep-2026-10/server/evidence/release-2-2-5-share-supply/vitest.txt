@@ -38,7 +38,7 @@ fixing permissions on existing directory /tmp/rora-essential-proof-JcomIB ... ok
 
 
 [90mstdout[2m | tests/essentialScheduler.test.mjs[2m > [22m[2mdurable leases, scheduled ticks, failure retry and restart operate with legal activation false
-[22m[39mcreating subdirectories ... 
+[22m[39mcreating subdirectories ...
 
 [90mstdout[2m | tests/essentialScheduler.test.mjs[2m > [22m[2mdurable leases, scheduled ticks, failure retry and restart operate with legal activation false
 [22m[39mok
@@ -46,34 +46,34 @@ fixing permissions on existing directory /tmp/rora-essential-proof-JcomIB ... ok
 
 [90mstdout[2m | tests/essentialScheduler.test.mjs[2m > [22m[2mdurable leases, scheduled ticks, failure retry and restart operate with legal activation false
 [22m[39mselecting dynamic shared memory implementation ... posix
-selecting default "max_connections" ... 
+selecting default "max_connections" ...
 
 [90mstdout[2m | tests/essentialScheduler.test.mjs[2m > [22m[2mdurable leases, scheduled ticks, failure retry and restart operate with legal activation false
 [22m[39m100
-selecting default "shared_buffers" ... 
+selecting default "shared_buffers" ...
 
 [90mstdout[2m | tests/essentialScheduler.test.mjs[2m > [22m[2mdurable leases, scheduled ticks, failure retry and restart operate with legal activation false
 [22m[39m128MB
-selecting default time zone ... 
+selecting default time zone ...
 
 [90mstdout[2m | tests/essentialScheduler.test.mjs[2m > [22m[2mdurable leases, scheduled ticks, failure retry and restart operate with legal activation false
 [22m[39mAmerica/Los_Angeles
-creating configuration files ... 
+creating configuration files ...
 
 [90mstdout[2m | tests/essentialScheduler.test.mjs[2m > [22m[2mdurable leases, scheduled ticks, failure retry and restart operate with legal activation false
 [22m[39mok
-running bootstrap script ... 
+running bootstrap script ...
 
 [90mstdout[2m | tests/essentialScheduler.test.mjs[2m > [22m[2mdurable leases, scheduled ticks, failure retry and restart operate with legal activation false
 [22m[39mok
 
 
 [90mstdout[2m | tests/essentialScheduler.test.mjs[2m > [22m[2mdurable leases, scheduled ticks, failure retry and restart operate with legal activation false
-[22m[39mperforming post-bootstrap initialization ... 
+[22m[39mperforming post-bootstrap initialization ...
 
 [90mstdout[2m | tests/essentialScheduler.test.mjs[2m > [22m[2mdurable leases, scheduled ticks, failure retry and restart operate with legal activation false
 [22m[39mok
-syncing data to disk ... 
+syncing data to disk ...
 
 [23:28:07.989] WARN: Scan parts not stored; the upload waits for a person instead
     service: "rora-backend"
@@ -4866,4 +4866,3 @@ Success. You can now start the database server using:
 [2m      Tests [22m [1m[32m4609 passed[39m[22m[90m (4609)[39m
 [2m   Start at [22m 23:28:04
 [2m   Duration [22m 65.21s[2m (transform 27.51s, setup 3.98s, import 200.66s, tests 163.97s, environment 56ms)[22m
-

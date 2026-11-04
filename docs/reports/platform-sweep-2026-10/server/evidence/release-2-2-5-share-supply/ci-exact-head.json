@@ -1,0 +1,210 @@
+{
+  "source": "b1e666f7fcfdb1060759fce477ba9f60eb097a8f",
+  "checkedAt": "2026-11-04T07:32:40.254Z",
+  "reads": [
+    {
+      "method": "GET",
+      "endpoint": "/actions/runs?head_sha=b1e666f7fcfdb1060759fce477ba9f60eb097a8f&per_page=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/actions/runs/41792976504/jobs?filter=latest&per_page=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/actions/runs/41792976349/jobs?filter=latest&per_page=100",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "endpoint": "/actions/runs/41792976557/jobs?filter=latest&per_page=100",
+      "status": 200
+    }
+  ],
+  "runs": [
+    {
+      "id": 41792976504,
+      "name": "Secret Scan",
+      "head_sha": "b1e666f7fcfdb1060759fce477ba9f60eb097a8f",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "created_at": "2026-11-04T07:32:30Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41792976504",
+      "jobs": [
+        {
+          "id": 126450402537,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41792976504/job/126450402537",
+          "steps": []
+        },
+        {
+          "id": 126450402773,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41792976504/job/126450402773",
+          "steps": []
+        }
+      ]
+    },
+    {
+      "id": 41792976349,
+      "name": "Rora Backend Suites",
+      "head_sha": "b1e666f7fcfdb1060759fce477ba9f60eb097a8f",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "created_at": "2026-11-04T07:32:30Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41792976349",
+      "jobs": [
+        {
+          "id": 126450402665,
+          "name": "Embed Worker Proofs",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41792976349/job/126450402665",
+          "steps": []
+        },
+        {
+          "id": 126450402914,
+          "name": "Security Node Suites",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41792976349/job/126450402914",
+          "steps": []
+        },
+        {
+          "id": 126450402936,
+          "name": "Backend Vitest (whole suite)",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41792976349/job/126450402936",
+          "steps": []
+        },
+        {
+          "id": 126450402955,
+          "name": "Legal Artifact Integrity",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41792976349/job/126450402955",
+          "steps": []
+        }
+      ]
+    },
+    {
+      "id": 41792976557,
+      "name": "Rora Baseline Checks",
+      "head_sha": "b1e666f7fcfdb1060759fce477ba9f60eb097a8f",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "created_at": "2026-11-04T07:32:30Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41792976557",
+      "jobs": [
+        {
+          "id": 126450403729,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41792976557/job/126450403729",
+          "steps": []
+        },
+        {
+          "id": 126450404110,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41792976557/job/126450404110",
+          "steps": []
+        },
+        {
+          "id": 126450404141,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41792976557/job/126450404141",
+          "steps": []
+        },
+        {
+          "id": 126450404168,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "failure",
+          "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41792976557/job/126450404168",
+          "steps": []
+        },
+        {
+          "id": 126450405928,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped",
+          "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41792976557/job/126450405928",
+          "steps": []
+        }
+      ]
+    }
+  ],
+  "evaluation": {
+    "ok": false,
+    "sha": "b1e666f7fcfdb1060759fce477ba9f60eb097a8f",
+    "workflows": [
+      {
+        "workflow": "Rora Baseline Checks",
+        "run": 41792976557,
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": {
+          "Frontend Lint And Build": "failure",
+          "Backend Syntax Gate": "failure",
+          "Protected Data Codec": "failure",
+          "Admin Control Plane": "failure"
+        }
+      },
+      {
+        "workflow": "Secret Scan",
+        "run": 41792976504,
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": {
+          "Tracked Source Secret Guardrail": "failure",
+          "History Secret Scan": "failure"
+        }
+      },
+      {
+        "workflow": "Rora Backend Suites",
+        "run": 41792976349,
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": {
+          "Backend Vitest (whole suite)": "failure",
+          "Security Node Suites": "failure",
+          "Embed Worker Proofs": "failure",
+          "Legal Artifact Integrity": "failure"
+        }
+      }
+    ],
+    "reasons": [
+      "Rora Baseline Checks: run 41792976557 concluded failure",
+      "Rora Baseline Checks: job \"Frontend Lint And Build\" failure",
+      "Rora Baseline Checks: job \"Backend Syntax Gate\" failure",
+      "Rora Baseline Checks: job \"Protected Data Codec\" failure",
+      "Rora Baseline Checks: job \"Admin Control Plane\" failure",
+      "Secret Scan: run 41792976504 concluded failure",
+      "Secret Scan: job \"Tracked Source Secret Guardrail\" failure",
+      "Secret Scan: job \"History Secret Scan\" failure",
+      "Rora Backend Suites: run 41792976349 concluded failure",
+      "Rora Backend Suites: job \"Backend Vitest (whole suite)\" failure",
+      "Rora Backend Suites: job \"Security Node Suites\" failure",
+      "Rora Backend Suites: job \"Embed Worker Proofs\" failure",
+      "Rora Backend Suites: job \"Legal Artifact Integrity\" failure"
+    ]
+  }
+}

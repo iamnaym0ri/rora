@@ -942,3 +942,8 @@ CI; no old-run rerun, workflow change, product change or intermediate binding fo
 Final hosted result is receipt-bound separately.
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-share-supply.md
+
+Final retry result: source `b1e666f7fcfdb1060759fce477ba9f60eb097a8f` has three failed hosted workflows,
+ten failed jobs with zero recorded steps and one configured skip. Account-level
+stop persists; no code failure established. Owner restores execution and reruns
+new b1e666f7 workflows, then retries this task. No old1411632c rerun.

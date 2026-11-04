@@ -80,3 +80,30 @@ activation false, protected media and closed recovery evidence are preserved.
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-share-supply.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-share-supply/
+
+## Final hosted result — account-level stop
+
+Exact source: `b1e666f7fcfdb1060759fce477ba9f60eb097a8f`. Fresh GitHub GET receipt at
+`2026-11-04T07:32:40.254Z`: all three push workflows completed/failure; ten
+required jobs failed with **zero recorded steps**, plus one configured skip.
+The existing `evaluateCi` returns false. Per the latest coordinator directive,
+this is an account-level stop. The owner supplied the exhausted-allowance fact;
+we have not retrieved a new annotation or verified the budget setting itself.
+
+- [Baseline run41792976557](https://github.com/iamnaym0ri/rora/actions/runs/41792976557)
+- [Backend Suites run41792976349](https://github.com/iamnaym0ri/rora/actions/runs/41792976349)
+- [Secret Scan run41792976504](https://github.com/iamnaym0ri/rora/actions/runs/41792976504)
+
+No rerun, extra CI-bearing push or workflow change follows. The source's fixture
+work is complete, but R225-CI-1 remains unresolved and no server-source pass is
+claimed. The following docs-only checkpoint uses `[skip ci]`, records this result,
+and strips trailing whitespace from the captured Vitest log (no result changes).
+
+Owner: finish restoring Actions execution, rerun these three **new b1e666f7**
+workflows, then `admin retry server server-mw1qjclb-rjis4`. Do not rerun1411632c.
+On retry, read b1e666f7 results and carry the completed fixture/local checks; do
+not create another code/source commit solely to trigger CI. Any agent rerun
+still requires the appropriate relay permission. No production grant implied.
+
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-share-supply.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-share-supply/

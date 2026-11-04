@@ -1,41 +1,44 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — W24 fixture fixed; exact-source CI pending push
+## 1. RESUME HERE — W24 fixture complete; hosted CI account stop persists
 
 Task server-address-review, execution server-mw1qjclb-rjis4, attempt 2.
-Start base/local/remote: 5956e8743a3dd8e6ca5ef3faf91a33bddc3275bc, clean.
-Prior blocked handoff #1973 / 4b72cf47-a2c8-41bb-9295-a6c4f45a2b87 delivered.
-Reviewed source #1964 is 1411632c; iMac #1969 accepted all product/fixture facets.
-Fetched exact review and Android fa722622 request; grouped inbox read through1976.
-No partial prior mutation or owed prior handoff; no device action to repeat.
+CI-bearing source: b1e666f7fcfdb1060759fce477ba9f60eb097a8f; pushed once without skip ci.
+Base:5956e8743a3dd8e6ca5ef3faf91a33bddc3275bc; prior blocked #1973 delivered.
+Input iMac #1969 accepts product/fixture facets of1411632c. Android #1974 exact
+fa722622 request fetched and folded. Start local/remote clean; board through1976
+checked before mutations. No phone/install/deploy to repeat; none performed.
 
-Latest directives supersede the old owner request: November Actions allowance
-was exhausted (owner fact); owner is adding a budget. Do NOT rerun1411632c.
-Fold Android1974 canShare fixture and push ONE new server-source without skip ci.
-All intermediate/docs/evidence pushes now require [skip ci]; guards unchanged.
+W24 fixture contexts now explicitly models allowed/denied/missing canShare.
+Unchanged actual Android supply checks18/18, freeze9813/9813 and120 permission
+cases pass. Original context fails the original supply assertion. Fresh whole
+Vitest4609/4609 in294files, disposable31–37 proofs110/110, ciGate11/11 pass.
+Only test context changes; no runtime/client/native/SQL/workflow change.
+357bindings valid; Android boundFilesFinal=false, no intermediate fold.
 
-Only commandPanelFreeze/contexts.mjs changes: explicit canShare=true for the
-existing allowed-read supply matrix, plus denied/missing fixture selectors.
-Exact Android providers pass18 operations,9813 freeze,120 permission cases.
-Original base context fails the original supply assertion. Whole Vitest4609,
-disposable31–37 assertions110,ciGate11 freshly pass. No runtime/client/SQL change.
-Android request boundFilesFinal=false; do not fold its eight bindings yet.
-Detailed report: release-2-2-5-share-supply.md and same-named evidence directory.
+Fresh exact-source CI: Baseline41792976557, Backend41792976349,
+SecretScan41792976504. Three failed push workflows;10 failed required jobs,
+zero steps in all,1configured skip. Existing evaluateCi refuses. Owner confirms
+November allowance exhausted; budget restoration not independently verified.
+Per latest directive, account-level stop; no code failure inferred. No rerun.
+Receipt: evidence/release-2-2-5-share-supply/ci-exact-head.json.
+Detailed report: release-2-2-5-share-supply.md. Current docs-only receipt commit
+uses [skip ci]; it does not replace the CI-bearing source identity above.
+One blocked handoff owed with dedup server-225-share-ci-mw1qjclb-a2.
 
 ## 2. NEXT STEP
 
-Read required hosted workflow status on the exact new source after push.
-Publish ONE server-source with its CI result; source = that exact CI-bearing
-commit. Save final receipts/context separately with [skip ci] if needed; that
-documentation checkpoint does not replace the tested source. If jobs fail
-before any recorded step, report the account-level stop. No rerun, workflow,
-guard or check_go change. Keep the release gate's exact-source requirement.
-If this work and handoff are already complete on retry, publish only what is owed.
+Owner: restore Actions execution and rerun the three NEW b1e666f7 workflows;
+then `admin retry server server-mw1qjclb-rjis4`. Do NOT rerun1411632c.
+On retry check handoff delivery and read exact b1e666f7 CI. Do not repeat fixture
+work, local suites, phone actions or create another source commit merely to
+trigger CI. Agent reruns still require relay permission; never route around it.
 
-After a pass: iMac reviews actual fixture delta plus CI; android incorporates
-reviewed server source once. Final bindings, combined assembly, owner grant and
-phone parity remain separately scheduled. No more feature work. Carry accepted
-facets and all prior package/migration evidence; do not restart the package.
+If exact-source CI passes, publish the completed server-source and carry accepted
+facets; iMac reviews only this fixture delta and CI. Final Android candidate,
+bindings, combined assembly, owner grant and one phone parity remain separately
+scheduled. No more feature work. Every intermediate/docs/evidence push must use
+[skip ci]; only required source/release heads carry hosted checks. Guards unchanged.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 

@@ -1995,7 +1995,8 @@
       "Added all seven existing disposable proofs to the same release-only Security Node Suites job; unchanged triggers, timeouts, concurrency, permissions, dependencies and secrets.",
       "release-2-2-5-server-source.md; evidence/release-2-2-5-source/ci-coverage.json; prior disposable proof results carried by source/log hashes. Hosted exact-commit CI still required at assembly.",
       "R225-CI-1 / iMac1969 accepts the source coverage and other source/fixture facets. Fresh GitHub reads on1411632c:3 failed workflows,10 failed required jobs with0steps,1configured skip. Cause UNKNOWN. Checks API403 for the read-only release credential; connector annotations unsupported; check_go github-actions-rerun denied. Hosted proof remains open; release-2-2-5-ci-review.md and exact receipts.",
-      "Retry a2: owner confirms November Actions allowance exhausted; budget restoration is owner-managed. Do not rerun1411632c. New source push runs required exact-head workflows; final read-only result is recorded in the handoff and evidence/release-2-2-5-share-supply/ci-exact-head.json when available. No workflow or gate changes."
+      "Retry a2: owner confirms November Actions allowance exhausted; budget restoration is owner-managed. Do not rerun1411632c. New source push runs required exact-head workflows; final read-only result is recorded in the handoff and evidence/release-2-2-5-share-supply/ci-exact-head.json when available. No workflow or gate changes.",
+      "Retry a2 final: exact b1e666f7fcfdb1060759fce477ba9f60eb097a8f push runs41792976557/41792976349/41792976504 all fail;10 required jobs have zero steps,1configured skip. Account-level stop per directive; owner-supplied exhausted allowance, budget setting not independently read. CI receipt saved; no gate change or rerun."
     ],
     "proposed_fix": "Implemented CI coverage; independently review delta and require exact combined-commit hosted green jobs before release."
   },
