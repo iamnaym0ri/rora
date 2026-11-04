@@ -1,0 +1,96 @@
+{
+  "commit": "8044e7af4f58e2b58dd885aa93c780051d4f28c8",
+  "proof": "fetched Git blobs",
+  "artifacts": [
+    {
+      "path": "shared/legal/release.json",
+      "expectedSha256": "d5e5a4f010cfd8fd540b90a68831c1dd27bd9a733fd41d0c47f5ba65a2be19e7",
+      "actualSha256": "d5e5a4f010cfd8fd540b90a68831c1dd27bd9a733fd41d0c47f5ba65a2be19e7",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/commandPanelFreeze/frozen/command-inventory.json",
+      "expectedSha256": "6c3c09e394c858cc35de3da1b9c710ec70827379837a6bc4872c2a13c20f30b4",
+      "actualSha256": "6c3c09e394c858cc35de3da1b9c710ec70827379837a6bc4872c2a13c20f30b4",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+      "expectedSha256": "59f2162da8194594bc82d09a59f96d550768382effbc9d0f6f63f6ca3d6f8f31",
+      "actualSha256": "59f2162da8194594bc82d09a59f96d550768382effbc9d0f6f63f6ca3d6f8f31",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-final-source.md",
+      "expectedSha256": "84826baf21f628e30193783a032f3f3786e9ec49300524d3a680945e25c0a677",
+      "actualSha256": "84826baf21f628e30193783a032f3f3786e9ec49300524d3a680945e25c0a677",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "expectedSha256": "aaff1a7b08c82fa2f4f5dde112345b1276166ea54f3bb351629b3cd8eaf5fedb",
+      "actualSha256": "aaff1a7b08c82fa2f4f5dde112345b1276166ea54f3bb351629b3cd8eaf5fedb",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "expectedSha256": "a832f6287051e1e3341fb80b0f771da748c65aa1eff3e5e7eec6949f447ea643",
+      "actualSha256": "a832f6287051e1e3341fb80b0f771da748c65aa1eff3e5e7eec6949f447ea643",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-bindings/legal-proof.json",
+      "expectedSha256": "e643cc48754a7de612821aed9087d43b670900e09ec5525ba5654acc2c3d0b52",
+      "actualSha256": "e643cc48754a7de612821aed9087d43b670900e09ec5525ba5654acc2c3d0b52",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-source/inputs.json",
+      "expectedSha256": "1d456c36dd505e8bf431664095804deeceae47ca8e3cb8712b3614dbfbaa7680",
+      "actualSha256": "1d456c36dd505e8bf431664095804deeceae47ca8e3cb8712b3614dbfbaa7680",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-source/regenerate-peer.mjs",
+      "expectedSha256": "1850fe9644491964e0364b5a7c81d57e0c153fdcd272d662fb7728732c11cace",
+      "actualSha256": "1850fe9644491964e0364b5a7c81d57e0c153fdcd272d662fb7728732c11cace",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-source/regeneration.json",
+      "expectedSha256": "0ca19e8b8237aa6d61bd3d4dcecd4f2839a1cc3d61e7db10a8b481f30e39c2c0",
+      "actualSha256": "0ca19e8b8237aa6d61bd3d4dcecd4f2839a1cc3d61e7db10a8b481f30e39c2c0",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-source/peer-freeze.txt",
+      "expectedSha256": "77cc2e2af3d6aad4cd8312088cf7c1551188ba1fceb2a6381cef5ed31208d936",
+      "actualSha256": "77cc2e2af3d6aad4cd8312088cf7c1551188ba1fceb2a6381cef5ed31208d936",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-source/scope.json",
+      "expectedSha256": "caca490249c4f740d3ed07a4912c6900e2055fd3b64344fd60ba22ff0ba6768a",
+      "actualSha256": "caca490249c4f740d3ed07a4912c6900e2055fd3b64344fd60ba22ff0ba6768a",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-source/tests.json",
+      "expectedSha256": "925effa348a07a632a9642dae870b1e035ac2084f66a95a77ce62c0f9ae20394",
+      "actualSha256": "925effa348a07a632a9642dae870b1e035ac2084f66a95a77ce62c0f9ae20394",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-source/checks.json",
+      "expectedSha256": "31ad984d7637ec2b3af2a7774f54f058e3479d47285d33f6e0db61a7c2914f97",
+      "actualSha256": "31ad984d7637ec2b3af2a7774f54f058e3479d47285d33f6e0db61a7c2914f97",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-source/secrets.txt",
+      "expectedSha256": "6f16b191b83404bc4f39dd04dccbf97096c17dc1091c97e336ac08d43a527990",
+      "actualSha256": "6f16b191b83404bc4f39dd04dccbf97096c17dc1091c97e336ac08d43a527990",
+      "match": true
+    }
+  ]
+}

@@ -1,0 +1,945 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+[03:55:58.624] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ tests/verseB6ChannelAccessMembers.test.mjs (11 tests) 24ms
+[03:55:59.593] WARN: isolated seat read failure
+    service: "rora-backend"
+    verseId: 41
+    where: "recipeState.channelAccessMembers"
+    err: {
+      "type": "Error",
+      "message": "isolated seat read failure",
+      "frames": [
+        "at <anonymous> (verseB6ChannelAccessMembers.test.mjs:151:84)",
+        "at <anonymous> (chunk-artifact.js:302:11)",
+        "at <anonymous> (chunk-artifact.js:1903:26)",
+        "at <anonymous> (chunk-artifact.js:2326:20)",
+        "at runWithCancel (chunk-artifact.js:2323:10)",
+        "at <anonymous> (chunk-artifact.js:2305:20)",
+        "at runWithTimeout (chunk-artifact.js:2272:10)",
+        "at <anonymous> (chunk-artifact.js:2956:64)"
+      ]
+    }
+ ✓ tests/lookIntoSummaryConcurrency.test.mjs (44 tests) 269ms
+[03:56:01.089] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[03:56:01.357] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561357_5f2679c3cc99d8"
+    event: "deprecated_chatrooms_endpoint"
+    endpoint: "addAestheticChatroom"
+    userId: 7
+[03:56:01.358] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561358_92a1f24ff18df"
+    event: "deprecated_chatrooms_endpoint"
+    endpoint: "setAestheticChatrooms"
+    userId: 7
+[03:56:01.365] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561358_3a3743ef615d08"
+    event: "details_fetch"
+    userId: 7
+    verseType: "aesthetics"
+    source: "cached"
+    stale: false
+    detailRequested: false
+    status: "forming"
+    primary: null
+    confidence: null
+    evolutionStatus: null
+    timezone: "UTC"
+[03:56:01.367] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561366_f6745cbdc572b"
+    event: "compute_started"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+[03:56:01.368] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561366_f6745cbdc572b"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[03:56:01.371] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561366_f6745cbdc572b"
+    event: "compute_completed"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    status: "forming"
+    primary: null
+    confidence: 0
+    clarity: 0
+    distinctiveness: 0.5
+    stability: 1
+    evolutionStatus: "forming"
+    interactionCount: 3
+    latelyPrimary: null
+    latelyConfidence: 0
+    latelyStatus: "forming"
+    relationshipState: "forming"
+    widgetPriority: "balanced"
+    widgetEvent: null
+    formingReason: "not_enough_interactions"
+    chatRoutingSource: "fallback"
+    chatRoutingKey: "aesthetics-global"
+    timezone: "UTC"
+[03:56:01.372] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561366_f6745cbdc572b"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetics"
+    status: "forming"
+    primary: null
+    confidence: 0
+    timezone: "UTC"
+[03:56:01.372] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561372_9e3a36a4f29fd"
+    event: "details_fetch"
+    userId: 7
+    verseType: "aesthetics"
+    source: "cached"
+    stale: false
+    detailRequested: false
+    status: "forming"
+    primary: null
+    confidence: 0
+    evolutionStatus: "forming"
+    timezone: "UTC"
+[03:56:01.374] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561374_c3fc7c715e3ef8"
+    event: "compute_started"
+    userId: 7
+    subAccId: 1041
+    verseType: "aesthetic_club"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+[03:56:01.374] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561374_7ad6e5b887c55"
+    event: "compute_started"
+    userId: 7
+    subAccId: 1042
+    verseType: "aesthetic_club"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+[03:56:01.375] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561374_c3fc7c715e3ef8"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 1041
+    verseType: "aesthetic_club"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[03:56:01.376] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561374_7ad6e5b887c55"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 1042
+    verseType: "aesthetic_club"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[03:56:01.377] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561374_c3fc7c715e3ef8"
+    event: "compute_completed"
+    userId: 7
+    subAccId: 1041
+    verseType: "aesthetic_club"
+    reason: "manual_refresh_endpoint"
+    status: "forming"
+    primary: null
+    confidence: 0
+    clarity: 0
+    distinctiveness: 0.5
+    stability: 1
+    evolutionStatus: "forming"
+    interactionCount: 3
+    latelyPrimary: null
+    latelyConfidence: 0
+    latelyStatus: "forming"
+    relationshipState: "forming"
+    widgetPriority: "balanced"
+    widgetEvent: null
+    formingReason: "not_enough_interactions"
+    chatRoutingSource: "fallback"
+    chatRoutingKey: "aesthetic_club-global"
+    timezone: "UTC"
+[03:56:01.377] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561374_7ad6e5b887c55"
+    event: "compute_completed"
+    userId: 7
+    subAccId: 1042
+    verseType: "aesthetic_club"
+    reason: "manual_refresh_endpoint"
+    status: "forming"
+    primary: null
+    confidence: 0
+    clarity: 0
+    distinctiveness: 0.5
+    stability: 1
+    evolutionStatus: "forming"
+    interactionCount: 3
+    latelyPrimary: null
+    latelyConfidence: 0
+    latelyStatus: "forming"
+    relationshipState: "forming"
+    widgetPriority: "balanced"
+    widgetEvent: null
+    formingReason: "not_enough_interactions"
+    chatRoutingSource: "fallback"
+    chatRoutingKey: "aesthetic_club-global"
+    timezone: "UTC"
+[03:56:01.377] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561374_c3fc7c715e3ef8"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetic_club"
+    status: "forming"
+    primary: null
+    confidence: 0
+    timezone: "UTC"
+[03:56:01.377] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561374_7ad6e5b887c55"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetic_club"
+    status: "forming"
+    primary: null
+    confidence: 0
+    timezone: "UTC"
+[03:56:01.378] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561378_e908b4a044e3c"
+    event: "compute_started"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+[03:56:01.378] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561378_e908b4a044e3c"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[03:56:01.403] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561378_e908b4a044e3c"
+    event: "compute_failed"
+    userId: 7
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    err: {
+      "type": "Error",
+      "message": "isolated write failure",
+      "frames": [
+        "at Proxy.writeTrackerSnapshot (aestheticWalkthrough.test.mjs:15:113)",
+        "at computeAestheticTrackerSnapshot (verseService.js:3398:38)",
+        "at <anonymous> (verseService.js:3029:22)",
+        "at Module.refreshAestheticTracker (verseService.js:8854:19)",
+        "at call (aestheticWalkthrough.test.mjs:27:3)",
+        "at <anonymous> (aestheticWalkthrough.test.mjs:79:31)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:56:01.403] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793764561378_e908b4a044e3c"
+    where: "refreshAestheticTracker.unhandled"
+    userId: 7
+    extra: {}
+    ts: "2026-11-04T03:56:01.403Z"
+    err: {
+      "type": "Error",
+      "message": "isolated write failure",
+      "frames": [
+        "at Proxy.writeTrackerSnapshot (aestheticWalkthrough.test.mjs:15:113)",
+        "at computeAestheticTrackerSnapshot (verseService.js:3398:38)",
+        "at <anonymous> (verseService.js:3029:22)",
+        "at Module.refreshAestheticTracker (verseService.js:8854:19)",
+        "at call (aestheticWalkthrough.test.mjs:27:3)",
+        "at <anonymous> (aestheticWalkthrough.test.mjs:79:31)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:56:01.404] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561404_ab61ae717f6d78"
+    event: "snapshot_read_failed"
+    userId: 7
+    verseType: "aesthetics"
+    err: {
+      "type": "Error",
+      "message": "isolated read failure",
+      "frames": [
+        "at Proxy.readTrackerSnapshot (aestheticWalkthrough.test.mjs:14:93)",
+        "at ensureTrackerSnapshot (verseService.js:3477:54)",
+        "at Module.getAestheticTracker (verseService.js:8784:21)",
+        "at call (aestheticWalkthrough.test.mjs:27:3)",
+        "at <anonymous> (aestheticWalkthrough.test.mjs:82:30)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:56:01.405] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561404_ab61ae717f6d78"
+    event: "details_fetch"
+    userId: 7
+    verseType: "aesthetics"
+    source: "snapshot_read_failed_fallback"
+    stale: true
+    detailRequested: false
+    status: "forming"
+    primary: null
+    confidence: null
+    evolutionStatus: null
+    timezone: "UTC"
+[03:56:01.405] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561405_3b3e1b2404b69"
+    event: "refresh_joined_inflight"
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+[03:56:01.406] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561405_025dba80690298"
+    event: "compute_started"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+ ✓ tests/aestheticWalkthrough.test.mjs (27 tests) 73ms
+[03:56:01.406] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561405_025dba80690298"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[03:56:01.407] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561405_025dba80690298"
+    event: "compute_completed"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    status: "forming"
+    primary: null
+    confidence: 0
+    clarity: 0
+    distinctiveness: 0.5
+    stability: 1
+    evolutionStatus: "forming"
+    interactionCount: 3
+    latelyPrimary: null
+    latelyConfidence: 0
+    latelyStatus: "forming"
+    relationshipState: "forming"
+    widgetPriority: "balanced"
+    widgetEvent: null
+    formingReason: "not_enough_interactions"
+    chatRoutingSource: "fallback"
+    chatRoutingKey: "aesthetics-global"
+    timezone: "UTC"
+[03:56:01.407] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561405_025dba80690298"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetics"
+    status: "forming"
+    primary: null
+    confidence: 0
+    timezone: "UTC"
+[03:56:01.407] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561405_3b3e1b2404b69"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetics"
+    status: "forming"
+    primary: null
+    confidence: 0
+    timezone: "UTC"
+[03:56:01.408] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561408_6b5322a4613f78"
+    event: "compute_started"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+[03:56:01.408] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561408_6b5322a4613f78"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[03:56:01.409] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561408_6b5322a4613f78"
+    event: "compute_completed"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    status: "forming"
+    primary: null
+    confidence: 0
+    clarity: 0
+    distinctiveness: 0.5
+    stability: 1
+    evolutionStatus: "forming"
+    interactionCount: 3
+    latelyPrimary: null
+    latelyConfidence: 0
+    latelyStatus: "forming"
+    relationshipState: "forming"
+    widgetPriority: "balanced"
+    widgetEvent: null
+    formingReason: "not_enough_interactions"
+    chatRoutingSource: "fallback"
+    chatRoutingKey: "aesthetics-global"
+    timezone: "UTC"
+[03:56:01.409] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561408_6b5322a4613f78"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetics"
+    status: "forming"
+    primary: null
+    confidence: 0
+    timezone: "UTC"
+[03:56:01.410] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561409_51591a02681758"
+    event: "compute_started"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+[03:56:01.410] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561409_51591a02681758"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 19
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[03:56:01.411] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561409_51591a02681758"
+    event: "compute_completed"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    status: "forming"
+    primary: null
+    confidence: 0
+    clarity: 0
+    distinctiveness: 0.5
+    stability: 1
+    evolutionStatus: "forming"
+    interactionCount: 19
+    latelyPrimary: null
+    latelyConfidence: 0
+    latelyStatus: "forming"
+    relationshipState: "forming"
+    widgetPriority: "balanced"
+    widgetEvent: null
+    formingReason: "not_enough_signal_diversity"
+    chatRoutingSource: "fallback"
+    chatRoutingKey: "aesthetics-global"
+    timezone: "UTC"
+[03:56:01.411] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561409_51591a02681758"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetics"
+    status: "forming"
+    primary: null
+    confidence: 0
+    timezone: "UTC"
+[03:56:01.411] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561411_a09aff3521b5"
+    event: "details_fetch"
+    userId: 7
+    verseType: "aesthetics"
+    source: "cached"
+    stale: false
+    detailRequested: false
+    status: "forming"
+    primary: null
+    confidence: 0
+    evolutionStatus: "forming"
+    timezone: "UTC"
+[03:56:01.412] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561412_bfe3ec9c40e2c"
+    event: "compute_started"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    hadSnapshot: true
+    timezone: "UTC"
+[03:56:01.412] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561412_bfe3ec9c40e2c"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[03:56:01.413] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561412_bfe3ec9c40e2c"
+    event: "snapshot_write_superseded"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    expectedRevision: null
+[03:56:01.413] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561412_bfe3ec9c40e2c"
+    event: "manual_refresh"
+    userId: 7
+    verseType: "aesthetics"
+    status: "forming"
+    primary: null
+    confidence: null
+    timezone: "UTC"
+[03:56:01.415] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561414_790644ccfeb1e8"
+    event: "compute_failed"
+    userId: 7
+    verseType: "aesthetics"
+    reason: "manual_refresh_endpoint"
+    err: {
+      "type": "Error",
+      "message": "isolated read failure",
+      "frames": [
+        "at Proxy.readTrackerSnapshot (aestheticWalkthrough.test.mjs:14:93)",
+        "at computeAestheticTrackerSnapshot (verseService.js:3077:48)",
+        "at <anonymous> (verseService.js:3029:22)",
+        "at Module.refreshAestheticTracker (verseService.js:8854:19)",
+        "at call (aestheticWalkthrough.test.mjs:27:3)",
+        "at <anonymous> (aestheticWalkthrough.test.mjs:112:11)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:56:01.415] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793764561414_790644ccfeb1e8"
+    where: "refreshAestheticTracker.unhandled"
+    userId: 7
+    extra: {}
+    ts: "2026-11-04T03:56:01.415Z"
+    err: {
+      "type": "Error",
+      "message": "isolated read failure",
+      "frames": [
+        "at Proxy.readTrackerSnapshot (aestheticWalkthrough.test.mjs:14:93)",
+        "at computeAestheticTrackerSnapshot (verseService.js:3077:48)",
+        "at <anonymous> (verseService.js:3029:22)",
+        "at Module.refreshAestheticTracker (verseService.js:8854:19)",
+        "at call (aestheticWalkthrough.test.mjs:27:3)",
+        "at <anonymous> (aestheticWalkthrough.test.mjs:112:11)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:56:01.416] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561415_5d68a5371adc1"
+    event: "compute_started"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "force_refresh"
+    hadSnapshot: true
+    timezone: "UTC"
+[03:56:01.416] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561415_5d68a5371adc1"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[03:56:01.417] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561415_5d68a5371adc1"
+    event: "compute_failed"
+    userId: 7
+    verseType: "aesthetics"
+    reason: "force_refresh"
+    err: {
+      "type": "Error",
+      "message": "isolated write failure",
+      "frames": [
+        "at Proxy.writeTrackerSnapshot (aestheticWalkthrough.test.mjs:15:113)",
+        "at computeAestheticTrackerSnapshot (verseService.js:3398:38)",
+        "at <anonymous> (verseService.js:3029:22)",
+        "at ensureTrackerSnapshot (verseService.js:3536:21)",
+        "at Module.getAestheticTracker (verseService.js:8784:21)",
+        "at call (aestheticWalkthrough.test.mjs:27:3)",
+        "at <anonymous> (aestheticWalkthrough.test.mjs:117:15)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:56:01.417] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561415_5d68a5371adc1"
+    event: "ensure_refresh_failed"
+    userId: 7
+    verseType: "aesthetics"
+    err: {
+      "type": "Error",
+      "message": "isolated write failure",
+      "frames": [
+        "at Proxy.writeTrackerSnapshot (aestheticWalkthrough.test.mjs:15:113)",
+        "at computeAestheticTrackerSnapshot (verseService.js:3398:38)",
+        "at <anonymous> (verseService.js:3029:22)",
+        "at ensureTrackerSnapshot (verseService.js:3536:21)",
+        "at Module.getAestheticTracker (verseService.js:8784:21)",
+        "at call (aestheticWalkthrough.test.mjs:27:3)",
+        "at <anonymous> (aestheticWalkthrough.test.mjs:117:15)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:56:01.417] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561415_5d68a5371adc1"
+    event: "details_fetch"
+    userId: 7
+    verseType: "aesthetics"
+    source: "refresh_failed_fallback"
+    stale: true
+    detailRequested: false
+    status: "forming"
+    primary: null
+    confidence: null
+    evolutionStatus: null
+    timezone: "UTC"
+[03:56:01.418] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561418_9cfd677127295"
+    event: "details_fetch"
+    userId: 7
+    verseType: "aesthetics"
+    source: "cached"
+    stale: false
+    detailRequested: false
+    status: "forming"
+    primary: null
+    confidence: null
+    evolutionStatus: null
+    timezone: "UTC"
+[03:56:01.421] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561420_5eb42170b03188"
+    event: "chat_routing"
+    endpoint: "getChatMessages"
+    userId: 7
+    verseType: "aesthetics"
+    requestedChannelKey: "global"
+    resolvedChannelKey: "aesthetics-fixture-shapes-global"
+    source: "assigned_core"
+    reason: "assigned_primary_core"
+[03:56:01.422] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561421_d843768e6d8ca8"
+    event: "compute_started"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    reason: "timezone_changed"
+    hadSnapshot: true
+    timezone: "Pacific/Auckland"
+[03:56:01.422] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561421_d843768e6d8ca8"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 107
+    verseType: "aesthetics"
+    timezone: "Pacific/Auckland"
+    interactionCount: 3
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[03:56:01.423] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561421_d843768e6d8ca8"
+    event: "compute_failed"
+    userId: 7
+    verseType: "aesthetics"
+    reason: "timezone_changed"
+    err: {
+      "type": "Error",
+      "message": "isolated write failure",
+      "frames": [
+        "at Proxy.writeTrackerSnapshot (aestheticWalkthrough.test.mjs:15:113)",
+        "at computeAestheticTrackerSnapshot (verseService.js:3398:38)",
+        "at <anonymous> (verseService.js:3029:22)",
+        "at ensureTrackerSnapshot (verseService.js:3499:21)",
+        "at Module.getAestheticTracker (verseService.js:8784:21)",
+        "at call (aestheticWalkthrough.test.mjs:27:3)",
+        "at <anonymous> (aestheticWalkthrough.test.mjs:149:15)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:56:01.423] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561421_d843768e6d8ca8"
+    event: "timezone_refresh_failed"
+    userId: 7
+    verseType: "aesthetics"
+    oldTimezone: "UTC"
+    newTimezone: "Pacific/Auckland"
+    err: {
+      "type": "Error",
+      "message": "isolated write failure",
+      "frames": [
+        "at Proxy.writeTrackerSnapshot (aestheticWalkthrough.test.mjs:15:113)",
+        "at computeAestheticTrackerSnapshot (verseService.js:3398:38)",
+        "at <anonymous> (verseService.js:3029:22)",
+        "at ensureTrackerSnapshot (verseService.js:3499:21)",
+        "at Module.getAestheticTracker (verseService.js:8784:21)",
+        "at call (aestheticWalkthrough.test.mjs:27:3)",
+        "at <anonymous> (aestheticWalkthrough.test.mjs:149:15)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:56:01.423] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793764561421_d843768e6d8ca8"
+    event: "details_fetch"
+    userId: 7
+    verseType: "aesthetics"
+    source: "refresh_failed_fallback"
+    stale: true
+    detailRequested: false
+    status: "forming"
+    primary: null
+    confidence: null
+    evolutionStatus: null
+    timezone: "Pacific/Auckland"
+[03:56:01.754] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+[03:56:02.231] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ tests/channelHubAuthorityHandlers.test.mjs (20 tests) 43ms
+[03:56:02.492] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "phase4a-handler-proof"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 11
+    verseType: "aesthetic_club"
+    requestedChannelKey: ""
+    resolvedChannelKey: "1:main:general"
+    resolvedRoomId: 101
+    source: "channel_id"
+    reason: "authoritative_target"
+[03:56:02.504] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 1
+    contentKind: "message"
+    change: "created"
+    err: {
+      "type": "Error",
+      "message": "TypeError: fetch failed",
+      "frames": []
+    }
+[03:56:02.505] WARN: Could not record a publication signal
+    service: "rora-backend"
+    verseId: 1
+    contentKind: "channel_message"
+    where: "health.noteMessagePublication"
+    err: {
+      "type": "Error",
+      "message": "TypeError: fetch failed",
+      "frames": []
+    }
+[03:56:02.517] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "phase4a-handler-proof"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 11
+    verseType: "aesthetic_club"
+    requestedChannelKey: ""
+    resolvedChannelKey: "1:main:general"
+    resolvedRoomId: 101
+    source: "channel_id"
+    reason: "authoritative_target"
+[03:56:02.518] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "phase4a-handler-proof"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 11
+    verseType: "aesthetic_club"
+    requestedChannelKey: ""
+    resolvedChannelKey: "1:main:general"
+    resolvedRoomId: 101
+    source: "channel_id"
+    reason: "authoritative_target"
+[03:56:02.520] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 1
+    contentKind: "message"
+    change: "created"
+    err: {
+      "type": "Error",
+      "message": "TypeError: fetch failed",
+      "frames": []
+    }
+[03:56:02.520] WARN: Could not record a publication signal
+    service: "rora-backend"
+    verseId: 1
+    contentKind: "channel_message"
+    where: "health.noteMessagePublication"
+    err: {
+      "type": "Error",
+      "message": "TypeError: fetch failed",
+      "frames": []
+    }
+[03:56:02.521] ERROR: Content event emission threw and was swallowed
+    service: "rora-backend"
+    verseId: 1
+    contentKind: "message"
+    change: "created"
+    err: {
+      "type": "Error",
+      "message": "TypeError: fetch failed",
+      "frames": []
+    }
+[03:56:02.521] WARN: Could not record a publication signal
+    service: "rora-backend"
+    verseId: 1
+    contentKind: "channel_message"
+    where: "health.noteMessagePublication"
+    err: {
+      "type": "Error",
+      "message": "TypeError: fetch failed",
+      "frames": []
+    }
+ ✓ tests/unreadSummaryAvailability.test.mjs (21 tests) 15ms
+
+ Test Files  5 passed (5)
+      Tests  123 passed (123)
+   Start at  03:55:55
+   Duration  7.78s (transform 3.37s, setup 67ms, import 6.63s, tests 424ms, environment 1ms)

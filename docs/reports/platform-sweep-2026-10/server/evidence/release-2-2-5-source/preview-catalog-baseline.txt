@@ -1,0 +1,79 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/mainBatch5R3PreviewCatalog.test.mjs (8 tests | 5 failed) 115ms
+     × anime for a non-member: its id, identity and "in_development", nothing more 67ms
+     × tech for a non-member: its id, identity and "in_development", nothing more 6ms
+     × car for a non-member: its id, identity and "in_development", nothing more 4ms
+     ✓ a Tech member (account 28's case) keeps the FULL preview, and the join state says member + in development (greyed Enter) 11ms
+     ✓ Aesthetic stays public and complete: the full preview, Join for a non-member 7ms
+     × an invite-only Verse: its card and "requestable" (Request to join), never its contents 4ms
+     × a first-generation Verse: its card and "locked" 5ms
+     ✓ boundaries unchanged: signed out, blocked by the owner, or unknown, the answer is still 404 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mainBatch5R3PreviewCatalog.test.mjs > C5-3.04.2: Rora's unfinished Verses (Tech, Anime, Car) can be previewed > anime for a non-member: its id, identity and "in_development", nothing more
+ FAIL  tests/mainBatch5R3PreviewCatalog.test.mjs > C5-3.04.2: Rora's unfinished Verses (Tech, Anime, Car) can be previewed > tech for a non-member: its id, identity and "in_development", nothing more
+ FAIL  tests/mainBatch5R3PreviewCatalog.test.mjs > C5-3.04.2: Rora's unfinished Verses (Tech, Anime, Car) can be previewed > car for a non-member: its id, identity and "in_development", nothing more
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ tests/mainBatch5R3PreviewCatalog.test.mjs:78:29
+     76|   test.each([['anime', 3, 'Anime Verse'], ['tech', 2, 'Tech Verse'], […
+     77|     const response = await preview(slug, STRANGER);
+     78|     expect(response.status).toBe(200);
+       |                             ^
+     79|     expect(response.body).toMatchObject({ access: 'catalog',
+     80|       verse: { verse_id: id, slug, name, is_predefined: true, template…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/mainBatch5R3PreviewCatalog.test.mjs > C5-3.04.2: invite-only and first-generation previews for non-members are the card only > an invite-only Verse: its card and "requestable" (Request to join), never its contents
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ tests/mainBatch5R3PreviewCatalog.test.mjs:109:29
+    107|   test('an invite-only Verse: its card and "requestable" (Request to j…
+    108|     const response = await preview('my-liblary', STRANGER);
+    109|     expect(response.status).toBe(200);
+       |                             ^
+    110|     expect(response.body).toMatchObject({ access: 'catalog', verse: { …
+    111|       showcase: { description: 'An empty archive for papers', stats: […
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/mainBatch5R3PreviewCatalog.test.mjs > C5-3.04.2: invite-only and first-generation previews for non-members are the card only > a first-generation Verse: its card and "locked"
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ tests/mainBatch5R3PreviewCatalog.test.mjs:116:29
+    114|   test('a first-generation Verse: its card and "locked"', async () => {
+    115|     const response = await preview('phase8-intimate-1775434347968', ST…
+    116|     expect(response.status).toBe(200);
+       |                             ^
+    117|     expect(response.body).toMatchObject({ access: 'catalog', verse: { …
+    118|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 3 passed (8)
+   Start at  05:50:23
+   Duration  4.47s (transform 3.13s, setup 45ms, import 4.16s, tests 115ms, environment 0ms)

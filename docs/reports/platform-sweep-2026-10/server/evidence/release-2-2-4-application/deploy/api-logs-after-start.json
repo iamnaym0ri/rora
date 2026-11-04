@@ -1,0 +1,22 @@
+{
+ "deploymentId": "8876b7ef-3b43-4f0b-811d-3d58c1846bdd",
+ "since": "2026-11-03T00:28:00Z",
+ "totalFetched": 51,
+ "firstFetched": "2026-11-03T00:28:21.841796088Z",
+ "lastFetched": "2026-11-03T00:29:00.782802941Z",
+ "linesSince": 51,
+ "bySeverity": {
+  "info": 51
+ },
+ "errorOrWarn": 0,
+ "flagged": [],
+ "patterns": {
+  "23502": 0,
+  "23514": 0,
+  "media_cleanup_failed": 0,
+  "Media cleanup will retry": 0,
+  "Media cleanup retry required": 2,
+  "Media cleanup heartbeat": 1,
+  "authorize_owned_media": 0
+ }
+}

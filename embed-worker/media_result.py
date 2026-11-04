@@ -93,6 +93,7 @@ def build_result(*, subject: Mapping[str, Any], objects: List[Mapping[str, Any]]
         "objects": [{"objectId": obj.get("objectId"), "sha256": obj.get("sha256"), "mime": obj.get("mime"),
                      "bytes": obj.get("bytes"), "class": obj.get("class"),
                      "capabilities": obj.get("capabilities") or {},
+                     **({"providerGifL1": True} if obj.get("providerGifL1") is True else {}),
                      **({"coveredByParts": obj["covered"]} if obj.get("covered") else {}),
                      **({"partOf": obj["partOf"]} if obj.get("partOf") else {})} for obj in objects],
         "policy": {"versionId": policy.get("versionId"), "version": policy.get("version"),
@@ -153,6 +154,11 @@ def validate_result(result: Any) -> List[str]:
             continue
         need(obj.get("sha256") is None or bool(_HEX64.match(str(obj.get("sha256")))), f"objects[{index}].sha256")
         need(obj.get("class") in mp.MEDIA_CLASSES, f"objects[{index}].class")
+        if "providerGifL1" in obj:
+            need(obj["providerGifL1"] is True and obj.get("class") == "image"
+                 and bool(obj.get("objectId")) and bool(obj.get("sha256"))
+                 and obj.get("capabilities") == {} and not obj.get("partOf")
+                 and not obj.get("coveredByParts"), f"objects[{index}].providerGifL1")
     policy = result.get("policy") or {}
     need(isinstance(policy.get("mappingVersion"), str), "policy.mappingVersion")
     need(isinstance(policy.get("required"), list) and set(policy.get("required") or []) <= mp.KNOWN_CAPABILITIES,

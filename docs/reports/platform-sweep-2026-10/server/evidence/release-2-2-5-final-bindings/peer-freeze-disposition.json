@@ -1,0 +1,10 @@
+{
+  "peer": "a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587",
+  "passed": 9811,
+  "total": 9813,
+  "failures": [
+    "✗ [inventory] channel_hub / owner:create-room — `handlerBodyHash` changed from 3f10b2590b1914b6 to 7d353fa49e5130b6",
+    "✗ [intents] OPEN_CHATROOM_CREATE_SHEET|OPEN_ROOM_CREATE_SHEET — `bodyHash` changed from 3f10b2590b1914b6 to 7d353fa49e5130b6"
+  ],
+  "disposition": "Carried two W26 handler hash refreshes at final reviewed client incorporation. No baseline edit in this eight-binding request; no extended server-only CI exception."
+}

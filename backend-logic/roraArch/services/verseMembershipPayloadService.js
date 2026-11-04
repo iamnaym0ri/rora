@@ -168,7 +168,7 @@ function membershipSurface(verse) {
     : effectiveBuilderSurface(verse);
 }
 
-function browseAnimationUrlOf(verse) {
+function browseAnimationUrlOf(verse, verseMeta = null) {
   const showcase = membershipSurface(verse).showcase;
   const block = showcase && typeof showcase === "object" && !Array.isArray(showcase) ? showcase : {};
   // The compiled copy is read alongside the stored one because a canonical
@@ -181,6 +181,10 @@ function browseAnimationUrlOf(verse) {
     || ui.browseAnimationUrl
     || block.searchImageUrl
     || block.search_image_url
+    // The predefined Verse's configured search GIF is projected from
+    // verse_definitions.assets.searchGifPath by the metadata registry. A
+    // self-Verse shares that registry key but must never borrow its stock GIF.
+    || (verse?.is_predefined === true ? verseMeta?.visuals?.searchGifUrl : null)
     || "",
   ).trim();
   return value || null;
@@ -543,6 +547,9 @@ export function buildMembershipPayload({
   const standing = subaccount?.deactivated_at ? "dormant" : "active";
   const heroUi = heroUiOf(verse);
   const hero = resolveHeroFromParts({ builderConfig: membershipSurface(verse), heroUi, verseMeta });
+  const browseAnimationUrl = browseAnimationUrlOf(verse, verseMeta);
+  const carouselHero = isPredefined ? hero.heroImageUrl
+    : resolveHeroFromParts({ builderConfig: membershipSurface(verse), heroUi }).heroImageUrl;
   const visibility = String(verse?.visibility || "").trim().toLowerCase();
   const customRole = readCustomRole(membership);
   const ownerSignalKeys = new Set(profile.ownerSignalKeys || []);
@@ -565,12 +572,10 @@ export function buildMembershipPayload({
       // The universal Verse-search visual is intentionally independent from
       // both hero slots. It may be a still image or a GIF despite this field's
       // historical `Animation` name.
-      browseAnimationUrl: browseAnimationUrlOf(verse),
-      carouselBackground: (() => {
-        const banner = browseAnimationUrlOf(verse);
-        const ownHero = resolveHeroFromParts({ builderConfig: membershipSurface(verse), heroUi }).heroImageUrl;
-        return { kind: banner ? "banner" : ownHero ? "hero" : "black", src: banner || ownHero || null };
-      })(),
+      browseAnimationUrl,
+      // One visual for both the card and its expanded panel. Background art
+      // is deliberately not a fallback (W-15).
+      carouselBackground: { kind: browseAnimationUrl ? "banner" : carouselHero ? "hero" : "black", src: browseAnimationUrl || carouselHero || null },
       // A token, not CSS — the frontend owns the palette table this names.
       heroPalette: resolvePaletteFromParts({ builderConfig: membershipSurface(verse), heroUi }),
       accentColor: hero.accentColor,

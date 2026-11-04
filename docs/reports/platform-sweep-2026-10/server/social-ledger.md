@@ -94,3 +94,25 @@ Detail and proofs: `evidence/release-2-2-3-application.md` §6 and `evidence/rel
 | 2 Nov 16:30:19–26 | 50 | S2 repeat (R222-A1): a staged PNG post read in Post Focus while held | Verse 293 | post **3505** | **Deleted** 16:30:25 (200), then 404; session dropped 16:30:26 |
 
 **Balance (16:31Z, read-only):** posts 3503, 3504 and 3505 are gone. Residue, account 50's and purged with it: 2 published composer stages (cleaner), 2 prescreen jobs (`done/completed`, pruned after 7 days), 2 consumption rows. No withhold was written.
+
+
+## Release 2.2.4 operator smoke (2 Nov local / 3 Nov UTC, owner grant and explicit continuation approval)
+
+The owner explicitly approved proceeding through all remaining work, including the proposed pre-migration channel baseline fixture. Planned writes: one generated PNG by account 50 in existing Verse 293 / room 164 / channel 225 before migration 30; one generated room-only PNG by account 50 in existing Verse 219 / room 73 after migration 30 for D-066 and post-deploy smoke. Fresh temporary sessions only; accounts 28 and 30 are existing owner-controlled identities used for read-only audience checks. No membership or visibility changes. Every session is dropped, and only these newly recorded messages are deleted through normal handlers.
+
+Action/reversal detail: `evidence/release-2-2-4-application/smoke/ledger.jsonl` (operator original: `/home/iamnaym0ri/rora-ps-release224/smoke/ledger.jsonl`); fixture IDs and outcomes follow.
+
+### Created fixtures and pre-deploy proof (UTC)
+
+- 00:21:50: generated channel PNG staged once as account 50, operation `4e86b8ff-5c81-45c1-94e6-e6e7d484dd7b`, HTTP 201 / stored. The operator harness initially expected 200; corrected the harness, confirmed the stored stage via status, and did not upload again.
+- 00:22:30: channel message `deeb8dc9-3055-4082-9a1a-8c049e8fcc86`, media `c731a186-056c-41b8-a0df-d9786de131d1`, Verse 293 / room 164 / channel 225; normal admission released. Pre-migration: account 50 reads bytes (200); 28, 30 and anonymous refused (404).
+- 00:23:13: room-only message `b18edb38-073d-462b-9273-caee0a2d583c`, media `df724610-9fa6-48e5-ae27-f740cfa97ef1`, Verse 219 / room 73 / channel NULL; normal admission released.
+- 00:23:36: post-migration runtime identity and HTTP proof: room sender 50/member 28 receive identical image bytes; nonmember 30/anonymous refused. Channel fixture results are identical before/after the patch. All transient sessions dropped after each command. No existing content or membership was modified.
+
+### Post-deploy verification and reversal
+
+- 00:31:38–00:31:41Z: both fixtures retain the expected runtime/HTTP audience matrices on R2.2.4. Channel bytes and all four viewer answers exactly equal the pre-migration baseline.
+- 00:32:26Z: channel message deleted by account 50 through its normal handler (HTTP 200); row count 0, stored object count 0, media URL 404.
+- 00:32:28Z: room-only message deleted by account 50 through its normal handler (HTTP 200); row count 0, stored object count 0, media URL 404. No existing content was deleted.
+- 00:33:50Z: final scoped residue read: 0 messages / 0 storage objects; 2 published upload-stage rows, 2 consumption rows, 2 completed prescreen jobs and 2 released admissions remain as inert receipts. The internal consumption table correctly refuses direct service_role SELECT; counts used the grant's privileged READ ONLY connection. No grants changed.
+- Temporary sessions: **13 minted / 13 dropped / 0 drop failures**. No live phone session was reused or changed.

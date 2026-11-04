@@ -1,0 +1,365 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/callHangup225.test.mjs (27 tests | 20 failed) 29ms
+     × main: either participant ends both via existing leave and end routes 10ms
+     × verse: either participant ends both via existing leave and end routes 1ms
+     × main group of two: a guest leaves without closing the host 1ms
+     × verse group of two: a guest leaves without closing the host 1ms
+     ✓ a guest cannot end a group/stage/malformed direct call {"group":true} 1ms
+     ✓ a guest cannot end a group/stage/malformed direct call {"mode":"stage"} 0ms
+     ✓ a guest cannot end a group/stage/malformed direct call {"memberCount":3} 0ms
+     ✓ main host can still end a group 1ms
+     ✓ verse host can still end a group 0ms
+     × waiting 1:1 host cancellation closes the session 1ms
+     ✓ a thread member who never joined cannot end the call 0ms
+     ✓ current thread membership is required to end a live direct call as guest 0ms
+     × a call participant can always leave after a block/follow change (termination is not admission) 0ms
+     × endCall rejects an outsider even after the call ended 1ms
+     × leaveCall rejects an outsider even after the call ended 0ms
+     × endCall replay by a former participant retries failed cleanup without rewriting end time 0ms
+     × leaveCall replay by a former participant retries failed cleanup without rewriting end time 0ms
+     × provider not_found is a proven closed room 1ms
+     × participant-write failure does not prevent provider disconnect and reports pending cleanup 0ms
+     × an ended-session retry never deletes a newer active session sharing its legacy room 0ms
+     × unknown thread type refuses direct end and leaves all rows untouched 0ms
+     × a session read error is unavailable, never missing 0ms
+     × an active-participant read error cannot authorize cleanup 0ms
+     × successive calls in one thread have different provider rooms 1ms
+     × join cannot resurrect a waiting session ended while its participant was inserted 1ms
+     × token minted during hang-up is withheld after the fresh session check 1ms
+     × token permits self-reported UI attributes, without provider room administration 3ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 20 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/callHangup225.test.mjs > 1:1 hang-up uses conversation kind, never connected participant count > main: either participant ends both via existing leave and end routes
+ FAIL  tests/callHangup225.test.mjs > 1:1 hang-up uses conversation kind, never connected participant count > verse: either participant ends both via existing leave and end routes
+AssertionError: expected 'active' to be 'ended' // Object.is equality
+
+Expected: "ended"
+Received: "active"
+
+ ❯ tests/callHangup225.test.mjs:47:32
+     45|       const res = await invoke(route, actor);
+     46|       expect(res.statusCode).toBe(200);
+     47|       expect(session().status).toBe('ended');
+       |                                ^
+     48|       expect(participants().every(row => !!row.left_at)).toBe(true);
+     49|       expect(state.close).toHaveBeenCalledWith('fixture-room-10');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > 1:1 hang-up uses conversation kind, never connected participant count > main group of two: a guest leaves without closing the host
+ FAIL  tests/callHangup225.test.mjs > 1:1 hang-up uses conversation kind, never connected participant count > verse group of two: a guest leaves without closing the host
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ tests/callHangup225.test.mjs:58:66
+     56|     seed({ scope, group: true });
+     57|     const res = await invoke('leaveCall');
+     58|     expect(res.statusCode).toBe(200); expect(res.body.callEnded).toBe(…
+       |                                                                  ^
+     59|     expect(session().status).toBe('active'); expect(participants()[0].…
+     60|     expect(participants()[1].left_at).toBeTruthy(); expect(state.close…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > 1:1 hang-up uses conversation kind, never connected participant count > waiting 1:1 host cancellation closes the session
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ tests/callHangup225.test.mjs:72:74
+     70|   test('waiting 1:1 host cancellation closes the session', async () =>…
+     71|     seed({ status: 'waiting' }); state.db.tables.call_participants.pop…
+     72|     const res = await invoke('leaveCall', 1); expect(res.body.callEnde…
+       |                                                                          ^
+     73|   });
+     74|   test('a thread member who never joined cannot end the call', async (…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > 1:1 hang-up uses conversation kind, never connected participant count > a call participant can always leave after a block/follow change (termination is not admission)
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ tests/callHangup225.test.mjs:84:71
+     82|     const { assertContactUsers } = await import('../roraArch/services/…
+     83|     assertContactUsers.mockRejectedValueOnce(new Error('blocked'));
+     84|     const res = await invoke('leaveCall'); expect(res.body.callEnded).…
+       |                                                                       ^
+     85|     assertContactUsers.mockReset();
+     86|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > authorized idempotent termination and truthful cleanup > endCall rejects an outsider even after the call ended
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ tests/callHangup225.test.mjs:92:28
+     90|   test.each(['endCall', 'leaveCall'])('%s rejects an outsider even aft…
+     91|     seed({ status: 'ended' }); const res = await invoke(route, 99);
+     92|     expect(res.statusCode).toBe(403); expect(res.body.session).toBeUnd…
+       |                            ^
+     93|   });
+     94|   test.each(['endCall', 'leaveCall'])('%s replay by a former participa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > authorized idempotent termination and truthful cleanup > leaveCall rejects an outsider even after the call ended
+AssertionError: expected 404 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 404
+
+ ❯ tests/callHangup225.test.mjs:92:28
+     90|   test.each(['endCall', 'leaveCall'])('%s rejects an outsider even aft…
+     91|     seed({ status: 'ended' }); const res = await invoke(route, 99);
+     92|     expect(res.statusCode).toBe(403); expect(res.body.session).toBeUnd…
+       |                            ^
+     93|   });
+     94|   test.each(['endCall', 'leaveCall'])('%s replay by a former participa…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > authorized idempotent termination and truthful cleanup > endCall replay by a former participant retries failed cleanup without rewriting end time
+ FAIL  tests/callHangup225.test.mjs > authorized idempotent termination and truthful cleanup > leaveCall replay by a former participant retries failed cleanup without rewriting end time
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ tests/callHangup225.test.mjs:96:78
+     94|   test.each(['endCall', 'leaveCall'])('%s replay by a former participa…
+     95|     state.close.mockRejectedValueOnce(new Error('provider unavailable'…
+     96|     const first = await invoke(route); expect(first.body.providerRoomC…
+       |                                                                              ^
+     97|     const endedAt = session().ended_at;
+     98|     const retry = await invoke(route); expect(retry.statusCode).toBe(2…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > authorized idempotent termination and truthful cleanup > provider not_found is a proven closed room
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/callHangup225.test.mjs:104:81
+    102|   test('provider not_found is a proven closed room', async () => {
+    103|     state.close.mockRejectedValueOnce(Object.assign(new Error('absent'…
+    104|     const res = await invoke('endCall', 1); expect(res.body.providerRo…
+       |                                                                                 ^
+    105|   });
+    106|   test('participant-write failure does not prevent provider disconnect…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > authorized idempotent termination and truthful cleanup > participant-write failure does not prevent provider disconnect and reports pending cleanup
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ tests/callHangup225.test.mjs:109:75
+    107|     state.failures['call_participants:update'] = { code: 'fixture' };
+    108|     const res = await invoke('endCall', 1);
+    109|     expect(res.statusCode).toBe(200); expect(res.body.participantsClos…
+       |                                                                           ^
+    110|     expect(res.body.providerRoomClosed).toBe(true); expect(state.close…
+    111|     delete state.failures['call_participants:update'];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > authorized idempotent termination and truthful cleanup > an ended-session retry never deletes a newer active session sharing its legacy room
+AssertionError: expected undefined to be false // Object.is equality
+
+- Expected:
+false
+
++ Received:
+undefined
+
+ ❯ tests/callHangup225.test.mjs:117:81
+    115|     seed({ status: 'ended' });
+    116|     state.db.tables.call_sessions.push({ ...session(), id: 11, status:…
+    117|     const res = await invoke('endCall', 1); expect(res.body.providerRo…
+       |                                                                                 ^
+    118|   });
+    119|   test('unknown thread type refuses direct end and leaves all rows unt…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > authorized idempotent termination and truthful cleanup > unknown thread type refuses direct end and leaves all rows untouched
+AssertionError: expected 200 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 200
+
+ ❯ tests/callHangup225.test.mjs:121:67
+    119|   test('unknown thread type refuses direct end and leaves all rows unt…
+    120|     state.failures['main_message_threads:select'] = { code: 'fixture' …
+    121|     const res = await invoke('leaveCall'); expect(res.statusCode).toBe…
+       |                                                                   ^
+    122|     expect(session().status).toBe('active'); expect(participants().eve…
+    123|     expect(state.close).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > authorized idempotent termination and truthful cleanup > a session read error is unavailable, never missing
+AssertionError: expected 404 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 404
+
+ ❯ tests/callHangup225.test.mjs:127:68
+    125|   test('a session read error is unavailable, never missing', async () …
+    126|     state.failures['call_sessions:select'] = { code: 'fixture' };
+    127|     const res = await invoke('endCall', 1); expect(res.statusCode).toB…
+       |                                                                    ^
+    128|   });
+    129|   test('an active-participant read error cannot authorize cleanup', as…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > authorized idempotent termination and truthful cleanup > an active-participant read error cannot authorize cleanup
+AssertionError: expected 200 to be 500 // Object.is equality
+
+- Expected
++ Received
+
+- 500
++ 200
+
+ ❯ tests/callHangup225.test.mjs:131:67
+    129|   test('an active-participant read error cannot authorize cleanup', as…
+    130|     state.failures['call_participants:select'] = { code: 'fixture' };
+    131|     const res = await invoke('leaveCall'); expect(res.statusCode).toBe…
+       |                                                                   ^
+    132|   });
+    133| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > room identity and admission races > successive calls in one thread have different provider rooms
+AssertionError: expected 403 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 403
+
+ ❯ tests/callHangup225.test.mjs:139:30
+    137|     session().status = 'ended';
+    138|     const first = await invoke('createCall', 1, { scope: 'main', threa…
+    139|     expect(first.statusCode).toBe(200);
+       |                              ^
+    140|     state.db.tables.call_sessions.at(-1).status = 'ended';
+    141|     const second = await invoke('createCall', 1, { scope: 'main', thre…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > room identity and admission races > join cannot resurrect a waiting session ended while its participant was inserted
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/callHangup225.test.mjs:148:66
+    146|     seed({ status: 'waiting' }, { triggers: { call_participants: (_row…
+    147|     participants().pop();
+    148|     const res = await invoke('joinCall'); expect(res.statusCode).toBe(…
+       |                                                                  ^
+    149|     expect(session().status).toBe('ended'); expect(participants().find…
+    150|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > room identity and admission races > token minted during hang-up is withheld after the fresh session check
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/callHangup225.test.mjs:153:70
+    151|   test('token minted during hang-up is withheld after the fresh sessio…
+    152|     state.tokenHook = () => { session().status = 'ended'; };
+    153|     const res = await invoke('getCallToken'); expect(res.statusCode).t…
+       |                                                                      ^
+    154|   });
+    155|   test('token permits self-reported UI attributes, without provider ro…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/20]⎯
+
+ FAIL  tests/callHangup225.test.mjs > room identity and admission races > token permits self-reported UI attributes, without provider room administration
+AssertionError: expected { room: 'fixture-room-10', …(4) } to match object { canUpdateOwnMetadata: true, …(1) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "canUpdateOwnMetadata": true,
+    "roomJoin": true,
+  }
+
+ ❯ tests/callHangup225.test.mjs:157:29
+    155|   test('token permits self-reported UI attributes, without provider ro…
+    156|     const res = await invoke('getCallToken'); expect(res.statusCode).t…
+    157|     expect(state.grants[0]).toMatchObject({ canUpdateOwnMetadata: true…
+       |                             ^
+    158|     expect(state.grants[0].roomAdmin).toBeUndefined(); expect(state.gr…
+    159|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/20]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  20 failed | 7 passed (27)
+   Start at  05:21:36
+   Duration  333ms (transform 103ms, setup 42ms, import 104ms, tests 29ms, environment 0ms)

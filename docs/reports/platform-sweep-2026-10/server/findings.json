@@ -962,7 +962,8 @@
       "node scripts/checkLegalRelease.mjs on server/platform-sweep (9f0b33fa code): source_mismatch for privilegeRouter.js, accountCleanupService.js, server.js, operatorMediaUpload.js, stagedMediaUpload.js, attachmentService.js, messageUploadTransport.js, contracts.js",
       "shared/legal/releaseGuard.mjs: only activateLegalCatalog, riskPolicyRelease, applyLegalMigration and checkLegalRelease verify sources",
       "review round 1: refreshed exactly the 10 bound files L1 changed (the 8 above + shared/uploadBytes.js, roraArch/services/accountLifecycleScheduler.js) in shared/legal/release.json; activationAllowed false; checkLegalRelease shows only the 4 inherited issues",
-      "R 662e3cf2 carries the refreshed L1 bindings (checkLegalRelease at assembly: only the 4 inherited issues); activationAllowed=false"
+      "R 662e3cf2 carries the refreshed L1 bindings (checkLegalRelease at assembly: only the 4 inherited issues); activationAllowed=false",
+      "2.2.5 final fix-phase request Android1988/a0dd0cc8: exactly8 existing bindings refreshed;24 bound/117 inventory hashes verified. Actual guard on pinned client+current server357/357; exact old-manifest negative fails8, current server-only also fails8 until incorporation (not waived). All other349 bindings and activationfalse unchanged. release-2-2-5-final-bindings.md; no activation/build/live claim."
     ],
     "proof": "source + local run",
     "status": "verified",
@@ -1315,12 +1316,729 @@
     "severity": "P3",
     "evidence": [
       "live read-only Railway logs, deployment 8bb1a0cd, 2026-10-29T00:00-01:10Z: 1,835 'request completed' lines, every one with no route (evidence/r707/r707-log-correlation-results.json)",
-      "backend-logic/shared/logPrivacy.js serializeRequest keeps req.route?.path only"
+      "backend-logic/shared/logPrivacy.js serializeRequest keeps req.route?.path only",
+      "2.2.5 source: pino completion callbacks now add the safe router-relative declared pattern at top-level route; null when unmatched/unsupported. Existing request ID, serializers, success/error fields, middleware order and health/root suppression retained. Never baseUrl, raw path, query, body or headers.",
+      "release-2-2-5-request-logs.md; evidence/release-2-2-5-request-logs/baseline-final.txt: exact ccf5f1f27 inline options21fail/2pass; vitest.txt51/51 across5files,23new. Actual Express+pino-http+shared logger over local HTTP; successful/error/aborted, nested dynamic/secret mounts and privacy controls. No production read or installed proof."
     ],
-    "proof": "live (aggregates only) + source",
-    "status": "open",
+    "proof": "carried historical live aggregate + source + isolated HTTP fixture; new fix not live or installed",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Record the matched Express route pattern (req.baseUrl + req.route.path, captured at the route, never the raw URL) and accept a client-supplied X-Request-ID in the iOS/Android shells so a failure can be correlated; post-launch backlog",
+    "proposed_fix": "Implemented for the combined2.2.5 release. Existing UUID X-Request-ID validation/echo already present, unchanged. Route labels are router-relative, not globally unique: raw baseUrl is deliberately excluded because mounts can contain secrets. Unmatched/regex/array/query-looking patterns yield null. Independent review and receipt-bound live log verification remain; no new env or migration.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-070",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Deleted Reader resource cleanup retries because its scrub nulls required storage_access_mode",
+    "criterion": "PLATFORM-SWEEP r3 release2.2.4 / owner approved 070 cleanup fix; durable deletion and truthful cleanup receipts (pinned 2 November 2026)",
+    "severity": "P2",
+    "evidence": [
+      "release-2-2-4-source.md section2: scrub preserves storage_access_mode; disposable-DB proof and independent review carried",
+      "evidence/release-2-2-4-application.md @501558f6: all four original steps completed by scheduler; original storage keys absent",
+      "release-receipt-2-2-4.md and evidence/release-2-2-4-reconciliation/counts.json: live audit READ ONLY total4/completed4/open0, 3 November02:45Z"
+    ],
+    "proof": "source + disposable-DB + independently reviewed + live",
+    "status": "verified",
+    "supersedes": [],
+    "proposed_fix": "Completed in R77f4db665. No manual cleanup or replay; retain source and grant rollback evidence.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-ADMIN-069",
+    "workstream": "B",
+    "surface": "admin",
+    "title": "Portal files-hold label needs both queue projections to identify an automated attached-file check",
+    "criterion": "PLATFORM-SWEEP r3 release2.2.5 scheduling; truthful moderation queue stage labels; pinned2 November2026",
+    "severity": "P3",
+    "evidence": [
+      "release-2-2-3-source.md section3: stage and deleted-resource admission settlement implemented",
+      "release-2-2-4-source.md section3: remaining portal label requires two projections and embedded portal rebuild, not included in2.2.4",
+      "release-receipt-2-2-4.md section5: carried into coordinator2.2.5 package, no edit in verification",
+      "release-2-2-5-portal-projection.md: audit mismatch corrected: queue repository and detail snapshot already preserve files-hold metadata; actual read functions tested with isolated IO. Queue already had the label; detail did not.",
+      "Reproduced retained gate/admission labels after release/removal/human decision and failed admission fallback. Shared queue/detail holdReasonOf now follows current state and explains attached-file release dependency.",
+      "evidence/release-2-2-5-portal-projection: 15/15 portal projection/helper/source-wiring tests; guarded admin-portal-build GO=true and npm run build exit0; embedded bundle and input/output hash manifest committed. Live portal proof pending."
+    ],
+    "proof": "source + fixture + local build; no live portal or browser observation",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Source and embedded portal rebuilt under check_go in server-mw1lvxpm-s8dyn. Review delta and include generated assets in combined release; owner-granted deploy and authorized read-only portal check remain. No extra rebuild stop remains for this chunk.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-067",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Author create response echoes internal metadata.moderationGate details",
+    "criterion": "PLATFORM-SWEEP r3 CS-6 owner invisible-scanning directive286; pinned1 November2026",
+    "severity": "P3",
+    "evidence": [
+      "release-2-2-2-source.md section4: non-restricted gate reasons and check counts echo in the create projection",
+      "backend-logic/verseArch/verseService.js:4866 projectVersePostForResponse projects media but retains other metadata atR77f4db665",
+      "release-receipt-2-2-4.md section5: carried proposal; no product edit",
+      "release-2-2-5-portal-projection.md: exact-base create and Reader replay fixtures reproduce raw moderationGate in author response. One shared response boundary removes only that key without mutating stored metadata; ordinary fields, media and existing safe review/recovery receipts preserved.",
+      "evidence/release-2-2-5-portal-projection/baseline.txt: 12 failing/110 passing cases combined with069; final vitest.txt200/200 in7files incl actual create, held/released replay and held-post read regressions. Eight new projection cases cover gate values and ordinary metadata.",
+      "Consumer source audit: integrated shared client has no moderationGate/publicationGate reference; Main and typed Reader/Showcase use explicit projections. No client code changed; existing safe review/admission contracts retained for recovery."
+    ],
+    "proof": "source + fixture; no deployed or installed proof",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Implemented owner-safe post projection; review and combine in2.2.5. Keep ordinary posted rendering and status-first recovery, then verify after owner grant/final parity.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-073",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-10 provider GIF delivery needs verified identity and L1-only admission; nullable picker dimensions reject Look Into JSON sends",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-10 directive305, pinned 3 November 2026; ASVS 5.0.0 Level 2 external input validation; coordinator scope decision on ea4014ff, pinned 4 November 2026: comments excluded, mixed Hub carried P3",
+    "severity": "P1",
+    "evidence": [
+      "backend-logic/roraArch/schemas/sendLookIntoMessageSchema.js:39 @3d0a69c030c86122562a070e5a701f20eb2cbb75 rejects null dimensions emitted by the picker; reproduced with invalid_union before patch",
+      "backend-logic/shared/mediaClasses.js:107 and roraArch/services/messagingService.js:979 @3d0a69c030c86122562a070e5a701f20eb2cbb75 require suitability.image for GIFs",
+      "release-2-2-5-media.md: schema correction, provider-ID import verification, real-service mocked-boundary regressions; L1-only admission and remaining routes not implemented",
+      "release-2-2-5-provider-gif.md: durable provider provenance and migration31 source/disposable proof (143 Vitest,28 node,14 PostgreSQL); ordinary admission remains, no L1-only delivery claim",
+      "release-2-2-5-gif-delivery.md: migration32 provider-only DM transactional release/outbox,22 disposable PostgreSQL and5 worker checks; fresh API response, mixed media, Hub/comments remain pending; no installed/live claim",
+      "release-2-2-5-gif-responses.md: correlated release + authorized current Main send/forward and legacy Look Into response; existing outbox wake and truthful postcommit unknown.204 Vitest/37 node checks; source/fixture only, no live claim.",
+      "release-2-2-5-gif-mixed.md: migration33 and worker isolate provider GIFs within mixed Main/Look Into admissions; 15 disposable PG checks,10 new worker checks within7 CI proof files,5 released-job controls. Ordinary assessment, expiry retry and lock-first rollback proven; source/fixture only.",
+      "release-2-2-5-hub-gif-stage.md: Hub JSON provider staging, receipt-first read and migration34 immutable original/stored L1 proof.21 Vitest,15 ordinary lifecycle and16 disposable PostgreSQL checks; runtime service_role, actual authority/allocator/mark writers and lock-first nonempty rollback. Staging only; Hub send consumer/comments remain. No live or installed claim.",
+      "release-2-2-5-hub-gif-delivery.md: migration35 releases provider-only Hub sends after every binding/stage commit through existing release/outbox.18 disposable PG checks,26 Vitest,14 reliable-service and6 worker checks; actual runtime writers, mixed/ordinary negatives, human/restricted rails, concurrency and nonempty lock-first rollback. Mixed Hub provider isolation/comments remain; no live/installed claim.",
+      "release-2-2-5-gif-wording.md: coordinator PASS on ea4014ff carries; revised W-10 server scope complete in source (Main DM/Look Into/provider-only Hub). Two scoped legal correction notices, 9 actual-reader/immutability checks, 5 notice-integrity and 6 existing-reader tests; 12 contract probes/44 examples. Android summary-copy request remains; mixed Hub separately deferred as PS-FUNC-API-075, comments excluded. No independent verdict on this new delta or live/installed claim."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-10"
+    ],
+    "proposed_fix": "Server implementation complete under coordinator-revised W-10 scope, source/fixture only. Android applies provider-gif-copy-request.json and folds its final cumulative binding request. Review and combine migrations31-35, worker/API/client and legal wording in the owner-granted 2.2.5 release; prove installed/live. Keep new route gates disabled on old R. Do not build comment routes or mixed Hub isolation in this release.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-074",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-15 Overview membership projection omits predefined search GIF and resolved predefined hero fallback",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-15 directive305, pinned 3 November 2026",
+    "severity": "P1",
+    "evidence": [
+      "backend-logic/roraArch/services/verseMembershipPayloadService.js:171,569 @3d0a69c030c86122562a070e5a701f20eb2cbb75 omits verseMeta.visuals.searchGifUrl and verseMeta hero from carouselBackground",
+      "backend-logic/shared/storageUrl.js:85 and roraArch/contracts/verseMetadataRegistry.js:333 project configured assets.searchGifPath to visuals.searchGifUrl",
+      "backend-logic/tests/walkthrough225Overview.test.mjs: 8 fixture cases pass including predefined GIF/hero, canonical owner surface, self-Verse isolation and background-only black",
+      "release-2-2-5-media.md: source fixed; no deployment or physical claim"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-15"
+    ],
+    "proposed_fix": "Consume the same carouselBackground descriptor on card and panel and verify on both installed phones after the combined release. Server projection is corrected.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-075",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Mixed Channel Hub messages retain ordinary assessment for verified picker GIFs alongside ordinary uploads",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-10 directive305, pinned 3 November 2026; coordinator scope decision on ea4014ff, pinned 4 November 2026 explicitly carries mixed Hub assessment as P3",
+    "severity": "P3",
+    "evidence": [
+      "release-2-2-5-hub-gif-delivery.md and evidence/release-2-2-5-hub-gif-delivery/postgres.txt @ea4014ff76c9ecaac2fbab02505f22626470573a: mixed/ordinary negative controls retain normal assessment rather than provider-only release; source/disposable proof, carried unchanged.",
+      "release-2-2-5-gif-wording.md: coordinator explicitly defers mixed Hub provider isolation; correction notices and walkthrough-2026-11-04.2 disclose all media in such a message use ordinary screening. No live/installed proof."
+    ],
+    "status": "deferred",
+    "supersedes": [
+      "W-10 mixed Channel Hub provider isolation"
+    ],
+    "proposed_fix": "Carried P3 outside release 2.2.5 by coordinator decision. A later authorized change must isolate provider bytes by canonical private bucket/key or stage/binding through worker/result/apply/release, preserving ordinary assessment and receipt-first recovery. No isolation work in this release.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-076",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-04 post counters need current authorized reads and fresh mutation responses",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 directive306, pinned 3 November 2026; walkthrough-2026-11-04.4 counts contract",
+    "severity": "P2",
+    "evidence": [
+      "Source: mainContentModel.js:145-171 updates the cached like counter separately then reads it with a zero fallback; createInteraction increments cached top-level comments. Not live request correlation.",
+      "release-2-2-5-counts.md: batch count route implemented with existing Main/Verse authority before/after read, access-only projection and strict failure handling. 38 Vitest checks pass; no live/installed claim.",
+      "evidence/release-2-2-5-counts/postgres.txt:16/16 disposable PG17 checks using actual migration36 + six captured dependencies; service_role read, privacy negatives, stale-cache controls, concurrent commit, nonempty rollback/reapply. Live catalog read only; migration not applied live.",
+      "release-2-2-5-count-outcomes.md: actual successful/replayed Main, V2, Verse and native discussion handlers return current reader-scoped counts; optional read/cache failures preserve successful commits. 223/223 focused Vitest (38 new),12/12 contract probes/47 examples. Source/fixture only; no live or installed claim.",
+      "release-2-2-5-privacy-counts.md: separate086/087 cover Verse-like ACK truthfulness; post-count behavior and migration36 unchanged."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-04"
+    ],
+    "proposed_fix": "Server scope implemented: authorized batch reads and fresh counts on post like/comment success/replay/status; optional read failure preserves success with counts:null/countsUnavailable:true, nullable legacy like-count alias. Client retains last known totals and polls quietly while visible. Independent review, combined migration36/API/client release and installed/live verification remain. Verse-card and board/Verse totals are the separate P3 scope; share count remains persisted aggregate.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-077",
+    "workstream": "A",
+    "surface": "api",
+    "title": "W-05 crawler fallbacks and cached images outlive anonymous public authority",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-05 directive306, pinned 3 November 2026; walkthrough-2026-11-04.4 publicShare contract",
+    "severity": "P1",
+    "evidence": [
+      "Source at499aa21: unreadable-post G1 Verse fallback, private Verse catalog preview, public900s JPEG caching and process item cache; Main resolver builds older raw snapshot after anonymous reread. No production reproduction claimed.",
+      "release-2-2-5-share-cards.md: public-preview checks, opaque failure HTML/JPEG, fresh anonymous media fetches and approved Main snapshot implemented. JSON errors/navigation retained; legacy board/tracker crawler models fail closed to brand card.",
+      "evidence/release-2-2-5-share-cards/vitest.txt:122/122 isolated tests,30 new cases; actual routes/authority/moderation/rendering with public controls, refusal equality, object revocation, query failure/recovery and no GET share-count writes.12/12 contract probes,47 examples."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-05"
+    ],
+    "proposed_fix": "Server W-05 implemented; independently review and verify the combined release, including website proxy behavior and stale external-cache limits. Generic board/tracker crawler disposition needs explicit review; their JSON contracts are unchanged. No migration or production action.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-078",
+    "workstream": "B",
+    "surface": "web",
+    "title": "W-06 www association URLs redirect and Android upload certificate is absent",
+    "criterion": "Owner 2.2.5 W-06 directive306 and www follow-up to iMac1869, pinned 3 November 2026; walkthrough-2026-11-04.5 association contract",
+    "severity": "P2",
+    "evidence": [
+      "evidence/release-2-2-5-links/live-associations.json: six passive GETs, bare/app200 JSON but www307 for both documents; dev/legacy certificates present, upload certificate absent. Hosting configuration cause UNKNOWN.",
+      "release-2-2-5-links.md and contracts/website-association-request.json: exact payloads with Android1898/iMac1869 attestations;5 offline checks and4 existing header tests pass. No website edit, hosting change or phone proof."
+    ],
+    "status": "open",
+    "supersedes": [
+      "W-06 website delivery"
+    ],
+    "proposed_fix": "Payload prepared: Android applies assetlinks to its website-owned tree, retains AASA browser escape/JSON headers. Combined owner grant corrects www hosting redirect, verifies six direct200 JSON responses and reviewed hashes; final phone parity. Play signing key remains UNKNOWN for later console step.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-079",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-07 cold Verse resolver omits canonical recipe identity",
+    "criterion": "Coordinator directive for Android1912 W07-ENTRY-RECIPE-METADATA at cdeac623, pinned 4 November 2026; cold-entry-2026-11-04.1",
+    "severity": "P2",
+    "evidence": [
+      "Base80bbb624 resolveVerse returns created Verse name/font only; Android cdeac623 request supplies cold entry requirement.",
+      "release-2-2-5-links.md: identity.recipeKey added after existing gates from active canonical instance, allowed recipe keys or null. Predefined omission and all prior response fields retained.",
+      "evidence/release-2-2-5-links/vitest.txt:19/19 actual handler tests (15 new) with isolated IO; access-regressions.txt:20/20 existing access/first-generation tests. No live/installed proof."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-07 cold recipe metadata backend gap"
+    ],
+    "proposed_fix": "Server implemented additive field; Android consumes exact response contract with absent/null neutral fallback. Independent review, combined release and physical parity remain. No authorization, database or client change.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-080",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-09 unread reads conceal failures and Look Into totals diverge from authorized targets",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-09 directive306, pinned3November2026; coordinator correction after44c3c573, pinned4November2026; walkthrough-2026-11-04.11",
+    "severity": "P2",
+    "evidence": [
+      "Source at818c7200: Look Into read failure becomes zero without availability; Main null scalar coerces to zero; latest-own DM reply suppresses older unread; missing counter falls back to capped/approximate content scans.",
+      "release-2-2-5-unread.md: independent availability, strict scalar and per-thread results, bounded counter batches, active/unpurged seats, removal of stale-tail heuristics and dependency error propagation implemented.",
+      "evidence/release-2-2-5-unread/vitest.txt:61/61 isolated tests across3 files,53 new;13/13 Overview polling contracts;12/12 desired-contract probes,48 examples. No SQL, production or installed proof.",
+      "Remaining source gaps: DM-only aggregate differs from row authority; discovery ceilings and ten-target display cap; native Hub bounded content counts, Reader/Showcase zero/read-marker gap and internal per-target failures. Counter batching test does not prove complete discovery.",
+      "release-2-2-5-unread-targets.md: shared owned-seat/Verse/medium/thread-type DM candidate model; exact-count paging500/ID batches100 with10000-row collection budget; complete DM targets[]/threads[].57/57 isolated Vitest (16 new),12/12 desired probes/49 examples;1001-seat/thread and cross-batch budget controls. No live/SQL proof.",
+      "release-2-2-5-unread-finish.md: source implements bounded W09 scope. Existing Hub target counts/read markers now included in aggregate with shared strict row summation and pool6; no new markers/discovery/SQL. 76/76 isolated tests in3files,13 new; mixed rows14 vs old aggregate6 now14, read-marker/own-latest/moderation-projection and failure controls. 12/12 probes,51 desired examples. No live or installed proof. Broader coverage carried under081 by coordinator scope decision.",
+      "release-2-2-5-image-save.md: latest coordinator stop supersedes .8 native aggregate. DM-only aggregate with lookIntoScope; native rows/targets explicitly unavailable and excluded. Mixed DM6+Hub8 yields Look Into6, Main2 total8. Actual summary/row regression fixtures pass; no new native count/marker work.",
+      "release-2-2-5-aesthetic.md: coordinator correction restores e2bd8fa6 existing LISTED Hub counts to rows/aggregate. DM6+Hub8=LookInto14; Main2 gives16. Strict summation/failure unavailable; Reader/Showcase placeholders excluded.65/65 affected unread regression cases within123/123 focused Vitest; no new discovery/marker/SQL."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-09"
+    ],
+    "proposed_fix": "Bounded existing DM+listed Hub server scope fixed-unverified. Android uses per-row/target availability and restores listed Hub badges; work discussions excluded. Independent review, combined release and installed checks remain.081 carries expansion P3.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-081",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Unread coverage beyond existing listed Look Into message surfaces remains bounded or unsupported",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-09 directive306, pinned3November2026; coordinator correction after44c3c573, pinned4November2026; walkthrough-2026-11-04.11",
+    "severity": "P3",
+    "evidence": [
+      "Source lookIntoCommunicationService.js: Hub own-history scan1000, target cap24, wall message range0..1000; created_at compared with existing channel last_read_at, not a complete delivery-order aggregate. Counts cover known listed projections, not all history or every target.",
+      "Source listWorkDiscussionTargets: Reader/Showcase keep unreadCount0/canMarkReadfalse; no persisted unread marker. Per-work read errors are omitted in the existing target projection; zero is not proof of read state.",
+      "Coordinator W09 scope bound, pinned4November2026: no new Reader/Showcase markers or all-thread discovery; total=sum known existing DM/channel/room surfaces, broader work carried P3. release-2-2-5-unread-finish.md and walkthrough.8 document this; no SQL/live/installed coverage claim.",
+      "Latest coordinator review63daa339 explicitly stops W09: no native discovery/delivery-aware counts/discussion markers in2.2.5. release-2-2-5-image-save.md supersedes prior .8 scope: native row numbers retained only for compatibility with unreadAvailable:false/unreadIncludedInTotal:false, excluded from aggregate; coordinator080b maps to this existing single finding.",
+      "Coordinator corrected prior stop interpretation: no NEW discovery/markers/SQL, not removal of existing e2bd8fa6 counts. Listed Hub counts restored with explicit availability. Reader/Showcase excluded; original Hub bounds/created_at limitations remain. release-2-2-5-aesthetic.md."
+    ],
+    "status": "deferred",
+    "supersedes": [
+      "W-09 expanded native discovery/read-marker scope",
+      "PS-FUNC-API-080b"
+    ],
+    "proposed_fix": "Deferred P3 outside2.2.5: expanded native discovery, delivery-aware counts and Reader/Showcase markers. Existing listed Hub counts remain in bounded totals; Android must exclude only unsupported contributions. Later expansion needs separate authority/delivery/SQL proofs.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-082",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-22 Verse owners cannot persist or expose an image-save preference",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-22 directive307, pinned3November2026; walkthrough-2026-11-04.9 imageSave",
+    "severity": "P2",
+    "evidence": [
+      "Basee2bd8fa source and read-only audit catalog: no persisted allow_image_save/content_policy_revision or owner mutation function; catalog receipt queries/metadata in evidence/release-2-2-5-image-save/.",
+      "release-2-2-5-image-save.md: migration37 additive defaults/revision CHECK and service-only locked actual-owner CAS; authenticated GET/PATCH and Reader/Showcase/recipe-state policy projection implemented. Public Showcase management remainsfalse; missing schema failsclosed.",
+      "138/138 isolated Vitest across6files (30new W22 cases) plus25/25 public-wall rerun;9/9 disposablePG including runtime role, concurrency, ownership change and data-preserving rollback;12/12 contract probes53desired examples. Not applied live or installed.",
+      "Android1954/972bd13f exact content-policy freeze request folded: one GET /verses/:x/content-policy entry, existing guards/inventory preserved. Derived from94 exact peer blobs without client writes; release-2-2-5-call-setup.md. Criterion .9 implementation unchanged; .16 calls-only addition.",
+      "Cumulative source: Android1958/69e83457 adds exactly the existing public Showcase wall GET to the content-policy freeze. Real scanner on exact peer blobs confirms both cumulative entries; no client files or guards changed."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-22"
+    ],
+    "proposed_fix": "Source/disposable-proven; Android consumes saved policy and owner revision contract. Independent review, combined owner-grant migration37 before API and client release, live catalog/runtime-read receipt and installed Save behavior remain. No new env or production action in relay.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-083",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-24 Reader/Showcase offer sharing without a current per-Verse/item public capability",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-24 directive307, pinned3November2026; walkthrough-2026-11-04.10 shareCapability",
+    "severity": "P2",
+    "evidence": [
+      "Exact base44c3c573 baseline fixture runs actual Reader normalizer/share callback: public work succeeds; members/private work reproduces the exact refusal despite a public parent. Exact owner work visibility UNKNOWN; no claim of reproduced public-work failure.",
+      "Source: Reader roots offer Share for non-archived work; runtime canShare:true unconditional, work capability absent. Showcase has the sibling gap and issued publiclyReadable:false private/member links.",
+      "release-2-2-5-share-capability.md: reused strict crawler Verse guard and batched anonymous post authority; canonical work targets, false on unknown/held/private, own-held content retained. Reader/Showcase/recipe_state and work list/detail/saved projections implemented; Showcase refuses before setup writes.",
+      "178 distinct passing Vitest cases in7files (41new):176/176 then40/40 final two-file extension.12/12 package probes56desired examples; no SQL/live/installed proof.",
+      "Android #1974 / fa722622 exact request: command supply fixture now explicitly models allowed, denied and missing canShare. Unchanged actual peer operations gate18/18 and freeze9813/9813;120 role/layout/permission cases pass. Exact base context fails original supply assertion. Runtime authority and all prior matrix cases unchanged; release-2-2-5-share-supply.md."
+    ],
+    "proof": "source + isolated fixture",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-24"
+    ],
+    "proposed_fix": "Server capability gap implemented. Android preserves fields, gates Share on exacttrue and refreshes work reads after mutation; independent review, combined release and installed check remain. Exact owner incident must not be marked live-resolved from this fixture. No migration or new variable.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-084",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-26 Aesthetic room creation lacks an explicit generic-route refusal and capability",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-26 directive307, pinned3November2026; walkthrough-2026-11-04.11 aesthetic",
+    "severity": "P2",
+    "evidence": [
+      "Baseb802561f generic create accepts synthetic actual-owner predefined Aesthetic and inserts a room. Legacy add/set already refuse410; missing canCreateRooms prevents truthful client controls. This is a policy gap, not a proven production authorization bypass: real predefined ownership is not assumed.",
+      "release-2-2-5-aesthetic.md: predefined identity gate after unchanged actual-owner check;409 aesthetic_room_creation_disabled before mutation. Entry/rooms/recipe_state capability; legacy add/set409, remove410 unchanged. Existing room reads/data preserved; aesthetic_club self-Verse recipes unaffected.",
+      "28 new handler/engine regression cases within123/123 passing Vitest across5files;57 historical tracker contract checks. Actual service/serializer with isolated model IO. No live/installed/DB proof.",
+      "Android1980/ac2383af fixture request folded: explicit canCreateRooms allowed/denied/missing; independent owner gate retained. Actual peer operations18/18, room69 cases, share120; base fixture fails original supply assertion. No runtime authority or frozen baseline change; release-2-2-5-room-supply.md.",
+      "Final2.2.5 source: coordinator-approved W26 baseline refresh via existing regenerate.mjs#buildAll and exact Androida0dd0cc8 blobs. Only owner:create-room.handlerBodyHash and room-create intent.bodyHash change3f10b2590b1914b6->7d353fa49e5130b6. Unchanged actual peer freeze9813/9813,operations18,share120,room69; prior exact-base9811/9813 negative carried by hash. release-2-2-5-final-source.md; no runtime/build/live claim."
+    ],
+    "proof": "source + isolated fixture",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-26 rooms"
+    ],
+    "proposed_fix": "Server fixed-unverified. Android consumes exacttrue canCreateRooms on authorized entry/rooms/recipe_state; preserve existing rooms. Independent review, combined release and phone check remain; no migration.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-085",
+    "workstream": "B",
+    "surface": "api",
+    "title": "W-26 tracker reads obsolete snapshots, joins refreshes by the wrong identity and reports unpersisted updates as fresh",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-26 directive307, pinned3November2026; walkthrough-2026-11-04.11 aesthetic",
+    "severity": "P2",
+    "evidence": [
+      "Baseb802561f isolated reproduction: GET returns legacy settings after refresh persisted a new table snapshot; same Main user across two self-Verse instances joins one refresh and receives the first persona; failed write still200fresh; missing account200null.10/12 initial boundary cases failed (including room policy checks),2 controls passed.",
+      "release-2-2-5-aesthetic.md: table-backed GET/revision, response-only entry/refresh projection, resolved persona single-flight, no CAS bootstrap on failed read, persisted winner on CAS loss/no retry, failedwrite500, missingaccount404, GETfallbackstale. Existing predefined chat routing consults authoritative snapshot; tracker algorithm unchanged.",
+      "27 new Aesthetic handler/engine cases plus1 recipe_state case;123/123 Vitest in5files,57 existing tracker contracts. Sequential input change and readback, coalescing/isolation, CAS winner and failure controls. Model IO/CAS isolated; no claim of live event recording, SQL runtime authority, provider or installed observation."
+    ],
+    "proof": "source + isolated fixture",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W-26 tracker"
+    ],
+    "proposed_fix": "Server fixed-unverified. Preserve revision/source/stale; refresh failures keep last-known view. Existing tracker table/RPC reused without SQL. Independent review, combined release and live/installed proof remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-086",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Verse-like mutation count errors fabricate zero or conceal a committed action",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 directive306, pinned 3 November 2026; coordinator confirmed Android1936 bug, pinned 4 November 2026; walkthrough-2026-11-04.12",
+    "severity": "P2",
+    "evidence": [
+      "Android1936 request at21ca37e9198fa6386af759a5e4bf9d29ef0a08ad; exact source fetched. applyVerseLike ignores count error; predefined getLikeCount explicitly returns0 on error.",
+      "evidence/release-2-2-5-privacy-counts/baseline.txt: actual HTTP handlers over isolated IO reproduce returned/rejected/missing/invalid count failures in both stores; true-zero controls pass.",
+      "release-2-2-5-privacy-counts.md: shared optional count read preserves committed liked; null/countsUnavailable on failure, real0 retained. Actual card/profile/legacy wrappers tested. counts.txt62/62 and contracts.txt12/12 probes67desired examples."
+    ],
+    "proof": "source + fixture; not live or installed",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W04-VERSE-ENGAGEMENT-COUNTS (Android1936)",
+      "W-04 Verse-card count-error facet"
+    ],
+    "proposed_fix": "Implemented for combined release: refresh existing authorized Verse engagement GET only; never replay the toggle for a missing count. Independent review and live/installed verification remain. Other card and board totals remain in the planned P3 pass.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-087",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Predefined Verse likes ignore lookup/write errors and misreport auxiliary-cache failure after commit",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 confirmed-bug rule, pinned 3 November 2026; W-04 truthful committed outcomes; walkthrough-2026-11-04.12",
+    "severity": "P2",
+    "evidence": [
+      "Baseline source1d51dae6 togglePredefinedVerseLike ignores maybeSingle/insert/delete errors; metadata update rejection escapes after the like write.",
+      "evidence/release-2-2-5-privacy-counts/baseline.txt: three predefined lookup/insert/delete failures returned200; created-Verse controls correctly500. cache-baseline.txt: both postcommit cache errors returned500 (2fail/57pass).",
+      "counts.txt62/62: failed lookup/write has no success claim, event or persisted change; cache rejection preserves committed liked and authoritative count. No retry introduced."
+    ],
+    "proof": "source + fixture; not live or installed",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Implemented: fail on lookup/write errors before cache/events; optional metadata update failure no longer reverses a successful response. Existing unkeyed concurrency and unknown-outcome semantics carry; review and combined release remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-071",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Carried Aesthetic persona list reader-rule fix needs live signed-in other-viewer verification",
+    "criterion": "Owner PLATFORM-SWEEP privacy workstream and directive292, pinned 2 November 2026; C-PRIV release-2.2.5 directive307 pinned 3 November 2026; invisible author holds directive286",
+    "severity": "P1",
+    "evidence": [
+      "Historical finding and repair: release-2-2-3-source.md sections7/9/11; existing source corrected profile lists and sibling readers. Formalized under the original071 ID, not a new privacy defect.",
+      "release-receipt-2-2-4.md section4 carries signed-in other-viewer denial gap; ordinary author flow does not establish the cross-account boundary.",
+      "release-2-2-5-privacy-counts.md and privacy.txt63/63: real reader filters/handlers with synthetic signed-in contexts; current released/held/removed/restored states, self-Verse membership/privacy, blocks, lifecycle and failed moderation reads. No reproduced defect; privacy implementation untouched."
+    ],
+    "proof": "carried reviewed source + fresh fixture; live signed-in observation pending",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "R222-A1/A2 other-viewer persona list privacy"
+    ],
+    "proposed_fix": "Keep existing fix. Execute the C-PRIV verification matrix on the combined release with authorized owner-controlled fixtures; absent suitable fixtures remains UNKNOWN/pending, never manufactured closure. Related734/735/736/737 dispositions remain carried under their original IDs in the report and originating register.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-088",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Board totals count previews or raw saved rows instead of all readable entries",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 / carried P3 counts, directives306-307 and confirmed-bug rule, pinned3November2026; walkthrough-2026-11-04.13",
+    "severity": "P3",
+    "evidence": [
+      "Exact-base negative controls: preview1 reports1 instead of4, preview0 still returns1; detail total follows page length and cuts before visibility; Overview counts hidden saved entries. Default1000-row storage caps lose entries.",
+      "Readable authority now runs before counts and page/preview cuts on list/detail/Overview/save summaries.500-row item reads,400-post and authority batches; request cap5000 => null/countsUnavailable, no false exact total. Stable id tie-break. Large-board distinct-owner intermediate control1000!=1001; corrected by authority batching.",
+      "release-2-2-5-board-counts.md; evidence/release-2-2-5-board-counts/baseline-final.txt39fail/124pass at fetchedf5685dfc; final285/285 in5files including48new cases. No SQL/production/device proof."
+    ],
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "2.2.3 section9 board/Verse aggregate P3 — board facet",
+      "W-04 board totals"
+    ],
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration of walkthrough.13, combined owner grant and live/installed validation remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-089",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Board detail skips owner-account privacy because it reads the wrong owner alias",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 / carried P3 counts, directives306-307 and confirmed-bug rule, pinned3November2026; walkthrough-2026-11-04.13",
+    "severity": "P1",
+    "evidence": [
+      "Exact base getBoard tests board.subAccId/subaccount_id/subAccountId, while model emits ownerSubAccId. Private-persona public-board detail returned200 to another persona in negative control.",
+      "Detail authorizes stored board.subaccount_id, correct Verse instance and current account privacy before loading items. Outsider403; owner200; private-board403 retained.",
+      "release-2-2-5-board-counts.md; evidence/release-2-2-5-board-counts/baseline-final.txt39fail/124pass at fetchedf5685dfc; final285/285 in5files including48new cases. No SQL/production/device proof."
+    ],
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration of walkthrough.13, combined owner grant and live/installed validation remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-090",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Successful board save response bypasses reader projection for previously saved posts",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 / carried P3 counts, directives306-307 and confirmed-bug rule, pinned3November2026; walkthrough-2026-11-04.13",
+    "severity": "P1",
+    "evidence": [
+      "Exact-base save-summary regression returns another author held6004 alongside readable6001 after a successful isolated add. getBoardDetail was sent directly to media projection without reader authority.",
+      "Add summary now uses the same visibility/moderation/lifecycle/contact/account-privacy and own-post projection as board GET. Existing held/removed owner projections remain; other-author held entry absent. Authorization and mutation IO are isolated, not live.",
+      "release-2-2-5-board-counts.md; evidence/release-2-2-5-board-counts/baseline-final.txt39fail/124pass at fetchedf5685dfc; final285/285 in5files including48new cases. No SQL/production/device proof."
+    ],
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration of walkthrough.13, combined owner grant and live/installed validation remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-091",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Verse-card engagement snapshots fabricate zeros from missing or invalid rows",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 / carried P3 counts, directives306-307 and confirmed-bug rule, pinned3November2026; walkthrough-2026-11-04.13",
+    "severity": "P2",
+    "evidence": [
+      "Exact-base controls: absent rows use EMPTY_STATS; malformed counts coerce to0/NaN; unknown viewer_liked becomesfalse; predefined head-count null becomes0. Existing SQL source promises one row, integer counts and boolean EXISTS.",
+      "Validate complete unique rows, safe nonnegative counts and boolean state. Existing503 envelope/Retry-After3 retained for unknown snapshot; actual0 and integer strings accepted. Existing authorized quietGET covers card comment/share totals; no new ACK shape or identity domain.",
+      "release-2-2-5-board-counts.md; evidence/release-2-2-5-board-counts/baseline-final.txt39fail/124pass at fetchedf5685dfc; final285/285 in5files including48new cases. No SQL/production/device proof."
+    ],
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "W04-VERSE-ENGAGEMENT-COUNTS — aggregate read facet (Android1936/1942)"
+    ],
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration of walkthrough.13, combined owner grant and live/installed validation remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-092",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Optional board-summary failure turns a committed save into an error response",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 / carried P3 counts, directives306-307 and confirmed-bug rule, pinned3November2026; walkthrough-2026-11-04.13",
+    "severity": "P2",
+    "evidence": [
+      "Exact-base injected postcommit board_items read failure returns500 after one successful add; recipient cannot distinguish that failure from an uncommitted action.",
+      "Preserve ok/added/postSaveCount after model success; optional summary failure returns board:null/boardUnavailable:true. One write only; refresh GET, never resend save for summary failure. No new idempotency or unknown-network guarantee.",
+      "release-2-2-5-board-counts.md; evidence/release-2-2-5-board-counts/baseline-final.txt39fail/124pass at fetchedf5685dfc; final285/285 in5files including48new cases. No SQL/production/device proof."
+    ],
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration of walkthrough.13, combined owner grant and live/installed validation remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 / carried P3 whole-Verse counts, directives306-307 and confirmed-bug rule, pinned3November2026; walkthrough-2026-11-04.14",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "proposed_fix": "Implemented for combined release. Independent review, Android contract integration, combined owner grant and live/installed validation remain.",
+    "owner_decision_needed": false,
+    "id": "PS-SEC-API-093",
+    "title": "Public whole-Verse likes include unreadable content and lack canonical Verse isolation",
+    "severity": "P2",
+    "supersedes": [
+      "2.2.3 section9 board/Verse aggregate P3 — whole-Verse authority facet"
+    ],
+    "evidence": [
+      "Base sumVersePostLikes scans active membership personas without post visibility, moderation, lifecycle or canonical Verse checks. Isolated private/member/held/removed/archived/other-Verse fixture returns16 instead of public2.",
+      "Canonical scope plus existing reader authority, strict moderation and fresh public-parent guard. Public preview anonymous scope; owner metrics use authenticated released-readable scope without relaxing read permissions.",
+      "release-2-2-5-verse-metrics.md; baseline-final.txt42fail/43pass; vitest.txt148/148 in6files with47new. No live/privacy closure."
+    ]
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-04 / carried P3 whole-Verse counts, directives306-307 and confirmed-bug rule, pinned3November2026; walkthrough-2026-11-04.14",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "proposed_fix": "Implemented for combined release. Independent review, Android contract integration, combined owner grant and live/installed validation remain.",
+    "owner_decision_needed": false,
+    "id": "PS-FUNC-API-094",
+    "title": "Whole-Verse metrics truncate content or fabricate available zeroes on failed reads",
+    "severity": "P3",
+    "supersedes": [
+      "2.2.3 section9 board/Verse aggregate P3 — whole-Verse truthfulness facet"
+    ],
+    "evidence": [
+      "Base storage-window fixture truncates1001 posts to1000; membership absence erases valid content; malformed counts coerce to0; owner safeCount turns errors into available0.",
+      "Complete bounded canonical scan; 5000candidate/50page cap; exact counts and strict nonnegative safe integers. Public null/countsUnavailable; owner null/availablefalse; true0 retained. Board inventory refuses incomplete membership list.",
+      "release-2-2-5-verse-metrics.md; baseline-final.txt42fail/43pass; vitest.txt148/148 in6files. Four inherited readiness issues retained; no new SQL or variables."
+    ]
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-18, directive307 and confirmed-bug rule, pinned3November2026; Part5 CS-2/911 launch boundaries; walkthrough-2026-11-04.15",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration, owner grant and installed/provider verification remain.",
+    "id": "PS-FUNC-API-095",
+    "severity": "P2",
+    "title": "A guest hang-up leaves a direct call running and terminal cleanup is not reconciled",
+    "supersedes": [
+      "W-18 server hang-up"
+    ],
+    "evidence": [
+      "Base /leave marks only the caller left and /end rejects a direct guest. Terminal repeats skip failed provider cleanup; participant-update errors are ignored.",
+      "Existing routes now classify explicit direct conversations, end both, fence terminal writes, preserve ended_at and expose participantsClosed/providerRoomClosed. Group/stage host/leave semantics retained. Exit after block and disconnect-webhook-first controls pass.",
+      "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new)."
+    ]
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-18, directive307 and confirmed-bug rule, pinned3November2026; Part5 CS-2/911 launch boundaries; walkthrough-2026-11-04.15",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration, owner grant and installed/provider verification remain.",
+    "id": "PS-SEC-API-096",
+    "severity": "P2",
+    "title": "An unrelated signed-in caller can read an ended call through /calls/end",
+    "supersedes": [],
+    "evidence": [
+      "Base endCall returns the full ended session before resolving or authorizing the caller. Isolated outsider fixture reproduces200 instead of403.",
+      "Creator/recorded-participant authority precedes terminal projection or cleanup. Both /end and /leave deny outsiders after end. No broadening of join/token authority.",
+      "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new)."
+    ]
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-18, directive307 and confirmed-bug rule, pinned3November2026; Part5 CS-2/911 launch boundaries; walkthrough-2026-11-04.15",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration, owner grant and installed/provider verification remain.",
+    "id": "PS-FUNC-API-097",
+    "severity": "P3",
+    "title": "Call recovery fabricates absence or zero after failed reads",
+    "supersedes": [],
+    "evidence": [
+      "Base getActiveCall ignores session/participant query errors; getCallToken coerces count failure to0. Mid-implementation recovery negative control2fail/35pass.",
+      "Active recovery returns503 call_state_unavailable for failed reads, successful true absence stays activeCall:null, token participantCount is nullable.",
+      "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new)."
+    ]
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-18, directive307 and confirmed-bug rule, pinned3November2026; Part5 CS-2/911 launch boundaries; walkthrough-2026-11-04.15",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration, owner grant and installed/provider verification remain.",
+    "id": "PS-FUNC-API-098",
+    "severity": "P2",
+    "title": "A concurrent join can revive an ended call or return a stale admission response",
+    "supersedes": [],
+    "evidence": [
+      "Base join changes waiting to active without a status predicate after participant insertion. Triggered hang-up fixture reproduces revival. Token mint returns credentials even after the fixture ends the call during signing.",
+      "Conditional waiting transition and fresh checks; late inserted/rejoined participant departure repaired. Token fresh session/participant check withholds observed stale issuance. Not a distributed revocation guarantee for already-issued provider credentials.",
+      "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new)."
+    ]
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-18, directive307 and confirmed-bug rule, pinned3November2026; Part5 CS-2/911 launch boundaries; walkthrough-2026-11-04.15",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration, owner grant and installed/provider verification remain.",
+    "id": "PS-FUNC-API-099",
+    "severity": "P2",
+    "title": "Successive calls reuse the same provider room and cleanup target",
+    "supersedes": [],
+    "evidence": [
+      "Base room names derive from thread coordinates; successive-call fixture returns identical room names.",
+      "New calls use random unique room names, legacy roomless session fallback uses its session ID. Terminal retry checks for other active legacy users of a room and reports cleanup unconfirmed instead of deleting their room.",
+      "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new)."
+    ]
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-18, directive307 and confirmed-bug rule, pinned3November2026; Part5 CS-2/911 launch boundaries; walkthrough-2026-11-04.15",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration, owner grant and installed/provider verification remain.",
+    "id": "PS-FUNC-API-100",
+    "severity": "P3",
+    "title": "Provider cleanup passes milliseconds into a seconds timeout option",
+    "supersedes": [],
+    "evidence": [
+      "Installed livekit-server-sdk dist/TwirpRPC.d.ts specifies requestTimeout in seconds; base passes5000. Isolated constructor fixture reproduces5000 instead of5.",
+      "Room client now uses requestTimeout5. Provider not_found plus404 is proven absent; other failures remain unconfirmed. No provider IO performed.",
+      "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new)."
+    ]
+  },
+  {
+    "id": "PS-PRIV-API-101",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Call token boundary lacks an explicit disabled setup protocol for E2EE groundwork",
+    "criterion": "Owner PLATFORM-SWEEP Part5 CS-911 and 2.2.5 directive307, pinned3November2026; walkthrough-2026-11-04.16 calls.newSetupEnvelope",
+    "severity": "P3",
+    "proof": "source + isolated fixtures; carried device feature detection only, not live/provider/installed setup proof",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "PS-PRIV-API-911 — server setup-boundary groundwork facet only"
+    ],
+    "evidence": [
+      "Base accepts/strips unrecognized setup and returns no policy envelope. Exact-base desired-contract negative control15fail/7pass; this is the planned groundwork gap, not evidence that live calls advertised E2EE.",
+      "Existing token route gains strict optional v1 setup; transport-only ready/pending envelope. Explicit requiredE2ee returns409 before mint; invalid/version/key fields rejected400. Existing participant/minor/block authority and grants retained. No keys, persistence, env or media processing.",
+      "release-2-2-5-call-setup.md:73/73 isolated Vitest in5files,22new; Android carried capability detection supported, iOS/browser UNKNOWN. Actual E2EE remains OFF and future work."
+    ],
+    "proposed_fix": "Implemented server groundwork only. Independent review, Android integration and combined grant/installed proof remain. No actual E2EE enablement or claim.",
+    "owner_decision_needed": false
+  },
+  {
+    "workstream": "D",
+    "surface": "ci",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 directives305–307 confirmed-bug rule; owner C6 and zero-red-test release rule; pinned3November2026",
+    "proof": "source + isolated verification + hosted exact-source CI (approved server-only frontend fold exception); no live proof",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "id": "PS-SEC-CI-102",
+    "title": "Migration proof CI omits the seven new 2.2.5 migrations",
+    "severity": "P3",
+    "supersedes": [],
+    "evidence": [
+      "Exact aa899c449 workflow lists20 existing migration proofs but none of the seven new31–37 proofs.",
+      "Added all seven existing disposable proofs to the same release-only Security Node Suites job; unchanged triggers, timeouts, concurrency, permissions, dependencies and secrets.",
+      "release-2-2-5-server-source.md; evidence/release-2-2-5-source/ci-coverage.json; prior disposable proof results carried by source/log hashes. Hosted exact-commit CI still required at assembly.",
+      "R225-CI-1 / iMac1969 accepts the source coverage and other source/fixture facets. Fresh GitHub reads on1411632c:3 failed workflows,10 failed required jobs with0steps,1configured skip. Cause UNKNOWN. Checks API403 for the read-only release credential; connector annotations unsupported; check_go github-actions-rerun denied. Hosted proof remains open; release-2-2-5-ci-review.md and exact receipts.",
+      "Retry a2: owner confirms November Actions allowance exhausted; budget restoration is owner-managed. Do not rerun1411632c. New source push runs required exact-head workflows; final read-only result is recorded in the handoff and evidence/release-2-2-5-share-supply/ci-exact-head.json when available. No workflow or gate changes.",
+      "Retry a2 final: exact b1e666f7fcfdb1060759fce477ba9f60eb097a8f push runs41792976557/41792976349/41792976504 all fail;10 required jobs have zero steps,1configured skip. Account-level stop per directive; owner-supplied exhausted allowance, budget setting not independently read. CI receipt saved; no gate change or rerun.",
+      "Retry a3: budget restored; fresh b1e666f7 reads show9 required jobs green and frontend only approved freeze mismatch9812/9813, two GET baseline entries absent from unmerged client. Log JSON comparison verifies no other HTTP delta. New room-fixture source CI follows; combined release still requires every job green, gate unchanged.",
+      "Retry a3 final source83dcb9dc: hosted backend41796832658 and secrets41796832635 success; baseline41796832536 only approved two-GET frontend mismatch9812/9813. 9 required jobs passed,1failed,1configured skip. Raw release gate remains false; combined release requires all green. No workflow/gate change or rerun. Exact receipts: evidence/release-2-2-5-room-supply/ci-exact-head.json and ci-disposition.json."
+    ],
+    "proposed_fix": "Implemented CI coverage; independently review delta and require exact combined-commit hosted green jobs before release."
+  },
+  {
+    "workstream": "D",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 directives305–307 confirmed-bug rule; owner C6 and zero-red-test release rule; pinned3November2026",
+    "proof": "source + isolated verification; not a hosted Actions run or live proof",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "id": "PS-TEST-API-103",
+    "title": "L1 storage-order assertion still names the pre-provider Hub allocation expression",
+    "severity": "P3",
+    "supersedes": [],
+    "evidence": [
+      "Cumulative suite reproduces the static assertion failure: model.allocateStage( no longer exists after W10 introduced one conditional ordinary/provider allocation seam.",
+      "Updated the assertion to pin the exact shared conditional allocation after original-byte L1. Writer allowlist, test-seam ban, original/prepare/upload order and real blocked/refused/unavailable runtime checks retained. No production behavior changed.",
+      "release-2-2-5-server-source.md; l1-entry-baseline.txt and l1-entry-final.txt. This is an audit/test mismatch, not a demonstrated L1 bypass."
+    ],
+    "proposed_fix": "Corrected stale test expectation without retiring coverage; cumulative suite and hosted CI required."
+  },
+  {
+    "workstream": "D",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 directives305–307 confirmed-bug rule; owner C6 and zero-red-test release rule; pinned3November2026",
+    "proof": "source + isolated verification; not a hosted Actions run or live proof",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "id": "PS-TEST-API-104",
+    "title": "Catalog preview fixture supplies no aggregate rows for existing Verses",
+    "severity": "P3",
+    "supersedes": [],
+    "evidence": [
+      "Whole-suite reconciliation reproduced five catalog-preview failures after 091 correctly stopped treating a missing aggregate snapshot as zero. The fixture returned [] for every existing requested Verse; the real SQL emits a row with zero counts.",
+      "Updated only the fixture to return the real SQL row shape for requested existing Verses, with real zero interaction counts and active membership count. All catalog/private/no-count/blocked assertions retained. Product missing-snapshot handling remains fail-closed.",
+      "release-2-2-5-server-source.md; preview-catalog-baseline.txt:5fail/3pass; preview-catalog-final.txt:94/94 including 086/091 unavailable-count controls. Audit/test mismatch, not a reproduced new privacy defect."
+    ],
+    "proposed_fix": "Corrected the isolated SQL double; no runtime or authorization change. Cumulative green verification and exact combined hosted CI remain required."
   }
 ]

@@ -366,6 +366,13 @@ export async function loadVerseCard(verseId, viewerId, options = {}) {
  * Like, comment, share and member counts, one read for the page plus the
  * template-keyed likes of Rora's own Verses (at most four counts).
  */
+function requiredCardCount(value) {
+  const validType = typeof value === "number" || (typeof value === "string" && /^\d+$/.test(value));
+  const count = Number(value);
+  if (!validType || !Number.isSafeInteger(count) || count < 0) throw new Error("Verse engagement count unavailable");
+  return count;
+}
+
 export async function verseCardCounts(cards, viewerId, { database = supabase } = {}) {
   const list = [...cards.values()];
   const out = new Map();
@@ -376,15 +383,22 @@ export async function verseCardCounts(cards, viewerId, { database = supabase } =
     p_viewer_user_id: viewer,
   });
   if (error) throw error;
-  for (const row of data || []) {
-    out.set(Number(row.verse_id), {
-      likeCount: Number(row.like_count || 0),
-      commentCount: Number(row.comment_count || 0),
-      shareCount: Number(row.share_count || 0),
-      memberCount: Number(row.member_count || 0),
-      viewerLiked: row.viewer_liked === true,
+  if (!Array.isArray(data)) throw new Error("Verse engagement snapshot unavailable");
+  const expected = new Set(list.map(card => Number(card.verseId)));
+  for (const row of data) {
+    const id = Number(row?.verse_id);
+    if (!expected.has(id) || out.has(id) || typeof row.viewer_liked !== "boolean") {
+      throw new Error("Verse engagement snapshot unavailable");
+    }
+    out.set(id, {
+      likeCount: requiredCardCount(row.like_count),
+      commentCount: requiredCardCount(row.comment_count),
+      shareCount: requiredCardCount(row.share_count),
+      memberCount: requiredCardCount(row.member_count),
+      viewerLiked: row.viewer_liked,
     });
   }
+  if (out.size !== expected.size) throw new Error("Verse engagement snapshot incomplete");
   const roraCards = list.filter((card) => card.isRora);
   if (roraCards.length) {
     const keys = unique(roraCards.map((card) => String(card.verse.template_key || "").toLowerCase()).filter(Boolean));
@@ -393,7 +407,7 @@ export async function verseCardCounts(cards, viewerId, { database = supabase } =
         const { count, error: countError } = await database.from("verse_likes")
           .select("verse_key", { count: "exact", head: true }).eq("verse_key", key);
         if (countError) throw countError;
-        return [key, Number(count || 0)];
+        return [key, requiredCardCount(count)];
       })),
       viewer ? rows(database.from("verse_likes").select("verse_key").eq("user_id", viewer).in("verse_key", keys)) : [],
     ]);
@@ -401,8 +415,8 @@ export async function verseCardCounts(cards, viewerId, { database = supabase } =
     const likedKeys = new Set(liked.map((row) => String(row.verse_key)));
     for (const card of roraCards) {
       const key = String(card.verse.template_key || "").toLowerCase();
-      const current = out.get(card.verseId) || { likeCount: 0, commentCount: 0, shareCount: 0, memberCount: 0, viewerLiked: false };
-      out.set(card.verseId, { ...current, likeCount: countByKey.get(key) || 0, viewerLiked: likedKeys.has(key) });
+      const current = out.get(card.verseId);
+      out.set(card.verseId, { ...current, likeCount: requiredCardCount(countByKey.get(key)), viewerLiked: likedKeys.has(key) });
     }
   }
   return out;

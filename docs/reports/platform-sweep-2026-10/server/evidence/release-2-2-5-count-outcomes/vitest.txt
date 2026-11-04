@@ -1,0 +1,731 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+[02:01:36.485] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[02:01:36.581] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:01:36.583] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:01:36.585] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:01:36.587] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:01:36.590] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:01:36.592] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:01:36.601] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:01:36.603] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:01:36.605] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:01:36.609] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:01:36.611] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:01:36.614] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:01:36.615] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:01:36.619] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:01:36.621] ERROR: Failed to toggle like
+    service: "rora-backend"
+    context: "mainContent.toggleLike"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "isolated read failed",
+      "frames": []
+    }
+[02:01:36.628] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:01:36.631] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:01:36.633] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:01:36.633] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:01:36.635] ERROR: Failed to toggle like
+    service: "rora-backend"
+    context: "toggleLikeV2"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "isolated read failed",
+      "frames": []
+    }
+ ✓ tests/mainBatch5CommentReceipts.test.mjs (20 tests) 142ms
+[02:01:38.392] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[02:01:39.534] ERROR: Failed to get subaccount posts
+    service: "rora-backend"
+    params: {
+      "subAccId": "701"
+    }
+    query: {}
+    context: "getSubAccountPosts"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readablePersonaPostRows (verseService.js:17639:20)",
+        "at listPersonaPostsForReader (verseService.js:17651:31)",
+        "at getSubAccountPosts (verseService.js:17698:20)",
+        "at <anonymous> (heldPostReads.test.mjs:319:15)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+ ✓ tests/heldPostReads.test.mjs (47 tests) 155ms
+[02:01:39.576] ERROR: Failed to query subject moderation map
+    service: "rora-backend"
+    context: "getSubjectModerationMap"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "[token omitted] unavailable",
+      "frames": []
+    }
+[02:01:39.578] ERROR: Failed to fetch subaccount content
+    service: "rora-backend"
+    context: "subaccountContent.getContent"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at readablePostItemsForViewer (verseService.js:17602:32)",
+        "at readPostItemsWithAuthority (verseService.js:17589:12)",
+        "at readableBoardPreviews (subaccountContentService.js:41:20)",
+        "at getSubaccountContent (subaccountContentService.js:134:15)",
+        "at <anonymous> (heldPostReads.test.mjs:480:19)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[02:01:39.584] ERROR: Failed to query subject moderation map
+    service: "rora-backend"
+    context: "getSubjectModerationMap"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "[token omitted] unavailable",
+      "frames": []
+    }
+[02:01:39.587] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699585_a472733702b608"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 2
+    providerRoundTrips: 4
+    responseBytes: null
+    slowestStage: "visibilityFilter"
+    slowestStageMs: 1
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 1
+    }
+    counters: {
+      "related.rows": 0
+    }
+    path: "postDetail"
+    notFound: true
+[02:01:39.587] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699587_0815d8a860ce6"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0
+    }
+    path: "postDetail"
+    notFound: true
+[02:01:39.588] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699587_383e1128b3d908"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0
+    }
+    path: "postDetail"
+    notFound: true
+[02:01:39.590] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699588_537f3ec6a9deb8"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 2
+    providerRoundTrips: 4
+    responseBytes: 1946
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:01:39.591] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699590_0ec8a8cb13652"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 1945
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:01:39.591] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699591_e71085754e7b4"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 1945
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:01:39.592] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699592_e5079c19bf8ae"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 1945
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:01:39.603] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeed"
+    traceId: "tr_1793757699600_ee87e7a3bda91"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 3
+    providerRoundTrips: 4
+    responseBytes: 1616
+    slowestStage: "candidates.followed"
+    slowestStageMs: 0
+    stages: {
+      "candidates.followed": 0,
+      "candidateSelection": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "candidateSelection.rows": 5,
+      "visibilityFilter.rows": 2,
+      "candidates.widening_passes": 1,
+      "candidates.rejected_by_authority": 3,
+      "returned": 2
+    }
+    path: "candidates"
+[02:01:39.611] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793757699610_01f7e8675705b"
+    where: "getVersePostComments.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-04T02:01:39.610Z"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15285:11)",
+        "at getVersePostComments (verseService.js:15324:11)",
+        "at <anonymous> (heldPostReads.test.mjs:649:15)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[02:01:39.613] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793757699612_04ab773c4d9458"
+    where: "createVersePostComment.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-04T02:01:39.613Z"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15285:11)",
+        "at createVersePostComment (verseService.js:15387:11)",
+        "at <anonymous> (heldPostReads.test.mjs:662:13)",
+        "at async (chunk-artifact.js:1903:20)"
+      ]
+    }
+[02:01:39.615] ERROR: activityDebug
+    service: "rora-backend"
+    traceId: "tr_1793757699613_244cbf373ec61"
+    where: "createVersePostComment.activity.failed"
+    ms: 1
+    ctx: {
+      "verseType": "aesthetics",
+      "objectId": 5001
+    }
+    hint: null
+    ts: "2026-11-04T02:01:39.615Z"
+    err: {
+      "type": "Error",
+      "message": "unexpected rpc [token omitted]",
+      "frames": []
+    }
+[02:01:39.617] ERROR: activityDebug
+    service: "rora-backend"
+    traceId: "tr_1793757699616_c269595cc6d558"
+    where: "createVersePostComment.activity.failed"
+    ms: 0
+    ctx: {
+      "verseType": "aesthetic_club",
+      "objectId": 6003
+    }
+    hint: null
+    ts: "2026-11-04T02:01:39.617Z"
+    err: {
+      "type": "Error",
+      "message": "unexpected rpc [token omitted]",
+      "frames": []
+    }
+[02:01:39.620] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699619_15992f3f6d1328"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 2279
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:01:39.621] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699621_af067cf1ecc2d8"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 2282
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:01:39.622] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699622_0546c37fb39ba8"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 1941
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:01:39.623] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699622_785c75a4393e1"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:01:39.623] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699623_771d46140f9cb8"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:01:39.623] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699623_6e00cec283f598"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:01:39.623] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699623_e482f9fb3efb7"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:01:39.623] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699623_bafdba60ff904"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:01:39.624] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699623_28c94ced6c40c8"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:01:39.624] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793757699624_0eab59393fcd48"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 1941
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:01:39.627] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    context: "postCounts.afterCommit"
+[02:01:39.628] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    context: "postCounts.afterCommit"
+[02:01:39.630] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    context: "postCounts.afterCommit"
+[02:01:39.633] ERROR: Moderation hook failed
+    service: "rora-backend"
+    context: "moderationHooks.moderateComment"
+    err: {
+      "type": "Error",
+      "message": "fake db: [token omitted].gte not modelled",
+      "frames": [
+        "at Proxy.<anonymous> (heldPostReads.test.mjs:89:84)",
+        "at checkRateAbuse (decisionService.js:377:6)",
+        "at evaluate (decisionService.js:68:24)",
+        "at Module.moderateAtWriteTime (decisionService.js:192:20)",
+        "at runWriteModeration (moderationHooks.js:51:16)",
+        "at moderateComment (moderationHooks.js:205:12)"
+      ]
+    }
+[02:01:39.634] ERROR: Moderation hook failed
+    service: "rora-backend"
+    context: "moderationHooks.moderateComment"
+    err: {
+      "type": "Error",
+      "message": "fake db: [token omitted].gte not modelled",
+      "frames": [
+        "at Proxy.<anonymous> (heldPostReads.test.mjs:89:84)",
+        "at checkRateAbuse (decisionService.js:377:6)",
+        "at evaluate (decisionService.js:68:24)",
+        "at Module.moderateAtWriteTime (decisionService.js:192:20)",
+        "at runWriteModeration (moderationHooks.js:51:16)",
+        "at moderateComment (moderationHooks.js:205:12)"
+      ]
+    }
+[02:01:39.635] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    context: "postCounts.afterCommit"
+[02:01:39.636] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6003"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793757699585_a472733702b608"
+[02:01:39.636] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6005"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793757699587_0815d8a860ce6"
+[02:01:39.636] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6006"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793757699587_383e1128b3d908"
+[02:01:39.637] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6001"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793757699588_537f3ec6a9deb8"
+[02:01:39.637] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6002"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793757699590_0ec8a8cb13652"
+[02:01:39.637] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6003"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793757699591_e71085754e7b4"
+[02:01:39.637] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6003"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793757699592_e5079c19bf8ae"
+[02:01:39.637] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5003"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793757699619_15992f3f6d1328"
+[02:01:39.637] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5005"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793757699621_af067cf1ecc2d8"
+[02:01:39.637] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5002"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793757699622_0546c37fb39ba8"
+[02:01:39.637] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5001"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793757699624_0eab59393fcd48"
+ ✓ tests/feedBatch2NativeAvatar.test.mjs (46 tests) 45ms
+ ✓ tests/feedBatch3CommentMutation.test.mjs (18 tests) 52ms
+ ✓ tests/feedBatch1NativeOperations.test.mjs (30 tests) 25ms
+ ✓ tests/feedBatch1CommentBoundary.test.mjs (14 tests) 25ms
+ ✓ tests/feedBatch2CommentProjection.test.mjs (22 tests) 17ms
+ ✓ tests/postCounts.test.mjs (17 tests) 16ms
+ ✓ tests/postMutationCounts.test.mjs (9 tests) 9ms
+
+ Test Files  9 passed (9)
+      Tests  223 passed (223)
+   Start at  02:01:34
+   Duration  8.59s (transform 3.45s, setup 90ms, import 6.79s, tests 484ms, environment 1ms)

@@ -1,0 +1,11 @@
+BASE 95eff93820cf23ced5a3b3449df740693c27eb23; exact input fetch + SSH push dry-run PASS at start; 8/8 validated input hashes MATCH.
+204/204 Vitest (4 files); 37/37 node release/media tests PASS.
+SQL31/32 and worker unchanged; carried 22 PostgreSQL/5 worker checks, not repeated.
+node --check: all 6 changed JS/test modules PASS.
+Legal artifact integrity: {"valid":true,"bindings":357,"activationAllowed":false}; exactly 3 own backend binding hashes refreshed.
+rora-frontend/vercel.json: git.deploymentEnabled=false
+rora-landing/vercel.json: git.deploymentEnabled=false
+rora-waitlist/vercel.json: git.deploymentEnabled=false
+git diff --check PASS.
+Secret scan: 16 explicitly selected changed/report/evidence files;0 findings.
+No client/native/product UI/migration changes; no build/install/production action/env/user email/social.

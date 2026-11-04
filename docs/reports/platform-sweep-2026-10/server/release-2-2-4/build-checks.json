@@ -1,0 +1,46 @@
+[
+  {
+    "name": "frontend-build",
+    "exit": 0,
+    "expected": 0,
+    "args": [
+      "npm",
+      "--prefix",
+      "rora-frontend",
+      "run",
+      "build"
+    ]
+  },
+  {
+    "name": "frontend-lint",
+    "exit": 0,
+    "expected": 0,
+    "args": [
+      "npm",
+      "--prefix",
+      "rora-frontend",
+      "run",
+      "lint"
+    ]
+  },
+  {
+    "name": "legal-integrity",
+    "exit": 0,
+    "expected": 0,
+    "args": [
+      "node",
+      "--input-type=module",
+      "-e",
+      "import {assertLegalArtifactIntegrity} from \"./shared/legal/releaseGuard.mjs\";const r=assertLegalArtifactIntegrity({verifySources:true});process.stdout.write(JSON.stringify({bindings:Object.keys(r.sourceBindings).length,activationAllowed:r.activationAllowed})+\"\\n\");"
+    ]
+  },
+  {
+    "name": "checkLegalRelease",
+    "exit": 1,
+    "expected": 1,
+    "args": [
+      "node",
+      "scripts/checkLegalRelease.mjs"
+    ]
+  }
+]

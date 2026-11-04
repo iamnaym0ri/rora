@@ -1,0 +1,241 @@
+{
+  "startedAt": "2026-11-03T02:53:18.484Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "posts_remaining": {
+      "label": "posts_remaining",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "messages_remaining": {
+      "label": "messages_remaining",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "owned_created": {
+      "label": "owned_created",
+      "ok": true,
+      "rows": [
+        {
+          "n": "5"
+        }
+      ],
+      "rowCount": 1
+    },
+    "owned_deleted": {
+      "label": "owned_deleted",
+      "ok": true,
+      "rows": [
+        {
+          "n": "4"
+        }
+      ],
+      "rowCount": 1
+    },
+    "screening_created": {
+      "label": "screening_created",
+      "ok": true,
+      "rows": [
+        {
+          "n": "3"
+        }
+      ],
+      "rowCount": 1
+    },
+    "screening_completed": {
+      "label": "screening_completed",
+      "ok": true,
+      "rows": [
+        {
+          "n": "3"
+        }
+      ],
+      "rowCount": 1
+    },
+    "reports": {
+      "label": "reports",
+      "ok": true,
+      "rows": [
+        {
+          "value": "open",
+          "row_count": "1"
+        },
+        {
+          "value": "resolved_no_action",
+          "row_count": "2"
+        }
+      ],
+      "rowCount": 2
+    },
+    "child_safety": {
+      "label": "child_safety",
+      "ok": true,
+      "rows": [
+        {
+          "value": "closed_no_escalation",
+          "row_count": "2"
+        }
+      ],
+      "rowCount": 1
+    },
+    "takedowns": {
+      "label": "takedowns",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "parent_links": {
+      "label": "parent_links",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "account_deletion": {
+      "label": "account_deletion",
+      "ok": true,
+      "rows": [
+        {
+          "value": "purging",
+          "row_count": "2"
+        }
+      ],
+      "rowCount": 1
+    },
+    "subject_states": {
+      "label": "subject_states",
+      "ok": true,
+      "rows": [
+        {
+          "value": "actioned",
+          "row_count": "4"
+        },
+        {
+          "value": "clean",
+          "row_count": "7516"
+        },
+        {
+          "value": "pending_review",
+          "row_count": "122"
+        }
+      ],
+      "rowCount": 3
+    }
+  },
+  "queries": [
+    {
+      "label": "posts_remaining",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.rora_posts",
+        "created_at",
+        "2026-11-03T01:04:00Z"
+      ]
+    },
+    {
+      "label": "messages_remaining",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.verse_chat_messages",
+        "created_at",
+        "2026-11-03T01:04:00Z"
+      ]
+    },
+    {
+      "label": "owned_created",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.owned_media_objects",
+        "created_at",
+        "2026-11-03T01:04:00Z"
+      ]
+    },
+    {
+      "label": "owned_deleted",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.owned_media_objects",
+        "deleted_at",
+        "2026-11-03T01:04:00Z"
+      ]
+    },
+    {
+      "label": "screening_created",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_screening_results",
+        "created_at",
+        "2026-11-03T01:04:00Z"
+      ]
+    },
+    {
+      "label": "screening_completed",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_screening_results",
+        "completed_at",
+        "2026-11-03T01:04:00Z"
+      ]
+    },
+    {
+      "label": "reports",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name)",
+      "params": [
+        "public.content_reports",
+        "status"
+      ]
+    },
+    {
+      "label": "child_safety",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name)",
+      "params": [
+        "public.child_safety_cases",
+        "state"
+      ]
+    },
+    {
+      "label": "takedowns",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name)",
+      "params": [
+        "public.takedown_requests",
+        "status"
+      ]
+    },
+    {
+      "label": "parent_links",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name)",
+      "params": [
+        "public.parent_links",
+        "state"
+      ]
+    },
+    {
+      "label": "account_deletion",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name)",
+      "params": [
+        "public.account_deletion_requests",
+        "status"
+      ]
+    },
+    {
+      "label": "subject_states",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name)",
+      "params": [
+        "public.moderation_subject_state",
+        "decision_state"
+      ]
+    }
+  ],
+  "since": "2026-11-03T01:04:00Z"
+}

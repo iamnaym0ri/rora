@@ -1,0 +1,1 @@
+{"base": "7b7ffd6c384a27fac384fd246d4a84fc632cc174", "fixture": true, "classified": ["provider", "ordinary"], "fetched": ["provider", "ordinary"], "finding": "verified provider object still classified with ordinary attachment"}

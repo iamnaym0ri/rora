@@ -1,0 +1,89 @@
+{
+  "source": "f834e60ff9686ba7cafd2e47c236b38155425d4b",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-calls.md",
+      "sha256": "d2bc68713a7123df58698d6779faf50f72a7f279b8f17dde922c55b51188b12e",
+      "actual": "d2bc68713a7123df58698d6779faf50f72a7f279b8f17dde922c55b51188b12e",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "a9d288505255c8bd71753021da4a568a4211df2754475de82c2312ed041d6611",
+      "actual": "a9d288505255c8bd71753021da4a568a4211df2754475de82c2312ed041d6611",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "sha256": "d8cc61381206e8d7a4a50b7012ab107404600ee14c7460fc8864042371d3f1d1",
+      "actual": "d8cc61381206e8d7a4a50b7012ab107404600ee14c7460fc8864042371d3f1d1",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+      "sha256": "018e5c7f4bc2578cf805bfe68dc26959390ad70194fd5a097b2dcd40a07ae188",
+      "actual": "018e5c7f4bc2578cf805bfe68dc26959390ad70194fd5a097b2dcd40a07ae188",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-fixtures.json",
+      "sha256": "7896107b9841188e2d845bba29a26c3f431f4bf6f46305dcb33c45d23f3bc45f",
+      "actual": "7896107b9841188e2d845bba29a26c3f431f4bf6f46305dcb33c45d23f3bc45f",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-calls/checks.txt",
+      "sha256": "adb6b8b3b591fc508ed3bf2c55771328fc54aab7a7215fe2904a4c45b7aa19ee",
+      "actual": "adb6b8b3b591fc508ed3bf2c55771328fc54aab7a7215fe2904a4c45b7aa19ee",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-calls/baseline-final.txt",
+      "sha256": "f3b32aa321642b2a464487f180e1a55eebc6cb9e434eb30fd981ee9a1d9912d4",
+      "actual": "f3b32aa321642b2a464487f180e1a55eebc6cb9e434eb30fd981ee9a1d9912d4",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-calls/baseline.config.mjs",
+      "sha256": "df2e9a228384a1ffcfb8c02d727e6a0eca7ae5ad4282401722325a52808adef0",
+      "actual": "df2e9a228384a1ffcfb8c02d727e6a0eca7ae5ad4282401722325a52808adef0",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-calls/vitest.txt",
+      "sha256": "e0920e5d618195e0706503fd9de200f1ee732fdea26a395efa96946d05010cb1",
+      "actual": "e0920e5d618195e0706503fd9de200f1ee732fdea26a395efa96946d05010cb1",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-calls/contracts.txt",
+      "sha256": "14eb0eb8df0c830479749c2187b26bb41658077572aadfe228a918293db442ca",
+      "actual": "14eb0eb8df0c830479749c2187b26bb41658077572aadfe228a918293db442ca",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-calls/validated-inputs.json",
+      "sha256": "182be25ebb7309b5430f7291e86f1fc2de566e2fc02b44545da615e3899cd2b7",
+      "actual": "182be25ebb7309b5430f7291e86f1fc2de566e2fc02b44545da615e3899cd2b7",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-calls/legal-readiness.json",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "actual": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-calls/secrets.txt",
+      "sha256": "06e13c1cdc4500471e9d114cd0e12b44a7b2742c7720ef396be64b2b01e2594f",
+      "actual": "06e13c1cdc4500471e9d114cd0e12b44a7b2742c7720ef396be64b2b01e2594f",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-calls/verify.mjs",
+      "sha256": "dc8bdffe57be963a38ffc59a900b41ddf1538d61c213c12799703e7c6aa41121",
+      "actual": "dc8bdffe57be963a38ffc59a900b41ddf1538d61c213c12799703e7c6aa41121",
+      "match": true
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+[02:00:11.311] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[02:00:11.402] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:00:11.404] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:00:11.407] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:00:11.409] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:00:11.412] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:00:11.415] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:00:11.424] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:00:11.425] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:00:11.427] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:00:11.431] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:00:11.432] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:00:11.435] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:00:11.436] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:00:11.440] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:00:11.443] ERROR: Failed to toggle like
+    service: "rora-backend"
+    context: "mainContent.toggleLike"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "isolated read failed",
+      "frames": []
+    }
+[02:00:11.449] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:00:11.453] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:00:11.454] WARN: Committed interaction counter cache unavailable
+    service: "rora-backend"
+    context: "postCounterCache.afterCommit"
+[02:00:11.455] WARN: Committed action counts unavailable
+    service: "rora-backend"
+    code: "post_counts_unavailable"
+    context: "postCounts.afterCommit"
+[02:00:11.456] ERROR: Failed to toggle like
+    service: "rora-backend"
+    context: "toggleLikeV2"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "isolated read failed",
+      "frames": []
+    }
+ ✓ tests/mainBatch5CommentReceipts.test.mjs (20 tests) 138ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  02:00:08
+   Duration  2.48s (transform 1.59s, setup 40ms, import 2.17s, tests 138ms, environment 0ms)

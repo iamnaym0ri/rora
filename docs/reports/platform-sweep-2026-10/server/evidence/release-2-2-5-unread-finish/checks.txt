@@ -1,0 +1,13 @@
+Base 63daa339f214efa6327f5c4c0c7ce210eec253d4
+PASS fetched exact source; clean start; SSH push dry-run accepted
+PASS 9/9 input hashes (input-hashes.txt)
+PASS walkthrough.8: only unread/version changed, all49 prior fixtures unchanged;2 additions
+PASS 1 own binding refreshed; 357 bindings valid; activationAllowed=false
+CARRIED checkLegalRelease exit1 same4 readiness issues, no source binding mismatch
+PASS 3 Vercel guards false
+PASS node --check lookIntoService.js
+PASS git diff --check and git diff --cached --check (all16 files)
+PASS 76/76 Vitest across3files,13 new;12/12 probes/51 desired examples
+No production read/write, SQL, build, install, deploy, environment change, user email or social action
+PASS scoped secret scan 16 changed/new files,0 findings
+PASS register: only080 updated and081 added; older findings unchanged

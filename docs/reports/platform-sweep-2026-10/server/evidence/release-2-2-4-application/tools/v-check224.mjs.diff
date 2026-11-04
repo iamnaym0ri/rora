@@ -1,0 +1,30 @@
+--- web/v-check223.mjs
++++ web/v-check224.mjs
+@@ -1,4 +1,4 @@
+-// PLATFORM-SWEEP release 2.2.3 §3.6 / S9 web check (the 2.2.2 v-check222.mjs, output folder changed) (release 2 web/v-check.mjs retargeted): passive, both hosts, an
++// PLATFORM-SWEEP release 2.2.4 §3.6 / S9 web check (the 2.2.2 v-check222.mjs, output folder changed) (release 2 web/v-check.mjs retargeted): passive, both hosts, an
+ // ordinary visitor (no sign-in, no interception). Headless Chromium renders /privacy and the /legal/upcoming v2 privacy
+ // reader. Pass when /privacy shows section backups-interim whose paragraphs hash (join("\n\n"), sha256) to the catalog's
+ // 4d97ea25…, still shows safety-checks-interim (254dba5b…), and the upcoming v2 privacy reader carries backups-interim
+@@ -8,10 +8,10 @@
+ import fs from "node:fs";
+ import crypto from "node:crypto";
+ import { createRequire } from "node:module";
+-const require = createRequire("/home/iamnaym0ri/rora-legal-v2/wt/rora-frontend/package.json");
++const require = createRequire("/home/iamnaym0ri/rora-ps-release224/src/rora-frontend/package.json");
+ const { chromium } = require("@playwright/test");
+ const label = process.argv[2] || "check";
+-const DIR = "/home/iamnaym0ri/rora-ps-release223/web";
++const DIR = "/home/iamnaym0ri/rora-ps-release224/web";
+ const HOSTS = ["rorasocial.com", "app.rorasocial.com", "www.rorasocial.com"];
+ const EXPECT = { "backups-interim": "4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7", "safety-checks-interim": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170" };
+ const sha = (ps) => crypto.createHash("sha256").update(ps.join("\n\n"), "utf8").digest("hex");
+@@ -19,7 +19,7 @@
+ const browser = await chromium.launch();
+ for (const host of HOSTS) {
+   const res = {};
+-  const html = await (await fetch(`https://${host}/privacy`, { headers: { "user-agent": "rora-sweep-passive-check/2.2.3" } })).text();
++  const html = await (await fetch(`https://${host}/privacy`, { headers: { "user-agent": "rora-sweep-passive-check/2.2.4" } })).text();
+   res.servedHtml = { hasBackupsInterim: html.includes("backups-interim"), hasSafetyInterim: html.includes("safety-checks-interim") };
+   const page = await browser.newPage({ viewport: { width: 1280, height: 1000 } });
+   await page.goto(`https://${host}/privacy`, { waitUntil: "networkidle", timeout: 60000 });

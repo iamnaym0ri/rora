@@ -118,6 +118,7 @@ import { deleteContentBatchSchema } from "./schemas/deleteContentBatchSchema.js"
 import { shareContentSchema } from "./schemas/shareContentSchema.js";
 import { externalShareSchema } from "./schemas/externalShareSchema.js";
 import { profileVerseCommentSchema } from "./schemas/profileVerseCommentSchema.js";
+import { postCounts } from "./services/postCountsService.js";
 import { profileVerseCommentEditSchema } from "./schemas/profileVerseCommentMutationSchema.js";
 import { profileVersePublicationSchema } from "./schemas/profileVersePublicationSchema.js";
 import { verseJoinRequestSchema } from "./schemas/verseJoinRequestSchema.js";
@@ -142,6 +143,7 @@ import { presenceStatusSchema } from "./schemas/presenceStatusSchema.js";
 import { presenceBatchSchema } from "./schemas/presenceBatchSchema.js";
 import { createCallSchema } from "./schemas/createCallSchema.js";
 import { callSessionSchema } from "./schemas/callSessionSchema.js";
+import { callTokenSchema } from "./contracts/callSetup.js";
 import { pullUserSchema } from "./schemas/pullUserSchema.js";
 import { notificationsSchema } from "./schemas/notificationsSchema.js";
 import { updateTagSchema } from "./schemas/updateTagSchema.js";
@@ -1378,6 +1380,7 @@ router.post("/content/uploads/:operationId/:slot", requireAuth, rateLimit("creat
 router.post("/content/uploads/:operationId/:slot/status", requireAuth, rateLimit("create-upload-read", 60, 120), mainPostStage.status);
 router.post("/content/create", requireAuth, rateLimit("create", 60, 10), upload.array("media"), validate(createContentSchema), mainContent.createContent);
 router.get("/content/list", requireAuth, mainContent.listContent);
+router.get("/content/counts", requireAuth, rateLimit("post-counts", 60, 120), postCounts.get);
 router.post("/content/delete-batch", requireAuth, rateLimit("delete-batch", 60, 5), validate(deleteContentBatchSchema), mainContent.deleteContentBatch);
 router.delete("/content/:postId", requireAuth, rateLimit("delete", 60, 20), mainContent.deleteContent);
 router.get("/content/:postId", requireAuth, mainContent.getContent);
@@ -2680,7 +2683,7 @@ router.get("/messages/verse-thread/:threadId", requireAuth, verseBridge.getVerse
 
 router.post("/calls/create", requireAuth, validate(createCallSchema), calls.createCall);
 router.post("/calls/join", requireAuth, validate(callSessionSchema), calls.joinCall);
-router.post("/calls/token", requireAuth, validate(callSessionSchema), calls.getCallToken);
+router.post("/calls/token", requireAuth, validate(callTokenSchema), calls.getCallToken);
 router.post("/calls/end", requireAuth, validate(callSessionSchema), calls.endCall);
 router.post("/calls/leave", requireAuth, validate(callSessionSchema), calls.leaveCall);
 router.get("/calls/active", requireAuth, calls.getActiveCall);

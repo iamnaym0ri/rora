@@ -1,0 +1,12 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ✓ tests/versePostReadRule.test.mjs (17 tests) 1958ms
+     ✓ one moderation batch for Main and Verse rows; non-visible rows leave; step 8 for both  1941ms
+ ✓ tests/postCounts.test.mjs (17 tests) 16ms
+ ✓ tests/moderationSuppressionFailClosed.test.mjs (4 tests) 11ms
+
+ Test Files  3 passed (3)
+      Tests  38 passed (38)
+   Start at  01:42:48
+   Duration  3.14s (transform 1.53s, setup 56ms, import 674ms, tests 1.99s, environment 0ms)

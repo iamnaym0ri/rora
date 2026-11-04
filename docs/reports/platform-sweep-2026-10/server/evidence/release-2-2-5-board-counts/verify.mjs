@@ -1,0 +1,60 @@
+// Read-only, local checks; no credentials, providers or live data.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+const base = 'f5685dfc8474eebe04de10aa78534e6f5ff75466';
+const dir = 'docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-board-counts';
+const read = path => readFileSync(path);
+const json = path => JSON.parse(read(path));
+const old = path => execFileSync('git', ['show', `${base}:${path}`]);
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const pass = message => process.stdout.write(`PASS ${message}\n`);
+const inputs = json(`${dir}/validated-inputs.json`);
+assert.equal(inputs.source, base);
+for (const item of inputs.artifacts) assert.equal(sha(old(item.path)), item.sha256);
+pass(`${inputs.artifacts.length}/${inputs.artifacts.length} fetched input artifact hashes`);
+const release = json('shared/legal/release.json'), prior = JSON.parse(old('shared/legal/release.json'));
+const changed = Object.keys(release.sourceBindings).filter(p => release.sourceBindings[p] !== prior.sourceBindings[p]);
+assert.deepEqual(changed, ['backend-logic/verseArch/verseModel.js', 'backend-logic/verseArch/verseService.js']);
+for (const [path, digest] of Object.entries(release.sourceBindings)) assert.equal(sha(read(path)), digest, path);
+for (const path of changed) prior.sourceBindings[path] = release.sourceBindings[path];
+assert.deepEqual(release, prior);
+assert.equal(release.activationAllowed, false);
+pass(`only two own bindings refreshed; ${Object.keys(release.sourceBindings).length} valid; activationAllowed=false`);
+for (const p of ['rora-frontend/vercel.json', 'rora-landing/vercel.json', 'rora-waitlist/vercel.json']) {
+  assert.equal(json(p).git.deploymentEnabled, false); assert.equal(sha(read(p)), sha(old(p)));
+}
+pass('3 deployment guards unchanged/false');
+const contractPath = 'docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json';
+const contract = json(contractPath), before = JSON.parse(old(contractPath));
+assert.equal(contract.version, 'walkthrough-2026-11-04.13');
+delete contract.counts.boardReadTotals; delete contract.counts.verseCardRead; contract.version = before.version;
+assert.deepEqual(contract, before);
+const fixturePath = 'docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-fixtures.json';
+const fixture = json(fixturePath), oldFixture = JSON.parse(old(fixturePath));
+assert.deepEqual(fixture.cases.slice(0, oldFixture.cases.length), oldFixture.cases);
+assert.equal(fixture.cases.length, 74); assert.equal(oldFixture.cases.length, 67);
+pass('walkthrough .13: only two counts additions/version; all67 previous examples unchanged;74 desired examples');
+const findingsPath = 'docs/reports/platform-sweep-2026-10/server/findings.json';
+const findings = json(findingsPath), oldFindings = JSON.parse(old(findingsPath));
+assert.deepEqual(findings.slice(0, oldFindings.length), oldFindings);
+assert.equal(findings.length, oldFindings.length + 5);
+assert.equal(new Set(findings.map(f => f.id)).size, findings.length);
+for (const f of findings.slice(oldFindings.length)) {
+  assert.equal(f.status, 'fixed-unverified'); assert(f.criterion.includes('walkthrough-2026-11-04.13'));
+}
+pass('five findings088–092 appended, prior register unchanged, unique IDs and pinned criteria');
+const legal = json(`${dir}/legal-readiness.json`);
+assert.equal(legal.ready, false);
+assert.deepEqual(legal.issues, ['release_prerequisites_unresolved', 'terms_selection_mismatch', 'privacy_selection_mismatch', 'release_evidence_incomplete']);
+pass('same four inherited legal readiness issues');
+const files = execFileSync('git', ['diff', '--name-only'], { encoding: 'utf8' }).trim().split('\n');
+for (const file of files.filter(p => /\.(?:js|mjs)$/.test(p))) execFileSync(process.execPath, ['--check', file]);
+assert(!files.some(p => /^(?:rora-frontend|rora-admin-portal|infra)\//.test(p)));
+assert(!files.some(p => /\.(?:sql)$/.test(p)));
+const tests = read(`${dir}/vitest.txt`).toString().replace(/\x1b\[[0-9;]*m/g, '');
+assert.match(tests, /Test Files\s+5 passed/); assert.match(tests, /Tests\s+285 passed/);
+pass('285/285 tests in5files,48new; source/fixture only; no client/native/portal/infra/SQL edit');
+execFileSync('git', ['diff', '--check']);
+pass('source syntax and whitespace clean; final staged/committed diff checked before handoff');

@@ -1,0 +1,28 @@
+PLATFORM-SWEEP r3 / server-mw1gm38z-yarov
+Base/input d8b5268f7d1a9431cd769a35f304d41435989e6f
+PASS input docs/reports/platform-sweep-2026-10/server/release-2-2-5-counts.md sha256=24bab0833f66283d9d11c396310406ba4d26a7d4d99e4093fdc4f2aeea688dba
+PASS input docs/reports/platform-sweep-2026-10/server/context.md sha256=360ee3bedd16053522b05b2a92f9da8b061696d51663bf93af0b78541037620b
+PASS input docs/reports/platform-sweep-2026-10/server/findings.json sha256=6e063c33afe9c6a6b7a03b99b807ac3514f9dc6317aed6c0ed89eb6c56af6ed1
+PASS input docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json sha256=2e0417ad7a4231b92c137df3568dd5b0340eb652853eae562ab28adc27cb4807
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-counts/checks.txt sha256=43095a7ac899d726c4b77f466ad5de56d79879e753ba77302d95763a59dd8dbe
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-counts/vitest.txt sha256=5fc9bc40b2eb227eaef7ece3eb01fc7d08e6639068c0f43052b994e76af25f67
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-counts/postgres.txt sha256=794f7d40b93140b655692e040783ef92f81832a19008ee27d2bfd0e126a1538b
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-counts/catalog.json sha256=6f92357ab037c60b52bc037cc097f055be4f4f9c11637e326aa9707552442aa3
+PASS input backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_36_post_counts.sql sha256=25bbd14436e6cba59186ebbeba20d25c5051fbfcd9892334e3fe8bdc0f93d95c
+PASS input backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_36_post_counts.rollback.sql sha256=001c3298832ab2bbb055f7dfa68e7b0df3b38bcc495026af3e696f2ec4b93437
+PASS 10/10 input hashes; exact remote fetched, clean start and SSH push dry-run passed;1908 delivered. Inbox read once through1909.
+PASS 3 own bindings refreshed; 357 valid; non-binding legal fields unchanged; activationAllowed=false
+REFRESH backend-logic/roraArch/services/mainContentService.js
+REFRESH backend-logic/verseArch/verseService.js
+REFRESH backend-logic/verseArch/recipes/showcaseRuntimeService.js
+PASS 3/3 deployment guards=false
+PASS syntax on all changed/new JavaScript
+PASS 223/223 Vitest in9files (38 new cases),12/12 contract probes/47 examples; sanitized runner blocks env-file reads and all external IO isolated.
+CARRIED migration36 SQL/catalog/disposable evidence unchanged; no SQL written or applied this turn.
+CARRIED legal readiness NOT READY: release_prerequisites_unresolved,terms_selection_mismatch,privacy_selection_mismatch,release_evidence_incomplete. No source-binding mismatch or activation.
+PASS JSON and owned-path review; only076 register object changed. Changed/new files=31.
+Secret scan passed: 31 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.
+PASS 10/10 additional existing participation-gate tests;233 distinct cases across10 files overall.
+Secret scan passed: 31 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.
+PASS final owned-path/staged whitespace/JSON review;31files; only076 finding changed;357 bindings valid.
+Evidence normalization: terminal colour escapes and trailing blank lines removed; results unchanged.

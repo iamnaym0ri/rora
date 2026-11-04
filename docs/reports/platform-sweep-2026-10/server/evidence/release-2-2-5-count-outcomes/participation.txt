@@ -1,0 +1,9 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ✓ tests/verseParticipationGate.test.mjs (10 tests) 17ms
+
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+   Start at  02:05:55
+   Duration  1.85s (transform 1.26s, setup 40ms, import 1.66s, tests 17ms, environment 0ms)

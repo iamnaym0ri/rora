@@ -412,9 +412,12 @@ describe("SR6-02: a replay reports the CURRENT publication truth", () => {
   test("still held: in review", async () => {
     const first = await create({ ...work({ excerpt: "b6-held-fixture" }), idempotencyKey: KEY });
     expect(first.body.review?.status).toBe("in_review");
+    expect(first.body.post.metadata).not.toHaveProperty("moderationGate");
     mocks.subjectState = { decision_state: "pending_review", visibility_state: "soft_hidden", metadata: {} };
     const retry = await create({ ...work({ excerpt: "b6-held-fixture" }), idempotencyKey: KEY });
     expect(retry.body).toMatchObject({ replayed: true, review: { status: "in_review" } });
+    expect(retry.body.post.metadata).not.toHaveProperty("moderationGate");
+    expect(rows()[0].metadata.moderationGate.hold).toBe(true);
   });
   test("approved since: no stale review is resurrected from the stored hold", async () => {
     await create({ ...work({ excerpt: "b6-held-fixture" }), idempotencyKey: KEY });
@@ -424,6 +427,7 @@ describe("SR6-02: a replay reports the CURRENT publication truth", () => {
     expect(retry.statusCode).toBe(200);
     expect(retry.body.replayed).toBe(true);
     expect(retry.body.review).toBeUndefined();
+    expect(retry.body.post.metadata).not.toHaveProperty("moderationGate");
   });
   test("moderation state unreadable: the replay says unknown, never plain success", async () => {
     await create({ ...work(), idempotencyKey: KEY });

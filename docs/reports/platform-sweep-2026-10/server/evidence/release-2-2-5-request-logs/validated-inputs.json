@@ -1,0 +1,75 @@
+{
+  "source": "ccf5f1f27b76228b1140c7aa1fd3c72cc52f6ab8",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-verse-metrics.md",
+      "sha256": "70614aaa4d3d4c878c0b498356e4a32c922ea9c3541cfba5af1528da5a1bfab0",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "4e19c1dc17043f76918ed8fe483b0cafd5021917a300621ca30cf7cc8b6ef7a4",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "sha256": "b4a175c6e6b84ed5378bb28f60de8ce7548eddb0e79dac6ecf1477df6b5d5bf7",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+      "sha256": "8faa7d255f1d99297d7fea9c859e0dc5869f800600ffa7997d6ec5305cbd086d",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-fixtures.json",
+      "sha256": "f21f20976e83f9e4915954862259ed63355c22e2b1603c6c7a895ea54041f563",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-verse-metrics/checks.txt",
+      "sha256": "bf412dbdf795b870b87ccd45f5bb905de26d5b748cac6c0386fec71d7de58151",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-verse-metrics/baseline-final.txt",
+      "sha256": "1715a59069b283e943a2c2a7067e4ef1f15dec307413537a9856dd5b6192767d",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-verse-metrics/baseline.config.mjs",
+      "sha256": "7b9fb557ff0159d9a66ef5fac2550e53d66d198a6a8572f3f358215c7c0a46f6",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-verse-metrics/vitest.txt",
+      "sha256": "477130dedece6b429f49e60f6ecfcdd2e9fdbc2ee06eaf79162ed242f892d800",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-verse-metrics/contracts.txt",
+      "sha256": "8ae60e66630c1883feb9e05f83a3d121bd895d95de72acc3064bca94663a2853",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-verse-metrics/validated-inputs.json",
+      "sha256": "495d674987b0fbfb6be76984eb73c3d8007069c980b47d15731184798d39edd4",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-verse-metrics/legal-readiness.json",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-verse-metrics/secrets.txt",
+      "sha256": "980571d7b35abc7425de7ba4cf1f9b4c7f83e7444a0b86c3e2dd775bcafcacba",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-verse-metrics/verify.mjs",
+      "sha256": "3af7d4d41be9be86b2e5c60577d02de9ea81988bedc191e5bebaf6f2ffad09b7",
+      "match": true
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "release": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "apkSha256": "b86fd448d7a36a8272c341dd452f9c44dc445c740a571c2d2f626aae4dc0ca6f",
+  "certificateSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+  "installedApkMatches": true,
+  "freshDeviceHashConfirmedAt": "2026-11-03T02:26:58Z",
+  "sourceBlobs": 5177,
+  "webAssets": 154,
+  "flows": [
+    {
+      "flow": "room",
+      "pickAt": "2026-11-03T01:19:42.558Z",
+      "stagePath": "/verses/chat/uploads/f60f2447-a8be-44d9-bbcf-bfda6beb9cfe/0",
+      "storedAt": "2026-11-03T01:19:45.051Z",
+      "pickToStoredMs": 2493,
+      "sendAt": "2026-11-03T01:20:11.301Z",
+      "responseAt": "2026-11-03T01:20:12.362Z",
+      "requestDurationMs": 1061,
+      "id": "2711a9ae-1fc4-4890-af04-9d004551867e",
+      "secondUploadOnSend": false,
+      "deletePath": "/verses/chat/messages/2711a9ae-1fc4-4890-af04-9d004551867e",
+      "deleteResponseAt": "2026-11-03T01:22:41.794Z",
+      "deleteStatus": 200
+    },
+    {
+      "flow": "post",
+      "pickAt": "2026-11-03T01:24:57.047Z",
+      "stagePath": "/verses/aesthetic/posts/uploads/32cd470c-38e6-4078-9c4d-ad2271282449/0",
+      "storedAt": "2026-11-03T01:24:59.621Z",
+      "pickToStoredMs": 2574,
+      "sendAt": "2026-11-03T01:25:21.573Z",
+      "responseAt": "2026-11-03T01:25:22.665Z",
+      "requestDurationMs": 1092,
+      "id": 3510,
+      "secondUploadOnSend": false,
+      "deletePath": "/verses/aesthetic/posts/3510",
+      "deleteResponseAt": "2026-11-03T01:34:03.162Z",
+      "deleteStatus": 200
+    }
+  ],
+  "postFirstLoadedFeedAt": "2026-11-03T01:25:23.347Z",
+  "postFeedAfterResponseMs": 682,
+  "scanNoticeObserved": false,
+  "ownProfileImageLoaded": true,
+  "postRemovalNoticeFirstAt": "2026-11-03T01:34:03.353Z",
+  "postRemovalNoticeLastAt": "2026-11-03T01:34:06.973Z",
+  "postFocusClosedAutomatically": true,
+  "postAbsentFeedAndProfile": true,
+  "roomMediaStatus": 200,
+  "roomDisplayedBytesSha256": "72bbbbba91093bd1ede4cac73fa4690283e859c504de0ec3b4c18830663de3a2",
+  "discardStagePath": "/verses/aesthetic/posts/uploads/327cadb5-4671-4c51-896a-9e4083a05b26/0",
+  "discardStoredAt": "2026-11-03T02:28:45.115Z",
+  "discardLocalRecordsGone": true,
+  "discardNeverPublished": true,
+  "preservation": {
+    "account": 30,
+    "initialDrafts": 8,
+    "installedDrafts": 8,
+    "finalDrafts": 8,
+    "allRowsExact": true,
+    "actions": 0,
+    "mutations": 0,
+    "sessionAndPushPreserved": true,
+    "journalHash": "5189f253a237cf333783e6b650f955cfeeba00bbb5914693188bcef86837d19f",
+    "mirrorMatches": true,
+    "discardCreatedThenRemoved": [
+      "draft:aesthetic:1:1:new",
+      "composer-stage:aesthetic:1:1:new"
+    ]
+  },
+  "downloadFilesRemoved": 3,
+  "phoneEndSafe": true,
+  "limits": [
+    "733 empty-history physical check unverified: only joined predefined native Verse1; rooms2/10/11 have12/8/5 messages. No history or membership changed.",
+    "Owner-delete notice/focus-close observed; moderation-removal tombstones across Feed/profile/Main Overview not independently triggered.",
+    "Server to correlate room-only/channel_id NULL routing and internal prescreen reuse; sender-visible media200 and no second upload on Send observed.",
+    "Unused discard stage327cadb5 remains subject to server retention/cleanup; local stage/draft removed.",
+    "740 successful native-picker path verified; fault-injection boundaries carry source/fixture evidence, not phone network outage.",
+    "No owner acceptance or batch closure; signing is ordinary development, not Phase4 release signing."
+  ]
+}

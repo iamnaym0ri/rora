@@ -1,0 +1,10 @@
+BASE33fc8a054aacfbb04d5e8fa3a8ee87f7eb751490 exact fetch + clean tree + SSH push dry-run PASS;10/10 input hashes MATCH. Prior #1894 delivered; inbox read once through1895.
+18/18 disposable PG17 checks PASS: actual Hub single/multi writers/triggers, runtime service_role,41 Hub constraints, pure/mixed/ordinary and shared Main controls, authority/correlation negatives, failure atomicity/concurrency/nonempty lock-first rollback/reapply.
+26/26 Vitest PASS (12 new Hub service/outbox +14 multi-attachment);14/14 reliable service contract PASS. Legacy contract emits synthetic loopback publication warnings only.
+6/6 offline actual-worker checks PASS: Hub released per-URL/function/legacy and superseded jobs skip classification; ordinary/checking controls pass. Worker source unchanged.
+Fresh production READ ONLY rora_audit_ro:7+3+1 functions,43 columns,16 triggers,20 constraints;2 new helper names absent. Exact queries/results recorded; no production writes.
+357 legal bindings valid/no refresh needed;activationAllowed=false. No cumulative android request due/folded.
+All3 Vercel git.deploymentEnabled guards=false.
+No build/install/dependency/deploy/environment/user email/social/production write. MAIN UI TOUCHED:none.
+Syntax and JSON checks PASS for changed/new files. Migration35 applied/rolled back only on disposable DB.
+Explicit changed-file secret scan: 24 files,0 findings. Final base-to-index whitespace check PASS.

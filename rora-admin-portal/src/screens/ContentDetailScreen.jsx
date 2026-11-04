@@ -4,7 +4,7 @@ import { revealApplies, revealScopeKey } from "../lib/revealScope.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import JsonBlock from "../components/JsonBlock.jsx";
-import { ADMISSION_STAGE_LABEL, RESTRICTED_GUARD_MESSAGE, admissionStageOf, isChildSafetyRestricted } from "../lib/mediaSafety.js";
+import { RESTRICTED_GUARD_MESSAGE, admissionStageOf, holdReasonOf, isChildSafetyRestricted } from "../lib/mediaSafety.js";
 import ModerationActionBar from "../components/ModerationActionBar.jsx";
 import HeldMediaDecisionPanel from "../components/HeldMediaDecisionPanel.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
@@ -469,8 +469,10 @@ export default function ContentDetailScreen() {
             <div className="detail-panel__section" data-admission-stage={admissionStageOf(modState)}>
               <h2>Media admission</h2>
               <p>
-                {ADMISSION_STAGE_LABEL[admissionStageOf(modState)]}
-                {admissionStageOf(modState) === "checking"
+                {holdReasonOf(modState)}
+                {modState?.metadata?.publicationGate?.holdReason === "awaiting_attached_file"
+                  ? ". Each attached file must clear its own media review before this work can be released."
+                  : admissionStageOf(modState) === "checking"
                   ? ". The automated check has not answered yet; nothing has been found. Recipients see nothing until it is released."
                   : ". A person decides this item. Clearing it releases it to its recipients through the media release path."}
               </p>

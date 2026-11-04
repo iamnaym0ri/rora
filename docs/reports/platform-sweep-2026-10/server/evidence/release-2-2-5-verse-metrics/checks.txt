@@ -1,0 +1,8 @@
+PASS 14/14 input artifacts match fetched base
+PASS contract.14: one counts section + cross-reference; 74 prior examples unchanged,80 total
+PASS only093/094 appended; unique finding IDs, pinned criteria; previous register unchanged
+PASS two own bindings refreshed,357 valid; activationAllowedfalse
+PASS three deployment guards false/unchanged
+PASS same four inherited legal readiness issues
+PASS changed tracked files remain within server code/reports/legal bindings
+PASS 148/148 tests in6files,47new; exact-base42fail/43pass; source/fixture only

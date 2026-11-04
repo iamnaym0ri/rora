@@ -32,6 +32,7 @@ import {
   assertMediaAdmissionReady,
   buildMediaAdmission,
   initialOwnerAdmissionView,
+  isReleasedMessageAdmission,
   logAdmission,
   ownerAdmissionView,
   withOwnerAdmission,
@@ -44,13 +45,14 @@ import {
   sendMediaError,
   toTypedMediaError,
 } from "../../shared/mediaErrors.js";
-import { fetchAllowlistedGif } from "../../shared/externalMediaImport.js";
+import { fetchVerifiedProviderGif } from "../../shared/externalMediaImport.js";
 import { requestMediaWorkerDispatch } from "../../shared/mediaWorkerDispatch.js";
 import { admitSlotMedia, latestAdmission } from "../models/mediaAdmissionModel.js";
 import { mediaClassForMime } from "../../shared/mediaClasses.js";
-import { noteMediaAdmissionPending } from "./mediaReleaseDrainer.js";
+import { noteMediaAdmissionPending, wakeMediaReleaseDrainer } from "./mediaReleaseDrainer.js";
 import { MESSAGE_ATTACHMENT_MAX_FILES } from "../schemas/messageAttachmentSchema.js";
 import { isMediaObjectWithheld } from '../../mediaArch/withheldObjects.js';
+import { unreadCount } from '../contracts/unreadCount.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -122,6 +124,22 @@ export async function ownerMainMessageView(userId, message) {
   const held = message.visibleAt === null || message.visible_at === null;
   const view = ownerAdmissionView(admission) || (held ? initialOwnerAdmissionView(message.meta?.mediaAdmission, message.createdAt || message.created_at) : null);
   return projectMainMessageForResponse(withOwnerAdmission(visible, view, { held }));
+}
+
+// INSERT RETURNING can precede an AFTER-trigger release. Only the current
+// participant read and moderation projection may replace that stale row.
+async function releasedMainMessageView({ userId, threadId, message, admission }) {
+  const current = await messagingModel.findMessageForParticipant({ userId, threadId, messageId: message.id });
+  if (!current || String(current.id) !== String(message.id) || String(current.threadId) !== String(threadId)
+      || Number(current.senderId) !== Number(userId)
+      || typeof current.visibleAt !== "string" || !Number.isFinite(Date.parse(current.visibleAt))
+      || !isReleasedMessageAdmission(admission, { subjectType: ADMISSION_SUBJECTS.MAIN_DM_MESSAGE,
+        subjectId: current.id, ownerId: userId, envelope: current.meta?.mediaAdmission })) {
+    throw mediaError("outcome_unknown");
+  }
+  const view = await ownerMainMessageView(userId, current);
+  if (!view) throw mediaError("outcome_unknown");
+  return view;
 }
 
 function projectMainThreadForResponse(thread) {
@@ -265,7 +283,7 @@ async function stageMessageMedia({ req, files = [], gif = null, folder, operatio
     req, file, folder, ownerId, requestKey: operation ? `${operation.id}:${index}` : undefined,
   })));
   if (gif) {
-    const fetched = await fetchAllowlistedGif({ url: gif.url, provider: gif.provider });
+    const fetched = await fetchVerifiedProviderGif({ url: gif.url, provider: gif.provider, providerId: gif.providerId });
     staged.push(await uploadMainAttachmentWithFallback({
       req, file: fetched, folder, ownerId,
       requestKey: operation ? `${operation.id}:gif` : undefined,
@@ -389,7 +407,7 @@ async function restageForwardAttachment(attachment, { req, sourceThreadId, sourc
   const bytes = await readForwardSourceBytes(attachment, { sourceThreadId, sourceUserId });
   if (!bytes) {
     if (!isGif) throw mediaError("external_media_unverified");
-    const fetched = await fetchAllowlistedGif({ url: attachment.url, provider: attachment.provider });
+    const fetched = await fetchVerifiedProviderGif({ url: attachment.url, provider: attachment.provider, providerId: attachment.providerId });
     return uploadMainAttachmentWithFallback({
       req, file: fetched, folder, ownerId: userId, requestKey: `forward:${crypto.randomUUID()}:${ordinal}`,
       extra: { type: "gif", provider: attachment.provider || null, providerId: attachment.providerId || null, width: attachment.width ?? null, height: attachment.height ?? null },
@@ -558,10 +576,11 @@ export async function getContacts(req, res) {
  * they surface instead, and until now nothing served it: `countUnreadThreads`
  * existed in the model with no route, and the dock button had no badge at all.
  *
- * Look Into is best-effort: a failure there reports `lookInto: 0` rather than
- * failing the whole summary and blanking the DM count too.
+ * Rails fail independently. Legacy numeric fallbacks remain, but availability
+ * explicitly distinguishes them from an authoritative zero.
  */
 export async function getUnreadSummary(req, res) {
+  res.set("Cache-Control", "private, no-store");
   try {
     const userId = req.user.id;
 
@@ -569,32 +588,30 @@ export async function getUnreadSummary(req, res) {
     // this endpoint paid both round-trip chains end to end on every poll, on
     // every authenticated page.
     //
-    // `allSettled`, not `all`: Look Into is best-effort. A failure there must
-    // report `lookInto: 0` rather than reject the whole summary and blank the
-    // DM count with it.
+    // `allSettled`, not `all`: retain a successful rail when the other fails.
     const { countUnreadLookInto } = await import("./lookIntoService.js");
     const [directResult, lookIntoResult] = await Promise.allSettled([
-      messagingModel.countUnreadThreads(userId),
-      countUnreadLookInto(userId),
+      messagingModel.countUnreadThreads(userId).then(unreadCount),
+      countUnreadLookInto(userId).then(unreadCount),
     ]);
 
-    if (directResult.status === "rejected") throw directResult.reason;
-    const direct = directResult.value;
-
-    let lookInto = 0;
-    if (lookIntoResult.status === "fulfilled") {
-      lookInto = lookIntoResult.value;
-    } else {
-      logger.warn(
-        { err: lookIntoResult.reason, context: "messaging.getUnreadSummary.lookInto", userId },
-        "Look Into unread count unavailable"
-      );
+    for (const [rail, result] of [["direct", directResult], ["lookInto", lookIntoResult]]) {
+      if (result.status === "rejected") {
+        logger.warn({ err: result.reason, context: `messaging.getUnreadSummary.${rail}`, userId },
+          "Unread count unavailable");
+      }
     }
+    const available = { direct: directResult.status === "fulfilled", lookInto: lookIntoResult.status === "fulfilled" };
+    const direct = available.direct ? directResult.value : 0;
+    const lookInto = available.lookInto ? lookIntoResult.value : 0;
 
     return res.status(200).json({
       direct,
       lookInto,
-      total: Number(direct || 0) + Number(lookInto || 0),
+      total: unreadCount(direct + lookInto),
+      available,
+      lookIntoScope: 'direct_messages_and_listed_channels',
+      measuredAt: new Date().toISOString(),
     });
   } catch (error) {
     logger.error({ err: error, context: "messaging.getUnreadSummary" }, "Failed to fetch unread summary");
@@ -999,8 +1016,12 @@ export async function sendMessage(req, res) {
       held,
     });
     phase = "committed";
+    const admission = held ? await latestAdmission(ADMISSION_SUBJECTS.MAIN_DM_MESSAGE, message.id) : null;
+    const released = isReleasedMessageAdmission(admission, { subjectType: ADMISSION_SUBJECTS.MAIN_DM_MESSAGE,
+      subjectId: message.id, ownerId: userId, envelope: message.meta?.mediaAdmission });
+    if (admission?.state === "released" && !released) throw mediaError("outcome_unknown");
 
-    if (!message.operationReplayed && held) {
+    if (!message.operationReplayed && held && !released) {
       // The database must have held it (visible_at NULL). If it did not, this
       // schema does not enforce admission: withdraw the message and refuse,
       // rather than leave media visible before screening.
@@ -1037,9 +1058,12 @@ export async function sendMessage(req, res) {
     if (held) {
       // No recipient effect until release: the outbox drainer reopens seats,
       // rings badges and announces the message once, after the checks pass.
-      requestMediaWorkerDispatch();
+      if (!released) requestMediaWorkerDispatch();
       noteMediaAdmissionPending();
-      logAdmission({ surface: "main_dm", operationId: operation?.id, objects: stagedObjects, outcome: "admitted", held: true });
+      try { wakeMediaReleaseDrainer(); } catch (err) {
+        logger.warn({ err, context: "messaging.sendMessage.releaseWake" }, "Release outbox nudge unavailable");
+      }
+      logAdmission({ surface: "main_dm", operationId: operation?.id, objects: stagedObjects, outcome: released ? "released" : "admitted", held: !released });
     } else {
     // A message arriving in a thread someone had CLOSED brings it back to
     // their rail with the full history. Without this the closer would never
@@ -1075,6 +1099,10 @@ export async function sendMessage(req, res) {
     }
 
     }
+    if (released) return res.status(201).json({
+      message: "Message sent", threadId: resolvedThreadId,
+      payload: await releasedMainMessageView({ userId, threadId: resolvedThreadId, message, admission }),
+    });
     const createdAt = message.created_at || message.createdAt || null;
     const payload = {
       id: message.id,
@@ -1087,14 +1115,7 @@ export async function sendMessage(req, res) {
       editedAt: message.edited_at || message.editedAt || null,
       visibleAt: held ? (message.visible_at ?? null) : messagingModel.visibleAtOf(message),
     };
-    let ownerView = null;
-    if (held) {
-      try {
-        ownerView = ownerAdmissionView(await latestAdmission(ADMISSION_SUBJECTS.MAIN_DM_MESSAGE, message.id));
-      } catch (error) {
-        logger.warn({ err: error, context: "messaging.sendMessage.admissionView" }, "Admission state unavailable for the send response");
-      }
-    }
+    const ownerView = ownerAdmissionView(admission);
     return res.status(201).json({
       message: "Message sent",
       threadId: resolvedThreadId,
@@ -1103,6 +1124,10 @@ export async function sendMessage(req, res) {
         : payload),
     });
   } catch (error) {
+    if (phase === "committed") {
+      logger.error({ err: error, context: "messaging.committedResponse" }, "Message committed; current response unavailable");
+      return sendMediaError(res, mediaError("outcome_unknown"));
+    }
     const operationFailure = operationError(error);
     if (operationFailure) return res.status(operationFailure.status).json(operationFailure.body);
     const refusal = databaseRefusal(error);
@@ -1119,9 +1144,6 @@ export async function sendMessage(req, res) {
         if (outcome === "unknown") logger.warn({ err: error, context: "messaging.sendMessage" }, "Send outcome unknown; the client reconciles");
         return sendMediaError(res, typed);
       }
-    } else if (phase === "committed") {
-      logger.error({ err: error, context: "messaging.sendMessage" }, "Failure after the message committed");
-      return sendMediaError(res, mediaError("outcome_unknown"));
     } else {
       const typed = toTypedMediaError(error) || classifyPrecommitError(error);
       if (typed) {
@@ -1252,7 +1274,11 @@ export async function forwardMessage(req, res) {
       held,
     });
     phase = "committed";
-    if (held && Object.prototype.hasOwnProperty.call(forwarded, "visible_at") && forwarded.visible_at !== null) {
+    const admission = held ? await latestAdmission(ADMISSION_SUBJECTS.MAIN_DM_MESSAGE, forwarded.id) : null;
+    const released = isReleasedMessageAdmission(admission, { subjectType: ADMISSION_SUBJECTS.MAIN_DM_MESSAGE,
+      subjectId: forwarded.id, ownerId: userId, envelope: forwarded.meta?.mediaAdmission });
+    if (admission?.state === "released" && !released) throw mediaError("outcome_unknown");
+    if (held && !released && Object.prototype.hasOwnProperty.call(forwarded, "visible_at") && forwarded.visible_at !== null) {
       logger.error({ context: "media.admission.not_enforced", messageId: forwarded.id }, "Database did not hold a forwarded media message; withdrawing it");
       await messagingModel.mutateOwnedMessage({ messageId: forwarded.id, threadId: targetThreadId, senderUserId: userId, operation: "delete" })
         .catch((error) => logger.error({ err: error, context: "media.admission.not_enforced" }, "Withdrawing an unheld media message failed"));
@@ -1267,9 +1293,12 @@ export async function forwardMessage(req, res) {
       "Moderation hook failed after forwarding message"
     ));
     if (held) {
-      requestMediaWorkerDispatch();
+      if (!released) requestMediaWorkerDispatch();
       noteMediaAdmissionPending();
-      logAdmission({ surface: "main_dm_forward", objects, outcome: "admitted", held: true });
+      try { wakeMediaReleaseDrainer(); } catch (err) {
+        logger.warn({ err, context: "messaging.forwardMessage.releaseWake" }, "Release outbox nudge unavailable");
+      }
+      logAdmission({ surface: "main_dm_forward", objects, outcome: released ? "released" : "admitted", held: !released });
     } else {
       messageSignalModel
         .directRecipients(targetThreadId, userId)
@@ -1284,6 +1313,10 @@ export async function forwardMessage(req, res) {
         ));
     }
 
+    if (released) return res.status(201).json({
+      message: "Message forwarded", threadId: targetThreadId,
+      payload: await releasedMainMessageView({ userId, threadId: targetThreadId, message: forwarded, admission }),
+    });
     const createdAt = forwarded.created_at || forwarded.createdAt || null;
     const payload = {
       id: forwarded.id,
@@ -1299,18 +1332,19 @@ export async function forwardMessage(req, res) {
       message: "Message forwarded",
       threadId: targetThreadId,
       payload: projectMainMessageForResponse(held
-        ? withOwnerAdmission(payload, initialOwnerAdmissionView(forwarded.meta?.mediaAdmission || mediaAdmission, createdAt), { held: true })
+        ? withOwnerAdmission(payload, ownerAdmissionView(admission) || initialOwnerAdmissionView(forwarded.meta?.mediaAdmission || mediaAdmission, createdAt), { held: true })
         : payload),
     });
   } catch (error) {
+    if (phase === "committed") {
+      logger.error({ err: error, context: "messaging.committedResponse" }, "Message committed; current response unavailable");
+      return sendMediaError(res, mediaError("outcome_unknown"));
+    }
     const refusal = databaseRefusal(error);
     if (refusal) return res.status(refusal.status).json(refusal.body);
     if (phase === "commit") {
       const { typed } = isTypedMediaError(error) ? { typed: error } : classifyCommitError(error);
       if (typed) return sendMediaError(res, typed);
-    } else if (phase === "committed") {
-      logger.error({ err: error, context: "messaging.forwardMessage" }, "Failure after the forward committed");
-      return sendMediaError(res, mediaError("outcome_unknown"));
     } else {
       const typed = toTypedMediaError(error) || classifyPrecommitError(error);
       if (typed) return sendMediaError(res, typed);

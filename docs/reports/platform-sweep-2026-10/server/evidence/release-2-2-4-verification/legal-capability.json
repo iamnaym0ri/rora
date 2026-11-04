@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-03T00:53:42.232Z",
+  "bindings": 357,
+  "activationAllowed": false,
+  "effectiveDate": "2026-12-02",
+  "recheckCapability": {
+    "query": "SELECT has_table_privilege(current_user,'public.media_recheck_control','SELECT') AS can_read_control, has_function_privilege(current_user,'public.media_recheck_status_v1()','EXECUTE') AS can_read_status, pg_has_role(current_user,'service_role','MEMBER') AS runtime_role_membership",
+    "startedAt": "2026-11-03T00:53:41.349Z",
+    "readOnly": "on",
+    "identity": "audit",
+    "sessionRole": "rora_audit_ro",
+    "result": {
+      "label": "recheck_read_capability",
+      "ok": true,
+      "rows": [
+        {
+          "can_read_control": false,
+          "can_read_status": false,
+          "runtime_role_membership": false
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

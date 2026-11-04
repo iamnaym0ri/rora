@@ -1,3 +1,7 @@
+import { isAestheticVerse, roomCreationCapabilities, AESTHETIC_ROOM_REFUSAL } from './recipes/aestheticRoomPolicy.js';
+import { contentPolicyCapabilities } from './contentPolicy/contentPolicyProjection.js';
+import { canShareRecipeVerse } from './recipes/recipeShareCapabilities.js';
+import { withPostMutationCounts } from "../roraArch/services/postMutationCounts.js";
 import { isFirstGenerationVerse, hasExistingFirstGenerationAccess } from "./shared/firstGenerationAdmission.js";
 import { summarizeSetup } from "./recipes/setupSummary.js";
 import { LIBRARY_SHELF_KEYS } from "../roraArch/contracts/librarySections.js";
@@ -545,8 +549,9 @@ function cleanPreviewUrl(value) {
 }
 
 function formatPreviewCount(value) {
-  const next = Number(value || 0);
-  if (!Number.isFinite(next) || next <= 0) return "0";
+  if (value == null) return "—";
+  const next = Number(value);
+  if (!Number.isSafeInteger(next) || next < 0) return "—";
   return String(next);
 }
 
@@ -614,7 +619,10 @@ async function buildVersePreviewPayload({ verse, userId = null, existingAccess =
     getVerseMetadata(verse?.template_key).catch(() => null),
     verseModel.countActiveMembers(verse.verse_id),
     verseModel.countActiveRooms(verse.verse_id),
-    verseModel.sumVersePostLikes(verse.verse_id),
+    verseModel.sumVersePostLikes(verse.verse_id).catch(() => {
+      logger.warn({ where: "buildVersePreviewPayload.likes" }, "Public Verse likes unavailable");
+      return null;
+    }),
     verseModel.fetchVerseLastActivityAt(verse.verse_id),
     isPredefinedVerse
       ? Promise.resolve(null)
@@ -749,6 +757,7 @@ async function buildVersePreviewPayload({ verse, userId = null, existingAccess =
       memberCount,
       roomCount,
       likeCount,
+      ...(likeCount == null ? { countsUnavailable: true } : {}),
       lastActivityAt,
     },
     product: {
@@ -2467,6 +2476,18 @@ function getTrackerFromAccSettings(accSettings = {}) {
   return acc.aesthetic_tracker || acc.aestheticTracker || null;
 }
 
+function trackerSnapshotFromRow(row) {
+  return row?.payload && typeof row.payload === "object" && !Array.isArray(row.payload)
+    ? { ...row.payload, revision: row.revision }
+    : null;
+}
+
+function subaccountWithTracker(subAcc, snapshot) {
+  if (!subAcc || !snapshot) return subAcc;
+  // Response projection only; never write the legacy settings document.
+  return { ...subAcc, acc_settings: { ...(subAcc.acc_settings || {}), aesthetic_tracker: snapshot } };
+}
+
 function getTrackerHistoryFromAccSettings(accSettings = {}) {
   const acc = accSettings || {};
   const fromSnake = Array.isArray(acc.aesthetic_tracker_history) ? acc.aesthetic_tracker_history : null;
@@ -2977,8 +2998,17 @@ function trackerRefreshKey(subAccId, verseType) {
 }
 
 async function refreshAestheticTrackerSnapshot(args) {
-  const subAccId = args?.subAcc?.id ?? args?.subAccId ?? args?.userId;
-  const key = trackerRefreshKey(subAccId, args?.verseType || AESTHETIC_VERSE_TYPE);
+  // Resolve authority and the concrete persona BEFORE coalescing. Main user
+  // IDs and subaccount IDs are different namespaces; a user can hold several
+  // personas under the same self-Verse template.
+  const verseType = args?.verseType || AESTHETIC_VERSE_TYPE;
+  const subAcc = args?.subAcc || await verseModel.fetchSubAccountUser(
+    args?.userId, verseType, normalizeRuntimeVerseId(args?.verseId),
+  );
+  if (!subAcc) return { subAcc: null, snapshot: null, source: "missing_subaccount" };
+  const subAccId = subAcc.id;
+  args = { ...args, subAcc, verseType };
+  const key = trackerRefreshKey(subAccId, verseType);
 
   const inFlight = _trackerRefreshPromises.get(key);
   if (inFlight) {
@@ -3001,9 +3031,10 @@ async function refreshAestheticTrackerSnapshot(args) {
 
   const promise = (async () => {
     try {
-      return await computeAestheticTrackerSnapshot(args);
-    } finally {
+      const result = await computeAestheticTrackerSnapshot(args);
       _trackerLastComputeAt.set(key, Date.now());
+      return result;
+    } finally {
       _trackerRefreshPromises.delete(key);
     }
   })();
@@ -3046,18 +3077,12 @@ async function computeAestheticTrackerSnapshot({
     // bootstrap fallback for subaccounts not yet migrated. Reading the stored
     // revision here is what makes the compare-and-swap write below meaningful —
     // without it every writer would think it was the first.
-    let storedSnapshotRow = null;
-    try {
-      storedSnapshotRow = await verseModel.readTrackerSnapshot({
-        subaccountId: resolvedSubAcc.id,
-        verseType,
-      });
-    } catch (readErr) {
-      logger.warn(
-        { err: readErr, context: "tracker.readSnapshot", subAccId: resolvedSubAcc.id, verseType },
-        "Tracker snapshot read failed; falling back to the legacy acc_settings copy",
-      );
-    }
+    // An unavailable read is not proof of an absent row. Never bootstrap a
+    // compare-and-swap write from an unknown revision.
+    const storedSnapshotRow = await verseModel.readTrackerSnapshot({
+      subaccountId: resolvedSubAcc.id,
+      verseType,
+    });
     const existingSnapshotRevision = storedSnapshotRow?.revision ?? null;
     const existingSnapshot = storedSnapshotRow?.payload || getTrackerFromAccSettings(acc);
     const existingHistory = getTrackerHistoryFromAccSettings(acc);
@@ -3074,7 +3099,7 @@ async function computeAestheticTrackerSnapshot({
     if (!force && existingSnapshot && !isTrackerSnapshotStale(existingSnapshot)) {
       return {
         subAcc: resolvedSubAcc,
-        snapshot: existingSnapshot,
+        snapshot: trackerSnapshotFromRow(storedSnapshotRow) || existingSnapshot,
         source: "cached_fresh",
       };
     }
@@ -3375,38 +3400,29 @@ async function computeAestheticTrackerSnapshot({
     // A refused write is a normal outcome under coalescing, not an error:
     // another refresh got there first, and its result is at least as fresh as
     // this one. Retrying would just race again.
-    let persistedRevision = null;
-    try {
-      const written = await verseModel.writeTrackerSnapshot({
-        subaccountId: resolvedSubAcc.id,
-        verseType,
-        schemaVersion: TRACKER_SCHEMA_VERSION,
-        engineRevision: TRACKER_ENGINE_REVISION,
-        status: snapshot.status || TRACKER_STATUS.FORMING,
-        payload: snapshot,
-        sourceEventWatermark: snapshot.sourceEventWatermark,
-        expectedRevision: existingSnapshotRevision,
+    const written = await verseModel.writeTrackerSnapshot({
+      subaccountId: resolvedSubAcc.id,
+      verseType,
+      schemaVersion: TRACKER_SCHEMA_VERSION,
+      engineRevision: TRACKER_ENGINE_REVISION,
+      status: snapshot.status || TRACKER_STATUS.FORMING,
+      payload: snapshot,
+      sourceEventWatermark: snapshot.sourceEventWatermark,
+      expectedRevision: existingSnapshotRevision,
+    });
+    if (!written) {
+      trackerLog(traceId, "snapshot_write_superseded", {
+        userId, subAccId: resolvedSubAcc.id, verseType, expectedRevision: existingSnapshotRevision,
       });
-      persistedRevision = written?.out_revision ?? null;
-      if (!written) {
-        trackerLog(traceId, "snapshot_write_superseded", {
-          userId,
-          subAccId: resolvedSubAcc.id,
-          verseType,
-          expectedRevision: existingSnapshotRevision,
-        });
-      }
-    } catch (persistErr) {
-      logger.warn(
-        { err: persistErr, context: "tracker.persistSnapshot", subAccId: resolvedSubAcc.id, verseType },
-        "Tracker snapshot persistence failed; serving the computed snapshot without storing it",
-      );
+      const winner = trackerSnapshotFromRow(await verseModel.readTrackerSnapshot({
+        subaccountId: resolvedSubAcc.id, verseType,
+      }));
+      if (!winner) throw new Error("Tracker snapshot superseded but unavailable");
+      return { subAcc: resolvedSubAcc, snapshot: winner, source: "superseded" };
     }
-    // The row's `revision` column is the authority for compare-and-swap; the
-    // payload carries it only so a reader that already has the snapshot can see
-    // which revision it is holding. It is attached AFTER the write, so it is
-    // never part of the value the CAS compared.
-    if (persistedRevision != null) snapshot.revision = persistedRevision;
+    // Revision is row authority and is attached only after a successful write.
+    if (written.out_revision == null) throw new Error("Tracker snapshot write missing revision");
+    snapshot.revision = written.out_revision;
 
     const updatedSubAcc = resolvedSubAcc;
 
@@ -3461,7 +3477,20 @@ async function ensureTrackerSnapshot({
   const subAcc = await verseModel.fetchSubAccountUser(userId, verseType, normalizeRuntimeVerseId(verseId));
   if (!subAcc) return { subAcc: null, snapshot: null, source: "missing_subaccount", stale: false };
 
-  const cached = getTrackerFromAccSettings(subAcc.acc_settings || {});
+  let cached;
+  try {
+    cached = trackerSnapshotFromRow(await verseModel.readTrackerSnapshot({
+      subaccountId: subAcc.id, verseType,
+    })) || getTrackerFromAccSettings(subAcc.acc_settings || {});
+  } catch (err) {
+    trackerLog(traceId, "snapshot_read_failed", { userId, verseType, err: safeErr(err) });
+    return {
+      subAcc,
+      snapshot: getTrackerFromAccSettings(subAcc.acc_settings || {}) || buildFallbackTrackerSnapshot(verseType, "snapshot_read_failed"),
+      source: "snapshot_read_failed_fallback",
+      stale: true,
+    };
+  }
   const requestedTz = normalizeTrackerTimeZone(
     timezone || TRACKER_CONFIG?.v2?.time?.defaultTimeZone || "UTC"
   );
@@ -3503,6 +3532,7 @@ async function ensureTrackerSnapshot({
         newTimezone: requestedTz,
         err: safeErr(err),
       });
+      return { subAcc, snapshot: cached, source: "refresh_failed_fallback", stale: true };
     }
   }
 
@@ -4865,6 +4895,12 @@ function sendReaderCreateOutcome(res, outcome) {
 
 export function projectVersePostForResponse(post) {
   if (!post || typeof post !== "object") return post;
+  // The persisted gate is for moderation, not an author/read response. Keep
+  // ordinary metadata and the existing owner-safe review/receipt contracts.
+  if (post.metadata && typeof post.metadata === "object" && Object.hasOwn(post.metadata, "moderationGate")) {
+    const { moderationGate: _privateGate, ...metadata } = post.metadata;
+    post = { ...post, metadata };
+  }
   const media = projectMediaCollectionForResponse(post.media);
   return projectMediaDeep(media === post.media ? post : { ...post, media });
 }
@@ -6027,7 +6063,7 @@ async function ensureAestheticTrackerInitialized(userId, traceId, reqForLog) {
       forceRefresh: false,
     });
 
-    return ensured?.subAcc || null;
+    return subaccountWithTracker(ensured?.subAcc, ensured?.snapshot) || null;
   } catch (err) {
     logError({
       traceId,
@@ -8524,6 +8560,7 @@ export async function verse(req, res) {
       subAcc: projectMediaDeep(subAcc),
       verse: {
         ...entryProjection,
+        capabilities: { ...entryProjection?.capabilities, ...roomCreationCapabilities(verseRow, userId) },
         owner_user_id: verseRow.owner_user_id ?? null,
         // Track A / A2c — display only; grants nothing inside the runtime.
         founding_at: foundingAtFor(verseRow),
@@ -8654,9 +8691,26 @@ export async function resolveVerse(req, res) {
       // screen never shows the slug. Same gate as the preview, whose payload
       // already carries both. Predefined Verses keep the client's fixed names
       // ("Aesthetic Verse"), so they carry none here.
-      const identity = verse && verse.is_predefined !== true
-        ? { name: verseDisplayName(verse), nativeFontFamily: nativeFontFamilyOf(verse) }
-        : null;
+      let identity = null;
+      if (verse && verse.is_predefined !== true) {
+        // W-07: loading metadata follows the same gates as name/font. An
+        // absent/unknown recipe stays neutral; templates and names are not IDs.
+        let recipeKey = null;
+        try {
+          const instance = await getActiveRecipeInstanceForVerse(verseId);
+          if (["reader", "channel_hub", "showcase_wall"].includes(instance?.recipe_key)) {
+            recipeKey = instance.recipe_key;
+          }
+        } catch (err) {
+          // Optional presentation metadata must not break an authorized entry.
+          logError({ traceId, where: "resolveVerse.recipeIdentity", req, err });
+        }
+        identity = {
+          name: verseDisplayName(verse),
+          nativeFontFamily: nativeFontFamilyOf(verse),
+          recipeKey,
+        };
+      }
       return res.json({ verseId, ...(identity ? { identity } : {}), traceId });
     } catch (err) {
       logError({
@@ -8819,6 +8873,8 @@ export async function refreshAestheticTracker(req, res) {
       timezone,
     });
 
+    if (!fresh?.subAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
+
     trackerLog(traceId, "manual_refresh", {
       userId,
       verseType,
@@ -8837,7 +8893,7 @@ export async function refreshAestheticTracker(req, res) {
         summary: trackerSummaryFromSnapshot(fresh?.snapshot || null),
         snapshot: fresh?.snapshot || null,
       },
-      subAcc: fresh?.subAcc || null,
+      subAcc: subaccountWithTracker(fresh?.subAcc, fresh?.snapshot) || null,
     }));
   } catch (err) {
     logError({ traceId, where: "refreshAestheticTracker.unhandled", req, err });
@@ -8859,7 +8915,8 @@ export async function setAestheticChatrooms(req, res) {
       userId,
     });
 
-    return res.status(410).json({
+    return res.status(409).json({
+      ...AESTHETIC_ROOM_REFUSAL,
       ok: false,
       deprecated: true,
       traceId,
@@ -8885,7 +8942,8 @@ export async function addAestheticChatroom(req, res) {
       userId,
     });
 
-    return res.status(410).json({
+    return res.status(409).json({
+      ...AESTHETIC_ROOM_REFUSAL,
       ok: false,
       deprecated: true,
       traceId,
@@ -10566,7 +10624,7 @@ async function resolveAuthorizedPresenceLane({
     throw new ChannelHubChatAuthorityError("CHAT_ACCESS_DENIED", 403, "Chat access denied");
   }
   let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-  if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+  if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE) {
     const ensured = await ensureTrackerSnapshot({ userId: actorUserId, verseType, traceId, forceRefresh: false });
     if (ensured?.subAcc) subAcc = ensured.subAcc;
     if (ensured?.snapshot) snapshot = ensured.snapshot;
@@ -10787,7 +10845,7 @@ export async function getChatMessages(req, res) {
     if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
     let snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-    if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+    if (isPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE) {
       const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
       if (ensured?.subAcc) subAcc = ensured.subAcc;
       if (ensured?.snapshot) snapshot = ensured.snapshot;
@@ -11164,7 +11222,7 @@ export async function sendChatMessage(req, res) {
       if (!subAcc) return res.status(404).json({ error: "No subaccount found for verseType" });
 
       snapshot = getTrackerFromAccSettings(subAcc.acc_settings || {});
-      if (sendIsPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE && (!snapshot || isTrackerSnapshotStale(snapshot))) {
+      if (sendIsPredefined && String(verseType).toLowerCase() === AESTHETIC_VERSE_TYPE) {
         const ensured = await ensureTrackerSnapshot({ userId, verseType, traceId, forceRefresh: false });
         if (ensured?.subAcc) subAcc = ensured.subAcc;
         if (ensured?.snapshot) snapshot = ensured.snapshot;
@@ -13726,6 +13784,7 @@ export async function getPostFocusBoardMatches(req, res) {
         previewPerBoard: 0,
         limit: 60,
         includePostIds: true,
+        filterItems: items => readPostItemsWithAuthority(items, subAcc, { verseType }),
       }).catch(() => []),
       { roundTrips: 1 },
     );
@@ -15264,11 +15323,11 @@ export async function likeVersePost(req, res) {
       });
     }
 
-    return res.status(200).json({
+    return res.status(200).json(await withPostMutationCounts({
       message: payload.liked ? "Post liked" : "Post unliked",
       payload,
       traceId,
-    });
+    }, postId, userId, req.viewerEligibility));
   } catch (err) {
     logError({ traceId, where: "likeVersePost.unhandled", req, err });
     return sendError(res, traceId, 500, "Failed to toggle like");
@@ -15496,7 +15555,7 @@ export async function createVersePostComment(req, res) {
       });
     }
 
-    return res.json({ comment: item, traceId });
+    return res.json(await withPostMutationCounts({ comment: item, traceId }, postId, userId, req.viewerEligibility));
   } catch (err) {
     logError({ traceId, where: "createVersePostComment.unhandled", req, err });
     return sendError(res, traceId, 500, "Internal server error");
@@ -15537,14 +15596,14 @@ async function mutateVersePostComment(req, res, operation) {
       return res.status(400).json({ error: "Comment text required", traceId });
     }
     if (operation === "delete") {
-      return res.json({ deleted: true, commentId, traceId });
+      return res.json(await withPostMutationCounts({ deleted: true, commentId, traceId }, postId, userId, req.viewerEligibility));
     }
 
     moderateComment(mutation.result, "verse").catch((error) => logger.error(
       { err: error, context: "verse.editComment.moderation", commentId, traceId },
       "Verse comment moderation hook failed after edit"
     ));
-    return res.json({ comment: mutation.result, traceId });
+    return res.json(await withPostMutationCounts({ comment: mutation.result, traceId }, postId, userId, req.viewerEligibility));
   } catch (err) {
     logError({ traceId, where: `mutateVersePostComment.${operation}`, req, err });
     return sendError(res, traceId, 500, `Failed to ${operation} comment`);
@@ -16939,54 +16998,13 @@ export async function listBoards(req, res) {
       subAccId,
       previewPerBoard,
       limit,
+      includePrivateBoards: viewerSubAccId != null && String(viewerSubAccId) === String(subAccId),
+      filterItems: items => readPostItemsWithAuthority(items, viewerSubAcc, { verseType }),
     });
-
-    const canSeePrivateBoards =
-      viewerSubAccId != null &&
-      String(viewerSubAccId) === String(subAccId);
-
-    const safeBoards = canSeePrivateBoards
-      ? boards
-      : (boards || []).filter((b) => !b?.isPrivate);
-
-    // PS-SEC-API-071 sibling + PS-FUNC-API-734: the reader rule once over every preview item; the viewer's own
-    // posts get the owner projection. Each item keeps its board through a private tag.
-    const BOARD_INDEX = Symbol("board index");
-    const readablePreviews = await readablePostItemsForViewer(
-      (safeBoards || []).flatMap((board, index) => (Array.isArray(board?.items) ? board.items : [])
-        .map((item) => ({ ...item, [BOARD_INDEX]: index }))),
-      viewerSubAcc,
-    );
-    const previewsByBoard = new Map();
-    for (const item of readablePreviews) {
-      const index = item[BOARD_INDEX];
-      const { [BOARD_INDEX]: _index, ...clean } = item;
-      if (!previewsByBoard.has(index)) previewsByBoard.set(index, []);
-      previewsByBoard.get(index).push(clean);
-    }
-
-    const boardsWithVisibleItems = await Promise.all(
-      (safeBoards || []).map(async (board, index) => {
-        const items = Array.isArray(board?.items) ? board.items : [];
-        if (!items.length) return board;
-
-        const visibleItems = await filterPostsByPrivateAccess({
-          posts: previewsByBoard.get(index) || [],
-          viewerSubAcc,
-          verseType,
-        });
-
-        return {
-          ...board,
-          items: visibleItems,
-          itemCount: Array.isArray(visibleItems) ? visibleItems.length : 0,
-        };
-      })
-    );
 
     return res.json({
       ok: true,
-      boards: boardsWithVisibleItems.map(projectVerseBoardForResponse),
+      boards: boards.map(projectVerseBoardForResponse),
       privacy: access,
     });
   } catch (err) {
@@ -17033,66 +17051,29 @@ export async function getBoard(req, res) {
 
     const board = await verseModel.getBoardDetail({
       boardId,
-      verseType: verseType || undefined,
+      verseType,
       viewerSubAccId,
       limit,
       offset,
+      filterItems: items => readPostItemsWithAuthority(items, viewerSubAcc, { verseType }),
+      authorizeBoard: async stored => {
+        // Use the stored owner, before reading any items. The response alias used to be missed here.
+        const ownerSubAcc = await fetchRuntimeTargetSubAccount({
+          subAccId: stored.subaccount_id, verseType, verseId: numericVerseId,
+        });
+        if (!ownerSubAcc) throw Object.assign(new Error("Board not found"), { status: 404 });
+        const ownerSettings = await verseModel.getVerseSettingsForSubAccId({ subAccId: ownerSubAcc.id, verseType });
+        const access = buildPrivateAccessState({ viewerSubAcc, targetSubAcc: ownerSubAcc, targetSettings: ownerSettings });
+        if (!access.canViewPrivateContent) throw Object.assign(new Error("Account is private"), { status: 403, privacy: access });
+      },
     });
+    if (!board) return res.status(404).json({ error: "Board not found" });
 
-    if (!board) {
-      return res.status(404).json({ error: "Board not found" });
-    }
-
-    const ownerSubAccId =
-      board?.subAccId ??
-      board?.subaccount_id ??
-      board?.subAccountId ??
-      null;
-    if (ownerSubAccId != null) {
-      const ownerSubAcc = await fetchRuntimeTargetSubAccount({
-        subAccId: ownerSubAccId,
-        verseType,
-        verseId: numericVerseId,
-      });
-      if (!ownerSubAcc) {
-        return res.status(404).json({ error: "Board not found" });
-      }
-
-      const ownerSettings = await verseModel.getVerseSettingsForSubAccId({
-        subAccId: ownerSubAcc.id,
-        verseType,
-      });
-      const access = buildPrivateAccessState({
-        viewerSubAcc,
-        targetSubAcc: ownerSubAcc,
-        targetSettings: ownerSettings,
-      });
-      if (!access.canViewPrivateContent) {
-        return res.status(403).json({ error: "Account is private", privacy: access });
-      }
-    }
-
-    let safeBoard = board;
-    if (Array.isArray(board?.items) && board.items.length) {
-      // PS-SEC-API-071 sibling + PS-FUNC-API-734: the reader rule for every board item; the viewer's own posts
-      // get the owner projection.
-      const visibleItems = await filterPostsByPrivateAccess({
-        posts: await readablePostItemsForViewer(board.items, viewerSubAcc),
-        viewerSubAcc,
-        verseType,
-      });
-      safeBoard = {
-        ...board,
-        items: visibleItems,
-        itemCount: Array.isArray(visibleItems) ? visibleItems.length : 0,
-      };
-    }
-
-    return res.json({ ok: true, board: projectVerseBoardForResponse(safeBoard) });
+    return res.json({ ok: true, board: projectVerseBoardForResponse(board) });
   } catch (err) {
     logger.error({ err, params: req.params, query: req.query, context: 'getBoard' }, 'Failed to get board');
     const status = Number(err?.status) || 500;
-    return res.status(status).json({ error: err?.message || "Failed to get board" });
+    return res.status(status).json({ error: err?.message || "Failed to get board", ...(err?.privacy ? { privacy: err.privacy } : {}) });
   }
 }
 
@@ -17370,14 +17351,16 @@ export async function addPostToBoard(req, res) {
       postId,
     });
 
-    // Return fresh board summary so UI can update without a second request if desired
-    const board = await verseModel.getBoardDetail({
-      boardId,
-      verseType,
-      viewerSubAccId: subAcc.id,
-      limit: 120,
-      offset: 0,
-    });
+    // The add is committed; a failed optional read must not invite a resend.
+    let board = null;
+    try {
+      board = await verseModel.getBoardDetail({
+        boardId, verseType, viewerSubAccId: subAcc.id, limit: 120, offset: 0,
+        filterItems: items => readPostItemsWithAuthority(items, subAcc, { verseType }),
+      });
+    } catch (err) {
+      logger.warn({ err, context: "addPostToBoard.summary" }, "Committed board add summary unavailable");
+    }
 
     if (verseType === AESTHETIC_VERSE_TYPE) {
       applyTasteSignalFromPostInteraction({
@@ -17401,6 +17384,7 @@ export async function addPostToBoard(req, res) {
     return res.json({
       ok: true,
       board: projectVerseBoardForResponse(board),
+      ...(!board ? { boardUnavailable: true } : {}),
       added: result?.added !== false,
       postSaveCount: Number(result?.postSaveCount ?? 0),
     });
@@ -20570,7 +20554,7 @@ export async function listVerseRoomsHandler(req, res) {
     if (!access.ok) return sendError(res, traceId, access.code, access.error);
 
     const rooms = await verseModel.listVerseRooms({ verseId, userId });
-    return res.json({ rooms: rooms.map(_serializeRoom), traceId });
+    return res.json({ rooms: rooms.map(_serializeRoom), capabilities: roomCreationCapabilities(access.verse, userId), traceId });
   } catch (err) {
     logError({ traceId, where: "listVerseRoomsHandler", req, err });
     return sendError(res, traceId, 500, "Failed to list rooms");
@@ -20589,6 +20573,10 @@ export async function createVerseRoomHandler(req, res) {
 
     const verse = await _requireVerseOwner({ res, traceId, verseId, userId });
     if (!verse) return;
+
+    if (isAestheticVerse(verse)) {
+      return res.status(409).json({ ok: false, ...AESTHETIC_ROOM_REFUSAL, traceId });
+    }
 
     const rawName = String(req.body?.name || "").trim().slice(0, 40);
     const topic   = String(req.body?.topic || "").slice(0, 200);
@@ -21961,6 +21949,7 @@ export async function getVerseRecipeStateHandler(req, res) {
       generated_resources: { rooms: [], channels: [] },
       user_activity_summary: null,
     };
+    out.capabilities = { ...roomCreationCapabilities(access.verse, userId), ...contentPolicyCapabilities(access.verse, userId), canShare: await canShareRecipeVerse(access.verse) };
     const setupControl = buildChannelHubSetupControl({ isOwner: access.isOwner });
     if (setupControl) out.setup_control = setupControl;
     if (access.isOwner) {

@@ -47,6 +47,12 @@ describe("moderation suppression lookup failures", () => {
     )).resolves.toEqual([]);
   });
 
+  test("counts opt in to an availability error instead of interpreting suppression failure as absence", async () => {
+    await expect(readFilter.filterContentList([{ id: 1 }], {
+      subjectType: "post", viewerUserId: 9, failOnUnavailable: true,
+    })).rejects.toMatchObject({ code: "moderation_state_unavailable", status: 503 });
+  });
+
   test("single-item reads return an availability error instead of unmoderated content", async () => {
     await expect(readFilter.filterSingleItem(
       { id: 1, text: "must not leak" },

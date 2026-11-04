@@ -1,0 +1,168 @@
+{
+  "observedAt": "2026-11-04T02:27:31.828741+00:00",
+  "queries": "Six anonymous HTTPS GETs to association documents only. No cookies, authentication or redirects. No response bodies or unrelated headers retained. Certificate fingerprints and app IDs are public association identifiers.",
+  "results": [
+    {
+      "url": "https://rorasocial.com/.well-known/assetlinks.json",
+      "method": "GET",
+      "redirectsFollowed": false,
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "location": null,
+      "bytes": 445,
+      "sha256": "25eec099270020e50d5de5195ed2accf36aeb5582ff79bbfdad8cd05708f63b2",
+      "targets": [
+        {
+          "packageName": "com.rorasocial.app",
+          "fingerprints": [
+            "4B:7C:F5:6F:16:6D:D5:DD:68:50:21:73:FD:F0:5C:06:C3:B9:A9:8C:6B:5F:EB:42:00:D3:1F:10:D7:C8:4C:A6",
+            "28:83:AC:87:42:82:3C:A3:E6:4E:99:75:97:C4:C6:DE:5F:CA:8B:08:05:2B:01:18:07:84:17:44:A2:8B:15:56"
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://rorasocial.com/.well-known/apple-app-site-association",
+      "method": "GET",
+      "redirectsFollowed": false,
+      "status": 200,
+      "contentType": "application/json",
+      "location": null,
+      "bytes": 816,
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "details": [
+        {
+          "appIDs": [
+            "9W8CN9V8NR.com.rorasocial.app"
+          ],
+          "components": [
+            {
+              "/": "/app"
+            },
+            {
+              "/": "/s/*",
+              "?": {
+                "rora_web": "1"
+              },
+              "exclude": true,
+              "comment": "MAIN-B5: the web-open copy of a share link stays in the browser"
+            },
+            {
+              "/": "/s/*"
+            },
+            {
+              "/": "/verse/*"
+            },
+            {
+              "/": "/join/*"
+            },
+            {
+              "/": "/profile/*"
+            },
+            {
+              "/": "/main/*"
+            },
+            {
+              "/": "/showcase/*"
+            },
+            {
+              "/": "/p/*"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://app.rorasocial.com/.well-known/assetlinks.json",
+      "method": "GET",
+      "redirectsFollowed": false,
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "location": null,
+      "bytes": 445,
+      "sha256": "25eec099270020e50d5de5195ed2accf36aeb5582ff79bbfdad8cd05708f63b2",
+      "targets": [
+        {
+          "packageName": "com.rorasocial.app",
+          "fingerprints": [
+            "4B:7C:F5:6F:16:6D:D5:DD:68:50:21:73:FD:F0:5C:06:C3:B9:A9:8C:6B:5F:EB:42:00:D3:1F:10:D7:C8:4C:A6",
+            "28:83:AC:87:42:82:3C:A3:E6:4E:99:75:97:C4:C6:DE:5F:CA:8B:08:05:2B:01:18:07:84:17:44:A2:8B:15:56"
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://app.rorasocial.com/.well-known/apple-app-site-association",
+      "method": "GET",
+      "redirectsFollowed": false,
+      "status": 200,
+      "contentType": "application/json",
+      "location": null,
+      "bytes": 816,
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "details": [
+        {
+          "appIDs": [
+            "9W8CN9V8NR.com.rorasocial.app"
+          ],
+          "components": [
+            {
+              "/": "/app"
+            },
+            {
+              "/": "/s/*",
+              "?": {
+                "rora_web": "1"
+              },
+              "exclude": true,
+              "comment": "MAIN-B5: the web-open copy of a share link stays in the browser"
+            },
+            {
+              "/": "/s/*"
+            },
+            {
+              "/": "/verse/*"
+            },
+            {
+              "/": "/join/*"
+            },
+            {
+              "/": "/profile/*"
+            },
+            {
+              "/": "/main/*"
+            },
+            {
+              "/": "/showcase/*"
+            },
+            {
+              "/": "/p/*"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "url": "https://www.rorasocial.com/.well-known/assetlinks.json",
+      "method": "GET",
+      "redirectsFollowed": false,
+      "status": 307,
+      "contentType": "text/plain",
+      "location": "https://rorasocial.com/.well-known/assetlinks.json",
+      "bytes": 15,
+      "sha256": "7c040f8633b8823d72ed63da9b3b2dfe9846e912c66a64c9433ec9c4815d76c2",
+      "validAssociationJson": false
+    },
+    {
+      "url": "https://www.rorasocial.com/.well-known/apple-app-site-association",
+      "method": "GET",
+      "redirectsFollowed": false,
+      "status": 307,
+      "contentType": "text/plain",
+      "location": "https://rorasocial.com/.well-known/apple-app-site-association",
+      "bytes": 15,
+      "sha256": "7c040f8633b8823d72ed63da9b3b2dfe9846e912c66a64c9433ec9c4815d76c2",
+      "validAssociationJson": false
+    }
+  ]
+}

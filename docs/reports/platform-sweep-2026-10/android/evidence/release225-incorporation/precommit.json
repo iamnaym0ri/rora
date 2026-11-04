@@ -1,0 +1,14 @@
+{
+  "serverOwnedTreeExact": [
+    "backend-logic",
+    "rora-admin-portal",
+    "shared/legal",
+    "embed-worker"
+  ],
+  "boundRequestExact": 24,
+  "unboundInventoryExact": 117,
+  "inheritedWhitespaceOnly": "Four server-owned 2.2.4 evidence logs retain incoming whitespace; no edits",
+  "buildLogNormalization": "Trailing whitespace removed from display log only",
+  "scope": "4 client files; 2 production switches and2 tests; no bound client byte change",
+  "ciRef": "android/platform-sweep-225-r"
+}

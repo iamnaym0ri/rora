@@ -8,7 +8,7 @@ function firstRow(data) {
 function stageRow(row) {
   if (!row) return null;
   return {
-    stageId: row.stage_id,
+    stageId: row.stage_id || row.id,
     actorUserId: Number(row.actor_user_id),
     verseId: Number(row.verse_id),
     roomId: Number(row.room_id),
@@ -22,7 +22,7 @@ function stageRow(row) {
     mimeType: row.mime_type,
     sizeBytes: Number(row.size_bytes),
     sha256: row.sha256,
-    status: row.stage_status,
+    status: row.stage_status || row.status,
     expiresAt: row.expires_at,
     committedMessageId: row.committed_message_id || null,
     replayed: row.replayed === true,
@@ -56,6 +56,35 @@ export function makeAttachmentModel(client = supabase) {
         p_mime_type: args.mimeType,
         p_size_bytes: args.sizeBytes,
         p_sha256: args.sha256,
+      })));
+    },
+
+    async readProviderStage(args) {
+      return stageRow(firstRow(await rpc(client, "read_hub_provider_gif_stage_v1", {
+        p_actor_user_id: args.actorUserId, p_verse_id: args.verseId, p_room_id: args.roomId,
+        p_channel_id: args.channelId, p_sender_subaccount_id: args.senderSubaccountId,
+        p_action_id: args.actionKey, p_ordinal: args.ordinal, p_request_hash: args.requestHash,
+      })));
+    },
+
+    async allocateProviderStage(args) {
+      return stageRow(firstRow(await rpc(client, "allocate_hub_provider_gif_stage_v1", {
+        p_stage_id: args.stageId,
+        p_actor_user_id: args.actorUserId,
+        p_verse_id: args.verseId,
+        p_room_id: args.roomId,
+        p_channel_id: args.channelId,
+        p_sender_subaccount_id: args.senderSubaccountId,
+        p_action_id: args.actionKey,
+        p_ordinal: args.ordinal,
+        p_storage_bucket: args.bucket,
+        p_storage_object_key: args.objectKey,
+        p_display_name: args.displayName,
+        p_media_class: args.mediaClass,
+        p_mime_type: args.mimeType,
+        p_size_bytes: args.sizeBytes,
+        p_sha256: args.sha256,
+        p_proof: args.proof,
       })));
     },
 

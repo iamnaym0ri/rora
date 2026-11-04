@@ -1,0 +1,53 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+[05:48:56.155] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+ ❯ tests/childSafetyL1Stage.test.mjs (16 tests | 1 failed | 15 skipped) 208ms
+   ↓ contract: both matchers and the reporter conform; aggregation is fail-closed
+   ↓ PhotoDNA slot: never enabled, no endpoint code, reports configuration presence only
+   ↓ Shield request: POST raw bytes to https://shield.projectarachnid.com/v1/media/, Basic auth, the media MIME
+   ↓ Shield credentials are trimmed before the Basic header is built
+   ↓ Shield answers: every documented classification, a future one, and malformed bodies
+   ↓ Shield fail-closed: 4xx is final, 5xx/timeout/network retry boundedly, 429 honours a short Retry-After and holds on a long one
+   ↓ Shield configuration: credentials required, https only, no credentials in the URL
+   ↓ stage readiness fails closed: zero matchers, no evidence key, a weak key, a public or missing evidence bucket all HOLD without scanning
+   ↓ stage outcomes: no_match continues, error holds, match runs match handling once then refuses generically
+   ↓ stage scope: images and animated images as uploaded; a video as uploaded plus its covers; text is not sent (CS-1: PDF and audio are scanned as parts, tests/childSafetyCs1Parts.test.mjs)
+   ↓ user-facing answers leak no layer: a block is the ordinary byte refusal, a hold the ordinary retryable 503
+   ↓ L1 runs before storage: on a match or a hold the staging path makes NO storage or registry call (so nothing reaches Vision, thumbnails or the gateway)
+   ↓ health: success rate and latency, no match counts; sustained failure alerts the owner once per throttle window
+   ↓ /health wiring: the server includes the knownContent block next to workers
+   × entry points: every storage write of request bytes is behind the stage; the test seam is unused outside tests 206ms
+   ↓ credentials never appear in results, errors or logs
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/childSafetyL1Stage.test.mjs > entry points: every storage write of request bytes is behind the stage; the test seam is unused outside tests
+AssertionError: verseArch/channelHub/attachments/attachmentService.js: await admitKnownContent( must precede model.allocateStage(
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ order tests/childSafetyL1Stage.test.mjs:319:12
+    317|     const s = readFileSync(path.join(BACKEND, rel), "utf8");
+    318|     const a = s.indexOf(before), b = s.indexOf(after);
+    319|     assert.ok(a > 0 && b > a, `${rel}: ${before} must precede ${after}…
+       |            ^
+    320|   };
+    321|   order("shared/stagedMediaUpload.js", "await admitKnownContent(", "cl…
+ ❯ tests/childSafetyL1Stage.test.mjs:328:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 15 skipped (16)
+   Start at  05:48:55
+   Duration  1.04s (transform 255ms, setup 41ms, import 646ms, tests 208ms, environment 0ms)

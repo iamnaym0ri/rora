@@ -1,0 +1,1509 @@
+{
+  "contractVersion": "walkthrough-2026-11-04.17",
+  "evidenceClass": "DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS",
+  "syntheticOnly": true,
+  "cases": [
+    {
+      "id": "gif-text-and-gif",
+      "section": "gif",
+      "request": {
+        "threadId": "910001",
+        "text": "[sweep-test] benign fixture caption",
+        "gif": {
+          "type": "gif",
+          "provider": "giphy",
+          "providerId": "fixture-item-a",
+          "url": "https://media.giphy.com/media/fixture-item-a/giphy.gif"
+        }
+      },
+      "providerFixture": {
+        "idMatchesUrl": true,
+        "l1": "no_match"
+      },
+      "expected": {
+        "deliver": true,
+        "textPreserved": "[sweep-test] benign fixture caption",
+        "l2Calls": 0,
+        "l3Calls": 0,
+        "holdAfterClearance": false
+      }
+    },
+    {
+      "id": "gif-only",
+      "section": "gif",
+      "request": {
+        "threadId": "910001",
+        "text": "",
+        "gif": {
+          "type": "gif",
+          "provider": "giphy",
+          "providerId": "fixture-item-a",
+          "url": "https://media.giphy.com/media/fixture-item-a/giphy.gif"
+        }
+      },
+      "providerFixture": {
+        "idMatchesUrl": true,
+        "l1": "no_match"
+      },
+      "expected": {
+        "deliver": true,
+        "textPreserved": "",
+        "l2Calls": 0,
+        "l3Calls": 0,
+        "holdAfterClearance": false
+      }
+    },
+    {
+      "id": "gif-wrong-id",
+      "section": "gif",
+      "request": {
+        "text": "[sweep-test] preserve this draft",
+        "gif": {
+          "type": "gif",
+          "provider": "giphy",
+          "providerId": "different-fixture-id",
+          "url": "https://media.giphy.com/media/fixture-item-a/giphy.gif"
+        }
+      },
+      "expected": {
+        "deliver": false,
+        "messageWrites": 0,
+        "code": "external_media_unverified"
+      }
+    },
+    {
+      "id": "gif-foreign-host",
+      "section": "gif",
+      "request": {
+        "text": "[sweep-test] preserve this draft",
+        "gif": {
+          "type": "gif",
+          "provider": "giphy",
+          "providerId": "fixture-item-a",
+          "url": "https://invalid.example/image.gif"
+        }
+      },
+      "expected": {
+        "deliver": false,
+        "messageWrites": 0,
+        "code": "external_media_unverified"
+      }
+    },
+    {
+      "id": "gif-unconfigured-provider",
+      "section": "gif",
+      "request": {
+        "text": "[sweep-test] preserve this draft",
+        "gif": {
+          "type": "gif",
+          "provider": "tenor",
+          "providerId": "fixture-item-a",
+          "url": "https://media.giphy.com/media/fixture-item-a/giphy.gif"
+        }
+      },
+      "expected": {
+        "deliver": false,
+        "messageWrites": 0,
+        "code": "external_media_unverified"
+      }
+    },
+    {
+      "id": "gif-l1-match",
+      "section": "gif",
+      "request": {
+        "gif": {
+          "type": "gif",
+          "provider": "giphy",
+          "providerId": "fixture-item-a",
+          "url": "https://media.giphy.com/media/fixture-item-a/giphy.gif"
+        }
+      },
+      "providerFixture": {
+        "idMatchesUrl": true,
+        "l1": "match"
+      },
+      "expected": {
+        "deliver": false,
+        "l2Calls": 0,
+        "l3Calls": 0,
+        "genericFailure": true,
+        "matchHandling": true
+      }
+    },
+    {
+      "id": "gif-l1-error",
+      "section": "gif",
+      "request": {
+        "gif": {
+          "type": "gif",
+          "provider": "giphy",
+          "providerId": "fixture-item-a",
+          "url": "https://media.giphy.com/media/fixture-item-a/giphy.gif"
+        }
+      },
+      "providerFixture": {
+        "idMatchesUrl": true,
+        "l1": "error"
+      },
+      "expected": {
+        "deliver": false,
+        "l2Calls": 0,
+        "l3Calls": 0,
+        "genericFailure": true,
+        "matchHandling": false
+      }
+    },
+    {
+      "id": "gif-l1-timeout",
+      "section": "gif",
+      "request": {
+        "gif": {
+          "type": "gif",
+          "provider": "giphy",
+          "providerId": "fixture-item-a",
+          "url": "https://media.giphy.com/media/fixture-item-a/giphy.gif"
+        }
+      },
+      "providerFixture": {
+        "idMatchesUrl": true,
+        "l1": "timeout"
+      },
+      "expected": {
+        "deliver": false,
+        "l2Calls": 0,
+        "l3Calls": 0,
+        "genericFailure": true,
+        "matchHandling": false
+      }
+    },
+    {
+      "id": "gif-l1-429",
+      "section": "gif",
+      "request": {
+        "gif": {
+          "type": "gif",
+          "provider": "giphy",
+          "providerId": "fixture-item-a",
+          "url": "https://media.giphy.com/media/fixture-item-a/giphy.gif"
+        }
+      },
+      "providerFixture": {
+        "idMatchesUrl": true,
+        "l1": "429"
+      },
+      "expected": {
+        "deliver": false,
+        "l2Calls": 0,
+        "l3Calls": 0,
+        "genericFailure": true,
+        "matchHandling": false
+      }
+    },
+    {
+      "id": "gif-text-refusal",
+      "section": "gif",
+      "request": {
+        "text": "[sweep-test] <operator-refuse-canary>",
+        "gif": {
+          "type": "gif",
+          "provider": "giphy",
+          "providerId": "fixture-item-a",
+          "url": "https://media.giphy.com/media/fixture-item-a/giphy.gif"
+        }
+      },
+      "providerFixture": {
+        "idMatchesUrl": true,
+        "l1": "no_match",
+        "textVerdict": "refuse"
+      },
+      "expected": {
+        "deliver": false,
+        "messageWrites": 0,
+        "textScreeningRequired": true
+      }
+    },
+    {
+      "id": "gif-ordinary-upload",
+      "section": "gif",
+      "request": {
+        "file": "generated-benign.gif"
+      },
+      "expected": {
+        "providerExemption": false,
+        "ordinaryAdmissionRequired": true
+      }
+    },
+    {
+      "id": "hub-provider-stage",
+      "section": "gif",
+      "request": {
+        "version": 1,
+        "actionKey": "11111111-1111-4111-8111-111111111111",
+        "roomId": 910010,
+        "channelId": 910011,
+        "ordinal": 0,
+        "gif": {
+          "type": "gif",
+          "provider": "giphy",
+          "providerId": "fixture-item-a",
+          "url": "https://media.giphy.com/media/fixture-item-a/giphy.gif"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "receipt": {
+          "version": 1,
+          "stageId": "22222222-2222-4222-8222-222222222222",
+          "actionKey": "11111111-1111-4111-8111-111111111111",
+          "target": {
+            "verseId": 910020,
+            "roomId": 910010,
+            "channelId": 910011
+          },
+          "ordinal": 0,
+          "attachment": {
+            "name": "gif.gif",
+            "mediaClass": "image",
+            "mimeType": "image/gif",
+            "sizeBytes": 1024
+          },
+          "status": "verified",
+          "expiresAt": "2026-11-04T12:00:00.000Z",
+          "replayed": false
+        }
+      }
+    },
+    {
+      "id": "visual-banner-wins",
+      "section": "overviewVisual",
+      "input": {
+        "browseAnimationUrl": "/fixture/gif",
+        "heroImageUrl": "/fixture/hero",
+        "backgroundImageUrl": "/fixture/background-must-not-be-used"
+      },
+      "expected": {
+        "kind": "banner",
+        "src": "/fixture/gif"
+      }
+    },
+    {
+      "id": "visual-predefined-hero",
+      "section": "overviewVisual",
+      "input": {
+        "browseAnimationUrl": null,
+        "heroImageUrl": "/fixture/predefined-hero",
+        "backgroundImageUrl": "/fixture/background-must-not-be-used"
+      },
+      "expected": {
+        "kind": "hero",
+        "src": "/fixture/predefined-hero"
+      }
+    },
+    {
+      "id": "visual-no-visual",
+      "section": "overviewVisual",
+      "input": {
+        "browseAnimationUrl": null,
+        "heroImageUrl": null,
+        "backgroundImageUrl": "/fixture/background-must-not-be-used"
+      },
+      "expected": {
+        "kind": "black",
+        "src": null
+      }
+    },
+    {
+      "id": "actor-counts",
+      "section": "counts",
+      "response": {
+        "liked": true,
+        "likeCount": 2,
+        "counts": {
+          "postId": "910001",
+          "likeCount": 2,
+          "commentCount": 3,
+          "shareCount": 1,
+          "measuredAt": "2026-11-03T12:00:00.000Z"
+        }
+      }
+    },
+    {
+      "id": "committed-count-read-failed",
+      "section": "counts",
+      "response": {
+        "committed": true,
+        "counts": null,
+        "countsUnavailable": true,
+        "operationId": "00000000-0000-4000-8000-000000000021",
+        "interaction": {
+          "id": 910002,
+          "postId": 910001,
+          "text": "[sweep-test] committed fixture"
+        }
+      },
+      "expected": {
+        "resend": false,
+        "keepLastKnownCounts": true
+      }
+    },
+    {
+      "id": "batch-counts-private-or-missing",
+      "section": "counts",
+      "response": {
+        "items": [
+          {
+            "postId": "910001",
+            "counts": {
+              "postId": "910001",
+              "likeCount": 2,
+              "commentCount": 3,
+              "shareCount": 1,
+              "measuredAt": "2026-11-03T12:00:00.000Z"
+            }
+          },
+          {
+            "postId": "910002",
+            "counts": null
+          },
+          {
+            "postId": "910003",
+            "counts": null
+          }
+        ],
+        "measuredAt": "2026-11-03T12:00:00.000Z"
+      }
+    },
+    {
+      "id": "crawler-private",
+      "section": "publicShare",
+      "input": {
+        "state": "private",
+        "title": "must not leak",
+        "image": "/fixture/private-image"
+      },
+      "expected": {
+        "kind": "generic",
+        "title": "Rora",
+        "itemFields": [],
+        "verseFallback": false
+      }
+    },
+    {
+      "id": "crawler-only-me",
+      "section": "publicShare",
+      "input": {
+        "state": "only-me",
+        "title": "must not leak",
+        "image": "/fixture/private-image"
+      },
+      "expected": {
+        "kind": "generic",
+        "title": "Rora",
+        "itemFields": [],
+        "verseFallback": false
+      }
+    },
+    {
+      "id": "crawler-held",
+      "section": "publicShare",
+      "input": {
+        "state": "held",
+        "title": "must not leak",
+        "image": "/fixture/private-image"
+      },
+      "expected": {
+        "kind": "generic",
+        "title": "Rora",
+        "itemFields": [],
+        "verseFallback": false
+      }
+    },
+    {
+      "id": "crawler-removed",
+      "section": "publicShare",
+      "input": {
+        "state": "removed",
+        "title": "must not leak",
+        "image": "/fixture/private-image"
+      },
+      "expected": {
+        "kind": "generic",
+        "title": "Rora",
+        "itemFields": [],
+        "verseFallback": false
+      }
+    },
+    {
+      "id": "crawler-archived",
+      "section": "publicShare",
+      "input": {
+        "state": "archived",
+        "title": "must not leak",
+        "image": "/fixture/private-image"
+      },
+      "expected": {
+        "kind": "generic",
+        "title": "Rora",
+        "itemFields": [],
+        "verseFallback": false
+      }
+    },
+    {
+      "id": "crawler-unknown",
+      "section": "publicShare",
+      "input": {
+        "state": "unknown",
+        "title": "must not leak",
+        "image": "/fixture/private-image"
+      },
+      "expected": {
+        "kind": "generic",
+        "title": "Rora",
+        "itemFields": [],
+        "verseFallback": false
+      }
+    },
+    {
+      "id": "crawler-authority-failure",
+      "section": "publicShare",
+      "input": {
+        "state": "authority-failure",
+        "title": "must not leak",
+        "image": "/fixture/private-image"
+      },
+      "expected": {
+        "kind": "generic",
+        "title": "Rora",
+        "itemFields": [],
+        "verseFallback": false
+      }
+    },
+    {
+      "id": "crawler-public-imagePost",
+      "section": "publicShare",
+      "input": {
+        "state": "public-released-live",
+        "kind": "imagePost"
+      },
+      "expected": {
+        "kind": "imagePost",
+        "publicItemMetadata": true
+      }
+    },
+    {
+      "id": "crawler-public-textPost",
+      "section": "publicShare",
+      "input": {
+        "state": "public-released-live",
+        "kind": "textPost"
+      },
+      "expected": {
+        "kind": "textPost",
+        "publicItemMetadata": true
+      }
+    },
+    {
+      "id": "crawler-public-verse",
+      "section": "publicShare",
+      "input": {
+        "state": "public-released-live",
+        "kind": "verse"
+      },
+      "expected": {
+        "kind": "verse",
+        "publicItemMetadata": true
+      }
+    },
+    {
+      "id": "unread-exact",
+      "section": "unread",
+      "response": {
+        "direct": 2,
+        "lookInto": 3,
+        "total": 5,
+        "available": {
+          "direct": true,
+          "lookInto": true
+        },
+        "measuredAt": "2026-11-03T12:00:00.000Z",
+        "lookIntoScope": "direct_messages_and_listed_channels"
+      },
+      "rows": [
+        {
+          "verseId": 910020,
+          "subaccountId": 910030,
+          "unreadCount": 3,
+          "targets": [
+            {
+              "targetId": "dm:fixture-a",
+              "unreadCount": 1
+            },
+            {
+              "targetId": "dm:fixture-b",
+              "unreadCount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unread-rail-unavailable",
+      "section": "unread",
+      "response": {
+        "direct": 2,
+        "lookInto": 0,
+        "total": 2,
+        "available": {
+          "direct": true,
+          "lookInto": false
+        },
+        "measuredAt": "2026-11-03T12:00:00.000Z",
+        "lookIntoScope": "direct_messages_and_listed_channels"
+      },
+      "expected": {
+        "replaceLookIntoWithZero": false,
+        "totalFresh": false
+      }
+    },
+    {
+      "id": "save-owner",
+      "section": "imageSave",
+      "request": {
+        "allowImageSave": false,
+        "expectedRevision": 0
+      },
+      "actor": "owner",
+      "response": {
+        "verseId": 910020,
+        "allowImageSave": false,
+        "revision": 1,
+        "capabilities": {
+          "canManageContentPolicy": true
+        }
+      }
+    },
+    {
+      "id": "save-reader-default",
+      "section": "imageSave",
+      "actor": "reader",
+      "response": {
+        "verseId": 910020,
+        "allowImageSave": true,
+        "revision": 0,
+        "capabilities": {
+          "canManageContentPolicy": false
+        }
+      }
+    },
+    {
+      "id": "save-nonowner",
+      "section": "imageSave",
+      "request": {
+        "allowImageSave": false,
+        "expectedRevision": 0
+      },
+      "actor": "moderator",
+      "expected": {
+        "status": 403,
+        "code": "NOT_VERSE_OWNER",
+        "writes": 0
+      }
+    },
+    {
+      "id": "save-conflict",
+      "section": "imageSave",
+      "request": {
+        "allowImageSave": true,
+        "expectedRevision": 0
+      },
+      "storedRevision": 1,
+      "expected": {
+        "status": 409,
+        "code": "content_policy_conflict",
+        "writes": 0
+      }
+    },
+    {
+      "id": "share-public-work",
+      "section": "shareCapability",
+      "response": {
+        "id": "910001",
+        "visibility": "public",
+        "capabilities": {
+          "canShare": true
+        },
+        "share": {
+          "type": "verse-post",
+          "id": "910001",
+          "url": "https://rorasocial.com/s/verse-post/910001/fixture"
+        }
+      }
+    },
+    {
+      "id": "share-private-verse",
+      "section": "shareCapability",
+      "response": {
+        "id": "910002",
+        "capabilities": {
+          "canShare": false
+        },
+        "share": null
+      }
+    },
+    {
+      "id": "share-private-work",
+      "section": "shareCapability",
+      "response": {
+        "id": "910002",
+        "capabilities": {
+          "canShare": false
+        },
+        "share": null
+      }
+    },
+    {
+      "id": "share-author-held",
+      "section": "shareCapability",
+      "response": {
+        "id": "910002",
+        "capabilities": {
+          "canShare": false
+        },
+        "share": null
+      }
+    },
+    {
+      "id": "share-removed",
+      "section": "shareCapability",
+      "response": {
+        "id": "910002",
+        "capabilities": {
+          "canShare": false
+        },
+        "share": null
+      }
+    },
+    {
+      "id": "share-archived",
+      "section": "shareCapability",
+      "response": {
+        "id": "910002",
+        "capabilities": {
+          "canShare": false
+        },
+        "share": null
+      }
+    },
+    {
+      "id": "share-missing-capability",
+      "section": "shareCapability",
+      "response": {
+        "id": "910002",
+        "capabilities": {
+          "canShare": false
+        },
+        "share": null
+      }
+    },
+    {
+      "id": "aesthetic-new-room",
+      "section": "aesthetic",
+      "expected": {
+        "status": 409,
+        "code": "aesthetic_room_creation_disabled",
+        "writes": 0,
+        "existingRoomsPreserved": true
+      }
+    },
+    {
+      "id": "calls-two-party-hangup",
+      "section": "calls",
+      "input": {
+        "authorizedParticipant": true,
+        "scope": "two-party"
+      },
+      "expected": {
+        "bothEnded": true,
+        "repeatSafe": true,
+        "recording": false,
+        "e2eeEnabled": false
+      }
+    },
+    {
+      "id": "hub-gif-plus-ordinary-carried-p3",
+      "section": "gif",
+      "input": {
+        "attachments": [
+          "verified-picker-gif",
+          "ordinary-upload"
+        ]
+      },
+      "expected": {
+        "ordinaryAdmissionRequired": true,
+        "providerExemption": false,
+        "finding": "PS-FUNC-API-075",
+        "state": "deferred"
+      }
+    },
+    {
+      "id": "actor-like-count-read-failed",
+      "section": "counts",
+      "response": {
+        "liked": true,
+        "likeCount": null,
+        "counts": null,
+        "countsUnavailable": true
+      },
+      "expected": {
+        "resend": false,
+        "keepLastKnownCounts": true
+      }
+    },
+    {
+      "id": "actor-counts-opaque",
+      "section": "counts",
+      "response": {
+        "deleted": true,
+        "commentId": 910002,
+        "counts": null
+      },
+      "expected": {
+        "exposesReason": false,
+        "keepLastKnownCounts": true
+      }
+    },
+    {
+      "id": "comment-status-fresh-counts",
+      "section": "counts",
+      "response": {
+        "state": "committed",
+        "committed": true,
+        "operationId": "00000000-0000-4000-8000-000000000021",
+        "result": {
+          "interaction": {
+            "id": 910002,
+            "postId": 910001,
+            "text": "[sweep-test] committed fixture"
+          },
+          "counts": {
+            "postId": "910001",
+            "likeCount": 2,
+            "commentCount": 4,
+            "shareCount": 1,
+            "measuredAt": "2026-11-04T00:00:00.000Z"
+          }
+        }
+      },
+      "expected": {
+        "additionalWrites": 0,
+        "usesCurrentCounts": true
+      }
+    },
+    {
+      "id": "unread-both-rails-unavailable",
+      "section": "unread",
+      "response": {
+        "direct": 0,
+        "lookInto": 0,
+        "total": 0,
+        "available": {
+          "direct": false,
+          "lookInto": false
+        },
+        "measuredAt": "2026-11-04T00:00:00.000Z",
+        "lookIntoScope": "direct_messages_and_listed_channels"
+      },
+      "expected": {
+        "replaceLastKnownCounts": false,
+        "totalIsFresh": false
+      }
+    },
+    {
+      "id": "unread-dm-eleven-targets",
+      "section": "unread",
+      "input": {
+        "eligibleDmTargets": 11,
+        "deliveredUnreadPerTarget": 1
+      },
+      "expected": {
+        "rowUnread": 11,
+        "targetCount": 11,
+        "targetUnreadSum": 11,
+        "dmAggregateContribution": 11
+      }
+    },
+    {
+      "id": "unread-known-dm-and-channels",
+      "section": "unread",
+      "input": {
+        "mainDm": 2,
+        "lookIntoDm": 6,
+        "listedHubChannelCounts": [
+          0,
+          3,
+          5
+        ]
+      },
+      "response": {
+        "direct": 2,
+        "lookInto": 14,
+        "total": 16,
+        "available": {
+          "direct": true,
+          "lookInto": true
+        },
+        "lookIntoScope": "direct_messages_and_listed_channels"
+      },
+      "expected": {
+        "lookIntoDmRowSum": 6,
+        "nativeCountsIncluded": true,
+        "nativeUnreadAvailable": true,
+        "newDiscovery": false,
+        "newReadMarkers": false
+      }
+    },
+    {
+      "id": "unread-work-discussion-not-measured",
+      "section": "unread",
+      "response": {
+        "targetType": "work_discussion",
+        "unreadCount": 0,
+        "capabilities": {
+          "canMarkRead": false
+        },
+        "unreadAvailable": false
+      },
+      "expected": {
+        "provesRead": false,
+        "contributesToKnownTotal": false,
+        "finding": "PS-FUNC-API-081",
+        "state": "deferred"
+      }
+    },
+    {
+      "id": "save-schema-unavailable",
+      "section": "imageSave",
+      "expected": {
+        "status": 503,
+        "code": "content_policy_unavailable",
+        "showSave": false
+      }
+    },
+    {
+      "id": "save-lost-response",
+      "section": "imageSave",
+      "expected": {
+        "nextAction": "GET current policy and revision",
+        "automaticReplay": false
+      }
+    },
+    {
+      "id": "share-unknown-authority",
+      "section": "shareCapability",
+      "response": {
+        "id": "910002",
+        "capabilities": {
+          "canShare": false
+        },
+        "share": null
+      },
+      "expected": {
+        "existingAuthorizedContentPreserved": true,
+        "automaticVisibilityPromotion": false
+      }
+    },
+    {
+      "id": "share-mutation-awaits-fresh-read",
+      "section": "shareCapability",
+      "response": {
+        "id": "910002",
+        "capabilities": {
+          "canShare": false
+        },
+        "share": null
+      },
+      "expected": {
+        "existingAuthorizedContentPreserved": true,
+        "automaticVisibilityPromotion": false
+      }
+    },
+    {
+      "id": "share-missing-public-origin",
+      "section": "shareCapability",
+      "response": {
+        "id": "910002",
+        "capabilities": {
+          "canShare": false
+        },
+        "share": null
+      },
+      "expected": {
+        "existingAuthorizedContentPreserved": true,
+        "automaticVisibilityPromotion": false
+      }
+    },
+    {
+      "id": "aesthetic-existing-rooms",
+      "section": "aesthetic",
+      "response": {
+        "rooms": [
+          {
+            "id": 901,
+            "name": "Existing"
+          }
+        ],
+        "capabilities": {
+          "canCreateRooms": false
+        }
+      },
+      "expected": {
+        "writes": 0,
+        "existingRoomsPreserved": true
+      }
+    },
+    {
+      "id": "aesthetic-tracker-persisted",
+      "section": "aesthetic",
+      "response": {
+        "ok": true,
+        "source": "cached",
+        "stale": false,
+        "tracker": {
+          "snapshot": {
+            "revision": 6
+          }
+        }
+      },
+      "expected": {
+        "legacySettingsWrites": 0,
+        "sameRevisionAsRefresh": true
+      }
+    },
+    {
+      "id": "aesthetic-tracker-write-failed",
+      "section": "aesthetic",
+      "expected": {
+        "status": 500,
+        "freshSuccess": false,
+        "automaticReplay": false
+      }
+    },
+    {
+      "id": "aesthetic-tracker-cas-lost",
+      "section": "aesthetic",
+      "response": {
+        "ok": true,
+        "source": "superseded",
+        "tracker": {
+          "snapshot": {
+            "revision": 9
+          }
+        }
+      },
+      "expected": {
+        "returnsCommittedWinner": true,
+        "writeAttempts": 1
+      }
+    },
+    {
+      "id": "aesthetic-tracker-read-failed",
+      "section": "aesthetic",
+      "response": {
+        "ok": true,
+        "source": "snapshot_read_failed_fallback",
+        "stale": true
+      },
+      "expected": {
+        "writes": 0,
+        "claimsFresh": false
+      }
+    },
+    {
+      "id": "unread-hub-unavailable",
+      "section": "unread",
+      "response": {
+        "direct": 2,
+        "lookInto": 0,
+        "total": 2,
+        "available": {
+          "direct": true,
+          "lookInto": false
+        },
+        "lookIntoScope": "direct_messages_and_listed_channels"
+      },
+      "expected": {
+        "replaceLookIntoWithZero": false,
+        "nativeCountsIncluded": false
+      }
+    },
+    {
+      "id": "verse-like-count-failed",
+      "section": "counts",
+      "input": {
+        "kind": "created",
+        "committed": true,
+        "countError": true
+      },
+      "response": {
+        "liked": true,
+        "likeCount": null,
+        "countsUnavailable": true
+      },
+      "expected": {
+        "resend": false,
+        "preserveLastKnown": true
+      }
+    },
+    {
+      "id": "predefined-unlike-count-failed",
+      "section": "counts",
+      "input": {
+        "kind": "predefined",
+        "committed": true,
+        "countError": true
+      },
+      "response": {
+        "liked": false,
+        "likeCount": null,
+        "countsUnavailable": true
+      },
+      "expected": {
+        "resend": false,
+        "preserveLastKnown": true
+      }
+    },
+    {
+      "id": "verse-unlike-real-zero",
+      "section": "counts",
+      "response": {
+        "liked": false,
+        "likeCount": 0
+      },
+      "expected": {
+        "replaceLastKnownWithZero": true
+      }
+    },
+    {
+      "id": "predefined-like-write-failed",
+      "section": "counts",
+      "input": {
+        "writeError": true
+      },
+      "response": {
+        "error": "Failed to toggle verse like"
+      },
+      "expected": {
+        "status": 500,
+        "claimCommitted": false,
+        "automaticReplay": false
+      }
+    },
+    {
+      "id": "predefined-like-cache-failed",
+      "section": "counts",
+      "input": {
+        "metadataCacheError": true,
+        "committed": true
+      },
+      "response": {
+        "liked": true,
+        "likeCount": 1
+      },
+      "expected": {
+        "resend": false,
+        "authoritativeCountRead": true
+      }
+    },
+    {
+      "id": "board-preview-total",
+      "section": "counts",
+      "input": {
+        "readableEntries": 4,
+        "previewPerBoard": 1
+      },
+      "response": {
+        "itemCount": 4,
+        "items": [
+          {
+            "id": 5001
+          }
+        ]
+      },
+      "expected": {
+        "totalIsPreviewLength": false
+      }
+    },
+    {
+      "id": "board-zero-preview",
+      "section": "counts",
+      "input": {
+        "readableEntries": 4,
+        "previewPerBoard": 0
+      },
+      "response": {
+        "itemCount": 4,
+        "items": []
+      }
+    },
+    {
+      "id": "board-unreadable-entries",
+      "section": "counts",
+      "input": {
+        "savedEntries": 4,
+        "readableEntries": 1,
+        "offset": 1
+      },
+      "response": {
+        "itemCount": 1,
+        "items": []
+      }
+    },
+    {
+      "id": "board-scan-cap",
+      "section": "counts",
+      "input": {
+        "scanCapped": true
+      },
+      "response": {
+        "itemCount": null,
+        "countsUnavailable": true
+      },
+      "expected": {
+        "replaceKnownTotalWithZero": false,
+        "claimEndOfBoard": false
+      }
+    },
+    {
+      "id": "board-private-persona-detail",
+      "section": "counts",
+      "input": {
+        "viewerIsOwner": false,
+        "ownerAccountPrivate": true,
+        "boardPrivate": false
+      },
+      "response": {
+        "status": 403
+      },
+      "expected": {
+        "itemReads": 0
+      }
+    },
+    {
+      "id": "board-save-summary-unavailable",
+      "section": "counts",
+      "input": {
+        "committed": true,
+        "summaryFailed": true
+      },
+      "response": {
+        "ok": true,
+        "added": true,
+        "postSaveCount": 1,
+        "board": null,
+        "boardUnavailable": true
+      },
+      "expected": {
+        "resend": false
+      }
+    },
+    {
+      "id": "verse-card-snapshot-unavailable",
+      "section": "counts",
+      "input": {
+        "authorizedVerseId": 303,
+        "rpcRows": []
+      },
+      "response": {
+        "status": 503,
+        "code": "verse_engagement_unavailable"
+      },
+      "expected": {
+        "replaceKnownTotalWithZero": false,
+        "resendMutation": false
+      }
+    },
+    {
+      "id": "verse-content-public-scope",
+      "section": "counts",
+      "input": {
+        "publicReleasedLikes": 2,
+        "privateLikes": 4,
+        "heldLikes": 8
+      },
+      "response": {
+        "stats": {
+          "likeCount": 2
+        }
+      },
+      "expected": {
+        "sumHidden": false
+      }
+    },
+    {
+      "id": "verse-content-public-unavailable",
+      "section": "counts",
+      "response": {
+        "stats": {
+          "likeCount": null,
+          "countsUnavailable": true
+        }
+      },
+      "expected": {
+        "preservePreview": true,
+        "resend": false
+      }
+    },
+    {
+      "id": "verse-content-real-zero",
+      "section": "counts",
+      "response": {
+        "stats": {
+          "likeCount": 0
+        }
+      },
+      "expected": {
+        "available": true
+      }
+    },
+    {
+      "id": "verse-content-owner-scope",
+      "section": "counts",
+      "response": {
+        "metrics": {
+          "posts": {
+            "value": 3,
+            "available": true,
+            "scope": "released_readable"
+          },
+          "totalPostLikes": {
+            "value": 6,
+            "available": true,
+            "scope": "released_readable"
+          }
+        }
+      },
+      "expected": {
+        "includeOwnHeld": false
+      }
+    },
+    {
+      "id": "verse-content-owner-unavailable",
+      "section": "counts",
+      "response": {
+        "metrics": {
+          "posts": {
+            "value": null,
+            "available": false
+          },
+          "totalPostLikes": {
+            "value": null,
+            "available": false
+          },
+          "members": {
+            "value": 0,
+            "available": true
+          }
+        }
+      },
+      "expected": {
+        "resend": false
+      }
+    },
+    {
+      "id": "verse-content-bounded",
+      "section": "counts",
+      "input": {
+        "candidatePosts": 5001
+      },
+      "expected": {
+        "available": false,
+        "returnPartialTotal": false
+      }
+    },
+    {
+      "id": "call-direct-guest-hangup",
+      "section": "calls",
+      "request": {
+        "route": "leave",
+        "sessionId": "10"
+      },
+      "fixture": {
+        "threadKind": "dm",
+        "conversationMembers": 2,
+        "actor": "recorded guest"
+      },
+      "expected": {
+        "ok": true,
+        "callEnded": true,
+        "participantsClosed": true,
+        "providerRoomClosed": true
+      }
+    },
+    {
+      "id": "call-two-person-group",
+      "section": "calls",
+      "request": {
+        "route": "leave",
+        "sessionId": "10"
+      },
+      "fixture": {
+        "threadKind": "group",
+        "conversationMembers": 2,
+        "actor": "guest"
+      },
+      "expected": {
+        "ok": true,
+        "callEnded": false,
+        "otherParticipantRemains": true
+      }
+    },
+    {
+      "id": "call-terminal-outsider",
+      "section": "calls",
+      "fixture": {
+        "sessionStatus": "ended",
+        "actor": "outsider"
+      },
+      "expected": {
+        "status": 403,
+        "sessionProjected": false
+      }
+    },
+    {
+      "id": "call-cleanup-unknown",
+      "section": "calls",
+      "fixture": {
+        "providerFailure": true,
+        "participantsWriteSucceeded": true
+      },
+      "expected": {
+        "callEnded": true,
+        "participantsClosed": true,
+        "providerRoomClosed": false
+      }
+    },
+    {
+      "id": "call-active-read-unavailable",
+      "section": "calls",
+      "fixture": {
+        "sessionReadError": true
+      },
+      "expected": {
+        "status": 503,
+        "code": "call_state_unavailable",
+        "absenceProven": false
+      }
+    },
+    {
+      "id": "call-deafen-state",
+      "section": "calls",
+      "fixture": {
+        "sender": "provider participant in current room",
+        "topic": "rora.call.state.v1",
+        "packet": {
+          "type": "rora.call.state",
+          "version": 1,
+          "seq": 2,
+          "deafened": true
+        }
+      },
+      "expected": {
+        "uiOnly": true,
+        "serverPersistence": false,
+        "newTokenAuthority": false,
+        "e2eeEnabled": false
+      }
+    },
+    {
+      "id": "call-setup-legacy",
+      "section": "calls",
+      "request": {
+        "sessionId": "10"
+      },
+      "expected": {
+        "version": 1,
+        "mediaEncryption": "transport",
+        "e2eeEnabled": false,
+        "encodedTransforms": null,
+        "existingFieldsPreserved": true
+      }
+    },
+    {
+      "id": "call-setup-capable",
+      "section": "calls",
+      "request": {
+        "sessionId": "10",
+        "setup": {
+          "version": 1,
+          "encodedTransforms": true
+        }
+      },
+      "expected": {
+        "e2eeEnabled": false,
+        "keyExchange": null,
+        "recording": false,
+        "newTokenAuthority": false,
+        "capabilityStored": false
+      }
+    },
+    {
+      "id": "call-setup-require-e2ee",
+      "section": "calls",
+      "request": {
+        "sessionId": "10",
+        "setup": {
+          "version": 1,
+          "encodedTransforms": true,
+          "requiredMediaEncryption": "e2ee"
+        }
+      },
+      "expected": {
+        "status": 409,
+        "code": "call_encryption_unavailable",
+        "tokenMinted": false,
+        "fallbackRetry": false
+      }
+    },
+    {
+      "id": "call-setup-unsupported",
+      "section": "calls",
+      "request": {
+        "sessionId": "10",
+        "setup": {
+          "version": 2
+        }
+      },
+      "expected": {
+        "status": 400,
+        "code": "validation_error",
+        "tokenMinted": false
+      }
+    },
+    {
+      "id": "call-setup-pending",
+      "section": "calls",
+      "fixture": {
+        "providerConfigured": false
+      },
+      "expected": {
+        "provider": "pending",
+        "e2eeEnabled": false,
+        "encodedTransforms": null,
+        "tokenMinted": false
+      }
+    },
+    {
+      "id": "call-setup-blocked",
+      "section": "calls",
+      "fixture": {
+        "blocked": true,
+        "encodedTransforms": true
+      },
+      "expected": {
+        "status": 403,
+        "tokenMinted": false,
+        "setupProjected": false
+      }
+    }
+  ]
+}

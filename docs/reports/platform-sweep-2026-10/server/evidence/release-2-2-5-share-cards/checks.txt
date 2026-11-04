@@ -1,0 +1,20 @@
+PLATFORM-SWEEP r3 / server-mw1h8qcu-bcwuk
+Base/input 499aa21f18d4b916d74835b251f91a79a5eca7c7
+PASS input docs/reports/platform-sweep-2026-10/server/release-2-2-5-count-outcomes.md sha256=ca2e4d33697fdc51ba56399cda43d11adcff436ff622bfaeb3d74ff75235de3a
+PASS input docs/reports/platform-sweep-2026-10/server/context.md sha256=e7a2ae53c380e212f7ecddf165217001ba8013fd85798318e26e7c1bf97ba9ea
+PASS input docs/reports/platform-sweep-2026-10/server/findings.json sha256=673e43016f12d334650de3b6296f4622f4ff35552e384a4cdf9f0338453f581e
+PASS input docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json sha256=1310430d25d4d136ee54b69956dc7ca8d06e9a8ae6f08771ac453e0fdaf71f61
+PASS input docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-fixtures.json sha256=594ea7f94b9b1050fe8a630dad55752bdfd82629ffff58eb28a7f764c817972e
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-count-outcomes/checks.txt sha256=667f4cd8c71288e56b1a297dcb50bf908bef09885bb918983d1953eb576fdd68
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-count-outcomes/vitest.txt sha256=4e3f8e98326e80174a717cccccd117b59d84fccdc13e5aae6965eaa00b777c64
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-count-outcomes/participation.txt sha256=1a8ba94b3053e52bf52ce6371bf06f98db9a998f0ed1da3aee340fd526397da8
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-count-outcomes/contracts.txt sha256=235c14953bcb8b9c2c24ecc65e473ed852765c74cfb9c53b007520abbea4978a
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-count-outcomes/legal-readiness.json sha256=6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b
+PASS 10/10 input hashes; exact remote fetched; clean start, SSH push dry-run passed.1910 delivered; inbox read once through1911.
+PASS 0 own bindings refreshed; 357 valid; non-binding legal fields unchanged; activationAllowed=false
+PASS 3/3 deployment guards=false; JavaScript syntax for all changed/new source and tests.
+PASS 122/122 Vitest in8files (30 new cases);12/12 contract probes,47 examples. Sanitized runner; isolated database/network IO only.
+PASS source/contract/legal byte comparison: only new077 finding; prior register objects unchanged;357 bindings valid, no bound source changed.
+CARRIED legal readiness NOT READY: prerequisites, terms/privacy selection, release evidence. No binding mismatch.
+PASS owned-path and JSON review; 17 changed/new files; final whitespace clean.
+Secret scan passed: 17 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.

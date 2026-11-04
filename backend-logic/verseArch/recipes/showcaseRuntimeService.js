@@ -1,3 +1,6 @@
+import { contentPolicyCapabilities } from '../contentPolicy/contentPolicyProjection.js';
+import { canShareRecipeVerse, recipeWorkShareMap, recipeWorkShareProjection } from './recipeShareCapabilities.js';
+import { withPostMutationCounts } from "../../roraArch/services/postMutationCounts.js";
 import { projectMediaUrl } from "../../mediaArch/mediaProjection.js";
 import { toRosterMediaDescriptor, PROFILE_MEDIA_RENDITIONS } from "../channelHub/profile/profileMedia.js";
 import { filterRecipePublicationRows, getRecipePublicationReview } from "./recipePublicationRead.js";
@@ -585,7 +588,7 @@ function showcaseImageGatePath(context, workId) {
   return `/verses/${encodeURIComponent(String(context.verseId))}/showcase/works/${encodeURIComponent(String(workId))}/image`;
 }
 
-export function projectShowcaseWork(context, row, artist, imageInfo) {
+export function projectShowcaseWork(context, row, artist, imageInfo, share = null) {
   const showcase = projectShowcaseMetadata(row?.metadata);
   if (!row || !showcase) return null;
   return {
@@ -593,6 +596,7 @@ export function projectShowcaseWork(context, row, artist, imageInfo) {
     showcase,
     ...(row._moderation ? { _moderation: row._moderation } : {}),
     visibility: String(row.visibility || "public"),
+    ...recipeWorkShareProjection(share),
     image: projectWorkImage(context, row, imageInfo),
     caption: String(row.text_content || "").slice(0, 1200),
     createdAt: row.created_at || null,
@@ -724,7 +728,8 @@ export async function listShowcaseWorks(context, { series = null, limit, cursor 
   }).canView);
   const page = visible.slice(0, pageSize);
   const [artist, images] = await Promise.all([loadArtist(context), loadWorkImages(context, page)]);
-  const works = page.map((row) => projectShowcaseWork(context, row, artist, images.get(String(row.id)))).filter(Boolean);
+  const shares = await recipeWorkShareMap(context, page);
+  const works = page.map((row) => projectShowcaseWork(context, row, artist, images.get(String(row.id)), shares.get(String(row.id)))).filter(Boolean);
   const last = rawPage[rawPage.length - 1];
   return {
     works,
@@ -745,7 +750,8 @@ export async function listShowcaseWorks(context, { series = null, limit, cursor 
 export async function getShowcaseWork(context, workId) {
   const row = await fetchWorkRow(context, workId);
   const [artist, images] = await Promise.all([loadArtist(context), loadWorkImages(context, [row])]);
-  return projectShowcaseWork(context, row, artist, images.get(String(row.id)));
+  const shares = await recipeWorkShareMap(context, [row]);
+  return projectShowcaseWork(context, row, artist, images.get(String(row.id)), shares.get(String(row.id)));
 }
 
 // ── Setup truth ──────────────────────────────────────────────────────────────
@@ -929,6 +935,7 @@ async function loadShowcasePresentation(verseId) {
 
 export async function getShowcaseRuntimeProjection({ verseId, userId }) {
   const context = await resolveShowcaseRuntimeAuthority({ verseId, userId });
+  const canShare = await canShareRecipeVerse(context.verse);
   const identity = projectWallIdentity(context.verse);
   const [artist, summary, page, setupRows, presentation] = await Promise.all([
     loadArtist(context),
@@ -973,19 +980,20 @@ export async function getShowcaseRuntimeProjection({ verseId, userId }) {
     // Server-issued capabilities. The surface renders actions from THIS and
     // never from a role label, a Resource-manager boolean or work authorship.
     capabilities: {
+      ...contentPolicyCapabilities(context.verse, userId),
       canPublishWorks: context.isOwner,
       canEditWorks: context.isOwner,
       canFeatureWorks: context.isOwner,
       canEditWallIdentity: context.isOwner,
       canManageMaterials: context.isOwner,
       canCompleteSetup: context.isOwner,
-      canShare: true,
+      canShare,
     },
     viewer: {
       scope: context.viewerScope,
       subaccountId: context.actorSubaccount?.id ? String(context.actorSubaccount.id) : null,
     },
-    share: shareTargets(context),
+    share: canShare ? shareTargets(context) : null,
     // E-CREATE-RECOVERY-01: this backend honours create keys (SC-OP).
     operations: { ...CREATE_OPERATION_SIGNAL },
     setup: context.isOwner
@@ -1591,24 +1599,25 @@ export async function deleteShowcaseWork({ verseId, userId, workId, expectedUpda
  * Produce the canonical share link and record the setup task.
  *
  * The task is persisted only once the server has actually produced a link for a
- * target it can see; it never completes because a click happened, and the
- * response states plainly whether the link is publicly readable so the surface
- * cannot promise visitor access a private Verse does not grant.
+ * target with current public-read authority. Private, held and unavailable
+ * targets are refused before recording completion (W24).
  */
 export async function resolveShowcaseShare({ verseId, userId, target = "wall", workId = null }) {
   const context = await resolveShowcaseRuntimeAuthority({ verseId, userId });
+  if (!await canShareRecipeVerse(context.verse)) {
+    throw new ShowcaseRuntimeError("SHOWCASE_SHARE_UNAVAILABLE", "Sharing is unavailable.", 403);
+  }
   const share = shareTargets(context);
   let path = share.path;
   let publiclyReadable = share.publiclyReadable;
   if (target === "work") {
     const work = await getShowcaseWork(context, workId);
     if (!work) throw new ShowcaseRuntimeError("SHOWCASE_WORK_NOT_FOUND", "Work not found.", 404);
+    if (!work.capabilities.canShare) throw new ShowcaseRuntimeError("SHOWCASE_SHARE_UNAVAILABLE", "Sharing is unavailable.", 403);
     // The canonical link for a Verse work (`/s/verse-post/<id>/<slug>`), which
     // Main's share already resolves for Showcase works under B5's rules.
-    path = `/s/${encodeURIComponent(SHARE_TYPES.VERSE_POST)}/${encodeURIComponent(String(work.id))}/${buildSlug(work.showcase?.title || work.title || `showcase-work-${work.id}`)}`;
-    // A share action never grants access. A Members/Private work keeps an
-    // authorization-gated link the recipient must qualify for independently.
-    publiclyReadable = publiclyReadable && String(work.visibility).toLowerCase() === "public";
+    path = new URL(work.share.url).pathname;
+    publiclyReadable = true;
   } else if (target !== "wall") {
     throw new ShowcaseRuntimeError("SHOWCASE_SHARE_INVALID", "Unsupported share target.", 400);
   }
@@ -1640,6 +1649,7 @@ export async function resolveShowcaseShare({ verseId, userId, target = "wall", w
  */
 export async function getPublicShowcaseWall({ slug, limit, cursor, series }) {
   const context = await resolvePublicShowcaseContext({ slug });
+  const canShare = await canShareRecipeVerse(context.verse);
   const identity = projectWallIdentity(context.verse);
   const [artist, summary, page, presentation] = await Promise.all([
     loadArtist(context),
@@ -1660,10 +1670,11 @@ export async function getPublicShowcaseWall({ slug, limit, cursor, series }) {
     },
     capabilities: {
       canPublishWorks: false, canEditWorks: false, canFeatureWorks: false,
-      canEditWallIdentity: false, canManageMaterials: false, canCompleteSetup: false, canShare: true,
+      canEditWallIdentity: false, canManageMaterials: false, canCompleteSetup: false, canShare,
+      ...contentPolicyCapabilities(context.verse, null),
     },
     viewer: { scope: "public", subaccountId: null },
-    share: publicWallShare(context),
+    share: canShare ? publicWallShare(context) : { wallUrl: null },
     ...page,
   };
 }
@@ -1909,7 +1920,7 @@ export async function createShowcaseDiscussionComment({ verseId, userId, workId,
 
   const authors = await loadCommentAuthors(context, [row.verse_subaccount_id]);
   authors.viewerUserId = context.userId;
-  return { comment: projectShowcaseComment(row, authors) };
+  return withPostMutationCounts({ comment: projectShowcaseComment(row, authors) }, work.id, context.userId);
 }
 
 export async function mutateShowcaseDiscussionComment({ verseId, userId, workId, commentId, operation, text = null }) {
@@ -1932,13 +1943,13 @@ export async function mutateShowcaseDiscussionComment({ verseId, userId, workId,
   if (mutation.outcome === "not_found") {
     throw new ShowcaseRuntimeError("SHOWCASE_COMMENT_NOT_FOUND", "Comment not found.", 404);
   }
-  if (operation === "delete") return { deleted: true, commentId: String(id) };
+  if (operation === "delete") return withPostMutationCounts({ deleted: true, commentId: String(id) }, work.id, context.userId);
   moderateSharedContent("comment", mutation.result, {
     originArch: "verse", verseType: context.verse.template_key, verseId: context.verseId,
   }).catch((error) => logger.error({ err: error, context: "showcase.comment.edit.moderation" }, "Showcase edited-comment moderation failed"));
   const authors = await loadCommentAuthors(context, [mutation.result.verse_subaccount_id]);
   authors.viewerUserId = context.userId;
-  return { comment: projectShowcaseComment(mutation.result, authors) };
+  return withPostMutationCounts({ comment: projectShowcaseComment(mutation.result, authors) }, work.id, context.userId);
 }
 
 // ── Work views ───────────────────────────────────────────────────────────────

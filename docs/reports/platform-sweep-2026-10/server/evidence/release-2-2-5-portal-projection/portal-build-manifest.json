@@ -1,0 +1,431 @@
+{
+  "sourceBase": "28ab80dba2165baaa575c8943b4333fc96c62f19",
+  "sourceInputs": [
+    {
+      "path": "rora-admin-portal/index.html",
+      "sha256": "bbf3839ac0453d2347cd975836a996e2183d1686af7463c7e41af53715caaf00"
+    },
+    {
+      "path": "rora-admin-portal/package-lock.json",
+      "sha256": "3181c4b50234e806f432521f2377930d1610bc0e7a7cb34edf032ed4056317ea"
+    },
+    {
+      "path": "rora-admin-portal/package.json",
+      "sha256": "6f37f3fd1abb3bfe338d5b2124aca0816176dfdbc8f0910821c6ca56deffa49f"
+    },
+    {
+      "path": "rora-admin-portal/src/App.jsx",
+      "sha256": "28ec34f66ddc2b830474c6c2d483a153f59f2f124d0e00391ba243c161154e38"
+    },
+    {
+      "path": "rora-admin-portal/src/components/AccessGate.jsx",
+      "sha256": "494afc153e4b4f1787593e9ec5250d170954f8be2716e8e80a4a7e203c3da154"
+    },
+    {
+      "path": "rora-admin-portal/src/components/AccountingBadge.jsx",
+      "sha256": "db9d4c9f2b507f7750be1c040b44e5484f36b96e268e505784a5cc6b4ccacaf4"
+    },
+    {
+      "path": "rora-admin-portal/src/components/CategoryBars.jsx",
+      "sha256": "0a51768a6e9ce6d73c391dca1c5ef87e9291cb9d98c38b69eb944bfae5bb57f7"
+    },
+    {
+      "path": "rora-admin-portal/src/components/ChildSafetyReports.jsx",
+      "sha256": "510caa83164017dd12b7f1a9912840f0f4db2728885c3e9bfd03a69b71171c7e"
+    },
+    {
+      "path": "rora-admin-portal/src/components/CommandPalette.jsx",
+      "sha256": "d8ea4107232e62798b2428192a78fe21f128ee256ce24e3da4f3bcdbe79c57a6"
+    },
+    {
+      "path": "rora-admin-portal/src/components/ConfirmDialog.jsx",
+      "sha256": "32315ec78ea3b9e2bc3bd4a0c84a34d8bdaae5788feb6d69812b5a14120e432b"
+    },
+    {
+      "path": "rora-admin-portal/src/components/EmergencyOverlay.jsx",
+      "sha256": "76c940828926751e6973c6e2db962e57598d5d4e896013dcd994b692e54fe2ce"
+    },
+    {
+      "path": "rora-admin-portal/src/components/ErrorBoundary.jsx",
+      "sha256": "16502cf8cb35d0855369255a3db49aebf130da2be23809684fce746d6147a192"
+    },
+    {
+      "path": "rora-admin-portal/src/components/HeldMediaDecisionPanel.jsx",
+      "sha256": "a86222cf97432f63efcb7846a59dffbd675d080810a95f06dfb0a9186df69d20"
+    },
+    {
+      "path": "rora-admin-portal/src/components/HeldMediaList.jsx",
+      "sha256": "a38f7a92db3bbaa7efa2160086af44243824587e09080aedb90c7f6bebb173c3"
+    },
+    {
+      "path": "rora-admin-portal/src/components/InlineConfirmPanel.jsx",
+      "sha256": "5902c0e88a631bb19200a9ce567f56ad49c3920981c135e2dc1a202ddcb18ada"
+    },
+    {
+      "path": "rora-admin-portal/src/components/InlineStepUpPanel.jsx",
+      "sha256": "59d6cf3cc01cf556bb0c83ac379e89ce6ae45c860e5d02705d256aa1ee8de466"
+    },
+    {
+      "path": "rora-admin-portal/src/components/JsonBlock.jsx",
+      "sha256": "c0647641a95791a79db78e482f352368abf541ecb22df6f83209f869c86a58ee"
+    },
+    {
+      "path": "rora-admin-portal/src/components/LiveStatus.jsx",
+      "sha256": "e0aa3f9c15d31e22dd220c72e021a2a294d644a3ca3949ea616aea6d1734ff4a"
+    },
+    {
+      "path": "rora-admin-portal/src/components/LoadingScreen.jsx",
+      "sha256": "468cdf1455142d08ca08173eac404e9713cffff423b03b4bf33c77206feba5e3"
+    },
+    {
+      "path": "rora-admin-portal/src/components/Modal.jsx",
+      "sha256": "b2f9d33be594a07f0348dca092131b446f0da4b3c7dcc8936351fd37037ae9fe"
+    },
+    {
+      "path": "rora-admin-portal/src/components/ModerationActionBar.jsx",
+      "sha256": "07705dc54ae17c2e8ebc598fafda62c690654d53fe6bc6f1e622a1bfeaf381e0"
+    },
+    {
+      "path": "rora-admin-portal/src/components/OperationMeta.jsx",
+      "sha256": "3e8a2901a75595d33b311c1d19c935b59f7a38e9b6becaae7d0efc9a05079ba8"
+    },
+    {
+      "path": "rora-admin-portal/src/components/OperatorLabel.jsx",
+      "sha256": "2496c85c6bb14e1bb43fd5e8dc527d7ccedfc781bffe0f34dd29c500808e3a24"
+    },
+    {
+      "path": "rora-admin-portal/src/components/PageHeading.jsx",
+      "sha256": "2012fed3a500a97b44257e45f8a46e58afce34bcfcee4aa2cbec77e3862e4239"
+    },
+    {
+      "path": "rora-admin-portal/src/components/Paginator.jsx",
+      "sha256": "1ad9c431b7a19bfc2119c2dff7ea0862e681b445f5b0c43da6b1340eabac5557"
+    },
+    {
+      "path": "rora-admin-portal/src/components/PasswordInput.jsx",
+      "sha256": "80b0103960038501a4fe453d6fe4e44803b522149b2be1b349abaddc6f6cfa17"
+    },
+    {
+      "path": "rora-admin-portal/src/components/PortalShell.jsx",
+      "sha256": "cd9fa5a2e7a7fad60ded8ecc2a757717599227fc73e521382af725271951e5d5"
+    },
+    {
+      "path": "rora-admin-portal/src/components/PortalTime.jsx",
+      "sha256": "5ed26b683b12dd576fd6f77b02fbddd42b03df113f89b21b0be7d9039ec443b4"
+    },
+    {
+      "path": "rora-admin-portal/src/components/QrSecretPanel.jsx",
+      "sha256": "ba34b6761081c3eb82ce6fd044268c450b40e097b1d4d4290de8617003be587f"
+    },
+    {
+      "path": "rora-admin-portal/src/components/QuarantineControls.jsx",
+      "sha256": "cea2ea6c78d4dbbaef80b7a714ed5c15d2331e914d25e6913106a5a74d446bdc"
+    },
+    {
+      "path": "rora-admin-portal/src/components/QueueActionPanel.jsx",
+      "sha256": "5f0e0e6f9307528042687c17b46800992bbc9618f6d59cfeb013986433326934"
+    },
+    {
+      "path": "rora-admin-portal/src/components/ReasonCodeField.jsx",
+      "sha256": "e2b5eaade3f8a5dc314b015c859713c452451c2e7c4f424bdb4df0b1bb29976a"
+    },
+    {
+      "path": "rora-admin-portal/src/components/SessionCountdown.jsx",
+      "sha256": "79fe1b6d739682afb22fd4590072a6a5e589364a1b33d47918b8f6dc301c5ed6"
+    },
+    {
+      "path": "rora-admin-portal/src/components/StatusBadge.jsx",
+      "sha256": "787cefe9d1842abd5e39c65fe3605ccb073f82ec7c43289dadb9c23ba1215c4c"
+    },
+    {
+      "path": "rora-admin-portal/src/components/TaskContactLookup.jsx",
+      "sha256": "c6e6cf5e9db075198f3043759e3a7846870ad133cca0d74768c1296e3b19fae3"
+    },
+    {
+      "path": "rora-admin-portal/src/components/TimeRangeControl.jsx",
+      "sha256": "012d378c69137c393035a85c5323ea0c1ebd7ab27568d52b9b51f1682c2b6246"
+    },
+    {
+      "path": "rora-admin-portal/src/components/TimeSeriesChart.jsx",
+      "sha256": "7f55f52cc607af0a38089203039f636e209ce243d328e64a23c75b110e512b63"
+    },
+    {
+      "path": "rora-admin-portal/src/index.css",
+      "sha256": "1cb883eb11b4094fb6ada40bf16931f522972a745b1f0a928e78aac4acb78614"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/accountDirectory.js",
+      "sha256": "3b225f3647db0340108bbca63465fa3ac23adc68e3c83812108f9b24011b1bc9"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/api.js",
+      "sha256": "e98a2e1b982cedc4d7e0ecfb944e8c9acd843dbee1c488bb536fb8faf101e9ca"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/appearance.js",
+      "sha256": "b9815636945e2203734ca4f2c274eda41acfc5b2d47b5a1be617e17407b8ccc7"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/caseClock.js",
+      "sha256": "e15744c6c937814c10d01edc7f8d70f428b68163d24058c52924bc84c48b253e"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/constants.js",
+      "sha256": "dc6a90494ede3ba861ce53916638577e8e3270329977a362028371659b074cf9"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/contentPreview.js",
+      "sha256": "f7401cfbb74c6a6d14ac0e79c06aea8cd6b93420c04aa084c9ffd907e722c025"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/deletionReview.js",
+      "sha256": "e3328321930760d917ec7483ade14224ac954727640037a50aead02dd9e42a3b"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/format.js",
+      "sha256": "119bcc00ce327dcd71b6a0a6dce017429ee8b592a0648f6ba0e8658c527404b4"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/mediaSafety.js",
+      "sha256": "8df8701f697fb08cb1f8128effaf32dbdd9690a1f6cbd581a6116eb16a201ca5"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/money.js",
+      "sha256": "31d697e1f50d5e50a24ac2ebe2365c1402dd36ff4a1f9e87fba7000eeac9edc5"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/passwordPolicy.js",
+      "sha256": "e675e446ca535177eb84b8e17c72690268f0433d959179eb471db2159db4ef1d"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/policyDraft.js",
+      "sha256": "0ce9e1cdb9297cb7e797af091f6c2651705db12bfa152e32b742ef6aca9a3707"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/readiness.js",
+      "sha256": "5a182634ba5c8cbc7775f7173545355b8f3781bc561b9227bf9a4aa23dd997d6"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/revealScope.js",
+      "sha256": "7fa12e879a04f31911509ad902769d4b3567abd0a2180146f91e5814ffd993a4"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/runtime.js",
+      "sha256": "363a0c81e57a5ba6df976f03cc0e2732640183bbf661da8145d6127038019ea5"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/stepUp.js",
+      "sha256": "3122e5d14f413755bfcd898a46be20d64444b940525cc540782a56ad66d84814"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/storeRevocations.js",
+      "sha256": "7f007b3904e90817b6a4ce35fa803f270fd953367f5fd559c5603c971d5d0698"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/takedownClock.js",
+      "sha256": "7f5669b4750348095785ef9f657e9d4656595f0fcee2de65c8ea8680bedf0dc2"
+    },
+    {
+      "path": "rora-admin-portal/src/lib/time.js",
+      "sha256": "e7e34253d42c15a911321a60f762064dff9a9621bb1788c82cd6f31c150b9c13"
+    },
+    {
+      "path": "rora-admin-portal/src/main.jsx",
+      "sha256": "d72b2ef2e2b56c682d161e3e42787189dcb531b4047e32ec0e289b3439eef0de"
+    },
+    {
+      "path": "rora-admin-portal/src/portal/PortalContext.jsx",
+      "sha256": "eba733532267e91d31d587e87b6d464a81874dab4c1f618f97e6cedca7f2dc79"
+    },
+    {
+      "path": "rora-admin-portal/src/portal/PortalLiveContext.jsx",
+      "sha256": "6be1ae0f4c501e50c7541282e82172a4f725b4f2df423b306ff62244c097c348"
+    },
+    {
+      "path": "rora-admin-portal/src/portal/destinations.js",
+      "sha256": "7bcacf30168a866173b6036235a0aae8a93a8682241bd1fd1084c20185c1fdcb"
+    },
+    {
+      "path": "rora-admin-portal/src/portal/usePageTitle.js",
+      "sha256": "b641040cf3d6282b9daceafe312b1df243deadc653b587a4dd7f945498109704"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AccountsScreen.jsx",
+      "sha256": "a5ffd434e5b8fc8408371b52ae2ddb62004a9f62fa98151dd4d0a4289b41a711"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AppealDetailScreen.jsx",
+      "sha256": "145ce7d690d799fe1eaf7d24b923b81be77c28972cac64a280bd5eec2cad6889"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AppealsScreen.jsx",
+      "sha256": "48445681eacea9feee8136cb639e59fc0045de237bbbabd26f83bdc3cf46906e"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AudienceScreen.jsx",
+      "sha256": "08224a9761ae2bd2b36c97acb451a0c6491119bf48fa3592404e947227c7316a"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AuditScreen.jsx",
+      "sha256": "e00700313c63eaba1655eba3dd6b48d25b7b930fb4257135401e0fb03e7b7289"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AutomationScreen.jsx",
+      "sha256": "7df1ad2a82c04951c97362c7db81482f68b3f3efd004f633bed2d06416db3bfd"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/BackerCodesScreen.jsx",
+      "sha256": "0271f4ae789befa426837fa61815c9b3b13107d8e3ff40fb4ef81adfec23bb1f"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/BugReportDetailScreen.jsx",
+      "sha256": "3acb24e2be95ef2c039e27cb0f84784a1e8b69621369b1e495a2c40de5c31cc4"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/BugReportsScreen.jsx",
+      "sha256": "da15e72bf9ea5161ca9005cf71b451ba5fdc9f065822b28c23508853ae5d3ad8"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ContentDetailScreen.jsx",
+      "sha256": "cb4700d2f2fe36bcd92d057dca314d6215e9a7b14aead5e884419e8550219c01"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ControlPlaneScreen.jsx",
+      "sha256": "f459d0af30b737982bc438aaa1e29089c393d9c5c724925ac29280f4c9002562"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/DashboardScreen.jsx",
+      "sha256": "a52edc26214825bb23dc6b7de1c1e4c1af71fa8eeacd2e17316432ccc0e785e6"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/DeletionRequestsScreen.jsx",
+      "sha256": "12a1d321bb1a274b7f8b441043542fbf74f1a7e1cf7afe568b7168f75fd9eaac"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/EmergencyScreen.jsx",
+      "sha256": "ce2b5499bde69fdb4c4432095f311788eea1225d6dd0970577ad3eddb1131d99"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/FeedbackDetailScreen.jsx",
+      "sha256": "d06ee1e53a92c715c3c54782cfa72987db6bf44ededb15d73e3ce512c5bf749b"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/FeedbackScreen.jsx",
+      "sha256": "09683ab3d862878f9180d52e403023d8f40272982fbc2de3613a8de33a6d32bf"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/GateScreen.jsx",
+      "sha256": "e0b452d2c3a422541fa31f8e8aea64825bfc36c99d3669a54b2c1e34ea9a6d17"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/GrowthScreen.jsx",
+      "sha256": "3d7d8e50830be05ff0184c73961f8357a91dbe738250f4ec3c3484f70f3db4c7"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/HeldTextsScreen.jsx",
+      "sha256": "79aeccb0d2e59d654bf3319532a811e119549cd1134ff7410dad79d50b5fb2ae"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/IncidentsScreen.jsx",
+      "sha256": "b1c8c40354493cb6405478ecb3bf4894ab9e2fafb9b9528a5111193b0177422a"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/IntelligenceScreen.jsx",
+      "sha256": "6c1f314dd7e7e846942878afd80d57b4fdfb419142d4058780e4dd178783f806"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ObservabilityScreen.jsx",
+      "sha256": "d99a100542bc972de97360fc1adcf89f57a6106ee43c80b17956659b4b3d370c"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/OperationsScreen.jsx",
+      "sha256": "1115a678f1de0105d8327d42dd1b3552380330f4b78492b788e94dd480547885"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/PerformanceScreen.jsx",
+      "sha256": "7c214dd5c36559ff9021de1438940be5629a7864c4f10a9c08df786ab18b448c"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/PolicyScreen.jsx",
+      "sha256": "8387da44396631797b35c4379f0215d6fb37db3285fbcf21b2a442584d63ad4f"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/QueueScreen.jsx",
+      "sha256": "3f6c4c0b17a2252b3a61767de9cce692ee11f1153807b3602e6384d419ac658f"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ReadinessScreen.jsx",
+      "sha256": "572479849fa9582f151fc65c0cfc18d4112a1959642dd39190abe9155c83b9d6"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ReportsScreen.jsx",
+      "sha256": "732a490d5e9771364d4bb71928c8bfdcc9eac3bc7e436ca618a9c67dba4805ba"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/ReservationsScreen.jsx",
+      "sha256": "a211baaddd2d1e168fb179766a2e506655fda91b9fefbaf0b14a9730e94dd29b"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/SafetyScreen.jsx",
+      "sha256": "64c334c9d60fbc6bae9d1213d0b7ac1b50cc63685915812153616795e48b05c4"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/SettingsScreen.jsx",
+      "sha256": "d050f8ceef55e79a0c23d5d093bafc205fc53261edcbf24c8aa8da9c393ebe05"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/StoreRevocationsScreen.jsx",
+      "sha256": "098f9e4941b3461b69bfe0c721a1ede62a8321f315e1b4446806b4ceac831f48"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/SupportServicesScreen.jsx",
+      "sha256": "f4cd34a1a0d42a0638434a0a3da9f37cf316efc88e93e4fc3e59d8601b6344d1"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/SystemScreen.jsx",
+      "sha256": "45d8e16cee95d4b380fe1b3fb33bed5b2b370cbaf511318d86ef8d6504dfb480"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/TakedownRequestsScreen.jsx",
+      "sha256": "09ded008102a4765f0a852a957a7e037b256649511efaf50e7fbd01a5a65cc48"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/TransparencyScreen.jsx",
+      "sha256": "d5bf6793a86ed3b73555143670ba3d05e2dd3ee0d126590e134b00f139fed48c"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/UserDetailScreen.jsx",
+      "sha256": "49b543325f56020bd264f20affe9ee63ee7790847038d39b2210955e8ff8b322"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/UsersScreen.jsx",
+      "sha256": "69ec26c09fbd88c3b701b47dd19a1d43ca74df311c1c5472bfb138086c909480"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/VersesScreen.jsx",
+      "sha256": "0496520a645e206936355b3989b045f5aa29e334c1cf944a205a2ba7a115c861"
+    },
+    {
+      "path": "rora-admin-portal/vite.config.js",
+      "sha256": "995f386e1ad379ebda51adfbcf5a8e1b6d1911d85fd3c7d1006c061fd1aad67a"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-CcOtrPp8.css",
+      "sha256": "16fb74f33a3ae710e4276c73bf6030b277ca313e0e80b1f5522314a72d9de43d",
+      "bytes": 72148
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/assets/index-ClnFKp6z.js",
+      "sha256": "9a4b057bd4bd40391ac627ac0d6be7be708d52d333dc5fe2960e06e7c0f7df83",
+      "bytes": 793512
+    },
+    {
+      "path": "backend-logic/priv-portal-dist/index.html",
+      "sha256": "53472ee24892a3c3ec2305d83734bbaa8423d5b83cd6a1d073c5bb4eed72e1f0",
+      "bytes": 514
+    }
+  ],
+  "proof": "local build, not deployed or observed in a browser"
+}

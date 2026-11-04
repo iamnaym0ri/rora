@@ -1,0 +1,37 @@
+[
+  {
+    "source": "tools/apply223.sh",
+    "sourceSha256": "4be030f98415d3cbc498a187e2b4c5d0fed3c44e7b70c55dca95b553262509d5",
+    "recordedPrefix": "4be030f98415d3cb",
+    "target": "tools/apply224.sh",
+    "targetSha256": "f103494db632e6c4ec1c50c9b2139630b1456be4c236b67b99dfcdcf6ad90ace"
+  },
+  {
+    "source": "tools/rollback-api223.mjs",
+    "sourceSha256": "70c9b1608ce59e9e1e7c66782740c86eb7fd24a8b5d4c380d75d8ebac127fd1d",
+    "recordedPrefix": "70c9b1608ce59e9e",
+    "target": "tools/rollback-api224.mjs",
+    "targetSha256": "6f829f3973d51a1bcdc52aa209fc14a5708615694056a2281e3b1806348a3050"
+  },
+  {
+    "source": "web/w1-deploy.mjs",
+    "sourceSha256": "6ced3f0ff1d06c2c06aa9d8477d329e165a8c6f50bc9e7a19dbe67ee64cb5acf",
+    "recordedPrefix": "6ced3f0ff1d06c2c",
+    "target": "web/w1-deploy.mjs",
+    "targetSha256": "54b0b5ac24d7937175742c0d2113acaf2cd914f397329e4fd5328ed878da6ef1"
+  },
+  {
+    "source": "web/v-check223.mjs",
+    "sourceSha256": "1d17b97e1dcca941f5648a169dccfca5f708bdaa0ddf9f707968b5a9a545eb4f",
+    "recordedPrefix": "1d17b97e1dcca941",
+    "target": "web/v-check224.mjs",
+    "targetSha256": "42031520d0a235deac27618db180fe885cc4006f6d72f31e42c84551e7fda0b8"
+  },
+  {
+    "source": "tools/web-read.mjs",
+    "sourceSha256": "e4ede77b603d1f4cfb27cd25da7dde07b9c9202b091d873c0732805eb64b1d99",
+    "recordedPrefix": "e4ede77b603d1f4c",
+    "target": "tools/web-read.mjs",
+    "targetSha256": "e4ede77b603d1f4cfb27cd25da7dde07b9c9202b091d873c0732805eb64b1d99"
+  }
+]

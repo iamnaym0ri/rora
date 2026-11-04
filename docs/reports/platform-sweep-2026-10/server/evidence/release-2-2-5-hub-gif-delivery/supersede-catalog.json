@@ -1,0 +1,28 @@
+{
+  "queries": {
+    "functions": "SELECT p.oid::regprocedure::text signature,pg_get_functiondef(p.oid) definition,md5(pg_get_functiondef(p.oid)) md5,p.prosecdef definer,p.proconfig config,p.proacl::text acl FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('media_safety_admission_supersede_v1','media_safety_record_envelope','media_safety_record_envelope_v1') ORDER BY 1"
+  },
+  "startedAt": "2026-11-04T00:52:13.019Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "functions": {
+      "label": "functions",
+      "ok": true,
+      "rows": [
+        {
+          "signature": "media_safety_admission_supersede_v1()",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_safety_admission_supersede_v1()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nDECLARE writer text := coalesce(current_setting('rora.media_safety_writer', true), '');\nBEGIN\n  PERFORM set_config('rora.media_safety_writer', 'hold', true);\n  UPDATE public.media_admissions SET state = 'superseded', decided_at = clock_timestamp()\n   WHERE subject_type = NEW.subject_type AND subject_id = NEW.subject_id AND id <> NEW.id\n     AND state IN ('checking','awaiting_review') AND admitted_at <= NEW.admitted_at;\n  PERFORM set_config('rora.media_safety_writer', writer, true);\n  RETURN NULL;\nEND $function$\n",
+          "md5": "b0cdd63603d7ebcf14411ff06ab85ba9",
+          "definer": true,
+          "config": [
+            "search_path=pg_catalog, public"
+          ],
+          "acl": "{postgres=X/postgres}"
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

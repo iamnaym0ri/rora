@@ -104,6 +104,15 @@ beforeEach(() => {
 });
 
 describe("R-FAV: favourites the archive can still save", () => {
+  test("W22 runtime uses persisted policy for owner and member; only owner can manage it", async () => {
+    Object.assign(mocks.verse, { allow_image_save: false, content_policy_revision: 1 });
+    expect((await reader.getReaderRuntimeProjection({ verseId: 41, userId: 7 })).capabilities)
+      .toMatchObject({ allowImageSave: false, canManageContentPolicy: true });
+    expect((await reader.getReaderRuntimeProjection({ verseId: 41, userId: 8 })).capabilities)
+      .toMatchObject({ allowImageSave: false, canManageContentPolicy: false });
+    mocks.verse.allow_image_save = true;
+    expect((await reader.getReaderRuntimeProjection({ verseId: 41, userId: 8 })).capabilities.allowImageSave).toBe(true);
+  });
   test("the owner's runtime projects only live favourites, in their stored order", async () => {
     const runtime = await reader.getReaderRuntimeProjection({ verseId: 41, userId: 7 });
     expect(runtime.identity.curator.favouriteWorkIds).toEqual(["501"]);

@@ -1,0 +1,2 @@
+PASS exact baseline 44c3c573ec936a3f4ef67ac913d2cd64fe3f5c02: actual Reader normalizer and share callback; public emits canonical post intent; members/private reproduce the exact refusal. Public parent does not grant public work visibility.
+C/source: archive runtime canShare is unconditional; work capability absent. Reader roots offer Share for non-archived works before this callback. Exact owner work visibility is UNKNOWN.

@@ -48,12 +48,12 @@ function respondError(res, error) {
   });
 }
 
-export function createAttachmentStageHandler({ service = productionService } = {}) {
+export function createAttachmentStageHandler({ service = productionService, providerGif = false } = {}) {
   return async function attachmentStageHandler(req, res) {
     const actorUserId = req.verseCtx?.userId ?? req.user?.id;
     if (!actorUserId) return res.status(401).json({ code: "UNAUTHENTICATED", error: "Unauthorized" });
     try {
-      const result = await service.stage({
+      const result = await (providerGif ? service.stageProviderGif : service.stage)({
         actorUserId,
         pathVerseId: req.params?.id,
         request: req.body,
@@ -179,6 +179,7 @@ export function createAttachmentContentHandler({ service = productionService } =
 }
 
 export const stageChannelHubAttachment = createAttachmentStageHandler();
+export const stageChannelHubProviderGif = createAttachmentStageHandler({ providerGif: true });
 export const accessChannelHubAttachment = createAttachmentAccessHandler();
 export const contentChannelHubAttachment = createAttachmentContentHandler();
 export const __test = Object.freeze({ respondError });

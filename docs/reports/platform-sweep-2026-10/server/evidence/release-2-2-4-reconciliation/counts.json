@@ -1,0 +1,816 @@
+{
+  "startedAt": "2026-11-03T02:45:25.554Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "stages_all": {
+      "label": "stages_all",
+      "ok": true,
+      "rows": [
+        {
+          "value": "cleaned",
+          "row_count": "7"
+        },
+        {
+          "value": "published",
+          "row_count": "91"
+        },
+        {
+          "value": "stored",
+          "row_count": "1"
+        }
+      ],
+      "rowCount": 3
+    },
+    "stages_since_deploy": {
+      "label": "stages_since_deploy",
+      "ok": true,
+      "rows": [
+        {
+          "value": "published",
+          "row_count": "4"
+        },
+        {
+          "value": "stored",
+          "row_count": "1"
+        }
+      ],
+      "rowCount": 2
+    },
+    "stages_not_expired": {
+      "label": "stages_not_expired",
+      "ok": true,
+      "rows": [
+        {
+          "value": "published",
+          "row_count": "28"
+        },
+        {
+          "value": "stored",
+          "row_count": "1"
+        }
+      ],
+      "rowCount": 2
+    },
+    "windows": {
+      "ios_room": {
+        "interval": [
+          "01:10:30",
+          "01:10:50"
+        ],
+        "lower": {
+          "label": "ios_room_from",
+          "ok": true,
+          "rows": [
+            {
+              "value": "published",
+              "row_count": "4"
+            },
+            {
+              "value": "stored",
+              "row_count": "1"
+            }
+          ],
+          "rowCount": 2
+        },
+        "upper": {
+          "label": "ios_room_until",
+          "ok": true,
+          "rows": [
+            {
+              "value": "published",
+              "row_count": "3"
+            },
+            {
+              "value": "stored",
+              "row_count": "1"
+            }
+          ],
+          "rowCount": 2
+        },
+        "statusCounts": {
+          "published": 1,
+          "stored": 0
+        },
+        "identity": "temporal aggregate only; not a query by operation ID"
+      },
+      "ios_post": {
+        "interval": [
+          "01:15:05",
+          "01:15:30"
+        ],
+        "lower": {
+          "label": "ios_post_from",
+          "ok": true,
+          "rows": [
+            {
+              "value": "published",
+              "row_count": "3"
+            },
+            {
+              "value": "stored",
+              "row_count": "1"
+            }
+          ],
+          "rowCount": 2
+        },
+        "upper": {
+          "label": "ios_post_until",
+          "ok": true,
+          "rows": [
+            {
+              "value": "published",
+              "row_count": "2"
+            },
+            {
+              "value": "stored",
+              "row_count": "1"
+            }
+          ],
+          "rowCount": 2
+        },
+        "statusCounts": {
+          "published": 1,
+          "stored": 0
+        },
+        "identity": "temporal aggregate only; not a query by operation ID"
+      },
+      "android_room": {
+        "interval": [
+          "01:19:35",
+          "01:20:00"
+        ],
+        "lower": {
+          "label": "android_room_from",
+          "ok": true,
+          "rows": [
+            {
+              "value": "published",
+              "row_count": "2"
+            },
+            {
+              "value": "stored",
+              "row_count": "1"
+            }
+          ],
+          "rowCount": 2
+        },
+        "upper": {
+          "label": "android_room_until",
+          "ok": true,
+          "rows": [
+            {
+              "value": "published",
+              "row_count": "1"
+            },
+            {
+              "value": "stored",
+              "row_count": "1"
+            }
+          ],
+          "rowCount": 2
+        },
+        "statusCounts": {
+          "published": 1,
+          "stored": 0
+        },
+        "identity": "temporal aggregate only; not a query by operation ID"
+      },
+      "android_post": {
+        "interval": [
+          "01:24:50",
+          "01:25:15"
+        ],
+        "lower": {
+          "label": "android_post_from",
+          "ok": true,
+          "rows": [
+            {
+              "value": "published",
+              "row_count": "1"
+            },
+            {
+              "value": "stored",
+              "row_count": "1"
+            }
+          ],
+          "rowCount": 2
+        },
+        "upper": {
+          "label": "android_post_until",
+          "ok": true,
+          "rows": [
+            {
+              "value": "stored",
+              "row_count": "1"
+            }
+          ],
+          "rowCount": 1
+        },
+        "statusCounts": {
+          "published": 1,
+          "stored": 0
+        },
+        "identity": "temporal aggregate only; not a query by operation ID"
+      },
+      "android_discard": {
+        "interval": [
+          "02:28:35",
+          "02:29:00"
+        ],
+        "lower": {
+          "label": "android_discard_from",
+          "ok": true,
+          "rows": [
+            {
+              "value": "stored",
+              "row_count": "1"
+            }
+          ],
+          "rowCount": 1
+        },
+        "upper": {
+          "label": "android_discard_until",
+          "ok": true,
+          "rows": [],
+          "rowCount": 0
+        },
+        "statusCounts": {
+          "stored": 1
+        },
+        "identity": "temporal aggregate only; not a query by operation ID"
+      }
+    },
+    "admissions": {
+      "label": "admissions",
+      "ok": true,
+      "rows": [
+        {
+          "value": "awaiting_review",
+          "row_count": "2"
+        },
+        {
+          "value": "cancelled",
+          "row_count": "1"
+        },
+        {
+          "value": "released",
+          "row_count": "61"
+        }
+      ],
+      "rowCount": 3
+    },
+    "admission_reasons": {
+      "label": "admission_reasons",
+      "ok": true,
+      "rows": [
+        {
+          "value": "adult_policy_violation",
+          "row_count": "3"
+        },
+        {
+          "value": "screening_unavailable",
+          "row_count": "1"
+        },
+        {
+          "value": "violent_imagery",
+          "row_count": "2"
+        },
+        {
+          "value": null,
+          "row_count": "58"
+        }
+      ],
+      "rowCount": 4
+    },
+    "moderation_jobs": {
+      "label": "moderation_jobs",
+      "ok": true,
+      "rows": [
+        {
+          "value": "done",
+          "row_count": "95"
+        },
+        {
+          "value": "skipped",
+          "row_count": "62"
+        }
+      ],
+      "rowCount": 2
+    },
+    "worker_errors": {
+      "label": "worker_errors",
+      "ok": true,
+      "rows": [
+        {
+          "value": null,
+          "row_count": "17"
+        }
+      ],
+      "rowCount": 1
+    },
+    "held_texts": {
+      "label": "held_texts",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "admissions_since_deploy": {
+      "label": "admissions_since_deploy",
+      "ok": true,
+      "rows": [
+        {
+          "value": "released",
+          "row_count": "2"
+        }
+      ],
+      "rowCount": 1
+    },
+    "moderation_since_deploy": {
+      "label": "moderation_since_deploy",
+      "ok": true,
+      "rows": [
+        {
+          "value": "done",
+          "row_count": "4"
+        },
+        {
+          "value": "skipped",
+          "row_count": "2"
+        }
+      ],
+      "rowCount": 2
+    },
+    "removal_total": {
+      "label": "removal_total",
+      "ok": true,
+      "rows": [
+        {
+          "n": "4"
+        }
+      ],
+      "rowCount": 1
+    },
+    "removal_completed": {
+      "label": "removal_completed",
+      "ok": true,
+      "rows": [
+        {
+          "n": "4"
+        }
+      ],
+      "rowCount": 1
+    },
+    "withholds_total": {
+      "label": "withholds_total",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "withholds_released": {
+      "label": "withholds_released",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "consumers_total": {
+      "label": "consumers_total",
+      "ok": true,
+      "rows": [
+        {
+          "n": "19"
+        }
+      ],
+      "rowCount": 1
+    },
+    "consumers_since_deploy": {
+      "label": "consumers_since_deploy",
+      "ok": true,
+      "rows": [
+        {
+          "n": "4"
+        }
+      ],
+      "rowCount": 1
+    },
+    "prescreens_total": {
+      "label": "prescreens_total",
+      "ok": true,
+      "rows": [
+        {
+          "n": "26"
+        }
+      ],
+      "rowCount": 1
+    },
+    "prescreens_finished": {
+      "label": "prescreens_finished",
+      "ok": true,
+      "rows": [
+        {
+          "n": "26"
+        }
+      ],
+      "rowCount": 1
+    },
+    "prescreens_since_deploy": {
+      "label": "prescreens_since_deploy",
+      "ok": true,
+      "rows": [
+        {
+          "n": "3"
+        }
+      ],
+      "rowCount": 1
+    },
+    "prescreens_finished_since_deploy": {
+      "label": "prescreens_finished_since_deploy",
+      "ok": true,
+      "rows": [
+        {
+          "n": "3"
+        }
+      ],
+      "rowCount": 1
+    },
+    "resources_total": {
+      "label": "resources_total",
+      "ok": true,
+      "rows": [
+        {
+          "n": "24"
+        }
+      ],
+      "rowCount": 1
+    },
+    "resources_deleted": {
+      "label": "resources_deleted",
+      "ok": true,
+      "rows": [
+        {
+          "n": "5"
+        }
+      ],
+      "rowCount": 1
+    },
+    "resources_created_since_deploy": {
+      "label": "resources_created_since_deploy",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "stage_expiry_default": {
+      "label": "stage_expiry_default",
+      "ok": true,
+      "rows": [
+        {
+          "expression": "(clock_timestamp() + '24:00:00'::interval)"
+        }
+      ],
+      "rowCount": 1
+    }
+  },
+  "queries": [
+    {
+      "label": "stages_all",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_upload_stages",
+        "status",
+        null,
+        null
+      ]
+    },
+    {
+      "label": "stages_since_deploy",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_upload_stages",
+        "status",
+        "created_at",
+        "2026-11-03T00:28:30Z"
+      ]
+    },
+    {
+      "label": "stages_not_expired",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts('public.media_upload_stages','status','expires_at',transaction_timestamp())",
+      "params": []
+    },
+    {
+      "label": "ios_room_from",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_upload_stages",
+        "status",
+        "created_at",
+        "2026-11-03T01:10:30Z"
+      ]
+    },
+    {
+      "label": "ios_room_until",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_upload_stages",
+        "status",
+        "created_at",
+        "2026-11-03T01:10:50Z"
+      ]
+    },
+    {
+      "label": "ios_post_from",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_upload_stages",
+        "status",
+        "created_at",
+        "2026-11-03T01:15:05Z"
+      ]
+    },
+    {
+      "label": "ios_post_until",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_upload_stages",
+        "status",
+        "created_at",
+        "2026-11-03T01:15:30Z"
+      ]
+    },
+    {
+      "label": "android_room_from",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_upload_stages",
+        "status",
+        "created_at",
+        "2026-11-03T01:19:35Z"
+      ]
+    },
+    {
+      "label": "android_room_until",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_upload_stages",
+        "status",
+        "created_at",
+        "2026-11-03T01:20:00Z"
+      ]
+    },
+    {
+      "label": "android_post_from",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_upload_stages",
+        "status",
+        "created_at",
+        "2026-11-03T01:24:50Z"
+      ]
+    },
+    {
+      "label": "android_post_until",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_upload_stages",
+        "status",
+        "created_at",
+        "2026-11-03T01:25:15Z"
+      ]
+    },
+    {
+      "label": "android_discard_from",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_upload_stages",
+        "status",
+        "created_at",
+        "2026-11-03T02:28:35Z"
+      ]
+    },
+    {
+      "label": "android_discard_until",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_upload_stages",
+        "status",
+        "created_at",
+        "2026-11-03T02:29:00Z"
+      ]
+    },
+    {
+      "label": "admissions",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_admissions",
+        "state",
+        null,
+        null
+      ]
+    },
+    {
+      "label": "admission_reasons",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_admissions",
+        "hold_reason",
+        null,
+        null
+      ]
+    },
+    {
+      "label": "moderation_jobs",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.moderation_media_jobs",
+        "status",
+        null,
+        null
+      ]
+    },
+    {
+      "label": "worker_errors",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.essential_worker_state",
+        "error_code",
+        null,
+        null
+      ]
+    },
+    {
+      "label": "held_texts",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.held_texts",
+        "state",
+        null,
+        null
+      ]
+    },
+    {
+      "label": "admissions_since_deploy",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_admissions",
+        "state",
+        "admitted_at",
+        "2026-11-03T00:28:30Z"
+      ]
+    },
+    {
+      "label": "moderation_since_deploy",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.moderation_media_jobs",
+        "status",
+        "created_at",
+        "2026-11-03T00:28:30Z"
+      ]
+    },
+    {
+      "label": "removal_total",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_removal_steps",
+        null,
+        null
+      ]
+    },
+    {
+      "label": "removal_completed",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_removal_steps",
+        "completed_at",
+        "-infinity"
+      ]
+    },
+    {
+      "label": "withholds_total",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_object_withholds",
+        null,
+        null
+      ]
+    },
+    {
+      "label": "withholds_released",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_object_withholds",
+        "released_at",
+        "-infinity"
+      ]
+    },
+    {
+      "label": "consumers_total",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.composer_stage_consumers",
+        null,
+        null
+      ]
+    },
+    {
+      "label": "consumers_since_deploy",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.composer_stage_consumers",
+        "consumed_at",
+        "2026-11-03T00:28:30Z"
+      ]
+    },
+    {
+      "label": "prescreens_total",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_prescreen_jobs",
+        null,
+        null
+      ]
+    },
+    {
+      "label": "prescreens_finished",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_prescreen_jobs",
+        "finished_at",
+        "-infinity"
+      ]
+    },
+    {
+      "label": "prescreens_since_deploy",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_prescreen_jobs",
+        "created_at",
+        "2026-11-03T00:28:30Z"
+      ]
+    },
+    {
+      "label": "prescreens_finished_since_deploy",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_prescreen_jobs",
+        "finished_at",
+        "2026-11-03T00:28:30Z"
+      ]
+    },
+    {
+      "label": "resources_total",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.verse_resources",
+        null,
+        null
+      ]
+    },
+    {
+      "label": "resources_deleted",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.verse_resources",
+        "deleted_at",
+        "-infinity"
+      ]
+    },
+    {
+      "label": "resources_created_since_deploy",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.verse_resources",
+        "created_at",
+        "2026-11-03T00:28:30Z"
+      ]
+    },
+    {
+      "label": "stage_expiry_default",
+      "sql": "SELECT pg_get_expr(d.adbin,d.adrelid) expression FROM pg_attrdef d JOIN pg_attribute a ON a.attrelid=d.adrelid AND a.attnum=d.adnum WHERE d.adrelid='public.media_upload_stages'::regclass AND a.attname='expires_at'",
+      "params": []
+    }
+  ],
+  "since": "2026-11-03T00:28:30Z",
+  "derived": {
+    "openRemovalSteps": 0,
+    "activeWithholds": 0,
+    "unfinishedPrescreens": 0,
+    "expiredStagesByStatus": {
+      "cleaned": 7,
+      "published": 63,
+      "stored": 0
+    }
+  }
+}

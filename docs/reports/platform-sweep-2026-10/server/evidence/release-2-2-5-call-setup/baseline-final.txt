@@ -1,0 +1,225 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/callSetup225.test.mjs (22 tests | 15 failed) 153ms
+   × legacy token request keeps all fields and gains the disabled setup envelope 62ms
+   × client transform capability true never changes the encryption policy or grants 6ms
+   × client transform capability false never changes the encryption policy or grants 5ms
+   × client transform capability null never changes the encryption policy or grants 5ms
+   × provider unavailable retains its null credential and the same policy envelope 5ms
+   × required E2EE refuses before minting regardless of capability true 6ms
+   × required E2EE refuses before minting regardless of capability false 4ms
+   × unsupported setup null rejected by the actual route validator before IO 4ms
+   × unsupported setup {} rejected by the actual route validator before IO 5ms
+   × unsupported setup {"version":2} rejected by the actual route validator before IO 5ms
+   × unsupported setup {"version":1,"encodedTransforms":"true"} rejected by the actual route validator before IO 4ms
+   × unsupported setup {"version":1,"requiredMediaEncryption":"future"} rejected by the actual route validator before IO 3ms
+   × unsupported setup {"version":1,"keyMaterial":"benign-fixture-marker"} rejected by the actual route validator before IO 4ms
+   × unsupported setup {"version":1,"keyMessages":[]} rejected by the actual route validator before IO 4ms
+   × unsupported setup {"version":1,"e2eeEnabled":true} rejected by the actual route validator before IO 4ms
+   ✓ unauthenticated request stops before capability validation and IO 5ms
+   ✓ blocked authority denies a token regardless of claimed capability 4ms
+   ✓ minor authority denies a token regardless of claimed capability 4ms
+   ✓ former authority denies a token regardless of claimed capability 4ms
+   ✓ outsider authority denies a token regardless of claimed capability 3ms
+   ✓ ended authority denies a token regardless of claimed capability 3ms
+   ✓ envelope has no activation toggle and cannot be changed by prior response mutation 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/callSetup225.test.mjs > legacy token request keeps all fields and gains the disabled setup envelope
+AssertionError: expected undefined to deeply equal { version: 1, …(5) }
+
+- Expected:
+{
+  "clientCapabilities": {
+    "encodedTransforms": null,
+    "source": "client_reported",
+  },
+  "e2eeEnabled": false,
+  "keyExchange": null,
+  "mediaEncryption": "transport",
+  "recording": false,
+  "version": 1,
+}
+
++ Received:
+undefined
+
+ ❯ tests/callSetup225.test.mjs:54:26
+     52|   const res = await request(await app()).post('/calls/token').send({ .…
+     53|   expect(res.status).toBe(200); expect(res.body).toMatchObject({ provi…
+     54|   expect(res.body.setup).toEqual(envelope(null)); expect(h.minted).toB…
+       |                          ^
+     55|   expect(h.grants).toEqual([{ room: 'fixture-room', roomJoin: true, ca…
+     56| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  tests/callSetup225.test.mjs > client transform capability true never changes the encryption policy or grants
+AssertionError: expected undefined to deeply equal { version: 1, …(5) }
+
+- Expected:
+{
+  "clientCapabilities": {
+    "encodedTransforms": true,
+    "source": "client_reported",
+  },
+  "e2eeEnabled": false,
+  "keyExchange": null,
+  "mediaEncryption": "transport",
+  "recording": false,
+  "version": 1,
+}
+
++ Received:
+undefined
+
+ ❯ tests/callSetup225.test.mjs:59:56
+     57| test.each([true, false, null])('client transform capability %j never c…
+     58|   const res = await request(await app()).post('/calls/token').send(bod…
+     59|   expect(res.status).toBe(200); expect(res.body.setup).toEqual(envelop…
+       |                                                        ^
+     60|   expect(h.store.writes).toEqual([]); expect(JSON.stringify(h.logs)).n…
+     61| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  tests/callSetup225.test.mjs > client transform capability false never changes the encryption policy or grants
+AssertionError: expected undefined to deeply equal { version: 1, …(5) }
+
+- Expected:
+{
+  "clientCapabilities": {
+    "encodedTransforms": false,
+    "source": "client_reported",
+  },
+  "e2eeEnabled": false,
+  "keyExchange": null,
+  "mediaEncryption": "transport",
+  "recording": false,
+  "version": 1,
+}
+
++ Received:
+undefined
+
+ ❯ tests/callSetup225.test.mjs:59:56
+     57| test.each([true, false, null])('client transform capability %j never c…
+     58|   const res = await request(await app()).post('/calls/token').send(bod…
+     59|   expect(res.status).toBe(200); expect(res.body.setup).toEqual(envelop…
+       |                                                        ^
+     60|   expect(h.store.writes).toEqual([]); expect(JSON.stringify(h.logs)).n…
+     61| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  tests/callSetup225.test.mjs > client transform capability null never changes the encryption policy or grants
+AssertionError: expected undefined to deeply equal { version: 1, …(5) }
+
+- Expected:
+{
+  "clientCapabilities": {
+    "encodedTransforms": null,
+    "source": "client_reported",
+  },
+  "e2eeEnabled": false,
+  "keyExchange": null,
+  "mediaEncryption": "transport",
+  "recording": false,
+  "version": 1,
+}
+
++ Received:
+undefined
+
+ ❯ tests/callSetup225.test.mjs:59:56
+     57| test.each([true, false, null])('client transform capability %j never c…
+     58|   const res = await request(await app()).post('/calls/token').send(bod…
+     59|   expect(res.status).toBe(200); expect(res.body.setup).toEqual(envelop…
+       |                                                        ^
+     60|   expect(h.store.writes).toEqual([]); expect(JSON.stringify(h.logs)).n…
+     61| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  tests/callSetup225.test.mjs > provider unavailable retains its null credential and the same policy envelope
+AssertionError: expected undefined to deeply equal { version: 1, …(5) }
+
+- Expected:
+{
+  "clientCapabilities": {
+    "encodedTransforms": false,
+    "source": "client_reported",
+  },
+  "e2eeEnabled": false,
+  "keyExchange": null,
+  "mediaEncryption": "transport",
+  "recording": false,
+  "version": 1,
+}
+
++ Received:
+undefined
+
+ ❯ tests/callSetup225.test.mjs:65:26
+     63|   const res = await request(await app({ configured: false })).post('/c…
+     64|   expect(res.status).toBe(200); expect(res.body).toMatchObject({ provi…
+     65|   expect(res.body.setup).toEqual(envelope(false)); expect(h.minted).to…
+       |                          ^
+     66| });
+     67| test.each([true, false])('required E2EE refuses before minting regardl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  tests/callSetup225.test.mjs > required E2EE refuses before minting regardless of capability true
+ FAIL  tests/callSetup225.test.mjs > required E2EE refuses before minting regardless of capability false
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ tests/callSetup225.test.mjs:69:22
+     67| test.each([true, false])('required E2EE refuses before minting regardl…
+     68|   const res = await request(await app()).post('/calls/token').send(bod…
+     69|   expect(res.status).toBe(409); expect(res.body).toEqual({ error: 'The…
+       |                      ^
+     70|   expect(h.minted).toBe(0); expect(h.grants).toEqual([]); expect(h.sto…
+     71| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  tests/callSetup225.test.mjs > unsupported setup null rejected by the actual route validator before IO
+ FAIL  tests/callSetup225.test.mjs > unsupported setup {} rejected by the actual route validator before IO
+ FAIL  tests/callSetup225.test.mjs > unsupported setup {"version":2} rejected by the actual route validator before IO
+ FAIL  tests/callSetup225.test.mjs > unsupported setup {"version":1,"encodedTransforms":"true"} rejected by the actual route validator before IO
+ FAIL  tests/callSetup225.test.mjs > unsupported setup {"version":1,"requiredMediaEncryption":"future"} rejected by the actual route validator before IO
+ FAIL  tests/callSetup225.test.mjs > unsupported setup {"version":1,"keyMaterial":"benign-fixture-marker"} rejected by the actual route validator before IO
+ FAIL  tests/callSetup225.test.mjs > unsupported setup {"version":1,"keyMessages":[]} rejected by the actual route validator before IO
+ FAIL  tests/callSetup225.test.mjs > unsupported setup {"version":1,"e2eeEnabled":true} rejected by the actual route validator before IO
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/callSetup225.test.mjs:78:22
+     76| ])('unsupported setup %j rejected by the actual route validator before…
+     77|   const res = await request(await app()).post('/calls/token').send(bod…
+     78|   expect(res.status).toBe(400); expect(res.body.code).toBe('validation…
+       |                      ^
+     79|   expect(h.minted).toBe(0); expect(JSON.stringify(res.body)).not.toCon…
+     80| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  15 failed | 7 passed (22)
+   Start at  05:39:22
+   Duration  651ms (transform 191ms, setup 43ms, import 303ms, tests 153ms, environment 0ms)

@@ -2763,7 +2763,7 @@
         "createChatroom"
       ],
       "verseNavLine": 3190,
-      "handlerBodyHash": "3f10b2590b1914b6",
+      "handlerBodyHash": "7d353fa49e5130b6",
       "destinationComponents": [
         {
           "component": "CreateChatroomSheet",

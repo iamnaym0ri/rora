@@ -1,0 +1,706 @@
+{
+  "startedAt": "2026-11-03T02:44:34.404Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "tables": {
+      "label": "tables",
+      "ok": true,
+      "rows": [
+        {
+          "relation": "composer_stage_consumers",
+          "can_select": false,
+          "columns": [
+            {
+              "name": "stage_id",
+              "type": "uuid"
+            },
+            {
+              "name": "parent_table",
+              "type": "text"
+            },
+            {
+              "name": "parent_id",
+              "type": "text"
+            },
+            {
+              "name": "consumed_at",
+              "type": "timestamp with time zone"
+            }
+          ]
+        },
+        {
+          "relation": "essential_worker_state",
+          "can_select": false,
+          "columns": [
+            {
+              "name": "name",
+              "type": "text"
+            },
+            {
+              "name": "token",
+              "type": "uuid"
+            },
+            {
+              "name": "lease_until",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "last_started_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "last_succeeded_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "next_due_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "first_failed_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "error_code",
+              "type": "text"
+            },
+            {
+              "name": "runs",
+              "type": "bigint"
+            },
+            {
+              "name": "summary",
+              "type": "jsonb"
+            }
+          ]
+        },
+        {
+          "relation": "media_admissions",
+          "can_select": false,
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid"
+            },
+            {
+              "name": "subject_type",
+              "type": "text"
+            },
+            {
+              "name": "subject_id",
+              "type": "text"
+            },
+            {
+              "name": "revision",
+              "type": "text"
+            },
+            {
+              "name": "owner_user_id",
+              "type": "bigint"
+            },
+            {
+              "name": "state",
+              "type": "text"
+            },
+            {
+              "name": "origin",
+              "type": "text"
+            },
+            {
+              "name": "required_capabilities",
+              "type": "text[]"
+            },
+            {
+              "name": "objects",
+              "type": "jsonb"
+            },
+            {
+              "name": "policy_version_id",
+              "type": "uuid"
+            },
+            {
+              "name": "mapping_version",
+              "type": "text"
+            },
+            {
+              "name": "assessment",
+              "type": "jsonb"
+            },
+            {
+              "name": "hold_reason",
+              "type": "text"
+            },
+            {
+              "name": "human_decision",
+              "type": "jsonb"
+            },
+            {
+              "name": "pending_target",
+              "type": "jsonb"
+            },
+            {
+              "name": "admitted_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "decided_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "released_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone"
+            }
+          ]
+        },
+        {
+          "relation": "media_object_withholds",
+          "can_select": false,
+          "columns": [
+            {
+              "name": "bucket",
+              "type": "text"
+            },
+            {
+              "name": "object_key",
+              "type": "text"
+            },
+            {
+              "name": "reason",
+              "type": "text"
+            },
+            {
+              "name": "content_sha256",
+              "type": "text"
+            },
+            {
+              "name": "withheld_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "released_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "released_by",
+              "type": "text"
+            },
+            {
+              "name": "release_note",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "relation": "media_prescreen_jobs",
+          "can_select": false,
+          "columns": [
+            {
+              "name": "id",
+              "type": "bigint"
+            },
+            {
+              "name": "owner_user_id",
+              "type": "bigint"
+            },
+            {
+              "name": "sha256",
+              "type": "text"
+            },
+            {
+              "name": "bucket",
+              "type": "text"
+            },
+            {
+              "name": "object_key",
+              "type": "text"
+            },
+            {
+              "name": "mime_type",
+              "type": "text"
+            },
+            {
+              "name": "media_class",
+              "type": "text"
+            },
+            {
+              "name": "surface",
+              "type": "text"
+            },
+            {
+              "name": "status",
+              "type": "text"
+            },
+            {
+              "name": "attempts",
+              "type": "integer"
+            },
+            {
+              "name": "available_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "stage_expires_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "claimed_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "claimed_by",
+              "type": "text"
+            },
+            {
+              "name": "finished_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "outcome",
+              "type": "text"
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone"
+            }
+          ]
+        },
+        {
+          "relation": "media_recheck_control",
+          "can_select": false,
+          "columns": [
+            {
+              "name": "singleton",
+              "type": "boolean"
+            },
+            {
+              "name": "mode",
+              "type": "text"
+            },
+            {
+              "name": "cycle",
+              "type": "integer"
+            },
+            {
+              "name": "cycle_started_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "cycle_completed_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "batch_size",
+              "type": "integer"
+            },
+            {
+              "name": "min_cycle_interval",
+              "type": "interval"
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone"
+            }
+          ]
+        },
+        {
+          "relation": "media_removal_steps",
+          "can_select": false,
+          "columns": [
+            {
+              "name": "kind",
+              "type": "text"
+            },
+            {
+              "name": "entity_id",
+              "type": "text"
+            },
+            {
+              "name": "requested_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "purge_generation",
+              "type": "bigint"
+            },
+            {
+              "name": "completed_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "claim_token",
+              "type": "uuid"
+            },
+            {
+              "name": "claimed_until",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "next_attempt_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "attempts",
+              "type": "integer"
+            },
+            {
+              "name": "last_error_code",
+              "type": "text"
+            }
+          ]
+        },
+        {
+          "relation": "media_upload_stages",
+          "can_select": false,
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid"
+            },
+            {
+              "name": "request_key",
+              "type": "text"
+            },
+            {
+              "name": "object_id",
+              "type": "uuid"
+            },
+            {
+              "name": "bucket",
+              "type": "text"
+            },
+            {
+              "name": "object_key",
+              "type": "text"
+            },
+            {
+              "name": "owner_user_id",
+              "type": "bigint"
+            },
+            {
+              "name": "authority",
+              "type": "text"
+            },
+            {
+              "name": "intended_use",
+              "type": "text"
+            },
+            {
+              "name": "intended_audience",
+              "type": "text"
+            },
+            {
+              "name": "rights_status",
+              "type": "text"
+            },
+            {
+              "name": "sha256",
+              "type": "text"
+            },
+            {
+              "name": "size_bytes",
+              "type": "bigint"
+            },
+            {
+              "name": "mime_type",
+              "type": "text"
+            },
+            {
+              "name": "status",
+              "type": "text"
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "expires_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "published_at",
+              "type": "timestamp with time zone"
+            }
+          ]
+        },
+        {
+          "relation": "moderation_media_jobs",
+          "can_select": false,
+          "columns": [
+            {
+              "name": "id",
+              "type": "bigint"
+            },
+            {
+              "name": "subject_type",
+              "type": "text"
+            },
+            {
+              "name": "subject_id",
+              "type": "text"
+            },
+            {
+              "name": "media_url",
+              "type": "text"
+            },
+            {
+              "name": "media_type",
+              "type": "text"
+            },
+            {
+              "name": "verse_type",
+              "type": "text"
+            },
+            {
+              "name": "channel_key",
+              "type": "text"
+            },
+            {
+              "name": "user_id",
+              "type": "bigint"
+            },
+            {
+              "name": "subaccount_id",
+              "type": "bigint"
+            },
+            {
+              "name": "status",
+              "type": "text"
+            },
+            {
+              "name": "attempts",
+              "type": "integer"
+            },
+            {
+              "name": "claimed_by",
+              "type": "text"
+            },
+            {
+              "name": "claimed_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "available_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "last_error",
+              "type": "text"
+            },
+            {
+              "name": "result",
+              "type": "jsonb"
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "admission_id",
+              "type": "uuid"
+            }
+          ]
+        },
+        {
+          "relation": "verse_resources",
+          "can_select": false,
+          "columns": [
+            {
+              "name": "id",
+              "type": "uuid"
+            },
+            {
+              "name": "verse_id",
+              "type": "bigint"
+            },
+            {
+              "name": "recipe_instance_id",
+              "type": "uuid"
+            },
+            {
+              "name": "resource_type",
+              "type": "text"
+            },
+            {
+              "name": "title",
+              "type": "text"
+            },
+            {
+              "name": "description",
+              "type": "text"
+            },
+            {
+              "name": "url",
+              "type": "text"
+            },
+            {
+              "name": "storage_bucket",
+              "type": "text"
+            },
+            {
+              "name": "storage_object_key",
+              "type": "text"
+            },
+            {
+              "name": "storage_public_url",
+              "type": "text"
+            },
+            {
+              "name": "mime_type",
+              "type": "text"
+            },
+            {
+              "name": "size_bytes",
+              "type": "bigint"
+            },
+            {
+              "name": "original_filename",
+              "type": "text"
+            },
+            {
+              "name": "checksum",
+              "type": "text"
+            },
+            {
+              "name": "created_by_user_id",
+              "type": "bigint"
+            },
+            {
+              "name": "created_by_subaccount_id",
+              "type": "bigint"
+            },
+            {
+              "name": "visibility",
+              "type": "text"
+            },
+            {
+              "name": "status",
+              "type": "text"
+            },
+            {
+              "name": "moderation_status",
+              "type": "text"
+            },
+            {
+              "name": "metadata",
+              "type": "jsonb"
+            },
+            {
+              "name": "created_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "updated_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "archived_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "deleted_at",
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "storage_access_mode",
+              "type": "text"
+            },
+            {
+              "name": "client_operation_id",
+              "type": "uuid"
+            },
+            {
+              "name": "client_request_hash",
+              "type": "text"
+            },
+            {
+              "name": "client_requested_placement",
+              "type": "jsonb"
+            }
+          ]
+        }
+      ],
+      "rowCount": 10
+    },
+    "consumers": {
+      "label": "consumers",
+      "ok": true,
+      "rows": [
+        {
+          "conname": "composer_stage_consumers_parent_id_check",
+          "convalidated": true,
+          "definition": "CHECK (((length(parent_id) >= 1) AND (length(parent_id) <= 64)))"
+        },
+        {
+          "conname": "composer_stage_consumers_parent_table_check",
+          "convalidated": true,
+          "definition": "CHECK ((parent_table = ANY (ARRAY['rora_posts'::text, 'verse_chat_messages'::text])))"
+        },
+        {
+          "conname": "composer_stage_consumers_pkey",
+          "convalidated": true,
+          "definition": "PRIMARY KEY (stage_id)"
+        },
+        {
+          "conname": "composer_stage_consumers_stage_id_fkey",
+          "convalidated": true,
+          "definition": "FOREIGN KEY (stage_id) REFERENCES media_upload_stages(id) ON DELETE CASCADE"
+        }
+      ],
+      "rowCount": 4
+    },
+    "triggers": {
+      "label": "triggers",
+      "ok": true,
+      "rows": [
+        {
+          "relname": "rora_posts",
+          "tgname": "composer_stage_single_parent",
+          "tgenabled": "O",
+          "definition": "CREATE TRIGGER composer_stage_single_parent AFTER INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION composer_stage_single_parent_v1()"
+        },
+        {
+          "relname": "verse_chat_messages",
+          "tgname": "composer_stage_single_parent",
+          "tgenabled": "O",
+          "definition": "CREATE TRIGGER composer_stage_single_parent AFTER INSERT OR UPDATE ON public.verse_chat_messages FOR EACH ROW EXECUTE FUNCTION composer_stage_single_parent_v1()"
+        }
+      ],
+      "rowCount": 2
+    },
+    "cleanup": {
+      "label": "cleanup",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "claim_expired_media_uploads_v1",
+          "definition": "CREATE OR REPLACE FUNCTION public.claim_expired_media_uploads_v1(p_limit integer DEFAULT 10)\n RETURNS SETOF media_upload_stages\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE s media_upload_stages;\nBEGIN\n DELETE FROM media_upload_stages WHERE status='cleaned' AND expires_at<clock_timestamp()-interval '30 days';\n FOR s IN SELECT st.* FROM media_upload_stages st WHERE st.status IN ('reserved','stored','cleanup') AND st.expires_at<=clock_timestamp()\n  -- media safety: bytes an open admission is still screening or waiting on a person for are kept.\n  AND NOT (st.status IN ('reserved','stored') AND EXISTS(SELECT 1 FROM media_admissions a CROSS JOIN LATERAL jsonb_array_elements(a.objects) o\n   WHERE a.state IN ('checking','awaiting_review')\n     AND ((st.object_id IS NOT NULL AND o->>'objectId'=st.object_id::text)\n       OR (o->>'objectKey'=st.object_key AND coalesce(o->>'bucket',st.bucket)=st.bucket))))\n  ORDER BY st.expires_at LIMIT greatest(1,least(20,p_limit)) FOR UPDATE OF st SKIP LOCKED LOOP\n  IF EXISTS(SELECT 1 FROM media_storage_references WHERE bucket=s.bucket AND object_key=s.object_key AND active) THEN\n   UPDATE media_upload_stages SET status='published',published_at=clock_timestamp() WHERE id=s.id;\n  ELSE\n   UPDATE media_upload_stages SET status='cleanup',expires_at=clock_timestamp()+interval '5 minutes' WHERE id=s.id RETURNING * INTO s;\n   RETURN NEXT s;\n  END IF;\n END LOOP;\nEND $function$\n"
+        },
+        {
+          "proname": "complete_expired_media_upload_v1",
+          "definition": "CREATE OR REPLACE FUNCTION public.complete_expired_media_upload_v1(p_id uuid)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE s media_upload_stages;\nBEGIN\n SELECT * INTO s FROM media_upload_stages WHERE id=p_id FOR UPDATE;\n IF NOT FOUND OR s.status<>'cleanup' THEN RAISE EXCEPTION 'media_upload_cleanup_not_claimed'; END IF;\n IF EXISTS(SELECT 1 FROM storage.objects WHERE bucket_id=s.bucket AND name=s.object_key) THEN RAISE EXCEPTION 'media_storage_bytes_remain'; END IF;\n UPDATE media_upload_stages SET status='cleaned' WHERE id=p_id;\n UPDATE owned_media_objects SET deleted_at=coalesce(deleted_at,clock_timestamp()) WHERE id=s.object_id;\nEND $function$\n"
+        },
+        {
+          "proname": "reserve_media_upload_v1",
+          "definition": "CREATE OR REPLACE FUNCTION public.reserve_media_upload_v1(p_request_key text, p_owner bigint, p_bucket text, p_key text, p_authority text, p_audience text, p_sha256 text, p_size bigint, p_mime text, p_intent text)\n RETURNS media_upload_stages\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE s media_upload_stages; oid uuid;\nBEGIN\n IF p_request_key !~ '^[a-f0-9]{64}$' OR p_sha256 !~ '^[a-f0-9]{64}$' OR p_size<0 OR length(p_intent)>300\n  OR p_authority NOT IN ('owned','resource') OR (p_authority='owned' AND p_audience NOT IN ('owner','profile'))\n  OR (p_authority='resource' AND p_audience NOT IN ('public','private')) THEN RAISE EXCEPTION 'media_upload_invalid'; END IF;\n IF media_account_unavailable_v1(p_owner) OR NOT EXISTS(SELECT 1 FROM rora WHERE id=p_owner) THEN RAISE EXCEPTION 'media_owner_unavailable'; END IF;\n IF NOT EXISTS(SELECT 1 FROM storage.buckets WHERE id=p_bucket AND NOT public) THEN RAISE EXCEPTION 'private_origin_required'; END IF;\n PERFORM pg_advisory_xact_lock(hashtextextended('upload:'||p_request_key,0));\n SELECT * INTO s FROM media_upload_stages WHERE request_key=p_request_key FOR UPDATE;\n IF FOUND THEN\n  IF s.owner_user_id<>p_owner OR s.bucket<>p_bucket OR s.authority<>p_authority OR s.intended_use<>p_intent OR s.intended_audience<>p_audience\n   OR s.sha256<>p_sha256 OR s.size_bytes<>p_size OR s.mime_type<>p_mime THEN RAISE EXCEPTION 'media_upload_key_conflict'; END IF;\n  IF s.status IN ('cleanup','cleaned') OR (s.status<>'published' AND s.expires_at<=clock_timestamp()) THEN RAISE EXCEPTION 'media_upload_expired'; END IF;\n  RETURN s;\n END IF;\n IF p_authority='owned' THEN\n  INSERT INTO owned_media_objects(bucket,object_key,owner_user_id,audience,provenance)\n   VALUES(p_bucket,p_key,p_owner,p_audience,'upload') RETURNING id INTO oid;\n END IF;\n INSERT INTO media_upload_stages(request_key,object_id,bucket,object_key,owner_user_id,authority,intended_use,intended_audience,sha256,size_bytes,mime_type)\n VALUES(p_request_key,oid,p_bucket,p_key,p_owner,p_authority,p_intent,p_audience,p_sha256,p_size,p_mime) RETURNING * INTO s;\n RETURN s;\nEND $function$\n"
+        }
+      ],
+      "rowCount": 3
+    }
+  },
+  "queries": {
+    "tables": "SELECT c.oid::regclass::text relation, has_table_privilege(current_user,c.oid,'SELECT') can_select,\n   jsonb_agg(jsonb_build_object('name',a.attname,'type',format_type(a.atttypid,a.atttypmod)) ORDER BY a.attnum) columns\n   FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace JOIN pg_attribute a ON a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped\n   WHERE n.nspname='public' AND c.relkind IN ('r','v','m') AND\n   (c.relname IN ('media_upload_stages','media_admissions','composer_stage_consumers','verse_resources','media_removal_steps','media_object_withholds','moderation_media_jobs','essential_worker_state','media_recheck_control') OR c.relname LIKE '%prescreen%' OR c.relname LIKE '%media%access%')\n   GROUP BY c.oid ORDER BY 1",
+    "consumers": "SELECT conname,convalidated,pg_get_constraintdef(oid) definition FROM pg_constraint WHERE conrelid='public.composer_stage_consumers'::regclass ORDER BY conname",
+    "triggers": "SELECT c.relname,t.tgname,t.tgenabled,pg_get_triggerdef(t.oid) definition FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid WHERE t.tgname LIKE '%composer%stage%' ORDER BY 1,2",
+    "cleanup": "SELECT p.proname,pg_get_functiondef(p.oid) definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('reserve_media_upload_v1','claim_expired_media_uploads_v1','complete_expired_media_upload_v1','consume_composer_stages_v1') ORDER BY p.proname"
+  }
+}

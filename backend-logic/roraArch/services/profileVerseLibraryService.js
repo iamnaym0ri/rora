@@ -26,6 +26,7 @@ import { effectiveBuilderSurface } from "../../verseArch/shared/verseOwnerSurfac
 import { outreachDraftGuard, verseIdInList } from "../../verseArch/outreach/outreachDraftGuardInstance.js";
 import { COMMENT_ACCESS, loadVerseCard, loadVerseCards } from "./verseEngagementService.js";
 import { togglePredefinedVerseLike } from "./verseLikeService.js";
+import { readVerseLikeCount } from "./verseLikeCount.js";
 
 const PROFILE_VERSE_SELECT = `
   verse_id, slug, template_key, visibility, status, builder_config, is_predefined, created_at, founding_at,
@@ -887,10 +888,10 @@ async function applyVerseLike(req, res, verse, verseId) {
     liked = true;
   }
 
-  const { count } = await supabase
+  const likeCount = await readVerseLikeCount(() => supabase
     .from("profile_verse_likes")
     .select("verse_id", { count: "exact", head: true })
-    .eq("verse_id", verseId);
+    .eq("verse_id", verseId), "profileVerseLibrary.likeCount");
 
   await recordEventSafe(viewerUserId, {
     verseKey: String(verse.template_key || "aesthetic_club").trim().toLowerCase(),
@@ -923,7 +924,7 @@ async function applyVerseLike(req, res, verse, verseId) {
     "Profile Verse like inbox event failed"
   ));
 
-  return res.json({ liked, likeCount: Number(count || 0) });
+  return res.json({ liked, likeCount, ...(likeCount === null ? { countsUnavailable: true } : {}) });
 }
 
 export async function updatePublication(req, res) {

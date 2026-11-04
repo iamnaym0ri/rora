@@ -9,7 +9,7 @@ vi.mock('../shared/logger.js',()=>({logger:{warn:vi.fn(),info:vi.fn(),error:vi.f
 vi.mock('../roraArch/services/lookIntoMessageAccess.js',()=>({authorizeLookIntoMessageTarget:vi.fn(),lookIntoAccessError:(status,code)=>Object.assign(new Error(code),{status,code,lookIntoAccess:true})}));
 vi.mock('../moderationArch/moderationHooks.js',()=>({moderateVerseDm:vi.fn()}));
 vi.mock('../shared/mediaWorkerDispatch.js',()=>({requestMediaWorkerDispatch:vi.fn()}));
-vi.mock('../roraArch/services/mediaReleaseDrainer.js',()=>({noteMediaAdmissionPending:vi.fn()}));
+vi.mock('../roraArch/services/mediaReleaseDrainer.js',()=>({noteMediaAdmissionPending:vi.fn(),wakeMediaReleaseDrainer:vi.fn()}));
 vi.mock('../roraArch/services/gifProxyService.js',()=>({parseAndValidateGif:value=>({gif:value})}));
 import { createStagedLookIntoMessageService } from '../roraArch/services/stagedLookIntoMessage.js';
 // PS-SAFE-API-011: the send line carries the real pre-commit text gate; its receipt probe reads this test's own receipt double.
@@ -22,7 +22,7 @@ const user=70001,thread=randomUUID(),op=randomUUID();
 const target={userId:user,verseKey:'aesthetic_club',verseId:90001,subaccountId:80001,threadId:thread};
 const source={name:'Original café clip.mp4',type:'video/mp4',size:50000000,sha256:'a'.repeat(64)};
 const original=()=>({verseKey:target.verseKey,verseId:target.verseId,threadId:thread,text:' Private draft ',stagedAttachments:[{slot:0,source:{...source}}]});
-let state,svc,db,authorize,readStage,fetchGif,moderate,dispatch,pending;
+let state,svc,db,authorize,readStage,fetchGif,moderate,dispatch,pending,wake;
 beforeEach(()=>{
  vi.stubEnv('RORA_VERIFIER_KEY_ACTIVE','b4test');vi.stubEnv('RORA_VERIFIER_KEY_B4TEST',Buffer.alloc(32,5).toString('base64'));
  vi.stubEnv('RORA_DATA_KEY_ACTIVE','b4test');vi.stubEnv('RORA_DATA_KEY_B4TEST',Buffer.alloc(32,6).toString('base64'));
@@ -45,8 +45,8 @@ beforeEach(()=>{
    object_key:`${binding.folder}/source.mp4`,authority:'owned',intended_audience:'owner',intended_use:`look-into-attachment-v1:${prefix}:video`,
    mime_type:'video/mp4',sha256:'b'.repeat(64),size_bytes:50000000,status:state.stageStatus||'stored',expires_at:new Date(Date.now()+3600000).toISOString()};
  });
- fetchGif=vi.fn(()=>{throw Error('unexpected provider fetch');});moderate=vi.fn(async()=>{});dispatch=vi.fn();pending=vi.fn();
- svc=createStagedLookIntoMessageService({db,authorize,readStage,fetchGif,ready:async()=> 'enforce',moderate,dispatch,pending});
+ fetchGif=vi.fn(()=>{throw Error('unexpected provider fetch');});moderate=vi.fn(async()=>{});dispatch=vi.fn();pending=vi.fn();wake=vi.fn();
+ svc=createStagedLookIntoMessageService({db,authorize,readStage,fetchGif,ready:async()=> 'enforce',moderate,dispatch,pending,wake});
 });
 function app(){const router=express();router.use(express.json());const auth=(req,res,next)=>{if(req.get('x-auth')==='no')return res.sendStatus(401);req.user={id:user};next();};
  const lines=readFileSync(new URL('../roraArch/mainController.js',import.meta.url),'utf8').split('\n').filter(x=>x.startsWith("router.post('/messages/look-into/operations/"));expect(lines).toHaveLength(2);
@@ -58,7 +58,7 @@ test('registered authenticated route seals one canonical message and returns a r
  expect(state.commits).toBe(1);expect(authorize).toHaveBeenCalledTimes(2);expect(moderate).toHaveBeenCalledTimes(1);
  const {p_message:m,p_stages:st}=state.args;expect(m.content).toBeNull();expect(openMessage({table:'dm_messages',id:m.id,sealed:m.content_enc})).toBe('Private draft');
  expect(m.attachments[0].name).toBe(source.name);expect(m.attachments[0].size).toBe(50000000);expect(st).toHaveLength(1);expect(m.media_admission.objects[0].bytes).toBe(50000000);
- expect(JSON.stringify(r.body)).not.toContain('Private draft');expect(dispatch).toHaveBeenCalledOnce();expect(pending).toHaveBeenCalledOnce();
+ expect(JSON.stringify(r.body)).not.toContain('Private draft');expect(dispatch).toHaveBeenCalledOnce();expect(pending).toHaveBeenCalledOnce();expect(wake).toHaveBeenCalledOnce();
  expect((await request(app()).post(`/messages/look-into/operations/${op}/send`).set('x-auth','no').send(original())).status).toBe(401);
 });
 test('lost commit response is unknown; safe status resolves it without any new stage or commit',async()=>{
@@ -113,7 +113,7 @@ test('optional provider GIF remains privately staged and committed once alongsid
  const originalFrom=db.from;db.from=table=>{if(table!=='media_upload_stages')return originalFrom(table);const q={select:()=>q,eq:()=>q,maybeSingle:async()=>({data:row})};return q;};
  fetchGif.mockResolvedValue({buffer:Buffer.alloc(99),mimetype:'image/gif',originalname:'provider.gif'});
  const stageGif=vi.fn(async()=>({mediaId:object,mediaClass:'animated_image'}));
- svc=createStagedLookIntoMessageService({db,authorize,readStage,fetchGif,stageGif,ready:async()=> 'enforce',moderate,dispatch,pending});
+ svc=createStagedLookIntoMessageService({db,authorize,readStage,fetchGif,stageGif,ready:async()=> 'enforce',moderate,dispatch,pending,wake});
  expect((await run('send',body)).status).toBe(200);expect(state.args.p_message.attachments[1].type).toBe('gif');
  expect(state.args.p_message.media_admission.objects[1].class).toBe('animated_image');expect(stageGif).toHaveBeenCalledOnce();
  expect((await run('send',body)).body.replayed).toBe(true);expect(fetchGif).toHaveBeenCalledOnce();expect(state.commits).toBe(1);
@@ -122,4 +122,11 @@ test('native retention uses bounded compacting RPC under the existing scheduler 
  const q={select:()=>q,lt:()=>q,order:()=>q,limit:async()=>({data:[]})};const fake={from:()=>q,rpc:vi.fn(async()=>({data:12}))};
  expect(await cleanupReliableActionReceipts({db:fake,limit:999})).toEqual({completed:0,nativeExpired:12});expect(fake.rpc).toHaveBeenCalledWith('expire_verse_dm_operations_v1',{p_limit:200});
  fake.rpc.mockResolvedValue({error:new Error('schema missing')});await expect(cleanupReliableActionReceipts({db:fake})).rejects.toThrow('schema missing');
+});
+
+test('release drainer wake failure preserves committed receipt and receipt-first replay',async()=>{
+ wake.mockImplementation(()=>{throw Error('outbox nudge unavailable');});
+ const first=await run();expect(first.status).toBe(200);expect(first.body.operation.state).toBe('committed');
+ const second=await run();expect(second.body.operation).toEqual(first.body.operation);expect(second.body.replayed).toBe(true);
+ expect(state.commits).toBe(1);expect(wake).toHaveBeenCalledOnce();expect(JSON.stringify(first.body)).not.toContain('Private draft');
 });

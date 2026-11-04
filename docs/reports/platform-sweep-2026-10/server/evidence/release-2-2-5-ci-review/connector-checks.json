@@ -1,0 +1,171 @@
+{
+  "source": "1411632c32059fc8865cc54895d19303249fed7a",
+  "method": "GitHub connector exact commit checks",
+  "checks": [
+    {
+      "id": 126418025102,
+      "name": "Public Schema Exposure Gate",
+      "head_sha": "1411632c32059fc8865cc54895d19303249fed7a",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41782807029/job/126418025102",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 0,
+        "annotations_url": "https://api.github.com/repos/iamnaym0ri/rora/check-runs/126418025102/annotations"
+      }
+    },
+    {
+      "id": 126418023643,
+      "name": "Protected Data Codec",
+      "head_sha": "1411632c32059fc8865cc54895d19303249fed7a",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41782807029/job/126418023643",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2,
+        "annotations_url": "https://api.github.com/repos/iamnaym0ri/rora/check-runs/126418023643/annotations"
+      }
+    },
+    {
+      "id": 126418023630,
+      "name": "Tracked Source Secret Guardrail",
+      "head_sha": "1411632c32059fc8865cc54895d19303249fed7a",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41782807080/job/126418023630",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2,
+        "annotations_url": "https://api.github.com/repos/iamnaym0ri/rora/check-runs/126418023630/annotations"
+      }
+    },
+    {
+      "id": 126418023564,
+      "name": "Admin Control Plane",
+      "head_sha": "1411632c32059fc8865cc54895d19303249fed7a",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41782807029/job/126418023564",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2,
+        "annotations_url": "https://api.github.com/repos/iamnaym0ri/rora/check-runs/126418023564/annotations"
+      }
+    },
+    {
+      "id": 126418023484,
+      "name": "Frontend Lint And Build",
+      "head_sha": "1411632c32059fc8865cc54895d19303249fed7a",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41782807029/job/126418023484",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2,
+        "annotations_url": "https://api.github.com/repos/iamnaym0ri/rora/check-runs/126418023484/annotations"
+      }
+    },
+    {
+      "id": 126418023416,
+      "name": "History Secret Scan",
+      "head_sha": "1411632c32059fc8865cc54895d19303249fed7a",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41782807080/job/126418023416",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2,
+        "annotations_url": "https://api.github.com/repos/iamnaym0ri/rora/check-runs/126418023416/annotations"
+      }
+    },
+    {
+      "id": 126418023408,
+      "name": "Backend Syntax Gate",
+      "head_sha": "1411632c32059fc8865cc54895d19303249fed7a",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41782807029/job/126418023408",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2,
+        "annotations_url": "https://api.github.com/repos/iamnaym0ri/rora/check-runs/126418023408/annotations"
+      }
+    },
+    {
+      "id": 126418023128,
+      "name": "Embed Worker Proofs",
+      "head_sha": "1411632c32059fc8865cc54895d19303249fed7a",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41782806933/job/126418023128",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2,
+        "annotations_url": "https://api.github.com/repos/iamnaym0ri/rora/check-runs/126418023128/annotations"
+      }
+    },
+    {
+      "id": 126418023118,
+      "name": "Security Node Suites",
+      "head_sha": "1411632c32059fc8865cc54895d19303249fed7a",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41782806933/job/126418023118",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2,
+        "annotations_url": "https://api.github.com/repos/iamnaym0ri/rora/check-runs/126418023118/annotations"
+      }
+    },
+    {
+      "id": 126418023046,
+      "name": "Backend Vitest (whole suite)",
+      "head_sha": "1411632c32059fc8865cc54895d19303249fed7a",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41782806933/job/126418023046",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2,
+        "annotations_url": "https://api.github.com/repos/iamnaym0ri/rora/check-runs/126418023046/annotations"
+      }
+    },
+    {
+      "id": 126418022792,
+      "name": "Legal Artifact Integrity",
+      "head_sha": "1411632c32059fc8865cc54895d19303249fed7a",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/41782806933/job/126418022792",
+      "output": {
+        "title": null,
+        "summary": null,
+        "text": null,
+        "annotations_count": 2,
+        "annotations_url": "https://api.github.com/repos/iamnaym0ri/rora/check-runs/126418022792/annotations"
+      }
+    }
+  ]
+}

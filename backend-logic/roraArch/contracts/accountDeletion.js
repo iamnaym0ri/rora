@@ -63,6 +63,7 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "media_scan_part_sets", columns: ["owner_user_id"], disposition: DISPOSITION.CASCADE },
   // PLATFORM-SWEEP 16 (CS-6, PS-SAFE-API-912): an owner's recent known-content clearances (digests only, 7 days).
   { table: "known_content_clearances", columns: ["owner_user_id"], disposition: DISPOSITION.CASCADE },
+  { table: "provider_gif_clearances", columns: ["owner_user_id"], disposition: DISPOSITION.CASCADE },
   { table: "owned_media_objects", columns: ["owner_user_id"], disposition: DISPOSITION.PURGE },
   // Individually classified references discovered by the recon FK scan.
   { table: "intelligence_pricing_revisions", columns: ["activated_by_account_id"], disposition: DISPOSITION.ANONYMISE },

@@ -338,6 +338,10 @@
           },
           {
             "method": "GET",
+            "url": "/verses/:x/content-policy"
+          },
+          {
+            "method": "GET",
             "url": "/verses/:x/design/visuals"
           },
           {
@@ -363,6 +367,10 @@
           {
             "method": "GET",
             "url": "/verses/archived"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/showcase/public/:x/wall"
           },
           {
             "method": "PATCH",

@@ -1,0 +1,22 @@
+// Release 2.2.4 operator read helpers. Every query transaction is READ ONLY and rolled back.
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+export const require = createRequire('/home/iamnaym0ri/rora-ps-release224/src/backend-logic/package.json');
+export const pg = require('pg');
+const dotenv = require('dotenv');
+export const BASE = '/home/iamnaym0ri/rora-ps-release224';
+export const CREDENTIAL_FILE = '/home/iamnaym0ri/projects/rora/backend-logic/.env'; // Owner explicitly supplied this path; read only.
+export const env = () => dotenv.parse(fs.readFileSync(CREDENTIAL_FILE));
+export const IDS = ['c51ea882-0965-5ad6-a0ce-51f90633e169','44838202-05a9-51d7-b465-a419df5ee0d2','46b2756c-a178-5375-88db-97596f84b2bf','86be813c-44de-5f2d-8c5f-9cfbd089d0ba'];
+export async function ro(role, fn) {
+ const connectionString = role==='audit' ? dotenv.parse(fs.readFileSync('/home/iamnaym0ri/.config/rora-sweep/audit-db.env')).AUDIT_DATABASE_URL : env().DATABASE_URL;
+ const c = new pg.Client({connectionString,application_name:'rora-release224-read',statement_timeout:30000});
+ await c.connect();
+ try {
+  await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+  if(role==='service_role') await c.query('SET LOCAL ROLE service_role');
+  const who=(await c.query('SELECT current_user AS role, current_setting(\'transaction_read_only\') AS readonly')).rows[0];
+  if(who.readonly!=='on'||(role==='audit'&&who.role!=='rora_audit_ro')||(role==='service_role'&&who.role!==role)) throw Error('read identity mismatch');
+  return {identity:who,...await fn(async(sql,params=[]) => (await c.query(sql,params)).rows,c)};
+ } finally {await c.query('ROLLBACK').catch(()=>{});await c.end().catch(()=>{});}
+}

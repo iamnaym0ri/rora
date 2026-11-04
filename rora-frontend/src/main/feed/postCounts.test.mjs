@@ -10,13 +10,36 @@ const packet = (id = '42') => ({ packetId: `packet-${id}`, content: { contentId:
 const counts = (extra = {}) => ({ postId: '42', likeCount: 12, commentCount: 8, shareCount: 5, measuredAt: '2026-11-04T01:00:00Z', ...extra });
 const items = value => [{ postId: '42', counts: value }];
 
-test('new route gate remains off; only canonical Main post action IDs qualify', () => {
-  assert.equal(POST_COUNTS_RELEASE.enabled, false);
+test('combined counts route is enabled; only canonical Main post action IDs qualify', () => {
+  assert.equal(POST_COUNTS_RELEASE.enabled, true);
+  assert.equal(POST_COUNTS_RELEASE.contract, 'walkthrough-2026-11-04.17');
   assert.equal(packetCountPostId(packet()), '42');
   for (const endpoint of ['/verses/42/reader/works/42/like', '/rora/main/feed/posts/042/like', '/rora/main/feed/posts/42/like?x=1', 'https://example.test/rora/main/feed/posts/42/like', '/rora/main/feed/posts/9007199254740992/like']) {
     const p = packet(); p.payload.actions[0].endpoint = endpoint; assert.equal(packetCountPostId(p), null);
   }
   const p = packet(); p.payload.actions.push({ endpoint: '/rora/main/content/43/interaction' }); assert.equal(packetCountPostId(p), null);
+});
+
+test('actual default count hook reads only visible canonical posts and stops at hidden, owner and unmount boundaries', async () => {
+  const calls = [], applied = [], cleanups = [], events = new Map();
+  let refresh, owns = true;
+  const document = { visibilityState: 'visible', addEventListener: (key, fn) => events.set(key, fn), removeEventListener: key => events.delete(key) };
+  const node = { dataset: { countPostId: '42' }, getClientRects: () => [1], getBoundingClientRect: () => ({ top: 10, bottom: 20, left: 10, right: 20 }) };
+  const root = { getClientRects: () => [1], closest: () => null, getBoundingClientRect: () => ({ top: 0, bottom: 100, left: 0, right: 100 }), querySelectorAll: () => [node] };
+  const hook = sourceFunction('main/feed/useVisiblePostCounts.js', 'useVisiblePostCounts', {
+    POST_COUNTS_RELEASE, createVisibleCountsReader, visibleCountPostIds: root => visibleCountPostIds(root, { width: 100, height: 100 }),
+    useRef: current => ({ current }), useEffect: effect => cleanups.push(effect()),
+    recoveryOwner: () => () => owns, document, isNativeTrial: () => false,
+    axios: { get: async (url, config) => { calls.push({ url, config }); return { data: { items: items(counts()) } }; } },
+    useBackgroundRefresh: (fn, enabled, interval) => { assert.equal(enabled, true); assert.equal(interval, 30000); refresh = fn; },
+  });
+  hook({ rootRef: { current: root }, accountId: 999, scopeKey: 'fixture', capture: () => 7, apply: rows => applied.push(rows) });
+  await refresh();
+  assert.equal(calls.length, 1); assert.equal(calls[0].url, '/rora/main/content/counts'); assert.equal(calls[0].config.params.postIds, '42');
+  assert.equal(applied[0][0].counts.likeCount, 12);
+  document.visibilityState = 'hidden'; events.get('visibilitychange')(); await refresh(); assert.equal(calls.length, 1);
+  document.visibilityState = 'visible'; events.get('visibilitychange')(); owns = false; await refresh(); assert.equal(calls.length, 1);
+  cleanups.forEach(fn => fn?.()); owns = true; await refresh(); assert.equal(calls.length, 1); assert.equal(events.size, 0);
 });
 test('null, malformed and other-post counts never become zero; actual zero is valid', () => {
   for (const value of [null, undefined, counts({ likeCount: null }), counts({ likeCount: -1 }), counts({ likeCount: '0' }), counts({ likeCount: NaN }), counts({ postId: '43' }), counts({ measuredAt: 'invalid' })]) {

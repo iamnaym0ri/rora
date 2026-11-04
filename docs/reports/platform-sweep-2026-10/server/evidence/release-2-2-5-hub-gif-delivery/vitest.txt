@@ -1,0 +1,73 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/iamnaym0ri/projects/rora-main-b4/backend-logic[39m
+
+[00:57:54.086] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+ [32m✓[39m tests/hubProviderGifDelivery.test.mjs [2m([22m[2m12 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+[00:57:54.162] INFO: Verse media release effects applied
+    service: "rora-backend"
+    admissionId: "fixture"
+    subjectType: "verse_chat_message"
+    delivery: "first_delivery"
+    effects: [
+      "publication",
+      "doorbell"
+    ]
+    skipped: null
+[00:57:54.163] INFO: Verse media release effects applied
+    service: "rora-backend"
+    admissionId: "fixture"
+    subjectType: "verse_chat_message"
+    delivery: "first_delivery"
+    effects: [
+      "publication",
+      "doorbell"
+    ]
+    skipped: null
+[00:57:54.163] INFO: Verse media release effects applied
+    service: "rora-backend"
+    admissionId: "fixture"
+    subjectType: "verse_chat_message"
+    delivery: "first_delivery"
+    effects: [
+      "publication",
+      "doorbell"
+    ]
+    skipped: null
+[00:57:54.164] INFO: Verse media release effects applied
+    service: "rora-backend"
+    admissionId: "fixture"
+    subjectType: "verse_chat_message"
+    delivery: "first_delivery"
+    effects: []
+    skipped: "not_visible"
+[00:57:54.164] INFO: Verse media release effects applied
+    service: "rora-backend"
+    admissionId: "fixture"
+    subjectType: "verse_chat_message"
+    delivery: "first_delivery"
+    effects: []
+    skipped: "subject_missing"
+[00:57:54.165] INFO: Verse media release effects applied
+    service: "rora-backend"
+    admissionId: "fixture"
+    subjectType: "verse_chat_message"
+    delivery: "revision"
+    effects: [
+      "doorbell"
+    ]
+    skipped: null
+[00:57:54.464] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+ [32m✓[39m tests/verseB6S2ChannelHubMultiAttachment.test.mjs [2m([22m[2m14 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m26 passed[39m[22m[90m (26)[39m
+[2m   Start at [22m 00:57:53
+[2m   Duration [22m 999ms[2m (transform 341ms, setup 47ms, import 639ms, tests 42ms, environment 0ms)[22m

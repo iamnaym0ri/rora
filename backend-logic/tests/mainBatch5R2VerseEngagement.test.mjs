@@ -10,7 +10,7 @@ import express from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ store: null, blocks: [], visibility: new Map(), contained: new Set(), emitted: [], admitted: null, uploaded: null }));
+const h = vi.hoisted(() => ({ store: null, blocks: [], visibility: new Map(), contained: new Set(), emitted: [], events: [], metadataFailure: false, admitted: null, uploaded: null }));
 vi.mock('../shared/db.js', () => ({ supabase: { from: (...a) => h.store.client.from(...a), rpc: (...a) => h.store.client.rpc(...a) } }));
 vi.mock('../shared/logger.js', () => ({ logger: { info() {}, warn() {}, error() {}, debug() {} } }));
 vi.mock('../roraArch/models/blockModel.js', () => ({
@@ -35,8 +35,8 @@ vi.mock('../roraArch/contracts/verseMetadataRegistry.js', () => ({
     ['tech', { verseKey: 'tech', displayName: 'Tech', description: 'Rora tech' }]]),
   getVerseMetadata: async () => null,
   getVerseMetadataBatch: async () => [],
-  incrementVerseLikeCount: async () => {},
-  decrementVerseLikeCount: async () => {},
+  incrementVerseLikeCount: async () => { if (h.metadataFailure) throw new Error('fixture_cache_failed'); },
+  decrementVerseLikeCount: async () => { if (h.metadataFailure) throw new Error('fixture_cache_failed'); },
 }));
 vi.mock('../roraArch/services/inboxService.js', () => ({
   emitVersePostLiked: async (event) => { h.emitted.push(['liked', event]); },
@@ -44,7 +44,7 @@ vi.mock('../roraArch/services/inboxService.js', () => ({
   emitVersePostCommented: async (event) => { h.emitted.push(['commented', event]); return []; },
   emitMentionsFromText: async () => [],
 }));
-vi.mock('../roraArch/services/verseEventService.js', () => ({ recordEventSafe: async () => {} }));
+vi.mock('../roraArch/services/verseEventService.js', () => ({ recordEventSafe: async (...args) => { h.events.push(args); } }));
 // C5-2.09.3 (D10): the media-safety admission is recorded, not performed.
 vi.mock('../shared/mediaUpload.js', () => ({ uploadToBucket: async ({ folder }) => { h.uploaded = folder;
   return { publicUrl: 'https://api.rorasocial.com/media/v1/o/anon-ref', objectKey: `${folder}/x.jpg`, bucket: 'rora-media' }; } }));
@@ -60,6 +60,7 @@ vi.mock('../roraArch/services/recommendationService.js', () => ({ invalidateSnap
 const { createMemoryTables } = await import('./helpers/memoryTables.mjs');
 const engagement = await import('../roraArch/services/verseEngagementService.js');
 const profileVerses = await import('../roraArch/services/profileVerseLibraryService.js');
+const verseLikes = await import('../roraArch/services/verseLikeService.js');
 const shareCards = await import('../roraArch/services/verseShareCard.js');
 const { libraryShelves, LIBRARY_SHELVES } = await import('../roraArch/contracts/librarySections.js');
 
@@ -74,7 +75,7 @@ const verse = (verse_id, extra) => ({ verse_id, owner_user_id: OWNER, status: 'a
   builder_config: { description: `about ${verse_id}`, showcase: { heroImageUrl: `/media/own-${verse_id}.jpg` } },
   publication: [{ audience: AUDIENCE[verse_id], follows_verse_visibility: true, status: 'published' }], ...extra });
 function seed() {
-  h.blocks = [[OWNER, BLOCKED]]; h.visibility = new Map(); h.contained = new Set(); h.emitted = [];
+  h.blocks = [[OWNER, BLOCKED]]; h.visibility = new Map(); h.contained = new Set(); h.emitted = []; h.events = []; h.metadataFailure = false;
   h.store = createMemoryTables({
     verses: [
       verse(303, { slug: 'my-liblary', visibility: 'public', compiledName: 'My Library', recipeKey: 'reader' }),
@@ -143,6 +144,8 @@ const app = (viewer) => {
   a.get('/verses/:verseId/comments', profileVerses.listCardComments);
   a.post('/verses/:verseId/comments', profileVerses.createCardComment);
   a.post('/verses/:verseId/like', profileVerses.toggleCardLike);
+  a.post('/profile/verses/:verseId/like', profileVerses.toggleLike);
+  a.post('/verses/like', verseLikes.toggleVerseLike);
   a.get('/verses/:verseId/share-card', shareCards.getVerseShareCard);
   a.get('/verses/:verseId/engagement-settings', engagement.getEngagementSettings);
   a.patch('/verses/:verseId/engagement-settings', engagement.updateEngagementSettings);
@@ -446,4 +449,140 @@ describe('C5-2.10 Library shelves', () => {
     expect(libraryShelves({ library_section: 'predefined', recipe_key: null })).toEqual(['predefined']);
     expect(libraryShelves({ library_section: 'public', recipe_key: 'unknown_recipe' })).toEqual(['public']);
   });
+});
+
+// W-04 / Android #1936: inject only the exact optional count or a chosen
+// pre-commit operation. All authorization and other queries use real services.
+function failLikeQuery(tableName, operation, outcome) {
+  const from = h.store.client.from.bind(h.store.client);
+  h.store.client.from = (table) => {
+    const query = from(table);
+    if (table !== tableName) return query;
+    let head = false, op = 'select';
+    const result = () => outcome instanceof Error ? Promise.reject(outcome) : Promise.resolve(outcome);
+    const proxy = new Proxy(query, { get(target, key) {
+      if (key === 'then') return (resolve, reject) =>
+        ((operation === 'count' && head) || operation === op ? result() : Promise.resolve(target)).then(resolve, reject);
+      if (key === 'maybeSingle' && operation === 'lookup') return result;
+      if (typeof target[key] !== 'function') return target[key];
+      return (...args) => {
+        if (key === 'select') head = args[1]?.head === true;
+        if (key === 'insert' || key === 'delete') op = key;
+        const value = target[key](...args);
+        return value === target ? proxy : value;
+      };
+    } });
+    return proxy;
+  };
+}
+
+describe.each([
+  ['created', 'profile_verse_likes', 304], ['predefined', 'verse_likes', 1],
+])('W-04 truthful %s Verse-like outcomes', (_kind, table, verseId) => {
+  const toggle = () => request(app(FRIEND)).post(`/verses/${verseId}/like`);
+  test.each([
+    ['returned error', { count: null, error: { code: 'fixture_count_unavailable' } }],
+    ['error with stale count', { count: 7, error: { code: 'fixture_count_unavailable' } }],
+    ['rejected read', new Error('fixture_count_unavailable')],
+    ['missing count', { error: null }],
+    ['null count', { count: null, error: null }],
+    ['negative count', { count: -1, error: null }],
+    ['unsafe count', { count: Number.MAX_SAFE_INTEGER + 1, error: null }],
+  ])('%s preserves the committed toggle and reports unknown count', async (_name, outcome) => {
+    const wasLiked = h.store.tables[table].some(row => row.user_id === FRIEND);
+    failLikeQuery(table, 'count', outcome);
+    const response = await toggle();
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ liked: !wasLiked, likeCount: null, countsUnavailable: true });
+    expect(h.store.writes.filter(write => write.table === table)).toHaveLength(1);
+    expect(h.store.tables[table].some(row => row.user_id === FRIEND)).toBe(!wasLiked);
+    expect(h.events).toHaveLength(1);
+  });
+  test('true zero and subsequent positive total remain measured, without unavailable flag', async () => {
+    h.store.tables[table].splice(0, h.store.tables[table].length,
+      table === 'verse_likes' ? { verse_key: 'aesthetics', user_id: FRIEND } : { verse_id: verseId, user_id: FRIEND });
+    expect((await toggle()).body).toEqual({ liked: false, likeCount: 0 });
+    expect((await toggle()).body).toEqual({ liked: true, likeCount: 1 });
+  });
+  test.each(['lookup', 'insert', 'delete'])('%s error never claims a successful toggle or emits a like', async operation => {
+    h.store.tables[table].splice(0, h.store.tables[table].length);
+    if (operation === 'delete') h.store.tables[table].push(table === 'verse_likes'
+      ? { verse_key: 'aesthetics', user_id: FRIEND } : { verse_id: verseId, user_id: FRIEND });
+    const before = structuredClone(h.store.tables[table]);
+    failLikeQuery(table, operation, { data: null, error: { code: 'fixture_write_unavailable' } });
+    const response = await toggle();
+    expect(response.status).toBe(500);
+    expect(response.body.liked).toBeUndefined();
+    expect(h.store.tables[table]).toEqual(before);
+    expect(h.store.writes.filter(write => write.table === table)).toHaveLength(0);
+    expect(h.emitted).toEqual([]);
+    expect(h.events).toEqual([]);
+  });
+});
+
+// The auxiliary predefined metadata cache cannot turn a committed toggle into
+// an error either; the authoritative row count is still available here.
+test.each([true, false])('predefined cache failure after commit (previous liked=%s)', async wasLiked => {
+  h.store.tables.verse_likes.splice(0, h.store.tables.verse_likes.length,
+    ...(wasLiked ? [{ verse_key: 'aesthetics', user_id: FRIEND }] : []));
+  h.metadataFailure = true;
+  const response = await request(app(FRIEND)).post('/verses/1/like');
+  expect(response.status).toBe(200);
+  expect(response.body).toEqual({ liked: !wasLiked, likeCount: wasLiked ? 0 : 1 });
+  expect(h.store.writes.filter(write => write.table === 'verse_likes')).toHaveLength(1);
+  expect(h.events).toHaveLength(1);
+});
+
+test.each([
+  ['/profile/verses/304/like', 'profile_verse_likes', {}, true],
+  ['/verses/like', 'verse_likes', { verseKey: 'aesthetics' }, false],
+])('legacy entry %s preserves success when the optional count rejects', async (path, table, body, liked) => {
+  failLikeQuery(table, 'count', new Error('fixture_count_unavailable'));
+  const response = await request(app(FRIEND)).post(path).send(body);
+  expect(response.status).toBe(200);
+  expect(response.body).toEqual({ liked, likeCount: null, countsUnavailable: true });
+  expect(h.store.writes.filter(write => write.table === table)).toHaveLength(1);
+});
+
+
+describe('2.2.5 Verse-card count snapshots never invent zero', () => {
+  const cards = new Map([[303, { verseId: 303, isRora: false }]]);
+  const valid = { verse_id: 303, like_count: 0, comment_count: 2, share_count: 3, member_count: 4, viewer_liked: false };
+  const read = (data) => engagement.verseCardCounts(cards, OWNER, { database: { rpc: async () => ({ data, error: null }) } });
+  test('real zero and integer text counts remain available', async () => {
+    expect((await read([{ ...valid, comment_count: '2' }])).get(303)).toEqual({ likeCount: 0, commentCount: 2, shareCount: 3, memberCount: 4, viewerLiked: false });
+  });
+  test.each([[], null, [{ ...valid, verse_id: 304 }], [valid, valid]])('missing or duplicate rows refuse the snapshot: %j', async (data) => {
+    await expect(read(data)).rejects.toThrow();
+  });
+  test.each([null, undefined, '', ' ', false, -1, 1.5, 'NaN', 'Infinity', Number.MAX_SAFE_INTEGER + 1])('invalid count %j refuses the snapshot', async (value) => {
+    await expect(read([{ ...valid, comment_count: value }])).rejects.toThrow();
+  });
+  test.each([null, undefined, 'true', 1])('unknown liked state %j is not guessed false', async (value) => {
+    await expect(read([{ ...valid, viewer_liked: value }])).rejects.toThrow();
+  });
+});
+
+
+test('Verse-card aggregate HTTP read failure remains 503 with no fabricated item; next quiet GET recovers', async () => {
+  const original = h.store.client.rpc;
+  h.store.client.rpc = async (name, args) => name === 'get_profile_verse_engagement_counts' ? { data: [], error: null } : original(name, args);
+  const failed = await request(app(MEMBER)).get('/verses/engagement?ids=303');
+  expect(failed.status).toBe(503);
+  expect(failed.body.code).toBe('verse_engagement_unavailable');
+  expect(failed.body.items).toBeUndefined();
+  expect(failed.headers['retry-after']).toBe('3');
+  h.store.client.rpc = original;
+  const recovered = await request(app(MEMBER)).get('/verses/engagement?ids=303');
+  expect(recovered.status).toBe(200);
+  expect(recovered.body.items[0]).toMatchObject({ verseId: 303, stats: { likeCount: 0, commentCount: 1 } });
+});
+
+test.each([null, -1, 'invalid', 0, '0'])('predefined card head count %j is validated independently', async value => {
+  const rora = new Map([[1, { verseId: 1, isRora: true, verse: { template_key: 'aesthetics' } }]]);
+  const db = { rpc: async () => ({ data: [{ verse_id: 1, like_count: 0, comment_count: 0, share_count: 0, member_count: 0, viewer_liked: false }], error: null }),
+    from: () => ({ select: () => ({ eq: async () => ({ count: value, error: null }) }) }) };
+  const promise = engagement.verseCardCounts(rora, null, { database: db });
+  if (value === 0 || value === '0') expect((await promise).get(1).likeCount).toBe(0);
+  else await expect(promise).rejects.toThrow();
 });

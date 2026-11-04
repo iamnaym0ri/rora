@@ -101,6 +101,7 @@ vi.mock("../moderationArch/moderationHooks.js", () => ({ filterVerseChatMessages
 vi.mock("../verseArch/recipes/readerRuntimeService.js", () => ({ listReaderDiscussion: vi.fn() }));
 vi.mock("../verseArch/recipes/showcaseRuntimeService.js", () => ({ listShowcaseDiscussion: vi.fn() }));
 
+import { filterVerseChatMessages } from "../moderationArch/moderationHooks.js";
 import { listRecipeCommunicationTargets } from "../roraArch/services/lookIntoCommunicationService.js";
 import { resolveLookIntoCommunicationProfile } from "../roraArch/contracts/lookIntoCommunicationContract.js";
 import {
@@ -372,5 +373,32 @@ describe("Look Into Channel Hub adapter: participation", () => {
       ["limit", 1000],
     ]);
     expect(h.model.listChannelMessages).toHaveBeenCalledWith({ channelIds: [101, 102, 121] });
+  });
+});
+
+
+describe('W-09 existing Channel Hub unread markers', () => {
+  it('a later own reply never clears older incoming unread messages', async () => {
+    h.world.messages = [...h.world.messages, message('own-latest',101,11,SEAT.id,'own reply','2026-09-23T08:00:00.000Z')];
+    const { value, error } = await inRounds(() => targetsFor(USER, SEAT));
+    expect(error).toBeUndefined();
+    expect(value.find(t=>t.channelId===101)).toMatchObject({unreadCount:2,lastMessagePreview:'own reply'});
+  });
+  it('existing read markers clear only their own channel, including exact timestamp equality', async () => {
+    h.world.readMarkers = [{channel_id:101,user_id:USER,verse_id:VERSE_ID,last_read_at:'2026-09-21T10:00:00.000Z'}];
+    const { value, error } = await inRounds(() => targetsFor(USER, SEAT));
+    expect(error).toBeUndefined();
+    expect(value.map(t=>[t.channelId,t.unreadCount]).sort((a,b)=>a[0]-b[0])).toEqual([[101,0],[102,1],[121,0]]);
+  });
+  it('messages withheld by the existing moderation projection contribute neither preview nor count', async () => {
+    vi.mocked(filterVerseChatMessages).mockImplementationOnce(async rows => rows.filter(r=>!['m-3','m-4'].includes(r.id)));
+    const { value, error } = await inRounds(() => targetsFor(USER, SEAT));
+    expect(error).toBeUndefined();
+    expect(value.find(t=>t.channelId===101)).toMatchObject({unreadCount:0,lastMessagePreview:'hi back'});
+  });
+  it.each(['listReadMarkers','listChannelMessages'])('%s failure is not a fresh zero', async method => {
+    h.model[method].mockRejectedValueOnce(new Error('synthetic read failure'));
+    const { value, error } = await inRounds(() => targetsFor(USER, SEAT));
+    expect(value).toBeUndefined(); expect(error?.message).toBe('synthetic read failure');
   });
 });

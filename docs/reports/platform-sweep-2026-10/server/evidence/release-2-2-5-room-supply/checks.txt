@@ -1,0 +1,5 @@
+PASS Only contexts.mjs test fixture changes outside reports; original supply assertions, workflows, frozen baselines, runtime, SQL and client unchanged
+PASS 357 valid unchanged bindings; activation false;3 deployment guards false
+PASS Whole Vitest4609/4609 in294files; disposable31–37 assertions110/110;ciGate11/11 fresh
+PASS Exact peer operations18/18;share120;room69; exact-base original supply assertion fails. Peer freeze9811/9813 with only two named W26 handler-hash deltas, no baseline writes
+PASS Only084/102 evidence appended; all statuses and pinned criteria preserved

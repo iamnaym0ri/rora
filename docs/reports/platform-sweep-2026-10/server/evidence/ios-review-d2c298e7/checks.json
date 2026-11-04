@@ -1,0 +1,65 @@
+{
+  "source": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+  "acceptedBase": "35b27392b4df3f7147fbccf2111988492968991c",
+  "priorReview": "#1600 / report at 744cd391",
+  "inputArtifacts": {
+    "release225-universal-links.md": "d1184491ee9993d3950e7b0efb884421349bdab2bf22afe4abcf6f2d1836d0d4",
+    "context.md": "1a97f1285d3e7d3c53047c5ecf179bc3b876b6a3592c1e81da7e41ccac102da8",
+    "evidence/release225-w06/signed-build.json": "42fe74892a509edd839388c14d42ec92730387fd16a6b0e8a7b2c15d643e44e6",
+    "evidence/release225-w06/association-read.json": "489f84dbb3118575c0148b002861b43e3eb8bba593a242d253908de711fa782f"
+  },
+  "nativeTree": "258a28115a53d5d4943b8b97312be97325cf438f",
+  "changedNativePaths": [
+    "rora-frontend/ios/App/App/App.entitlements",
+    "rora-frontend/ios/App/App/SceneDelegate.swift",
+    "rora-frontend/ios/rora-build.sh"
+  ],
+  "entitlementDelta": [
+    "applinks:www.rorasocial.com"
+  ],
+  "otherEntitlementsUnchanged": true,
+  "privacyManifestUnchanged": true,
+  "privacyManifestSha256": "2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee",
+  "privacyTypes": 15,
+  "warmForwardingAndBridgeBodyUnchanged": true,
+  "signedBuild": "iMac attestation only; native tree independently matches; no binary available on server",
+  "sdkVersion": "8.5.2",
+  "sdkLocalSourceSha256": {
+    "rora-frontend/node_modules/@capacitor/ios/Capacitor/Capacitor/CAPSceneDelegateProxy.swift": "f66ce9e3721e78602f73b9201429ea770067b7be64cd5ec81a3d8cb46736269d",
+    "rora-frontend/node_modules/@capacitor/ios/Capacitor/Capacitor/CAPBridgeViewController.swift": "0485aee1f25b0ed028ce944fb98306e6a92330038ce7fd923aa87b4ada4bbfec"
+  },
+  "tests": {
+    "source": "d90d4f0196a3e44322a6c674221ba878b47995a3",
+    "passed": 16,
+    "failed": 0,
+    "files": {
+      "rora-frontend/src/platform/nativeLinkOwner.test.mjs": "81f1030ba7c7887eaa1f9fd3fabd8596ef89d0d340edb9f4c5caf2ec3d00db37",
+      "rora-frontend/src/platform/nativeLinkOwner.js": "239630f14d7f893a8caf66e7980898b0cd152cf47d239a24b45e0e7b5f2e7259",
+      "rora-frontend/src/platform/linkDelivery.js": "a3d09b22b489f6f3a15fbc67b7dacd8a0beb4e7b0fdc553a5c1b9b90577d78e1",
+      "rora-frontend/src/platform/urlPolicy.js": "2ee5ca448f9ff28c7f2ae15c1f4ca173b7e95bcc5f2f1ba99a412f8ce9dd6179",
+      "rora-frontend/src/platform/contentLinks.js": "a2dd7001698cb4ebed523b7c7bad8adf66ed298db5de21301f43c81a11880587",
+      "rora-frontend/src/platform/deviceIntegration.test.mjs": "032cf4576406724090d01875155a2e82d22f64e19c6fe13c1fd14127ddc3ba8e",
+      "rora-frontend/src/platform/attachmentTransfer.js": "0f87d74e2cc1230fb561b08a4d22df4326ef1f1a152756ca935af6fe0318d593",
+      "rora-frontend/src/platform/sessionBoundary.js": "92ff744b3676a095c0692195d9a4ed68b1b9013dd31a2f56e70a28db02b17aa9",
+      "rora-frontend/src/platform/mediaLifecycle.js": "830274a23955aec339590ea5f0c0665657593f53a4883da38ebd80ea320d63de",
+      "rora-frontend/src/main/utils/authNext.js": "1396d92b74e753e72a9d080dfe2c952f626fdda4b6bfa6e0654da7adcfc1f577",
+      "rora-frontend/src/main/utils/safeNavigation.js": "481bacadcdf79e2351e746db68da979dd57950f9c9b461e641b08fa8fdc5e65a",
+      "rora-frontend/src/platform/devicePicker.js": "7d93853200d6bebb8fa3d054a5f3d3521d3c595439e82455c717112938fd01bb",
+      "rora-frontend/src/platform/roraDevice.js": "fdf3c9f85a41fb286d44a343fa14ebb9597b7656fcbc604223bddbfb6d245d7f",
+      "rora-frontend/src/platform/captureRestore.js": "968a820d3b4911ffb45994c196af4a0ef38b553fe99e87354550a3f4a423256d",
+      "rora-frontend/src/main/composer/lib/mediaUtils.js": "8016ec125491868dd1bcef2500728aa3cd7a36948b94edf3f2d88248ffae16f8",
+      "rora-frontend/src/main/composer/lib/composerContracts.js": "aa0a1fd36af4e1874cbdb78813b9a31da77049012fc7acf19858722a9d928b9d"
+    },
+    "node": "v24.14.1",
+    "capacitorCore": "8.5.2"
+  },
+  "embeddedEntitlementGuard": "3/3: exact domains accepted, missing www and extra origin refused",
+  "shellSyntax": "iMac zsh attestation carried; zsh unavailable here; whole script not executed",
+  "reviewerSetupCorrections": [
+    "Initial bash -n failed on both base and candidate because this is a zsh script. No native defect inferred; no build ran.",
+    "Initial copied-client run passed 15/16; camera fixture lacked @capacitor/core in the disposable copy. Reused installed dependency after verifying exact locked version; no install or source edit."
+  ],
+  "nativeDiffCheck": "PASS",
+  "phone": "not accessed; no new physical proof",
+  "production": "no fresh request; association receipt carried"
+}

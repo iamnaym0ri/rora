@@ -1,0 +1,13 @@
+Base 44c3c573ec936a3f4ef67ac913d2cd64fe3f5c02; server-mw1k6iiv-b2frl
+PASS exact source fetch, clean start, SSH push dry-run before work
+PASS 14/14 input artifact hashes
+PASS node --check 10 changed/new JS/MJS files
+PASS 176/176 Vitest7files via sanitized runner;40/40 final two-file extension;178distinct cases/41new
+PASS exact-baseline Reader normalizer/share callback reproduction; public succeeds, members/private refuse
+PASS12/12 contract probes56desired examples;53prior examples and other sections unchanged
+PASS register prior entries unchanged,083 added once
+PASS2 own binding refreshes/357valid; activationAllowed=false;3Vercel guardsfalse
+CARRIED legal readiness exit1, identical four unresolved prerequisites; no binding mismatch
+No migration/SQL/productionread/write/build/install/deploy/env/useremail/phone/social action
+PASS scoped secret scan 23 files,0findings
+PASS final working/staged exact-base whitespace checks,23files; prior finding bytes preserved

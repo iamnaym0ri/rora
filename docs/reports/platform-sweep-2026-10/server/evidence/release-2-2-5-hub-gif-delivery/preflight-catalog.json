@@ -1,0 +1,125 @@
+{
+  "queries": {
+    "newNames": "SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('media_safety_hub_provider_only_v1','media_safety_release_hub_provider_v1') ORDER BY 1",
+    "constraints": "SELECT c.conrelid::regclass::text table_name,c.conname name,pg_get_constraintdef(c.oid) definition FROM pg_constraint c WHERE c.conrelid IN ('public.channel_hub_message_attachments'::regclass,'public.channel_hub_send_receipts'::regclass) ORDER BY 1,2"
+  },
+  "startedAt": "2026-11-04T00:58:42.595Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "newNames": {
+      "label": "newNames",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "constraints": {
+      "label": "constraints",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "channel_hub_message_attachments",
+          "name": "channel_hub_message_attachments_display_name_check",
+          "definition": "CHECK (((length(display_name) >= 1) AND (length(display_name) <= 255)))"
+        },
+        {
+          "table_name": "channel_hub_message_attachments",
+          "name": "channel_hub_message_attachments_media_class_check",
+          "definition": "CHECK ((media_class = ANY (ARRAY['image'::text, 'document'::text])))"
+        },
+        {
+          "table_name": "channel_hub_message_attachments",
+          "name": "channel_hub_message_attachments_message_id_fkey",
+          "definition": "FOREIGN KEY (message_id) REFERENCES verse_chat_messages(id) ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "channel_hub_message_attachments",
+          "name": "channel_hub_message_attachments_message_id_ordinal_key",
+          "definition": "UNIQUE (message_id, ordinal)"
+        },
+        {
+          "table_name": "channel_hub_message_attachments",
+          "name": "channel_hub_message_attachments_ordinal_position_chk",
+          "definition": "CHECK (((ordinal >= 0) AND (ordinal <= 4)))"
+        },
+        {
+          "table_name": "channel_hub_message_attachments",
+          "name": "channel_hub_message_attachments_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "channel_hub_message_attachments",
+          "name": "channel_hub_message_attachments_sha256_check",
+          "definition": "CHECK ((sha256 ~ '^[0-9a-f]{64}$'::text))"
+        },
+        {
+          "table_name": "channel_hub_message_attachments",
+          "name": "channel_hub_message_attachments_size_bytes_check",
+          "definition": "CHECK (((size_bytes >= 1) AND (size_bytes <= 50000000)))"
+        },
+        {
+          "table_name": "channel_hub_message_attachments",
+          "name": "channel_hub_message_attachments_stage_id_fkey",
+          "definition": "FOREIGN KEY (stage_id) REFERENCES channel_hub_attachment_stages(id) ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "channel_hub_message_attachments",
+          "name": "channel_hub_message_attachments_stage_id_key",
+          "definition": "UNIQUE (stage_id)"
+        },
+        {
+          "table_name": "channel_hub_send_receipts",
+          "name": "channel_hub_send_receipts_attachment_stage_fkey",
+          "definition": "FOREIGN KEY (attachment_stage_id) REFERENCES channel_hub_attachment_stages(id) ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "channel_hub_send_receipts",
+          "name": "channel_hub_send_receipts_attachment_stage_ids_chk",
+          "definition": "CHECK (((attachment_stage_ids IS NULL) OR COALESCE((((cardinality(attachment_stage_ids) >= 2) AND (cardinality(attachment_stage_ids) <= 5)) AND (array_ndims(attachment_stage_ids) = 1) AND (array_lower(attachment_stage_ids, 1) = 1) AND (array_position(attachment_stage_ids, NULL::uuid) IS NULL) AND channel_hub_stage_ids_distinct(attachment_stage_ids) AND (attachment_stage_id IS NOT NULL) AND (attachment_stage_id = attachment_stage_ids[1])), false)))"
+        },
+        {
+          "table_name": "channel_hub_send_receipts",
+          "name": "channel_hub_send_receipts_channel_id_fkey",
+          "definition": "FOREIGN KEY (channel_id) REFERENCES verse_chat_channels(id) ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "channel_hub_send_receipts",
+          "name": "channel_hub_send_receipts_message_id_fkey",
+          "definition": "FOREIGN KEY (message_id) REFERENCES verse_chat_messages(id) ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "channel_hub_send_receipts",
+          "name": "channel_hub_send_receipts_message_id_key",
+          "definition": "UNIQUE (message_id)"
+        },
+        {
+          "table_name": "channel_hub_send_receipts",
+          "name": "channel_hub_send_receipts_pkey",
+          "definition": "PRIMARY KEY (actor_user_id, verse_id, action_id)"
+        },
+        {
+          "table_name": "channel_hub_send_receipts",
+          "name": "channel_hub_send_receipts_request_fingerprint_check",
+          "definition": "CHECK ((request_fingerprint ~ '^[0-9a-f]{64}$'::text))"
+        },
+        {
+          "table_name": "channel_hub_send_receipts",
+          "name": "channel_hub_send_receipts_room_id_fkey",
+          "definition": "FOREIGN KEY (room_id) REFERENCES verse_chat_rooms(id) ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "channel_hub_send_receipts",
+          "name": "channel_hub_send_receipts_sender_subaccount_id_fkey",
+          "definition": "FOREIGN KEY (sender_subaccount_id) REFERENCES verse_sub_accounts(id) ON DELETE RESTRICT"
+        },
+        {
+          "table_name": "channel_hub_send_receipts",
+          "name": "channel_hub_send_receipts_verse_id_fkey",
+          "definition": "FOREIGN KEY (verse_id) REFERENCES verses(verse_id) ON DELETE CASCADE"
+        }
+      ],
+      "rowCount": 20
+    }
+  }
+}

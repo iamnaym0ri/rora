@@ -557,9 +557,9 @@
     "workstream": "B",
     "surface": "web and mobile shell",
     "title": "W04 Main and Verse count consumers require canonical acknowledgments and quiet refresh",
-    "criterion": "PLATFORM-SWEEP r3; owner walkthrough-225.md pinned2026-11-03 W04, directive308 and confirmed-bug rule; walkthrough-2026-11-04.11 counts unchanged from .4",
+    "criterion": "PLATFORM-SWEEP r3; owner walkthrough-225.md pinned2026-11-03 W04/directive308; incorporated walkthrough-2026-11-04.17",
     "severity": "P2",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "W-04"
     ],
@@ -570,9 +570,10 @@
       "SOURCE/FIXTURE current Profile checkpoint: typed own/other Main-post links and legacy/saved projections use canonical like/root-comment totals; strict action-derived saved IDs, per-field write/read ownership, null retention and scoped quiet refresh.49 focused tests,13 actual Profile Chromium scenarios. Product counts gate remains OFF. release225-profile-counts.md and evidence/release225-profile-counts/.",
       "SOURCE/FIXTURE this checkpoint: ordinary ProfileVerseLibrary and shared Verse-card engagement use existing like ACK and visible quiet read with lifetime/version guards.35 tests and12 browser scenarios. Comment/share/board total semantics remain separate server P3. release225-library-counts.md.",
       "SOURCE/FIXTURE remaining client canonical-post surfaces and typed Reader/Showcase discussions implemented in release225-verse-counts.md.68/68 tests,14 Chromium scenarios; exact-base18 callbacks6fail/12controls nowpass. No physical/live claim.",
-      "SOURCE/FIXTURE FINAL-FOLD CHECK: PS458 addresses nullable board count/empty-state consumers. Contract .17 answers the separate Verse engagement request. POST_COUNTS_RELEASE remains false until reviewed server incorporation; installed/live W04 proof still open. See release225-final-fold.md."
+      "SOURCE/FIXTURE FINAL-FOLD CHECK: PS458 addresses nullable board count/empty-state consumers. Contract .17 answers the separate Verse engagement request. POST_COUNTS_RELEASE remains false until reviewed server incorporation; installed/live W04 proof still open. See release225-final-fold.md.",
+      "SOURCE/FIXTURE/BUILD: release225-incorporation.md combines8044e7af, enables the planned count gate, passes201 package tests (including37 activation tests), intact ordinary build and357/357 legal bindings. Final independent/physical/live proof remains; prior OFF statements are historical."
     ],
-    "proposed_fix": "Client consumers implemented on source/fixtures across Feed, Profile, Library, Aesthetic phone, legacy posts and typed Reader/Showcase discussions. Still open for server Verse-card/board total gaps in verse-engagement-count-request.json, combined release count gate/migration36, final8-hash binding fold/build, review and physical parity.",
+    "proposed_fix": "Source implementation and final server/binding incorporation complete. Reviewed release/migration36 grant and live/physical proof remain; no new contract request.",
     "owner_decision_needed": false
   },
   {

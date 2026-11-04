@@ -1,12 +1,18 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-vi.mock('../shared/db.js', () => ({ supabase: { from: table => db.from(table), rpc: vi.fn(async () => ({ data: null, error: null })) } }));
+const countsIO = vi.hoisted(() => ({ fail: false, total: 1, reads: [], previous: null, writes: 0, cacheCalls: 0 }));
+vi.mock('../roraArch/services/postCountsService.js', () => ({ postCounts: { read: async (ids, userId) => {
+  countsIO.reads.push({ ids, userId });
+  if (countsIO.fail) throw new Error('isolated counts failure');
+  return { items: ids.map(postId => ({ postId, counts: { postId, likeCount: 3, commentCount: countsIO.total, shareCount: 0, measuredAt: '2026-11-04T00:00:00.000Z' } })) };
+} } }));
+vi.mock('../shared/db.js', () => ({ supabase: { from: table => db.from(table), rpc: vi.fn(async () => { countsIO.cacheCalls++; throw new Error('isolated counter cache failure'); }) } }));
 vi.mock('../roraArch/models/blockModel.js', () => ({ getBidirectionalBlockedIds: async () => [] }));
 vi.mock('../shared/logger.js', () => ({ logger: { error() {}, warn() {} } }));
 vi.mock('../roraArch/services/mainPostAccess.js', () => ({ accessiblePostReference: async () => post,
   versePostParticipation: async () => ({ participant: true, subaccountId: 18 }), verseMembershipRequired: () => ({}) }));
 vi.mock('../roraArch/reliability/reliableCommentAccess.js', () => ({ reliableCommentAccess: async () => ({ subaccountId: 18 }) }));
 vi.mock('../roraArch/reliability/operationIdentity.js', () => ({ requestOperation: async () => null,
-  readOperationResult: async () => null, insertOperationRow: async () => comments[0], operationError: () => null }));
+  readOperationResult: async () => countsIO.previous, insertOperationRow: async () => { countsIO.writes++; return comments[0]; }, operationError: () => null }));
 vi.mock('../roraArch/services/mainContentService.js', () => ({}));
 vi.mock('../roraArch/services/inboxService.js', () => ({ emitPostLiked: vi.fn(), emitPostUnliked: vi.fn(),
   emitCommentCreated: async () => {}, emitContentShared: vi.fn(), emitVersePostShared: vi.fn() }));
@@ -20,7 +26,7 @@ import { projectVerseComments } from '../roraArch/services/verseCommentProjectio
 const resourceId = '12345678-1234-4234-8234-123456789abc';
 let tables, queries, blocked, post, comments, db;
 beforeEach(() => {
-  queries = []; blocked = [];
+  queries = []; blocked = []; Object.assign(countsIO, { fail: false, total: 1, reads: [], previous: null, writes: 0, cacheCalls: 0 });
   post = { id: 100, user_id: 7, verse_id: '41', verse_type: 'self_verse', verse_subaccount_id: 17 };
   comments = [{ id: 90, post_id: 100, user_id: 8, verse_subaccount_id: 18, text: 'Reply', parent_comment_id: null, created_at: '2026-10-14T00:00:00Z' }];
   tables = {
@@ -118,4 +124,23 @@ test('generic Verse GET/POST do not fill a missing persona avatar from the sessi
   const read = response(); await getInteractionsV2(request(), read);
   expect(created.body.comment.pfp).toBeNull();
   expect(read.body.interactions[0].pfp).toBeNull();
+});
+
+
+test('W-04 generic Verse create and receipt replay return current counts without another insert or counter adjustment', async () => {
+  const first = response(); await createInteractionV2(request(), first);
+  expect(first.statusCode).toBe(201); expect(first.body.counts).toMatchObject({ postId: '100', commentCount: 1 });
+  expect(countsIO.writes).toBe(1); expect(countsIO.cacheCalls).toBe(1);
+  countsIO.previous = { ...comments[0], operationReplayed: true }; countsIO.total = 5;
+  const replay = response(); await createInteractionV2(request(), replay);
+  expect(replay.statusCode).toBe(201); expect(replay.body.counts.commentCount).toBe(5);
+  expect(countsIO.writes).toBe(1); expect(countsIO.cacheCalls).toBe(1);
+  expect(countsIO.reads).toEqual([{ ids: ['100'], userId: 8 }, { ids: ['100'], userId: 8 }]);
+});
+test('W-04 generic Verse counts failure preserves its committed safe persona projection', async () => {
+  countsIO.fail = true;
+  const created = response(); await createInteractionV2(request(), created);
+  expect(created.statusCode).toBe(201);
+  expect(created.body).toMatchObject({ counts: null, countsUnavailable: true, comment: { author: { subaccountId: '18' } } });
+  expect(countsIO.writes).toBe(1);
 });

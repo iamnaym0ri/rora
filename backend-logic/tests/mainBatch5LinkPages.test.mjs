@@ -28,7 +28,7 @@ const SAFARI = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebK
 describe('C5-9.15 crawler cards', () => {
   beforeEach(() => { h.store = createMemoryTables({}); h.position = () => ({ access: 'locked', lockReason: 'invite_only' }); });
 
-  test('a readable public post: full card with image, App Links data, no meta refresh, a loop-free web link', async () => {
+  test('a readable public post: safe brand image without a configured media origin, App Links and loop-free web link', async () => {
     const resolveSpy = vi.spyOn(service, 'resolveShare').mockResolvedValue({ type: 'verse-post', id: 3460, title: 'Public title',
       description: 'An excerpt', canonicalUrl: 'https://rorasocial.com/s/verse-post/3460/public-title', previewImage: 'https://api.rorasocial.com/media/o/abc' });
     const response = await request(app).get('/s/verse-post/3460/public-title').set('User-Agent', DISCORD);
@@ -36,8 +36,8 @@ describe('C5-9.15 crawler cards', () => {
     const html = response.text;
     expect(html).toContain('<meta property="og:title" content="Public title" />');
     expect(html).toContain('<meta property="og:type" content="article" />');
-    expect(html).toContain('<meta property="og:image" content="https://api.rorasocial.com/media/o/abc" />');
-    expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
+    expect(html).toContain('<meta property="og:image" content="https://rorasocial.com/favi1.png" />');
+    expect(html).toContain('<meta name="twitter:card" content="summary" />');
     expect(html).toContain('<meta property="og:url" content="https://rorasocial.com/s/verse-post/3460/public-title" />');
     expect(html).toContain('<meta property="al:android:package" content="com.rorasocial.app" />');
     expect(html).toContain('https://rorasocial.com/s/verse-post/3460/public-title?rora_web=1');
@@ -58,34 +58,17 @@ describe('C5-9.15 crawler cards', () => {
     resolveSpy.mockRestore();
   });
 
-  // C5-2.04.4 (G1, supersedes C5-9.15's generic card for invite-only): a Verse
-  // post the visitor may not read previews as its Verse's generic card —
-  // name, member count, the generated image — and "Join to see this post".
-  test.each([['public', 303], ['invite_only', 140]])('a %s Verse\'s unreadable post: the Verse\'s card with "Join to see this post", never the post', async (visibility, verseId) => {
-    process.env.RORA_PUBLIC_MEDIA_ORIGIN = 'https://api.rorasocial.com';
-    h.store = createMemoryTables({
-      verses: [{ verse_id: verseId, owner_user_id: 28, slug: 'my-liblary', template_key: 'aesthetic_club', visibility, status: 'active',
-        is_predefined: false, compiledName: 'My Library', builder_config: {} }],
-      verse_recipe_instances: [], profile_verse_publications: [], verse_engagement_settings: [], verse_platform_containment: [],
-      rora: [{ id: 28, username: 'fixture_owner' }], user_profiles: [], friends: [], rora_main_settings: [],
-    }, { rpc: { get_profile_verse_engagement_counts: ({ p_verse_ids }) => p_verse_ids.map((id) => ({ verse_id: id, like_count: 0,
-      comment_count: 0, share_count: 0, member_count: 12, viewer_liked: false })) } });
-    const resolveSpy = vi.spyOn(service, 'resolveShare').mockRejectedValue(new ApiError('verse_post_not_found', 'Post not found.', 404));
-    h.position = () => ({ access: 'joinable', readable: false, verseId, verse: { verseId, name: 'My Library', slug: 'my-liblary' } });
+  // W-05 supersedes G1: an unreadable post never names its parent Verse.
+  test.each(['public', 'invite_only'])('an unreadable post in a %s Verse uses only the Rora card', async () => {
+    const resolveSpy = vi.spyOn(service, 'resolveShare').mockRejectedValue(new ApiError('verse_post_not_found', 'Private marker', 404));
+    h.position = () => { throw new Error('Must not look up the parent of a refused post'); };
     const response = await request(app).get('/s/verse-post/3452/x').set('User-Agent', DISCORD);
     expect(response.status).toBe(200);
-    expect(response.text).toContain('<meta property="og:title" content="My Library on Rora" />');
-    expect(response.text).toContain('<meta property="og:description" content="Join to see this post" />');
-    expect(response.text).toMatch(/<meta property="og:image" content="https:\/\/api\.rorasocial\.com\/api\/share\/preview\/verse-post\/3452\.jpg\?v=[0-9a-f]{16}" \/>/);
-    expect(response.text).toContain('<meta property="og:image:width" content="1080" />');
-    expect(response.text).toContain('<meta name="robots" content="noindex" />');
-    // G2: the owner's profile post is not public, so the visitor sees the anonymous author, not the owner.
-    const preview = await service.previewFromResolution({ type: 'verse-post', id: '3452', error: new ApiError('verse_post_not_found', 'x', 404) });
-    expect(preview).toMatchObject({ kind: 'verse', locked: true, model: { name: 'My Library', memberCount: 12, notice: 'Join to see this post',
-      author: { kind: 'anonymous', username: 'username' }, stats: null, description: null } });
-    expect(JSON.stringify(preview)).not.toContain('fixture_owner');
+    expect(response.text).toContain('<meta property="og:title" content="Rora" />');
+    expect(response.text).not.toMatch(/Private marker|Join to see|My Library/);
+    expect(await service.previewFromResolution({ type: 'verse-post', id: '3452', error: new ApiError('verse_post_not_found', 'x', 404) }))
+      .toEqual({ kind: 'generic', model: {} });
     resolveSpy.mockRestore();
-    delete process.env.RORA_PUBLIC_MEDIA_ORIGIN;
   });
 
   test.each([
@@ -105,10 +88,12 @@ describe('C5-9.15 crawler cards', () => {
     resolveSpy.mockRestore();
   });
 
-  test('an unclassified failure is not dressed up as a card', async () => {
+  test('W-05: an authority failure is the same generic card', async () => {
     const resolveSpy = vi.spyOn(service, 'resolveShare').mockRejectedValue(new Error('database down'));
     const response = await request(app).get('/s/verse-post/3460/x').set('User-Agent', DISCORD);
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('<meta property="og:title" content="Rora" />');
+    expect(response.text).not.toContain("database down");
     resolveSpy.mockRestore();
   });
 });

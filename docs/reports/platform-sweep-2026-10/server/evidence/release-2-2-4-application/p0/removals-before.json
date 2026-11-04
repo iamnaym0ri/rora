@@ -1,0 +1,107 @@
+{
+  "at": "2026-11-02T23:36:59.710Z",
+  "phase": "before",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "steps": [
+    {
+      "entity_id": "44838202-05a9-51d7-b465-a419df5ee0d2",
+      "done": false,
+      "completed_at": null,
+      "attempts": 900,
+      "last_error_code": "media_cleanup_failed",
+      "next_attempt_at": "2026-11-02T23:36:59.326Z"
+    },
+    {
+      "entity_id": "46b2756c-a178-5375-88db-97596f84b2bf",
+      "done": false,
+      "completed_at": null,
+      "attempts": 840,
+      "last_error_code": "media_cleanup_failed",
+      "next_attempt_at": "2026-11-02T23:36:59.586Z"
+    },
+    {
+      "entity_id": "86be813c-44de-5f2d-8c5f-9cfbd089d0ba",
+      "done": false,
+      "completed_at": null,
+      "attempts": 295,
+      "last_error_code": "media_cleanup_failed",
+      "next_attempt_at": "2026-11-02T23:36:59.837Z"
+    },
+    {
+      "entity_id": "c51ea882-0965-5ad6-a0ce-51f90633e169",
+      "done": false,
+      "completed_at": null,
+      "attempts": 901,
+      "last_error_code": "media_cleanup_failed",
+      "next_attempt_at": "2026-11-02T23:36:59.067Z"
+    }
+  ],
+  "openCounts": [
+    {
+      "last_error_code": "media_cleanup_failed",
+      "n": 4
+    }
+  ],
+  "rows": [
+    {
+      "id": "44838202-05a9-51d7-b465-a419df5ee0d2",
+      "status": "deleted",
+      "resource_type": "image",
+      "storage_access_mode": "private",
+      "key_null": false,
+      "url_null": true,
+      "description_null": true,
+      "title_scrubbed": false,
+      "key_fingerprint": "057e9d7eaa97a4f7582fdabe19f1798c"
+    },
+    {
+      "id": "46b2756c-a178-5375-88db-97596f84b2bf",
+      "status": "deleted",
+      "resource_type": "image",
+      "storage_access_mode": "private",
+      "key_null": false,
+      "url_null": true,
+      "description_null": true,
+      "title_scrubbed": false,
+      "key_fingerprint": "fa27b3d0bbc7b9c10a88123240dd1609"
+    },
+    {
+      "id": "86be813c-44de-5f2d-8c5f-9cfbd089d0ba",
+      "status": "deleted",
+      "resource_type": "image",
+      "storage_access_mode": "private",
+      "key_null": false,
+      "url_null": true,
+      "description_null": true,
+      "title_scrubbed": false,
+      "key_fingerprint": "9660209bc34cb9d9b81ed582191c7368"
+    },
+    {
+      "id": "c51ea882-0965-5ad6-a0ce-51f90633e169",
+      "status": "deleted",
+      "resource_type": "image",
+      "storage_access_mode": "private",
+      "key_null": false,
+      "url_null": true,
+      "description_null": true,
+      "title_scrubbed": false,
+      "key_fingerprint": "5321f548f7a86b21f06066257846050b"
+    }
+  ],
+  "referencedObjects": [
+    {
+      "n": 0
+    }
+  ],
+  "originalObjects": null,
+  "fences": [
+    {
+      "state": "removed",
+      "n": 4
+    }
+  ],
+  "pass": true
+}

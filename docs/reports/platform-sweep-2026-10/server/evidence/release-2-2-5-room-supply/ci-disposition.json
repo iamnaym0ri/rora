@@ -1,0 +1,72 @@
+{
+  "source": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+  "checkedAt": "2026-11-04T08:13:09.435Z",
+  "requiredPassed": 9,
+  "requiredFailed": 1,
+  "configuredSkipped": 1,
+  "allRunsComplete": true,
+  "rawReleaseGate": {
+    "ok": false,
+    "sha": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+    "workflows": [
+      {
+        "workflow": "Rora Baseline Checks",
+        "run": 41796832536,
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": {
+          "Frontend Lint And Build": "failure",
+          "Backend Syntax Gate": "success",
+          "Protected Data Codec": "success",
+          "Admin Control Plane": "success"
+        }
+      },
+      {
+        "workflow": "Secret Scan",
+        "run": 41796832635,
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": {
+          "Tracked Source Secret Guardrail": "success",
+          "History Secret Scan": "success"
+        }
+      },
+      {
+        "workflow": "Rora Backend Suites",
+        "run": 41796832658,
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": {
+          "Backend Vitest (whole suite)": "success",
+          "Security Node Suites": "success",
+          "Embed Worker Proofs": "success",
+          "Legal Artifact Integrity": "success"
+        }
+      }
+    ],
+    "reasons": [
+      "Rora Baseline Checks: run 41796832536 concluded failure",
+      "Rora Baseline Checks: job \"Frontend Lint And Build\" failure"
+    ]
+  },
+  "coordinatorException": {
+    "scope": "server-source only",
+    "job": "Frontend Lint And Build",
+    "assertion": "sheets.commandPanel.http",
+    "evidence": "freeze-verification.json",
+    "acceptedMissingGETs": [
+      {
+        "method": "GET",
+        "url": "/verses/:x/content-policy"
+      },
+      {
+        "method": "GET",
+        "url": "/verses/showcase/public/:x/wall"
+      }
+    ]
+  },
+  "sourceReviewDisposition": "Ready for delta review with precisely the authorized freeze fold exception. Not release-ready.",
+  "combinedReleaseRequiresEveryRequiredJobGreen": true,
+  "workflowOrGateChanges": false,
+  "rerunsTriggered": false
+}

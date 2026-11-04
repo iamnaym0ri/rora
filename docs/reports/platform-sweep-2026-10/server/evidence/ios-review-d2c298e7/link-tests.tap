@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: attachment destinations are exact API byte routes, never credentials, arbitrary API JSON or traversal
+ok 1 - attachment destinations are exact API byte routes, never credentials, arbitrary API JSON or traversal
+  ---
+  duration_ms: 1.814701
+  type: 'test'
+  ...
+# Subtest: exports include cookies, refuse redirects, stream bounded chunks and validate actual response type/length
+ok 2 - exports include cookies, refuse redirects, stream bounded chunks and validate actual response type/length
+  ---
+  duration_ms: 24.282115
+  type: 'test'
+  ...
+# Subtest: HTML, expired access, interrupted/oversize bodies and cancellation delete partial files
+ok 3 - HTML, expired access, interrupted/oversize bodies and cancellation delete partial files
+  ---
+  duration_ms: 2.640002
+  type: 'test'
+  ...
+# Subtest: video interruption detaches bytes, resume restores seek position without autoplay; account reset prevents another load
+ok 4 - video interruption detaches bytes, resume restores seek position without autoplay; account reset prevents another load
+  ---
+  duration_ms: 0.4615
+  type: 'test'
+  ...
+# Subtest: cold/warm duplicate links are coalesced; OAuth is isolated and read-only preview uses canonical browser fallback
+ok 5 - cold/warm duplicate links are coalesced; OAuth is isolated and read-only preview uses canonical browser fallback
+  ---
+  duration_ms: 2.135702
+  type: 'test'
+  ...
+# Subtest: a link on the associated app host is delivered as the same in-app destination as the website link
+ok 6 - a link on the associated app host is delivered as the same in-app destination as the website link
+  ---
+  duration_ms: 0.6534
+  type: 'test'
+  ...
+# Subtest: iOS opaque origin retains an authenticated link through login and registration without accepting other custom origins
+ok 7 - iOS opaque origin retains an authenticated link through login and registration without accepting other custom origins
+  ---
+  duration_ms: 2.211102
+  type: 'test'
+  ...
+# Subtest: the iOS document served from the configured app host is the bundled origin; no other custom host is
+ok 8 - the iOS document served from the configured app host is the bundled origin; no other custom host is
+  ---
+  duration_ms: 1.324001
+  type: 'test'
+  ...
+# Subtest: camera cancellation and denial map to distinct normal outcomes without widening accepted files
+ok 9 - camera cancellation and denial map to distinct normal outcomes without widening accepted files
+  ---
+  duration_ms: 17.290111
+  type: 'test'
+  ...
+# Subtest: Main picker enforces the existing six-file, 8 MiB and MIME upload contract before creating previews
+ok 10 - Main picker enforces the existing six-file, 8 MiB and MIME upload contract before creating previews
+  ---
+  duration_ms: 9.071005
+  type: 'test'
+  ...
+# Subtest: LINK-02 post query survives both validation passes, remains an opaque string, and invalid IDs fail closed
+ok 11 - LINK-02 post query survives both validation passes, remains an opaque string, and invalid IDs fail closed
+  ---
+  duration_ms: 4.036602
+  type: 'test'
+  ...
+# Subtest: event before delayed launch snapshot: one native listener, one launch read, no replay on bridge remount
+ok 12 - event before delayed launch snapshot: one native listener, one launch read, no replay on bridge remount
+  ---
+  duration_ms: 4.734603
+  type: 'test'
+  ...
+# Subtest: launch first and alias duplicate, then remount, keep one pending target until its exact content acknowledges
+ok 13 - launch first and alias duplicate, then remount, keep one pending target until its exact content acknowledges
+  ---
+  duration_ms: 2.074201
+  type: 'test'
+  ...
+# Subtest: profile/read errors keep an explicit retry screen, retry invalidates stale completion, session change cannot release it
+ok 14 - profile/read errors keep an explicit retry screen, retry invalidates stale completion, session change cannot release it
+  ---
+  duration_ms: 0.5548
+  type: 'test'
+  ...
+# Subtest: unrestored auth does not consume the read deadline; a settled read times out safely
+ok 15 - unrestored auth does not consume the read deadline; a settled read times out safely
+  ---
+  duration_ms: 51.143533
+  type: 'test'
+  ...
+# Subtest: browser escape and OAuth stay in their own delivery paths; no link can choose an untrusted origin
+ok 16 - browser escape and OAuth stay in their own delivery paths; no link can choose an untrusted origin
+  ---
+  duration_ms: 0.9028
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136.385487

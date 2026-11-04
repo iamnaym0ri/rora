@@ -1,0 +1,45 @@
+✔ published provider envelope retains nullable dimensions without bytes, clearance, or a client content hash (2.7487ms)
+✔ combined provider route is enabled; explicit disabled transport never falls back to ordinary upload (1.0799ms)
+✔ native Hub stages provider metadata once; send keeps accompanying text and consumes the exact stage (4.0406ms)
+✔ native Hub recovered stage receipt sends GIF-only without downloading, staging or replacing its identity (1.2572ms)
+✔ provider admission 400 cannot send or fall back; caption stays in draft (0.8394ms)
+✔ provider admission 403 cannot send or fall back; caption stays in draft (0.3767ms)
+✔ provider admission 429 cannot send or fall back; caption stays in draft (0.5529ms)
+✔ provider admission 503 cannot send or fall back; caption stays in draft (0.4106ms)
+✔ stage receipt scope mismatch is not deliverable (0.7096ms)
+✔ provider stage waits for durable local identity before dispatch (0.4992ms)
+✔ Look Into stage-on-pick reuses receipt after reload and freezes text plus provider selection on lost send (4.0618ms)
+✔ Look Into unknown outcome never stages or sends again, and account changes deny recovery (1.9044ms)
+✔ legacy Look Into one-shot GIF lane cannot bypass durable recovery (0.463ms)
+✔ ordinary image upload stays multipart on the ordinary route and has no provider exception (25.0465ms)
+✔ combined counts route is enabled; only canonical Main post action IDs qualify (1.0763ms)
+✔ actual default count hook reads only visible canonical posts and stops at hidden, owner and unmount boundaries (56.8268ms)
+✔ null, malformed and other-post counts never become zero; actual zero is valid (0.2924ms)
+✔ quiet totals preserve flags and retire older view reads (0.952ms)
+✔ concurrent mutations retire only their fields, including changes before React applies state (0.1542ms)
+✔ null, duplicate rows and older reads retain totals without clearing uncertainty (0.2026ms)
+✔ visible cards intersect both viewport and root; inert/hidden roots yield no IDs (0.2671ms)
+✔ quiet reader batches at most 50 visible IDs, ignores unrequested IDs and never writes (0.372ms)
+✔ late count read cannot cross hidden boundary (0.2346ms)
+✔ late count read cannot cross account boundary (0.1372ms)
+✔ late count read cannot cross offscreen boundary (0.1428ms)
+✔ late count read cannot cross stop boundary (0.1851ms)
+✔ 503 remains quiet and reader can recover on the next interval (0.4291ms)
+✔ actual Feed like callback: unavailable acknowledgment settles once without retry (71.8555ms)
+✔ actual Feed like callback: zero acknowledgment settles once without retry (34.0169ms)
+✔ actual Feed like callback: fresh acknowledgment settles once without retry (27.6007ms)
+✔ actual Feed comment callback applies canonical ACK and keeps null without another request (33.8473ms)
+✔ actual Feed quiet callback replaces totals and absorbs prior share increments without changing action flags (19.1062ms)
+✔ actual comment ACK forwards count metadata: recovered=false, reply=false (19.1977ms)
+✔ actual comment ACK forwards count metadata: recovered=true, reply=false (18.3664ms)
+✔ actual comment ACK forwards count metadata: recovered=false, reply=true (21.1273ms)
+✔ actual comment ACK forwards count metadata: recovered=true, reply=true (14.1822ms)
+✔ actual tile effects: stats update preserves discussion/editor/carousel state (9.5753ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 675.5201

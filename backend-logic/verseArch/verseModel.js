@@ -1,3 +1,5 @@
+import { readVersePostMetrics, metricCount } from "./services/verseContentMetrics.js";
+export { readVersePostMetrics } from "./services/verseContentMetrics.js";
 import { listExcludedDraftCoordinates } from "./outreach/outreachDraftModel.js";
 import { compareVerseNames } from "../roraArch/contracts/verseCollectionOrder.js";
 import { catalogGeneration, catalogOnlyListing } from "./shared/legacyVerseCatalog.js";
@@ -278,17 +280,15 @@ async function _boardFetchPostsByIds(postIds = []) {
   const ids = Array.from(new Set((postIds || []).filter(Boolean)));
   if (!ids.length) return new Map();
 
-  const q = await supabase
-    .from("rora_posts")
-    .select(
-      "id, verse_type, verse_subaccount_id, text_content, media, like_count, comment_count, view_count, save_count, created_at"
-    )
-    .in("id", ids);
-
-  assertOk(!q.error, `rora_posts.select.by_ids: ${q.error?.message}`);
-
   const map = new Map();
-  for (const row of q.data || []) map.set(row.id, row);
+  // Stay below PostgREST's row limit; a large board must not silently lose posts.
+  for (let start = 0; start < ids.length; start += 400) {
+    const q = await supabase.from("rora_posts")
+      .select("id, verse_type, verse_subaccount_id, text_content, media, like_count, comment_count, view_count, save_count, created_at")
+      .in("id", ids.slice(start, start + 400));
+    assertOk(!q.error, `rora_posts.select.by_ids: ${q.error?.message}`);
+    for (const row of q.data || []) map.set(row.id, row);
+  }
   return map;
 }
 
@@ -2752,15 +2752,53 @@ export async function getBoardPostIdsByBoardIds({
   }));
 }
 
+// Match the existing persona reader budget. A capped scan is never an exact total.
+const BOARD_ITEM_SCAN_CAP = 5000;
+async function readBoardItems(boardIds) {
+  const rows = [];
+  for (let start = 0; start <= BOARD_ITEM_SCAN_CAP; start += 500) {
+    const q = await supabase.from("verse_board_items")
+      .select("id, board_id, post_id, sort_index, added_at")
+      .in("board_id", boardIds)
+      .order("sort_index", { ascending: true })
+      .order("added_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(start, Math.min(start + 499, BOARD_ITEM_SCAN_CAP));
+    assertOk(!q.error, `verse_board_items.select.readable: ${q.error?.message}`);
+    rows.push(...(q.data || []));
+    if ((q.data || []).length < Math.min(500, BOARD_ITEM_SCAN_CAP + 1 - start)) break;
+  }
+  return { rows: rows.slice(0, BOARD_ITEM_SCAN_CAP), capped: rows.length > BOARD_ITEM_SCAN_CAP };
+}
+
+async function projectBoardItems(rows, filterItems) {
+  const postsById = await _boardFetchPostsByIds(rows.map(row => row.post_id));
+  const items = rows.flatMap(row => {
+    const post = _boardPostToItem(postsById.get(row.post_id));
+    return post ? [{ ...post, boardItemId: row.id, boardId: row.board_id,
+      sortIndex: row.sort_index ?? 0, addedAt: row.added_at ?? null }] : [];
+  });
+  if (!filterItems) return items;
+  // The existing reader's owner/settings/lifecycle queries must also stay below row limits.
+  const readable = [];
+  for (let start = 0; start < items.length; start += 400) {
+    readable.push(...await filterItems(items.slice(start, start + 400)));
+  }
+  return readable;
+}
+
 export async function listProfileBoards({
   verseType,
   subAccId,
   previewPerBoard = 1,
   limit = 24,
   includePostIds = false,
+  filterItems, // HTTP consumers supply their existing reader authority, before totals and preview cuts.
+  includePrivateBoards = true,
 }) {
   const lim = Math.max(1, Math.min(Number(limit) || 24, 100));
-  const previewN = Math.max(0, Math.min(Number(previewPerBoard) || 1, 12));
+  const previewN = Number.isFinite(Number(previewPerBoard))
+    ? Math.max(0, Math.min(Math.trunc(Number(previewPerBoard)), 12)) : 1;
 
   const bq = await supabase
     .from("verse_boards")
@@ -2773,42 +2811,21 @@ export async function listProfileBoards({
 
   assertOk(!bq.error, `verse_boards.select.profile_list: ${bq.error?.message}`);
 
-  const boards = bq.data || [];
+  const boards = (bq.data || []).filter(board => includePrivateBoards || !board.is_private);
   if (!boards.length) return [];
 
-  const boardIds = boards.map((b) => b.id);
-
-  const iq = await supabase
-    .from("verse_board_items")
-    .select("id, board_id, post_id, sort_index, added_at")
-    .in("board_id", boardIds)
-    .order("sort_index", { ascending: true })
-    .order("added_at", { ascending: false });
-
-  assertOk(!iq.error, `verse_board_items.select.profile_list: ${iq.error?.message}`);
-
-  const items = iq.data || [];
-
-  const itemsByBoard = new Map();
-  const postIds = [];
-  for (const row of items) {
-    if (!itemsByBoard.has(row.board_id)) itemsByBoard.set(row.board_id, []);
-    itemsByBoard.get(row.board_id).push(row);
-    if (row.post_id) postIds.push(row.post_id);
+  const { rows, capped } = await readBoardItems(boards.map(board => board.id));
+  const readable = await projectBoardItems(rows, filterItems);
+  const byBoard = new Map();
+  for (const item of readable) {
+    const key = String(item.boardId);
+    if (!byBoard.has(key)) byBoard.set(key, []);
+    byBoard.get(key).push(item);
   }
 
-  const postsById =
-    previewN > 0 && postIds.length
-      ? await _boardFetchPostsByIds(postIds)
-      : new Map();
-
   return boards.map((b) => {
-    const rows = itemsByBoard.get(b.id) || [];
-    const previewRows = previewN > 0 ? rows.slice(0, previewN) : [];
-
-    const previewItems = previewRows
-      .map((row) => _boardPostToItem(postsById.get(row.post_id)))
-      .filter(Boolean);
+    const items = byBoard.get(String(b.id)) || [];
+    const previewItems = items.slice(0, previewN).map(({ boardItemId, boardId, sortIndex, addedAt, ...item }) => item);
 
     return {
       id: b.id,
@@ -2817,13 +2834,14 @@ export async function listProfileBoards({
       isPrivate: !!b.is_private,
       displayImageUrl: _boardGetDisplayImageUrl(b),
       coverStoragePath: b.cover_image_object_key || null,
-      itemCount: rows.length,
+      itemCount: capped ? null : items.length,
+      ...(capped ? { countsUnavailable: true } : {}),
       createdAt: b.created_at,
       updatedAt: b.updated_at,
       items: previewItems,
       ...(includePostIds
         ? {
-            postIds: [...new Set(rows.map((row) => row?.post_id).filter((id) => id != null))],
+            postIds: [...new Set(items.map(item => item.id))],
           }
         : {}),
     };
@@ -2914,6 +2932,8 @@ export async function getBoardDetail({
   viewerSubAccId = null, // optional, for private board access checks later
   limit = 120,
   offset = 0,
+  filterItems,
+  authorizeBoard,
 }) {
   const bq = await supabase
     .from("verse_boards")
@@ -2943,37 +2963,18 @@ export async function getBoardDetail({
     }
   }
 
+  if (authorizeBoard) await authorizeBoard(board);
+
   const lim = Math.max(1, Math.min(Number(limit) || 120, 500));
   const off = Math.max(0, Number(offset) || 0);
 
-  const iq = await supabase
-    .from("verse_board_items")
-    .select("id, board_id, post_id, sort_index, added_at")
-    .eq("board_id", board.id)
-    .order("sort_index", { ascending: true })
-    .order("added_at", { ascending: false })
-    .range(off, off + lim - 1);
-
-  assertOk(!iq.error, `verse_board_items.select.detail: ${iq.error?.message}`);
-
-  const itemRows = iq.data || [];
-  const postsById = await _boardFetchPostsByIds(itemRows.map((x) => x.post_id));
-
-  const items = itemRows
-    .map((row) => {
-      const post = postsById.get(row.post_id);
-      const normalized = _boardPostToItem(post);
-      if (!normalized) return null;
-
-      return {
-        ...normalized,
-        boardItemId: row.id,
-        boardId: row.board_id,
-        sortIndex: row.sort_index ?? 0,
-        addedAt: row.added_at ?? null,
-      };
-    })
-    .filter(Boolean);
+  const { rows, capped } = await readBoardItems([board.id]);
+  const readable = await projectBoardItems(rows, filterItems);
+  // An offset beyond a capped scan is unknown, not proof that the board ended.
+  if (capped && off >= readable.length) {
+    throw Object.assign(new Error("Board page unavailable"), { status: 503, code: "board_page_unavailable" });
+  }
+  const items = readable.slice(off, off + lim);
 
   return {
     id: board.id,
@@ -2986,7 +2987,8 @@ export async function getBoardDetail({
     verseType: board.verse_type,
     createdAt: board.created_at,
     updatedAt: board.updated_at,
-    itemCount: items.length, // if you paginate later, return total separately
+    itemCount: capped ? null : readable.length,
+    ...(capped ? { countsUnavailable: true } : {}),
     items,
   };
 }
@@ -3560,31 +3562,28 @@ export async function countActiveRooms(verseId) {
     .eq("verse_id", verseId)
     .eq("status", "active");
   if (error) throw error;
-  return count || 0;
+  return metricCount(count);
 }
 
 async function fetchActiveVerseSubaccountIds(verseId) {
-  const { data: membershipRows, error: membershipError } = await supabase
+  const { data: rows, count, error } = await supabase
     .from("verse_memberships")
-    .select("subaccount_id")
+    .select("subaccount_id", { count: "exact" })
     .eq("verse_id", verseId)
     .eq("status", "active")
-    .not("subaccount_id", "is", null);
-  if (membershipError) throw membershipError;
-
-  return (membershipRows || []).map((row) => row.subaccount_id).filter(Boolean);
+    .not("subaccount_id", "is", null)
+    .limit(400);
+  if (error) throw error;
+  // This owner-only inventory stays bounded. No partial board total when
+  // the membership list is larger than the safe IN query or storage window.
+  if (!Array.isArray(rows) || metricCount(count) !== rows.length) {
+    throw Object.assign(new Error("Verse metrics unavailable"), { code: "verse_metrics_unavailable" });
+  }
+  return [...new Set(rows.map((row) => metricCount(row.subaccount_id)))];
 }
 
-export async function countVersePosts(verseId) {
-  const subaccountIds = await fetchActiveVerseSubaccountIds(verseId);
-  if (subaccountIds.length === 0) return 0;
-
-  const { count, error } = await supabase
-    .from("rora_posts")
-    .select("id", { count: "exact", head: true })
-    .in("verse_subaccount_id", subaccountIds);
-  if (error) throw error;
-  return count || 0;
+export async function countVersePosts(verseId, options) {
+  return (await readVersePostMetrics(verseId, options)).postCount;
 }
 
 export async function countVerseBoards(verseId) {
@@ -3596,19 +3595,11 @@ export async function countVerseBoards(verseId) {
     .select("id", { count: "exact", head: true })
     .in("subaccount_id", subaccountIds);
   if (error) throw error;
-  return count || 0;
+  return metricCount(count);
 }
 
-export async function sumVersePostLikes(verseId) {
-  const subaccountIds = await fetchActiveVerseSubaccountIds(verseId);
-  if (subaccountIds.length === 0) return 0;
-
-  const { data, error } = await supabase
-    .from("rora_posts")
-    .select("like_count")
-    .in("verse_subaccount_id", subaccountIds);
-  if (error) throw error;
-  return (data || []).reduce((sum, row) => sum + Math.max(0, Number(row?.like_count || 0)), 0);
+export async function sumVersePostLikes(verseId, options) {
+  return (await readVersePostMetrics(verseId, options)).likeCount;
 }
 
 export async function fetchVerseLastActivityAt(verseId) {
@@ -4235,7 +4226,7 @@ export async function countActiveMembers(verseId) {
     .eq("verse_id", verseId)
     .eq("status", "active");
   if (error) throw error;
-  return count || 0;
+  return metricCount(count);
 }
 
 export async function fetchOwnerDisplayName(ownerUserId) {
@@ -4559,7 +4550,7 @@ export async function countActivePublicRooms({ verseId }) {
     .eq("status", "active")
     .eq("is_private", false);
   if (error) throw error;
-  return Number(count || 0);
+  return metricCount(count);
 }
 
 export async function countVerseRooms({ verseId }) {
@@ -4569,7 +4560,7 @@ export async function countVerseRooms({ verseId }) {
     .eq("verse_id", verseId)
     .eq("status", "active");
   if (error) throw error;
-  return Number(count || 0);
+  return metricCount(count);
 }
 
 export async function addRoomMember({ roomId, userId, invitedBy }) {

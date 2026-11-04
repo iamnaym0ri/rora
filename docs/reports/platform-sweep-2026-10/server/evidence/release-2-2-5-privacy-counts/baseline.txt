@@ -1,0 +1,276 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/iamnaym0ri/projects/rora-main-b4/backend-logic[39m
+
+ [31m❯[39m tests/mainBatch5R2VerseEngagement.test.mjs [2m([22m[2m57 tests[22m[2m | [22m[31m17 failed[39m[2m)[22m[32m 274[2mms[22m[39m
+     [32m✓[39m {"everJoined":true} → read_write[32m 3[2mms[22m[39m
+     [32m✓[39m {"everJoined":true,"inviteOnly":true,"membersOnly":true} → read_write[32m 0[2mms[22m[39m
+     [32m✓[39m {"everJoined":true,"banned":true} → read_only[32m 0[2mms[22m[39m
+     [32m✓[39m {"everJoined":true,"banned":true,"inviteOnly":true} → counts_only[32m 0[2mms[22m[39m
+     [32m✓[39m {} → read_only[32m 0[2mms[22m[39m
+     [32m✓[39m {"membersOnly":true} → counts_only[32m 0[2mms[22m[39m
+     [32m✓[39m {"inviteOnly":true} → counts_only[32m 0[2mms[22m[39m
+     [32m✓[39m anonymous to a viewer outside the post audience, default or chosen[32m 1[2mms[22m[39m
+     [32m✓[39m owner: real author, read-write everywhere, owner tools; pencil only while hidden from someone[32m 25[2mms[22m[39m
+     [32m✓[39m member (a friend of the owner): reads and writes; sees the owner where the post reaches them[32m 5[2mms[22m[39m
+     [32m✓[39m non-member friend of the owner: reads public comments only; invite-only and first generation are counts only[32m 4[2mms[22m[39m
+     [32m✓[39m non-friend: the invite-only Verse is anonymous (friends-only post by default); no owner identity anywhere in the reply[32m 3[2mms[22m[39m
+     [32m✓[39m blocked user: the owner's Verses are not returned at all; Rora's still are[32m 3[2mms[22m[39m
+     [32m✓[39m left, dormant and banned: ever joined writes; a ban ends it[32m 8[2mms[22m[39m
+     [32m✓[39m ids are bounded and validated; a contained Verse is hidden from non-members[32m 12[2mms[22m[39m
+     [32m✓[39m a page costs a fixed number of reads, whatever the number of Verses (no per-row N+1)[32m 2[2mms[22m[39m
+     [32m✓[39m public Verse: a non-member reads; only someone who ever joined writes[32m 17[2mms[22m[39m
+     [32m✓[39m invite-only: counts only for a non-member friend, through the card AND the profile post (no comment text sent)[32m 12[2mms[22m[39m
+     [32m✓[39m a member who left writes on the card; the comment is the same row the profile post lists[32m 9[2mms[22m[39m
+     [32m✓[39m members-only setting: one switch; non-members of a public Verse drop to counts only[32m 9[2mms[22m[39m
+     [32m✓[39m anonymous Verse: the owner's own comment carries the anonymous author, never the owner[32m 4[2mms[22m[39m
+     [32m✓[39m Rora's own Verse: comments live in the same store and notify no owner[32m 2[2mms[22m[39m
+     [32m✓[39m a non-member friend likes an invite-only card (profile_verse_likes); the blocked user cannot[32m 4[2mms[22m[39m
+     [32m✓[39m Rora's own Verse keeps verse_likes, keyed by template[32m 2[2mms[22m[39m
+     [32m✓[39m owner only; 1–30 characters; null returns to "username"; others get 404[32m 15[2mms[22m[39m
+     [32m✓[39m the owner's picture is staged and admitted as a verse_visual slot targeting anonymous_picture; it is pending, not shown[32m 7[2mms[22m[39m
+     [32m✓[39m owner only, an image only, a file required[32m 7[2mms[22m[39m
+     [32m✓[39m once released (the database installs it), every viewer the Verse is anonymous to sees the picture[32m 2[2mms[22m[39m
+     [32m✓[39m the profile post shape with the member count; anonymous to a non-friend; Rora for Rora's Verses[32m 11[2mms[22m[39m
+     [32m✓[39m a Verse shared in a DM is rebuilt for each reader; the stored snapshot never returns[32m 1[2mms[22m[39m
+     [32m✓[39m audience: public, friends, only me, and back to "Follows Verse visibility"; archive and remove[32m 12[2mms[22m[39m
+     [32m✓[39m turning the post off makes the Verse anonymous to everyone but the owner; back on, it is not[32m 8[2mms[22m[39m
+     [32m✓[39m owner only; the database guard (never broader than the Verse) answers 400[32m 6[2mms[22m[39m
+     [32m✓[39m owner order: Predefined, Public, Invite-only, recipe shelves A–Z, First generation last[32m 0[2mms[22m[39m
+     [32m✓[39m a public or invite-only Verse is also on its recipe shelf; Predefined and First generation stand alone[32m 0[2mms[22m[39m
+[31m     [31m×[31m returned error preserves the committed toggle and reports unknown count[39m[32m 14[2mms[22m[39m
+[31m     [31m×[31m error with stale count preserves the committed toggle and reports unknown count[39m[32m 5[2mms[22m[39m
+[31m     [31m×[31m rejected read preserves the committed toggle and reports unknown count[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m missing count preserves the committed toggle and reports unknown count[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m null count preserves the committed toggle and reports unknown count[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m negative count preserves the committed toggle and reports unknown count[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m unsafe count preserves the committed toggle and reports unknown count[39m[32m 3[2mms[22m[39m
+     [32m✓[39m true zero and subsequent positive total remain measured, without unavailable flag[32m 4[2mms[22m[39m
+     [32m✓[39m lookup error never claims a successful toggle or emits a like[32m 3[2mms[22m[39m
+     [32m✓[39m insert error never claims a successful toggle or emits a like[32m 2[2mms[22m[39m
+     [32m✓[39m delete error never claims a successful toggle or emits a like[32m 2[2mms[22m[39m
+[31m     [31m×[31m returned error preserves the committed toggle and reports unknown count[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m error with stale count preserves the committed toggle and reports unknown count[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m rejected read preserves the committed toggle and reports unknown count[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m missing count preserves the committed toggle and reports unknown count[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m null count preserves the committed toggle and reports unknown count[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m negative count preserves the committed toggle and reports unknown count[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m unsafe count preserves the committed toggle and reports unknown count[39m[32m 2[2mms[22m[39m
+     [32m✓[39m true zero and subsequent positive total remain measured, without unavailable flag[32m 4[2mms[22m[39m
+[31m     [31m×[31m lookup error never claims a successful toggle or emits a like[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m insert error never claims a successful toggle or emits a like[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m delete error never claims a successful toggle or emits a like[39m[32m 2[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 17 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful created Verse-like outcomes[2m > [22mreturned error preserves the committed toggle and reports unknown count
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful created Verse-like outcomes[2m > [22mmissing count preserves the committed toggle and reports unknown count
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful created Verse-like outcomes[2m > [22mnull count preserves the committed toggle and reports unknown count
+[31m[1mAssertionError[22m: expected { liked: true, likeCount: +0 } to deeply equal { liked: true, likeCount: null, …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "countsUnavailable": true,[39m
+[32m-   "likeCount": null,[39m
+[31m+   "likeCount": 0,[39m
+[2m    "liked": true,[22m
+[2m  }[22m
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m493:27[22m[39m
+    [90m491|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mtoggle[39m()[33m;[39m
+    [90m492|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m493|[39m     expect(response.body).toEqual({ liked: !wasLiked, likeCount: null,…
+    [90m   |[39m                           [31m^[39m
+    [90m494|[39m     expect(h.store.writes.filter(write => write.table === table)).toHa…
+    [90m495|[39m     expect(h.store.tables[table].some(row => row.user_id === FRIEND)).…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful created Verse-like outcomes[2m > [22merror with stale count preserves the committed toggle and reports unknown count
+[31m[1mAssertionError[22m: expected { liked: true, likeCount: 7 } to deeply equal { liked: true, likeCount: null, …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "countsUnavailable": true,[39m
+[32m-   "likeCount": null,[39m
+[31m+   "likeCount": 7,[39m
+[2m    "liked": true,[22m
+[2m  }[22m
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m493:27[22m[39m
+    [90m491|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mtoggle[39m()[33m;[39m
+    [90m492|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m493|[39m     expect(response.body).toEqual({ liked: !wasLiked, likeCount: null,…
+    [90m   |[39m                           [31m^[39m
+    [90m494|[39m     expect(h.store.writes.filter(write => write.table === table)).toHa…
+    [90m495|[39m     expect(h.store.tables[table].some(row => row.user_id === FRIEND)).…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful created Verse-like outcomes[2m > [22mrejected read preserves the committed toggle and reports unknown count
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful predefined Verse-like outcomes[2m > [22mrejected read preserves the committed toggle and reports unknown count
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m492:29[22m[39m
+    [90m490|[39m     [34mfailLikeQuery[39m(table[33m,[39m [32m'count'[39m[33m,[39m outcome)[33m;[39m
+    [90m491|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mtoggle[39m()[33m;[39m
+    [90m492|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m493|[39m     expect(response.body).toEqual({ liked: !wasLiked, likeCount: null,…
+    [90m494|[39m     expect(h.store.writes.filter(write => write.table === table)).toHa…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful created Verse-like outcomes[2m > [22mnegative count preserves the committed toggle and reports unknown count
+[31m[1mAssertionError[22m: expected { liked: true, likeCount: -1 } to deeply equal { liked: true, likeCount: null, …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "countsUnavailable": true,[39m
+[32m-   "likeCount": null,[39m
+[31m+   "likeCount": -1,[39m
+[2m    "liked": true,[22m
+[2m  }[22m
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m493:27[22m[39m
+    [90m491|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mtoggle[39m()[33m;[39m
+    [90m492|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m493|[39m     expect(response.body).toEqual({ liked: !wasLiked, likeCount: null,…
+    [90m   |[39m                           [31m^[39m
+    [90m494|[39m     expect(h.store.writes.filter(write => write.table === table)).toHa…
+    [90m495|[39m     expect(h.store.tables[table].some(row => row.user_id === FRIEND)).…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful created Verse-like outcomes[2m > [22munsafe count preserves the committed toggle and reports unknown count
+[31m[1mAssertionError[22m: expected { liked: true, …(1) } to deeply equal { liked: true, likeCount: null, …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "countsUnavailable": true,[39m
+[32m-   "likeCount": null,[39m
+[31m+   "likeCount": 9007199254740992,[39m
+[2m    "liked": true,[22m
+[2m  }[22m
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m493:27[22m[39m
+    [90m491|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mtoggle[39m()[33m;[39m
+    [90m492|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m493|[39m     expect(response.body).toEqual({ liked: !wasLiked, likeCount: null,…
+    [90m   |[39m                           [31m^[39m
+    [90m494|[39m     expect(h.store.writes.filter(write => write.table === table)).toHa…
+    [90m495|[39m     expect(h.store.tables[table].some(row => row.user_id === FRIEND)).…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful predefined Verse-like outcomes[2m > [22mreturned error preserves the committed toggle and reports unknown count
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful predefined Verse-like outcomes[2m > [22merror with stale count preserves the committed toggle and reports unknown count
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful predefined Verse-like outcomes[2m > [22mmissing count preserves the committed toggle and reports unknown count
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful predefined Verse-like outcomes[2m > [22mnull count preserves the committed toggle and reports unknown count
+[31m[1mAssertionError[22m: expected { liked: false, likeCount: +0 } to deeply equal { liked: false, likeCount: null, …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "countsUnavailable": true,[39m
+[32m-   "likeCount": null,[39m
+[31m+   "likeCount": 0,[39m
+[2m    "liked": false,[22m
+[2m  }[22m
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m493:27[22m[39m
+    [90m491|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mtoggle[39m()[33m;[39m
+    [90m492|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m493|[39m     expect(response.body).toEqual({ liked: !wasLiked, likeCount: null,…
+    [90m   |[39m                           [31m^[39m
+    [90m494|[39m     expect(h.store.writes.filter(write => write.table === table)).toHa…
+    [90m495|[39m     expect(h.store.tables[table].some(row => row.user_id === FRIEND)).…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful predefined Verse-like outcomes[2m > [22mnegative count preserves the committed toggle and reports unknown count
+[31m[1mAssertionError[22m: expected { liked: false, likeCount: -1 } to deeply equal { liked: false, likeCount: null, …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "countsUnavailable": true,[39m
+[32m-   "likeCount": null,[39m
+[31m+   "likeCount": -1,[39m
+[2m    "liked": false,[22m
+[2m  }[22m
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m493:27[22m[39m
+    [90m491|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mtoggle[39m()[33m;[39m
+    [90m492|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m493|[39m     expect(response.body).toEqual({ liked: !wasLiked, likeCount: null,…
+    [90m   |[39m                           [31m^[39m
+    [90m494|[39m     expect(h.store.writes.filter(write => write.table === table)).toHa…
+    [90m495|[39m     expect(h.store.tables[table].some(row => row.user_id === FRIEND)).…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful predefined Verse-like outcomes[2m > [22munsafe count preserves the committed toggle and reports unknown count
+[31m[1mAssertionError[22m: expected { liked: false, …(1) } to deeply equal { liked: false, likeCount: null, …(1) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "countsUnavailable": true,[39m
+[32m-   "likeCount": null,[39m
+[31m+   "likeCount": 9007199254740992,[39m
+[2m    "liked": false,[22m
+[2m  }[22m
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m493:27[22m[39m
+    [90m491|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mtoggle[39m()[33m;[39m
+    [90m492|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m493|[39m     expect(response.body).toEqual({ liked: !wasLiked, likeCount: null,…
+    [90m   |[39m                           [31m^[39m
+    [90m494|[39m     expect(h.store.writes.filter(write => write.table === table)).toHa…
+    [90m495|[39m     expect(h.store.tables[table].some(row => row.user_id === FRIEND)).…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful predefined Verse-like outcomes[2m > [22mlookup error never claims a successful toggle or emits a like
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful predefined Verse-like outcomes[2m > [22minsert error never claims a successful toggle or emits a like
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mW-04 truthful predefined Verse-like outcomes[2m > [22mdelete error never claims a successful toggle or emits a like
+[31m[1mAssertionError[22m: expected 200 to be 500 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 500[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m510:29[22m[39m
+    [90m508|[39m     failLikeQuery(table, operation, { data: null, error: { code: 'fixt…
+    [90m509|[39m     [35mconst[39m response [33m=[39m [35mawait[39m [34mtoggle[39m()[33m;[39m
+    [90m510|[39m     [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m500[39m)[33m;[39m
+    [90m   |[39m                             [31m^[39m
+    [90m511|[39m     [34mexpect[39m(response[33m.[39mbody[33m.[39mliked)[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+    [90m512|[39m     [34mexpect[39m(h[33m.[39mstore[33m.[39mtables[table])[33m.[39m[34mtoEqual[39m(before)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m17 failed[39m[22m[2m | [22m[1m[32m40 passed[39m[22m[90m (57)[39m
+[2m   Start at [22m 04:08:19
+[2m   Duration [22m 1.43s[2m (transform 668ms, setup 43ms, import 960ms, tests 274ms, environment 0ms)[22m

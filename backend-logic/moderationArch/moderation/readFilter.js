@@ -50,6 +50,7 @@ async function reconcileOwnerAdmissions(modMap, subjectType, viewerUserId, viewe
  * @param {number} opts.viewerUserId - Current viewer's user ID
  * @param {string|null} opts.viewerTier - Privilege tier if viewing from admin portal (null for regular users)
  * @param {Function} opts.getIdFromItem - Function to extract subject_id from item (default: item.id)
+ * @param {boolean} opts.failOnUnavailable - Propagate suppression-store failure for authoritative aggregates
  * @returns {Object[]} Filtered and annotated items
  */
 export async function filterContentList(items, {
@@ -57,6 +58,7 @@ export async function filterContentList(items, {
   viewerUserId,
   viewerTier = null,
   getIdFromItem = (item) => String(item.id),
+  failOnUnavailable = false,
 } = {}) {
   if (!items || items.length === 0) return [];
   if (!viewerTier || !isTierAtLeast(viewerTier, PRIVILEGE_TIERS.MOD)) items = await filterContactContent(items, viewerUserId, subjectType, getIdFromItem);
@@ -68,7 +70,7 @@ export async function filterContentList(items, {
   try {
     modMap = await repository.getSubjectModerationMap(subjectType, subjectIds);
   } catch (error) {
-    if (error?.code === "moderation_state_unavailable") return [];
+    if (!failOnUnavailable && error?.code === "moderation_state_unavailable") return [];
     throw error;
   }
   await reconcileOwnerAdmissions(modMap, subjectType, viewerUserId, viewerTier);

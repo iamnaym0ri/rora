@@ -1,0 +1,787 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs (40 tests | 1 failed) 145ms
+   ✓ projects the exact creator Main picture, preserving DTO and original object identity 11ms
+   ✓ anonymous public creator picture is projected 1ms
+   ✓ anonymous everyone creator picture is projected 1ms
+   ✓ friends picture requires the exact creator friendship 1ms
+   ✓ followers picture requires the exact creator friendship 1ms
+   ✓ private picture is owner-only 1ms
+   ✓ no_one picture is owner-only 0ms
+   ✓ none picture is owner-only 1ms
+   ✓ self picture is owner-only 1ms
+   ✓ current Main setting wins over legacy visibility, and reads are not cached 1ms
+   ✓ block 28 -> 30 withholds creator picture without changing Verse access 21ms
+   ✓ block 30 -> 28 withholds creator picture without changing Verse access 4ms
+   ✓ restrict does not become block 1ms
+   ✓ unavailable rora_main_settings picture authority fails closed 0ms
+   ✓ unavailable friends picture authority fails closed 0ms
+   ✓ unavailable user_blocks picture authority fails closed 0ms
+   ✓ thrown rora_main_settings authority read fails closed 0ms
+   ✓ thrown friends authority read fails closed 0ms
+   ✓ thrown user_blocks authority read fails closed 0ms
+   ✓ absent/invalid picture null stays absent 0ms
+   ✓ absent/invalid picture "" stays absent 0ms
+   ✓ absent/invalid picture "  " stays absent 0ms
+   ✓ absent/invalid picture {"resourceId":"not-a-Main-profile-string"} stays absent 0ms
+   ✓ no profile row keeps creator identity and does not invent an avatar 0ms
+   ✓ retired default uses the local asset and external origins are not rewritten 1ms
+   ✓ already canonical reference stays stable 0ms
+   ✓ missing account and invalid owner IDs do not become another identity 0ms
+   ✓ real preview handler passes current viewer; Main identity and description stay consistent 6ms
+   ✓ C5-2.09: a viewer the Verse is anonymous to gets the anonymous author, never the creator; the owner keeps theirs plus the editor facts 13ms
+   ✓ private/invite-only access is still enforced before author hydration 9ms
+   ✓ bearer invitation gives only the existing admission card, never creator or media 2ms
+   ✓ discarded Verse remains unavailable before author projection 2ms
+   ✓ archived Verse remains unavailable before author projection 2ms
+   ✓ containment refusal and predefined author absence are preserved 4ms
+   ✓ rora failure keeps safe preview without a fabricated author 2ms
+   ✓ user_profiles failure keeps safe preview without a fabricated author 2ms
+   ✓ permitted creator image decodes through actual gateway; copied descriptor does not grant access 19ms
+   ✓ missing permitted bytes remain an unavailable response 2ms
+   × whole-Verse public likes failure preserves preview but never emits a false zero 30ms
+   ✓ whole-Verse public likes true zero remains available 3ms
+ ❯ tests/verseContentMetrics.test.mjs (35 tests | 32 failed) 43ms
+   ✓ control: public released post and real empty total 3ms
+   × public preview excludes private/member/null visibility, held, removed, archived and other-Verse content 7ms
+   × owner metrics use signed-in authority, count released private/member posts but no holds 1ms
+   × public parent guard failure never becomes zero 2ms
+   × post ownership is the Verse coordinate, not current active membership inventory 1ms
+   × unreadable author lifecycle/persona never contributes 1ms
+   × authority read failure propagates as unavailable 1ms
+   × invalid persisted like count null never becomes zero 1ms
+   × invalid persisted like count -1 never becomes zero 1ms
+   × invalid persisted like count true never becomes zero 1ms
+   × invalid persisted like count "bad" never becomes zero 0ms
+   × invalid persisted like count 1.5 never becomes zero 0ms
+   × invalid persisted like count 9007199254740992 never becomes zero 1ms
+   × 5001 records exceeds the bounded scan, never reports a prefix 11ms
+   × 1001 candidates cross storage default; true total, no membership truncation 1ms
+   × fresh public guard is checked again; containment changing during read is unavailable 1ms
+   × strict moderation failure is unavailable, not an empty metric 0ms
+   × owner exception own_content is not released content 0ms
+   × owner exception under_review_notice is not released content 0ms
+   × owner exception removed_notice is not released content 0ms
+   × owner exception stripped is not released content 0ms
+   × predefined legacy aliases and numeric coordinates resolve to the same canonical Verse only 1ms
+   × self-Verse never inherits posts from its template or another canonical Verse 0ms
+   × safe integer overflow is unavailable 0ms
+   × missing/invalid exact count null fails without a partial total 1ms
+   × missing/invalid exact count undefined fails without a partial total 0ms
+   × missing/invalid exact count -1 fails without a partial total 0ms
+   × missing/invalid exact count "bad" fails without a partial total 0ms
+   ✓ query failure before any content never returns zero 0ms
+   × public parent lifecycle failure also withholds an empty total 0ms
+   × auxiliary exact count failure or null is not zero 1ms
+   × owner board inventory never sums a truncated membership list 1ms
+   ✓ a numeric legacy alias never reassigns a different canonical Verse 0ms
+   × private persona totals withheld from anonymous reader and retained for author 0ms
+   × scan count change and incomplete storage page are unavailable 1ms
+ ❯ tests/verseOwnerMetrics.test.mjs (10 tests | 9 failed) 23ms
+   ✓ non-owner refused before any aggregate; no new authority 4ms
+   × one owner-scoped read, real zero remains available 7ms
+   × content query failure leaves independent counts available and both content metrics unavailable 4ms
+   × invalid auxiliary count null is unavailable, not zero 1ms
+   × invalid auxiliary count undefined is unavailable, not zero 1ms
+   × invalid auxiliary count -1 is unavailable, not zero 1ms
+   × invalid auxiliary count true is unavailable, not zero 1ms
+   × invalid auxiliary count "bad" is unavailable, not zero 1ms
+   × invalid auxiliary count 1.5 is unavailable, not zero 1ms
+   × auxiliary read rejection also withholds count 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 42 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mainBatch4PreviewAvatar.test.mjs > whole-Verse public likes failure preserves preview but never emits a false zero
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ tests/mainBatch4PreviewAvatar.test.mjs:290:27
+    288|   state.likesUnavailable = true;
+    289|   const response = await preview();
+    290|   expect(response.status).toBe(200);
+       |                           ^
+    291|   expect(response.body.stats).toMatchObject({ likeCount: null, countsU…
+    292|   expect(response.body.showcase.stats.find(row => row.id === 'likes').…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > public preview excludes private/member/null visibility, held, removed, archived and other-Verse content
+AssertionError: expected 16 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 16
+
+ ❯ tests/verseContentMetrics.test.mjs:36:39
+     34|     post(5), post(6), post(7,{metadata:{reader:{archivedAt:'2026-11-04…
+     35|   h.hidden = new Set([5,6]);
+     36|   expect(await sumVersePostLikes(41)).toBe(2); expect(await countVerse…
+       |                                       ^
+     37| });
+     38| test('owner metrics use signed-in authority, count released private/me…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > owner metrics use signed-in authority, count released private/member posts but no holds
+AssertionError: expected 4 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ 4
+
+ ❯ tests/verseContentMetrics.test.mjs:40:51
+     38| test('owner metrics use signed-in authority, count released private/me…
+     39|   seed([post(1),post(2,{visibility:'private'}),post(3,{visibility:'mem…
+     40|   expect(await countVersePosts(41,{viewerId:30})).toBe(3);
+       |                                                   ^
+     41|   expect(await sumVersePostLikes(41,{viewerId:30})).toBe(6);
+     42| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > public parent guard failure never becomes zero
+AssertionError: promise resolved "2" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+2
+
+ ❯ tests/verseContentMetrics.test.mjs:45:38
+     43| test('public parent guard failure never becomes zero', async () => {
+     44|   h.guard.mockRejectedValue(Error('parent unavailable'));
+     45|   await expect(sumVersePostLikes(41)).rejects.toThrow();
+       |                                      ^
+     46| });
+     47| test('post ownership is the Verse coordinate, not current active membe…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > post ownership is the Verse coordinate, not current active membership inventory
+AssertionError: expected +0 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 0
+
+ ❯ tests/verseContentMetrics.test.mjs:49:39
+     47| test('post ownership is the Verse coordinate, not current active membe…
+     48|   h.store.tables.verse_memberships = [];
+     49|   expect(await sumVersePostLikes(41)).toBe(2);
+       |                                       ^
+     50| });
+     51| test('unreadable author lifecycle/persona never contributes', async ()…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > unreadable author lifecycle/persona never contributes
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/verseContentMetrics.test.mjs:53:37
+     51| test('unreadable author lifecycle/persona never contributes', async ()…
+     52|   h.store.tables.verse_sub_accounts[0].deactivated_at = '2026-11-04';
+     53|   expect(await countVersePosts(41)).toBe(0); expect(await sumVersePost…
+       |                                     ^
+     54| });
+     55| test('authority read failure propagates as unavailable', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > authority read failure propagates as unavailable
+AssertionError: promise resolved "2" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+2
+
+ ❯ tests/verseContentMetrics.test.mjs:57:38
+     55| test('authority read failure propagates as unavailable', async () => {
+     56|   h.failures.verse_sub_accounts = {code:'offline'};
+     57|   await expect(sumVersePostLikes(41)).rejects.toBeTruthy();
+       |                                      ^
+     58| });
+     59| test.each([null, -1, true, 'bad', 1.5, Number.MAX_SAFE_INTEGER + 1])('…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > invalid persisted like count null never becomes zero
+ FAIL  tests/verseContentMetrics.test.mjs > invalid persisted like count -1 never becomes zero
+AssertionError: promise resolved "+0" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+0
+
+ ❯ tests/verseContentMetrics.test.mjs:61:38
+     59| test.each([null, -1, true, 'bad', 1.5, Number.MAX_SAFE_INTEGER + 1])('…
+     60|   h.store.tables.rora_posts[0].like_count = value;
+     61|   await expect(sumVersePostLikes(41)).rejects.toBeTruthy();
+       |                                      ^
+     62| });
+     63| test('5001 records exceeds the bounded scan, never reports a prefix', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > invalid persisted like count true never becomes zero
+AssertionError: promise resolved "1" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+1
+
+ ❯ tests/verseContentMetrics.test.mjs:61:38
+     59| test.each([null, -1, true, 'bad', 1.5, Number.MAX_SAFE_INTEGER + 1])('…
+     60|   h.store.tables.rora_posts[0].like_count = value;
+     61|   await expect(sumVersePostLikes(41)).rejects.toBeTruthy();
+       |                                      ^
+     62| });
+     63| test('5001 records exceeds the bounded scan, never reports a prefix', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > invalid persisted like count "bad" never becomes zero
+AssertionError: promise resolved "NaN" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+NaN
+
+ ❯ tests/verseContentMetrics.test.mjs:61:38
+     59| test.each([null, -1, true, 'bad', 1.5, Number.MAX_SAFE_INTEGER + 1])('…
+     60|   h.store.tables.rora_posts[0].like_count = value;
+     61|   await expect(sumVersePostLikes(41)).rejects.toBeTruthy();
+       |                                      ^
+     62| });
+     63| test('5001 records exceeds the bounded scan, never reports a prefix', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > invalid persisted like count 1.5 never becomes zero
+AssertionError: promise resolved "1.5" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+1.5
+
+ ❯ tests/verseContentMetrics.test.mjs:61:38
+     59| test.each([null, -1, true, 'bad', 1.5, Number.MAX_SAFE_INTEGER + 1])('…
+     60|   h.store.tables.rora_posts[0].like_count = value;
+     61|   await expect(sumVersePostLikes(41)).rejects.toBeTruthy();
+       |                                      ^
+     62| });
+     63| test('5001 records exceeds the bounded scan, never reports a prefix', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > invalid persisted like count 9007199254740992 never becomes zero
+AssertionError: promise resolved "9007199254740992" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+9007199254740992
+
+ ❯ tests/verseContentMetrics.test.mjs:61:38
+     59| test.each([null, -1, true, 'bad', 1.5, Number.MAX_SAFE_INTEGER + 1])('…
+     60|   h.store.tables.rora_posts[0].like_count = value;
+     61|   await expect(sumVersePostLikes(41)).rejects.toBeTruthy();
+       |                                      ^
+     62| });
+     63| test('5001 records exceeds the bounded scan, never reports a prefix', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > 5001 records exceeds the bounded scan, never reports a prefix
+AssertionError: promise resolved "10002" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+10002
+
+ ❯ tests/verseContentMetrics.test.mjs:65:38
+     63| test('5001 records exceeds the bounded scan, never reports a prefix', …
+     64|   seed(Array.from({length:5001},(_,i)=>post(i+1)));
+     65|   await expect(sumVersePostLikes(41)).rejects.toBeTruthy();
+       |                                      ^
+     66| });
+     67| test('1001 candidates cross storage default; true total, no membership…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > 1001 candidates cross storage default; true total, no membership truncation
+AssertionError: expected 2000 to be 2002 // Object.is equality
+
+- Expected
++ Received
+
+- 2002
++ 2000
+
+ ❯ tests/verseContentMetrics.test.mjs:69:39
+     67| test('1001 candidates cross storage default; true total, no membership…
+     68|   seed(Array.from({length:1001},(_,i)=>post(i+1)),{maxRows:1000});
+     69|   expect(await sumVersePostLikes(41)).toBe(2002); expect(await countVe…
+       |                                       ^
+     70| });
+     71|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > fresh public guard is checked again; containment changing during read is unavailable
+AssertionError: promise resolved "2" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+2
+
+ ❯ tests/verseContentMetrics.test.mjs:74:38
+     72| test('fresh public guard is checked again; containment changing during…
+     73|   h.guard.mockResolvedValueOnce(undefined).mockRejectedValueOnce(Error…
+     74|   await expect(sumVersePostLikes(41)).rejects.toThrow('now unavailable…
+       |                                      ^
+     75| });
+     76| test('strict moderation failure is unavailable, not an empty metric', …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > strict moderation failure is unavailable, not an empty metric
+AssertionError: promise resolved "2" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+2
+
+ ❯ tests/verseContentMetrics.test.mjs:77:60
+     75| });
+     76| test('strict moderation failure is unavailable, not an empty metric', …
+     77|   h.filterError = true; await expect(sumVersePostLikes(41)).rejects.to…
+       |                                                            ^
+     78| });
+     79| test.each(['own_content','under_review_notice','removed_notice','strip…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > owner exception own_content is not released content
+ FAIL  tests/verseContentMetrics.test.mjs > owner exception under_review_notice is not released content
+ FAIL  tests/verseContentMetrics.test.mjs > owner exception removed_notice is not released content
+ FAIL  tests/verseContentMetrics.test.mjs > owner exception stripped is not released content
+AssertionError: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/verseContentMetrics.test.mjs:81:51
+     79| test.each(['own_content','under_review_notice','removed_notice','strip…
+     80|   h.store.tables.rora_posts[0]._moderation = { viewerVisibility: state…
+     81|   expect(await countVersePosts(41,{viewerId:30})).toBe(0);
+       |                                                   ^
+     82| });
+     83| test('predefined legacy aliases and numeric coordinates resolve to the…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > predefined legacy aliases and numeric coordinates resolve to the same canonical Verse only
+AssertionError: expected 10 to be 6 // Object.is equality
+
+- Expected
++ Received
+
+- 6
++ 10
+
+ ❯ tests/verseContentMetrics.test.mjs:88:39
+     86|   h.store.tables.media_legacy_context_aliases = [{context_label:'grung…
+     87|   h.store.tables.rora_posts = [post(1),post(2,{verse_id:'aesthetics'})…
+     88|   expect(await sumVersePostLikes(41)).toBe(6);
+       |                                       ^
+     89| });
+     90| test('self-Verse never inherits posts from its template or another can…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > self-Verse never inherits posts from its template or another canonical Verse
+AssertionError: expected 6 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 6
+
+ ❯ tests/verseContentMetrics.test.mjs:92:39
+     90| test('self-Verse never inherits posts from its template or another can…
+     91|   h.store.tables.rora_posts.push(post(2,{verse_id:'reader_template'}),…
+     92|   expect(await sumVersePostLikes(41)).toBe(2);
+       |                                       ^
+     93| });
+     94| test('safe integer overflow is unavailable', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > safe integer overflow is unavailable
+AssertionError: promise resolved "9007199254740992" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+9007199254740992
+
+ ❯ tests/verseContentMetrics.test.mjs:96:38
+     94| test('safe integer overflow is unavailable', async () => {
+     95|   h.store.tables.rora_posts = [post(1,{like_count:Number.MAX_SAFE_INTE…
+     96|   await expect(sumVersePostLikes(41)).rejects.toMatchObject({code:'ver…
+       |                                      ^
+     97| });
+     98| test.each([null,undefined,-1,'bad'])('missing/invalid exact count %j f…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > missing/invalid exact count null fails without a partial total
+ FAIL  tests/verseContentMetrics.test.mjs > missing/invalid exact count undefined fails without a partial total
+ FAIL  tests/verseContentMetrics.test.mjs > missing/invalid exact count -1 fails without a partial total
+ FAIL  tests/verseContentMetrics.test.mjs > missing/invalid exact count "bad" fails without a partial total
+AssertionError: promise resolved "2" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+2
+
+ ❯ tests/verseContentMetrics.test.mjs:105:38
+    103|     return q;
+    104|   };
+    105|   await expect(sumVersePostLikes(41)).rejects.toMatchObject({code:'ver…
+       |                                      ^
+    106| });
+    107| test('query failure before any content never returns zero', async () =…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > public parent lifecycle failure also withholds an empty total
+AssertionError: promise resolved "+0" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+0
+
+ ❯ tests/verseContentMetrics.test.mjs:112:38
+    110| test('public parent lifecycle failure also withholds an empty total', …
+    111|   h.store.tables.rora_posts=[];h.guard.mockRejectedValue(Error('hidden…
+    112|   await expect(sumVersePostLikes(41)).rejects.toThrow('hidden owner');
+       |                                      ^
+    113| });
+    114| test('auxiliary exact count failure or null is not zero', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > auxiliary exact count failure or null is not zero
+AssertionError: promise resolved "+0" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+0
+
+ ❯ tests/verseContentMetrics.test.mjs:119:39
+    117|     const q=from(table),then=q.then;q.then=(ok,bad)=>then(r=>ok({...r,…
+    118|   };
+    119|   await expect(countActiveMembers(41)).rejects.toMatchObject({code:'ve…
+       |                                       ^
+    120| });
+    121| test('owner board inventory never sums a truncated membership list', a…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > owner board inventory never sums a truncated membership list
+AssertionError: promise resolved "+0" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+0
+
+ ❯ tests/verseContentMetrics.test.mjs:123:37
+    121| test('owner board inventory never sums a truncated membership list', a…
+    122|   h.store.tables.verse_memberships=Array.from({length:401},(_,i)=>({ve…
+    123|   await expect(countVerseBoards(41)).rejects.toMatchObject({code:'vers…
+       |                                     ^
+    124| });
+    125|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > private persona totals withheld from anonymous reader and retained for author
+AssertionError: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ tests/verseContentMetrics.test.mjs:137:39
+    135| test('private persona totals withheld from anonymous reader and retain…
+    136|   h.store.tables.verse_sub_accounts[0].acc_settings={settings:{privacy…
+    137|   expect(await sumVersePostLikes(41)).toBe(0);
+       |                                       ^
+    138|   expect(await sumVersePostLikes(41,{viewerId:30})).toBe(2);
+    139| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/42]⎯
+
+ FAIL  tests/verseContentMetrics.test.mjs > scan count change and incomplete storage page are unavailable
+AssertionError: promise resolved "802" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+802
+
+ ❯ tests/verseContentMetrics.test.mjs:152:40
+    150|       },bad);return q;
+    151|     };
+    152|     await expect(sumVersePostLikes(41)).rejects.toMatchObject({code:'v…
+       |                                        ^
+    153|   }
+    154| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/42]⎯
+
+ FAIL  tests/verseOwnerMetrics.test.mjs > one owner-scoped read, real zero remains available
+AssertionError: expected "vi.fn()" to be called once with arguments: [ 41, { viewerId: 30 } ]
+
+Number of calls: 0
+
+ ❯ tests/verseOwnerMetrics.test.mjs:30:40
+     28| test('one owner-scoped read, real zero remains available', async()=>{
+     29|   const result=await read(30);
+     30|   expect(h.model.readVersePostMetrics).toHaveBeenCalledExactlyOnceWith…
+       |                                        ^
+     31|   expect(result.metrics.posts).toMatchObject({value:0,available:true,s…
+     32|   expect(result.metrics.totalPostLikes).toMatchObject({value:0,availab…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/42]⎯
+
+ FAIL  tests/verseOwnerMetrics.test.mjs > content query failure leaves independent counts available and both content metrics unavailable
+AssertionError: expected { value: +0, available: true } to match object { value: null, available: false }
+
+- Expected
++ Received
+
+  {
+-   "available": false,
+-   "value": null,
++   "available": true,
++   "value": 0,
+  }
+
+ ❯ tests/verseOwnerMetrics.test.mjs:40:32
+     38|   h.model.countVersePosts.mockRejectedValue(Error('unavailable'));h.mo…
+     39|   const result=await read(30);
+     40|   expect(result.metrics.posts).toMatchObject({value:null,available:fal…
+       |                                ^
+     41|   expect(result.metrics.totalPostLikes).toMatchObject({value:null,avai…
+     42|   expect(result.metrics.members).toMatchObject({value:0,available:true…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/42]⎯
+
+ FAIL  tests/verseOwnerMetrics.test.mjs > invalid auxiliary count null is unavailable, not zero
+ FAIL  tests/verseOwnerMetrics.test.mjs > invalid auxiliary count undefined is unavailable, not zero
+ FAIL  tests/verseOwnerMetrics.test.mjs > invalid auxiliary count "bad" is unavailable, not zero
+AssertionError: expected { value: +0, available: true } to match object { value: null, available: false }
+
+- Expected
++ Received
+
+  {
+-   "available": false,
+-   "value": null,
++   "available": true,
++   "value": 0,
+  }
+
+ ❯ tests/verseOwnerMetrics.test.mjs:47:34
+     45|   for(const name of ['countActiveMembers','countActiveRooms','countAct…
+     46|   const result=await read(30);
+     47|   expect(result.metrics.members).toMatchObject({value:null,available:f…
+       |                                  ^
+     48|   expect(result.metrics.activeRooms).toMatchObject({value:null,availab…
+     49|   expect(result.capabilities.boards).toMatchObject({artifactCount:null…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/42]⎯
+
+ FAIL  tests/verseOwnerMetrics.test.mjs > invalid auxiliary count -1 is unavailable, not zero
+AssertionError: expected { value: -1, available: true } to match object { value: null, available: false }
+
+- Expected
++ Received
+
+  {
+-   "available": false,
+-   "value": null,
++   "available": true,
++   "value": -1,
+  }
+
+ ❯ tests/verseOwnerMetrics.test.mjs:47:34
+     45|   for(const name of ['countActiveMembers','countActiveRooms','countAct…
+     46|   const result=await read(30);
+     47|   expect(result.metrics.members).toMatchObject({value:null,available:f…
+       |                                  ^
+     48|   expect(result.metrics.activeRooms).toMatchObject({value:null,availab…
+     49|   expect(result.capabilities.boards).toMatchObject({artifactCount:null…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/42]⎯
+
+ FAIL  tests/verseOwnerMetrics.test.mjs > invalid auxiliary count true is unavailable, not zero
+AssertionError: expected { value: 1, available: true } to match object { value: null, available: false }
+
+- Expected
++ Received
+
+  {
+-   "available": false,
+-   "value": null,
++   "available": true,
++   "value": 1,
+  }
+
+ ❯ tests/verseOwnerMetrics.test.mjs:47:34
+     45|   for(const name of ['countActiveMembers','countActiveRooms','countAct…
+     46|   const result=await read(30);
+     47|   expect(result.metrics.members).toMatchObject({value:null,available:f…
+       |                                  ^
+     48|   expect(result.metrics.activeRooms).toMatchObject({value:null,availab…
+     49|   expect(result.capabilities.boards).toMatchObject({artifactCount:null…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/42]⎯
+
+ FAIL  tests/verseOwnerMetrics.test.mjs > invalid auxiliary count 1.5 is unavailable, not zero
+AssertionError: expected { value: 1.5, available: true } to match object { value: null, available: false }
+
+- Expected
++ Received
+
+  {
+-   "available": false,
+-   "value": null,
++   "available": true,
++   "value": 1.5,
+  }
+
+ ❯ tests/verseOwnerMetrics.test.mjs:47:34
+     45|   for(const name of ['countActiveMembers','countActiveRooms','countAct…
+     46|   const result=await read(30);
+     47|   expect(result.metrics.members).toMatchObject({value:null,available:f…
+       |                                  ^
+     48|   expect(result.metrics.activeRooms).toMatchObject({value:null,availab…
+     49|   expect(result.capabilities.boards).toMatchObject({artifactCount:null…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/42]⎯
+
+ FAIL  tests/verseOwnerMetrics.test.mjs > auxiliary read rejection also withholds count
+AssertionError: expected { value: +0, available: true } to match object { value: null, available: false }
+
+- Expected
++ Received
+
+  {
+-   "available": false,
+-   "value": null,
++   "available": true,
++   "value": 0,
+  }
+
+ ❯ tests/verseOwnerMetrics.test.mjs:55:44
+     53| test('auxiliary read rejection also withholds count', async()=>{
+     54|   h.model.countActiveMembers.mockRejectedValue(Error('offline'));
+     55|   expect((await read(30)).metrics.members).toMatchObject({value:null,a…
+       |                                            ^
+     56| });
+     57|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/42]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  42 failed | 43 passed (85)
+   Start at  05:02:31
+   Duration  5.08s (transform 3.01s, setup 54ms, import 4.33s, tests 211ms, environment 0ms)

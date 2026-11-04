@@ -17,6 +17,7 @@ import {
 import { afterMessageCursor, beforeMessageCursor, parseMessageCursor } from "../contracts/messageCursor.js";
 import { columnAvailableOr } from "../../shared/schemaCapabilities.js";
 import { afterDeliveryCursor, deliveredAtOf, deliveredFilter, orderByDelivery } from "../contracts/deliveryOrder.js";
+import { unreadCount } from "../contracts/unreadCount.js";
 
 // Delivery order (media safety, contract §3.2): `visible_at` is NULL while a
 // message is held for media screening and is stamped at release. Against a
@@ -1139,7 +1140,7 @@ export async function countUnreadThreads(userId) {
   try {
     const { data, error } = await supabase.rpc("main_unread_message_count_v1", { p_user_id: Number(userId) });
     if (error) throw error;
-    return Number(data || 0);
+    return unreadCount(data);
   } catch (error) {
     if (!canFallback(error)) throw error;
     cachedMode = "file";

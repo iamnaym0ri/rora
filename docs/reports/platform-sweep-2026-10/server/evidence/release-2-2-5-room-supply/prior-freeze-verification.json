@@ -1,0 +1,18 @@
+{
+  "source": "b1e666f7fcfdb1060759fce477ba9f60eb097a8f",
+  "jobId": 126457592631,
+  "freshLogStatus": 200,
+  "singleFailure": "sheets.commandPanel.http",
+  "baselineEntriesAbsentFromUnmergedClient": [
+    {
+      "method": "GET",
+      "url": "/verses/:x/content-policy"
+    },
+    {
+      "method": "GET",
+      "url": "/verses/showcase/public/:x/wall"
+    }
+  ],
+  "allOtherHttpFieldsEqual": true,
+  "disposition": "Coordinator-approved exception for server-only source; every combined release job must be green. Gate code unchanged."
+}

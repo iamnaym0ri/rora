@@ -1,0 +1,11 @@
+BASE 7b7ffd6c384a27fac384fd246d4a84fc632cc174; exact input fetch + SSH push dry-run PASS at start;6/6 input artifact hashes MATCH.
+15/15 disposable PostgreSQL17 checks, runtime service_role/rora_media_worker; no new table; live apply NOT performed.
+7/7 worker CI proof files PASS (includes10 new provider-GIF checks);5/5 released/per-URL/legacy worker controls PASS.
+Exact input worker reproduced provider + ordinary classification; patched worker classifies ordinary only, with same-digest object negative control.
+Fresh production READ ONLY rora_audit_ro:3 captured definitions and5 new helper names absent; every query recorded in catalog.json/helper-catalog.json.
+node --check3 changed JS modules PASS; Python AST syntax for all changed/new Python files PASS.
+Legal artifact integrity:357 bindings valid,activationAllowed=false; exactly1 own worker binding refreshed. No android binding request folded (none due).
+All3 Vercel git.deploymentEnabled guards=false.
+No build/install/dependency change/deploy/env/user email/production write/social action; MAIN UI TOUCHED:none.
+Explicit changed-file secret scan:27 files,0 findings.
+Final base-to-index whitespace check PASS.

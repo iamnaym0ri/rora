@@ -1,0 +1,13 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ✓ tests/requestCompletionLogs.test.mjs (23 tests) 113ms
+ ✓ tests/originLock.test.mjs (6 tests) 63ms
+ ✓ tests/verseB6S2InviteLogPrivacy.test.mjs (5 tests) 39ms
+ ✓ tests/errorLogging034.test.mjs (14 tests) 30ms
+ ✓ tests/logPrivacy.test.mjs (3 tests) 17ms
+
+ Test Files  5 passed (5)
+      Tests  51 passed (51)
+   Start at  05:13:05
+   Duration  6.64s (transform 4.03s, setup 66ms, import 5.65s, tests 262ms, environment 1ms)

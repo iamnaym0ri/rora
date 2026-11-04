@@ -1,3 +1,4 @@
+import { withPostMutationCounts } from "../services/postMutationCounts.js";
 import { projectVerseComments } from '../services/verseCommentProjection.js';
 import { reliableCommentAccess } from './reliableCommentAccess.js';
 import {
@@ -60,14 +61,14 @@ async function ownerResult(req, { userId, kind }, row) {
   if ((kind === 'main_comment' || kind === 'main_comment_edit') && post.verse_type != null) {
     await reliableCommentAccess(req, post, userId, { compatibility: false });
     const [projected] = await projectVerseComments({ post, rows: [row], viewerId: userId });
-    return { interaction: { ...toInteractionRow(row, {
+    return withPostMutationCounts({ interaction: { ...toInteractionRow(row, {
       userId, username: projected.username, displayName: projected.author?.displayName || projected.username,
       pfp: projected.pfp, profileVisibility: 'verse',
-    }), ...projected } };
+    }), ...projected } }, postId, userId, req.viewerEligibility);
   }
   const user = req.session?.user || req.user;
   const author = { userId, username: user.username, displayName: user.name, pfp: user.pfp };
-  return kind === 'main_post' ? toMainContentRow(row, author, false) : { interaction: { ...toInteractionRow(row, author), postId: row.post_id } };
+  return kind === 'main_post' ? toMainContentRow(row, author, false) : withPostMutationCounts({ interaction: { ...toInteractionRow(row, author), postId: row.post_id } }, postId, userId, req.viewerEligibility);
 }
 
 function failure(res, error, context) {

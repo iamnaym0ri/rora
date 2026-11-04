@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-03T00:33:50.816Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "messages": [
+    {
+      "n": 0
+    }
+  ],
+  "objects": [
+    {
+      "n": 0
+    }
+  ],
+  "stages": [
+    {
+      "status": "published",
+      "n": 2
+    }
+  ],
+  "consumers": [
+    {
+      "n": 2
+    }
+  ],
+  "prescreen": [
+    {
+      "status": "done",
+      "outcome": "completed",
+      "n": 2
+    }
+  ],
+  "admissions": [
+    {
+      "state": "released",
+      "n": 2
+    }
+  ],
+  "sessions": {
+    "minted": 13,
+    "dropped": 13,
+    "dropFailures": 0
+  },
+  "pass": true
+}

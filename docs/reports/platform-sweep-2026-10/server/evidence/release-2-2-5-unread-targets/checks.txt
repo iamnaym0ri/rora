@@ -1,0 +1,23 @@
+PLATFORM-SWEEP r3 / server-mw1iqotx-f3tu3
+Base d178e55ce62adb01b81969bf3cabeee100e3309f
+PASS input docs/reports/platform-sweep-2026-10/server/release-2-2-5-unread.md sha256=a3fc5e2a513fba9e70009826c25b35f99fefe28cba2c3b90bd8aff774964e01f
+PASS input docs/reports/platform-sweep-2026-10/server/context.md sha256=4b5e85f42ea4398f4229be25fc29cd67e377d33441652ea59c686c8fd688b5ea
+PASS input docs/reports/platform-sweep-2026-10/server/findings.json sha256=63c9307da291a622063b8a33d82ecb70a2405f6f86ec83acb240c324afc3a027
+PASS input docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json sha256=8ff97ede571c326ce838d8568830ebf295eeb1861a775c6e7b56cc128b44f979
+PASS input docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-fixtures.json sha256=c9eb4fa623b91710c1c0dacf27e569978c02545d445262e1adc03a274e426b45
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-unread/checks.txt sha256=1d3bf0d3f08f3a698fd16b920a7ed39ba05887856163c93a3592f1d64f321083
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-unread/vitest.txt sha256=b6ab1322234b956d5930c591ca102af74ddb946d05a81c6a555b50f65678fb76
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-unread/contracts.txt sha256=90d24fd122badff3e1190382ed09b43370e1c658a582935dfc2fd396a8a93e1a
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-unread/overview-regressions.txt sha256=5580dfff04b6ddb96074416547b42d2a4b546cbaed5476abf9f9a9b3369a6d64
+PASS input docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-unread/legal-readiness.json sha256=6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b
+PASS10/10 inputs, exact remote fetched, clean start, SSH push dry-run; inbox once through1921,1920 delivered.
+PASS1 own binding refreshed;357 valid; non-binding legal fields unchanged; activationAllowed=false; no client fold.
+PASS guard=false rora-frontend/vercel.json
+PASS guard=false rora-landing/vercel.json
+PASS guard=false rora-waitlist/vercel.json
+PASS only080 updated; other package sections and48 earlier desired examples unchanged.
+CARRIED legal readiness NOT READY, identical prerequisite/selection/evidence issues, no binding mismatch.
+PASS57/57 focused Vitest (36 Look Into including16 new,21 summary);12/12 desired-contract probes49 examples. Initial20 not double-counted.
+NO SQL or production read/write/build/install/deploy/env/email/social; no check_go-dependent action attempted.
+PASS syntax/JSON/owned scope; 15 changed/new files.
+Secret scan passed: 15 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.

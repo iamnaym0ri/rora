@@ -55,7 +55,16 @@ function seed() {
     verse_sub_accounts: [{ id: 501, user_id: TECH_MEMBER, verse_id: 2, versetype: 'tech', deactivated_at: null, purged_at: null, acc_settings: {}, profiledata: {} }],
     user_blocks: [{ id: 1, user_id: OWNER, blocked_user_id: BLOCKED, kind: 'block' }],
     verse_join_requests: [], verse_invites: [], verse_platform_containment: [],
-  }, { rpc: { get_profile_verse_engagement_counts: async () => [], account_content_hidden_v1: async () => false } });
+  }, { rpc: {
+    // The SQL aggregate returns a row (including real zeroes) for each existing
+    // requested Verse. An empty snapshot means unavailable, not zero counts.
+    get_profile_verse_engagement_counts: async ({ p_verse_ids: ids }, tables) =>
+      tables.verses.filter((verse) => ids.includes(verse.verse_id)).map(({ verse_id }) => ({
+        verse_id, like_count: 0, comment_count: 0, share_count: 0, viewer_liked: false,
+        member_count: tables.verse_memberships.filter((row) => row.verse_id === verse_id && row.status === 'active').length,
+      })),
+    account_content_hidden_v1: async () => false,
+  } });
 }
 beforeEach(seed);
 

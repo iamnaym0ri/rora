@@ -1,0 +1,69 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/callHangup225.test.mjs (37 tests | 2 failed) 32ms
+     ✓ main: either participant ends both via existing leave and end routes 8ms
+     ✓ verse: either participant ends both via existing leave and end routes 2ms
+     ✓ main group of two: a guest leaves without closing the host 1ms
+     ✓ verse group of two: a guest leaves without closing the host 0ms
+     ✓ a guest cannot end a group/stage/malformed direct call {"group":true} 0ms
+     ✓ a guest cannot end a group/stage/malformed direct call {"mode":"stage"} 0ms
+     ✓ a guest cannot end a group/stage/malformed direct call {"memberCount":3} 0ms
+     ✓ main host can still end a group 0ms
+     ✓ verse host can still end a group 0ms
+     ✓ waiting 1:1 host cancellation closes the session 0ms
+     ✓ a thread member who never joined cannot end the call 0ms
+     ✓ endCall still ends a direct call when the disconnect webhook arrived first 0ms
+     ✓ leaveCall still ends a direct call when the disconnect webhook arrived first 0ms
+     ✓ current thread membership is required to end a live direct call as guest 0ms
+     ✓ a call participant can always leave after a block/follow change (termination is not admission) 0ms
+     ✓ endCall rejects an outsider even after the call ended 0ms
+     ✓ leaveCall rejects an outsider even after the call ended 0ms
+     ✓ endCall replay by a former participant retries failed cleanup without rewriting end time 1ms
+     ✓ leaveCall replay by a former participant retries failed cleanup without rewriting end time 0ms
+     ✓ provider not_found is a proven closed room 0ms
+     ✓ room cleanup timeout uses the installed SDK seconds unit 0ms
+     ✓ a provider 404 without not_found is still unknown 0ms
+     ✓ concurrent direct hang-ups preserve one end time and one event 1ms
+     ✓ group leave replay is idempotent, and the last group participant ends the room 1ms
+     ✓ participant-write failure does not prevent provider disconnect and reports pending cleanup 0ms
+     ✓ an ended-session retry never deletes a newer active session sharing its legacy room 0ms
+     ✓ unknown thread type refuses direct end and leaves all rows untouched 0ms
+     ✓ a session read error is unavailable, never missing 0ms
+     ✓ an active-participant read error cannot authorize cleanup 0ms
+     × active-call recovery read call_sessions:select error is unavailable, never a false absence 7ms
+     × active-call recovery read call_participants:select error is unavailable, never a false absence 1ms
+     ✓ active-call recovery distinguishes a real ended call from a read failure 0ms
+     ✓ successive calls in one thread have different provider rooms 1ms
+     ✓ join cannot resurrect a waiting session ended while its participant was inserted 1ms
+     ✓ token minted during hang-up is withheld after the fresh session check 1ms
+     ✓ UI state uses existing participant data permission, with no new provider authority 0ms
+     ✓ token count failure remains unknown 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/callHangup225.test.mjs > authorized idempotent termination and truthful cleanup > active-call recovery read call_sessions:select error is unavailable, never a false absence
+ FAIL  tests/callHangup225.test.mjs > authorized idempotent termination and truthful cleanup > active-call recovery read call_participants:select error is unavailable, never a false absence
+AssertionError: expected 200 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 200
+
+ ❯ tests/callHangup225.test.mjs:162:28
+    160|     const req = { ...request(), query: { scope: 'main', threadId: '42'…
+    161|     await calls.getActiveCall(req, res);
+    162|     expect(res.statusCode).toBe(503); expect(res.body.activeCall).toBe…
+       |                            ^
+    163|   });
+    164|   test('active-call recovery distinguishes a real ended call from a re…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 35 passed (37)
+   Start at  05:24:37
+   Duration  306ms (transform 103ms, setup 43ms, import 92ms, tests 32ms, environment 0ms)

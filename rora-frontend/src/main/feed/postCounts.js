@@ -1,5 +1,5 @@
 // Activate only with the reviewed combined release and its counts migration.
-export const POST_COUNTS_RELEASE = Object.freeze({ enabled: false, contract: 'walkthrough-2026-11-04.4' });
+export const POST_COUNTS_RELEASE = Object.freeze({ enabled: true, contract: 'walkthrough-2026-11-04.17' });
 export const COUNT_ACTIONS = Object.freeze({ likeCount: 'like', commentCount: 'comments', shareCount: 'shares' });
 export const validPostCount = value => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
 const postId = value => typeof value === 'string' && /^[1-9]\d*$/.test(value) && Number.isSafeInteger(Number(value)) ? value : null;

@@ -1,0 +1,733 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+[04:23:58.045] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ❯ tests/publicationGateEdits.test.mjs (88 tests | 6 failed) 133ms
+     ✓ an allowed published post edited into review-required text is held, not published 9ms
+     ✓ freeform display tags cannot bypass an unchanged caption 2ms
+     ✓ an edit into refused content is never written 1ms
+     ✓ replacement media bytes are held for media review and wake the scan 3ms
+     ✓ an attachment added by outside reference is held for a person, never auto-released 2ms
+     ✓ re-saving unchanged content (a pin, a cover, a visibility change) keeps the stored decision and is not re-screened 1ms
+     ✓ a gateway URL re-posted for the same object is not an edit 1ms
+     ✓ a pending hold whose URLs were re-spelled is re-bound to the stored revision 1ms
+     ✓ in observe mode the edit's verdict is recorded and the edit is published 1ms
+     ✓ an edit the gate approves stores no block (a stale one is dropped) and needs no review 1ms
+     ✓ a changed note is screened and the stored block is replaced, not carried 2ms
+     ✓ a title-only partial edit is refused before write 1ms
+     ✓ a label-only partial edit is held, and existing title/note are preserved 1ms
+     ✓ omitting the recipe namespace preserves accepted metadata 0ms
+     ✓ an unchanged entry keeps its stored block 0ms
+     ✓ Reader lists and deep opens withhold prose filtered by publication state 3ms
+     ✓ an entirely withheld Reader page still advances its cursor 0ms
+     ✓ a body edited into refused content is never written 1ms
+     ✓ a held body edit carries the gate block in the same write, and a retry still replays 3ms
+     ✓ a partial title edit is refused before the typed RPC 1ms
+     ✓ a partial excerpt edit is refused before the typed RPC 1ms
+     ✓ a partial topic edit is refused before the typed RPC 1ms
+     ✓ a partial sourceLabel edit is refused before the typed RPC 1ms
+     ✓ lost-response Reader retry reports current hold=true, not the retained gate flag 1ms
+     ✓ lost-response Reader retry reports current hold=false, not the retained gate flag 1ms
+     ✓ an edit that leaves the body alone is not re-screened and sends no gate key 1ms
+     ✓ refused content is never written 1ms
+     ✓ review-required content is written with the gate block the insert trigger holds 0ms
+     ✓ reader title-only prohibited create never reaches storage 2ms
+     ✓ collectionAtlas title-only prohibited create never reaches storage 1ms
+     ✓ discoveryLoop title-only prohibited create never reaches storage 1ms
+     ✓ a Reader create with review-required excerpt writes its hold atomically 1ms
+     ✓ Discovery Loop caption stays unchanged while tag-only edit is refused 1ms
+     ✓ Showcase lists, deep opens and image bytes withhold filtered metadata 2ms
+     ✓ an entirely withheld Showcase page still advances its cursor 0ms
+     ✓ title-only create is refused before storage 3ms
+     ✓ lost-response Showcase create retry reports current hold=true 1ms
+     ✓ lost-response Showcase create retry reports current hold=false 1ms
+     ✓ lost-response Showcase edit retry reports current hold=true 1ms
+     ✓ lost-response Showcase edit retry reports current hold=false 1ms
+     ✓ held create stores gate block and returns in-review feedback 1ms
+     ✓ title-only edit is refused before RPC 1ms
+     ✓ statement-only edit is refused before RPC 1ms
+     ✓ medium-only edit is refused before RPC 1ms
+     ✓ year-only edit is refused before RPC 1ms
+     ✓ series-only edit is refused before RPC 1ms
+     ✓ credits-only edit is refused before RPC 0ms
+     ✓ client-only edit is refused before RPC 1ms
+     ✓ location-only edit is refused before RPC 1ms
+     ✓ dimensions-only edit is refused before RPC 1ms
+     ✓ processNote-only edit is refused before RPC 0ms
+     ✓ held series partial edit preserves title and carries gate in the single CAS write 1ms
+     ✓ a failed required policy read holds metadata edits 1ms
+     ✓ Aesthetic/Reader create: an automated check says automated / checking, and the hold is unchanged 2ms
+     ✓ Aesthetic/Reader create: a person's queue stays human / awaiting_review, with the owner-safe reason 1ms
+     × a restricted child-safety code is never named to the author; the stored block keeps it 13ms
+     ✓ an uncertain hold (gate error) is never called automated 1ms
+     ✓ an uncertain hold (required check switched off) is never called automated 1ms
+     ✓ R222-A1 (cs6-send .7): a held create's response IS the author's post (the feed-insertion source), with its review 1ms
+     ✓ an approved create still answers no review 1ms
+     ✓ Showcase create: automated says automated / checking; a person's queue stays human 2ms
+     ✓ Showcase create: a restricted code is withheld and an approved create has no review 2ms
+     ✓ author feedback reads (Main create, replays, edits) name no restricted code the worker wrote 0ms
+     ✓ the staged object becomes the post's media item; nothing is uploaded again 7ms
+     ✓ files and stagedMedia together are refused; nothing is resolved or created 3ms
+     ✓ a malformed stagedMedia is refused (400), never ignored 2ms
+     ✓ an expired stage answers 410 and creates nothing 2ms
+     ✓ 728: an unkeyed create the database refuses (the stage went to another post) answers the definite 409 3ms
+     ✓ the stage scope uses the kernel verseType normalisation (aesthetic -> aesthetics) 3ms
+     ✓ create: a stage still being checked is claimed (stageClaims written with the work) and the WORK is held for it (729) 2ms
+     ✓ 729: a clean claimed file writes no hold; the gate's own hold stays and names the files it also waits for 1ms
+     ✓ 729: the files hold is enforced whatever the gate mode (observe records, never publishes unchecked files) 1ms
+     ✓ 729: a still-checking file with post media waits (409 READER_WORK_FILE_PENDING, nothing written), so no media release can publish the work first 2ms
+     ✓ create without stages writes no stageClaims and is unchanged 1ms
+     ✓ create: a refused, unavailable or expired stage is answered as typed and nothing is written 1ms
+     ✓ create: the database refusing the claim (another work consumed it) is a definite 409, never a 400/500, and no events 1ms
+     ✓ edit: only references the edit ADDS are offered; a clean stage is claimed next to earlier claims, in the one RPC write 1ms
+     ✓ edit: a stage still being checked is 409 READER_WORK_FILE_PENDING before any write; no new reference sends no claim 1ms
+     ✓ stageClaims is server-owned: a client that sends it is refused on create (400) and edit, and nothing is written 1ms
+     ✓ edit: the database refusing the claim inside the RPC write is a typed 409 (nothing was written) 1ms
+     × removes only the gate, including legacy values ({}) 3ms
+     × removes only the gate, including legacy values ({"hold":true,"reasonCodes":["spam"],"operationalError":"gate_error","checks":{"internal":true}}) 2ms
+     × removes only the gate, including legacy values (null) 1ms
+     × removes only the gate, including legacy values (false) 1ms
+     × removes only the gate, including legacy values ("legacy") 1ms
+     ✓ ordinary metadata is retained (undefined) 0ms
+     ✓ ordinary metadata is retained (null) 0ms
+     ✓ ordinary metadata is retained ({"reader":{"title":"benign"}}) 0ms
+[04:23:59.062] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[04:23:59.063] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[04:23:59.066] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.068] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.073] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.077] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[04:23:59.092] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "feedService.post"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[04:23:59.094] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[04:23:59.095] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[04:23:59.096] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[04:23:59.097] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.098] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[04:23:59.118] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.120] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.122] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.134] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.135] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.136] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.137] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.148] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.162] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.163] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.164] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.165] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.166] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:23:59.168] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.167] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ❯ tests/verseB6ReaderCreateReplay.test.mjs (25 tests | 2 failed) 110ms
+     ✓ without a key, behaviour is unchanged: two submissions publish two works 11ms
+     ✓ a keyed create writes its receipt with the row (B5 boundary, kind main_post) 5ms
+     ✓ a sequential retry after a lost response returns the first work and writes nothing 3ms
+     ✓ PAUSE / RETRY / RESUME: a retry that overtakes a still-running original yields one work, both answers name it 3ms
+     ✓ the standard Idempotency-Key header works, and a header/alias disagreement is refused 2ms
+     ✓ a racing retry with files stages under the SAME request keys (no orphan) and no second row 8ms
+     ✓ the same key with a different request is a conflict, never a replay 2ms
+     ✓ the fingerprint is the request's content: a re-serialized meta with another key order still replays 2ms
+     ✓ a malformed key is refused, not ignored 1ms
+     ✓ a member cannot publish, keyed or not 1ms
+     ✓ a racing retry with a DIFFERENT request under the same key: one work, and the loser is a conflict 40ms
+     ✓ the receipt can't be read: unknown (503, retryable), and nothing is written 1ms
+     ✓ the insert fails without an answer: unknown (503); the same-key retry then publishes exactly once 3ms
+     ✓ an unkeyed create keeps its existing failure answer (400) 1ms
+     ✓ invalid bytes: 400 invalid_media_bytes, definite, not committed; never 'resend' 3ms
+     ✓ an expired upload stage: 410 media_upload_expired, nothing committed under the key, not retryable 1ms
+     ✓ changed bytes race the still-running original under the same key: 409 media_upload_key_conflict; the original still commits once 4ms
+     ✓ …and when the original commits before the conflict is answered, the committed winner decides (409 mismatch), no new key 3ms
+     ✓ a transient upload failure stays retryable under the same key (typed 503, Retry-After), then publishes once 2ms
+     × still held: in review 5ms
+     × approved since: no stale review is resurrected from the stored hold 2ms
+     ✓ moderation state unreadable: the replay says unknown, never plain success 2ms
+     ✓ removed since: a typed committed-but-unavailable answer, no content, no new row 2ms
+     ✓ a reference that became unavailable does not hide the committed create 2ms
+     ✓ an unkeyed create with an unavailable reference is still refused as before 0ms
+[04:24:00.499] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.501] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.506] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.508] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.511] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.513] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.520] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.524] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.525] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.529] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.567] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "idempotency_conflict",
+      "message": "idempotency_conflict",
+      "frames": [
+        "at fail (operationIdentity.js:14:45)",
+        "at operationReceipt (operationIdentity.js:46:63)",
+        "at readOperationResult (operationIdentity.js:52:17)",
+        "at insertOperationRow (operationIdentity.js:66:20)",
+        "at Module.createVersePost (sharedModels.js:357:17)",
+        "at Module.createAestheticPost (verseService.js:14528:18)",
+        "at create (verseB6ReaderCreateReplay.test.mjs:139:3)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:311:21)"
+      ]
+    }
+[04:24:00.569] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "message": "connection failure",
+      "frames": []
+    }
+[04:24:00.571] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.572] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "message": "connection failure",
+      "frames": []
+    }
+[04:24:00.574] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "invalid_media_bytes",
+      "message": "This file could not be safely processed. Use a supported image or attachment.",
+      "frames": [
+        "at mediaError (mediaErrors.js:60:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:99:58)"
+      ]
+    }
+[04:24:00.576] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "media_upload_expired",
+      "message": "This upload expired. Pick the file again.",
+      "frames": [
+        "at mediaError (mediaErrors.js:60:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:100:64)"
+      ]
+    }
+[04:24:00.578] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "media_upload_key_conflict",
+      "message": "This upload key was already used. Start a new upload.",
+      "frames": [
+        "at mediaError (mediaErrors.js:60:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:104:89)"
+      ]
+    }
+[04:24:00.579] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.582] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.582] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "media_upload_key_conflict",
+      "message": "This upload key was already used. Start a new upload.",
+      "frames": [
+        "at mediaError (mediaErrors.js:60:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:104:89)"
+      ]
+    }
+[04:24:00.583] ERROR: Create aesthetic post failed
+    service: "rora-backend"
+    context: "createAestheticPost"
+    err: {
+      "type": "Error",
+      "code": "media_upload_transient",
+      "message": "The upload could not be completed right now. Please retry.",
+      "frames": [
+        "at mediaError (mediaErrors.js:60:24)",
+        "at <anonymous> (verseB6ReaderCreateReplay.test.mjs:101:38)"
+      ]
+    }
+[04:24:00.585] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.587] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.591] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.593] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.595] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[04:24:00.597] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+ ❯ tests/portalAdmissionProjection.test.mjs (9 tests | 4 failed) 17ms
+     ✓ pending_review queue preserves the files hold and paging 3ms
+     ✓ flagged queue preserves the files hold and paging 0ms
+     ✓ queue storage failure is not an empty queue 1ms
+     ✓ atomic detail snapshot preserves files hold and review version 2ms
+     × files released and removed rows are no longer checking 4ms
+     × message released and removed rows are no longer checking 1ms
+     × a human keep-held decision is not relabelled automated 2ms
+     × an admission failure cannot fall back to the old automated gate 0ms
+     ✓ pure attached-file hold stays automated; codes, quarantine and errors stay human 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/portalAdmissionProjection.test.mjs > 069 current decisions win over historical hold metadata > files released and removed rows are no longer checking
+ FAIL  tests/portalAdmissionProjection.test.mjs > 069 current decisions win over historical hold metadata > message released and removed rows are no longer checking
+AssertionError: expected 'checking' to be null
+
+- Expected:
+null
+
++ Received:
+"checking"
+
+ ❯ tests/portalAdmissionProjection.test.mjs:57:110
+     55|     ["message", { admission: { state: "checking" } }],
+     56|   ])("%s released and removed rows are no longer checking", (_name, me…
+     57|     expect(portal.admissionStageOf(row({ visibility_state: "visible", …
+       |                                                                                                              ^
+     58|     expect(portal.admissionStageOf(row({ visibility_state: "removed", …
+     59|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  tests/portalAdmissionProjection.test.mjs > 069 current decisions win over historical hold metadata > a human keep-held decision is not relabelled automated
+AssertionError: expected 'checking' to be 'awaiting_review' // Object.is equality
+
+Expected: "awaiting_review"
+Received: "checking"
+
+ ❯ tests/portalAdmissionProjection.test.mjs:61:63
+     59|   });
+     60|   test("a human keep-held decision is not relabelled automated", () =>…
+     61|     expect(portal.admissionStageOf(row({ actioned_by: 91 }))).toBe("aw…
+       |                                                               ^
+     62|   });
+     63|   test("an admission failure cannot fall back to the old automated gat…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+ FAIL  tests/portalAdmissionProjection.test.mjs > 069 current decisions win over historical hold metadata > an admission failure cannot fall back to the old automated gate
+AssertionError: expected 'checking' to be null
+
+- Expected:
+null
+
++ Received:
+"checking"
+
+ ❯ tests/portalAdmissionProjection.test.mjs:64:116
+     62|   });
+     63|   test("an admission failure cannot fall back to the old automated gat…
+     64|     expect(portal.admissionStageOf(row({ metadata: { publicationGate: …
+       |                                                                                                                    ^
+     65|   });
+     66|   test("pure attached-file hold stays automated; codes, quarantine and…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/12]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-065: a held create answers the stage and the owner admission view > a restricted child-safety code is never named to the author; the stored block keeps it
+AssertionError: expected { primaryAesthetic: null, …(8) } to not have property "moderationGate"
+
+- Expected:
+undefined
+
++ Received:
+{
+  "checks": {},
+  "heldAt": "2026-11-04T04:23:59.120Z",
+  "hold": true,
+  "holdReason": "awaiting_human_review",
+  "reasonCodes": [
+    "child_safety_review_priority",
+  ],
+}
+
+ ❯ tests/publicationGateEdits.test.mjs:702:45
+    700|       admission: { state: "awaiting_review", since: stored().heldAt } …
+    701|     // PS-SEC-API-067: the persisted gate is privileged; author respon…
+    702|     expect(response.body.post.metadata).not.toHaveProperty("moderation…
+       |                                             ^
+    703|     expect(JSON.stringify(response.body)).not.toContain("child_safety_…
+    704|     await agreesWithLaterRead(response.body.review);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/12]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-SEC-API-067: post projection omits the private gate without changing ordinary post fields > removes only the gate, including legacy values ({})
+AssertionError: expected { id: 601, user_id: 7, …(4) } to deeply equal { id: 601, user_id: 7, …(4) }
+
+- Expected
++ Received
+
+@@ -5,10 +5,11 @@
+      "allowComments": false,
+      "contentWarning": "benign fixture",
+      "custom": {
+        "preserve": true,
+      },
++     "moderationGate": {},
+      "primaryAesthetic": "minimal",
+      "reader": {
+        "title": "[sweep-test] fixture",
+      },
+    },
+
+ ❯ tests/publicationGateEdits.test.mjs:1012:22
+    1010|       const output = verseService.projectVersePostForResponse(source);
+    1011|       const { moderationGate: _private, ...ordinary } = metadata;
+    1012|       expect(output).toEqual({ ...source, metadata: ordinary });
+       |                      ^
+    1013|       expect(source.metadata).toHaveProperty("moderationGate", moderat…
+    1014|       expect(output.metadata).not.toBe(metadata);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/12]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-SEC-API-067: post projection omits the private gate without changing ordinary post fields > removes only the gate, including legacy values ({"hold":true,"reasonCodes":["spam"],"operationalError":"gate_error","checks":{"internal":true}})
+AssertionError: expected { id: 601, user_id: 7, …(4) } to deeply equal { id: 601, user_id: 7, …(4) }
+
+- Expected
++ Received
+
+@@ -5,10 +5,20 @@
+      "allowComments": false,
+      "contentWarning": "benign fixture",
+      "custom": {
+        "preserve": true,
+      },
++     "moderationGate": {
++       "checks": {
++         "internal": true,
++       },
++       "hold": true,
++       "operationalError": "gate_error",
++       "reasonCodes": [
++         "spam",
++       ],
++     },
+      "primaryAesthetic": "minimal",
+      "reader": {
+        "title": "[sweep-test] fixture",
+      },
+    },
+
+ ❯ tests/publicationGateEdits.test.mjs:1012:22
+    1010|       const output = verseService.projectVersePostForResponse(source);
+    1011|       const { moderationGate: _private, ...ordinary } = metadata;
+    1012|       expect(output).toEqual({ ...source, metadata: ordinary });
+       |                      ^
+    1013|       expect(source.metadata).toHaveProperty("moderationGate", moderat…
+    1014|       expect(output.metadata).not.toBe(metadata);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/12]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-SEC-API-067: post projection omits the private gate without changing ordinary post fields > removes only the gate, including legacy values (null)
+AssertionError: expected { id: 601, user_id: 7, …(4) } to deeply equal { id: 601, user_id: 7, …(4) }
+
+- Expected
++ Received
+
+@@ -5,10 +5,11 @@
+      "allowComments": false,
+      "contentWarning": "benign fixture",
+      "custom": {
+        "preserve": true,
+      },
++     "moderationGate": null,
+      "primaryAesthetic": "minimal",
+      "reader": {
+        "title": "[sweep-test] fixture",
+      },
+    },
+
+ ❯ tests/publicationGateEdits.test.mjs:1012:22
+    1010|       const output = verseService.projectVersePostForResponse(source);
+    1011|       const { moderationGate: _private, ...ordinary } = metadata;
+    1012|       expect(output).toEqual({ ...source, metadata: ordinary });
+       |                      ^
+    1013|       expect(source.metadata).toHaveProperty("moderationGate", moderat…
+    1014|       expect(output.metadata).not.toBe(metadata);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/12]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-SEC-API-067: post projection omits the private gate without changing ordinary post fields > removes only the gate, including legacy values (false)
+AssertionError: expected { id: 601, user_id: 7, …(4) } to deeply equal { id: 601, user_id: 7, …(4) }
+
+- Expected
++ Received
+
+@@ -5,10 +5,11 @@
+      "allowComments": false,
+      "contentWarning": "benign fixture",
+      "custom": {
+        "preserve": true,
+      },
++     "moderationGate": false,
+      "primaryAesthetic": "minimal",
+      "reader": {
+        "title": "[sweep-test] fixture",
+      },
+    },
+
+ ❯ tests/publicationGateEdits.test.mjs:1012:22
+    1010|       const output = verseService.projectVersePostForResponse(source);
+    1011|       const { moderationGate: _private, ...ordinary } = metadata;
+    1012|       expect(output).toEqual({ ...source, metadata: ordinary });
+       |                      ^
+    1013|       expect(source.metadata).toHaveProperty("moderationGate", moderat…
+    1014|       expect(output.metadata).not.toBe(metadata);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/12]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-SEC-API-067: post projection omits the private gate without changing ordinary post fields > removes only the gate, including legacy values ("legacy")
+AssertionError: expected { id: 601, user_id: 7, …(4) } to deeply equal { id: 601, user_id: 7, …(4) }
+
+- Expected
++ Received
+
+@@ -5,10 +5,11 @@
+      "allowComments": false,
+      "contentWarning": "benign fixture",
+      "custom": {
+        "preserve": true,
+      },
++     "moderationGate": "legacy",
+      "primaryAesthetic": "minimal",
+      "reader": {
+        "title": "[sweep-test] fixture",
+      },
+    },
+
+ ❯ tests/publicationGateEdits.test.mjs:1012:22
+    1010|       const output = verseService.projectVersePostForResponse(source);
+    1011|       const { moderationGate: _private, ...ordinary } = metadata;
+    1012|       expect(output).toEqual({ ...source, metadata: ordinary });
+       |                      ^
+    1013|       expect(source.metadata).toHaveProperty("moderationGate", moderat…
+    1014|       expect(output.metadata).not.toBe(metadata);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/12]⎯
+
+ FAIL  tests/verseB6ReaderCreateReplay.test.mjs > SR6-02: a replay reports the CURRENT publication truth > still held: in review
+AssertionError: expected { primaryAesthetic: null, …(8) } to not have property "moderationGate"
+
+- Expected:
+undefined
+
++ Received:
+{
+  "checks": {
+    "hardPolicy": {
+      "patterns": 1,
+      "ran": true,
+    },
+    "policy": {
+      "active": true,
+      "version": null,
+      "versionId": "fixture-policy",
+    },
+    "sourceRevision": "39b670b479e2466c814a33e98e8d746a363520e486441dc8f8ea3475b3b5db60",
+    "text": {
+      "enabled": true,
+      "hits": 1,
+      "ran": true,
+      "terms": 1,
+    },
+  },
+  "heldAt": "2026-11-04T04:24:00.586Z",
+  "hold": true,
+  "holdReason": "awaiting_human_review",
+  "reasonCodes": [
+    "targeted_harassment",
+  ],
+}
+
+ ❯ tests/verseB6ReaderCreateReplay.test.mjs:415:42
+    413|     const first = await create({ ...work({ excerpt: "b6-held-fixture" …
+    414|     expect(first.body.review?.status).toBe("in_review");
+    415|     expect(first.body.post.metadata).not.toHaveProperty("moderationGat…
+       |                                          ^
+    416|     mocks.subjectState = { decision_state: "pending_review", visibilit…
+    417|     const retry = await create({ ...work({ excerpt: "b6-held-fixture" …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/12]⎯
+
+ FAIL  tests/verseB6ReaderCreateReplay.test.mjs > SR6-02: a replay reports the CURRENT publication truth > approved since: no stale review is resurrected from the stored hold
+AssertionError: expected { primaryAesthetic: null, …(8) } to not have property "moderationGate"
+
+- Expected:
+undefined
+
++ Received:
+{
+  "checks": {
+    "hardPolicy": {
+      "patterns": 1,
+      "ran": true,
+    },
+    "policy": {
+      "active": true,
+      "version": null,
+      "versionId": "fixture-policy",
+    },
+    "sourceRevision": "39b670b479e2466c814a33e98e8d746a363520e486441dc8f8ea3475b3b5db60",
+    "text": {
+      "enabled": true,
+      "hits": 1,
+      "ran": true,
+      "terms": 1,
+    },
+  },
+  "heldAt": "2026-11-04T04:24:00.591Z",
+  "hold": true,
+  "holdReason": "awaiting_human_review",
+  "reasonCodes": [
+    "targeted_harassment",
+  ],
+}
+
+ ❯ tests/verseB6ReaderCreateReplay.test.mjs:430:42
+    428|     expect(retry.body.replayed).toBe(true);
+    429|     expect(retry.body.review).toBeUndefined();
+    430|     expect(retry.body.post.metadata).not.toHaveProperty("moderationGat…
+       |                                          ^
+    431|   });
+    432|   test("moderation state unreadable: the replay says unknown, never pl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/12]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  12 failed | 110 passed (122)
+   Start at  04:23:54
+   Duration  6.26s (transform 3.39s, setup 52ms, import 5.49s, tests 259ms, environment 0ms)

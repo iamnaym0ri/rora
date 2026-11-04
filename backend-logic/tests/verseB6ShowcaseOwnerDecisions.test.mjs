@@ -110,6 +110,16 @@ vi.mock("../moderationArch/moderationHooks.js", async (importOriginal) => ({
 vi.mock("../shareArch/publicOrigin.js", () => ({ publicSiteOrigin: () => (h.publicOrigin === undefined ? "https://rorasocial.example" : h.publicOrigin) }));
 vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, text: async () => "{}", json: async () => ({}) })));
 
+// W24 public authority boundaries; actual runtime and share action remain under test.
+vi.mock("../shareArch/shareService.js", () => ({ requirePublicPreviewVerse: async () => {
+  if (h.shareFails) throw new Error("isolated public authority unavailable");
+} }));
+vi.mock("../roraArch/services/mainPostAccess.js", async original => ({ ...(await original()),
+  visiblePostReferences: async ids => new Map(h.memory.tables.rora_posts
+    .filter(row => ids.includes(Number(row.id)) && row.visibility === "public" && !h.shareDenied.has(String(row.id)))
+    .map(row => [String(row.id), row])),
+}));
+
 const showcase = await import("../verseArch/recipes/showcaseRuntimeService.js");
 
 const OWNER = 7;
@@ -128,13 +138,13 @@ function pauseNextInsert() {
   h.pause = gate;
   return { arrived, release };
 }
-const work = (id, showcaseFields = {}, extra = {}) => ({ id, user_id: OWNER, verse_id: "41", verse_subaccount_id: 9101, visibility: "public",
+const work = (id, showcaseFields = {}, extra = {}) => ({ id, user_id: OWNER, verse_type: "self_verse", verse_id: "41", verse_subaccount_id: 9101, visibility: "public",
   text_content: "", media: [], hashtags: [], created_at: new Date(Date.UTC(2026, 9, 1) + id * 60_000).toISOString(),
   metadata: { showcase: { kind: "work", title: `Work ${id}`, featured: false, ...showcaseFields } }, ...extra });
 
 beforeEach(() => {
   Object.assign(h, { card: { anonymous: false, isRora: false, author: { kind: "owner", displayName: "Main Name" } }, cardFails: false,
-    removed: new Set(), subjectFails: false, pause: null, failDetails: false, setupTasks: [] });
+    removed: new Set(), subjectFails: false, pause: null, failDetails: false, setupTasks: [], shareFails: false, shareDenied: new Set() });
   for (const key of Object.keys(h.failures)) delete h.failures[key];
   h.verse = { verse_id: 41, owner_user_id: OWNER, is_predefined: false, slug: "harbour-wall", visibility: "public", status: "active",
     compiled_payload: { name: "Harbour Wall", manifest: { verseType: "gallery_showcase", recipe: { key: "showcase_wall", firstRunTasks: TASKS } } } };
@@ -165,15 +175,18 @@ describe("Q4: Share hands out Rora's canonical links", () => {
       publiclyReadable: true, setupPersisted: true });
     expect(result.path).not.toContain("/showcase/");
   });
-  test("a work: /s/verse-post/<workId>/<slug>; a members-only work is not promised to visitors", async () => {
+  test("W24 public work uses canonical post identity; members-only work is refused before setup completion", async () => {
     h.memory.tables.rora_posts.push(work(501, { title: "Harbour at dusk" }), work(502, {}, { visibility: "members" }));
     expect(await showcase.resolveShowcaseShare({ verseId: 41, userId: OWNER, target: "work", workId: 501 }))
-      .toMatchObject({ path: "/s/verse-post/501/harbour-at-dusk", url: "https://rorasocial.example/s/verse-post/501/harbour-at-dusk", publiclyReadable: true });
-    expect((await showcase.resolveShowcaseShare({ verseId: 41, userId: OWNER, target: "work", workId: 502 })).publiclyReadable).toBe(false);
+      .toMatchObject({ path: "/s/verse-post/501/work", url: "https://rorasocial.example/s/verse-post/501/work", publiclyReadable: true });
+    const count = h.setupTasks.length;
+    await expect(showcase.resolveShowcaseShare({ verseId: 41, userId: OWNER, target: "work", workId: 502 })).rejects.toMatchObject({ code: "SHOWCASE_SHARE_UNAVAILABLE", httpStatus: 403 });
+    expect(h.setupTasks).toHaveLength(count);
   });
-  test("an invite-only Verse's link is honest: not publicly readable", async () => {
+  test("W24 invite-only Verse refuses sharing", async () => {
     h.verse.visibility = "invite_only";
-    expect((await showcase.resolveShowcaseShare({ verseId: 41, userId: OWNER, target: "wall" })).publiclyReadable).toBe(false);
+    await expect(showcase.resolveShowcaseShare({ verseId: 41, userId: OWNER, target: "wall" })).rejects.toMatchObject({ code: "SHOWCASE_SHARE_UNAVAILABLE", httpStatus: 403 });
+    expect(h.setupTasks).toHaveLength(0);
   });
 });
 
@@ -243,6 +256,18 @@ describe("E-PUBLIC-SHARE-01: the signed-out wall shares the canonical Verse link
 });
 
 describe("E-CREATE-RECOVERY-01: the Showcase runtime carries the keyed-create signal", () => {
+  test("W22 runtime projects the saved policy without granting members management", async () => {
+    Object.assign(h.verse, { allow_image_save: false, content_policy_revision: 1 });
+    expect((await showcase.getShowcaseRuntimeProjection({ verseId: 41, userId: OWNER })).capabilities)
+      .toMatchObject({ allowImageSave: false, canManageContentPolicy: true });
+    expect((await showcase.getPublicShowcaseWall({ slug: 'harbour-wall' })).capabilities)
+      .toMatchObject({ allowImageSave: false, canManageContentPolicy: false });
+    h.verse.allow_image_save = true;
+    expect((await showcase.getShowcaseRuntimeProjection({ verseId: 41, userId: 8 })).capabilities)
+      .toMatchObject({ allowImageSave: true, canManageContentPolicy: false });
+    expect((await showcase.getPublicShowcaseWall({ slug: 'harbour-wall' })).capabilities)
+      .toMatchObject({ allowImageSave: true, canManageContentPolicy: false });
+  });
   test("the member runtime says keyedCreateReplay: true; the signed-out wall (no create) does not", async () => {
     const runtime = await showcase.getShowcaseRuntimeProjection({ verseId: 41, userId: OWNER });
     expect(runtime.operations).toEqual({ keyedCreateReplay: true });
@@ -333,4 +358,57 @@ describe("SC-OP: a keyed Showcase create is one durable operation", () => {
     expect((await create()).replayed).toBe(true);
     expect(rows()).toHaveLength(1);
   });
+});
+
+
+describe("W24 Showcase capabilities", () => {
+  test("private owner runtime keeps content but no wall/item share", async () => {
+    h.verse.visibility = "private";
+    h.memory.tables.rora_posts.push(work(501));
+    const runtime = await showcase.getShowcaseRuntimeProjection({ verseId: 41, userId: OWNER });
+    const page = await showcase.listShowcaseWorks(await showcase.resolveShowcaseRuntimeAuthority({ verseId: 41, userId: OWNER }), {});
+    expect(runtime.capabilities.canShare).toBe(false); expect(runtime.share).toBeNull();
+    expect(page.works[0].capabilities.canShare).toBe(false); expect(page.works[0].showcase.title).toBe("Work 501");
+  });
+  test("list/detail retain own-held content with item share disabled; public work remains shareable", async () => {
+    h.memory.tables.rora_posts.push(work(501), work(502, {}, { _moderation: { moderationState: "soft_hidden", viewerVisibility: "own_content" } }));
+    h.shareDenied.add("502");
+    const runtime = await showcase.getShowcaseRuntimeProjection({ verseId: 41, userId: OWNER });
+    const page = await showcase.listShowcaseWorks(await showcase.resolveShowcaseRuntimeAuthority({ verseId: 41, userId: OWNER }), {});
+    const context = await showcase.resolveShowcaseRuntimeAuthority({ verseId: 41, userId: OWNER });
+    expect(runtime.capabilities.canShare).toBe(true);
+    for (const id of [501, 502]) {
+      const detail = await showcase.getShowcaseWork(context, id);
+      for (const projected of [detail, page.works.find(w => w.id === String(id))]) {
+        expect(projected.capabilities.canShare).toBe(id === 501);
+        expect(projected.showcase.title).toBe(`Work ${id}`);
+      }
+    }
+    await expect(showcase.resolveShowcaseShare({ verseId: 41, userId: OWNER, target: "work", workId: 502 })).rejects.toMatchObject({ code: "SHOWCASE_SHARE_UNAVAILABLE" });
+    expect(h.setupTasks).toHaveLength(0);
+  });
+  test("unknown public authority fails share closed without breaking runtime", async () => {
+    h.shareFails = true; h.memory.tables.rora_posts.push(work(501));
+    const runtime = await showcase.getShowcaseRuntimeProjection({ verseId: 41, userId: OWNER });
+    const page = await showcase.listShowcaseWorks(await showcase.resolveShowcaseRuntimeAuthority({ verseId: 41, userId: OWNER }), {});
+    expect(runtime.capabilities.canShare).toBe(false); expect(page.works[0].capabilities.canShare).toBe(false);
+    await expect(showcase.resolveShowcaseShare({ verseId: 41, userId: OWNER })).rejects.toMatchObject({ code: "SHOWCASE_SHARE_UNAVAILABLE" });
+    expect(h.setupTasks).toHaveLength(0);
+  });
+  test("mutation projection is false until a fresh read establishes authority", () => {
+    const projected = showcase.projectShowcaseWork({ verseId: 41 }, work(501), null, null);
+    expect(projected.capabilities.canShare).toBe(false); expect(projected.share).toBeNull();
+  });
+});
+
+
+test("W24 authorized public wall carries positive work capability and disables it on unknown share authority", async () => {
+  h.memory.tables.rora_posts.push(work(501));
+  const wall = await showcase.getPublicShowcaseWall({ slug: h.verse.slug });
+  expect(wall.capabilities.canShare).toBe(true);
+  expect(wall.works[0].share).toMatchObject({ type: "verse-post", id: "501" });
+  h.shareFails = true;
+  const unknown = await showcase.getPublicShowcaseWall({ slug: h.verse.slug });
+  expect(unknown.capabilities.canShare).toBe(false); expect(unknown.share).toEqual({ wallUrl: null });
+  expect(unknown.works[0].capabilities.canShare).toBe(false);
 });

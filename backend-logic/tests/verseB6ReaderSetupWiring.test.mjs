@@ -32,7 +32,7 @@ const mocks = vi.hoisted(() => {
   process.env.SUPABASE_URL = "https://storage.b6-setup.invalid";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "b6-setup-tests-not-a-real-key";
   process.env.PUBLIC_SITE_URL = "https://rorasocial.example";
-  return { memory: null, verse: null, resources: [], removedIds: new Set() };
+  return { memory: null, verse: null, resources: [], removedIds: new Set(), shareFails: false, shareDenied: new Set() };
 });
 
 const { createMemoryTables } = await import("./helpers/memoryTables.mjs");
@@ -65,6 +65,19 @@ vi.mock("../moderationArch/moderationHooks.js", async (importOriginal) => ({
     ? { ...row, _moderation: { moderationState: "removed" } } : row))),
 }));
 
+// W24: actual runtime/projection pipeline; only external authority I/O is doubled.
+vi.mock("../shareArch/shareService.js", () => ({ requirePublicPreviewVerse: async () => {
+  if (mocks.shareFails) throw new Error("isolated public authority unavailable");
+} }));
+vi.mock("../roraArch/services/mainPostAccess.js", async (original) => ({ ...(await original()),
+  visiblePostReferences: async ids => new Map(mocks.memory.tables.rora_posts
+    .filter(row => ids.includes(Number(row.id)) && row.visibility === "public" && !mocks.shareDenied.has(String(row.id)))
+    .map(row => [String(row.id), row])),
+}));
+vi.mock("../verseArch/shared/verseContentSubstrate.js", async original => ({ ...(await original()),
+  fetchAuthorizedSelfVersePost: async ({ postId, verseId }) => mocks.memory.tables.rora_posts.find(row => Number(row.id) === postId && Number(row.verse_id) === verseId) || null,
+}));
+
 const reader = await import("../verseArch/recipes/readerRuntimeService.js");
 const showcase = await import("../verseArch/recipes/showcaseRuntimeService.js");
 const { verseDisplayName } = await import("../roraArch/contracts/verseDisplayName.js");
@@ -84,7 +97,7 @@ const READER_TASKS = [
 
 function readerVerse({ subtitle = "", name = "Harbour Notes", tasks = READER_TASKS } = {}) {
   return {
-    verse_id: 41, owner_user_id: 7, is_predefined: false, slug: "harbour-notes",
+    verse_id: 41, owner_user_id: 7, visibility: "public", status: "active", is_predefined: false, slug: "harbour-notes",
     compiled_payload: {
       name,
       routes: { feed: { features: [{ type: "readerArchive", props: { ui: { subtitle } } }] } },
@@ -92,21 +105,22 @@ function readerVerse({ subtitle = "", name = "Harbour Notes", tasks = READER_TAS
     },
   };
 }
-const workRow = (id, reader, extra = {}) => ({ id, user_id: 7, verse_id: "41", visibility: "public",
-  metadata: { reader: { kind: "work", title: `Work ${id}`, ...reader } }, updated_at: `2026-10-${String(10 + (id % 10)).padStart(2, "0")}T00:00:00Z`, ...extra });
+const workRow = (id, reader, extra = {}) => ({ id, user_id: 7, verse_type: "self_verse", verse_id: "41", visibility: "public",
+  metadata: { reader: { kind: "work", title: `Work ${id}`, featured: false, ...reader } }, updated_at: `2026-10-${String(10 + (id % 10)).padStart(2, "0")}T00:00:00Z`, ...extra });
 
 beforeEach(() => {
   mocks.verse = readerVerse();
   mocks.resources = [];
   mocks.removedIds = new Set();
+  mocks.shareFails = false; mocks.shareDenied = new Set();
   mocks.memory = createMemoryTables({
-    rora_posts: [],
+    rora_posts: [], saved_content: [],
     verse_setup_tasks: [],
     verse_sub_accounts: [
       { id: 9101, user_id: 7, verse_id: 41, profiledata: { displayName: "Curator" }, deactivated_at: null, purged_at: null },
       { id: 9102, user_id: 8, verse_id: 41, profiledata: {}, deactivated_at: null, purged_at: null },
     ],
-  });
+  }, { rpc: { reader_discussion_previews_v1: () => [] } });
 });
 
 describe("L1/L11/SC-1: setup steps name their Command Panel rows", () => {
@@ -371,5 +385,40 @@ describe("E-CREATE-RECOVERY-01: the Reader runtime carries the keyed-create sign
     const service = read("../verseArch/verseService.js");
     expect(service).toMatch(/readerCreateOperation\(/);
     expect(service).toMatch(/recoverReaderCreate\(/);
+  });
+});
+
+
+describe("W24 Reader share capabilities use public authority without hiding owned content", () => {
+  test.each(["private", "invite_only"])("%s parent: owner still reads, no archive share", async visibility => {
+    mocks.verse.visibility = visibility;
+    const runtime = await reader.getReaderRuntimeProjection({ verseId: 41, userId: 7 });
+    expect(runtime.capabilities.canShare).toBe(false); expect(runtime.share).toBeNull();
+  });
+  test("authority dependency failure disables share without failing runtime", async () => {
+    mocks.shareFails = true;
+    expect((await reader.getReaderRuntimeProjection({ verseId: 41, userId: 7 })).capabilities.canShare).toBe(false);
+  });
+  test("list, detail and saved carry identical per-work decisions; public parent does not promote members/private works", async () => {
+    mocks.memory.tables.rora_posts.push(workRow(501, {}), workRow(502, {}, { visibility: "members" }), workRow(503, {}, { visibility: "private" }),
+      workRow(504, {}, { _moderation: { moderationState: "soft_hidden", viewerVisibility: "own_content" } }));
+    mocks.shareDenied.add("504");
+    mocks.memory.tables.saved_content.push(...[501, 502, 503, 504].map(id => ({ id, user_id: 7, content_id: String(id), content_type: "reader_work", source_verse_key: "verse:41", saved_at: "2026-11-04" })));
+    const list = await reader.listReaderWorks({ verseId: 41, userId: 7 });
+    const saved = await reader.listReaderSavedWorks({ verseId: 41, userId: 7 });
+    expect(list.works).toHaveLength(4); expect(saved.works).toHaveLength(4);
+    for (const id of [501, 502, 503, 504]) {
+      const detail = await reader.getReaderWorkProjection({ verseId: 41, userId: 7, workId: id });
+      for (const projected of [detail, list.works.find(w => w.id === String(id)), saved.works.find(w => w.id === String(id))]) {
+        expect(projected.capabilities.canShare).toBe(id === 501);
+        expect(projected.reader.title).toBe(`Work ${id}`);
+        expect(projected.share).toEqual(id === 501 ? { type: "verse-post", id: "501", url: "https://rorasocial.example/s/verse-post/501/work" } : null);
+      }
+    }
+  });
+  test("mutation projection never invents public authority from a raw write echo", () => {
+    const result = reader.projectReaderWork(workRow(501, {}));
+    expect(result.capabilities.canShare).toBe(false); expect(result.share).toBeNull();
+    expect(result.reader.title).toBe("Work 501");
   });
 });

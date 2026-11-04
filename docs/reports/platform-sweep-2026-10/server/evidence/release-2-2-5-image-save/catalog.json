@@ -1,0 +1,214 @@
+{
+  "queries": {
+    "columns": "SELECT a.attname name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null,pg_get_expr(d.adbin,d.adrelid) default_sql FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE a.attrelid='public.verses'::regclass AND a.attname IN ('verse_id','owner_user_id','status','visibility','is_predefined','allow_image_save','content_policy_revision') AND NOT a.attisdropped ORDER BY 1",
+    "constraints": "SELECT conname name,pg_get_constraintdef(oid) definition FROM pg_constraint WHERE conrelid='public.verses'::regclass AND contype='c' ORDER BY 1",
+    "grants": "SELECT coalesce(r.rolname,'PUBLIC') grantee,a.privilege_type FROM pg_class c CROSS JOIN LATERAL aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) a LEFT JOIN pg_roles r ON r.oid=a.grantee WHERE c.oid='public.verses'::regclass ORDER BY 1,2",
+    "policies": "SELECT policyname,roles,cmd,qual,with_check FROM pg_policies WHERE schemaname='public' AND tablename='verses' ORDER BY 1",
+    "functions": "SELECT p.proname name FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='set_verse_content_policy_v1'",
+    "table": "SELECT relname name,relrowsecurity rls,relforcerowsecurity force_rls FROM pg_class WHERE oid='public.verses'::regclass"
+  },
+  "startedAt": "2026-11-04T03:15:32.975Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "columns": {
+      "label": "columns",
+      "ok": true,
+      "rows": [
+        {
+          "name": "is_predefined",
+          "type": "boolean",
+          "not_null": true,
+          "default_sql": "false"
+        },
+        {
+          "name": "owner_user_id",
+          "type": "bigint",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "name": "status",
+          "type": "text",
+          "not_null": true,
+          "default_sql": "'active'::text"
+        },
+        {
+          "name": "verse_id",
+          "type": "integer",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "name": "visibility",
+          "type": "text",
+          "not_null": true,
+          "default_sql": "'invite_only'::text"
+        }
+      ],
+      "rowCount": 5
+    },
+    "constraints": {
+      "label": "constraints",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "grants": {
+      "label": "grants",
+      "ok": true,
+      "rows": [
+        {
+          "grantee": "anon",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "grantee": "anon",
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "authenticated",
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "authenticated",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "grantee": "authenticated",
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "authenticated",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "grantee": "postgres",
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "postgres",
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "postgres",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "grantee": "postgres",
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "postgres",
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "postgres",
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "postgres",
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "postgres",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "grantee": "service_role",
+          "privilege_type": "DELETE"
+        },
+        {
+          "grantee": "service_role",
+          "privilege_type": "INSERT"
+        },
+        {
+          "grantee": "service_role",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "grantee": "service_role",
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "grantee": "service_role",
+          "privilege_type": "SELECT"
+        },
+        {
+          "grantee": "service_role",
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "grantee": "service_role",
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "grantee": "service_role",
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "rowCount": 22
+    },
+    "policies": {
+      "label": "policies",
+      "ok": true,
+      "rows": [
+        {
+          "policyname": "authenticated_insert_verses",
+          "roles": "{authenticated}",
+          "cmd": "INSERT",
+          "qual": null,
+          "with_check": "(owner_user_id = get_app_user_id())"
+        },
+        {
+          "policyname": "member_read_joined_verses",
+          "roles": "{authenticated}",
+          "cmd": "SELECT",
+          "qual": "(EXISTS ( SELECT 1\n   FROM verse_memberships vm\n  WHERE ((vm.verse_id = verses.verse_id) AND (vm.user_id = get_app_user_id()) AND (vm.status = 'active'::text))))",
+          "with_check": null
+        },
+        {
+          "policyname": "owner_read_own_verses",
+          "roles": "{authenticated}",
+          "cmd": "SELECT",
+          "qual": "(owner_user_id = get_app_user_id())",
+          "with_check": null
+        },
+        {
+          "policyname": "owner_update_own_verses",
+          "roles": "{authenticated}",
+          "cmd": "UPDATE",
+          "qual": "(owner_user_id = get_app_user_id())",
+          "with_check": "(owner_user_id = get_app_user_id())"
+        },
+        {
+          "policyname": "public_read_active_public_verses",
+          "roles": "{authenticated}",
+          "cmd": "SELECT",
+          "qual": "((status = 'active'::text) AND (visibility = 'public'::text))",
+          "with_check": null
+        }
+      ],
+      "rowCount": 5
+    },
+    "functions": {
+      "label": "functions",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "table": {
+      "label": "table",
+      "ok": true,
+      "rows": [
+        {
+          "name": "verses",
+          "rls": true,
+          "force_rls": false
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

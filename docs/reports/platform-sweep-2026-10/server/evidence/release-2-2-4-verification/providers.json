@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-03T00:51:32.005Z",
+  "railway": {
+    "pass": false,
+    "error": "Not Authorized"
+  },
+  "web": {
+    "hosts": {
+      "rorasocial.com": "dpl_DVK1MgocjdsdkcXA2nmEwQeMa67j",
+      "app.rorasocial.com": "dpl_DVK1MgocjdsdkcXA2nmEwQeMa67j",
+      "www.rorasocial.com": "dpl_DVK1MgocjdsdkcXA2nmEwQeMa67j"
+    },
+    "deployments": [
+      {
+        "id": "dpl_DVK1MgocjdsdkcXA2nmEwQeMa67j",
+        "state": "READY",
+        "sha": "77f4db665eb4de6f95fadad6780ce5315615ce01"
+      },
+      {
+        "id": "dpl_Gn6ydkAcNNfzZFeZEY5kcD6Vhs9Z",
+        "state": "READY",
+        "sha": "758c6998ea84b949c58b2170a53b20fbe8b2620d"
+      }
+    ],
+    "pass": true
+  },
+  "pass": false
+}

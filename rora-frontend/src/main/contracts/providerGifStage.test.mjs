@@ -16,7 +16,7 @@ const target = { verseId: 99, roomId: 88, channelId: 77 }, scope = { accountId: 
 const stageReceipt = input => ({ version: 1, actionKey: input.actionKey, target, ordinal: input.ordinal, stageId: id(2), status: 'verified',
   expiresAt: '2099-01-01T00:00:00Z', replayed: false, attachment: { name: 'canonical.gif', mimeType: 'image/gif', mediaClass: 'image', sizeBytes: 24 } });
 const sendReceipt = action => ({ version: 1, actionKey: action.actionKey, messageId: id(3), target, status: 'created', replayed: false, retryable: false, createdAt: '2026-11-03T00:00:00Z' });
-function harness({ enabled = true } = {}) {
+function harness({ enabled } = {}) {
   const calls = []; let failSend = false, stageError = null, badReceipt = false, unknown = false;
   const client = {
     async post(url, body) {
@@ -35,7 +35,7 @@ function harness({ enabled = true } = {}) {
         ...(unknown ? {} : { receipt: sendReceipt({ actionKey: id(1) }) }) } };
     },
   };
-  const transport = createReliableSendTransport({ client, providerGifEnabled: () => enabled });
+  const transport = createReliableSendTransport({ client, ...(enabled === undefined ? {} : { providerGifEnabled: () => enabled }) });
   let savedStages = null, durable = true, disk;
   const stages = { load: () => savedStages, save: (_, row) => { savedStages = structuredClone(row); return true; }, flush: async () => durable, remove: () => { savedStages = null; } };
   const store = createRecoveryStore({ storage: { getItem: () => disk, setItem: (_, value) => { disk = value; }, flush: async () => durable } });
@@ -58,8 +58,9 @@ test('published provider envelope retains nullable dimensions without bytes, cle
   assert.throws(() => providerGifAttachment({ ...gif, provider: 'tenor' }));
 });
 
-test('new provider route is closed on the old release and never falls back to ordinary upload', async () => {
-  assert.equal(HUB_PROVIDER_GIF_RELEASE.enabled, false);
+test('combined provider route is enabled; explicit disabled transport never falls back to ordinary upload', async () => {
+  assert.equal(HUB_PROVIDER_GIF_RELEASE.enabled, true);
+  assert.equal(HUB_PROVIDER_GIF_RELEASE.contract, 'walkthrough-2026-11-04.17');
   const h = harness({ enabled: false });
   await assert.rejects(h.transport.stageAttachment({ actionKey: id(1), target, ordinal: 0, file: providerGifAttachment(gif) }), error => error.category === 'provider_gif_release_pending');
   assert.equal(h.calls.length, 0);

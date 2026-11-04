@@ -1,6 +1,6 @@
 {
-  "base": "953f94a6433ec298deda5e5ed8382003bf678462",
-  "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+  "base": "a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587",
+  "mergedServer": "8044e7af4f58e2b58dd885aa93c780051d4f28c8",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -12,7 +12,7 @@
       "required": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39"
     },
     "rora-frontend/src/main/MainShell.jsx": {
-      "current": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
+      "current": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44",
       "required": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44"
     },
     "rora-frontend/src/main/settings/SettingsPage.jsx": {
@@ -28,7 +28,7 @@
       "required": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
-      "current": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef",
+      "current": "2f0968c187960acb606cb362827c7510a8725d37ed9070dc763f8564897d0189",
       "required": "2f0968c187960acb606cb362827c7510a8725d37ed9070dc763f8564897d0189"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
@@ -56,11 +56,11 @@
       "required": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157"
     },
     "rora-frontend/src/main/sections/FeedSection.jsx": {
-      "current": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "current": "721cfddb00884d4b9ceed34c62749469026a731a1b291f248894fe03b8a5ff17",
       "required": "721cfddb00884d4b9ceed34c62749469026a731a1b291f248894fe03b8a5ff17"
     },
     "rora-frontend/src/verseNav.jsx": {
-      "current": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f",
+      "current": "c6f7ec4f464b5d256a5c45ade58e19bb447346414172c6d4ec176cc0d92668fc",
       "required": "c6f7ec4f464b5d256a5c45ade58e19bb447346414172c6d4ec176cc0d92668fc"
     },
     "rora-frontend/src/axios.jsx": {
@@ -68,7 +68,7 @@
       "required": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9"
     },
     "rora-frontend/src/pages/legal/UpcomingPolicy.jsx": {
-      "current": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900",
+      "current": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469",
       "required": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469"
     },
     "rora-frontend/src/platform/composerStages.js": {
@@ -88,23 +88,23 @@
       "required": "b390ff54de74d8f85b7250cdd01c717f28e5e0578d32bfe1865dc602e62511cf"
     },
     "rora-frontend/src/pages/VerseGenerateFlow.jsx": {
-      "current": "c7c395a303b9fd37503f321cf403a3e5049882809e2cede6e9815b49599edd2e",
+      "current": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba",
       "required": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba"
     },
     "rora-frontend/src/main/sections/VersesSection.jsx": {
-      "current": "0b8f9fa33de7b36da4cbe23a51056ff6f78367eae24bc029758ab1c404a205b2",
+      "current": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762",
       "required": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762"
     },
     "rora-frontend/src/main.jsx": {
-      "current": "5c280eaefd2e335ca90815c3b4f9bfeb04a72667a22d303b926a550518214bd3",
+      "current": "e4b2d90362511f55a0c684e38c8a00d54f0c19deecd02de2a0585473022ae28d",
       "required": "e4b2d90362511f55a0c684e38c8a00d54f0c19deecd02de2a0585473022ae28d"
     }
   },
-  "instruction": "FINAL FIX-PHASE FOLD REQUEST: apply the required hashes for the eight mismatched existing bindings, preserving all other bindings, guards and activationAllowed=false. Include the approved two-GET freeze fold and both upstream command-capability fixtures. Publish one consumable server-source for independent review and Android incorporation. No production action. W18 follows fix-source parity and may require its own later bindings.",
+  "instruction": "Final fix-phase fold incorporated exactly. No refresh requested. Preserve activationAllowed=false. W18 remains later.",
   "candidate": "containing commit; see exact handoff source",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": true,
-  "status": "RELEASE225_FINAL_FIX_BINDING_FOLD_REQUESTED",
+  "status": "RELEASE225_FINAL_FIX_BINDINGS_INCORPORATED",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -146,9 +146,9 @@
     },
     "walkthrough-225": {
       "version": "walkthrough-2026-11-04.17",
-      "source": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+      "source": "8044e7af4f58e2b58dd885aa93c780051d4f28c8",
       "sha256": "d9f6ba9c4c01ecb92c7e2489931a96f4d24e1d8a34d642f5fd9119b923e4d0e0",
-      "usage": "Hash-verified fixture only; current-client operations18/share120/room69 pass with exact upstream context module. Source publication and iMac review/final incorporation not claimed."
+      "usage": "Incorporated source contract .17; no deployment or production availability claim."
     }
   },
   "newFiles": {
@@ -157,12 +157,12 @@
     "rora-frontend/src/verses/authoredPosts.js": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0",
     "rora-frontend/src/verses/useAuthoredPosts.js": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
     "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68",
-    "rora-frontend/src/main/messages/lib/hubProviderGif.js": "6419d1591d868b170331c0430cdbac3917ac5d8f90f4f18c5079863f54c15db0",
+    "rora-frontend/src/main/messages/lib/hubProviderGif.js": "0a62c95183eddf69dc9b73c3b41039c184814309e4d341369af5e869a21e1c13",
     "rora-frontend/src/main/messages/notifications/activeMainConversation.js": "b4a91c6f3a32d7b0f5a4e2646a0b9baba4384ab33986d2823312fde028d77cdc",
     "rora-frontend/src/main/messages/notifications/main-dm-island.css": "363bf7c1a99353b1f45201feb7ce653b490a4fc56a12024b1d89001b60e99c7f",
     "rora-frontend/src/main/messages/notifications/mainDmIsland.js": "2ed2db322b1c154dce57129eb1e9ead1840facff264710dd1cdbaa0b2c6e1b33",
     "rora-frontend/src/main/messages/notifications/MainDmIsland.jsx": "417c3dbe00b69a7f2a9796f27941bf453e447ffc8785a08d5460406022004def",
-    "rora-frontend/src/main/feed/postCounts.js": "36fe029cf0e40b69644e5d2d59754d279b57dffb95ab3153381c39bb6ceb1135",
+    "rora-frontend/src/main/feed/postCounts.js": "485939c519bef94c849d2b5436ba4d903472f0587a465f37dc6a48970e267c02",
     "rora-frontend/src/main/feed/useVisiblePostCounts.js": "84a86c668b1443c5fc62fc03705e2c0884b824deb2b22f2265a9f2568d9d4013",
     "rora-frontend/src/verses/verseEntryPresentation.js": "16369442eb45c522949ad7f45cafade4fa147d889f32e83d9d5d0bf755ee4e6b",
     "rora-frontend/src/main/profileLibrary/profilePostCounts.js": "f83223f2f32a2709751bea1055d5715bfeeba0b5afa6f58bbc982cd951827d14",
@@ -270,14 +270,17 @@
     "rora-frontend/src/verses/aestheticPhone/aestheticPhoneUtils.js": "c63c1c52f36c745be7d7ac0911390d09b357c385420033314741c69adff85b2a",
     "rora-frontend/src/verses/boardCounts.js": "74c03e30973139a1e7bd455e538bb0968f703c0581c9ddbce24c9213b7bd2d93"
   },
-  "note": "Final incoming-contract board total correction PS458. AestheticPhonePostFocus is the sole changed bound file. No further planned fix-phase bound edits except changes required by final incorporation/review. W18 excluded from this final fix-phase request.",
-  "deltaReviewBase": "953f94a6433ec298deda5e5ed8382003bf678462",
+  "note": "Only unbound count/GIF release switches and their tests change after merge. All24 bound entries match the incorporated server fold.",
+  "deltaReviewBase": "a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587",
   "finalFold": {
     "execution": "android-mw1ubwv5-5ua7w",
     "clientSource": "containing commit; exact handoff source",
     "latestFetchedServer": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
     "serverReceipt": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
-    "mismatches": [
+    "boundFilesFinalScope": "2.2.5 fix phase before W18; final incorporation/review may require an explicit narrow delta",
+    "report": "release225-final-fold.md",
+    "incorporatedServer": "8044e7af4f58e2b58dd885aa93c780051d4f28c8",
+    "resolvedMismatches": [
       {
         "path": "rora-frontend/src/main.jsx",
         "current": "5c280eaefd2e335ca90815c3b4f9bfeb04a72667a22d303b926a550518214bd3",
@@ -319,7 +322,6 @@
         "required": "2f0968c187960acb606cb362827c7510a8725d37ed9070dc763f8564897d0189"
       }
     ],
-    "boundFilesFinalScope": "2.2.5 fix phase before W18; final incorporation/review may require an explicit narrow delta",
-    "report": "release225-final-fold.md"
+    "mismatches": []
   }
 }

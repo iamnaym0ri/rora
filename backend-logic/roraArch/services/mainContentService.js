@@ -1,3 +1,4 @@
+import { withPostMutationCounts } from "./postMutationCounts.js";
 import { projectVerseComments } from './verseCommentProjection.js';
 import { requestOperation, readOperationResult, operationError } from "../reliability/operationIdentity.js";
 import { supabase } from "../../shared/db.js";
@@ -563,7 +564,7 @@ export async function toggleLike(req, res) {
       // Non-critical
     }
 
-    return res.json({ liked: result.liked, likeCount: result.like_count });
+    return res.json(await withPostMutationCounts({ liked: result.liked, likeCount: result.like_count }, postId, userId, req.viewerEligibility));
   } catch (err) {
     logger.error({ err, context: "mainContent.toggleLike" }, "Failed to toggle like");
     return res.status(500).json({ error: "Failed to toggle like" });
@@ -668,7 +669,7 @@ export async function createInteraction(req, res) {
 
     const operation = await requestOperation(req, userId, 'main_comment');
     const previous = await readOperationResult(operation);
-    if (previous) return res.status(201).json({ interaction: toInteractionRow(previous, { userId, username: req.session.user.username, displayName: req.session.user.name, pfp: req.session.user.pfp }) });
+    if (previous) return res.status(201).json(await withPostMutationCounts({ interaction: toInteractionRow(previous, { userId, username: req.session.user.username, displayName: req.session.user.name, pfp: req.session.user.pfp }) }, postId, userId, req.viewerEligibility));
     const comment = await model.createInteraction({
       postId,
       userId,
@@ -677,7 +678,7 @@ export async function createInteraction(req, res) {
       operation,
     });
 
-    if (comment.operationReplayed) return res.status(201).json({ interaction: toInteractionRow(comment, { userId, username: req.session.user.username, displayName: req.session.user.name, pfp: req.session.user.pfp }) });
+    if (comment.operationReplayed) return res.status(201).json(await withPostMutationCounts({ interaction: toInteractionRow(comment, { userId, username: req.session.user.username, displayName: req.session.user.name, pfp: req.session.user.pfp }) }, postId, userId, req.viewerEligibility));
 
     // ── Write-time moderation for comment ──
     moderateComment({ ...comment, user_id: userId, post_id: postId }, "main").catch((err) => logger.error({ err, context: "moderationHook" }, "Moderation hook failed"));
@@ -725,7 +726,7 @@ export async function createInteraction(req, res) {
       parentCommentId: parentCommentId || null,
     }).catch((err) => logger.error({ err, context: 'inboxEmit' }, 'Comment mention fan-out failed'));
 
-    return res.status(201).json({ interaction: toInteractionRow(comment, userInfo) });
+    return res.status(201).json(await withPostMutationCounts({ interaction: toInteractionRow(comment, userInfo) }, postId, userId, req.viewerEligibility));
   } catch (err) {
     const failure = operationError(err);
     if (failure) return res.status(failure.status).json(failure.body);
@@ -820,7 +821,7 @@ async function mutateInteraction(req, res, operation) {
     }
 
     if (operation === "delete") {
-      return res.json({ deleted: true, commentId });
+      return res.json(await withPostMutationCounts({ deleted: true, commentId }, postId, userId, req.viewerEligibility));
     }
 
     const replay = mutation.outcome === "replayed";
@@ -833,13 +834,13 @@ async function mutateInteraction(req, res, operation) {
     }
     if (post.verse_type != null) {
       const [projected] = await projectVerseComments({ post, rows: [mutation.result], viewerId: userId });
-      return res.json({ interaction: { ...toInteractionRow(mutation.result, {
+      return res.json(await withPostMutationCounts({ interaction: { ...toInteractionRow(mutation.result, {
         userId, username: projected.username, displayName: projected.author?.displayName || projected.username,
         pfp: projected.pfp, profileVisibility: 'verse',
-      }), ...projected }, ...receiptFields });
+      }), ...projected }, ...receiptFields }, postId, userId, req.viewerEligibility));
     }
     const user = req.session.user;
-    return res.json({
+    return res.json(await withPostMutationCounts({
       interaction: toInteractionRow(mutation.result, {
         userId,
         username: user.username,
@@ -848,7 +849,7 @@ async function mutateInteraction(req, res, operation) {
         profileVisibility: "public",
       }),
       ...receiptFields,
-    });
+    }, postId, userId, req.viewerEligibility));
   } catch (err) {
     const known = operationError(err);
     if (known) return res.status(known.status).json(known.body);

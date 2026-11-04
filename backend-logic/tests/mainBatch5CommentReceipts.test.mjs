@@ -7,7 +7,16 @@ import express from 'express';
 import request from 'supertest';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ store: null, moderated: 0, notified: 0, v2: true, columns: true }));
+const h = vi.hoisted(() => ({ store: null, moderated: 0, notified: 0, v2: true, columns: true, countsFail: false, countsReads: [], counterFail: false }));
+vi.mock('../roraArch/services/postCountsService.js', () => ({ postCounts: { read: async (ids, userId) => {
+  h.countsReads.push({ ids, userId });
+  if (h.countsFail) throw Object.assign(new Error('isolated counts failure'), { code: 'post_counts_unavailable' });
+  return { items: ids.map(postId => ({ postId, counts: { postId,
+    likeCount: (h.store.tables.rora_post_likes || []).filter(r => String(r.post_id) === postId).length,
+    commentCount: h.store.tables.rora_comments.filter(r => String(r.post_id) === postId && !r.parent_comment_id).length,
+    shareCount: 2, measuredAt: '2026-11-04T00:00:00.000Z',
+  } })) };
+} } }));
 vi.mock('../shared/db.js', () => ({ supabase: { from: (...a) => h.store.client.from(...a), rpc: (...a) => h.store.client.rpc(...a) } }));
 vi.mock('../shared/supabaseAdmin.js', () => ({ supabaseAdmin: { from: (...a) => h.store.client.from(...a), rpc: (...a) => h.store.client.rpc(...a) } }));
 vi.mock('../roraArch/services/mainPostAccess.js', async () => ({
@@ -30,12 +39,18 @@ process.env.RORA_VERIFIER_KEY_ACTIVE = 'b5';
 process.env.RORA_VERIFIER_KEY_B5 = Buffer.alloc(32, 55).toString('base64');
 const { createMemoryTables } = await import('./helpers/memoryTables.mjs');
 const mainContent = await import('../roraArch/services/mainContentService.js');
+const feed = await import('../roraArch/services/feedInteractionService.js');
 const profile = await import('../roraArch/services/profileVerseLibraryService.js');
 const { getOperationResult } = await import('../roraArch/reliability/operationService.js');
 
 const USER = 30;
 const app = express(); app.use(express.json());
 app.use((req, _res, next) => { req.session = { user: { id: USER, username: 'fixture_member', name: 'Member' } }; next(); });
+app.post('/content/:postId/like', mainContent.toggleLike);
+app.post('/content/:postId/interactions', mainContent.createInteraction);
+app.post('/v2/:postId/interactions', feed.createInteractionV2);
+app.post('/v2/:postId/like', feed.toggleLikeV2);
+app.delete('/content/:postId/interactions/:commentId', mainContent.deleteInteraction);
 app.patch('/content/:postId/interactions/:commentId', mainContent.editInteraction);
 app.post('/profile/verses/:verseId/comments', profile.createComment);
 app.patch('/profile/verses/:verseId/comments/:commentId', profile.editComment);
@@ -53,6 +68,7 @@ function mutation(table, textKey, kind) {
     const parentArg = table === 'rora_comments' ? args.p_post_id : args.p_verse_id;
     const row = tables[table].find((r) => r.id === args.p_comment_id && r[parentKey] === parentArg && r.user_id === args.p_user_id);
     if (!row) return [{ outcome: 'not_found', result: null }];
+    if (args.p_operation === 'delete') { tables[table].splice(tables[table].indexOf(row), 1); return [{ outcome: 'deleted', result: { ...row } }]; }
     const next = String((args.p_text ?? args.p_body) || '').trim();
     if (!next) return [{ outcome: table === 'rora_comments' ? 'invalid_text' : 'invalid_body', result: { ...row } }];
     row[textKey] = next; row.edited_at = new Date().toISOString();
@@ -62,8 +78,8 @@ function mutation(table, textKey, kind) {
   };
 }
 function seed() {
-  h.moderated = 0; h.notified = 0;
-  const rpc = { mutate_owned_rora_comment_v1: mutation('rora_comments', 'text', null), mutate_owned_profile_verse_comment_v1: mutation('profile_verse_comments', 'body', null) };
+  h.moderated = 0; h.notified = 0; h.countsFail = false; h.countsReads = []; h.counterFail = false; h.failures = {};
+  const rpc = { adjust_post_counter: () => { if (h.counterFail) throw Object.assign(new Error('cache unavailable'), { code: 'XX000' }); return null; }, mutate_owned_rora_comment_v1: mutation('rora_comments', 'text', null), mutate_owned_profile_verse_comment_v1: mutation('profile_verse_comments', 'body', null) };
   if (h.v2) Object.assign(rpc, { mutate_owned_rora_comment_v2: mutation('rora_comments', 'text', 'main_comment_edit'),
     mutate_owned_profile_verse_comment_v2: mutation('profile_verse_comments', 'body', 'profile_verse_comment_edit') });
   h.store = createMemoryTables({
@@ -72,7 +88,13 @@ function seed() {
     verses: [{ verse_id: 303, owner_user_id: USER, slug: 'my-liblary', status: 'active', is_predefined: false, publication: [{ audience: 'public', status: 'published' }] }],
     profile_verse_comments: [{ id: 21, verse_id: 303, user_id: USER, body: 'profile original', created_at: '2026-10-10T00:00:00Z' }],
     client_operation_receipts: [], client_operation_tombstones: [], rora: [{ id: USER, username: 'fixture_member', name: 'Member' }], user_profiles: [],
-  }, { rpc, triggers: { profile_verse_comments: (row, tables) => {
+  }, { rpc, failures: h.failures, triggers: { rora_comments: (row, tables) => {
+    if (!row.client_operation_id) return null;
+    if (receiptExists(tables, row.user_id, 'main_comment', row.client_operation_id)) return { code: '23505', message: 'duplicate key' };
+    tables.client_operation_receipts.push({ user_id: row.user_id, kind: 'main_comment', operation_id: row.client_operation_id,
+      request_hash: row.client_request_hash, result_id: row.id, created_at: new Date().toISOString() });
+    return null;
+  }, profile_verse_comments: (row, tables) => {
     if (!h.columns && 'client_operation_id' in row) return { code: '42703', message: 'column "client_operation_id" does not exist' };
     if (!row.client_operation_id) return null;
     if (receiptExists(tables, row.user_id, 'profile_verse_comment', row.client_operation_id)) return { code: '23505', message: 'duplicate key' };
@@ -161,4 +183,114 @@ describe('C5-1.4 Profile Verse comments', () => {
     const plain = await request(app).post('/profile/verses/303/comments').send({ body: 'unkeyed' });
     expect(plain.status).toBe(201); expect(plain.body.committed).toBeUndefined();
   });
+});
+
+
+describe('W-04 committed Main outcomes', () => {
+  test.each(['/content', '/v2'])('%s like/unlike reads current rows, ignoring a stale cache and failed cache maintenance', async prefix => {
+    h.store.tables.rora_posts[0].user_id = USER;
+    h.store.tables.rora_posts[0].like_count = 999;
+    h.counterFail = true;
+    const liked = await request(app).post(`${prefix}/5/like`).send({});
+    expect(liked.status).toBe(200);
+    expect(liked.body).toMatchObject({ liked: true, likeCount: 1, counts: { postId: '5', likeCount: 1, commentCount: 1 } });
+    const unliked = await request(app).post(`${prefix}/5/like`).send({});
+    expect(unliked.status).toBe(200);
+    expect(unliked.body).toMatchObject({ liked: false, likeCount: 0, counts: { likeCount: 0 } });
+    expect(h.store.tables.rora_post_likes).toHaveLength(0);
+  });
+  test.each(['/content', '/v2'])('%s create response carries current counts even when the counter cache fails', async prefix => {
+    h.store.tables.rora_posts[0].user_id = USER; h.counterFail = true;
+    const result = await request(app).post(`${prefix}/5/interactions`).send({ text: '[sweep-test] fixture' });
+    expect(result.status).toBe(201);
+    expect(result.body.counts).toMatchObject({ postId: '5', commentCount: 2 });
+    expect(h.store.tables.rora_comments).toHaveLength(2);
+    expect(prefix === '/v2' ? result.body.comment : result.body.interaction).toBeTruthy();
+  });
+  test('a replay and status read measure current counts without replaying the edit', async () => {
+    const edit = () => request(app).patch('/content/5/interactions/11').set('Idempotency-Key', OP(20)).send({ text: '[sweep-test] keyed edit' });
+    const first = await edit();
+    expect(first.body.counts.commentCount).toBe(1);
+    h.store.tables.rora_comments.push({ id: 12, post_id: 5, user_id: 28, text: '[sweep-test] later', parent_comment_id: null });
+    const replay = await edit();
+    expect(replay.body).toMatchObject({ committed: true, replayed: true, operationId: OP(20), counts: { commentCount: 2 } });
+    const status = await request(app).get(`/actions/main_comment_edit/${OP(20)}`);
+    expect(status.body).toMatchObject({ committed: true, result: { counts: { commentCount: 2 } } });
+    expect(h.moderated).toBe(1); expect(h.store.tables.client_operation_receipts).toHaveLength(1);
+  });
+  test('read failure preserves committed edit/replay/status; recovery clears the failure without writing', async () => {
+    h.countsFail = true;
+    const edit = () => request(app).patch('/content/5/interactions/11').set('Idempotency-Key', OP(21)).send({ text: '[sweep-test] committed' });
+    const first = await edit(); const retry = await edit();
+    for (const response of [first, retry]) {
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({ committed: true, counts: null, countsUnavailable: true });
+    }
+    expect(retry.body.replayed).toBe(true);
+    const status = await request(app).get(`/actions/main_comment_edit/${OP(21)}`);
+    expect(status.body).toMatchObject({ state: 'committed', result: { counts: null, countsUnavailable: true } });
+    h.countsFail = false;
+    const recovered = await request(app).get(`/actions/main_comment_edit/${OP(21)}`);
+    expect(recovered.body.result.counts.commentCount).toBe(1);
+    expect(recovered.body.result.countsUnavailable).toBeUndefined();
+    expect(h.moderated).toBe(1); expect(h.store.tables.client_operation_receipts).toHaveLength(1);
+  });
+  test.each(['/content', '/v2'])('%s committed like and comment stay successful when counts fail', async prefix => {
+    h.store.tables.rora_posts[0].user_id = USER; h.countsFail = true;
+    const liked = await request(app).post(`${prefix}/5/like`).send({});
+    expect(liked.status).toBe(200);
+    expect(liked.body).toMatchObject({ liked: true, likeCount: null, counts: null, countsUnavailable: true });
+    const created = await request(app).post(`${prefix}/5/interactions`).send({ text: '[sweep-test] committed' });
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({ counts: null, countsUnavailable: true });
+    expect(h.store.tables.rora_post_likes).toHaveLength(1); expect(h.store.tables.rora_comments).toHaveLength(2);
+  });
+  test('delete response reflects the deletion; failure to read counts does not undo deletion', async () => {
+    const deleted = await request(app).delete('/content/5/interactions/11');
+    expect(deleted.status).toBe(200);
+    expect(deleted.body).toMatchObject({ deleted: true, commentId: 11, counts: { commentCount: 0 } });
+    seed(); h.countsFail = true;
+    const unknownCount = await request(app).delete('/content/5/interactions/11');
+    expect(unknownCount.status).toBe(200);
+    expect(unknownCount.body).toMatchObject({ deleted: true, counts: null, countsUnavailable: true });
+    expect(h.store.tables.rora_comments).toHaveLength(0);
+  });
+  test('pre-write like read failure never toggles or reads counts', async () => {
+    h.failures['rora_post_likes:select'] = { code: 'XX000', message: 'isolated read failed' };
+    const result = await request(app).post('/content/5/like').send({});
+    expect(result.status).toBe(500); expect(h.countsReads).toHaveLength(0);
+    expect(h.store.tables.rora_post_likes || []).toHaveLength(0);
+  });
+});
+
+
+test('W-04 keyed Main create replay and status carry current counts without a second comment', async () => {
+  h.store.tables.rora_posts[0].user_id = USER;
+  const create = () => request(app).post('/content/5/interactions').set('Idempotency-Key', OP(25)).send({ text: '[sweep-test] keyed create' });
+  const first = await create(); expect(first.status).toBe(201); expect(first.body.counts.commentCount).toBe(2);
+  h.store.tables.rora_comments.push({ id: 26, post_id: 5, user_id: 28, text: '[sweep-test] later', parent_comment_id: null });
+  const replay = await create(); expect(replay.status).toBe(201); expect(replay.body.counts.commentCount).toBe(3);
+  expect(replay.body.interaction.id).toBe(first.body.interaction.id);
+  expect(h.store.tables.client_operation_receipts).toHaveLength(1); expect(h.moderated).toBe(1);
+  h.countsFail = true;
+  const failedRead = await create(); expect(failedRead.status).toBe(201);
+  expect(failedRead.body).toMatchObject({ counts: null, countsUnavailable: true, interaction: { id: first.body.interaction.id } });
+  h.countsFail = false;
+  const status = await request(app).get(`/actions/main_comment/${OP(25)}`);
+  expect(status.body).toMatchObject({ committed: true, result: { counts: { commentCount: 3 } } });
+  expect(h.store.tables.rora_comments).toHaveLength(3);
+});
+test('W-04 V2 Verse like/unlike bypasses the stale cache and preserves commit on unavailable counts', async () => {
+  Object.assign(h.store.tables.rora_posts[0], { verse_type: 'aesthetics', user_id: USER, like_count: 999 });
+  h.counterFail = true;
+  const first = await request(app).post('/v2/5/like').send({});
+  expect(first.status).toBe(200); expect(first.body).toMatchObject({ liked: true, likeCount: 1, counts: { likeCount: 1 } });
+  h.countsFail = true;
+  const second = await request(app).post('/v2/5/like').send({});
+  expect(second.status).toBe(200); expect(second.body).toMatchObject({ liked: false, likeCount: null, counts: null, countsUnavailable: true });
+  expect(h.store.tables.rora_post_likes).toHaveLength(0);
+  h.failures['rora_post_likes:select'] = { code: 'XX000', message: 'isolated read failed' };
+  const before = h.countsReads.length;
+  expect((await request(app).post('/v2/5/like').send({})).status).toBe(500);
+  expect(h.countsReads).toHaveLength(before); expect(h.store.tables.rora_post_likes).toHaveLength(0);
 });

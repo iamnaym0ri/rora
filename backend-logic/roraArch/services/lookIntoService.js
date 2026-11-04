@@ -12,6 +12,8 @@
  */
 
 import { supabase } from "../../shared/db.js";
+import { unreadCount } from "../contracts/unreadCount.js";
+import { discoverLookInto, readLookIntoRowsByIds } from "./lookIntoDiscovery.js";
 import * as blockModel from "../models/blockModel.js";
 import { getAllVerseMetadata } from "../contracts/verseMetadataRegistry.js";
 import { buildLookIntoSummary, sortLookIntoSummaries } from "../contracts/lookIntoContract.js";
@@ -19,7 +21,6 @@ import {
   buildCommunicationTargetId,
   isLookIntoCommunicationEligible,
   LOOK_INTO_MEDIUM,
-  resolveLookIntoCommunicationProfile,
 } from "../contracts/lookIntoCommunicationContract.js";
 import { isCapable } from "../contracts/verseCapabilityGate.js";
 import {
@@ -35,10 +36,9 @@ import {
   upsertDmMessageActivity,
   getVerseSettingsForSubAccId,
 } from "../../verseArch/verseModel.js";
-import { resolveLookIntoActor, assertLookIntoDmSendAllowed } from "./lookIntoMessageAccess.js";
+import { resolveLookIntoActor, assertLookIntoDmSendAllowed, authorizeLookIntoMessageTarget } from "./lookIntoMessageAccess.js";
 import { uploadToBucket } from "../../shared/mediaUpload.js";
 import { parseAndValidateGif } from "./gifProxyService.js";
-import { TERMINAL_STATUS_IN_LIST } from "../../verseArch/lifecycle/verseLifecycleStatus.js";
 import { filterVerseDmMessages, moderateVerseDm } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import * as messageSignalModel from "../models/messageSignalModel.js";
@@ -50,18 +50,19 @@ import {
   assertMediaAdmissionReady,
   buildMediaAdmission,
   initialOwnerAdmissionView,
+  isReleasedMessageAdmission,
   logAdmission,
   ownerAdmissionView,
   withOwnerAdmission,
 } from "../../shared/mediaAdmission.js";
 import { classifyCommitError, classifyPrecommitError, isTypedMediaError, mediaErrorResponse, mediaError, toTypedMediaError } from "../../shared/mediaErrors.js";
-import { fetchAllowlistedGif } from "../../shared/externalMediaImport.js";
+import { fetchVerifiedProviderGif } from "../../shared/externalMediaImport.js";
 import { requestMediaWorkerDispatch } from "../../shared/mediaWorkerDispatch.js";
 import { withOptionalColumn } from "../../shared/schemaCapabilities.js";
 import { afterDeliveryCursor, deliveredAtOf, deliveredBetween, orderByDelivery } from "../contracts/deliveryOrder.js";
 import { recipientWantsDmActivity, verseDmActivityDedupeKey } from "../contracts/verseDmActivity.js";
 import { latestAdmission } from "../models/mediaAdmissionModel.js";
-import { noteMediaAdmissionPending } from "./mediaReleaseDrainer.js";
+import { noteMediaAdmissionPending, wakeMediaReleaseDrainer } from "./mediaReleaseDrainer.js";
 import { afterMessageCursor } from "../contracts/messageCursor.js";
 import { listRecipeCommunicationTargets } from "./lookIntoCommunicationService.js";
 import {
@@ -196,290 +197,85 @@ async function mapInOrderWithConcurrency(items, limit, fn) {
 // ─── GET /rora/main/messages/look-into ──────────────────────────────
 
 /**
- * Returns sorted Look Into summaries for all joined verses.
- * Uses batched queries to avoid N+1 patterns.
+ * Sum the existing Look Into message surfaces: DM counters and the same
+ * authorized Channel Hub targets/read marks used by the row projection.
+ * Work discussions have no unread marker and remain outside this known total.
+ * No new target discovery or per-target conversation request is introduced.
  */
-/**
- * Total unread Look Into messages for a user, across every Verse subaccount.
- *
- * A lean sibling of `getLookIntoSummaries`, which computes the same number as
- * a by-product of building the whole rail. The Messages dock badge polls this
- * on its own every 20s, so it must not pay for adapter dispatch, profile
- * hydration or route building — and it must not scan the message table.
- *
- * Bounding, in order, because a badge query that grows with total history is
- * a table scan on a timer:
- *   1. skip threads whose `last_message_at` is not newer than the member's
- *      `last_read_at` — most threads, most of the time, cost nothing
- *   2. floor the message fetch at the earliest relevant `last_read_at`
- *   3. cap the fetch at UNREAD_SCAN_CAP rows
- *
- * The cap makes the answer exact up to that many unread messages and a floor
- * beyond it. The badge renders "99+" long before then, so the cap is invisible
- * and the query stays O(unread), not O(history).
- *
- * Counted per (thread, subaccount): messages after that member's own
- * `last_read_at`, excluding messages the member sent. A member who has never
- * read a thread counts every message in it, which is what "unread" means on a
- * first visit.
- *
- * @returns {Promise<number>}
- */
-const UNREAD_SCAN_CAP = 500;
-
 export async function countUnreadLookInto(userId) {
-  const numericUserId = Number(userId);
-  if (!Number.isFinite(numericUserId) || numericUserId <= 0) return 0;
-
-  const { data: subaccounts, error: saError } = await supabase
-    .from("verse_sub_accounts")
-    .select("id")
-    .eq("user_id", numericUserId);
-  if (saError) throw saError;
-
-  const subaccountIds = (subaccounts || []).map((row) => Number(row.id)).filter(Boolean);
-  if (subaccountIds.length === 0) return 0;
-
-  const { data: members, error: memberError } = await supabase
-    .from("dm_members")
-    .select("thread_id, subaccount_id, last_read_at")
-    .in("subaccount_id", subaccountIds);
-  if (memberError) throw memberError;
-
-  const memberships = members || [];
-  if (memberships.length === 0) return 0;
-
-  // (1) Thread-level prefilter. `dm_threads.last_message_at` is maintained on
-  // send, so this rules out quiet threads without touching dm_messages.
-  const { data: threads, error: threadError } = await supabase
-    .from("dm_threads")
-    .select("id, last_message_at")
-    .in("id", [...new Set(memberships.map((row) => row.thread_id))]);
-  if (threadError) throw threadError;
-
-  const lastMessageAt = new Map((threads || []).map((row) => [String(row.id), row.last_message_at]));
-  const live = memberships.filter((membership) => {
-    const newest = lastMessageAt.get(String(membership.thread_id));
-    if (!newest) return false; // no messages at all
-    return !membership.last_read_at || newest > membership.last_read_at;
-  });
-  if (live.length === 0) return 0;
-
-  // (2) Exact counts from the database's delivery rule (media safety §3.2):
-  // a held or hidden message is nobody's unread, and a released one counts
-  // from its release. One call per subaccount with new activity.
-  const bySubaccount = new Map();
-  for (const membership of live) {
-    const key = Number(membership.subaccount_id);
-    if (!bySubaccount.has(key)) bySubaccount.set(key, []);
-    bySubaccount.get(key).push(membership.thread_id);
-  }
-  const counted = await dmUnreadCounts(bySubaccount);
-  if (counted) return counted.total;
-  return countUnreadLookIntoLegacy({ live, subaccountIds });
+  const { membershipsBySa, servableSubaccounts, versesById,
+    communicationBySubaccount } = await discoverLookInto(userId);
+  const bySubaccount = new Map([...membershipsBySa].map(([id, members]) => [
+    Number(id), members.map(m => m.thread_id),
+  ]));
+  const dmTotal = (await dmUnreadCounts(bySubaccount)).total;
+  const channelSeats = servableSubaccounts.filter(sa => (
+    communicationBySubaccount.get(String(sa.id))?.medium === LOOK_INTO_MEDIUM.CHANNEL
+  ));
+  const channelTotals = await mapInOrderWithConcurrency(channelSeats, LOOK_INTO_SEAT_CONCURRENCY, async sa => (
+    sumTargetUnread(await listRecipeCommunicationTargets({
+      profile: communicationBySubaccount.get(String(sa.id)),
+      verse: versesById.get(Number(sa.verse_id)), subaccount: sa, userId,
+    }))
+  ));
+  return channelTotals.reduce((sum, count) => unreadCount(sum + count), dmTotal);
 }
 
-/**
- * dm_thread_unread_counts_v1 for each subaccount (thread → count), or null
- * when this schema does not have the function yet (old schema: legacy path).
- */
+function sumTargetUnread(targets) {
+  if (!Array.isArray(targets)) throw new Error("Unread targets unavailable");
+  return targets.reduce((sum, target) => unreadCount(sum + unreadCount(target?.unreadCount)), 0);
+}
+
+// Each response fits below the provider's row ceiling. One call covers many
+// threads, and a bounded pool covers seats. Never fall back to a capped content
+// scan or treat a missing/revoked membership row as a proven zero.
+const DM_COUNT_BATCH = 500;
 async function dmUnreadCounts(threadIdsBySubaccount) {
-  const entries = [...threadIdsBySubaccount.entries()];
-  const answers = await Promise.all(entries.map(([subaccountId, threadIds]) => supabase.rpc("dm_thread_unread_counts_v1", {
-    p_subaccount_id: subaccountId, p_thread_ids: threadIds,
-  })));
-  const missing = answers.find(({ error }) => error && /PGRST202|42883/.test(String(error.code || "")));
-  if (missing) return null;
-  const failed = answers.find(({ error }) => error);
-  if (failed) throw failed.error;
+  const jobs = [];
+  for (const [subaccountId, ids] of threadIdsBySubaccount) {
+    const threadIds = [...new Set(ids.map(String))];
+    for (let offset = 0; offset < threadIds.length; offset += DM_COUNT_BATCH) {
+      jobs.push({ subaccountId, threadIds: threadIds.slice(offset, offset + DM_COUNT_BATCH) });
+    }
+  }
+  const answers = await mapInOrderWithConcurrency(jobs, LOOK_INTO_SEAT_CONCURRENCY, async (job) => {
+    const { data, error } = await supabase.rpc("dm_thread_unread_counts_v1", {
+      p_subaccount_id: job.subaccountId, p_thread_ids: job.threadIds,
+    });
+    if (error) throw error;
+    if (!Array.isArray(data) || data.length !== job.threadIds.length) throw new Error("Unread counts incomplete");
+    const wanted = new Set(job.threadIds);
+    const counts = new Map();
+    for (const row of data) {
+      const id = String(row.thread_id);
+      if (!wanted.has(id) || counts.has(id)) throw new Error("Unread count identity mismatch");
+      counts.set(id, unreadCount(row.unread_count));
+    }
+    return { ...job, counts };
+  });
   const bySubaccount = new Map();
   let total = 0;
-  answers.forEach(({ data }, index) => {
-    const counts = new Map((data || []).map((row) => [String(row.thread_id), Number(row.unread_count) || 0]));
-    bySubaccount.set(entries[index][0], counts);
-    for (const value of counts.values()) total += value;
-  });
+  for (const { subaccountId, counts } of answers) {
+    if (!bySubaccount.has(subaccountId)) bySubaccount.set(subaccountId, new Map());
+    for (const [id, count] of counts) {
+      bySubaccount.get(subaccountId).set(id, count);
+      total = unreadCount(total + count);
+    }
+  }
   return { total, bySubaccount };
-}
-
-// The pre-migration count (no dm_thread_unread_counts_v1): bounded scan.
-async function countUnreadLookIntoLegacy({ live, subaccountIds }) {
-  // (2) Floor the scan. A membership that has never been read has no floor,
-  // so the whole fetch is unfloored in that case — correct, and still capped.
-  const floors = live.map((membership) => membership.last_read_at);
-  const floor = floors.includes(null) || floors.includes(undefined)
-    ? null
-    : floors.slice().sort()[0];
-
-  // Unread follows delivery (visible_at): a held message is nobody's unread.
-  const { data: messages, error: messageError } = await withDmDelivery((column) => {
-    let query = supabase
-      .from("dm_messages")
-      .select(`thread_id, sender_subaccount_id, created_at${column ? ", visible_at" : ""}`)
-      .in("thread_id", [...new Set(live.map((membership) => membership.thread_id))])
-      .not("sender_subaccount_id", "in", `(${subaccountIds.join(",")})`);
-    if (column) {
-      query = orderByDelivery(deliveredBetween(query, { table: "dm_messages", after: floor || null }), { ascending: false });
-    } else {
-      query = query.order("created_at", { ascending: false });
-      if (floor) query = query.gt("created_at", floor);
-    }
-    return query.limit(UNREAD_SCAN_CAP); // (3)
-  });
-  if (messageError) throw messageError;
-
-  // Index by thread once, then fold. The previous shape compared every
-  // membership against every message — O(memberships x messages) per poll.
-  const byThread = new Map();
-  for (const message of messages || []) {
-    const key = String(message.thread_id);
-    if (!byThread.has(key)) byThread.set(key, []);
-    byThread.get(key).push(message);
-  }
-
-  // Fold per membership, not per thread: one user can hold two subaccounts in
-  // the same Verse thread, each with its own read position.
-  let total = 0;
-  for (const membership of live) {
-    const bucket = byThread.get(String(membership.thread_id));
-    if (!bucket) continue;
-    for (const message of bucket) {
-      if (Number(message.sender_subaccount_id) === Number(membership.subaccount_id)) continue;
-      if (membership.last_read_at && !((message.visible_at || message.created_at) > membership.last_read_at)) continue;
-      total += 1;
-    }
-  }
-
-  return total;
 }
 
 export async function getLookIntoSummaries(req, res) {
   try {
     const userId = req.session.user.id;
 
-    // 1. Get user's verse subaccounts (incl. instance verse_id so we can
-    //    surface slug + defaultSurface for self-verses on enter-verse).
-    const { data: subaccounts, error: saErr } = await supabase
-      .from("verse_sub_accounts")
-      .select("id, versetype, verse_id")
-      .eq("user_id", userId)
-      .is("deactivated_at", null);
+    const { servableSubaccounts, versesById, contextBySubaccount,
+      communicationBySubaccount, membershipsBySa, threadsMap, allDmMembers } = await discoverLookInto(userId, { withThreadPreviews: true });
+    if (!servableSubaccounts.length) return res.json({ summaries: [] });
 
-    if (saErr) throw saErr;
-    if (!subaccounts || subaccounts.length === 0) {
-      return res.json({ summaries: [] });
-    }
-
-    // Batch-load verse rows for the instance-aware subaccounts so we can
-    // pass slug / defaultSurface / isPredefined into the Look Into summary.
-    // Predefined-only subaccounts (verse_id NULL) keep the legacy
-    // template-keyed path. Failure here is non-fatal — Look Into degrades
-    // to the verseKey route.
-    const verseIdSet = [...new Set(
-      (subaccounts || [])
-        .map((sa) => Number(sa?.verse_id))
-        .filter((id) => Number.isFinite(id) && id > 0)
-    )];
-    // Store the raw verse row so we can build the Phase 5 canonical instance
-    // context (verseId/slug/templateKey/recipeKey/defaultSurface/safe route) for
-    // each self-verse subaccount, not just slug/defaultSurface.
-    const versesById = new Map();
-    if (verseIdSet.length > 0) {
-      const { data: verseRows } = await supabase
-        .from("verses")
-        .select("verse_id, slug, is_predefined, template_key, compiled_payload, owner_user_id, status, governance")
-        .in("verse_id", verseIdSet)
-        // A3 (Translation Layer V2): an archived or discarded Verse must not be
-        // offered as somewhere to look into. The seat survives archiving, so the
-        // seat is dropped below rather than the Verse being rendered routeless.
-        .not("status", "in", TERMINAL_STATUS_IN_LIST);
-      for (const v of verseRows || []) {
-        versesById.set(Number(v.verse_id), v);
-      }
-    }
-
-    // Drop every seat bound to a Verse that did not come back — it is archived
-    // or discarded. A seat with no `verse_id` at all is a legacy predefined seat
-    // and keeps the template-keyed path.
-    const servableSubaccounts = subaccounts.filter((sa) => {
-      const vid = Number(sa?.verse_id);
-      if (!Number.isFinite(vid) || vid <= 0) return true;
-      return versesById.has(vid);
-    });
-    if (servableSubaccounts.length === 0) {
-      return res.json({ summaries: [] });
-    }
-
-    // Communication is recipe-owned. Build the canonical instance context once
-    // per seat, then resolve a medium from the recipe registry. In particular,
-    // a self-Verse using the shared `aesthetic_club` template does NOT inherit
-    // DMs merely because that legacy template is DM-capable.
-    const contextBySubaccount = new Map();
-    const communicationBySubaccount = new Map();
-    for (const sa of servableSubaccounts) {
-      const verseRow = versesById.get(Number(sa.verse_id)) || null;
-      const context = buildLookIntoInstanceContext({
-        verse: verseRow,
-        subaccount: { id: sa.id, verse_id: sa.verse_id, versetype: sa.versetype, user_id: userId },
-        participant: { userId, subaccountId: sa.id },
-        legacy: { verseType: sa.versetype, versetype: sa.versetype },
-      });
-      contextBySubaccount.set(String(sa.id), context);
-      communicationBySubaccount.set(String(sa.id), resolveLookIntoCommunicationProfile({
-        recipeKey: context.lookIntoContext.recipeKey,
-        isPredefined: context.lookIntoContext.isPredefined === true,
-      }));
-    }
-
-    // 2. Batch: get ALL memberships for all subaccounts at once
-    const allSubAccIds = servableSubaccounts
-      .filter((sa) => communicationBySubaccount.get(String(sa.id))?.medium === LOOK_INTO_MEDIUM.DIRECT_MESSAGE)
-      .map((sa) => sa.id);
-    let allMemberships = [];
-    if (allSubAccIds.length > 0) {
-      const { data, error } = await supabase
-        .from("dm_members")
-        .select("thread_id, subaccount_id, last_read_at")
-        .in("subaccount_id", allSubAccIds);
-      if (error) throw error;
-      allMemberships = data || [];
-    }
-
-    // Group memberships by subaccount
-    const membershipsBySa = new Map();
-    for (const m of allMemberships || []) {
-      const key = String(m.subaccount_id);
-      if (!membershipsBySa.has(key)) membershipsBySa.set(key, []);
-      membershipsBySa.get(key).push(m);
-    }
-
-    // 3 + 4. Batch: get ALL threads, and ALL dm_members for thread-level
-    // member resolution. Both depend only on allThreadIds, so they share one
-    // round trip instead of two.
-    const allThreadIds = [...new Set((allMemberships || []).map((m) => m.thread_id))];
-    let threadsMap = new Map();
-    let allDmMembers = [];
-    if (allThreadIds.length > 0) {
-      const [{ data: allThreads }, { data: threadMemberRows }] = await Promise.all([
-        supabase
-          .from("dm_threads")
-          .select("id, title, last_message_text, last_message_text_enc, last_message_at, last_sender_subaccount_id, verse_type, is_group")
-          .in("id", allThreadIds)
-          .order("last_message_at", { ascending: false }),
-        supabase
-          .from("dm_members")
-          .select("thread_id, subaccount_id")
-          .in("thread_id", allThreadIds),
-      ]);
-
-      // A sealed preview lives in `last_message_text_enc`. The rows are opened
-      // here, once, so every summary below reads plain text and no envelope
-      // is ever a `lastMessagePreview`.
-      for (const t of openThreadRows({ rows: allThreads || [] })) {
-        threadsMap.set(String(t.id), t);
-      }
-      allDmMembers = threadMemberRows || [];
-    }
+    // Both totals and rows use this same candidate set. Only rows hydrate
+    // previews and participant labels; aggregate polling never opens content.
+    for (const t of openThreadRows({ rows: [...threadsMap.values()] })) threadsMap.set(String(t.id), t);
     const dmMembersByThread = new Map();
     for (const m of allDmMembers) {
       const key = String(m.thread_id);
@@ -499,10 +295,8 @@ export async function getLookIntoSummaries(req, res) {
 
     let profileMap = new Map();
     if (profileSubAccIds.size > 0) {
-      const { data: profiles } = await supabase
-        .from("verse_sub_accounts")
-        .select("id, profiledata")
-        .in("id", [...profileSubAccIds]);
+      const profiles = await readLookIntoRowsByIds([...profileSubAccIds], ids => supabase.from("verse_sub_accounts")
+        .select("id, profiledata", { count: "exact" }).in("id", ids), ["id"], "id");
 
       for (const p of profiles || []) {
         profileMap.set(p.id, p.profiledata || {});
@@ -583,7 +377,7 @@ export async function getLookIntoSummaries(req, res) {
             accentColor: verseMeta?.accentColor,
             iconUrl: verseMeta?.iconUrl,
             subaccountId: sa.id,
-            unreadCount: targets.reduce((sum, target) => sum + Number(target?.unreadCount || 0), 0),
+            unreadCount: sumTargetUnread(targets),
             lastMessage: topTarget?.lastMessageAt
               ? {
                   senderName: topTarget.title,
@@ -596,6 +390,12 @@ export async function getLookIntoSummaries(req, res) {
             communicationModel: communicationProfile,
             targets,
           });
+          // W09: existing listed channel markers are measured; discussions
+          // without a marker remain explicitly unavailable and excluded.
+          const unreadAvailable = communicationProfile.medium === LOOK_INTO_MEDIUM.CHANNEL;
+          summary.unreadAvailable = unreadAvailable;
+          summary.unreadIncludedInTotal = unreadAvailable;
+          summary.targets = targets.map(target => ({ ...target, unreadAvailable }));
           summary.capabilities = capabilityFlags;
           summary.enterVerseUrl = buildLookIntoEnterUrl(instanceRef, {
             surface: instanceFields.defaultSurface,
@@ -609,7 +409,7 @@ export async function getLookIntoSummaries(req, res) {
             verseId: instanceFields.verseId,
             recipeKey: instanceFields.recipeKey,
           }, "Recipe communication targets could not be projected");
-          return null;
+          throw adapterError;
         }
       }
 
@@ -651,7 +451,6 @@ export async function getLookIntoSummaries(req, res) {
         return null;
       }
 
-      const lastReadMap = new Map(memberships.map((m) => [String(m.thread_id), m.last_read_at]));
       const saThreadIds = memberships.map((m) => m.thread_id);
 
       // Filter threads for this verse
@@ -668,53 +467,10 @@ export async function getLookIntoSummaries(req, res) {
         return null;
       }
 
-      // Batch unread count: one query for all threads of this subaccount
-      // Count messages not from self, after last_read_at, grouped by thread
-      const unreadThreadIds = threads
-        .filter((t) => {
-          if (!t.last_message_at) return false;
-          if (t.last_sender_subaccount_id === sa.id) return false;
-          const lr = lastReadMap.get(String(t.id));
-          return !lr || t.last_message_at > lr;
-        })
-        .map((t) => t.id);
-
-      let unreadByThread = new Map();
-      // Exact per-thread counts by the database's delivery rule (held and
-      // hidden messages excluded); the legacy batch scan only on an old schema.
-      const counted = unreadThreadIds.length > 0 ? await dmUnreadCounts(new Map([[Number(sa.id), unreadThreadIds]])) : null;
-      if (counted) unreadByThread = counted.bySubaccount.get(Number(sa.id)) || new Map();
-      else if (unreadThreadIds.length > 0) {
-        // Get earliest last_read_at to use as floor filter
-        const minLastRead = memberships
-          .filter((m) => unreadThreadIds.includes(m.thread_id) && m.last_read_at)
-          .map((m) => m.last_read_at)
-          .sort()[0] || null;
-
-        // Fetch unread messages in batch
-        const { data: unreadRows } = await withDmDelivery((column) => {
-          let unreadQuery = supabase
-            .from("dm_messages")
-            .select("thread_id")
-            .in("thread_id", unreadThreadIds)
-            .neq("sender_subaccount_id", sa.id);
-          if (column) return deliveredBetween(unreadQuery, { table: "dm_messages", after: minLastRead || null });
-          if (minLastRead) {
-            unreadQuery = unreadQuery.gt("created_at", minLastRead);
-          }
-          return unreadQuery;
-        });
-        for (const row of unreadRows || []) {
-          const tid = String(row.thread_id);
-          const lr = lastReadMap.get(tid);
-          // We fetched from minLastRead but each thread has its own last_read_at
-          // For threads without last_read_at, all messages count
-          // For threads with last_read_at > minLastRead, we already filtered globally
-          // This is an approximation; for exact counts we'd need per-thread filtering
-          // but it's much better than N+1
-          unreadByThread.set(tid, (unreadByThread.get(tid) || 0) + 1);
-        }
-      }
+      // An own latest reply does not prove older incoming messages were read.
+      // Nor can a cached last_message_at prefilter a newly released older row.
+      const counted = await dmUnreadCounts(new Map([[Number(sa.id), threads.map((t) => t.id)]]));
+      const unreadByThread = counted.bySubaccount.get(Number(sa.id)) || new Map();
 
       let totalUnread = 0;
       for (const [, count] of unreadByThread) totalUnread += count;
@@ -734,7 +490,7 @@ export async function getLookIntoSummaries(req, res) {
       }
 
       // Build thread summaries from batched data (no per-thread queries)
-      const threadSummaries = threads.slice(0, 10).map((thread) => {
+      const threadSummaries = threads.map((thread) => {
         const memberIds = dmMembersByThread.get(String(thread.id)) || [];
         const otherIds = memberIds.filter((id) => id !== sa.id);
         const otherParties = otherIds.map((id) => {
@@ -969,7 +725,7 @@ export async function sendLookIntoMessage(req, res) {
       return res.status(400).json({ error: "text or attachments required" });
     }
     if (files.length > 0 || gifAttachment) {
-      return await sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, messageText, files, gifAttachment, replyToMessageId });
+      return await sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, verseId, messageText, files, gifAttachment, replyToMessageId });
     }
 
     const attachments = [];
@@ -1122,7 +878,25 @@ async function insertHeldDmMessage({ threadId, senderSubAccId, content, attachme
   return openMessageRow({ table: "dm_messages", row: data });
 }
 
-async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, messageText, files, gifAttachment, replyToMessageId }) {
+// A released ledger is not itself a content projection. Re-authorize the
+// native seat/thread, then read and filter the current canonical message.
+async function releasedLookIntoMessageView({ ownerId, sa, threadId, verseKey, verseId, message, admission }) {
+  const target = await authorizeLookIntoMessageTarget({ userId: ownerId, verseKey, verseId, threadId });
+  if (Number(target.subaccountId) !== Number(sa.id)) throw mediaError("outcome_unknown");
+  const { data: current, error } = await supabase.from("dm_messages")
+    .select("id,thread_id,sender_subaccount_id,content,content_enc,media_url,media_type,media_storage_provider,media_storage_bucket,media_storage_object_key,attachments,reply_to_message_id,created_at,visible_at,media_admission,sender:verse_sub_accounts!dm_messages_sender_subaccount_id_fkey(id,profiledata)")
+    .eq("id", message.id).eq("thread_id", threadId).eq("sender_subaccount_id", sa.id).maybeSingle();
+  if (error || !current || String(current.id) !== String(message.id) || String(current.thread_id) !== String(threadId)
+    || Number(current.sender_subaccount_id) !== Number(sa.id)
+    || typeof current.visible_at !== "string" || !Number.isFinite(Date.parse(current.visible_at))
+    || !isReleasedMessageAdmission(admission, { subjectType: ADMISSION_SUBJECTS.VERSE_DM_MESSAGE,
+      subjectId: current.id, ownerId, envelope: current.media_admission })) throw mediaError("outcome_unknown");
+  const [view] = await filterVerseDmMessages([normalizeMessage(openMessageRow({ table: "dm_messages", row: current }))], ownerId);
+  if (!view) throw mediaError("outcome_unknown");
+  return view;
+}
+
+async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, verseId, messageText, files, gifAttachment, replyToMessageId }) {
   const ownerId = Number(req.user?.id || req.session?.user?.id);
   let phase = "prepare";
   const objects = [];
@@ -1136,7 +910,7 @@ async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, messa
       objects.push(admissionObjectFromUpload(uploaded));
     }
     if (gifAttachment) {
-      const fetched = await fetchAllowlistedGif({ url: gifAttachment.url, provider: gifAttachment.provider });
+      const fetched = await fetchVerifiedProviderGif({ url: gifAttachment.url, provider: gifAttachment.provider, providerId: gifAttachment.providerId });
       const uploaded = await uploadToBucket({ file: fetched, folder, ownerId });
       attachments.push(lookIntoAttachmentFor(fetched, uploaded, {
         type: "gif", provider: gifAttachment.provider, providerId: gifAttachment.providerId,
@@ -1151,7 +925,11 @@ async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, messa
       threadId, senderSubAccId: sa.id, content: messageText, attachments, replyToMessageId, mediaAdmission,
     });
     phase = "committed";
-    if (Object.prototype.hasOwnProperty.call(message, "visible_at") && message.visible_at !== null) {
+    const admission = await latestAdmission(ADMISSION_SUBJECTS.VERSE_DM_MESSAGE, message.id);
+    const released = isReleasedMessageAdmission(admission, { subjectType: ADMISSION_SUBJECTS.VERSE_DM_MESSAGE,
+      subjectId: message.id, ownerId, envelope: message.media_admission });
+    if (admission?.state === "released" && !released) throw mediaError("outcome_unknown");
+    if (!released && Object.prototype.hasOwnProperty.call(message, "visible_at") && message.visible_at !== null) {
       // The schema did not hold it: withdraw rather than leave it visible.
       logger.error({ context: "media.admission.not_enforced", surface: "look_into" }, "Database did not hold a Look Into media message; withdrawing it");
       await supabase.from("dm_messages").delete().eq("id", message.id)
@@ -1166,16 +944,17 @@ async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, messa
       .then(({ error }) => { if (error) throw error; })
       .catch((err) => logger.warn({ err, context: "lookInto.sendHeld.markRead" }, "Sender read marker failed"));
     // No thread preview, activity, doorbell or unread signal until release.
-    requestMediaWorkerDispatch();
+    if (!released) requestMediaWorkerDispatch();
     noteMediaAdmissionPending();
-    logAdmission({ surface: "look_into", objects, outcome: "admitted", held: true });
-
-    let view = null;
-    try {
-      view = ownerAdmissionView(await latestAdmission(ADMISSION_SUBJECTS.VERSE_DM_MESSAGE, message.id));
-    } catch (error) {
-      logger.warn({ err: error, context: "lookInto.sendHeld.admissionView" }, "Admission state unavailable for the send response");
+    try { wakeMediaReleaseDrainer(); } catch (err) {
+      logger.warn({ err, context: "lookInto.sendHeld.releaseWake" }, "Release outbox nudge unavailable");
     }
+    logAdmission({ surface: "look_into", objects, outcome: released ? "released" : "admitted", held: !released });
+
+    if (released) return res.json({ success: true,
+      message: await releasedLookIntoMessageView({ ownerId, sa, threadId, verseKey, verseId, message, admission }),
+    });
+    const view = ownerAdmissionView(admission);
     const shaped = {
       id: message.id,
       messageId: message.id,
@@ -1202,9 +981,9 @@ async function sendHeldLookIntoMessage(req, res, { sa, threadId, verseKey, messa
       message: withOwnerAdmission(shaped, view || initialOwnerAdmissionView(message.media_admission || mediaAdmission, message.created_at), { held: true }),
     });
   } catch (err) {
-    const typed = isTypedMediaError(err) ? err
-      : phase === "commit" ? classifyCommitError(err).typed
-        : phase === "committed" ? mediaError("outcome_unknown")
+    const typed = phase === "committed" ? mediaError("outcome_unknown")
+      : isTypedMediaError(err) ? err
+        : phase === "commit" ? classifyCommitError(err).typed
           : (toTypedMediaError(err) || classifyPrecommitError(err));
     logAdmission({ surface: "look_into", objects: objects.length ? objects : files, outcome: typed?.code || "failed", held: false,
       storageStatus: typed?.storageStatus, storageStatusCode: typed?.storageStatusCode, source: typed?.source, reason: typed?.reason });

@@ -1,0 +1,20 @@
+W-10 durable provider provenance checkpoint; base45bb633d7f571af75a6a885ddf689f894cebb356.
+Input #1872 fetched and 7/7 supplied artifact hashes verified before changes; SSH push dry-run passed.
+No build/install/deploy; no check_go side-effect action was needed. PostgreSQL image postgres:17 already cached.
+Test runner: docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-media/run-tests.mjs
+node <runner> tests/providerGifClearance.test.mjs tests/walkthrough225GifImport.test.mjs tests/childSafetyL1Stage.test.mjs: 41/41; vitest.txt
+node <runner> tests/msgMediaSafetySend.test.mjs tests/mainBatch4StagedLookIntoMessage.test.mjs tests/heldTextIdentity.test.mjs tests/uploadBytes.test.mjs: 102/102; service-tests.txt
+node <runner> --node backend-logic/tests/stagedMediaUpload.test.mjs backend-logic/tests/msgMediaSafetyUnits.test.mjs: 28/28; node-tests.txt
+node <runner> --script backend-logic/tests/providerGifClearance.pgproof.mjs: 14/14; postgres.txt
+PG proof: runtime SET ROLE service_role, migration and data-preserving rollback applied; disposable-only.
+Production catalog: catalog.mjs, rora_audit_ro, transaction_read_only=on, catalog.json seven functions/two prerequisite tables/21 columns; new table absent. No production writes.
+
+backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_31_provider_gif_clearances.sql sha256=31a47a1c6456b7fae561825eeef04036bf0407245a537d63a2d523bdad323d43
+backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_31_provider_gif_clearances.rollback.sql sha256=110d4b8e271ab7d4d2d04a75073fb6bad4b69b90e29b66b30de59be8f6e9be0b
+rora-frontend/vercel.json: deploymentEnabled=false
+rora-landing/vercel.json: deploymentEnabled=false
+rora-waitlist/vercel.json: deploymentEnabled=false
+assertLegalArtifactIntegrity: {"bindings":357,"activationAllowed":false}
+Two bindings refreshed: accountDeletion contract and stagedMediaUpload. No client binding request folded.
+git diff --check: PASS
+Secret scan passed: 21 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.

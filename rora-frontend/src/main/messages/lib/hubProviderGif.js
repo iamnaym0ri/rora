@@ -2,7 +2,7 @@ import { describeAttachment, sameAttachmentSource } from './mainAttachmentAction
 
 // Source gate: enable only with the reviewed provider-stage server in the
 // combined release. Never infer support or clearance from an ordinary upload.
-export const HUB_PROVIDER_GIF_RELEASE = Object.freeze({ enabled: false, contract: 'walkthrough-2026-11-03.1' });
+export const HUB_PROVIDER_GIF_RELEASE = Object.freeze({ enabled: true, contract: 'walkthrough-2026-11-04.17' });
 export const isProviderGifAttachment = input => input?.kind === 'provider-gif';
 
 export function providerGifAttachment(input) {

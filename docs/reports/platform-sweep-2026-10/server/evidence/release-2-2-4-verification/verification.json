@@ -1,0 +1,30 @@
+{
+  "execution": "server-mvzyzdx1-v03vc",
+  "release": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "receiptCommit": "501558f6610e4b4af9cbb68da870d4a1c52a9d6d",
+  "status": "blocked",
+  "freshChecks": {
+    "http": true,
+    "workers": 19,
+    "knownContentReady": true,
+    "catalog": true,
+    "removalStepsTotal": 4,
+    "removalStepsComplete": 4,
+    "openRemovalSteps": 0,
+    "activeWithholds": 0,
+    "webMetadata": true,
+    "webPrivacyAllHosts": true,
+    "legalBindings": 357,
+    "activationAllowed": false
+  },
+  "receiptD066AndSmoke": true,
+  "missing": [
+    "Fresh Railway active API/worker/pin-trigger and rollback chain metadata: Not Authorized",
+    "Current media_recheck_control.mode=on: audit role lacks SELECT/EXECUTE/runtime membership"
+  ],
+  "productionMutations": 0,
+  "variableReads": 0,
+  "newAuthenticatedSessions": 0,
+  "builds": 0,
+  "skillsUsed": []
+}

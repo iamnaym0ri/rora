@@ -19,6 +19,23 @@ export const channelHubAttachmentStageRequestSchema = z.object({
     .refine((value) => Number.isInteger(value) && value >= 0 && value <= 15, "ordinal must be 0–15"),
 }).strict();
 
+// JSON provider staging uses the existing target/action/slot envelope.
+export const channelHubProviderGifStageRequestSchema = channelHubAttachmentStageRequestSchema.extend({
+  gif: z.object({
+    type: z.literal("gif").default("gif"),
+    provider: z.literal("giphy"),
+    providerId: z.string().regex(/^[A-Za-z0-9_-]{1,100}$/).optional(),
+    id: z.string().regex(/^[A-Za-z0-9_-]{1,100}$/).optional(),
+    url: z.string().url().max(2000),
+    previewUrl: z.string().max(2000).nullish().transform(value => value ?? null),
+    width: z.number().int().positive().nullish().transform(value => value ?? null),
+    height: z.number().int().positive().nullish().transform(value => value ?? null),
+  }).strict().refine(gif => Boolean(gif.providerId || gif.id) && (!gif.providerId || !gif.id || gif.providerId === gif.id),
+    "provider ID required and aliases must agree")
+    .transform(gif => ({ type: gif.type, provider: gif.provider, providerId: gif.providerId || gif.id,
+      url: gif.url, previewUrl: gif.previewUrl, width: gif.width, height: gif.height })),
+}).strict();
+
 export const channelHubAttachmentStageReceiptSchema = z.object({
   version: z.literal(1),
   stageId: z.string().uuid(),

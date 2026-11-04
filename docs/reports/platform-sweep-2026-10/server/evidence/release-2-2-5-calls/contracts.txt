@@ -1,0 +1,15 @@
+PASS baseline Main text+GIF retains both fields (not a validation root cause)
+PASS baseline Look Into object and multipart JSON retain text+GIF identity
+PASS baseline Hub rejects unknown GIF field; provider-stage contract preserves strict send
+PASS Verse comment has no picker route: withdrawn proposal must never be called
+PASS GIF fixture safety: failures never deliver; ordinary upload and text protections remain
+PASS visual examples use GIF/hero/black and never the background
+PASS counts fixtures distinguish committed action/read failure and unreadable IDs
+PASS board totals and Verse-card read failures retain identity and unknown outcomes
+PASS whole-Verse metrics distinguish released scope, unavailable and real zero
+PASS every disallowed crawler state has identical item-free metadata
+PASS unread totals and row sums agree; unavailable rail is not a fresh zero
+PASS save policy fixtures keep owner-only writes and stale revision refusal
+PASS private/held work fixtures cannot share; canonical post ID retained
+PASS Aesthetic refusal preserves existing rooms; calls remain transport-only
+14/14 probes; 86 synthetic examples. No implementation, physical or live pass claimed.

@@ -72,9 +72,16 @@ export const GUARD_REFUSALS = Object.freeze({
  */
 export function admissionStageOf(item) {
   const metadata = item?.metadata && typeof item.metadata === "object" ? item.metadata : {};
+  if (!metadata.admission && !metadata.publicationGate) return null;
+  // Hold metadata is retained after a decision. The current state wins, as in
+  // the server's describeAdmission; never label released/refused work checking.
+  if (item?.visibility_state === "removed"
+    || (item?.visibility_state === "visible" && item?.decision_state !== "pending_review")) return null;
   if (item?.visibility_state === "quarantined") return metadata.admission || metadata.publicationGate ? "awaiting_review" : null;
+  if (item?.actioned_by) return "awaiting_review";
   const admission = metadata.admission;
   if (admission && typeof admission === "object") {
+    if (admission.state === "failed") return null;
     if (admission.state === "checking") return "checking";
     if (admission.state === "awaiting_review") return "awaiting_review";
   }
@@ -95,6 +102,24 @@ export const ADMISSION_STAGE_LABEL = Object.freeze({
   checking: "Checking media (automated)",
   awaiting_review: "Awaiting human review",
 });
+
+const HOLD_REASON_LABEL = Object.freeze({
+  provider_unavailable: "Not screened — screening unavailable",
+  unsupported_format: "Not screened — no classifier for this format",
+  uncertain_result: "Awaiting scan result",
+  awaiting_human_review: "Sent for human review",
+  awaiting_attached_file: "Waiting for its attached file check",
+});
+
+/** Shared queue/detail explanation; a historical hold alone is not current. */
+export function holdReasonOf(item) {
+  const stage = admissionStageOf(item);
+  if (!stage) return null;
+  const gate = item?.metadata?.publicationGate;
+  if (!gate || gate.hold !== true) return ADMISSION_STAGE_LABEL[stage];
+  const label = HOLD_REASON_LABEL[gate.holdReason] || gate.holdReason || "Held at publication";
+  return `${label} · ${ADMISSION_STAGE_LABEL[stage]}`;
+}
 
 /** A child-safety case raised from the retired general-classifier path. */
 export function isLegacyDerivedCase(row) {

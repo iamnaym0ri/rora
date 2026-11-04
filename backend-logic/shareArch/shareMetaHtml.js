@@ -11,9 +11,9 @@
  * plain link (and a script redirect) to the same URL with `rora_web=1`, which
  * the website's crawler rewrite never proxies, so it cannot loop.
  *
- * Every card that is not a readable public item is the generic Rora card or a
- * public Verse's card: never the content, title or image of something the
- * anonymous read rule refuses (see shareController).
+ * W-05: unreadable items use the generic Rora card, never their parent
+ * Verse. The controller applies public/released/live preview authority before
+ * using any item-specific builder here.
  */
 
 function escapeHtml(value) {

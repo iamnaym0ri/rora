@@ -1,0 +1,26 @@
+{
+  "base": "e8a1cd7de1563fed42843d0f039d473b0d42da56",
+  "changedProductPath": "shared/legal/release.json",
+  "changedFields": [
+    "sourceBindings.rora-frontend/src/main/MainShell.jsx",
+    "sourceBindings.rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "sourceBindings.rora-frontend/src/main/sections/FeedSection.jsx",
+    "sourceBindings.rora-frontend/src/verseNav.jsx",
+    "sourceBindings.rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "sourceBindings.rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "sourceBindings.rora-frontend/src/main/sections/VersesSection.jsx",
+    "sourceBindings.rora-frontend/src/main.jsx"
+  ],
+  "other349BindingsAndAllMetadataUnchanged": true,
+  "runtimeClientNativeSqlWorkflowsGuardsFreezeUnchanged": true,
+  "deployGuardsFalse": 3,
+  "activationAllowed": false,
+  "newFilesAlreadyBound": [
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+    "rora-frontend/src/platform/emptyMessageDraft.js",
+    "rora-frontend/src/platform/stageTransport.js",
+    "rora-frontend/src/verses/authoredPosts.js",
+    "rora-frontend/src/verses/useAuthoredPosts.js"
+  ],
+  "ciDisposition": "Intermediate server-work per coordinator note; [skip ci]. No hosted run on this fold, no waiver of eight server-only source mismatches. Prior83dcb9dc review/CI carries only for unchanged bytes; combined source must be all green."
+}

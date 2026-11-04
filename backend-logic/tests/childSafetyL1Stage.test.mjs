@@ -325,7 +325,9 @@ test("entry points: every storage write of request bytes is behind the stage; th
   order("shared/operatorMediaUpload.js", "await admitKnownContent(", "await prepareUploadBytes(file);");
   order("verseArch/channelHub/attachments/attachmentService.js", "await admitKnownContent(", "await prepareMessageAttachmentBytes(");
   order("shared/operatorMediaUpload.js", "await admitKnownContent(", ".upload(objectKey");
-  order("verseArch/channelHub/attachments/attachmentService.js", "await admitKnownContent(", "model.allocateStage(");
+  // W-10 uses the same post-L1 allocation seam for ordinary and verified-provider
+  // stages. Pin both branches; neither may allocate before the original-byte check.
+  order("verseArch/channelHub/attachments/attachmentService.js", "await admitKnownContent(", "await (proof ? model.allocateProviderStage : model.allocateStage)(");
   order("verseArch/channelHub/attachments/attachmentService.js", "await admitKnownContent(", "await storage.upload(");
   const storageCallers = backendSources().filter((f) => /makePrivateAttachmentStorage\(/.test(readFileSync(f, "utf8"))).map((f) => path.relative(BACKEND, f).split(path.sep).join("/"));
   for (const caller of storageCallers) {

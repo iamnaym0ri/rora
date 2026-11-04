@@ -1,0 +1,19 @@
+{
+  "source": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+  "jobId": 126462806006,
+  "assertionsPassed": 9812,
+  "assertionsTotal": 9813,
+  "onlyFailure": "sheets.commandPanel.http",
+  "missingFromUnmergedClient": [
+    {
+      "method": "GET",
+      "url": "/verses/:x/content-policy"
+    },
+    {
+      "method": "GET",
+      "url": "/verses/showcase/public/:x/wall"
+    }
+  ],
+  "allOtherHttpFieldsEqual": true,
+  "disposition": "Coordinator-approved server-source fold exception only; combined release must pass every job. Raw ciGate remains false."
+}

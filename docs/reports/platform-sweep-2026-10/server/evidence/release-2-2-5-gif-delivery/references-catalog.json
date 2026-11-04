@@ -1,0 +1,23 @@
+{
+  "queries": {
+    "functions": "SELECT p.oid::regprocedure::text signature,md5(pg_get_functiondef(p.oid)) md5, pg_get_functiondef(p.oid) definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('media_value_references_v1') ORDER BY 1"
+  },
+  "startedAt": "2026-11-03T23:48:02.939Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "functions": {
+      "label": "functions",
+      "ok": true,
+      "rows": [
+        {
+          "signature": "media_value_references_v1(jsonb,owned_media_objects)",
+          "md5": "f1a350b7b1d4ca061da545f9179a8d5d",
+          "definition": "CREATE OR REPLACE FUNCTION public.media_value_references_v1(p_value jsonb, p_object owned_media_objects)\n RETURNS boolean\n LANGUAGE plpgsql\n STABLE\n SET search_path TO 'public'\nAS $function$\nDECLARE value text; base text; url_origin text;\nBEGIN\n IF jsonb_typeof(p_value)='string' THEN\n  value:=p_value#>>'{}';base:=split_part(value,'?',1);url_origin:=substring(base from '^(https://[^/]+)');\n  IF value NOT LIKE '%#%' AND value !~ '[[:cntrl:]]'\n   AND base LIKE url_origin||'/media/v1/o/%' AND base=ANY(p_object.legacy_urls)\n   AND EXISTS(SELECT 1 FROM media_trusted_origins WHERE media_trusted_origins.origin=url_origin AND api_origin)\n   AND EXISTS(SELECT 1 FROM media_upload_stages WHERE object_id=p_object.id AND owner_user_id=p_object.owner_user_id AND authority='owned' AND status IN ('stored','published'))\n   AND NOT EXISTS(SELECT 1 FROM owned_media_objects WHERE id<>p_object.id AND base=ANY(legacy_urls))\n  THEN RETURN true; END IF;\n END IF;\n RETURN media_value_references_before_upload_alias_v1(p_value,p_object);\nEND $function$\n"
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

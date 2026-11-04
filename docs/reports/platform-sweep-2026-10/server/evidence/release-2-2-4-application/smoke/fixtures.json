@@ -1,0 +1,63 @@
+{
+  "channel": {
+    "target": {
+      "verseType": "aesthetic_club",
+      "verseId": 293,
+      "room_id": 164,
+      "channel_id": 225,
+      "channelKey": "weekend-meetups"
+    },
+    "operationId": "4e86b8ff-5c81-45c1-94e6-e6e7d484dd7b",
+    "source": {
+      "name": "channel-generated.png",
+      "type": "image/png",
+      "size": 19862,
+      "sha256": "3730c497765a0667e0cbee38b152ce29d5b76f44243cb82a674ddc4ceb2a7dbb"
+    },
+    "createdAt": "2026-11-03T00:21:48.629Z",
+    "stageAttempted": true,
+    "sendAttempted": true,
+    "messageId": "deeb8dc9-3055-4082-9a1a-8c049e8fcc86",
+    "routing": {
+      "requestedChannelKey": "weekend-meetups",
+      "resolvedChannelKey": "293:welcome:weekend-meetups",
+      "room_id": 164,
+      "channel_id": 225,
+      "source": "channel_id",
+      "reason": "authoritative_target"
+    },
+    "mediaId": "c731a186-056c-41b8-a0df-d9786de131d1",
+    "keyFingerprint": "0c62ae73373a2109669cbd27cfc45dc5",
+    "deleted": true
+  },
+  "room": {
+    "target": {
+      "verseType": "aesthetic_club",
+      "verseId": 219,
+      "room_id": 73,
+      "channelKey": "main"
+    },
+    "operationId": "a9e9198d-1cb3-4cc6-a98f-526a03676eb6",
+    "source": {
+      "name": "room-generated.png",
+      "type": "image/png",
+      "size": 19206,
+      "sha256": "9b04820f6c610cbe54d75c9e2e3680ffe01ff0489b3353c1a1b6a637678a8e9b"
+    },
+    "createdAt": "2026-11-03T00:23:10.146Z",
+    "stageAttempted": true,
+    "sendAttempted": true,
+    "messageId": "b18edb38-073d-462b-9273-caee0a2d583c",
+    "routing": {
+      "requestedChannelKey": "main",
+      "resolvedChannelKey": "219:main",
+      "room_id": 73,
+      "channel_id": null,
+      "source": "room_id",
+      "reason": "authoritative_target"
+    },
+    "mediaId": "df724610-9fa6-48e5-ae27-f740cfa97ef1",
+    "keyFingerprint": "e6b4194abfa6b66c62b5c0f6829512bd",
+    "deleted": true
+  }
+}

@@ -79,7 +79,7 @@ vi.mock('../verseArch/verseModel.js', async importOriginal => ({
   fetchActiveMembership: async (verseId, userId) => state.members.find(r => r.verse_id === verseId && r.user_id === userId && r.status === 'active') || null,
   fetchInviteByToken: async token => token === 'isolated-invite' ? state.invite : null,
   countActiveMembers: async () => 2, countActiveRooms: async () => 1,
-  sumVersePostLikes: async () => 3, fetchVerseLastActivityAt: async () => null,
+  sumVersePostLikes: async () => { if (state.likesUnavailable) throw Error('unavailable'); return state.likeCount ?? 3; }, fetchVerseLastActivityAt: async () => null,
 }));
 
 const { fetchVerseAuthorProfile } = await import('../verseArch/verseModel.js');
@@ -110,7 +110,7 @@ const preview = (viewerId = null, invite = null) => {
 };
 let png;
 beforeEach(async () => {
-  Object.assign(state, { reads: [], rpcs: [], warnings: [], errorTable: null, throwTable: null, catalogCalls: [],
+  Object.assign(state, { reads: [], rpcs: [], warnings: [], likesUnavailable: false, likeCount: null, errorTable: null, throwTable: null, catalogCalls: [],
     accounts: [{ id: 30, username: 'creator30', name: 'Main creator' }, { id: 28, username: 'viewer28', name: 'Viewer' }],
     profiles: [profile(30, stored('rora/30/pfp/avatar.png')), profile(28, stored('rora/28/pfp/viewer.png'))], settings: [],
     friends: [{ user_id: 30, friend_id: 28 }], blocks: [],
@@ -282,4 +282,20 @@ test('missing permitted bytes remain an unavailable response', async () => {
   const descriptor = (await author(28)).avatarUrl; state.storageMissing = true;
   const response = await request(app()).get(new URL(descriptor).pathname).set('X-Isolated-Viewer', '28');
   expect(response.status).toBe(404); expect(state.storageCalls).toBe(1);
+});
+
+test('whole-Verse public likes failure preserves preview but never emits a false zero', async () => {
+  state.likesUnavailable = true;
+  const response = await preview();
+  expect(response.status).toBe(200);
+  expect(response.body.stats).toMatchObject({ likeCount: null, countsUnavailable: true });
+  expect(response.body.showcase.stats.find(row => row.id === 'likes').value).toBe('—');
+});
+test('whole-Verse public likes true zero remains available', async () => {
+  state.likeCount = 0;
+  const response = await preview();
+  expect(response.status).toBe(200);
+  expect(response.body.stats.likeCount).toBe(0);
+  expect(response.body.stats.countsUnavailable).not.toBe(true);
+  expect(response.body.showcase.stats.find(row => row.id === 'likes').value).toBe('0');
 });

@@ -1,0 +1,17 @@
+PASS forward apply and guarded reapply
+PASS runtime role reads actual rows despite stale cached counters; replies excluded
+PASS real zero, missing parent and multi-post batch
+PASS PUBLIC, anonymous and authenticated cannot execute; runtime has no table select
+PASS invalid batches and viewer IDs rejected before any result
+PASS blocks both directions hide actors; restrict is not a block
+PASS all lifecycle states and bans exclude actor activity
+PASS hidden or pending-review comments excluded, including the author
+PASS held or removed parents never return count rows
+PASS parent block, lifecycle, Verse retirement and copyright fence each withhold
+PASS hidden reader receives no counts
+PASS nonempty rollback retains all rows/function and closes runtime entry; reapply restores
+PASS apply and rollback refuse an unexpected existing helper identity
+PASS unavailable lifecycle dependency raises rather than returning zero
+PASS concurrent uncommitted write is absent; next read sees committed change
+PASS read-only transaction and runtime identity; read makes no writes
+16/16 disposable PostgreSQL17 checks PASS; six captured dependency definitions; no production writes

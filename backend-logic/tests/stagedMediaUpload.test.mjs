@@ -55,5 +55,10 @@ test('conflicting preexisting bytes are never overwritten or published',async()=
 test('cleanup stays retryable when removal fails',async()=>{
   const calls=[];const db={rpc:async(name)=>{calls.push(name);return {data:[{id:'stage',bucket:'rora-media',object_key:'pending'}]};}};
   const result=await cleanupStagedMediaUploads({db,remove:async()=>{throw new Error('offline');}});
-  assert.equal(result.completed,0);assert.deepEqual(calls,['claim_expired_media_uploads_v1']);
+  assert.equal(result.completed,0);assert.deepEqual(calls,['prune_provider_gif_clearances_v1','claim_expired_media_uploads_v1']);
+});
+test('provider metadata cleanup failure cannot stop existing stage cleanup',async()=>{
+  let claimed=false;
+  const db={rpc:async name=>{if(name==='prune_provider_gif_clearances_v1')throw Error('missing schema');claimed=true;return {data:[]};}};
+  assert.deepEqual(await cleanupStagedMediaUploads({db}),{claimed:0,completed:0});assert.equal(claimed,true);
 });

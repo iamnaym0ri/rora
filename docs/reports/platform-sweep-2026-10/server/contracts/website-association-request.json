@@ -1,0 +1,76 @@
+{
+  "id": "W06-WEBSITE-ASSOCIATIONS",
+  "version": "association-2026-11-04.1",
+  "status": "PAYLOAD_READY_WEBSITE_AND_GRANT_PENDING",
+  "criterion": "Owner 2.2.5 W-06 directive306 and www follow-up to iMac1869; pinned 3 November 2026",
+  "hosts": [
+    "rorasocial.com",
+    "app.rorasocial.com",
+    "www.rorasocial.com"
+  ],
+  "delivery": {
+    "method": "GET",
+    "status": 200,
+    "contentType": "application/json",
+    "redirect": false,
+    "authentication": false,
+    "spaFallback": false
+  },
+  "payloads": [
+    {
+      "source": "docs/reports/platform-sweep-2026-10/server/contracts/association/assetlinks.json",
+      "destination": "rora-frontend/public/.well-known/assetlinks.json",
+      "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "change": "add upload certificate; retain both existing certificates"
+    },
+    {
+      "source": "docs/reports/platform-sweep-2026-10/server/contracts/association/apple-app-site-association",
+      "destination": "rora-frontend/public/.well-known/apple-app-site-association",
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "change": "unchanged bytes; expected deployment payload"
+    }
+  ],
+  "facts": {
+    "android": {
+      "commit": "1bfa75ae61974b3263f84d2ef45cc170e07b8e3f",
+      "report": "docs/reports/platform-sweep-2026-10/android/release225-links.md",
+      "package": "com.rorasocial.app",
+      "devSha256": "28:83:AC:87:42:82:3C:A3:E6:4E:99:75:97:C4:C6:DE:5F:CA:8B:08:05:2B:01:18:07:84:17:44:A2:8B:15:56",
+      "uploadSha256": "8A:CE:A3:D4:E8:0E:7B:72:88:CA:83:3F:50:3F:B9:AF:E1:32:F0:82:31:EA:E7:BC:AE:5B:2B:A7:E5:80:23:72",
+      "retainedLegacySha256": "4B:7C:F5:6F:16:6D:D5:DD:68:50:21:73:FD:F0:5C:06:C3:B9:A9:8C:6B:5F:EB:42:00:D3:1F:10:D7:C8:4C:A6",
+      "legacyKeyProvenance": "carried existing source/live association; not newly attested or relabeled",
+      "playAppSigningSha256": null,
+      "playAppSigningStatus": "UNKNOWN_OWNER_STORE_CONSOLE_LATER"
+    },
+    "ios": {
+      "commit": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+      "report": "docs/reports/platform-sweep-2026-10/imac/release225-universal-links.md",
+      "team": "9W8CN9V8NR",
+      "bundle": "com.rorasocial.app",
+      "appId": "9W8CN9V8NR.com.rorasocial.app",
+      "associatedDomains": [
+        "rorasocial.com",
+        "app.rorasocial.com",
+        "www.rorasocial.com"
+      ],
+      "applePortalChangeRequiredNow": false
+    }
+  },
+  "androidAction": "Apply only the assetlinks payload to the website-owned public file. Retain AASA paths/order, rora_web=1 share exclusion, JSON headers, SPA exclusions and deployment guards. Verify final client build carries the two payload hashes; final cumulative bindings only. Do not regenerate AASA using associationResources: its current generator omits the existing rora_web exclusion; preserve the byte-identical supplied AASA.",
+  "wwwAction": {
+    "observed": "both well-known paths 307 to bare host; source vercel.json has no redirects",
+    "cause": "UNKNOWN_HOSTING_CONFIGURATION_NOT_READ",
+    "grantStep": "At the combined owner grant, inspect www domain/project/CDN redirect configuration. Serve www from the reviewed website with these two paths exempt from any canonical-host redirect, preserving canonical behavior elsewhere. Verify all six URLs directly without following redirects before claiming W-06 complete. No setting change in relay."
+  },
+  "verification": [
+    "source payload checks via evidence/release-2-2-5-links/check-associations.mjs",
+    "after client integration run same checker with --website",
+    "grant: six anonymous GETs, redirects disabled; 200 JSON and exact reviewed payload hashes",
+    "final combined phones: cold/warm supported deep links and rora_web browser escape; no social mutations"
+  ],
+  "limits": [
+    "No website implementation or hosting setting changed by server",
+    "No store registration, signing-key fetch, portal mutation or upload",
+    "No installed link proof this turn"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "query": "SELECT p.oid::regprocedure::text signature FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('media_safety_provider_object_v1','media_safety_provider_objects_v1','media_safety_object_identity_v1','media_safety_provider_result_valid_v1','media_safety_provider_required_v1') ORDER BY 1",
+  "startedAt": "2026-11-04T00:26:00.885Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "helpers": {
+      "label": "helpers",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    }
+  }
+}

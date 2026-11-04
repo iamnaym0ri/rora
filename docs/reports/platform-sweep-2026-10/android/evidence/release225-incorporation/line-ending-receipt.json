@@ -1,0 +1,20 @@
+[
+  {
+    "path": "rora-frontend/src/main/MainShell.jsx",
+    "before": "1b7e7bd1c8ca57a576bfc999f23ebe3d702a6507149510e785616381d9dd02b2",
+    "exactGitBytes": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44",
+    "onlyCRLF": true
+  },
+  {
+    "path": "rora-frontend/src/verseNav.jsx",
+    "before": "1a6dae67ea6da46140961473928d94adc68e3b4419ac87da64c013f1765621a3",
+    "exactGitBytes": "c6f7ec4f464b5d256a5c45ade58e19bb447346414172c6d4ec176cc0d92668fc",
+    "onlyCRLF": true
+  },
+  {
+    "path": "rora-frontend/src/verse.css",
+    "before": "731d3bdd686083fe4b5341dc01b8aab6bb1df4d56cfe96d29babbf36d42c7be0",
+    "exactGitBytes": "764f65cdefabc0b76f387fc2ae5a4e831b4aa8cf980ee54b5af2f2c3058ad342",
+    "onlyCRLF": true
+  }
+]

@@ -1,0 +1,21 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/iamnaym0ri/projects/rora-main-b4/backend-logic[39m
+
+[23:37:50.686] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+ [32m✓[39m tests/childSafetyL1Stage.test.mjs [2m([22m[2m16 tests[22m[2m)[22m[33m 600[2mms[22m[39m
+[23:37:51.813] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:1"
+    requestTimeoutMs: 10000
+ [32m✓[39m tests/providerGifClearance.test.mjs [2m([22m[2m6 tests[22m[2m)[22m[33m 475[2mms[22m[39m
+ [32m✓[39m tests/walkthrough225GifImport.test.mjs [2m([22m[2m19 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m41 passed[39m[22m[90m (41)[39m
+[2m   Start at [22m 23:37:50
+[2m   Duration [22m 2.36s[2m (transform 361ms, setup 67ms, import 808ms, tests 1.09s, environment 0ms)[22m

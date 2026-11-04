@@ -514,3 +514,487 @@ The iMac accepted every §11 revision except one description in PS-SAFE-API-011.
 The fixture `evidence/d2/identity-hook-boundary.test.mjs` proves the contrast with the real decision code (3/3; 6/6 together with the earlier text fixture, `d2-fixtures.tap`). The isolated-test label in §11 is now **fixture**, as the iMac asked, so it isn't read as installed-app evidence.
 
 Register counts are unchanged: 60 findings, 5 P0 / 13 P1 / 26 P2 / 16 P3.
+
+
+## Release 2.2.4 reconciliation (3 November 2026)
+
+See `release-receipt-2-2-4.md` for exactR77f4db665, phone hashes/preservation,
+new read-only aggregate evidence and the release-findings disposition.
+732/740 scoped installed paths pass on both phones; server070 is verified live
+(4 total/4 complete/0 open). Existing067/069 P3 records are formalized in
+findings.json; other role IDs remain in their own registers, with proposed
+reconciliation states in the receipt. 731 cold direct-focus and carried
+071/734/735/736/737 proof gaps are not silently closed by ordinary author flows.
+No new product failure or code change is claimed. The prior blocked deploy
+checkpoint was superseded by coordinator decision and deploy-verified#1844.
+
+
+## Release 2.2.5 early contracts (3 November 2026)
+
+The owner lifted the walkthrough hold. `release-2-2-5-contracts.md` and
+`contracts/walkthrough-225-contract.json` version walkthrough-2026-11-03.1
+freeze the first client-facing package shapes. 43 synthetic examples and
+12/12 pure baseline-schema/contract probes are recorded in
+`evidence/release-2-2-5-contracts/`. This is a server-work contract checkpoint,
+not an implemented fix, independent review, installation or live verification.
+W-10/W-15 implementation comes next. Register states and prior evidence carry.
+No runtime/client/native/legal bytes, SQL, production or social actions changed.
+
+## Release 2.2.5 media checkpoint (3 November 2026)
+
+W-15 / PS-FUNC-API-074: server projection fixed-unverified; configured predefined
+GIF and hero now reach the Overview descriptor without borrowing template art
+for self-Verses or falling back to backgrounds. W-10 / PS-FUNC-API-073 remains
+open: null-dimension validation corrected and configured-provider ID imports
+verified; L1-only delivery, Hub and comment routes still pending.
+
+Source/fixture evidence:144 Vitest tests,23 node tests,54 membership checks;
+all357 legal bindings match after four mechanical refreshes. No live/installed
+claim. Full report: `release-2-2-5-media.md`; next work in `context.md`.
+
+
+## Release 2.2.5 provider provenance checkpoint (3 November 2026)
+
+W-10 / PS-FUNC-API-073 remains open/partially implemented. Verified provider
+imports now bind their original bytes, stored stage, owner and actual L1 matcher
+clearance in a service-only record. Ordinary admission/L2 and holds remain;
+immediate delivery and Hub/comment routes are the next chunk. Migration31 and
+its data-preserving rollback passed14 disposable PostgreSQL checks, including
+the runtime identity, concurrency and a nonempty rollback. Live catalog reads
+used the audit role in a read-only transaction; nothing was applied live.
+
+143 Vitest and28 node tests pass; two own backend bindings refreshed. W-15 and
+prior iOS review evidence carry. No phone/production behavior claim. Full report
+and grant entry: `release-2-2-5-provider-gif.md`; resume in `context.md`.
+
+## 2.2.5 W-10 database delivery checkpoint (3 November)
+
+PS-FUNC-API-073 stays OPEN/partial. Migration32 implements provider-only Main/Look
+Into DM release through the existing transaction and durable outbox, with ordinary
+media and policy boundaries intact.22 disposable PostgreSQL checks and5 offline
+worker checks pass. Fresh API returned-row projection, mixed media, Hub/comments
+remain pending; no installed/live claim. See release-2-2-5-gif-delivery.md and its
+evidence folder for sensitivity, exact hashes, read-only catalog and rollback proof.
+MAIN UI TOUCHED:none; social ledger delta0; skills:none.
+
+
+## 2.2.5 W-10 fresh response checkpoint (3 November)
+
+PS-FUNC-API-073 stays OPEN/partial. Fresh Main send/forward and legacy Look Into
+responses now correlate a released admission and read the authorized current
+message, preserving moderation redactions and sealed text. Postcommit read or
+authority failures remain unknown, with no cleanup/resend. Existing outbox wakes
+carry recipient effects; staged receipts retain committed/refreshThread replay.
+204 focused Vitest and37 node checks pass; no SQL change or live/installed proof.
+Remaining W-10: mixed-provider isolation, Hub/comments and combined-release proof.
+Full report: release-2-2-5-gif-responses.md; resume in context.md.
+MAIN UI TOUCHED:none; social delta0; skills:none.
+
+## 2.2.5 W-10 mixed-provider checkpoint (4 November UTC)
+
+PS-FUNC-API-073 stays OPEN/partial. Migration33 and the worker exempt only
+canonical database-proven provider objects inside mixed Main/Look Into DMs.
+Ordinary media retains assessment; expiry at apply/release leaves retryable work.
+15 disposable PostgreSQL checks,10 new worker checks within7 passing CI proof
+files and5 released-job controls pass. Migration33 is preapproved, applied only
+on disposable DB, with sensitive authority/grant order and lock-first rollback
+recorded. One worker legal binding refreshed; no client/native/UI change.
+Next: Hub/comments, then remaining package. No live/installed claim.
+Report: release-2-2-5-gif-mixed.md; resume in context.md.
+MAIN UI TOUCHED:none; social delta0; skills:none.
+
+
+## 2.2.5 W-10 Hub provider staging checkpoint (4 November UTC)
+
+PS-FUNC-API-073 remains OPEN/partial. The JSON provider stage route reads current
+receipts before provider access, binds private provenance and L1 to canonical
+Hub stages, and retains existing private storage/retry/receipt behavior.
+Migration34 is additive and preapproved, applied only on disposable Postgres.
+21 Vitest,15 ordinary lifecycle and16 database checks pass, including runtime
+identity, raw-stage isolation, actual authority/writers, concurrency and nonempty
+lock-first rollback/reapply. Four own legal bindings refreshed. Hub send consumer
+and comments remain; client gate stays false. No live/installed claim.
+Full report/grant entry: release-2-2-5-hub-gif-stage.md. Resume: context.md.
+MAIN UI TOUCHED:none; social delta0; skills:none.
+
+
+## 2.2.5 W-10 Hub provider-only delivery checkpoint (4 November UTC)
+
+PS-FUNC-API-073 remains OPEN/partial. Migration35 releases only complete,
+canonical provider-only Hub sends after all attachment bindings/stage commits.
+Existing release/outbox and receipt-first recovery retained; API nudges the same
+drainer.18 PostgreSQL,26 Vitest,14 reliable-service and6 worker checks pass;
+ordinary/mixed, human/restricted, concurrent replay, atomic failure and lock-first
+nonempty rollback covered. SQL applied only on disposable DB. Mixed Hub provider
+isolation and comments still pending; client gate false. No bound source changed,
+357 bindings valid. No live/installed claim or Main UI/social action.
+Report/grant entry: release-2-2-5-hub-gif-delivery.md. Resume: context.md.
+MAIN UI TOUCHED:none; social delta0; skills:none.
+
+
+## 2.2.5 W-10 scope and public wording checkpoint (4 November UTC)
+
+Coordinator PASS on ea4014ff carries. Its newer scope decision withdraws the
+five comment GIF routes and defers mixed Hub isolation beyond2.2.5.073/W-10 is
+proposed FIXED-UNVERIFIED for server scope;075 is a separate DEFERRED P3 for
+mixed Hub messages retaining ordinary assessment for every attachment.
+Two scoped catalog notices qualify the broad nudity-screening claim, preserving
+published documents, hashes, acceptance and the2December date. Android's exact
+UpcomingPolicy summary correction is requested, not applied by the server.
+9 actual-reader/immutability checks,5 notice tests,6 reader regressions and
+12 contract probes/44 examples PASS.357 bindings unchanged/valid;activation=false.
+No new backend/worker/migration, build or production action. No installed/live
+claim. Next W-04, then package order; not comments/mixed isolation.
+Report: release-2-2-5-gif-wording.md. Resume: context.md. MAIN UI TOUCHED:none;
+SWEEP-SOCIAL delta0;skills:none. Client copy adoption/review/release proof pending.
+
+
+## 2.2.5 W-04 counts checkpoint — server-fix-continue
+
+PS-FUNC-API-076/W-04 OPEN/partial. GET /rora/main/content/counts now accepts
+1–50 canonical unique IDs with authentication/rate limiting/no-store. Existing
+Main/Verse authority before/after the aggregate; unreadable references uniformly
+null; read failure503, never fabricated zero. Migration36 counts current like
+and top-level comment rows with privacy/moderation/lifecycle exclusions. Shares
+remain the persisted total (external shares have no per-event rows), clarified
+in walkthrough-2026-11-04.3. Actor mutation-response additions remain next.
+38 focused Vitest checks,16 disposable PG17 checks and12 contract probes pass.
+READ ONLY catalog capture under rora_audit_ro; new helper absent live. Migration
+applied only disposable, runtime service_role proven, data-retaining ACL rollback
+and reapply proven. Two own legal bindings refreshed; activation staysfalse.
+Full report release-2-2-5-counts.md and evidence/release-2-2-5-counts/. No Main UI,
+phone/social, production write, deploy, env change or email. Source/fixture only.
+
+
+## 2.2.5 W-04 committed action counts — server-fix-continue
+
+PS-FUNC-API-076/W-04 server scope FIXED-UNVERIFIED. Successful/replayed post
+like/comment handlers and receipt recovery return fresh authorized counts.
+Counts/cache read failure cannot turn a committed action into a retryable error;
+counts:null/countsUnavailable:true, legacy like-count aliases null. Main/V2,
+legacy Verse and Reader/Showcase paths covered, safe persona/receipt fields kept.
+walkthrough-2026-11-04.4 specifies null handling and quiet client refresh.
+223 focused Vitest tests (38 new),10 participation gates,12 contract probes/47 examples pass. Migration36
+and previous PG/catalog evidence carry unchanged; no new SQL or production read.
+Three own bindings refreshed,357 valid, activationfalse. Client integration and
+review/release/live/installed proof pending. No Main UI/social delta or production
+action. Report release-2-2-5-count-outcomes.md; evidence same-name folder; resume
+context.md. Next W-05, then package order; calls/E2EE OFF last. Skills:none.
+
+## 2.2.5 W-05 public crawler cards — server-fix-continue
+
+PS-SEC-API-077/W-05 server scope FIXED-UNVERIFIED. Public/released/live preview
+authority, identical generic refusal/failure cards, no parent-Verse fallback,
+no item image caches or raw-media fallback, approved Main reread, no crawler
+share-count writes. JSON errors/catalog and human navigation retained; unproven
+legacy board/tracker crawler models use brand cards.122/122 Vitest (30 new),
+12/12 contract probes/47 examples; source and isolated IO only. No migration,
+production read/write, deployment or phone action.357 bindings unchanged/valid;
+activationfalse. Independent review/combined release/live proof remain.
+Full report: release-2-2-5-share-cards.md; evidence directory of same name.
+Next W-06 then W-09/22/24/26 and remaining package order.
+
+## 2.2.5 W-06 delivery / W-07 cold entry — server-fix-continue
+
+PS-FUNC-WEB-078/W-06 OPEN/partially prepared: exact dev/upload/legacy association
+payload and iOS identity/path attestation; bare/app200 JSON live, www307 live;
+website edit belongs to Android and hosting correction to combined owner grant.
+Cause of hosting redirect UNKNOWN; no setting changed. PS-FUNC-API-079/W-07
+FIXED-UNVERIFIED: identity.recipeKey from active canonical instance after existing
+gates; absent/unknown/failure null; predefined omission and name/font preserved.
+39 isolated resolver/access tests (15 new),4 existing header tests,5 association
+checks,12 package contract probes/47 examples PASS. walkthrough-2026-11-04.5
+adds cold-entry contract and association attestations; other shapes unchanged.
+1 own binding refreshed,357 valid,activationfalse. No Main UI/social delta,
+production write/build/deploy/env/install/email. Six passive association GETs
+only. Report release-2-2-5-links.md; evidence same-name folder; context.md.
+Next server W-09, then package order. Website/hosting/review/parity outstanding.
+
+
+## 2.2.5 W-09 unread count failures / DM correction — server-fix-continue
+
+PS-FUNC-API-080/W-09 OPEN, partially implemented, not release-ready. Independent
+rail availability and measuredAt; strict Main scalar/DM per-thread counters;
+remove own-latest/cached-tail unread suppression and capped content fallbacks;
+exclude purged/deactivated seats and propagate row dependency errors. Legacy
+numeric zero with available=false is not a fresh zero. walkthrough-2026-11-04.6
+records failure semantics and remaining work; other sections unchanged.
+61 isolated Vitest cases (53 new),13 Overview polling contracts,12 package
+probes/48 desired examples pass. No SQL/production/installed proof. Native recipe
+aggregate/target authority, discovery ceilings, ten-target parity and discussion
+read markers remain required next, before W-22. Two own bindings refreshed,
+357 valid,activationfalse. No client fold, UI/social delta or production action.
+Full report: release-2-2-5-unread.md; evidence directory same basename; context.md.
+
+
+## 2.2.5 W-09 shared DM target discovery — server-fix-continue
+
+PS-FUNC-API-080 remains OPEN/partial. Rows and DM aggregate now share owned
+active/unpurged seats, nonterminal Verse/medium and thread-type discovery.
+Exact-count paging500 and ID batches100 detect truncation; collection budget
+10000 refuses partial results. Complete DM targets[]/threads[] remove the ten
+item cutoff. Aggregate avoids preview/profile/body hydration.57 focused Vitest
+cases (16 new),12 package probes/49 desired examples pass;1001-seat/thread and
+cross-batch budget proofs use isolated IO. No SQL/live/installed claim.
+walkthrough-2026-11-04.7; other package sections unchanged.1 own binding refreshed,
+357 valid,activationfalse. Native counts/read markers, aggregate integration and
+SQL runtime policy verification remain next before W-22. No production or social
+action. Report release-2-2-5-unread-targets.md; evidence same-name folder; context.md.
+
+
+## Release 2.2.5 W-09 bounded server completion — 4 November 2026
+
+PS-FUNC-API-080 / W09 proposed fixed-unverified; PS-FUNC-API-081 deferredP3 under
+the coordinator scope bound. Existing authorized Hub target counts now join DM
+counts in the total, with shared strict row summation and existing failure flags.
+76/76 isolated Vitest (13new),12/12 probes/51 desired examples. Mixed fixture
+rows14 vs prior aggregate6 now14. No new discovery, read-marker system, SQL or
+migration. No live/installed/owner acceptance claim. Expanded unread coverage
+is deferred; next W22. Full report: release-2-2-5-unread-finish.md and its evidence
+folder. MAIN UI TOUCHED:none; socialdelta0; skills:none; no production action.
+
+
+## Release2.2.5 W22 image-save policy and W09 scope correction — 4November2026
+
+PS-FUNC-API-082/W22 fixed-unverified: persisted defaulttrue preference, actual-owner
+revision-guarded PATCH and authorized GET, Reader/Showcase/public-wall/recipe-state
+capabilities; missing state failsclosed. Migration37 applied only disposablePG,
+9/9 proofs, runtime access and data-preserving rollback; owner grant applies live.
+138/138 focused Vitest6files (30new W22),25/25 public-wall rerun,12/12 desired
+probes53examples. Live catalog read-only before editing: columns/function absent,
+RLS/ACL recorded; no user rows. Five own bindings refreshed/357valid,activationfalse.
+Latest coordinator stop supersedes .8 Hub aggregate: W09 now DM-only; native rows
+and targets explicitly unavailable/excluded. 081 carries aliasPS-FUNC-API-080b
+as deferredP3. No native expansion next; proceed W24,W26,C-PRIV/P3,calls/E2EE OFF.
+Full report: release-2-2-5-image-save.md; evidence same-name folder; context.md.
+MAIN UI TOUCHED:none; socialdelta0; skills:none; no production write/deploy/env/email.
+
+## Release 2.2.5 W24 sharing capabilities — 4 November 2026
+
+PS-FUNC-API-083 fixed-unverified for the server capability gap. Reader/Showcase
+and recipe_state expose public share permission; work reads add canonical targets
+using existing anonymous authority. Private/held/unknown targets cannot share;
+own-held rendering stays intact. Exact owner incident remains uncorrelated.
+Baseline public work succeeds; members/private work reproduces the exact refusal
+while Share was offered. Android consumes walkthrough.10; no visibility promotion.
+178 distinct passing isolated Vitest cases (41new),12/12 probes56desired examples.
+No new migration, production read/write or installed proof. NextW26, then C-PRIV/P3
+and calls/E2EE OFF. Full report release-2-2-5-share-capability.md and same-name
+evidence folder. MAIN UI TOUCHED:none; socialdelta0; skills:none.
+
+## Release 2.2.5 W26 and corrected W09 scope — 4 November 2026
+
+PS-FUNC-API-084/085 fixed-unverified: Aesthetic new-room refusal/capability and
+table-backed tracker readback, scoped refresh coalescing and truthful persistence
+outcomes. Existing rooms and tracker algorithm retained; no migration. Coordinator
+correction restores existing listed Hub counts to W09 rows/aggregate; Reader/
+Showcase placeholders excluded.080 fixed-unverified;081/080b deferredP3.
+123/123 Vitest in5files (28new),57 tracker contract checks,12/12 package probes
+with62 desired examples. IsolatedIO/source only, no SQL/live/installed claim.
+Next C-PRIV/P3, calls/E2EE OFF last. Full report release-2-2-5-aesthetic.md,
+evidence/release-2-2-5-aesthetic/, contracts/walkthrough-225-contract.json and
+context.md. MAIN UI TOUCHED:none; socialdelta0; skillsnone.
+
+## Release 2.2.5 — Verse-like outcomes and C-PRIV checkpoint
+
+`release-2-2-5-privacy-counts.md` fixes coordinator-confirmed Android1936 under
+PS-FUNC-API-086: unavailable optional like counts are null/countsUnavailable,
+never fabricated zero or a failed response after commit. Additional reproduced
+PS-FUNC-API-087 fixes predefined lookup/write error handling and auxiliary-cache
+failure after commit. Both fixed-unverified. Contract .12 adds the Verse-like
+ACK semantics; post/Verse identity domains stay separate.
+
+125/125 isolated Vitest cases in4files,34new;12/12 contract probes67desired
+examples. C-PRIV071/734/735/736/737 gains fresh transition regressions, with no
+reproduced privacy defect or privacy implementation change. Original071 is
+formalized in findings.json; all five remain fixed-unverified for outstanding
+live signed-in/moderation/installed proof. The report gives the combined-release
+verification matrix; suitable live fixtures and outcomes remain UNKNOWN.
+No live/production/phone action. W09/W26 carry; next069/067/counts/061, then calls
+and E2EE groundwork OFF. MAIN UI TOUCHED:none; socialdelta0; skills:none.
+
+## Release 2.2.5 — portal holds and private create metadata (069/067)
+
+Source checkpoint over `28ab80dba2165baaa575c8943b4333fc96c62f19`: both IDs are
+fixed-unverified. The portal queue/detail APIs already preserved files-hold data
+(audit mismatch corrected); shared screen labels now respect current decisions
+and detail explains the attached-file release dependency. The embedded portal
+build passed under a current check_go grant. Post response projection omits raw
+moderationGate while preserving stored gates, ordinary author content and safe
+recovery receipts. 200/200 isolated tests,23new; no live/installed closure.
+Full implementation, release entry and limits: [release-2-2-5-portal-projection.md](release-2-2-5-portal-projection.md).
+Evidence: `evidence/release-2-2-5-portal-projection/`. MAIN UI TOUCHED:none;
+SWEEP-SOCIAL delta0; skills:none applicable. C-PRIV live matrix carries.
+
+
+## Release 2.2.5 — readable board totals and Verse-card count snapshots
+
+Basef5685dfc, server-fix-continue server-mw1mdghm-bhqwu.088/089/090/091/092
+fixed-unverified: board totals after complete existing reader authority and
+before page/preview; owner-account detail gate repaired; save summary filtered
+and postcommit failure truthful; card aggregate missing/invalid state never0.
+285/285 isolated tests5files/48new; exact-base39fail124pass; authority-window
+negative control1000vs1001 then corrected.13/13 contract probes74examples.
+Walkthrough.13 adds only counts subsections;67previous examples preserved.
+Two own bindings refreshed/357valid, activationfalse, three guardsfalse.
+Whole-Verse content aggregates and061 next, calls/E2EE OFF last. C-PRIV live
+proof remains open. No production/SQL/build/phone/social/email. MAIN UI TOUCHED:none.
+Skills:none applicable. Detailed evidence and release entry:
+`release-2-2-5-board-counts.md`, `evidence/release-2-2-5-board-counts/`.
+
+## 2.2.5 whole-Verse metrics — server-mw1n25ds-qce7i
+
+093/094 proposed fixed-unverified: public likes use canonical, public/released
+reader authority; owner metrics use existing authenticated authority; unknown
+and truncated reads are unavailable, not0.148/148 isolated tests/47new; exact-base
+42fail/43pass. Contract.14 adds one counts section and6examples (80total).
+Source/fixture only; C-PRIV live matrix remains pending. Full release entry and
+limits: `release-2-2-5-verse-metrics.md`, evidence samebasename. Next061, then
+calls/E2EE OFF. MAIN UI TOUCHED:none; socialdelta0; skills:none applicable.
+
+## 2.2.5 request completion route logs — server-mw1noyz2-smwqh
+
+PS-MON-API-061 proposed fixed-unverified. Actual pino completion now includes
+a safe router-relative route pattern (null when unknown), preserving correlation,
+method/status and existing privacy minimization.51/51 isolated tests across5files,
+23new; exact-base21fail/2pass. No production or installed claim. Full report and
+release entry: `release-2-2-5-request-logs.md`; evidence samebasename. Calls and
+E2EE groundwork OFF next. MAIN UI TOUCHED:none; socialdelta0; skills:none.
+
+## 2.2.5 call termination and state contract — server-mw1o0789
+
+PS-FUNC-API-095/097/098/099/100 and PS-SEC-API-096 proposed fixed-unverified.
+Direct hang-up, authorized terminal receipts, cleanup retry, room isolation,
+join/token race checks and truthful recovery; walkthrough.15 state contract
+for Android with unchanged token grants.51/51 isolated tests,37new; exact-base
+27fail/10pass. No live/provider/device claim. E2EE remainsOFF; next groundwork
+step and final source/binding preparation remain. MAIN UI TOUCHED:none; social
+ledger delta0; skills:none applicable. Detailed evidence and limits:
+
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-calls.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-calls/
+
+## 2.2.5 disabled call setup and W-22 freeze — server-mw1ojlzv
+
+PS-PRIV-API-101 (911 server groundwork facet) proposed fixed-unverified:
+existing token route gains optional strict v1 setup, transport-only ready/pending
+envelope,409 for required E2EE before mint. No keys/media/persistence/variables;
+E2EE OFF. Walkthrough.16 changes only newSetupEnvelope,92examples(86carried).
+73/73 isolated Vitest5files,22new; exact-base route/service15fail/7pass.
+082 retains fixed-unverified: Android972bd13f exact GET content-policy freeze
+addition; real scanner derives it from94 peer blobs with no client writes.
+Two own bindings refreshed/357valid; three guardsfalse,activationfalse,same4
+readiness issues. No production/build/phone/social/email; MAIN UI TOUCHED:none.
+Next cumulative package/source preparation; review/live/provider/parity pending.
+
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-setup.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-setup/
+
+
+## Release 2.2.5 cumulative server source — server-mw1ozsbg
+
+Ordered server implementation complete through disabled call setup; cumulative
+review base e3465cd9 (product equals receipt-bound R2.2.4), turn base aa899c449.
+Walkthrough.17 readiness metadata only, all92examples unchanged. New102 CI proof
+coverage31–37;103 stale Hub L1 assertion corrected;104 catalog SQL double
+corrected. All proposedfixed-unverified; no runtime repair in this turn.082exact
+Android69e83457 second requested freeze GET added;94virtual Git blobs prove both
+cumulative additions. No guard/client change or intermediate binding fold.
+Fresh whole Vitest4,609/4,609 in294files; focused52+94; worker7/7files;
+CI gate11/11;14contractprobes. Carried disposable110/110 and portalbuild pinned
+by source/log/output hashes.357localbindingsvalid,3guardsfalse,activationfalse;
+same4legalreadinessissues. Review, finalclient, combinedownergrant, www200JSON,
+C-PRIV/provider live matrix and finalphysicalparity remain. E2EE OFF.
+MAIN UI TOUCHED:none; SWEEP-SOCIALdelta0; skills:none applicable. No production,
+build/install/deploy/environment/email/phone action. Full current index supersedes
+historical NEXT sections; it is a server-source, not an approved combined release.
+
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-server-source.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-source/
+
+
+## R225-CI-1 hosted execution diagnosis — server-mw1qjclb
+
+Exact iMac1969 review accepts source/fixture facets of1411632c; only hosted CI
+remains required. Fresh read-only GitHub receipts confirm3failed workflows,
+10failed required jobs,0recordedsteps,1configuredskip. Cause UNKNOWN; no product
+or billing diagnosis. Read-only release credential gets403 onChecks; connector
+annotation endpoint unsupported400. Existing evaluateCi correctly refuses.
+check_go github-actions-rerun denied because task permits only dependency-update
+and admin-portal-build. No rerun/workaround. Owner annotations/execution restoration
+and reruns needed; coordinator must allow an explicit action for any agent rerun.
+CI102 evidence appended, states unchanged; no duplicate product finding. Accepted
+source/fixture evidence carries; no suites rerun or gates changed. MAIN UI TOUCHED:
+none; socialdelta0; skillsnone; no production/phone/email/build/install action.
+
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-ci-review.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-ci-review/
+
+
+## W24 command supply and CI retry — server-mw1qjclb.a2
+
+Exact Android fa722622 request folded into server-owned test contexts only.
+Explicit allowed/denied/missing capability; unchanged supply and freeze guards.
+Fresh whole Vitest 4609, disposable assertions 110, ciGate 11, peer operations 18,
+freeze 9813 and 120 permission cases pass; original context fails supply.
+Owner confirms Actions allowance exhausted. New source push carries exact-head
+CI; no old-run rerun, workflow change, product change or intermediate binding fold.
+Final hosted result is receipt-bound separately.
+
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-share-supply.md
+
+Final retry result: source `b1e666f7fcfdb1060759fce477ba9f60eb097a8f` has three failed hosted workflows,
+ten failed jobs with zero recorded steps and one configured skip. Account-level
+stop persists; no code failure established. Owner restores execution and reruns
+new b1e666f7 workflows, then retries this task. No old1411632c rerun.
+
+
+## W26 room command supply and resolved CI account stop — attempt3
+
+Explicit room capability added to fixture; existing supply/ownership assertions
+unchanged. Actual Android operations18/18, share120 and room69 cases pass;
+whole Vitest4609, disposable110, ciGate11 fresh. Prior hosted rerun confirms
+only the approved two-GET freeze exception; final new-source result receipt-bound.
+Exact peer freeze9811/9813 identifies two intended W26 handler hashes for final
+client fold, not an additional server-only exception. No runtime/baseline change.
+
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-room-supply.md
+
+
+### 2.2.5 room/share supply — final hosted receipt
+
+Source83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306 is ready for delta review from1411632c.
+Fresh hosted checks:9 required jobs passed; frontend only the approved two-GET
+freeze mismatch9812/9813;1configured skip. Raw ciGate remains false and no guard
+changed. Combined release still requires every job green. Context and full report:
+`release-2-2-5-room-supply.md`; exact receipts under its matching evidence folder.
+PS-FUNC-API-084 and PS-SEC-CI-102 remain fixed-unverified; PS-3.01/3.11 in_progress.
+No runtime/client/native/production change in this delta. MAIN UI TOUCHED:none;
+SWEEP-SOCIAL delta0; skills:none. Final client fold still owns the two W26 handler
+hash refreshes and final bindings, as explicitly recorded in the report.
+
+
+### 2.2.5 final fix-phase binding fold — Android #1988
+
+Exactly8 requested existing hashes refreshed from pinned a0dd0cc8; all24 bound and
+117 listed inventory hashes verified. Actual guard357/357 with exact client bytes;
+base manifest and current server-only negative controls each fail precisely8 paths.
+Existing capability/GET fixtures unchanged; peer18+120+69 pass; full peer freeze
+retains exactly the two known W26 hash deltas9811/9813. No new CI exception.
+Intermediate server-work [skip ci] per coordinator note; reviewed83d source/CI
+carried, combined release still needs all jobs green. Report:
+`release-2-2-5-final-bindings.md`; PS-LEGAL-API-044 evidence only, statuses unchanged.
+
+
+### Final 2.2.5 server source — deliberate W26 regeneration
+
+The coordinator approved exactly2 room-intent handler hashes. The unchanged
+`commandPanelFreeze/regenerate.mjs#buildAll` derives both from pinned Androida0dd0cc8;
+only those two fields are written. Cumulative review delta83dcb9dc..head is the
+accepted8 legal bindings plus2 freeze hashes, with no other product/test change.
+Actual pinned-client freeze9813/9813,operations18/18,share120,room69 pass. Exact
+prior negative9811/9813 carries by hash. `release-2-2-5-final-source.md` records
+before/after SHA256s and the intended change. Latest coordinator decision requires
+this final server-source [skip ci], iMac hash review, then full all-green hosted
+CI on BOTH combined client-source and release-source; no guard change or waiver.
+PS-FUNC-API-084 evidence only; all finding statuses/criteria unchanged.

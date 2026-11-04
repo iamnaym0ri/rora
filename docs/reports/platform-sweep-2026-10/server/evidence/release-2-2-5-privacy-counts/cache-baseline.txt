@@ -1,0 +1,91 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.12 [39m[90m/home/iamnaym0ri/projects/rora-main-b4/backend-logic[39m
+
+ [31m❯[39m tests/mainBatch5R2VerseEngagement.test.mjs [2m([22m[2m59 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 255[2mms[22m[39m
+     [32m✓[39m {"everJoined":true} → read_write[32m 2[2mms[22m[39m
+     [32m✓[39m {"everJoined":true,"inviteOnly":true,"membersOnly":true} → read_write[32m 0[2mms[22m[39m
+     [32m✓[39m {"everJoined":true,"banned":true} → read_only[32m 0[2mms[22m[39m
+     [32m✓[39m {"everJoined":true,"banned":true,"inviteOnly":true} → counts_only[32m 0[2mms[22m[39m
+     [32m✓[39m {} → read_only[32m 0[2mms[22m[39m
+     [32m✓[39m {"membersOnly":true} → counts_only[32m 0[2mms[22m[39m
+     [32m✓[39m {"inviteOnly":true} → counts_only[32m 0[2mms[22m[39m
+     [32m✓[39m anonymous to a viewer outside the post audience, default or chosen[32m 1[2mms[22m[39m
+     [32m✓[39m owner: real author, read-write everywhere, owner tools; pencil only while hidden from someone[32m 23[2mms[22m[39m
+     [32m✓[39m member (a friend of the owner): reads and writes; sees the owner where the post reaches them[32m 5[2mms[22m[39m
+     [32m✓[39m non-member friend of the owner: reads public comments only; invite-only and first generation are counts only[32m 4[2mms[22m[39m
+     [32m✓[39m non-friend: the invite-only Verse is anonymous (friends-only post by default); no owner identity anywhere in the reply[32m 3[2mms[22m[39m
+     [32m✓[39m blocked user: the owner's Verses are not returned at all; Rora's still are[32m 4[2mms[22m[39m
+     [32m✓[39m left, dormant and banned: ever joined writes; a ban ends it[32m 8[2mms[22m[39m
+     [32m✓[39m ids are bounded and validated; a contained Verse is hidden from non-members[32m 12[2mms[22m[39m
+     [32m✓[39m a page costs a fixed number of reads, whatever the number of Verses (no per-row N+1)[32m 2[2mms[22m[39m
+     [32m✓[39m public Verse: a non-member reads; only someone who ever joined writes[32m 16[2mms[22m[39m
+     [32m✓[39m invite-only: counts only for a non-member friend, through the card AND the profile post (no comment text sent)[32m 8[2mms[22m[39m
+     [32m✓[39m a member who left writes on the card; the comment is the same row the profile post lists[32m 5[2mms[22m[39m
+     [32m✓[39m members-only setting: one switch; non-members of a public Verse drop to counts only[32m 11[2mms[22m[39m
+     [32m✓[39m anonymous Verse: the owner's own comment carries the anonymous author, never the owner[32m 5[2mms[22m[39m
+     [32m✓[39m Rora's own Verse: comments live in the same store and notify no owner[32m 2[2mms[22m[39m
+     [32m✓[39m a non-member friend likes an invite-only card (profile_verse_likes); the blocked user cannot[32m 6[2mms[22m[39m
+     [32m✓[39m Rora's own Verse keeps verse_likes, keyed by template[32m 2[2mms[22m[39m
+     [32m✓[39m owner only; 1–30 characters; null returns to "username"; others get 404[32m 15[2mms[22m[39m
+     [32m✓[39m the owner's picture is staged and admitted as a verse_visual slot targeting anonymous_picture; it is pending, not shown[32m 7[2mms[22m[39m
+     [32m✓[39m owner only, an image only, a file required[32m 6[2mms[22m[39m
+     [32m✓[39m once released (the database installs it), every viewer the Verse is anonymous to sees the picture[32m 2[2mms[22m[39m
+     [32m✓[39m the profile post shape with the member count; anonymous to a non-friend; Rora for Rora's Verses[32m 10[2mms[22m[39m
+     [32m✓[39m a Verse shared in a DM is rebuilt for each reader; the stored snapshot never returns[32m 1[2mms[22m[39m
+     [32m✓[39m audience: public, friends, only me, and back to "Follows Verse visibility"; archive and remove[32m 14[2mms[22m[39m
+     [32m✓[39m turning the post off makes the Verse anonymous to everyone but the owner; back on, it is not[32m 10[2mms[22m[39m
+     [32m✓[39m owner only; the database guard (never broader than the Verse) answers 400[32m 6[2mms[22m[39m
+     [32m✓[39m owner order: Predefined, Public, Invite-only, recipe shelves A–Z, First generation last[32m 0[2mms[22m[39m
+     [32m✓[39m a public or invite-only Verse is also on its recipe shelf; Predefined and First generation stand alone[32m 0[2mms[22m[39m
+     [32m✓[39m returned error preserves the committed toggle and reports unknown count[32m 5[2mms[22m[39m
+     [32m✓[39m error with stale count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m rejected read preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m missing count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m null count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m negative count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m unsafe count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m true zero and subsequent positive total remain measured, without unavailable flag[32m 4[2mms[22m[39m
+     [32m✓[39m lookup error never claims a successful toggle or emits a like[32m 2[2mms[22m[39m
+     [32m✓[39m insert error never claims a successful toggle or emits a like[32m 2[2mms[22m[39m
+     [32m✓[39m delete error never claims a successful toggle or emits a like[32m 2[2mms[22m[39m
+     [32m✓[39m returned error preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m error with stale count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m rejected read preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m missing count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m null count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m negative count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m unsafe count preserves the committed toggle and reports unknown count[32m 2[2mms[22m[39m
+     [32m✓[39m true zero and subsequent positive total remain measured, without unavailable flag[32m 3[2mms[22m[39m
+     [32m✓[39m lookup error never claims a successful toggle or emits a like[32m 2[2mms[22m[39m
+     [32m✓[39m insert error never claims a successful toggle or emits a like[32m 2[2mms[22m[39m
+     [32m✓[39m delete error never claims a successful toggle or emits a like[32m 2[2mms[22m[39m
+[31m   [31m×[31m predefined cache failure after commit (previous liked=true)[39m[32m 10[2mms[22m[39m
+[31m   [31m×[31m predefined cache failure after commit (previous liked=false)[39m[32m 3[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mpredefined cache failure after commit (previous liked=true)
+[41m[1m FAIL [22m[49m tests/mainBatch5R2VerseEngagement.test.mjs[2m > [22mpredefined cache failure after commit (previous liked=false)
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m tests/mainBatch5R2VerseEngagement.test.mjs:[2m526:27[22m[39m
+    [90m524|[39m   h[33m.[39mmetadataFailure [33m=[39m [35mtrue[39m[33m;[39m
+    [90m525|[39m   [35mconst[39m response [33m=[39m [35mawait[39m [34mrequest[39m([34mapp[39m([33mFRIEND[39m))[33m.[39m[34mpost[39m([32m'/verses/1/like'[39m)[33m;[39m
+    [90m526|[39m   [34mexpect[39m(response[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                           [31m^[39m
+    [90m527|[39m   expect(response.body).toEqual({ liked: !wasLiked, likeCount: wasLike…
+    [90m528|[39m   expect(h.store.writes.filter(write => write.table === 'verse_likes')…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m57 passed[39m[22m[90m (59)[39m
+[2m   Start at [22m 04:10:25
+[2m   Duration [22m 1.39s[2m (transform 667ms, setup 38ms, import 959ms, tests 255ms, environment 0ms)[22m

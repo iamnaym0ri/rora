@@ -1,0 +1,65 @@
+{
+  "commit": "b802561febbe49b9026e025fbfd468c6e1ec7850",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-share-capability.md",
+      "sha256": "ee74548a905fca8eb9b19e5ce79277115d96a41587f8529b306047f130bb8367",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "b1e24e31f6e92703b22bd6695f5b60cd2713f72042ea02c789b7f0fadfd6dbc9",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "sha256": "4c4028aeb3e0702a369c41156667c95d472116eeefdd551e6f6a66df4aee65fe",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+      "sha256": "83c02add080a8a3b0e2b0b3aabea15777f59003d42693b2bdb50049266470970",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-fixtures.json",
+      "sha256": "00ff84506877a8c16d1d382d15798eb68c29a301a9ddc16f3058ca4d3f875c6b",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-share-capability/checks.txt",
+      "sha256": "5b9e8f0ed5064b64b470b88bc8fb155d62b06a480ed2ae17c3cf254623cb298a",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-share-capability/baseline.mjs",
+      "sha256": "7990d3748eed9a804dd1aecdcd594212494be0a1295c01a139afe774c4bbe800",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-share-capability/baseline.txt",
+      "sha256": "b6cd5680c0be246959cd530f7d83b1aa3a74da1e6493706e49eb715f11a9c54e",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-share-capability/vitest.txt",
+      "sha256": "77cb07bd953cc6240a6574d61d170f3b24d9d21c6098a48210864d26f38bc543",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-share-capability/runtime-final.txt",
+      "sha256": "cebb438fae77dd38f7eef56a9665bb21d2c51ed2599bea35cce7570c8c7c2104",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-share-capability/contracts.txt",
+      "sha256": "a8b0d5c4bfba96e808919c8000fdde53401ab14e9b457bacb24946de0f158e42",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-share-capability/legal-readiness.json",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "match": true
+    }
+  ]
+}

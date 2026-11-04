@@ -1,0 +1,61 @@
+{
+  "base": "a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587",
+  "mergedServer": "8044e7af4f58e2b58dd885aa93c780051d4f28c8",
+  "proof": "source/fixture/build only",
+  "sourceReview": "iMac #1987 on83d carried; final8044 hash review pending at inbox snapshot #1994; current coordinator authorizes incorporation",
+  "bindingTotal": 357,
+  "bindingMatches": 357,
+  "boundRequestEntries": 24,
+  "unboundInventoryEntries": 117,
+  "changedBoundFiles": [],
+  "serverFoldChangedBindings": [
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx",
+    "rora-frontend/src/main/sections/VersesSection.jsx",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "rora-frontend/src/verseNav.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx"
+  ],
+  "activationAllowed": false,
+  "boundFilesFinal": true,
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "activationTests": {
+    "pass": 37,
+    "fail": 0
+  },
+  "packageTests": {
+    "pass": 201,
+    "fail": 0,
+    "includesActivationTests": true
+  },
+  "pipelinePhase4": 63,
+  "cp05Recovery": 23,
+  "commandPanelPhase6": 39,
+  "ordinaryBuild": {
+    "exit": 0,
+    "isolation": 17,
+    "operations": 18,
+    "freeze": 9813,
+    "legalBindings": 357,
+    "modules": 3043,
+    "privatePlaneForbiddenFindings": 0
+  },
+  "lint": {
+    "trackedFiles": 1844,
+    "errors": 0,
+    "warnings": 134,
+    "ordinaryLocalExit": 1,
+    "reason": "local generated/untracked artifacts; see lint.json; no config or guard changed"
+  },
+  "installed": false,
+  "live": false,
+  "ownerAccepted": false,
+  "ci": "Exact pushed head result published in handoff and GitHub Actions; not yet run at this pre-push checkpoint"
+}

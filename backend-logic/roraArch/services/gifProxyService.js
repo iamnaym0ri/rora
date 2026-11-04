@@ -13,6 +13,7 @@
 import axios from "axios";
 import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { logger } from "../../shared/logger.js";
+import { mediaError } from "../../shared/mediaErrors.js";
 
 // ─── Environment ────────────────────────────────────────────────────
 
@@ -324,6 +325,39 @@ export async function getGifById(req, res) {
     }
     return res.status(502).json({ message: "GIF provider unavailable", code: "provider_unavailable" });
   }
+}
+
+// W-10: a client-supplied CDN URL is not provider identity. Resolve the ID
+// through the configured proxy before importing any bytes. This returns only
+// the provider's original rendition; callers still validate its CDN URL and
+// run mandatory known-content admission. No request/user headers are forwarded.
+export async function resolveConfiguredGif({ provider, providerId }) {
+  if (provider !== "giphy" || !/^[A-Za-z0-9_-]{1,100}$/.test(String(providerId || ""))) {
+    throw mediaError("external_media_unverified");
+  }
+  if (!GIPHY_PROXY_ENABLED || !GIPHY_API_KEY) {
+    throw mediaError("media_upload_transient", { reason: "provider_unavailable" });
+  }
+  const key = cacheKey("byId", { id: providerId });
+  const cached = cacheGet(key);
+  if (cached?.provider === provider && cached.item?.id === providerId && cached.item?.url) return cached.item;
+  let data;
+  try {
+    ({ data } = await giphyClient.get(`https://api.giphy.com/v1/gifs/${encodeURIComponent(providerId)}`, {
+      params: { api_key: GIPHY_API_KEY }, maxRedirects: 0, maxContentLength: 512 * 1024,
+    }));
+  } catch (error) {
+    // Axios errors carry the API key in config. Never log, return or retain it
+    // as a cause; the public error is typed and contains no provider details.
+    if (error?.response?.status === 404) throw mediaError("external_media_unverified");
+    throw mediaError("media_upload_transient", { reason: "provider_unavailable" });
+  }
+  if (data?.data?.id !== providerId || typeof data.data?.images?.original?.url !== "string") {
+    throw mediaError("external_media_unverified");
+  }
+  const item = normalizeGiphyItem(data.data);
+  cacheSet(key, { provider, item }, GIPHY_CACHE_TTL_S);
+  return item;
 }
 
 // ─── GIF Metadata Validation (shared by messaging services) ─────────

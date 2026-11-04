@@ -232,7 +232,7 @@ async function screenRows(permitted, viewerId, viewer, age, { database, moderate
   return { rows, age };
 }
 
-export async function visiblePostReferences(ids, viewerId, { database = supabase, moderate = filterPosts, eligibility = null } = {}) {
+export async function visiblePostReferences(ids, viewerId, { database = supabase, moderate = filterPosts, eligibility = null, accessOnly = false } = {}) {
   const keys = [...new Set(ids.map(Number).filter(id => Number.isSafeInteger(id) && id > 0))];
   const result = new Map();
   if (!keys.length) return result;
@@ -240,7 +240,9 @@ export async function visiblePostReferences(ids, viewerId, { database = supabase
   const viewer = audience.viewerId;
   let age = viewer ? eligibility : viewerEligibility(null);
   for (let offset = 0; offset < keys.length; offset += 150) {
-    const { data, error } = await database.from('rora_posts').select('*').in('id', keys.slice(offset, offset + 150));
+    // Counts callers need the same authority, without post bodies/media packets.
+    const columns = accessOnly ? 'id,user_id,verse_type,verse_id,verse_subaccount_id,visibility,metadata' : '*';
+    const { data, error } = await database.from('rora_posts').select(columns).in('id', keys.slice(offset, offset + 150));
     if (error) throw error;
     const page = data || [];
     const seats = await readableVersePosts(page.filter(r => r.verse_type != null), viewer, database);

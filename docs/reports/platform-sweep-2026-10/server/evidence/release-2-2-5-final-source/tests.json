@@ -1,0 +1,19 @@
+{
+  "peer": "a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587",
+  "operations": {
+    "passed": 18,
+    "total": 18
+  },
+  "shareBoundaryCases": 120,
+  "roomBoundaryCases": 69,
+  "fullFreeze": {
+    "passed": 9813,
+    "total": 9813
+  },
+  "exactPeerBlobsRead": 1117,
+  "negativeControl": "Carried exact3a7c48a3 old baseline9811/9813, two intended hash differences; inputs.json pins prior log SHA256.",
+  "clientFilesWritten": false,
+  "ordinaryBuild": false,
+  "hostedCi": false,
+  "guardAssertionsChanged": false
+}

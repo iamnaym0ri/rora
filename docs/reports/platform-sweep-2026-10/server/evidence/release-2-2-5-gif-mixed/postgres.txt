@@ -1,0 +1,16 @@
+PASS captured live decision/release predicate unchanged before33; mixed message pending
+PASS apply/reapply33 on actual31/32 chain; all guarded definitions match
+PASS migration32 provider-only immediate release remains assessment-free after33
+PASS service and actual worker role read canonical owner/object proof; wrong revision empty
+PASS actual Main apply releases mixed GIF/image; only ordinary capability present; replay one outbox
+PASS Look Into mixed GIF/image releases through same actual writer
+PASS GIF plus video requires video, never a fabricated image classification
+PASS ordinary animated image retains image requirement; reported class cannot erase it
+PASS ordinary refuse, review, pending and unavailable retain existing decisions
+PASS forged exemptions, duplicate/missing objects, bytes, MIME and part markers rejected
+PASS same digest another owner, deleted object and newly matched proof never exempt
+PASS expiry after proof read returns stale, no assessment/outbox and job still retryable
+PASS proof expires DURING apply: transaction rolls back assessment/job completion, then retry releases
+PASS human precedence and hold-all never grant exemption; ordinary result path unchanged
+PASS lock-first rollback waits for writer, retains populated data, restores exact functions; reapply
+{"passed":15,"failed":0,"identities":["service_role","rora_media_worker"],"disposable":true}

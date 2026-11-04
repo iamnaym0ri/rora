@@ -1,0 +1,215 @@
+{
+  "execution": "imac-mvzzgory-9nyps",
+  "task": "ios-release",
+  "release": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "inputs": [
+    1839,
+    1844,
+    1395
+  ],
+  "status": "installed via verified artifact identity reuse; scoped live checks pass",
+  "builtFromClient": "d90d4f0196a3e44322a6c674221ba878b47995a3",
+  "native": "35b27392b4df3f7147fbccf2111988492968991c",
+  "reuseIdentity": {
+    "release": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+    "existingClient": "d90d4f0196a3e44322a6c674221ba878b47995a3",
+    "native": "35b27392b4df3f7147fbccf2111988492968991c",
+    "trees": {
+      "rora-frontend": {
+        "77f4db665eb4de6f95fadad6780ce5315615ce01": "7a80f6dda39e85ade4021443c2382987cb965a35",
+        "d90d4f0196a3e44322a6c674221ba878b47995a3": "7a80f6dda39e85ade4021443c2382987cb965a35"
+      },
+      "rora-frontend/ios": {
+        "77f4db665eb4de6f95fadad6780ce5315615ce01": "50736967b4959a3030f30445692a191f430d2867",
+        "d90d4f0196a3e44322a6c674221ba878b47995a3": "50736967b4959a3030f30445692a191f430d2867"
+      },
+      "shared": {
+        "77f4db665eb4de6f95fadad6780ce5315615ce01": "f970521aaada8bc0759b92099bac2618e6314fae",
+        "d90d4f0196a3e44322a6c674221ba878b47995a3": "f970521aaada8bc0759b92099bac2618e6314fae"
+      }
+    },
+    "allChangesDocsOnly": true,
+    "docsChanged": 21,
+    "zipPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity224-d90d4f01/Rora-d90d4f01.app.zip",
+    "zipSha256": "10d79e4a7d8f30cae3ad4037c7339d9349386e125cb40c912c9b18278b0f4259",
+    "decision": "Reuse existing ordinary signed build; no rebuild or reinstall if fresh installed assets match."
+  },
+  "freshInstalledAssets": {
+    "count": 154,
+    "matching": 154,
+    "entry": "index-CkJB-Cwt.js"
+  },
+  "buildsThisTurn": 0,
+  "installsThisTurn": 0,
+  "checkGo": "No build/install side effect: task explicitly requires reuse for identical client/native trees. Prior guarded build/install #1835 carried.",
+  "device": "iPhone11 / iOS27, ordinary signed Debug1.0.0(1), Xcode26.3/SDK26.2",
+  "fixture": {
+    "sha256": "e68c25b70abf26aaf880c8479d1b55a83a2e925d95e7f98c622d828f032b9a37",
+    "bytes": 525,
+    "nativeSelections": 2,
+    "otherPhotosSelected": 0
+  },
+  "account": 28,
+  "persona": 1,
+  "verse": 1,
+  "room": {
+    "id": 2,
+    "channelId": null,
+    "stageId": "286cba80-0255-496a-a6ef-22766524bbd8",
+    "messageId": "09820d59-f3da-4647-922c-63c5cc7593dd",
+    "upload201": true,
+    "storedObservedSeconds": 6.934,
+    "send200": true,
+    "displayedFromServer": {
+      "displayedBytes": 1474,
+      "displayedSha256": "31e2a40584928335f49d03bf5654fce5ebf741d4032d44240eac9b4c61899abe",
+      "displayedMatchesServer": true,
+      "at": "2026-11-03T01:12:07.289Z",
+      "listStatus": 200,
+      "id": "09820d59-f3da-4647-922c-63c5cc7593dd",
+      "sender": 1,
+      "roomId": 2,
+      "channelId": null,
+      "mediaOrigin": "https://api.rorasocial.com",
+      "mediaPathPrefix": "/media/v1/o/",
+      "mediaUrlSha256": "3661a78fdd794f5d415d49567d9183bbd714481246eaa21f84c8504f4fab5dfc",
+      "mediaStatus": 200,
+      "type": "image/png",
+      "bytes": 1474,
+      "sha256": "31e2a40584928335f49d03bf5654fce5ebf741d4032d44240eac9b4c61899abe",
+      "admission": {
+        "state": "released",
+        "since": "2026-11-03T01:11:04.98635+00:00"
+      },
+      "renderedImages": [
+        {
+          "complete": true,
+          "width": 192,
+          "height": 192,
+          "currentSrcEqualsServerUrl": false,
+          "srcEqualsServerUrl": false,
+          "scheme": "blob"
+        }
+      ]
+    },
+    "delete200": true,
+    "reversal": {
+      "dom": {
+        "at": "2026-11-03T01:12:29.757Z",
+        "present": false,
+        "prompt": false
+      },
+      "api": {
+        "at": "2026-11-03T01:12:30.335Z",
+        "status": 200,
+        "messagePresent": false,
+        "captionMatches": 0
+      }
+    }
+  },
+  "post": {
+    "id": 3509,
+    "visibility": "Only me in composer",
+    "stageId": "4082cb92-231d-4c34-b800-279959962d0b",
+    "upload201": true,
+    "storedObservedSeconds": 6.104,
+    "create200": true,
+    "feedObservedSeconds": 3.741,
+    "feed": {
+      "at": "2026-11-03T01:15:37.235Z",
+      "path": "/verse/aesthetics/feed",
+      "composer": false,
+      "scanNotice": false,
+      "cards": [
+        {
+          "id": "3509",
+          "images": [
+            {
+              "complete": true,
+              "width": 192,
+              "height": 192,
+              "scheme": "blob"
+            }
+          ]
+        }
+      ],
+      "elapsedSeconds": 3.741
+    },
+    "profile": {
+      "at": "2026-11-03T01:15:53.711Z",
+      "path": "/verse/aesthetics/profile",
+      "testPostPresent": true,
+      "label": "Open post: [sweep-test] iPhone R2.2.4 post 20261103",
+      "scanNotice": false,
+      "images": [
+        {
+          "complete": true,
+          "width": 192,
+          "height": 192,
+          "mediaState": "ready",
+          "scheme": "blob"
+        }
+      ],
+      "postId": "3509"
+    },
+    "delete200": true,
+    "removalUi": {
+      "at": "2026-11-03T01:17:54.262Z",
+      "path": "/verse/aesthetics/feed",
+      "postFocus": false,
+      "closePost": false,
+      "confirmation": false,
+      "notice": [
+        "Post removed"
+      ],
+      "testCard": false,
+      "elapsedSeconds": 3.627
+    },
+    "ownListAfterDelete": {
+      "at": "2026-11-03T01:18:04.054Z",
+      "status": 200,
+      "matches": [],
+      "path": "/verse/aesthetics/feed",
+      "buttons": []
+    }
+  },
+  "preservation": {
+    "at": "2026-11-03T01:18:56.581Z",
+    "activeBundle": "com.rorasocial.app",
+    "account": 28,
+    "meStatus": 200,
+    "path": "/main/feed",
+    "entry": [
+      "capacitor://app.rorasocial.com/assets/index-CkJB-Cwt.js"
+    ],
+    "rowsBefore": 7,
+    "rowsAfter": 7,
+    "rowsIdentical": true,
+    "journalBefore": "ffb8532ede92d85dd658d3e18c2534d200f060470ec63e5a4fcfc431d1b68381",
+    "journalAfter": "ffb8532ede92d85dd658d3e18c2534d200f060470ec63e5a4fcfc431d1b68381",
+    "workingMatchesDurable": true,
+    "pushHashesIdentical": true,
+    "testDraftAndStageAbsent": true,
+    "focus": "BODY",
+    "dialogs": 0,
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "scale": 1,
+      "vvHeight": 896,
+      "offsetTop": 0
+    }
+  },
+  "health": {
+    "at": "2026-11-03T01:18:57.409Z",
+    "status": 200,
+    "deployedSha": "77f4db665eb4de6f95fadad6780ce5315615ce01"
+  },
+  "elapsedBasis": "Monotonic script elapsed includes fresh-screen/native-input guards; network at uses host UTC, DOM at uses device UTC; no cross-clock durations.",
+  "limits": [
+    "Sender in one existing Verse1 room proved; other-audience/class proofs carry separately from server review and deploy receipt.",
+    "No forced timeout/background/held-rejection or cross-account test this turn; accepted evidence carries.",
+    "Storage purge reconciliation belongs to server; post/message DELETE and list absence proved here.",
+    "Ordinary signed development artifact, not App Store archive or owner seal acceptance."
+  ]
+}

@@ -1,0 +1,19 @@
+✔ every required workflow and job green on the exact commit passes (1.307789ms)
+✔ a missing workflow run refuses (0.347497ms)
+✔ runs of another commit or of a pull request do not count (0.310397ms)
+✔ the newest run decides: a later failure is not hidden by an earlier success (8.165633ms)
+✔ an unfinished run refuses (0.247498ms)
+✔ a skipped or absent required job refuses (the legal check runs only on release branches) (0.327597ms)
+✔ a malformed commit refuses (0.206198ms)
+✔ readCi reads runs of the commit and jobs of the newest runs only; the token is sent, never echoed (0.991491ms)
+✔ readCi refuses without a token, and a GitHub error names no token (0.707894ms)
+✔ every required workflow and job name exists in the workflow files (2.480879ms)
+✔ Actions minutes (coordinator #225): the heavy suites run only on *-r, main, PRs and by hand; every job has a timeout (0.947192ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 96.449508

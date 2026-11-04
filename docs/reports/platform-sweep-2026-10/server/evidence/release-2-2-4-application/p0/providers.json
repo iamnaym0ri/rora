@@ -1,0 +1,96 @@
+{
+  "at": "2026-11-02T22:30:45.867Z",
+  "triggers": {
+    "api": [
+      {
+        "id": "b9342a3f-4b18-4aad-8d55-27aca1568e42",
+        "branch": "prod-pin",
+        "repository": "iamnaym0ri/rora"
+      }
+    ],
+    "worker": []
+  },
+  "jobs": [
+    {
+      "run": 41517625171,
+      "jobs": [
+        {
+          "id": 125525103140,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125525103329,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125525103689,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125525104007,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125525105297,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "run": 41517625138,
+      "jobs": [
+        {
+          "id": 125525103295,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125525103717,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 41517625223,
+      "jobs": [
+        {
+          "id": 125525103265,
+          "name": "Embed Worker Proofs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125525103467,
+          "name": "Security Node Suites",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125525103725,
+          "name": "Legal Artifact Integrity",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125525103901,
+          "name": "Backend Vitest (whole suite)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}

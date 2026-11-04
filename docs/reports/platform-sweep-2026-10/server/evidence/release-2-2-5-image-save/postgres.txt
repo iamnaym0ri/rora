@@ -1,0 +1,10 @@
+PASS apply/reapply migration; existing rows retain defaulttrue/revision0
+PASS runtime identity read sees defaults and columns; table ACL/RLS unchanged
+PASS nonowner/absent/archived/quarantined refuse without mutations
+PASS owner saves false then true; stale retry cannot overwrite
+PASS concurrent same-revision writers produce one commit and one conflict
+PASS ownership transfer: stale-read negative control, proven lock wait, then new owner rechecked
+PASS null/negative and unsafe revisions refused; increment overflow refuses
+PASS anon/authenticated cannot execute the mutator
+PASS rollback retains all preferences/revisions and removes runtime entry; reapply preserves them
+9/9 disposable PostgreSQL proofs. No production write. D-066 no new table; runtime role SELECT/EXECUTE verified.

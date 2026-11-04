@@ -1,0 +1,69 @@
+{
+  "base": "3a7c48a32becd582075b318a9c0e8fe6da856231",
+  "reviewBase": "83dcb9dc99fa000e42ba30e56edc3aaf6a3bf306",
+  "peer": "a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587",
+  "validatedArtifacts": [
+    {
+      "path": "shared/legal/release.json",
+      "sha256": "d5e5a4f010cfd8fd540b90a68831c1dd27bd9a733fd41d0c47f5ba65a2be19e7"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-final-bindings.md",
+      "sha256": "4b4464488e17fa27a932c02fea9b7ea0f7a4cf92a0a054a44401fa0f1bed1fe7"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "fc9b5a89c1ee36f0c0d908c2c9221b6246f90471c421ee5726139f78856c6b3a"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "sha256": "dff578903ef903399b7c29d97417ef950425fe4b3a957ab4a2fedb7f5130f822"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-bindings/inputs.json",
+      "sha256": "f6f129bdcea55d322ed919c4cc3c0507eda5e15d2c964a1a728e39b16b61f6c9"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-bindings/legal-proof.mjs",
+      "sha256": "112bfdfeff9fee2d95ec7759b034dd889fb08cbeffb24d4cc0ee230c6d2315d2"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-bindings/legal-proof.json",
+      "sha256": "e643cc48754a7de612821aed9087d43b670900e09ec5525ba5654acc2c3d0b52"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-bindings/peer-proof.mjs",
+      "sha256": "4ba789475d3ea57d48828817696c9184d48410c5db6ee35f5745610233f12c13"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-bindings/peer.txt",
+      "sha256": "7571b163132078b0538729d12bc01c7cd07e7e91951b6531bdfd79887686fe3b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-bindings/peer-freeze.txt",
+      "sha256": "5fd8329e9df116d15225dd9bb1e5865524db3c0143b96b1e8bb417ade7ac716a"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-bindings/peer-freeze-disposition.json",
+      "sha256": "00052bc9a787a2a5648f9d9c23f21ed37d5b27ee8e58f097cb933f9723000f2b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-bindings/scope.json",
+      "sha256": "f008de9c7c3cd5d3a49b7582e332fe820660b0b4618248b2db4af3d3d3f1794d"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-bindings/checks.json",
+      "sha256": "3053b2f3e906cc832892bd83c4ca9d7d55e758bfd7a66249e91d83700d9d94f8"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-bindings/secrets.txt",
+      "sha256": "6f16b191b83404bc4f39dd04dccbf97096c17dc1091c97e336ac08d43a527990"
+    }
+  ],
+  "carriedNegativeFreeze": {
+    "passed": 9811,
+    "total": 9813,
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-bindings/peer-freeze.txt",
+    "sha256": "5fd8329e9df116d15225dd9bb1e5865524db3c0143b96b1e8bb417ade7ac716a"
+  }
+}

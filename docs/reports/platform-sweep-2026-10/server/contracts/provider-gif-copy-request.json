@@ -1,0 +1,15 @@
+{
+  "id": "W10-provider-gif-summary-copy",
+  "owner": "android",
+  "scope": "legal/help wording only; coordinator review/scope decision on ea4014ff",
+  "path": "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+  "exactOldParagraph": "The main changes: uploaded images and videos, including those in PDFs, audio artwork and video covers, are checked for known child sexual abuse material and for nudity; text in messages, comments and profiles is checked before it is delivered or saved; reported conversations can be preserved for child-safety review; accounts aged 16 and 17 have built-in protections and optional parent links; sign-up is open only in listed countries; and deleting an account is described step by step.",
+  "replacementParagraph": "The main changes: uploaded images and videos, including those in PDFs, audio artwork and video covers, are checked for known child sexual abuse material and usually for nudity. Verified GIFs from the built-in GIPHY picker use only the known-material check in Main direct messages, Look Into and Channel Hub messages whose attachments are all picker GIFs; a mixed Channel Hub message keeps the ordinary checks for all its media. Text in messages, comments and profiles is checked before it is delivered or saved; reported conversations can be preserved for child-safety review; accounts aged 16 and 17 have built-in protections and optional parent links; sign-up is open only in listed countries; and deleting an account is described step by step.",
+  "conditions": [
+    "Keep the existing JSX paragraph and section; no Main UI change.",
+    "No policy version/hash/date/acceptance changes, no activation and no user email.",
+    "Carry the bound-file hash in the next final cumulative legal-binding request, per cadence.",
+    "Use shared/legal/catalog.json provider-gifs-privacy and provider-gifs-terms notices from this server checkpoint in the combined release.",
+    "Keep the Hub provider feature gate disabled on old R; enable only under the reviewed combined release."
+  ]
+}

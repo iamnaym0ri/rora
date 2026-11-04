@@ -1,0 +1,111 @@
+{
+  "liveBase": "758c6998ea84b949c58b2170a53b20fbe8b2620d",
+  "server": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+  "client": "d90d4f0196a3e44322a6c674221ba878b47995a3",
+  "iosNativeReference": "35b27392b4df3f7147fbccf2111988492968991c",
+  "product": "e7f4c266779585a44557a2c56f874f68eb0bd382",
+  "productTree": "141089e68d6f393a78ea080a7d8e08d1f03c7293",
+  "equalsClientTree": true,
+  "trees": {
+    "backend-logic": {
+      "tree": "d7be40bbfdaa9d955705894967c6dd1769986168",
+      "reviewedSource": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+      "changedFilesFromLive": 8
+    },
+    "rora-frontend": {
+      "tree": "7a80f6dda39e85ade4021443c2382987cb965a35",
+      "reviewedSource": "d90d4f0196a3e44322a6c674221ba878b47995a3",
+      "changedFilesFromLive": 39
+    },
+    "rora-frontend/ios": {
+      "tree": "50736967b4959a3030f30445692a191f430d2867",
+      "reviewedSource": "d90d4f0196a3e44322a6c674221ba878b47995a3",
+      "changedFilesFromLive": 0
+    },
+    "rora-frontend/android": {
+      "tree": "67e061c2e7ae1879ca28168083db76b848131e5e",
+      "reviewedSource": "d90d4f0196a3e44322a6c674221ba878b47995a3",
+      "changedFilesFromLive": 0
+    },
+    "shared": {
+      "tree": "f970521aaada8bc0759b92099bac2618e6314fae",
+      "reviewedSource": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+      "changedFilesFromLive": 1
+    },
+    "rora-admin-portal": {
+      "tree": "44ae2b9c9a8d9d9d312395521fa6e1b9c5e2cbb3",
+      "reviewedSource": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+      "changedFilesFromLive": 0
+    },
+    "embed-worker": {
+      "tree": "f2e7284efcf82903abc6923c55d693e1084069fc",
+      "reviewedSource": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+      "changedFilesFromLive": 0
+    },
+    "infra": {
+      "tree": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
+      "reviewedSource": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+      "changedFilesFromLive": 0
+    },
+    ".github": {
+      "tree": "cda5387c5ed411587d469abb15635a053b53c672",
+      "reviewedSource": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+      "changedFilesFromLive": 1
+    },
+    "scripts": {
+      "tree": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
+      "reviewedSource": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+      "changedFilesFromLive": 0
+    },
+    "rora-landing": {
+      "tree": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "reviewedSource": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+      "changedFilesFromLive": 0
+    },
+    "rora-waitlist": {
+      "tree": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "reviewedSource": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
+      "changedFilesFromLive": 0
+    }
+  },
+  "lockSha256": {
+    "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "rora-admin-portal/package-lock.json": "3181c4b50234e806f432521f2377930d1610bc0e7a7cb34edf032ed4056317ea"
+  },
+  "migrationSha256": {
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_30_room_only_media_binding.rollback.sql": "732ec10d32ea52d20517754e79aa667d6cb5064ed5efd76e45964dc9d684e19d",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_30_room_only_media_binding.sql": "9f7b486542e9c9c1021358b2afbf89007b2ff269805266762fe028d570c20cce"
+  },
+  "reviewArtifacts": [
+    {
+      "source": "08bff1d774370af3154f0ab1576a9747118dfd63",
+      "path": "docs/reports/platform-sweep-2026-10/imac/server-review-f6b4e0fb.md",
+      "sha256": "a05564195b3aa459a21ccacdc1e17546bb6a94784484f098b67a9f429f9fcb5f"
+    },
+    {
+      "source": "08bff1d774370af3154f0ab1576a9747118dfd63",
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-f6b4e0fb/verification.json",
+      "sha256": "cfedaedcc6da9f5a8ffa47662e210b84815ec7acf3568f3245e2940846ab457b"
+    },
+    {
+      "source": "08bff1d774370af3154f0ab1576a9747118dfd63",
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-f6b4e0fb/exact-head-ci.json",
+      "sha256": "0dcbdbf6caac66f491bfd741b91254d3bf1948c4a72b2dcd7c43320bd252bb72"
+    },
+    {
+      "source": "08bff1d774370af3154f0ab1576a9747118dfd63",
+      "path": "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "sha256": "63f04d755d2fbf64f6677d900dc09b1d7e770695da6113664a76d824e4af5238"
+    }
+  ],
+  "reviewPasses": {
+    "server": [
+      1824,
+      1830
+    ],
+    "client": "coordinator lean review PASS in assembly approval",
+    "iphoneParity": 1837,
+    "iphoneReportSource": "903ff5100575caefb5d32c10fe5974885787897a"
+  }
+}

@@ -1,0 +1,15 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ✓ tests/mainBatch4PreviewAvatar.test.mjs (40 tests) 127ms
+ ✓ tests/verseContentMetrics.test.mjs (35 tests) 51ms
+ ✓ tests/verseOwnerMetrics.test.mjs (10 tests) 16ms
+ ✓ tests/versePostReadRule.test.mjs (17 tests) 419ms
+     ✓ one moderation batch for Main and Verse rows; non-visible rows leave; step 8 for both  402ms
+ ✓ tests/mainBatch4FirstGeneration.test.mjs (16 tests) 19ms
+ ✓ tests/recipeShareCapabilities.test.mjs (30 tests) 11ms
+
+ Test Files  6 passed (6)
+      Tests  148 passed (148)
+   Start at  05:03:41
+   Duration  7.25s (transform 3.25s, setup 72ms, import 5.70s, tests 643ms, environment 1ms)

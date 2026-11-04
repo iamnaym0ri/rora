@@ -1,0 +1,2 @@
+62fb4a8e1cd4981063b2023ba83a922bf76e862c9a8c40621650619fab06f864  backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_33_provider_gif_mixed.sql
+fa6415372a7f8433823b3f0dc2169b751504ecb9e2cffbced81639cb08fa0c5a  backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_33_provider_gif_mixed.rollback.sql

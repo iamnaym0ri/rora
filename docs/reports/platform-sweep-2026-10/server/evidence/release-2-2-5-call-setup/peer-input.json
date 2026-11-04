@@ -1,0 +1,25 @@
+{
+  "source": "972bd13f1c54c308501faa3f762f97fc3a0b9766",
+  "requestPath": "docs/reports/platform-sweep-2026-10/android/content-policy-freeze-request.json",
+  "requestSha256": "94ce4a351041562a8df3ee011c0bf656bf9e1c556ad65209a1c7eba7b2f205d0",
+  "request": {
+    "owner": "server",
+    "clientBase": "056354e822a4ec60c8a8ef541b72a5b729975a40",
+    "clientSource": "containing commit; exact handoff source",
+    "requirement": "W22 / walkthrough-2026-11-04.13",
+    "path": "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
+    "baseSha256": "9f6599a67c90242f1dcd3be04c6b738ea0e303e38c52a114215c6dd3d65fa14a",
+    "jsonPath": "sheets.commandPanel.http.direct",
+    "addExactly": [
+      {
+        "method": "GET",
+        "url": "/verses/:x/content-policy"
+      }
+    ],
+    "reason": "Approved owner-only Content page imports useImageSavePolicy. Scanner follows this import and discovers the new read. PATCH uses read.path and is not a new scanner result; semantic write is PATCH /verses/:id/content-policy with allowImageSave + expectedRevision. Preserve all existing inventory entries and guards.",
+    "verification": "Ordinary npm run build: isolation17/17,operations18/18; freeze9812/9813, sole new direct GET difference. Exact output evidence/release225-images/build.txt. Legal/Vite not reached; staged349/357 bindings match.",
+    "requestedAction": "Fold this narrow inventory correction on server source before final combined client-source/build; no client product files on server branch and no intermediate legal refresh."
+  },
+  "noClientFilesCopied": true,
+  "bindingFold": "deferred to final client candidate"
+}

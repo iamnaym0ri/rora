@@ -4,7 +4,7 @@ import { supabaseAdmin } from '../../shared/supabaseAdmin.js';
 import { logger } from '../../shared/logger.js';
 import { assertMediaAdmissionReady, buildMediaAdmission, admissionObjectFromUpload } from '../../shared/mediaAdmission.js';
 import { stageMediaUpload } from '../../shared/stagedMediaUpload.js';
-import { fetchAllowlistedGif } from '../../shared/externalMediaImport.js';
+import { fetchVerifiedProviderGif } from '../../shared/externalMediaImport.js';
 import { mediaError, sendMediaError, toTypedMediaError } from '../../shared/mediaErrors.js';
 import { roraApiUrl } from '../../mediaArch/mediaReference.js';
 import { messageColumns } from '../contracts/protectedConversations.js';
@@ -13,7 +13,7 @@ import { authorizeLookIntoMessageTarget, lookIntoAccessError } from './lookIntoM
 import { lookIntoStageBinding, readLookIntoStage, inspectLookIntoStage } from './lookIntoMessageAttachments.js';
 import { parseAndValidateGif } from './gifProxyService.js';
 import { requestMediaWorkerDispatch } from '../../shared/mediaWorkerDispatch.js';
-import { noteMediaAdmissionPending } from './mediaReleaseDrainer.js';
+import { noteMediaAdmissionPending, wakeMediaReleaseDrainer } from './mediaReleaseDrainer.js';
 
 const TABLE = 'verse_dm_operation_receipts';
 const RECEIPT_COLUMNS = 'user_id,operation_id,request_hash,verse_key,verse_id,thread_id,sender_subaccount_id,result_id,created_at,expired_at';
@@ -30,8 +30,8 @@ async function receipt(operation, db) {
 }
 
 export function createStagedLookIntoMessageService({ db = supabaseAdmin, authorize = authorizeLookIntoMessageTarget,
-  readStage = readLookIntoStage, ready = assertMediaAdmissionReady, fetchGif = fetchAllowlistedGif,
-  stageGif = stageMediaUpload, dispatch = requestMediaWorkerDispatch, pending = noteMediaAdmissionPending, moderate = moderateVerseDm } = {}) {
+  readStage = readLookIntoStage, ready = assertMediaAdmissionReady, fetchGif = fetchVerifiedProviderGif,
+  stageGif = stageMediaUpload, dispatch = requestMediaWorkerDispatch, pending = noteMediaAdmissionPending, wake = wakeMediaReleaseDrainer, moderate = moderateVerseDm } = {}) {
   async function operationFor(req) {
     const parsed = stagedLookIntoMessageBodySchema.safeParse(req.body);
     if (!parsed.success) throw fail(400, 'invalid_staged_message');
@@ -82,7 +82,7 @@ export function createStagedLookIntoMessageService({ db = supabaseAdmin, authori
         const target = lookIntoStageBinding({ ...operation.target, userId: operation.userId }, operation.id, 0);
         // Provider imports retain the existing independent 12 MiB limit. A
         // committed receipt has already returned above, before any fetch.
-        const file = await fetchGif({ url: gif.url, provider: gif.provider });
+        const file = await fetchGif({ url: gif.url, provider: gif.provider, providerId: gif.providerId });
         const uploaded = await stageGif({ file, bucket: BUCKET, folder: target.folder, ownerId: operation.userId, requestKey: 'gif' });
         const { data, error: readError } = await db.from('media_upload_stages').select('*')
           .eq('owner_user_id', operation.userId).eq('object_id', uploaded.mediaId).eq('intended_use', target.folder).maybeSingle();
@@ -111,7 +111,9 @@ export function createStagedLookIntoMessageService({ db = supabaseAdmin, authori
       }
       // Database admission hooks enqueue moderation and hold all recipient
       // effects. These nudges carry no message and cannot change the receipt.
-      try { dispatch(); pending(); } catch { logger.warn({ context: 'lookInto.staged.dispatch' }, 'Media worker nudge unavailable'); }
+      for (const nudge of [dispatch, pending, wake]) {
+        try { nudge(); } catch { logger.warn({ context: 'lookInto.staged.dispatch' }, 'Media delivery nudge unavailable'); }
+      }
       return res.json({ success: true, operation: result, replayed: result.resultId !== id });
     } catch (error) { return failure(res, error, dispatched); }
   }

@@ -1,0 +1,15 @@
+{
+  "at_utc": "2026-11-03T00:28:42.791Z",
+  "body": {
+    "name": "rora",
+    "project": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+    "target": "production",
+    "gitSource": {
+      "type": "github",
+      "repoId": 1120928789,
+      "ref": "server/platform-sweep-22-r",
+      "sha": "77f4db665eb4de6f95fadad6780ce5315615ce01"
+    }
+  },
+  "rollback": "dpl_Gn6ydkAcNNfzZFeZEY5kcD6Vhs9Z"
+}
