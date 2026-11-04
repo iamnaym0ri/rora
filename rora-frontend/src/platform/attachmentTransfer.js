@@ -26,6 +26,8 @@ export function protectedAttachmentUrl(source, origin) {
     if (url.protocol !== 'https:' || url.origin !== new URL(origin).origin || url.username || url.password || url.hash) return null;
     const allowed = /^\/media\/(?:owned\/[a-f0-9-]{36}|v1\/o\/[A-Za-z0-9_.-]+)$/i.test(url.pathname)
       || /^\/verses\/\d+\/resources\/[^/]+\/(?:content|renditions\/[^/]+)$/.test(url.pathname)
+      || /^\/verses\/[1-9]\d*\/showcase\/works\/[1-9]\d*\/image$/.test(url.pathname)
+      || /^\/verses\/showcase\/public\/[A-Za-z0-9_-]+\/works\/[1-9]\d*\/image$/.test(url.pathname)
       || /^\/verses\/\d+\/channel-hub\/messages\/[^/]+\/attachments\/[^/]+\/content$/.test(url.pathname);
     // Only server-generated version/download parameters, never auth tokens.
     if (!allowed || [...url.searchParams.keys()].some(key => !['v', 'dl'].includes(key))) return null;

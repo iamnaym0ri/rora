@@ -1,0 +1,412 @@
+TAP version 13
+# Subtest: attachment destinations are exact API byte routes, never credentials, arbitrary API JSON or traversal
+ok 1 - attachment destinations are exact API byte routes, never credentials, arbitrary API JSON or traversal
+  ---
+  duration_ms: 2.2742
+  type: 'test'
+  ...
+# Subtest: exports include cookies, refuse redirects, stream bounded chunks and validate actual response type/length
+ok 2 - exports include cookies, refuse redirects, stream bounded chunks and validate actual response type/length
+  ---
+  duration_ms: 39.8452
+  type: 'test'
+  ...
+# Subtest: HTML, expired access, interrupted/oversize bodies and cancellation delete partial files
+ok 3 - HTML, expired access, interrupted/oversize bodies and cancellation delete partial files
+  ---
+  duration_ms: 2.9217
+  type: 'test'
+  ...
+# Subtest: video interruption detaches bytes, resume restores seek position without autoplay; account reset prevents another load
+ok 4 - video interruption detaches bytes, resume restores seek position without autoplay; account reset prevents another load
+  ---
+  duration_ms: 0.54
+  type: 'test'
+  ...
+# Subtest: cold/warm duplicate links are coalesced; OAuth is isolated and read-only preview uses canonical browser fallback
+ok 5 - cold/warm duplicate links are coalesced; OAuth is isolated and read-only preview uses canonical browser fallback
+  ---
+  duration_ms: 2.1172
+  type: 'test'
+  ...
+# Subtest: a link on the associated app host is delivered as the same in-app destination as the website link
+ok 6 - a link on the associated app host is delivered as the same in-app destination as the website link
+  ---
+  duration_ms: 0.4934
+  type: 'test'
+  ...
+# Subtest: iOS opaque origin retains an authenticated link through login and registration without accepting other custom origins
+ok 7 - iOS opaque origin retains an authenticated link through login and registration without accepting other custom origins
+  ---
+  duration_ms: 6.1959
+  type: 'test'
+  ...
+# Subtest: the iOS document served from the configured app host is the bundled origin; no other custom host is
+ok 8 - the iOS document served from the configured app host is the bundled origin; no other custom host is
+  ---
+  duration_ms: 0.4475
+  type: 'test'
+  ...
+# Subtest: camera cancellation and denial map to distinct normal outcomes without widening accepted files
+ok 9 - camera cancellation and denial map to distinct normal outcomes without widening accepted files
+  ---
+  duration_ms: 11.6987
+  type: 'test'
+  ...
+# Subtest: Main picker enforces the existing six-file, 8 MiB and MIME upload contract before creating previews
+ok 10 - Main picker enforces the existing six-file, 8 MiB and MIME upload contract before creating previews
+  ---
+  duration_ms: 9.4625
+  type: 'test'
+  ...
+# Subtest: policy IDs distinguish Main, unresolved Verse and canonical positive integer
+ok 11 - policy IDs distinguish Main, unresolved Verse and canonical positive integer
+  ---
+  duration_ms: 1.1561
+  type: 'test'
+  ...
+# Subtest: policy rejects malformed, wrong target and implicit default permissions
+ok 12 - policy rejects malformed, wrong target and implicit default permissions
+  ---
+  duration_ms: 1.7942
+  type: 'test'
+  ...
+# Subtest: image classification includes protected opaque locators and filename evidence
+ok 13 - image classification includes protected opaque locators and filename evidence
+  ---
+  duration_ms: 0.695
+  type: 'test'
+  ...
+# Subtest: export Main has no Verse lookup
+ok 14 - export Main has no Verse lookup
+  ---
+  duration_ms: 0.4479
+  type: 'test'
+  ...
+# Subtest: export unknown Verse
+ok 15 - export unknown Verse
+  ---
+  duration_ms: 0.2503
+  type: 'test'
+  ...
+# Subtest: export enabled
+ok 16 - export enabled
+  ---
+  duration_ms: 0.2508
+  type: 'test'
+  ...
+# Subtest: export restricted
+ok 17 - export restricted
+  ---
+  duration_ms: 0.1823
+  type: 'test'
+  ...
+# Subtest: export malformed
+ok 18 - export malformed
+  ---
+  duration_ms: 0.17
+  type: 'test'
+  ...
+# Subtest: export wrong Verse
+ok 19 - export wrong Verse
+  ---
+  duration_ms: 0.3072
+  type: 'test'
+  ...
+# Subtest: export never begins after a late policy read leaves account/viewer
+ok 20 - export never begins after a late policy read leaves account/viewer
+  ---
+  duration_ms: 0.5265
+  type: 'test'
+  ...
+# Subtest: export dependency failure never downloads or retries
+ok 21 - export dependency failure never downloads or retries
+  ---
+  duration_ms: 0.3663
+  type: 'test'
+  ...
+# Subtest: menu checks current Verse restriction before saving
+ok 22 - menu checks current Verse restriction before saving
+  ---
+  duration_ms: 89.5793
+  type: 'test'
+  ...
+# Subtest: menu unavailable policy cannot become a download
+ok 23 - menu unavailable policy cannot become a download
+  ---
+  duration_ms: 26.3343
+  type: 'test'
+  ...
+# Subtest: menu duplicate activation shares one flight
+ok 24 - menu duplicate activation shares one flight
+  ---
+  duration_ms: 18.1225
+  type: 'test'
+  ...
+# Subtest: menu late read after unmount never saves or calls parent
+ok 25 - menu late read after unmount never saves or calls parent
+  ---
+  duration_ms: 16.2862
+  type: 'test'
+  ...
+# Subtest: menu account departure never starts transfer
+ok 26 - menu account departure never starts transfer
+  ---
+  duration_ms: 13.8297
+  type: 'test'
+  ...
+# Subtest: menu Main image positive control
+ok 27 - menu Main image positive control
+  ---
+  duration_ms: 14.8253
+  type: 'test'
+  ...
+# Subtest: menu non-image file positive control
+ok 28 - menu non-image file positive control
+  ---
+  duration_ms: 15.372
+  type: 'test'
+  ...
+# Subtest: owner sends exact revision/value once after journal persistence
+ok 29 - owner sends exact revision/value once after journal persistence
+  ---
+  duration_ms: 19.1463
+  type: 'test'
+  ...
+# Subtest: owner missing persistence prevents PATCH
+ok 30 - owner missing persistence prevents PATCH
+  ---
+  duration_ms: 13.6158
+  type: 'test'
+  ...
+# Subtest: owner lost PATCH stays pending; check GET releases choice without replay
+ok 31 - owner lost PATCH stays pending; check GET releases choice without replay
+  ---
+  duration_ms: 11.4172
+  type: 'test'
+  ...
+# Subtest: owner failed status read keeps uncertain request
+ok 32 - owner failed status read keeps uncertain request
+  ---
+  duration_ms: 12.5717
+  type: 'test'
+  ...
+# Subtest: owner definite refusal 400 requires new read
+ok 33 - owner definite refusal 400 requires new read
+  ---
+  duration_ms: 14.0872
+  type: 'test'
+  ...
+# Subtest: owner definite refusal 401 requires new read
+ok 34 - owner definite refusal 401 requires new read
+  ---
+  duration_ms: 7.145
+  type: 'test'
+  ...
+# Subtest: owner definite refusal 403 requires new read
+ok 35 - owner definite refusal 403 requires new read
+  ---
+  duration_ms: 8.8451
+  type: 'test'
+  ...
+# Subtest: owner definite refusal 404 requires new read
+ok 36 - owner definite refusal 404 requires new read
+  ---
+  duration_ms: 10.838
+  type: 'test'
+  ...
+# Subtest: owner definite refusal 409 requires new read
+ok 37 - owner definite refusal 409 requires new read
+  ---
+  duration_ms: 8.3485
+  type: 'test'
+  ...
+# Subtest: owner definite refusal 429 requires new read
+ok 38 - owner definite refusal 429 requires new read
+  ---
+  duration_ms: 5.868
+  type: 'test'
+  ...
+# Subtest: owner malformed acknowledgement is unknown and retained
+ok 39 - owner malformed acknowledgement is unknown and retained
+  ---
+  duration_ms: 8.1603
+  type: 'test'
+  ...
+# Subtest: owner capability false never writes
+ok 40 - owner capability false never writes
+  ---
+  duration_ms: 7.2329
+  type: 'test'
+  ...
+# Subtest: owner account departure never writes
+ok 41 - owner account departure never writes
+  ---
+  duration_ms: 7.8082
+  type: 'test'
+  ...
+# Subtest: Look Into exports canonical Hub coordinates, never a blob preview or swapped hostname
+ok 42 - Look Into exports canonical Hub coordinates, never a blob preview or swapped hostname
+  ---
+  duration_ms: 9.1596
+  type: 'test'
+  ...
+# Subtest: actual Command Panel sections add Content only for owner operator without replacing recipe sections
+ok 43 - actual Command Panel sections add Content only for owner operator without replacing recipe sections
+  ---
+  duration_ms: 31.0635
+  type: 'test'
+  ...
+# Subtest: only a deliberate right swipe exits; vertical, left, short and cancelled gestures do not
+ok 44 - only a deliberate right swipe exits; vertical, left, short and cancelled gestures do not
+  ---
+  duration_ms: 1.5715
+  type: 'test'
+  ...
+# Subtest: a full-screen work zooms between 1× and 5× and never leaves its own edges
+ok 45 - a full-screen work zooms between 1× and 5× and never leaves its own edges
+  ---
+  duration_ms: 1.8922
+  type: 'test'
+  ...
+# Subtest: zooming keeps the point under the fingers or the tap where it was
+ok 46 - zooming keeps the point under the fingers or the tap where it was
+  ---
+  duration_ms: 0.3374
+  type: 'test'
+  ...
+# Subtest: export accepts existing streamed work route /verses/81/showcase/works/41/image
+ok 47 - export accepts existing streamed work route /verses/81/showcase/works/41/image
+  ---
+  duration_ms: 1.6557
+  type: 'test'
+  ...
+# Subtest: export accepts existing streamed work route /verses/showcase/public/shape-gallery/works/41/image
+ok 48 - export accepts existing streamed work route /verses/showcase/public/shape-gallery/works/41/image
+  ---
+  duration_ms: 0.4072
+  type: 'test'
+  ...
+# Subtest: work export rejects foreign origins, traversal, tokens, other actions and malformed typed IDs
+ok 49 - work export rejects foreign origins, traversal, tokens, other actions and malformed typed IDs
+  ---
+  duration_ms: 0.4275
+  type: 'test'
+  ...
+# Subtest: existing resource byte route remains valid
+ok 50 - existing resource byte route remains valid
+  ---
+  duration_ms: 0.1557
+  type: 'test'
+  ...
+# Subtest: blocks/features/reader/useReaderRuntime.js opens image through its existing authority surface
+ok 51 - blocks/features/reader/useReaderRuntime.js opens image through its existing authority surface
+  ---
+  duration_ms: 84.5872
+  type: 'test'
+  ...
+# Subtest: blocks/features/reader/useReaderRuntime.js opens file through its existing authority surface
+ok 52 - blocks/features/reader/useReaderRuntime.js opens file through its existing authority surface
+  ---
+  duration_ms: 51.7052
+  type: 'test'
+  ...
+# Subtest: blocks/features/reader/useReaderRuntime.js opens text through its existing authority surface
+ok 53 - blocks/features/reader/useReaderRuntime.js opens text through its existing authority surface
+  ---
+  duration_ms: 44.5713
+  type: 'test'
+  ...
+# Subtest: blocks/features/verseReaderBlock.jsx opens image through its existing authority surface
+ok 54 - blocks/features/verseReaderBlock.jsx opens image through its existing authority surface
+  ---
+  duration_ms: 14.4805
+  type: 'test'
+  ...
+# Subtest: blocks/features/verseReaderBlock.jsx opens file through its existing authority surface
+ok 55 - blocks/features/verseReaderBlock.jsx opens file through its existing authority surface
+  ---
+  duration_ms: 11.2875
+  type: 'test'
+  ...
+# Subtest: blocks/features/verseReaderBlock.jsx opens text through its existing authority surface
+ok 56 - blocks/features/verseReaderBlock.jsx opens text through its existing authority surface
+  ---
+  duration_ms: 10.0752
+  type: 'test'
+  ...
+# Subtest: blocks/features/showcase/ShowcaseHost.jsx opens image through its existing authority surface
+ok 57 - blocks/features/showcase/ShowcaseHost.jsx opens image through its existing authority surface
+  ---
+  duration_ms: 16.5712
+  type: 'test'
+  ...
+# Subtest: blocks/features/showcase/ShowcaseHost.jsx opens file through its existing authority surface
+ok 58 - blocks/features/showcase/ShowcaseHost.jsx opens file through its existing authority surface
+  ---
+  duration_ms: 10.8954
+  type: 'test'
+  ...
+# Subtest: blocks/features/showcase/ShowcaseHost.jsx opens text through its existing authority surface
+ok 59 - blocks/features/showcase/ShowcaseHost.jsx opens text through its existing authority surface
+  ---
+  duration_ms: 13.1067
+  type: 'test'
+  ...
+# Subtest: public policy uses strict projected capability and never synthesizes a revision or owner authority
+ok 60 - public policy uses strict projected capability and never synthesizes a revision or owner authority
+  ---
+  duration_ms: 1.2503
+  type: 'test'
+  ...
+# Subtest: public wall enabled cannot fall through Main's null coordinate
+ok 61 - public wall enabled cannot fall through Main's null coordinate
+  ---
+  duration_ms: 0.2643
+  type: 'test'
+  ...
+# Subtest: public wall restricted cannot fall through Main's null coordinate
+ok 62 - public wall restricted cannot fall through Main's null coordinate
+  ---
+  duration_ms: 0.098
+  type: 'test'
+  ...
+# Subtest: public wall missing cannot fall through Main's null coordinate
+ok 63 - public wall missing cannot fall through Main's null coordinate
+  ---
+  duration_ms: 0.1661
+  type: 'test'
+  ...
+# Subtest: public policy revoked or failed during fresh export never saves or retries
+ok 64 - public policy revoked or failed during fresh export never saves or retries
+  ---
+  duration_ms: 0.2673
+  type: 'test'
+  ...
+# Subtest: late public policy after viewer/account exit cannot export
+ok 65 - late public policy after viewer/account exit cannot export
+  ---
+  duration_ms: 0.2333
+  type: 'test'
+  ...
+# Subtest: malformed public coordinate cannot become Main allowance
+ok 66 - malformed public coordinate cannot become Main allowance
+  ---
+  duration_ms: 0.1809
+  type: 'test'
+  ...
+# Subtest: resource viewer accepts only fresh HTTP image access responses
+ok 67 - resource viewer accepts only fresh HTTP image access responses
+  ---
+  duration_ms: 6.0702
+  type: 'test'
+  ...
+1..67
+# tests 67
+# suites 0
+# pass 67
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 836.0963

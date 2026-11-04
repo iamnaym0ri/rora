@@ -1,0 +1,95 @@
+{
+  "base": "972bd13f1c54c308501faa3f762f97fc3a0b9766",
+  "source": "containing commit; exact handoff source",
+  "serverFixture": "453adcd9c80754abd652c98fa7df13d649964c3b",
+  "requirements": [
+    "W22",
+    "PS-FUNC-WEB-438",
+    "PS-FUNC-WEB-440"
+  ],
+  "tests": {
+    "pass": 67,
+    "fail": 0
+  },
+  "exactBase": {
+    "cases": 13,
+    "regressions": 5,
+    "positiveControls": 8
+  },
+  "browser": {
+    "pass": 25,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "liveWrites": 0
+  },
+  "lint": {
+    "errors": 0,
+    "productWarnings": 0,
+    "fixtureWarnings": 2
+  },
+  "bindingMatches": 349,
+  "bindingTotal": 357,
+  "mismatches": {
+    "rora-frontend/src/main.jsx": {
+      "current": "5c280eaefd2e335ca90815c3b4f9bfeb04a72667a22d303b926a550518214bd3",
+      "required": "e4b2d90362511f55a0c684e38c8a00d54f0c19deecd02de2a0585473022ae28d"
+    },
+    "rora-frontend/src/main/MainShell.jsx": {
+      "current": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
+      "required": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44"
+    },
+    "rora-frontend/src/main/sections/FeedSection.jsx": {
+      "current": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "required": "721cfddb00884d4b9ceed34c62749469026a731a1b291f248894fe03b8a5ff17"
+    },
+    "rora-frontend/src/main/sections/VersesSection.jsx": {
+      "current": "0b8f9fa33de7b36da4cbe23a51056ff6f78367eae24bc029758ab1c404a205b2",
+      "required": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762"
+    },
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx": {
+      "current": "c7c395a303b9fd37503f321cf403a3e5049882809e2cede6e9815b49599edd2e",
+      "required": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba"
+    },
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx": {
+      "current": "1aff83b35d541fbc272bd8205030da50ae6184eba7f7b3762830fc8b0e093900",
+      "required": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469"
+    },
+    "rora-frontend/src/verseNav.jsx": {
+      "current": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f",
+      "required": "3fbae91a1f7fdc8855ff71f7850cb60da78a783b1ca1367ff3dcb8027603aef3"
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
+      "current": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef",
+      "required": "513f0426bd2e43a818538c2dad3e86fbe2630b0e8806230967ca02ef8ef771c6"
+    }
+  },
+  "changedBoundFiles": [],
+  "productHashes": {
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardMessageList.jsx": "789a22ef147cdf7e28c2a5741fa3d14bee8d9a4825c1ba014cf5f02d695eb2f5",
+    "rora-frontend/src/blocks/features/reader/parts/ReaderOverlays.jsx": "bb56dd511609748675a23e11baaba2668a397953a8bd0c2c754a941995f1f96b",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "cdf096cc2e6b97cc30e549eb90a728fcbd996612553f1329d24b88e22f7380a1",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx": "7728da605007537ab4ea6f5e33c0c01274925297b8e6388b878f3329bcdaaab7",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseWorkView.jsx": "3efe29e579e6ee078eac7695138348b9b13867939431eccf8ce12e4cdd70f03e",
+    "rora-frontend/src/blocks/features/showcase/presentation/ShowcaseLayoutParts.jsx": "1e81f635151cc39827e7b61012de0f4c94b1ba15a65d0fdbd87a5e3cf1c72a90",
+    "rora-frontend/src/blocks/features/verseReaderBlock.jsx": "c4e273154d76e16453e60e1880e71c030d63ea80ce4f125e88e03bab59e6293d",
+    "rora-frontend/src/components/media/ImageSaveAction.jsx": "b7c51bbbd3a8a5839d3e82531bc61cada7560b1300e4a053a6a7d7ab2ec6e79b",
+    "rora-frontend/src/components/media/ImageViewer.jsx": "815a95756b4795da82a60f6a7a816a47288743dddd86b099c6dda25eab220f7e",
+    "rora-frontend/src/components/media/contentPolicy.js": "ebbabaa7bc1facd0cea781474c48ac484d29cc9e287988fab7a5986915b9073d",
+    "rora-frontend/src/components/media/image-viewer.css": "641e2d1fcb3f7c3c47462e2fb588d6c1c3cf282c0e4cfd8b09e95d422eaef691",
+    "rora-frontend/src/components/media/useImageSavePolicy.js": "94332d27d80a8700637b279612d9f7a1fa852de7de3981009286c57763eb55e1",
+    "rora-frontend/src/platform/attachmentTransfer.js": "62955b36c3b15bbff9d68082d49d205b9a76ee03730d0b9227c0d4d7068a4935",
+    "rora-frontend/src/verse-showcase-phone.css": "6da9963557350b8bbd99553a373bbfe60bd1968a0d9f74f9d863dffa5c2497a2",
+    "rora-frontend/src/verse-showcase.css": "d8a71a67f2c4afd924ad2a5a7b73384e4f42311550f7b2e7b4fb356f0b9274be",
+    "rora-frontend/src/components/media/ResourceImageViewer.jsx": "3287c57fd7e9679cd52026a74c8b2e0b660120be5033ff958e658e5abd134438",
+    "rora-frontend/src/components/media/useResourceImageViewer.js": "62ab6b837117214bfa1bda8badca8451ee3265bc97c4483173c9e2c0966e38ca"
+  },
+  "boundFilesFinal": false,
+  "activationAllowed": false,
+  "limits": [
+    "Aesthetic post and legacy/native chat image surfaces remain",
+    "No complete Reader route, signed-in app, physical gesture or OS Save proof",
+    "Final ordinary build stops at two intentional inventory additions; server fold needed",
+    "Eight inherited bindings require final fold; no artifact/CI/release fixture-absence claim"
+  ],
+  "preservation": "No phone, social, install, merge, production, environment or email action. Sixteen existing untracked paths retained. Own browser/Vite closed."
+}

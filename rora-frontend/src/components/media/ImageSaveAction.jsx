@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
-import axios from '../../axios.jsx';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { isNativeTrial } from '../../platform/native.js';
 import { isSaveableAttachment, saveAttachmentToDevice } from '../threadActions/attachmentSave.js';
@@ -8,19 +7,19 @@ import useImageSavePolicy from './useImageSavePolicy.js';
 import { IMAGE_SAVE_RESTRICTED, requestImageSave } from './contentPolicy.js';
 import './image-viewer.css';
 
-export default function ImageSaveAction({ attachment, verseId, onNativeExport }) {
-  const policy = useImageSavePolicy(verseId);
+export default function ImageSaveAction({ attachment, verseId, publicShowcaseSlug = null, onNativeExport }) {
+  const policy = useImageSavePolicy(verseId, true, false, publicShowcaseSlug);
   const [busy, setBusy] = useState(false), [notice, setNotice] = useState('');
   const flight = useRef(false), lifetime = useRef(0);
-  useEffect(() => { const owner = lifetime; owner.current++; return () => { owner.current++; }; }, [attachment?.url, policy.verseId]);
+  useEffect(() => { const owner = lifetime; owner.current++; return () => { owner.current++; }; }, [attachment?.url, policy.verseId, publicShowcaseSlug]);
   const save = async () => {
     if (flight.current || !policy.allowed || !isSaveableAttachment(attachment)) return;
     flight.current = true; setBusy(true); setNotice('');
     const visit = lifetime.current, account = nativeSessionBoundary.capture();
     const current = () => visit === lifetime.current && nativeSessionBoundary.current(account);
     try {
-      const result = await requestImageSave({ verseId: policy.verseId, current,
-        read: async () => (await axios.get(policy.path, { timeout: 15000, roraLocalVerseRead: true })).data,
+      const result = await requestImageSave({ verseId: policy.verseId, publicShowcaseSlug, current,
+        read: () => policy.readFresh(),
         transfer: () => { if (isNativeTrial()) onNativeExport?.(); return saveAttachmentToDevice(attachment); },
       });
       if (!current()) return;

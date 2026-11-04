@@ -1,3 +1,5 @@
+import ResourceImageViewer from "../../components/media/ResourceImageViewer.jsx";
+import useResourceImageViewer from "../../components/media/useResourceImageViewer.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { X } from "lucide-react";
 import axios from "../../axios.jsx";
@@ -59,6 +61,7 @@ export default function VerseReaderBlock({ postId, verseType, initialPost }) {
   const runtime = useVerseRuntime();
   const resolvedVerseType = verseType || runtime.verseType;
   const verseId = runtime.verseId;
+  const resourceImage = useResourceImageViewer(verseId, postId);
   const [state, setState] = useState({
     loading: !initialPost,
     error: "",
@@ -159,9 +162,11 @@ export default function VerseReaderBlock({ postId, verseType, initialPost }) {
     return () => { cancelled = true; };
   }, [isReaderWork, verseId, resourceClient, readerWork]);
 
+  const openResourceImage = resourceImage.open;
   const openResource = useCallback(async (resource) => {
     if (!resource) return;
     const type = String(resource?.resource_type || resource?.resourceType || "file").toLowerCase();
+    if (type === "image") { openResourceImage(resource); return; }
     if (type === "link") {
       const url = resource.url || resource.link || "";
       if (url) window.open(url, "_blank", "noopener,noreferrer");
@@ -180,12 +185,13 @@ export default function VerseReaderBlock({ postId, verseType, initialPost }) {
     } catch {
       /* denied — Resource Core gated; the modal stays silent (no leak). */
     }
-  }, [resourceClient, verseId]);
+  }, [resourceClient, verseId, openResourceImage]);
 
   // Reader work → render the calm editorial Reader View (rd-readerview).
   if (!state.loading && !state.error && readerWork) {
     return (
       <div className="rd" data-reader-modal="true">
+        {resourceImage.viewerProps && <ResourceImageViewer {...resourceImage.viewerProps} />}
         <div className="rd-scroll">
           <div className="rd-page">
             <ReaderView

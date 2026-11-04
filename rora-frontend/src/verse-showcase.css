@@ -1277,3 +1277,7 @@
 @media (hover: none) {
   .sw-art .ov { opacity: 1; }
 }
+
+/* The work art is also the Full trigger; retain its existing matte and sizing. */
+.sw-art-open { display: block; width: 100%; min-height: 48px; padding: 0; border: 0; background: transparent; color: inherit; cursor: zoom-in; }
+.sw-art-open:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

@@ -432,6 +432,8 @@ export function ShowcaseStageGate({ model, children, workHeadingLevel = 1 }) {
     return <ShowcaseWorkView
       key={model.activeWork.id}
       phone={model.phone}
+      verseId={model.verseId || 0}
+      publicShowcaseSlug={model.publicShowcaseSlug ?? null}
       headingLevel={workHeadingLevel}
       work={model.activeWork}
       resources={model.attachedResources}

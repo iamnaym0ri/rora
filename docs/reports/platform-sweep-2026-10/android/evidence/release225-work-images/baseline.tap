@@ -1,0 +1,178 @@
+TAP version 13
+# Subtest: export accepts existing streamed work route /verses/81/showcase/works/41/image
+not ok 1 - export accepts existing streamed work route /verses/81/showcase/works/41/image
+  ---
+  duration_ms: 1.9478
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\workImageViewers.test.mjs:10:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + null
+    - 'https://api.fixture.test/verses/81/showcase/works/41/image'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'https://api.fixture.test/verses/81/showcase/works/41/image'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/workImageViewers.test.mjs:10:76)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: export accepts existing streamed work route /verses/showcase/public/shape-gallery/works/41/image
+not ok 2 - export accepts existing streamed work route /verses/showcase/public/shape-gallery/works/41/image
+  ---
+  duration_ms: 0.4821
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\workImageViewers.test.mjs:10:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + null
+    - 'https://api.fixture.test/verses/showcase/public/shape-gallery/works/41/image'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'https://api.fixture.test/verses/showcase/public/shape-gallery/works/41/image'
+  actual: ~
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/workImageViewers.test.mjs:10:76)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: work export rejects foreign origins, traversal, tokens, other actions and malformed typed IDs
+ok 3 - work export rejects foreign origins, traversal, tokens, other actions and malformed typed IDs
+  ---
+  duration_ms: 0.3599
+  type: 'test'
+  ...
+# Subtest: existing resource byte route remains valid
+ok 4 - existing resource byte route remains valid
+  ---
+  duration_ms: 0.1605
+  type: 'test'
+  ...
+# Subtest: blocks/features/reader/useReaderRuntime.js opens image through its existing authority surface
+not ok 5 - blocks/features/reader/useReaderRuntime.js opens image through its existing authority surface
+  ---
+  duration_ms: 90.9017
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\workImageViewers.test.mjs:18:47'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    0 !== 1
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/workImageViewers.test.mjs:26:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: blocks/features/reader/useReaderRuntime.js opens file through its existing authority surface
+ok 6 - blocks/features/reader/useReaderRuntime.js opens file through its existing authority surface
+  ---
+  duration_ms: 66.2539
+  type: 'test'
+  ...
+# Subtest: blocks/features/reader/useReaderRuntime.js opens text through its existing authority surface
+ok 7 - blocks/features/reader/useReaderRuntime.js opens text through its existing authority surface
+  ---
+  duration_ms: 72.0547
+  type: 'test'
+  ...
+# Subtest: blocks/features/verseReaderBlock.jsx opens image through its existing authority surface
+not ok 8 - blocks/features/verseReaderBlock.jsx opens image through its existing authority surface
+  ---
+  duration_ms: 43.7359
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\workImageViewers.test.mjs:18:47'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    0 !== 1
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/workImageViewers.test.mjs:26:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: blocks/features/verseReaderBlock.jsx opens file through its existing authority surface
+ok 9 - blocks/features/verseReaderBlock.jsx opens file through its existing authority surface
+  ---
+  duration_ms: 43.0593
+  type: 'test'
+  ...
+# Subtest: blocks/features/verseReaderBlock.jsx opens text through its existing authority surface
+ok 10 - blocks/features/verseReaderBlock.jsx opens text through its existing authority surface
+  ---
+  duration_ms: 43.7298
+  type: 'test'
+  ...
+# Subtest: blocks/features/showcase/ShowcaseHost.jsx opens image through its existing authority surface
+not ok 11 - blocks/features/showcase/ShowcaseHost.jsx opens image through its existing authority surface
+  ---
+  duration_ms: 50.9181
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\workImageViewers.test.mjs:18:47'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    0 !== 1
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/workImageViewers.test.mjs:26:12)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: blocks/features/showcase/ShowcaseHost.jsx opens file through its existing authority surface
+ok 12 - blocks/features/showcase/ShowcaseHost.jsx opens file through its existing authority surface
+  ---
+  duration_ms: 47.6295
+  type: 'test'
+  ...
+# Subtest: blocks/features/showcase/ShowcaseHost.jsx opens text through its existing authority surface
+ok 13 - blocks/features/showcase/ShowcaseHost.jsx opens text through its existing authority surface
+  ---
+  duration_ms: 43.6395
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 8
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1008.875

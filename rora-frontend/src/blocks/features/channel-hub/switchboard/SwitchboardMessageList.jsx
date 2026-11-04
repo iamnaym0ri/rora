@@ -15,9 +15,11 @@
 // open; on a phone it is Main's export (share or save a copy to the gallery).
 // Report stays absent: this presentation has no authoritative path for it.
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { FileText, X, Check, RotateCcw, Reply } from "lucide-react";
 import useDismissLayer from '../../../../platform/useDismissLayer.js';
+import { VerseContext } from "../../../../verseContext.js";
+import ImageViewer from "../../../../components/media/ImageViewer.jsx";
 import MessageRow from "../../../../components/threadActions/MessageRow.jsx";
 import { AvatarTile } from "./switchboardBits.jsx";
 import { messageIsTombstone, formatActivityTime } from "./switchboardViewModel.js";
@@ -29,6 +31,7 @@ import InfoLink from "../../../../pages/legal/InfoLink.jsx";
 function MessageAttachment({
   messageId,
   attachment,
+  saveSrc,
   onOpenAttachment,
   onLoadAttachmentPreview,
   onReleaseAttachmentPreview,
@@ -36,7 +39,10 @@ function MessageAttachment({
   preview,
   loadingOnError = false,
 }) {
+  const verse = useContext(VerseContext);
+  const [fullOpen, setFullOpen] = useState(false);
   const isImage = attachment.mediaClass === "image";
+  useEffect(() => { setFullOpen(false); }, [messageId, attachment.attachmentId, preview?.objectUrl, preview?.status, verse?.verseId]);
   const previewStatus = preview?.status || "idle";
   const previousLoading = useRef(loadingOnError);
 
@@ -64,17 +70,19 @@ function MessageAttachment({
 
   if (isImage) {
     if (previewStatus === "ready" && preview?.objectUrl) {
-      return (
+      return (<>
         <button
           type="button"
           className="sbw-msg-media sbw-msg-media-image"
-          onClick={() => onOpenAttachment?.(messageId, attachment.attachmentId)}
+          onClick={() => setFullOpen(true)}
           aria-label={`Open ${attachment.name}`}
           disabled={accessStatus === "loading"}
         >
           <img src={preview.objectUrl} alt={attachment.name} />
         </button>
-      );
+        {fullOpen && <ImageViewer key={`${verse?.verseId}:${messageId}:${attachment.attachmentId}`} src={preview.objectUrl} saveSrc={saveSrc || ""} verseId={verse?.verseId || 0}
+          name={attachment.name || "Image"} type={attachment.mimeType || "image"} loadingOnError={loadingOnError} onClose={() => setFullOpen(false)} />}
+      </>);
     }
 
     const waitingForBytes = loadingOnError && (previewStatus === "idle" || previewStatus === "loading" || preview?.notReady);
@@ -338,6 +346,7 @@ export default function SwitchboardMessageList({
                     key={item.attachmentId}
                     messageId={m.id}
                     attachment={item}
+                    saveSrc={messageActions?.attachmentContentUrl?.(m.id, item.attachmentId) || ""}
                     onOpenAttachment={onOpenAttachment}
                     onLoadAttachmentPreview={onLoadAttachmentPreview}
                     onReleaseAttachmentPreview={onReleaseAttachmentPreview}

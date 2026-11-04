@@ -1,0 +1,23 @@
+{
+  "checkGo": "allowed before Vite fixture and each ordinary build",
+  "command": "npm run build",
+  "exitCode": 1,
+  "final": true,
+  "isolation": {
+    "pass": 17,
+    "total": 17
+  },
+  "operations": {
+    "pass": 18,
+    "total": 18
+  },
+  "freeze": {
+    "pass": 9812,
+    "total": 9813,
+    "difference": "sheets.commandPanel.http.direct adds GET /verses/:x/content-policy and GET /verses/showcase/public/:x/wall"
+  },
+  "legalReached": false,
+  "viteReached": false,
+  "artifact": null,
+  "intermediate": "Conditional path refactor was not statically resolved by inventory scanner; intermediate build reached the same eight legal mismatches. Restored separate literal paths and reran; final inventory correctly refuses both additions. No guard bypass or baseline edit."
+}

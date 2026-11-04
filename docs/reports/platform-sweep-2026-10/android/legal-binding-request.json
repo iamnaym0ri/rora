@@ -1,5 +1,5 @@
 {
-  "base": "056354e822a4ec60c8a8ef541b72a5b729975a40",
+  "base": "972bd13f1c54c308501faa3f762f97fc3a0b9766",
   "mergedServer": "f6b4e0fb6f0203abf59449f00b6d90758b623fa8",
   "activationAllowed": false,
   "files": {
@@ -101,7 +101,7 @@
     }
   },
   "instruction": "No intermediate fold requested. Keep activationAllowed=false. Request remains cumulative for final2.2.5 client-source.",
-  "candidate": "Release 2.2.5 W22 owner image policy and shared chat viewers",
+  "candidate": "Release2.2.5 W22 Showcase, Hub and resource image viewers",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": false,
   "status": "RELEASE225_PROGRESS_EIGHT_CUMULATIVE_BINDING_MISMATCHES",
@@ -145,10 +145,10 @@
       "sha256": "bafe2615f1b94351d9cabf8c3f6db4b7081162db3a2fb6dfbc5a3d1f066dd016"
     },
     "walkthrough-225": {
-      "version": "walkthrough-2026-11-04.13",
-      "source": "b461a6c5917fbda6b42e07cc89a05d629d11a248",
-      "sha256": "202b9152830c2c2ff7524399c08843cb39721837c1205f244133bd07fbc41d01",
-      "usage": "Exact fetched fixture; W22 unchanged. No server merge, migration or deployment. Remaining .13 board-count projection integration carries."
+      "version": "walkthrough-2026-11-04.14",
+      "source": "453adcd9c80754abd652c98fa7df13d649964c3b",
+      "sha256": "8faa7d255f1d99297d7fea9c859e0dc5869f800600ffa7997d6ec5305cbd086d",
+      "usage": "Fetched fixture only. W22 unchanged from .13. No merge, migration or deployment. Nullable board and whole-Verse content metrics carry to final incorporation."
     }
   },
   "newFiles": {
@@ -182,7 +182,7 @@
     "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx": "17b1b84768d4c4a9340036ecb0f0ff9cc2d443502e3d4069f1f1b277f3e02d88",
     "rora-frontend/src/blocks/features/postBlock.jsx": "3d5b661850e6899b9b86a312577b79f986f2e0c24592a1722cd26f031a7f1156",
     "rora-frontend/src/blocks/features/reader/parts/ReaderParts.jsx": "beb71fe0936b5676ed56fdd7060eae0fdb5d443cc4bc82badf6a4090ecbd3df5",
-    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "927ec25a52b76724911f9a12d63133486b9357be4d9e80995f39dc8ca1869b60",
+    "rora-frontend/src/blocks/features/reader/useReaderRuntime.js": "cdf096cc2e6b97cc30e549eb90a728fcbd996612553f1329d24b88e22f7380a1",
     "rora-frontend/src/blocks/features/verseWatchBlock.jsx": "30002533a5eab102a7e4710385d39f320dc8b559c8bc4b8967adc82da15ca82e",
     "rora-frontend/src/components/discussion/NativeWorkDiscussion.jsx": "653a066301b3a9fd7e73896bd295c0e089b5c5eb83ed0719a6f5719c07861b9b",
     "rora-frontend/src/components/discussion/useCommentController.js": "f9ddc0fdf4eb19d2ab01f78ffaf923233b457ccc37bb875f7c7a07b20b141166",
@@ -203,16 +203,27 @@
     "rora-frontend/src/main/messages/useMessagesUnread.js": "dc4cfc1dfbc26f3b66cd0f66930911ea08d7f39f975605ec4d0dcbe068be3060",
     "rora-frontend/src/blocks/features/commandPanelBlock.jsx": "cb886b44edbbe7a148c6dff706660c8190a255796529aba7016da0b4da7f26e7",
     "rora-frontend/src/commands/pages/CommandContentPolicy.jsx": "4f7ee9d2c3a50c6b72cc0d4a36a161b9d0e846f3c64c6c83cead4e1c2e9dc62e",
-    "rora-frontend/src/components/media/ImageSaveAction.jsx": "d37cb3d58b96f10e2a8672e18e22fb2e1ec3ebda6154596ca02bd4b6837a6df1",
-    "rora-frontend/src/components/media/ImageViewer.jsx": "87518220757502a7cbffcaa932516363e13875ca08923d90b7ff6b1c64b1b8e7",
-    "rora-frontend/src/components/media/contentPolicy.js": "a6ac5ca3e065d323670612c750e6b0421aff0d890e590c1a68123018cd65e085",
-    "rora-frontend/src/components/media/image-viewer.css": "abe2d8c8e4be9db6a0b9de524c5b8342600e640afd04dd20cea1712fc1417370",
-    "rora-frontend/src/components/media/useImageSavePolicy.js": "b65b00839b622c30902ef2c8d8b5807b3a16046b1d646775d7ce0965d332f9c0",
+    "rora-frontend/src/components/media/ImageSaveAction.jsx": "b7c51bbbd3a8a5839d3e82531bc61cada7560b1300e4a053a6a7d7ab2ec6e79b",
+    "rora-frontend/src/components/media/ImageViewer.jsx": "815a95756b4795da82a60f6a7a816a47288743dddd86b099c6dda25eab220f7e",
+    "rora-frontend/src/components/media/contentPolicy.js": "ebbabaa7bc1facd0cea781474c48ac484d29cc9e287988fab7a5986915b9073d",
+    "rora-frontend/src/components/media/image-viewer.css": "641e2d1fcb3f7c3c47462e2fb588d6c1c3cf282c0e4cfd8b09e95d422eaef691",
+    "rora-frontend/src/components/media/useImageSavePolicy.js": "94332d27d80a8700637b279612d9f7a1fa852de7de3981009286c57763eb55e1",
     "rora-frontend/src/components/threadActions/ThreadMessageActions.jsx": "2b70f257ac3a194f8c88fdecce3abc9d87dbe8a13b958e2aae7cb6eeee8e03fc",
     "rora-frontend/src/components/threadActions/threadActions.css": "4e4dce9ef125e39b0d8d8bc90f59f4517f1bce4a78f05146d6e0ecdaf2ec19f4",
     "rora-frontend/src/main/messages/components/LookIntoNativeConversation.jsx": "ba3e96ac9b25cece1181ecc469bbea2c952d5374b7cfd2abe6e7f6018e2ff676",
-    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx": "86acefb8fb8b54b24eb5f9d05292bf847178f3b2a11c9e365166082e4db2b7ba"
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneMessages.jsx": "86acefb8fb8b54b24eb5f9d05292bf847178f3b2a11c9e365166082e4db2b7ba",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/SwitchboardMessageList.jsx": "789a22ef147cdf7e28c2a5741fa3d14bee8d9a4825c1ba014cf5f02d695eb2f5",
+    "rora-frontend/src/blocks/features/reader/parts/ReaderOverlays.jsx": "bb56dd511609748675a23e11baaba2668a397953a8bd0c2c754a941995f1f96b",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseHost.jsx": "7728da605007537ab4ea6f5e33c0c01274925297b8e6388b878f3329bcdaaab7",
+    "rora-frontend/src/blocks/features/showcase/ShowcaseWorkView.jsx": "3efe29e579e6ee078eac7695138348b9b13867939431eccf8ce12e4cdd70f03e",
+    "rora-frontend/src/blocks/features/showcase/presentation/ShowcaseLayoutParts.jsx": "1e81f635151cc39827e7b61012de0f4c94b1ba15a65d0fdbd87a5e3cf1c72a90",
+    "rora-frontend/src/blocks/features/verseReaderBlock.jsx": "c4e273154d76e16453e60e1880e71c030d63ea80ce4f125e88e03bab59e6293d",
+    "rora-frontend/src/components/media/ResourceImageViewer.jsx": "3287c57fd7e9679cd52026a74c8b2e0b660120be5033ff958e658e5abd134438",
+    "rora-frontend/src/components/media/useResourceImageViewer.js": "62ab6b837117214bfa1bda8badca8451ee3265bc97c4483173c9e2c0966e38ca",
+    "rora-frontend/src/platform/attachmentTransfer.js": "62955b36c3b15bbff9d68082d49d205b9a76ee03730d0b9227c0d4d7068a4935",
+    "rora-frontend/src/verse-showcase-phone.css": "6da9963557350b8bbd99553a373bbfe60bd1968a0d9f74f9d863dffa5c2497a2",
+    "rora-frontend/src/verse-showcase.css": "d8a71a67f2c4afd924ad2a5a7b73384e4f42311550f7b2e7b4fb356f0b9274be"
   },
-  "note": "W22 partial source/fixture checkpoint. No changed bound bytes; same eight mismatches. New/current unbound hashes included. No intermediate binding fold. Server-owned Command Panel freeze requires exact content-policy GET inventory addition in content-policy-freeze-request.json. W22 remaining viewers then ordered walkthrough; final fold/build before client-source.",
-  "deltaReviewBase": "056354e822a4ec60c8a8ef541b72a5b729975a40"
+  "note": "No bound bytes changed; eight inherited mismatches,349/357 exact. Current unbound hashes include W22 viewers and exact Showcase byte-route allowlist. No intermediate fold. Cumulative content-policy-freeze-request.json now names two GET inventory additions. Remaining W22 Aesthetic/legacy/native post/chat surfaces, then W24 and ordered walkthrough; W18 last.",
+  "deltaReviewBase": "972bd13f1c54c308501faa3f762f97fc3a0b9766"
 }

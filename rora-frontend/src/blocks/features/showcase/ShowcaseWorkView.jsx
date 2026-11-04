@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import ImageSaveAction from "../../../components/media/ImageSaveAction.jsx";
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import useDismissLayer from "../../../platform/useDismissLayer.js";
 import useModalFocus from "../../../main/mobile/useModalFocus.js";
@@ -60,7 +61,7 @@ function VisibilityTag({ visibility }) {
 // The whole work on black, nothing else on the screen (owner, 24 Oct), and it
 // zooms (25 Oct: useShowcaseFullZoom.js). Back, Escape or the close control
 // return to the work; focus goes back to Full.
-function ShowcaseFullView({ work, src, onClose, returnFocus }) {
+function ShowcaseFullView({ work, src, verseId, publicShowcaseSlug, onClose, returnFocus }) {
   const panel = useRef(null);
   const stage = useRef(null);
   useDismissLayer(true, onClose);
@@ -84,6 +85,7 @@ function ShowcaseFullView({ work, src, onClose, returnFocus }) {
       <div ref={stage} className="sw-fullview-stage">
         <ProtectedImage src={src} alt={work.title} draggable={false} {...workImageSizing(work.image)} />
       </div>
+      <ImageSaveAction verseId={verseId} publicShowcaseSlug={publicShowcaseSlug} attachment={{ url: src, name: work.title, type: "image" }} onNativeExport={onClose} />
       <button type="button" className="sw-fullview-close" aria-label="Close full screen" onClick={onClose}>
         <X size={20} aria-hidden="true" />
       </button>
@@ -93,6 +95,8 @@ function ShowcaseFullView({ work, src, onClose, returnFocus }) {
 
 export default function ShowcaseWorkView({
   work,
+  verseId = 0,
+  publicShowcaseSlug = null,
   phone = false,
   resources = [],
   resourcesLoading = false,
@@ -119,6 +123,9 @@ export default function ShowcaseWorkView({
   const [fullOpen, setFullOpen] = useState(false);
   const discussTriggerRef = useRef(null);
   const fullTriggerRef = useRef(null);
+  // A changed/withdrawn work must not resurrect an earlier Full selection.
+  useEffect(() => { setFullOpen(false); }, [work?.id, work?.image?.src, work?.image?.kind, verseId, publicShowcaseSlug]);
+  const openFull = event => { fullTriggerRef.current = event.currentTarget; setFullOpen(true); };
   const WorkHeading = headingLevel === 2 ? "h2" : "h1";
   if (!work) return null;
   const heroSrc = workImageSrc(work.image);
@@ -176,7 +183,9 @@ export default function ShowcaseWorkView({
             <div className="matte">
               <div className="sw-art">
                 {heroSrc ? (
-                  <ProtectedImage src={heroSrc} alt={work.title} {...workImageSizing(work.image)} />
+                  <button type="button" className="sw-art-open" aria-label={`View ${work.title} full screen`} aria-haspopup="dialog" onClick={openFull}>
+                    <ProtectedImage src={heroSrc} alt={work.title} {...workImageSizing(work.image)} />
+                  </button>
                 ) : (
                   <div className="ph">
                     <ImageIcon size={30} strokeWidth={1.4} aria-hidden="true" />
@@ -204,7 +213,7 @@ export default function ShowcaseWorkView({
                   <MessageCircle size={16} aria-hidden="true" />
                 </button>}
                 {heroSrc && <button ref={fullTriggerRef} type="button" className="sw-wv-circle" aria-label="View full screen"
-                  aria-haspopup="dialog" onClick={() => setFullOpen(true)}>
+                  aria-haspopup="dialog" onClick={openFull}>
                   <Maximize2 size={16} aria-hidden="true" />
                 </button>}
               </div>
@@ -286,7 +295,7 @@ export default function ShowcaseWorkView({
           composition, so it never competes with the Story above the fold. */}
       {discussion?.available ? <ShowcaseDiscussion coordinate={discussion} notice={discussionNotice}
         sheet={phone ? { open: discussionOpen, onClose: () => setDiscussionOpen(false), returnFocus: () => discussTriggerRef.current, verseTitle } : undefined} /> : null}
-      {phone && fullOpen && heroSrc ? <ShowcaseFullView work={work} src={heroSrc} onClose={() => setFullOpen(false)} returnFocus={fullTriggerRef} /> : null}
+      {fullOpen && heroSrc ? <ShowcaseFullView key={`${verseId}:${publicShowcaseSlug}:${work.id}:${heroSrc}`} work={work} src={heroSrc} verseId={verseId} publicShowcaseSlug={publicShowcaseSlug} onClose={() => setFullOpen(false)} returnFocus={fullTriggerRef} /> : null}
     </div>
   );
 }

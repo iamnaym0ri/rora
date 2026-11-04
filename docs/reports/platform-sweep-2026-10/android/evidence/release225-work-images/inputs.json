@@ -1,0 +1,52 @@
+[
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/release225-images.md",
+    "sha256": "34e5d7eff14ea797687bb311ec2b58dec11cc43bdbf87ce69cbe4e5615cf13a8",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+    "sha256": "dfce2ba73428f336c6d04f98bc2fe9b9803e99bbb7d2c8099580691da0a9ac14",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-images/verification.json",
+    "sha256": "9261018ddbddb8b74b81ab6cb08a16ccb6930aa44bbec780cf12537c37862594",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-images/browser-results.json",
+    "sha256": "2a0446b594699912e8525776f68cca3af98781309df99b621638456181eb6a3d",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-images/baseline-results.json",
+    "sha256": "88239e62bd096722ed069fadbe8083f3939b4b08c33d59eb449827b23a751bce",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-images/build-result.json",
+    "sha256": "1c66e390ef4e2eea9bdbc16ebfd2fd8b79bbd4639beb200f2e3ab55c0e576180",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-images/inputs.json",
+    "sha256": "566a543dd63d002fc776cf47a0f71715beee46aa4d5c91b09f36169a0f8da0f3",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-images/server-inputs.json",
+    "sha256": "bd9ac5fff0f6e12880898dc15e51edb3c8fd7e76d0955a2f763faa0e0cf4df03",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/content-policy-freeze-request.json",
+    "sha256": "94ce4a351041562a8df3ee011c0bf656bf9e1c556ad65209a1c7eba7b2f205d0",
+    "verified": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+    "sha256": "14b53c0188d536610566c6aad709455342b36acb1582fe837b12283591dd7494",
+    "verified": true
+  }
+]

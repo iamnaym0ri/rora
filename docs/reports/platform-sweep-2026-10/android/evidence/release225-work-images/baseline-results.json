@@ -1,0 +1,8 @@
+{
+  "base": "972bd13f1c54c308501faa3f762f97fc3a0b9766",
+  "tests": 13,
+  "pass": 8,
+  "fail": 5,
+  "currentSameAssertions": "13/13 pass within67",
+  "proof": "Actual exact-base protectedAttachmentUrl and openResource callbacks: two Showcase byte paths refused, three image resource callbacks open external windows. File/text positives and rejected unsafe URLs carry. No source-pattern substitute."
+}

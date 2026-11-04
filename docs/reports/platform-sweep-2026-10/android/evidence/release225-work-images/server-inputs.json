@@ -1,0 +1,17 @@
+{
+  "commit": "453adcd9c80754abd652c98fa7df13d649964c3b",
+  "path": "docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json",
+  "sha256": "8faa7d255f1d99297d7fea9c859e0dc5869f800600ffa7997d6ec5305cbd086d",
+  "use": "fixture only; not merged/deployed",
+  "routeEvidence": [
+    {
+      "path": "backend-logic/verseArch/recipes/showcaseRoutes.js",
+      "sha256": "d790d1d5d04454d57a51a9bb97e9d7c656dc2e78fae3eb606ec9d111534862be"
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/showcaseRuntimeService.js",
+      "sha256": "fbfabee005a0384deb5ef1eafcab6da8e89098904b5872a10e5c6e813496955d"
+    }
+  ],
+  "scope": ".14 imageSave identical to prior .13; route GET/HEAD images use streamImageAccess and streamStorageObject, no client authority or storage URL substitution. Public wall read uses existing capability projection. No server merge."
+}

@@ -1,3 +1,4 @@
+import ResourceImageViewer from "../../../../components/media/ResourceImageViewer.jsx";
 import InfoLink from '../../../../pages/legal/InfoLink.jsx';
 import { READER_PROFILE_FIELDS } from '../readerProfileReview.js';
 import ProtectedImage from "../../../../components/media/ProtectedImage.jsx";
@@ -30,6 +31,7 @@ export default function ReaderOverlays({ presentation, actions, works, verseTitl
 
   return (
     <>
+      {presentation.resourceImage && <ResourceImageViewer {...presentation.resourceImage} />}
       {discard ? (
         <ReaderDialog title="Discard unsaved work?" role="alertdialog" onClose={actions.cancelDiscard}>
           <p>{discard.reason}</p>

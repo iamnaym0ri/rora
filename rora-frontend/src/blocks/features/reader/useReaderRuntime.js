@@ -1,3 +1,4 @@
+import useResourceImageViewer from "../../../components/media/useResourceImageViewer.js";
 import useBackgroundRefresh from '../../../components/discussion/useBackgroundRefresh.js';
 import { visibleVerseEngagement } from '../../../main/engagement/visibleVerseEngagement.js';
 import { unusableFileMessage } from '../../../platform/mediaRefusal.js';
@@ -116,6 +117,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
   const [resourceCapabilities, setResourceCapabilities] = useState({ canManageReferences: false });
   const [nav, setNav] = useState(() => parseReaderUrl(typeof window === "undefined" ? "" : window.location.search));
   const [activeWork, setActiveWork] = useState(null);
+  const resourceImage = useResourceImageViewer(verseId, `${nav.section}:${activeWork?.id || ""}`);
   const [loading, setLoading] = useState(true);
   const [paging, setPaging] = useState(false);
   // Reader has three independent asynchronous dependencies. They fail
@@ -977,9 +979,11 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     } });
   }, [emitIntent, raiseNotice, verseType]);
 
+  const openResourceImage = resourceImage.open;
   const openResource = useCallback(async (resource) => {
     if (!resource) return;
     const type = String(resource.resource_type || resource.resourceType || "file").toLowerCase();
+    if (type === "image") { openResourceImage(resource); return; }
     if (type === "link") {
       const url = resource.url || resource.link;
       if (url) window.open(url, "_blank", "noopener,noreferrer");
@@ -998,7 +1002,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     } catch {
       showToast("You do not have access to this reference.");
     }
-  }, [resourceClient, showToast, verseId]);
+  }, [resourceClient, showToast, verseId, openResourceImage]);
 
   const openIdentityEditor = useCallback(() => {
     if (!capabilities.canEditArchiveIdentity) return;
@@ -1518,7 +1522,7 @@ export default function useReaderRuntime({ verseId, verseType, manifest, emitInt
     semantic: { capabilities, topicPresets, setupTasks },
     presentation: {
       nav, panelOrigin, workListRequest, activeWork, compose, draft, dirty, draftError, pending, discard, confirmAction,
-      identityEditor, curatorEditor, profileOverlay, profileReview, discussion, setupVisible, textNote, toast, notice,
+      identityEditor, curatorEditor, profileOverlay, profileReview, discussion, setupVisible, textNote, toast, notice, resourceImage: resourceImage.viewerProps,
     },
     actions: {
       trackCountVisibility,

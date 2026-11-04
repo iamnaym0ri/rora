@@ -1,3 +1,5 @@
+import ResourceImageViewer from "../../../components/media/ResourceImageViewer.jsx";
+import useResourceImageViewer from "../../../components/media/useResourceImageViewer.js";
 import useRecipePanelReturn from '../../../commands/useRecipePanelReturn.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useVerseFieldReveal from '../../../platform/useVerseFieldReveal.js';
@@ -55,6 +57,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     navigate, applySeriesFilter, loadMore, refresh, actions, isPublic,
     discussion,
   } = sc;
+  const resourceImage = useResourceImageViewer(verseId, `${publicSlug}:${section}:${workId}`);
 
   const { panelOrigin, rememberPanel, returnToPanel } = useRecipePanelReturn({ verseId, emitIntent,
     refreshRecipeState: verse.refreshRecipeState, editorOpen: Boolean(composer) });
@@ -381,9 +384,11 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     });
   }, [canManageMaterials, emitIntent, goSection]);
 
+  const openResourceImage = resourceImage.open;
   const openResource = useCallback(async (resource) => {
     if (!resource) return;
     const type = resourceType(resource);
+    if (type === "image") { openResourceImage(resource); return; }
     if (type === "link") {
       const url = resource.url || resource.link || "";
       if (url) window.open(url, "_blank", "noopener,noreferrer");
@@ -403,7 +408,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
     } catch {
       showToast("You don’t have access to this material.");
     }
-  }, [resourceClient, showToast, verseId]);
+  }, [resourceClient, showToast, verseId, openResourceImage]);
 
   const onComposerSaved = useCallback((work, accepted = null) => {
     setComposer(null);
@@ -506,7 +511,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
   const layoutOwnsSetup = showcaseLayoutOwnsSetup(layoutId);
 
   const model = {
-    panelOrigin, returnToPanel,
+    panelOrigin, returnToPanel, publicShowcaseSlug: isPublic ? publicSlug : null,
     accessDenied, setup: phone ? { ...setup, visible: false } : setup, phone, verseName, verseId,
     activeSeriesFacet, activeWork, activeWorkError, artist, attachedResources,
     canEdit, canEditWallIdentity, canFeature, canManageMaterials, canPublish, canShare,
@@ -568,6 +573,7 @@ export default function ShowcaseHost({ verseId: verseIdProp, ui = {}, data = {},
       }}><RotateCcw size={20} /></button>
     </div>}
     <LayoutRoot model={model} />
+    {resourceImage.viewerProps && <ResourceImageViewer {...resourceImage.viewerProps} />}
     {renderSetup()}
     {toast ? <div className="sw-toast" role="status">{toast}</div> : null}
     {textNote ? <ShowcaseDialog title={textNote.title} onClose={() => setTextNote(null)} returnFocus={noteReturnFocusRef.current}>

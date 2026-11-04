@@ -1,0 +1,123 @@
+{
+  "results": [
+    {
+      "name": "Showcase art tap, 100vw natural aspect, top layer, fresh Save and focus/draft",
+      "pass": true,
+      "geometry": {
+        "modal": true,
+        "width": 390,
+        "imageWidth": 390,
+        "imageHeight": 292.5,
+        "natural": [
+          800,
+          600
+        ],
+        "close": [
+          48,
+          48
+        ],
+        "inert": true
+      }
+    },
+    {
+      "name": "existing Full button and native Back stack retained",
+      "pass": true
+    },
+    {
+      "name": "Showcase right pointer swipe closes at 1x",
+      "pass": true
+    },
+    {
+      "name": "Showcase existing double-tap zoom and pan retained after width change",
+      "pass": true
+    },
+    {
+      "name": "Showcase PROMENADE shared image viewer",
+      "pass": true
+    },
+    {
+      "name": "Showcase CABINET shared image viewer",
+      "pass": true
+    },
+    {
+      "name": "public wall uses fresh existing anonymous projection, no member policy request",
+      "pass": true
+    },
+    {
+      "name": "public wall false gives one restriction notice and no Save",
+      "pass": true
+    },
+    {
+      "name": "missing public capability never falls through Main allowance",
+      "pass": true
+    },
+    {
+      "name": "public policy change between open and Save refuses export",
+      "pass": true
+    },
+    {
+      "name": "late fresh policy after Full close does not export",
+      "pass": true
+    },
+    {
+      "name": "Showcase replaceWork closes existing Full selection",
+      "pass": true
+    },
+    {
+      "name": "Showcase removeImage closes existing Full selection",
+      "pass": true
+    },
+    {
+      "name": "Hub tap opens shared viewer and exports canonical byte route, inline preview retained",
+      "pass": true
+    },
+    {
+      "name": "Hub removeMessage removes viewer and releases preview",
+      "pass": true
+    },
+    {
+      "name": "Hub failMessage removes viewer and releases preview",
+      "pass": true
+    },
+    {
+      "name": "Hub removeMessageContent removes viewer and releases preview",
+      "pass": true
+    },
+    {
+      "name": "Resource image uses existing access projection then Verse policy, closes in place",
+      "pass": true
+    },
+    {
+      "name": "close while resource access pending prevents late reopen",
+      "pass": true
+    },
+    {
+      "name": "resource work scope change closes selection",
+      "pass": true
+    },
+    {
+      "name": "malformed nonimage resource access fails closed with in-place error",
+      "pass": true
+    },
+    {
+      "name": "Showcase 360 large=true close and width",
+      "pass": true
+    },
+    {
+      "name": "Showcase 768 large=false close and width",
+      "pass": true
+    },
+    {
+      "name": "Showcase 1440 large=false close and width",
+      "pass": true
+    },
+    {
+      "name": "unmount releases modal isolation",
+      "pass": true
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "liveWrites": 0,
+  "proof": "Actual Showcase registered layouts, Hub message list, resource viewer/hook; mocked HTTP/export. Reader parent callbacks tested separately; no full app or physical proof."
+}

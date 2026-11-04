@@ -776,3 +776,8 @@ PS-FUNC-WEB-436 and PS-UX-WEB-437 proposed fixed-unverified: availability-aware 
 ## android-mw1n3k9m-d518c — W22 source/fixture checkpoint
 
 W22 partial: owner Content policy and common chat viewers/menu Save checks. PS438open/partial; PS439fixed-unverified.36focusedtests,7basecases5fail/2positive,19Chromiumscenarios;lint0errors/0productwarnings+1fixturewarning. Ordinarybuild CP17/operations18pass;freeze9812/9813 expected new GET inventory needs server correction. Same8bindings349/357exact;noartifact. MAIN UI approvedW22;social0;Playwright. See release225-images.md and evidence/release225-images/.
+
+
+## android-mw1o1iuq-utdug — W22 source/fixture checkpoint
+
+W22 partial advances Showcase/HUB/resource image viewing; PS438open and PS440fixed-unverified.67tests,13exactbase cases5fail8positive nowpass,25Chromium scenarios0pageerrors/externalrequests/livewrites. Lint0errors/0productwarnings+2fixturewarnings. Finalbuild stops only on two intended GET inventory additions; cumulative request current;349/357bindings same8mismatches,noartifact. MAINapprovedW22integration;social0;Playwright. See release225-work-images.md.
