@@ -17,7 +17,7 @@ import { minorCallPeersAllowed, CALL_NOT_ALLOWED } from "./callMinorRule.js";
  *   verse → participant identity is (subaccount_id), user_id = null
  *
  * LiveKit integration:
- *   Room naming: rora-main-thread-{threadId} | rora-verse-{verseKey}-thread-{threadId}
+ *   Room naming: unique per call; provider_room_id is an opaque stored reference.
  *   Token identity: user:{userId} | sub:{subaccountId}
  */
 
@@ -45,7 +45,7 @@ function liveKitHttpUrl() {
 function getRoomServiceClient() {
   if (!isLiveKitConfigured()) return null;
   return new RoomServiceClient(liveKitHttpUrl(), LK_API_KEY, LK_API_SECRET, {
-    requestTimeout: 5_000,
+    requestTimeout: 5,
   });
 }
 
@@ -55,9 +55,16 @@ async function closeProviderRoom(session, context) {
   if (!roomService) return false;
 
   try {
+    // Legacy calls reused a thread's room name. Retrying old cleanup must never
+    // disconnect a newer call. New calls use a unique room from creation.
+    const { data: reused, error } = await supabase.from("call_sessions")
+      .select("id").eq("provider_room_id", session.provider_room_id)
+      .neq("id", session.id).in("status", ["waiting", "active"]).limit(1);
+    if (error || !Array.isArray(reused) || reused.length) return false;
     await roomService.deleteRoom(session.provider_room_id);
     return true;
   } catch (providerError) {
+    if (providerError?.code === "not_found" && providerError?.status === 404) return true;
     logger.warn(
       {
         err: providerError,
@@ -108,26 +115,25 @@ async function resolveParticipantIdentity(userId, scope, verseKey) {
 }
 
 /**
- * Build deterministic LiveKit room name from session data.
+ * A fresh call never reuses a previous call's credentials or cleanup target.
+ * A legacy session without a room uses its session id, never its thread id.
  */
-function buildRoomName(scope, verseKey, threadId) {
-  if (scope === "verse" && verseKey) {
-    return `rora-verse-${verseKey}-thread-${threadId}`;
-  }
-  return `rora-main-thread-${threadId}`;
+function buildRoomName(sessionId = null) {
+  return sessionId == null ? `rora-call-${crypto.randomUUID()}` : `rora-call-session-${sessionId}`;
 }
 
 /**
  * Query for an active participant row using the correct identity column.
  */
 async function findActiveParticipant(sessionId, identity) {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("call_participants")
     .select("id, role, left_at")
     .eq("session_id", sessionId)
     .eq(identity.identityColumn, identity.identityValue)
     .is("left_at", null)
     .maybeSingle();
+  if (error) throw error;
   return data;
 }
 
@@ -135,12 +141,13 @@ async function findActiveParticipant(sessionId, identity) {
  * Query for any participant row (active or left) using identity.
  */
 async function findAnyParticipant(sessionId, identity) {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("call_participants")
     .select("id, role, left_at")
     .eq("session_id", sessionId)
     .eq(identity.identityColumn, identity.identityValue)
     .maybeSingle();
+  if (error) throw error;
   return data;
 }
 
@@ -220,7 +227,7 @@ export async function createCall(req, res) {
     }
 
     // Build room name for LiveKit
-    const roomName = safeThreadId ? buildRoomName(scope, verseKey, safeThreadId) : null;
+    const roomName = buildRoomName();
 
     const { data: session, error: sessionErr } = await supabase
       .from("call_sessions")
@@ -311,7 +318,9 @@ export async function joinCall(req, res) {
     const existingPart = await findAnyParticipant(session.id, identity);
 
     if (existingPart && !existingPart.left_at) {
-      return res.json({ session, participant: existingPart, message: "Already in call" });
+      const current = await readCallSession(session.id);
+      if (!current || current.status === "ended") return res.status(400).json({ error: "Call has ended", code: "call_ended" });
+      return res.json({ session: current, participant: existingPart, message: "Already in call" });
     }
 
     let participant;
@@ -341,10 +350,22 @@ export async function joinCall(req, res) {
     }
 
     if (session.status === "waiting") {
-      await supabase
+      const { error } = await supabase
         .from("call_sessions")
         .update({ status: "active" })
-        .eq("id", session.id);
+        .eq("id", session.id).eq("status", "waiting");
+      if (error) throw error;
+    }
+
+    // A hang-up can land while the participant is being inserted/rejoined.
+    // Never resurrect an ended session or return a successful join to it.
+    const current = await readCallSession(session.id);
+    if (!current || current.status === "ended") {
+      const { error } = await supabase.from("call_participants")
+        .update({ left_at: current?.ended_at || new Date().toISOString() })
+        .eq("id", participant.id).is("left_at", null);
+      if (error) throw error;
+      return res.status(400).json({ error: "Call has ended", code: "call_ended" });
     }
 
     await logCallEvent(session.id, "participant_joined", {
@@ -356,7 +377,7 @@ export async function joinCall(req, res) {
       actor: identity.tokenIdentity, result: "joined",
     });
 
-    return res.json({ session: { ...session, status: "active" }, participant });
+    return res.json({ session: current, participant });
   } catch (err) {
     logger.error({ err, context: 'joinCall' }, 'Failed to join call');
     return res.status(500).json({ error: "Failed to join call", code: "internal_error" });
@@ -372,11 +393,7 @@ export async function getCallToken(req, res) {
 
     if (!sessionId) return res.status(400).json({ error: "sessionId required" });
 
-    const { data: session } = await supabase
-      .from("call_sessions")
-      .select("*")
-      .eq("id", sessionId)
-      .maybeSingle();
+    const session = await readCallSession(sessionId);
 
     if (!session) return res.status(404).json({ error: "Call session not found" });
     if (session.status === "ended") return res.status(400).json({ error: "Call has ended" });
@@ -429,14 +446,16 @@ export async function getCallToken(req, res) {
 
     // Mint LiveKit access token
     const roomName = session.provider_room_id
-      || buildRoomName(session.scope, session.verse_key, session.thread_id);
+      || buildRoomName(session.id);
 
     // If room name wasn't stored yet, persist it
     if (!session.provider_room_id) {
-      await supabase
+      const { error } = await supabase
         .from("call_sessions")
         .update({ provider: "livekit", provider_room_id: roomName })
-        .eq("id", session.id);
+        .eq("id", session.id).is("provider_room_id", null)
+        .in("status", ["waiting", "active"]);
+      if (error) throw error;
     }
 
     const at = new AccessToken(LK_API_KEY, LK_API_SECRET, {
@@ -459,8 +478,16 @@ export async function getCallToken(req, res) {
 
     const token = await at.toJwt();
 
+    const current = await readCallSession(session.id);
+    if (!current || current.status === "ended") {
+      return res.status(400).json({ error: "Call has ended", code: "call_ended" });
+    }
+    if (!(await findActiveParticipant(session.id, identity))) {
+      return res.status(403).json({ error: "Not an active participant", status: "not_participant" });
+    }
+
     // Get participant count for session info
-    const { count } = await supabase
+    const { count, error: countError } = await supabase
       .from("call_participants")
       .select("id", { count: "exact", head: true })
       .eq("session_id", session.id)
@@ -482,7 +509,7 @@ export async function getCallToken(req, res) {
       session: {
         id: session.id,
         status: session.status,
-        participantCount: count || 0,
+        participantCount: !countError && Number.isSafeInteger(count) && count >= 0 ? count : null,
         scope: session.scope,
         verseKey: session.verse_key,
         threadId: session.thread_id,
@@ -494,138 +521,131 @@ export async function getCallToken(req, res) {
   }
 }
 
-// ─── POST /rora/main/calls/end (Phase 4 — host-only policy) ────────
+// ─── End/leave: direct calls end for both; group calls retain host/leave rules ───
+
+async function readCallSession(sessionId) {
+  const { data, error } = await supabase.from("call_sessions").select("*")
+    .eq("id", sessionId).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+function isCallHost(userId, session, identity) {
+  const creator = session.scope === "main" ? session.creator_user_id : session.creator_subaccount_id;
+  const actor = session.scope === "main" ? userId : identity?.subaccountId;
+  return creator != null && actor != null && String(creator) === String(actor);
+}
+
+function callStateUnavailable() {
+  return Object.assign(new Error("Call state unavailable"), { status: 503, code: "call_state_unavailable" });
+}
+
+// Explicit thread kind AND exactly two current conversation members, not the
+// number currently connected. A two-person group/stage is still a group/stage.
+async function isDirectCall(session, identity) {
+  if (!session.thread_id || session.mode !== "vc") return false;
+  const main = session.scope === "main";
+  const { data: thread, error } = await supabase.from(main ? "main_message_threads" : "dm_threads")
+    .select(main ? "id,kind" : "id,is_group,verse_type")
+    .eq("id", session.thread_id).maybeSingle();
+  if (error || !thread) throw callStateUnavailable();
+  if (main ? thread.kind === "group" : thread.is_group === true) return false;
+  if (main ? thread.kind !== "dm" : thread.is_group !== false || thread.verse_type !== session.verse_key) throw callStateUnavailable();
+  const field = main ? "user_id" : "subaccount_id";
+  const { data: members, count, error: memberError } = await supabase
+    .from(main ? "main_message_participants" : "dm_members").select(field, { count: "exact" })
+    .eq("thread_id", session.thread_id).limit(3);
+  if (memberError || !Array.isArray(members) || !Number.isSafeInteger(count)) throw callStateUnavailable();
+  return count === 2 && members.length === 2 && new Set(members.map(row => String(row[field]))).size === 2
+    && members.some(row => String(row[field]) === String(identity.identityValue));
+}
+
+async function finishCall(session, identity, eventType = "session_ended") {
+  // Compare-and-set: ended_at and the event belong to the first terminator.
+  const now = new Date().toISOString();
+  const { data: changed, error } = await supabase.from("call_sessions")
+    .update({ status: "ended", ended_at: now }).eq("id", session.id)
+    .in("status", ["waiting", "active"]).select("*").maybeSingle();
+  if (error) throw error;
+  const ended = changed || await readCallSession(session.id);
+  if (!ended || ended.status !== "ended") throw callStateUnavailable();
+
+  // Try both cleanup paths. A DB cleanup failure must not leave connected
+  // devices talking just because updating their left_at failed.
+  let participantsClosed = false;
+  try {
+    const result = await supabase.from("call_participants")
+      .update({ left_at: ended.ended_at || now }).eq("session_id", session.id).is("left_at", null);
+    participantsClosed = !result.error;
+  } catch (err) {
+    logger.warn({ err, context: "finishCall.participants", sessionId: session.id }, "Call participant cleanup pending");
+  }
+  const providerRoomClosed = await closeProviderRoom(ended, "finishCall.providerRoom");
+  if (changed) await logCallEvent(session.id, eventType, eventType === "session_auto_ended"
+    ? { reason: "no_participants" } : { endedBy: identity.tokenIdentity });
+  return { session: ended, participantsClosed, providerRoomClosed };
+}
 
 export async function endCall(req, res) {
   try {
     const userId = req.session.user.id;
     const { sessionId } = req.body;
-
     if (!sessionId) return res.status(400).json({ error: "sessionId required" });
-
-    const { data: session } = await supabase
-      .from("call_sessions")
-      .select("*")
-      .eq("id", sessionId)
-      .maybeSingle();
-
+    const session = await readCallSession(sessionId);
     if (!session) return res.status(404).json({ error: "Call session not found" });
-    if (session.status === "ended") return res.json({ session, message: "Already ended" });
-
-    // Phase 4: host-only end policy
-    // Resolve identity for the scope to check host correctly
     const identity = await resolveParticipantIdentity(userId, session.scope, session.verse_key);
-
-    let isHost = false;
-    if (session.scope === "main") {
-      isHost = session.creator_user_id === userId;
-    } else if (session.scope === "verse" && identity) {
-      isHost = session.creator_subaccount_id === identity.subaccountId;
-    }
-
-    if (!isHost) {
-      return res.status(403).json({
-        error: "Only the call host can end the call. Use /calls/leave instead.",
-        code: "not_host",
-      });
-    }
-
-    const now = new Date().toISOString();
-    const { data: updated, error: updateErr } = await supabase
-      .from("call_sessions")
-      .update({ status: "ended", ended_at: now })
-      .eq("id", session.id)
-      .select("*")
-      .single();
-
-    if (updateErr) throw updateErr;
-
-    await supabase
-      .from("call_participants")
-      .update({ left_at: now })
-      .eq("session_id", session.id)
-      .is("left_at", null);
-
-    await logCallEvent(session.id, "session_ended", {
-      endedBy: identity ? identity.tokenIdentity : `user:${userId}`,
+    if (!identity) return res.status(403).json({ error: "Not authorized to end this call" });
+    const host = isCallHost(userId, session, identity);
+    const participant = await findAnyParticipant(session.id, identity);
+    // Authorization precedes even the terminal receipt. A former participant
+    // can reconcile an already-ended call, but cannot end a live group call.
+    const allowed = host || (participant && (session.status === "ended"
+      || await isDirectCall(session, identity)));
+    if (!allowed) return res.status(403).json({
+      error: "Only the host or a direct-call participant can end this call. Use /calls/leave instead.", code: "not_host",
     });
-
-    const providerRoomClosed = await closeProviderRoom(session, "endCall.providerRoom");
-
-    traceLog("call.end", {
-      sessionId: session.id, scope: session.scope, verseKey: session.verse_key,
-      actor: identity ? identity.tokenIdentity : `user:${userId}`, result: "ended",
-    });
-
-    return res.json({ session: updated, providerRoomClosed });
+    const result = await finishCall(session, identity);
+    traceLog("call.end", { sessionId: session.id, scope: session.scope, actor: identity.tokenIdentity, result: "ended" });
+    return res.json({ ...result, ...(session.status === "ended" ? { message: "Already ended" } : {}) });
   } catch (err) {
-    logger.error({ err, context: 'endCall' }, 'Failed to end call');
-    return res.status(500).json({ error: "Failed to end call", code: "internal_error" });
+    logger.error({ err, context: "endCall" }, "Failed to end call");
+    return res.status(err.status || 500).json({ error: "Failed to end call", code: err.status === 503 ? "call_state_unavailable" : "internal_error" });
   }
 }
-
-// ─── POST /rora/main/calls/leave ────────────────────────────────────
 
 export async function leaveCall(req, res) {
   try {
     const userId = req.session.user.id;
     const { sessionId } = req.body;
-
     if (!sessionId) return res.status(400).json({ error: "sessionId required" });
-
-    // Fetch session to know scope
-    const { data: session } = await supabase
-      .from("call_sessions")
-      .select("id, scope, verse_key, provider, provider_room_id")
-      .eq("id", sessionId)
-      .maybeSingle();
-
+    const session = await readCallSession(sessionId);
     if (!session) return res.status(404).json({ error: "Call session not found" });
-
     const identity = await resolveParticipantIdentity(userId, session.scope, session.verse_key);
-    if (!identity) return res.status(403).json({ error: "No active subaccount for this verse" });
-
-    const now = new Date().toISOString();
-    const { data, error } = await supabase
-      .from("call_participants")
-      .update({ left_at: now })
-      .eq("session_id", sessionId)
-      .eq(identity.identityColumn, identity.identityValue)
-      .is("left_at", null)
-      .select("*")
-      .maybeSingle();
-
-    if (error) throw error;
-    if (!data) return res.status(404).json({ error: "Not an active participant", code: "not_participant" });
-
-    await logCallEvent(sessionId, "participant_left", { actor: identity.tokenIdentity });
-
-    // Auto-end if no active participants remain
-    const { count } = await supabase
-      .from("call_participants")
-      .select("id", { count: "exact", head: true })
-      .eq("session_id", sessionId)
-      .is("left_at", null);
-
-    if (count === 0) {
-      await supabase
-        .from("call_sessions")
-        .update({ status: "ended", ended_at: now })
-        .eq("id", sessionId);
-
-      await logCallEvent(sessionId, "session_auto_ended", { reason: "no_participants" });
-      await closeProviderRoom(session, "leaveCall.providerRoom");
+    if (!identity) return res.status(403).json({ error: "Not authorized to leave this call" });
+    const participant = await findAnyParticipant(session.id, identity);
+    if (!participant) return res.status(403).json({ error: "Not a participant", code: "not_participant" });
+    // The provider's disconnect webhook may have marked this participant left
+    // before its HTTP hang-up arrives. It still ends this same direct call.
+    if (session.status === "ended" || await isDirectCall(session, identity)) {
+      return res.json({ ok: true, callEnded: true, ...await finishCall(session, identity) });
     }
 
-    traceLog("call.leave", {
-      sessionId, scope: session.scope, verseKey: session.verse_key,
-      actor: identity.tokenIdentity, result: "left", remainingCount: count,
-    });
-
-    return res.json({ ok: true });
+    // Group/stage leave affects only this identity. A repeated leave doesn't
+    // rewrite the departure time or emit a second event.
+    const now = new Date().toISOString();
+    const { data: left, error } = await supabase.from("call_participants")
+      .update({ left_at: now }).eq("id", participant.id).is("left_at", null).select("id").maybeSingle();
+    if (error) throw error;
+    if (left) await logCallEvent(session.id, "participant_left", { actor: identity.tokenIdentity });
+    const { count, error: countError } = await supabase.from("call_participants")
+      .select("id", { count: "exact", head: true }).eq("session_id", session.id).is("left_at", null);
+    if (!countError && count === 0) return res.json({ ok: true, callEnded: true, ...await finishCall(session, identity, "session_auto_ended") });
+    const countKnown = !countError && Number.isSafeInteger(count) && count >= 0;
+    traceLog("call.leave", { sessionId, scope: session.scope, actor: identity.tokenIdentity, result: "left", remainingCount: countKnown ? count : null });
+    return res.json({ ok: true, callEnded: countKnown ? false : null });
   } catch (err) {
-    logger.error({ err, context: 'leaveCall' }, 'Failed to leave call');
-    return res.status(500).json({ error: "Failed to leave call", code: "internal_error" });
+    logger.error({ err, context: "leaveCall" }, "Failed to leave call");
+    return res.status(err.status || 500).json({ error: "Failed to leave call", code: err.status === 503 ? "call_state_unavailable" : "internal_error" });
   }
 }
 
@@ -814,15 +834,17 @@ export async function getActiveCall(req, res) {
       query.eq("verse_key", verseKey);
     }
 
-    const { data: session } = await query.maybeSingle();
+    const { data: session, error: sessionError } = await query.maybeSingle();
+    if (sessionError) throw callStateUnavailable();
 
     if (!session) return res.json({ activeCall: null });
 
-    const { data: participants } = await supabase
+    const { data: participants, error: participantsError } = await supabase
       .from("call_participants")
       .select("id, user_id, subaccount_id, role, joined_at")
       .eq("session_id", session.id)
       .is("left_at", null);
+    if (participantsError || !Array.isArray(participants)) throw callStateUnavailable();
 
     traceLog("call.active", {
       sessionId: session.id, scope, verseKey, threadId: safeThreadId,
@@ -838,7 +860,7 @@ export async function getActiveCall(req, res) {
     });
   } catch (err) {
     logger.error({ err, context: 'getActiveCall' }, 'Failed to get active call');
-    return res.status(500).json({ error: "Failed to get active call", code: "internal_error" });
+    return res.status(err.status === 503 ? 503 : 500).json({ error: "Failed to get active call", code: err.status === 503 ? "call_state_unavailable" : "internal_error" });
   }
 }
 

@@ -1,0 +1,121 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+[05:30:19.529] INFO: Report filed without call details
+    service: "rora-backend"
+    context: "moderation.report.callContext"
+    outcome: "not_in_call"
+[05:30:19.533] WARN: Call details could not be attached; the report stands
+    service: "rora-backend"
+    code: "call_context_unexpected"
+    context: "moderation.report.callContext"
+ ✓ tests/cs2ReportCallContextRoute.test.mjs (3 tests) 49ms
+ ✓ tests/callHangup225.test.mjs (37 tests) 25ms
+ ✓ tests/callMinorRule.test.mjs (9 tests) 22ms
+[05:30:20.076] INFO: calls:call.create
+    service: "rora-backend"
+    traceId: "87d12121"
+    action: "call.create"
+    scope: "main"
+    threadId: "t2"
+    actor: "user:17"
+    result: "created"
+[05:30:20.078] INFO: calls:call.create
+    service: "rora-backend"
+    traceId: "973bbd4b"
+    action: "call.create"
+    scope: "main"
+    threadId: "t2"
+    actor: "user:17"
+    result: "created"
+[05:30:20.079] INFO: calls:call.join
+    service: "rora-backend"
+    traceId: "337d3395"
+    action: "call.join"
+    scope: "main"
+    verseKey: null
+    actor: "user:28"
+    result: "joined"
+[05:30:20.081] INFO: calls:call.token
+    service: "rora-backend"
+    traceId: "70ccf9c9"
+    action: "call.token"
+    scope: "main"
+    verseKey: null
+    actor: "user:28"
+    result: "ready"
+[05:30:20.082] INFO: calls:call.create
+    service: "rora-backend"
+    traceId: "049bad3a"
+    action: "call.create"
+    scope: "main"
+    threadId: "t2"
+    actor: "user:17"
+    result: "created"
+[05:30:20.082] INFO: calls:call.join
+    service: "rora-backend"
+    traceId: "2996fa4d"
+    action: "call.join"
+    scope: "main"
+    verseKey: null
+    actor: "user:28"
+    result: "joined"
+[05:30:20.083] INFO: calls:call.create
+    service: "rora-backend"
+    traceId: "e392bd19"
+    action: "call.create"
+    scope: "main"
+    threadId: "t1"
+    actor: "user:17"
+    result: "created"
+[05:30:20.083] WARN: Minor-mode rules unavailable; denying by policy
+    service: "rora-backend"
+    context: "directMessagePolicy.followRule"
+[05:30:20.083] INFO: calls:call.create
+    service: "rora-backend"
+    traceId: "af837e06"
+    action: "call.create"
+    scope: "main"
+    threadId: "t1"
+    actor: "user:30"
+    result: "created"
+[05:30:20.084] INFO: calls:call.create
+    service: "rora-backend"
+    traceId: "81e68456"
+    action: "call.create"
+    scope: "verse"
+    verseKey: "aesthetics"
+    threadId: "v2"
+    actor: "sub:170"
+    result: "created"
+[05:30:20.084] INFO: calls:call.create
+    service: "rora-backend"
+    traceId: "b93ea6c6"
+    action: "call.create"
+    scope: "verse"
+    verseKey: "aesthetics"
+    threadId: "v2"
+    actor: "sub:170"
+    result: "created"
+[05:30:20.085] INFO: calls:call.join
+    service: "rora-backend"
+    traceId: "326689b2"
+    action: "call.join"
+    scope: "verse"
+    verseKey: "aesthetics"
+    actor: "sub:300"
+    result: "joined"
+[05:30:20.085] INFO: calls:call.token
+    service: "rora-backend"
+    traceId: "e782949d"
+    action: "call.token"
+    scope: "verse"
+    verseKey: "aesthetics"
+    actor: "sub:300"
+    result: "ready"
+ ✓ tests/callServiceReadiness.test.mjs (2 tests) 5ms
+
+ Test Files  4 passed (4)
+      Tests  51 passed (51)
+   Start at  05:30:16
+   Duration  3.78s (transform 2.14s, setup 62ms, import 3.07s, tests 101ms, environment 0ms)

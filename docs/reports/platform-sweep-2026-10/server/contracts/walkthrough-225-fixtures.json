@@ -1,5 +1,5 @@
 {
-  "contractVersion": "walkthrough-2026-11-04.14",
+  "contractVersion": "walkthrough-2026-11-04.15",
   "evidenceClass": "DESIRED_CONTRACT_EXAMPLES_NOT_IMPLEMENTATION_PROOFS",
   "syntheticOnly": true,
   "cases": [
@@ -1318,6 +1318,100 @@
       "expected": {
         "available": false,
         "returnPartialTotal": false
+      }
+    },
+    {
+      "id": "call-direct-guest-hangup",
+      "section": "calls",
+      "request": {
+        "route": "leave",
+        "sessionId": "10"
+      },
+      "fixture": {
+        "threadKind": "dm",
+        "conversationMembers": 2,
+        "actor": "recorded guest"
+      },
+      "expected": {
+        "ok": true,
+        "callEnded": true,
+        "participantsClosed": true,
+        "providerRoomClosed": true
+      }
+    },
+    {
+      "id": "call-two-person-group",
+      "section": "calls",
+      "request": {
+        "route": "leave",
+        "sessionId": "10"
+      },
+      "fixture": {
+        "threadKind": "group",
+        "conversationMembers": 2,
+        "actor": "guest"
+      },
+      "expected": {
+        "ok": true,
+        "callEnded": false,
+        "otherParticipantRemains": true
+      }
+    },
+    {
+      "id": "call-terminal-outsider",
+      "section": "calls",
+      "fixture": {
+        "sessionStatus": "ended",
+        "actor": "outsider"
+      },
+      "expected": {
+        "status": 403,
+        "sessionProjected": false
+      }
+    },
+    {
+      "id": "call-cleanup-unknown",
+      "section": "calls",
+      "fixture": {
+        "providerFailure": true,
+        "participantsWriteSucceeded": true
+      },
+      "expected": {
+        "callEnded": true,
+        "participantsClosed": true,
+        "providerRoomClosed": false
+      }
+    },
+    {
+      "id": "call-active-read-unavailable",
+      "section": "calls",
+      "fixture": {
+        "sessionReadError": true
+      },
+      "expected": {
+        "status": 503,
+        "code": "call_state_unavailable",
+        "absenceProven": false
+      }
+    },
+    {
+      "id": "call-deafen-state",
+      "section": "calls",
+      "fixture": {
+        "sender": "provider participant in current room",
+        "topic": "rora.call.state.v1",
+        "packet": {
+          "type": "rora.call.state",
+          "version": 1,
+          "seq": 2,
+          "deafened": true
+        }
+      },
+      "expected": {
+        "uiOnly": true,
+        "serverPersistence": false,
+        "newTokenAuthority": false,
+        "e2eeEnabled": false
       }
     }
   ]

@@ -1,0 +1,7 @@
+PASS 13/13 exact fetched input hashes
+PASS calls-only .15 contract delta;80 old examples unchanged,6new;no endpoint added or E2EE enabled
+PASS only095–100 appended; earlier register/evidence unchanged, pinned criteria
+PASS minor/contact/membership helpers, token grants and signed webhook unchanged
+PASS one own binding refreshed;357valid;activationfalse
+PASS three deployment guards unchanged/false; same four inherited legal-readiness issues
+PASS 51/51 isolated Vitest4files,37new; exact-base27fail/10pass; no provider/live/installed proof

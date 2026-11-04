@@ -1845,5 +1845,115 @@
       "Complete bounded canonical scan; 5000candidate/50page cap; exact counts and strict nonnegative safe integers. Public null/countsUnavailable; owner null/availablefalse; true0 retained. Board inventory refuses incomplete membership list.",
       "release-2-2-5-verse-metrics.md; baseline-final.txt42fail/43pass; vitest.txt148/148 in6files. Four inherited readiness issues retained; no new SQL or variables."
     ]
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-18, directive307 and confirmed-bug rule, pinned3November2026; Part5 CS-2/911 launch boundaries; walkthrough-2026-11-04.15",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration, owner grant and installed/provider verification remain.",
+    "id": "PS-FUNC-API-095",
+    "severity": "P2",
+    "title": "A guest hang-up leaves a direct call running and terminal cleanup is not reconciled",
+    "supersedes": [
+      "W-18 server hang-up"
+    ],
+    "evidence": [
+      "Base /leave marks only the caller left and /end rejects a direct guest. Terminal repeats skip failed provider cleanup; participant-update errors are ignored.",
+      "Existing routes now classify explicit direct conversations, end both, fence terminal writes, preserve ended_at and expose participantsClosed/providerRoomClosed. Group/stage host/leave semantics retained. Exit after block and disconnect-webhook-first controls pass.",
+      "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new)."
+    ]
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-18, directive307 and confirmed-bug rule, pinned3November2026; Part5 CS-2/911 launch boundaries; walkthrough-2026-11-04.15",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration, owner grant and installed/provider verification remain.",
+    "id": "PS-SEC-API-096",
+    "severity": "P2",
+    "title": "An unrelated signed-in caller can read an ended call through /calls/end",
+    "supersedes": [],
+    "evidence": [
+      "Base endCall returns the full ended session before resolving or authorizing the caller. Isolated outsider fixture reproduces200 instead of403.",
+      "Creator/recorded-participant authority precedes terminal projection or cleanup. Both /end and /leave deny outsiders after end. No broadening of join/token authority.",
+      "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new)."
+    ]
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-18, directive307 and confirmed-bug rule, pinned3November2026; Part5 CS-2/911 launch boundaries; walkthrough-2026-11-04.15",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration, owner grant and installed/provider verification remain.",
+    "id": "PS-FUNC-API-097",
+    "severity": "P3",
+    "title": "Call recovery fabricates absence or zero after failed reads",
+    "supersedes": [],
+    "evidence": [
+      "Base getActiveCall ignores session/participant query errors; getCallToken coerces count failure to0. Mid-implementation recovery negative control2fail/35pass.",
+      "Active recovery returns503 call_state_unavailable for failed reads, successful true absence stays activeCall:null, token participantCount is nullable.",
+      "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new)."
+    ]
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-18, directive307 and confirmed-bug rule, pinned3November2026; Part5 CS-2/911 launch boundaries; walkthrough-2026-11-04.15",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration, owner grant and installed/provider verification remain.",
+    "id": "PS-FUNC-API-098",
+    "severity": "P2",
+    "title": "A concurrent join can revive an ended call or return a stale admission response",
+    "supersedes": [],
+    "evidence": [
+      "Base join changes waiting to active without a status predicate after participant insertion. Triggered hang-up fixture reproduces revival. Token mint returns credentials even after the fixture ends the call during signing.",
+      "Conditional waiting transition and fresh checks; late inserted/rejoined participant departure repaired. Token fresh session/participant check withholds observed stale issuance. Not a distributed revocation guarantee for already-issued provider credentials.",
+      "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new)."
+    ]
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-18, directive307 and confirmed-bug rule, pinned3November2026; Part5 CS-2/911 launch boundaries; walkthrough-2026-11-04.15",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration, owner grant and installed/provider verification remain.",
+    "id": "PS-FUNC-API-099",
+    "severity": "P2",
+    "title": "Successive calls reuse the same provider room and cleanup target",
+    "supersedes": [],
+    "evidence": [
+      "Base room names derive from thread coordinates; successive-call fixture returns identical room names.",
+      "New calls use random unique room names, legacy roomless session fallback uses its session ID. Terminal retry checks for other active legacy users of a room and reports cleanup unconfirmed instead of deleting their room.",
+      "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new)."
+    ]
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "Owner PLATFORM-SWEEP 2.2.5 W-18, directive307 and confirmed-bug rule, pinned3November2026; Part5 CS-2/911 launch boundaries; walkthrough-2026-11-04.15",
+    "proof": "source + isolated fixture; not live or installed",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "proposed_fix": "Implemented for combined release. Independent review, Android integration, owner grant and installed/provider verification remain.",
+    "id": "PS-FUNC-API-100",
+    "severity": "P3",
+    "title": "Provider cleanup passes milliseconds into a seconds timeout option",
+    "supersedes": [],
+    "evidence": [
+      "Installed livekit-server-sdk dist/TwirpRPC.d.ts specifies requestTimeout in seconds; base passes5000. Isolated constructor fixture reproduces5000 instead of5.",
+      "Room client now uses requestTimeout5. Provider not_found plus404 is proven absent; other failures remain unconfirmed. No provider IO performed.",
+      "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new)."
+    ]
   }
 ]

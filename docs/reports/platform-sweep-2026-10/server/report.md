@@ -860,3 +860,16 @@ method/status and existing privacy minimization.51/51 isolated tests across5file
 23new; exact-base21fail/2pass. No production or installed claim. Full report and
 release entry: `release-2-2-5-request-logs.md`; evidence samebasename. Calls and
 E2EE groundwork OFF next. MAIN UI TOUCHED:none; socialdelta0; skills:none.
+
+## 2.2.5 call termination and state contract — server-mw1o0789
+
+PS-FUNC-API-095/097/098/099/100 and PS-SEC-API-096 proposed fixed-unverified.
+Direct hang-up, authorized terminal receipts, cleanup retry, room isolation,
+join/token race checks and truthful recovery; walkthrough.15 state contract
+for Android with unchanged token grants.51/51 isolated tests,37new; exact-base
+27fail/10pass. No live/provider/device claim. E2EE remainsOFF; next groundwork
+step and final source/binding preparation remain. MAIN UI TOUCHED:none; social
+ledger delta0; skills:none applicable. Detailed evidence and limits:
+
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-calls.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-calls/

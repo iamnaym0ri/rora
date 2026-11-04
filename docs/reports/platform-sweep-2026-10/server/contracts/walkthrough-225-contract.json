@@ -1,6 +1,6 @@
 {
   "contract": "walkthrough-225",
-  "version": "walkthrough-2026-11-04.14",
+  "version": "walkthrough-2026-11-04.15",
   "status": "CONTRACT_ONLY_IMPLEMENTATION_PENDING",
   "baselineCommit": "e3465cd9caacbdc515634e5e6e85c440ac25cac8",
   "report": "../release-2-2-5-contracts.md",
@@ -489,7 +489,60 @@
     "newSetupEnvelope": "PENDING last-chunk contract revision; do not invent client fields",
     "mediaAccess": false,
     "e2eeEnabled": false,
-    "publicCopy": "Calls are encrypted in transit and not recorded."
+    "publicCopy": "Calls are encrypted in transit and not recorded.",
+    "participantStateTransport": {
+      "muted": "LiveKit microphone track publication state after the SDK operation succeeds; never a REST toggle or a guessed optimistic success.",
+      "cameraEnabled": "LiveKit camera track publication state after the SDK operation succeeds; no automatic camera/microphone enablement on refresh.",
+      "deafened": {
+        "transport": "existing LiveKit reliable participant data channel; no new token grant or database field",
+        "topic": "rora.call.state.v1",
+        "payload": {
+          "type": "rora.call.state",
+          "version": 1,
+          "seq": "nonnegative safe integer increasing within the current provider participant SID",
+          "deafened": "boolean"
+        },
+        "maximumBytes": 256,
+        "unknown": null,
+        "authority": "UI-only self-report. Use the provider-supplied sender participant, bound to current room and SID. Ignore claimed identities, roles, tokens, keys, names and unknown fields. Never an admission/report/moderation authority.",
+        "reconciliation": "Ignore malformed, oversized or out-of-order packets. Clear state on participant disconnect/replacement; start unknown. Publish confirmed local state on local change, peer connection and reconnection. Unsubscribe on leaving.",
+        "localEffect": "Disable local playback of remote call audio; microphone and camera remain separately represented by their actual tracks."
+      },
+      "serverPersistence": false,
+      "callMediaAccess": false
+    },
+    "hangup": {
+      "routes": [
+        "POST /rora/main/calls/leave",
+        "POST /rora/main/calls/end"
+      ],
+      "request": {
+        "sessionId": "existing positive number or string; keep exact session identity"
+      },
+      "directDefinition": "mode vc plus Main thread.kind=dm or same-Verse dm_threads.is_group=false, exactly two current conversation members including the actor; never classify from connected participant count.",
+      "direct": "Either recorded participant in the direct conversation may terminate; disconnect webhook left_at does not prevent hang-up. Both participants are marked left and the provider room is deleted.",
+      "group": "/leave leaves only the caller; last participant ends the room. /end remains host-only for a live group, stage or open Verse call. A group of two is still a group.",
+      "authorization": "Host or recorded direct participant only for live end. Terminal receipt/cleanup requires creator or recorded participant; outsider gets403 before session projection. Exit is allowed after a block/follow change and never grants admission.",
+      "endResponse": {
+        "session": "existing session row with status ended",
+        "participantsClosed": "boolean; false means DB departure cleanup pending",
+        "providerRoomClosed": "boolean; false means provider cleanup unconfirmed"
+      },
+      "leaveResponse": {
+        "ok": true,
+        "callEnded": "true with same terminal fields as end; false when others remain; null when remaining-count read fails"
+      },
+      "providerTimeoutSeconds": 5,
+      "recovery": "Disconnect local media immediately. Recover by authorized GET /calls/active for the exact thread/scope/verseKey; 503/unknown is not absence. If the same terminal session is known and cleanup is pending, a bounded repeat /end or /leave with its exact sessionId retries only termination/cleanup, preserving ended_at. Never create/join/resend to recover hang-up. Former group participant cannot end a still-live group via /end.",
+      "roomIsolation": "New calls get a unique opaque provider_room_id. A terminal retry refuses provider deletion if a different active/waiting legacy call still uses the same room.",
+      "limits": "No distributed transaction across Postgres and LiveKit; booleans expose partial cleanup. Fresh checks prevent observed join/token races, but cannot revoke an already-issued provider credential. No real-call/device proof in this source."
+    },
+    "activeReadFailures": {
+      "status": 503,
+      "code": "call_state_unavailable",
+      "rule": "Read failure never becomes activeCall:null or an empty successful participant list. A successful read with no active session still returns activeCall:null."
+    },
+    "tokenParticipantCount": "nonnegative integer or null on unavailable read; never fabricated zero"
   },
   "coldEntry": {
     "id": "W07-ENTRY-RECIPE-METADATA",

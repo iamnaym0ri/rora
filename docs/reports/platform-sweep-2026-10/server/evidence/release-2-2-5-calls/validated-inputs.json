@@ -1,0 +1,70 @@
+{
+  "source": "453adcd9c80754abd652c98fa7df13d649964c3b",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-request-logs.md",
+      "sha256": "fa84a83897cff158cc9fcf823d6eee300e595fb57e2e3bdd35a44e09197699cb",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "d0112283354cb5438f26b69e548d16a5d9846f9cec2eb485e7767293b16c03d5",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "sha256": "9b1fd424d6ab210d35d63210df10e4877d136c24899bd39b27920fb028eb4caf",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-request-logs/checks.txt",
+      "sha256": "700fed03ec83cbea0918f5d08cf097aa6743210704cc6df8e128e967914afd0e",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-request-logs/baseline-final.txt",
+      "sha256": "0de91a2d991d709f5f00da1a8028bd48ccd8cb72443448eab479cb7f5313a2f6",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-request-logs/baseline.config.mjs",
+      "sha256": "6a87f0481e5afa6eb709dd4740526feaeb84b2c27c94ff83bd58fc27f6796d56",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-request-logs/baseline-setup.mjs",
+      "sha256": "b2c0dbdf4449d1d3f4054314c8f11557cad224e3568d143fc322205300de8c6c",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-request-logs/vitest.txt",
+      "sha256": "6a88842fb17e1dd37129c2e14ec6ed7388f3638ad29da69a1a0218e726a06c3e",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-request-logs/validated-inputs.json",
+      "sha256": "b23f2c03b751eaa2efcbda8977217d654c9da74bc9ceb2065668bc9fa7842411",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-request-logs/peer-input.json",
+      "sha256": "1b4d008bc3338d8253ce9d86f713421e9a675e04414ab969e4051e4d6ebe595e",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-request-logs/legal-readiness.json",
+      "sha256": "6e8f62140662e9c4a2e20e1b5dced15465451351bc4fe633bf343b8ee67a7d2b",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-request-logs/secrets.txt",
+      "sha256": "864189cdde06b231ee6a292229853d6955253c3cc341c7da5fe28f88562330c5",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-request-logs/verify.mjs",
+      "sha256": "d51d623e1c80c410b99bc197c2ff0f3f4fd19224dbd376677ff4273c10132a1b",
+      "match": true
+    }
+  ]
+}
