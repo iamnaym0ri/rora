@@ -1,0 +1,746 @@
+{
+  "capturedAt": "2026-11-05T22:40:43.831Z",
+  "sha": "a3fd4f77098a7b9865c4294d12def5a1f222f693",
+  "runs": [
+    {
+      "id": 42122706241,
+      "name": "Rora Backend Suites",
+      "head_sha": "a3fd4f77098a7b9865c4294d12def5a1f222f693",
+      "head_branch": "android/platform-sweep-225-r",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-05T22:34:59Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706241"
+    },
+    {
+      "id": 42122706274,
+      "name": "Rora Baseline Checks",
+      "head_sha": "a3fd4f77098a7b9865c4294d12def5a1f222f693",
+      "head_branch": "android/platform-sweep",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-05T22:34:59Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706274"
+    },
+    {
+      "id": 42122706336,
+      "name": "Secret Scan",
+      "head_sha": "a3fd4f77098a7b9865c4294d12def5a1f222f693",
+      "head_branch": "android/platform-sweep",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-05T22:34:59Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706336"
+    },
+    {
+      "id": 42122706393,
+      "name": "Rora Baseline Checks",
+      "head_sha": "a3fd4f77098a7b9865c4294d12def5a1f222f693",
+      "head_branch": "android/platform-sweep-225-r",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-05T22:34:59Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706393"
+    },
+    {
+      "id": 42122706072,
+      "name": "Secret Scan",
+      "head_sha": "a3fd4f77098a7b9865c4294d12def5a1f222f693",
+      "head_branch": "android/platform-sweep-225-r",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-05T22:34:59Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706072"
+    }
+  ],
+  "jobsByRun": {
+    "42122706393": [
+      {
+        "id": 127578898782,
+        "name": "Admin Control Plane",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 42122706393,
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706393/job/127578898782",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install admin and backend dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Run privilege portal contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Run control-plane core contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Run control-plane observability contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Run control-plane Verse support contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Run privilege contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Run Verse authority parity",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Build admin portal",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 21
+          },
+          {
+            "name": "Post Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 22
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 23
+          }
+        ]
+      },
+      {
+        "id": 127578899064,
+        "name": "Backend Syntax Gate",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 42122706393,
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706393/job/127578899064",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install backend dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify backend syntax",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": 127578899220,
+        "name": "Frontend Lint And Build",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 42122706393,
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706393/job/127578899220",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install frontend dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Build frontend",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Lint frontend",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      },
+      {
+        "id": 127578899619,
+        "name": "Protected Data Codec",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 42122706393,
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706393/job/127578899619",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install backend dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Protected data contracts",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      },
+      {
+        "id": 127578900870,
+        "name": "Public Schema Exposure Gate",
+        "status": "completed",
+        "conclusion": "skipped",
+        "run_id": 42122706393,
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706393/job/127578900870",
+        "steps": null
+      }
+    ],
+    "42122706336": [
+      {
+        "id": 127578899022,
+        "name": "Tracked Source Secret Guardrail",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 42122706336,
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706336/job/127578899022",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Verify regression database configuration contract",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Verify scanner detection, redaction, and local suppression",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Scan tracked repository source",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      },
+      {
+        "id": 127578899442,
+        "name": "History Secret Scan",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 42122706336,
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706336/job/127578899442",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Checkout with full history",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Verify history scanner detection, redaction and baseline",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Scan the history of the pushed commit",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Checkout with full history",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      }
+    ],
+    "42122706241": [
+      {
+        "id": 127578898609,
+        "name": "Legal Artifact Integrity",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 42122706241,
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706241/job/127578898609",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Terms, privacy and every bound source match release.json",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Post Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          }
+        ]
+      },
+      {
+        "id": 127578898914,
+        "name": "Embed Worker Proofs",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 42122706241,
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706241/job/127578898914",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Setup Python",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Worker contract proofs",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Post Setup Python",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 7
+          },
+          {
+            "name": "Post Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 8
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          }
+        ]
+      },
+      {
+        "id": 127578899000,
+        "name": "Security Node Suites",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 42122706241,
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706241/job/127578899000",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install backend dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Release CI gate",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Migration and security proofs (disposable PostgreSQL 17)",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 6
+          },
+          {
+            "name": "Post Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          },
+          {
+            "name": "Post Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 12
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 13
+          }
+        ]
+      },
+      {
+        "id": 127578899060,
+        "name": "Backend Vitest (whole suite)",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 42122706241,
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42122706241/job/127578899060",
+        "steps": [
+          {
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 1
+          },
+          {
+            "name": "Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 2
+          },
+          {
+            "name": "Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 3
+          },
+          {
+            "name": "Install backend and client dependencies",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 4
+          },
+          {
+            "name": "Whole backend vitest",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 5
+          },
+          {
+            "name": "Post Setup Node",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 9
+          },
+          {
+            "name": "Post Checkout",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 10
+          },
+          {
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success",
+            "number": 11
+          }
+        ]
+      }
+    ]
+  },
+  "verdict": {
+    "ok": true,
+    "sha": "a3fd4f77098a7b9865c4294d12def5a1f222f693",
+    "workflows": [
+      {
+        "workflow": "Rora Baseline Checks",
+        "run": 42122706393,
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": {
+          "Frontend Lint And Build": "success",
+          "Backend Syntax Gate": "success",
+          "Protected Data Codec": "success",
+          "Admin Control Plane": "success"
+        }
+      },
+      {
+        "workflow": "Secret Scan",
+        "run": 42122706336,
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": {
+          "Tracked Source Secret Guardrail": "success",
+          "History Secret Scan": "success"
+        }
+      },
+      {
+        "workflow": "Rora Backend Suites",
+        "run": 42122706241,
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": {
+          "Backend Vitest (whole suite)": "success",
+          "Security Node Suites": "success",
+          "Embed Worker Proofs": "success",
+          "Legal Artifact Integrity": "success"
+        }
+      }
+    ],
+    "reasons": []
+  }
+}

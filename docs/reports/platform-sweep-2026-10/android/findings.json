@@ -1315,9 +1315,9 @@
       "PEER/INSTALLED/NATIVE: exact post3513 selected but root top955.5/caption1126.6875 at414x896; cold and nested30 settled samples, warm screenshot. Five peer artifact hashes verified fromad8836849.",
       "SOURCE/FIXTURE: release225-focus-landing.md; 54/54 actual-component matrix cases at360/390/414 cold/warm/nested, plus5/5 final presentation controls. Actual VerseNav for generic/phone and real focused recipe components with synthetic props/nested scrollers for Reader/Showcase/Atlas/Discovery. Final results in verification.json; exact93 fails3/3 offscreen controls. Native boundary50 and Back/Remove/denied/overlay6 pass.",
       "BUILD: intact17/18/9813 pass, then stops only on verseNav.jsx legal hash. One-binding fold requested; no bypass, product build or hostedCI claim.",
-      "BUILD/SOURCE: release225-landing-final.md; servere234 binding fold incorporated once atbe917a0f. Client/test/native/lock/guards unchanged from627e37919. Actual legal guard357/357,25/25 requested hashes, ordinary build17/18/9813 and bundle94assets/9673283bytes/0forbidden PASS. Exact-candidate hostedCI pending. No phone action;750 live proof after release."
+      "BUILD/SOURCE: release225-landing-final.md; servere234 binding fold incorporated once atbe917a0f. Client/test/native/lock/guards unchanged from627e37919. Actual legal guard357/357,25/25 requested hashes, ordinary build17/18/9813 and bundle94assets/9673283bytes/0forbidden PASS. Exact-source hostedCI all10 PASS ona3fd4f77098a7b9865c4294d12def5a1f222f693; unchanged ciGate ok=true,0exceptions/0reruns; runs42122706393/42122706336/42122706241. No phone action;750 live proof after release."
     ],
-    "proposed_fix": "Source correction complete; one-binding server fold incorporated and ordinary build passed. All10 exact-source hosted jobs required before final client-source. Remains fixed-unverified until750 post-release iPhone live proof; prior manual scroll is not initial visibility acceptance.",
+    "proposed_fix": "Source correction complete; one-binding server fold incorporated, ordinary build and all10 exact-source hosted jobs pass. Remains fixed-unverified until750 post-release iPhone live proof; prior manual scroll is not initial visibility acceptance.",
     "owner_decision_needed": false
   },
   {

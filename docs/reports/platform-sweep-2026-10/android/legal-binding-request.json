@@ -671,9 +671,18 @@
     "ordinaryBuildExit": 0,
     "freezePassed": 9813,
     "hostedCi": {
-      "status": "pending exact candidate push",
+      "source": "a3fd4f77098a7b9865c4294d12def5a1f222f693",
+      "ok": true,
       "requiredJobs": 10,
-      "exceptions": 0
-    }
+      "exceptions": 0,
+      "reruns": 0,
+      "runs": [
+        42122706393,
+        42122706336,
+        42122706241
+      ],
+      "evidence": "evidence/release225-landing-final/ci-summary.json"
+    },
+    "clientSource": "a3fd4f77098a7b9865c4294d12def5a1f222f693"
   }
 }

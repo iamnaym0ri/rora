@@ -26,5 +26,6 @@
     "negative": 3
   },
   "warnings": "Inherited mixed static/dynamic imports and large-chunk warnings; no guard bypass",
-  "phoneActions": 0
+  "phoneActions": 0,
+  "clientSource": "a3fd4f77098a7b9865c4294d12def5a1f222f693"
 }

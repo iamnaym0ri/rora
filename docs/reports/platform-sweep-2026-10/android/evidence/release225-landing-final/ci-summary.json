@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "sha": "a3fd4f77098a7b9865c4294d12def5a1f222f693",
+  "workflows": [
+    {
+      "workflow": "Rora Baseline Checks",
+      "run": 42122706393,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": {
+        "Frontend Lint And Build": "success",
+        "Backend Syntax Gate": "success",
+        "Protected Data Codec": "success",
+        "Admin Control Plane": "success"
+      }
+    },
+    {
+      "workflow": "Secret Scan",
+      "run": 42122706336,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": {
+        "Tracked Source Secret Guardrail": "success",
+        "History Secret Scan": "success"
+      }
+    },
+    {
+      "workflow": "Rora Backend Suites",
+      "run": 42122706241,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": {
+        "Backend Vitest (whole suite)": "success",
+        "Security Node Suites": "success",
+        "Embed Worker Proofs": "success",
+        "Legal Artifact Integrity": "success"
+      }
+    }
+  ],
+  "reasons": [],
+  "requiredJobs": 10,
+  "reruns": 0,
+  "exceptions": 0,
+  "readSource": "GitHub plugin REST metadata",
+  "capturedAt": "2026-11-05T22:40:43.831Z"
+}

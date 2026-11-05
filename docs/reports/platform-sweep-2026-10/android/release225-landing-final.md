@@ -12,8 +12,8 @@ All five supplied server artifact hashes match fetched Git blobs. merge-scope.js
 
 - BUILD: check_go allowed android-build. Intact npm run build exits0:17 isolation,18 operations,9813/9813 freeze, Vite and private-data-plane postbuild PASS. Bundle94 text assets/9673283bytes/0forbidden; entryindex-BNC6z2bu.js. Inherited mixed-import/chunk warnings remain. No bypass.
 - SOURCE/FIXTURE CARRY: unchanged627 product/tests have54 passing viewport cases plus5 final lifecycle controls,6 real VerseNav regression checks and50 native URL-boundary tests; exact93 negative fails3 initial-visibility cases. Generic/phone cases use actual VerseNav, four other views use actual components with synthetic props/nested scrollers. These are presentation fixtures, not native acceptance. Prior development failures and separate473 remain disclosed in release225-focus-landing.md. No repeat testing for this binding-only merge.
-- HOSTED CI: pending candidate push. All10 required jobs on the exact commit must pass before the client-source handoff, using unchanged infra/release/ciGate.mjs. No exceptions. Final run IDs and verdict will be recorded here.
-- INTEGRITY: lockSHA2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e; frozen intent-surface SHA855dc56240c566e814cbb26bf84f8db6e3facd5906f06e3a246e83f525d4b0c5; three Vercel deployment guardsfalse. Scoped JSON/whitespace/secret checks precede publication.
+- HOSTED CI: all10 required jobs pass on exacta3fd4f77098a7b9865c4294d12def5a1f222f693. The unchanged infra/release/ciGate.mjs returns ok=true. Runs42122706393, 42122706336, 42122706241. No exceptions or reruns. Non-required Public Schema Exposure Gate is skipped as configured. Both guarded refs received this candidate without[skip ci]; the final documentation receipt uses[skip ci] and changes no product byte. See ci-exact-head.json and ci-summary.json.
+- INTEGRITY: lockSHA2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e; frozen intent-surface SHA855dc56240c566e814cbb26bf84f8db6e3facd5906f06e3a246e83f525d4b0c5; three Vercel deployment guardsfalse. Candidate JSON/whitespace checks and11 explicit-file secret checks pass with0suppressions; final documentation receipt is checked separately in receipt-checks.json.
 
 ## Acceptance and preserved state
 
@@ -28,3 +28,18 @@ MAIN UI TOUCHED:none. Skills:none newly applicable; prior Playwright evidence ca
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release225-landing-final.md
 
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release225-landing-final/
+
+## Exact-source hosted jobs
+
+| Workflow | Required job | Result | Evidence |
+| --- | --- | --- | --- |
+| Rora Baseline Checks | Frontend Lint And Build | success | [job 127578899220](https://github.com/iamnaym0ri/rora/actions/runs/42122706393/job/127578899220) |
+| Rora Baseline Checks | Backend Syntax Gate | success | [job 127578899064](https://github.com/iamnaym0ri/rora/actions/runs/42122706393/job/127578899064) |
+| Rora Baseline Checks | Protected Data Codec | success | [job 127578899619](https://github.com/iamnaym0ri/rora/actions/runs/42122706393/job/127578899619) |
+| Rora Baseline Checks | Admin Control Plane | success | [job 127578898782](https://github.com/iamnaym0ri/rora/actions/runs/42122706393/job/127578898782) |
+| Secret Scan | Tracked Source Secret Guardrail | success | [job 127578899022](https://github.com/iamnaym0ri/rora/actions/runs/42122706336/job/127578899022) |
+| Secret Scan | History Secret Scan | success | [job 127578899442](https://github.com/iamnaym0ri/rora/actions/runs/42122706336/job/127578899442) |
+| Rora Backend Suites | Backend Vitest (whole suite) | success | [job 127578899060](https://github.com/iamnaym0ri/rora/actions/runs/42122706241/job/127578899060) |
+| Rora Backend Suites | Security Node Suites | success | [job 127578899000](https://github.com/iamnaym0ri/rora/actions/runs/42122706241/job/127578899000) |
+| Rora Backend Suites | Embed Worker Proofs | success | [job 127578898914](https://github.com/iamnaym0ri/rora/actions/runs/42122706241/job/127578898914) |
+| Rora Backend Suites | Legal Artifact Integrity | success | [job 127578898609](https://github.com/iamnaym0ri/rora/actions/runs/42122706241/job/127578898609) |
