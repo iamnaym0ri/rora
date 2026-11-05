@@ -1,0 +1,116 @@
+{
+  "execution": "server-mw3zs6ah-y74zs",
+  "base": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "server": "e942f689152ea1e36d90f840b0f62403662b2564",
+  "client": "93affa392b63977cb40ae9b9610b5225f849607d",
+  "ios": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+  "combinedTree": "956752177d9883641397f48098c22634497ec590",
+  "components": [
+    {
+      "path": "backend-logic",
+      "source": "e942f689152ea1e36d90f840b0f62403662b2564",
+      "object": "ca548b8740bb102f27bb507557d2c3472ea028de",
+      "match": true
+    },
+    {
+      "path": "shared",
+      "source": "e942f689152ea1e36d90f840b0f62403662b2564",
+      "object": "35169763eaf2183d5334051afa17f423c5feacad",
+      "match": true
+    },
+    {
+      "path": "embed-worker",
+      "source": "e942f689152ea1e36d90f840b0f62403662b2564",
+      "object": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "match": true
+    },
+    {
+      "path": "infra",
+      "source": "e942f689152ea1e36d90f840b0f62403662b2564",
+      "object": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal",
+      "source": "e942f689152ea1e36d90f840b0f62403662b2564",
+      "object": "cb57392871112853484c8c30cfd6c44268005fd3",
+      "match": true
+    },
+    {
+      "path": ".github",
+      "source": "e942f689152ea1e36d90f840b0f62403662b2564",
+      "object": "fceb94a0d2775d526619e5082cefb18c2e1770e6",
+      "match": true
+    },
+    {
+      "path": "scripts",
+      "source": "e942f689152ea1e36d90f840b0f62403662b2564",
+      "object": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src",
+      "source": "93affa392b63977cb40ae9b9610b5225f849607d",
+      "object": "301b062bd82cf1d21cbc4db756863b4550b854cf",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/public",
+      "source": "93affa392b63977cb40ae9b9610b5225f849607d",
+      "object": "14a57fad66c36b05a57a0dc5234150797910e648",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/android",
+      "source": "93affa392b63977cb40ae9b9610b5225f849607d",
+      "object": "6276ae1625ea7466e99add930e57cc82fadd4458",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/ios",
+      "source": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+      "object": "258a28115a53d5d4943b8b97312be97325cf438f",
+      "match": true
+    }
+  ],
+  "reviewArtifacts": [
+    {
+      "commit": "740d90ac95cced3980081fd2eea39a332abae93f",
+      "path": "docs/reports/platform-sweep-2026-10/imac/server-review-e942f689.md",
+      "sha256": "20c24aeb0a8fab31b8a4371363d6be8abf9ff3661efa6ae440b54856d8e51aa1"
+    },
+    {
+      "commit": "740d90ac95cced3980081fd2eea39a332abae93f",
+      "path": "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "sha256": "efe975ff1ab08d386547f23f18216a1d495130c38dae32f550a8dcc04f017a8e"
+    },
+    {
+      "commit": "740d90ac95cced3980081fd2eea39a332abae93f",
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-e942f689/verification.json",
+      "sha256": "96ad4e2800ba66c68d919132e5a6c8954e7d7ee35169484b50ea47d9e55e7bb2"
+    },
+    {
+      "commit": "740d90ac95cced3980081fd2eea39a332abae93f",
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-e942f689/integrity.json",
+      "sha256": "5d1beccc5e3f50b08f1e2bc8e76df7d1b7f2a84edde68bb77fa4acb714c192bb"
+    }
+  ],
+  "reviewArtifactHashesVerified": 4,
+  "migrationManifestHashesVerified": 34,
+  "migrationManifestSha256": "2087e3248e5180c8a70924d84aa059962574902cb8e3ad9f82a45c7dcffe772a",
+  "locks": [
+    {
+      "path": "backend-logic/package-lock.json",
+      "sha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+    },
+    {
+      "path": "rora-frontend/package-lock.json",
+      "sha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e"
+    }
+  ],
+  "vercelGuardsFalse": 3,
+  "sshAgentIdentityCount": 1,
+  "remoteFetchAndPushDryRun": "PASS",
+  "diskFreeAtStart": "777G",
+  "productChangesAuthored": 0
+}
