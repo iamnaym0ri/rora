@@ -1,0 +1,741 @@
+{
+  "method": "Native WDA actions; passive sanitized Inspector network receipts; explicit authenticated GET absence proofs",
+  "oldConfirmedPost": 3511,
+  "newPost": 3512,
+  "newCaption": "[sweep-test] iPhone 225 focus links 20261105 b97",
+  "account": 28,
+  "verse": 138,
+  "visibility": "private",
+  "operation": "b42b2a20-4eef-49fb-aea3-022f2882081d",
+  "createRequests": 1,
+  "deleteRequests": 2,
+  "network": [
+    {
+      "at": "2026-11-05T20:53:37.601635+00:00",
+      "path": "/verses/aesthetic/posts/3511",
+      "method": "DELETE",
+      "phase": "requestWillBeSent",
+      "requestId": "0.3933",
+      "timestamp": 0,
+      "walltime": 1793912017.746952,
+      "postDataByteLength": null
+    },
+    {
+      "at": "2026-11-05T20:53:38.668797+00:00",
+      "path": "/verses/aesthetic/posts/3511",
+      "method": "DELETE",
+      "phase": "response",
+      "requestId": "0.3933",
+      "status": 200,
+      "timing": {
+        "startTime": 0,
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0,
+        "domainLookupStart": 0,
+        "domainLookupEnd": 0,
+        "connectStart": 0,
+        "connectEnd": 0,
+        "secureConnectionStart": -2174329563.3069005,
+        "requestStart": 20.888865925371647,
+        "responseStart": 711.4536045119166,
+        "responseEnd": 0
+      }
+    },
+    {
+      "at": "2026-11-05T20:53:38.675482+00:00",
+      "path": "/verses/aesthetic/posts/3511",
+      "method": "DELETE",
+      "phase": "finished",
+      "requestId": "0.3933",
+      "metrics": {
+        "protocol": "h3",
+        "requestHeaderBytesSent": 659,
+        "requestBodyBytesSent": 0,
+        "responseHeaderBytesReceived": 1424,
+        "responseBodyBytesReceived": 94,
+        "responseBodyDecodedSize": 89
+      }
+    },
+    {
+      "at": "2026-11-05T20:53:38.696502+00:00",
+      "path": "/verses/aesthetic/posts/3511",
+      "receipt": {
+        "postId": 3511,
+        "ok": true
+      },
+      "nestedIds": {},
+      "responseKeys": [
+        "ok",
+        "deleted",
+        "postId",
+        "traceId"
+      ]
+    },
+    {
+      "at": "2026-11-05T20:55:54.645477+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "method": "POST",
+      "phase": "requestWillBeSent",
+      "requestId": "0.5447",
+      "timestamp": 0,
+      "walltime": 1793912154.794058,
+      "postDataByteLength": 571
+    },
+    {
+      "at": "2026-11-05T20:55:55.673016+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "method": "POST",
+      "phase": "response",
+      "requestId": "0.5447",
+      "status": 200,
+      "timing": {
+        "startTime": 0,
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0,
+        "domainLookupStart": 0,
+        "domainLookupEnd": 0,
+        "connectStart": 0,
+        "connectEnd": 0,
+        "secureConnectionStart": -2174466465.569031,
+        "requestStart": 4.897097125649452,
+        "responseStart": 821.2291686795652,
+        "responseEnd": 0
+      }
+    },
+    {
+      "at": "2026-11-05T20:55:55.676022+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "method": "POST",
+      "phase": "finished",
+      "requestId": "0.5447",
+      "metrics": {
+        "protocol": "h3",
+        "requestHeaderBytesSent": 730,
+        "requestBodyBytesSent": 571,
+        "responseHeaderBytesReceived": 1335,
+        "responseBodyBytesReceived": 518,
+        "responseBodyDecodedSize": 941
+      }
+    },
+    {
+      "at": "2026-11-05T20:55:55.681814+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "receipt": {
+        "postId": 3512,
+        "ok": true
+      },
+      "nestedIds": {
+        "post": {
+          "id": 3512
+        }
+      },
+      "responseKeys": [
+        "ok",
+        "postId",
+        "post"
+      ]
+    },
+    {
+      "at": "2026-11-05T20:59:35.783556+00:00",
+      "path": "/verses/aesthetic/posts/3512",
+      "method": "DELETE",
+      "phase": "requestWillBeSent",
+      "requestId": "0.1123",
+      "timestamp": 0,
+      "walltime": 1793912375.933397,
+      "postDataByteLength": null
+    },
+    {
+      "at": "2026-11-05T20:59:36.866162+00:00",
+      "path": "/verses/aesthetic/posts/3512",
+      "method": "DELETE",
+      "phase": "response",
+      "requestId": "0.1123",
+      "status": 200,
+      "timing": {
+        "startTime": 0,
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0,
+        "domainLookupStart": 0,
+        "domainLookupEnd": 0,
+        "connectStart": 0,
+        "connectEnd": 0,
+        "secureConnectionStart": -2174687760.03055,
+        "requestStart": 21.43573760986328,
+        "responseStart": 713.1432583555579,
+        "responseEnd": 0
+      }
+    },
+    {
+      "at": "2026-11-05T20:59:36.871321+00:00",
+      "path": "/verses/aesthetic/posts/3512",
+      "method": "DELETE",
+      "phase": "finished",
+      "requestId": "0.1123",
+      "metrics": {
+        "protocol": "h3",
+        "requestHeaderBytesSent": 659,
+        "requestBodyBytesSent": 0,
+        "responseHeaderBytesReceived": 1419,
+        "responseBodyBytesReceived": 93,
+        "responseBodyDecodedSize": 89
+      }
+    },
+    {
+      "at": "2026-11-05T20:59:36.891917+00:00",
+      "path": "/verses/aesthetic/posts/3512",
+      "receipt": {
+        "postId": 3512,
+        "ok": true
+      },
+      "nestedIds": {},
+      "responseKeys": [
+        "ok",
+        "deleted",
+        "postId",
+        "traceId"
+      ]
+    }
+  ],
+  "newPostMarker": {
+    "at": "2026-11-05T20:55:53.899501+00:00",
+    "source": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+    "account": 28,
+    "verse": 138,
+    "caption": "[sweep-test] iPhone 225 focus links 20261105 b97",
+    "visibility": "private",
+    "expectedMaxCreateRequests": 1,
+    "before": {
+      "path": "/verse/grunge-v/profile",
+      "caption": "[sweep-test] iPhone 225 focus links 20261105 b97",
+      "visibility": "private",
+      "files": 0
+    }
+  },
+  "firstAuthorObservation": {
+    "at": "2026-11-05T20:55:54.978Z",
+    "ms": 924,
+    "path": "/verse/grunge-v/profile",
+    "composer": false,
+    "testCaptionPresent": true,
+    "progress": false,
+    "newRows": [
+      {
+        "key": "composer-stage:rora:aesthetics:postDraft:138",
+        "type": "action",
+        "operationId": "b42b2a20-4eef-49fb-aea3-022f2882081d",
+        "target": {
+          "kind": "verse_post",
+          "verseType": "aesthetic_club",
+          "verseId": 138
+        }
+      }
+    ]
+  },
+  "lastAuthorObservation": {
+    "at": "2026-11-05T20:56:10.007Z",
+    "ms": 15953,
+    "path": "/verse/grunge-v/profile",
+    "composer": false,
+    "testCaptionPresent": true,
+    "progress": false,
+    "newRows": []
+  },
+  "noProgressTextObserved": true,
+  "removals": {
+    "3511": {
+      "marker": {
+        "at": "2026-11-05T20:53:36.794688+00:00",
+        "account": 28,
+        "postId": "3511",
+        "verse": 138,
+        "maxDeleteRequests": 1
+      },
+      "identity": {
+        "at": "2026-11-05T20:53:35.745Z",
+        "status": 200,
+        "id": 3511,
+        "userId": 28,
+        "subAccId": 227,
+        "text": "[sweep-test] iPhone 225 canonical parity 20261105",
+        "caption": "[sweep-test] iPhone 225 canonical parity 20261105"
+      },
+      "observations": [
+        {
+          "at": "2026-11-05T20:53:37.985Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "remove": true
+        },
+        {
+          "at": "2026-11-05T20:53:38.237Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "remove": true
+        },
+        {
+          "at": "2026-11-05T20:53:38.488Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "remove": true
+        },
+        {
+          "at": "2026-11-05T20:53:38.739Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "remove": true
+        },
+        {
+          "at": "2026-11-05T20:53:38.991Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:39.242Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:39.493Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:39.744Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:39.996Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:40.246Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:40.497Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:40.750Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:41.002Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:41.254Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:41.507Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:41.758Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:42.010Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:42.262Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:42.514Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:42.766Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:43.019Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:43.271Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:43.523Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:43.775Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:44.027Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:44.279Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:44.531Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:44.783Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:45.035Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:45.286Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:45.539Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:45.791Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:46.043Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:46.295Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:46.547Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:53:46.799Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        }
+      ],
+      "absence": {
+        "at": "2026-11-05T20:53:47.727Z",
+        "method": "authenticated read-only GET",
+        "status": 404,
+        "id": null,
+        "error": "Post not found",
+        "focus": false,
+        "path": "/verse/grunge-v/feed"
+      }
+    },
+    "3512": {
+      "marker": {
+        "at": "2026-11-05T20:59:34.995904+00:00",
+        "account": 28,
+        "postId": "3512",
+        "verse": 138,
+        "maxDeleteRequests": 1
+      },
+      "identity": {
+        "at": "2026-11-05T20:59:33.946Z",
+        "status": 200,
+        "id": 3512,
+        "userId": 28,
+        "subAccId": 227,
+        "text": "[sweep-test] iPhone 225 focus links 20261105 b97",
+        "caption": "[sweep-test] iPhone 225 focus links 20261105 b97"
+      },
+      "observations": [
+        {
+          "at": "2026-11-05T20:59:36.181Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "remove": true
+        },
+        {
+          "at": "2026-11-05T20:59:36.432Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "remove": true
+        },
+        {
+          "at": "2026-11-05T20:59:36.684Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "remove": true
+        },
+        {
+          "at": "2026-11-05T20:59:36.935Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "remove": true
+        },
+        {
+          "at": "2026-11-05T20:59:37.186Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:37.437Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:37.688Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:37.942Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:38.193Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:38.445Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:38.696Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:38.950Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:39.202Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:39.454Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:39.706Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:39.957Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:40.210Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:40.462Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:40.714Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:40.966Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:41.219Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:41.470Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:41.722Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:41.974Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:42.226Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:42.478Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:42.730Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:42.982Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:43.234Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:43.486Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:43.738Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:43.990Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:44.243Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:44.494Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:44.746Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        },
+        {
+          "at": "2026-11-05T20:59:44.998Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": false,
+          "remove": false
+        }
+      ],
+      "absence": {
+        "at": "2026-11-05T20:59:45.926Z",
+        "method": "authenticated read-only GET",
+        "status": 404,
+        "id": null,
+        "error": "Post not found",
+        "focus": false,
+        "path": "/verse/grunge-v/feed"
+      }
+    }
+  },
+  "unknownsReplayed": false
+}

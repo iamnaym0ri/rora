@@ -1,0 +1,81 @@
+{
+  "client": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+  "native": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+  "appSha256": "6472b0f22d602b234884e749050e9738a9fed5027367826f653953775083a9da",
+  "dylibSha256": "9b2c709c3d2b6951cf2d6f4b5d4d29bdce54c8dcbf09f54f5892453a90c313a5",
+  "bundleId": "com.rorasocial.app",
+  "deviceFamily": [
+    1
+  ],
+  "sdk": "iphoneos26.2",
+  "codesignDeepStrict": true,
+  "siwa": [
+    "Default"
+  ],
+  "ageEntitlement": true,
+  "developmentSigned": true,
+  "associatedDomains": [
+    "applinks:app.rorasocial.com",
+    "applinks:rorasocial.com",
+    "applinks:www.rorasocial.com"
+  ],
+  "photosAddDescription": "Save a photo only when you choose to export it.",
+  "privacyManifests": [
+    {
+      "path": "Frameworks/Capacitor.framework/PrivacyInfo.xcprivacy",
+      "sha256": "1bac827f49b2b8a5358491b9698203bf191791a6f1ba3a3ace3b1285d52d2d17",
+      "collectedTypes": []
+    },
+    {
+      "path": "Frameworks/Cordova.framework/PrivacyInfo.xcprivacy",
+      "sha256": "5a9b8fc0cddb10201bb47cc2804b3f004c7251476622d25bfc4eb54ed46e1084",
+      "collectedTypes": []
+    },
+    {
+      "path": "PrivacyInfo.xcprivacy",
+      "sha256": "2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee",
+      "collectedTypes": [
+        "NSPrivacyCollectedDataTypeEmailAddress",
+        "NSPrivacyCollectedDataTypePhoneNumber",
+        "NSPrivacyCollectedDataTypeName",
+        "NSPrivacyCollectedDataTypeUserID",
+        "NSPrivacyCollectedDataTypeDeviceID",
+        "NSPrivacyCollectedDataTypeOtherUserContent",
+        "NSPrivacyCollectedDataTypePhotosorVideos",
+        "NSPrivacyCollectedDataTypeAudioData",
+        "NSPrivacyCollectedDataTypeEmailsOrTextMessages",
+        "NSPrivacyCollectedDataTypeContacts",
+        "NSPrivacyCollectedDataTypeCustomerSupport",
+        "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+        "NSPrivacyCollectedDataTypeSearchHistory",
+        "NSPrivacyCollectedDataTypeProductInteraction",
+        "NSPrivacyCollectedDataTypeOtherDataTypes"
+      ]
+    }
+  ],
+  "aggregateCollectedTypeCount": 15,
+  "privacyManifestSha256": "2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee",
+  "zipPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/Rora-b97b798a.app.zip",
+  "zipSha256": "f27d2420d94501231f0f09b556ed01fed68ec9d1b9fa00e2d3e178f3e1f8326e",
+  "version": "1.0.0",
+  "build": "1",
+  "oneBuild": true,
+  "oneInPlaceInstall": true,
+  "buildGate": "check_go ios-build allowed",
+  "installGate": "check_go ios-install allowed",
+  "installStarted": "2026-11-05T20:40:02.045069+00:00",
+  "installOutcome": "success",
+  "mobileBuild": {
+    "isolation": 17,
+    "operations": 18,
+    "freeze": 9813,
+    "textAssets": 69,
+    "bytes": 9155533,
+    "forbidden": 0
+  },
+  "installedAssets": {
+    "total": 154,
+    "matching": 154,
+    "entry": "index-CO_pSSRt.js"
+  }
+}

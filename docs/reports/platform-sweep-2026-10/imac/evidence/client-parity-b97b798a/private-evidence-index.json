@@ -1,0 +1,371 @@
+{
+  "rawImagesStayLocal": true,
+  "method": "native WDA screenshots/frames; hashes only committed",
+  "screenshots": [
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/after-install.png",
+      "sha256": "beee45cfb82033f9a145ce5c76bb320c442062de2dfccc0bd3445423d08cff10",
+      "bytes": 1452365
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/after-outer-scroll.png",
+      "sha256": "896d756835eb849e3d3472d8db0683b04fc39a376903a940c961d61640cfa610",
+      "bytes": 455525
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/author-post-after.png",
+      "sha256": "1a3addb072bb15fa2be17f146b0282aceeff07a4f6f5a812f2b20c0c52634339",
+      "bytes": 761343
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/before-outer-scroll.png",
+      "sha256": "d35fa5a6ae6b822988fdb9589cb3d43185f566d47fe148b740e82f456d9b8377",
+      "bytes": 489321
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/cleanup-feed-after.png",
+      "sha256": "6958bb2c21ce59c3052c2b424dd7b54df9f5ebed26e2d3384a500161a4cd6693",
+      "bytes": 659059
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/cleanup-feed-before.png",
+      "sha256": "0b81d44bb48c79d781905fca1d3762035648eb8eaf1edd21c08926df26cbb08f",
+      "bytes": 761446
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/current.png",
+      "sha256": "7e5a6f9bed5c6c3a42fa4ea3064d0c4baa2df306127f7b9b75dcd2e489772680",
+      "bytes": 740818
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/delete-3511-after.png",
+      "sha256": "874e8ae0bd25d58a63d397cf8cb36bfd10b1e96129f39c49a8d50831b2c79006",
+      "bytes": 464347
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/delete-3511-confirm.png",
+      "sha256": "f927b90ea4a758d0c2786771c4b7587857e7f3043ff91e35106380ddd1fbbe50",
+      "bytes": 456925
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/delete-3512-after.png",
+      "sha256": "977b114e23820fe008f1e2eeb8c928c7ef7aa7b1ead5c19baf9caafefbb94cc4",
+      "bytes": 464036
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/delete-3512-confirm.png",
+      "sha256": "93207e11b7cbf757eeba86388697a7fb6c51824f2b05ed9926c2e761d8fb8765",
+      "bytes": 454243
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/existing3511-after.png",
+      "sha256": "fa27f79541417a4ab818d5768e94adcb612d3d48c89d3a1cf1e5ac4269d2ed87",
+      "bytes": 657232
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/existing3511-before.png",
+      "sha256": "843ca6d644758ed2ac4f56ffd37b6f300ba17a53143dd97a3a048766f919f952",
+      "bytes": 1452380
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/expanded-list.png",
+      "sha256": "878914df9f6c4679ce849170a0a0fe4c1285a3ffe68d3db9489e246c22f4cdef",
+      "bytes": 761503
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/final-main-after.png",
+      "sha256": "d86179f346576efb10cda77d94191a6955caa28cb63be6410c1c1f41cbcec847",
+      "bytes": 1220785
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/final-main-before.png",
+      "sha256": "9289e0655ccc2e0e31fffcfb5da5890b85e35c7783cf83ead7a2317664e82877",
+      "bytes": 464129
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/focus-swipe-after.png",
+      "sha256": "a52b94e481aa0757b4357a4fce945a4e164a994838b34e8db2ecef99af3d92f3",
+      "bytes": 440456
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/focus-swipe-before.png",
+      "sha256": "ca29f9e586ce3d31ed4f10aa3fc0b07cc2ee774134bdc429e673b435c81f6e46",
+      "bytes": 528928
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/foreground-stop.png",
+      "sha256": "7ddded0b7b3255d8a40fa07e6956ce78b613b40ab53c8740764eb5fcaa343b6d",
+      "bytes": 657572
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/fresh-profile-after.png",
+      "sha256": "6fb76dcda85fd1b5f17d8acba6c6a63c7c34aa937e34c5bf576ba9d4309f5a48",
+      "bytes": 740604
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/fresh-profile-before.png",
+      "sha256": "fef17f088d48f2a1a1b2336c5a167bb1bc32a4a859f73c851e04e4c05c56221c",
+      "bytes": 463684
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/fresh-screen.png",
+      "sha256": "7e45622429e08f43ba52ca8d72d93d5b8386895d888ee79b631b546bbf093d1b",
+      "bytes": 1108383
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/fresh3512-cold-after.png",
+      "sha256": "f206f38a0f5192595f48397e084dfe329486d384debaa72ebbf664c7d47e9a66",
+      "bytes": 656819
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/fresh3512-cold-before.png",
+      "sha256": "4bd0ad06cc5f4e81103ffbcde69fef74a1e7e9386097fc05d61ea30b7e970c0a",
+      "bytes": 658281
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/fresh3512-nested-after.png",
+      "sha256": "fbe5ccbc2d36fda1708a696407232fdd3768b5615f8040e8432f832a86a44041",
+      "bytes": 658239
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/fresh3512-nested-before.png",
+      "sha256": "aea50ab8f10df48d7017a46fe88d2244210da8ffe3dbe9c4183e7946829abc22",
+      "bytes": 657732
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/fresh3512-warm-after.png",
+      "sha256": "3298180dce908b7021a4cb0e0f57062f8bb28a0e4ddfc66560ce8e444ab876bd",
+      "bytes": 658050
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/fresh3512-warm-before.png",
+      "sha256": "5c4381d9871fe6127cdde4760220844762335fbf4ec7f445cac171af4728e372",
+      "bytes": 761880
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/install-gate.png",
+      "sha256": "615acccebafe05fbf1b68f212e3414e3db2879676055a421f70edd3cf0b7a319",
+      "bytes": 657076
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/internal-post-open.png",
+      "sha256": "c184f374a1d835df5a4cc08237e89733d21768dce9fd6362da4b658af3c5bd48",
+      "bytes": 589113
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/new-post-filled.png",
+      "sha256": "433cfe8980d029d4ea625b71f2fa2c1c3bd5d012eef77f0f3e5c523d6c7c18a1",
+      "bytes": 431020
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/ownprofile-after.png",
+      "sha256": "33cad18d2afb0a93adafc412887bea7137a882d8c5fc3b3104fd5d7ad52eb2a9",
+      "bytes": 761406
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/ownprofile-before.png",
+      "sha256": "d09fb47d61bc6e380710e8ffc088700dd5aa44b27eb0798d37eebd86cc780bc2",
+      "bytes": 658009
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/preinstall.png",
+      "sha256": "4a292b22520452879f7554f35c6ec5d1abbdb536908dd47a8d80b6c3e381b3f1",
+      "bytes": 657788
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/reach-board-saves.png",
+      "sha256": "9b05c76a68d080ec20a8c274352c87bfc619046fc2b5bab0190298fda63f4c49",
+      "bytes": 465016
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/reach-close.png",
+      "sha256": "f005113bb049654d4ac3c324c3a6ba2c4ed0528a8ef69c482e8b340128b1a071",
+      "bytes": 490469
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/reach-comments.png",
+      "sha256": "e4f6d99831887ef8639c3e07920c98294bd1ce5007fdfad9e5e09b7202c2d4d6",
+      "bytes": 465199
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/reach-edit.png",
+      "sha256": "ee753145cb0f84b5451149cd68bb534ae0002d2cbd0458d9a3224ee3cfedd992",
+      "bytes": 464561
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/reach-insight.png",
+      "sha256": "6c3f029e4faefeeb91225a19d71f6e64ad8883ace92b47eeb003513415520884",
+      "bytes": 464841
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/reach-like.png",
+      "sha256": "dcf7393c6ecbd724256ff6137d5eece40a813a19186e7459d712fc1307ebd17e",
+      "bytes": 465157
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/reach-remove.png",
+      "sha256": "b1ff878968e2e2d034e89c4fa68d2569bc951a39b275c0b2cce236640ef92067",
+      "bytes": 464900
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/reach-save-board.png",
+      "sha256": "9a16e9c6ab1cf16762696e3f2949c34dd397d7e109a38b033938f570e118e64c",
+      "bytes": 529299
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/reach-share.png",
+      "sha256": "13332e4babe79be50ce1034f307cc704f81cda5186227c9daee050ffe180c4d3",
+      "bytes": 464938
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/rora-before-build.png",
+      "sha256": "e69cb5f86392d360872c57300c0ecafdf0efdcf6e216f763b9afa7626e034524",
+      "bytes": 161546
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/visibility-before-private.png",
+      "sha256": "0816759ec30798ad1b8456e78d2924f3dd4d6213f8a0d08889f05513fdaf0298",
+      "bytes": 453012
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/visibility-private.png",
+      "sha256": "569de34382f97381555853d187059ceb572391078f0ec60f9bac44fd257d6dc1",
+      "bytes": 433515
+    }
+  ],
+  "recordings": [
+    {
+      "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/author-post-frames",
+      "frames": 133,
+      "first": {
+        "file": "frame-0000-1793912154.318.jpg",
+        "sha256": "d65161b87c1b9714b56f58fff5647416bbd1aae3c4c090c28ea3c077b1e12b5f"
+      },
+      "last": {
+        "file": "frame-0132-1793912168.064.jpg",
+        "sha256": "97d471e8c6e8c3b10390d2ea5d546dd6912e79123ba3f4b6a7fc3e929bfe0849"
+      },
+      "allFrameHashesDigest": "b73c69a1b1d7a965aa4a357ca8d35bb2b69a524bb22449b3ce3e38f40c3d8f6c"
+    },
+    {
+      "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/cleanup-feed-frames",
+      "frames": 113,
+      "first": {
+        "file": "frame-0000-1793911699.091.jpg",
+        "sha256": "e4c7c3d7e811f9cc8103c78dbbb57ef00a53062166e14208c381c59c90541b2b"
+      },
+      "last": {
+        "file": "frame-0112-1793911710.919.jpg",
+        "sha256": "f0b9c9c641f5ee695cbea3853e288477cd4a756a0733c929466f2abe4104852f"
+      },
+      "allFrameHashesDigest": "13812b2b0540ad2ac12046651cb9cc11cb00b56fdf75cef9992440b3b936607c"
+    },
+    {
+      "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/existing3511-frames",
+      "frames": 114,
+      "first": {
+        "file": "frame-0000-1793911243.567.jpg",
+        "sha256": "09bdc4649840f739bb19fe57b6e23902c882d30e0f242646685852ea214006b2"
+      },
+      "last": {
+        "file": "frame-0113-1793911255.367.jpg",
+        "sha256": "432a9eed03ec61b4dca8f8d1866c719f16ef9aa24593efc7e1f388d6cdff80b2"
+      },
+      "allFrameHashesDigest": "3072a4fc6db879ae1a6f50731a448defc9103bff183550d60497f0ffe507036e"
+    },
+    {
+      "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/final-main-frames",
+      "frames": 115,
+      "first": {
+        "file": "frame-0000-1793912400.202.jpg",
+        "sha256": "213d7639c5c8f569921921af9ee3432791c831375b66324322cf989d570f701e"
+      },
+      "last": {
+        "file": "frame-0114-1793912412.057.jpg",
+        "sha256": "2d4232447d0803a04516ae54fe50e4fa2939a9096f0feb0be36321d895a8e720"
+      },
+      "allFrameHashesDigest": "63ce0e89189a0864e477fe40fac490dfb3abe5f13644b7710487931017fcbf6e"
+    },
+    {
+      "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/focus-swipe-frames",
+      "frames": 38,
+      "first": {
+        "file": "frame-0000-1793911933.194.jpg",
+        "sha256": "14318436f1c3abc4debe8c68629916ca7847387ff06e2d1b9f4a2592a7a3f6d4"
+      },
+      "last": {
+        "file": "frame-0037-1793911937.088.jpg",
+        "sha256": "36af551ecacf724b1a3541a7602ee210adf8ce5784de67e2b93e9566fc8c8e58"
+      },
+      "allFrameHashesDigest": "e509f3506c07b72723c111a7a66138db3fae0537eb5522f129e70f4922d2a637"
+    },
+    {
+      "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/fresh-profile-frames",
+      "frames": 108,
+      "first": {
+        "file": "frame-0000-1793912052.320.jpg",
+        "sha256": "0289eb1465f2eb50277802ce2fee139a52914fec2ec938143e24671b8e83f9c7"
+      },
+      "last": {
+        "file": "frame-0107-1793912064.031.jpg",
+        "sha256": "b675b19343ea06edf48990ebd4781d77cedcd38a725ba4d37e6cbf9becb08581"
+      },
+      "allFrameHashesDigest": "799a4b3232a7a6a968981eb5991fd4f2311557ec155abe78e9ab0eeb1e39e069"
+    },
+    {
+      "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/fresh3512-cold-frames",
+      "frames": 106,
+      "first": {
+        "file": "frame-0000-1793912238.821.jpg",
+        "sha256": "685f8840b204c0a58db16aa35b8ddf7234267dea66a5e6f2407ff1a769562f27"
+      },
+      "last": {
+        "file": "frame-0105-1793912250.534.jpg",
+        "sha256": "137f52de86289dbcdb7730196a6a1dfd5eaca81e9ddfbac2191e26531e478989"
+      },
+      "allFrameHashesDigest": "656cec4b14d2b2084ec005835dd350066b0cfd96e346303972937c5593b8d1f0"
+    },
+    {
+      "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/fresh3512-nested-frames",
+      "frames": 114,
+      "first": {
+        "file": "frame-0000-1793912277.410.jpg",
+        "sha256": "503e5021eac6b56bda2a2fb970a1e0df2cc4f13e73fd28127f5d51c69742b628"
+      },
+      "last": {
+        "file": "frame-0113-1793912289.149.jpg",
+        "sha256": "2f27652dbb5ea42a556ba14335874753b99db142d97aec0faac1b014dd71f2e2"
+      },
+      "allFrameHashesDigest": "ededf7c816ddfffc9c980e35d2d23da355c9fcc053935e5f9d0efbe025769d9d"
+    },
+    {
+      "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/fresh3512-warm-frames",
+      "frames": 114,
+      "first": {
+        "file": "frame-0000-1793912196.800.jpg",
+        "sha256": "9650653bf6f5fe850c0c830ee4084c0f3fb4e00e317ac2a64c9ee4ed84ad9e6b"
+      },
+      "last": {
+        "file": "frame-0113-1793912208.601.jpg",
+        "sha256": "374a1337a388fe9a18958044d5844d65c4270568d00f272e6247556964455e8f"
+      },
+      "allFrameHashesDigest": "f7e69a80d67d6b97243e0534fb3457040b575e7cb757fe4d4cbee280bc59a5bc"
+    },
+    {
+      "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/ownprofile-frames",
+      "frames": 114,
+      "first": {
+        "file": "frame-0000-1793911372.642.jpg",
+        "sha256": "efaa68f09f61b99b10696becb2faffa6cb7e50b464308e79bc1f6fc1e84988bc"
+      },
+      "last": {
+        "file": "frame-0113-1793911384.484.jpg",
+        "sha256": "02d4eb553a8319d7e4e54ae804c35f6caeac12756f681b08a043a8058fb152e2"
+      },
+      "allFrameHashesDigest": "314adef448a4e13699fc5b6384679d8dd86d5c91ba2d3a11c8b92d52ec62f56a"
+    }
+  ],
+  "nativeEventsSha256": "b45ab0f85f31119a395a247867529893e9583b05421232626a73e4b863e7a7f9",
+  "sanitizedNetworkSha256": "a9a115219d605458ff93a63033bd2d370a5ac71d330d62418dab4fbe18f04374",
+  "nativeAccessibilityTreeSha256": "5ff23f16672aa75290d9fe45ac68898c3a97a46edb77c87a1a1f5808e1fcc25b"
+}

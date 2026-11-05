@@ -666,13 +666,14 @@
       "docs/reports/platform-sweep-2026-10/imac/client-parity-f147a603.md",
       "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-f147a603/",
       "I/P2 release223 installed154/154 assets; physical direct-focus deletion was not exercised: the sole new Only-me post stage stalled before Create (new740). Source/fixture pass#1788 carries; no live closure. release223-iphone-receipt.md.",
-      "I/0d67f0b2: new post3511 create successful, but supported cold focus link drops focus747 and ordinary post view owner Remove is occluded748. Zero DELETE; C731 live closure remains unverified. client-parity-0d67f0b2.md."
+      "I/0d67f0b2: new post3511 create successful, but supported cold focus link drops focus747 and ordinary post view owner Remove is occluded748. Zero DELETE; C731 live closure remains unverified. client-parity-0d67f0b2.md.",
+      "I/native b97b798a: both internal feed-open deletion views close after native Remove, DELETE200 and404 absence. Cold-entry deletion remains unverified because747 strips native post query before focus opens.3511/3512 reversed, no confirmed residue. client-parity-b97b798a.md and social-reversal.json."
     ],
     "status": "fixed-unverified",
     "supersedes": [
       "R221-A2"
     ],
-    "proposed_fix": "Source/fixture pass carries. Fix747/748, then use confirmed Private post3511 for one native cold-link deletion/reversal and closed-view proof; no substitute post or old-unknown replay.",
+    "proposed_fix": "Carry source/fixture pass and ordinary internal deletion close. Fix747 native URL boundary, then scheduled cold native-entry deletion proof with coordinator-authorized test scope.3511/3512 are already absent; do not replay their writes or either historical unknown.",
     "owner_decision_needed": false
   },
   {
@@ -996,14 +997,17 @@
     "evidence": [
       "I/native installed0d: two cold OS focusPostId=3511 links to GrungeV138 finish on bare/feed, nofocus; native feed caption tap opens same own post. Nested/feed/item?postId=3511 produces black screen and repeated/feed; recovered by cold valid link.",
       "C/source ShareLandingPage.jsx:65; verseNav.jsx:5706-5782 query lifecycle (loss root cause unproven), :6095 relative wildcard fallback; no nested route in non-AestheticPhone Routes.",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-0d67f0b2/attempt2/navigation.json"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-0d67f0b2/attempt2/navigation.json",
+      "I/native b97b798a: warm and cold OS /verse/grunge-v/feed?focusPostId=3512 settle on bare feed without focus. Nested /feed/item?postId=3512 no longer loops/blackens, but also loses target. Same warm loss on3511. Both confirmed Private posts removed with real native controls; no residue.",
+      "C/independent real-function fixture: platform/urlPolicy.js:40-54 strips both focusPostId and postId. linkDelivery.js parses at receipt and dispatch. This native boundary prevents the corrected router from receiving the ID. docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/native-query-fixture.json",
+      "docs/reports/platform-sweep-2026-10/imac/client-parity-b97b798a.md; native-links.json in its evidence folder."
     ],
     "status": "open",
     "supersedes": [
       "W-06",
       "C-731-entry"
     ],
-    "proposed_fix": "Android: preserve cold shared focus through self-Verse initialization and bound unknown/nested-route fallback to an absolute valid route. Prove cold/warm exactown3511 entries; no new create.",
+    "proposed_fix": "Android: preserve narrowly validated numeric focusPostId/postId on supported Verse routes through both native URL policy passes. Keep origin/unsafe-query restrictions and reject duplicate IDs. Test real OS receive/dispatch boundary, publish corrected all-green source, then scheduled native cold/warm and C731 parity.3511/3512 are already reversed; never replay old unknowns.",
     "owner_decision_needed": false
   },
   {
@@ -1016,11 +1020,13 @@
     "evidence": [
       "I/native installed0d at414x896: three panels share same344x691 rectangle; caption/stats/Breakdown overlap. All15 DOM hit-test points in Remove post covered by Breakdown; no native delete delivered, confirmed Private3511 remains.",
       "C/source verse.css:7513-7527 named child grid areas survive parent grid-template-areas:none below900; computed columns0px0px344px.",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-0d67f0b2/attempt2/layout.json"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-0d67f0b2/attempt2/layout.json",
+      "I/native b97b798a: all9 focus controls reachable through native scrolling and positive hit tests, minimum48pt height. Real native Remove+confirmation delivered one DELETE3511 HTTP200 at20:53:38.668797Z; authenticated404 at20:53:47.727Z; view closed. Second authorized fixture3512 also reversed once/404. Native accessibility labels inspected. No reaction/share/save submitted.",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/action-reachability.json; native-labels.json; social-reversal.json; client-parity-b97b798a.md."
     ],
-    "status": "open",
+    "status": "verified",
     "supersedes": [],
-    "proposed_fix": "Android: correct phone responsive grid areas/placement and restore native reachable owner controls. Then coordinate exact3511 removal and absence proof. Do not change authorization or clear retained journals.",
+    "proposed_fix": "Verified on installed b97b798a. Carry this phone action-layout and real-removal pass; no repeat3511/3512 deletion. Broader Save/zoom and largest-text/VoiceOver interaction scope stays separate.",
     "owner_decision_needed": false
   },
   {
@@ -1033,14 +1039,16 @@
     "evidence": [
       "I/native installed0d: open own3511 by native feed-caption tap; after positioningfocus inviewport, edge swipe20,560 to355,560 over450ms leaves focus/Remove and same/feed. No modal; data-verse-phone=true. Native frames/DOM beforeafter; no Verse exit.",
       "C/source follow-up: verseNav.jsx:1104-1116 useSwipeBack/back-stack gating and self-Verse post-focus registration; exact cause not claimed.",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-0d67f0b2/attempt2/navigation.json"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-0d67f0b2/attempt2/navigation.json",
+      "I/native b97b798a: feed-title tap opens3511; native edge swipe20,560→355,560 over450ms changes focus present20:52:12.301Z to absent20:52:17.255Z, path remains/verse/grunge-v/feed; no dialog or Verse exit. Native frames and readonly before/after. W-25/W-27 closed for this internal self-Verse post-focus case.",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/edge-back.json; client-parity-b97b798a.md."
     ],
-    "status": "open",
+    "status": "verified",
     "supersedes": [
       "W-25",
       "W-27"
     ],
-    "proposed_fix": "Android: make the internal self-Verse post Back dismiss focus to the prior Verse view; verify real native edge gesture without leaving Verse.",
+    "proposed_fix": "Verified scoped internal self-Verse post edge Back on installed b97b798a; carry W-25/W-27 at this scope. Cold-link entry still747.",
     "owner_decision_needed": false
   }
 ]

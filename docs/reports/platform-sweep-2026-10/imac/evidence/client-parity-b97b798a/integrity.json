@@ -1,0 +1,96 @@
+{
+  "method": "local documentation/evidence integrity checks",
+  "source": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+  "baseDocs": "740d90ac95cced3980081fd2eea39a332abae93f",
+  "files": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "sha256": "963eaa65723fe4c75855a32a60567d4d91c490dbc7611b24f967120774d4fa08"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/report.md",
+      "sha256": "c061f24f08dd42bcce13cdce16ec4177998d3c0fffb8664676d4cd0deeba5f9e"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/findings.json",
+      "sha256": "cc8ce34802179c34bccd1588e99b82b09fbf5e287b7df089708ae3d57267c27f"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/social-ledger.md",
+      "sha256": "b90bef0ec217e9f0c5952f761a798176bb9cdf7d6e088bd9dd1310739c6b622e"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/client-parity-b97b798a.md",
+      "sha256": "77b8bfa19c3d3898e474288cc165ebbcc495e6db6a77c346b274bf929bf4c6d4"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/action-reachability.json",
+      "sha256": "7e59d6c52240d2565a0efe30195385c7a098a41477b221dd752315449b314b2a"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/automation-initial-timeout.json",
+      "sha256": "e139f1de6bda551eb0805e0f1118f04c3ca5e2a36e41c0f1f1a5161152943e04"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/build-install.json",
+      "sha256": "2cbcc8fdc6b0efe8c71246254c64458384b8e96edc58f65a5391174cac0d90c5"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/ci-jobs.json",
+      "sha256": "58331b89c19ee5bea75193a8e4b4a1065d45b4da1808e22524c76be38e4fb1be"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/edge-back.json",
+      "sha256": "11ce749ef40122e9ee5ad608ab617637aeaa626bd82ff12497936a11f909ce1c"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/input-checks.json",
+      "sha256": "286ac0307457702fd2631642d0f02d7bc1223bd08f826ad44fd844da8c8c6dd7"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/native-labels.json",
+      "sha256": "b4022f13bc957e5cd3a8cd466c7c82d58af9ecee689453681e5caa3958e0bfc0"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/native-links.json",
+      "sha256": "44eeb335b14bb30f6a2363e1ef49075b5c73348f90029221bc18f66607e7eac7"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/native-query-fixture.json",
+      "sha256": "1162d6b34e0b4e1c624398bacea4af086286e779798e85610ab79054e505d80f"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/preservation.json",
+      "sha256": "ef1246e70ea8df6524aad5db4471c1adc6c5724cd48859d3b6bd1ddad30e61b2"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/private-evidence-index.json",
+      "sha256": "c8ca68d1d242dccffe4661db17990356dbeb3634889296d4063bfb17e5d99e79"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/social-reversal.json",
+      "sha256": "3563a16fc2a7f5b58a3a437d649a77981b87411bc0e84e03a57eecd179883909"
+    }
+  ],
+  "jsonParse": "pass",
+  "secretScan": {
+    "explicitFiles": 17,
+    "exit": 0,
+    "suppressions": 0,
+    "allowlist": false
+  },
+  "findingIDsChanged": [
+    "PS-FUNC-IOS-731",
+    "PS-FUNC-IOS-747",
+    "PS-UX-IOS-748",
+    "PS-FUNC-IOS-749"
+  ],
+  "unrelatedFindingsIdentical": true,
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "nativeProductChanges": false,
+  "sharedProductChanges": false
+}

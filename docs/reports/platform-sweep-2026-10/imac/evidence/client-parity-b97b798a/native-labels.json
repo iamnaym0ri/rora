@@ -1,0 +1,135 @@
+{
+  "method": "native WDA accessibility tree; VoiceOver not toggled",
+  "labels": [
+    {
+      "type": "Button",
+      "label": "Close post",
+      "rect": {
+        "y": -42,
+        "x": 25,
+        "width": 61,
+        "height": 49
+      },
+      "isEnabled": "1",
+      "isVisible": "0",
+      "value": null
+    },
+    {
+      "type": "Button",
+      "label": "Close post",
+      "rect": {
+        "y": -42,
+        "x": 333,
+        "width": 57,
+        "height": 49
+      },
+      "isEnabled": "1",
+      "isVisible": "0",
+      "value": null
+    },
+    {
+      "type": "Button",
+      "label": "Comments 0",
+      "rect": {
+        "y": 584,
+        "x": 56,
+        "width": 302,
+        "height": 57
+      },
+      "isEnabled": "1",
+      "isVisible": "1",
+      "value": null
+    },
+    {
+      "type": "Button",
+      "label": "Board Saves 0",
+      "rect": {
+        "y": 683,
+        "x": 56,
+        "width": 302,
+        "height": 58
+      },
+      "isEnabled": "1",
+      "isVisible": "1",
+      "value": null
+    },
+    {
+      "type": "Button",
+      "label": "Share Open",
+      "rect": {
+        "y": 783,
+        "x": 56,
+        "width": 302,
+        "height": 57
+      },
+      "isEnabled": "1",
+      "isVisible": "1",
+      "value": null
+    },
+    {
+      "type": "Button",
+      "label": "Edit post",
+      "rect": {
+        "y": 194,
+        "x": 36,
+        "width": 95,
+        "height": 49
+      },
+      "isEnabled": "1",
+      "isVisible": "1",
+      "value": null
+    },
+    {
+      "type": "Button",
+      "label": "Keep",
+      "rect": {
+        "y": 250,
+        "x": 178,
+        "width": 52,
+        "height": 49
+      },
+      "isEnabled": "1",
+      "isVisible": "1",
+      "value": null
+    },
+    {
+      "type": "Button",
+      "label": "Remove",
+      "rect": {
+        "y": 250,
+        "x": 236,
+        "width": 70,
+        "height": 49
+      },
+      "isEnabled": "1",
+      "isVisible": "1",
+      "value": null
+    },
+    {
+      "type": "Button",
+      "label": "Insight",
+      "rect": {
+        "y": 875,
+        "x": 310,
+        "width": 69,
+        "height": 49
+      },
+      "isEnabled": "1",
+      "isVisible": "0",
+      "value": null
+    },
+    {
+      "type": "Button",
+      "label": "Save to board",
+      "rect": {
+        "y": 1486,
+        "x": 36,
+        "width": 140,
+        "height": 49
+      },
+      "isEnabled": "1",
+      "isVisible": "0",
+      "value": null
+    }
+  ]
+}

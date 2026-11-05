@@ -1,0 +1,42 @@
+{
+  "execution": "imac-mw402jwa-q2jd1",
+  "attempt": 1,
+  "source": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+  "startUtc": "2026-11-05T20:31:32Z",
+  "failureLocal": "2026-11-05T14:32:52-06:00",
+  "error": "The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.)",
+  "deviceRunnerPid": 80266,
+  "hostRunnerPid": 78584,
+  "ownedForwardsStopped": [
+    78582,
+    78583
+  ],
+  "finalToolStatus": {
+    "wda": null,
+    "8100": null,
+    "9100": null,
+    "runner_pid": null
+  },
+  "initializationAttempts": 1,
+  "freshScreenObtained": false,
+  "freshPreservationObtained": false,
+  "exactInstalledBuildObservedThisTurn": false,
+  "roraBuilds": 0,
+  "installs": 0,
+  "nativeInputs": 0,
+  "socialActions": 0,
+  "productionActions": 0,
+  "priorInstalledSourceCarried": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "post3511DeletionAttempts": 0,
+  "requestedAction": "owner: unlock iPhone, re-toggle Settings > Developer > Enable UI Automation and complete any passcode prompt on the device; keep Rora awake at Main Feed, then admin retry imac imac-mw402jwa-q2jd1",
+  "historicalStopResolvedByOwner": true,
+  "ownerMessage": "pass entered",
+  "retryReady": true,
+  "retryHostRunner": 78714,
+  "retryOwnedForwards": [
+    78712,
+    78713
+  ],
+  "handoffPostedForInitialTimeout": false,
+  "scope": "Historical first initialization timeout. Owner cleared prerequisite in same turn; second initialization succeeded. Final phone state is recorded separately."
+}

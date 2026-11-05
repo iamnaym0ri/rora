@@ -742,3 +742,34 @@ MainFeed,BODY,0dialogs; all12 original recovery rows byte-identical, working=dur
 61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6. New successful
 draft/action cleared. No settings changed. Own WDA/forwards stopped. Ordinary
 background telemetry occurred; two read-timeout dialogs closed without retry.
+
+
+## 2026-11-05 — targeted b97b798a parity, imac-mw402jwa-q2jd1
+
+**Prior confirmed residue3511 REVERSED.** Exact account28/GrungeV138/caption
+verified; native Remove post then Remove once. DELETE /verses/aesthetic/posts/3511
+20:53:37.601635Z host → HTTP20020:53:38.668797Z, receipt ok/postId3511.
+Authenticated detail GET40420:53:47.727Z; focus closed; own profile then0Posts.
+This closes the previous ledger's outstanding3511 reversal. No create replay.
+
+Current coordinator explicitly authorized one fresh text-only Private post for
+link checks after that cleanup. Empty canonical draft scope138; native caption
+`[sweep-test] iPhone 225 focus links 20261105 b97`, visibility Private verified.
+One POST /verses/aesthetic/posts/create20:55:54.645477Z host,571bytes;
+HTTP20020:55:55.673016Z, confirmed **3512**, operation
+b42b2a20-4eef-49fb-aea3-022f2882081d. No progress/scan text; ordinary author success,
+canonical action/draft cleared; no resend. Warm/cold focus URLs and nested item
+URL tested on3512. Native queries drop their IDs747; nestedloop no longer seen.
+
+**3512 REVERSED:** opened exact own caption through native feed tap; Remove post,
+Remove once. DELETE20:59:35.783556Z → HTTP20020:59:36.866162Z; detailGET404
+20:59:45.926Z; view closed. Total social writes this turn: onecreate, twodeletes.
+No media, reaction, save, share, DM, report, call or other counterparty. Standard
+navigation emitted ordinary enter/view/activity/realtime requests. Raw native
+frames private; sanitized passive receipts in evidence/client-parity-b97b798a/
+social-reversal.json and report client-parity-b97b798a.md.
+
+Final21:00:33.234Z account28/me200/MainFeed/BODY/0dialogs. All12 originalrows
+byte-identical; working=durable61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6.
+Both historical unknowns #2009 and f7fa063d are UNTOUCHED: no replay/discard or
+noncommit claim. No settings changes; own WDA78714/forwards78712/78713 stopped.

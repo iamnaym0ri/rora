@@ -1,0 +1,25 @@
+{
+  "before": {
+    "at": "2026-11-05T20:52:12.301Z",
+    "path": "/verse/grunge-v/feed",
+    "focus": true,
+    "remove": true,
+    "caption": true,
+    "dialogs": 0
+  },
+  "after": {
+    "at": "2026-11-05T20:52:17.255Z",
+    "path": "/verse/grunge-v/feed",
+    "focus": false,
+    "remove": false,
+    "caption": true,
+    "dialogs": 0
+  },
+  "frameReceipt": {
+    "ok": true,
+    "frames": 38,
+    "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/focus-swipe-frames",
+    "first": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/focus-swipe-frames/frame-0000-1793911933.194.jpg",
+    "last": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-focus-b97b798a/private/focus-swipe-frames/frame-0037-1793911937.088.jpg"
+  }
+}

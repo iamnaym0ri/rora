@@ -1,0 +1,16 @@
+{
+  "source": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+  "method": "source fixture, real unchanged parseInternalDestination",
+  "rows": [
+    {
+      "input": "/verse/grunge-v/feed?focusPostId=3512",
+      "actual": "/verse/grunge-v/feed",
+      "expected": "/verse/grunge-v/feed?focusPostId=3512"
+    },
+    {
+      "input": "/verse/grunge-v/feed/item?postId=3512",
+      "actual": "/verse/grunge-v/feed/item",
+      "expected": "/verse/grunge-v/feed/item?postId=3512"
+    }
+  ]
+}

@@ -1,5 +1,19 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest client parity: CHANGES-REQUIRED on b97b798a (5 November 2026).**
+[client-parity-b97b798a.md](client-parity-b97b798a.md) records one guarded signed
+build/install,154/154 installed assets exact and10 required hosted jobs green.
+748 action reachability and749 internal edge Back pass on the iPhone.747 remains:
+the shared native URL allowlist strips focusPostId/postId before navigation;
+exact real-function fixture and warm/cold installed proofs agree. Nested redirect
+loop is fixed at the observed scope; C731 cold-entry deletion is still unverified.
+Private3511 and the one authorized fresh3512 are reversed with one DELETE each,
+HTTP200 and authenticated404; ordinary deletion closes focus. All12 original
+recovery rows and both unknowns are unchanged. MainFeed, settings unchanged,
+owned tooling stopped. No product edits or production action. Android owns the
+remaining URL-policy fix. Current server e942 hash-review PASS#2086 carries;
+all older “current” summaries below are historical.
+
 **Current server review: REVIEW-PASS on f780f221, hash-only.**
 [server-review-f780f221.md](server-review-f780f221.md) accepts exactly three
 legal binding values against Android c1fcfd07; 354 other entries and all metadata

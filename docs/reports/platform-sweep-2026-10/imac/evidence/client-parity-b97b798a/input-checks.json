@@ -1,0 +1,67 @@
+{
+  "source": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+  "docs": "26de17a2f952d6e857357eb124b7272cec36d42c",
+  "base": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "sourceArtifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-focus-final.md",
+      "sha256": "a4791071a43224d641d3a85a1d516e649355dd94f447285f229b54988d1228b6"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "9d8662d318e9cb97cdb2759ef68db6380aa6f443231330ef1e032375332025bd"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/findings.json",
+      "sha256": "460d2128ecacbd46adb8b4fa1d7c2890058c4502a475a6ef30326b710021d865"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "3e5da698ede5b5aafeefc33d8aae49ea12312bd1ba8d0633075341f3993023b9"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/inputs.json",
+      "sha256": "adfe4f8b8c04d9602312e75d01ec5db49bd2f51f4fc614ac38a81df5fcbd767b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/build-summary.json",
+      "sha256": "b8da87122d5960216e3c55c6108bbc91a4aaa4740337582f61f3fc1ca7c4f0b8"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/ci-summary.json",
+      "sha256": "2760f1bddb2ba4cb3b5ad7521ed9495c456cfd2936411119939731b0117d39dc"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/ci-exact-head.json",
+      "sha256": "516824cbb225aef6ccd82469d8685b70607cc5e23fc7c6ec935db7446c92e172"
+    }
+  ],
+  "bindings": 357,
+  "requestedHashes": 25,
+  "activationAllowed": false,
+  "identities": {
+    "rora-frontend/src": {
+      "sameAs": "b65dda027d3795d8262caa6e52f51ef2897ca348",
+      "gitObject": "ce7908ddc7486181507bd350d4f4307aeb13883c"
+    },
+    "rora-frontend/tests": {
+      "sameAs": "b65dda027d3795d8262caa6e52f51ef2897ca348",
+      "gitObject": "881b1af810e3f4d4567d70dc791a8754d7b2484d"
+    },
+    "backend-logic": {
+      "sameAs": "e942f689152ea1e36d90f840b0f62403662b2564",
+      "gitObject": "ca548b8740bb102f27bb507557d2c3472ea028de"
+    },
+    "shared": {
+      "sameAs": "e942f689152ea1e36d90f840b0f62403662b2564",
+      "gitObject": "35169763eaf2183d5334051afa17f423c5feacad"
+    },
+    "rora-frontend/ios": {
+      "sameAs": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+      "gitObject": "258a28115a53d5d4943b8b97312be97325cf438f"
+    }
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "deployGuardsFalse": 3,
+  "proof": "SOURCE; no installed/live claim"
+}

@@ -1,0 +1,281 @@
+[
+  {
+    "control": "close",
+    "reachable": true,
+    "target": {
+      "ok": true,
+      "missing": false,
+      "x": 55.1875,
+      "y": 739.5,
+      "top": 80,
+      "bottom": 872,
+      "width": 414,
+      "scroller": "verse-surface",
+      "scrollTop": 250,
+      "disabled": false,
+      "text": "",
+      "label": "Close post",
+      "origin": "capacitor://app.rorasocial.com",
+      "path": "/verse/grunge-v/feed",
+      "rect": {
+        "x": 25,
+        "y": 715.5,
+        "width": 60.375,
+        "height": 48,
+        "top": 715.5,
+        "right": 85.375,
+        "bottom": 763.5,
+        "left": 25
+      }
+    },
+    "method": "Native scrolling + read-only hit-test; action NOT submitted"
+  },
+  {
+    "control": "edit",
+    "reachable": true,
+    "target": {
+      "ok": true,
+      "missing": false,
+      "x": 83.3984375,
+      "y": 194.46875,
+      "top": 80,
+      "bottom": 872,
+      "width": 414,
+      "scroller": "v-postFocus-scroll",
+      "scrollTop": 0,
+      "disabled": false,
+      "text": "Edit post",
+      "label": null,
+      "origin": "capacitor://app.rorasocial.com",
+      "path": "/verse/grunge-v/feed",
+      "rect": {
+        "x": 36,
+        "y": 170.46875,
+        "width": 94.796875,
+        "height": 48,
+        "top": 170.46875,
+        "right": 130.796875,
+        "bottom": 218.46875,
+        "left": 36
+      }
+    },
+    "method": "Native scrolling + read-only hit-test; action NOT submitted"
+  },
+  {
+    "control": "remove",
+    "reachable": true,
+    "target": {
+      "ok": true,
+      "missing": false,
+      "x": 198.7109375,
+      "y": 194.46875,
+      "top": 80,
+      "bottom": 872,
+      "width": 414,
+      "scroller": "v-postFocus-scroll",
+      "scrollTop": 0,
+      "disabled": false,
+      "text": "Remove post",
+      "label": null,
+      "origin": "capacitor://app.rorasocial.com",
+      "path": "/verse/grunge-v/feed",
+      "rect": {
+        "x": 138.796875,
+        "y": 170.46875,
+        "width": 119.828125,
+        "height": 48,
+        "top": 170.46875,
+        "right": 258.625,
+        "bottom": 218.46875,
+        "left": 138.796875
+      }
+    },
+    "method": "Native scrolling + read-only hit-test; action NOT submitted"
+  },
+  {
+    "control": "like",
+    "reachable": true,
+    "target": {
+      "ok": true,
+      "missing": false,
+      "x": 129,
+      "y": 348.25,
+      "top": 80,
+      "bottom": 872,
+      "width": 414,
+      "scroller": "v-postFocus-scroll",
+      "scrollTop": 0,
+      "disabled": false,
+      "text": "0",
+      "label": "Like post",
+      "origin": "capacitor://app.rorasocial.com",
+      "path": "/verse/grunge-v/feed",
+      "rect": {
+        "x": 51,
+        "y": 321.25,
+        "width": 156,
+        "height": 54,
+        "top": 321.25,
+        "right": 207,
+        "bottom": 375.25,
+        "left": 51
+      }
+    },
+    "method": "Native scrolling + read-only hit-test; action NOT submitted"
+  },
+  {
+    "control": "comments",
+    "reachable": true,
+    "target": {
+      "ok": true,
+      "missing": false,
+      "x": 206.9921875,
+      "y": 532.4375,
+      "top": 80,
+      "bottom": 872,
+      "width": 414,
+      "scroller": "v-postFocus-scroll",
+      "scrollTop": 0,
+      "disabled": false,
+      "text": "Comments0",
+      "label": null,
+      "origin": "capacitor://app.rorasocial.com",
+      "path": "/verse/grunge-v/feed",
+      "rect": {
+        "x": 56.515625,
+        "y": 504.4375,
+        "width": 300.953125,
+        "height": 56,
+        "top": 504.4375,
+        "right": 357.46875,
+        "bottom": 560.4375,
+        "left": 56.515625
+      }
+    },
+    "method": "Native scrolling + read-only hit-test; action NOT submitted"
+  },
+  {
+    "control": "board-saves",
+    "reachable": true,
+    "target": {
+      "ok": true,
+      "missing": false,
+      "x": 206.9921875,
+      "y": 632.125,
+      "top": 80,
+      "bottom": 872,
+      "width": 414,
+      "scroller": "v-postFocus-scroll",
+      "scrollTop": 0,
+      "disabled": false,
+      "text": "Board Saves0",
+      "label": null,
+      "origin": "capacitor://app.rorasocial.com",
+      "path": "/verse/grunge-v/feed",
+      "rect": {
+        "x": 56.515625,
+        "y": 603.625,
+        "width": 300.953125,
+        "height": 57,
+        "top": 603.625,
+        "right": 357.46875,
+        "bottom": 660.625,
+        "left": 56.515625
+      }
+    },
+    "method": "Native scrolling + read-only hit-test; action NOT submitted"
+  },
+  {
+    "control": "share",
+    "reachable": true,
+    "target": {
+      "ok": true,
+      "missing": false,
+      "x": 206.9921875,
+      "y": 731.8125,
+      "top": 80,
+      "bottom": 872,
+      "width": 414,
+      "scroller": "v-postFocus-scroll",
+      "scrollTop": 0,
+      "disabled": false,
+      "text": "ShareOpen",
+      "label": null,
+      "origin": "capacitor://app.rorasocial.com",
+      "path": "/verse/grunge-v/feed",
+      "rect": {
+        "x": 56.515625,
+        "y": 703.8125,
+        "width": 300.953125,
+        "height": 56,
+        "top": 703.8125,
+        "right": 357.46875,
+        "bottom": 759.8125,
+        "left": 56.515625
+      }
+    },
+    "method": "Native scrolling + read-only hit-test; action NOT submitted"
+  },
+  {
+    "control": "insight",
+    "reachable": true,
+    "target": {
+      "ok": true,
+      "missing": false,
+      "x": 344.1171875,
+      "y": 819.8125,
+      "top": 80,
+      "bottom": 872,
+      "width": 414,
+      "scroller": "v-postFocus-scroll",
+      "scrollTop": 0,
+      "disabled": false,
+      "text": "Insight",
+      "label": null,
+      "origin": "capacitor://app.rorasocial.com",
+      "path": "/verse/grunge-v/feed",
+      "rect": {
+        "x": 310.234375,
+        "y": 795.8125,
+        "width": 67.765625,
+        "height": 48,
+        "top": 795.8125,
+        "right": 378,
+        "bottom": 843.8125,
+        "left": 310.234375
+      }
+    },
+    "method": "Native scrolling + read-only hit-test; action NOT submitted"
+  },
+  {
+    "control": "save-board",
+    "reachable": true,
+    "target": {
+      "ok": true,
+      "missing": false,
+      "x": 105.7109375,
+      "y": 649.109375,
+      "top": 80,
+      "bottom": 872,
+      "width": 414,
+      "scroller": "v-postFocus-scroll",
+      "scrollTop": 781,
+      "disabled": false,
+      "text": "Save to board",
+      "label": null,
+      "origin": "capacitor://app.rorasocial.com",
+      "path": "/verse/grunge-v/feed",
+      "rect": {
+        "x": 36,
+        "y": 625.109375,
+        "width": 139.421875,
+        "height": 48,
+        "top": 625.109375,
+        "right": 175.421875,
+        "bottom": 673.109375,
+        "left": 36
+      }
+    },
+    "method": "Native scrolling + read-only hit-test; action NOT submitted"
+  }
+]

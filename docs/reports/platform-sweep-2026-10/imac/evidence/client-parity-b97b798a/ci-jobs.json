@@ -1,0 +1,90 @@
+{
+  "source": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+  "method": "GitHub connector fresh workflow-run job reads; exact-head association from hash-verified ci-summary and ci-exact-head artifacts",
+  "runs": [
+    {
+      "run": 42102437541,
+      "jobs": [
+        {
+          "id": 127508440106,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127508440209,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127508440270,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127508440276,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127508442497,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "run": 42102436400,
+      "jobs": [
+        {
+          "id": 127508457215,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127508457325,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 42102436494,
+      "jobs": [
+        {
+          "id": 127508437629,
+          "name": "Security Node Suites",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127508437811,
+          "name": "Legal Artifact Integrity",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127508437970,
+          "name": "Backend Vitest (whole suite)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127508438188,
+          "name": "Embed Worker Proofs",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "requiredSuccess": 10,
+  "optionalSchemaGateSkipped": true,
+  "rerunsRequested": 0
+}
