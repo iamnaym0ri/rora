@@ -1,0 +1,57 @@
+{
+  "base": "a3b7a4b24ea3aec4fe4bd6cfad655af1ae4c2494",
+  "source": "containing commit",
+  "nodeTests": {
+    "pass": 57,
+    "fail": 0
+  },
+  "browserChecks": 20,
+  "browserScope": "Real VcRoomOverlay+LiveKit RemoteAudioTrack/generated tones in fixture Room; debug preview lifecycle with mocked browser clock",
+  "pageErrors": 0,
+  "externalRequests": 0,
+  "lint": {
+    "errors": 0,
+    "warnings": 1,
+    "warning": "Inherited CallParticipantStatus fast refresh"
+  },
+  "build": {
+    "ordinaryExitCode": 0,
+    "isolation": 17,
+    "operations": 18,
+    "freeze": 9813,
+    "privateBundleForbiddenFindings": 0,
+    "diagnostic": "Nonfatal vite:dep-scan outdated-request diagnostics during existing publicDocumentsPlugin transform-server close; build/postbuild completed. No guard/config change."
+  },
+  "boundRequestEntries": 24,
+  "boundRequestMismatches": [],
+  "legalBindings": 357,
+  "legalMismatches": [],
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "apk": {
+    "ordinary": {
+      "count": 154,
+      "allMatch": true,
+      "mismatches": []
+    },
+    "preview": {
+      "count": 4,
+      "allMatch": true,
+      "mismatches": []
+    },
+    "sha256": "e438cbbbb15c808f6f02ee26cf8632bebcf12ac7ab28e7c11fb5193727f225bb"
+  },
+  "installedKind": "Isolated debug preview; ordinary assets retained27dd7845; new ordinary output not installed",
+  "preservation": "account30 mr.jj,6drafts,0actions0mutations; pre/post exact750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a",
+  "phoneLockReleased": true,
+  "socialActions": 0,
+  "skills": [
+    "rora-android-phone",
+    "playwright"
+  ],
+  "liveCallingProven": false
+}

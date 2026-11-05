@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, ChevronLeft, Headphones, HeadphoneOff, Mic, MicOff, PhoneOff, Menu, Pencil, Video, VideoOff } from 'lucide-react';
 import { resolveCallProfile } from '../lib/vcProfile.js';
 import { CALL_TITLE_LIMIT, defaultCallTitle } from '../lib/callTitle.js';
+import { callAudioKey, DEFAULT_CALL_VOLUME } from '../lib/callAudioLevels.js';
 import { callTimestamp, formatCallDuration } from '../lib/callDuration.js';
 import { callReportSubject } from '../lib/callReportSubject.js';
 import useCallMotion from '../hooks/useCallMotion.js';
@@ -23,7 +24,8 @@ function shuffled(values) {
 export default function CallScene({ participants = [], profilesByIdentity, mediaState = {}, busy = false,
   title: suppliedTitle, callKind = 'group', groupName, initiatorUsername, status = 'connected', error = '', onMic, onDeafen, onCamera, onEnd, onMinimize,
   onRetry, onReport, reportContext, children, preview = false, onProfile, onRename, startedAt, sparkles: controlledSparkles, onSparkles, active = true,
-  volume, onVolume, inputVolume, onInputVolume, onGoToProfile, calling = false }) {
+  volume, onVolume, inputVolume, onInputVolume, onGoToProfile, calling = false, waiting = false,
+  participantVolumes, mutedParticipants, onParticipantVolume, onParticipantMute }) {
   const title = suppliedTitle || defaultCallTitle({ kind: callKind, groupName, initiatorUsername });
   const stage = useRef(null), videoGrid = useRef(null), swipe = useRef(null), tileGesture = useRef(null);
   const [hiddenCameras, setHiddenCameras] = useState([]), [order, setOrder] = useState([]), [tileDrag, setTileDrag] = useState(null);
@@ -160,7 +162,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
     </header>
     {cameras.length ? <div className="call-scene-island"><CallParticipantIsland people={people} hiddenCameras={hiddenCameras} onPerson={toggleFeed} /></div> : null}
     {error ? <div className="call-error" role="status">{error}{onRetry ? <button onClick={onRetry} disabled={busy}>Try again</button> : null}</div> : null}
-    {calling ? <div className="call-calling" role="status" aria-label="Calling"><span aria-hidden="true">Calling<span className="call-calling-dots"><i>.</i><i>.</i><i>.</i></span></span></div> : null}
+    {calling || waiting ? <div className="call-calling" role="status" aria-label={calling ? 'Calling' : 'Waiting for others'}><span aria-hidden="true">{calling ? <>Calling<span className="call-calling-dots"><i /><i /><i /></span></> : 'Waiting for others'}</span></div> : null}
     <nav className="call-island" aria-label="Call controls">
       <button className="call-audio-toggle" aria-label={mediaState.micEnabled ? 'Mute microphone' : 'Unmute microphone'} aria-pressed={!mediaState.micEnabled} disabled={busy || mediaState.deafened} onClick={onMic}>{mediaState.micEnabled ? <Mic /> : <MicOff />}</button>
       <button className="call-audio-toggle" aria-label={mediaState.deafened ? 'Undeafen' : 'Deafen'} aria-pressed={!!mediaState.deafened} disabled={busy} onClick={onDeafen}>{mediaState.deafened ? <HeadphoneOff /> : <Headphones />}</button>
@@ -169,6 +171,12 @@ export default function CallScene({ participants = [], profilesByIdentity, media
       <button className="call-end" aria-label="End call" disabled={busy} onClick={onEnd}><PhoneOff /></button>
     </nav>
     {active && menuView ? <CallMenuSheet people={people} view={menuView} onView={setMenuView} onClose={closeMenu} onProfile={onGoToProfile} scrollPosition={menuScroll} volume={volume} onVolume={onVolume} inputVolume={inputVolume} onInputVolume={onInputVolume} sparkles={sparkles} onSparkles={changeSparkles} /> : null}
-    {selected ? <CallProfilePeek person={selected} mediaState={mediaState} busy={busy} onMic={onMic} onDeafen={onDeafen} onCamera={onCamera} onEnd={onEnd} onClose={closePerson} onReport={reportSubject ? () => onReport(reportSubject) : undefined}>{children}</CallProfilePeek> : null}
+    {selected ? <CallProfilePeek person={selected} mediaState={mediaState} busy={busy} onMic={onMic} onDeafen={onDeafen} onCamera={onCamera} onEnd={onEnd} onClose={closePerson}
+      volume={selected.isLocal ? volume : participantVolumes?.get(callAudioKey(selected)) ?? DEFAULT_CALL_VOLUME}
+      onVolume={selected.isLocal ? onVolume : onParticipantVolume ? value => onParticipantVolume(selected, value) : undefined}
+      muted={mutedParticipants?.has(callAudioKey(selected)) ?? false}
+      onMute={!selected.isLocal && onParticipantMute ? () => onParticipantMute(selected) : undefined}
+      inputVolume={inputVolume} onInputVolume={onInputVolume}
+      onReport={reportSubject ? () => onReport(reportSubject) : undefined}>{children}</CallProfilePeek> : null}
   </section>;
 }

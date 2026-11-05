@@ -248,7 +248,7 @@
     "severity": "P2",
     "evidence": [
       "Installed s2-ux2r APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b, account30/thread2: existing shared message334 -> member Post dialog -> Enter Verse -> /verse/myarchive/feed -> hardware Back. Settled /main/messages shows conversation list, selected2 but phone detail hidden",
-      "evidence/journeys/phone-actions.jsonl native inputs01:35:34–01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
+      "evidence/journeys/phone-actions.jsonl native inputs01:35:34\u00e2\u20ac\u201c01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
       "rora-frontend/src/main/components/SharedVersePostDialog.jsx:151 @ 8a8e286e806cf057154b9418394f78fd3a08c49d navigates without conversation return state; MessagesSection.jsx:650 initializes phoneThreadOpen from return state/URL while711 and2074 preserve conversation state on other entry paths",
       "No content/social mutation or product fix. Existing thread can be reopened; iPhone recheck is not part of this Android verdict",
       "Source/fixture Phase3 F round at containing commit: MessagesSection.jsx remembers conversationReturn before opening the member dialog; SharedVersePostDialog.jsx hands it to existing deepLinkDestinationState. Actual MessagesSection and dialog restore40rows, thread991, anchor1018/1020 and exact offsets via helper return/browser Back; next Back opens list. Verse destination is a fixture, not the complete native runtime. Native Back/iPhone parity remain pending. round2-main-f.md; evidence/round2-main-f/verification.json.",
@@ -1062,9 +1062,10 @@
     "status": "fixed-unverified",
     "supersedes": [],
     "evidence": [
-      "SOURCE/FIXTURE: actual VcRoomOverlay closed render returns null at3863279de; callMinimize.test.mjs fails on exact base and passes current. Minimized render now retains RemoteAudioRenderer and the deafen flag. No real call or live provider proof."
+      "SOURCE/FIXTURE: actual VcRoomOverlay closed render returns null at3863279de; callMinimize.test.mjs fails on exact base and passes current. Minimized render now retains RemoteAudioRenderer and the deafen flag. No real call or live provider proof.",
+      "FIXTURE: final owner refinement browser-audio.json uses actual VcRoomOverlay and LiveKit RemoteAudioTrack/generated tones in a fixture Room. Master/per-person gains remain effective while minimized and after restore.57 call tests and20 browser checks pass; physical/provider calls remain unverified. See release225-call-owner-final.md."
     ],
-    "proposed_fix": "Implemented in W18 draft1. Independent review, real provider fixture integration and owner design acceptance remain separate.",
+    "proposed_fix": "UI refinement complete; source and SDK playback fixture checked. Live routing/lifetime integration and independent physical/provider review remain.",
     "owner_decision_needed": false
   },
   {
@@ -1078,7 +1079,8 @@
     "supersedes": [],
     "evidence": [
       "INSTALLED simulated preview on4f3e394: a16-grid4.png second top-row full control crosses status/header area. FIXTURE: grid-baseline.txt fails both top-row grid full controls clear heading. CSS correction applies same header clearance to both first-row cells.",
-      "FIXTURE/INSTALLED:22 browser checks pass after correction; a16-grid4-fixed.png and a16-grid-full-fixed.png show corrected48px top-row control, native tap selects background. APKbd560541/source27dd7845."
+      "FIXTURE/INSTALLED:22 browser checks pass after correction; a16-grid4-fixed.png and a16-grid-full-fixed.png show corrected48px top-row control, native tap selects background. APKbd560541/source27dd7845.",
+      "SOURCE: owner refinement removes the old per-tile Full controls, so that exact overlapping control no longer exists. New layouts retained in final installed debug preview; see release225-call-owner-final.md. No live-call verdict."
     ],
     "proposed_fix": "Implemented in W18 draft1 correction; final device and browser recheck recorded in draft report.",
     "owner_decision_needed": false

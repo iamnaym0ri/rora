@@ -2,27 +2,27 @@
 
 ## 1. RESUME HERE
 
-DIRECT OWNER W18 SESSION,5Nov02:02Z. Iteration8 installed/source this containing commit; base c53e0e0cd9943df03bfa36311ef4065be55c5880. Push[skip ci]. NO relay handoff/full tests during design. Last relay#2008@e37680a1.
+W18 owner UI refinement complete, live integration pending (5 Nov 2026). Source is this containing commit, base a3b7a4b24ea3aec4fe4bd6cfad655af1ae4c2494, branch android/platform-sweep, [skip ci]. Owner explicitly authorized final checks and coordinator relay handoff, superseding the design-session no-handoff instruction. This turn publishes one client-work, android-address-contract / android-mw1wsprq-xw4dm; prior relay #2008 at e37680a1. Do not redo the install. Report release225-call-owner-final.md and evidence directory of same stem.
 
 ## 2. Next step
 
-Await owner change. Phone left4people,all4 simulatedcamerasON but allfeeds locallyhidden -> draggable voice UI with4white bottom-leftcamera badges; islandtopright restoresfeeds. LocalmicON/deafenOFF,sparklesON,75%sliders. Do not reinstall6df96ca1. Next change check_go,isolatedpreview/incrementaldebug retainingordinaryassets,freshpreservation,install-r,push[skip ci]. Reportrelease225-call-owner-iteration8.md,evidencesamestem. No relaypost/pinboard/fullsuite.
+Coordinator resumes integration, not more unsolicited design changes. Server publishes authoritative lifecycle and durable DM/group call-history contract:30s ringing THEN60s unanswered waiting (90s total), answered latch, atomic join/expiry, caller/start/end/status/join eligibility. This supersedes the earlier60s total. Client then wires real lifecycle/history, shared titles, authorized Main/profile/DM navigation and return, global call lifetime/minimized island, microphone input gain. Remote participant/master playback volume is now implemented and fixture-verified. Then combined client-source review/full hosted CI and authorized device/provider parity. No production action granted.
 
-## 3. Done/open and contracts
+## 3. Done, open items and contracts
 
-Iteration8 mode requires cameraON+feedvisible for at least one participant. AllOFF or allhidden ->voice draggablePFPs. Island retained ifcamerasonhidden; removed ifalloff; historicalvideoorder clearedalloff. Whitecamera badge bottomleft persistswhilecameraon; redmute/deafen remainsbottomright. Cameraonfailure retainsfallbackvideo. Mini portraitcollapsesifselectedcameraoff. Previewaudio/video start choicesDM/group:micON,camOFF/ON respectively. Existing realentrydefaults already match onsource (unchanged/unverifiedlive).
+Final dots are6px and vertically centered with wave/reduced-motion. Preview manual/auto hang-up returns to original DM/group and caller/duration card. Actual VcRoomOverlay sliders control per-identity LiveKit gain and master output; defaults75% each, deafen zeroes all, minimize/reconnect retain levels, room change resets, autoplay context status handled. Shared useLiveKitRoom uses SDK webAudioMix; E2EE OFF. Input gain remains pending. UI is refined, not live release-proven.
 
-Iteration7 ownsheetfits,bothoverlaysupwardclamp/downwarddismiss; Callingwave;60s unansweredfixture withansweredlatch;activeJoin/endeddurationcards carry. Earlier ownerlayout/title/audio/colors/menu/physics/cameraloading/joinmotion carry.
+57/57 focused call tests;20 Chromium checks (actual overlay+SDK generated tracks/fixture Room and controlled-clock preview);0pageerrors/externalrequests. ESLint0errors/1inheritedwarning. Intact ordinary npm run build exit0:17isolation/18operations/9813freeze,3058modules,private bundle0findings. Nonfatal Vite dependency-scan shutdown diagnostics in public-document renderer are retained in log; no guards changed. New ordinary bundle not installed.24/24 bound request and357/357 manifest exact; cumulative unbound hashes current;activationAllowedfalse;3deployguardsfalse. BOUND FILES FINAL:no pending integration.
 
-Still isolatedUIpreview. Server-owned unansweredexpiry and durableconversationhistory required; requirementsiniteration7report. Other pending REALadapters:volume/inputgain,authorizedprofile/banner/friendship/Main/DM,sharedtitletransportincllatejoin,calllifetimeacrossMainnavigation. No backend/iOS/contracts/legal edits.24boundbytesexact,unboundhashescurrent,activationfalse,BOUND FILES FINAL:no. Fulltests/lint/hostedCIafterdesign. Never claimlivecalls/Mainroutingproven.
+PS-FUNC-WEB-459 remains fixed-unverified (now actual SDK minimize/playback evidence);PS-UX-WEB-460 carried, old Full buttons removed by owner design. PS-3.25/PS-3.11 stay in_progress. No new finding ID. Carry iMac #2009:PS-FUNC-IOS-722 text-only create recovery P1 andPS-UX-IOS-742 author presentation P2 on3863279d; their source/evidence e459c497063ee93e393320df9ff2563aeda8a81b. Account28 persona1 Verse1 Aesthetic text-only Only-me caption [sweep-test] iPhone 225 cold-focus deletion 20261104 has unknown create outcome at2026-11-04T21:11:14.350054Z; server read-only reconcile before any repeat/cleanup. Not addressed during W18; no complete iMac parity.
 
 ## 4. Phone/preservation
 
-A16com.rorasocial.app1.0.0/build2 debugAPK6df96ca1f99db5e22bdb27e467b56871556a4a6463de917b2e0a909c32763380 installedexact once thisiteration;154ordinary+4previewassets exact,ordinary27dd7845retained. Account30mr.jj/6drafts/0pending pre/postexact,working/journal750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a. Ownlockreleased02:01:32Z,noforwards. No realcall/media/social/account/networkchanges.
+A16 installed final debug preview APK e438cbbbb15c808f6f02ee26cf8632bebcf12ac7ab28e7c11fb5193727f225bb exactly once. com.rorasocial.app1.0.0/build2;154retained ordinary27dd7845 assets+4newpreview assets exact. Fresh pre/post account30mr.jj/6drafts/0actions0mutations unchanged; journal/working750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a. Final foreground PreviewActivity: one person audio, simulatedmicON/camOFF/deafenOFF,sparklesON,answered latch so it does not autoexpire. Ownlockreleased02:32:58Z;no forwards/keyboard/dialog. No actual call, capture, social or network/account setting change. Skills phone+Playwright.
 
 ## 5. What not to redo
 
-No relaytask/handoff,fullsuite,inventory,3863/8044merge/legalfold. Preserve16untracked/recovery/accountdrafts. No reset/clean,deploy/productionenv,backend/iOS/contracts,parkingfiles,subagentsorrealcalls. Keep preview/integration distinction explicit.
+Do not reinstall e438cbbb or redo completed design/proofs. Do not claim installed actual SDK audio or live server timeout/history: physical install is isolated preview; browser audio used generated tones. No main push/deploy/env/useremail, contracts/backend/iOS/legal edits, parking reads, realcalls/subagents. Preserve16 inheriteduntracked entries and all recovery/drafts. No broad inventory or repeated8044merge/bindingfold. Exact-head hostedCI is required later on final client-source; this client-work uses[skip ci]. Ownbrowser and Vite5245 stopped.
 
 Historical evidence below is not current next-step guidance.
 

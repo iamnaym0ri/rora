@@ -1,0 +1,194 @@
+{
+  "checks": [
+    {
+      "name": "Default master and participant levels affect SDK gains",
+      "pass": true,
+      "detail": [
+        {
+          "identity": "David",
+          "volume": 0.5625,
+          "webAudioGain": 0.564300537109375,
+          "elementMuted": true,
+          "elements": 1
+        },
+        {
+          "identity": "Earl",
+          "volume": 0.5625,
+          "webAudioGain": 0.564300537109375,
+          "elementMuted": true,
+          "elements": 1
+        }
+      ]
+    },
+    {
+      "name": "Own volume controls both remote tracks",
+      "pass": true,
+      "detail": [
+        {
+          "identity": "David",
+          "volume": 0.375,
+          "webAudioGain": 0.37672898173332214,
+          "elementMuted": true,
+          "elements": 1
+        },
+        {
+          "identity": "Earl",
+          "volume": 0.375,
+          "webAudioGain": 0.37672898173332214,
+          "elementMuted": true,
+          "elements": 1
+        }
+      ]
+    },
+    {
+      "name": "Peer volume changes only selected remote track",
+      "pass": true,
+      "detail": [
+        {
+          "identity": "David",
+          "volume": 0.2,
+          "webAudioGain": 0.20174476504325867,
+          "elementMuted": true,
+          "elements": 1
+        },
+        {
+          "identity": "Earl",
+          "volume": 0.375,
+          "webAudioGain": 0.3750178813934326,
+          "elementMuted": true,
+          "elements": 1
+        }
+      ]
+    },
+    {
+      "name": "Local peer mute isolates selected remote track",
+      "pass": true,
+      "detail": [
+        {
+          "identity": "David",
+          "volume": 0,
+          "webAudioGain": 0.0017930303001776338,
+          "elementMuted": true,
+          "elements": 1
+        },
+        {
+          "identity": "Earl",
+          "volume": 0.375,
+          "webAudioGain": 0.3750178813934326,
+          "elementMuted": true,
+          "elements": 1
+        }
+      ]
+    },
+    {
+      "name": "Unmute restores selected peer level",
+      "pass": true,
+      "detail": [
+        {
+          "identity": "David",
+          "volume": 0.2,
+          "webAudioGain": 0.1983635574579239,
+          "elementMuted": true,
+          "elements": 1
+        },
+        {
+          "identity": "Earl",
+          "volume": 0.375,
+          "webAudioGain": 0.3750178813934326,
+          "elementMuted": true,
+          "elements": 1
+        }
+      ]
+    },
+    {
+      "name": "Deafen silences every track",
+      "pass": true,
+      "detail": [
+        {
+          "identity": "David",
+          "volume": 0,
+          "webAudioGain": 0.0009141169139184058,
+          "elementMuted": true,
+          "elements": 1
+        },
+        {
+          "identity": "Earl",
+          "volume": 0,
+          "webAudioGain": 0.0017168985214084387,
+          "elementMuted": true,
+          "elements": 1
+        }
+      ]
+    },
+    {
+      "name": "Undeafen restores scoped levels",
+      "pass": true,
+      "detail": [
+        {
+          "identity": "David",
+          "volume": 0.2,
+          "webAudioGain": 0.19911116361618042,
+          "elementMuted": true,
+          "elements": 1
+        },
+        {
+          "identity": "Earl",
+          "volume": 0.375,
+          "webAudioGain": 0.37333354353904724,
+          "elementMuted": true,
+          "elements": 1
+        }
+      ]
+    },
+    {
+      "name": "Minimized call retains per-person and master volume",
+      "pass": true,
+      "detail": [
+        {
+          "identity": "David",
+          "volume": 0.2,
+          "webAudioGain": 0.2018309384584427,
+          "elementMuted": true,
+          "elements": 1
+        },
+        {
+          "identity": "Earl",
+          "volume": 0.375,
+          "webAudioGain": 0.37643054127693176,
+          "elementMuted": true,
+          "elements": 1
+        }
+      ]
+    },
+    {
+      "name": "Restored call retains levels",
+      "pass": true,
+      "detail": [
+        {
+          "identity": "David",
+          "volume": 0.2,
+          "webAudioGain": 0.20178276300430298,
+          "elementMuted": true,
+          "elements": 1
+        },
+        {
+          "identity": "Earl",
+          "volume": 0.375,
+          "webAudioGain": 0.3763929009437561,
+          "elementMuted": true,
+          "elements": 1
+        }
+      ]
+    },
+    {
+      "name": "No page errors or external requests",
+      "pass": true,
+      "detail": {
+        "errors": [],
+        "external": []
+      }
+    }
+  ],
+  "errors": [],
+  "external": []
+}

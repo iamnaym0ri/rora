@@ -827,3 +827,6 @@ W18 draft1 / PS-FUNC-WEB-459: shared call scene and debug-only preview; source/f
 W18 draft1 physical correction: PS-UX-WEB-460, second top-row grid Full control behind top chrome. CSS clearance aligned; exact old-asset browser negative recorded. See release225-call-draft1.md.
 
 W18 draft1 complete: source27dd7845; installed simulated preview APKbd560541;43 source tests,22 Chromium checks,43 native preview actions. PS459 source-only andPS460 installed-preview fixed-unverified. Account30 journal exact, HOME/lock released. Owner draft review next. Full report release225-call-draft1.md.
+
+
+W18 owner refinement complete, integration pending: see release225-call-owner-final.md. Bigger centered Calling dots;30s ringing then60s unanswered waiting in preview; correct DM/group cards. Actual participant/master LiveKit playback gains verified in browser fixture.57 focused tests,20 Chromium checks, ordinary guarded build passes; installed preview e438cbbb preserves account30/six drafts. PS459 fixed-unverified carries;PS460 old Full controls removed. Owner authorized final coordinator handoff; real contracts/adapters/provider parity still required.

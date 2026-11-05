@@ -1,0 +1,56 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli --session w18-final run-code --filename ../output/w18-final-audio.cjs
+### Result
+{"checks":[{"name":"Default master and participant levels affect SDK gains","pass":true,"detail":[{"identity":"David","volume":0.5625,"webAudioGain":0.564300537109375,"elementMuted":true,"elements":1},{"identity":"Earl","volume":0.5625,"webAudioGain":0.564300537109375,"elementMuted":true,"elements":1}]},{"name":"Own volume controls both remote tracks","pass":true,"detail":[{"identity":"David","volume":0.375,"webAudioGain":0.37672898173332214,"elementMuted":true,"elements":1},{"identity":"Earl","volume":0.375,"webAudioGain":0.37672898173332214,"elementMuted":true,"elements":1}]},{"name":"Peer volume changes only selected remote track","pass":true,"detail":[{"identity":"David","volume":0.2,"webAudioGain":0.20174476504325867,"elementMuted":true,"elements":1},{"identity":"Earl","volume":0.375,"webAudioGain":0.3750178813934326,"elementMuted":true,"elements":1}]},{"name":"Local peer mute isolates selected remote track","pass":true,"detail":[{"identity":"David","volume":0,"webAudioGain":0.0017930303001776338,"elementMuted":true,"elements":1},{"identity":"Earl","volume":0.375,"webAudioGain":0.3750178813934326,"elementMuted":true,"elements":1}]},{"name":"Unmute restores selected peer level","pass":true,"detail":[{"identity":"David","volume":0.2,"webAudioGain":0.1983635574579239,"elementMuted":true,"elements":1},{"identity":"Earl","volume":0.375,"webAudioGain":0.3750178813934326,"elementMuted":true,"elements":1}]},{"name":"Deafen silences every track","pass":true,"detail":[{"identity":"David","volume":0,"webAudioGain":0.0009141169139184058,"elementMuted":true,"elements":1},{"identity":"Earl","volume":0,"webAudioGain":0.0017168985214084387,"elementMuted":true,"elements":1}]},{"name":"Undeafen restores scoped levels","pass":true,"detail":[{"identity":"David","volume":0.2,"webAudioGain":0.19911116361618042,"elementMuted":true,"elements":1},{"identity":"Earl","volume":0.375,"webAudioGain":0.37333354353904724,"elementMuted":true,"elements":1}]},{"name":"Minimized call retains per-person and master volume","pass":true,"detail":[{"identity":"David","volume":0.2,"webAudioGain":0.2018309384584427,"elementMuted":true,"elements":1},{"identity":"Earl","volume":0.375,"webAudioGain":0.37643054127693176,"elementMuted":true,"elements":1}]},{"name":"Restored call retains levels","pass":true,"detail":[{"identity":"David","volume":0.2,"webAudioGain":0.20178276300430298,"elementMuted":true,"elements":1},{"identity":"Earl","volume":0.375,"webAudioGain":0.3763929009437561,"elementMuted":true,"elements":1}]},{"name":"No page errors or external requests","pass":true,"detail":{"errors":[],"external":[]}}],"errors":[],"external":[]}
+### Ran Playwright code
+```js
+await (async page => {
+  const checks = [], errors = [], external = [];
+  const check = (name, pass, detail) => { checks.push({ name, pass, detail }); if (!pass) throw new Error(name + ': ' + JSON.stringify(detail)); };
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.pathname === '/brand/default-avatar.png') return route.fulfill({path:'C:/rw/main-b4/rora-frontend/public/brand/default-avatar.png',contentType:'image/png'});
+    if (url.pathname === '/favicon.ico') return route.fulfill({status:204});
+    if (url.hostname !== '127.0.0.1') { external.push(url.origin); return route.abort(); }
+    return route.continue();
+  });
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('http://127.0.0.1:5245/call-audio-check.html');
+  await page.getByRole('button',{name:'Start audio probe',exact:true}).click();
+  const gains = async (name, values) => {
+    await page.waitForFunction(expected => window.__callAudioProbe?.read().every((p,i)=>p.elements === 1 && Math.abs(p.webAudioGain - expected[i]) < .002), values);
+    const tracks = await page.evaluate(()=>window.__callAudioProbe.read());
+    check(name, tracks.every((p,i)=> Math.abs(p.volume-values[i])<.00001 && p.elementMuted === true), tracks);
+  };
+  await gains('Default master and participant levels affect SDK gains', [.5625,.5625]);
+  await page.getByRole('button',{name:'Alex',exact:true}).click({force:true});
+  await page.getByRole('slider',{name:'Volume for Alex',exact:true}).fill('50');
+  await gains('Own volume controls both remote tracks', [.375,.375]);
+  await page.getByRole('button',{name:'Close call profile',exact:true}).click();
+  await page.getByRole('button',{name:'David',exact:true}).click({force:true});
+  await page.getByRole('slider',{name:'Volume for David',exact:true}).fill('40');
+  await gains('Peer volume changes only selected remote track', [.2,.375]);
+  await page.getByRole('button',{name:'Mute user',exact:true}).click();
+  await gains('Local peer mute isolates selected remote track', [0,.375]);
+  await page.getByRole('button',{name:'Unmute user',exact:true}).click();
+  await gains('Unmute restores selected peer level', [.2,.375]);
+  await page.screenshot({path:'C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release225-call-owner-final/audio-peer.png'});
+  await page.getByRole('button',{name:'Close call profile',exact:true}).click();
+  await page.getByRole('button',{name:'Deafen',exact:true}).click();
+  await gains('Deafen silences every track', [0,0]);
+  await page.getByRole('button',{name:'Undeafen',exact:true}).click();
+  await gains('Undeafen restores scoped levels', [.2,.375]);
+  await page.getByRole('button',{name:'Back, keep call open',exact:true}).click();
+  await gains('Minimized call retains per-person and master volume', [.2,.375]);
+  await page.getByRole('button',{name:'Restore audio check',exact:true}).click();
+  await gains('Restored call retains levels', [.2,.375]);
+  check('No page errors or external requests',errors.length===0 && external.length===0,{errors,external});
+  return {checks,errors,external};
+}
+
+
+)(page);
+```
+### Events
+- New console entries: .playwright-cli\console-2026-11-05T02-22-22-723Z.log#L9

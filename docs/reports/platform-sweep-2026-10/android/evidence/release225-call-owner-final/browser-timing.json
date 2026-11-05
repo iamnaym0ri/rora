@@ -1,0 +1,102 @@
+{
+  "checks": [
+    {
+      "name": "Three 6px dots centered on calling row",
+      "pass": true,
+      "detail": {
+        "text": "Calling",
+        "rect": {
+          "x": 0,
+          "y": 739,
+          "width": 390,
+          "height": 21,
+          "top": 739,
+          "right": 390,
+          "bottom": 760,
+          "left": 0
+        },
+        "align": "center",
+        "dots": [
+          {
+            "rect": {
+              "x": 210.125,
+              "y": 746.5,
+              "width": 6,
+              "height": 6,
+              "top": 746.5,
+              "right": 216.125,
+              "bottom": 752.5,
+              "left": 210.125
+            },
+            "animation": "none"
+          },
+          {
+            "rect": {
+              "x": 221.125,
+              "y": 746.5,
+              "width": 6,
+              "height": 6,
+              "top": 746.5,
+              "right": 227.125,
+              "bottom": 752.5,
+              "left": 221.125
+            },
+            "animation": "none"
+          },
+          {
+            "rect": {
+              "x": 232.125,
+              "y": 746.5,
+              "width": 6,
+              "height": 6,
+              "top": 746.5,
+              "right": 238.125,
+              "bottom": 752.5,
+              "left": 232.125
+            },
+            "animation": "none"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Ringing remains before 30 seconds",
+      "pass": true
+    },
+    {
+      "name": "Waiting starts at 30 seconds",
+      "pass": true
+    },
+    {
+      "name": "Call survives until full minute of waiting",
+      "pass": true
+    },
+    {
+      "name": "DM expiration returns to original chat and caller/duration card",
+      "pass": true
+    },
+    {
+      "name": "Group expiration returns to group and caller/duration card",
+      "pass": true
+    },
+    {
+      "name": "Manual end returns to DM with elapsed duration",
+      "pass": true
+    },
+    {
+      "name": "Previously answered call does not expire after person leaves",
+      "pass": true
+    },
+    {
+      "name": "Manual group end returns to original group",
+      "pass": true
+    },
+    {
+      "name": "No page errors",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": [],
+  "scope": "Actual presentation in debug preview; generated roster/local clock; no server/production writes"
+}

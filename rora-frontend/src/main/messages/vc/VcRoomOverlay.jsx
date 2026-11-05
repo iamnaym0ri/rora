@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Volume2 } from "lucide-react";
 import CallScene from "./components/CallScene.jsx";
+import useCallAudioLevels from "./hooks/useCallAudioLevels.js";
 import useCallDeafen from "./hooks/useCallDeafen.js";
 import VcChatPanel from "./components/VcChatPanel.jsx";
 import RemoteAudioRenderer from "./components/RemoteAudioRenderer.jsx";
@@ -32,6 +33,10 @@ export default function VcRoomOverlay({
 }) {
   const [chatOpen, setChatOpen] = useState(false);
   const deafen = useCallDeafen(room);
+  const levels = useCallAudioLevels(room);
+  const [audioError, setAudioError] = useState('');
+  const onAudioError = useCallback(() => setAudioError('Could not update call audio. Rejoin to try again.'), []);
+  useEffect(() => setAudioError(''), [room]);
   const [audioGate, setAudioGate] = useState("ok"); // "ok" | "blocked"
 
   // Reset audio gate when room changes or overlay closes
@@ -72,6 +77,7 @@ export default function VcRoomOverlay({
 
   // Minimize hides the scene, not remote audio or the local deafen state.
   if (!open) return <RemoteAudioRenderer room={room} deafened={deafen.deafened}
+    outputVolume={levels.output} participantVolumes={levels.people} mutedParticipants={levels.muted} onError={onAudioError}
     onAutoplayBlocked={onAutoplayBlocked} onAutoplayOk={onAutoplayOk} />;
 
   return (
@@ -84,7 +90,9 @@ export default function VcRoomOverlay({
       <CallScene participants={participants.map(p => ({ ...p, deafened: p.isLocal ? deafen.deafened : deafen.peers.get(p.sid)?.deafened ?? null }))}
         profilesByIdentity={profilesByIdentity} mediaState={{ ...mediaState, deafened: deafen.deafened }}
         busy={busy || deafen.busy} title={callTitle} status={roomStatus}
-        error={errorMessage || deafen.error} onRetry={showRetry ? onRetry : undefined}
+        volume={levels.output} onVolume={levels.setOutput} participantVolumes={levels.people}
+        mutedParticipants={levels.muted} onParticipantVolume={levels.setPerson} onParticipantMute={levels.togglePerson}
+        error={errorMessage || deafen.error || audioError} onRetry={showRetry ? onRetry : undefined}
         onMic={onToggleMic} onCamera={onToggleCam} onDeafen={deafen.toggle}
         onEnd={onLeave} onMinimize={onClose} onReport={onReport} reportContext={reportContext}>
         {canEnd ? <button disabled={busy} onClick={onEnd}>End for everyone</button> : null}
@@ -96,6 +104,7 @@ export default function VcRoomOverlay({
       <RemoteAudioRenderer
         room={room}
         deafened={deafen.deafened}
+        outputVolume={levels.output} participantVolumes={levels.people} mutedParticipants={levels.muted} onError={onAudioError}
         onAutoplayBlocked={onAutoplayBlocked}
         onAutoplayOk={onAutoplayOk}
       />

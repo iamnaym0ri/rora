@@ -1,0 +1,44 @@
+async page => {
+  const checks=[],errors=[];
+  const check=(name,pass,detail)=>{checks.push({name,pass,detail});if(!pass)throw Error(name+': '+JSON.stringify(detail));};
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.clock.install();
+  await page.goto('http://127.0.0.1:5245/call-ui-preview.html');
+  await page.getByText('Calling',{exact:true}).waitFor();
+  const dots=await page.locator('.call-calling').evaluate(node=>{
+    const label=node.firstChild.nodeType===3?node:node.firstElementChild;
+    return {text:node.textContent,rect:node.getBoundingClientRect().toJSON(),align:getComputedStyle(node.firstElementChild).alignItems,dots:[...node.querySelectorAll('i')].map(el=>({rect:el.getBoundingClientRect().toJSON(),animation:getComputedStyle(el).animationName}))};
+  });
+  check('Three 6px dots centered on calling row',dots.dots.length===3&&dots.align==='center'&&dots.dots.every(d=>d.rect.width===6&&Math.abs(d.rect.y+d.rect.height/2-dots.rect.y-dots.rect.height/2)<1),dots);
+  await page.screenshot({path:'C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release225-call-owner-final/calling-dots.png'});
+  await page.clock.fastForward(29000);
+  check('Ringing remains before 30 seconds',await page.getByText('Calling',{exact:true}).isVisible());
+  await page.clock.fastForward(1100);
+  check('Waiting starts at 30 seconds',await page.getByText('Waiting for others',{exact:true}).isVisible());
+  await page.clock.fastForward(59000);
+  check('Call survives until full minute of waiting',await page.getByText('Waiting for others',{exact:true}).isVisible());
+  await page.clock.fastForward(1000);
+  await page.getByRole('heading',{name:'@David2',exact:true}).waitFor();
+  check('DM expiration returns to original chat and caller/duration card',await page.getByText('@Alex started a call',{exact:true}).isVisible()&&await page.getByText('Lasted 1m 30s',{exact:true}).isVisible());
+  await page.getByRole('button',{name:'Start group audio call',exact:true}).click();
+  await page.clock.fastForward(90050);
+  await page.getByRole('heading',{name:'Rora group',exact:true}).waitFor();
+  check('Group expiration returns to group and caller/duration card',await page.getByText('Lasted 1m 30s',{exact:true}).isVisible());
+  await page.screenshot({path:'C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release225-call-owner-final/group-ended.png'});
+  await page.getByRole('button',{name:'Start DM audio call',exact:true}).click();
+  await page.clock.fastForward(12000);
+  await page.getByRole('button',{name:'End call',exact:true}).click();
+  check('Manual end returns to DM with elapsed duration',await page.getByRole('heading',{name:'@David2',exact:true}).isVisible()&&await page.getByText(/Lasted 12s/).isVisible());
+  await page.getByRole('button',{name:'Start group audio call',exact:true}).click();
+  await page.getByRole('button',{name:'Preview scenarios',exact:true}).click();
+  await page.getByRole('button',{name:'2 people',exact:true}).click();
+  await page.getByRole('button',{name:'1 person',exact:true}).click();
+  await page.getByRole('button',{name:'Hide panel',exact:true}).click();
+  await page.clock.fastForward(91000);
+  check('Previously answered call does not expire after person leaves',await page.getByRole('button',{name:'End call',exact:true}).isVisible());
+  await page.getByRole('button',{name:'End call',exact:true}).click();
+  check('Manual group end returns to original group',await page.getByRole('heading',{name:'Rora group',exact:true}).isVisible());
+  check('No page errors',errors.length===0,errors);
+  return {checks,errors,scope:'Actual presentation in debug preview; generated roster/local clock; no server/production writes'};
+}

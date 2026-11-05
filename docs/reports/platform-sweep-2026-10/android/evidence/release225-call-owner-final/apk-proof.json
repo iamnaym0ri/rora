@@ -1,0 +1,13 @@
+{
+  "ordinary": {
+    "count": 154,
+    "allMatch": true,
+    "mismatches": []
+  },
+  "preview": {
+    "count": 4,
+    "allMatch": true,
+    "mismatches": []
+  },
+  "sha256": "e438cbbbb15c808f6f02ee26cf8632bebcf12ac7ab28e7c11fb5193727f225bb"
+}

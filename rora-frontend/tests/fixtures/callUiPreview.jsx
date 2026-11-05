@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Home, MessageCircle, UserRound, Layers, ChevronLeft } from 'lucide-react';
 import CallProfilePeek from '../../src/main/messages/vc/components/CallProfilePeek.jsx';
+import { CALL_RING_MS, CALL_WAIT_MS, unansweredCallPhase } from '../../src/main/messages/vc/lib/callRinging.js';
 import CallTimelineCard from '../../src/main/messages/vc/components/CallTimelineCard.jsx';
 import CallBubble from '../../src/main/messages/vc/components/CallBubble.jsx';
 import { createRoot } from 'react-dom/client';
@@ -25,7 +26,10 @@ function Preview() {
   const [failedCamera, setFailedCamera] = useState(false), [messageAllowed, setMessageAllowed] = useState(true), [sceneKey, setSceneKey] = useState(0);
   const [callKind, setCallKind] = useState('dm');
   const [answered, setAnswered] = useState(false), [endedAt, setEndedAt] = useState(null);
-  const [unansweredDeadline, setUnansweredDeadline] = useState(() => Date.now() + 60_000);
+  const [unansweredDeadline, setUnansweredDeadline] = useState(() => Date.now() + CALL_RING_MS + CALL_WAIT_MS);
+  const [clock, setClock] = useState(Date.now);
+  useEffect(() => { const timer = setInterval(() => setClock(Date.now()), 250); return () => clearInterval(timer); }, []);
+  const phase = unansweredCallPhase({ startedAt, now: clock, answered, ended });
   const [readyCameras, setReadyCameras] = useState([]), [peerStates, setPeerStates] = useState(false);
   const readyRef = useRef([]);
   const cameraKey = cameraIds.join('|');
@@ -63,7 +67,7 @@ function Preview() {
     return () => { clearTimeout(timer); window.removeEventListener('pageshow', expire); document.removeEventListener('visibilitychange', expire); };
   }, [ended, answered, unansweredDeadline, endCall]);
   const startCall = (kind, { camEnabled = false } = {}) => {
-    const now = Date.now(); setCallKind(kind); setStartedAt(now); setUnansweredDeadline(now + 60_000);
+    const now = Date.now(); setCallKind(kind); setStartedAt(now); setUnansweredDeadline(now + CALL_RING_MS + CALL_WAIT_MS);
     setAnswered(false); setEnded(false); setEndedAt(null); setCount(1); setCameraIds(camEnabled ? [0] : []);
     setMic(true); setDeafened(false); setPerson(null); setMinimized(false); setPanel(false);
     setTitle(''); setRecipient(null); setSceneKey(key => key + 1);
@@ -85,7 +89,7 @@ function Preview() {
     </div> : null}
     <div className="call-preview-scene-host" hidden={minimized}>
       <CallScene key={`${sceneKey}-${ended}`} preview participants={ended ? [] : participants} title={ended ? 'Call ended' : title} callKind={callKind} groupName="Rora" initiatorUsername="Alex"
-        calling={!answered && !ended} sparkles={sparkles} onSparkles={setSparkles} active={!minimized} onGoToProfile={navigateProfile}
+        calling={phase === 'ringing'} waiting={phase === 'waiting'} sparkles={sparkles} onSparkles={setSparkles} active={!minimized} onGoToProfile={navigateProfile}
         volume={levels['preview-0'] ?? .75} onVolume={value => setLevels(previous => ({ ...previous, 'preview-0': value }))} inputVolume={inputVolume} onInputVolume={setInputVolume} startedAt={startedAt} onRename={next => setTitle(next)} onProfile={setPerson}
         mediaState={{ micEnabled: mic, camEnabled: cameraIds.includes(0), deafened }}
         onMic={toggleMic} onDeafen={toggleDeafen}
@@ -106,7 +110,7 @@ function Preview() {
     {panel && !minimized ? <div className="call-preview-panel"><strong>Call UI preview</strong><small>Simulated people, permissions and cameras · no call</small>
       <div>{[1, 2, 3, 4].map(n => <button key={n} aria-pressed={count === n} onClick={() => changeRoster(n)}>{n} {n === 1 ? 'person' : 'people'}</button>)}</div>
       <div>{[0, 1, 2, 3, 4].filter(n => n <= count).map(n => <button key={n} aria-pressed={cameraIds.length === n} onClick={() => setCameraIds(Array.from({ length: n }, (_, i) => i))}>{n} cameras</button>)}</div>
-      <div><button onClick={() => startCall('dm')}>Start DM audio call</button><button onClick={() => startCall('dm', { camEnabled: true })}>Start DM video call</button><button onClick={() => startCall('group')}>Start group audio call</button><button onClick={() => startCall('group', { camEnabled: true })}>Start group video call</button><button onClick={() => { setStartedAt(Date.now() - 55_000); setUnansweredDeadline(Date.now() + 5_000); setAnswered(false); setCount(1); setPanel(false); }}>Unanswered at 55s</button></div>
+      <div><button onClick={() => startCall('dm')}>Start DM audio call</button><button onClick={() => startCall('dm', { camEnabled: true })}>Start DM video call</button><button onClick={() => startCall('group')}>Start group audio call</button><button onClick={() => startCall('group', { camEnabled: true })}>Start group video call</button><button onClick={() => { setStartedAt(Date.now() - 25_000); setUnansweredDeadline(Date.now() + CALL_WAIT_MS + 5000); setAnswered(false); setCount(1); setPanel(false); }}>Ringing at 25s</button><button onClick={() => { setStartedAt(Date.now() - (CALL_RING_MS + CALL_WAIT_MS - 5000)); setUnansweredDeadline(Date.now() + 5_000); setAnswered(false); setCount(1); setPanel(false); }}>Unanswered at 85s</button></div>
       <div><button aria-pressed={callKind === 'dm'} onClick={() => { setCallKind(value => value === 'dm' ? 'group' : 'dm'); setTitle(''); }}>DM call</button></div>
       <div><button aria-pressed={peerStates} onClick={() => setPeerStates(!peerStates)}>Peer muted states</button><button aria-pressed={speaking} onClick={() => setSpeaking(!speaking)}>Speaking</button><button aria-pressed={failedCamera} onClick={() => setFailedCamera(!failedCamera)}>Camera failure</button></div>
       <div><button aria-pressed={messageAllowed} onClick={() => setMessageAllowed(!messageAllowed)}>Messages allowed</button><button onClick={() => { setAnswered(true); setStartedAt(Date.now() - (25 * 3600 + 40 * 60 + 33) * 1000); }}>Long duration</button><button onClick={() => setPanel(false)}>Hide panel</button></div>

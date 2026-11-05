@@ -333,3 +333,6 @@ Zero live social actions; no reversal owed. Synthetic fixture accounts and work 
 
 
 W26 android-mw1slvw8-pra7y: zero social actions. Local synthetic fixtures only; no phone or production write; nothing to reverse.
+
+
+W18 final owner refinement, android-mw1wsprq-xw4dm (5 Nov): zero social actions, zero reversals owed. Installed isolated debug preview; simulated participants/cameras and browser-generated audio tones only. No real call, upload, message, microphone/camera capture, account switch or network change. Account30 preservation exact; see release225-call-owner-final.md.

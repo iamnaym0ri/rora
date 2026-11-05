@@ -194,6 +194,7 @@ export default function useLiveKitRoom() {
     const room = new Room({
       adaptiveStream: true,
       dynacast: true,
+      webAudioMix: true,
     });
     const ticket = lifetimeRef.current.adopt(room);
     const valid = publication => lifetimeRef.current.valid(room, ticket, publication);

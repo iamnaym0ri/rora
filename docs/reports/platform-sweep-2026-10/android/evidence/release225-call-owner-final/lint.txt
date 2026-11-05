@@ -1,0 +1,7 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run eslint src/main/messages/vc tests/fixtures/callUiPreview.jsx tests/fixtures/callAudioCheck.jsx
+
+C:\rw\main-b4\rora-frontend\src\main\messages\vc\components\CallParticipantStatus.jsx
+  3:14  warning  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+✖ 1 problem (0 errors, 1 warning)
