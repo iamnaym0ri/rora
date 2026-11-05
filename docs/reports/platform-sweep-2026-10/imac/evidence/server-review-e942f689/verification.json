@@ -1,0 +1,130 @@
+{
+  "execution": "imac-mw3zhdrf-3x5t0",
+  "source": "e942f689152ea1e36d90f840b0f62403662b2564",
+  "foldBase": "5f9c4d93d4e3802a3f5f3a6cef8eb19309c2e549",
+  "lastServerPass": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+  "lastServerPassSeq": 2067,
+  "clientRequest": "b65dda027d3795d8262caa6e52f51ef2897ca348",
+  "serverArtifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-focus-binding.md",
+      "sha256": "f53b6d49f797a315f6c21064240a84a23e8ead4038058a6a19c245ff147a9036"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "6cd4773b766c8a0d3347e663990ba97537a583bc8954527e590a16c0ab0f0112"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-focus-binding/inputs.json",
+      "sha256": "c2189fc79633228c595714e1ff63f32176411baf86b4fc14c48584360f6ef4b6"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-focus-binding/checks.json",
+      "sha256": "d4f7048e6ac91ff37a3e51c9d53611b8a6ece45c6b7d8b6d36f5e710a0710e86"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-focus-binding/secret-scan.json",
+      "sha256": "07767d8aec3fe565645d1f64c4e1f8888b41fb782d8f8a3448832e3b4fb22307"
+    }
+  ],
+  "androidArtifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-focus-parity.md",
+      "sha256": "1d4f090907a50646de0eb5c5597db2689229aecc27a23acc9e69528d1cb0ef52"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "6f48ebd219f65774ce7485ecd9ecbfbb44da20af1641d9a5c0ed54aa82eda5e2"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "5fbc0e91aa24cac6793c1a253391246c30b0ebae67d7895563a5cedf2497ee78"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/findings.json",
+      "sha256": "05d9b80f7b2a67bdf9882175e4fb41f537d0b464e77c53f6ebcd5ec0d717c667"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/inputs.json",
+      "sha256": "edcbf955115085988faa23062d6598f94d55c36d495672fcd0df627b3a72ff32"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/verification.json",
+      "sha256": "5da238f6ae2a4e47e8176e77b4808e834266cda8c340f2ff23e478b2981376fd"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/ordinary-build.txt",
+      "sha256": "e89b246b3778e047b02b86a89c920533549e70621168b92d171553a13cfdb64e"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/secret-scan.txt",
+      "sha256": "74a034fddb8c917ba971e2371e7539ab2029092031959fbdbe61000be45825cd"
+    }
+  ],
+  "requestSha256": "5fbc0e91aa24cac6793c1a253391246c30b0ebae67d7895563a5cedf2497ee78",
+  "requestedHashesVerified": 25,
+  "combinedBindingsVerified": 357,
+  "changedBinding": {
+    "rora-frontend/src/verseNav.jsx": {
+      "before": "fbda9a42ed577876a78d163b850afb8361b1f50e9eb7dd3bcfedaf80da7af488",
+      "after": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0"
+    }
+  },
+  "otherBindingsUnchanged": 356,
+  "otherBoundGitObjectsIdentical": 356,
+  "manifestByteExactExceptOneHash": true,
+  "activationAllowed": false,
+  "foldProductPaths": [
+    "shared/legal/release.json"
+  ],
+  "sourceDiffPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-focus-binding/checks.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-focus-binding/inputs.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-focus-binding/secret-scan.json",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-5-focus-binding.md",
+    "docs/reports/platform-sweep-2026-10/server/report.md",
+    "shared/legal/release.json"
+  ],
+  "serverOwnedDeltaSincePass": [
+    "shared/legal/release.json"
+  ],
+  "assembledClientSrcIdentity": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "assembledIosIdentity": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+  "freezeSha256Unchanged": "855dc56240c566e814cbb26bf84f8db6e3facd5906f06e3a246e83f525d4b0c5",
+  "guardSha256Unchanged": "9022d1e840a65df173714936f0dbf43f33da1ad2cad6ae2eeb3ce0ab72402b55",
+  "actualGuardCombined": {
+    "ok": true,
+    "bindings": 357,
+    "activationAllowed": false,
+    "readinessIssues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "actualGuardOldManifestNegative": {
+    "ok": false,
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/verseNav.jsx"
+    ]
+  },
+  "actualGuardServerOnlyExpectedMismatch": {
+    "ok": false,
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/verseNav.jsx"
+    ]
+  },
+  "deployGuardsFalse": [
+    "rora-frontend/vercel.json",
+    "rora-landing/vercel.json",
+    "rora-waitlist/vercel.json"
+  ],
+  "hostedCiRequiredForThisFold": false,
+  "nextClientAndReleaseRequireAll10Green": true,
+  "buildInstallProductionPhoneActions": 0,
+  "scope": "Source/hash and real-file fixture only; no UI, installed/live or legal readiness acceptance."
+}

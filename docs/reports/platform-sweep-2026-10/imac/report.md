@@ -1342,3 +1342,18 @@ reversal; zeroDELETE.** Android fixes shared sources, then exact3511 cleanup and
 remaining native proof; no replacement create. All12 original recovery records
 and both unknowns byte-identical; phone MainFeed, own tooling stopped. No product
 edits. Full report client-parity-0d67f0b2.md; evidence/client-parity-0d67f0b2/attempt2/.
+
+
+## 2026-11-05 — server e942f689 focus-binding review
+
+REVIEW PASS, source/hash and real-file fixture only. Current Android b65dda027
+request matches the one verseNav binding change exactly. Other356bindings and
+allmetadata unchanged; activationfalse; freeze/backend/authorization/migrations
+unchanged since server pass#2067.5server+8Android artifacts,25requested and357
+combined hashes verified; actual unchanged legal guard passes357, old-manifest
+and server-only negatives fail exactlyverseNav. No hostedCI required for this
+bindings-only head; next combined client and replacement release each require
+all10green. No new finding/closure;747/748/749/C731 and exactPrivate3511 cleanup
+remain pending scheduled corrected phone proof. Both historical unknowns remain
+untouched. No phone/build/install/production action. Skills:none applicable.
+MAIN UI TOUCHED:none. Report server-review-e942f689.md; evidence/server-review-e942f689/.
