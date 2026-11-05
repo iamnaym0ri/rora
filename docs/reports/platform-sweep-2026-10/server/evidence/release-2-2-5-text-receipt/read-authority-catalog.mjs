@@ -1,0 +1,4 @@
+import {writeFileSync} from 'node:fs';import {withReadOnly} from '../catalog/ro-client.mjs';
+process.env.RORA_SWEEP_REQUIRE_AUDIT_ROLE='1';
+const queries=[{label:'post_detail_function',sql:"SELECT p.proname,pg_get_function_identity_arguments(p.oid) AS arguments,pg_get_functiondef(p.oid) AS definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('get_verse_post','account_is_hidden') ORDER BY p.proname"},{label:'account_key',sql:"SELECT c.conname,pg_get_constraintdef(c.oid) AS definition FROM pg_constraint c WHERE c.conrelid='public.rora'::regclass AND c.contype='p'"}];
+const receipt=await withReadOnly(async q=>{const out=[];for(const x of queries)out.push({...x,...await q(x.label,x.sql)});return out;});writeFileSync(new URL('authority-catalog.json',import.meta.url),JSON.stringify(receipt,null,2)+'\n');console.log(JSON.stringify(receipt.result));

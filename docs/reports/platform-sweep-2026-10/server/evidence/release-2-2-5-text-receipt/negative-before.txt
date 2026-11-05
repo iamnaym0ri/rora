@@ -1,0 +1,27 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/textPostReceipt225.test.mjs (15 tests | 1 failed | 14 skipped) 16ms
+   × lost response: real handler + writer, one post and matching status 14ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 skipped (15)
+   Start at  21:03:54
+   Duration  4.21s (transform 3.04s, setup 42ms, import 4.02s, tests 16ms, environment 0ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/textPostReceipt225.test.mjs > lost response: real handler + writer, one post and matching status
+AssertionError: expected [ { id: 1, user_id: 7, …(6) }, …(1) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/textPostReceipt225.test.mjs:50:33
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯

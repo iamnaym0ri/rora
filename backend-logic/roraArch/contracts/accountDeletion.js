@@ -133,6 +133,7 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "push_installations",              columns: ["user_id"],        disposition: DISPOSITION.PURGE },
   // Compact native replay tombstones and full receipts are both account-scoped.
   { table: "verse_dm_operation_receipts", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  { table: "verse_text_post_operations", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   { table: "client_operation_receipts", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   // Media safety (2026-10-06): a cancelled-submission tombstone is the
   // receipt's twin — client retry bookkeeping, gone with the account.

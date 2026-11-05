@@ -1,0 +1,26 @@
+{
+  "base": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
+  "input": "99c751c4a103304497535f0375abab347ddc1188",
+  "wholeVitest": {
+    "files": 297,
+    "tests": 4656,
+    "note": "before final two added test cases; final focused42 and exact-head hosted whole suite follow"
+  },
+  "newHandlerTests": 17,
+  "focusedWithReader": 42,
+  "pgProof": 13,
+  "ciGate": 11,
+  "syntax": "pass",
+  "diffCheck": "pass",
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "activationAllowed": false,
+  "callMigrations31through39": "unchanged",
+  "workflowsClientNativeLockfiles": "unchanged",
+  "productionWrites": 0,
+  "localBuild": "none",
+  "skills": []
+}

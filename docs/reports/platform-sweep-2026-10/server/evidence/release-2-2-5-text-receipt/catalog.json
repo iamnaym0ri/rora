@@ -1,0 +1,253 @@
+{
+  "startedAt": "2026-11-05T04:57:16.429Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": [
+    {
+      "label": "post_columns",
+      "sql": "SELECT a.attname AS column_name,format_type(a.atttypid,a.atttypmod) AS data_type,pg_get_expr(d.adbin,d.adrelid) AS column_default,a.attnotnull FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE a.attrelid='public.rora_posts'::regclass AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum",
+      "ok": true,
+      "rows": [
+        {
+          "column_name": "id",
+          "data_type": "bigint",
+          "column_default": "nextval('rora_posts_id_seq'::regclass)",
+          "attnotnull": true
+        },
+        {
+          "column_name": "user_id",
+          "data_type": "integer",
+          "column_default": null,
+          "attnotnull": true
+        },
+        {
+          "column_name": "verse_subaccount_id",
+          "data_type": "integer",
+          "column_default": null,
+          "attnotnull": false
+        },
+        {
+          "column_name": "post_type",
+          "data_type": "text",
+          "column_default": null,
+          "attnotnull": true
+        },
+        {
+          "column_name": "text_content",
+          "data_type": "text",
+          "column_default": null,
+          "attnotnull": false
+        },
+        {
+          "column_name": "media",
+          "data_type": "jsonb",
+          "column_default": null,
+          "attnotnull": false
+        },
+        {
+          "column_name": "hashtags",
+          "data_type": "text[]",
+          "column_default": null,
+          "attnotnull": false
+        },
+        {
+          "column_name": "mentions",
+          "data_type": "integer[]",
+          "column_default": null,
+          "attnotnull": false
+        },
+        {
+          "column_name": "post_location",
+          "data_type": "jsonb",
+          "column_default": null,
+          "attnotnull": false
+        },
+        {
+          "column_name": "visibility",
+          "data_type": "text",
+          "column_default": "'public'::text",
+          "attnotnull": true
+        },
+        {
+          "column_name": "metadata",
+          "data_type": "jsonb",
+          "column_default": "'{}'::jsonb",
+          "attnotnull": false
+        },
+        {
+          "column_name": "created_at",
+          "data_type": "timestamp without time zone",
+          "column_default": "CURRENT_TIMESTAMP",
+          "attnotnull": false
+        },
+        {
+          "column_name": "updated_at",
+          "data_type": "timestamp without time zone",
+          "column_default": "CURRENT_TIMESTAMP",
+          "attnotnull": false
+        },
+        {
+          "column_name": "like_count",
+          "data_type": "bigint",
+          "column_default": "0",
+          "attnotnull": false
+        },
+        {
+          "column_name": "comment_count",
+          "data_type": "bigint",
+          "column_default": "0",
+          "attnotnull": false
+        },
+        {
+          "column_name": "share_count",
+          "data_type": "bigint",
+          "column_default": "0",
+          "attnotnull": false
+        },
+        {
+          "column_name": "scope",
+          "data_type": "text",
+          "column_default": "'shell'::text",
+          "attnotnull": true
+        },
+        {
+          "column_name": "verse_type",
+          "data_type": "text",
+          "column_default": null,
+          "attnotnull": false
+        },
+        {
+          "column_name": "verse_id",
+          "data_type": "text",
+          "column_default": null,
+          "attnotnull": false
+        },
+        {
+          "column_name": "view_count",
+          "data_type": "integer",
+          "column_default": "0",
+          "attnotnull": true
+        },
+        {
+          "column_name": "save_count",
+          "data_type": "integer",
+          "column_default": "0",
+          "attnotnull": true
+        },
+        {
+          "column_name": "content_family",
+          "data_type": "text",
+          "column_default": "'image_dominant'::text",
+          "attnotnull": true
+        },
+        {
+          "column_name": "layout_family",
+          "data_type": "text",
+          "column_default": "'masonry'::text",
+          "attnotnull": true
+        },
+        {
+          "column_name": "focus_mode",
+          "data_type": "text",
+          "column_default": "'gallery'::text",
+          "attnotnull": true
+        },
+        {
+          "column_name": "composition_mode",
+          "data_type": "text",
+          "column_default": null,
+          "attnotnull": false
+        },
+        {
+          "column_name": "video_duration_class",
+          "data_type": "text",
+          "column_default": null,
+          "attnotnull": false
+        },
+        {
+          "column_name": "recipe_instance_id",
+          "data_type": "uuid",
+          "column_default": null,
+          "attnotnull": false
+        },
+        {
+          "column_name": "client_operation_id",
+          "data_type": "uuid",
+          "column_default": null,
+          "attnotnull": false
+        },
+        {
+          "column_name": "client_request_hash",
+          "data_type": "text",
+          "column_default": null,
+          "attnotnull": false
+        }
+      ],
+      "rowCount": 29
+    },
+    {
+      "label": "post_triggers",
+      "sql": "SELECT tgname,pg_get_triggerdef(oid) AS definition FROM pg_trigger WHERE tgrelid='public.rora_posts'::regclass AND NOT tgisinternal ORDER BY tgname",
+      "ok": true,
+      "rows": [
+        {
+          "tgname": "composer_stage_single_parent",
+          "definition": "CREATE TRIGGER composer_stage_single_parent AFTER INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION composer_stage_single_parent_v1()"
+        },
+        {
+          "tgname": "guard_account_content_write",
+          "definition": "CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('user', 'user_id')"
+        },
+        {
+          "tgname": "media_cache_invalidation",
+          "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+        },
+        {
+          "tgname": "media_reference_fence",
+          "definition": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()"
+        },
+        {
+          "tgname": "media_reference_index",
+          "definition": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()"
+        },
+        {
+          "tgname": "media_upload_finalize",
+          "definition": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()"
+        },
+        {
+          "tgname": "record_client_operation",
+          "definition": "CREATE TRIGGER record_client_operation AFTER INSERT ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION record_client_operation_v1('main_post', 'user_id')"
+        },
+        {
+          "tgname": "rora_posts_enforced_classification",
+          "definition": "CREATE TRIGGER rora_posts_enforced_classification BEFORE INSERT OR UPDATE OF metadata ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION guard_enforced_classification_v1()"
+        },
+        {
+          "tgname": "rora_posts_publication_edit_hold",
+          "definition": "CREATE TRIGGER rora_posts_publication_edit_hold AFTER UPDATE ON public.rora_posts FOR EACH ROW WHEN (((new.metadata -> 'moderationGate'::text) IS DISTINCT FROM (old.metadata -> 'moderationGate'::text))) EXECUTE FUNCTION rora_post_publication_edit_hold_v1()"
+        },
+        {
+          "tgname": "rora_posts_publication_hold",
+          "definition": "CREATE TRIGGER rora_posts_publication_hold AFTER INSERT ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION rora_post_publication_hold_v1()"
+        },
+        {
+          "tgname": "rora_posts_reader_work_files",
+          "definition": "CREATE TRIGGER rora_posts_reader_work_files AFTER INSERT OR UPDATE OF metadata ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION reader_work_file_stage_consume_v1()"
+        }
+      ],
+      "rowCount": 11
+    },
+    {
+      "label": "prior_receipts",
+      "sql": "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname IN ('verse_text_post_operations','client_operation_receipts') ORDER BY c.relname",
+      "ok": true,
+      "rows": [
+        {
+          "relname": "client_operation_receipts"
+        }
+      ],
+      "rowCount": 1
+    }
+  ]
+}

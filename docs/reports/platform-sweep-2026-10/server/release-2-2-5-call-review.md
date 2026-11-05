@@ -126,3 +126,32 @@ Photo312/event1917, Video323/event1928, closed recovery and unknown draft carrie
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-review.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-review/
+
+## Final exact-source CI receipt
+
+Source **a6e9cceba7fad9784e489aa97193cf8bfaa54f28** is pushed on guarded server/platform-sweep-22 and -22-r. Product implementation commit9ed19f5c9; final source includes verification receipts. All five runs completed: **8/10 required jobs green; raw ciGate=false**. Across duplicate role/release branch runs:13successful jobs,3failures (frontend twice, legal once),2configured schema skips. No exception is claimed. Every job follows; failure excerpts and programmatic delta check are in ci-failures.json/ci-disposition.json.
+
+| Run | Job | Job ID | Result |
+| --- | --- | --- | --- |
+| 41968174238 | Security Node Suites | [127049971038](https://github.com/iamnaym0ri/rora/actions/runs/41968174238/job/127049971038) | success |
+| 41968174238 | Legal Artifact Integrity | [127049971411](https://github.com/iamnaym0ri/rora/actions/runs/41968174238/job/127049971411) | failure |
+| 41968174238 | Backend Vitest (whole suite) | [127049971439](https://github.com/iamnaym0ri/rora/actions/runs/41968174238/job/127049971439) | success |
+| 41968174238 | Embed Worker Proofs | [127049971715](https://github.com/iamnaym0ri/rora/actions/runs/41968174238/job/127049971715) | success |
+| 41968174586 | Protected Data Codec | [127049971972](https://github.com/iamnaym0ri/rora/actions/runs/41968174586/job/127049971972) | success |
+| 41968174586 | Admin Control Plane | [127049972181](https://github.com/iamnaym0ri/rora/actions/runs/41968174586/job/127049972181) | success |
+| 41968174586 | Frontend Lint And Build | [127049972306](https://github.com/iamnaym0ri/rora/actions/runs/41968174586/job/127049972306) | failure |
+| 41968174586 | Backend Syntax Gate | [127049972347](https://github.com/iamnaym0ri/rora/actions/runs/41968174586/job/127049972347) | success |
+| 41968174586 | Public Schema Exposure Gate | [127049974232](https://github.com/iamnaym0ri/rora/actions/runs/41968174586/job/127049974232) | skipped |
+| 41968174271 | Admin Control Plane | [127049972178](https://github.com/iamnaym0ri/rora/actions/runs/41968174271/job/127049972178) | success |
+| 41968174271 | Frontend Lint And Build | [127049972522](https://github.com/iamnaym0ri/rora/actions/runs/41968174271/job/127049972522) | failure |
+| 41968174271 | Backend Syntax Gate | [127049972523](https://github.com/iamnaym0ri/rora/actions/runs/41968174271/job/127049972523) | success |
+| 41968174271 | Protected Data Codec | [127049972568](https://github.com/iamnaym0ri/rora/actions/runs/41968174271/job/127049972568) | success |
+| 41968174271 | Public Schema Exposure Gate | [127049973686](https://github.com/iamnaym0ri/rora/actions/runs/41968174271/job/127049973686) | skipped |
+| 41968174604 | Tracked Source Secret Guardrail | [127049972030](https://github.com/iamnaym0ri/rora/actions/runs/41968174604/job/127049972030) | success |
+| 41968174604 | History Secret Scan | [127049972427](https://github.com/iamnaym0ri/rora/actions/runs/41968174604/job/127049972427) | success |
+| 41968174124 | Tracked Source Secret Guardrail | [127049970467](https://github.com/iamnaym0ri/rora/actions/runs/41968174124/job/127049970467) | success |
+| 41968174124 | History Secret Scan | [127049971534](https://github.com/iamnaym0ri/rora/actions/runs/41968174124/job/127049971534) | success |
+
+Frontend127049972306:9810/9813; exactly W26 handlerBodyHash/bodyHash and the two GET inventory entries (content-policy and showcase public wall). Legal127049971411: exactly11client-file mismatches,0backend mismatch. Both logs confirm exact source checkout. Whole backend hosted job127049971439 is green. Coordinator must disposition these exact source-only failures; the corrected product is ready for delta review, not release approval. No rerun or guard change.
+
+Context and final evidence are committed in the following docs-only [skip ci] checkpoint; the handoff names its exact SHA separately from the CI-tested source.

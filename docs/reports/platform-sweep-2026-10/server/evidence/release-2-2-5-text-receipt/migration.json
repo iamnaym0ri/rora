@@ -1,0 +1,23 @@
+{
+  "migration": 40,
+  "sensitivity": "Sensitive operation identity, retention, account-erasure FK and service-only new table/RPC. Pre-approved.",
+  "applied": "disposable PostgreSQL17 only",
+  "productionApplied": false,
+  "newTables": [
+    "verse_text_post_operations"
+  ],
+  "files": [
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_40_text_post_receipt.sql",
+      "sha256": "f1c4f64045bd7f180a686431b792e7e0ab92e92700c705e50490ea98152b37bd"
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_40_text_post_receipt.rollback.sql",
+      "sha256": "8a724aa4c01bfce29ac42d52be5af24d2a0233981ff6e638febbb3c81df70bc5"
+    }
+  ],
+  "order": "After39, before reviewed API; unchanged31-39 ordering carries.",
+  "locks": "5s lock timeout; new table/catalog/FK creation, referenced rora key locks. Runtime account/key transaction advisory lock; row insert + existing post triggers + receipt atomic. No backfill.",
+  "rollback": "Stop/drain new keyed-text endpoint first; do not fall back to old unkeyed create. Lock new table ACCESS EXCLUSIVE, revoke commit RPC only, preserve every row/read/erasure permission. Reapply40 to reenable.",
+  "runtimeVerification": "As backend service_role SELECT count(*) FROM public.verse_text_post_operations (D-066); catalog columns/constraints/index/RLS, anon/authenticated denied, service SELECT/DELETE and RPC EXECUTE only. No live mutation test in relay."
+}

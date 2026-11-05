@@ -1,0 +1,107 @@
+{
+  "version": "verse-text-post-2026-11-05.1",
+  "finding": "PS-FUNC-IOS-722",
+  "scope": "Generic text-only Aesthetic/Verse posts, including Atlas/Discovery metadata through the existing create handler. Reader, Showcase typed writes, files and staged media keep their existing contracts.",
+  "create": {
+    "method": "POST",
+    "path": "/verses/aesthetic/posts/create",
+    "header": "Idempotency-Key: <UUID>",
+    "body": "Existing multipart FormData string fields; meta is its exact frozen JSON string. No files or stagedMedia. Existing aliases are unchanged.",
+    "identity": "Authenticated account + UUID globally within this text-create protocol; server-resolved persona and exact target are immutable bindings. UUID reused with different payload, persona or target conflicts once an outcome is committed.",
+    "fingerprint": "Existing keyed HMAC verifier over raw parsed FormData field values (including exact meta string), target and server persona. No draft content in receipts. Duplicate fields preserve parser array order; field-name order is immaterial.",
+    "atomicity": "Post, publication-hold triggers and committed receipt share one PostgreSQL transaction. A refusal also durably consumes the key. A failed transaction leaves neither post nor receipt. Account/key lock serializes concurrent requests, including different targets.",
+    "legacy": "No header retains the existing unkeyed behavior. Missing migration or unavailable receipt storage fails closed for keyed text; never fall back to unkeyed insertion. Historical unkeyed text posts cannot be recovered by this new ledger."
+  },
+  "status": {
+    "method": "GET",
+    "path": "/verses/aesthetic/posts/operations/:operationId",
+    "query": {
+      "verseType": "exact frozen target type",
+      "verseId": "exact frozen numeric Verse ID; omit only for a predefined target originally submitted without ID"
+    },
+    "authority": "requireAuth; fresh account eligibility/deletion/restore check; fresh active persona of authenticated account and exact Verse; numeric target owner/active membership and active Verse. Receipt lookup scoped to account/key and compared with current persona/target. Projection applies existing private-access, contact, Verse reader, lifecycle/moderation and age/content gates. Old participation is never permission.",
+    "rateLimit": "60 per 60 seconds, vpoststatus",
+    "unknown": "200 ok:false operation.state=unknown means no durable outcome is currently visible; includes in-flight, rolled-back, never-received and historical/pre-migration submissions. It is NOT proven absence and never permits replacement or a new key.",
+    "unavailable": "503 ok:false code=text_post_operation_unavailable; preserve operation and draft; do not infer absence from transport, malformed or denied responses.",
+    "canonicalization": "verseType is trimmed/lowercase and aesthetic aliases to aesthetics, as the existing runtime context. Compare canonical targets."
+  },
+  "client": {
+    "firstSubmit": "Persist UUID, account, composer scope, exact target, endpoint, ordered fields and original draft snapshot before the first POST, as the existing frozen operation already does.",
+    "recovery": "After an uncertain response, use status-only bounded recovery. No automatic POST retry and no new UUID. The server deduplicates an exact same-key POST if a transport/user replay occurs, but canReplay=false does not authorize one. No cancellation/replacement endpoint exists in this contract.",
+    "retire": "Only correlate by authenticated account + operation.id + exact target + original frozen record. On committed or committed_unavailable retire only that operation/original snapshot, never a newer draft. Do not infer post removal from unavailable projection. Refused/expired are terminal; never replay their keys.",
+    "visibility": "A returned own post uses the normal author projection, including own holds. No scan, review or percentage state is exposed. Removed/unreadable posts may return only committed identity or the existing generic removal projection.",
+    "oldUnknown": "Account28's prior unknown post predates this contract. Preserve its draft/key; this endpoint cannot retroactively attest it. Its reconciliation remains separately scheduled."
+  },
+  "outcomes": {
+    "committed": {
+      "http": 200,
+      "ok": true,
+      "committed": true,
+      "postId": "decimal string",
+      "post": "current normal author projection",
+      "operation": {
+        "version": "verse-text-post-2026-11-05.1",
+        "id": "UUID",
+        "target": {
+          "kind": "verse_post",
+          "verseType": "aesthetics",
+          "verseId": 1
+        },
+        "personaId": "decimal string",
+        "state": "committed",
+        "canReplay": false
+      }
+    },
+    "committed_unavailable": {
+      "http": 200,
+      "ok": true,
+      "committed": true,
+      "postId": "original decimal string",
+      "post": "OMITTED",
+      "operationState": "committed_unavailable"
+    },
+    "refused": {
+      "http": 422,
+      "ok": false,
+      "code": "content_refused",
+      "operationState": "refused"
+    },
+    "expired": {
+      "http": 410,
+      "ok": false,
+      "operationState": "expired",
+      "postId": "OMITTED"
+    },
+    "unknown": {
+      "http": 200,
+      "ok": false,
+      "operationState": "unknown"
+    },
+    "unavailable": {
+      "http": 503,
+      "ok": false,
+      "code": "text_post_operation_unavailable",
+      "operationState": "unavailable"
+    },
+    "conflict": {
+      "http": 409,
+      "ok": false,
+      "code": "text_post_operation_conflict",
+      "operationState": "conflict"
+    },
+    "denied": {
+      "http": 403,
+      "ok": false,
+      "code": "text_post_operation_denied",
+      "operationState": "denied if identity resolved; otherwise no operation"
+    },
+    "malformed": {
+      "http": 400,
+      "ok": false,
+      "code": "invalid_operation_identity"
+    }
+  },
+  "retention": "Recovery projection lasts 30 days from committed/refused outcome. Compact account/key, HMAC, target/persona, timestamp and outcome IDs remain as a terminal identity fence until account erasure; no text/media/request body. Post deletion and expiry do not remove it. Account-deletion manifest purges it, and account FK cascades; no scheduled 30-day prune applies to this table.",
+  "migration": "PLATFORM_SWEEP_2026-11-05_40_text_post_receipt.sql; sensitive/preapproved, disposable-only here. Apply after39 before API. No new env or dependency.",
+  "fixtures": "backend-logic/tests/textPostReceipt225.test.mjs and textPostReceipt225.pgproof.mjs; real handler/writer with synthetic authority seams, plus real SQL concurrency/rollback/runtime-identity proofs. Source/disposable evidence only, no installed/live claim."
+}

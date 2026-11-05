@@ -581,6 +581,9 @@ router.post("/search/submit", requireAuth, validate(verseSearchSubmitSchema), at
 router.delete("/search/history/:id", requireAuth, attachVerseRuntimeContext, verseService.deleteSearchHistory);
 
 //POST create
+router.get("/aesthetic/posts/operations/:operationId", requireAuth, rateLimit("vpoststatus", 60, 60),
+  attachVerseRuntimeContext, verseService.getTextPostOperation);
+
 router.post("/aesthetic/posts/create", requireAuth, rateLimit("vpost", 60, 5), upload.array("media", 10), attachVerseRuntimeContext, verseService.createAestheticPost);
 
 //POST update

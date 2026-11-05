@@ -1,0 +1,188 @@
+{
+  "version": "verse-text-post-2026-11-05.1",
+  "proof": "real handler + writer, synthetic authority/storage; no network",
+  "unknown": {
+    "status": 200,
+    "body": {
+      "ok": false,
+      "operation": {
+        "version": "verse-text-post-2026-11-05.1",
+        "id": "bb741226-98ab-401a-90ae-17aab93a1590",
+        "target": {
+          "kind": "verse_post",
+          "verseType": "aesthetics",
+          "verseId": 1
+        },
+        "personaId": "10",
+        "state": "unknown",
+        "canReplay": false
+      }
+    }
+  },
+  "committed": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "committed": true,
+      "postId": "1",
+      "post": {
+        "user_id": 7,
+        "verse_subaccount_id": 10,
+        "scope": "verse",
+        "verse_type": "aesthetics",
+        "verse_id": "1",
+        "post_type": "post",
+        "text_content": "[sweep-test] harmless text",
+        "media": [],
+        "hashtags": [],
+        "visibility": "private",
+        "metadata": {
+          "primaryAesthetic": null,
+          "vibeTags": [],
+          "style": {},
+          "allowComments": true,
+          "allowRemix": true,
+          "contentWarning": false,
+          "seed": null
+        },
+        "content_family": "image_dominant",
+        "layout_family": "masonry",
+        "focus_mode": "gallery",
+        "composition_mode": null,
+        "video_duration_class": null,
+        "id": 1
+      },
+      "operation": {
+        "version": "verse-text-post-2026-11-05.1",
+        "id": "bb741226-98ab-401a-90ae-17aab93a1590",
+        "target": {
+          "kind": "verse_post",
+          "verseType": "aesthetics",
+          "verseId": 1
+        },
+        "personaId": "10",
+        "state": "committed",
+        "canReplay": false
+      }
+    }
+  },
+  "committed_unavailable": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "committed": true,
+      "postId": "1",
+      "operation": {
+        "version": "verse-text-post-2026-11-05.1",
+        "id": "bb741226-98ab-401a-90ae-17aab93a1590",
+        "target": {
+          "kind": "verse_post",
+          "verseType": "aesthetics",
+          "verseId": 1
+        },
+        "personaId": "10",
+        "state": "committed_unavailable",
+        "canReplay": false
+      }
+    }
+  },
+  "conflict": {
+    "status": 409,
+    "body": {
+      "ok": false,
+      "code": "text_post_operation_conflict",
+      "operation": {
+        "version": "verse-text-post-2026-11-05.1",
+        "id": "bb741226-98ab-401a-90ae-17aab93a1590",
+        "target": {
+          "kind": "verse_post",
+          "verseType": "aesthetics",
+          "verseId": 1
+        },
+        "state": "conflict",
+        "canReplay": false
+      }
+    }
+  },
+  "denied": {
+    "status": 403,
+    "body": {
+      "ok": false,
+      "code": "text_post_operation_denied",
+      "operation": {
+        "version": "verse-text-post-2026-11-05.1",
+        "id": "bb741226-98ab-401a-90ae-17aab93a1590",
+        "target": {
+          "kind": "verse_post",
+          "verseType": "aesthetics",
+          "verseId": 1
+        },
+        "state": "denied",
+        "canReplay": false
+      }
+    }
+  },
+  "expired": {
+    "status": 410,
+    "body": {
+      "ok": false,
+      "operation": {
+        "version": "verse-text-post-2026-11-05.1",
+        "id": "bb741226-98ab-401a-90ae-17aab93a1590",
+        "target": {
+          "kind": "verse_post",
+          "verseType": "aesthetics",
+          "verseId": 1
+        },
+        "personaId": "10",
+        "state": "expired",
+        "canReplay": false
+      }
+    }
+  },
+  "refused": {
+    "status": 422,
+    "body": {
+      "ok": false,
+      "code": "content_refused",
+      "error": "This post cannot be published.",
+      "operation": {
+        "version": "verse-text-post-2026-11-05.1",
+        "id": "cc741226-98ab-401a-90ae-17aab93a1590",
+        "target": {
+          "kind": "verse_post",
+          "verseType": "aesthetics",
+          "verseId": 1
+        },
+        "personaId": "10",
+        "state": "refused",
+        "canReplay": false
+      }
+    }
+  },
+  "malformed": {
+    "status": 400,
+    "body": {
+      "ok": false,
+      "code": "invalid_operation_identity"
+    }
+  },
+  "unavailable": {
+    "status": 503,
+    "body": {
+      "ok": false,
+      "code": "text_post_operation_unavailable",
+      "operation": {
+        "version": "verse-text-post-2026-11-05.1",
+        "id": "bb741226-98ab-401a-90ae-17aab93a1590",
+        "target": {
+          "kind": "verse_post",
+          "verseType": "aesthetics",
+          "verseId": 1
+        },
+        "state": "unavailable",
+        "canReplay": false
+      }
+    }
+  }
+}

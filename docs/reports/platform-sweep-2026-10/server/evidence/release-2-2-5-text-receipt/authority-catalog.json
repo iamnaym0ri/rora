@@ -1,0 +1,38 @@
+{
+  "startedAt": "2026-11-05T05:05:50.239Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": [
+    {
+      "label": "post_detail_function",
+      "sql": "SELECT p.proname,pg_get_function_identity_arguments(p.oid) AS arguments,pg_get_functiondef(p.oid) AS definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname IN ('get_verse_post','account_is_hidden') ORDER BY p.proname",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "account_is_hidden",
+          "arguments": "p_user_id bigint",
+          "definition": "CREATE OR REPLACE FUNCTION public.account_is_hidden(p_user_id bigint)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n SELECT EXISTS(SELECT 1 FROM rora WHERE id=p_user_id AND eligibility_review_required)\n OR EXISTS(SELECT 1 FROM account_deletion_requests WHERE cleanup_user_id=p_user_id AND status IN ('pending','purging'))\n OR EXISTS(SELECT 1 FROM account_erasure_ledger WHERE user_id=p_user_id)\n OR EXISTS(SELECT 1 FROM account_restore_restrictions WHERE user_id=p_user_id);\n$function$\n"
+        },
+        {
+          "proname": "get_verse_post",
+          "arguments": "p_user_id integer, p_post_id bigint",
+          "definition": "CREATE OR REPLACE FUNCTION public.get_verse_post(p_user_id integer, p_post_id bigint)\n RETURNS rora_posts\n LANGUAGE sql\n SECURITY DEFINER\nAS $function$\r\n  select *\r\n  from rora_posts\r\n  where id = p_post_id\r\n    and user_id = p_user_id\r\n    and scope = 'verse';\r\n$function$\n"
+        }
+      ],
+      "rowCount": 2
+    },
+    {
+      "label": "account_key",
+      "sql": "SELECT c.conname,pg_get_constraintdef(c.oid) AS definition FROM pg_constraint c WHERE c.conrelid='public.rora'::regclass AND c.contype='p'",
+      "ok": true,
+      "rows": [
+        {
+          "conname": "rora_pkey",
+          "definition": "PRIMARY KEY (id)"
+        }
+      ],
+      "rowCount": 1
+    }
+  ]
+}

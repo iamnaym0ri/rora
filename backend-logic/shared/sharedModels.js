@@ -1,3 +1,4 @@
+import { commitTextPost } from '../verseArch/recipes/textPostOperation.js';
 import { mainPostAudience, restrictMainPostQuery } from "../roraArch/contracts/mainPostAudience.js";
 import { supabase } from "./db.js";
 import { notePostPublication } from "../verseArch/health/healthSignalRecorder.js";
@@ -349,12 +350,13 @@ export async function createVersePost({
   // second fails on that key and `insertOperationRow` reads back the committed
   // row (`operationReplayed`). Without an operation, the RPC path is unchanged.
   operation = null,
+  textOperation = null,
 }) {
-  if (operation) {
+  if (operation || textOperation) {
     const blank = (value) => (value === undefined || value === null || value === "" ? null : value);
     // The exact mapping `create_verse_post` performs (live definition, read
     // 2026-10-21); `updated_at` keeps its column default, as the RPC's now().
-    const row = await insertOperationRow("rora_posts", {
+    const payload = {
       user_id: userId,
       verse_subaccount_id: verseSubaccountId,
       scope: "verse",
@@ -371,7 +373,9 @@ export async function createVersePost({
       focus_mode: blank(focusMode) ?? "gallery",
       composition_mode: blank(compositionMode),
       video_duration_class: blank(videoDurationClass),
-    }, operation);
+    };
+    const row = textOperation ? await commitTextPost(textOperation, payload)
+      : await insertOperationRow("rora_posts", payload, operation);
     // The other request committed this operation: its side effects already ran.
     if (row?.operationReplayed) return row;
     return afterVersePostCreated(row, { userId, verseSubaccountId, verseType, verseId, caption, media, visibility, metadata });

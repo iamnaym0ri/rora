@@ -1023,3 +1023,14 @@ includes job links and separate untriaged client npm3high/9moderate signal.
 ## 2.2.5 call review corrections — 743/744
 
 PS-SEC-API-107 supersedes743; PS-FUNC-API-108 supersedes744. Both proposed fixed-unverified by their old IDs: canonical replay/conflict authority and atomic durable webhook recovery.20handler tests,19disposable-PG checks, wholebackend296/4641 pass. Migration39 prepared/disposable-only; exact source CI and independent review follow. Details: release-2-2-5-call-review.md.722/742 remain separately scheduled; no production/phone/user email action.
+
+## 2.2.5 text-only create receipt — Android #2024
+
+PS-FUNC-API-109 supersedes722/461 for the source duplicate-prevention class.
+Frozen UUID + current account/persona/target; atomic post/receipt; status-only
+unknown recovery; compact terminal fence survives post deletion and30-day expiry.
+Existing read/moderation/age gates govern projections; no scan state exposed.
+Migration40 sensitive/preapproved, applied on disposable PostgreSQL17 only;
+13proof checks including D-066.17real-handler fixtures, baseline2-post negative.
+No call/client/native/env/dependency change. Details and exact CI jobs:
+release-2-2-5-text-receipt.md. Account28 reconciliation remains separate.
