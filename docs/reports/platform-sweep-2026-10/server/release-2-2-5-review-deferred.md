@@ -20,14 +20,17 @@ command began in own ignored tmp/r225-assembly-mw3el3il; its process session is
 now unavailable. Latest inspection finds no export receipt, npm logs or modules.
 It is incomplete, not a successful install/build. No build, tests, corrected-R
 hostedCI, production action or release handoff occurred. No partial work was
-reset, cleaned or discarded. This checkpoint is pushed [skip ci], docs only.
+reset, cleaned or discarded. This checkpoint is committed locally [skip ci], docs only. Push failed; it is
+not remotely available.
 
 Coordinator should resume/schedule the approved assembly from this checkpoint.
 It still needs a fresh checked export, check_go, ordinary build/backend/legal
 checks, updated proposal, final docs-only release commit and exact-head all10
 required jobs green. The old proposal/CI atf3f5a861 applies only to theold8c
 assembly; it is not corrected-client release proof. This informational handoff
-does not satisfy client-contract or release-source. No owner blocker is created.
+does not satisfy client-contract or release-source. The review itself needs no owner decision. A subsequent checkpoint push
+failed with Permission denied(publickey), so the server role SSH recovery rule
+requires an owner credential step before the pending assembly can publish.
 
 Latest iMac#2070: UI Automation failed before fresh preservation/build/install;
 no corrected0d install. Its requested owner re-toggle/admin retry remains with
@@ -41,3 +44,9 @@ PS-3.11 remainsin_progress; no item markeddone or independentlyreviewed here.
 
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/context.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-corrected-assembly/assembly-inputs.json
+
+Push failure: SSH attempted id_ed25519.pub as a private key, rejected its0644
+permissions, then Permission denied(publickey). No key read or chmod attempted.
+Owner: SSH_AUTH_SOCK=~/.ssh/rora-agent.sock ssh-add -t 24h ~/.ssh/id_ed25519,
+then admin retry server server-mw3etyhq-9bgzd. Both documentation commits remain
+local; no source-ready or review verdict was published.

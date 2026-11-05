@@ -5,8 +5,8 @@
 Latest dispatch server-review-client / server-mw3etyhq-9bgzd. Coordinator note:
 "Deferred: the coordinator reviews android's client deltas itself now (owner,
 2 Nov: lean second-perspective review instead of a server review turn).
-Nothing to do." No client review was performed or verdict issued. Informational
-handoff only; no client-contract satisfaction. Last completed handoff #2064 /
+Nothing to do." No client review was performed or verdict issued. No client-contract satisfaction. Latest checkpoint push FAILED with
+Permission denied(publickey); an owner credential step is now required. Last completed handoff #2064 /
 e897844f-7657-46d7-aaf5-7de39223c7b4 published server-source
 1d4f0f5a5901819772188768c8caf825f8f3a996; iMac PASS#2067 docs4d426a18.
 
@@ -31,6 +31,18 @@ No corrected-release CI launched, proposal update or release commit produced.
 Preserve existing work; do not reset/clean. No new build in deferred review turn.
 
 ## 2. NEXT STEP
+
+LOCAL CHECKPOINT ONLY:67a8d6da1 was committed [skip ci] with3 docs files, then
+push failed: SSH tried id_ed25519.pub as a private key, rejected its0644 mode,
+then Permission denied(publickey). No secret file read or permission/key change.
+This containing follow-up docs commit records the failure; neither checkpoint
+is remotely published. Source0d67f0b2 remains the exact already-pushed input.
+Owner action required by server role instructions:
+SSH_AUTH_SOCK=~/.ssh/rora-agent.sock ssh-add -t 24h ~/.ssh/id_ed25519
+Then admin retry server server-mw3etyhq-9bgzd (or coordinator route to the
+pending assembly once credentials are restored). Do not redo completed merges.
+Blocked handoff forlatestexecution, not a review-pass or release-source.
+
 
 Coordinator: client review remains yours per explicit deferral. Resume the
 already-approved server-assemble server-mw3el3il-tdkr4 from this checkpoint,
