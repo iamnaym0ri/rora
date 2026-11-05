@@ -840,3 +840,8 @@ Base1dfda6a9; see release225-parity-call-adapters.md and evidence/release225-par
 ## 2.2.5 final call lifecycle client
 
 See release225-call-lifecycle.md. One merge of9b58627c; canonical lifecycle/history, durable intent, receipt-first exit, exact return implemented. PS464/465 development-only findings fixed-unverified;722/742 remain open pending separate server receipt/reconciliation. Ordinary build passes,357/357 bindings exact; no activation, real call, capture, phone step or production action. Final hosted exact-head verdict is in this candidate handoff.
+
+
+## 2.2.5 call correction and exact 722 receipt request
+
+android-mw322zsc-e3mvp: a6e9cceba incorporated once at9092a444; client bytes unchanged. 25 focused tests and intact ordinary build pass (17 isolation files,18 operations,9813 freeze,357 bindings,0 forbidden bundle findings). No new binding fold. PS461/722 andPS462/742 remain OPEN/partial; text-post-receipt-contract-request.json is the only server request. PS-SEC-WEB-466 OPEN/P2 records development tool advisories: full3high/9moderate, production0. No package upgrades. See release225-text-receipt-request.md and release225-npm-audit-triage.md. Intermediate[skip ci]; final client CI after receipt integration. No phone/social/production actions; all older open IDs carry.

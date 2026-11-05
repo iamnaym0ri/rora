@@ -1,0 +1,33 @@
+✔ direct exit uses server-classified leave, not connected participant count (4.2218ms)
+✔ group departure can complete without ending the group (0.3016ms)
+✔ uncertain exit retains exact session {} (0.2524ms)
+✔ uncertain exit retains exact session {"ok":true,"callEnded":null} (0.1713ms)
+✔ uncertain exit retains exact session {"ok":true,"callEnded":true,"session":{"id":51,"status":"ended"},"participantsClosed":true,"providerRoomClosed":false} (0.168ms)
+✔ uncertain exit retains exact session {"ok":true,"callEnded":true,"session":{"id":51,"status":"ended"},"participantsClosed":false,"providerRoomClosed":true} (0.456ms)
+✔ retry reads status first; a 503/unknown never repeats termination (1.0628ms)
+✔ different current call never receives an old termination; terminal cleanup stays exact and bounded (0.5883ms)
+✔ actual callback disconnects before HTTP, holds uncertainty, no toast, late account ignored (133.1049ms)
+✔ actual exit targets the joined session even if active lookup names a newer call (38.1698ms)
+✔ durable unknown intent survives re-instantiation with exact key/target; no TTL eviction (5.1877ms)
+✔ new identity only follows a known terminal/rejected intent and deliberate freeze (0.8065ms)
+✔ failed checkpoint/account departure prevents dispatch authorization (0.4986ms)
+✔ card validator rejects different scope/session, malformed lifecycle and terminal join (0.4271ms)
+✔ timeline merges canonical cards without modifying messages or duplicate message ids (0.2472ms)
+✔ actual start: lost create response replays same durable intent; ended receipt never joins (191.8973ms)
+✔ actual start: a known session reads canonical status first; 404/503 never creates (48.3362ms)
+✔ actual competing intent conflict offers explicit Join without joining or connecting (22.8084ms)
+✔ confirmed session ending retires only its own intent, never a newer session (0.5489ms)
+✔ actual text-only hook: unknown then retry has one transport and one durable identity (216.2915ms)
+✔ restart retains original body/identity; status is unknown without a receipt contract (3.7089ms)
+✔ receipt is persisted before return, survives remount, and does not resend (1.0417ms)
+✔ durability failure prevents first POST; unknown/malformed responses never release fence (1.7992ms)
+✔ explicit text refusal releases only this first attempt; draft remains caller-owned (0.6798ms)
+✔ account switch during transport cannot publish a receipt to another account (9.663ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 876.5752

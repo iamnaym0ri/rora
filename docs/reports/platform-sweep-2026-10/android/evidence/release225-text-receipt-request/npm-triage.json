@@ -1,0 +1,418 @@
+{
+  "observedAt": "2026-11-05T04:45:33.138113+00:00",
+  "frontendLockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "full": {
+    "info": 0,
+    "low": 0,
+    "moderate": 9,
+    "high": 3,
+    "critical": 0,
+    "total": 12
+  },
+  "production": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "uniqueAdvisories": 10,
+  "rows": [
+    {
+      "name": "@capacitor/cli",
+      "npmSeverity": "moderate",
+      "isDirect": true,
+      "lockedNodes": [
+        {
+          "path": "node_modules/@capacitor/cli",
+          "version": "8.5.2",
+          "dev": true
+        }
+      ],
+      "via": [
+        "xcode"
+      ],
+      "fixAvailable": {
+        "name": "@capacitor/cli",
+        "version": "8.6.0",
+        "isSemVerMajor": false
+      },
+      "classification": "development/build/lint/native tooling; absent from production audit"
+    },
+    {
+      "name": "@eslint/config-array",
+      "npmSeverity": "moderate",
+      "isDirect": false,
+      "lockedNodes": [
+        {
+          "path": "node_modules/@eslint/config-array",
+          "version": "0.23.5",
+          "dev": true
+        }
+      ],
+      "via": [
+        "minimatch"
+      ],
+      "fixAvailable": {
+        "name": "eslint",
+        "version": "9.39.5",
+        "isSemVerMajor": true
+      },
+      "classification": "development/build/lint/native tooling; absent from production audit"
+    },
+    {
+      "name": "@eslint/js",
+      "npmSeverity": "moderate",
+      "isDirect": true,
+      "lockedNodes": [
+        {
+          "path": "node_modules/@eslint/js",
+          "version": "10.0.1",
+          "dev": true
+        }
+      ],
+      "via": [
+        "eslint"
+      ],
+      "fixAvailable": {
+        "name": "@eslint/js",
+        "version": "9.39.5",
+        "isSemVerMajor": true
+      },
+      "classification": "development/build/lint/native tooling; absent from production audit"
+    },
+    {
+      "name": "eslint",
+      "npmSeverity": "moderate",
+      "isDirect": true,
+      "lockedNodes": [
+        {
+          "path": "node_modules/eslint",
+          "version": "10.8.0",
+          "dev": true
+        }
+      ],
+      "via": [
+        "@eslint/config-array",
+        "minimatch"
+      ],
+      "fixAvailable": {
+        "name": "eslint",
+        "version": "9.39.5",
+        "isSemVerMajor": true
+      },
+      "classification": "development/build/lint/native tooling; absent from production audit"
+    },
+    {
+      "name": "glob",
+      "npmSeverity": "moderate",
+      "isDirect": false,
+      "lockedNodes": [
+        {
+          "path": "node_modules/glob",
+          "version": "13.0.6",
+          "dev": true
+        }
+      ],
+      "via": [
+        {
+          "source": 1244013,
+          "name": "glob",
+          "dependency": "glob",
+          "title": "Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal",
+          "url": "https://github.com/advisories/GHSA-3g3m-2fjr-6pw4",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-400"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=9.0.0 <=14.0.1"
+        },
+        "minimatch"
+      ],
+      "fixAvailable": true,
+      "classification": "development/build/lint/native tooling; absent from production audit"
+    },
+    {
+      "name": "minimatch",
+      "npmSeverity": "moderate",
+      "isDirect": false,
+      "lockedNodes": [
+        {
+          "path": "node_modules/minimatch",
+          "version": "10.2.5",
+          "dev": true
+        }
+      ],
+      "via": [
+        {
+          "source": 1244623,
+          "name": "minimatch",
+          "dependency": "minimatch",
+          "title": "minimatch has potential denial of service via globparts amplification",
+          "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-405"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=7.0.0 <11.0.1"
+        }
+      ],
+      "fixAvailable": {
+        "name": "eslint",
+        "version": "9.39.5",
+        "isSemVerMajor": true
+      },
+      "classification": "development/build/lint/native tooling; absent from production audit"
+    },
+    {
+      "name": "rimraf",
+      "npmSeverity": "moderate",
+      "isDirect": false,
+      "lockedNodes": [
+        {
+          "path": "node_modules/rimraf",
+          "version": "6.1.3",
+          "dev": true
+        }
+      ],
+      "via": [
+        "glob"
+      ],
+      "fixAvailable": true,
+      "classification": "development/build/lint/native tooling; absent from production audit"
+    },
+    {
+      "name": "source-map-js",
+      "npmSeverity": "high",
+      "isDirect": false,
+      "lockedNodes": [
+        {
+          "path": "node_modules/source-map-js",
+          "version": "1.2.1",
+          "dev": true
+        }
+      ],
+      "via": [
+        {
+          "source": 1241209,
+          "name": "source-map-js",
+          "dependency": "source-map-js",
+          "title": "source-map-js allows event-loop denial of service through indexed source-map section offsets",
+          "url": "https://github.com/advisories/GHSA-68fv-2mgg-jv7q",
+          "severity": "high",
+          "cwe": [
+            "CWE-1284"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": ">=1.0.0 <1.2.2"
+        }
+      ],
+      "fixAvailable": true,
+      "classification": "development/build/lint/native tooling; absent from production audit"
+    },
+    {
+      "name": "uuid",
+      "npmSeverity": "moderate",
+      "isDirect": false,
+      "lockedNodes": [
+        {
+          "path": "node_modules/uuid",
+          "version": "7.0.3",
+          "dev": true
+        }
+      ],
+      "via": [
+        {
+          "source": 1119441,
+          "name": "uuid",
+          "dependency": "uuid",
+          "title": "uuid: Missing buffer bounds check in v3/v5/v6 when buf is provided",
+          "url": "https://github.com/advisories/GHSA-w5hq-g745-h8pq",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-787",
+            "CWE-1285"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+          },
+          "range": "<11.1.1"
+        }
+      ],
+      "fixAvailable": {
+        "name": "@capacitor/cli",
+        "version": "8.6.0",
+        "isSemVerMajor": false
+      },
+      "classification": "development/build/lint/native tooling; absent from production audit"
+    },
+    {
+      "name": "vite",
+      "npmSeverity": "high",
+      "isDirect": true,
+      "lockedNodes": [
+        {
+          "path": "node_modules/vite",
+          "version": "6.4.3",
+          "dev": true
+        }
+      ],
+      "via": [
+        {
+          "source": 1242622,
+          "name": "vite",
+          "dependency": "vite",
+          "title": "launch-editor: escapeCmdArgs() omits % escaping on Windows",
+          "url": "https://github.com/advisories/GHSA-698v-4r3x-3vcv",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-78"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<=6.4.3"
+        },
+        {
+          "source": 1242651,
+          "name": "vite",
+          "dependency": "vite",
+          "title": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors",
+          "url": "https://github.com/advisories/GHSA-r825-w8mm-5pxw",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-88"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<=6.4.3"
+        },
+        {
+          "source": 1242658,
+          "name": "vite",
+          "dependency": "vite",
+          "title": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows",
+          "url": "https://github.com/advisories/GHSA-587h-7wmj-h5pm",
+          "severity": "high",
+          "cwe": [
+            "CWE-77"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<=6.4.3"
+        },
+        {
+          "source": 1242724,
+          "name": "vite",
+          "dependency": "vite",
+          "title": "Vite: Cross origin script execution through Vite custom middleware",
+          "url": "https://github.com/advisories/GHSA-9jrq-w75r-8gcw",
+          "severity": "low",
+          "cwe": [
+            "CWE-80"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<=6.4.3"
+        },
+        {
+          "source": 1242730,
+          "name": "vite",
+          "dependency": "vite",
+          "title": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine",
+          "url": "https://github.com/advisories/GHSA-rq7h-c2jc-7f22",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-22",
+            "CWE-284"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": "<=6.4.3"
+        }
+      ],
+      "fixAvailable": {
+        "name": "vite",
+        "version": "6.4.5",
+        "isSemVerMajor": false
+      },
+      "classification": "development/build/lint/native tooling; absent from production audit"
+    },
+    {
+      "name": "xcode",
+      "npmSeverity": "moderate",
+      "isDirect": false,
+      "lockedNodes": [
+        {
+          "path": "node_modules/xcode",
+          "version": "3.0.1",
+          "dev": true
+        }
+      ],
+      "via": [
+        "uuid"
+      ],
+      "fixAvailable": {
+        "name": "@capacitor/cli",
+        "version": "8.6.0",
+        "isSemVerMajor": false
+      },
+      "classification": "development/build/lint/native tooling; absent from production audit"
+    },
+    {
+      "name": "zod",
+      "npmSeverity": "high",
+      "isDirect": false,
+      "lockedNodes": [
+        {
+          "path": "node_modules/zod",
+          "version": "4.4.3",
+          "dev": true
+        }
+      ],
+      "via": [
+        {
+          "source": 1243066,
+          "name": "zod",
+          "dependency": "zod",
+          "title": "Zod can exhaust memory while validating oversized constrained collections",
+          "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+          "severity": "high",
+          "cwe": [
+            "CWE-770"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": "<4.6.6"
+        }
+      ],
+      "fixAvailable": true,
+      "classification": "development/build/lint/native tooling; absent from production audit"
+    }
+  ],
+  "disposition": "Triage complete; upgrades not performed. No affected production dependency reported. Developer tooling advisories remain open, no claim of exploitability testing or blanket safety."
+}

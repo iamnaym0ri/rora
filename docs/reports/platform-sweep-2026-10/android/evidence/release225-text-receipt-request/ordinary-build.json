@@ -1,0 +1,8 @@
+{
+  "command": "npm run build",
+  "cwd": "rora-frontend",
+  "exitCode": 0,
+  "mergeCommit": "9092a4445997d15437fd3d5dac39bd054da50bb1",
+  "logNormalization": "Trailing whitespace removed; LF lines for diff hygiene. Build text otherwise unchanged.",
+  "rawLogSha256": "9f22612fd5f869b4acea2a2a6b609ab15ccd19be131669b8d81568b53ad744b0"
+}

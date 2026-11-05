@@ -1,6 +1,6 @@
 {
-  "base": "70132ce91ab4231cf6ec973d8f3f53a9342a52be",
-  "mergedServer": "9b58627cc71850960661e893f1dcbdde62f55570",
+  "base": "14f49ff31dd1123aa9f12b24a291c2bbf46b6d8e",
+  "mergedServer": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -406,5 +406,15 @@
     "requestEntries": 24,
     "ordinaryBuild": "PASS with intact guards; no bypass",
     "priorFourResolved": "server folded exact Git hashes; local CRLF restored to committed LF bytes"
+  },
+  "textReceipt722Checkpoint": {
+    "merge": "9092a4445997d15437fd3d5dac39bd054da50bb1",
+    "currentMismatches": [],
+    "refreshRequired": false,
+    "sourceBindingsMatched": 357,
+    "requestEntriesMatched": 24,
+    "boundFilesFinalForThisMerge": true,
+    "futureReceiptConsumerPending": true,
+    "note": "Current file hashes are exact. No intermediate refresh requested; next receipt integration may update bound files."
   }
 }

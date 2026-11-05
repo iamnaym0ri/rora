@@ -1,0 +1,30 @@
+# 2.2.5 frontend dependency audit triage
+
+Triage requested by the coordinator's 722 correction. This is source/dependency evidence, not an exploit test or a production security certification. Register PS-SEC-WEB-466 stays open for the development toolchain; no dependency was upgraded.
+
+The unchanged frontend lockfile SHA-256 is `2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e`. `npm audit --json` exits 1 with **3 high / 9 moderate / 0 critical** vulnerable package entries; those entries contain **10 distinct advisories**, including inherited parent-package findings. `npm audit --omit=dev --json` exits 0 with **zero findings**. Every affected installed lock node has `dev: true`. `npm ls --all --json` confirms the paths below. Raw audit, dependency tree and classification are in `evidence/release225-text-receipt-request/`.
+
+| Affected locked packages | Dependency path / execution surface | Assessment and remaining action |
+| --- | --- | --- |
+| Vite 6.4.3 (high aggregate) | Direct devDependency; also peer of @vitejs/plugin-react. Build, local dev server and proof tooling. | Five advisories affect editor launching or dev middleware/file serving. Not the deployed static application server. Tooling risk remains; npm proposes Vite 6.4.5. |
+| source-map-js 1.2.1 (high) | Vite -> PostCSS 8.5.28 -> source-map-js | Build-time source-map processing. No browser app import identified; malicious maps could affect the build process. Upstream patch is 1.2.2. |
+| Zod 4.4.3 (high) | eslint-plugin-react-hooks 7.1.1 -> Zod directly and via zod-validation-error | Lint tooling; no application import identified. Oversized collection validation can exhaust resources. Upstream patch is 4.6.6. |
+| minimatch 10.2.5, @eslint/config-array 0.23.5, ESLint 10.8.0, @eslint/js 10.0.1 (moderate entries) | ESLint/config-array -> minimatch; CLI glob chain also shares minimatch | Glob-pattern resource exhaustion in tooling. Parent entries inherit the same advisory. npm proposes an ESLint downgrade marked a major change; this is not a safe automatic fix plan. Review a compatible toolchain change separately. |
+| glob 13.0.6, rimraf 6.1.3 (moderate entries) | @capacitor/cli 8.5.2 -> rimraf -> glob -> minimatch | Filesystem traversal after cancellation; tooling/filesystem inputs, not a browser API. Review compatible patched transitive versions with the CLI. |
+| uuid 7.0.3, xcode 3.0.1, @capacitor/cli 8.5.2 (moderate entries) | Capacitor CLI -> xcode -> uuid; CLI also inherits glob findings | Native project tooling. Advisory concerns v3/v5/v6 with supplied buffers; the inspected xcode generator uses `uuid.v4()` without a buffer (`node_modules/xcode/lib/pbxProject.js:90`), so that specific invocation is outside the described trigger. npm proposes CLI 8.6.0; no native runtime package is flagged. |
+
+## Exposure and source references
+
+The Vite editor issues include Windows command handling and editor argument interpretation. This laptop is Windows, and `package.json`'s normal dev command binds `0.0.0.0`; development tooling must therefore not be dismissed just because it is absent from production dependencies. No server was started, network configuration changed, or exploit attempted during this triage. See the upstream [Windows escaping advisory](https://github.com/advisories/GHSA-698v-4r3x-3vcv), [editor flag advisory](https://github.com/advisories/GHSA-r825-w8mm-5pxw), [Windows existence-check advisory](https://github.com/advisories/GHSA-587h-7wmj-h5pm) and [maintainer fix](https://github.com/vitejs/launch-editor/pull/155).
+
+The other Vite conditions are custom HTML transformation from an unmodified request URL and, separately, matching project/system paths on non-Windows hosts. The ordinary config uses Vite's SPA behavior. `publicDocumentsPlugin.mjs` creates a custom middleware renderer during the build but never listens and uses fixed catalog routes; it does not pass network request URLs to `transformIndexHtml`. `proveRealtimeBrowserNetwork.mjs` is an isolated loopback proof server. Those source observations narrow these particular paths; they do not prove every future dev configuration safe. See [custom middleware advisory](https://github.com/advisories/GHSA-9jrq-w75r-8gcw) and [non-Windows file serving advisory](https://github.com/advisories/GHSA-rq7h-c2jc-7f22).
+
+Source-map processing can block the event loop on malicious indexed-map offsets ([advisory](https://github.com/advisories/GHSA-68fv-2mgg-jv7q), [maintainer 1.2.2 release](https://github.com/7rulnik/source-map-js/releases/tag/v1.2.2)). Zod's collection validation can consume excessive memory ([advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), [maintainer bounds-check fix](https://github.com/colinhacks/zod/pull/6652)). These remain build/lint dependencies in this lockfile.
+
+The remaining upstream advisory roots are [minimatch pattern amplification](https://github.com/advisories/GHSA-g3hv-75wg-m249), [glob cancellation](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) and [uuid buffer checks](https://github.com/advisories/GHSA-w5hq-g745-h8pq). The package counts are not twelve separate production vulnerabilities.
+
+## Disposition
+
+Runtime classification: no affected production dependency reported by this audit, and no direct application imports of the affected tooling modules identified in `src/`. That is a dependency/source inference, not a complete minified-bundle reachability proof or a statement that no vulnerabilities exist.
+
+Development classification: open toolchain remediation, proposed P2 in the project register (npm severities retained above). Coordinator should schedule a compatible development dependency update and the normal exact-lockfile build/lint tests. This turn is explicitly triage-only: no `audit fix`, forced downgrade, install, lock change, workflow change, guard relaxation or expanded server request. The server handoff requests only the missing 722 receipt. Final client-source and release-source still require every hosted gate green.

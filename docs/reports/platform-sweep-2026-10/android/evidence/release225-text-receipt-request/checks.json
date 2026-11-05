@@ -1,0 +1,16 @@
+{
+  "clientTreeUnchanged": true,
+  "deploymentGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "ordinaryBuildExit": 0,
+  "focusedTestCount": 25,
+  "focusedTestsExit": 0,
+  "sourceBindingsMatched": 357,
+  "requestEntriesMatched": 24,
+  "activationAllowed": false,
+  "frontendLockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "hostedCi": "Not requested on this intermediate [skip ci] checkpoint. Prior 14f49ff3 exact-head green carries only on that head."
+}

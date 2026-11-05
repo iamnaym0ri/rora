@@ -1,0 +1,37 @@
+[
+  {
+    "ref": "16e93db74c018617f2d271275f9034e71b9dc10f",
+    "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+    "sha256": "5255879786ab878d37f1357e0d3152244cfe4de24ed8f8c167e045e08f6a1c24"
+  },
+  {
+    "ref": "16e93db74c018617f2d271275f9034e71b9dc10f",
+    "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-review.md",
+    "sha256": "021bdc2590c7d92f0f740f7d8ca4933990b07137869214da729f0733e36ac8f1"
+  },
+  {
+    "ref": "16e93db74c018617f2d271275f9034e71b9dc10f",
+    "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "sha256": "428fcbe01c5aa16492492a90afcd155864a7bc1c9103a444731286f722562484"
+  },
+  {
+    "ref": "16e93db74c018617f2d271275f9034e71b9dc10f",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-review/migration.json",
+    "sha256": "1fe51c00de20090338ad95779f11b48b723eb1d7ff1755a3e3fe9385cd43a5d4"
+  },
+  {
+    "ref": "16e93db74c018617f2d271275f9034e71b9dc10f",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-review/ci-exact-head.json",
+    "sha256": "2d95e073d30588c097fbff8c4c8ead354d9d632d02709ccb5c47ccad6f168b5a"
+  },
+  {
+    "ref": "16e93db74c018617f2d271275f9034e71b9dc10f",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-review/ci-disposition.json",
+    "sha256": "2de75de0b9aeb61738db4aa2e8fc77145a892130e5722b77a2200adddc50153f"
+  },
+  {
+    "ref": "16e93db74c018617f2d271275f9034e71b9dc10f",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-review/pgproof.txt",
+    "sha256": "a8cd8f0147aba7e80a8c026b09b4f865db85d335d66efa712cf2754adc37b5b9"
+  }
+]

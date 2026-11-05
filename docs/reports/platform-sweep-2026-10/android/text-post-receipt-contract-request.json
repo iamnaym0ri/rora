@@ -1,0 +1,73 @@
+{
+  "request": "PS-FUNC-IOS-722 text-only Aesthetic/Verse create receipt",
+  "criterion": "PLATFORM-SWEEP r3; coordinator 722 CORRECTION and android-mw322zsc-e3mvp note; owner post rule #286",
+  "execution": "android-mw322zsc-e3mvp",
+  "finding": "PS-FUNC-WEB-461",
+  "supersedes": [
+    "PS-FUNC-IOS-722"
+  ],
+  "clientBase": "14f49ff31dd1123aa9f12b24a291c2bbf46b6d8e",
+  "incorporatedServer": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
+  "mergeCommit": "9092a4445997d15437fd3d5dac39bd054da50bb1",
+  "scope": "Exactly the missing text-only create receipt/status contract. Call lifecycle work is already incorporated; no new call contract or media staging redesign requested.",
+  "currentClient": {
+    "engine": "rora-frontend/src/platform/composerStages.js:postText / inspectFrozen",
+    "hook": "rora-frontend/src/platform/useComposerStages.js",
+    "consumers": [
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx",
+      "rora-frontend/src/blocks/features/overlays/postCuration.jsx",
+      "rora-frontend/src/blocks/features/discovery-loop/DiscoveryLoopComposer.jsx",
+      "rora-frontend/src/blocks/features/collection-atlas/AtlasComposer.jsx"
+    ],
+    "create": "POST /verses/aesthetic/posts/create (existing generic/Aesthetic route; preserve any existing configured alias)",
+    "identity": "UUID in Idempotency-Key. Saved and flushed before the first request; same account, composer scope, target, endpoint, FormData string entries and draft snapshot frozen together.",
+    "target": {
+      "kind": "verse_post",
+      "verseType": "existing target type",
+      "verseId": "existing target ID"
+    },
+    "body": "Existing multipart FormData with meta JSON (caption, verseId, verseType, visibility and existing curation fields), no files. No empty staged-media fiction.",
+    "durableRecord": {
+      "id": "frozen UUID",
+      "target": "exact existing target",
+      "endpoint": "original route",
+      "fields": "exact ordered FormData string entries",
+      "submitted": true,
+      "textOnly": true,
+      "slots": [],
+      "submittedItems": [],
+      "draftSnapshot": "original snapshot"
+    },
+    "currentRecovery": "Acknowledged ok:true plus postId/post.id is saved before return. Otherwise inspectFrozen returns unknown with receiptUnavailable:true. Repeated submit/remount cannot create another post or choose a new identity; separation is disabled. Check has no server receipt lookup yet.",
+    "sourceGap": "backend-logic/verseArch/verseService.js createAestheticPost has readerOperation handling only inside Reader context. Generic text create has no equivalent durable receipt/status. Existing composer staged-media flow requires at least one item."
+  },
+  "requiredSemantics": [
+    "Honor the frozen UUID under authenticated account + server-resolved persona + exact Verse target. Preserve current authorization, validation, rate limits, minor/privacy rules, text filtering and moderation.",
+    "Commit the post and durable operation outcome atomically. Same-key concurrent or restarted submissions resolve to the same canonical post, never two inserts. Define same-key/different-payload or target conflict explicitly; it must not create another post.",
+    "Provide an authorized operation status lookup using that UUID and scope. Re-check current read authority before returning post content; operation ownership alone must not grant access. Another account/persona/Verse cannot recover this content.",
+    "A lost create response must reconcile to the same post ID and normal authorized author projection. An unknown/pending/unavailable/malformed/denied result never authorizes a second create or fresh UUID.",
+    "Define absence, in-flight, definite refusal, committed, committed-but-unavailable/deleted and retention/expiry semantics. Absence alone cannot prove no write; a late first request must not race a replacement. Keep a terminal fence/tombstone where needed so deletion or receipt expiry cannot make a committed identity reusable.",
+    "If same-key replay is supported, explicitly define when and with which exact frozen payload it is permitted; at most one post even across process restart/concurrency. Otherwise unknown remains status-only.",
+    "Keep author presentation per #286: normal own post as soon as committed, author-only until cleared, no checking/review/upload-percentage state. Reuse the normal authorized create/read projection; do not leak internal moderation state.",
+    "Return sufficient canonical receipt identity/projection for the client to retire only the matching saved operation and matching original draft. Preserve any newer edited draft and account-boundary fence."
+  ],
+  "publishContract": [
+    "Versioned exact create header/body rules, operation/status endpoint and target parameters, HTTP status/error shapes, current-authority rules, replay/retention guarantees, canonical post projection and fixture examples for each state.",
+    "Source/fixture and disposable-Postgres proof of lost response, concurrent same key, changed-payload conflict, late first request, rollback/restart, denial after membership/persona change, deletion/terminal replay, and runtime-identity access. No production writes for this request.",
+    "Any necessary server migration and bindings through the existing release process; no changes to media/Reader contracts unless required for shared invariants and explicitly documented."
+  ],
+  "bindingRefresh": {
+    "requiredForThisMerge": false,
+    "sourceBindingsMatched": 357,
+    "cumulativeEntriesMatched": 24,
+    "requestFile": "legal-binding-request.json",
+    "activationAllowed": false,
+    "note": "No client bytes changed during this merge. Next client receipt consumer may change bound files; Android will send exact updated hashes then, never preapprove guessed bytes."
+  },
+  "preservation": {
+    "account28": "Unknown create at 2026-11-04T21:11:14.350054Z; persona1 / Verse1; caption [sweep-test] iPhone 225 cold-focus deletion 20261104. Preserve the draft and all evidence. Existing read-only reconciliation prerequisite remains; no retry or cleanup is authorized by this request.",
+    "noRealCallsOrCapture": true,
+    "noProductionWrites": true
+  },
+  "next": "Server implements this receipt contract and publishes server-source. Android then consumes it, refreshes bindings only if needed, runs intact ordinary build and full exact-head CI, and publishes ONE final client-source. Targeted iMac parity follows."
+}

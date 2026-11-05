@@ -1,0 +1,11 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "src/main/messages/vc/__tests__/callLifecycle225.test.mjs",
+    "src/main/messages/vc/__tests__/callExit.test.mjs",
+    "src/platform/textPostRecovery.test.mjs"
+  ],
+  "cwd": "rora-frontend",
+  "exitCode": 0
+}
