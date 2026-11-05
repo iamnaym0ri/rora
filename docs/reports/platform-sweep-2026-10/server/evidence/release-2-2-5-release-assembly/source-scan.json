@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "findings": 0,
+  "suppressions": 0,
+  "explicitFiles": 7,
+  "result": "Secret scan passed: 7 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.",
+  "files": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "6ed96805e74d4be0a2faad302c603d54e6a403b12ca7b5f9512dee532e4c7c57"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-proposal-2-2-5.md",
+      "sha256": "ec287168dd975bd05924e0ea9d79698afe3b58cb6730cb136b584d70025eee60"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-release-assembly.md",
+      "sha256": "f8cf3f34b2645ca0f40c7e6516ef6293da4d8f78893917325dcf04e4db72516e"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/assembly-inputs.json",
+      "sha256": "6bc13121311cc76b0b23de4ab2c79f994e3cb412e0589bbb0a8dd24c2fb0a6bf"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/local-checks.json",
+      "sha256": "463210ad55db48df8bd20fdf721de74501a106cd0341cf3a69b3e4bef5044502"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/reconciliation-carry.json",
+      "sha256": "8bfb048cfe16129be6719f4a71752acb0dd628de08643decb6895e25255560b3"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/read-ci.mjs",
+      "sha256": "13439111d251a1529994c17d26a8e90674ebdc5b8caedc682c90a948385d0880"
+    }
+  ]
+}

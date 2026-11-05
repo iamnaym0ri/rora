@@ -1,43 +1,46 @@
 # Release 2.2.5 — combined source and owner grant proposal
 
-PLATFORM-SWEEP r3; server-assemble `server-mw3el3il-tdkr4.a2`.
+PLATFORM-SWEEP r3; server-assemble `server-mw44hdgl-s4j8n.a1`.
 Nothing in this turn is deployed, applied to production, activated or installed.
 R is the exact release-source SHA in the structured handoff. The product merge is
-`0d67f0b2410219f02902ca128037e7b74542ea96`; only server documentation sits above it.
+`a3fd4f77098a7b9865c4294d12def5a1f222f693`; only server documentation sits above it.
 
 ## Exact assembly and review boundary
 
 | Input | Exact SHA |
 | --- | --- |
 | Live R2.2.4 / required ancestor | `77f4db665eb4de6f95fadad6780ce5315615ce01` |
-| Final server, iMac PASS #2067 | `1d4f0f5a5901819772188768c8caf825f8f3a996` |
-| Final Android/shared client, #2068 | `0d67f0b2410219f02902ca128037e7b74542ea96` |
+| Final server, iMac PASS #2103 | `e2341e2464d5f0c6d2f0b711cb3b68e78278225c` |
+| Final Android/shared client, #2104 | `a3fd4f77098a7b9865c4294d12def5a1f222f693` |
 | iOS native | `d2c298e715dafa0a30bcee6260f50e8eefd36601` |
 
 The final Android source already contains the exact server and iOS sources;
 it was fast-forwarded without conflict. All four inputs are ancestors. Product
-tree `3a2ac15e7b60b6456db558cb5830b1234e2da92e` is the reviewed combined tree,
-with no authored product byte. The two preserved restart checkpoint commits and
-this final proposal/evidence commit change server documentation only.
-`evidence/release-2-2-5-corrected-assembly/assembly-inputs.json` records component
+tree `c7fdb3bb6df14d69b749ebd50306d9fc9c8c33b4` is the reviewed combined tree,
+with no authored product byte. Earlier restart/assembly checkpoints remain in ancestry. This final proposal and
+evidence commit changes only server documentation above the approved product.
+`evidence/release-2-2-5-release-assembly/assembly-inputs.json` records component
 tree IDs, lock hashes and the client/docs delta against the server. Backend,
-shared, worker, infra, portal and workflows equal 1d4f0f5a; client source/public
-and Android native equal 0d67f0b2; iOS equals d2c298e7.
+shared, worker, infra, portal and workflows equal e2341e24; client source/public
+and Android native equal a3fd4f77; iOS equals d2c298e7.
 
 The branch is **server/platform-sweep-22-r**, per this turn's specific approval;
 it fast-forwards from live R2.2.4. No main or prod-pin push occurs here. Three
 Vercel automatic-deployment guards remain false. All 357 source bindings match;
 activationAllowed remains false. No new dependencies or variables are requested.
 
-The server hash pass #2067 and carried backend source/fixture/disposable proofs
-are accepted evidence. Android #2068 exact-source CI is all-green on 0d67f0b2.
-iMac #2070 independently checked source/native/CI, but targeted 468/746, 462/742,
-467/745 physical parity stopped at UI Automation before a fresh preservation,
-build or install. Retry #2075 has started; no completed result was supplied at
-this assembly's start. This explicitly approved assembly does not invent a parity
-pass. Coordinator reviews the client delta; no server client-contract verdict is
-owed. Owner/coordinator must disposition remaining physical gates before grant.
-No new combined-release phone observation or owner acceptance is claimed.
+The server hash pass #2103 and carried backend source/fixture/disposable proofs
+are accepted. Android #2104 has all10 required jobs green on exact a3fd4f77
+(runs42122706393,42122706336,42122706241; zero exceptions/reruns). Those client
+runs do not substitute for CI on R. iMac #2095 supplies installed93+d2 PASS for
+747 query routing and731/C731/R221-A2 cold entry, native scroll, Remove and absence.
+748/749 and scoped742/745/746 passes carry. New750 visible landing is implemented
+in the approved final client but remains fixed-unverified for post-release iPhone
+proof; manual scroll is not visible-landing acceptance. No pre-release phone round
+is requested. Android473 repeated-route SOURCE/FIXTURE finding remains open,
+carried to2.2.6 per its #2104 disposition; native reachability is UNKNOWN. PS466 is
+separate. This explicitly approved assembly does not imply new installed/live or
+owner acceptance, or permission to expand the phone fixture scope.
 
 ## Included behavior, scope and verification
 
@@ -54,7 +57,9 @@ the encryption groundwork remains OFF.
 
 Server register coverage: 061, 067, 069, 071; 073/074, 076–080, 082–109, with the
 documented source-only states. Cross-role 722/731/737/734/735/736/740/742–745 and
-461/462/467/468 and 746 retain their own installed/live limits. Deferred P3s 075 and 080b/081
+461/462/467/468/469/470/471/472 and746–750 retain their own installed/live limits.
+The750 presentation fixture proof is carried by exact client/test identity:54 matrix,
+5 final lifecycle,6 regression and50 native-boundary cases; no rerun for assembly. Deferred P3s 075 and 080b/081
 remain: mixed Hub GIF plus ordinary attachment keeps ordinary assessment; no
 comment GIF route, expanded target discovery or new Reader/Showcase markers.
 PS466 development tooling is a separate follow-up; locks are not altered here.
@@ -63,7 +68,7 @@ Fresh local checks use Node 22.23.4 and exact-lock npm ci in an isolated export
 inside this managed worktree. No backend .env or prohibited parking file is
 exported. check_go(client-build-check) allowed the ordinary build. All generated
 artifacts stay outside Git and are validation artifacts, never deployment input.
-`evidence/release-2-2-5-corrected-assembly/local-checks.json` records fresh results;
+`evidence/release-2-2-5-release-assembly/local-checks.json` records fresh results;
 unchanged disposable migration proofs are carried explicitly by source identity. Hosted CI
 must pass every required job **on R itself**, with no server-only exception.
 One configured non-required Public Schema Exposure Gate skip is reported as a
@@ -76,7 +81,7 @@ readiness is not activation approval. Immutable r9 texts, owner final review and
 notice clock carry; provider-GIF notices/summary ship with their reviewed behavior.
 No user email, effective-date change or activation is included.
 
-## Compatibility and fresh reconciliation
+## Compatibility and carried reconciliation
 
 Legacy unkeyed create and existing media/room routes remain available under their
 existing authorization and moderation checks. New clients use the receipt/status
@@ -87,7 +92,8 @@ migrations before API rollout; a missing dependency fails closed. Rollback needs
 the keyed-create traffic fence specified below, including already installed new
 clients. No schema removal or client data clearing is part of compatibility.
 
-At 2026-11-05T19:10:32.299Z, the dedicated rora_audit_ro identity completed one
+The following READ ONLY reconciliation was already completed and is carried
+without repeating its22 queries. At2026-11-05T19:10:32.299Z, rora_audit_ro completed one
 READ ONLY snapshot (rolled back), with all22 application queries successful.
 The intervals 4Nov21:10:44–21:13:14Z and 5Nov09:18:33–09:21:03Z each have zero
 currently retained rows in rora_posts, media_upload_stages, media_admissions,
@@ -148,9 +154,11 @@ activate v2. activationAllowed stays false until the separate2December grant.
    response proves absence. Preserve both durable operations and frozen input;
    no resend/discard/cleanup/old8c reinstall. Read-only correlation must report
    only IDs, names, states and counts; do not print caption or personal rows.
-6. Resolve the iPhone automation/parity gate without reinstalling old8c or
-   touching either unknown draft. Phone installation/gestures remain separate owner
-   availability steps. No call, account switch, logout or data clearing.
+6. Carry accepted phone proofs and schedule only the coordinator-approved
+   post-release750 initial-visible-landing proof on the released product. Do not
+   repeat3511/3512/3513 creates or deletions: each already has DELETE200 and
+   authenticated404. Phone installation/gestures require owner availability;
+   preserve both unknown drafts. No call, account switch, logout or data clearing.
 
 ## Migrations 31–40, before the API
 

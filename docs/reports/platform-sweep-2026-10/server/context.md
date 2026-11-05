@@ -1,58 +1,78 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — one landing binding source
+## 1. RESUME HERE — final release 2.2.5 assembly
 
-Current task server-contract-request / server-mw4445qv-zm6xm.a1, causation
-1dca1ae5-0658-4e23-a403-04891ca64b46 (Android#2098). This containing commit is ONE
-bindings-only server-source on managedserver/platform-sweep-22-r, pushed[skip ci].
-If already committed/pushed, publish only the owed handoff; do not redo the fold.
-Last completed handoff#2097 /57040d2b-51f5-4ee6-9c01-1e5399a018db was the blocked
-assembly checkpoint8fedc693d72b8cf599a5ead6874f286fa977f65f. SSH now RECOVERED:
-mandated socket1identity, fetch/pushdry-runPASS, disk800Gfree. No keyread/chmod.
+Current task server-assemble / server-mw44hdgl-s4j8n.a1; causation
+036924e8-0bf3-4cdd-b8bf-51d20941b104 (iMac#2103). This containing commit is the
+release candidate R on managedserver/platform-sweep-22-r. Publish ONE release-source
+ONLY after all10 required hosted jobs on exact R and rel.mjs ci PASS. The structured
+handoff records the final run IDs/verdict; on retry inspect remote R and that
+execution's handoff first, and publish only what is owed. No repeat build/merge/CI
+if current evidence already proves completion. No production application/deploy.
+Last completed server handoff#2100 /13910368-7e58-4930-bfcc-cd29a1d5b678 published
+e2341e2464d5f0c6d2f0b711cb3b68e78278225c, independently accepted#2103.
 
-Started clean at8fed; preserve its previously approved fast-forward to93 and all
-history. Old remote-r wase942f689. Current fetched request627e37919a317d8318e2f6bcf3af9a8ce2cfa89b
-usesfocusLanding225. The historical add4/c629 note authorizes current mismatches;
-c629 is already ancestor. Only shared/legal/release.json sourceBindings verseNav
-changes8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0 ->
-0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab.
-Other356 bindings/allmetadata unchanged;activationfalse;NO freeze edit. No new
-client import/merge or runtime change. Product delta over8fed is exactlyonebinding.
-Relative toe942, the prior approvedclient93 and checkpoint ancestry also travel.
+Approved inputs fetched exactly:
+- live/base77f4db665eb4de6f95fadad6780ce5315615ce01
+- servere2341e2464d5f0c6d2f0b711cb3b68e78278225c
+- finalclienta3fd4f77098a7b9865c4294d12def5a1f222f693 (#2104,all10green)
+- iOSd2c298e715dafa0a30bcee6260f50e8eefd36601
+All are ancestors ofa3. Fast-forward fromclean e234 completed; every materialized
+changed file compared toGit andfsynced. Producttreec7fdb3bb6df14d69b749ebd50306d9fc9c8c33b4;
+onlyserverdocs abovea3.11rolecomponentIDs equalinputs;4suppliediMacartifacthashes
+and34migration/proofhashes verified.357bindingsPASS;activationfalse;3guardsfalse.
+No authoredproduct/lock/workflow/freeze change. SSH1identity/fetch/dry-runPASS;
+disk800Gfree. Keyfiles notread/changed. Historical8fed checkpoint preserved.
 
-8supplied artifacts and25requested Git-blob hashes verified. All356otherbound
-Git objects equalAndroid627. Actual unchanged guard in combinedfixturePASS357;
-oldmanifestnegative and server-onlynegative reject ONLYverseNav.3guardsfalse;
-freezeSHA855dc56240c566e814cbb26bf84f8db6e3facd5906f06e3a246e83f525d4b0c5.
-Report release-2-2-5-landing-binding.md; evidence/release-2-2-5-landing-binding/.
-No build/install/hostedCI/production/phone action. Skills:none applicable.
+Fresh verified43851-file export tmp/r225-assembly-mw44hdgl/src excludes .env* and
+fourprohibitedparkingpaths. Node22.23.4,exact-lock npmci backend/frontendPASS.
+check_go(client-build-check)GO. Intact ordinarybuildPASS17isolation/18operations/
+9813freeze;94textassets9673120bytes,0forbidden,entryindex-BmMGnKt2.js. Validation
+bundle uses explicitCI VITEfixtures and isNEVERdeploymentinput. BackendVitest
+297files/4658testsPASS;releaseCIgateunit11PASS. Actuallegalguard357PASS;
+checkLegalRelease only4knownpreactivationissues. No build bypass or rerun.
+UnchangeddisposableDBproofs carrybyhash:31–37historical110,38+39=19,40=13+D066.
+HostedSecurityNodeSuites stillmustpassitsconfiguredproofs onR. FinalreleaseCI
+requiresall10;optionalPublicSchemaExposureGate isconfiguredskip,notrequiredPASS.
+
+Report release-2-2-5-release-assembly.md; proposal release-proposal-2-2-5.md;
+evidence/release-2-2-5-release-assembly/. Local logs andfinalCI JSON stayinown
+ignoredtmp/r225-assembly-mw44hdgl/. No secrets or grantbackend.env are read.
+Read-only CI helper uses existingprivate ~/.config/rora-release/github-token.
+No tokens inlogs/evidence. Use env-unsetRailcredentials for rel.mjs ci.
 
 ## 2. NEXT STEP
 
-Publish ONE server-source after hash review checks and[skip ci] push. iMac reviews
-onebinding by hash; no hostedCI needed for this isolated fold. Android incorporates
-once, intact ordinary build plus all10 exact-head jobs, then ONE corrected client-source.
-Coordinator supplies updated assembly approval; fullrelease must have all10green.
-Do not resume old93 assembly as final:627 presentation fix and finalclient stillneeded.
-Do not request or repeat phonefixture/install in this fold. Peer carries750 proof as
-post-release;473 repeatedroute sourcefixture finding requires separate coordinator
-triage.747/C731,748/749 andscoped742/745/746 acceptedpasses carry.
+Finish docs-only finalcommit WITHOUT[skip ci], pushonlyserver/platform-sweep-22-r,
+observeall10exactheadjobs readonly then run rel.mjs ci R. No rerun/guardchange or
+exception. Publishsource-readyrelease-source withproposal,CIverdict andlimits;
+updatepinboardbeforeonehandoff. Do notcommitanotherdocshead afterCI. If already
+published, stop. Owner next grants theproposal'sdirectsession; no grant inferred.
 
-Oldassembly8fed and partialownexports tmp/r225-assembly-mw3zs6ah/ preserved. Its59
-empty own fast-forward files were restoredexactly withfsync/readback before8fed;
-Git/worktree clean now, causeUNKNOWN. Exports areNOTcertified; do notreuse blindly.
-Currentnewfixture tmp/r225-binding-mw4445qv/ contains357boundfilesonly, no build.
-Historical proposal release-proposal-2-2-5.md stilldescribes5f9/0d; nextassembly
-rewrites exactinputs. LiveR22477f4db66 expectedAPI8876b7ef/worker8cba9d56 unchanged.
-GrantstillrequiresP0,SQL31→40sha/catalog/D06631+40,workerafter33,guardedAPI+web,
-wwwassociations200JSON,smoke,explicitrollback. No productiongrant inferred here.
+P0 re-readactualactiveAPIprior/rollback expected8876b7ef-3b43-4f0b-811d-3d58c1846bdd,
+prodpinR22477f4db66;workerprior8cba9d56-433e-4431-b69b-ceab29cd781c,
+webprior dpl_DVK1MgocjdsdkcXA2nmEwQeMa67j. Thesearecarriedreceiptfacts,notfreshreads.
+SQL31→40inorder BEFOREAPI,eachsha/catalog/ACL/runtimechecked;D066NEWtables31+40;
+workerafter33. Then guardedAPI+web,wwwbothassociationpaths200JSON/noredirect,
+boundedGIF/count/card/policy/canShare/callstate-history(NOrealcall)/textreceipt
+smoke,explicitrollback: keyedcreatefence,newruntime/drainersstop,oldweb/API/worker,
+thenSQL40→31data-preserving. NeverdashboardDeploy/forbiddenpriorIDs.
+No newenv/dependency/email/activation step. Legalactivationfalse untilseparateDec2grant.
 
-PS466 devtooling3high/9moderate(runtime0),deferredP3,legalreadiness4issues and
-activationfalse remainseparate. Prior22-queryreadonly aggregates @5f9 carry and
-mustNOTrepeat; zeroretainedrows isnotidentity-boundproof for eitheroldunknown.
-Operatorrequest/statuscorrelation stillneeded. No replay/discard/inferredcleanup.
+Bothhistoricalunknowns remainUNKNOWN. Prior22-queryauditreadonlysnapshot at5f9
+iscarried withoutrepeating; see reconciliation-carry.json. Zeroretainedrows areNOT
+identity-boundproof. Missingoperator-authorizedrequest/statuslogs orauthoritative
+post/admissioncorrelation remainsP0step. No privilegefallback,grantwidening,
+resend,discard,inferredcleanup ornewkey. No freshproductionread/write thisturn.
+
+Grouped#2101–2104handled. Finalclienta3 incorporates e234once,ordinarybuild andall10
+CI PASS;docsreceipta4a74987 hasidenticalproduct. Allacceptedphonepassescarry;
+750/Android472physicalvisiblelanding proof POSTRELEASE,NOpre-releasephoneround.
+473remainsopenSOURCE/FIXTURE,nativereachabilityUNKNOWN,carried2.2.6per#2104.
+PS466devtooling/deferredP3/stores/C-PRIVlive/legalreadiness remainseparate.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
+
 
 
 
@@ -66,7 +86,7 @@ those, accepted by f780/#2053. Android8c was then all-green; iMac#2060
 requires746/742 corrections now supplied at e47ce614. Prior fold handled its
 one binding plus OPEN_POST_MODAL fields, accepted#2067; Android0d and assembly5f9
 passed CI. iMac#2079 accepted scoped742/745/746 and requested747/748/749; Android
-b65 supplies focus fixes, with this new verseNav-only binding. Client93 native747/C731 now accepted#2095; new750 presentation correction627 needs this binding and final client CI. Replacement assembly needs updated approved sources. Original722 account28 reconciliation and742
+b65 supplies focus fixes, with this new verseNav-only binding. Client93 native747/C731 accepted#2095;750 correction627 and bindinge234 are included in approved finalclienta3, all10clientCIgreen. Currenttask assembles exacta3, with750postreleaseproof and473carriedto2.2.6. Original722 account28 reconciliation and742
 are not closed by this new ledger.
 Sourceimplemented:073W10providerGIF;074W15Overview;076W04counts;077W05crawler;
 079W07coldrecipeKey;080boundedW09;082W22policy;083W24canShare;084/085W26;
@@ -88,10 +108,10 @@ finalphoneparitypending. Source matrix inrelease-2-2-5-privacy-counts.md.
 
 31–40 are disposable-only prepared migrations. Migration40 (text create receipt) follows39 before API; see release-2-2-5-text-receipt.md and its migration.json for sensitive retention/erasure, SHA, rollback and runtime D-066.39 follows38 before API; see release-2-2-5-call-review.md and its migration.json for SHA, lock-first data-preserving rollback and runtime grant verification. Migration38 is specified in release-2-2-5-call-lifecycle.md and evidence/release-2-2-5-call-lifecycle/migration.json; apply after31–37 beforeAPI. Ordered SQL/rollback/source/log
 hashes in evidence/release-2-2-5-source/migration-manifest.json;110/110carriedproofs.
-Allproductionapplication only under combinedownergrant; apply31→37 before new
-runtime; verifycatalog+grantsand31D-066read underbackendruntimeidentity. Sensitive
+Allproductionapplication only under combinedownergrant; apply31→40 before new
+API; worker after33. Verifycatalog+grantsand31/40D-066reads underbackendruntimeidentity. Sensitive
 moderation/read/owner capabilities explicitly listed. Reverse runtime first,
-then37→31 with33newworkerstop/drain condition. No destructive/data-lossstep.
+then40→31 with keyed-create fence and33newworkerstop/drain condition. No destructive/data-lossstep.
 No newenvironmentvariables/dependencies introduced by2.2.5.
 
 Portal069 build alreadyDONE atf5685dfc8 withcheck_go GO=true; its source/lock/output
@@ -101,7 +121,7 @@ no rebuildunlessreviewedsourcechanges, no heldreleasewithoutownerword.
 
 Legal: providerGIFcatalognotices plusAndroidUpcomingPolicysummaryship together;
 immutable r9docs/ownerreview/noticeclockcarry; activationAllowedfalseuntilseparate
-December2grant. No useremail. Reviewed artifact integrity357/357 for e47 plusfold carries; this source retains client93 bytes but binds verseNav to Android627; combined627 artifact guard passes357, while isolated server tree mismatches onlyverseNav; fulllegalreadiness
+December2grant. No useremail. Reviewed artifact integrity357/357 for e47 plusfold carries; combineda3 contains the requested627verseNav and e234manifest;actualartifactguard passes357 with no binding exception; fulllegalreadiness
 stillfalse for same4prerequisite/selection/evidenceissues. No claim ofactivation.
 
 Calls: .15/.16 setup/leave/end guarantees carry. New W18 lifecycle is in
@@ -116,30 +136,29 @@ PS-3.01/3.11/3.25remainin_progress; not releaseverified orowneraccepted.
 
 ## 4. PHONE / PRESERVATION STATE
 
-Peer#2095 docsad8836849fc0ec43dcf746274793124bbb8e5577: one signeddevelopmentbuild
-and ONE inplaceinstall93+d2,154/154assets.747 exactidentity warm/cold/nestedPASS.
-C731/IOS731/R221-A2 coldentry,nativescroll,Remove/confirm,DELETE200,focusclose,
-authenticated404PASS.748/749 andscoped742/745/746 carry. New750 initialvisiblelanding
-P2 remainsfixed-unverified atAndroid627; manualscroll isnot750acceptance.
+No fresh serverphoneobservation/action. Peer#2095 installed93+d2once,154/154assets:
+747warm/cold/nestedidentityPASS;C731/IOS731/R221-A2coldentry,nativescroll,Remove/
+confirmation,DELETE200,focusclose,authenticated404PASS.748/749 andscoped742/745/746
+carry. Manualscroll isnot750initialvisiblelandingacceptance; a3's750proof remains
+post-release. A16untouched; no phonefixture/install grantedbyassembly.
 
-Authorized Private3513createdonce21:40:49Z,removedonce21:44:28Z,DELETE20021:44:29Z,
-authenticated40421:44:38Z.3511/3512 alreadyabsent untouched. ALLfullyreversed;
-no confirmedresidue, no repeatedcleanup/create. Final21:45:51Z account28/me200,
-MainFeed/BODY/0dialogs; original12rows/durablejournal exact
+Private3511/3512/3513 allalreadyremoved andauthenticated404.3513removedonce
+21:44:28Z,DELETE20021:44:29Z,40421:44:38Z. Noconfirmedresidue; NEVERrepeatcleanup
+orcreatesubstitutes. Lastpeer21:45:51Z account28/me200/MainFeed/BODY/0dialogs;
+all12originalrows/durablejournal exact
 61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6.
-Settingsunchanged,peerownedtoolingstopped. Server/A16untouched.
-
-Twooriginalunknownsremain: #2009 account28Verse1/persona1
-2026-11-04T21:11:14.350054Z; #2060 intendedVerse138Private
-2026-11-05T09:19:03.066777Z operationf7fa063d-9353-47aa-8acf-6a7507b1667e,
-onePOST400/status404,noauthoritativepostID. Noresend/discard/absenceinference.
+Settingsunchanged,peerownedtoolingstopped. Botholdunknownsunmodified:
+#2009 account28Verse1/persona1 2026-11-04T21:11:14.350054Z;
+#2060 intendedVerse138Private 2026-11-05T09:19:03.066777Z,
+operationf7fa063d-9353-47aa-8acf-6a7507b1667e,onePOST400/status404,noauthoritativeID.
 Photo312/event1917,Video323/event1928 andclosedrecoverypreserved.
-MAIN UI TOUCHED:noneauthored. SWEEP-SOCIALdelta0. No newphoneobservationbyserver.
+MAIN UI TOUCHED:noneauthored;includedreviewedclientexacta3. SWEEP-SOCIALdelta0.
 
 ## 5. WHAT NOT TO REDO
 
-No stalebinding/freezechange, client/runtime/nativeedit, oldassembly, repeatedtests/
-CI/SQL/aggregatereads, oldphonefixtures/removals or unknown replay. No reset/clean/
-discard,sharedrestart,othercheckoutedit,backend.env/parking/keyread,keychmod.
-No main/prodpinpush,productiondeploy/env/migration/email,phone/callaction.
-No subagents/timeestimates. End afterONEhandoff; do notpollforreplies.
+No oldfold/freeze/client/native/runtimeedit,reset/clean/discard,oldassembly or
+repeatedcompletedchecks. Oldpartialexports tmp/r225-assembly-mw3zs6ah/ remain
+uncertified anduntouched;currentverifiedexportisnewmw44hdgl. No sharedrestart,
+othercheckoutedit,backend.env/parking/keyread,keychmod. No main/prodpinpush,
+productiondeploy/env/migration/email,phone/callaction oroldunknownreplay.
+No subagents/timeestimates. Skills:noneapplicable. Endafteronehandoff;no boardpoll.

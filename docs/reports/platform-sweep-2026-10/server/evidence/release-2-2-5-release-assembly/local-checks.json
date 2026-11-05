@@ -1,0 +1,100 @@
+{
+  "scope": "fresh local source/fixture checks; not installed/live acceptance",
+  "product": "a3fd4f77098a7b9865c4294d12def5a1f222f693",
+  "node": "22.23.4",
+  "dependencies": "backend+frontend npm ci exact locks exit0;43851-file verified export excludes .env* and prohibited parking paths",
+  "checkGo": {
+    "action": "client-build-check",
+    "execution": "server-mw44hdgl-s4j8n",
+    "go": true
+  },
+  "frontendBuild": {
+    "exit": 0,
+    "isolationFiles": 17,
+    "operations": 18,
+    "freezeAssertions": 9813,
+    "privateTextAssets": 94,
+    "privateBundleBytes": 9673120,
+    "forbiddenFindings": 0,
+    "entry": "index-BmMGnKt2.js",
+    "environment": "unchanged workflow CI fixture VITE inputs;not deployment input"
+  },
+  "backendVitest": {
+    "exit": 0,
+    "files": 297,
+    "tests": 4658,
+    "failed": 0
+  },
+  "releaseCiGateUnit": {
+    "exit": 0,
+    "passed": 11,
+    "failed": 0
+  },
+  "legalArtifactIntegrity": {
+    "passed": true,
+    "bindings": 357,
+    "activationAllowed": false
+  },
+  "legalReadiness": {
+    "exit": 1,
+    "ready": false,
+    "issues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "carriedDisposableProofs": {
+    "source": "f3f5a86179d1d9f9bfdb546a99e2d1d085192c27",
+    "receipt": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-assembly/local-checks.json",
+    "unchangedBackendTree": false,
+    "migrations38and39": {
+      "passed": 19,
+      "failed": 0
+    },
+    "migration40": {
+      "passed": 13,
+      "failed": 0,
+      "runtimeReadD066": true
+    },
+    "migrations31through37": "34 hash-pinned SQL/rollback/proof/log artifacts reverified; historical disposable passes carry",
+    "unchangedRuntimeSqlAndDisposableProofs": true,
+    "onlyBackendDeltaSinceProofSource": [
+      "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json"
+    ],
+    "deltaDisposition": "Previously approved OPEN_POST_MODAL bodyHash/bodyChars fold only; fresh ordinary build passes all 9813 freeze assertions."
+  },
+  "logs": [
+    {
+      "path": "tmp/r225-assembly-mw44hdgl/npm-backend.txt",
+      "sha256": "235a6991de2c1ca8198f66fbc3b4208a6eb6d66c13f29aef14753034c21bbf7f"
+    },
+    {
+      "path": "tmp/r225-assembly-mw44hdgl/npm-frontend.txt",
+      "sha256": "1a1178b742513f5d3a40d3d2d2f80de04031c410fd090de3a21070d105a82923"
+    },
+    {
+      "path": "tmp/r225-assembly-mw44hdgl/frontend-build.txt",
+      "sha256": "9ab5b87aaf4a644d55159b701b2bbefef0040a0bb110c10fb39ff871d069b207"
+    },
+    {
+      "path": "tmp/r225-assembly-mw44hdgl/backend-vitest.txt",
+      "sha256": "81b04d526c21ae23ed24ee94b27f9d2e4e91aa4df0b18bb0c1cb35a82b9e1305"
+    },
+    {
+      "path": "tmp/r225-assembly-mw44hdgl/ci-gate-unit.txt",
+      "sha256": "8bea6511478a603ed7a96bcaa3dd89d3b943e000c854acd67ae431b76d309a38"
+    },
+    {
+      "path": "tmp/r225-assembly-mw44hdgl/export-verification.json",
+      "sha256": "81f49404ec2db5743c5f30660b0b806a277891e6760563b72d2c77f5a40248b2"
+    }
+  ],
+  "hostedCi": "all10 exact final release-source required before publication; no exception or rerun",
+  "productionWrites": 0,
+  "productionReads": 0,
+  "socialLedgerDelta": 0,
+  "deviceActions": 0,
+  "vercelGuardsFalse": 3
+}

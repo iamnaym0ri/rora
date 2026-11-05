@@ -1,0 +1,16 @@
+{
+  "proof": "carried read-only production aggregates; not fresh and not identity-bound",
+  "source": "5f9c4d93d4e3802a3f5f3a6cef8eb19309c2e549",
+  "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-corrected-assembly/reconciliation.json",
+  "sha256": "559cbb98a4ecb56a6cc5caec9b6f16f529349e45bdf850f94770531f6bf7c306",
+  "queriesAlreadyCompleted": 22,
+  "readOnly": true,
+  "identity": "rora_audit_ro",
+  "repeatedQueries": 0,
+  "originalUnknown": "2026-11-04T21:11:14.350054Z account28 Verse1/persona1",
+  "canonicalUnknown": "2026-11-05T09:19:03.066777Z account28 intendedVerse138 operationf7fa063d-9353-47aa-8acf-6a7507b1667e",
+  "bothOutcomes": "UNKNOWN",
+  "remainingProof": "Operator-authorized identity-bound request/status logs or authoritative post/admission correlation; no privileged fallback or widened grants",
+  "noReplayDiscardOrCleanup": true,
+  "productionWrites": 0
+}
