@@ -1,6 +1,60 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — 2.2.5 parity changes-required
+## 1. RESUME HERE — server lifecycle delta requires changes
+
+Phase3 / imac-review-server / imac-mw30ujr4-jqiku.
+Review source9b58627cc71850960661e893f1dcbdde62f55570 (#2014), base8044e7af4f58e2b58dd885aa93c780051d4f28c8 (#1995 pass).
+Receipt d3def3967b33b15ce314012ef963e33c6fae22fd is docs-only; pinned Android70132ce91ab4231cf6ec973d8f3f53a9342a52be for bindings.
+Last handoff#2009 changes-required client3863279d, docs e459c497063ee93e393320df9ff2563aeda8a81b.
+Current handoff changes-required server-review, sequence assigned at delivery;
+dedup imac-server-review-9b58627c-mw30ujr4-changes. Read delivery on retry; no duplicate work.
+
+Completed: exact source fetched and15product/test-path delta reviewed;10/10 input hashes,
+357/357 bindings,24/24 request hashes,7changedvalues,activationfalse and3guardsfalse.
+82/82 local call fixtures with cached dependencies (Vitest/Zod versions differ from lock;
+report records them),13/13 exact SQL/service proof on disposablePG18.4 (serverPG17 carries),
+3/3 reviewer probes reproduce two defects. All temporary PG stopped/removed.
+Exact GitHubCI8/10, frontend3freeze+legal11client mismatches, no new exception.
+No product edits, build/install, production SQL/deploy/env, email or phone action.
+
+## 2. Next step
+
+Server fixes743 canonical-session authority on create replay/conflict and744 durable
+provider-finished webhook processing; publish one source/test delta. Coordinator dispositions
+exact source-only CI gate. Both combined client/release sources must pass all jobs.
+Android then integrates reviewed call-lifecycle-2026-11-05.1, freezing call intent keys.
+W18 owner refinement completed per#2010; integration/provider/iPhone parity remains separate.
+Prior W10/W05/W06/W09/W22/W24 facets and migrations31–37 carry by identity.
+
+## 3. Open items
+
+PS-SEC-API-743 P1: state403 but create409/session or keyed replay200 when former creator/
+active peer is blocked; exact-handler fixtures. PS-FUNC-API-744 P2: failed provider_end
+RPC leaves processedfalse; redelivery200 skips transition and answered call staysactive.
+Source-onlyCI gate unresolved, not an invented product defect or granted waiver.
+PS722/742 remain OPEN: Android#2012/70132 partial WEB461/462; server#2014 excludes
+text receipt/reconciliation. Old call provider/issued-token limitations carry, E2EEOFF.
+Migration38 sensitive, additive8columns/5indexes/3functions; owner-granted release apply only,
+then catalog/runtime verification. No new table; D066 table criterion N/A, runtime read proven.
+
+## 4. Phone/preservation
+
+No fresh phone access this source-only turn. Last-known state is #2009 below:
+installed3863279d/native d2c298e7, ONE build/install already complete;10original rows intact,
+only new unknown sweepdraft retained. Server must read-only reconcile account28/persona1/
+Verse1 caption [sweep-test] iPhone 225 cold-focus deletion 20261104 at host
+2026-11-04T21:11:14.350054Z before retry/cleanup. No authoritative receipt yet.
+Never infer nonreceipt from empty lists. Do not resend/discard or rebuild/reinstall samecandidate.
+
+## 5. What not to redo
+
+No broader re-review; confirmed passes carry. No device calls or permission prompts,
+production writes/env/deploys, forbidden parking reads, protected photo/event/recovery replay.
+Keep the five inherited untracked paths. Only iMac docs/evidence committed this turn.
+Report server-review-9b58627c.md; evidence/server-review-9b58627c/; findings743/744 open.
+Skills:none applicable. MAIN UI TOUCHED:none. Context commit is its containing docs commit.
+
+## Previous phone parity — preserved #2009 state
 
 PLATFORM-SWEEP r3 / imac-parity-client / imac-mw1wlvmq-afgf3.a3.
 Client3863279de129cc8d2064596fd94fad43c4373f7f (#1996; causation67fe1326-fdda-421e-9066-e7fce3ce943c), native d2c298e715dafa0a30bcee6260f50e8eefd36601.

@@ -1,0 +1,122 @@
+{
+  "source": "9b58627cc71850960661e893f1dcbdde62f55570",
+  "base": "8044e7af4f58e2b58dd885aa93c780051d4f28c8",
+  "receipt": "d3def3967b33b15ce314012ef963e33c6fae22fd",
+  "peer": "70132ce91ab4231cf6ec973d8f3f53a9342a52be",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-lifecycle.md",
+      "sha256": "c7b009f58b03c57e94bac9bfde4be6d461a5efcbbb84c9456aac1e3db8206edd"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "181a68062a235a3bdb26eba5954f688b50004c06060d50d9bb8ca52d87520afd"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/call-lifecycle-225.json",
+      "sha256": "488b93f5d91a628292a3ff3f2ffb1bd146618b417cca580ed337f710dfea1328"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "sha256": "5a60feac00665beab94a014b214acf9a1c5052369e4e4a7b716d3f119d7648f4"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/checks.json",
+      "sha256": "05a7500a13325a83355e16093b92d9d6dd7b2ffeb6fd514398ae0b0ebf907db9"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/ci-exact-head.json",
+      "sha256": "445d3dad051f40bab0b04fb330b567bbc4971d3abb435bf2a5c4e77334dd6802"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/migration.json",
+      "sha256": "03504d756dfb6ca8062fbca5c6f1f3ef02ce74a165ce9f28176a97eb7a343a2a"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/pgproof.txt",
+      "sha256": "76263670c759a216e0b232b8587d687d7c074e1fc8d79dd2f8044e1a54ce4fe2"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/legal-proof.json",
+      "sha256": "e59aec0cca9c810c7df5668d03597289c66983bbe92dd26f74ccb96876518175"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/peer-freeze.txt",
+      "sha256": "456b9878dfcdf868931a719a02b46714bd46ec14a9aea414cbb548db0292b49e"
+    }
+  ],
+  "productPaths": [
+    "backend-logic/roraArch/mainController.js",
+    "backend-logic/roraArch/schemas/callReadSchema.js",
+    "backend-logic/roraArch/schemas/createCallSchema.js",
+    "backend-logic/roraArch/services/callLifecycle.js",
+    "backend-logic/roraArch/services/callService.js",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_38_call_lifecycle.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_38_call_lifecycle.sql",
+    "backend-logic/server.js",
+    "backend-logic/tests/callHangup225.test.mjs",
+    "backend-logic/tests/callLifecycle225.pgproof.mjs",
+    "backend-logic/tests/callLifecycle225.test.mjs",
+    "backend-logic/tests/callMinorRule.test.mjs",
+    "backend-logic/tests/helpers/callLegacyCreateFixture.mjs",
+    "backend-logic/tests/helpers/pgRestSubset.mjs",
+    "shared/legal/release.json"
+  ],
+  "receiptDocsOnly": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/checks.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/ci-exact-head.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/ci-failures.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/ci-status.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/hosted-vitest.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/peer-freeze.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/peer-proof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/receipt-secrets.txt",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-lifecycle.md",
+    "docs/reports/platform-sweep-2026-10/server/report.md"
+  ],
+  "bindingsVerified": 357,
+  "requestedBindingsVerified": 24,
+  "changedBindings": [
+    "backend-logic/roraArch/mainController.js",
+    "backend-logic/roraArch/services/callService.js",
+    "backend-logic/server.js",
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/platform/composerStages.js",
+    "rora-frontend/src/platform/useComposerStages.js",
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx"
+  ],
+  "serverOnlyMismatchPaths": [
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx",
+    "rora-frontend/src/main/sections/VersesSection.jsx",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "rora-frontend/src/verseNav.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "rora-frontend/src/platform/composerStages.js",
+    "rora-frontend/src/platform/useComposerStages.js",
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx"
+  ],
+  "metadataUnchanged": true,
+  "activationAllowed": false,
+  "unchangedTrees": {
+    ".github": true,
+    "rora-frontend": true,
+    "admin-portal": true,
+    "embed-worker": true
+  },
+  "deployGuardsFalse": [
+    "rora-frontend/vercel.json",
+    "rora-landing/vercel.json",
+    "rora-waitlist/vercel.json"
+  ],
+  "migrationHashes": {
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_38_call_lifecycle.sql": "976713650cc912919e1bd2a33b7b55bc69bbce563eb5244586d6b1bc6d80723e",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_38_call_lifecycle.rollback.sql": "fcd5052bc47cde9b86902ccc4874911794a0a1b5d57bcd4b012cffb6cdc61dba",
+    "backend-logic/tests/callLifecycle225.pgproof.mjs": "1c042d321dda3ffa9c8c0fec41856ffd8981e8fcd8dd17e1f92e04c358e7cac6"
+  },
+  "exactRuntimeExtraction": true,
+  "priorSqlUnchangedExcept38": true
+}

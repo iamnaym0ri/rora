@@ -1158,3 +1158,8 @@ author-posted gap. ONE Only-me text create timedout; noRetry, outcomeUNKNOWN,
 new sweepdraft retained; serverread-onlyreconciliation needed beforecleanup.
 Remainingphysicalchecks explicitlyunverified. No native/sharedproduct edits.
 Evidence: evidence/client-parity-3863279d/attempt3/.
+
+
+## 2.2.5 call lifecycle review — 9b58627c
+
+Changes required on8044e7af..9b58627c: PS-SEC-API-743 P1 canonical-call authority bypass on create replay/conflict; PS-FUNC-API-744 P2 lost provider-finished transition after receipt-first retry. Three actual-handler synthetic probes reproduce the issues. Local82/82 call fixtures and exact candidate disposable PostgreSQL18.4 proof13/13 pass separately (server17 proof carries). Ten input hashes/357bindings/24requested bindings verified. Exact hosted CI8/10; frontend3freeze differences and legal11client mismatches require coordinator disposition, no new waiver. Details: server-review-9b58627c.md and evidence/server-review-9b58627c/. No product/phone/production action;722/742 residue remains UNKNOWN. Skills:none applicable.

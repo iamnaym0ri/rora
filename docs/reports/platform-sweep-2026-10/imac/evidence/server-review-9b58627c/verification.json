@@ -1,0 +1,44 @@
+{
+  "source": "9b58627cc71850960661e893f1dcbdde62f55570",
+  "reviewBase": "8044e7af4f58e2b58dd885aa93c780051d4f28c8",
+  "verdict": "changes-required",
+  "findings": [
+    "PS-SEC-API-743",
+    "PS-FUNC-API-744"
+  ],
+  "sourceFixtureTests": {
+    "existing": 82,
+    "defectReproduction": 3
+  },
+  "disposablePostgres": {
+    "version": "18.4",
+    "passed": 13,
+    "candidateProofUnmodified": true,
+    "onlyLauncherAdapted": true,
+    "stopped": true
+  },
+  "hostedCi": {
+    "green": 8,
+    "failed": 2,
+    "required": 10,
+    "configuredSkip": 1,
+    "exception": false
+  },
+  "dependencyCaveat": {
+    "node": "22.23.3",
+    "vitestInstalled": "4.1.11",
+    "vitestLock": "4.1.12",
+    "zodInstalled": "4.3.6",
+    "zodLock": "4.6.7",
+    "pgInstalledAndLock": "8.17.2",
+    "livekitInstalledAndLock": "2.15.0"
+  },
+  "phoneAccess": false,
+  "productionWrites": false,
+  "productionReadsByReviewer": false,
+  "builds": 0,
+  "installs": 0,
+  "skills": [],
+  "mainUiTouched": "none",
+  "highConfidenceCredentialFindings": 0
+}

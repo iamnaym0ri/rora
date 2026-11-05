@@ -1,0 +1,117 @@
+{
+  "source": "9b58627cc71850960661e893f1dcbdde62f55570",
+  "sourceProof": "Both fetched failing job logs contain exact source checkout SHA",
+  "requiredGreen": 8,
+  "requiredFailed": 2,
+  "configuredSkips": 1,
+  "gate": false,
+  "newExceptionGranted": false,
+  "jobs": [
+    {
+      "run_id": 41964552450,
+      "job_id": 127038420571,
+      "name": "Backend Syntax Gate",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41964552450/job/127038420571"
+    },
+    {
+      "run_id": 41964552450,
+      "job_id": 127038420819,
+      "name": "Frontend Lint And Build",
+      "conclusion": "failure",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41964552450/job/127038420819"
+    },
+    {
+      "run_id": 41964552450,
+      "job_id": 127038420879,
+      "name": "Admin Control Plane",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41964552450/job/127038420879"
+    },
+    {
+      "run_id": 41964552450,
+      "job_id": 127038421087,
+      "name": "Protected Data Codec",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41964552450/job/127038421087"
+    },
+    {
+      "run_id": 41964552450,
+      "job_id": 127038422235,
+      "name": "Public Schema Exposure Gate",
+      "conclusion": "skipped",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41964552450/job/127038422235"
+    },
+    {
+      "run_id": 41964552495,
+      "job_id": 127038419924,
+      "name": "Tracked Source Secret Guardrail",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41964552495/job/127038419924"
+    },
+    {
+      "run_id": 41964552495,
+      "job_id": 127038420149,
+      "name": "History Secret Scan",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41964552495/job/127038420149"
+    },
+    {
+      "run_id": 41964552501,
+      "job_id": 127038420041,
+      "name": "Security Node Suites",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41964552501/job/127038420041"
+    },
+    {
+      "run_id": 41964552501,
+      "job_id": 127038420411,
+      "name": "Backend Vitest (whole suite)",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41964552501/job/127038420411"
+    },
+    {
+      "run_id": 41964552501,
+      "job_id": 127038420523,
+      "name": "Embed Worker Proofs",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41964552501/job/127038420523"
+    },
+    {
+      "run_id": 41964552501,
+      "job_id": 127038420529,
+      "name": "Legal Artifact Integrity",
+      "conclusion": "failure",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41964552501/job/127038420529"
+    }
+  ],
+  "failures": [
+    {
+      "job_id": 127038420819,
+      "exactSourcePresent": true,
+      "evidenceLines": [
+        "2026-11-05T03:56:42.2332600Z ✗ [inventory] channel_hub / owner:create-room — `handlerBodyHash` changed from 7d353fa49e5130b6 to 3f10b2590b1914b6",
+        "2026-11-05T03:56:42.2362088Z ✗ [intents] OPEN_CHATROOM_CREATE_SHEET|OPEN_ROOM_CREATE_SHEET — `bodyHash` changed from 7d353fa49e5130b6 to 3f10b2590b1914b6",
+        "2026-11-05T03:56:42.2421588Z ✗ [destinations] sheets.commandPanel — `http` changed from {\"direct\":[{\"method\":\"DELETE\",\"url\":\"/verses/:x/channels/:x/grants/:x\"},{\"method\":\"GET\",\"url\":\"/rora/main/verses/:x/engagement-settings\"},{\"method\":\"GET\",\"url\":\"/verses/:x/channels/:x/analytics\"},{\"method\":\"GET\",\"url\":\"/verses/:x/channels/:x/grants/:x\"},{\"method\":\"GET\",\"url\":\"/verses/:x/channels/restricted\"},{\"method\":\"GET\",\"url\":\"/verses/:x/content-policy\"},{\"method\":\"GET\",\"url\":\"/verses/:x/design/visuals\"},{\"method\":\"GET\",\"url\":\"/verses/:x/invites\"},{\"method\":\"GET\",\"url\":\"/verses/:x/members\"},{\"method\":\"G",
+        "2026-11-05T03:56:42.2437123Z Command Panel freeze (Phase 0a) — 9810/9813 passed"
+      ]
+    },
+    {
+      "job_id": 127038420529,
+      "exactSourcePresent": true,
+      "evidenceLines": [
+        "2026-11-05T03:56:30.2837705Z - source_mismatch:rora-frontend/src/main.jsx",
+        "2026-11-05T03:56:30.2838594Z - source_mismatch:rora-frontend/src/main/MainShell.jsx",
+        "2026-11-05T03:56:30.2839597Z - source_mismatch:rora-frontend/src/main/sections/FeedSection.jsx",
+        "2026-11-05T03:56:30.2840707Z - source_mismatch:rora-frontend/src/main/sections/VersesSection.jsx",
+        "2026-11-05T03:56:30.2841814Z - source_mismatch:rora-frontend/src/pages/VerseGenerateFlow.jsx",
+        "2026-11-05T03:56:30.2842908Z - source_mismatch:rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+        "2026-11-05T03:56:30.2843892Z - source_mismatch:rora-frontend/src/verseNav.jsx",
+        "2026-11-05T03:56:30.2845522Z - source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "2026-11-05T03:56:30.2846736Z - source_mismatch:rora-frontend/src/platform/composerStages.js",
+        "2026-11-05T03:56:30.2847790Z - source_mismatch:rora-frontend/src/platform/useComposerStages.js",
+        "2026-11-05T03:56:30.2848913Z - source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "source": "9b58627cc71850960661e893f1dcbdde62f55570",
+  "proof": "review-probes.mjs actual callService/callLifecycle with synthetic database/provider/authority seams; no HTTP",
+  "command": "REVIEW_BACKEND=<exact backend> node --experimental-test-module-mocks --test review-probes.mjs",
+  "node": "22.23.3",
+  "tests": 3,
+  "passed": 3,
+  "meaning": "defects reproduced; not acceptance passes",
+  "observations": [
+    {
+      "probe": "blocked former creator",
+      "stateStatus": 403,
+      "createStatus": 409,
+      "restrictedSessionReturned": true
+    },
+    {
+      "probe": "blocked active former member",
+      "stateStatus": 403,
+      "replayStatus": 200,
+      "restrictedSessionReturned": true
+    },
+    {
+      "probe": "provider-finished RPC failure/redelivery",
+      "firstStatus": 401,
+      "secondStatus": 200,
+      "rpcInvocations": 1,
+      "processed": false,
+      "callStatus": "active",
+      "answered": true
+    }
+  ]
+}

@@ -897,5 +897,41 @@
     ],
     "proposed_fix": "Android: implement the owner-specified quiet author-visible posting path for the Aesthetic composer, including text-only and held cases; preserve722 durable uncertainty safeguards and generic refusal/removal notices. Verify native timing and controlled delayed/unknown response fixtures. Do not merely hide a stalled request.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-743",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Call create replay and active conflict disclose a session denied by call reader authority",
+    "criterion": "PLATFORM-SWEEP r3 Part5 CS-2/16-6b authorization; MASVS-AUTH v2.1.0; call-lifecycle-2026-11-05.1 authority contract; approved W18 2.2.5 delta review",
+    "severity": "P1",
+    "evidence": [
+      "C exact9b58627c callService.js:201-214 checks current thread only, then echoes canonical existing session for replay/activeConflict; state/history/active/join apply call creator/peer authority.",
+      "I isolated actual-service probes: blocked former creator3 absent from current thread[1,2]: state403, create409 containing creator/provider room; same-key actor1 replay with blocked active former member3: state403, replay200/session. No token/media access or live action claimed.",
+      "evidence/server-review-9b58627c/review-probes.mjs",
+      "evidence/server-review-9b58627c/probe-results.json"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Server applies the existing call reader/peer authority to canonical existing sessions before any replay or conflict payload; generic denial with no session. Preserve operation identity; cover Main/Verse former creators, participants, minor rules and failed reads.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-744",
+    "workstream": "D",
+    "surface": "api",
+    "title": "Unprocessed provider-finished webhook is acknowledged on retry without the lifecycle transition",
+    "criterion": "PLATFORM-SWEEP r3 D reliable critical systems; call-lifecycle-2026-11-05.1 durable lifecycle/restart rules; approved W18 2.2.5 delta review",
+    "severity": "P2",
+    "evidence": [
+      "C exact9b58627c callService.js:756-765 persists processed:false, new v2 provider_end at781-782 can fail; existing receipt branch744-753 ignores processed. Outer signature catch returns401 for transition failures. Drainer handles unanswered/ended, not stranded answered active calls.",
+      "I actual handleWebhook with synthetic verified event: transition failure gives401; RPC then recovers but same-event redelivery200Already processed, invocation count remains1, inbox processedfalse and answered call active. No real provider/webhook/network action.",
+      "evidence/server-review-9b58627c/review-probes.mjs",
+      "evidence/server-review-9b58627c/probe-results.json"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Server separates event receipt/completion and signature/processing failures; retries pending events durably, marks complete only after committed transition; tests transient failure, redelivery, concurrent duplicates and one terminal event/timestamp.",
+    "owner_decision_needed": false
   }
 ]
