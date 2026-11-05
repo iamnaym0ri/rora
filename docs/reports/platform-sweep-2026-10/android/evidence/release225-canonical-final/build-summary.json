@@ -1,0 +1,26 @@
+{
+  "command": "npm run build",
+  "merge": "541d7101d5db98473002c52bef562b90810fd26f",
+  "exitCode": 0,
+  "isolationFiles": 17,
+  "operationChecks": 18,
+  "freezePassed": 9813,
+  "freezeTotal": 9813,
+  "legalBindingsPassed": 357,
+  "bundleTextAssets": 94,
+  "bundleBytes": 9669399,
+  "forbiddenFindings": 0,
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "inheritedNonFatalDiagnostics": "108 vite:dep-scan closed-server errors from public-document prerender shutdown; same error in prior release225-author-final ordinary-build.txt, both exit0. Dynamic/static import and large-chunk warnings remain.",
+  "clientTestsCarried": {
+    "source": "e47ce6143a91a740a8b28a8b3afe03f43930e111",
+    "node": 115,
+    "chromium": 37,
+    "negativeExact8c": {
+      "fail": 15,
+      "pass": 1
+    },
+    "rerun": false
+  },
+  "activationAllowed": false
+}

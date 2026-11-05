@@ -108,7 +108,7 @@
   "candidate": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": true,
-  "status": "refresh-required",
+  "status": "satisfied-source-and-build; exact-head-ci-pending",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -556,5 +556,17 @@
       "evidence": "evidence/release225-canonical-author/intent-after.json",
       "scope": "Update only this existing arm derived fields; all gates/other fields/other arms unchanged."
     }
+  },
+  "canonicalFinal225": {
+    "server": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+    "merge": "541d7101d5db98473002c52bef562b90810fd26f",
+    "correction": "e47ce6143a91a740a8b28a8b3afe03f43930e111",
+    "cumulativeHashMatches": 25,
+    "legalBindingsPass": 357,
+    "freezePass": 9813,
+    "boundFilesFinal": true,
+    "activationAllowed": false,
+    "clientBytesUnchanged": true,
+    "hostedCi": "pending exact candidate"
   }
 }

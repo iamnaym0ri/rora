@@ -877,3 +877,8 @@ Final corrected client-source 8c98051d0a7a0ff542072ba0e45e53c285f914c7: all10 re
 ## R2.2.5 canonical composer identity and actual profile return (2026-11-05)
 
 PS-FUNC-WEB-468 supersedes746; PS-UX-WEB-462/742 actual consumer correction;467/745 compatibility carries. SOURCE/FIXTURE:115 Node,37 real-component browser checks; no live/installed claim. Completed client delta; intact ordinary build waits on one server-owned OPEN_POST_MODAL freeze entry and one verseNav legal hash. BOUND FILES FINAL:yes. MAIN UI TOUCHED:none. One cumulative contract-request. Report:release225-canonical-author.md; evidence:evidence/release225-canonical-author/. Preserve both retained iPhone attempts; no resend or cleanup.
+
+
+## R2.2.5 canonical composer final incorporation (2026-11-05)
+
+Server1d4f0f5a incorporated once at541d7101; unchanged e47 canonical-ID and immediate own-profile corrections. Ordinary build17/18/9813, legal357/357, requested25/25, bundle94assets/9669399bytes/0findings PASS. Exact-source hosted CI pending final candidate. No phone/live acceptance. See release225-canonical-final.md and evidence/release225-canonical-final/.

@@ -1,0 +1,23 @@
+{
+  "androidBase": "e47ce6143a91a740a8b28a8b3afe03f43930e111",
+  "server": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+  "mergeBase": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+  "incomingNonDocumentPaths": [
+    "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+    "rora-frontend/ios/App/App/App.entitlements",
+    "rora-frontend/ios/App/App/SceneDelegate.swift",
+    "rora-frontend/ios/rora-build.sh",
+    "shared/legal/release.json"
+  ],
+  "iosExactReviewedSource": "d2c298e7",
+  "legalBindingChanges": [
+    "rora-frontend/src/verseNav.jsx"
+  ],
+  "other356BindingsAndMetadataUnchanged": true,
+  "trackedDiffBeforeMerge": false,
+  "mergeCommit": "541d7101d5db98473002c52bef562b90810fd26f",
+  "clientAndAndroidProductBytesUnchangedFromCorrection": true,
+  "cumulativeBindingsVerified": 25,
+  "deploymentGuardsFalse": 3,
+  "activationAllowed": false
+}
