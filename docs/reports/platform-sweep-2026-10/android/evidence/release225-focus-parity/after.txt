@@ -1,0 +1,25 @@
+### Result
+{"panels":[{"name":"v-postFocus-panel v-postFocus-left","rect":{"x":12,"y":476.515625,"width":366,"height":920.96875,"top":476.515625,"right":378,"bottom":1397.484375,"left":12}},{"name":"v-postFocus-panel v-postFocus-center","rect":{"x":12,"y":105,"width":366,"height":359.515625,"top":105,"right":378,"bottom":464.515625,"left":12}},{"name":"v-postFocus-panel v-postFocus-right","rect":{"x":12,"y":1409.484375,"width":366,"height":1306.78125,"top":1409.484375,"right":378,"bottom":2716.265625,"left":12}}],"canBack":true,"remove":{"rect":{"x":166.28125,"y":401.515625,"width":178.046875,"height":50,"top":401.515625,"right":344.328125,"bottom":451.515625,"left":166.28125},"hit":true}}
+### Ran Playwright code
+```js
+await (async page => {
+  await page.goto('http://127.0.0.1:5253/tests/fixtures/focus-parity.html');
+  await page.goto('http://127.0.0.1:5253/verse/fixture-grunge/feed?focusPostId=9001');
+  const remove = page.getByRole('button', { name: 'Remove post', exact: true });
+  await remove.waitFor();
+  await page.addStyleTag({ content: 'html {font-size:32px !important}' });
+  await remove.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: 'output/playwright/focus225/after390-large.png' });
+  return page.evaluate(() => {
+    const b = [...document.querySelectorAll('button')].find(x => x.textContent.includes('Remove post'));
+    const r = b.getBoundingClientRect();
+    return { panels: [...document.querySelectorAll('.v-postFocus-grid > *')].map(x => ({ name: x.className, rect: x.getBoundingClientRect().toJSON() })),
+      canBack: window.focusFixture.goesBack(), remove: { rect: r.toJSON(), hit: b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)) } };
+  });
+}
+)(page);
+```
+### Page
+- Page URL: http://127.0.0.1:5253/verse/fixture-grunge/feed
+### Events
+- New console entries: .playwright-cli\console-2026-11-05T19-43-15-939Z.log#L23-L28

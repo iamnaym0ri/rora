@@ -1,0 +1,38 @@
+{
+  "peer": "17adce22c855d2c50d22628c7d9a95dd321153cc",
+  "client": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/client-parity-0d67f0b2.md",
+      "sha256": "bb59f429cb6410b611cc2ba8e0bd884d3d4444e101960eace2e9a88e3d918190"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "sha256": "cf0e655bc7ef85adbc51479b443f9ddf61e953ac9c527914fdf48cb670338846"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/findings.json",
+      "sha256": "5f62cfdc4ba1504e56f6d6686058ec3901a85f0c858d8809168b61414473002f"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/social-ledger.md",
+      "sha256": "623c8c84919fb1635e83f850fa1053230c3852618d024cb1d94e96a8f4733ea8"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-0d67f0b2/attempt2/post-attempt.json",
+      "sha256": "3f54e05dadb654b6b913aa0ba5c1b9fc3bfcd615117f70b2d3ca3e7107c0fafd"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-0d67f0b2/attempt2/navigation.json",
+      "sha256": "5f2b3ba1589ea5c704fc47c6417d244f3652dca1ccedfc12f01ece6577198fa0"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-0d67f0b2/attempt2/layout.json",
+      "sha256": "1e097728f9bc54042b1b04c5d241bdbad2b51feec609e4fa2ae85aca691d5c42"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-0d67f0b2/attempt2/preservation.json",
+      "sha256": "b33466d68e89ee71be4ae5763e5e1271abc222d4da892ea55bc17010452026e2"
+    }
+  ]
+}

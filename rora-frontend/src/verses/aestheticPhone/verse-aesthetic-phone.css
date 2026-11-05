@@ -1891,8 +1891,8 @@
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__floatBtn {
   position: fixed;
   top: calc(12px + var(--av-safe-top));
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2152,7 +2152,8 @@
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__action {
   flex: 0 1 68px;
-  min-height: 44px;
+  min-width: 48px;
+  min-height: 48px;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -2467,8 +2468,9 @@
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__sheetClose {
-  width: 32px;
-  height: 32px;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2987,7 +2989,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  min-height: 46px;
+  min-width: 48px;
+  min-height: 48px;
   padding: 0 12px;
   border: 0;
   border-radius: 10px;
@@ -3009,8 +3012,8 @@
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__deleteConfirm {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   min-height: 52px;
@@ -3025,7 +3028,7 @@
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__actionList .av-phone-postFocus__deleteConfirm button {
   width: auto;
-  min-height: 34px;
+  min-height: 48px;
   padding: 0 10px;
   background: rgba(255, 255, 255, 0.06);
   font-size: 0.78rem;

@@ -7523,7 +7523,20 @@ body.is-aesthetic-tablet-ui .v-overlay-panel.v-overlay-panel--aesthetic-tracker-
 }
 
 @media (max-width: 900px){
-  .v-postFocus-grid{ grid-template-columns: 1fr; grid-template-areas: none; }
+  .v-postFocus-grid{
+    flex: 0 0 auto;
+    height: auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "center" "left" "right";
+    grid-template-rows: auto;
+  }
+  .v-postFocus-panel{ min-width: 0; }
+  .v-postFocus-head{ flex-shrink: 0; }
+  .v-postFocus-title, .v-postFocus-text{ overflow-wrap: anywhere; }
+  .v-postFocus button{ min-width: 48px; min-height: 48px; }
+  .v-postFocus-back, .v-postFocus-close{ flex-shrink: 0; justify-content: center; }
+  .v-postFocus-statRow, .v-postFocus-statRow-T{ flex-wrap: wrap; }
+  .v-postFocus-ownerDeleteConfirm{ flex-wrap: wrap; }
 }
 
 /*exploreblock*/

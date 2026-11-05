@@ -1138,6 +1138,11 @@ export default function PostFocusBlock({ data, ui, behavior }) {
     close();
   };
 
+  // The generic focus is a center replacement, not an overlay. Register its
+  // existing Back order so the Verse's edge gesture and native Back can reach
+  // it, while sheets opened later retain priority above it.
+  useDismissLayer(true, onBack);
+
   const toggleBoardPicker = () => {
     if (!resolvedPostId || isSeedAssetPost) return;
 
@@ -1857,6 +1862,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         <button
           type="button"
           className="v-postFocus-back action"
+          aria-label={leftView !== "stats" || navStack.length ? "Back" : "Close post"}
           onClick={onBack}
           title={
             leftView !== "stats"
@@ -1877,7 +1883,7 @@ export default function PostFocusBlock({ data, ui, behavior }) {
         </div>
 
         <div className="v-postFocus-headActions">
-          <button type="button" className="v-postFocus-close action" onClick={closeToFeed} title="Close"><XI size={15} /></button>
+          <button type="button" className="v-postFocus-close action" onClick={closeToFeed} title="Close" aria-label="Close post"><XI size={15} /></button>
         </div>
       </div>
 

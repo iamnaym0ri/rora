@@ -1,6 +1,6 @@
 {
-  "base": "eea4c066439fb418719295ebcd19a0776e6f3ff4",
-  "mergedServer": "f780f221500516b4c7db4c17cddd54571fcb6f88",
+  "base": "06561a67e4ea3495615d511ef65cd9cd1b5da8fe",
+  "mergedServer": "1d4f0f5a5901819772188768c8caf825f8f3a996",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -60,8 +60,8 @@
       "required": "721cfddb00884d4b9ceed34c62749469026a731a1b291f248894fe03b8a5ff17"
     },
     "rora-frontend/src/verseNav.jsx": {
-      "current": "c6f7ec4f464b5d256a5c45ade58e19bb447346414172c6d4ec176cc0d92668fc",
-      "required": "fbda9a42ed577876a78d163b850afb8361b1f50e9eb7dd3bcfedaf80da7af488"
+      "current": "fbda9a42ed577876a78d163b850afb8361b1f50e9eb7dd3bcfedaf80da7af488",
+      "required": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0"
     },
     "rora-frontend/src/axios.jsx": {
       "current": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
@@ -104,11 +104,11 @@
       "required": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65"
     }
   },
-  "instruction": "RESOLVED: exact three authorParity225 hashes folded by server f780f2215 and incorporated once. No further refresh requested. Historical checkpoint sections retain their original evidence.",
-  "candidate": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
-  "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
+  "instruction": "CURRENT request: focusParity225 only. Fold the one verseNav.jsx hash from files; leave all other bindings, metadata and activationAllowed=false unchanged. No freeze change: intact9813/9813 pass. Earlier request sections are historical and superseded by their final sections.",
+  "candidate": "containing commit; exact source supplied in handoff",
+  "reviewBase": "0d67f0b2410219f02902ca128037e7b74542ea96",
   "boundFilesFinal": true,
-  "status": "satisfied-source-build-and-exact-head-ci",
+  "status": "refresh-required",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -578,5 +578,22 @@
       "exceptions": []
     },
     "clientSource": "0d67f0b2410219f02902ca128037e7b74542ea96"
+  },
+  "focusParity225": {
+    "input": "imac#2079",
+    "reviewBase": "0d67f0b2410219f02902ca128037e7b74542ea96",
+    "boundFilesFinal": true,
+    "refreshRequired": true,
+    "mismatches": {
+      "rora-frontend/src/verseNav.jsx": {
+        "current": "fbda9a42ed577876a78d163b850afb8361b1f50e9eb7dd3bcfedaf80da7af488",
+        "required": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0"
+      }
+    },
+    "unchangedBindingGitObjects": 356,
+    "sourceBindingsTotal": 357,
+    "requestEntries": 25,
+    "freezeChanges": null,
+    "ordinaryBuild": "Intact npm run build:17 isolation,18 operations,9813 freeze pass; Vite stops only on verseNav.jsx legal hash. No bypass, artifact, hosted CI or phone action."
   }
 }

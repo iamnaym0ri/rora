@@ -1,0 +1,25 @@
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import base from '../../vite.config.js';
+export default env => {
+  if (env.command !== 'serve') throw Error('Serve-only focus parity fixture');
+  const config = base(env);
+  const baseline = env.mode === 'baseline';
+  const root = fileURLToPath(new URL('../../..', import.meta.url));
+  const baselineFiles = new Set(['rora-frontend/src/verseNav.jsx', 'rora-frontend/src/verse.css',
+    'rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx']);
+  return { ...config, optimizeDeps: { entries: ['tests/fixtures/focus-parity.html'] },
+    server: { ...config.server, host: '127.0.0.1', port: baseline ? 5254 : 5253, strictPort: true, proxy: {} },
+    plugins: [{ name: 'isolated-focus-parity', enforce: 'pre', resolveId(source) {
+      if (/axios\.jsx$/.test(source)) return fileURLToPath(new URL('./focusParityHttp.mjs', import.meta.url));
+    }, load(id) {
+      const relative = path.relative(root, id.split('?')[0]).replaceAll('\\', '/');
+      if (baseline && baselineFiles.has(relative)) return execFileSync('git', ['show', `0d67f0b2410219f02902ca128037e7b74542ea96:${relative}`], { cwd: root, encoding: 'utf8' });
+    }, configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        if (req.headers.accept?.includes('text/html') && req.url.startsWith('/verse/')) req.url = '/tests/fixtures/focus-parity.html';
+        next();
+      });
+    } }, ...config.plugins] };
+};

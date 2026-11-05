@@ -1,0 +1,76 @@
+{
+  "proof": "SOURCE/FIXTURE only",
+  "base": "06561a67e4ea3495615d511ef65cd9cd1b5da8fe",
+  "reviewBase": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "bindings": {
+    "unchangedGitObjects": 356,
+    "total": 357,
+    "mismatches": {
+      "rora-frontend/src/verseNav.jsx": {
+        "current": "fbda9a42ed577876a78d163b850afb8361b1f50e9eb7dd3bcfedaf80da7af488",
+        "required": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0"
+      }
+    },
+    "note": "Unchanged blobs compared by metadata only, including excluded parking files; their contents were not read."
+  },
+  "cumulativeEntries": 25,
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "lockSHA256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "nodeTests": 82,
+  "browserCases": 27,
+  "boundedLoopRecheck": 6,
+  "baseline": {
+    "fail": 5,
+    "pass": 1,
+    "note": "Previous generic direct cold query passes local fixture; installed cold failure remains peer evidence. Nested route, layout and edge Back failures reproduced."
+  },
+  "guardedBuild": {
+    "exitCode": 1,
+    "isolation": 17,
+    "operations": 18,
+    "freeze": 9813,
+    "failure": "source_mismatch:rora-frontend/src/verseNav.jsx"
+  },
+  "lint": {
+    "errors": 0,
+    "inheritedWarnings": 4
+  },
+  "phoneActions": 0,
+  "productionActions": 0,
+  "skills": [
+    "playwright"
+  ],
+  "cleanup": {
+    "ownPlaywrightSessionClosed": true,
+    "ownFixtureServersStopped": [
+      5253,
+      5254
+    ],
+    "sharedDaemonsTouched": false
+  },
+  "scope": {
+    "stagedFiles": 31,
+    "productFiles": [
+      "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx",
+      "rora-frontend/src/verse.css",
+      "rora-frontend/src/verseNav.jsx",
+      "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css"
+    ]
+  },
+  "sourceSHA256": {
+    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx": "1fa9564649142efa49d0c4c45b22ea77f18d7a6f54b04fec7366b4f867786e22",
+    "rora-frontend/src/verse.css": "60cbaed2731b85fdfc700634794d3515b9bcf048408ddd14508dd0cddae6848a",
+    "rora-frontend/src/verseNav.jsx": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0",
+    "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css": "9743361136d4b691e723b05be5382050c0c05ed20d6d288ec440033f447767e0"
+  },
+  "secretScan": {
+    "textFiles": 30,
+    "suppressions": 0,
+    "status": "pass"
+  }
+}

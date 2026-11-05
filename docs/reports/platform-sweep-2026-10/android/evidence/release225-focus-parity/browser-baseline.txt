@@ -1,0 +1,198 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/fixtures/focusParity.playwright.mjs --project baseline --output ../output/playwright/focus225-baseline --global-timeout=90000 --grep fixture-grunge cold|generic internal|fixture-grunge actions 390px text 16|unknown nested
+
+Running 6 tests using 1 worker
+
+(node:32224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [baseline] › tests\visual\focusParity225.spec.ts:44:5 › fixture-grunge actions 390px text 16 (3.9s)
+(node:29264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:29264) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 [baseline] › tests\visual\focusParity225.spec.ts:84:43 › fixture-grunge cold feed?focusPostId=9001 (4.3s)
+  x  3 [baseline] › tests\visual\focusParity225.spec.ts:84:43 › fixture-grunge cold feed/item?postId=9001 (8.4s)
+(node:32824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32824) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  4 [baseline] › tests\visual\focusParity225.spec.ts:99:43 › generic internal edge Back restores feed (9.5s)
+(node:13508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  5 [baseline] › tests\visual\focusParity225.spec.ts:99:43 › generic internal edge Back restores profile (12.8s)
+(node:34268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  6 [baseline] › tests\visual\focusParity225.spec.ts:110:1 › unknown nested path returns once to Verse home (9.3s)
+
+
+  1) [baseline] › tests\visual\focusParity225.spec.ts:44:5 › fixture-grunge actions 390px text 16 ──
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeLessThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: <= [32m0[39m
+    Received:    [31m657.515625[39m
+
+      62 |         const panels = await focus.locator('.v-postFocus-grid > *').evaluateAll(els => els.map(x => x.getBoundingClientRect().toJSON()));
+      63 |         for (let i = 0; i < panels.length; i++) for (let j = i + 1; j < panels.length; j++) {
+    > 64 |           expect(Math.min(panels[i].bottom, panels[j].bottom) - Math.max(panels[i].top, panels[j].top)).toBeLessThanOrEqual(0);
+         |                                                                                                         ^
+      65 |         }
+      66 |         await hit(focus.getByRole('button', { name: 'Remove post', exact: true }));
+      67 |         await focus.getByRole('button', { name: 'Remove post', exact: true }).click();
+        at C:\rw\main-b4\rora-frontend\tests\visual\focusParity225.spec.ts:64:105
+
+    Error Context: ..\output\playwright\focus225-baseline\focusParity225-fixture-grunge-actions-390px-text-16-baseline\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\output\playwright\focus225-baseline\focusParity225-fixture-grunge-actions-390px-text-16-baseline\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\output\playwright\focus225-baseline\focusParity225-fixture-grunge-actions-390px-text-16-baseline\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [baseline] › tests\visual\focusParity225.spec.ts:84:43 › fixture-grunge cold feed/item?postId=9001
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('.v-postFocus')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('.v-postFocus')[22m
+
+
+      89 |         await page.evaluate(path => (window as any).focusFixture.goto(path), `/verse/${slug}/${path}`);
+      90 |       } else await page.goto(`/verse/${slug}/${path}`);
+    > 91 |       await expect(page.locator(slug === 'aesthetics' ? phone : generic)).toBeVisible();
+         |                                                                           ^
+      92 |       await expect(page.getByText('[sweep-test] local focus fixture', { exact: false }).first()).toBeVisible();
+      93 |       expect(page.url()).not.toContain('/feed/feed');
+      94 |       expect(errors).toEqual([]);
+        at C:\rw\main-b4\rora-frontend\tests\visual\focusParity225.spec.ts:91:75
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\output\playwright\focus225-baseline\focusParity225-fixture-grunge-cold-feed-item-postId-9001-baseline\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\output\playwright\focus225-baseline\focusParity225-fixture-grunge-cold-feed-item-postId-9001-baseline\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [baseline] › tests\visual\focusParity225.spec.ts:99:43 › generic internal edge Back restores feed
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('.v-postFocus')
+    Expected: [32m0[39m
+    Received: [31m1[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveCount" with timeout 5000ms[22m
+    [2m  - waiting for locator('.v-postFocus')[22m
+    [2m    9 × locator resolved to 1 element[22m
+    [2m      - unexpected value "1"[22m
+
+
+      102 |   await expect(page.locator(generic)).toBeVisible();
+      103 |   await edgeBack(page);
+    > 104 |   await expect(page.locator(generic)).toHaveCount(0);
+          |                                       ^
+      105 |   await expect(page.locator(`[data-fixture-origin="${origin}"]`)).toBeVisible();
+      106 |   expect(new URL(page.url()).pathname).toBe(`/verse/fixture-grunge/${origin}`);
+      107 |   await edgeBack(page);
+        at C:\rw\main-b4\rora-frontend\tests\visual\focusParity225.spec.ts:104:39
+
+    Error Context: ..\output\playwright\focus225-baseline\focusParity225-generic-internal-edge-Back-restores-feed-baseline\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\output\playwright\focus225-baseline\focusParity225-generic-internal-edge-Back-restores-feed-baseline\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\output\playwright\focus225-baseline\focusParity225-generic-internal-edge-Back-restores-feed-baseline\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) [baseline] › tests\visual\focusParity225.spec.ts:99:43 › generic internal edge Back restores profile
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('.v-postFocus')
+    Expected: [32m0[39m
+    Received: [31m1[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveCount" with timeout 5000ms[22m
+    [2m  - waiting for locator('.v-postFocus')[22m
+    [2m    9 × locator resolved to 1 element[22m
+    [2m      - unexpected value "1"[22m
+
+
+      102 |   await expect(page.locator(generic)).toBeVisible();
+      103 |   await edgeBack(page);
+    > 104 |   await expect(page.locator(generic)).toHaveCount(0);
+          |                                       ^
+      105 |   await expect(page.locator(`[data-fixture-origin="${origin}"]`)).toBeVisible();
+      106 |   expect(new URL(page.url()).pathname).toBe(`/verse/fixture-grunge/${origin}`);
+      107 |   await edgeBack(page);
+        at C:\rw\main-b4\rora-frontend\tests\visual\focusParity225.spec.ts:104:39
+
+    Error Context: ..\output\playwright\focus225-baseline\focusParity225-generic-internal-edge-Back-restores-profile-baseline\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\output\playwright\focus225-baseline\focusParity225-generic-internal-edge-Back-restores-profile-baseline\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\output\playwright\focus225-baseline\focusParity225-generic-internal-edge-Back-restores-profile-baseline\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) [baseline] › tests\visual\focusParity225.spec.ts:110:1 › unknown nested path returns once to Verse home
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoBeVisible[2m([22m[2m)[22m failed
+
+    Locator: locator('[data-fixture-origin="feed"]')
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+    [2m  - Expect "toBeVisible" with timeout 5000ms[22m
+    [2m  - waiting for locator('[data-fixture-origin="feed"]')[22m
+
+
+      110 | test('unknown nested path returns once to Verse home', async ({ page }) => {
+      111 |   await page.goto('/verse/fixture-grunge/feed/item/unknown');
+    > 112 |   await expect(page.locator('[data-fixture-origin="feed"]')).toBeVisible();
+          |                                                              ^
+      113 |   expect(new URL(page.url()).pathname).toBe('/verse/fixture-grunge/feed');
+      114 | });
+      115 | test('authorized local Remove closes focus; another author has no Remove', async ({ page }) => {
+        at C:\rw\main-b4\rora-frontend\tests\visual\focusParity225.spec.ts:112:62
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\output\playwright\focus225-baseline\focusParity225-unknown-nes-03396--returns-once-to-Verse-home-baseline\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\output\playwright\focus225-baseline\focusParity225-unknown-nes-03396--returns-once-to-Verse-home-baseline\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5 failed
+    [baseline] › tests\visual\focusParity225.spec.ts:44:5 › fixture-grunge actions 390px text 16 ───
+    [baseline] › tests\visual\focusParity225.spec.ts:84:43 › fixture-grunge cold feed/item?postId=9001
+    [baseline] › tests\visual\focusParity225.spec.ts:99:43 › generic internal edge Back restores feed
+    [baseline] › tests\visual\focusParity225.spec.ts:99:43 › generic internal edge Back restores profile
+    [baseline] › tests\visual\focusParity225.spec.ts:110:1 › unknown nested path returns once to Verse home
+  1 passed (1.1m)

@@ -1,0 +1,19 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/fixtures/focusParity.playwright.mjs --project current --grep generic internal|fixture-grunge cold|fixture-grunge actions 390px text 16|unknown nested|authorized local|denied post
+
+Running 8 tests using 1 worker
+
+(node:24616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [current] › tests\visual\focusParity225.spec.ts:34:5 › fixture-grunge actions 390px text 16 (4.3s)
+  ok 2 [current] › tests\visual\focusParity225.spec.ts:72:43 › fixture-grunge cold feed?focusPostId=9001 (3.2s)
+  ok 3 [current] › tests\visual\focusParity225.spec.ts:72:43 › fixture-grunge cold feed/item?postId=9001 (3.6s)
+  ok 4 [current] › tests\visual\focusParity225.spec.ts:87:43 › generic internal edge Back restores feed (3.6s)
+  ok 5 [current] › tests\visual\focusParity225.spec.ts:87:43 › generic internal edge Back restores profile (3.5s)
+  ok 6 [current] › tests\visual\focusParity225.spec.ts:98:1 › unknown nested path returns once to Verse home (3.0s)
+  ok 7 [current] › tests\visual\focusParity225.spec.ts:103:1 › authorized local Remove closes focus; another author has no Remove (3.7s)
+  ok 8 [current] › tests\visual\focusParity225.spec.ts:115:1 › denied post fetch never supplies author actions or a write (2.9s)
+
+  8 passed (30.7s)

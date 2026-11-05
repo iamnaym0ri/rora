@@ -667,7 +667,13 @@ export default function VerseNav() {
 
   const queryFromUrl = useMemo(() => {
     const query = new URLSearchParams(location.search || "");
+    const itemQuery = new URLSearchParams(query);
+    if (!itemQuery.has("focusPostId") && itemQuery.has("postId")) {
+      itemQuery.set("focusPostId", itemQuery.get("postId"));
+    }
+    itemQuery.delete("postId");
     return {
+      feedItemSearch: itemQuery.toString() ? `?${itemQuery.toString()}` : "",
       focusPostId: String(query.get("focusPostId") || "").trim(),
       boardId: String(query.get("board") || query.get("boardId") || "").trim(),
       surface: String(query.get("surface") || "").trim().toLowerCase(),
@@ -1239,7 +1245,7 @@ export default function VerseNav() {
     routeStateRef.current = nextState;
     setRouteState(nextState);
     replaceRouteLocationState(nextState);
-  }, [canonicalVerseType, replaceRouteLocationState, resolvedVerseId]);
+  }, [canonicalVerseType, replaceRouteLocationState, resolvedVerseId, state?.verseId, state?.verseType, state?.activeVerseType]);
   const patchUserSubAccount = useCallback((updater) => {
     setSubAccState((prev) => {
       if (!prev) return prev;
@@ -5707,6 +5713,13 @@ export default function VerseNav() {
     const postId = String(focusPostIdFromQuery || "").trim();
     if (!postId || !verseName || !resolvedVerseId || !rawPayload) return;
 
+    // Entry first commits the canonical identity to location.state. Opening
+    // focus in that same commit lets the navigation state sync erase it.
+    // Consume the link only after that identity handoff has landed.
+    if (canonicalVerseType && (state?.verseId !== resolvedVerseId
+      || state?.verseType !== canonicalVerseType || state?.activeVerseType !== canonicalVerseType)) return;
+    if (/\/feed\/item\/?$/i.test(location.pathname)) return;
+
     const handledKey = `${verseName}:${postId}`;
     if (focusPostIntentHandledRef.current === handledKey) return;
 
@@ -5744,7 +5757,7 @@ export default function VerseNav() {
         verseType: verseName,
       },
     });
-  }, [focusPostIdFromQuery, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, verseName, verseManifest?.recipe?.key]);
+  }, [canonicalVerseType, focusPostIdFromQuery, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, state?.verseId, state?.verseType, state?.activeVerseType, verseName, verseManifest?.recipe?.key]);
 
   useEffect(() => {
     const postId = String(focusPostIdFromQuery || "").trim();
@@ -6065,6 +6078,9 @@ export default function VerseNav() {
 
         {/* Base */}
         <Route path="feed" element={routeEl("feed")} />
+        <Route path="feed/item" element={<Navigate replace state={state} to={{
+          pathname: `/verse/${verseName}/feed`, search: queryFromUrl.feedItemSearch, hash: location.hash,
+        }} />} />
         <Route path="explore" element={isAestheticTablet ? routeEl("feed") : <Navigate to={`/verse/${verseName}/feed`} replace />} />
         <Route path="messages" element={isAestheticTablet ? routeEl("feed") : routeEl("messages")} />
 
@@ -6090,7 +6106,7 @@ export default function VerseNav() {
 
         {/*Settings */}
         <Route path="settings" element={routeEl("settings")} />
-        <Route path="*" element={<Navigate to={defaultSurface} replace />} />
+        <Route path="*" element={<Navigate to={`/verse/${verseName}/${defaultSurface}`} replace />} />
       </Routes>
       )}
 

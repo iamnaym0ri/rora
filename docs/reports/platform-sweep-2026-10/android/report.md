@@ -887,3 +887,8 @@ Server1d4f0f5a incorporated once at541d7101; unchanged e47 canonical-ID and imme
 ## Superseded fix-continue dispatch #2010 (2026-11-05)
 
 Read-only ancestry and4artifact hashes pass: old1dfda6a9 is covered by already delivered client-source0d67f0b24 (#2068), all10 CI carried. No new client work. Peer#2067 fold PASS received; #2070 iPhone parity awaits its existing automation prerequisite. No product/phone/build/CI rerun or pinboard movement. See release225-idle-2010.md and evidence/release225-idle-2010/start-check.json.
+
+
+## R2.2.5 focus parity correction (iMac #2079)
+
+PS-UX-WEB-469/PS-FUNC-WEB-470/PS-FUNC-WEB-471 supersede IOS748/749/747: fixed-unverified.27 real-component Chromium cases and82 Node tests pass;6 bounded-route rechecks pass; exact0d negative5fail/1pass. Ordinary17/18/9813 passes then stops only on verseNav legal hash. One cumulative binding request, no guard bypass or hosted-CI claim. MAIN UI TOUCHED:none. BOUND FILES FINAL:yes. Phone/social delta0; iMac owns Private3511 removal after fixed UI; both historical unknowns untouched. Detailed report: release225-focus-parity.md; evidence/release225-focus-parity/. Skill:playwright.

@@ -1,0 +1,17 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright test --config tests/fixtures/focusParity.playwright.mjs --project current --output ../output/playwright/focus225-recheck --grep fixture-grunge cold|generic internal|fixture-grunge actions 390px text 16|unknown nested
+
+Running 6 tests using 1 worker
+
+(node:34664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [current] › tests\visual\focusParity225.spec.ts:44:5 › fixture-grunge actions 390px text 16 (4.2s)
+  ok 2 [current] › tests\visual\focusParity225.spec.ts:84:43 › fixture-grunge cold feed?focusPostId=9001 (3.9s)
+  ok 3 [current] › tests\visual\focusParity225.spec.ts:84:43 › fixture-grunge cold feed/item?postId=9001 (3.8s)
+  ok 4 [current] › tests\visual\focusParity225.spec.ts:99:43 › generic internal edge Back restores feed (3.4s)
+  ok 5 [current] › tests\visual\focusParity225.spec.ts:99:43 › generic internal edge Back restores profile (3.4s)
+  ok 6 [current] › tests\visual\focusParity225.spec.ts:110:1 › unknown nested path returns once to Verse home (3.0s)
+
+  6 passed (24.2s)
