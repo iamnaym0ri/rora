@@ -1,0 +1,11 @@
+{
+  "source": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+  "job": 127064079960,
+  "lines": [
+    "2026-11-05T05:13:17.9430326Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e:refs/remotes/origin/server/platform-sweep-22-r",
+    "2026-11-05T05:14:20.7674844Z  * [new ref]           c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e -> origin/server/platform-sweep-22-r",
+    "2026-11-05T05:14:32.4326188Z c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+    "2026-11-05T05:19:50.7179259Z \u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m297 passed\u001b[39m\u001b[22m\u001b[90m (297)\u001b[39m",
+    "2026-11-05T05:19:50.7238999Z \u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m4658 passed\u001b[39m\u001b[22m\u001b[90m (4658)\u001b[39m"
+  ]
+}

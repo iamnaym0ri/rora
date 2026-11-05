@@ -1034,3 +1034,31 @@ Migration40 sensitive/preapproved, applied on disposable PostgreSQL17 only;
 13proof checks including D-066.17real-handler fixtures, baseline2-post negative.
 No call/client/native/env/dependency change. Details and exact CI jobs:
 release-2-2-5-text-receipt.md. Account28 reconciliation remains separate.
+
+722 exact-source CI: c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e, all3runs complete; hosted297files/4658tests
+pass,8/10required jobs green. Frontend3inherited freeze fields and legal11client
+hashes only; raw gatefalse, coordinator disposition still required. Report
+release-2-2-5-text-receipt.md lists every job. No production apply/deploy.
+
+## 2.2.5 text receipt independent review — iMac #2029
+
+No product defect found; API109 source/fixture/disposable-DB facets accepted.
+Seven exact review artifacts verified at4c5bacd2; carried42/42fixtures,13/13PG18.4
+and exact hosted297files/4658tests. Formal changes-required concerns ONLY exact
+c6294d6fa CI disposition:3inherited freeze assertions and11client binding hashes;
+8/10required green, raw gatefalse. No approval assumed and no reruns.
+Coordinator decision requested as server-work, not an owner blocked flow.
+API109 remains fixed-unverified;722/461 installed/live and742/original account28
+reconciliation stay open. Details: release-2-2-5-text-receipt-review.md.
+
+## 2.2.5 final text receipt client bindings — Android #2035
+
+Folded exactly four existing sourceBindings from add4e8a29: composerStages,
+useComposerStages, ComposerRecoveryExit and authoredPosts. Six input artifacts
+and25 requested file hashes verified; unchanged actual legal artifact guard
+passes357/357 with exact client Git bytes, old-manifest negative fails exactly4.
+Activationfalse; all other release metadata unchanged. No functional change.
+iMac backend PASS#2036 carries. New fold is [skip ci]/hash-review only by explicit
+coordinator note; combined client/release require all-green CI. API109 remains
+fixed-unverified,722/461 and742/462 physical/live remain open. Details:
+release-2-2-5-text-receipt-bindings.md and its evidence directory.

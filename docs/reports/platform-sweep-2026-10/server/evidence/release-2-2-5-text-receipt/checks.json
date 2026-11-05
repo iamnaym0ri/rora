@@ -22,5 +22,18 @@
   "workflowsClientNativeLockfiles": "unchanged",
   "productionWrites": 0,
   "localBuild": "none",
-  "skills": []
+  "skills": [],
+  "hostedWholeVitest": {
+    "files": 297,
+    "tests": 4658,
+    "job": 127064079960,
+    "source": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e"
+  },
+  "hostedCi": {
+    "requiredSuccess": 8,
+    "requiredFailure": 2,
+    "configuredSkip": 1,
+    "rawGate": false,
+    "allRunsComplete": true
+  }
 }

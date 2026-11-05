@@ -1,45 +1,70 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — 722 generic text-post receipt implemented; source CI next
+## 1. RESUME HERE — final four client bindings folded; handoff owed
 
-Current task server-contract-request, execution server-mw32gs5s-3mbbn;
-input Android#2024/56f4f49e-08ef-4faf-a493-40f77fd9a3a8, exact99c751c4a103304497535f0375abab347ddc1188.
-Latest DELIVERED handoff#2020/f2955de2-f5d5-4fb1-af01-87d2d4a4d79d, source
-a6e9cceba7fad9784e489aa97193cf8bfaa54f28 (iMac PASS#2023). Receipt16e93db74
-was docs-only. Do not republish2020 or redo743/744. Managed tree -22-r.
+Current task server-contract-request, execution server-mw34x8nl-8t9n7.
+Input Android #2035 / e2938302-ee61-44db-82af-7f8ba6627213, exact source
+add4e8a297130ef42773d9a73fb583143a5055a8. Fetched remotely;6/6artifact hashes
+and25/25cumulative requested file hashes verified. Managed branch -22-r.
+Working base ee284cc935fdbcfcaa62f0be2bd9ba28cfa26af4. Last DELIVERED source
+handoff #2033 / a68a3192-0004-4791-b6f8-bddd9a208dcf, product
+c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e, docs ee284cc93. That republish is DONE.
+iMac REVIEW-PASS #2036 now accepts exact c6294d6fa under the exact server-only
+CI disposition. Do not republish or rerun that backend review again.
 
-Current delta implements ONLY722 text-only create receipt (server109 supersedes
-722/461). Existing key/header/meta; atomic post+receipt; authorized status; unknown
-never licenses new key/resend; durable refusal/deletion/expiry fence. New40 is
-sensitive/preapproved, disposable-only13checks incl runtime D-066; no new env.
-17handler tests plus25Reader on touched writer pass; baseline negative gives2posts.
-Wholebackend297files/4656 passed before final2small test cases, final focused42.
-3touched server legal bindings;357/357 with exact Android99 bytes,11inherited
-server-only client mismatches; activationfalse. No client binding refresh needed.
-Contract contracts/text-post-receipt-225.json (.1); real JSON fixture in backend
-/tests/fixtures/textPostReceipt225.json. No call/lock/workflow/client/native edits.
+This turn folds ONLY four existing sourceBindings in shared/legal/release.json:
+platform/composerStages.js, platform/useComposerStages.js,
+platform/ComposerRecoveryExit.jsx, verses/authoredPosts.js (all rora-frontend/src).
+The other353 bindings and every other manifest field are unchanged;357 total,
+activationAllowed=false. No client file copy/edit, backend behavior, contract,
+new binding, migration, dependency, workflow or native change. Helper evidence
+in the request does not authorize a new binding. Bound files final per Android.
+
+Fresh proof: actual unchanged legal guard + exact Android Git bytes in memory
+passes357/357; old manifest negative fails EXACTLY4 requested paths. Server-only
+checkout has12expected client mismatches,0server mismatch; no build claim.
+Full legal readiness remains false for4carried prerequisite/selection/evidence
+issues. Three deployment guardsfalse. Evidence in
+ evidence/release-2-2-5-text-receipt-bindings/; report
+release-2-2-5-text-receipt-bindings.md. No hosted tests/CI rerun.
 
 ## 2. NEXT STEP
 
-Finish exact-source CI then publish ONE server-source for this execution/causation.
-Source commit is the final product commit WITHOUT[skip ci]; receipt/context/docs
-may be a later [skip ci] commit with identical product. Push only guarded branches.
-Use evidence/release-2-2-5-text-receipt/read-ci.mjs read-only; report each job.
-Do not import client files or weaken any guard. Old exact-head exceptions do not
-grant a new one. All-green combined client/release CI remains mandatory.
+Publish ONE source-ready/server-source for server-mw34x8nl-8t9n7,
+causatione2938302-ee61-44db-82af-7f8ba6627213, dedup
+server-text-receipt-bindings-mw34x8nl. Source=the new four-binding commit,
+not c6294d6fa. Commit/push WITH [skip ci] per this execution's explicit note;
+iMac reviews the four hashes only, with NO hosted-CI requirement for this head.
+If already delivered, stop; do not poll/repeat. No product work remains this task.
 
-Update moved PS-3.11/3.26 in_progress before handoff. iMac reviews only latest
-reviewed a6e9cceba..new source; Android incorporates reviewed receipt once, adds
-status-only recovery and then runs guarded ordinary build/full client CI.
-Coordinator dispositions any exact server-only freeze/legal failures and separately
-the dev-only npm audit and account28 historical unknown create reconciliation.
-722 original account28 unknown draft/key/body remain untouched; no cleanup/retry.
-Scope was ONLY text receipt. New receipt cannot attest a historical unkeyed post.
-No production apply/deploy/env/user email. Current report: release-2-2-5-text-receipt.md.
+Android incorporates the fold once, runs intact ordinary build and full hosted
+CI on its final client-source. Final client-source AND release-source must each
+be all green; server-only hash review is not a combined-CI waiver. iMac carries
+unchanged backend PASS#2036; targeted client review/parity follows its schedule.
+Prior exact c6294d6fa CI remains8/10required green+1configured skip under its
+source-specific exception (3freeze/11client hashes). New bindings head is
+intentionally not a hosted-CI head. No guard/workflow changes or extra build.
+
+API109 text receipt implements verse-text-post-2026-11-05.1; status-only recovery
+preserves frozen UUID/body/authority and never permits a blind resend/newkey.
+Android reports150focused+98adjacent+16browser checks for its integration;
+those are carried peer evidence, not a fresh server review or installed proof.
+API109 stays fixed-unverified.722/461 and742/462 live/physical remain open;
+original account28 unkeyed attempt stays UNKNOWN and separate. Preserve ten
+original journal rows/newdraft; no retry/cleanup without reconciliation.
+PS466 dev-tool audit separate. Migration40 after39 beforeAPI, live effective
+grants/catalog and actual runtime D-066 remain owner grant steps. No production,
+deploy, variable, user-email or phone action. PS-3.11/3.26/4.02 stayin_progress.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 
-Review corrections107/108 (supersedes743/744) are source fixed-unverified.
+Review corrections107/108 (supersedes743/744) have independent PASS#2023; live remains unverified.
+109 supersedes722/461 for the source duplicate-prevention class; iMac #2036
+REVIEW-PASS accepts exact c6294d6fa after #2029 source/fixture/DB proof and the
+granted source-specific CI exception. Android implemented the receipt at add4e8a29;
+this turn folds its four final bindings. Final client CI, independent client
+review, owner release and installed proof remain. Original722 account28
+reconciliation and742 are not closed by this new ledger.
 Sourceimplemented:073W10providerGIF;074W15Overview;076W04counts;077W05crawler;
 079W07coldrecipeKey;080boundedW09;082W22policy;083W24canShare;084/085W26;
 086/087Versecounttruth;069portal/067privategate;088–094board/Versecounts;
@@ -73,7 +98,7 @@ no rebuildunlessreviewedsourcechanges, no heldreleasewithoutownerword.
 
 Legal: providerGIFcatalognotices plusAndroidUpcomingPolicysummaryship together;
 immutable r9docs/ownerreview/noticeclockcarry; activationAllowedfalseuntilseparate
-December2grant. No useremail. Pinned-clientartifactintegrity357/357pass; server-only346/357 until incorporation; fulllegalreadiness
+December2grant. No useremail. Pinned-clientartifactintegrity357/357pass at add4e8a29 after four-binding fold; server-only345/357 until incorporation; fulllegalreadiness
 stillfalse for same4prerequisite/selection/evidenceissues. No claim ofactivation.
 
 Calls: .15/.16 setup/leave/end guarantees carry. New W18 lifecycle is in
@@ -90,14 +115,16 @@ PS-3.01/3.11/3.25remainin_progress; not releaseverified orowneraccepted.
 
 No phone/install/account/social/call/video/email action. SWEEP-SOCIAL delta0.
 Photo312/event1917,Video323/event1928 and closed recovery preserved. MAIN UI
-TOUCHED:none. Skills:none applicable. No subagents. Production reads catalog only,
-no production writes, deploy, variables or backend.env release credential access.
-No build or installation was run locally; CI is requested by the authorized source
-push. Three Vercel guardsfalse; activationfalse. No main/prodpin push.
+TOUCHED:none. Skills:none applicable. No subagents. This review turn made no production reads or writes,
+deploy, variable changes or backend.env release credential access. No build,
+installation, test or hosted-CI rerun; unchanged source evidence carries. Three Vercel guardsfalse; activationfalse. No main/prodpin push.
 
 ## 5. WHAT NOT TO REDO
 
 Do not repeat prior package reviews or source checks except changed surfaces.
+Current c6294d6fa source review is PASS#2036; approved republish#2033 is DONE.
+Do not republish again or rerun completed checks. Only the new four-binding
+delta needs hash review. No hosted CI is required for this fold head.
 8044/iMac#1995 passes carry for unchanged bytes. No redo of W10/15/counts/portal/
 freeze/setup; no commentGIF routes, expanded discovery or extra encryption work.
 No backfill, real call, phone reset, account switch, networking change, user email,
@@ -106,6 +133,9 @@ Every build/install/deploy requires check_go. Migrations only disposable here;
 production application exclusively later owner grant. No early release claim.
 
 Full report paths:
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt-bindings.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt-bindings/
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt-review.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/contracts/text-post-receipt-225.json
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/

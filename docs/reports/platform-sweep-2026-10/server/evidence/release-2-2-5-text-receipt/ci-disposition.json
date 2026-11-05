@@ -1,0 +1,28 @@
+{
+  "source": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+  "legalJob": 127064079949,
+  "frontendJob": 127064080554,
+  "serverBindingFailures": 0,
+  "clientBindingFailures": [
+    "source_mismatch:rora-frontend/src/main.jsx",
+    "source_mismatch:rora-frontend/src/main/MainShell.jsx",
+    "source_mismatch:rora-frontend/src/main/sections/FeedSection.jsx",
+    "source_mismatch:rora-frontend/src/main/sections/VersesSection.jsx",
+    "source_mismatch:rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "source_mismatch:rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+    "source_mismatch:rora-frontend/src/platform/composerStages.js",
+    "source_mismatch:rora-frontend/src/platform/useComposerStages.js",
+    "source_mismatch:rora-frontend/src/verseNav.jsx",
+    "source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx"
+  ],
+  "freezeFailureCount": 3,
+  "freezeFailureFields": [
+    "inventory channel_hub owner:create-room handlerBodyHash",
+    "intents OPEN_CHATROOM_CREATE_SHEET|OPEN_ROOM_CREATE_SHEET bodyHash",
+    "destinations sheets.commandPanel http: two GETs"
+  ],
+  "checkoutSourceVerified": true,
+  "coordinatorDisposition": "required for this exact head; prior-source exception not reused",
+  "combinedClientAndRelease": "every required job must be green"
+}
