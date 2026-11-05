@@ -1,12 +1,12 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — 743/744 corrected; final source CI next
+## 1. RESUME HERE — 743/744 corrected; source pushed and CI complete
 
 Current task server-address-review, execution server-mw31bckz-krqci; input iMac
 #2017/be4a15a1-35dd-4ef1-b142-4b5f5afeb9d8, docs a4ac325ff7026fa9f2628fc0e7422983d47b48d3.
 Last DELIVERED handoff #2014: server-source9b58627cc71850960661e893f1dcbdde62f55570,
 receipt d3def3967b33b15ce314012ef963e33c6fae22fd. Do not republish2014.
-Current source is the containing correction commit, based on d3def3967; no prior
+Current source a6e9cceba7fad9784e489aa97193cf8bfaa54f28, pushed to both guarded -22 and -22-r. This checkpoint changes documentation only. Based on d3def3967; no prior
 uncommitted work. Exact input fetched/hashed; reviewer3/3 negative probes reproduced.
 
 Implemented743 canonical existing-call authority before replay/conflict payload;
@@ -20,13 +20,18 @@ integrity,11client-only mismatches remain on server tree; activationfalse.
 
 ## 2. NEXT STEP
 
-Push the final source without [skip ci] to guarded -22/-22-r (fast-forward), read
-exact-head CI, append its per-job receipt in a docs-only [skip ci] checkpoint,
-update context and PS-3.01/3.25 pinboard, then ONE server-source handoff for this
-execution. No repeat work if that handoff already delivered. Known source-only
-freeze/legal mismatches require coordinator disposition, no blanket waiver.
-Android incorporates reviewed correction once; iMac reviews9b58627c..new source.
-Both combined client/release CI must be all green. No assembly/deploy grant here.
+Publish ONE source-ready/server-source for execution server-mw31bckz-krqci,
+causation be4a15a1-35dd-4ef1-b142-4b5f5afeb9d8; source a6e9cceba7fad9784e489aa97193cf8bfaa54f28.
+Dedup server-call-review-mw31bckz-a6e9cceb. All work and CI are finished; do not
+rerun tests or CI. If that handoff is already delivered, stop per idle rule.
+Update PS-3.01/3.25 in_progress before posting; report context checkpoint SHA.
+Hosted5runs completed:8/10required green. Frontend9810/9813 only the3known
+freeze fields; legal exactly11client-only hashes,0server mismatch. Rawgatefalse;
+no new exception. Backend whole suite, security-node, worker, syntax, portal,
+protected-data and both secret scans green. All18job results in report/CI receipt.
+Coordinator must disposition the exact frontend/legal failures on this source.
+iMac reviews9b58627c..a6e9cceb; Android incorporates only the reviewed correction.
+Combined client and release must pass ALLjobs; no release/deploy grant here.
 
 722/742 unknown account28 text-only create stays separately scheduled. Coordinator
 corrected prior scoping; Android will send its own receipt contract-request after

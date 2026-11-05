@@ -1,0 +1,37 @@
+{
+  "source": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
+  "frontend": {
+    "job": 127049972306,
+    "freezePassed": 9810,
+    "freezeTotal": 9813,
+    "hashFields": 2,
+    "missingGetInventory": [
+      {
+        "method": "GET",
+        "url": "/verses/:x/content-policy"
+      },
+      {
+        "method": "GET",
+        "url": "/verses/showcase/public/:x/wall"
+      }
+    ],
+    "extraInventory": []
+  },
+  "legal": {
+    "job": 127049971411,
+    "issues": [
+      "source_mismatch:rora-frontend/src/main.jsx",
+      "source_mismatch:rora-frontend/src/main/MainShell.jsx",
+      "source_mismatch:rora-frontend/src/main/sections/FeedSection.jsx",
+      "source_mismatch:rora-frontend/src/main/sections/VersesSection.jsx",
+      "source_mismatch:rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "source_mismatch:rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+      "source_mismatch:rora-frontend/src/verseNav.jsx",
+      "source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "source_mismatch:rora-frontend/src/platform/composerStages.js",
+      "source_mismatch:rora-frontend/src/platform/useComposerStages.js",
+      "source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx"
+    ]
+  },
+  "disposition": "Coordinator decision required; no exception granted. Combined client and release must have all required jobs green."
+}
