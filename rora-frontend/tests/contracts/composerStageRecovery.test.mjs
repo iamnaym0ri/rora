@@ -136,12 +136,13 @@ test('reload without local file bytes still exposes read-only Check; no TTL evic
   h.status(published); assert.equal((await api.check()).data.composerRecovered, true); assert.equal(h.creates().length, 0);
 });
 
-test('text-only and disabled edit bypass the Verse media recovery as before', async () => {
+test('text-only create respects the existing fence; disabled edits keep their separate transport', async () => {
   const h = fixture(), files = [image()]; await h.stage(files); h.status(failStatus(503));
   const before = h.reads().length;
-  await h.hook().api.post('/verses/aesthetic/posts/create', h.form([]));
+  await assert.rejects(h.hook().api.post('/verses/aesthetic/posts/create', h.form([])));
+  assert.equal(h.creates().length, 0);
   await h.hook(files, false).api.post('/verses/aesthetic/posts/create', h.form(files));
-  assert.equal(h.reads().length, before); assert.equal(h.creates().length, 2); assert.ok(h.row().submitted);
+  assert.ok(h.reads().length > before); assert.equal(h.creates().length, 1); assert.ok(h.row().submitted);
 });
 
 for (const path of ['verses/aestheticPhone/AestheticPhoneComposer.jsx','blocks/features/overlays/postCuration.jsx','blocks/features/collection-atlas/AtlasComposer.jsx','blocks/features/discovery-loop/DiscoveryLoopComposer.jsx']) test(`${path}: actual Check again callback refreshes only on confirmed publication`, async () => {

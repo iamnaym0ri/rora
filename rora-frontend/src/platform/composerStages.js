@@ -48,6 +48,8 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
       return { state: ready ? 'upload_stored' : retry ? 'upload_absent' : 'upload_unknown', operationId: row.id };
     }
     if (target.kind !== 'verse_post') throw failed();
+    if (row.textOnly) return { state: row.receipt ? 'published' : 'unknown',
+      operationId: row.id, draftSnapshot: row.draftSnapshot, receipt: row.receipt, receiptUnavailable: !row.receipt };
     // Migrate old freezes to non-evictable recovery rows before any read.
     await save(row);
     const items = row.submittedItems || row.slots.map(({ slot, source }) => ({ slot, source }));
@@ -145,6 +147,47 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
   return {
     select,
     reconcile: inspectFrozen,
+    async postText(account, scope, target, endpoint, form, config, draftSnapshot) {
+      // Non-Reader Aesthetic creates currently have no server receipt route.
+      // Freeze the exact payload before the FIRST transport. Until that contract
+      // exists, an uncertain result is check-only, never a second POST.
+      const key = `${account}:${scope}`;
+      if (queues.has(key)) await queues.get(key).catch(() => {});
+      const { guard, load, save } = context(account, scope, target);
+      const pending = (async () => {
+        const existing = load();
+        if (existing?.submitted) {
+          const result = await inspectFrozen(account, scope, target);
+          if (result.receipt) return result.receipt;
+          throw composerRecoveryError();
+        }
+        if (target.kind !== 'verse_post' || [...form.values()].some(value => typeof value !== 'string')) throw failed();
+        const row = { id: uuid(), target, slots: [], submittedItems: [], submitted: true,
+          textOnly: true, at: now(), draftSnapshot, endpoint, fields: [...form.entries()] };
+        await save(row); guard();
+        const frozen = new FormData(); row.fields.forEach(([name, value]) => frozen.append(name, value));
+        let response;
+        try { response = await http.post(endpoint, frozen, { ...config,
+          headers: { ...config?.headers, 'Idempotency-Key': row.id } }); }
+        catch (error) {
+          guard();
+          if (error?.response?.status === 422 && error.response.data?.code === 'content_refused') {
+            if (!await store.removeAndFlush(account, composerStageKey(scope))) throw failed();
+            guard(); throw error;
+          }
+          throw composerRecoveryError();
+        }
+        guard();
+        // A resolved error/empty body is not a publication receipt.
+        if (response?.data?.ok !== true || !(response.data.postId || response.data.post?.id)) throw composerRecoveryError();
+        row.receipt = { status: response.status, data: response.data };
+        await save(row); guard();
+        return row.receipt;
+      })();
+      queues.set(key, pending);
+      try { return await pending; }
+      finally { if (queues.get(key) === pending) queues.delete(key); }
+    },
     async removeUnsubmitted(account, scope, target, isCurrent = () => true) {
       const pending = queues.get(`${account}:${scope}`);
       await pending?.catch(() => {});
@@ -175,6 +218,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
       const { guard, load, key } = context(account, scope, target);
       await queues.get(`${account}:${scope}`)?.catch(() => {}); guard();
       const row = load();
+      if (row?.textOnly && !row.receipt) throw composerRecoveryError();
       if (!expectedId || row?.id !== expectedId || !row.submitted) throw composerRecoveryError();
       const result = await inspectFrozen(account, scope, target); guard();
       if (result.state === 'published') return result;

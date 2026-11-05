@@ -55,7 +55,7 @@ export default function CallProfilePeek({ person, profile, volume = .75, muted =
           <button className="call-audio-toggle" aria-pressed={muted} onClick={onMute} disabled={!onMute}>{muted ? <Volume2 size={20} /> : <VolumeX size={20} />}<span>{muted ? 'Unmute user' : 'Mute user'}</span></button>
           <button onClick={onGoToProfile} disabled={!onGoToProfile}><UserRound size={20} /><span>View profile</span></button>
           <button onClick={onMessage} disabled={messageAllowed !== true || !onMessage}><MessageCircle size={20} /><span>Message @{username}</span></button>
-          {messageAllowed !== true && messageNotice ? <p role="status">{messageNotice}</p> : null}
+          {messageNotice ? <p role="status">{messageNotice}</p> : null}
           {onReport ? <button onClick={onReport}><Flag size={20} /><span>Report user</span></button> : null}
         </div>}
         {children}

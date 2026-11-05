@@ -29,7 +29,7 @@ export default function useComposerStages({ scope, target, files, enabled = true
     }
     await composerStages.consumed(account, scope, target, result.operationId);
     setRecovery(null);
-    return { data: { composerRecovered: true } };
+    return { ...result.receipt, data: { ...result.receipt?.data, composerRecovered: true } };
   };
   const statusCopy = result => {
     lastStatus.current = result;
@@ -88,6 +88,7 @@ export default function useComposerStages({ scope, target, files, enabled = true
   }, [account, scope, identity, files, enabled]);
   return {
     recovery, check,
+    canSeparate: lastStatus.current?.receiptUnavailable !== true,
     uploadRecovery: lastStatus.current?.state?.startsWith('upload_') || false,
     uploadCanRetry: lastStatus.current?.state === 'upload_absent',
     async retryUpload() {
@@ -121,11 +122,29 @@ export default function useComposerStages({ scope, target, files, enabled = true
     prepare: selected => composerStages.select(account, scope, target, selected),
     async post(endpoint, form, config) {
       if (!enabled) return axios.post(endpoint, form, config);
+      const current = captureView();
       const selected = form.getAll('media').filter(file => file instanceof File);
-      if (!selected.length) return axios.post(endpoint, form, config);
+
       if (running.current) throw composerRecoveryError();
       running.current = true;
       try {
+        if (!selected.length) {
+          let response;
+          try { response = await composerStages.postText(account, scope, target, endpoint, form, config, draftSnapshot); }
+          catch (error) {
+            if (current()) {
+              const result = await composerStages.reconcile(account, scope, target).catch(() => ({ state: 'unknown', receiptUnavailable: true }));
+              if (current()) setRecovery(statusCopy(result));
+            }
+            throw error;
+          }
+          if (!current()) return response;
+          const result = await composerStages.reconcile(account, scope, target);
+          if (!current()) return response;
+          setRecovery(null);
+          await composerStages.consumed(account, scope, target, result.operationId);
+          return response;
+        }
         const stagedMedia = await composerStages.select(account, scope, target, selected, { retry: true });
         if (stagedMedia.recovered) return await recovered(stagedMedia);
         const meta = JSON.parse(form.get('meta'));

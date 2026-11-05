@@ -1,0 +1,53 @@
+# 2.2.5 parity corrections and call adapters
+
+Task: android-address-parity / android-mw2mgggv-j77e4. Base: `1dfda6a9d6529a6490a9914a51c4779ae16f5ae6`; source: the containing commit on `android/platform-sweep`, intermediate `[skip ci]`. One contract-request handoff. No server merge, production action, phone access, install, real call, capture or user email.
+
+The owner-approved call design is carried unchanged. This delta implements the client adapters supported by the current contract, removes Aesthetic post upload-progress presentation, and prevents a second text-only create after an uncertain response. **Text-only recovery remains partial:** the generic Aesthetic server path has no durable operation lookup. The requested server lifecycle/history and text-post receipt contracts are in `call-lifecycle-contract-request.json` beside this report.
+
+## Inputs and scope
+
+The remote commits `3863279de129cc8d2064596fd94fad43c4373f7f` and `e459c497063ee93e393320df9ff2563aeda8a81b` were fetched. All five supplied iMac artifact hashes match; see `evidence/release225-parity-call-adapters/inputs.json`. Prior incorporation of server `8044e7af4f58e2b58dd885aa93c780051d4f28c8` and walkthrough-2026-11-04.17 carries. The current task's coordinator note and owner W18 decisions govern. Fixtures are not deployed contracts.
+
+## Parity corrections
+
+**PS-FUNC-IOS-722 / PS-FUNC-WEB-461: partially fixed, open.** `useComposerStages` no longer bypasses recovery for an enabled text-only create. Before transport, `composerStages.postText` durably stores the account/scope/target, one UUID, exact form fields, endpoint and draft snapshot. It sends that same identity in the request header. Success stores a validated publication receipt before returning; view/account departure cannot promote a late result. An unknown outcome retains the original body and identity through remount and refuses another create or a new-identity escape. Only an explicit pre-publication text refusal retires that first attempt. Disabled edit flows retain their existing endpoint behavior.
+
+The old actual-hook negative control at `3863279d` sends twice; current tests send once and retain the freeze. This does **not** establish server idempotence: `backend-logic/verseArch/verseService.js` gives Reader its operation path, but generic Aesthetic invokes `createVersePost` without one and ignores this header. The staged-media schema also requires at least one item. There is no safe empty-stage shortcut or generic text receipt endpoint. A text-only status check currently returns locally known `unknown`, with no HTTP retry. Complete status-first recovery and server receipt verification await the requested contract. The draft stays in place.
+
+**PS-UX-IOS-742 / PS-UX-WEB-462: progress display fixed on source; broader author timing remains open.** `AestheticPhoneComposer` has no upload-progress state, progress bar, percentage or changing “Uploading post” label. Post/Save stays stable while a request is pending; uncertainty stays in place. Existing authoritative create responses populate the author's ordinary feed item for automated, human and uncertain holds, without a review/Done step. We do not fabricate a canonical post before acknowledgment. Immediate author admission during a lost response depends on 722's receipt contract; no complete physical/latency verdict is claimed.
+
+## Call adapters
+
+- `CallProvider` lives above routes, under auth/account/moderation providers. The extracted controller owns the SDK room, pinned conversation, admission flights and exit recovery. Main route unmount/minimize preserves one room and one remote-audio renderer. Background/account boundaries still stop media. Origin capture uses the existing Messages return-state mechanism, preserving selected conversation and scroll state.
+- A retained `CallScene` preserves the selected participant/settings/call-list overlay while profile navigation minimizes the call. Main profile navigation uses the authorized profile response and the existing profile return-state convention. Back restores that exact call overlay. Successful exit returns to the originating conversation. Full MainShell/history and physical parity are still required; the navigation fixture uses synthetic destination routes.
+- Current provider-bound `user:<id>` identities receive bounded authorized Main-profile and friendship reads. Denied profiles get no public fallback. The DM action invokes the existing server-authorized thread route; a 403 stays in the card, while success selects the canonical thread. Friendship decoration never substitutes for block, follow, age or DM policy. In particular, the teen rule remains **people the teen follows**, not a client friendship guess. Verse `sub:` identities are never treated as Main user IDs and remain non-navigable without an authorized mapping.
+- Room-local title edits use reliable `rora.call.title.v1` packets, provider-bound sender validation, a 20-character cap and deterministic version ordering. Current peers provide snapshot hydration for late join/reconnect. This is presentation state, not permission or persisted server metadata. When every peer disappears there is no durable title history; that is not claimed here.
+- Microphone input volume now processes the existing SDK microphone track through a Web Audio gain node, default 75%, with smooth changes and scoped cleanup. It does not start capture, unmute, replace another processor, close the SDK's context or stop the source track. Per-person playback controls only that participant; master output controls all remote playback, as implemented in the approved predecessor.
+- **PS-FUNC-WEB-463 fixed-unverified:** termination used a refreshed `activeCall.id` before the actual joined session. It now targets `callSession.id` first. A callback test gives the controller different active/joined IDs and verifies only the joined call is passed to exit recovery.
+
+E2EE remains off. The server's deafen topic and existing report/admission/exit contracts are retained. No local timer pretends to implement authoritative expiry or chat history. Those are the next server dependency.
+
+## Verification and limits
+
+Evidence directory: `docs/reports/platform-sweep-2026-10/android/evidence/release225-parity-call-adapters/`.
+
+- **147/147 focused Node tests**: actual text hook/engine, durable storage/reload, refusal/no-resend, media recovery/discard, actual create/edit callbacks, call title/gain/layout/minimize/exit helpers. Exact-base 722 negative fails because two transports occur (`baseline-text-hook.txt`).
+- **13 Chromium adapter checks**: actual provider/controller/overlay, authorized profiles/friends, shared title, profile return, route unmount, denied/allowed DM, original-conversation exit and background release. Mock HTTP/provider and synthetic route destinations; no real RTC.
+- **24 Chromium Main Messages admission checks**: actual MessagesSection and global provider, create/join/token/retry terminal refusals, preserved composer draft, late account/background responses, one accepted mock room, background track stop. No page errors or external/API requests.
+- **4 real LiveKit audio-track checks** using a browser-generated tone: processor attachment, 75% to 25% amplitude reduction, zero gain quiet output and owned-node cleanup. No microphone or camera capture. Measured RMS 0.53255 at 75%, 0.17760 at 25%, 0.00094 after smoothing to zero.
+- ESLint: 17 changed product files, 0 errors/0 warnings. Diff checks recorded at staging.
+- Intact ordinary `npm run build`, `check_go` allowed: 17 isolation, 18 operation and 9813 freeze checks pass. Vite stops before transforming modules on exactly four legal bindings: `main.jsx`, `composerStages.js`, `useComposerStages.js`, `ComposerRecoveryExit.jsx`. No bypass/build artifact/install. 353/357 manifest hashes exact; cumulative request has 24 entries, four changed. Activation remains false and all three Vercel deployment guards remain false; lockfile/workflows/guards unchanged.
+
+Test maintenance: the old “text-only bypass” assertion encoded the 722 defect and is replaced with no-resend/status-first expectations; the disabled-edit control still passes. The existing profile-normalization harness now injects its real count/image-scope helpers, which earlier W04/W22 code added. No assertion was removed to hide a product failure. The historical admission fixture now wraps current code with CallProvider and includes the existing unread read; baseline branches retain their original wrapper. Current focused admission uses current owner-approved button labels. The old full historical browser script was not re-certified.
+
+Own browser `call-adapters` and Vite ports 5246/4246 were stopped. No full signed-in MainShell, physical microphone/provider, cross-device title hydration or installed verdict this turn. Final integration, independent reviews, exact-head CI and authorized targeted parity remain. **BOUND FILES FINAL: no**, because the server receipt/lifecycle integration follows.
+
+## Preservation and next action
+
+Server must first reconcile read-only the iMac's uncertain account28/persona1/Verse1 Aesthetic Only-me text create, caption `[sweep-test] iPhone 225 cold-focus deletion 20261104`, at `2026-11-04T21:11:14.350054Z`. No create, cleanup or retry is authorized by this report. Absence from three list reads was not a receipt. Ten prior recovery rows and the additional draft stay preserved; working/durable hash `d2c7f638f99300b73c7282a6cb893674529c5bb0feafafeabf74caa645e1dacd` is carried from iMac, not re-read here.
+
+A16 is untouched; installed owner-preview APK `e438cbbbb15c808f6f02ee26cf8632bebcf12ac7ab28e7c11fb5193727f225bb` and its account30/draft preservation receipt carry from `release225-call-owner-final.md`. No new phone preservation claim. Sixteen inherited untracked entries are preserved.
+
+MAIN UI TOUCHED: approved W18 global call owner, minimized lifetime, call profile/DM navigation, shared title/input adapters. No unrelated Main design change. Verse Aesthetic composer addresses 722/742. SWEEP-SOCIAL ledger delta: zero actions, zero reversals owed. Skills used: Playwright CLI (local fixtures only); no phone skill invoked this turn.
+
+Requested action: server supplies the authoritative call lifecycle/history contract and generic text-only post receipt contract, reconciles the old iPhone outcome read-only, and folds the latest cumulative binding request with its reviewed source. Coordinator reviews this client delta. Android then incorporates that source once and completes the pending adapters before a client-source with exact-head CI; iMac targeted parity follows. No production authority is implied.

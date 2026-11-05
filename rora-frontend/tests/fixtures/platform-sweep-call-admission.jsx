@@ -7,6 +7,7 @@ import { AuthContext } from '../../src/authContext.js';
 import { MainContext } from '../../src/main/MainContext.jsx';
 import UserModerationProvider from '../../src/main/moderation/UserModerationProvider.jsx';
 import AppNoticeHost from '../../src/platform/AppNoticeHost.jsx';
+import CallProvider from '../../src/main/messages/CallProvider.jsx';
 import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
 import { setMediaActive } from '../../src/platform/mediaLifecycle.js';
 import '../../src/index.css';
@@ -15,6 +16,7 @@ import '../../src/main/main.css';
 import '../../src/mobile/mobileExperience.css';
 if (!import.meta.env.DEV || location.hostname !== '127.0.0.1') throw Error('Local fixture only');
 const params = new URLSearchParams(location.search), scenario = params.get('scenario') || 'create';
+const CallOwner = params.has('control') ? React.Fragment : CallProvider;
 const MessagesSection = (await (params.get('control') === 'report' ? import('../../src/main/messages/MessagesSection.jsx?baseline=d7e03fbc')
   : params.has('control') ? import('../../src/main/messages/MessagesSection.jsx?baseline=adba6bd8') : import('../../src/main/messages/MessagesSection.jsx'))).default;
 nativeSessionBoundary.reset(999);
@@ -43,6 +45,9 @@ axios.defaults.adapter = async config => {
     { status, data: { code, error: 'UNTRUSTED POLICY DETAILS', ...(config.url.endsWith('/token') ? { status: 'not_allowed' } : {}) }, config, headers: {} }));
   const delayed = fn => new Promise((resolve, reject) => { window.fixtureFinish = () => Promise.resolve().then(fn).then(resolve, reject); });
   if (config.method === 'get') {
+    if (config.url === '/rora/main/messages/unread-summary') return answer({ totalUnread: 0, threads: [] });
+    if (config.url === '/rora/main/friends') return answer({ friends: [] });
+    if (/^\/rora\/main\/profile\/\d+$/.test(config.url)) return fail(403, 'profile_unavailable');
     if (config.url === '/rora/main/calls/active') {
       const data = { activeCall: created || ['join', 'late-join', 'retry'].includes(scenario) ? session : null };
       if (window.fixtureDelayPoll) return new Promise(resolve => window.fixturePoll.push(() => resolve(answer(data))));
@@ -95,5 +100,5 @@ const self = { id: 999, username: 'fixture', name: 'Fixture' }, noop = () => {};
 createRoot(document.getElementById('root')).render(<BrowserRouter><AuthContext.Provider value={{ user: self }}>
   <MainContext.Provider value={{ user: self, clearInboxFocusIntent: noop, setVerseSettingsOpen: noop, openProfileForUser: noop,
     openProfileByUsername: noop, pushInboxFocusIntent: noop, returnToPreviousMainPage: noop }}>
-    <UserModerationProvider><div className={`main-shell-root${innerWidth < 600 ? ' is-phone' : ''}`} style={{ height: '100dvh' }}><MessagesSection /></div><AppNoticeHost /></UserModerationProvider>
+    <UserModerationProvider><CallOwner><div className={`main-shell-root${innerWidth < 600 ? ' is-phone' : ''}`} style={{ height: '100dvh' }}><MessagesSection /></div><AppNoticeHost /></CallOwner></UserModerationProvider>
   </MainContext.Provider></AuthContext.Provider></BrowserRouter>);

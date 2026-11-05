@@ -1,0 +1,31 @@
+{
+  "checks": [
+    "create: terminal refusal disables admission",
+    "create: no room/media/extra request",
+    "create: draft preserved",
+    "start-join: terminal refusal disables admission",
+    "start-join: no room/media/extra request",
+    "start-join: draft preserved",
+    "join: terminal refusal disables admission",
+    "join: no room/media/extra request",
+    "join: draft preserved",
+    "token: terminal refusal disables admission",
+    "token: no room/media/extra request",
+    "token: draft preserved",
+    "retry: terminal refusal disables admission",
+    "retry: no room/media/extra request",
+    "retry: draft preserved",
+    "late-create/account: late response cannot connect",
+    "late-create/background: late response cannot connect",
+    "late-join/account: late response cannot connect",
+    "late-join/background: late response cannot connect",
+    "late-token/account: late response cannot connect",
+    "late-token/background: late response cannot connect",
+    "actual MessagesSection configures one accepted room",
+    "background closes admitted local media",
+    "no page errors or external HTTP"
+  ],
+  "errors": [],
+  "external": [],
+  "proof": "actual MessagesSection/provider admission with mock HTTP/SDK; no capture or RTC"
+}

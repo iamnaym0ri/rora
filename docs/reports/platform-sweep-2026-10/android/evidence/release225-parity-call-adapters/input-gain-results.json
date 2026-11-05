@@ -1,0 +1,24 @@
+{
+  "checks": [
+    {
+      "name": "real SDK installs generated-source processor",
+      "pass": true
+    },
+    {
+      "name": "input slider changes processed amplitude",
+      "pass": true
+    },
+    {
+      "name": "input zero is silent",
+      "pass": true
+    },
+    {
+      "name": "cleanup stops processed output only",
+      "pass": true
+    }
+  ],
+  "full": 0.532546735546484,
+  "quarter": 0.1775977562423422,
+  "silent": 0.000935759198847391,
+  "proof": "real LiveKit LocalAudioTrack + generated oscillator, no microphone, camera or RTC"
+}

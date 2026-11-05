@@ -4,7 +4,7 @@ import { useState } from 'react';
 export default function ComposerRecoveryExit({ stages, disabled, className = '', onRecovered }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (!stages.recovery) return null;
+  if (!stages.recovery || stages.canSeparate === false) return null;
   const style = { minHeight: 48, minWidth: 48 };
   if (stages.uploadRecovery) return <div role="status">
     <p>Keep this draft or remove the file using its remove control.</p>

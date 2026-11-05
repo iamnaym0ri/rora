@@ -1,3 +1,5 @@
+import { mainPostCountId } from '../../src/main/profileLibrary/profilePostCounts.js';
+import { postImageVerseId } from '../../src/components/media/postImageScope.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sourceFunction } from './cpSourceHarness.mjs';
@@ -75,7 +77,7 @@ test('Showcase create and edit retain the exact response review through normaliz
 
 test('Main profile normalization retains the server review and visibility without promoting a withheld row', () => {
   const file = 'main/sections/ProfileSection.jsx';
-  const normalize = sourceFunction(file, 'normalizeContentTimelineItems', {
+  const normalize = sourceFunction(file, 'normalizeContentTimelineItems', { mainPostCountId, postImageVerseId,
     resolveMediaUrls: () => [], resolveMediaCaption: () => '', resolveFirstMediaUrl: () => '',
     formatShortDate: () => '', normalizeVideoMeta: () => null,
   });

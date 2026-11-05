@@ -35,7 +35,7 @@ test('different current call never receives an old termination; terminal cleanup
 });
 test('actual callback disconnects before HTTP, holds uncertainty, no toast, late account ignored',async()=>{
   const order=[],state={};let current=true,finish;
-  const callback=sourceFunction('main/messages/MessagesSection.jsx','terminateCurrentCall',{
+  const callback=sourceFunction('main/messages/vc/hooks/useCallController.js','terminateCurrentCall',{
     buildCallScopeParams:()=>({scope:'main'}),activeCall:{id:51},callSession:null,activeCallThreadId:12,
     callContextRef:{current:'context'},nativeSessionBoundary:{capture:()=>1,current:()=>current},
     clearRoomError:()=>{},disconnectRoom:()=>order.push('disconnect'),callExitRef:{current:new Map()},
@@ -45,4 +45,17 @@ test('actual callback disconnects before HTTP, holds uncertainty, no toast, late
   });
   const pending=callback('/rora/main/calls/leave');assert.deepEqual(order,['disconnect','post']);
   current=false;finish({data:receipt});await pending;assert.equal(state.cleared,undefined);
+});
+
+test('actual exit targets the joined session even if active lookup names a newer call', async () => {
+  let sent;
+  const callback = sourceFunction('main/messages/vc/hooks/useCallController.js', 'terminateCurrentCall', {
+    buildCallScopeParams: () => ({ scope: 'main' }), activeCall: { id: 52 }, callSession: { id: 51 }, activeCallThreadId: 12,
+    callContextRef: { current: 'same' }, nativeSessionBoundary: { capture: () => 1, current: () => true },
+    clearRoomError: () => {}, disconnectRoom: () => {}, callExitRef: { current: new Map() },
+    setCallBusy: () => {}, setCallNotice: () => {}, exitCall,
+    axios: { post: async (_url, body) => { sent = body; return { data: receipt }; } },
+    clearVcRoomState: () => {}, refreshActiveCall: async () => {}, normalizeCallFailure: () => ({ message: 'error' }),
+  });
+  assert.equal(await callback('/rora/main/calls/leave'), true); assert.equal(sent.sessionId, 51);
 });

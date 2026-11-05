@@ -8,6 +8,8 @@ function firstText(...values) {
 
 export function normalizeCallProfile(profile = {}) {
   return {
+    ...(Number.isSafeInteger(profile.userId) && profile.userId > 0 ? { userId: profile.userId } : {}),
+    ...(typeof profile.isFriend === 'boolean' ? { isFriend: profile.isFriend } : {}),
     displayName: firstText(
       profile.displayName,
       profile.display_name,

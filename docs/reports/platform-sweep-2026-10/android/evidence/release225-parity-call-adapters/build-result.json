@@ -1,0 +1,6 @@
+{
+  "guardBypass": false,
+  "exitCode": 1,
+  "install": false,
+  "action": "ordinary npm run build"
+}

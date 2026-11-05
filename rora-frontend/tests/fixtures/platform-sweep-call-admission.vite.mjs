@@ -4,7 +4,7 @@ import base from '../../vite.config.js';
 export default env => {
   if (env.command !== 'serve') throw Error('Call admission fixture is serve-only');
   const config = base(env);
-  return { ...config, server: { ...config.server, host: '127.0.0.1', port: 4246, strictPort: true, proxy: {} },
+  return { ...config, optimizeDeps: { ...config.optimizeDeps, entries: ['tests/fixtures/platform-sweep-call-admission.html'] }, server: { ...config.server, host: '127.0.0.1', port: 4246, strictPort: true, proxy: {} },
     plugins: [{ name: 'isolated-call-admission', enforce: 'pre',
       resolveId(source) {
         if (source === 'livekit-client') return fileURLToPath(new URL('./platform-sweep-call-sdk.mjs', import.meta.url));

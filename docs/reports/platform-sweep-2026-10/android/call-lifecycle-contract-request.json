@@ -1,0 +1,49 @@
+{
+  "task": "android-address-parity",
+  "executionId": "android-mw2mgggv-j77e4",
+  "clientBase": "1dfda6a9d6529a6490a9914a51c4779ae16f5ae6",
+  "candidate": "Containing commit of release225-parity-call-adapters.md",
+  "pinnedContract": "walkthrough-2026-11-04.17; existing calls .15/.16 behaviors carried",
+  "status": "requested, not deployed",
+  "callContract": {
+    "authority": "Server-owned ringing, waiting, answered and ended states with canonical timestamps and session identity. Client presents returned state; it never infers server termination from a local timer or empty participant list.",
+    "unanswered": {
+      "ringingSeconds": 30,
+      "waitingSecondsAfterRinging": 60,
+      "totalNeverAnsweredSeconds": 90,
+      "rule": "End only if never answered. Authoritative join by a counterparty cancels expiry atomically with admission. Creator auto-join alone is not an answer. Define the same rule for DM and group calls."
+    },
+    "durability": "Reconnect, suspension, refreshing active status, repeated create/join or another client cannot restart deadlines or duplicate expiry/history. Include stable start/ringing/waiting/answer/end timestamps and end reason. Publish definitive terminal and unknown/unavailable response semantics; an absent receipt is not proof that nothing happened.",
+    "history": "Authorized durable projection in the original DM/group message history: call/session identity, caller, start/end timestamps, active or ended state, duration and current viewer join eligibility. Active call card joins through existing authoritative admission. Ended card identifies whose call and how long it lasted. Publish exact response and update/read contract so clients can return to the original conversation and render one canonical event.",
+    "authorization": "Preserve conversation membership, blocks, privacy and minor follow rule on every read/join/token. Provider state is not authorization. No call-media recording, capture, transcription or moderation; E2EE remains OFF. No user email."
+  },
+  "parityReceiptDependency": {
+    "ids": ["PS-FUNC-IOS-722", "PS-UX-IOS-742", "PS-FUNC-WEB-461", "PS-UX-WEB-462"],
+    "observedSource": "Generic Aesthetic create in backend-logic/verseArch/verseService.js does not use a readerOperation, ignores Idempotency-Key, and has no text-only operation/status lookup. composerStagedMedia schema requires at least one item; empty stagedMedia is not a valid text request.",
+    "request": "Publish durable text-only create operation/receipt support for the existing generic Verse post create path: account/target-scoped frozen identity and immutable payload before submit, atomic canonical post/receipt, status-first unknown handling, explicit not-received/replay authority only if safely proven. Preserve normal author-only held-post presentation and no scanner/progress UI. Specify exact fields/endpoint, statuses and migration scope. Reuse existing machinery where possible; do not ask the client to make up an empty media stage or blindly retry.",
+    "clientNow": "Persists one UUID, exact form and draft snapshot before first transport; stores acknowledged receipt before return; unknown outcome preserves draft/identity and prevents any second create. No server recovery claimed until this contract exists.",
+    "reconcileFirst": {
+      "mode": "read-only; no repeat create or cleanup",
+      "account": 28,
+      "persona": 1,
+      "verse": 1,
+      "visibility": "only_me",
+      "caption": "[sweep-test] iPhone 225 cold-focus deletion 20261104",
+      "requestTime": "2026-11-04T21:11:14.350054Z",
+      "outcome": "UNKNOWN; one timed-out text-only create, no retry",
+      "preservedDraftHash": "d2c7f638f99300b73c7282a6cb893674529c5bb0feafafeabf74caa645e1dacd"
+    }
+  },
+  "bindings": {
+    "request": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+    "currentMismatches": [
+      "rora-frontend/src/main.jsx",
+      "rora-frontend/src/platform/composerStages.js",
+      "rora-frontend/src/platform/useComposerStages.js",
+      "rora-frontend/src/platform/ComposerRecoveryExit.jsx"
+    ],
+    "activationAllowed": false,
+    "boundFilesFinal": false,
+    "instruction": "Fold the latest cumulative exact hashes with the reviewed server source. No legal guard or deployment guard change. Follow-up client integration may require a final latest-request fold."
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "checks": [
+    {
+      "name": "default group title",
+      "pass": true
+    },
+    {
+      "name": "rename publishes reliable room-only title",
+      "pass": true
+    },
+    {
+      "name": "authorized friendship only",
+      "pass": true
+    },
+    {
+      "name": "profile navigation preserves media and minimized island",
+      "pass": true
+    },
+    {
+      "name": "back restores exact call list overlay",
+      "pass": true
+    },
+    {
+      "name": "Main route unmount keeps one room and no disconnect",
+      "pass": true
+    },
+    {
+      "name": "server denial stays in card and does not navigate",
+      "pass": true
+    },
+    {
+      "name": "server-approved DM selects canonical thread and keeps call",
+      "pass": true
+    },
+    {
+      "name": "end uses captured original conversation and one leave",
+      "pass": true
+    },
+    {
+      "name": "return to original conversation",
+      "pass": true
+    },
+    {
+      "name": "background releases media and scene",
+      "pass": true
+    },
+    {
+      "name": "no page errors",
+      "pass": true
+    },
+    {
+      "name": "no external requests",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "proof": "actual CallProvider/controller/overlay + mock HTTP/provider, synthetic routes; no real call/capture"
+}

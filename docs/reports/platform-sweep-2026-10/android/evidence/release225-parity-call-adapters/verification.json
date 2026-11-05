@@ -1,0 +1,84 @@
+{
+  "base": "1dfda6a9d6529a6490a9914a51c4779ae16f5ae6",
+  "proof": "source/fixture only",
+  "tests": {
+    "command": "node --test rora-frontend/src/main/messages/vc/__tests__/*.test.mjs rora-frontend/src/platform/textPostRecovery.test.mjs rora-frontend/src/platform/composerStages.test.mjs rora-frontend/tests/contracts/composerStage*.test.mjs rora-frontend/tests/contracts/composerDiscardStage.test.mjs rora-frontend/tests/contracts/postReviewResponse.test.mjs",
+    "pass": 147,
+    "fail": 0
+  },
+  "browser": {
+    "providerSyntheticRoutes": 13,
+    "actualMessagesAdmission": 24,
+    "realSdkSyntheticAudioGain": 4,
+    "externalRequests": 0,
+    "pageErrors": 0
+  },
+  "lint": {
+    "productFiles": 17,
+    "errors": 0,
+    "warnings": 0
+  },
+  "ordinaryBuild": {
+    "checkGo": true,
+    "exit": 1,
+    "isolation": 17,
+    "operations": 18,
+    "freeze": 9813,
+    "viteModules": 0,
+    "reason": "Four legal source hashes; no bypass, no artifact"
+  },
+  "bindings": {
+    "exact": 353,
+    "total": 357,
+    "mismatches": {
+      "rora-frontend/src/main.jsx": {
+        "current": "e4b2d90362511f55a0c684e38c8a00d54f0c19deecd02de2a0585473022ae28d",
+        "required": "9c329966d5265df65b8ec8f3671184d48f8fa92dc003d792ab7d943918fa6c2b"
+      },
+      "rora-frontend/src/platform/composerStages.js": {
+        "current": "91e505ca677f8be878d984f637b5d46da2f0d1f8070a544ab320d2987fce5236",
+        "required": "562e41f0b3b7b9217f00478aaa08acc575d22426030d6995ca4adc113fc1cd15"
+      },
+      "rora-frontend/src/platform/useComposerStages.js": {
+        "current": "66bbede93e7433083da3028449ce2f658850272aa8415dee2f53bd4e7a74035a",
+        "required": "96515c95391cfe909c6e5e0031f709e22c479b11544eb253c799b9fe6ec1537c"
+      },
+      "rora-frontend/src/platform/ComposerRecoveryExit.jsx": {
+        "current": "b390ff54de74d8f85b7250cdd01c717f28e5e0578d32bfe1865dc602e62511cf",
+        "required": "dfc88cd99f2d5c78d99aac533479982fbeb46d00f33a246189065901ee4edc4f"
+      }
+    },
+    "requestEntries": 24,
+    "activationAllowed": false
+  },
+  "deployGuards": {
+    "rora-frontend/vercel.json": {
+      "deploymentEnabled": false
+    },
+    "rora-landing/vercel.json": {
+      "deploymentEnabled": false
+    },
+    "rora-waitlist/vercel.json": {
+      "deploymentEnabled": false
+    }
+  },
+  "phone": "untouched",
+  "socialActions": 0,
+  "realCallOrCapture": false,
+  "productionWrites": 0,
+  "processCleanup": [
+    "call-adapters browser closed",
+    "own Vite 5246 stopped",
+    "own Vite 4246 stopped"
+  ],
+  "skills": [
+    "playwright"
+  ],
+  "limitations": [
+    "text-only receipt unavailable: durable local no-resend fence, not complete recovery",
+    "author normal projection after server receipt; no fabricated pre-response publication",
+    "call lifecycle and durable history need server contract",
+    "Verse sub identity is not a Main account: no inferred mapping/navigation",
+    "No physical/provider parity or full MainShell navigation test"
+  ]
+}

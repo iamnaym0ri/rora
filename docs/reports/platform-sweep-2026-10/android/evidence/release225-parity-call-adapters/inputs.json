@@ -1,0 +1,30 @@
+{
+  "commit": "e459c497063ee93e393320df9ff2563aeda8a81b",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/client-parity-3863279d.md",
+      "sha256": "45a43943fe8de30b8b26e1fec3368414e25434f349d2d8fd2177cbf0b3e9a267",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "sha256": "e99eebbd7efa72e655fd11544b9a80c5af489cbee742098fe7db07373ffc6257",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/findings.json",
+      "sha256": "57e9c2cffb91d69e1c33b4616728258bdba174cd737e02269ebd23fd8c766847",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/social-ledger.md",
+      "sha256": "098c982bc48e993a9a2b53427abbc1da8ce67e6354960ebb0a7075d9c2a3645f",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-3863279d/attempt3/evidence-manifest.json",
+      "sha256": "0386900c19e8600cd897b5938543862d47669be6b35c3ab8014300f42f68f80b",
+      "verified": true
+    }
+  ]
+}

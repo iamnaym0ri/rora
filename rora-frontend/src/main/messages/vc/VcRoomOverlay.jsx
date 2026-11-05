@@ -1,3 +1,6 @@
+import useSharedCallTitle from './hooks/useSharedCallTitle.js';
+import useCallInputGain from './hooks/useCallInputGain.js';
+import CallBubble from './components/CallBubble.jsx';
 import { useCallback, useEffect, useState } from "react";
 import { Volume2 } from "lucide-react";
 import CallScene from "./components/CallScene.jsx";
@@ -29,11 +32,14 @@ export default function VcRoomOverlay({
   onEnd,
   onToggleMic,
   onToggleCam,
-  onSendChat,
+  onSendChat, startedAt, onGoToProfile, onMessage, messageNotice, onRestore,
 }) {
   const [chatOpen, setChatOpen] = useState(false);
   const deafen = useCallDeafen(room);
   const levels = useCallAudioLevels(room);
+  const input = useCallInputGain(room);
+  const sharedTitle = useSharedCallTitle(room, callTitle);
+  const people = participants.map(p => ({ ...p, deafened: p.isLocal ? deafen.deafened : deafen.peers.get(p.sid)?.deafened ?? null }));
   const [audioError, setAudioError] = useState('');
   const onAudioError = useCallback(() => setAudioError('Could not update call audio. Rejoin to try again.'), []);
   useEffect(() => setAudioError(''), [room]);
@@ -75,24 +81,21 @@ export default function VcRoomOverlay({
     return () => window.removeEventListener("keydown", onKey);
   }, [onEscRequestClose, open]);
 
-  // Minimize hides the scene, not remote audio or the local deafen state.
-  if (!open) return <RemoteAudioRenderer room={room} deafened={deafen.deafened}
-    outputVolume={levels.output} participantVolumes={levels.people} mutedParticipants={levels.muted} onError={onAudioError}
-    onAutoplayBlocked={onAutoplayBlocked} onAutoplayOk={onAutoplayOk} />;
-
   return (
-    <div className="main-vc-room-overlay" role="dialog" aria-modal="true" aria-label={callTitle}
+    <>
+    <div hidden={!open} style={!open ? { display: 'none' } : undefined} className="main-vc-room-overlay" role="dialog" aria-modal="true" aria-label={callTitle}
       onMouseDown={event => {
         if (event.target !== event.currentTarget || busy) return;
         if ([...event.currentTarget.querySelectorAll('input,textarea')].some(field => field.value.trim())) return;
         onClose?.();
       }}>
-      <CallScene participants={participants.map(p => ({ ...p, deafened: p.isLocal ? deafen.deafened : deafen.peers.get(p.sid)?.deafened ?? null }))}
+      <CallScene participants={people} active={open}
         profilesByIdentity={profilesByIdentity} mediaState={{ ...mediaState, deafened: deafen.deafened }}
-        busy={busy || deafen.busy} title={callTitle} status={roomStatus}
+        busy={busy || deafen.busy} title={sharedTitle.title} onRename={sharedTitle.rename} startedAt={startedAt} status={roomStatus}
+        inputVolume={input.level} onInputVolume={input.set} onGoToProfile={onGoToProfile} onMessage={onMessage} messageNotice={messageNotice}
         volume={levels.output} onVolume={levels.setOutput} participantVolumes={levels.people}
         mutedParticipants={levels.muted} onParticipantVolume={levels.setPerson} onParticipantMute={levels.togglePerson}
-        error={errorMessage || deafen.error || audioError} onRetry={showRetry ? onRetry : undefined}
+        error={errorMessage || deafen.error || audioError || input.error} onRetry={showRetry ? onRetry : undefined}
         onMic={onToggleMic} onCamera={onToggleCam} onDeafen={deafen.toggle}
         onEnd={onLeave} onMinimize={onClose} onReport={onReport} reportContext={reportContext}>
         {canEnd ? <button disabled={busy} onClick={onEnd}>End for everyone</button> : null}
@@ -101,6 +104,8 @@ export default function VcRoomOverlay({
       </CallScene>
       {audioGate === "blocked" && !deafen.deafened ? <div className="call-error"><Volume2 size={14} /><span>Audio is blocked by your browser.</span><button onClick={handleEnableAudio}>Enable audio</button></div> : null}
 
+    </div>
+      {!open && room ? <CallBubble participants={people} profilesByIdentity={profilesByIdentity} onRestore={onRestore} /> : null}
       <RemoteAudioRenderer
         room={room}
         deafened={deafen.deafened}
@@ -108,6 +113,6 @@ export default function VcRoomOverlay({
         onAutoplayBlocked={onAutoplayBlocked}
         onAutoplayOk={onAutoplayOk}
       />
-    </div>
+    </>
   );
 }

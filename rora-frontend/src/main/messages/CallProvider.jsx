@@ -1,0 +1,105 @@
+import { useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
+import axios from '../../axios.jsx';
+import { useAuth } from '../../useAuth.js';
+import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
+import { CallContext } from './CallContext.js';
+import useCallController from './vc/hooks/useCallController.js';
+import VcRoomOverlay from './vc/VcRoomOverlay.jsx';
+import { defaultCallTitle } from './vc/lib/callTitle.js';
+import { useUserModeration } from '../moderation/userModerationContext.js';
+
+export default function CallProvider({ children }) {
+  const call = useCallController(), navigate = useNavigate(), location = useLocation(), { user } = useAuth();
+  const { openReport } = useUserModeration();
+  const [profiles, setProfiles] = useState({}), [navigationError, setNavigationError] = useState('');
+  const messageFlight = useRef(false);
+  const excursion = useRef(null), current = useRef(call); current.current = call;
+  const { setVcOverlayOpen } = call;
+  const selection = call.selection, sessionId = call.callSession?.id;
+  const participantKey = call.participants.map(person => person.identity).sort().join('|');
+  useEffect(() => {
+    let live = true, loading = false;
+    const generation = nativeSessionBoundary.capture();
+    setProfiles({});
+    if (!sessionId) return;
+    // Only provider-bound Main identities can name a Main account. Verse persona
+    // identities are not account IDs and are never looked up through this path.
+    const ids = participantKey.split('|').filter(id => /^user:[1-9]\d*$/.test(id)).slice(0, 64);
+    const load = async () => {
+      if (loading || !live) return;
+      loading = true;
+      try {
+        const friends = await axios.get('/rora/main/friends').then(response => new Set((response.data?.friends || [])
+          .map(row => String(row.friend_id ?? row.friendId ?? row.userId ?? row.id)))).catch(() => new Set());
+        const next = {};
+        // Bounded sequential authorized reads; no public fallback on denial.
+        for (const identity of ids) {
+          if (!live || !nativeSessionBoundary.current(generation)) return;
+          const id = identity.slice(5);
+          try {
+            const { data } = await axios.get(`/rora/main/profile/${id}`, { params: { contentLimit: 1, savedLimit: 1 } });
+            if (String(data?.core?.userId ?? data?.core?.id) !== id) continue;
+            next[identity] = { ...data.core, userId: Number(id), banner: data.banner?.bannerPicture || '', isFriend: friends.has(id) };
+          } catch { /* Private/unavailable profiles stay anonymous and non-navigable. */ }
+        }
+        if (live && nativeSessionBoundary.current(generation)) setProfiles(next);
+      } finally { loading = false; }
+    };
+    void load();
+    const timer = setInterval(() => { void load(); }, 30000);
+    return () => { live = false; clearInterval(timer); };
+  }, [sessionId, participantKey]);
+  useEffect(() => {
+    const saved = excursion.current;
+    if (saved && saved.sessionId === sessionId && location.pathname + location.search + location.hash === saved.path) {
+      excursion.current = null; setVcOverlayOpen(true);
+    }
+  }, [location.pathname, location.search, location.hash, sessionId, setVcOverlayOpen]);
+  const origin = () => ({ path: location.pathname + location.search + location.hash, state: location.state });
+  const goProfile = person => {
+    const profile = profiles[person.identity];
+    if (!profile?.username) return;
+    const saved = { ...origin(), sessionId, section: 'messages', historyIndex: window.history.state?.idx };
+    excursion.current = saved; call.setVcOverlayOpen(false);
+    navigate(`/profile/${encodeURIComponent(profile.username)}`, { state: { mainProfileReturn: saved } });
+  };
+  const message = async person => {
+    const profile = profiles[person.identity], generation = nativeSessionBoundary.capture();
+    if (!profile?.userId || person.isLocal || messageFlight.current) return;
+    messageFlight.current = true; setNavigationError('');
+    try {
+      // This user action invokes the existing authoritative admission route.
+      // Friendship never substitutes for current block/minor/follow/DM policy.
+      const { data } = await axios.post('/rora/main/messages/thread', { kind: 'dm', targetUserId: profile.userId });
+      if (!nativeSessionBoundary.current(generation) || current.current.callSession?.id !== sessionId) return;
+      if (!data?.thread?.id) throw Error('Message permission could not be confirmed.');
+      sessionStorage.setItem('main.messages.openThreadId', String(data.thread.id));
+      call.setVcOverlayOpen(false); navigate('/main/messages', { state: { callReturn: origin() } });
+    } catch (error) {
+      if (nativeSessionBoundary.current(generation) && current.current.callSession?.id === sessionId)
+        setNavigationError(error?.response?.status === 403 ? 'Messaging is not available for this account. You can view their profile.' : 'Could not open this conversation. Try again.');
+    } finally { messageFlight.current = false; }
+  };
+  const hostId = call.callSession?.creator_user_id ?? call.activeCall?.creator_user_id;
+  const initialTitle = defaultCallTitle({ kind: selection?.kind, groupName: selection?.title,
+    initiatorUsername: profiles[`user:${hostId}`]?.username || selection?.profiles?.[`user:${hostId}`]?.username });
+  const returnAfterExit = async endForAll => {
+    const back = selection?.returnTo;
+    const ended = endForAll ? await call.cancelCall() : await call.leaveCurrentCall();
+    if (back && ended) navigate(back.path, { state: back.state });
+  };
+  return <CallContext.Provider value={call}>{children}
+    {sessionId ? <VcRoomOverlay key={sessionId} open={call.vcOverlayOpen} busy={call.callBusy}
+      canEnd={String(hostId) === String(user?.id)} room={call.room} roomStatus={call.roomStatus}
+      participants={call.participants} mediaState={call.mediaState} chatMessages={call.chatMessages} canChat={call.canChat}
+      callTitle={initialTitle} startedAt={call.callSession?.started_at || call.callSession?.created_at}
+      profilesByIdentity={profiles} onGoToProfile={goProfile} onMessage={message} messageNotice={navigationError}
+      errorMessage={call.lastError || call.callNotice} showRetry={!call.callRefused && call.roomStatus === 'error'}
+      onRetry={call.retryCallConnection} onClose={call.closeVcOverlay} onRestore={() => call.setVcOverlayOpen(true)}
+      onEscRequestClose={call.requestEscOverlayClose} onLeave={() => returnAfterExit(false)} onEnd={() => returnAfterExit(true)}
+      onToggleMic={call.toggleMic} onToggleCam={call.toggleCamera} onSendChat={call.sendChat}
+      onReport={openReport} reportContext={{ sessionId, scope: selection?.scope?.scope, viewerId: user?.id,
+        selfSubaccountId: selection?.selfSubaccountId, verseKey: selection?.scope?.verseKey }} /> : null}
+  </CallContext.Provider>;
+}

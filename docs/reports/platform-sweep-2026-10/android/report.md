@@ -830,3 +830,8 @@ W18 draft1 complete: source27dd7845; installed simulated preview APKbd560541;43 
 
 
 W18 owner refinement complete, integration pending: see release225-call-owner-final.md. Bigger centered Calling dots;30s ringing then60s unanswered waiting in preview; correct DM/group cards. Actual participant/master LiveKit playback gains verified in browser fixture.57 focused tests,20 Chromium checks, ordinary guarded build passes; installed preview e438cbbb preserves account30/six drafts. PS459 fixed-unverified carries;PS460 old Full controls removed. Owner authorized final coordinator handoff; real contracts/adapters/provider parity still required.
+
+
+## 2.2.5 parity and call adapters — android-mw2mgggv-j77e4
+
+Base1dfda6a9; see release225-parity-call-adapters.md and evidence/release225-parity-call-adapters/. PS-FUNC-WEB-461 carries PS-FUNC-IOS-722 OPEN/partial: durable client no-resend fence, server text receipt absent. PS-UX-WEB-462 carries PS-UX-IOS-742 OPEN/partial: progress removed, acknowledged author presentation normal, immediate admission/unknown timing unverified. PS-FUNC-WEB-463 fixed-unverified: exit targets joined session before refreshed active call. PS459 lifetime/navigation source work advanced; physical/provider proof pending.147 focused tests;41 total Chromium checks with mock HTTP/provider or real SDK generated tone;0 external/page errors. Four exact legal hash gaps stop intact ordinary build after17/18/9813 guard passes. One cumulative server contract/binding request. MAIN UI TOUCHED: approved W18 call host/navigation/adapters; no unrelated redesign. Social0; skills Playwright; no phone/install/production.

@@ -24,7 +24,7 @@ function shuffled(values) {
 export default function CallScene({ participants = [], profilesByIdentity, mediaState = {}, busy = false,
   title: suppliedTitle, callKind = 'group', groupName, initiatorUsername, status = 'connected', error = '', onMic, onDeafen, onCamera, onEnd, onMinimize,
   onRetry, onReport, reportContext, children, preview = false, onProfile, onRename, startedAt, sparkles: controlledSparkles, onSparkles, active = true,
-  volume, onVolume, inputVolume, onInputVolume, onGoToProfile, calling = false, waiting = false,
+  volume, onVolume, inputVolume, onInputVolume, onGoToProfile, onMessage, messageNotice, calling = false, waiting = false,
   participantVolumes, mutedParticipants, onParticipantVolume, onParticipantMute }) {
   const title = suppliedTitle || defaultCallTitle({ kind: callKind, groupName, initiatorUsername });
   const stage = useRef(null), videoGrid = useRef(null), swipe = useRef(null), tileGesture = useRef(null);
@@ -53,7 +53,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
   };
   const people = participants.map(person => {
     const profile = resolveCallProfile(profilesByIdentity, person);
-    return { ...person, avatar: profile.avatar, username: profile.username, banner: profile.banner, label: profile.displayName || person.name || (person.isLocal ? 'You' : 'Participant') };
+    return { ...person, isFriend: profile.isFriend, userId: profile.userId, avatar: profile.avatar, username: profile.username, banner: profile.banner, label: profile.displayName || person.name || (person.isLocal ? 'You' : 'Participant') };
   });
   const cameras = people.filter(person => person.camOn);
   const cameraKey = cameras.map(person => person.sid).join('|');
@@ -171,12 +171,15 @@ export default function CallScene({ participants = [], profilesByIdentity, media
       <button className="call-end" aria-label="End call" disabled={busy} onClick={onEnd}><PhoneOff /></button>
     </nav>
     {active && menuView ? <CallMenuSheet people={people} view={menuView} onView={setMenuView} onClose={closeMenu} onProfile={onGoToProfile} scrollPosition={menuScroll} volume={volume} onVolume={onVolume} inputVolume={inputVolume} onInputVolume={onInputVolume} sparkles={sparkles} onSparkles={changeSparkles} /> : null}
-    {selected ? <CallProfilePeek person={selected} mediaState={mediaState} busy={busy} onMic={onMic} onDeafen={onDeafen} onCamera={onCamera} onEnd={onEnd} onClose={closePerson}
+    {active && selected ? <CallProfilePeek person={selected} mediaState={mediaState} busy={busy} onMic={onMic} onDeafen={onDeafen} onCamera={onCamera} onEnd={onEnd} onClose={closePerson}
       volume={selected.isLocal ? volume : participantVolumes?.get(callAudioKey(selected)) ?? DEFAULT_CALL_VOLUME}
       onVolume={selected.isLocal ? onVolume : onParticipantVolume ? value => onParticipantVolume(selected, value) : undefined}
       muted={mutedParticipants?.has(callAudioKey(selected)) ?? false}
       onMute={!selected.isLocal && onParticipantMute ? () => onParticipantMute(selected) : undefined}
       inputVolume={inputVolume} onInputVolume={onInputVolume}
+      onGoToProfile={selected.userId && onGoToProfile ? () => onGoToProfile(selected) : undefined}
+      onMessage={selected.userId && onMessage ? () => onMessage(selected) : undefined}
+      messageAllowed={!!selected.userId && !!onMessage} messageNotice={messageNotice}
       onReport={reportSubject ? () => onReport(reportSubject) : undefined}>{children}</CallProfilePeek> : null}
   </section>;
 }

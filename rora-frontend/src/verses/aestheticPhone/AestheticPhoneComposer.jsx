@@ -217,7 +217,6 @@ export default function AestheticPhoneComposer({ verseName }) {
       : null
   ));
   const [uploading, setUploading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0); // 0..1 aggregate
   const [uploadError, setUploadError] = useState("");
   // The draft a refusal was for: it cannot go through as it is, so no Retry
   // and no Save until it changes.
@@ -391,14 +390,14 @@ export default function AestheticPhoneComposer({ verseName }) {
   const editorAvailable = mode !== "edit" || editReady;
 
   const canPost = useMemo(() => {
-    if (uploading || fileRefusal) return false;
+    if (uploading || fileRefusal || postStages.recovery && postStages.canSeparate === false) return false;
     if (refusedFingerprint !== null && refusedFingerprint === currentFingerprint) return false;
     if (editLoading) return false;
     if (!editorAvailable || editError) return false;
     const hasMedia = media.some((m) => m.status !== "removed");
     const hasCaption = caption.trim().length > 0;
     return hasMedia || hasCaption;
-  }, [uploading, fileRefusal, refusedFingerprint, currentFingerprint, editLoading, editorAvailable, editError, media, caption]);
+  }, [uploading, fileRefusal, postStages.recovery, postStages.canSeparate, refusedFingerprint, currentFingerprint, editLoading, editorAvailable, editError, media, caption]);
 
   // ---- Media handlers ----
   const addFiles = useCallback((files) => {
@@ -540,7 +539,6 @@ export default function AestheticPhoneComposer({ verseName }) {
     setUploading(true);
     setUploadError("");
     setRefusedFingerprint(null);
-    setUploadProgress(0);
 
     // Cover index over visible (non-removed) media. mediaMeta carries
     // existing/file metadata + tombstones so the existing endpoint
@@ -602,11 +600,6 @@ export default function AestheticPhoneComposer({ verseName }) {
     try {
       const res = await postStages.post(endpoint, fd, {
         headers: { "Content-Type": "multipart/form-data" },
-        onUploadProgress: (evt) => {
-          if (!evt || !currentSubmission()) return;
-          if (evt.total) setUploadProgress(Math.min(1, evt.loaded / evt.total));
-          else if (evt.progress != null) setUploadProgress(Math.min(1, Number(evt.progress) || 0));
-        },
       });
       if (!currentSubmission()) return;
       if (!res?.data?.composerRecovered) discardSavedDraft();
@@ -663,17 +656,11 @@ export default function AestheticPhoneComposer({ verseName }) {
 
   const retryFailedSubmit = useCallback(() => {
     setUploadError("");
-    setUploadProgress(0);
     submit();
   }, [submit]);
 
   // ---- Visible media (for strip) ----
   const visibleMedia = useMemo(() => media.filter((m) => m.status !== "removed"), [media]);
-  const stagedFileCount = useMemo(
-    () => visibleMedia.filter((m) => !m.existing).length,
-    [visibleMedia]
-  );
-
   // The Save that was tapped is disabled now; its answer gets the focus.
 
   // ---- Disable Escape during dirty close confirm ----
@@ -733,7 +720,6 @@ export default function AestheticPhoneComposer({ verseName }) {
     [discardConfirm, onClose, showVisibilitySheet, uploading]
   );
 
-  const progressPct = Math.round((uploadProgress || 0) * 100);
 
   return (
     <section
@@ -794,7 +780,7 @@ export default function AestheticPhoneComposer({ verseName }) {
           onClick={submit}
           disabled={!canPost}
         >
-          {uploading ? `${progressPct}%` : mode === "edit" ? "Save" : "Post"}
+          {mode === "edit" ? "Save" : "Post"}
         </button>
       </header>
 
@@ -826,26 +812,7 @@ export default function AestheticPhoneComposer({ verseName }) {
         </div>
       ) : null}
 
-      {uploading ? (
-        <div
-          className="av-phone-composer__progress"
-          data-role="composer-progress"
-          role="progressbar"
-          aria-valuenow={progressPct}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div
-            className="av-phone-composer__progressBar"
-            style={{ width: `${progressPct}%` }}
-          />
-          <span className="av-phone-composer__progressLabel">
-            Uploading {stagedFileCount ? `${stagedFileCount} file${stagedFileCount === 1 ? "" : "s"}` : "post"}
-            {" "}
-            ({progressPct}%)
-          </span>
-        </div>
-      ) : null}
+
 
       <div className="av-phone-composer__body" data-role="composer-body">
         {editLoading ? (
