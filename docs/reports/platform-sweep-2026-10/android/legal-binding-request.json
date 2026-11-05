@@ -1,6 +1,6 @@
 {
-  "base": "70ad7cde19657045387a4d834b3d95908ba23025",
-  "mergedServer": "aeebc5afa3daec6372aacbb239c42231acce461e",
+  "base": "c1fcfd0755c133d79e3de3957e5f42ed979324ea",
+  "mergedServer": "f780f221500516b4c7db4c17cddd54571fcb6f88",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -72,7 +72,7 @@
       "required": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469"
     },
     "rora-frontend/src/platform/composerStages.js": {
-      "current": "a9ae4f53f76eb739d0908ad00a625ef17a748dfa4f7af7ec7c26b016d2371c11",
+      "current": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae",
       "required": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae"
     },
     "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": {
@@ -80,7 +80,7 @@
       "required": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9"
     },
     "rora-frontend/src/platform/useComposerStages.js": {
-      "current": "cd3b99899fab2c6248b0597c1ce54ecf45603594962ca8ad1103891ebe2dd64d",
+      "current": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a",
       "required": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a"
     },
     "rora-frontend/src/platform/ComposerRecoveryExit.jsx": {
@@ -100,15 +100,15 @@
       "required": "9c329966d5265df65b8ec8f3671184d48f8fa92dc003d792ab7d943918fa6c2b"
     },
     "rora-frontend/src/verses/authoredPosts.js": {
-      "current": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73",
+      "current": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65",
       "required": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65"
     }
   },
-  "instruction": "Fold exactly authorParity225.mismatches required values from this cumulative25-entry request. Keep all354 other bindings and metadata unchanged; activationAllowed=false. No contract, backend, migration or client change requested. Earlier checkpoints are historical.",
-  "candidate": "742/745 correction in this containing commit; intermediate binding request, not a client-source",
+  "instruction": "RESOLVED: exact three authorParity225 hashes folded by server f780f2215 and incorporated once. No further refresh requested. Historical checkpoint sections retain their original evidence.",
+  "candidate": "Corrected 742/745 client-source in this containing commit; exact hosted CI receipt follows before handoff.",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": true,
-  "status": "REQUIRED: exactly3 existing binding values differ;354 others exact. Intact ordinary build stops at these3. Final client-source/CI pending server fold.",
+  "status": "RESOLVED: 357/357 bindings and 25 cumulative requested hashes match. Ordinary guarded build passes. Exact-source hosted CI pending; physical parity remains.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -329,7 +329,7 @@
     "rora-frontend/src/main/messages/vc/lib/callIntent.js": "7bbaf634bc848ae0a23ce23e3467bee150160571193a89fc05495a344d00276a",
     "rora-frontend/src/main/messages/vc/lib/callLifecycle.js": "79d170b8c8cb3b3e1f06c83749a758f1e7507933bf82247b48388014762f88bc"
   },
-  "note": "PS-UX-IOS-742 and PS-FUNC-IOS-745 corrected on source/fixtures. Bound files final. Backend contracts unchanged. Binding-only fold required before ordinary build/all-green client-source.",
+  "note": "PS-UX-IOS-742 and PS-FUNC-IOS-745 source corrections unchanged from c1fcfd075. Binding fold resolved; no new product edits in this incorporation.",
   "deltaReviewBase": "5d5127165aa171777ca312deecc40ab9542c054c",
   "finalFold": {
     "execution": "android-mw1ubwv5-5ua7w",
@@ -506,5 +506,17 @@
       "path": "rora-frontend/src/platform/textPostReceipt.js",
       "sha256": "01ca1007a1e3e9bd6a9c76be1e6f8a39e4285b5859c2361e31470cb5c1f1c3c1"
     }
+  },
+  "authorFinal225": {
+    "merge": "39d59a9b73efbd249eca43d0b2cc413a9955d607",
+    "fold": "f780f221500516b4c7db4c17cddd54571fcb6f88",
+    "clientProduct": "c1fcfd0755c133d79e3de3957e5f42ed979324ea",
+    "reviewBase": "5d5127165aa171777ca312deecc40ab9542c054c",
+    "currentMismatches": [],
+    "refreshRequired": false,
+    "sourceBindingsMatched": 357,
+    "requestEntriesMatched": 25,
+    "ordinaryBuild": "PASS intact npm run build: 17 isolation files, 18 operations, 9813 freeze, legal guard, Vite, 94 assets / 9669144 bytes / 0 forbidden findings",
+    "exactHeadCI": "Pending on candidate; no earlier result substituted."
   }
 }

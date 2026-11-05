@@ -1,0 +1,18 @@
+{
+  "bindings": 357,
+  "activationAllowed": false,
+  "guards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ]
+}

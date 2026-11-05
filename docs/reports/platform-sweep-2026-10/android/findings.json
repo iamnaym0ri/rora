@@ -1122,9 +1122,10 @@
       "SOURCE/FIXTURE: release225-parity-call-adapters.md and evidence/release225-parity-call-adapters.147 Node passes;13 provider-route,24 actual Messages admission and4 generated-audio SDK browser checks. No physical/live claim.",
       "CARRIED: no client UI change in this merge; quiet author presentation/progress removal remains partial pending 722 receipt recovery and targeted parity. No new upload or phone action.",
       "SOURCE/FIXTURE: release225-text-receipt-client.md; exact c6294d6fa merged once at eeebaabe775e0a7ab583efb7eb4f34f003daee19. 150 focused Node + 98 adjacent callback/recovery tests, 16 actual React Chromium checks pass. Ordinary build passes17/18/9813 then stops on four legal hashes. No physical/live claim. Historical account28 timeout still UNKNOWN; do not replay or clean up before read-only reconciliation.",
-      "SOURCE/FIXTURE: release225-author-parity.md;143 focused/adjacent Node tests,16 isolated React Chromium checks,3 before/after negative controls. Intact build passes17/18/9813 then stops only on3 legal source hashes. No installed/live claim."
+      "SOURCE/FIXTURE: release225-author-parity.md;143 focused/adjacent Node tests,16 isolated React Chromium checks,3 before/after negative controls. Intact build passes17/18/9813 then stops only on3 legal source hashes. No installed/live claim.",
+      "BUILD/SOURCE: release225-author-final.md; server f780f2215 folded exactly 3 hashes, merge39d59a9b. 357/357 legal bindings, 25 cumulative entries, ordinary guarded build17/18/9813 and bundle94assets/9669144bytes/0findings pass. Client bytes unchanged fromc1fcfd075; prior143 Node/16 Chromium/3 negatives carry. Hosted CI receipt follows before source-ready; no phone/live claim."
     ],
-    "proposed_fix": "Implemented author-only local projection from a durable frozen identity before Create, including while pick-time media upload is pending; actual four generic Verse submit callbacks return immediately. Quiet canonical replacement, in-place refusal, exact-draft retirement and retained unknown fences. Binding fold, all-green CI and targeted physical parity remain.",
+    "proposed_fix": "Implemented author-only local projection from a durable frozen identity before Create, including while pick-time media upload is pending; actual four generic Verse submit callbacks return immediately. Quiet canonical replacement, in-place refusal, exact-draft retirement and retained unknown fences. Binding fold and ordinary build resolved; exact hosted CI and targeted physical parity remain.",
     "owner_decision_needed": false
   },
   {
@@ -1202,9 +1203,10 @@
     ],
     "evidence": [
       "SOURCE/FIXTURE: release225-author-parity.md;143 focused/adjacent Node tests,16 isolated React Chromium checks,3 before/after negative controls. Intact build passes17/18/9813 then stops only on3 legal source hashes. No installed/live claim.",
-      "SOURCE NEGATIVE CONTROL: exact5d parser classifies successful legacy200 asunknown; actual Aesthetic callback navigates only afterack. Corrected parser classifiespublished and callback navigates beforeack. Missing status404 isunsupported; no replacement or second Create."
+      "SOURCE NEGATIVE CONTROL: exact5d parser classifies successful legacy200 asunknown; actual Aesthetic callback navigates only afterack. Corrected parser classifiespublished and callback navigates beforeack. Missing status404 isunsupported; no replacement or second Create.",
+      "BUILD/SOURCE: release225-author-final.md; server f780f2215 folded exactly 3 hashes, merge39d59a9b. 357/357 legal bindings, 25 cumulative entries, ordinary guarded build17/18/9813 and bundle94assets/9669144bytes/0findings pass. Client bytes unchanged fromc1fcfd075; prior143 Node/16 Chromium/3 negatives carry. Hosted CI receipt follows before source-ready; no phone/live claim."
     ],
-    "proposed_fix": "Accept only the authenticated direct200 {ok,postId,post} with consistent post/target/available owner identity; preserve typed operation validation. Untyped GET never attests publication. Durable acknowledged receipt survives retirement interruption. Unknown/missing response uses status-only recovery; unsupported404 never authorizes resend. Binding fold/all-green CI and independent phone parity remain.",
+    "proposed_fix": "Accept only the authenticated direct200 {ok,postId,post} with consistent post/target/available owner identity; preserve typed operation validation. Untyped GET never attests publication. Durable acknowledged receipt survives retirement interruption. Unknown/missing response uses status-only recovery; unsupported404 never authorizes resend. Binding fold and ordinary build resolved; exact hosted CI and independent phone parity remain.",
     "owner_decision_needed": false
   }
 ]

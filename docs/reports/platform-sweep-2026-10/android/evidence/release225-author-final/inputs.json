@@ -1,0 +1,30 @@
+{
+  "source": "f780f221500516b4c7db4c17cddd54571fcb6f88",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-author-parity-bindings.md",
+      "sha256": "ac806fdc242e80df6b7d2ed2d588c0244f6bc2ac24800423136e03b79ee2683b",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "2fd0a5fe56cd69173078da211f7e63d77f5644aad7703091094684eef1e336fc",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-author-parity-bindings/inputs.json",
+      "sha256": "dd0123971ebbbb780b2d2eb86627de8fd96b773828b42a5c37e14887643c3cd6",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-author-parity-bindings/legal-proof.json",
+      "sha256": "064b6c74275a786a8e1afbb7c78161838e58ed13c430cd00bb85795d4b3296f6",
+      "matched": true
+    },
+    {
+      "path": "shared/legal/release.json",
+      "sha256": "910bfa22db1c3da480f24d445189a06f2414ed475a976626a417c17b743df908",
+      "matched": true
+    }
+  ]
+}

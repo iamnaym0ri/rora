@@ -1,0 +1,21 @@
+{
+  "source": "f780f221500516b4c7db4c17cddd54571fcb6f88",
+  "changed": {
+    "rora-frontend/src/platform/composerStages.js": {
+      "before": "a9ae4f53f76eb739d0908ad00a625ef17a748dfa4f7af7ec7c26b016d2371c11",
+      "after": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae"
+    },
+    "rora-frontend/src/platform/useComposerStages.js": {
+      "before": "cd3b99899fab2c6248b0597c1ce54ecf45603594962ca8ad1103891ebe2dd64d",
+      "after": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a"
+    },
+    "rora-frontend/src/verses/authoredPosts.js": {
+      "before": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73",
+      "after": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65"
+    }
+  },
+  "unchanged": 354,
+  "requestHashesMatched": 25,
+  "metadataUnchanged": true,
+  "activationAllowed": false
+}

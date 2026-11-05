@@ -865,3 +865,8 @@ Exact source 5d5127165aa171777ca312deecc40ab9542c054c passes the intact ordinary
 ## 2026-11-05 — author parity742/745 correction
 
 PS-UX-WEB-462 / PS-UX-IOS-742 and newPS-FUNC-WEB-467 / PS-FUNC-IOS-745 are fixed-unverified on source/fixtures. All4generic Verse submit callbacks show the author post from a durable identity before acknowledgement; media also returns before pending pick upload completes. Legacy direct200 success is authoritative; missing status404 unsupported and never permits resend.143Node+16Chromium checks,3negative controls; lint0errors/1existingwarning. Intact build17/18/9813passes then stops on exactly3legal binding hashes. One cumulative25-entry binding request; final build/CI/parity remain. MAIN UI TOUCHED:none. No device/production/social/email action. Detailed report: release225-author-parity.md.
+
+
+## 2026-11-05 - corrected author-post final binding incorporation
+
+Server f780f2215 merged once at39d59a9b; exactly3 requested hashes resolved,354 other entries and metadata unchanged.357/357 legal and25 cumulative hashes exact. Intact ordinary build17/18/9813 and private bundle94assets/9669144bytes/0findings PASS. Client bytes unchanged fromc1fcfd075;143 Node/16 Chromium/3 negatives and lint0errors carry. PS462/742 andPS467/745 remain fixed-unverified pending physical parity; full exact-source hosted CI required before handoff. No Main delta, phone/social/production action; skills none newly applicable. See release225-author-final.md and evidence/release225-author-final/.
