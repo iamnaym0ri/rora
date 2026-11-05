@@ -1,0 +1,82 @@
+{
+  "source": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+  "fixtureTests": 42,
+  "fixtureFiles": 2,
+  "fixtureCommand": "node node_modules/vitest/vitest.mjs run tests/textPostReceipt225.test.mjs tests/verseB6ReaderCreateReplay.test.mjs",
+  "fixtureCwd": ".b6-builds/server-review-c6294d6f/backend-logic",
+  "pgTests": 13,
+  "pgVersion": "18.4",
+  "pgCommand": "node --experimental-test-module-mocks docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c6294d6f/pgproof-local.mjs .b6-builds/server-review-c6294d6f/backend-logic",
+  "pgRemoved": true,
+  "serverReceipt": "8416e5e4a605a3e186ff5fb9d7659f31a63fa1f8",
+  "structuralEvidence": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/catalog.json",
+      "sha256": "4ca44d8708076b428d6314cc800ee30d3810c5d5a1dd15b04b79f8ac09d77d6b",
+      "readOnly": true,
+      "role": "rora_audit_ro",
+      "queries": [
+        {
+          "label": "post_columns",
+          "rowCount": 29,
+          "ok": true
+        },
+        {
+          "label": "post_triggers",
+          "rowCount": 11,
+          "ok": true
+        },
+        {
+          "label": "prior_receipts",
+          "rowCount": 1,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/authority-catalog.json",
+      "sha256": "7866ea9152fef41553f017b0cd2ce0dc5dfbe518b2842fc48c1b0d4ffc68242a",
+      "readOnly": true,
+      "role": "rora_audit_ro",
+      "queries": [
+        {
+          "label": "post_detail_function",
+          "rowCount": 2,
+          "ok": true
+        },
+        {
+          "label": "account_key",
+          "rowCount": 1,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/pgproof.txt",
+      "sha256": "245f34de2d29ff6036a55820dfac82e019aed90c218c8ac94fb250a51dc93fb6"
+    }
+  ],
+  "node": "22.23.3",
+  "cachedDependencies": {
+    "vitest": {
+      "installed": "4.1.11",
+      "lock": "4.1.12"
+    },
+    "zod": {
+      "installed": "4.3.6",
+      "lock": "4.6.7"
+    },
+    "pg": {
+      "installed": "8.17.2",
+      "lock": "8.17.2"
+    }
+  },
+  "syntax": "pass",
+  "deltaWhitespace": "pass",
+  "productDefectsFound": 0,
+  "sourceReviewComplete": true,
+  "CI": "exact-source coordinator disposition required; raw8/10 false",
+  "productionAccess": false,
+  "phoneAccess": false,
+  "buildInstall": false
+}

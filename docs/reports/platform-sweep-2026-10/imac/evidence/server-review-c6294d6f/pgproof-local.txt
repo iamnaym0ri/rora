@@ -1,0 +1,92 @@
+(node:31779) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+postgres (PostgreSQL) 18.4
+# Subtest: 722 atomic text receipt on disposable PostgreSQL17, runtime identity
+    # Subtest: D-066 runtime SELECT and execute; no anon/authenticated reads or execute
+    ok 1 - D-066 runtime SELECT and execute; no anon/authenticated reads or execute
+      ---
+      duration_ms: 94.680147
+      type: 'test'
+      ...
+    # Subtest: post + receipt + existing publication trigger atomic; lost response reconnects to same ID
+    ok 2 - post + receipt + existing publication trigger atomic; lost response reconnects to same ID
+      ---
+      duration_ms: 14.884859
+      type: 'test'
+      ...
+    # Subtest: both concurrent lock orderings yield one post even when late first arrives last
+    ok 3 - both concurrent lock orderings yield one post even when late first arrives last
+      ---
+      duration_ms: 54.521601
+      type: 'test'
+      ...
+    # Subtest: different payload/target/persona conflicts before any second insert
+    ok 4 - different payload/target/persona conflicts before any second insert
+      ---
+      duration_ms: 3.694703
+      type: 'test'
+      ...
+    # Subtest: refusal fences late allowed result; committed fences later refusal
+    ok 5 - refusal fences late allowed result; committed fences later refusal
+      ---
+      duration_ms: 5.554915
+      type: 'test'
+      ...
+    # Subtest: transaction rollback and trigger failure leave neither receipt nor post; restart can finish same key
+    ok 6 - transaction rollback and trigger failure leave neither receipt nor post; restart can finish same key
+      ---
+      duration_ms: 10.071663
+      type: 'test'
+      ...
+    # Subtest: receipt insert failure rolls back post too (negative control of atomic boundary)
+    ok 7 - receipt insert failure rolls back post too (negative control of atomic boundary)
+      ---
+      duration_ms: 4.515493
+      type: 'test'
+      ...
+    # Subtest: post deletion/30-day expiry never reopen identity
+    ok 8 - post deletion/30-day expiry never reopen identity
+      ---
+      duration_ms: 9.821711
+      type: 'test'
+      ...
+    # Subtest: SQL refuses media and forged owner/target coordinates
+    ok 9 - SQL refuses media and forged owner/target coordinates
+      ---
+      duration_ms: 6.610183
+      type: 'test'
+      ...
+    # Subtest: negative control: remove identity by using fresh keys gives two posts
+    ok 10 - negative control: remove identity by using fresh keys gives two posts
+      ---
+      duration_ms: 3.420062
+      type: 'test'
+      ...
+    # Subtest: account erasure purges fences and a late write cannot recreate an orphan receipt
+    ok 11 - account erasure purges fences and a late write cannot recreate an orphan receipt
+      ---
+      duration_ms: 8.246084
+      type: 'test'
+      ...
+    # Subtest: data-preserving rollback retains rows/read access, disables only new commit RPC
+    ok 12 - data-preserving rollback retains rows/read access, disables only new commit RPC
+      ---
+      duration_ms: 4.813821
+      type: 'test'
+      ...
+    1..12
+ok 1 - 722 atomic text receipt on disposable PostgreSQL17, runtime identity
+  ---
+  duration_ms: 4851.335714
+  type: 'test'
+  ...
+1..1
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4872.630091

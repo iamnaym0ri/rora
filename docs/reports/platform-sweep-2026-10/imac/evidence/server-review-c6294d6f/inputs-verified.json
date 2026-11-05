@@ -1,0 +1,96 @@
+{
+  "source": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+  "base": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
+  "receipt": "8416e5e4a605a3e186ff5fb9d7659f31a63fa1f8",
+  "peer": "99c751c4a103304497535f0375abab347ddc1188",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt.md",
+      "sha256": "df72adb3a5531bdc8689ecc38c2355a3ee960f257ee3d867c2218be26c8b3896"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "9c4502e3ff12b49ca1a8f7a8d900ba4c433a4e8a8c7ec24c33aeee0841b68577"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/text-post-receipt-225.json",
+      "sha256": "eb4f186b7d500cd4445f61495fd0ae272cf0928c16cd0616ad41a05253ad7284"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/migration.json",
+      "sha256": "0b56a08eeb08fc2b51db1538c23f865e1867c273d4691e0365e8031b38a3d5b4"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/ci-exact-head.json",
+      "sha256": "facdbf25b843709e13daeef5b27c94f4f92faa43033317985db76e0fd6a23fe5"
+    },
+    {
+      "path": "backend-logic/tests/fixtures/textPostReceipt225.json",
+      "sha256": "e95f0f6680df991f9eba8a0a8bd941de0b6ec61b605418b766ac6e24bcb4e4e3"
+    }
+  ],
+  "productPaths": [
+    "backend-logic/roraArch/contracts/accountDeletion.js",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_40_text_post_receipt.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_40_text_post_receipt.sql",
+    "backend-logic/shared/sharedModels.js",
+    "backend-logic/tests/fixtures/textPostReceipt225.json",
+    "backend-logic/tests/textPostReceipt225.pgproof.mjs",
+    "backend-logic/tests/textPostReceipt225.test.mjs",
+    "backend-logic/verseArch/recipes/textPostOperation.js",
+    "backend-logic/verseArch/verseController.js",
+    "backend-logic/verseArch/verseService.js",
+    "shared/legal/release.json"
+  ],
+  "receiptDocsOnly": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/checks.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/ci-disposition.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/ci-exact-head.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/ci-failures.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/hosted-vitest.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/peer-bindings.json",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt.md",
+    "docs/reports/platform-sweep-2026-10/server/report.md"
+  ],
+  "bindingsVerified": 357,
+  "requestedBindingsVerified": 24,
+  "changedBindings": [
+    "backend-logic/roraArch/contracts/accountDeletion.js",
+    "backend-logic/verseArch/verseController.js",
+    "backend-logic/verseArch/verseService.js"
+  ],
+  "serverOnlyMismatchPaths": [
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx",
+    "rora-frontend/src/main/sections/VersesSection.jsx",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "rora-frontend/src/verseNav.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "rora-frontend/src/platform/composerStages.js",
+    "rora-frontend/src/platform/useComposerStages.js",
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx"
+  ],
+  "metadataUnchanged": true,
+  "activationAllowed": false,
+  "unchangedTrees": {
+    ".github": true,
+    "rora-frontend": true,
+    "admin-portal": true,
+    "embed-worker": true
+  },
+  "deployGuardsFalse": [
+    "rora-frontend/vercel.json",
+    "rora-landing/vercel.json",
+    "rora-waitlist/vercel.json"
+  ],
+  "migrationHashes": {
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_40_text_post_receipt.sql": "f1c4f64045bd7f180a686431b792e7e0ab92e92700c705e50490ea98152b37bd",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_40_text_post_receipt.rollback.sql": "8a724aa4c01bfce29ac42d52be5af24d2a0233981ff6e638febbb3c81df70bc5"
+  },
+  "exactRuntimeExtraction": true,
+  "priorSqlUnchangedExcept40": true
+}

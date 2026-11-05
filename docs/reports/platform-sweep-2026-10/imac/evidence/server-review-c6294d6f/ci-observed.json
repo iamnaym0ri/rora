@@ -1,0 +1,144 @@
+{
+  "source": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+  "proofSource": "Fresh GitHub connector metadata and decoded checkout/job logs",
+  "runs": [
+    {
+      "run_id": 41972610802,
+      "jobs": [
+        {
+          "id": 127064080236,
+          "name": "Admin Control Plane",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "id": 127064080405,
+          "name": "Protected Data Codec",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "id": 127064080554,
+          "name": "Frontend Lint And Build",
+          "conclusion": "failure",
+          "status": "completed"
+        },
+        {
+          "id": 127064081335,
+          "name": "Backend Syntax Gate",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "id": 127064081632,
+          "name": "Public Schema Exposure Gate",
+          "conclusion": "skipped",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "run_id": 41972610810,
+      "jobs": [
+        {
+          "id": 127064080379,
+          "name": "History Secret Scan",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "id": 127064080761,
+          "name": "Tracked Source Secret Guardrail",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "run_id": 41972610634,
+      "jobs": [
+        {
+          "id": 127064079664,
+          "name": "Embed Worker Proofs",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "id": 127064079949,
+          "name": "Legal Artifact Integrity",
+          "conclusion": "failure",
+          "status": "completed"
+        },
+        {
+          "id": 127064079960,
+          "name": "Backend Vitest (whole suite)",
+          "conclusion": "success",
+          "status": "completed"
+        },
+        {
+          "id": 127064080004,
+          "name": "Security Node Suites",
+          "conclusion": "success",
+          "status": "completed"
+        }
+      ]
+    }
+  ],
+  "proofs": [
+    {
+      "run_id": 41972610802,
+      "job_id": 127064080554,
+      "exactCheckout": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+      "freezeResult": "9810/9813",
+      "hashMismatches": [
+        "✗ [inventory] channel_hub / owner:create-room — `handlerBodyHash` changed from 7d353fa49e5130b6 to 3f10b2590b1914b6",
+        "✗ [intents] OPEN_CHATROOM_CREATE_SHEET|OPEN_ROOM_CREATE_SHEET — `bodyHash` changed from 7d353fa49e5130b6 to 3f10b2590b1914b6"
+      ],
+      "missingDirect": [
+        {
+          "method": "GET",
+          "url": "/verses/:x/content-policy"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/showcase/public/:x/wall"
+        }
+      ],
+      "unexpectedDirect": []
+    },
+    {
+      "run_id": 41972610810,
+      "job_id": 127064080761,
+      "exactCheckout": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e"
+    },
+    {
+      "run_id": 41972610634,
+      "job_id": 127064079949,
+      "exactCheckout": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+      "clientMismatchPaths": [
+        "rora-frontend/src/main.jsx",
+        "rora-frontend/src/main/MainShell.jsx",
+        "rora-frontend/src/main/sections/FeedSection.jsx",
+        "rora-frontend/src/main/sections/VersesSection.jsx",
+        "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+        "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+        "rora-frontend/src/verseNav.jsx",
+        "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "rora-frontend/src/platform/composerStages.js",
+        "rora-frontend/src/platform/useComposerStages.js",
+        "rora-frontend/src/platform/ComposerRecoveryExit.jsx"
+      ]
+    }
+  ],
+  "requiredGreen": 8,
+  "requiredTotal": 10,
+  "configuredSchemaSkips": 1,
+  "rawEvaluateCi": false,
+  "exception": "No exception for this exact source in current directives; a6e9cceb approval is specific to that prior head. Coordinator disposition needed. No guard weakening or blind CI rerun requested.",
+  "hostedWholeSuite": {
+    "job_id": 127064079960,
+    "files": 297,
+    "tests": 4658
+  },
+  "rerunsRequested": 0
+}
