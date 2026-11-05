@@ -1039,3 +1039,14 @@ release-2-2-5-text-receipt.md. Account28 reconciliation remains separate.
 pass,8/10required jobs green. Frontend3inherited freeze fields and legal11client
 hashes only; raw gatefalse, coordinator disposition still required. Report
 release-2-2-5-text-receipt.md lists every job. No production apply/deploy.
+
+## 2.2.5 text receipt independent review — iMac #2029
+
+No product defect found; API109 source/fixture/disposable-DB facets accepted.
+Seven exact review artifacts verified at4c5bacd2; carried42/42fixtures,13/13PG18.4
+and exact hosted297files/4658tests. Formal changes-required concerns ONLY exact
+c6294d6fa CI disposition:3inherited freeze assertions and11client binding hashes;
+8/10required green, raw gatefalse. No approval assumed and no reruns.
+Coordinator decision requested as server-work, not an owner blocked flow.
+API109 remains fixed-unverified;722/461 installed/live and742/original account28
+reconciliation stay open. Details: release-2-2-5-text-receipt-review.md.

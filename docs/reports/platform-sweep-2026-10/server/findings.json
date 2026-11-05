@@ -2135,8 +2135,9 @@
       "Baseline a6e9cceba real-handler negative: same key creates2 posts; new handler/status uses one atomic receipt and current authority.",
       "17handler fixtures;13disposable-PG checks including D-066, concurrent same-key commits, refusal, rollback, deletion, expiry and erasure.",
       "Account28 historical unknown create/reversal remains separately unresolved; no claim of live or phone closure.",
-      "Source c6294d6fa: exact hosted297files/4658tests green;8/10required CI jobs green, frontend3inherited freeze fields and legal11client hashes only. Independent review, combined all-green CI and live release pending."
+      "Source c6294d6fa: exact hosted297files/4658tests green;8/10required CI jobs green, frontend3inherited freeze fields and legal11client hashes only. iMac#2029 source/fixture/DB facets accepted; exact-source CI disposition, combined all-green CI and live release pending.",
+      "iMac review4c5bacd2 fetched and7/7dispatch hashes verified; no product defect. Independent42/42fixtures and13/13PG18.4 carried with cache/fixture limits. See release-2-2-5-text-receipt-review.md."
     ],
-    "proposed_fix": "Proposed source closure for722/461 duplicate-prevention class. Require iMac review, Android incorporation, all-green combined CI and owner-granted migration40/API release; original account28 reconciliation remains separate."
+    "proposed_fix": "Source duplicate-prevention facet for722/461 independently accepted by iMac#2029; formal gate waits for exact c6294d6fa CI disposition. Android incorporation, all-green combined CI and owner-granted migration40/API release remain; original account28 reconciliation is separate."
   }
 ]

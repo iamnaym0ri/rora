@@ -1,0 +1,304 @@
+{
+  "execution": "server-mw340h3a-btf8m",
+  "inputMessage": "78c99cfa-96e8-4802-9db6-e28564adda51",
+  "inputSeq": 2029,
+  "reviewCommit": "4c5bacd2bec5456d40b70ab20173c75345d4cff5",
+  "productSource": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+  "base": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
+  "startingReceipt": "8416e5e4a605a3e186ff5fb9d7659f31a63fa1f8",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/server-review-c6294d6f.md",
+      "sha256": "07f265e645cff698e09b4392b8d2577ff0dc963b335b98b41a21ed5e60d32014",
+      "matchesDispatch": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "sha256": "585beed0af64c2ab64a2241eadf377f603e043779abb7af8572e4c20e51fd58a",
+      "matchesDispatch": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/findings.json",
+      "sha256": "d3b2fb2524136e60e14417735d56f40808c144788af65ac6adc002f5a92b8f0b",
+      "matchesDispatch": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c6294d6f/inputs-verified.json",
+      "sha256": "9007014a566fe1be10e820dbe32fae1199c381ce0f09646b6adefb1314bba449",
+      "matchesDispatch": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c6294d6f/checks.json",
+      "sha256": "78e7db05bae98eea3af6415b2663770dd576b33844694665431c75ee47bd9b3c",
+      "matchesDispatch": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c6294d6f/ci-observed.json",
+      "sha256": "aa24f9fb2f14b3d46f04cc5b6c4aec576c44f9971adc2bd2275a78fe1c23e377",
+      "matchesDispatch": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c6294d6f/pgproof-local.txt",
+      "sha256": "f2f2017f2347b57243945cbbe01dc2749c1707366956e5185311a338f556961e",
+      "matchesDispatch": true
+    }
+  ],
+  "startingReceiptDocsOnlyPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/checks.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/ci-disposition.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/ci-exact-head.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/ci-failures.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/hosted-vitest.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/peer-bindings.json",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt.md",
+    "docs/reports/platform-sweep-2026-10/server/report.md"
+  ],
+  "jobConclusionsMatchServerReceipt": true,
+  "ciEvidence": "Carried exact-source GitHub reads; independently verified by iMac. Not rerun this turn.",
+  "ci": {
+    "source": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+    "proofSource": "Fresh GitHub connector metadata and decoded checkout/job logs",
+    "runs": [
+      {
+        "run_id": 41972610802,
+        "jobs": [
+          {
+            "id": 127064080236,
+            "name": "Admin Control Plane",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 127064080405,
+            "name": "Protected Data Codec",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 127064080554,
+            "name": "Frontend Lint And Build",
+            "conclusion": "failure",
+            "status": "completed"
+          },
+          {
+            "id": 127064081335,
+            "name": "Backend Syntax Gate",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 127064081632,
+            "name": "Public Schema Exposure Gate",
+            "conclusion": "skipped",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "run_id": 41972610810,
+        "jobs": [
+          {
+            "id": 127064080379,
+            "name": "History Secret Scan",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 127064080761,
+            "name": "Tracked Source Secret Guardrail",
+            "conclusion": "success",
+            "status": "completed"
+          }
+        ]
+      },
+      {
+        "run_id": 41972610634,
+        "jobs": [
+          {
+            "id": 127064079664,
+            "name": "Embed Worker Proofs",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 127064079949,
+            "name": "Legal Artifact Integrity",
+            "conclusion": "failure",
+            "status": "completed"
+          },
+          {
+            "id": 127064079960,
+            "name": "Backend Vitest (whole suite)",
+            "conclusion": "success",
+            "status": "completed"
+          },
+          {
+            "id": 127064080004,
+            "name": "Security Node Suites",
+            "conclusion": "success",
+            "status": "completed"
+          }
+        ]
+      }
+    ],
+    "proofs": [
+      {
+        "run_id": 41972610802,
+        "job_id": 127064080554,
+        "exactCheckout": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+        "freezeResult": "9810/9813",
+        "hashMismatches": [
+          "\u2717 [inventory] channel_hub / owner:create-room \u2014 `handlerBodyHash` changed from 7d353fa49e5130b6 to 3f10b2590b1914b6",
+          "\u2717 [intents] OPEN_CHATROOM_CREATE_SHEET|OPEN_ROOM_CREATE_SHEET \u2014 `bodyHash` changed from 7d353fa49e5130b6 to 3f10b2590b1914b6"
+        ],
+        "missingDirect": [
+          {
+            "method": "GET",
+            "url": "/verses/:x/content-policy"
+          },
+          {
+            "method": "GET",
+            "url": "/verses/showcase/public/:x/wall"
+          }
+        ],
+        "unexpectedDirect": []
+      },
+      {
+        "run_id": 41972610810,
+        "job_id": 127064080761,
+        "exactCheckout": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e"
+      },
+      {
+        "run_id": 41972610634,
+        "job_id": 127064079949,
+        "exactCheckout": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+        "clientMismatchPaths": [
+          "rora-frontend/src/main.jsx",
+          "rora-frontend/src/main/MainShell.jsx",
+          "rora-frontend/src/main/sections/FeedSection.jsx",
+          "rora-frontend/src/main/sections/VersesSection.jsx",
+          "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+          "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+          "rora-frontend/src/verseNav.jsx",
+          "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+          "rora-frontend/src/platform/composerStages.js",
+          "rora-frontend/src/platform/useComposerStages.js",
+          "rora-frontend/src/platform/ComposerRecoveryExit.jsx"
+        ]
+      }
+    ],
+    "requiredGreen": 8,
+    "requiredTotal": 10,
+    "configuredSchemaSkips": 1,
+    "rawEvaluateCi": false,
+    "exception": "No exception for this exact source in current directives; a6e9cceb approval is specific to that prior head. Coordinator disposition needed. No guard weakening or blind CI rerun requested.",
+    "hostedWholeSuite": {
+      "job_id": 127064079960,
+      "files": 297,
+      "tests": 4658
+    },
+    "rerunsRequested": 0
+  },
+  "reviewChecks": {
+    "source": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+    "fixtureTests": 42,
+    "fixtureFiles": 2,
+    "fixtureCommand": "node node_modules/vitest/vitest.mjs run tests/textPostReceipt225.test.mjs tests/verseB6ReaderCreateReplay.test.mjs",
+    "fixtureCwd": ".b6-builds/server-review-c6294d6f/backend-logic",
+    "pgTests": 13,
+    "pgVersion": "18.4",
+    "pgCommand": "node --experimental-test-module-mocks docs/reports/platform-sweep-2026-10/imac/evidence/server-review-c6294d6f/pgproof-local.mjs .b6-builds/server-review-c6294d6f/backend-logic",
+    "pgRemoved": true,
+    "serverReceipt": "8416e5e4a605a3e186ff5fb9d7659f31a63fa1f8",
+    "structuralEvidence": [
+      {
+        "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/catalog.json",
+        "sha256": "4ca44d8708076b428d6314cc800ee30d3810c5d5a1dd15b04b79f8ac09d77d6b",
+        "readOnly": true,
+        "role": "rora_audit_ro",
+        "queries": [
+          {
+            "label": "post_columns",
+            "rowCount": 29,
+            "ok": true
+          },
+          {
+            "label": "post_triggers",
+            "rowCount": 11,
+            "ok": true
+          },
+          {
+            "label": "prior_receipts",
+            "rowCount": 1,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/authority-catalog.json",
+        "sha256": "7866ea9152fef41553f017b0cd2ce0dc5dfbe518b2842fc48c1b0d4ffc68242a",
+        "readOnly": true,
+        "role": "rora_audit_ro",
+        "queries": [
+          {
+            "label": "post_detail_function",
+            "rowCount": 2,
+            "ok": true
+          },
+          {
+            "label": "account_key",
+            "rowCount": 1,
+            "ok": true
+          }
+        ]
+      },
+      {
+        "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/pgproof.txt",
+        "sha256": "245f34de2d29ff6036a55820dfac82e019aed90c218c8ac94fb250a51dc93fb6"
+      }
+    ],
+    "node": "22.23.3",
+    "cachedDependencies": {
+      "vitest": {
+        "installed": "4.1.11",
+        "lock": "4.1.12"
+      },
+      "zod": {
+        "installed": "4.3.6",
+        "lock": "4.6.7"
+      },
+      "pg": {
+        "installed": "8.17.2",
+        "lock": "8.17.2"
+      }
+    },
+    "syntax": "pass",
+    "deltaWhitespace": "pass",
+    "productDefectsFound": 0,
+    "sourceReviewComplete": true,
+    "CI": "exact-source coordinator disposition required; raw8/10 false",
+    "productionAccess": false,
+    "phoneAccess": false,
+    "buildInstall": false
+  },
+  "deployGuards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ],
+  "activationAllowed": false,
+  "productChanges": 0,
+  "newBuildsInstallsTestRuns": 0,
+  "decision": "Coordinator exact-source CI disposition pending; no exception assumed; publish documentation server-work."
+}
