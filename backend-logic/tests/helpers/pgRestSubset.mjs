@@ -106,16 +106,17 @@ export function createPgRestSubset(client, { log = [], maxRows = null } = {}) {
     const where = [];
     const params = [];
     const orders = [];
-    let op = "select", cols = "*", payload = null, limit = null, offset = 0, returning = false, head = false, upsertOpts = {};
+    let op = "select", cols = "*", payload = null, limit = null, offset = 0, returning = false, head = false, exactCount = false, upsertOpts = {};
     const p = (value) => { params.push(asParam(value)); return `$${params.length}`; };
     // A written value: an array into a json/jsonb column is JSON text, as PostgREST sends it.
     const pw = (json, key, value) => (Array.isArray(value) && json.has(key)
       ? (params.push(JSON.stringify(value)), `$${params.length}`) : p(value));
     const q = {
       select(columns = "*", opts = {}) {
-        if (op === "select") { cols = columns; head = Boolean(opts.head); } else { returning = true; cols = columns; }
+        if (op === "select") { cols = columns; head = Boolean(opts.head); exactCount = opts.count === "exact"; } else { returning = true; cols = columns; }
         return q;
       },
+      neq(col, value) { where.push(`${filterColumn(col)} <> ${p(value)}`); return q; },
       eq(col, value) { where.push(`${filterColumn(col)} = ${p(value)}`); return q; },
       gte(col, value) { where.push(`${filterColumn(col)} >= ${p(value)}`); return q; },
       gt(col, value) { where.push(`${filterColumn(col)} > ${p(value)}`); return q; },
@@ -147,7 +148,7 @@ export function createPgRestSubset(client, { log = [], maxRows = null } = {}) {
       // PostgREST logic trees (#1405 keyset readers): "a.gt.\"x\",and(a.eq.\"x\",b.gt.\"y\")".
       // eq/neq/gt/gte/lt/lte/is.null, nested and()/or(), double-quoted values with \\ escapes.
       or(expression) { where.push(logicTree(String(expression), "OR", p)); return q; },
-      order(col, { ascending = true } = {}) { orders.push(`${ident(col)} ${ascending ? "ASC" : "DESC"}`); return q; },
+      order(col, { ascending = true, nullsFirst } = {}) { orders.push(`${ident(col)} ${ascending ? "ASC" : "DESC"}${nullsFirst == null ? "" : nullsFirst ? " NULLS FIRST" : " NULLS LAST"}`); return q; },
       limit(n) { limit = Math.max(0, Number(n) | 0); return q; },
       range(from, to) { offset = Math.max(0, Number(from) | 0); limit = Math.max(0, (Number(to) | 0) - offset + 1); return q; },
       insert(rows) { op = "insert"; payload = [].concat(rows); return q; },
@@ -223,7 +224,7 @@ export function createPgRestSubset(client, { log = [], maxRows = null } = {}) {
           for (const r of rows) r[embed.alias] = r[embed.fk.column] == null ? null : byKey.get(String(r[embed.fk.column])) ?? null;
         }
         for (const r of rows) for (const column of hidden) delete r[column];
-        return { data: head ? null : rows, error: null, count: head ? result.rowCount : null };
+        return { data: head ? null : rows, error: null, count: exactCount && op === "select" ? Number((await client.query(`SELECT count(*) AS n FROM ${ident(table)}${whereSql}`, params)).rows[0].n) : head ? result.rowCount : null };
       } catch (error) {
         // PostgREST answers a missing relation as 42P01; the services read `code`.
         return { data: null, error: { code: error.code, message: error.message } };

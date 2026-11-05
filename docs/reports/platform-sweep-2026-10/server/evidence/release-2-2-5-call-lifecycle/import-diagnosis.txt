@@ -1,0 +1,27 @@
+
+ RUN  v4.1.12 /home/iamnaym0ri/projects/rora-main-b4/backend-logic
+
+ ❯ tests/mainBatch4MessageStaging.test.mjs (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/mainBatch4MessageStaging.test.mjs [ tests/mainBatch4MessageStaging.test.mjs ]
+Error: ❌ Missing required environment variable: SUPABASE_URL
+ ❯ requireEnv shared/db.js:14:11
+     12|   const value = process.env[name];
+     13|   if (!value || value.trim() === "") {
+     14|     throw new Error(`❌ Missing required environment variable: ${name}`…
+       |           ^
+     15|   }
+     16|   return value;
+ ❯ shared/db.js:19:22
+ ❯ roraArch/contracts/systemSettings.js:16:1
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  19:41:55
+   Duration  484ms (transform 232ms, setup 42ms, import 0ms, tests 0ms, environment 0ms)
+

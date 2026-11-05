@@ -1,0 +1,19 @@
+{
+  "migration": 38,
+  "applied": "disposable PostgreSQL only",
+  "newTables": 0,
+  "newColumns": 8,
+  "newIndexes": 5,
+  "newFunctions": 3,
+  "sensitive": true,
+  "sensitivity": "Call admission and termination serialization; service-only security-definer functions. No existing table grant/RLS change or backfill.",
+  "lock": "ACCESS EXCLUSIVE call_sessions; lock_timeout 5s; regular indexes under same transaction",
+  "rollback": "Restore previous API/stop v2 scheduler first, revoke all three new RPC entry points; retain all columns/indexes/rows/timestamps. Reapply restores grants.",
+  "order": "After 31-37, before new API. No new worker/environment/client deployment in this turn.",
+  "runtimeProof": "Disposable service_role executes functions and SELECT; anon/authenticated function execution denied. No new table: D-066 new-table criterion N/A. Live runtime SELECT/catalog/function privilege checks remain required under release grant.",
+  "sha256": {
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_38_call_lifecycle.sql": "976713650cc912919e1bd2a33b7b55bc69bbce563eb5244586d6b1bc6d80723e",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_38_call_lifecycle.rollback.sql": "fcd5052bc47cde9b86902ccc4874911794a0a1b5d57bcd4b012cffb6cdc61dba",
+    "backend-logic/tests/callLifecycle225.pgproof.mjs": "1c042d321dda3ffa9c8c0fec41856ffd8981e8fcd8dd17e1f92e04c358e7cac6"
+  }
+}

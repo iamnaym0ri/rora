@@ -1,0 +1,636 @@
+{
+  "queries": {
+    "columns": "SELECT c.relname table_name,a.attname name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null,pg_get_expr(d.adbin,d.adrelid) default_sql FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE a.attrelid IN ('public.call_sessions'::regclass,'public.call_participants'::regclass,'public.call_events'::regclass) AND a.attnum>0 AND NOT a.attisdropped ORDER BY 1,2",
+    "constraints": "SELECT conrelid::regclass table_name,conname name,pg_get_constraintdef(oid) definition FROM pg_constraint WHERE conrelid IN ('public.call_sessions'::regclass,'public.call_participants'::regclass,'public.call_events'::regclass) ORDER BY 1,2",
+    "indexes": "SELECT tablename,indexname,indexdef FROM pg_indexes WHERE schemaname='public' AND tablename IN ('call_sessions','call_participants','call_events') ORDER BY 1,2",
+    "grants": "SELECT c.relname table_name,CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END grantee,a.privilege_type FROM pg_class c CROSS JOIN LATERAL aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) a WHERE c.oid IN ('public.call_sessions'::regclass,'public.call_participants'::regclass,'public.call_events'::regclass) ORDER BY 1,2,3",
+    "policies": "SELECT tablename,policyname,roles,cmd,qual,with_check FROM pg_policies WHERE schemaname='public' AND tablename IN ('call_sessions','call_participants','call_events') ORDER BY 1,2"
+  },
+  "startedAt": "2026-11-05T03:42:29.505Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "columns": {
+      "label": "columns",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "call_events",
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default_sql": "now()"
+        },
+        {
+          "table_name": "call_events",
+          "name": "event_type",
+          "type": "text",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_events",
+          "name": "id",
+          "type": "bigint",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_events",
+          "name": "payload",
+          "type": "jsonb",
+          "not_null": false,
+          "default_sql": "'{}'::jsonb"
+        },
+        {
+          "table_name": "call_events",
+          "name": "session_id",
+          "type": "bigint",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_participants",
+          "name": "id",
+          "type": "bigint",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_participants",
+          "name": "joined_at",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default_sql": "now()"
+        },
+        {
+          "table_name": "call_participants",
+          "name": "left_at",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_participants",
+          "name": "role",
+          "type": "text",
+          "not_null": true,
+          "default_sql": "'participant'::text"
+        },
+        {
+          "table_name": "call_participants",
+          "name": "session_id",
+          "type": "bigint",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_participants",
+          "name": "subaccount_id",
+          "type": "bigint",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_participants",
+          "name": "user_id",
+          "type": "bigint",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default_sql": "now()"
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "creator_subaccount_id",
+          "type": "bigint",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "creator_user_id",
+          "type": "bigint",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "ended_at",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "id",
+          "type": "bigint",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "max_participants",
+          "type": "integer",
+          "not_null": false,
+          "default_sql": "25"
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "mode",
+          "type": "text",
+          "not_null": true,
+          "default_sql": "'vc'::text"
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "provider",
+          "type": "text",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "provider_room_id",
+          "type": "text",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "scope",
+          "type": "text",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "status",
+          "type": "text",
+          "not_null": true,
+          "default_sql": "'waiting'::text"
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "thread_id",
+          "type": "text",
+          "not_null": false,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "verse_key",
+          "type": "text",
+          "not_null": false,
+          "default_sql": null
+        }
+      ],
+      "rowCount": 25
+    },
+    "constraints": {
+      "label": "constraints",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "call_events",
+          "name": "call_events_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "call_events",
+          "name": "call_events_session_id_fkey",
+          "definition": "FOREIGN KEY (session_id) REFERENCES call_sessions(id) ON DELETE CASCADE"
+        },
+        {
+          "table_name": "call_participants",
+          "name": "call_participants_identity",
+          "definition": "CHECK (((user_id IS NOT NULL) OR (subaccount_id IS NOT NULL)))"
+        },
+        {
+          "table_name": "call_participants",
+          "name": "call_participants_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "call_participants",
+          "name": "call_participants_role_check",
+          "definition": "CHECK ((role = ANY (ARRAY['host'::text, 'participant'::text, 'listener'::text])))"
+        },
+        {
+          "table_name": "call_participants",
+          "name": "call_participants_session_id_fkey",
+          "definition": "FOREIGN KEY (session_id) REFERENCES call_sessions(id) ON DELETE CASCADE"
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "call_sessions_mode_check",
+          "definition": "CHECK ((mode = ANY (ARRAY['vc'::text, 'stage'::text])))"
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "call_sessions_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "call_sessions_scope_check",
+          "definition": "CHECK ((scope = ANY (ARRAY['main'::text, 'verse'::text])))"
+        },
+        {
+          "table_name": "call_sessions",
+          "name": "call_sessions_status_check",
+          "definition": "CHECK ((status = ANY (ARRAY['waiting'::text, 'active'::text, 'ended'::text])))"
+        }
+      ],
+      "rowCount": 10
+    },
+    "indexes": {
+      "label": "indexes",
+      "ok": true,
+      "rows": [
+        {
+          "tablename": "call_events",
+          "indexname": "call_events_pkey",
+          "indexdef": "CREATE UNIQUE INDEX call_events_pkey ON public.call_events USING btree (id)"
+        },
+        {
+          "tablename": "call_events",
+          "indexname": "idx_call_events_session",
+          "indexdef": "CREATE INDEX idx_call_events_session ON public.call_events USING btree (session_id)"
+        },
+        {
+          "tablename": "call_participants",
+          "indexname": "call_participants_pkey",
+          "indexdef": "CREATE UNIQUE INDEX call_participants_pkey ON public.call_participants USING btree (id)"
+        },
+        {
+          "tablename": "call_participants",
+          "indexname": "idx_call_participants_session",
+          "indexdef": "CREATE INDEX idx_call_participants_session ON public.call_participants USING btree (session_id)"
+        },
+        {
+          "tablename": "call_participants",
+          "indexname": "idx_call_participants_user",
+          "indexdef": "CREATE INDEX idx_call_participants_user ON public.call_participants USING btree (user_id) WHERE (user_id IS NOT NULL)"
+        },
+        {
+          "tablename": "call_participants",
+          "indexname": "uq_call_part_sub",
+          "indexdef": "CREATE UNIQUE INDEX uq_call_part_sub ON public.call_participants USING btree (session_id, subaccount_id) WHERE ((subaccount_id IS NOT NULL) AND (left_at IS NULL))"
+        },
+        {
+          "tablename": "call_participants",
+          "indexname": "uq_call_part_user",
+          "indexdef": "CREATE UNIQUE INDEX uq_call_part_user ON public.call_participants USING btree (session_id, user_id) WHERE ((user_id IS NOT NULL) AND (left_at IS NULL))"
+        },
+        {
+          "tablename": "call_sessions",
+          "indexname": "call_sessions_pkey",
+          "indexdef": "CREATE UNIQUE INDEX call_sessions_pkey ON public.call_sessions USING btree (id)"
+        },
+        {
+          "tablename": "call_sessions",
+          "indexname": "idx_call_sessions_creator",
+          "indexdef": "CREATE INDEX idx_call_sessions_creator ON public.call_sessions USING btree (creator_user_id)"
+        },
+        {
+          "tablename": "call_sessions",
+          "indexname": "idx_call_sessions_status",
+          "indexdef": "CREATE INDEX idx_call_sessions_status ON public.call_sessions USING btree (status) WHERE (status <> 'ended'::text)"
+        },
+        {
+          "tablename": "call_sessions",
+          "indexname": "idx_call_sessions_thread",
+          "indexdef": "CREATE INDEX idx_call_sessions_thread ON public.call_sessions USING btree (thread_id) WHERE (thread_id IS NOT NULL)"
+        }
+      ],
+      "rowCount": 11
+    },
+    "grants": {
+      "label": "grants",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "call_events",
+          "grantee": "anon",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "authenticated",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "postgres",
+          "privilege_type": "DELETE"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "postgres",
+          "privilege_type": "INSERT"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "postgres",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "postgres",
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "postgres",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "postgres",
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "postgres",
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "postgres",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "service_role",
+          "privilege_type": "DELETE"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "service_role",
+          "privilege_type": "INSERT"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "service_role",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "service_role",
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "service_role",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "service_role",
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "service_role",
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "table_name": "call_events",
+          "grantee": "service_role",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "anon",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "anon",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "authenticated",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "authenticated",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "postgres",
+          "privilege_type": "DELETE"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "postgres",
+          "privilege_type": "INSERT"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "postgres",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "postgres",
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "postgres",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "postgres",
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "postgres",
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "postgres",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "service_role",
+          "privilege_type": "DELETE"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "service_role",
+          "privilege_type": "INSERT"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "service_role",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "service_role",
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "service_role",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "service_role",
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "service_role",
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "table_name": "call_participants",
+          "grantee": "service_role",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "anon",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "anon",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "authenticated",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "authenticated",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "postgres",
+          "privilege_type": "DELETE"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "postgres",
+          "privilege_type": "INSERT"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "postgres",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "postgres",
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "postgres",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "postgres",
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "postgres",
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "postgres",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "service_role",
+          "privilege_type": "DELETE"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "service_role",
+          "privilege_type": "INSERT"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "service_role",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "service_role",
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "service_role",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "service_role",
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "service_role",
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "table_name": "call_sessions",
+          "grantee": "service_role",
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "rowCount": 58
+    },
+    "policies": {
+      "label": "policies",
+      "ok": true,
+      "rows": [
+        {
+          "tablename": "call_participants",
+          "policyname": "own_select",
+          "roles": "{authenticated}",
+          "cmd": "SELECT",
+          "qual": "((user_id = get_app_user_id()) OR (EXISTS ( SELECT 1\n   FROM verse_sub_accounts sa\n  WHERE ((sa.id = call_participants.subaccount_id) AND (sa.user_id = get_app_user_id()) AND (sa.deactivated_at IS NULL)))))",
+          "with_check": null
+        },
+        {
+          "tablename": "call_sessions",
+          "policyname": "participant_select",
+          "roles": "{authenticated}",
+          "cmd": "SELECT",
+          "qual": "(EXISTS ( SELECT 1\n   FROM call_participants cp\n  WHERE ((cp.session_id = call_sessions.id) AND ((cp.user_id = get_app_user_id()) OR (EXISTS ( SELECT 1\n           FROM verse_sub_accounts sa\n          WHERE ((sa.id = cp.subaccount_id) AND (sa.user_id = get_app_user_id()) AND (sa.deactivated_at IS NULL))))))))",
+          "with_check": null
+        }
+      ],
+      "rowCount": 2
+    }
+  }
+}

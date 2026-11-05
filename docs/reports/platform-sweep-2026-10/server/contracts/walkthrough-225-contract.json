@@ -622,5 +622,6 @@
         "traceId": "fixture"
       }
     ]
-  }
+  },
+  "callLifecycleContract": "call-lifecycle-225.json"
 }

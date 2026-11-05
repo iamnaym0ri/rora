@@ -1,0 +1,63 @@
+{
+  "base": "3626b4e8404f8c10240f360583fdb64d0101fd1e",
+  "reviewBase": "8044e7af4f58e2b58dd885aa93c780051d4f28c8",
+  "peer": "70132ce91ab4231cf6ec973d8f3f53a9342a52be",
+  "supplied": {
+    "release225-parity-call-adapters.md": "665ba7061de9957aa05c48e7f672e74bc71d0dac7d3c08c9a8146217633516a3",
+    "call-lifecycle-contract-request.json": "dd47e1d3d5575816256c4c47f474e18293b6cc304e98327126b29ec3695ebba3",
+    "legal-binding-request.json": "38d59642d3382832e2c3832ee1a2f40ca64897d8312da3e0cdd5840c9b6e8490",
+    "context.md": "1b2f511ce9fa762780ecb5440b46f44d40ee3b9beb4110aa84453392d5e935e9",
+    "evidence/release225-parity-call-adapters/verification.json": "1d01b5aa270c8b7d84b5aa877c5507dc9238fc866526cae859b5e816db387e41",
+    "evidence/release225-parity-call-adapters/inputs.json": "805be83a97b181fff321a38e129a5ce1e67263664e06f8fa2f8166d4881464b8",
+    "evidence/release225-parity-call-adapters/browser-results.json": "e67db258c411a0b4158cba06289422a22003ebe6f7a7882bd278c37f0e0f5415",
+    "evidence/release225-parity-call-adapters/admission-results.json": "c603e6e576b34da2925bab8ae584577812e87ef6b659dafaa18f0113588131b6",
+    "evidence/release225-parity-call-adapters/input-gain-results.json": "3f757d1f9e87dbe3bb145f31a97080a773352a55c84de490a1f3f36cf8c4febc"
+  },
+  "boundEntries": 24,
+  "inventoryEntries": 163,
+  "changes": [
+    {
+      "path": "rora-frontend/src/platform/composerStages.js",
+      "before": "91e505ca677f8be878d984f637b5d46da2f0d1f8070a544ab320d2987fce5236",
+      "after": "562e41f0b3b7b9217f00478aaa08acc575d22426030d6995ca4adc113fc1cd15",
+      "owner": "android"
+    },
+    {
+      "path": "rora-frontend/src/platform/useComposerStages.js",
+      "before": "66bbede93e7433083da3028449ce2f658850272aa8415dee2f53bd4e7a74035a",
+      "after": "96515c95391cfe909c6e5e0031f709e22c479b11544eb253c799b9fe6ec1537c",
+      "owner": "android"
+    },
+    {
+      "path": "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+      "before": "b390ff54de74d8f85b7250cdd01c717f28e5e0578d32bfe1865dc602e62511cf",
+      "after": "dfc88cd99f2d5c78d99aac533479982fbeb46d00f33a246189065901ee4edc4f",
+      "owner": "android"
+    },
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "before": "e4b2d90362511f55a0c684e38c8a00d54f0c19deecd02de2a0585473022ae28d",
+      "after": "9c329966d5265df65b8ec8f3671184d48f8fa92dc003d792ab7d943918fa6c2b",
+      "owner": "android"
+    },
+    {
+      "path": "backend-logic/roraArch/mainController.js",
+      "before": "a4185896ddc95e4208f1858855eddb3c81bf9cb02ecd79ab1bfb7b91cd24a3ed",
+      "after": "387332ba5630e3fc55314edab8363b07a7cedf43c1b4e05cb658a2bc1a21e35d",
+      "owner": "server"
+    },
+    {
+      "path": "backend-logic/roraArch/services/callService.js",
+      "before": "69c7abca5374cad38d1e02f1beda163084aa3ef26c1a24ae66ad681d26116add",
+      "after": "0d763e464360e5f96a1b3d3cd717210c09c2944024ce7e2c5d658f4c9fde0bf7",
+      "owner": "server"
+    },
+    {
+      "path": "backend-logic/server.js",
+      "before": "504565307504e9f79fa3a171ed6b425671cd66f99457109e1a2ef32e2d832258",
+      "after": "ed12ac0f8f527cb9a607c898c6f2b266f9f247a33ab048e6bf65983ff2d1e707",
+      "owner": "server"
+    }
+  ],
+  "activationAllowed": false
+}

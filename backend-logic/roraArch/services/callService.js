@@ -1,3 +1,4 @@
+import { createLifecycleCall, transitionCall, drainCallLifecycle } from './callLifecycle.js';
 import {assertContactUsers, assertContactPersonas} from "./contactBoundary.js";
 import { minorCallPeersAllowed, CALL_NOT_ALLOWED } from "./callMinorRule.js";
 import { callSetupEnvelope } from "../contracts/callSetup.js";
@@ -147,6 +148,7 @@ async function findAnyParticipant(sessionId, identity) {
     .select("id, role, left_at")
     .eq("session_id", sessionId)
     .eq(identity.identityColumn, identity.identityValue)
+    .order("left_at", { ascending: false, nullsFirst: true }).order("id", { ascending: false }).limit(1)
     .maybeSingle();
   if (error) throw error;
   return data;
@@ -164,7 +166,7 @@ function traceLog(action, details) {
 export async function createCall(req, res) {
   try {
     const userId = req.session.user.id;
-    const { scope = "main", threadId, verseKey, mode = "vc" } = req.body;
+    const { scope = "main", threadId, verseKey, mode = "vc", operationId } = req.body;
     const safeThreadId = threadId ? String(threadId) : null;
 
     if (!["main", "verse"].includes(scope)) {
@@ -202,6 +204,14 @@ export async function createCall(req, res) {
       if (!hasMembership) return res.status(403).json({ error: "Not a member of this thread" });
       // CS-2 / 16-6b: the minor-mode follow rule against everyone the call would ring.
       if (!(await threadPeersAllowed(userId, scope, safeThreadId, identity))) return res.status(403).json(CALL_NOT_ALLOWED);
+    }
+
+    // Durable DM/group calls; legacy open/stage calls retain their contract.
+    if (safeThreadId && mode === "vc") {
+      const result = await createLifecycleCall({ scope, verseKey, threadId: safeThreadId, identity, operationId });
+      if (result.conflict) return res.status(409).json({ error: "Call operation conflicts with its original target", code: "call_operation_conflict" });
+      if (result.activeConflict) return res.status(409).json({ session: result.session, code: "call_already_active", isExisting: true });
+      return res.json({ session: result.session, isExisting: result.isExisting, replayed: result.replayed === true });
     }
 
     // Check for existing active call in same thread
@@ -277,7 +287,7 @@ export async function createCall(req, res) {
     return res.json({ session, isExisting: false });
   } catch (err) {
     logger.error({ err, context: 'createCall' }, 'Failed to create call');
-    return res.status(500).json({ error: "Failed to create call", code: "internal_error" });
+    return res.status(err.status || 500).json({ error: "Failed to create call", code: err.code || "internal_error" });
   }
 }
 
@@ -314,6 +324,12 @@ export async function joinCall(req, res) {
     // Resolve identity for scope
     const identity = await resolveParticipantIdentity(userId, session.scope, session.verse_key);
     if (!identity) return res.status(403).json({ error: "No active subaccount for this verse" });
+
+    if (session.lifecycle_version === 2) {
+      const result = await transitionCall(session.id, 'join', identity);
+      if (!result.session || result.session.status === 'ended') return res.status(400).json({ error: "Call has ended", code: "call_ended", session: result.session });
+      return res.json({ session: result.session, participant: result.participant });
+    }
 
     // Check for existing participant using correct identity
     const existingPart = await findAnyParticipant(session.id, identity);
@@ -381,7 +397,7 @@ export async function joinCall(req, res) {
     return res.json({ session: current, participant });
   } catch (err) {
     logger.error({ err, context: 'joinCall' }, 'Failed to join call');
-    return res.status(500).json({ error: "Failed to join call", code: "internal_error" });
+    return res.status(err.status || 500).json({ error: "Failed to join call", code: err.code || "internal_error" });
   }
 }
 
@@ -445,6 +461,7 @@ export async function getCallToken(req, res) {
         setup,
         session: {
           id: session.id,
+          lifecycle: session.lifecycle || null,
           status: session.status,
           scope: session.scope,
           verseKey: session.verse_key,
@@ -518,7 +535,8 @@ export async function getCallToken(req, res) {
       setup,
       session: {
         id: session.id,
-        status: session.status,
+        lifecycle: current.lifecycle || null,
+        status: current.status,
         participantCount: !countError && Number.isSafeInteger(count) && count >= 0 ? count : null,
         scope: session.scope,
         verseKey: session.verse_key,
@@ -527,7 +545,7 @@ export async function getCallToken(req, res) {
     });
   } catch (err) {
     logger.error({ err, context: 'getCallToken' }, 'Failed to get call token');
-    return res.status(500).json({ error: "Failed to get call token", code: "internal_error" });
+    return res.status(err.status || 500).json({ error: "Failed to get call token", code: err.code || "internal_error" });
   }
 }
 
@@ -537,7 +555,7 @@ async function readCallSession(sessionId) {
   const { data, error } = await supabase.from("call_sessions").select("*")
     .eq("id", sessionId).maybeSingle();
   if (error) throw error;
-  return data;
+  return data?.lifecycle_version === 2 ? (await transitionCall(data.id)).session : data;
 }
 
 function isCallHost(userId, session, identity) {
@@ -571,6 +589,13 @@ async function isDirectCall(session, identity) {
 }
 
 async function finishCall(session, identity, eventType = "session_ended") {
+  if (session.lifecycle_version === 2) {
+    const { session: ended } = await transitionCall(session.id, 'end', identity);
+    if (!ended || ended.status !== 'ended') throw callStateUnavailable();
+    const providerRoomClosed = await closeProviderRoom(ended, 'finishCall.providerRoom');
+    if (providerRoomClosed) await supabase.from('call_sessions').update({ provider_closed_at: new Date().toISOString() }).eq('id', ended.id);
+    return { session: ended, participantsClosed: true, providerRoomClosed };
+  }
   // Compare-and-set: ended_at and the event belong to the first terminator.
   const now = new Date().toISOString();
   const { data: changed, error } = await supabase.from("call_sessions")
@@ -638,6 +663,12 @@ export async function leaveCall(req, res) {
     // before its HTTP hang-up arrives. It still ends this same direct call.
     if (session.status === "ended" || await isDirectCall(session, identity)) {
       return res.json({ ok: true, callEnded: true, ...await finishCall(session, identity) });
+    }
+
+    if (session.lifecycle_version === 2) {
+      const result = await transitionCall(session.id, 'leave', identity);
+      if (result.session?.status === 'ended') return res.json({ ok: true, callEnded: true, ...await finishCall(result.session, identity) });
+      return res.json({ ok: true, callEnded: false, session: result.session });
     }
 
     // Group/stage leave affects only this identity. A repeated leave doesn't
@@ -742,12 +773,14 @@ async function processWebhookEvent(event, res) {
       // Mark session ended if still active
       const { data: session } = await supabase
         .from("call_sessions")
-        .select("id, status")
+        .select("id, status, lifecycle_version")
         .eq("provider_room_id", roomName)
         .in("status", ["waiting", "active"])
         .maybeSingle();
 
-      if (session) {
+      if (session?.lifecycle_version === 2) {
+        await transitionCall(session.id, 'provider_end');
+      } else if (session) {
         await supabase
           .from("call_sessions")
           .update({ status: "ended", ended_at: now })
@@ -844,10 +877,14 @@ export async function getActiveCall(req, res) {
       query.eq("verse_key", verseKey);
     }
 
-    const { data: session, error: sessionError } = await query.maybeSingle();
+    const { data: found, error: sessionError } = await query.maybeSingle();
     if (sessionError) throw callStateUnavailable();
 
-    if (!session) return res.json({ activeCall: null });
+    if (!found) return res.json({ activeCall: null });
+    if (!(await verifyCallAccess(userId, found)) || !(await callPeersAllowed(userId, found))) return res.status(403).json(CALL_NOT_ALLOWED);
+    const session = found.lifecycle_version === 2 ? (await transitionCall(found.id)).session : found;
+    if (session?.status === 'ended') return res.json({ activeCall: null });
+    if (!session) throw callStateUnavailable();
 
     const { data: participants, error: participantsError } = await supabase
       .from("call_participants")
@@ -892,7 +929,8 @@ async function personaParties(subaccountIds) {
   if (ids.some((id) => !Number.isSafeInteger(id) || id <= 0)) return null;
   if (!ids.length) return [];
   const { data, error } = await supabase.from("verse_sub_accounts").select("id,user_id,acc_settings").in("id", ids);
-  if (error || !Array.isArray(data) || data.length !== ids.length) return null;
+  if (error || !Array.isArray(data)) throw callStateUnavailable();
+  if (data.length !== ids.length) return null;
   return data.map((row) => ({ userId: Number(row.user_id), ref: row }));
 }
 
@@ -905,11 +943,12 @@ function ownParty(parties, subaccountId) {
 async function threadPeersAllowed(userId, scope, threadId, identity) {
   if (scope === "main") {
     const { data, error } = await supabase.from("main_message_participants").select("user_id").eq("thread_id", threadId);
-    if (error || !Array.isArray(data)) return false;
+    if (error || !Array.isArray(data)) throw callStateUnavailable();
     return minorCallPeersAllowed(userId, data.map((row) => Number(row.user_id)), { scope: "main" });
   }
   const { data, error } = await supabase.from("dm_members").select("subaccount_id").eq("thread_id", threadId);
-  if (error || !Array.isArray(data) || !identity?.subaccountId) return false;
+  if (error || !Array.isArray(data)) throw callStateUnavailable();
+  if (!identity?.subaccountId) return false;
   const parties = await personaParties([identity.subaccountId, ...data.map((row) => row.subaccount_id)]);
   const self = ownParty(parties, identity.subaccountId);
   if (!parties || !self) return false;
@@ -919,7 +958,7 @@ async function threadPeersAllowed(userId, scope, threadId, identity) {
 /** CS-2 / 16-6b at join and token: may userId share this call with its creator and everyone in it now? Fails closed. */
 async function callPeersAllowed(userId, session) {
   const { data, error } = await supabase.from("call_participants").select("user_id,subaccount_id").eq("session_id", session.id).is("left_at", null);
-  if (error || !Array.isArray(data)) return false;
+  if (error || !Array.isArray(data)) throw callStateUnavailable();
   const users = [session.creator_user_id, ...data.map((row) => row.user_id)].filter((id) => id != null).map(Number);
   const personas = [session.creator_subaccount_id, ...data.map((row) => row.subaccount_id)].filter((id) => id != null);
   if (session.scope !== "verse") {
@@ -945,18 +984,19 @@ async function verifyThreadMembership(userId, scope, threadId, verseKey) {
   const table = scope === 'main' ? 'main_message_participants' : 'dm_members';
   const field = scope === 'main' ? 'user_id' : 'subaccount_id';
   const result = await supabase.from(table).select(field).eq('thread_id',threadId);
-  if(result.error) return false;
+  if(result.error || !Array.isArray(result.data)) throw callStateUnavailable();
   try { if(scope === 'main') await assertContactUsers(userId,(result.data||[]).map(r=>r.user_id));
     else await assertContactPersonas(userId,(result.data||[]).map(r=>r.subaccount_id));
   } catch { return false; }
 
   if (scope === "main") {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("main_message_participants")
       .select("thread_id")
       .eq("thread_id", threadId)
       .eq("user_id", userId)
       .maybeSingle();
+    if (error) throw callStateUnavailable();
     return !!data;
   }
 
@@ -986,9 +1026,9 @@ async function verifyThreadMembership(userId, scope, threadId, verseKey) {
 
 async function verifyCallAccess(userId, session) {
   const peers = await supabase.from('call_participants').select('user_id,subaccount_id').eq('session_id',session.id).is('left_at',null);
-  if(peers.error) return false;
+  if(peers.error) throw callStateUnavailable();
   try { await assertContactUsers(userId,[session.creator_user_id,...(peers.data||[]).map(p=>p.user_id)].filter(Boolean));
-    await assertContactPersonas(userId,(peers.data||[]).map(p=>p.subaccount_id).filter(Boolean));
+    await assertContactPersonas(userId,[session.creator_subaccount_id,...(peers.data||[]).map(p=>p.subaccount_id)].filter(Boolean));
   } catch { return false; }
 
   if (session.thread_id) {
@@ -1008,4 +1048,72 @@ async function verifyCallAccess(userId, session) {
   }
 
   return session.scope === "main";
+}
+
+export async function runCallLifecycleMaintenance() {
+  return drainCallLifecycle({ closeRoom: closeProviderRoom });
+}
+
+// Separate call events, never synthetic messages or message delivery/read markers.
+function historyCard(session) {
+  const lifecycle = session.lifecycle || null;
+  const end = session.ended_at;
+  const start = session.created_at;
+  const duration = end && start ? Math.max(0, Math.floor((Date.parse(end) - Date.parse(start)) / 1000)) : null;
+  return {
+    kind: 'call', sessionId: String(session.id), scope: session.scope,
+    threadId: session.thread_id, verseKey: session.verse_key,
+    caller: session.scope === 'main'
+      ? { kind: 'user', id: session.creator_user_id == null ? null : String(session.creator_user_id) }
+      : { kind: 'persona', id: session.creator_subaccount_id == null ? null : String(session.creator_subaccount_id) },
+    status: session.status === 'ended' ? 'ended' : 'active', lifecycle,
+    startedAt: start, endedAt: end || null, durationSeconds: Number.isFinite(duration) ? duration : null,
+    canJoin: session.status !== 'ended' && isLiveKitConfigured(),
+  };
+}
+
+export async function getCallState(req, res) {
+  try {
+    const userId = req.session.user.id;
+    // Do not run the mutating expiry RPC until authority is established.
+    const { data: raw, error } = await supabase.from('call_sessions').select('*').eq('id', (req.callQuery || req.query).sessionId).maybeSingle();
+    if (error) throw callStateUnavailable();
+    if (!raw) return res.status(404).json({ code: 'call_unknown', replayAllowed: false });
+    if (!(await verifyCallAccess(userId, raw)) || !(await callPeersAllowed(userId, raw))) return res.status(403).json(CALL_NOT_ALLOWED);
+    const session = raw.lifecycle_version === 2 ? (await transitionCall(raw.id)).session : raw;
+    if (!session) throw callStateUnavailable();
+    return res.json({ call: historyCard(session), replayAllowed: false });
+  } catch (err) {
+    logger.warn({ context: 'getCallState', code: err.code }, 'Call state unavailable');
+    return res.status(503).json({ code: 'call_state_unavailable', replayAllowed: false });
+  }
+}
+
+export async function getCallHistory(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const { scope = 'main', threadId, verseKey = null, before = null, limit = 30 } = req.callQuery || req.query;
+    if (!(await verifyThreadMembership(userId, scope, String(threadId), verseKey))) return res.status(403).json(CALL_NOT_ALLOWED);
+    const identity = await resolveParticipantIdentity(userId, scope, verseKey);
+    if (!identity || !(await threadPeersAllowed(userId, scope, String(threadId), identity))) return res.status(403).json(CALL_NOT_ALLOWED);
+    const q = supabase.from('call_sessions').select('*').eq('scope', scope).eq('thread_id', String(threadId)).eq('mode', 'vc');
+    if (scope === 'verse') q.eq('verse_key', verseKey); else q.is('verse_key', null);
+    if (before) q.lt('id', Buffer.from(before, 'base64url').toString('utf8'));
+    const { data, error } = await q.order('id', { ascending: false }).limit(limit + 1);
+    if (error || !Array.isArray(data)) throw callStateUnavailable();
+    const page = data.slice(0, limit), calls = [];
+    for (const raw of page) {
+      // Former creators/participants can now be blocked: membership alone is
+      // insufficient for historical rows, just as for current call admission.
+      if (!(await verifyCallAccess(userId, raw)) || !(await callPeersAllowed(userId, raw))) continue;
+      const session = raw.lifecycle_version === 2 ? (await transitionCall(raw.id)).session : raw;
+      if (!session) throw callStateUnavailable();
+      calls.push(historyCard(session));
+    }
+    const hasMore = data.length > limit;
+    return res.json({ calls, pagination: { hasMore, nextBefore: hasMore ? Buffer.from(String(page.at(-1).id)).toString('base64url') : null }, available: true });
+  } catch (err) {
+    logger.warn({ context: 'getCallHistory', code: err.code }, 'Call history unavailable');
+    return res.status(503).json({ code: 'call_history_unavailable', available: false });
+  }
 }

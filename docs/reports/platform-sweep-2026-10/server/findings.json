@@ -2040,5 +2040,41 @@
       "release-2-2-5-server-source.md; preview-catalog-baseline.txt:5fail/3pass; preview-catalog-final.txt:94/94 including 086/091 unavailable-count controls. Audit/test mismatch, not a reproduced new privacy defect."
     ],
     "proposed_fix": "Corrected the isolated SQL double; no runtime or authorization change. Cumulative green verification and exact combined hosted CI remain required."
+  },
+  {
+    "workstream": "D",
+    "surface": "api",
+    "criterion": "Owner-approved W-18 call UI; coordinator server-mw2zew96-wmfyf note; Android call request #2012 at 70132ce9, walkthrough-2026-11-04.17; ASVS 5.0.0 L2 authority and error semantics",
+    "proof": "source + isolated fixtures + disposable PostgreSQL; production catalog only, no live call or phone proof",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "id": "PS-FUNC-API-105",
+    "title": "Unanswered DM/group call lifecycle lacks durable deadlines and atomic answer/expiry fencing",
+    "severity": "P2",
+    "supersedes": [],
+    "evidence": [
+      "release-2-2-5-call-lifecycle.md; contracts/call-lifecycle-225.json; evidence/release-2-2-5-call-lifecycle/",
+      "Migration38 and real service/RPC disposable proof: atomic creator/counterparty distinction, immutable deadlines, both join/expiry orderings, operation replay, worker restart/cleanup retry, authorized history, rollback and negative control.",
+      "Existing call minor-follow/hangup/setup regression assertions retained; new query/error/scheduler fixtures and full backend suite. No original phone/provider incident closure claimed."
+    ],
+    "proposed_fix": "Implemented call lifecycle/history for review and client incorporation. Apply migration38 only under owner release grant; retain E2EE OFF and all authority gates."
+  },
+  {
+    "workstream": "D",
+    "surface": "api",
+    "criterion": "Owner-approved W-18 call UI; coordinator server-mw2zew96-wmfyf note; Android call request #2012 at 70132ce9, walkthrough-2026-11-04.17; ASVS 5.0.0 L2 authority and error semantics",
+    "proof": "source + isolated fixtures + disposable PostgreSQL; production catalog only, no live call or phone proof",
+    "status": "fixed-unverified",
+    "owner_decision_needed": false,
+    "id": "PS-FUNC-API-106",
+    "title": "DM/group call history lacks an authorized durable call-card projection",
+    "severity": "P2",
+    "supersedes": [],
+    "evidence": [
+      "release-2-2-5-call-lifecycle.md; contracts/call-lifecycle-225.json; evidence/release-2-2-5-call-lifecycle/",
+      "Migration38 and real service/RPC disposable proof: atomic creator/counterparty distinction, immutable deadlines, both join/expiry orderings, operation replay, worker restart/cleanup retry, authorized history, rollback and negative control.",
+      "Existing call minor-follow/hangup/setup regression assertions retained; new query/error/scheduler fixtures and full backend suite. No original phone/provider incident closure claimed."
+    ],
+    "proposed_fix": "Implemented call lifecycle/history for review and client incorporation. Apply migration38 only under owner release grant; retain E2EE OFF and all authority gates."
   }
 ]

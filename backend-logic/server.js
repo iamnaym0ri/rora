@@ -1,3 +1,5 @@
+import { startCallLifecycleScheduler } from './roraArch/services/callLifecycle.js';
+import { runCallLifecycleMaintenance } from './roraArch/services/callService.js';
 import { assertMobileSchemaReady } from "./pushArch/mobileReleasePrerequisites.js";
 import { startAccountLifecycleScheduler } from "./roraArch/services/accountLifecycleScheduler.js";
 import { startMediaReleaseDrainer } from "./roraArch/services/mediaReleaseDrainer.js";
@@ -532,6 +534,7 @@ try {
   attachRoutes(app);
   logger.info("Routes attached");
   startAccountLifecycleScheduler();
+  startCallLifecycleScheduler({ run: runCallLifecycleMaintenance });
   startMediaCleanupScheduler();
   // Media safety §3.5: delivers released media (doorbell, unread, seats, inbox)
   // from the release outbox. Leased rows, so every instance may run it.

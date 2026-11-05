@@ -1,38 +1,47 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — assembly explicitly held
+## 1. RESUME HERE — W18 call lifecycle source prepared
 
-Task `server-assemble`, execution `server-mw1w3h5b-k061h`.
-Documentation base `8bcf25eb4891bfd61746face4a7f365a41a88c59`; clean local and
-remote state verified at start. Last handoff #1999 on client commit
-`3863279de129cc8d2064596fd94fad43c4373f7f` was delivered: W18 draft 1 scheduling
-only, not a defect or new review. Android started that task in #2000.
+Task `server-contract-request`, execution `server-mw2zew96-wmfyf`, input Android
+#2012 / 34faeea9-9bf5-4f38-b5ca-b1ce353f4459. Exact fetched client input:
+70132ce91ab4231cf6ec973d8f3f53a9342a52be. Review base remains
+8044e7af4f58e2b58dd885aa93c780051d4f28c8; working base3626b4e8404f8c10240f360583fdb64d0101fd1e.
+Intervening commits are server documentation only. Last delivered handoff #2003
+was assembly HELD (execution server-mw1w3h5b-k061h); do not repeat it.
+This containing commit is the new call source. Exact source SHA and hosted CI
+receipt will be recorded in the documentation checkpoint before the ONE handoff.
 
-The coordinator note explicitly says assembly is HELD because its exact release
-2.1 approval note is not written. Do not infer a 2.2.5 assembly approval from the
-reviewed input. Server-source #1992:`8044e7af4f58e2b58dd885aa93c780051d4f28c8`
-retains iMac PASS #1995. Android client #1996:`3863279de129cc8d2064596fd94fad43c4373f7f`
-retains the coordinator PASS and ten green required hosted jobs, carried only.
-Exact server/review commits fetched. Inbox #1998–2002 read once.
+Owner approved the call UI. Coordinator scope: authoritative lifecycle/history
+and Android binding refresh only. No shared client/native edits. Implemented
+ringing30s + waiting60s, creator-not-answer, atomic counterparty join/expiry,
+immutable keyed intent replay, durable history under existing authority, and
+restart-safe cleanup. New migration38 is sensitive but preapproved; applied only
+to disposable PG. Four Android bindings plus3server bindings, activationfalse.
+New findings105/106 proposed fixed-unverified; PS-3.25 remains in_progress.
 
-The iMac #2001 reports phone automation readiness blocked; no client-parity
-verdict, no Rora build/install, no corrective product work requested. Physical
-proofs remain pending. No assembly, tests, build or release-source in this turn.
+Evidence: 9suppliedartifacts+24bindings+163inventory hashes exact; legal357/357
+against exact pinned client; server-only11client mismatches, oldmanifest7negative.
+Wholebackend295files/4621tests; finalfocused90tests; PG13/13; syntax+ciGate11.
+Catalog-only live rora_audit_ro READONLY:25columns/10constraints/11indexes/
+58grantentries/2policies. No call/session/user row was read in production.
+New scheduler uses DB time, no host-clock deadline dependence. No workflow change.
+Hosted CI must be read on exact pushed source; no server-only exception invented.
 
 ## 2. NEXT STEP
 
-Publish ONE blocked handoff for `server-mw1w3h5b-k061h`, dedup
-`server-assembly-held-mw1w3h5b`. Coordinator must provide the exact approval note
-naming release number, approved input commits and target branch; then owner:
-`admin retry server server-mw1w3h5b-k061h` when ready. Do not resend if delivered.
-The separate iMac phone prerequisite is recorded in #2001; do not infer readiness.
+Finish exact-head CI receipt and publish ONE source-ready/server-source for this
+execution, naming the new source and review base8044e7af. iMac reviews this delta;
+Android incorporates once, implements contracts/call-lifecycle-225.json, keeps
+frozen call intent IDs, then intact build/full CI. No client or release head may
+carry a CI exception. If already handed off, do not redo tests/work; stop per idle
+rule. Context/report/evidence are complete at the documentation checkpoint.
 
-Do not merge, build, select fallback sources or publish a release-source under
-this hold. `server/platform-sweep-r` remains untouched at
-`5549b38626219121faa3ba2b663fe2fe47c9be5d`. No finding or pinboard state advances.
-W18 remains Android's scheduled draft work; no repeated server review, binding
-fold or freeze regeneration. A later authorized release-source still needs every
-required hosted job green. All release/live/phone/legal boundaries below remain.
+Separate #2012 text-only create receipt and account28 timed-out post reconciliation
+(722/742,WEB461/462) remain UNKNOWN/outside the coordinator's listed call scope.
+Coordinator schedules them. Preserve the draft/body/key; no retry or cleanup.
+Phone evidence #2009 at e459c497 was changes-required, not parity acceptance.
+No assembly without an exact new coordinator release/input note. Keep
+server/platform-sweep-r5549b38626219121faa3ba2b663fe2fe47c9be5d untouched.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 
@@ -54,7 +63,7 @@ team9W8CN9V8NR/bundlecom.rorasocial.app; no Apple portalstep needed. Preserve
 rora_web escape. C-PRIV071/737/734/735/736 signed-in/moderation LIVE matrixUNKNOWN,
 finalphoneparitypending. Source matrix inrelease-2-2-5-privacy-counts.md.
 
-31–37 are disposable-only prepared migrations. Ordered SQL/rollback/source/log
+31–38 are disposable-only prepared migrations. Migration38 is specified in release-2-2-5-call-lifecycle.md and evidence/release-2-2-5-call-lifecycle/migration.json; apply after31–37 beforeAPI. Ordered SQL/rollback/source/log
 hashes in evidence/release-2-2-5-source/migration-manifest.json;110/110carriedproofs.
 Allproductionapplication only under combinedownergrant; apply31→37 before new
 runtime; verifycatalog+grantsand31D-066read underbackendruntimeidentity. Sensitive
@@ -69,47 +78,40 @@ no rebuildunlessreviewedsourcechanges, no heldreleasewithoutownerword.
 
 Legal: providerGIFcatalognotices plusAndroidUpcomingPolicysummaryship together;
 immutable r9docs/ownerreview/noticeclockcarry; activationAllowedfalseuntilseparate
-December2grant. No useremail. Pinned-clientartifactintegrity357/357pass; server-only349/357 until incorporation; fulllegalreadiness
+December2grant. No useremail. Pinned-clientartifactintegrity357/357pass; server-only346/357 until incorporation; fulllegalreadiness
 stillfalse for same4prerequisite/selection/evidenceissues. No claim ofactivation.
 
-Calls: transportonly, no recording/transcription/compositing/moderation ofmedia.
-One existingtokenendpoint;SDKgrant/contact/minor/membershipchecks retained.
-1:1terminationcleanup truthfulpartialflags; legacysharedrooms/issuedtokenlimits
-andnodistributedlock documented. UIdeafen uses existingdatachannel,nomediaaccess.
-Optionalsetupv1 ready/pending, requiredE2EE409beforemint,invalidfields400. No keys,
-newpersistence,variable,enablement. Androidfeaturedetectioncarried;iOS/browserUNKNOWN.
+Calls: .15/.16 setup/leave/end guarantees carry. New W18 lifecycle is in
+contracts/call-lifecycle-225.json (call-lifecycle-2026-11-05.1): 30s ringing,
+60s waiting, atomic answer/expiry, durable keyed create, state/history reads,
+DB-clock scheduler and cleanup retry. Migration38, no new table/env/dependency;
+E2EE OFF. Unkeyed legacy create has no safe unknown-outcome retry after expiry.
+History is separate from messages and retains existing authority/restrictions.
+105/106 fixed-unverified; client integration, peer/phone and release proof pending.
 PS-3.01/3.11/3.25remainin_progress; not releaseverified orowneraccepted.
+
 
 ## 4. PHONE / PRESERVATION STATE
 
-No phone/install/account/social/email action this turn. Source fetch and board reads only. SWEEP-SOCIALdelta0,
-no reversal. Photo312/event1917,Video323/event1928 andclosedrecoverypreserved.
-MAIN UI TOUCHED:none. Skills:noneapplicable. No subagents. No review or tests;
-no realcalls/video. No productionread/write,deploy,variable,
-build,SQLapplication orbackend.env access. Prior attempt's denied CI-rerun gate
-was not repeated or bypassed. Guarded branch push only.
+No phone/install/account/social/call/video/email action. SWEEP-SOCIAL delta0.
+Photo312/event1917,Video323/event1928 and closed recovery preserved. MAIN UI
+TOUCHED:none. Skills:none applicable. No subagents. Production reads catalog only,
+no production writes, deploy, variables or backend.env release credential access.
+No build or installation was run locally; CI is requested by the authorized source
+push. Three Vercel guardsfalse; activationfalse. No main/prodpin push.
 
 ## 5. WHAT NOT TO REDO
 
-Do not repeat completed W10/15/04/05/06serverrequest/09/22/24/26/C-PRIVfixtures/
-portal/counts/logging/calls/setup. Oldreport NEXTsections are historical; this
-index supersedes them. No owed older handoff:1956calls,1960setup and1964source delivered;1969review read.
-No expanded discovery,commentGIF,mixedHubisolation,extraE2EE. No liveSQLthrough
-relay,legalactivation,backfill,useremail,client/native edits,earlyphoneparity,
-main/prodpinpush,forbiddenreplays,parkingfilereads,daemonrestart orothercheckout
-mutation. Never usebackend.env releasecredentials. Every build/install/deploy
-requirescheck_go; no productiondeploymentauthorized here. Report limits honestly.
+Do not repeat prior package reviews or source checks except changed surfaces.
+8044/iMac#1995 passes carry for unchanged bytes. No redo of W10/15/counts/portal/
+freeze/setup; no commentGIF routes, expanded discovery or extra encryption work.
+No backfill, real call, phone reset, account switch, networking change, user email,
+parking file read, forbidden replay, daemon restart or other checkout mutation.
+Every build/install/deploy requires check_go. Migrations only disposable here;
+production application exclusively later owner grant. No early release claim.
 
 Full report paths:
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-ci-review.md
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-ci-review/
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-server-source.md
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-source/
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-lifecycle.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/contracts/call-lifecycle-225.json
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/findings.json
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/contracts/walkthrough-225-contract.json
-
-Previous scheduling report:
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-w18-dispatch.md
-
-Current assembly hold report:
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/assembly-hold-mw1w3h5b.md
