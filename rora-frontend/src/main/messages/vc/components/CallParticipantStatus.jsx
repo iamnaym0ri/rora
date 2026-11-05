@@ -13,6 +13,6 @@ export default function CallParticipantStatus({ person }) {
   return <span className="call-participant-status">
     <span aria-label={person.camOn ? 'Camera on' : 'Camera off'} className={person.camOn ? 'is-on' : ''}>{person.camOn ? <Video /> : <VideoOff />}</span>
     <span aria-label={person.isMuted ? 'Microphone muted' : 'Microphone on'} className={person.isMuted ? 'is-muted' : 'is-on'}>{person.isMuted ? <MicOff /> : <Mic />}</span>
-    <span aria-label={person.deafened ? 'Deafened' : 'Listening'} className={person.deafened ? 'is-deafened' : ''}>{person.deafened ? <HeadphoneOff /> : <Headphones />}</span>
+    <span aria-label={person.deafened ? 'Deafened' : 'Listening'} className={person.deafened ? 'is-deafened' : 'is-on'}>{person.deafened ? <HeadphoneOff /> : <Headphones />}</span>
   </span>;
 }

@@ -161,7 +161,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
     <nav className="call-island" aria-label="Call controls">
       <button className="call-audio-toggle" aria-label={mediaState.micEnabled ? 'Mute microphone' : 'Unmute microphone'} aria-pressed={!mediaState.micEnabled} disabled={busy || mediaState.deafened} onClick={onMic}>{mediaState.micEnabled ? <Mic /> : <MicOff />}</button>
       <button className="call-audio-toggle" aria-label={mediaState.deafened ? 'Undeafen' : 'Deafen'} aria-pressed={!!mediaState.deafened} disabled={busy} onClick={onDeafen}>{mediaState.deafened ? <HeadphoneOff /> : <Headphones />}</button>
-      <button aria-label={mediaState.camEnabled ? 'Turn off camera' : 'Turn on camera'} aria-pressed={!!mediaState.camEnabled} disabled={busy} onClick={onCamera}>{mediaState.camEnabled ? <Video /> : <VideoOff />}</button>
+      <button className="call-camera-toggle" aria-label={mediaState.camEnabled ? 'Turn off camera' : 'Turn on camera'} aria-pressed={!!mediaState.camEnabled} disabled={busy} onClick={onCamera}>{mediaState.camEnabled ? <Video /> : <VideoOff />}</button>
       <button aria-label="Call menu" aria-expanded={!!menuView} onClick={() => setMenuView('settings')}><Menu /></button>
       <button className="call-end" aria-label="End call" disabled={busy} onClick={onEnd}><PhoneOff /></button>
     </nav>

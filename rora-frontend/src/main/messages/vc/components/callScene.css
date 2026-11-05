@@ -56,7 +56,7 @@
 .call-member-avatar>img{width:100%;height:100%;border-radius:50%;object-fit:cover}.call-member-avatar.is-speaking{border-color:#39d879}
 .call-member-row .call-member-name{justify-content:flex-start;flex:1;min-width:0;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;text-align:left;font-size:14px}
 .call-member-friend{color:#39d879;display:flex}.call-participant-status{display:flex;gap:7px;flex-shrink:0;color:#8e8e98}
-.call-participant-status>span{display:flex}.call-participant-status svg{width:15px;height:15px}.call-participant-status .is-on{color:#eee}.call-participant-status .is-deafened{color:#ff9b9b}
+.call-participant-status>span{display:flex}.call-participant-status svg{width:15px;height:15px}.call-participant-status .is-on{color:#fff}.call-participant-status .is-deafened{color:#ff9b9b}
 .call-mute-badge{position:absolute;bottom:-1px;right:-2px;display:grid;place-items:center;width:20px;height:20px;border:2px solid #09090b;border-radius:50%;background:#26262d;color:#eee;pointer-events:none;box-sizing:border-box;z-index:3}
 .call-orb>.call-mute-badge{width:26px;height:26px;bottom:3px;right:3px}.call-orb>.call-mute-badge svg{width:15px;height:15px}
 .call-mini-person>.call-mute-badge{width:14px;height:14px;border-width:1px;right:-1px;bottom:-1px}.call-mini-person>.call-mute-badge svg{width:10px;height:10px}
@@ -87,3 +87,10 @@
 .call-heading .call-title-button{display:flex;align-items:center;gap:5px}
 .call-title-button strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .call-title-button>svg{width:16px;height:16px;flex:0 0 16px}
+
+.call-audio-toggle[aria-pressed=false]{color:#fff}
+.call-island .call-camera-toggle{color:#8e8e98}
+.call-island .call-camera-toggle[aria-pressed=true]{color:#fff;background:#ffffff20}
+.call-person-actions .call-camera-toggle>svg{color:#8e8e98}
+.call-person-actions .call-camera-toggle[aria-pressed=true]>svg{color:#fff}
+.call-mini-person.is-feed-hidden .call-mini-camera{color:#fff}

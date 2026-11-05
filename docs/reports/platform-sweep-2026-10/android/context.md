@@ -2,25 +2,25 @@
 
 ## 1. RESUME HERE
 
-DIRECT OWNER W18 SESSION,5Nov01:05Z. Iteration5 installed/source this containing commit;base5c66c8bac8f0fa144197caaa2c867daced9473c0. Push[skip ci],NOrelayhandoff. Lastrelay#2008@e37680a1. Rapid UIiterations,fulltests only atdesigncompletion.
+DIRECT OWNER W18 SESSION,5Nov01:09Z. Iteration6 installed/source this containing commit;based84ab74672f84372ea4f584282f699e0db906b33. Push[skip ci]. NOrelayhandoff/fulltests during design. Lastrelay#2008@e37680a1.
 
 ## 2. Next step
 
-Await next owner change. A16 preview4people/0cameras,Call listOPEN,sparklesON,deliberatemuted/deafenedlocal+peerstates(red)forreview. Do not repeat80eee833 install. Nextiteration:check_go,isolatedpreview/incrementaldebugpackage preservingordinaryassets,freshpreservation,install-r,push[skip ci]. Reportrelease225-call-owner-iteration5.md,evidencesamestem. No relaypost/pinboard/fullsuite.
+Awaitowner nextchange. PreviewleftCall listOPEN,1person,camOFF/micON/deafenOFF,sparklesON,75%volumes. Do not reinstall3396dab3. Nextchangecheck_go,isolatedpreview/incrementaldebugretainingordinaryassets,freshpreservation,install-r,push[skip ci]. Reportrelease225-call-owner-iteration6.md,evidencesamestem. No relaypost/pinboard/fullsuite.
 
 ## 3. Done/open and contracts
 
-Iteration5 redmute/deafenicons,badges,borders,activeaudio controls;redoverridesspeakinggreen. Menu/listheaderone row(leftback/title23px/redX24px),darkersheet,56pxlistpfps. Defaults sparklesON,input/output75%,camsOFF/micsON. Title16pxpencil/20charlimit,groupname+' call' orinitiatorusername+' call'(notrostersize);longdefaultsclampedwithsuffix. CameraOFF->ONreveals hiddenfeed. Ownerpriorclarification:camera-offjoinersonlyisland,NOTtiles;islandanimateswidth;fullcallfixedtopright,onlyminimizeddrags4corners. Ownsheetrows,noheadergradient/talkingcaption,profileBacklistrestore,loadingfallback/joinphysicscarried.
+Iteration6 mute/deafen WHITEinactive/REDactive;cameraWHITEon/GREYslashedOFF; island/selfsheet/listconsistent. Prior5 redavatarbordersoverridespeakinggreen,headerrow23pxtitle/redX24px,56pxlistavatars,darkersheet,sparklesON,75%sliders,titlepencil/20char/groupname orinitiatorusername+' call',cameraONrevealsfeed carried. Camera-offjoinersislandonly;animatedwidth;fullislandfixedtopright,onlyminimized4cornerdrag;ownsheetrows;notalkingcaption/headergradient;listBackrestoration;loading/joinmotion.
 
-Still UIpreview. Pending REALadapters:authorizedprofile/banner/friendship/Main/DM,volume/inputgain,sharedtitletransportincllatejoin,calllifetimeacrossMainnavigation. Noowner-onlyUIrenamecheck;realcontractintegrationneeded. No backend/iOS/contracts changes.24boundentriesexact,unboundhashescurrent,activationfalse,BOUND FILES FINAL:no. Fulltests/lint/hostedCIafterdesign. NeverclaimpreviewMainnavigation orlivecallsverified.
+Still isolatedUIpreview. Pending REALadapters:volume/inputgain,authorizedprofile/banner/friendship/Main/DM,sharedtitletransportincllatejoin,calllifetimeacrossMainnavigation. No backend/iOS/contracts changes.24boundbytesexact,unboundhashescurrent,activationfalse,BOUND FILES FINAL:no. Fulltests/lint/hostedCIafterdesign. Do not claimlivecalls/Mainroutingverified.
 
 ## 4. Phone/preservation
 
-A16com.rorasocial.app1.0.0/build2 debugAPK80eee833a46a07ce098b0eb0b766c13e79eea1b847db189036608e208f5d5683 installedhashexact. Oneinstalliteration5.154ordinary+4previewassetsbyteexact,ordinaryguarded27dd7845retained. Account30mr.jj,6drafts,0actions/mutations,pre/postexact,journal+working750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a. Ownlockreleased01:03:40Z,no forwards. Phone4voice/listopen/redstates/sparklesON. No realmedia/calls/social/account/networkchanges.
+A16com.rorasocial.app1.0.0/build2 debugAPK3396dab3f7108558f3688ed07696ae540dcf7168683759b9b3293ad1680804f9 installedexact. Oneinstalliteration6;154ordinary+4previewassetsbyteexact,ordinary27dd7845retained. Account30mr.jj/6drafts/0pendingpre-postexact,working/journal750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a. Ownlockreleased01:08:54Z,noforwards. No realcall/media/social/account/networkchanges.
 
 ## 5. What not to redo
 
-No relaytask/handoff,fulltests,app-wideinventory,3863/8044merge/legalfold. Preserve16untracked/recoveryproof/accountdrafts. No reset/clean,deploy/productionenv,backend/iOS/contractsediting,parkingfiles,subagentsorrealcalls. Title/volume/Mainadaptersremainpending,don'tmarkdone.
+No relaytask/handoff,fullsuite,inventory,3863/8044merge/legalfold. Preserve16untracked/recovery/accountdrafts. No reset/clean,deploy/productionenv,backend/iOS/contracts,parkingfiles,subagentsorrealcalls. Keep pendingintegration explicit.
 
 Historical evidence below is not current next-step guidance.
 

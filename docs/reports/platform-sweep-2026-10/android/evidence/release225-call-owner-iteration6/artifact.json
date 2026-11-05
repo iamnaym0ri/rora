@@ -1,0 +1,9 @@
+{
+  "base": "d84ab74672f84372ea4f584282f699e0db906b33",
+  "apkSha256": "3396dab3f7108558f3688ed07696ae540dcf7168683759b9b3293ad1680804f9",
+  "assetsExact": {
+    "ordinary": 154,
+    "preview": 4
+  },
+  "isolatedDebugPreview": true
+}
