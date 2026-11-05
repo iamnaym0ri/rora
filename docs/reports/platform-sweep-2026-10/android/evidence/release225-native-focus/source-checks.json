@@ -1,0 +1,25 @@
+{
+  "files": [
+    "rora-frontend/src/platform/urlPolicy.js",
+    "rora-frontend/src/platform/nativeFocusLinks.test.mjs",
+    "docs/reports/platform-sweep-2026-10/android/context.md",
+    "docs/reports/platform-sweep-2026-10/android/findings.json",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+    "docs/reports/platform-sweep-2026-10/android/report.md",
+    "docs/reports/platform-sweep-2026-10/android/release225-native-focus.md",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/after.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/before.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/browser-share.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/inputs.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/lint.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/ordinary-build.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/verification.json"
+  ],
+  "secretScan": "pass",
+  "suppressions": 0,
+  "json": "pass",
+  "whitespace": "pass",
+  "ownBrowserRunnerCompleted": true,
+  "ownFixturePort5192Listening": false,
+  "sharedDaemonsTouched": false
+}

@@ -1,5 +1,5 @@
 {
-  "base": "b65dda027d3795d8262caa6e52f51ef2897ca348",
+  "base": "26de17a2f952d6e857357eb124b7272cec36d42c",
   "mergedServer": "e942f689152ea1e36d90f840b0f62403662b2564",
   "activationAllowed": false,
   "files": {
@@ -104,9 +104,9 @@
       "required": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65"
     }
   },
-  "instruction": "CURRENT: focusFinal225. All25 cumulative entries match after one reviewed server fold. No refresh outstanding; prior request sections are historical. BOUND FILES FINAL: yes; activationAllowed=false.",
-  "candidate": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
-  "reviewBase": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "instruction": "CURRENT: nativeFocus225; no bound source changed, all357 bindings and25 cumulative requested hashes match. No refresh needed; prior requests are historical.",
+  "candidate": "containing commit; exact source in handoff",
+  "reviewBase": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
   "boundFilesFinal": true,
   "status": "resolved",
   "interimPrivacy": {
@@ -617,5 +617,15 @@
         42102436494
       ]
     }
+  },
+  "nativeFocus225": {
+    "status": "resolved",
+    "boundFilesEdited": [],
+    "productFile": "rora-frontend/src/platform/urlPolicy.js",
+    "unbound": true,
+    "legalGuardPassed": 357,
+    "cumulativeHashesVerified": 25,
+    "buildExitCode": 0,
+    "hostedCi": "Required on exact final source; receipt follows"
   }
 }

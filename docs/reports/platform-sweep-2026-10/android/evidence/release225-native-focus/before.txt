@@ -1,0 +1,131 @@
+✖ 747 exact Verse feed/focus identifiers survive receipt and dispatch without numeric coercion (3.0003ms)
+✖ 747 real native owner cold launch hands the focused destination to dispatch once (7.8104ms)
+✖ 747 real native owner warm launch hands the focused destination to dispatch once (2.2382ms)
+✖ 747 separate focused posts are not coalesced into one bare feed (0.5875ms)
+✔ 747 new identifier keys are dropped on every non-consuming route (3.5605ms)
+✔ 747 invalid, duplicate and ambiguous new identifiers are dropped through both passes (2.3322ms)
+✖ 747 additional query keys remain stripped while existing inert keys and refusals are unchanged (0.4587ms)
+✔ W05 cold /s links keep exact post identity through authenticated destination dispatch (5.2545ms)
+✔ W05 warm /s links keep exact post identity through authenticated destination dispatch (1.5397ms)
+✔ W05 rora_web escape stays browser-only and new identifiers cannot alter its target (0.5559ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 5
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.1324
+
+✖ failing tests:
+
+test at src\platform\nativeFocusLinks.test.mjs:28:1
+✖ 747 exact Verse feed/focus identifiers survive receipt and dispatch without numeric coercion (3.0003ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      kind: 'destination',
+  +   path: '/verse/grunge-v/feed'
+  -   path: '/verse/grunge-v/feed?focusPostId=3512'
+    }
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/nativeFocusLinks.test.mjs:32:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'destination', path: '/verse/grunge-v/feed' },
+    expected: { kind: 'destination', path: '/verse/grunge-v/feed?focusPostId=3512' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\platform\nativeFocusLinks.test.mjs:39:38
+✖ 747 real native owner cold launch hands the focused destination to dispatch once (7.8104ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + '/verse/grunge-v/feed'
+  - '/verse/grunge-v/feed?focusPostId=3512'
+                         ^
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/nativeFocusLinks.test.mjs:48:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/verse/grunge-v/feed',
+    expected: '/verse/grunge-v/feed?focusPostId=3512',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\platform\nativeFocusLinks.test.mjs:39:38
+✖ 747 real native owner warm launch hands the focused destination to dispatch once (2.2382ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + '/verse/grunge-v/feed'
+  - '/verse/grunge-v/feed?focusPostId=3512'
+                         ^
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/nativeFocusLinks.test.mjs:48:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/verse/grunge-v/feed',
+    expected: '/verse/grunge-v/feed?focusPostId=3512',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\platform\nativeFocusLinks.test.mjs:56:1
+✖ 747 separate focused posts are not coalesced into one bare feed (0.5875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + '/verse/grunge-v/feed'
+  - '/verse/grunge-v/feed?focusPostId=3512'
+                         ^
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/nativeFocusLinks.test.mjs:60:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/verse/grunge-v/feed',
+    expected: '/verse/grunge-v/feed?focusPostId=3512',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\platform\nativeFocusLinks.test.mjs:90:1
+✖ 747 additional query keys remain stripped while existing inert keys and refusals are unchanged (0.4587ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + '/verse/grunge-v/feed?room=fixture&channel=one'
+  - '/verse/grunge-v/feed?room=fixture&channel=one&focusPostId=3512'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/platform/nativeFocusLinks.test.mjs:93:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '/verse/grunge-v/feed?room=fixture&channel=one',
+    expected: '/verse/grunge-v/feed?room=fixture&channel=one&focusPostId=3512',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,36 @@
+{
+  "peer": "1a089988e0801b165fdbc0052912197d4ee0b7b3",
+  "reviewedClient": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+  "base": "26de17a2f952d6e857357eb124b7272cec36d42c",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/client-parity-b97b798a.md",
+      "sha256": "77b8bfa19c3d3898e474288cc165ebbcc495e6db6a77c346b274bf929bf4c6d4"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "sha256": "963eaa65723fe4c75855a32a60567d4d91c490dbc7611b24f967120774d4fa08"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/findings.json",
+      "sha256": "cc8ce34802179c34bccd1588e99b82b09fbf5e287b7df089708ae3d57267c27f"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/social-ledger.md",
+      "sha256": "b90bef0ec217e9f0c5952f761a798176bb9cdf7d6e088bd9dd1310739c6b622e"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/native-query-fixture.json",
+      "sha256": "1162d6b34e0b4e1c624398bacea4af086286e779798e85610ab79054e505d80f"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/social-reversal.json",
+      "sha256": "3563a16fc2a7f5b58a3a437d649a77981b87411bc0e84e03a57eecd179883909"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/integrity.json",
+      "sha256": "1d3eba7181d25a9ada6f3dd927ca2b3bf4adfb618dc2a740cc08b2e1e74fe436"
+    }
+  ],
+  "verified": 7
+}

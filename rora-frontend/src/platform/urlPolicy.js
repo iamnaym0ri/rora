@@ -49,6 +49,16 @@ export function parseInternalDestination(value, siteOrigin, linkOrigins = []) {
       }
     }
     if (params.has('post') && params.has('sharedPost')) return null;
+    // Only these Verse consumers accept a post identifier. Keep it an opaque,
+    // bounded integer string across both native receipt and dispatch. Ambiguous
+    // or malformed identifiers are dropped, never forwarded to another route.
+    const focusKeys = ['focusPostId', 'postId'].filter(key => url.searchParams.has(key));
+    if (focusKeys.length === 1) {
+      const key = focusKeys[0], ids = url.searchParams.getAll(key);
+      const consumes = /^\/verse\/[^/]+\/feed\/item\/?$/.test(url.pathname)
+        || (key === 'focusPostId' && /^\/verse\/[^/]+\/feed\/?$/.test(url.pathname));
+      if (consumes && ids.length === 1 && /^[1-9][0-9]{0,18}$/.test(ids[0])) params.set(key, ids[0]);
+    }
     if (url.pathname.startsWith('/s/') && url.searchParams.get('rora_web') === '1') params.set('rora_web', '1');
     return url.pathname + (params.size ? `?${params}` : '');
   } catch { return null; }
