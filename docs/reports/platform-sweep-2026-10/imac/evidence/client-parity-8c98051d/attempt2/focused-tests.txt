@@ -1,0 +1,580 @@
+TAP version 13
+# Subtest: contract version and each actual server response fixture classify safely
+ok 1 - contract version and each actual server response fixture classify safely
+  ---
+  duration_ms: 2.441299
+  type: 'test'
+  ...
+# Subtest: actual hook: lost response recovers same canonical post with one POST and one GET
+ok 2 - actual hook: lost response recovers same canonical post with one POST and one GET
+  ---
+  duration_ms: 491.15906
+  type: 'test'
+  ...
+# Subtest: acknowledged Create validates receipt, retires matching draft without an extra lookup
+ok 3 - acknowledged Create validates receipt, retires matching draft without an extra lookup
+  ---
+  duration_ms: 167.869563
+  type: 'test'
+  ...
+# Subtest: unknown, repeated submit and remount keep one identity/body; Check becomes committed
+ok 4 - unknown, repeated submit and remount keep one identity/body; Check becomes committed
+  ---
+  duration_ms: 245.602729
+  type: 'test'
+  ...
+# Subtest: checking publication preserves a newer draft and delivers only the original server post
+ok 5 - checking publication preserves a newer draft and delivers only the original server post
+  ---
+  duration_ms: 59.754186
+  type: 'test'
+  ...
+# Subtest: committed-unavailable retires original only, exposes ID and never fabricates a post
+ok 6 - committed-unavailable retires original only, exposes ID and never fabricates a post
+  ---
+  duration_ms: 62.129472
+  type: 'test'
+  ...
+# Subtest: unknown: status cannot authorize another Create or erase the frozen payload
+ok 7 - unknown: status cannot authorize another Create or erase the frozen payload
+  ---
+  duration_ms: 5.053533
+  type: 'test'
+  ...
+# Subtest: denied: status cannot authorize another Create or erase the frozen payload
+ok 8 - denied: status cannot authorize another Create or erase the frozen payload
+  ---
+  duration_ms: 1.31572
+  type: 'test'
+  ...
+# Subtest: conflict: status cannot authorize another Create or erase the frozen payload
+ok 9 - conflict: status cannot authorize another Create or erase the frozen payload
+  ---
+  duration_ms: 1.662506
+  type: 'test'
+  ...
+# Subtest: unavailable: status cannot authorize another Create or erase the frozen payload
+ok 10 - unavailable: status cannot authorize another Create or erase the frozen payload
+  ---
+  duration_ms: 1.538221
+  type: 'test'
+  ...
+# Subtest: malformed: status cannot authorize another Create or erase the frozen payload
+ok 11 - malformed: status cannot authorize another Create or erase the frozen payload
+  ---
+  duration_ms: 6.305277
+  type: 'test'
+  ...
+# Subtest: expired: status cannot authorize another Create or erase the frozen payload
+ok 12 - expired: status cannot authorize another Create or erase the frozen payload
+  ---
+  duration_ms: 0.920592
+  type: 'test'
+  ...
+# Subtest: refused: status cannot authorize another Create or erase the frozen payload
+ok 13 - refused: status cannot authorize another Create or erase the frozen payload
+  ---
+  duration_ms: 0.843147
+  type: 'test'
+  ...
+# Subtest: only explicit Edit draft after current typed refusal releases its action, not its draft
+ok 14 - only explicit Edit draft after current typed refusal releases its action, not its draft
+  ---
+  duration_ms: 78.239052
+  type: 'test'
+  ...
+# Subtest: malformed/cross-account/persona/target/post receipts never expose content
+ok 15 - malformed/cross-account/persona/target/post receipts never expose content
+  ---
+  duration_ms: 2.590779
+  type: 'test'
+  ...
+# Subtest: canonical alias and predefined null target are matched without widening numeric targets
+ok 16 - canonical alias and predefined null target are matched without widening numeric targets
+  ---
+  duration_ms: 0.213053
+  type: 'test'
+  ...
+# Subtest: coalesced status reads are bounded even when transport ignores abort; late result cannot save
+ok 17 - coalesced status reads are bounded even when transport ignores abort; late result cannot save
+  ---
+  duration_ms: 72.533096
+  type: 'test'
+  ...
+# Subtest: first POST timeout keeps frozen request; later status-only recovery never repeats POST
+ok 18 - first POST timeout keeps frozen request; later status-only recovery never repeats POST
+  ---
+  duration_ms: 21.143802
+  type: 'test'
+  ...
+# Subtest: account departure or replacement record rejects a delayed status before persistence
+ok 19 - account departure or replacement record rejects a delayed status before persistence
+  ---
+  duration_ms: 3.544336
+  type: 'test'
+  ...
+# Subtest: storage failure prevents dispatch and retirement failure preserves original draft
+ok 20 - storage failure prevents dispatch and retirement failure preserves original draft
+  ---
+  duration_ms: 50.829781
+  type: 'test'
+  ...
+# Subtest: legacy unknown stays unknown: absence under the new contract cannot attest an old create
+ok 21 - legacy unknown stays unknown: absence under the new contract cannot attest an old create
+  ---
+  duration_ms: 1.101852
+  type: 'test'
+  ...
+# Subtest: typed Create: frozen author row precedes deferred response; navigation once; quiet canonical replacement after unmount
+ok 22 - typed Create: frozen author row precedes deferred response; navigation once; quiet canonical replacement after unmount
+  ---
+  duration_ms: 73.443138
+  type: 'test'
+  ...
+# Subtest: legacy Create: frozen author row precedes deferred response; navigation once; quiet canonical replacement after unmount
+ok 23 - legacy Create: frozen author row precedes deferred response; navigation once; quiet canonical replacement after unmount
+  ---
+  duration_ms: 46.865021
+  type: 'test'
+  ...
+# Subtest: legacy success is authoritative only on Create, never on untyped GET or a mismatched typed operation
+ok 24 - legacy success is authoritative only on Create, never on untyped GET or a mismatched typed operation
+  ---
+  duration_ms: 62.729489
+  type: 'test'
+  ...
+# Subtest: missing status route is unsupported; unknown remains quiet and fenced across submit/remount
+ok 25 - missing status route is unsupported; unknown remains quiet and fenced across submit/remount
+  ---
+  duration_ms: 39.582914
+  type: 'test'
+  ...
+# Subtest: typed definite refusal replaces optimistic row with generic removal after navigation
+ok 26 - typed definite refusal replaces optimistic row with generic removal after navigation
+  ---
+  duration_ms: 43.344416
+  type: 'test'
+  ...
+# Subtest: legacy definite refusal replaces optimistic row with generic removal after navigation
+ok 27 - legacy definite refusal replaces optimistic row with generic removal after navigation
+  ---
+  duration_ms: 40.304617
+  type: 'test'
+  ...
+# Subtest: optimistic callbacks cannot expose a departing account or publish before durable freeze
+ok 28 - optimistic callbacks cannot expose a departing account or publish before durable freeze
+  ---
+  duration_ms: 107.444277
+  type: 'test'
+  ...
+# Subtest: durably acknowledged legacy receipt survives interrupted local retirement without GET or another POST
+ok 29 - durably acknowledged legacy receipt survives interrupted local retirement without GET or another POST
+  ---
+  duration_ms: 0.459198
+  type: 'test'
+  ...
+# Subtest: actual Aesthetic submit callback presents and navigates before deferred HTTP, through actual recovery hook/engine
+ok 30 - actual Aesthetic submit callback presents and navigates before deferred HTTP, through actual recovery hook/engine
+  ---
+  duration_ms: 158.331432
+  type: 'test'
+  ...
+# Subtest: media success: author presentation before create acknowledgement, durable stage identity and no extra POST
+ok 31 - media success: author presentation before create acknowledgement, durable stage identity and no extra POST
+  ---
+  duration_ms: 39.928695
+  type: 'test'
+  ...
+# Subtest: media unknown: author presentation before create acknowledgement, durable stage identity and no extra POST
+ok 32 - media unknown: author presentation before create acknowledgement, durable stage identity and no extra POST
+  ---
+  duration_ms: 75.079572
+  type: 'test'
+  ...
+# Subtest: media refused: author presentation before create acknowledgement, durable stage identity and no extra POST
+ok 33 - media refused: author presentation before create acknowledgement, durable stage identity and no extra POST
+  ---
+  duration_ms: 83.696312
+  type: 'test'
+  ...
+# Subtest: in-flight pick-time upload success: submit presents before upload finishes and preserves one frozen identity
+ok 34 - in-flight pick-time upload success: submit presents before upload finishes and preserves one frozen identity
+  ---
+  duration_ms: 32.143348
+  type: 'test'
+  ...
+# Subtest: in-flight pick-time upload refused: submit presents before upload finishes and preserves one frozen identity
+ok 35 - in-flight pick-time upload refused: submit presents before upload finishes and preserves one frozen identity
+  ---
+  duration_ms: 80.432423
+  type: 'test'
+  ...
+# Subtest: in-flight pick-time upload unknown: submit presents before upload finishes and preserves one frozen identity
+ok 36 - in-flight pick-time upload unknown: submit presents before upload finishes and preserves one frozen identity
+  ---
+  duration_ms: 71.304956
+  type: 'test'
+  ...
+# Subtest: collectionAtlasBlock.jsx: actual optimistic completion selects the feed without awaiting a network read
+ok 37 - collectionAtlasBlock.jsx: actual optimistic completion selects the feed without awaiting a network read
+  ---
+  duration_ms: 25.254103
+  type: 'test'
+  ...
+# Subtest: discoveryLoopBlock.jsx: actual optimistic completion selects the feed without awaiting a network read
+ok 38 - discoveryLoopBlock.jsx: actual optimistic completion selects the feed without awaiting a network read
+  ---
+  duration_ms: 26.654119
+  type: 'test'
+  ...
+# Subtest: desktop: actual submit callback uses the frozen author row and exits before Create resolves
+ok 39 - desktop: actual submit callback uses the frozen author row and exits before Create resolves
+  ---
+  duration_ms: 96.100801
+  type: 'test'
+  ...
+# Subtest: atlas: actual submit callback uses the frozen author row and exits before Create resolves
+ok 40 - atlas: actual submit callback uses the frozen author row and exits before Create resolves
+  ---
+  duration_ms: 31.5104
+  type: 'test'
+  ...
+# Subtest: loop: actual submit callback uses the frozen author row and exits before Create resolves
+ok 41 - loop: actual submit callback uses the frozen author row and exits before Create resolves
+  ---
+  duration_ms: 32.788545
+  type: 'test'
+  ...
+# Subtest: quiet success after navigation retires only the original durable draft; newer edits=false
+ok 42 - quiet success after navigation retires only the original durable draft; newer edits=false
+  ---
+  duration_ms: 24.841378
+  type: 'test'
+  ...
+# Subtest: quiet success after navigation retires only the original durable draft; newer edits=true
+ok 43 - quiet success after navigation retires only the original durable draft; newer edits=true
+  ---
+  duration_ms: 15.184346
+  type: 'test'
+  ...
+# Subtest: published frozen slots reconcile across reload: zero creates/uploads, consumed once, current draft not sent
+ok 44 - published frozen slots reconcile across reload: zero creates/uploads, consumed once, current draft not sent
+  ---
+  duration_ms: 508.258232
+  type: 'test'
+  ...
+# Subtest: stored frozen slots: one explicit create uses identical refs and never stages another slot
+ok 45 - stored frozen slots: one explicit create uses identical refs and never stages another slot
+  ---
+  duration_ms: 176.358564
+  type: 'test'
+  ...
+# Subtest: 400 Create then status-first explicit retry: no automatic create or new slot
+ok 46 - 400 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 121.850242
+  type: 'test'
+  ...
+# Subtest: 403 Create then status-first explicit retry: no automatic create or new slot
+ok 47 - 403 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 102.337257
+  type: 'test'
+  ...
+# Subtest: 429 Create then status-first explicit retry: no automatic create or new slot
+ok 48 - 429 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 61.255795
+  type: 'test'
+  ...
+# Subtest: 409 Create then status-first explicit retry: no automatic create or new slot
+ok 49 - 409 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 94.844424
+  type: 'test'
+  ...
+# Subtest: 503 Create then status-first explicit retry: no automatic create or new slot
+ok 50 - 503 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 28.942411
+  type: 'test'
+  ...
+# Subtest: lost Create then status-first explicit retry: no automatic create or new slot
+ok 51 - lost Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 59.521676
+  type: 'test'
+  ...
+# Subtest: published-lost: catch reconciles committed slots without a second create
+ok 52 - published-lost: catch reconciles committed slots without a second create
+  ---
+  duration_ms: 101.942808
+  type: 'test'
+  ...
+# Subtest: published-race: catch reconciles committed slots without a second create
+ok 53 - published-race: catch reconciles committed slots without a second create
+  ---
+  duration_ms: 33.531097
+  type: 'test'
+  ...
+# Subtest: mixed: every frozen slot read, fence preserved; zero creates/uploads
+ok 54 - mixed: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 42.006408
+  type: 'test'
+  ...
+# Subtest: 503: every frozen slot read, fence preserved; zero creates/uploads
+ok 55 - 503: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 41.293945
+  type: 'test'
+  ...
+# Subtest: bare410: every frozen slot read, fence preserved; zero creates/uploads
+ok 56 - bare410: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 76.458977
+  type: 'test'
+  ...
+# Subtest: wrong-contract: every frozen slot read, fence preserved; zero creates/uploads
+ok 57 - wrong-contract: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 28.60085
+  type: 'test'
+  ...
+# Subtest: reserved: every frozen slot read, fence preserved; zero creates/uploads
+ok 58 - reserved: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 62.86571
+  type: 'test'
+  ...
+# Subtest: wrong-source: every frozen slot read, fence preserved; zero creates/uploads
+ok 59 - wrong-source: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 63.609872
+  type: 'test'
+  ...
+# Subtest: absent: read-only Check retires old operation; next explicit Publish stages a new one
+ok 60 - absent: read-only Check retires old operation; next explicit Publish stages a new one
+  ---
+  duration_ms: 26.480521
+  type: 'test'
+  ...
+# Subtest: expired: read-only Check retires old operation; next explicit Publish stages a new one
+ok 61 - expired: read-only Check retires old operation; next explicit Publish stages a new one
+  ---
+  duration_ms: 71.784707
+  type: 'test'
+  ...
+# Subtest: only slots frozen for Create are read; removed unused stage does not make a false mixed result
+ok 62 - only slots frozen for Create are read; removed unused stage does not make a false mixed result
+  ---
+  duration_ms: 31.520058
+  type: 'test'
+  ...
+# Subtest: stored read followed by different files cannot allocate slots or bypass a late original Create
+ok 63 - stored read followed by different files cannot allocate slots or bypass a late original Create
+  ---
+  duration_ms: 70.314589
+  type: 'test'
+  ...
+# Subtest: reload without local file bytes still exposes read-only Check; no TTL eviction of unresolved submission
+ok 64 - reload without local file bytes still exposes read-only Check; no TTL eviction of unresolved submission
+  ---
+  duration_ms: 35.897524
+  type: 'test'
+  ...
+# Subtest: text-only create respects the existing fence; disabled edits keep their separate transport
+ok 65 - text-only create respects the existing fence; disabled edits keep their separate transport
+  ---
+  duration_ms: 77.343854
+  type: 'test'
+  ...
+# Subtest: verses/aestheticPhone/AestheticPhoneComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 66 - verses/aestheticPhone/AestheticPhoneComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.893193
+  type: 'test'
+  ...
+# Subtest: blocks/features/overlays/postCuration.jsx: actual Check again callback refreshes only on confirmed publication
+ok 67 - blocks/features/overlays/postCuration.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.799621
+  type: 'test'
+  ...
+# Subtest: blocks/features/collection-atlas/AtlasComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 68 - blocks/features/collection-atlas/AtlasComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.439352
+  type: 'test'
+  ...
+# Subtest: blocks/features/discovery-loop/DiscoveryLoopComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 69 - blocks/features/discovery-loop/DiscoveryLoopComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.228104
+  type: 'test'
+  ...
+# Subtest: an account change during the status read cannot acknowledge or consume the old submission
+ok 70 - an account change during the status read cannot acknowledge or consume the old submission
+  ---
+  duration_ms: 62.408497
+  type: 'test'
+  ...
+# Subtest: a late Check after unmount cannot refresh or consume the former composer
+ok 71 - a late Check after unmount cannot refresh or consume the former composer
+  ---
+  duration_ms: 53.574134
+  type: 'test'
+  ...
+# Subtest: mount shows the proven stored state without a Create
+ok 72 - mount shows the proven stored state without a Create
+  ---
+  duration_ms: 45.298385
+  type: 'test'
+  ...
+# Subtest: mount shows the proven published state without a Create
+ok 73 - mount shows the proven published state without a Create
+  ---
+  duration_ms: 15.802557
+  type: 'test'
+  ...
+# Subtest: mount shows the proven expired state without a Create
+ok 74 - mount shows the proven expired state without a Create
+  ---
+  duration_ms: 24.765996
+  type: 'test'
+  ...
+# Subtest: mount shows the proven unknown state without a Create
+ok 75 - mount shows the proven unknown state without a Create
+  ---
+  duration_ms: 100.625805
+  type: 'test'
+  ...
+# Subtest: confirmed recovery clears the unchanged submission draft, never a different current draft or legacy unknown snapshot
+ok 76 - confirmed recovery clears the unchanged submission draft, never a different current draft or legacy unknown snapshot
+  ---
+  duration_ms: 52.802582
+  type: 'test'
+  ...
+# Subtest: explicit separate-post choice preserves the uncertain original and allocates new stages only on subsequent Publish
+ok 77 - explicit separate-post choice preserves the uncertain original and allocates new stages only on subsequent Publish
+  ---
+  duration_ms: 21.092537
+  type: 'test'
+  ...
+# Subtest: separate choice rechecks publication and rejects stale operation or account, never creates
+ok 78 - separate choice rechecks publication and rejects stale operation or account, never creates
+  ---
+  duration_ms: 49.512107
+  type: 'test'
+  ...
+# Subtest: pick-time stage failure is visible; Check performs no upload/Create, then explicit Publish recovers
+ok 79 - pick-time stage failure is visible; Check performs no upload/Create, then explicit Publish recovers
+  ---
+  duration_ms: 24.773877
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: automated returns directly to the feed
+ok 80 - real Aesthetic create callback: automated returns directly to the feed
+  ---
+  duration_ms: 453.378089
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: automated returns directly to the feed
+ok 81 - real Aesthetic edit callback: automated returns directly to the feed
+  ---
+  duration_ms: 131.957932
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: human returns directly to the feed
+ok 82 - real Aesthetic create callback: human returns directly to the feed
+  ---
+  duration_ms: 154.168236
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: human returns directly to the feed
+ok 83 - real Aesthetic edit callback: human returns directly to the feed
+  ---
+  duration_ms: 55.776501
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: uncertain returns directly to the feed
+ok 84 - real Aesthetic create callback: uncertain returns directly to the feed
+  ---
+  duration_ms: 104.404168
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: uncertain returns directly to the feed
+ok 85 - real Aesthetic edit callback: uncertain returns directly to the feed
+  ---
+  duration_ms: 41.908148
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: legacy returns directly to the feed
+ok 86 - real Aesthetic create callback: legacy returns directly to the feed
+  ---
+  duration_ms: 48.78924
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: legacy returns directly to the feed
+ok 87 - real Aesthetic edit callback: legacy returns directly to the feed
+  ---
+  duration_ms: 61.452316
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: missing admission returns directly to the feed
+ok 88 - real Aesthetic create callback: missing admission returns directly to the feed
+  ---
+  duration_ms: 86.050828
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: missing admission returns directly to the feed
+ok 89 - real Aesthetic edit callback: missing admission returns directly to the feed
+  ---
+  duration_ms: 46.657387
+  type: 'test'
+  ...
+# Subtest: real Aesthetic create callback: conflicting admission returns directly to the feed
+ok 90 - real Aesthetic create callback: conflicting admission returns directly to the feed
+  ---
+  duration_ms: 57.057022
+  type: 'test'
+  ...
+# Subtest: real Aesthetic edit callback: conflicting admission returns directly to the feed
+ok 91 - real Aesthetic edit callback: conflicting admission returns directly to the feed
+  ---
+  duration_ms: 27.205245
+  type: 'test'
+  ...
+# Subtest: Showcase create and edit retain the exact response review through normalization
+ok 92 - Showcase create and edit retain the exact response review through normalization
+  ---
+  duration_ms: 241.770018
+  type: 'test'
+  ...
+# Subtest: Main profile normalization retains the server review and visibility without promoting a withheld row
+ok 93 - Main profile normalization retains the server review and visibility without promoting a withheld row
+  ---
+  duration_ms: 209.327395
+  type: 'test'
+  ...
+# Subtest: Aesthetic profile rows retain the same owner moderation as feed and focus
+ok 94 - Aesthetic profile rows retain the same owner moderation as feed and focus
+  ---
+  duration_ms: 17.625064
+  type: 'test'
+  ...
+# Subtest: diagnostic sanitizer preserves the review discriminator while excluding prose and private fields
+ok 95 - diagnostic sanitizer preserves the review discriminator while excluding prose and private fields
+  ---
+  duration_ms: 0.789633
+  type: 'test'
+  ...
+1..95
+# tests 95
+# suites 0
+# pass 95
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3301.889524

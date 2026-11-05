@@ -1,0 +1,16 @@
+{
+  "source": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+  "files": {
+    "rora-frontend/src/Verse.jsx": "184c78f5022c15522f8104ecb5d89a3dda2964901fcf1e4b313e21ca5079e303",
+    "rora-frontend/src/blocks/features/overlays/postCuration.jsx": "ca879373ed1fccbbd6d02f754a3c851dee8e4516d2cae079df7336397dcdce2c",
+    "rora-frontend/src/blocks/features/grunge/AestheticProfile.jsx": "c5682302132713bb4c8b16d58d4f38a24ef67be75d537f821f97e90de55a2766",
+    "rora-frontend/src/platform/useComposerStages.js": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a",
+    "rora-frontend/src/platform/composerStages.js": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae",
+    "rora-frontend/src/verses/authoredPosts.js": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65",
+    "rora-frontend/src/verseNav.jsx": "c6f7ec4f464b5d256a5c45ade58e19bb447346414172c6d4ec176cc0d92668fc"
+  },
+  "746": "Verse.jsx:151 has canonicalVerseId but :675 supplies payload.id to ordinary overlays; postCuration.jsx:182,186,242,832 uses it for durable scope/target/meta. Captured meta verseId=grunge-v, while readonly owner listing identified numeric138. Scope and wire metadata must use canonical runtime ID; no authorization relaxation.",
+  "742": "postCuration.jsx:877 callback closes and emits POST_CREATED before ACK; AestheticProfile.jsx:464-490 renders only provided/fetched rows with no authoredPosts subscription/merge. The tested profile remains empty before and after the HTTP400. This consumer needs immediate scoped author projection.",
+  "745": "95 focused tests pass including bounded direct legacy200 and unsupported-status no-resend; no physical legacy200 success because this attempt returned400.",
+  "notes": "Confirmed passes carry. No product edit, build guard bypass, env/deploy or native source change. C731 and swipe remain unverified because no valid test post was created."
+}

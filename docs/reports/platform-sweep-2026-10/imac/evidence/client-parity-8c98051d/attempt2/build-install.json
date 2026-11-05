@@ -1,0 +1,113 @@
+{
+  "source": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+  "native": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+  "compositionFileCount": 5859,
+  "compositionSha256": "9b7416adf1f09548c78738dbabdf5ffb16b805108b2801515b2db80c02387584",
+  "installed": {
+    "at": "2026-11-05T08:54:58.289402+00:00",
+    "release": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+    "method": "installed local WebView asset SHA-256; no mutation",
+    "count": 154,
+    "matching": 154
+  },
+  "signed": {
+    "client": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+    "native": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+    "appSha256": "26a5e5406fd10ec338cbfb812dfb6671f63b539afe5153efb6c5c839969d8eea",
+    "dylibSha256": "d4a8e4867794468d7cbb6be284321f95beb8589f3d6adb2bf856bac41aa88490",
+    "bundleId": "com.rorasocial.app",
+    "deviceFamily": [
+      1
+    ],
+    "sdk": "iphoneos26.2",
+    "codesignDeepStrict": true,
+    "siwa": [
+      "Default"
+    ],
+    "ageEntitlement": true,
+    "developmentSigned": true,
+    "associatedDomains": [
+      "applinks:app.rorasocial.com",
+      "applinks:rorasocial.com",
+      "applinks:www.rorasocial.com"
+    ],
+    "photosAddDescription": "Save a photo only when you choose to export it.",
+    "privacyManifests": [
+      {
+        "path": "Frameworks/Capacitor.framework/PrivacyInfo.xcprivacy",
+        "sha256": "1bac827f49b2b8a5358491b9698203bf191791a6f1ba3a3ace3b1285d52d2d17",
+        "collectedTypes": []
+      },
+      {
+        "path": "Frameworks/Cordova.framework/PrivacyInfo.xcprivacy",
+        "sha256": "5a9b8fc0cddb10201bb47cc2804b3f004c7251476622d25bfc4eb54ed46e1084",
+        "collectedTypes": []
+      },
+      {
+        "path": "PrivacyInfo.xcprivacy",
+        "sha256": "2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee",
+        "collectedTypes": [
+          "NSPrivacyCollectedDataTypeEmailAddress",
+          "NSPrivacyCollectedDataTypePhoneNumber",
+          "NSPrivacyCollectedDataTypeName",
+          "NSPrivacyCollectedDataTypeUserID",
+          "NSPrivacyCollectedDataTypeDeviceID",
+          "NSPrivacyCollectedDataTypeOtherUserContent",
+          "NSPrivacyCollectedDataTypePhotosorVideos",
+          "NSPrivacyCollectedDataTypeAudioData",
+          "NSPrivacyCollectedDataTypeEmailsOrTextMessages",
+          "NSPrivacyCollectedDataTypeContacts",
+          "NSPrivacyCollectedDataTypeCustomerSupport",
+          "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+          "NSPrivacyCollectedDataTypeSearchHistory",
+          "NSPrivacyCollectedDataTypeProductInteraction",
+          "NSPrivacyCollectedDataTypeOtherDataTypes"
+        ]
+      }
+    ],
+    "aggregateCollectedTypeCount": 15,
+    "privacyManifestSha256": "2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee",
+    "zipPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-author-8c98051d/Rora-8c98051d.app.zip",
+    "zipSha256": "fdd99b7c52ebb6289dd88ff01c267c442e7b88f232b5ac0cdde836d56359305b",
+    "version": "1.0.0",
+    "build": "1"
+  },
+  "install": {
+    "at": "2026-11-05T08:54:34.226651+00:00",
+    "client": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+    "native": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+    "zipSha256": "fdd99b7c52ebb6289dd88ff01c267c442e7b88f232b5ac0cdde836d56359305b"
+  },
+  "installSucceeded": true,
+  "buildAndInstallCount": 1,
+  "stageCompletion": {
+    "npm-ci": "completed",
+    "mobile-build": "completed",
+    "cap-sync": "completed",
+    "xcode-build": "completed"
+  },
+  "logs": {
+    "npm-ci": {
+      "path": ".b6-builds/platform-sweep-parity225-author-8c98051d/source/npm-ci.log",
+      "sha256": "971001444994272dac262c5d923436405f02a4e67635575f0ecd778698b1f497"
+    },
+    "mobile-build": {
+      "path": ".b6-builds/platform-sweep-parity225-author-8c98051d/source/mobile-build.log",
+      "sha256": "de4880faffff5f61caf60768081581459fa92115c1f46e5d36aa403ae870da94"
+    },
+    "cap-sync": {
+      "path": ".b6-builds/platform-sweep-parity225-author-8c98051d/source/cap-sync.log",
+      "sha256": "63c792622b7c77a4aa372345b6c739efd24762894deaed22e31c08fee91f4435"
+    },
+    "xcode-build": {
+      "path": ".b6-builds/platform-sweep-parity225-author-8c98051d/source/xcode-build.log",
+      "sha256": "06112d0a24cbe725588502981a3c68aaf4dcaf5103631765d80d04e32e122622"
+    }
+  },
+  "focusedTests": {
+    "passed": 95,
+    "failed": 0,
+    "sha256": "37ae33fccce4b498bdd8c66ce7d930e33250f7cfd04a305f90cf61725230c3f3"
+  },
+  "authorization": "Each build stage and the single install allowed by relay check_go with retry state_verified; no repeat of a completed stage."
+}

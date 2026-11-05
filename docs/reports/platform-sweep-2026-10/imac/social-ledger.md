@@ -711,3 +711,10 @@ The #2009 unknown Aesthetic draft remains unchanged, not retried/discarded;
 server reconciliation still required, no nonreceipt/cleanup claim. Textsize50%,
 VoiceOver OFF restored; finalMain Feed/account 28/no dialog; tooling stopped.
 Evidence client-parity-5d512716.md andattempt2/social-reversal.json.
+
+
+## 2026-11-05 — corrected 2.2.5 parity imac-mw3ahsos-i7uu1.a2
+
+Prepared one NEW text-only Private (Only-me) post in account28-owned Grunge V, Verse138, from an empty desktop composer scope. Caption: `[sweep-test] iPhone 225 author parity 20261105`. No media/counterparty. Native visibility Private verified before the single submit. Attempt marker and passive network/frame observations are in `.b6-builds/platform-sweep-parity225-author-8c98051d/private/attempt2/`; outcome and reversal appended below. Historical #2009 remains untouched.
+
+Outcome: native submit once; POST /verses/aesthetic/posts/create at09:19:03.066777Z host,576bytes, HTTP400 at09:19:03.893295Z; statusGET404 at09:19:04.284217Z. Frozen operation f7fa063d-9353-47aa-8acf-6a7507b1667e has target/meta verseId=grunge-v (wrong; numeric138 required). No confirmed postID. No retry, share, media or delete. Reversal NOT claimed: preserved own test draft and frozen action for authoritative read-only server reconciliation; no blind cleanup. This is separate from #2009. Final09:23:36.280Z MainFeed/account28;11original rows byte-identical, one added action, working=durable61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6. WDA/forwards stopped; settings unchanged. Evidence attempt2/post-attempt.json.

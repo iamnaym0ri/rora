@@ -2,68 +2,74 @@
 
 ## 1. RESUME HERE
 
-Phase 3, imac-parity-client, imac-mw3ahsos-i7uu1.a1. Source
-8c98051d0a7a0ff542072ba0e45e53c285f914c7 (#2054), base
-5d5127165aa171777ca312deecc40ab9542c054c (#2046).
-Docs receipt eea4c066439fb418719295ebcd19a0776e6f3ff4.
-Causation 2242c73a-cdeb-45db-8742-e398695fe3e0.
-Last delivered handoff #2053: server-review PASS for f780f221, documentation
-9b027d99dae6f3cb189c9450ae0260fe3aae6591. This turn owes ONE blocked handoff,
-dedup imac-parity-8c98051d-mw3ahsos-automation-blocked. On retry check delivery
-first. Context commit is the containing docs commit cited in that handoff.
+Phase3, imac-parity-client, imac-mw3ahsos-i7uu1.a2 owner retry.
+Client8c98051d0a7a0ff542072ba0e45e53c285f914c7 (#2054), base
+5d5127165aa171777ca312deecc40ab9542c054c (#2046); docs
+ eea4c066439fb418719295ebcd19a0776e6f3ff4. Causation
+2242c73a-cdeb-45db-8742-e398695fe3e0. Native remains
+d2c298e715dafa0a30bcee6260f50e8eefd36601. Server f780f221 PASS #2053 carries.
+Last delivered own handoff #2056, attempt1 blocked at b3b043b9f053bc2429c55899595c0dc978fdeaf3.
+That prerequisite is cleared. This attempt owes ONE CHANGES-REQUIRED client-parity
+handoff, dedup imac-parity-8c98051d-mw3ahsos-a2-changes-746-742.
+On retry check delivery before anything else. Context commit is its containing
+commit cited in that handoff. Do not repeat completed work.
 
-BLOCKED before fresh preservation/build/install: existing signed WDA startup
-08:39:03Z failed 08:40:21.960Z with “Timed out while enabling automation mode.”
-CoreDevice 08:40:34Z says unlocked/passcodeRequired=false; no screen or prompt
-observed. Runner exited; own waiters and forwards stopped. No Rora build,
-install, test suite, native flow or social action. Do not claim fresh preservation.
-Report client-parity-8c98051d.md; evidence/client-parity-8c98051d/.
+ONE guarded build and ONE in-place install completed. Current installed source
+is8c98051d/native d2,154/154assets match; entry index-CJ_7se_s.js.95focused Node
+tests pass,10exact-head hosted jobs carry independently checked green. All9input
+hashes and357bindings pass; server trees identical f780. Details in
+client-parity-8c98051d.md and evidence/client-parity-8c98051d/attempt2/.
+No native or shared/backend product edits. Documentation only this turn.
 
-Completed: fetched exact source; 9/9 artifact hashes, product-identical docs,
-server backend/shared/infra/embed-worker tree identity to f780f221, 357/357 bindings
-with exactly three changed and 354 unchanged, metadata unchanged/activationfalse.
-Independently queried all ten hosted required jobs: success, one configured
-non-required skip. Exact-head association from hash-verified Android API receipt.
-Source delta inspected, but independent behavioral and installed/live verdict is
-incomplete. Android's 143 Node/16 React/3 negative controls remain peer evidence.
-No closure of 742/745/722. No product changes. Skills: rora-iphone.
+CHANGES REQUIRED: new PS-FUNC-IOS-746 P2. Empty self-Verse composer in owned
+GrungeV numeric138 received layout slug grunge-v as verseId; request/meta/frozen
+target used that slug. ONE native text-only Private test POST returned400, status
+GET404; no canonical post ID. The author profile never showed the post after
+composer close, including before ACK: PS-UX-IOS-742 remains OPEN for this return
+consumer. Verse.jsx:675 passes payload.id despite canonicalVerseId being
+available; postCuration forwards it. AestheticProfile.jsx:464-490 never merges
+or subscribes to authoredPosts. Android fixes the shared boundary/consumer.
+745 legacy200 correction independently fixture-passes, fixed-unverified for live:
+this request got400, not200. C731 deletion/internal post swipe not reached.
 
 ## 2. Next step
 
-Owner: check Settings > Developer > Enable UI Automation, handle authorization
-locally, leave Rora open and awake, then admin retry imac imac-mw3ahsos-i7uu1.
-Never ask for the passcode in text. On retry inspect actual state and delivery
-before mutation; nothing was built or installed in this attempt. Fresh screen,
-account28 drafts/actions/mutations and installed asset identity first.
+Publish the owed changes-required if not delivered, then STOP. Android fixes746
+and742, preserves745 bounded legacy200/no-resend handling, publishes corrected
+client-source with required CI. Coordinator routes new-attempt read-only
+reconciliation to server; keep historical #2009 andPS466 separately scheduled.
+No owner phone prerequisite at present; do not mark blocked for agent fixes.
 
-Then finish 742/745 source/fixture review and ONE guarded build of client8c98051d
-plus native d2c298e715dafa0a30bcee6260f50e8eefd36601; ONE in-place install.
-Four checks ONLY: NEW text-only Only-me existing-Verse post from a separate EMPTY
-draft scope appears at once, quietly reconciles normal legacy200 success with
-exactly one POST on current R2.2.4; internal post swipe; cold direct-link deletion
-closes its view. Reverse only this new content. Never touch #2009 unknown draft.
-All other pending half-sheet/Save/zoom/island/call cases move post-release.
+Later targeted parity: fresh installed/app data/board checks, only changed flows.
+DO NOT rebuild/reinstall8c98051d or resend either retained operation. The current
+build/install is already complete and both outcomes are recorded:
+.b6-builds/platform-sweep-parity225-author-8c98051d/private/attempt2/
+contains stage.started/completed, install-attempt.json, install-receipt.json,
+installed-all-assets.json, new-post-attempt.json and final-preservation.json.
+ZIP: .b6-builds/platform-sweep-parity225-author-8c98051d/Rora-8c98051d.app.zip
+SHA256 fdd99b7c52ebb6289dd88ff01c267c442e7b88f232b5ac0cdde836d56359305b.
+Xcode26.3/SDK26.2, Debug1.0.0(1), ordinary development signing; no store upload.
+
+Latest phone scope ONLY: new text-only Only-me existing-Verse post from separate
+empty draft scope, immediate normal author display, legacy200 success exactly one
+POST, internal post swipe, cold direct-link deletion closes. Other half sheets,
+Save/zoom, island and calls moved post-release. No valid post exists from this
+attempt to complete the last two. Do not delete an existing owner post as a proxy.
 Production last known R2.2.4 77f4db665eb4de6f95fadad6780ce5315615ce01.
-
-Do not rebuild/reinstall old5d512716. Its last verified installed development
-artifact: .b6-builds/platform-sweep-parity225-final-5d512716/, ZIP SHA
-8720d2135d6e53b7e33a35f5a5757a1db2f04960aaca4521049a462d23a1558f,
-entry index-DixZ0C6C.js, Debug1.0.0(1), Xcode26.3/SDK26.2.
-NEW scratch .b6-builds/platform-sweep-parity225-author-8c98051d/private/attempt1/
-has only read-only inspection helpers and input receipts; no build/install markers.
-Prior #2046 accepted phone facets carry; latest required scope is ONLY four checks.
 
 ## 3. Open items, contracts and owner decisions
 
-722/742/745 OPEN; 741's physical obligations remain. Historical account 28
-reconciliation and PS466 development tooling are separately scheduled.
-Backend c6294d6f PASS #2036 and 743/744 PASS #2023 carry. Binding aeebc5af
-PASS #2041 now extends by exactly three values to f780f221. All 357 combined
-bindings and 25 request hashes verify against Android c1fcfd07; no client behavior
-closure here. activationAllowed=false; E2EE OFF. No migration changed.
-Migration 40 follows 39 under the owner's release grant; verify live catalog,
-grants and runtime D-066. Never revert keyed creates to blind unkeyed writes.
-PS-3.11 and PS-3.26 remain in_progress; no release/store readiness claimed.
+746 OPEN,742 OPEN;745 fixed-unverified/live incomplete;722 historical unknown
+reconciliation separate. Backend c6294d6f PASS #2036,743/744 PASS #2023 carry.
+Binding aeebc5af PASS #2041 extends by three values to f780f221 PASS #2053.
+Combined357binding hashes match; activationAllowed=false; E2EE OFF. No migration
+change. Migration40 follows39 only under owner release grant, with live catalog,
+grants/runtime D-066. Never revert frozen/keyed creates to blind retries.
+PS-3.11/3.26 stay in_progress; no store/release-ready claim.
+
+Unresolved outside this narrow fix: Owned list's ordinary read timed out twice
+while readonly fetch200; warm cross-Verse collector link reused138 then400, cold
+collector showed expected update-needed fallback. No extra product scope assumed.
 
 Other open/carry items: 703 Apple login/O16 revocation needs owner-present proof;
 never log out or switch accounts 28/30. 031/910 signed bridge, store enforcement
@@ -82,41 +88,49 @@ needs no significant-change notice; later notices need a newer toolchain/cloud.
 
 ## 4. Phone / preservation
 
-Last observed read (from #2046; phone untouched this turn):
-2026-11-05T07:16:36.141Z, account 28, /me 200, Main Feed, BODY,
-no dialog. All 11 rows (7 drafts, 3 failed actions, 1 mutation) byte-identical
-before build, preinstall, after install and final. Working=durable SHA256:
-d2c7f638f99300b73c7282a6cb893674529c5bb0feafafeabf74caa645e1dacd.
-Push hashes unchanged excluding the established installation-record comparison.
-VoiceOver OFF, text 50%, larger accessibility sizes OFF. WDA 34922 and forwards
-34920/34921 stopped; final tooling status none.
+Final fresh read2026-11-05T09:23:36.280Z: account28 /me200, MainFeed, BODY,
+no dialog. All11original rows byte-identical (7drafts3failed-actions1mutation).
+One new failed/frozen action below; final12=7drafts4actions1mutation.
+Working=durable SHA256
+61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6.
+Before/new install and before new post journal was
+ d2c7f638f99300b73c7282a6cb893674529c5bb0feafafeabf74caa645e1dacd.
+VoiceOver/text/network/account settings not changed; last verified OFF/50%,
+larger accessibility sizes OFF. Own runner47351 andforwards47349/47350 stopped;
+finaltool status none. App remains ordinary signed8c98051d.154assets matched.
 
-ONE new Verse 1 Look Into text to account 30:
-[sweep-test] iPhone 225 send parity 20261105
-Thread 50a596f5-9edb-40b9-8550-f450a7908417; message aaa2dc87-9bca-437c-affa-ad7e962a472d.
-POST 200 at 2026-11-05T06:51:56.616748Z host; native DELETE 200 at 06:53:43.742939Z;
-GET 200 with zero ID/text matches at 06:54:27.711Z device. Reversed, no retry.
-No new Aesthetic post or upload. Raw frames remain private in scratch; repo
-contains hashes and no existing private message bodies.
+NEW attempt: `[sweep-test] iPhone 225 author parity 20261105` in existing owned
+GrungeV numeric138, Private. Native single POST09:19:03.066777Z host,576bytes,
+HTTP40009:19:03.893295Z; lookup40409:19:04.284217Z. Target/meta used slug
+`grunge-v` and type `aesthetic_club`. Operation
+f7fa063d-9353-47aa-8acf-6a7507b1667e, action key
+composer-stage:rora:aesthetics:postDraft:grunge-v, fullrow SHA256
+33b10c7ceb9d8edbbd14af0f2a3dea10e359179e2cc20e7a780883f9c5f39065.
+LocalStorage rora:aesthetics:postDraft:grunge-v retains own caption/private.
+No confirmed postID, no retry/discard/delete. Reversal not claimed; server must
+reconcile read-only exactaccount/caption/time/operation before targeted cleanup.
+Do not infer noncommit from400/emptyprofile/missingreceipt alone.
 
-Historical UNKNOWN #2009 remains untouched:
-[sweep-test] iPhone 225 cold-focus deletion 20261104
-Account 28/persona 1/Verse 1; request 2026-11-04T21:11:14.350054Z, 487 bytes.
-Retained draft:aesthetic:1:1:new row SHA256:
+Historical UNKNOWN #2009 UNTOUCHED: `[sweep-test] iPhone 225 cold-focus deletion 20261104`.
+Account28/persona1/Verse1, request2026-11-04T21:11:14.350054Z,487bytes.
+Draft:aesthetic:1:1:new SHA256
 b5a5fb885d2aa15cff1382c27a4430d5cfc8c3c257d4714e7a6bd74c6187f87b.
-Never retry/discard pending authoritative reconciliation. Empty lists do not
-prove noncommit; new receipts cannot attest the prior unkeyed create.
-Failed shares 2937/1849/1943, 717 Showcase mutation, room operation fb50206e,
-legitimate drafts, Photo312/event1917 and Video323/event1928 remain preserved.
+Never retry/discard/overwrite; new receipts cannot attest prior unkeyed create.
+
+Prior #2046 Look Into test message aaa2dc87-9bca-437c-affa-ad7e962a472d was already
+reversed at06:53:43.742939Z, absence verified06:54:27.711Z; don't redo. Failed
+shares2937/1849/1943,717Showcase mutation,roomoperationfb50206e and legitimate
+drafts preserved. No photos/uploads/calls this attempt. Raw nativeframes private;
+repo has safe hashes and own-test metadata, no existing message bodies.
 
 ## 5. What not to redo
 
 No repeated build/install/social mutation. No earlier recovery replay, especially
-0947aa67/20dcb1ce. Never redeploy Railway 79b56524/4d2327da or reuse the retired
-owner-phone iframe harness. The new message is already deleted; the old unknown
-post has no authoritative outcome. No main/production-branch push, production
-SQL/env/deploy, account switch/data wipe/network change, real call/video,
-Apple ID/consent, user email, store upload or forbidden parking reads.
-No foreign product edits. Five inherited untracked paths preserved.
-Prior phone skill: rora-iphone. No skill applies to this hash review. MAIN UI TOUCHED: none. Native W06 remains d2c298e7; no new
-ios-source. Earlier reports/ledger are evidence, not fresh next-step orders.
+0947aa67/20dcb1ce. Preserve Photo312/event1917,Video323/event1928 and closed
+recovery evidence. Never redeploy Railway79b56524/4d2327da. No main or deployment
+branch push, SQL/env/deploy, account switch/logout/data wipe/network change,
+real call/video, Apple ID/consent, user email, store upload or forbidden parking
+file reads. No foreign product edits. Five inherited untracked paths preserved.
+Use rora-iphone for later native proof; fresh screen before every input and lock
+for input sequences. Unlocked Home is safe to launch Rora. No fake DOM actions.
+MAIN UI TOUCHED:none. Native W06 remains d2c298e7; no new ios-source.

@@ -888,20 +888,21 @@
     "id": "PS-UX-IOS-742",
     "workstream": "B",
     "surface": "ios",
-    "title": "Aesthetic Post still waits for server acknowledgement before normal author presentation",
+    "title": "Aesthetic immediate author presentation remains incomplete across composer return surfaces",
     "criterion": "PLATFORM-SWEEP r3 owner1Nov invisible-scanning directive #286 (author sees normal posted item immediately; no scan/progress/Done step), sweep-parity-225; Apple HIG pinned2026-10-28",
     "severity": "P2",
     "evidence": [
       "P2/I installed3863279d+native d2c298e7: a text-only Only-me [sweep-test] post in Verse1 shows0% button and Uploading post (0%) for the pending request. Native frame sequence plus post-progress.png; first17.455s monotonic observations and later DOM snapshots. No image or scanning fixture was submitted.",
       "C exact source AestheticPhoneComposer.jsx:797 renders uploading percentage; :829-846 renders progressbar/text; :603 awaits response before remembered authored post/navigation. This is retained source surfaced by the required C731 create setup, not claimed newly introduced by this delta.",
-      "C/I: client 5d512716 removes upload progress copy, but the actual submit callback awaits postStages.post before authoredPosts.remember and POST_CREATED. Deferred-response fixture: uploading=true, authorRow=false, navigationIntents=0 until acknowledgement; then authorRow997/navigationIntents1. Partial fix only; OPEN. client-parity-5d512716.md and evidence/client-parity-5d512716/attempt2/delayed-author-probe.{mjs,json}. No new live post."
+      "C/I: client 5d512716 removes upload progress copy, but the actual submit callback awaits postStages.post before authoredPosts.remember and POST_CREATED. Deferred-response fixture: uploading=true, authorRow=false, navigationIntents=0 until acknowledgement; then authorRow997/navigationIntents1. Partial fix only; OPEN. client-parity-5d512716.md and evidence/client-parity-5d512716/attempt2/delayed-author-probe.{mjs,json}. No new live post.",
+      "I/source/installed live8c98051d attempt2: the callback now closes before ACK and95focused tests pass, but the actual self-Verse AestheticProfile return surface never shows the new caption; AestheticProfile.jsx:464-490 has no authoredPosts subscription/merge. Native first closed09:19:03.354Z beforeHTTP400; no author row through09:19:18.384Z. Target-identity defect746 is separate. client-parity-8c98051d.md and attempt2/post-attempt.json. OPEN; phone-specific corrected path not independently passed."
     ],
     "status": "open",
     "supersedes": [
       "WALKTHROUGH-225-W-21-posts",
       "#286-author-posted-rule"
     ],
-    "proposed_fix": "Android: implement the owner-specified quiet author-visible posting path for the Aesthetic composer, including text-only and held cases; preserve722 durable uncertainty safeguards and generic refusal/removal notices. Verify native timing and controlled delayed/unknown response fixtures. Do not merely hide a stalled request.",
+    "proposed_fix": "Android: wire scoped immediate author rows into every touched composer return consumer, including AestheticProfile; retain canonical authority/removal precedence. Test the real composer-return pair before ACK, success and refusal. Correct746 target identity separately; preserve722/745 no-resend rules.",
     "owner_decision_needed": false
   },
   {
@@ -956,11 +957,29 @@
     "evidence": [
       "C: production source 77f4db665 verseService.js:14577 returns 200 ok/postId/post without a typed operation; new status route absent. Candidate composerStages.js:165 freezes/submits before support discovery; textPostReceipt.js:17 requires the new typed contract and committed field.",
       "I: actual composer engine/recovery-store fixture with old successful 200/post901 and missing-status 404 yields unknown, retains the frozen operation and performs status-only recovery across repeated/remounted invocations. One POST, no duplicate, no live create. evidence/client-parity-5d512716/attempt2/legacy-api-probe.{mjs,json}.",
-      "P2: client 5d512716 plus native d2c298e7 installed once; 154/154 assets match. No new post attempted after the fixture confirmed incompatibility. Existing account 28 unknown draft and all 11 rows unchanged. Source/fixture compatibility proof, not a new live timeout."
+      "P2: client 5d512716 plus native d2c298e7 installed once; 154/154 assets match. No new post attempted after the fixture confirmed incompatibility. Existing account 28 unknown draft and all 11 rows unchanged. Source/fixture compatibility proof, not a new live timeout.",
+      "I/source-fixture8c98051d:95focused Node tests pass including direct legacy200 and unsupported404/no-resend. Installed154/154assets, but the one live create returned400 from a slug-target submission746; no live legacy200 success claimed. client-parity-8c98051d.md, attempt2/focused-tests.txt."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Bounded direct legacy200 acceptance is independently fixture-verified. Preserve the typed/unknown fences and complete live legacy200 proof after746/742 correction; do not resend either retained operation.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-IOS-746",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Shared post composer sends a layout slug as the self-Verse ID and retains an unsuccessful create",
+    "criterion": "PLATFORM-SWEEP r3 targeted8c98051d parity coordinator note; reliable actions pinned2026-10-28; owner CS-6 #286,1Nov2026; verse-text-post-2026-11-05.1",
+    "severity": "P2",
+    "evidence": [
+      "I/installed/live8c98051d+native d2c298e7: account28 existing owned GrungeV numeric138, empty composer, one text-only Private [sweep-test] request. POST576bytes at09:19:03.066777Z returns400; statusGET404. No secondPOST. Captured frozen target/meta verseId=grunge-v, verseType=aesthetic_club. No postId; retained operation f7fa063d-9353-47aa-8acf-6a7507b1667e.",
+      "C/source: Verse.jsx:151 receives canonicalVerseId but :675 ordinary overlay receives payload.id; postCuration.jsx:182,186,242 forwards it to scope/target/wire metadata. Actual owner-list read established numeric138. No authorization or server change requested.",
+      "docs/reports/platform-sweep-2026-10/imac/client-parity-8c98051d.md and evidence/client-parity-8c98051d/attempt2/{post-attempt,source-review,preservation,frames}.json. All11original rows preserved, final12 working=durable. 95focused fixtures and guarded build passed but missed this real boundary."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Android establishes receipt support before dispatch and safely handles unsupported creates, or obtains a compatible-server ordering decision. Preserve typed validation and unknown fences; never blind resend/discard. Add an old-200/missing-status compatibility fixture and publish corrected all-green client CI. Only the owner deploys a compatible server.",
+    "proposed_fix": "Android: use canonical runtime numeric Verse identity at the shared overlay/composer boundary; validate identity before freezing/submitting. Exercise a self-Verse with slug different from its numeric ID through the actual composer/profile return. Preserve uncertainty/no-resend and all authorization checks. Complete742 consumer projection and live745 proof; server read-only reconciliation of this one new attempt remains separate.",
     "owner_decision_needed": false
   }
 ]

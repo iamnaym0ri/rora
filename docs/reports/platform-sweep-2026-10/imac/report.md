@@ -1280,3 +1280,8 @@ incomplete. 742/745 and C731/internal swipe await owner automation prerequisite
 and targeted retry. #2009 unknown untouched; other physical cases post-release.
 Report: client-parity-8c98051d.md; evidence/client-parity-8c98051d/.
 Skills: rora-iphone. MAIN UI TOUCHED: none.
+
+
+## Corrected 2.2.5 client parity8c98051d — attempt2
+
+CHANGES REQUIRED: PS-FUNC-IOS-746 (layout slug sent as numeric self-Verse ID) and remaining PS-UX-IOS-742 immediate author profile consumer. One guarded build/install;154assets match;95focused tests pass; exact10hosted required jobs carry green. One new Private text-only request in ownedVerse138 returned400, status404; no retry/postID/deletion. All11original rows unchanged; one new frozen operation preserved for server read-only reconciliation.745 fixed-unverified: fixture acceptance, live200 unproved; C731/swipe not reached. See client-parity-8c98051d.md and evidence/client-parity-8c98051d/attempt2/.
