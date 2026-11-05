@@ -1092,17 +1092,18 @@
     "workstream": "B",
     "surface": "shared web and mobile client",
     "title": "Text-only Aesthetic create lacks durable receipt recovery",
-    "criterion": "PLATFORM-SWEEP r3; android-address-parity coordinator note 2026-11-04; iMac #2009 on3863279d; owner W18 refinement accepted#2010; walkthrough-2026-11-04.17",
+    "criterion": "PLATFORM-SWEEP r3; android-address-parity coordinator note 2026-11-04; iMac #2009 on3863279d; owner W18 refinement accepted#2010; walkthrough-2026-11-04.17; verse-text-post-2026-11-05.1, exact server c6294d6fa, owner author-posted rule #286",
     "severity": "P1",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "PS-FUNC-IOS-722"
     ],
     "evidence": [
       "SOURCE/FIXTURE: release225-parity-call-adapters.md and evidence/release225-parity-call-adapters.147 Node passes;13 provider-route,24 actual Messages admission and4 generated-audio SDK browser checks. No physical/live claim.",
-      "SOURCE/FIXTURE: android-mw322zsc-e3mvp incorporated a6e9cceba once (merge9092a444). 25 focused tests pass including text-only actual-hook single-transport/durable-identity/no-resend proof. Server generic receipt still missing. Exact request: text-post-receipt-contract-request.json; report release225-text-receipt-request.md."
+      "SOURCE/FIXTURE: android-mw322zsc-e3mvp incorporated a6e9cceba once (merge9092a444). 25 focused tests pass including text-only actual-hook single-transport/durable-identity/no-resend proof. Server generic receipt still missing. Exact request: text-post-receipt-contract-request.json; report release225-text-receipt-request.md.",
+      "SOURCE/FIXTURE: release225-text-receipt-client.md; exact c6294d6fa merged once at eeebaabe775e0a7ab583efb7eb4f34f003daee19. 150 focused Node + 98 adjacent callback/recovery tests, 16 actual React Chromium checks pass. Ordinary build passes17/18/9813 then stops on four legal hashes. No physical/live claim. Historical account28 timeout still UNKNOWN; do not replay or clean up before read-only reconciliation."
     ],
-    "proposed_fix": "Partial client fix: persist one frozen identity/body before transport and prevent a second create on unknown. Generic server text-post receipt/status contract is absent; server work and targeted parity required.",
+    "proposed_fix": "Implemented frozen UUID/exact body before first transport and bounded current-authority status-only recovery. No second Create for unknown/expired/denied; canonical same-post completion preserves newer drafts. Binding fold and targeted parity remain.",
     "owner_decision_needed": false
   },
   {
@@ -1110,17 +1111,18 @@
     "workstream": "B",
     "surface": "shared web and mobile client",
     "title": "Aesthetic post composer shows upload progress instead of quiet author presentation",
-    "criterion": "PLATFORM-SWEEP r3; android-address-parity coordinator note 2026-11-04; iMac #2009 on3863279d; owner W18 refinement accepted#2010; walkthrough-2026-11-04.17",
+    "criterion": "PLATFORM-SWEEP r3; android-address-parity coordinator note 2026-11-04; iMac #2009 on3863279d; owner W18 refinement accepted#2010; walkthrough-2026-11-04.17; verse-text-post-2026-11-05.1, exact server c6294d6fa, owner author-posted rule #286",
     "severity": "P2",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "PS-UX-IOS-742"
     ],
     "evidence": [
       "SOURCE/FIXTURE: release225-parity-call-adapters.md and evidence/release225-parity-call-adapters.147 Node passes;13 provider-route,24 actual Messages admission and4 generated-audio SDK browser checks. No physical/live claim.",
-      "CARRIED: no client UI change in this merge; quiet author presentation/progress removal remains partial pending 722 receipt recovery and targeted parity. No new upload or phone action."
+      "CARRIED: no client UI change in this merge; quiet author presentation/progress removal remains partial pending 722 receipt recovery and targeted parity. No new upload or phone action.",
+      "SOURCE/FIXTURE: release225-text-receipt-client.md; exact c6294d6fa merged once at eeebaabe775e0a7ab583efb7eb4f34f003daee19. 150 focused Node + 98 adjacent callback/recovery tests, 16 actual React Chromium checks pass. Ordinary build passes17/18/9813 then stops on four legal hashes. No physical/live claim. Historical account28 timeout still UNKNOWN; do not replay or clean up before read-only reconciliation."
     ],
-    "proposed_fix": "Progress/percentage presentation removed on source. Existing ordinary author projection after acknowledged receipt retained. Immediate admission/unknown-outcome timing awaits text receipt contract and targeted physical parity.",
+    "proposed_fix": "Progress/percentage UI removed; text-receipt recovery now inserts the canonical normal author post with no scan/review state, preserving quiet uncertainty in place. Binding fold and targeted physical parity remain.",
     "owner_decision_needed": false
   },
   {

@@ -1,0 +1,42 @@
+{
+  "docsCommit": "8416e5e4a605a3e186ff5fb9d7659f31a63fa1f8",
+  "source": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt.md",
+      "expected": "df72adb3a5531bdc8689ecc38c2355a3ee960f257ee3d867c2218be26c8b3896",
+      "actual": "df72adb3a5531bdc8689ecc38c2355a3ee960f257ee3d867c2218be26c8b3896",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "expected": "9c4502e3ff12b49ca1a8f7a8d900ba4c433a4e8a8c7ec24c33aeee0841b68577",
+      "actual": "9c4502e3ff12b49ca1a8f7a8d900ba4c433a4e8a8c7ec24c33aeee0841b68577",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/text-post-receipt-225.json",
+      "expected": "eb4f186b7d500cd4445f61495fd0ae272cf0928c16cd0616ad41a05253ad7284",
+      "actual": "eb4f186b7d500cd4445f61495fd0ae272cf0928c16cd0616ad41a05253ad7284",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/migration.json",
+      "expected": "0b56a08eeb08fc2b51db1538c23f865e1867c273d4691e0365e8031b38a3d5b4",
+      "actual": "0b56a08eeb08fc2b51db1538c23f865e1867c273d4691e0365e8031b38a3d5b4",
+      "match": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/ci-exact-head.json",
+      "expected": "facdbf25b843709e13daeef5b27c94f4f92faa43033317985db76e0fd6a23fe5",
+      "actual": "facdbf25b843709e13daeef5b27c94f4f92faa43033317985db76e0fd6a23fe5",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/fixtures/textPostReceipt225.json",
+      "expected": "e95f0f6680df991f9eba8a0a8bd941de0b6ec61b605418b766ac6e24bcb4e4e3",
+      "actual": "e95f0f6680df991f9eba8a0a8bd941de0b6ec61b605418b766ac6e24bcb4e4e3",
+      "match": true
+    }
+  ]
+}

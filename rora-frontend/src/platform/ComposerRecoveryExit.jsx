@@ -4,8 +4,12 @@ import { useState } from 'react';
 export default function ComposerRecoveryExit({ stages, disabled, className = '', onRecovered }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
-  if (!stages.recovery || stages.canSeparate === false) return null;
   const style = { minHeight: 48, minWidth: 48 };
+  if (stages.recovery && stages.textRefused) return <button type="button" className={className} style={style} disabled={disabled || busy} onClick={async () => {
+    setBusy(true);
+    try { await stages.editRefusedText(); } finally { setBusy(false); }
+  }}>Edit draft</button>;
+  if (!stages.recovery || stages.canSeparate === false) return null;
   if (stages.uploadRecovery) return <div role="status">
     <p>Keep this draft or remove the file using its remove control.</p>
     {stages.uploadCanRetry ? <button type="button" className={className} style={style} disabled={disabled || busy} onClick={async () => {

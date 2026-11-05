@@ -21,6 +21,17 @@ export function createAuthoredPosts({ boundary, url = URL, now = Date.now, limit
   }
   return {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+    rememberCanonical(scope, post) {
+      if (!current(scope) || !post?.id || postMediaView(post).removed) return;
+      const key = `${scopeKey(scope)}:${post.id}`; remove(key);
+      const caption = post.caption ?? post.text ?? post.text_content ?? '';
+      rows.set(key, { scope: scopeKey(scope), urls: [], at: now(), post: {
+        ...post, caption, text: caption, subacc_id: scope.persona,
+        author: { ...post.author, subAccId: scope.persona }, media: post.media || [],
+      } });
+      while (rows.size > limit) remove(rows.keys().next().value);
+      notify();
+    },
     remember(scope, { id, caption, visibility, media, author }) {
       if (!current(scope) || !id) return;
       const key = `${scopeKey(scope)}:${id}`; remove(key);

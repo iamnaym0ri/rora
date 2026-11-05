@@ -845,3 +845,8 @@ See release225-call-lifecycle.md. One merge of9b58627c; canonical lifecycle/hist
 ## 2.2.5 call correction and exact 722 receipt request
 
 android-mw322zsc-e3mvp: a6e9cceba incorporated once at9092a444; client bytes unchanged. 25 focused tests and intact ordinary build pass (17 isolation files,18 operations,9813 freeze,357 bindings,0 forbidden bundle findings). No new binding fold. PS461/722 andPS462/742 remain OPEN/partial; text-post-receipt-contract-request.json is the only server request. PS-SEC-WEB-466 OPEN/P2 records development tool advisories: full3high/9moderate, production0. No package upgrades. See release225-text-receipt-request.md and release225-npm-audit-triage.md. Intermediate[skip ci]; final client CI after receipt integration. No phone/social/production actions; all older open IDs carry.
+
+
+## 2.2.5 text receipt consumer / four-hash fold
+
+android-mw33o9k1-5nqnv: c6294d6fa incorporated once at eeebaabe775e0a7ab583efb7eb4f34f003daee19. PS461/722 and PS462/742 fixed-unverified on source: durable same-key text-post status recovery, no duplicate Create, canonical author post and quiet uncertainty. 150 focused Node + 98 adjacent callback/recovery tests and 16 React Chromium checks pass; touched lint0/0. Intact build passes17/18/9813 then fails exactly4client legal hashes,353/357match. One exact binding-fold request; no final client-source/green-CI claim yet. Account28 historical timeout remainsUNKNOWN and preserved; PS466dev-tool advisories carry. No Main delta, phone/social/production action. Skills:Playwright. See release225-text-receipt-client.md, legal-binding-request.json and evidence/release225-text-receipt-client/.

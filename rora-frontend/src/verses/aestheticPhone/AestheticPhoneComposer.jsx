@@ -803,7 +803,7 @@ export default function AestheticPhoneComposer({ verseName }) {
           <span>{postStages.recovery || (fileRefusal ? unusableFileMessage(fileRefusal) : uploadError || recovery.notice || `Reselect your files: ${missingFiles.join(", ")}. Your text and settings were restored.`)}</span>
           {postStages.recovery ? <button type="button" disabled={uploading} style={{ minHeight: 48, minWidth: 48 }} onClick={async () => {
             const res = await postStages.check();
-            if (res) emitIntent({ type: 'POST_CREATED', from: 'AestheticPhoneComposer', payload: { postId: null, mode: 'create' }, meta: { source: 'phone_composer' } });
+            if (res) emitIntent({ type: 'POST_CREATED', from: 'AestheticPhoneComposer', payload: { postId: res.data?.postId || null, mode: 'create' }, meta: { source: 'phone_composer' } });
           }}>Check again</button> : fileRefusal ? <button type="button" disabled={uploading} onClick={() => { setFileRefusal(''); setUploadError(''); }}>Remove refused files</button> : refusedFingerprint !== null ? null : (
             <button type="button" onClick={retryFailedSubmit} data-role="composer-retry-all">
               <RefreshCcw size={14} /> Retry

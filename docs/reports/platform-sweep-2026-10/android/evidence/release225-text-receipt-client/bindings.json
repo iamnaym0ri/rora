@@ -1,0 +1,30 @@
+{
+  "source": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+  "merge": "eeebaabe775e0a7ab583efb7eb4f34f003daee19",
+  "matched": 353,
+  "total": 357,
+  "mismatches": {
+    "rora-frontend/src/platform/composerStages.js": {
+      "current": "562e41f0b3b7b9217f00478aaa08acc575d22426030d6995ca4adc113fc1cd15",
+      "required": "a9ae4f53f76eb739d0908ad00a625ef17a748dfa4f7af7ec7c26b016d2371c11"
+    },
+    "rora-frontend/src/platform/useComposerStages.js": {
+      "current": "96515c95391cfe909c6e5e0031f709e22c479b11544eb253c799b9fe6ec1537c",
+      "required": "cd3b99899fab2c6248b0597c1ce54ecf45603594962ca8ad1103891ebe2dd64d"
+    },
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx": {
+      "current": "dfc88cd99f2d5c78d99aac533479982fbeb46d00f33a246189065901ee4edc4f",
+      "required": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1"
+    },
+    "rora-frontend/src/verses/authoredPosts.js": {
+      "current": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0",
+      "required": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73"
+    }
+  },
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  }
+}

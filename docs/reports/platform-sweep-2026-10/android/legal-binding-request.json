@@ -1,6 +1,6 @@
 {
-  "base": "14f49ff31dd1123aa9f12b24a291c2bbf46b6d8e",
-  "mergedServer": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
+  "base": "99c751c4a103304497535f0375abab347ddc1188",
+  "mergedServer": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -73,7 +73,7 @@
     },
     "rora-frontend/src/platform/composerStages.js": {
       "current": "562e41f0b3b7b9217f00478aaa08acc575d22426030d6995ca4adc113fc1cd15",
-      "required": "562e41f0b3b7b9217f00478aaa08acc575d22426030d6995ca4adc113fc1cd15"
+      "required": "a9ae4f53f76eb739d0908ad00a625ef17a748dfa4f7af7ec7c26b016d2371c11"
     },
     "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": {
       "current": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9",
@@ -81,11 +81,11 @@
     },
     "rora-frontend/src/platform/useComposerStages.js": {
       "current": "96515c95391cfe909c6e5e0031f709e22c479b11544eb253c799b9fe6ec1537c",
-      "required": "96515c95391cfe909c6e5e0031f709e22c479b11544eb253c799b9fe6ec1537c"
+      "required": "cd3b99899fab2c6248b0597c1ce54ecf45603594962ca8ad1103891ebe2dd64d"
     },
     "rora-frontend/src/platform/ComposerRecoveryExit.jsx": {
       "current": "dfc88cd99f2d5c78d99aac533479982fbeb46d00f33a246189065901ee4edc4f",
-      "required": "dfc88cd99f2d5c78d99aac533479982fbeb46d00f33a246189065901ee4edc4f"
+      "required": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1"
     },
     "rora-frontend/src/pages/VerseGenerateFlow.jsx": {
       "current": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba",
@@ -98,13 +98,17 @@
     "rora-frontend/src/main.jsx": {
       "current": "9c329966d5265df65b8ec8f3671184d48f8fa92dc003d792ab7d943918fa6c2b",
       "required": "9c329966d5265df65b8ec8f3671184d48f8fa92dc003d792ab7d943918fa6c2b"
+    },
+    "rora-frontend/src/verses/authoredPosts.js": {
+      "current": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0",
+      "required": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73"
     }
   },
-  "instruction": "No further fold required: unchanged bound client bytes match merged server source. Activation remains false. Prior checkpoint sections are historical.",
-  "candidate": "containing client-source commit",
+  "instruction": "Refresh EXACTLY the four changed sourceBindings listed in textReceipt225Consumer.mismatches to required hashes, from this containing commit. Remaining cumulative entries already match. No backend contract change, product edit, legal activation or production action requested. All earlier checkpoint sections are historical.",
+  "candidate": "containing client-work commit (four-hash fold request; not final client-source)",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": true,
-  "status": "357/357 exact; no refresh required for call lifecycle integration",
+  "status": "353/357 source bindings match; four client hashes need server fold after text receipt consumption",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -149,12 +153,18 @@
       "source": "8044e7af4f58e2b58dd885aa93c780051d4f28c8",
       "sha256": "d9f6ba9c4c01ecb92c7e2489931a96f4d24e1d8a34d642f5fd9119b923e4d0e0",
       "usage": "Incorporated source contract .17; no deployment or production availability claim."
+    },
+    "text-post-receipt-225": {
+      "version": "verse-text-post-2026-11-05.1",
+      "source": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+      "sha256": "eb4f186b7d500cd4445f61495fd0ae272cf0928c16cd0616ad41a05253ad7284",
+      "usage": "Incorporated source/fixture only; not deployed."
     }
   },
   "newFiles": {
-    "rora-frontend/src/platform/ComposerRecoveryExit.jsx": "dfc88cd99f2d5c78d99aac533479982fbeb46d00f33a246189065901ee4edc4f",
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
     "rora-frontend/src/platform/emptyMessageDraft.js": "e5bb5317cf51013832f6dc711b3dcc964bebbb04243523bcfcfcf00d6aaca7c0",
-    "rora-frontend/src/verses/authoredPosts.js": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0",
+    "rora-frontend/src/verses/authoredPosts.js": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73",
     "rora-frontend/src/verses/useAuthoredPosts.js": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
     "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68",
     "rora-frontend/src/main/messages/lib/hubProviderGif.js": "0a62c95183eddf69dc9b73c3b41039c184814309e4d341369af5e869a21e1c13",
@@ -416,5 +426,36 @@
     "boundFilesFinalForThisMerge": true,
     "futureReceiptConsumerPending": true,
     "note": "Current file hashes are exact. No intermediate refresh requested; next receipt integration may update bound files."
+  },
+  "textReceipt225Consumer": {
+    "merge": "eeebaabe775e0a7ab583efb7eb4f34f003daee19",
+    "mismatches": {
+      "rora-frontend/src/platform/composerStages.js": {
+        "current": "562e41f0b3b7b9217f00478aaa08acc575d22426030d6995ca4adc113fc1cd15",
+        "required": "a9ae4f53f76eb739d0908ad00a625ef17a748dfa4f7af7ec7c26b016d2371c11"
+      },
+      "rora-frontend/src/platform/useComposerStages.js": {
+        "current": "96515c95391cfe909c6e5e0031f709e22c479b11544eb253c799b9fe6ec1537c",
+        "required": "cd3b99899fab2c6248b0597c1ce54ecf45603594962ca8ad1103891ebe2dd64d"
+      },
+      "rora-frontend/src/platform/ComposerRecoveryExit.jsx": {
+        "current": "dfc88cd99f2d5c78d99aac533479982fbeb46d00f33a246189065901ee4edc4f",
+        "required": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1"
+      },
+      "rora-frontend/src/verses/authoredPosts.js": {
+        "current": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0",
+        "required": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73"
+      }
+    },
+    "sourceBindingsMatched": 353,
+    "sourceBindingsTotal": 357,
+    "requestEntries": 25,
+    "refreshRequired": true,
+    "boundFilesFinal": true,
+    "helper": {
+      "path": "rora-frontend/src/platform/textPostReceipt.js",
+      "sha256": "58dd52d77be4c3e04e6fc341f8794d3bd0b2d1ce5f0356a00d38dd93f0d11d69"
+    },
+    "ordinaryBuild": "Failed intact legal guard on precisely these four hashes; isolation17, operations18 and freeze9813 pass. No bypass or artifact."
   }
 }

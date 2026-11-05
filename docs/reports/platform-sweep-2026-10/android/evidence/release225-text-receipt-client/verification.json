@@ -1,0 +1,36 @@
+{
+  "merge": "eeebaabe775e0a7ab583efb7eb4f34f003daee19",
+  "productFiles": {
+    "rora-frontend/src/blocks/features/collection-atlas/AtlasComposer.jsx": "62bef82619ba929a070d1b046b67cf24699cff5d402f70846d428d300741e9f6",
+    "rora-frontend/src/blocks/features/discovery-loop/DiscoveryLoopComposer.jsx": "228341bbc59bac2d63379378181c5d6a774e3ac407e6b16082c1b0dec6fa4e4a",
+    "rora-frontend/src/blocks/features/overlays/postCuration.jsx": "3c83169546e5a990e075f625f0fca91ad610a626d57b048e9c3dd8215f8c4a59",
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
+    "rora-frontend/src/platform/composerStages.js": "a9ae4f53f76eb739d0908ad00a625ef17a748dfa4f7af7ec7c26b016d2371c11",
+    "rora-frontend/src/platform/textPostRecovery.test.mjs": "656eebecc47b83da0db3397796bfdf9ea896dd6354787139dd53be5389671759",
+    "rora-frontend/src/platform/useComposerStages.js": "cd3b99899fab2c6248b0597c1ce54ecf45603594962ca8ad1103891ebe2dd64d",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx": "96863ee032b3b8fdaa88f4a45c79d0fb32e1d2c285df5ab522efbfe20962e3bd",
+    "rora-frontend/src/verses/authoredPosts.js": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73",
+    "rora-frontend/src/platform/textPostReceipt.js": "58dd52d77be4c3e04e6fc341f8794d3bd0b2d1ce5f0356a00d38dd93f0d11d69",
+    "rora-frontend/tests/fixtures/text-receipt.html": "8cf227ebe005958e7dde6613af71844c6a9cae91013595770971488f47127585",
+    "rora-frontend/tests/fixtures/textReceipt.jsx": "36951abf43b0c8bb1a2a550e02e43ac24139528138f2aae3c830cfe303bbf387",
+    "rora-frontend/tests/fixtures/textReceiptHttp.mjs": "846d0c54a3419232b45bc81bb3afbcde710e29dd5bc686a793c58509bfb1e34d",
+    "rora-frontend/tests/fixtures/textReceipt.vite.mjs": "816639f84589ead5dd7910be091de046236a5074a9470eb8a9aecc563e4564d3"
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "tests": {
+    "focused": 150,
+    "adjacent": 98,
+    "browser": 16,
+    "lintErrors": 0,
+    "lintWarnings": 0
+  },
+  "ordinaryBuild": {
+    "exitCode": 1,
+    "isolationFiles": 17,
+    "operations": 18,
+    "freezeChecks": 9813,
+    "sourceBindingMismatches": 4
+  },
+  "socialActions": 0,
+  "phoneActions": 0
+}

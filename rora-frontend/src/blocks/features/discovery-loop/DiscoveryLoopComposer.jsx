@@ -348,7 +348,7 @@ export default function DiscoveryLoopComposer({
           <ComposerRecoveryExit stages={postStages} disabled={busy} className="dl-btn" onRecovered={() => onSaved?.({ postId: null, post: null, outcome: EDIT_OUTCOME.VISIBLE, mode: 'create' })} />
           {postStages.recovery ? <div className="dl-cmsg">{postStages.recovery}<button type="button" className="dl-btn" disabled={busy} style={{ minHeight: 48, minWidth: 48 }} onClick={async () => {
             const res = await postStages.check();
-            if (res) onSaved?.({ postId: null, post: null, outcome: EDIT_OUTCOME.VISIBLE, mode: 'create' });
+            if (res) onSaved?.({ postId: res.data?.postId || null, post: res.data?.post || null, outcome: EDIT_OUTCOME.VISIBLE, mode: 'create' });
           }}>Check again</button></div> : null}
           {(error || recovery.notice || (missingFile && !file)) ? <div className="dl-cmsg">{error || recovery.notice || `Reselect ${missingFile}. Your text and settings were restored.`}</div> : null}
 

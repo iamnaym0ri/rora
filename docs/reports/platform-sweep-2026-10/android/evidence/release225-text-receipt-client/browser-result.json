@@ -1,0 +1,23 @@
+{
+  "passed": 16,
+  "checks": [
+    "initial unknown outcome sent one frozen Create",
+    "unknown remains in place with posting fenced",
+    "no replacement exit for an unknown text submission",
+    "no upload percentage or scan state",
+    "React remount reads the original operation without another Create",
+    "document restart uses persisted identity and status-only reads",
+    "committed recovery returns the canonical original post ID",
+    "publication of the old submission preserves newer edits",
+    "committed receipt retires only that action and adds the normal own post",
+    "typed refusal retains its identity until an explicit edit",
+    "explicit refusal edit rechecks status, keeps draft and sends nothing",
+    "unavailable publication retires the action without inventing a post",
+    "late response after unmount cannot run the departed completion or clear its draft",
+    "returning composer freshly rechecks and completes once",
+    "account departure rejects late authority and exposes no cached post",
+    "no page errors or external network requests"
+  ],
+  "errors": [],
+  "unexpected": []
+}

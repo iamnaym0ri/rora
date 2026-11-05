@@ -1,0 +1,19 @@
+{
+  "command": [
+    "node",
+    "node_modules/eslint/bin/eslint.js",
+    "src/blocks/features/collection-atlas/AtlasComposer.jsx",
+    "src/blocks/features/discovery-loop/DiscoveryLoopComposer.jsx",
+    "src/blocks/features/overlays/postCuration.jsx",
+    "src/platform/ComposerRecoveryExit.jsx",
+    "src/platform/composerStages.js",
+    "src/platform/useComposerStages.js",
+    "src/verses/aestheticPhone/AestheticPhoneComposer.jsx",
+    "src/verses/authoredPosts.js",
+    "src/platform/textPostReceipt.js",
+    "tests/fixtures/textReceipt.jsx",
+    "tests/fixtures/textReceiptHttp.mjs",
+    "tests/fixtures/textReceipt.vite.mjs"
+  ],
+  "exitCode": 0
+}

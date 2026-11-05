@@ -1,0 +1,16 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "tests/contracts/composerStageRecovery.test.mjs",
+    "tests/contracts/composerStageConsumers.test.mjs",
+    "tests/contracts/composerDiscardStage.test.mjs",
+    "tests/contracts/stageRecoveryUI.test.mjs",
+    "tests/contracts/postReviewResponse.test.mjs",
+    "tests/contracts/cs6NativePostProjection.test.mjs",
+    "src/main/contracts/postAdmission.test.mjs",
+    "src/platform/recovery.test.mjs",
+    "src/platform/lifecycleRecovery.test.mjs"
+  ],
+  "exitCode": 0
+}

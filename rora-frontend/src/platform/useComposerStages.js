@@ -4,6 +4,7 @@ import axios from '../axios.jsx';
 import { recoveryStore } from './browserRecovery.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { createComposerStages, composerRecoveryError } from './composerStages.js';
+import { authoredPosts } from '../verses/authoredPosts.js';
 
 export const composerStages = createComposerStages({ store: recoveryStore, boundary: nativeSessionBoundary, http: axios });
 export default function useComposerStages({ scope, target, files, enabled = true, draftSnapshot, onRecovered }) {
@@ -24,10 +25,17 @@ export default function useComposerStages({ scope, target, files, enabled = true
   };
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const recovered = async result => {
+    const current = captureView();
+    await composerStages.consumed(account, scope, target, result.operationId);
+    if (!current()) return null;
+    const canonical = result.receipt?.data;
+    if (canonical?.operation?.state === 'committed' && canonical.post) {
+      authoredPosts.rememberCanonical({ account, verseId: target.verseId, persona: canonical.operation.personaId }, canonical.post);
+    }
     if (result.draftSnapshot != null && result.draftSnapshot === latestDraft.current.draftSnapshot) {
       latestDraft.current.onRecovered?.();
     }
-    await composerStages.consumed(account, scope, target, result.operationId);
+    lastStatus.current = null;
     setRecovery(null);
     return { ...result.receipt, data: { ...result.receipt?.data, composerRecovered: true } };
   };
@@ -35,6 +43,8 @@ export default function useComposerStages({ scope, target, files, enabled = true
     lastStatus.current = result;
     if (result.state === 'upload_stored') return null;
     if (result.state?.startsWith('upload_')) return stageFailure(result.state === 'upload_absent').message;
+    if (result.state === 'text_refused') return 'This post cannot be published. Your draft is kept.';
+    if (result.state === 'text_expired') return 'This submission can no longer be checked. It may have been published. Your draft is kept.';
     return result.state === 'published' ? 'The earlier post was published. Check again to return to the Verse.'
       : result.state === 'stored' ? 'The earlier post has not been confirmed. You can retry with the same files.'
         : result.state === 'expired' ? 'The earlier upload has expired. Your draft is kept; you can post it.'
@@ -88,7 +98,22 @@ export default function useComposerStages({ scope, target, files, enabled = true
   }, [account, scope, identity, files, enabled]);
   return {
     recovery, check,
-    canSeparate: lastStatus.current?.receiptUnavailable !== true,
+    canSeparate: lastStatus.current?.textOnly !== true && lastStatus.current?.receiptUnavailable !== true,
+    textRefused: lastStatus.current?.state === 'text_refused',
+    async editRefusedText() {
+      if (!enabled || running.current || lastStatus.current?.state !== 'text_refused') return;
+      running.current = true;
+      const current = captureView();
+      try {
+        const result = await composerStages.reconcile(account, scope, target);
+        if (!current()) return;
+        if (result.state === 'text_refused') {
+          await composerStages.consumed(account, scope, target, result.operationId);
+          if (current()) { lastStatus.current = null; setRecovery(null); }
+        } else setRecovery(statusCopy(result));
+      } catch { if (current()) setRecovery(composerRecoveryError().message); }
+      finally { running.current = false; }
+    },
     uploadRecovery: lastStatus.current?.state?.startsWith('upload_') || false,
     uploadCanRetry: lastStatus.current?.state === 'upload_absent',
     async retryUpload() {
@@ -134,16 +159,18 @@ export default function useComposerStages({ scope, target, files, enabled = true
           catch (error) {
             if (current()) {
               const result = await composerStages.reconcile(account, scope, target).catch(() => ({ state: 'unknown', receiptUnavailable: true }));
-              if (current()) setRecovery(statusCopy(result));
+              if (current()) {
+                if (result.state === 'published') return await recovered(result);
+                const message = statusCopy(result);
+                setRecovery(message);
+                if (message && error.composerRecovery) error.message = message;
+              }
             }
             throw error;
           }
-          if (!current()) return response;
-          const result = await composerStages.reconcile(account, scope, target);
-          if (!current()) return response;
-          setRecovery(null);
-          await composerStages.consumed(account, scope, target, result.operationId);
-          return response;
+          if (!current()) return null;
+          return await recovered({ operationId: response.composerOperationId,
+            draftSnapshot: response.composerDraftSnapshot, receipt: response });
         }
         const stagedMedia = await composerStages.select(account, scope, target, selected, { retry: true });
         if (stagedMedia.recovered) return await recovered(stagedMedia);
@@ -173,8 +200,8 @@ export default function useComposerStages({ scope, target, files, enabled = true
         setRecovery(null);
         return response;
       } catch (error) {
-        if (error.composerRecovery) setRecovery(error.message);
-        else if (error.stageRecovery) {
+        if (current() && error.composerRecovery) setRecovery(error.message);
+        else if (current() && error.stageRecovery) {
           lastStatus.current = { state: error.stageRetryAllowed ? 'upload_absent' : 'upload_unknown' };
           setRecovery(error.message);
         }

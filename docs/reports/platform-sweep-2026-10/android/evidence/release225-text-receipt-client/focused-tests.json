@@ -1,0 +1,18 @@
+{
+  "command": [
+    "node",
+    "--test",
+    "src/platform/textPostRecovery.test.mjs",
+    "src/platform/composerStages.test.mjs",
+    "src/platform/stageTransport.test.mjs",
+    "src/main/messages/vc/__tests__/callAdapters.test.mjs",
+    "src/main/messages/vc/__tests__/callAudioLevels.test.mjs",
+    "src/main/messages/vc/__tests__/callDeafen.test.mjs",
+    "src/main/messages/vc/__tests__/callDraft.test.mjs",
+    "src/main/messages/vc/__tests__/callExit.test.mjs",
+    "src/main/messages/vc/__tests__/callLifecycle225.test.mjs",
+    "src/main/messages/vc/__tests__/callMinimize.test.mjs",
+    "src/main/messages/vc/__tests__/vcRoomLogic.test.mjs"
+  ],
+  "exitCode": 0
+}

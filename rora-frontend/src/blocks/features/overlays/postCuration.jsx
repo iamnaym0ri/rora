@@ -1050,7 +1050,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
           <div className="pc-alertMsg">{postStages.recovery || (fileRefusal ? unusableFileMessage(fileRefusal) : error || refusalRecovery.notice || 'Reselect your files. Your text and settings were restored.')}</div>
           {postStages.recovery ? <button className="pc-btn pc-btn--ghost" type="button" disabled={loading} style={{ minHeight: 48, minWidth: 48 }} onClick={async () => {
             const res = await postStages.check();
-            if (res) { emitIntent({ type: 'POST_CREATED', payload: { postId: null } }); closeImmediately(); }
+            if (res) { emitIntent({ type: 'POST_CREATED', payload: { postId: res.data?.postId || null } }); closeImmediately(); }
           }}>Check again</button> : null}
           {fileRefusal && refusalRecovery.notice ? <div className="pc-alertMsg">{refusalRecovery.notice}</div> : null}
           {fileRefusal ? <button className="pc-btn pc-btn--ghost" type="button" disabled={loading} onClick={() => { saveRefusal(previous => ({ ...previous, code: '' })); setError(null); }}>Remove refused files</button> : null}
