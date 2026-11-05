@@ -904,3 +904,6 @@ Exact-source CI receipt: b97b798a0b6105a57be60812b2470e1a6dbf5918 passes all10 r
 ## 2026-11-05 native focused-link boundary correction
 
 PS471/IOS747: router-only change was incomplete; native policy removed both identifiers. Ten product lines now preserve bounded numeric IDs only on exact Verse feed/focus routes. Before5fail/5pass; after50Node/3Chromium pass; lint0errors/0warnings; intact build17/18/9813 and357legal pass. No binding delta. PS469/IOS748 andPS470/IOS749 verified at scoped iMac#2089 native proof. Peer3511/3512 cleanup complete; both older unknowns retained. No phone/social/production action. Report: release225-native-focus.md; evidence: evidence/release225-native-focus/.
+
+
+Release225 native-focus CI receipt: source 93affa392b63977cb40ae9b9610b5225f849607d passes all10 required exact-head jobs; unchanged ciGate ok=true,0exceptions/0reruns. Runs42111134658/42111134415/42111134384. Docs-only receipt carries no product edits. PS-UX-WEB-469/IOS748 and PS-FUNC-WEB-470/IOS749 verified by peer#2089; PS-FUNC-WEB-471/IOS747 fixed-unverified pending targeted native747/C731. Report release225-native-focus.md; evidence evidence/release225-native-focus/ci-summary.json. No Android phone/social/production action; ledger delta0.

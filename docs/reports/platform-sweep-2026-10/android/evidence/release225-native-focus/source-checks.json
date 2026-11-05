@@ -13,7 +13,11 @@
     "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/inputs.json",
     "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/lint.txt",
     "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/ordinary-build.txt",
-    "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/verification.json"
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/verification.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/source-checks.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/ci-exact-head.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/ci-summary.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/source-identity.json"
   ],
   "secretScan": "pass",
   "suppressions": 0,
@@ -21,5 +25,10 @@
   "whitespace": "pass",
   "ownBrowserRunnerCompleted": true,
   "ownFixturePort5192Listening": false,
-  "sharedDaemonsTouched": false
+  "sharedDaemonsTouched": false,
+  "exactSourceCi": {
+    "source": "93affa392b63977cb40ae9b9610b5225f849607d",
+    "ok": true,
+    "requiredJobs": 10
+  }
 }

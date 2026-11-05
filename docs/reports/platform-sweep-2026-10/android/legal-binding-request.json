@@ -105,7 +105,7 @@
     }
   },
   "instruction": "CURRENT: nativeFocus225; no bound source changed, all357 bindings and25 cumulative requested hashes match. No refresh needed; prior requests are historical.",
-  "candidate": "containing commit; exact source in handoff",
+  "candidate": "93affa392b63977cb40ae9b9610b5225f849607d",
   "reviewBase": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
   "boundFilesFinal": true,
   "status": "resolved",
@@ -626,6 +626,18 @@
     "legalGuardPassed": 357,
     "cumulativeHashesVerified": 25,
     "buildExitCode": 0,
-    "hostedCi": "Required on exact final source; receipt follows"
+    "hostedCi": {
+      "source": "93affa392b63977cb40ae9b9610b5225f849607d",
+      "ok": true,
+      "requiredJobs": 10,
+      "exceptions": 0,
+      "reruns": 0,
+      "runs": [
+        42111134658,
+        42111134415,
+        42111134384
+      ],
+      "evidence": "evidence/release225-native-focus/ci-summary.json"
+    }
   }
 }

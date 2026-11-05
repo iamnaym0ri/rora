@@ -1,0 +1,15 @@
+{
+  "source": "93affa392b63977cb40ae9b9610b5225f849607d",
+  "reviewBase": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+  "clientDelta": [
+    "rora-frontend/src/platform/nativeFocusLinks.test.mjs",
+    "rora-frontend/src/platform/urlPolicy.js"
+  ],
+  "serverAndLegalAndGuardsUnchanged": true,
+  "branchesPushed": [
+    "android/platform-sweep",
+    "android/platform-sweep-225-r"
+  ],
+  "privatePosts3511And3512": "PEER: removed once each; authenticated404 in1a089988, not a new Android read",
+  "oldUnknowns": "preserved; no outcome inferred"
+}

@@ -1,0 +1,57 @@
+{
+  "source": "93affa392b63977cb40ae9b9610b5225f849607d",
+  "capturedAt": "2026-11-05T21:22:36.436Z",
+  "ok": true,
+  "requiredJobs": 10,
+  "exceptions": [],
+  "reruns": 0,
+  "gate": "infra/release/ciGate.mjs (unchanged)",
+  "workflows": [
+    {
+      "workflow": "Rora Baseline Checks",
+      "run": 42111134658,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": {
+        "Frontend Lint And Build": "success",
+        "Backend Syntax Gate": "success",
+        "Protected Data Codec": "success",
+        "Admin Control Plane": "success"
+      },
+      "source": "93affa392b63977cb40ae9b9610b5225f849607d",
+      "branch": "android/platform-sweep-225-r",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42111134658",
+      "attempt": 1
+    },
+    {
+      "workflow": "Secret Scan",
+      "run": 42111134415,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": {
+        "Tracked Source Secret Guardrail": "success",
+        "History Secret Scan": "success"
+      },
+      "source": "93affa392b63977cb40ae9b9610b5225f849607d",
+      "branch": "android/platform-sweep-225-r",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42111134415",
+      "attempt": 1
+    },
+    {
+      "workflow": "Rora Backend Suites",
+      "run": 42111134384,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": {
+        "Backend Vitest (whole suite)": "success",
+        "Security Node Suites": "success",
+        "Embed Worker Proofs": "success",
+        "Legal Artifact Integrity": "success"
+      },
+      "source": "93affa392b63977cb40ae9b9610b5225f849607d",
+      "branch": "android/platform-sweep-225-r",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42111134384",
+      "attempt": 1
+    }
+  ]
+}

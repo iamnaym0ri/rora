@@ -27,7 +27,20 @@ The two real policy passes share this correction. No general query forwarding is
 - LINT: changed source and test module, zero errors and zero warnings.
 - BUILD: check_go allowed the isolated browser fixture and ordinary build. Unmodified npm run build exits0: isolation17, operations18/18, freeze9813/9813, Vite and private-plane postbuild pass. Bundle94 text assets / 9,670,907 bytes / zero forbidden findings; entry index-D1pbW_IC.js. Existing mixed-import and chunk-size warnings remain.
 - BINDINGS: actual unchanged legal artifact guard passes357. urlPolicy.js is not a bound file; all357 binding entries and all25 cumulative requested hashes remain unchanged. No refresh request needed. Lock SHA256 2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e unchanged. All three Vercel guards remain false; activationAllowed=false; E2EE remains off.
-- HOSTED CI: this containing commit is the final source candidate. All ten required jobs must pass on its exact hash before the source handoff; the subsequent docs-only receipt records the gate result without changing product bytes.
+- HOSTED CI: all ten required jobs PASS on exact source 93affa392b63977cb40ae9b9610b5225f849607d. The unchanged ciGate returns ok=true, with zero exceptions and zero reruns. Both guarded Android branches received this source without [skip ci]. This docs-only receipt is a later [skip ci] commit; product bytes remain exact. Evidence: ci-exact-head.json and ci-summary.json.
+
+| Required job | Result | Run |
+| --- | --- | --- |
+| Frontend Lint And Build | PASS | [42111134658](https://github.com/iamnaym0ri/rora/actions/runs/42111134658) |
+| Backend Syntax Gate | PASS | [42111134658](https://github.com/iamnaym0ri/rora/actions/runs/42111134658) |
+| Protected Data Codec | PASS | [42111134658](https://github.com/iamnaym0ri/rora/actions/runs/42111134658) |
+| Admin Control Plane | PASS | [42111134658](https://github.com/iamnaym0ri/rora/actions/runs/42111134658) |
+| Tracked Source Secret Guardrail | PASS | [42111134415](https://github.com/iamnaym0ri/rora/actions/runs/42111134415) |
+| History Secret Scan | PASS | [42111134415](https://github.com/iamnaym0ri/rora/actions/runs/42111134415) |
+| Backend Vitest (whole suite) | PASS | [42111134384](https://github.com/iamnaym0ri/rora/actions/runs/42111134384) |
+| Security Node Suites | PASS | [42111134384](https://github.com/iamnaym0ri/rora/actions/runs/42111134384) |
+| Embed Worker Proofs | PASS | [42111134384](https://github.com/iamnaym0ri/rora/actions/runs/42111134384) |
+| Legal Artifact Integrity | PASS | [42111134384](https://github.com/iamnaym0ri/rora/actions/runs/42111134384) |
 
 ## Accepted peer proofs and remaining work
 
