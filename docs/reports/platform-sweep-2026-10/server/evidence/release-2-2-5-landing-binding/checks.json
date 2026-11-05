@@ -1,0 +1,40 @@
+{
+  "base": "8fedc693d72b8cf599a5ead6874f286fa977f65f",
+  "client": "627e37919a317d8318e2f6bcf3af9a8ce2cfa89b",
+  "exactProductChange": "one sourceBindings scalar in shared/legal/release.json",
+  "other356BindingsAndAllMetadataUnchanged": true,
+  "other356BoundGitObjectsUnchanged": true,
+  "positiveCombinedActualGuard": {
+    "ok": true,
+    "bindings": 357,
+    "activationAllowed": false
+  },
+  "negativeOldManifest": {
+    "ok": false,
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/verseNav.jsx"
+    ]
+  },
+  "serverOnlyExpectedMismatch": {
+    "ok": false,
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/verseNav.jsx"
+    ]
+  },
+  "freezeUnchanged": {
+    "path": "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+    "sha256": "855dc56240c566e814cbb26bf84f8db6e3facd5906f06e3a246e83f525d4b0c5"
+  },
+  "guardsFalse": 3,
+  "builds": 0,
+  "installs": 0,
+  "hostedCiRuns": 0,
+  "productionActions": 0,
+  "sourceGuardSha256": "9022d1e840a65df173714936f0dbf43f33da1ad2cad6ae2eeb3ce0ab72402b55",
+  "sshAgentIdentityCount": 1,
+  "fetchAndPushDryRun": "PASS",
+  "initialDiskFree": "800G",
+  "initialTrackedTreeClean": true
+}

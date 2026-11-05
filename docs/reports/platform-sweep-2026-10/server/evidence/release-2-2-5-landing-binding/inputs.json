@@ -1,0 +1,191 @@
+{
+  "execution": "server-mw4445qv-zm6xm",
+  "causation": "1dca1ae5-0658-4e23-a403-04891ca64b46",
+  "client": "627e37919a317d8318e2f6bcf3af9a8ce2cfa89b",
+  "base": "8fedc693d72b8cf599a5ead6874f286fa977f65f",
+  "currentRequest": "focusLanding225",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-focus-landing.md",
+      "sha256": "da42a936e671e2e10e09396ddfa81064380cd65a5ee3e003e6f236e0a46b7277",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "46dbc5c7bb54ccebb124b8db5927bdaa75b397391c5927ac439993e22e5e4489",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/findings.json",
+      "sha256": "88ffe87a42c4db6db1f49f996c26d0ad7230c5667a4e3b48f8f8c37c4d47cff9",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "579fadce75aedf2fdf692de6c858c0e4958b621ff8c9d26741cb4fa5b1b520c9",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/inputs.json",
+      "sha256": "f4733302112ca3974ebf738e1f4ec9c52b09c7707695cb6c5cc1f1c8a5e67109",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/binding-proof.json",
+      "sha256": "2fdd1c905012811ac994b6d4b5c5d7d205bf0ec78865b6c124de0b90f55ea29b",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/verification.json",
+      "sha256": "f68042a6aa1fa4c539247c5af9e4b5d4ec0d485d2e4cd63772e20a762f31e355",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/source-checks.json",
+      "sha256": "739f3c06b6048301c0034662fee11e6af033d89b0f62c60ef341f815c81b8be4",
+      "verified": true
+    }
+  ],
+  "requestedFiles": [
+    {
+      "path": "rora-frontend/src/Auth.jsx",
+      "sha256": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "sha256": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "sha256": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/SettingsPage.jsx",
+      "sha256": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "sha256": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/pages/Login.jsx",
+      "sha256": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "sha256": "2f0968c187960acb606cb362827c7510a8725d37ed9070dc763f8564897d0189",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+      "sha256": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "sha256": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+      "sha256": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+      "sha256": "1c6bdaf3778d601725d225d9c52d9cd4cf53e2e8842c3f82bc5489f2d0d2d78a",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+      "sha256": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/reportSubmission.js",
+      "sha256": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "sha256": "721cfddb00884d4b9ceed34c62749469026a731a1b291f248894fe03b8a5ff17",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "sha256": "0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/axios.jsx",
+      "sha256": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+      "sha256": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/platform/composerStages.js",
+      "sha256": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js",
+      "sha256": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/platform/useComposerStages.js",
+      "sha256": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+      "sha256": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "sha256": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/main/sections/VersesSection.jsx",
+      "sha256": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "sha256": "9c329966d5265df65b8ec8f3671184d48f8fa92dc003d792ab7d943918fa6c2b",
+      "verified": true
+    },
+    {
+      "path": "rora-frontend/src/verses/authoredPosts.js",
+      "sha256": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65",
+      "verified": true
+    }
+  ],
+  "binding": {
+    "rora-frontend/src/verseNav.jsx": {
+      "current": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0",
+      "required": "0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab"
+    }
+  },
+  "counts": {
+    "artifacts": 8,
+    "requestedFiles": 25,
+    "totalBindings": 357,
+    "changedBindings": 1,
+    "unchangedBindings": 356
+  },
+  "mainUiTouched": "none authored",
+  "skillsUsed": []
+}
