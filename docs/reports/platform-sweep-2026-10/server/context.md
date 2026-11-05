@@ -1,63 +1,57 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — canonical author fold for Android #2062
+## 1. RESUME HERE — focus correction binding source
 
-Current task server-contract-request, execution server-mw3dtr0y-hnlrw.
-Start-of-turn clean branch server/platform-sweep-22-r at
-f3f5a86179d1d9f9bfdb546a99e2d1d085192c27. Last delivered handoff #2059 /
-fd62687b-373d-4244-8568-3d36e296c31a = that R2.2.5 release-source. All TEN
-required hosted CI jobs passed on that exact R: runs41998594849/41998594868/
-41998594835; unchanged rel.mjs ci PASS09:06:56Z. It was NOT deployed/granted.
-Do not repeat that assembly or CI; it contains the now-outdated8c client.
+Current task server-contract-request / server-mw3zapem-txt4a, causation
+02a865ad-7c48-4715-a44f-cb0fe8fee590 (Android #2081). This containing commit is
+ONE bindings-only server-source on managed server/platform-sweep-22-r, pushed
+[skip ci]. Publish only the owed handoff if already committed/pushed; do not
+repeat the fold, build or CI. Last completed handoff #2078 / a730f122-8070-471c-
+b256-7278bdf75b8c published release-source5f9c4d93d4e3802a3f5f3a6cef8eb19309c2e549.
+All10 exact-head jobs passed there; rel.mjs ci ok=true19:22:57Z, runs42092082013,
+42092082023,42092082037. It contains client0d and does NOT contain the new correction.
 
-Current input #2062 /1ca08c9a-8ecb-4594-be57-f02c875c0c13 is NEW actionable work.
-Fetched exact Android e47ce6143a91a740a8b28a8b3afe03f43930e111. All8 supplied
-artifact hashes and25 cumulative source hashes verified. Only verseNav.jsx
-binding mismatches. Completed exactlythat hash plus the explicitly requested
-OPEN_POST_MODAL bodyHash0b7ec62c0a5074ea→b862daa62ba1a054 and bodyChars1537→1479.
-Other356 bindings/allrelease metadata/allotherfreeze fields unchanged,
-activationfalse. No client/native/backend runtime/guard edit or new migration.
-The containing commit is the new server-source; preserves f3f5a861 ancestry.
+Start-of-turn clean HEAD5f9c4d93 preserved. Current Android input fetched exactly:
+b65dda027d3795d8262caa6e52f51ef2897ca348, request sectionfocusParity225. Older
+coordinator note/request sections are stale; the authorized operation is precisely
+the current mismatch. Source c6294d6f is already an ancestor; no reset or replay.
+Only shared/legal/release.json sourceBindings verseNav.jsx changes:
+fbda9a42ed577876a78d163b850afb8361b1f50e9eb7dd3bcfedaf80da7af488 ->
+8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0.
+Other356 bindings/all metadata unchanged, activationfalse. NO freeze edit.
+8 supplied artifact hashes and25 cumulative requested Git-blob hashes verified;
+356 other bound Git objects identical. Actual legal guard on combined fixture
+passes357; old-manifest negative fails ONLY verseNav. Server-only tree expected
+mismatch ONLY verseNav. No build/install/hostedCI in this binding fold.
+Report release-2-2-5-focus-binding.md; evidence/release-2-2-5-focus-binding/.
+SSH agent checked at mandated socket:1 identity, fetch and push dry-run PASS.
+No key read/chmod, backend.env read, production/phone action or user email.
 
-Independent SOURCE/FIXTURE: unchanged scanner derives Android intent-after;
-full freeze9813/9813, oldfreeze negative9812/9813 exactlyOPEN_POST_MODAL;
-actual legalguard357/357 with exactAndroidblobs, oldmanifest negative exactly
-verseNav. Currentserver-only mismatch is exactlythatclientfile (356/357).
-Four legal-readiness issues carry. Three deployment guardsfalse. No build/CI
-requested for this [skip ci] fold; no production/phone/read/write/email action.
-Report release-2-2-5-canonical-author-bindings.md; evidence same-named directory.
+## 2. NEXT STEP
 
-## 2. NEXT STEP / HANDOFF
+Publish ONE server-source for this task after hash checks and [skip ci] push.
+iMac reviews by hash, no hostedCI requirement for the isolated binding fold.
+Android incorporates once, intact ordinary build and all10 exact-head hosted
+jobs before ONE corrected client-source. Coordinator schedules targeted phone
+parity and removal/absence proof for exact Private post3511, then replacement
+release assembly. Do not republish5f9c4d93 as containing this correction.
 
-Finish scopedsecret/whitespace check, commit/push [skip ci] on guarded -22-r,
-publish exactlyONE source-ready/server-source for executionserver-mw3dtr0y-hnlrw,
-causation1ca08c9a-8ecb-4594-be57-f02c875c0c13,
-dedup server-canonical-author-bindings-mw3dtr0y. If retry, inspect remote and
-already-delivered handoff first; never redo a fulfilled fold. Context@source
-is cited in the handoff; no extra docs commit to record its own SHA.
+Grouped#2079–2081 are handled together. iMac installed0d+d2 once and supplies
+scoped installed/live PASS742/745/746; remaining shared-client defects747/748/749
+are addressed by Android471/469/470 respectively atb65 (fixed-unverified).
+No server UI edit/review or new feature work. Preserve accepted source/phone passes.
+Current bound files final perAndroid; no more binding edit unless a new request.
 
-Android: incorporate this source once, intact ordinary build and allTEN
-required hosted jobs green, then final corrected client-source. iMac: hash/delta
-review of this fold, then targeted client parity when scheduled. Coordinator:
-new assembly must include corrected finalclient; old8c releasef3f5a861 is not
-current proof for the new client. Full release CI remains required, noexceptions.
-No further server feature/runtime changes authorized in this turn.
-
-Grouped#2058–2062 read once. iMac#2060 supersedes#2056 automation blocker:
-one in-place8c+d2c298e7 install,154/154assets;746canonicalidentity and742actual
-profile return stillfailed. Androide47 reports115Node+37browserPASS correcting
-these; peer evidence, not freshphysicalacceptance.745fixtures carry, liveunknown.
-C731/swipe remainunproved. Both historical and newiPhone unknowns preserved
-(section4); separately scheduled read-only reconciliation atrelease, noresend.
-PS466dev-tooling separate. PS-3.11/3.26/4.02 remainin_progress.
-
-The unchanged release-proposal-2-2-5.md is the historical f3f assembly proposal.
-For the next approvedassembly: exact finalCI/liveprior/prodpin/backup/catalog,
-31→40 sha-checked BEFORE API, workerAFTER33, guarded API SHA and deliberateweb,
-www direct200JSON associations, smoke/reversal and explicitrollback40→31.
-D-066 actualruntime reads31/40 mandatory. Livebase77f4db66/API8876b7ef;
-worker8cba9d56; webdpl_DVK1MgocjdsdkcXA2nmEwQeMa67j remain receipt-bound expected
-priors, to re-read atP0. Nothing granted/applied/deployed inrelay.
+Live production remains R2.2.4 base77f4db66, expected API8876b7ef/worker8cba9d56;
+not freshly read this turn. Proposal release-proposal-2-2-5.md remains historical
+5f9 assembly; replacement proposal follows final corrected source. SQL31→40,
+D06631/40, workerafter33, guardedAPI+web/wwwassociation200JSON and explicit
+rollback still apply under ownergrant. No production/grant inferred here.
+Legal activationfalse; four preactivation issues, PS466 and deferredP3s carry.
+Prior22-query read-only aggregates found0retained rows in both old unknown
+windows but no identity-bound proof; bothUNKNOWN remain. Do not repeat those
+aggregates or use them to justify resend/cleanup. Operator logs still needed.
+PS-3.11/3.26/4.02 remainin_progress; no owner/live completion from this fold.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 
@@ -68,8 +62,11 @@ granted source-specific CI exception. Android implemented the receipt at add4e8a
 four bindings were accepted by iMac#2041 at aeebc5afa. Android5d512716 passed
 client CI, then iMac#2046 requested742/745 corrections; Androidc1fcfd075 supplies
 those, accepted by f780/#2053. Android8c was then all-green; iMac#2060
-requires746/742 corrections now supplied at e47ce614. Current fold handles its
-one binding plus OPEN_POST_MODAL derived fields; final CI/review/parity remain. Original722 account28 reconciliation and742
+requires746/742 corrections now supplied at e47ce614. Prior fold handled its
+one binding plus OPEN_POST_MODAL fields, accepted#2067; Android0d and assembly5f9
+passed CI. iMac#2079 accepted scoped742/745/746 and requested747/748/749; Android
+b65 supplies focus fixes, with this new verseNav-only binding. Corrected parity
+and replacement assembly remain. Original722 account28 reconciliation and742
 are not closed by this new ledger.
 Sourceimplemented:073W10providerGIF;074W15Overview;076W04counts;077W05crawler;
 079W07coldrecipeKey;080boundedW09;082W22policy;083W24canShare;084/085W26;
@@ -104,8 +101,8 @@ no rebuildunlessreviewedsourcechanges, no heldreleasewithoutownerword.
 
 Legal: providerGIFcatalognotices plusAndroidUpcomingPolicysummaryship together;
 immutable r9docs/ownerreview/noticeclockcarry; activationAllowedfalseuntilseparate
-December2grant. No useremail. Pinned-client artifact integrity357/357 passes for e47ce614 after this fold;
-current server-only tree has exactlyone client mismatch (verseNav); fulllegalreadiness
+December2grant. No useremail. Reviewed artifact integrity357/357 for e47 plusfold carries; current product0d
+combines those exact bytes with no furtherbindingfold needed; fulllegalreadiness
 stillfalse for same4prerequisite/selection/evidenceissues. No claim ofactivation.
 
 Calls: .15/.16 setup/leave/end guarantees carry. New W18 lifecycle is in
@@ -114,37 +111,44 @@ contracts/call-lifecycle-225.json (call-lifecycle-2026-11-05.1): 30s ringing,
 DB-clock scheduler and cleanup retry. Migration38, no new table/env/dependency;
 E2EE OFF. Unkeyed legacy create has no safe unknown-outcome retry after expiry.
 History is separate from messages and retains existing authority/restrictions.
-105/106 fixed-unverified; client integration, peer/phone and release proof pending.
+105/106 fixed-unverified; reviewed client integration included, phone/live proof pending.
 PS-3.01/3.11/3.25remainin_progress; not releaseverified orowneraccepted.
 
 
 ## 4. PHONE / PRESERVATION STATE
 
-No fresh phone observation this turn. Peer iMac#2060 docs0560845e874cd55c4b4d6d9ebf5cdb30b11e5068:
-one install8c98051d +native d2c298e7,154/154assets. Final2026-11-05T09:23:36.280Z
-account28 MainFeed/BODY/no dialog; original11rows unchanged,12total durable
-hash61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6.
-Both unknowns remain, do not clean or replay:
+No fresh server phone observation. Peer iMac#2079, docs17adce22c855d2c50d22628c7d9a95dd321153cc:
+client0d67f0b2 plus native d2c298e7 built/signed once, installed in place once;
+154/154 assets exact. Canonical Private Verse138 POST at19:10:09.198772Z,
+HTTP200 at19:10:10.367514Z, post3511; author tile at19:10:09.509Z before ACK.
+No status lookup/resend/new unknown; new draft/action cleared. Scoped742/745/746
+installed/live pass carries. Remaining747/748/749 andC731 need corrected parity.
+
+Private post3511 is CONFIRMED RESIDUE, not an unknown. Old focus overlap prevented
+Remove; ZERO DELETE requests. Only iMac removes this exact post through corrected
+UI after authorized installation and proves absence; no substitute create.
+Final19:25:52.856Z account28 MainFeed/BODY/no dialogs, original12 rows byte-identical,
+working=durable61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6.
+No settings changed; owned phone tooling stopped. A16 preview/drafts unchanged.
+
+Both old unknowns remain and MUST NOT be replayed/cleaned/discarded:
 1. #2009 account28 Verse1/persona1 create2026-11-04T21:11:14.350054Z.
-2. #2060 account28 intendedVerse138 Private text create2026-11-05T09:19:03.066777Z,
-   operationf7fa063d-9353-47aa-8acf-6a7507b1667e. OnePOST400, status404,
-   exacterrorunknown, no confirmedpostId, retainedfrozenaction+draft.
-Neither is provenabsent. Separate read-only reconciliation scheduledat release.
-No resend/deletion/cleanup or reinstall8c. A16preview/drafts untouched.
-Photo312/event1917,Video323/event1928 andclosedrecoverypreserved.
-MAIN UI TOUCHED:none authored. SWEEP-SOCIAL delta0. Skills:none applicable.
+2. #2060 intendedVerse138 Private create2026-11-05T09:19:03.066777Z,
+   operationf7fa063d-9353-47aa-8acf-6a7507b1667e, onePOST400/status404,
+   exacterrorunknown, no confirmedpostId, frozenaction+draft retained.
+Zero retained-row aggregates do not prove their outcome/absence. Operator
+identity-bound correlation remains separate. No old0d/8c reinstall as newfix.
+Photo312/event1917, Video323/event1928 and closed recovery evidence preserved.
+MAIN UI TOUCHED:none. SWEEP-SOCIAL delta0. Skills:none applicable.
 
 ## 5. WHAT NOT TO REDO
 
-No stale3/4bindingfold, no client/native copy, no resetto c6294d6f. Preserve the
-assembledR history. No ordinarybuild or hostedCI needed for this mechanicalfold;
-Androidcombinedclient and nextrelease need fullgreenCI. No backend/migration
-reruns afterunchangedacceptedproofs. No production/phone/call/email/env/deploy,
-main/prodpinpush, backend.env read, parkingfile read, forbiddenreplay, daemon
-restart orothercheckoutedit. No boardwaitingafterhandoff. Noreleaseorowner
-acceptanceclaim. No subagents. Migrations31–40 stillunapplied inproduction.
+No stale binding request, freeze change, product merge, client/native edit,
+feature work, old assembly or repeated tests/CI. No reset/clean/discard.
+No production migration/deploy/env/email, phone/call action, main/prodpin push,
+backend.env or parking-file read, key read/chmod, forbidden replay, daemon
+restart or other-checkout edit. No subagents. End after one handoff; no polling.
 
-Full report paths:
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-canonical-author-bindings.md
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-author-bindings/
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-focus-binding.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-focus-binding/
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/context.md

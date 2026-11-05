@@ -1,39 +1,42 @@
 # Release 2.2.5 — combined source and owner grant proposal
 
-PLATFORM-SWEEP r3; server-assemble `server-mw3a2fzk-ycedf`.
+PLATFORM-SWEEP r3; server-assemble `server-mw3el3il-tdkr4.a2`.
 Nothing in this turn is deployed, applied to production, activated or installed.
 R is the exact release-source SHA in the structured handoff. The product merge is
-`654b5b4292d39656ef20be3b10f7527b19e892e9`; only server documentation sits above it.
+`0d67f0b2410219f02902ca128037e7b74542ea96`; only server documentation sits above it.
 
 ## Exact assembly and review boundary
 
 | Input | Exact SHA |
 | --- | --- |
 | Live R2.2.4 / required ancestor | `77f4db665eb4de6f95fadad6780ce5315615ce01` |
-| Final server, iMac PASS #2053 | `f780f221500516b4c7db4c17cddd54571fcb6f88` |
-| Final Android/shared client, #2054 | `8c98051d0a7a0ff542072ba0e45e53c285f914c7` |
+| Final server, iMac PASS #2067 | `1d4f0f5a5901819772188768c8caf825f8f3a996` |
+| Final Android/shared client, #2068 | `0d67f0b2410219f02902ca128037e7b74542ea96` |
 | iOS native | `d2c298e715dafa0a30bcee6260f50e8eefd36601` |
 
-The final Android source already contains the exact server source; it was
-fast-forwarded, then the approved iOS source merged without conflict. All four
-inputs are ancestors. The product tree is the ordinary Git merge tree, with no
-hand-edited product byte. `evidence/release-2-2-5-assembly/assembly-inputs.json`
-records component tree IDs, lock hashes and the complete iOS/docs-only delta
-against Android. Backend/shared/worker/infra/portal/workflows equal f780f221;
-client source/public/Android native equal 8c98051d; iOS equals d2c298e7.
+The final Android source already contains the exact server and iOS sources;
+it was fast-forwarded without conflict. All four inputs are ancestors. Product
+tree `3a2ac15e7b60b6456db558cb5830b1234e2da92e` is the reviewed combined tree,
+with no authored product byte. The two preserved restart checkpoint commits and
+this final proposal/evidence commit change server documentation only.
+`evidence/release-2-2-5-corrected-assembly/assembly-inputs.json` records component
+tree IDs, lock hashes and the client/docs delta against the server. Backend,
+shared, worker, infra, portal and workflows equal 1d4f0f5a; client source/public
+and Android native equal 0d67f0b2; iOS equals d2c298e7.
 
 The branch is **server/platform-sweep-22-r**, per this turn's specific approval;
 it fast-forwards from live R2.2.4. No main or prod-pin push occurs here. Three
 Vercel automatic-deployment guards remain false. All 357 source bindings match;
 activationAllowed remains false. No new dependencies or variables are requested.
 
-The server hash pass and carried backend source/fixture/disposable proofs are
-accepted evidence. Android's exact-source CI is all-green. iMac #2056 independently
-checked that CI and component equality, but **targeted 742/745 physical parity is
-blocked by UI Automation before fresh preservation/build/install**. Independent
-client fixture/physical verdict is incomplete. This assembly was explicitly
-scheduled with that input state; it does not grant or invent a parity pass.
-Owner/coordinator must disposition that remaining gate before production grant.
+The server hash pass #2067 and carried backend source/fixture/disposable proofs
+are accepted evidence. Android #2068 exact-source CI is all-green on 0d67f0b2.
+iMac #2070 independently checked source/native/CI, but targeted 468/746, 462/742,
+467/745 physical parity stopped at UI Automation before a fresh preservation,
+build or install. Retry #2075 has started; no completed result was supplied at
+this assembly's start. This explicitly approved assembly does not invent a parity
+pass. Coordinator reviews the client delta; no server client-contract verdict is
+owed. Owner/coordinator must disposition remaining physical gates before grant.
 No new combined-release phone observation or owner acceptance is claimed.
 
 ## Included behavior, scope and verification
@@ -51,7 +54,7 @@ the encryption groundwork remains OFF.
 
 Server register coverage: 061, 067, 069, 071; 073/074, 076–080, 082–109, with the
 documented source-only states. Cross-role 722/731/737/734/735/736/740/742–745 and
-461/462/467 retain their own installed/live limits. Deferred P3s 075 and 080b/081
+461/462/467/468 and 746 retain their own installed/live limits. Deferred P3s 075 and 080b/081
 remain: mixed Hub GIF plus ordinary attachment keeps ordinary assessment; no
 comment GIF route, expanded target discovery or new Reader/Showcase markers.
 PS466 development tooling is a separate follow-up; locks are not altered here.
@@ -60,7 +63,8 @@ Fresh local checks use Node 22.23.4 and exact-lock npm ci in an isolated export
 inside this managed worktree. No backend .env or prohibited parking file is
 exported. check_go(client-build-check) allowed the ordinary build. All generated
 artifacts stay outside Git and are validation artifacts, never deployment input.
-`local-checks.json` records final results and invocation corrections. Hosted CI
+`evidence/release-2-2-5-corrected-assembly/local-checks.json` records fresh results;
+unchanged disposable migration proofs are carried explicitly by source identity. Hosted CI
 must pass every required job **on R itself**, with no server-only exception.
 One configured non-required Public Schema Exposure Gate skip is reported as a
 skip, never a success. Exact run/job receipts are attached to the handoff.
@@ -71,6 +75,37 @@ privacy_selection_mismatch, release_evidence_incomplete. Artifact integrity pass
 readiness is not activation approval. Immutable r9 texts, owner final review and
 notice clock carry; provider-GIF notices/summary ship with their reviewed behavior.
 No user email, effective-date change or activation is included.
+
+## Compatibility and fresh reconciliation
+
+Legacy unkeyed create and existing media/room routes remain available under their
+existing authorization and moderation checks. New clients use the receipt/status
+contract when supported; a missing status endpoint or unknown result never
+permits automatic resend. Additive counts/capabilities and image-save fields keep
+explicit unavailable/denied defaults. New receipt and call writers require their
+migrations before API rollout; a missing dependency fails closed. Rollback needs
+the keyed-create traffic fence specified below, including already installed new
+clients. No schema removal or client data clearing is part of compatibility.
+
+At 2026-11-05T19:10:32.299Z, the dedicated rora_audit_ro identity completed one
+READ ONLY snapshot (rolled back), with all22 application queries successful.
+The intervals 4Nov21:10:44–21:13:14Z and 5Nov09:18:33–09:21:03Z each have zero
+currently retained rows in rora_posts, media_upload_stages, media_admissions,
+moderation_media_jobs and held_texts. The new receipt table is absent (count0);
+the audit role has no direct post SELECT privilege. These are global temporal
+aggregates, not account/key-bound receipts, and cannot prove either historical
+outcome or absence after deletion. Both incidents remain UNKNOWN. Needed proof:
+operator-authorized identity-bound request/status logs or an authoritative
+post/admission correlation, without personal data in reports. Do not widen the
+audit role, use privileged fallback, resend, discard or delete. The exact SQL,
+parameters, session controls, counts and limits are recorded in
+`evidence/release-2-2-5-corrected-assembly/reconciliation.json` and its reader.
+Repeat only the missing correlation in P0, not the already-completed aggregate.
+
+The owner confirmed final r9 documents on31Oct: reviewedFinalDocuments=true is
+earned (privacy:2026-10-31.r9:9540fa379d3d13ba and
+terms:2026-10-31.r9:55c1b023719c72cc;43/43 notices at15:49:18Z). This does not
+activate v2. activationAllowed stays false until the separate2December grant.
 
 ## P0 — direct session, after a one-time owner grant
 
@@ -107,13 +142,19 @@ No user email, effective-date change or activation is included.
    inference; migration40 cannot retroactively attest this old unkeyed operation.
    A proven content ID may be handed to iMac for its own separately authorized
    reversal; no historical delete is bundled into this grant.
-6. Resolve the iPhone automation/parity gate without reinstalling old5d or
-   touching the unknown draft. Phone installation/gestures remain separate owner
+   Reconcile the separate 5 November 09:19:03.066777Z intended self-Verse138
+   attempt independently: operation f7fa063d-9353-47aa-8acf-6a7507b1667e,
+   account28, one POST400/status404, no authoritative post ID. Neither transport
+   response proves absence. Preserve both durable operations and frozen input;
+   no resend/discard/cleanup/old8c reinstall. Read-only correlation must report
+   only IDs, names, states and counts; do not print caption or personal rows.
+6. Resolve the iPhone automation/parity gate without reinstalling old8c or
+   touching either unknown draft. Phone installation/gestures remain separate owner
    availability steps. No call, account switch, logout or data clearing.
 
 ## Migrations 31–40, before the API
 
-The adjacent `migration-manifest.json` pins forward/rollback files, proof sources
+`evidence/release-2-2-5-assembly/migration-manifest.json` pins forward/rollback files, proof sources
 and detailed reports. Full SHA table follows. Every rollback uses the same basename
 with `.rollback.sql`. Apply unedited files in numeric order with fail-on-error,
 their own transaction and lock timeout; stop before API on any failure. New worker

@@ -1102,3 +1102,27 @@ Verse138 operationf7fa063d-9353-47aa-8acf-6a7507b1667e) preserved; no resend or
 absence inference. Read-only reconciliation separately scheduled at release.
 PS-3.11/3.26/4.02 remainin_progress. Detailed report:
 release-2-2-5-canonical-author-bindings.md; evidence directory of the same name.
+
+## Corrected Release2.2.5 assembly — server-mw3el3il-tdkr4.a2
+
+Exact reviewed inputs77f4db66/1d4f0f5a/0d67f0b2/d2c298e7 combined without product
+edits;11componenttrees,357bindings,20migration/rollbackhashes verified.
+Fresh ordinarybuild9813freeze and wholeVitest4658PASS; exactR hostedCI required
+before handoff. Full proposal: release-proposal-2-2-5.md; evidence and limits:
+release-2-2-5-corrected-assembly.md. Audit-role READ ONLY22queries returned0rows
+in both unknown-create windows across5tables; no identity-bound proof, both
+remainUNKNOWN and noresend/cleanup. No productionwrite/deploy/env/phone/email.
+PS-3.11/3.26/4.02 remainin_progress; all live/physical/owner acceptance limits carry.
+
+## Release2.2.5 focus binding — server-mw3zapem-txt4a
+
+Android#2081 b65dda027d3795d8262caa6e52f51ef2897ca348 requests exactly one
+verseNav.jsx binding.8 artifacts/25 requested hashes verified;356 other bindings
+and allmetadata unchanged; no freeze edit; activationfalse. Actual combined
+legal guard357PASS and old-manifest negative onlyverseNav. Report and evidence:
+release-2-2-5-focus-binding.md, evidence/release-2-2-5-focus-binding/.
+iMac#2079 scoped742/745/746 pass carries;747/748/749 corrected source remains
+phone-unverified. Confirmed Private3511 cleanup due through corrected iMac UI;
+both older unknowns remain separate/no resend or cleanup. No new finding closure.
+Push[skip ci], hash review then Android intact build/all10CI and targeted parity.
+No production/phone/build/install/CI/env/email action in this fold.

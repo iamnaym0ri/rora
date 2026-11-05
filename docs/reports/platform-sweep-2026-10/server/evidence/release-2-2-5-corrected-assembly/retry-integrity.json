@@ -1,0 +1,19 @@
+{
+  "sourceComponentsExact": 11,
+  "inputAncestors": true,
+  "reviewArtifactsVerified": 5,
+  "migrationManifestFilesVerified": 34,
+  "forwardRollbackFilesVerified": 20,
+  "locksUnchanged": true,
+  "docsOnlySinceProduct": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-corrected-assembly/assembly-inputs.json",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-5-review-deferred.md"
+  ],
+  "retryStartHead": "7e9effb04477017362047c6ec24b6da6cabbfbfd",
+  "agentIdentities": 1,
+  "gitFetchAndPushDryRun": "PASS",
+  "diskFree": "780G",
+  "noProductionMutations": true,
+  "noDeviceActions": true
+}

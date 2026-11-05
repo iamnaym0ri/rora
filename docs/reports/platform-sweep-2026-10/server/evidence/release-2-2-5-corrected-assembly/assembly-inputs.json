@@ -1,0 +1,167 @@
+{
+  "execution": "server-mw3el3il-tdkr4",
+  "inputs": {
+    "liveBase": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+    "server": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+    "client": "0d67f0b2410219f02902ca128037e7b74542ea96",
+    "ios": "d2c298e715dafa0a30bcee6260f50e8eefd36601"
+  },
+  "product": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "productTree": "3a2ac15e7b60b6456db558cb5830b1234e2da92e",
+  "assembly": "ordinary fast-forward: final client already merges exact server and iOS; no conflict or authored product byte",
+  "components": [
+    {
+      "path": "backend-logic",
+      "source": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+      "tree": "ca548b8740bb102f27bb507557d2c3472ea028de",
+      "equal": true
+    },
+    {
+      "path": "shared",
+      "source": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+      "tree": "02a0326202035d523c1ee0fe1764df1b2ddcc8dd",
+      "equal": true
+    },
+    {
+      "path": "embed-worker",
+      "source": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+      "tree": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "equal": true
+    },
+    {
+      "path": "infra",
+      "source": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+      "tree": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
+      "equal": true
+    },
+    {
+      "path": "rora-admin-portal",
+      "source": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+      "tree": "cb57392871112853484c8c30cfd6c44268005fd3",
+      "equal": true
+    },
+    {
+      "path": ".github",
+      "source": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+      "tree": "fceb94a0d2775d526619e5082cefb18c2e1770e6",
+      "equal": true
+    },
+    {
+      "path": "scripts",
+      "source": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+      "tree": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/src",
+      "source": "0d67f0b2410219f02902ca128037e7b74542ea96",
+      "tree": "66bbd312102e688c36070634245816903018216a",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/public",
+      "source": "0d67f0b2410219f02902ca128037e7b74542ea96",
+      "tree": "14a57fad66c36b05a57a0dc5234150797910e648",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/android",
+      "source": "0d67f0b2410219f02902ca128037e7b74542ea96",
+      "tree": "6276ae1625ea7466e99add930e57cc82fadd4458",
+      "equal": true
+    },
+    {
+      "path": "rora-frontend/ios",
+      "source": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+      "tree": "258a28115a53d5d4943b8b97312be97325cf438f",
+      "equal": true
+    }
+  ],
+  "allInputsAncestors": true,
+  "changesFromServer": [
+    "docs/reports/platform-sweep-2026-10/android/context.md",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-author-final/candidate-integrity.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-author-final/ci-exact-head.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-author-final/ci-summary.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-author-final/secrets.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/browser-checks.js",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/browser-media-run.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/browser-media-run.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/browser-media.js",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/browser-run.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/browser-run.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/consumer-inventory.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/create-inventory.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/identity-before.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/identity-inventory.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/identity-tests.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/inputs.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/intent-after.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/legal-guard.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/lint.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/node-tests.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/ordinary-build.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-author/secret-scan.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-final/build-summary.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-final/inputs.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-final/legal-guard.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-final/merge-scope.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-final/ordinary-build.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-final/secrets.txt",
+    "docs/reports/platform-sweep-2026-10/android/findings.json",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+    "docs/reports/platform-sweep-2026-10/android/release225-author-final.md",
+    "docs/reports/platform-sweep-2026-10/android/release225-canonical-author.md",
+    "docs/reports/platform-sweep-2026-10/android/release225-canonical-final.md",
+    "docs/reports/platform-sweep-2026-10/android/report.md",
+    "rora-frontend/src/Verse.jsx",
+    "rora-frontend/src/blocks/features/chatBlock.jsx",
+    "rora-frontend/src/blocks/features/chatroomMembersBlock.jsx",
+    "rora-frontend/src/blocks/features/collectionAtlasBlock.jsx",
+    "rora-frontend/src/blocks/features/discoveryLoopBlock.jsx",
+    "rora-frontend/src/blocks/features/feedBlock.jsx",
+    "rora-frontend/src/blocks/features/grunge/AestheticProfile.jsx",
+    "rora-frontend/src/blocks/features/grunge/AestheticProfileExpandedBlock.jsx",
+    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx",
+    "rora-frontend/src/blocks/features/overlays/boardCreation.jsx",
+    "rora-frontend/src/blocks/features/overlays/postCuration.jsx",
+    "rora-frontend/src/blocks/features/overlays/userDisplayOverlayBlock.jsx",
+    "rora-frontend/src/blocks/features/readerArchiveBlock.jsx",
+    "rora-frontend/src/verseNav.jsx",
+    "rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs",
+    "rora-frontend/tests/fixtures/canonical-author.html",
+    "rora-frontend/tests/fixtures/canonicalAuthor.jsx",
+    "rora-frontend/tests/fixtures/canonicalAuthor.vite.mjs",
+    "rora-frontend/tests/fixtures/canonicalAuthorHttp.mjs"
+  ],
+  "lockSha256": {
+    "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+    "rora-frontend/package-lock.json": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e"
+  },
+  "reviewCommit": "4d426a18af172f97fc7bfc7e311767a84690aaeb",
+  "reviewArtifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/server-review-1d4f0f5a.md",
+      "sha256": "9a444b7e607606f42eb9f69220b92eb7fa11969704213a067ef6529a2ef8adc9"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "sha256": "5e1427f5eb8098213324491faef8638e09ba997bc5d5d4590200e3ef9099fa46"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-1d4f0f5a/hash-verification.json",
+      "sha256": "955f9de58aca5d63ce24a11ac1339278a86a24837c0bfc3eafe24bb4eedaf53a"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-1d4f0f5a/scanner-verification.json",
+      "sha256": "4fb7d0a0df029d4f5528ecdeb5e1e3902ccce5383033cd46356a43e1b6ac438c"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-1d4f0f5a/checks.json",
+      "sha256": "44975d900a04c67f52811fc39c32b6a48c50346bf2c6a0bd69001ca017234e19"
+    }
+  ],
+  "phoneParity": "blocked#2070 before fresh preservation/build/install; source equality and exactclientCI confirmed",
+  "diskFreeAtStart": "777G",
+  "pushDryRun": "PASS"
+}
