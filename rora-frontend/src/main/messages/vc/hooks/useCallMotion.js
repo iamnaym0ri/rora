@@ -4,6 +4,7 @@ import { gravityStep, wellLayout } from '../lib/callMotion.js';
 // Shared native/Web pointer input and one physics clock; never platform forks.
 export default function useCallMotion(containerRef, keys, mode, onTap) {
   const nodes = useRef(new Map()), callback = useRef(onTap), engine = useRef(null);
+  const saved = useRef({ bodies: new Map(), width: 0, height: 0 });
   useEffect(() => { callback.current = onTap; }, [onTap]);
   const signature = keys.join('|');
   useEffect(() => {
@@ -22,8 +23,17 @@ export default function useCallMotion(containerRef, keys, mode, onTap) {
       const rect = container.getBoundingClientRect(); visible = rect.width > 0 && rect.height > 0;
       if (!visible) { drag = null; return; }
       if (width === rect.width && height === rect.height && bodies.length) return;
+      const oldWidth = width || saved.current.width, oldHeight = height || saved.current.height;
+      const existing = bodies.length ? new Map(ids.map((id, i) => [id, bodies[i]])) : saved.current.bodies;
       width = rect.width; height = rect.height;
-      bodies = wellLayout(ids.length, width, height).map(target => ({ ...target, vx: 0, vy: 0 }));
+      bodies = wellLayout(ids.length, width, height).map((target, i) => {
+        const old = existing.get(ids[i]);
+        if (old) return { ...old, diameter: target.diameter,
+          x: old.x * (oldWidth ? width / oldWidth : 1), y: old.y * (oldHeight ? height / oldHeight : 1) };
+        if (!existing.size || motion.matches) return { ...target, vx: 0, vy: 0 };
+        const angle = -Math.PI / 2 + i * 2.4, r = Math.min(width, height) / 2 - target.diameter / 2 - 12;
+        return { ...target, x: width / 2 + Math.cos(angle) * r, y: height / 2 + Math.sin(angle) * r, vx: 0, vy: 0 };
+      });
       drag = null; paint();
     };
     const tick = now => {
@@ -44,7 +54,7 @@ export default function useCallMotion(containerRef, keys, mode, onTap) {
     engine.current = {
       down(event, key) {
         if (drag || event.button !== 0 || mode !== 'voice') return;
-        const index = ids.indexOf(key); if (index < 0) return;
+        const index = ids.indexOf(key); if (index < 0 || !bodies[index]) return;
         event.currentTarget.setPointerCapture(event.pointerId);
         bodies[index].vx = 0; bodies[index].vy = 0;
         drag = { index, pointer: event.pointerId, x: event.clientX, y: event.clientY, startX: bodies[index].x, startY: bodies[index].y, targetX: bodies[index].x, targetY: bodies[index].y, moved: false, lastTime: performance.now() };
@@ -67,7 +77,10 @@ export default function useCallMotion(containerRef, keys, mode, onTap) {
     };
     const observer = new ResizeObserver(resize); observer.observe(container); resize();
     frame = requestAnimationFrame(tick);
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); engine.current = null; };
+    return () => {
+      if (bodies.length) saved.current = { bodies: new Map(ids.map((id, i) => [id, bodies[i]])), width, height };
+      observer.disconnect(); cancelAnimationFrame(frame); engine.current = null;
+    };
   }, [containerRef, signature, mode]);
   return key => ({
     ref: node => { if (node) nodes.current.set(key, node); else nodes.current.delete(key); },

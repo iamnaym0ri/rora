@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 // DEBUG_ONLY_CALL_UI_PREVIEW: no Auth, network transport, SDK room or device media.
-import { useCallback, useState } from 'react';
-import { Home, MessageCircle, UserRound, Layers } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Home, MessageCircle, UserRound, Layers, ChevronLeft } from 'lucide-react';
 import CallProfilePeek from '../../src/main/messages/vc/components/CallProfilePeek.jsx';
 import CallBubble from '../../src/main/messages/vc/components/CallBubble.jsx';
 import { createRoot } from 'react-dom/client';
@@ -14,7 +14,7 @@ function art(index, wide = false) {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 function Preview() {
-  const [count, setCount] = useState(4), [cameraIds, setCameraIds] = useState([]), [speaking, setSpeaking] = useState(true);
+  const [count, setCount] = useState(1), [cameraIds, setCameraIds] = useState([]), [speaking, setSpeaking] = useState(true);
   const [sparkles, setSparkles] = useState(false);
   const [inputVolume, setInputVolume] = useState(1), [dockCorner, setDockCorner] = useState('top-right');
   const [mic, setMic] = useState(true), [deafened, setDeafened] = useState(false), [ended, setEnded] = useState(false), [panel, setPanel] = useState(false);
@@ -22,27 +22,44 @@ function Preview() {
   const [minimized, setMinimized] = useState(false), [person, setPerson] = useState(null), [page, setPage] = useState('Feed');
   const [recipient, setRecipient] = useState(null), [levels, setLevels] = useState({}), [mutedPeople, setMutedPeople] = useState([]);
   const [failedCamera, setFailedCamera] = useState(false), [messageAllowed, setMessageAllowed] = useState(true), [sceneKey, setSceneKey] = useState(0);
+  const [readyCameras, setReadyCameras] = useState([]), [peerStates, setPeerStates] = useState(false);
+  const readyRef = useRef([]);
+  const cameraKey = cameraIds.join('|');
+  useEffect(() => {
+    const current = cameraKey ? cameraKey.split('|').map(Number) : [];
+    readyRef.current = readyRef.current.filter(id => current.includes(id));
+    setReadyCameras(readyRef.current);
+    const timer = setTimeout(() => { readyRef.current = current; setReadyCameras(current); }, 1400);
+    return () => clearTimeout(timer);
+  }, [cameraKey]);
+  useEffect(() => {
+    const back = () => { setMinimized(false); setPerson(null); };
+    window.addEventListener('popstate', back);
+    return () => window.removeEventListener('popstate', back);
+  }, []);
   const closeProfile = useCallback(() => setPerson(null), []);
   const participants = Array.from({ length: count }, (_, i) => ({ sid: `preview-${i}`, identity: `preview-${i}`, name: ['Alex', 'David', 'Earl', 'Blair'][i], username: ['Alex', 'David2', 'ear', 'earl4'][i], banner: art((i + 1) % 4, true),
-    avatar: i === 0 ? '' : art(i), previewVideo: art(i, true), previewCameraFailed: failedCamera && i === 0, isLocal: i === 0, camOn: cameraIds.includes(i), isSpeaking: speaking && (i === 1 || count === 1 || count === 4 && i > 1), isMuted: i === 0 && !mic, deafened: i === 0 && deafened }));
+    avatar: i === 0 ? '' : art(i), previewVideo: art(i, true), previewCameraFailed: failedCamera && i === 0, previewLoading: !readyCameras.includes(i), isFriend: i === 1, isLocal: i === 0, camOn: cameraIds.includes(i), isSpeaking: speaking && !(i === 0 ? !mic : peerStates && (i === 1 || i === 2)) && (i === 1 || count === 1 || count === 4 && i > 1), isMuted: i === 0 ? !mic : peerStates && (i === 1 || i === 2), deafened: i === 0 ? deafened : peerStates && i === 2 }));
   const selectedPerson = person ? { ...person, ...participants.find(p => p.sid === person.sid) } : null;
   const toggleMic = () => setMic(value => !value);
   const toggleDeafen = () => { setDeafened(value => !value); setMic(false); };
   const toggleCamera = () => setCameraIds(ids => ids.includes(0) ? ids.filter(id => id !== 0) : [...ids, 0]);
   const endCall = () => { setEnded(true); setPerson(null); };
-  const navigateProfile = () => { setRecipient(person); setPerson(null); setMinimized(true); setPage('Profile'); };
+  const navigateProfile = target => { setRecipient(target?.sid ? target : person); setPerson(null); setMinimized(true); setPage('Profile'); window.history.pushState({ callProfile: true }, ''); };
+  const returnToCall = () => { if (window.history.state?.callProfile) window.history.back(); else { setMinimized(false); setPerson(null); } };
   const navigateMessage = () => { if (!messageAllowed) return; setRecipient(person); setPerson(null); setMinimized(true); setPage('Messages'); };
-  const restartVoice = n => { setCount(n); setCameraIds([]); setSceneKey(key => key + 1); setEnded(false); setFailedCamera(false); };
+  const changeRoster = n => { setCount(n); setCameraIds(ids => ids.filter(id => id < n)); setEnded(false); };
   return <main className="call-preview">
     {minimized ? <div className="call-preview-workspace"><header><strong>Rora</strong><small>Preview workspace</small></header><h1>{page}</h1>
-      {page === 'Profile' ? <><h2>{recipient?.label || 'Alex'}</h2><p>@{recipient?.username || 'Alex'}</p><div className="call-preview-art" /></>
+      {page === 'Profile' ? <><button aria-label="Back to call" onClick={returnToCall}><ChevronLeft /></button><h2>{recipient?.label || recipient?.name || 'Alex'}</h2><p>@{recipient?.username || 'Alex'}</p><div className="call-preview-art" /></>
         : page === 'Messages' && recipient ? <><h2>@{recipient.username}</h2><p>Conversation preview</p><div className="call-preview-empty-chat">Your messages with @{recipient.username} appear here.</div></>
           : <><p>Browse while your call stays with you.</p><div className="call-preview-art" /><div className="call-preview-art second" /></>}
       <nav>{[['Feed', Home], ['Messages', MessageCircle], ['Verses', Layers], ['Profile', UserRound]].map(([name, Icon]) => <button key={name} aria-label={name} aria-pressed={page === name} onClick={() => setPage(name)}><Icon size={21} /></button>)}</nav>
     </div> : null}
     <div className="call-preview-scene-host" hidden={minimized}>
       <CallScene key={`${sceneKey}-${ended}`} preview participants={ended ? [] : participants} title={ended ? 'Call ended' : title}
-        sparkles={sparkles} onSparkles={setSparkles} dockCorner={dockCorner} onDockCorner={setDockCorner} startedAt={startedAt} onRename={next => setTitle(next)} onProfile={setPerson}
+        sparkles={sparkles} onSparkles={setSparkles} active={!minimized} onGoToProfile={navigateProfile}
+        volume={levels['preview-0'] ?? 1} onVolume={value => setLevels(previous => ({ ...previous, 'preview-0': value }))} inputVolume={inputVolume} onInputVolume={setInputVolume} startedAt={startedAt} onRename={next => setTitle(next)} onProfile={setPerson}
         mediaState={{ micEnabled: mic, camEnabled: cameraIds.includes(0), deafened }}
         onMic={toggleMic} onDeafen={toggleDeafen}
         onCamera={toggleCamera} onEnd={endCall}
@@ -50,19 +67,19 @@ function Preview() {
     </div>
     {minimized && !ended ? <CallBubble dockCorner={dockCorner} onDockCorner={setDockCorner} participants={participants} onRestore={() => { setMinimized(false); setPerson(null); }} /> : null}
     {!minimized && person ? <CallProfilePeek person={selectedPerson} onClose={closeProfile}
-      sparkles={sparkles} onSparkles={() => setSparkles(value => !value)} inputVolume={inputVolume} onInputVolume={setInputVolume}
+      inputVolume={inputVolume} onInputVolume={setInputVolume}
       mediaState={{ micEnabled: mic, camEnabled: cameraIds.includes(0), deafened }}
       onMic={toggleMic} onDeafen={toggleDeafen} onCamera={toggleCamera} onEnd={endCall}
       volume={levels[person.sid] ?? 1} muted={mutedPeople.includes(person.sid)}
       onVolume={value => setLevels(previous => ({ ...previous, [person.sid]: value }))}
       onMute={() => setMutedPeople(previous => previous.includes(person.sid) ? previous.filter(sid => sid !== person.sid) : [...previous, person.sid])}
-      onGoToProfile={navigateProfile} onMessage={navigateMessage} messageAllowed={messageAllowed}
+      onGoToProfile={() => navigateProfile(person)} onMessage={navigateMessage} messageAllowed={messageAllowed}
       messageNotice="This account cannot receive a message from you. Check their profile." /> : null}
     {!person && !minimized ? <button className="call-preview-open" onClick={() => setPanel(!panel)} aria-label="Preview scenarios">Preview</button> : null}
     {panel && !minimized ? <div className="call-preview-panel"><strong>Call UI preview</strong><small>Simulated people, permissions and cameras · no call</small>
-      <div>{[1, 2, 3, 4].map(n => <button key={n} aria-pressed={count === n} onClick={() => restartVoice(n)}>{n} {n === 1 ? 'person' : 'people'}</button>)}</div>
+      <div>{[1, 2, 3, 4].map(n => <button key={n} aria-pressed={count === n} onClick={() => changeRoster(n)}>{n} {n === 1 ? 'person' : 'people'}</button>)}</div>
       <div>{[0, 1, 2, 3, 4].filter(n => n <= count).map(n => <button key={n} aria-pressed={cameraIds.length === n} onClick={() => { setCameraIds(Array.from({ length: n }, (_, i) => i)); if (!n) setSceneKey(key => key + 1); }}>{n} cameras</button>)}</div>
-      <div><button aria-pressed={speaking} onClick={() => setSpeaking(!speaking)}>Speaking</button><button aria-pressed={failedCamera} onClick={() => setFailedCamera(!failedCamera)}>Camera failure</button></div>
+      <div><button aria-pressed={peerStates} onClick={() => setPeerStates(!peerStates)}>Peer muted states</button><button aria-pressed={speaking} onClick={() => setSpeaking(!speaking)}>Speaking</button><button aria-pressed={failedCamera} onClick={() => setFailedCamera(!failedCamera)}>Camera failure</button></div>
       <div><button aria-pressed={messageAllowed} onClick={() => setMessageAllowed(!messageAllowed)}>Messages allowed</button><button onClick={() => setStartedAt(Date.now() - (25 * 3600 + 40 * 60 + 33) * 1000)}>Long duration</button><button onClick={() => setPanel(false)}>Hide panel</button></div>
     </div> : null}
   </main>;

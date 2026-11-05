@@ -1,24 +1,23 @@
 import { Video } from 'lucide-react';
+import { useRef } from 'react';
+import useCallTileMotion from '../hooks/useCallTileMotion.js';
+import { CallMuteBadge } from './CallParticipantStatus.jsx';
 import { CallAvatar } from './CallPersonMedia.jsx';
 
-const handle = person => `@${String(person.username || person.label || person.name || 'Participant').replace(/^@+/, '')}`;
-
-export default function CallParticipantIsland({ people, speakers = people, onPerson, onIsland, islandLabel = 'Return to call', hiddenCameras = [] }) {
-  const talking = speakers.filter(person => person.isSpeaking);
-  const text = talking.length === 1 ? `${handle(talking[0])} is talking`
-    : talking.length === 2 ? `${handle(talking[0])} and ${handle(talking[1])} are talking`
-      : talking.length > 2 ? `${handle(talking[0])}, ${handle(talking[1])} and others are talking` : '';
+export default function CallParticipantIsland({ people, onPerson, onIsland, islandLabel = 'Return to call', hiddenCameras = [] }) {
+  const strip = useRef(null);
+  useCallTileMotion(strip, people.map(person => person.sid).join('|'));
+  const shown = Math.min(4, people.length);
   return <div className="call-participant-cluster">
-    <div className="call-participant-island">
+    <div className="call-participant-island" style={{ width: 12 + shown * 32 + Math.max(0, shown - 1) * 4 }}>
       {onIsland ? <button className="call-island-hit" aria-label={islandLabel} onClick={onIsland} /> : null}
-      <div className="call-participant-scroll">
-        {people.map(person => <button type="button" key={person.sid} className={`call-mini-person${person.isSpeaking ? ' is-speaking' : ''}${hiddenCameras.includes(person.sid) ? ' is-feed-hidden' : ''}`}
+      <div className="call-participant-scroll" ref={strip}>
+        {people.map(person => <button type="button" key={person.sid} data-person-sid={person.sid} className={`call-mini-person${person.isSpeaking ? ' is-speaking' : ''}${hiddenCameras.includes(person.sid) ? ' is-feed-hidden' : ''}`}
           aria-label={person.camOn ? `${hiddenCameras.includes(person.sid) ? 'Show' : 'Video from'} ${person.label || person.name}` : `${person.label || person.name}`}
           onClick={() => onPerson(person)}>
-          <CallAvatar person={person} />{person.camOn ? <span className="call-mini-camera"><Video size={18} /></span> : null}
+          <CallAvatar person={person} />{person.camOn ? <span className="call-mini-camera"><Video size={18} /></span> : null}<CallMuteBadge person={person} />
         </button>)}
       </div>
     </div>
-    {text ? <div className="call-speaking-caption" aria-live="polite" title={text}>{text}</div> : null}
   </div>;
 }

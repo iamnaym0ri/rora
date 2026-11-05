@@ -12,7 +12,7 @@ export default function CallBubble({ participants = [], profilesByIdentity, onRe
   const focused = people.find(person => person.sid === selected);
   return <div className={`call-floating call-corner-dock${focused ? ' has-video' : ''}`} {...dock.props}>
     {focused ? <button className="call-mini-video" aria-label="Return to full call" onClick={onRestore}><CallPersonMedia person={focused} /><span>{focused.label}</span></button> : null}
-    <CallParticipantIsland people={focused && people.length > 1 ? people.filter(person => person.sid !== focused.sid) : people} speakers={people}
+    <CallParticipantIsland people={focused && people.length > 1 ? people.filter(person => person.sid !== focused.sid) : people}
       islandLabel={focused ? 'Collapse video preview' : 'Return to call'}
       onIsland={() => focused ? setSelected(null) : onRestore?.()}
       onPerson={person => person.camOn ? setSelected(person.sid === focused?.sid ? null : person.sid) : focused ? setSelected(null) : onRestore?.()} />

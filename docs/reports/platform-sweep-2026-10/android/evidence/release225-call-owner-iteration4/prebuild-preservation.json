@@ -1,0 +1,58 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-05T00:30:57.340Z",
+  "ok": true,
+  "pid": "30840",
+  "value": {
+    "route": "/profile/mr.jj",
+    "accounts": [
+      {
+        "id": 30,
+        "username": "mr.jj"
+      }
+    ],
+    "drafts": 6,
+    "actions": 0,
+    "mutations": 0,
+    "journalHash": "750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a",
+    "workingHash": "750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a",
+    "rows": [
+      {
+        "account": 30,
+        "key": "draft:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+        "type": "draft",
+        "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "key": "room-operation:{\"channelKey\":\"main\",\"room_id\":2,\"verseId\":1,\"verseType\":\"aesthetics\"}:original:236decfd-e8a3-43b3-8f0c-ddb68e3749cd",
+        "type": "draft",
+        "valueHash": "834ef2e06d8fd127581f02a5b3a15eaa93f9c7a240e9ed997110b3454859359a"
+      },
+      {
+        "account": 30,
+        "key": "draft:message:main:209",
+        "type": "draft",
+        "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "key": "draft:message:main:2",
+        "type": "draft",
+        "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "key": "draft:comment:profile-verse:313",
+        "type": "draft",
+        "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+      },
+      {
+        "account": 30,
+        "key": "draft:comment:profile-verse:313:reply",
+        "type": "draft",
+        "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+      }
+    ]
+  }
+}

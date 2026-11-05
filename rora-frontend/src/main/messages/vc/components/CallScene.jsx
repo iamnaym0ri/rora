@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, ChevronLeft, Headphones, HeadphoneOff, Mic, MicOff, PhoneOff, Sparkle, Video, VideoOff } from 'lucide-react';
+import { Check, ChevronLeft, Headphones, HeadphoneOff, Mic, MicOff, PhoneOff, Menu, Video, VideoOff } from 'lucide-react';
 import { resolveCallProfile } from '../lib/vcProfile.js';
 import { callReportSubject } from '../lib/callReportSubject.js';
 import useCallMotion from '../hooks/useCallMotion.js';
-import useCallDock from '../hooks/useCallDock.js';
 import useCallTileMotion from '../hooks/useCallTileMotion.js';
 import Galaxy from '../../../../pages/auth/Galaxy.jsx';
 import CallPersonMedia, { CallAvatar } from './CallPersonMedia.jsx';
 import CallParticipantIsland from './CallParticipantIsland.jsx';
 import CallProfilePeek from './CallProfilePeek.jsx';
+import CallMenuSheet from './CallMenuSheet.jsx';
+import { CallMuteBadge } from './CallParticipantStatus.jsx';
 import './callScene.css';
 
 function shuffled(values) {
@@ -19,14 +20,17 @@ function shuffled(values) {
 
 export default function CallScene({ participants = [], profilesByIdentity, mediaState = {}, busy = false,
   title = 'Voice call', status = 'connected', error = '', onMic, onDeafen, onCamera, onEnd, onMinimize,
-  onRetry, onReport, reportContext, children, preview = false, onProfile, onRename, startedAt, dockCorner, onDockCorner, sparkles: controlledSparkles, onSparkles }) {
+  onRetry, onReport, reportContext, children, preview = false, onProfile, onRename, startedAt, sparkles: controlledSparkles, onSparkles, active = true,
+  volume, onVolume, inputVolume, onInputVolume, onGoToProfile }) {
   const stage = useRef(null), videoGrid = useRef(null), swipe = useRef(null), tileGesture = useRef(null);
   const [hiddenCameras, setHiddenCameras] = useState([]), [order, setOrder] = useState([]), [tileDrag, setTileDrag] = useState(null);
   const [selectedPerson, setSelectedPerson] = useState(null), [tileRevision, setTileRevision] = useState(0);
-  const dock = useCallDock(dockCorner, onDockCorner);
+  const [menuView, setMenuView] = useState(null);
+  const menuScroll = useRef({});
+  const closeMenu = useCallback(() => setMenuView(null), []);
   const [localSparkles, setLocalSparkles] = useState(false);
   const sparkles = controlledSparkles ?? localSparkles;
-  const toggleSparkles = () => { setLocalSparkles(!sparkles); onSparkles?.(!sparkles); };
+  const changeSparkles = next => { setLocalSparkles(next); onSparkles?.(next); };
   const [editing, setEditing] = useState(false), [draftTitle, setDraftTitle] = useState(title);
   const [renaming, setRenaming] = useState(false), [titleError, setTitleError] = useState('');
   const [clock, setClock] = useState(Date.now), [openedAt] = useState(Date.now);
@@ -103,7 +107,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
         className={`call-orb${people.length > 2 ? ' is-group' : ''}${person.isSpeaking ? ' is-speaking' : ''}`}
         aria-label={`${person.label}${person.isSpeaking ? ', speaking' : ''}`}
         onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openPerson(person); } }}>
-        <CallAvatar person={person} /><span className="call-orb-label">{person.label}{person.isMuted ? <MicOff size={12} /> : null}</span>
+        <CallAvatar person={person} /><CallMuteBadge person={person} /><span className="call-orb-label">{person.label}</span>
       </button>) : null}
     </div>
     {tiles.length ? <div className={`call-video-grid count-${Math.min(tiles.length, 4)}`} ref={videoGrid}>
@@ -133,7 +137,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
         <CallPersonMedia person={person} /><span className="call-video-name">{person.label}</span>
       </button>)}
     </div> : null}
-    <header className={`call-heading${videoPeople.length && dock.corner === 'top-right' ? ' has-top-island' : videoPeople.length && dock.corner === 'top-left' ? ' has-top-island-left' : ''}`}>
+    <header className={`call-heading${videoPeople.length ? ' has-top-island' : ''}`}>
       {onMinimize ? <button className="call-back" aria-label="Back, keep call open" onClick={onMinimize}><ChevronLeft size={25} /></button> : null}
       <div><div className="call-title-row">
         {editing ? <form className="call-title-editor" onSubmit={saveTitle}>
@@ -143,15 +147,16 @@ export default function CallScene({ participants = [], profilesByIdentity, media
         <time className="call-elapsed" aria-label={`Call duration ${elapsed}`}>{elapsed}</time>
       </div><small>{titleError || (preview ? 'Call preview' : status === 'connected' ? 'Encrypted in transit · not recorded' : status)}</small></div>
     </header>
-    {videoPeople.length ? <div className="call-scene-island call-corner-dock" {...dock.props}><CallParticipantIsland people={people} hiddenCameras={hiddenCameras} onPerson={toggleFeed} /></div> : null}
+    {videoPeople.length ? <div className="call-scene-island"><CallParticipantIsland people={people} hiddenCameras={hiddenCameras} onPerson={toggleFeed} /></div> : null}
     {error ? <div className="call-error" role="status">{error}{onRetry ? <button onClick={onRetry} disabled={busy}>Try again</button> : null}</div> : null}
     <nav className="call-island" aria-label="Call controls">
       <button aria-label={mediaState.micEnabled ? 'Mute microphone' : 'Unmute microphone'} aria-pressed={!mediaState.micEnabled} disabled={busy || mediaState.deafened} onClick={onMic}>{mediaState.micEnabled ? <Mic /> : <MicOff />}</button>
       <button aria-label={mediaState.deafened ? 'Undeafen' : 'Deafen'} aria-pressed={!!mediaState.deafened} disabled={busy} onClick={onDeafen}>{mediaState.deafened ? <HeadphoneOff /> : <Headphones />}</button>
       <button aria-label={mediaState.camEnabled ? 'Turn off camera' : 'Turn on camera'} aria-pressed={!!mediaState.camEnabled} disabled={busy} onClick={onCamera}>{mediaState.camEnabled ? <Video /> : <VideoOff />}</button>
-      <button aria-label={sparkles ? 'Hide sparkle background' : 'Show sparkle background'} aria-pressed={sparkles} onClick={toggleSparkles}><Sparkle /></button>
+      <button aria-label="Call menu" aria-expanded={!!menuView} onClick={() => setMenuView('settings')}><Menu /></button>
       <button className="call-end" aria-label="End call" disabled={busy} onClick={onEnd}><PhoneOff /></button>
     </nav>
-    {selected ? <CallProfilePeek person={selected} sparkles={sparkles} onSparkles={toggleSparkles} mediaState={mediaState} busy={busy} onMic={onMic} onDeafen={onDeafen} onCamera={onCamera} onEnd={onEnd} onClose={closePerson} onReport={reportSubject ? () => onReport(reportSubject) : undefined}>{children}</CallProfilePeek> : null}
+    {active && menuView ? <CallMenuSheet people={people} view={menuView} onView={setMenuView} onClose={closeMenu} onProfile={onGoToProfile} scrollPosition={menuScroll} volume={volume} onVolume={onVolume} inputVolume={inputVolume} onInputVolume={onInputVolume} sparkles={sparkles} onSparkles={changeSparkles} /> : null}
+    {selected ? <CallProfilePeek person={selected} mediaState={mediaState} busy={busy} onMic={onMic} onDeafen={onDeafen} onCamera={onCamera} onEnd={onEnd} onClose={closePerson} onReport={reportSubject ? () => onReport(reportSubject) : undefined}>{children}</CallProfilePeek> : null}
   </section>;
 }

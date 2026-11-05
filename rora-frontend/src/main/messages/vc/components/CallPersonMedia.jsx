@@ -9,10 +9,19 @@ export function CallAvatar({ person, className = '', onFallback }) {
 export default function CallPersonMedia({ person }) {
   const element = useRef(null);
   const [playing, setPlaying] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
   const [failedAvatar, setFailedAvatar] = useState(null);
   const avatarSource = normalizeAvatarSource(person.avatar);
   const defaultAvatar = avatarSource === DEFAULT_PFP_URL || avatarSource.endsWith(DEFAULT_PFP_URL) || failedAvatar === avatarSource;
   const track = person.camOn ? person.videoTrack : null;
+  const simulatedPlaying = person.camOn && person.previewVideo && !person.previewCameraFailed && !person.previewLoading;
+  const waiting = person.camOn && !playing && !simulatedPlaying && !person.previewCameraFailed;
+  useEffect(() => {
+    setTimedOut(false);
+    if (!waiting) return undefined;
+    const timer = setTimeout(() => setTimedOut(true), 8000);
+    return () => clearTimeout(timer);
+  }, [waiting, track]);
   useEffect(() => {
     const node = element.current;
     setPlaying(false);
@@ -38,6 +47,9 @@ export default function CallPersonMedia({ person }) {
   return <div className={`call-person-media${defaultAvatar ? ' is-default-avatar' : ''}`}>
     {!defaultAvatar ? <CallAvatar person={person} className="call-person-blur" onFallback={() => setFailedAvatar(avatarSource)} /> : null}
     <CallAvatar person={person} className="call-person-fallback" onFallback={() => setFailedAvatar(avatarSource)} />
-    {track ? <video className={playing ? 'is-playing' : ''} ref={element} autoPlay playsInline muted /> : person.camOn && person.previewVideo && !person.previewCameraFailed ? <img className="call-simulated-video" src={person.previewVideo} alt="Simulated camera" draggable="false" /> : null}
+    {track ? <video className={playing ? 'is-playing' : ''} ref={element} autoPlay playsInline muted /> : simulatedPlaying ? <img className="call-simulated-video" src={person.previewVideo} alt="Simulated camera" draggable="false" /> : null}
+    {person.camOn && !playing && !simulatedPlaying ? <span className="call-video-loading" role="status">
+      {!timedOut && !person.previewCameraFailed ? <><i aria-hidden="true" />Connecting video…</> : 'Video unavailable'}
+    </span> : null}
   </div>;
 }

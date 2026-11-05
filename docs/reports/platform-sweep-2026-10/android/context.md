@@ -2,27 +2,25 @@
 
 ## 1. RESUME HERE
 
-DIRECT OWNER W18 UI SESSION,4Nov23:43Z. Iteration3 BUILT AND INSTALLED, source this containing commit; base5742f0881b330ce0b71cb59bf34e37b795338286. Push[skip ci]. NO relay handoff: owner requests direct rapid iterations, install after changes, full tests at design completion. Board unpaused for check_go; no-handoff instruction persists. Last relay handoff#2008@e37680a1.
+DIRECT OWNER W18 UI SESSION,5Nov00:35Z. Iteration4 BUILT/INSTALLED,source this containing commit,base4bea38061361cab95045d794196b4bd2ed716d86. Push[skip ci]. No relay handoff. Owner requests rapid direct iterations, installs after changes, full tests at design completion. Last relay#2008@e37680a1. Do not resume old relay task or W18 draft1 instructions.
 
 ## 2. Next step
 
-Await next owner design change. Preview left FOUR people/NO cameras, sparkles ON. After changes: isolated debug preview build, incremental debug APK preserving ordinary assets, check_go and fresh preservation, install in place, push[skip ci]. Do not repeat latest install: APKaeefe8a1 already exact. Report release225-call-owner-iteration3.md, evidence/release225-call-owner-iteration3/; final artifact-caption.json. No full tests/lint/hosted CI until owner ends design; no relay message/poll.
+Await owner next design change. A16 preview OPEN on Call settings,4people/0cameras, peer mute/deafen scenario enabled. New Menu action includes volume/input, sparkle switch,Call list. After next change: isolated preview build +incremental debug APK retaining ordinary assets,check_go,fresh preservation,install-r,push[skip ci]. Do not reinstall851d661b; already installed exact. Report release225-call-owner-iteration4.md and evidence same stem.
 
 ## 3. Done / open and bindings
 
-Iteration3: top-right154px avatar island/title row,32px avatars/10px timer/9px nowrap caption with ellipsis;144px mini video; shared four-corner dock preserving corner across minimize/restore; shared swipe-down sheet grip/identity; blue touch highlight removed but keyboard focus retained. Own profile output+input sliders and Mute/Deafen/Camera/Sparkle/Hangup pill. Fifth Sparkle action uses existing reactive Galaxy in voice mode, touches including avatars reach its passive listeners. Refined shared disk collisions/follow/restitution;340ms video layout settle with reduced motion support. Default PFP fallback is BLACK, custom PFP blurred. Camera off/failure retains tiles; video fills them when available.
+Iteration4 ownsheet labeled rows; speaking text gone; header gradient gone; fullcall island fixedtopright; ONLYfloating call drag4corners. Menu/list halfsheet withsliders/sparkles,friendcheck andcam/mic/deafen states; avatar mute/deafen badges. Preview profileBack restores openlist+scroll. Voice roster survivors preservephysics, arrivals fade/settle; video arrivals/readyfeeds fade; loading/failure fallback. Owner explicit clarification: camera-off joiners go ONLYintoisland,no added video tile. Islandwidth/positions animatejoinleave; up to4shown. Existing camera-off tiles retainPFPfallback.24boundbytesunchanged,unboundmanifestupdated,activationfalse,BOUND FILES FINAL:no,3deployguardsfalse.
 
-Installed native corner dragging initially failed due to implicit capture-transfer cancellation; target guard fixed it and all4corners plus mini portrait drag observed. Other small installed checks: selfsheet/sliders,swipeclose,sparkles,video swap,defaultblack,finalcaptionnowrap. No full physics/provider/gesture suite. Final Vite1712/Gradle277 tasks success;154ordinary+4previewassets exact.24bound entries/bytes unchanged, unbound hashes current,activationfalse,BOUND FILES FINAL:no.3deployguardsfalse,16 inherited untracked preserved. MAINapprovedW18/social0/phoneskill.
-
-Pending real integration: microphone sensitivity/gain and local playback volume/mute adapters (preview values simulated); authorized Main profile/banner/DM navigation; shared title transport to EVERYONE including late joins; call lifetime across navigation (MessagesSection still disconnects on unmount). Teen messaging server-owned: people the teen follows, not inferred friendship. Full tests and review after design. No backend/iOS/contracts edited.
+Pending REAL integration: volume/inputgain adapters; authoritative profile/banner/friendship/Main navigation/DM; title transport toEVERYONE incllatejoin; call lifetime acrossMainnavigation. Preview simulates these. No backend/iOS/contracts changes. Teen rule remains people teen follows,not guessedfriendship. Full tests/lint/hosted CI afterdesign. Current nativechecksboundedpreviewonly,not release/providerproof.
 
 ## 4. Phone / preservation
 
-A16 com.rorasocial.app1.0.0/build2 debug final APKaeefe8a11c0eb36b2e434df4a5e03d269f61230838b2b2f494b947f1d0ff788d; installed hash exact. Three in-place installs for successive owner changes this turn:2f87d46b,6d87c70c,aeefe8a1. Every pre/post preservation value identical: account30 mr.jj,6drafts,0actions,0mutations;working/durable750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a. PreviewActivity foreground4voice,sparklesON,profileclosed. Own lock released23:43:15Z,no forwards. Transient ADB tap failure resolved via fresh reread then retry; no manual daemon restart. No actual calls/media/account/network/system changes.
+A16 com.rorasocial.app1.0.0/build2 debug APK851d661ba1667894402754dc9b0a0af51975dd31cdb6198d6908e6344165806e,installedhashexact. Oneinstalliteration4; d2ed0c26artifact NOTinstalled (supersededbeforeinstall byownerclarification).154ordinary+4previewassetsbyteexact,ordinary27dd7845guardedbundle retained. Account30mr.jj/6drafts/0actions/0mutations allpre/postvaluesexact,journal+working750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a. Ownlockreleased00:35Z,no forwards. No realcalls/media/account/networkchanges.
 
 ## 5. What not to redo
 
-No relay handoff during direct session. Do not redo3863/8044 incorporation/legal fold/app-wide inventory. Ordinary assets remain prior guarded27dd7845 bundle; UI is isolated debug preview, not production integration. No repeated exact install. Preserve recovery/account/drafts. Never reset/clean inherited changes, deploy/change production env,edit backend/iOS/contracts,open parking files,or run real calls. No subagents. Owner reviews motion feel; full validation later.
+No relaypost/pinboard duringdirectsession; no app-wideinventory/3863-8044merge/legalfold/fulltests. Donotclaimpreviewprofile isactualMain. Do not reset/clean16inheriteduntracked orotherchanges. No production/deploy/envchange,backend/iOS/contracts editing,parkingfiles,subagents,realcalls. Preserve drafts and recoveryevidence.
 
 Historical evidence below is not current next-step guidance.
 
