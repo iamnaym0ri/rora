@@ -9,6 +9,11 @@ export function CallMuteBadge({ person }) {
   </span>;
 }
 
+export function CallCameraBadge({ person }) {
+  if (!person.camOn) return null;
+  return <span className="call-camera-badge" aria-label="Camera on"><Video size={15} /></span>;
+}
+
 export default function CallParticipantStatus({ person }) {
   return <span className="call-participant-status">
     <span aria-label={person.camOn ? 'Camera on' : 'Camera off'} className={person.camOn ? 'is-on' : ''}>{person.camOn ? <Video /> : <VideoOff />}</span>

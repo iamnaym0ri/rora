@@ -1,0 +1,151 @@
+{
+  "audio-start": {
+    "mode": "voice",
+    "tiles": 0,
+    "orbs": 1,
+    "cameraBadges": 0,
+    "badgeColors": [],
+    "cameraBadgeAtBottomLeft": true,
+    "micCameraControls": [
+      "Mute microphone",
+      "Turn on camera"
+    ],
+    "fallbackDefault": false
+  },
+  "video-start": {
+    "mode": "background",
+    "tiles": 1,
+    "orbs": 0,
+    "cameraBadges": 0,
+    "badgeColors": [],
+    "cameraBadgeAtBottomLeft": true,
+    "micCameraControls": [
+      "Mute microphone",
+      "Turn off camera"
+    ],
+    "fallbackDefault": true
+  },
+  "four-cameras": {
+    "mode": "grid",
+    "tiles": 4,
+    "orbs": 0,
+    "cameraBadges": 0,
+    "badgeColors": [],
+    "cameraBadgeAtBottomLeft": true,
+    "micCameraControls": [
+      "Mute microphone",
+      "Turn off camera"
+    ],
+    "fallbackDefault": true
+  },
+  "all-hidden": {
+    "mode": "voice",
+    "tiles": 0,
+    "orbs": 4,
+    "cameraBadges": 4,
+    "badgeColors": [
+      "rgb(255, 255, 255)"
+    ],
+    "cameraBadgeAtBottomLeft": true,
+    "micCameraControls": [
+      "Mute microphone",
+      "Turn off camera"
+    ],
+    "fallbackDefault": false
+  },
+  "one-feed-restored": {
+    "mode": "background",
+    "tiles": 1,
+    "orbs": 0,
+    "cameraBadges": 0,
+    "badgeColors": [],
+    "cameraBadgeAtBottomLeft": true,
+    "micCameraControls": [
+      "Mute microphone",
+      "Turn off camera"
+    ],
+    "fallbackDefault": false
+  },
+  "all-cameras-off": {
+    "mode": "voice",
+    "tiles": 0,
+    "orbs": 4,
+    "cameraBadges": 0,
+    "badgeColors": [],
+    "cameraBadgeAtBottomLeft": true,
+    "micCameraControls": [
+      "Mute microphone",
+      "Turn on camera"
+    ],
+    "fallbackDefault": false
+  },
+  "camera-on-settled": {
+    "mode": "background",
+    "tiles": 1,
+    "orbs": 0,
+    "cameraBadges": 0,
+    "badgeColors": [],
+    "cameraBadgeAtBottomLeft": true,
+    "micCameraControls": [
+      "Mute microphone",
+      "Turn off camera"
+    ],
+    "fallbackDefault": true
+  },
+  "last-camera-off": {
+    "mode": "voice",
+    "tiles": 0,
+    "orbs": 4,
+    "cameraBadges": 0,
+    "badgeColors": [],
+    "cameraBadgeAtBottomLeft": true,
+    "micCameraControls": [
+      "Mute microphone",
+      "Turn on camera"
+    ],
+    "fallbackDefault": false
+  },
+  "camera-failure": {
+    "mode": "background",
+    "tiles": 1,
+    "orbs": 0,
+    "cameraBadges": 0,
+    "badgeColors": [],
+    "cameraBadgeAtBottomLeft": true,
+    "micCameraControls": [
+      "Mute microphone",
+      "Turn off camera"
+    ],
+    "fallbackDefault": true
+  },
+  "muted-camera-badge": {
+    "mode": "voice",
+    "tiles": 0,
+    "orbs": 4,
+    "cameraBadges": 1,
+    "badgeColors": [
+      "rgb(255, 255, 255)"
+    ],
+    "cameraBadgeAtBottomLeft": true,
+    "micCameraControls": [
+      "Unmute microphone",
+      "Turn off camera"
+    ],
+    "fallbackDefault": false
+  },
+  "final-screen": {
+    "mode": "voice",
+    "tiles": 0,
+    "orbs": 4,
+    "cameraBadges": 4,
+    "badgeColors": [
+      "rgb(255, 255, 255)"
+    ],
+    "cameraBadgeAtBottomLeft": true,
+    "micCameraControls": [
+      "Mute microphone",
+      "Turn off camera"
+    ],
+    "fallbackDefault": false
+  }
+}

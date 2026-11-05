@@ -277,9 +277,9 @@
     "rora-frontend/src/main/messages/vc/__tests__/callDraft.test.mjs": "bcee1530e8f25683249c30f2b5913713a7eaba4da91dbc074fedd02f5effb35a",
     "rora-frontend/src/main/messages/vc/__tests__/callExit.test.mjs": "8a11a9eb9c1974f36c8168f93a6dad335ebb205a7a713905646def494185b744",
     "rora-frontend/src/main/messages/vc/__tests__/callMinimize.test.mjs": "d80e3bfe059f8904fa6a8be3c0fc3e9c035685f278f9c46a24e3c1d37f21ee30",
-    "rora-frontend/src/main/messages/vc/components/CallScene.jsx": "6e218d15cd4d145a267ca401aceeda670e1f524f70f97a3ef57d21649d6172e3",
+    "rora-frontend/src/main/messages/vc/components/CallScene.jsx": "988fc8a038af9760b5e69783e25e323397ce07685d48898a3261ce71af4d655b",
     "rora-frontend/src/main/messages/vc/components/RemoteAudioRenderer.jsx": "c8d5505de9d7da65cabf28660a7d6b73bbf103c8bde5f23164a6a41047f5cf34",
-    "rora-frontend/src/main/messages/vc/components/callScene.css": "b4e57b284e0ce5dc8fdfdee318cbdb81257700700a8c078e44c9756b8f148710",
+    "rora-frontend/src/main/messages/vc/components/callScene.css": "61b641d818f12ced59c37146719aca8741829d75d9935ca385f9de993c19a50d",
     "rora-frontend/src/main/messages/vc/hooks/useCallDeafen.js": "fc285004198007fdc31d94896306395cfb595f1296ca41cd85b9b1d4b6605247",
     "rora-frontend/src/main/messages/vc/hooks/useCallMotion.js": "1b1a2b2f8df6b31808dec266754ec8cb9da929bbe7504e0c1de4e2da531d75e9",
     "rora-frontend/src/main/messages/vc/hooks/useLiveKitRoom.js": "91e5e2d7d1ea1621537a8926ca6fec7c425b494aa2616285031b5a90dcbbfa97",
@@ -288,14 +288,14 @@
     "rora-frontend/src/main/messages/vc/lib/callMotion.js": "51eb289266bc1027013aee061693725f683cafe555bb0aaa6f7ae733eb68a1cb",
     "rora-frontend/src/main/messages/vc/lib/callState.js": "474d6afd941f2967ad07f82146c95e4e4f416aa12cb0c5498aa272694c45dba3",
     "rora-frontend/src/main/messages/vc/components/CallProfilePeek.jsx": "17e35c64616afd9f100e96419170747d87c235b209791be33df89455538f8508",
-    "rora-frontend/src/main/messages/vc/components/CallBubble.jsx": "b946952de804878437762fc89b0685c8550f93333b401f5a5e484a3b71b5a215",
+    "rora-frontend/src/main/messages/vc/components/CallBubble.jsx": "11d35a40ba510b353bb4758e5c4a4e5710539704b1ebeef6f74c1213f915bfd1",
     "rora-frontend/src/main/messages/vc/components/CallParticipantIsland.jsx": "af49eef2050e688d3a2741d2c9d4c70c2d6d4c393226cbcb2c9aa1fbe9965945",
     "rora-frontend/src/main/messages/vc/components/CallPersonMedia.jsx": "46e7f68883333b4d18f3d1ac6aebbce3b422adc4a090e67ccf4094cb2b421354",
     "rora-frontend/src/main/messages/vc/hooks/useCallDock.js": "828e454799a0525e418e989ad41956a8cc12d8307e53ca93f7d7f87aa19e280b",
     "rora-frontend/src/main/messages/vc/hooks/useCallTileMotion.js": "8ce72322fe6e2a9739e4d645b0e5f97df4ab07791dbe1069f8a01d4beb6136f0",
-    "rora-frontend/tests/fixtures/callUiPreview.jsx": "786a32bfb72f69b5bcb41360e3714fbc872740e19ea5f30b096e4fb927d9a60a",
+    "rora-frontend/tests/fixtures/callUiPreview.jsx": "3df590c95f6cda29285a785b3c2ee3dd1fde666926a4f98a83d650e17425b7f3",
     "rora-frontend/src/main/messages/vc/components/CallMenuSheet.jsx": "ded971284c26ee0313d48b1148b20eb898d64b80da3003b656ba50c7848e16d0",
-    "rora-frontend/src/main/messages/vc/components/CallParticipantStatus.jsx": "b1949deeef4c79b6b3fa9fbc26ccebc635818febf1a081d2c12775a44b6287e5",
+    "rora-frontend/src/main/messages/vc/components/CallParticipantStatus.jsx": "1cbd28eb274cc06feaaa60f6640637c03215e3caaf9f9d1cf8de41b3d7cc1913",
     "rora-frontend/src/main/messages/vc/lib/callTitle.js": "9e4fb363959dbb8850e4c3436968c6c1fa8ab21b5dacad6f346da510db8fc20f",
     "rora-frontend/src/main/mobile/useSheetHandle.js": "f0c13cd797ad1f668df4164b1111ad842cd5a63cc2e860fd954154e72c4195b3",
     "rora-frontend/tests/fixtures/callUiPreview.css": "1f7b5a24195622e15bf6a6660a70f9679938dd60801131c9d6b244096d597640",
@@ -357,5 +357,6 @@
     ],
     "mismatches": []
   },
-  "ownerIteration7": "Own sheet fits; clamp both call sheets to bottom; Calling wave and shared duration/card UI. Debug fixture demonstrates60s unanswered/answered latch; server expiry and durable chat-call projection pending. No relay or binding fold during owner design."
+  "ownerIteration7": "Own sheet fits; clamp both call sheets to bottom; Calling wave and shared duration/card UI. Debug fixture demonstrates60s unanswered/answered latch; server expiry and durable chat-call projection pending. No relay or binding fold during owner design.",
+  "ownerIteration8": "Video layout requires at least one camera-on feed visible to this viewer; audio orbs show white bottom-left camera-on badge. Audio/video starts set micON and cameraOFF/ON. Preview installed; full live adapters still pending."
 }

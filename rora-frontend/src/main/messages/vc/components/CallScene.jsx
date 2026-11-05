@@ -11,7 +11,7 @@ import CallPersonMedia, { CallAvatar } from './CallPersonMedia.jsx';
 import CallParticipantIsland from './CallParticipantIsland.jsx';
 import CallProfilePeek from './CallProfilePeek.jsx';
 import CallMenuSheet from './CallMenuSheet.jsx';
-import { CallMuteBadge, callAvatarState } from './CallParticipantStatus.jsx';
+import { CallCameraBadge, CallMuteBadge, callAvatarState } from './CallParticipantStatus.jsx';
 import './callScene.css';
 
 function shuffled(values) {
@@ -66,10 +66,13 @@ export default function CallScene({ participants = [], profilesByIdentity, media
   useEffect(() => {
     const ids = cameraKey ? cameraKey.split('|') : [];
     const present = peopleKey ? peopleKey.split('|') : [];
-    setOrder(previous => [...previous.filter(sid => present.includes(sid)), ...shuffled(ids.filter(sid => !previous.includes(sid)))]);
+    setOrder(previous => ids.length ? [...previous.filter(sid => present.includes(sid)), ...shuffled(ids.filter(sid => !previous.includes(sid)))] : []);
   }, [cameraKey, peopleKey]);
   const videoPeople = people.filter(person => person.camOn || order.includes(person.sid));
-  const visible = videoPeople.filter(person => !hiddenCameras.includes(person.sid));
+  // Camera state belongs to the participant; hiding a feed belongs to this viewer.
+  // Retained fallback tiles alone must never keep the call in video mode.
+  const hasVisibleCamera = cameras.some(person => !hiddenCameras.includes(person.sid));
+  const visible = hasVisibleCamera ? videoPeople.filter(person => !hiddenCameras.includes(person.sid)) : [];
   const tiles = [...visible].sort((a, b) => {
     const ai = order.indexOf(a.sid), bi = order.indexOf(b.sid);
     return (ai < 0 ? Infinity : ai) - (bi < 0 ? Infinity : bi);
@@ -115,7 +118,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
         className={`call-orb${people.length > 2 ? ' is-group' : ''}${callAvatarState(person)}`}
         aria-label={`${person.label}${person.isSpeaking ? ', speaking' : ''}`}
         onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openPerson(person); } }}>
-        <CallAvatar person={person} /><CallMuteBadge person={person} /><span className="call-orb-label">{person.label}</span>
+        <CallAvatar person={person} /><CallCameraBadge person={person} /><CallMuteBadge person={person} /><span className="call-orb-label">{person.label}</span>
       </button>) : null}
     </div>
     {tiles.length ? <div className={`call-video-grid count-${Math.min(tiles.length, 4)}`} ref={videoGrid}>
@@ -145,7 +148,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
         <CallPersonMedia person={person} /><span className="call-video-name">{person.label}</span>
       </button>)}
     </div> : null}
-    <header className={`call-heading${videoPeople.length ? ' has-top-island' : ''}`}>
+    <header className={`call-heading${cameras.length ? ' has-top-island' : ''}`}>
       {onMinimize ? <button className="call-back" aria-label="Back, keep call open" onClick={onMinimize}><ChevronLeft size={25} /></button> : null}
       <div><div className="call-title-row">
         {editing ? <form className="call-title-editor" onSubmit={saveTitle}>
@@ -155,7 +158,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
         <time className="call-elapsed" aria-label={`Call duration ${elapsed}`}>{elapsed}</time>
       </div><small>{titleError || (preview ? 'Call preview' : status === 'connected' ? 'Encrypted in transit · not recorded' : status)}</small></div>
     </header>
-    {videoPeople.length ? <div className="call-scene-island"><CallParticipantIsland people={people} hiddenCameras={hiddenCameras} onPerson={toggleFeed} /></div> : null}
+    {cameras.length ? <div className="call-scene-island"><CallParticipantIsland people={people} hiddenCameras={hiddenCameras} onPerson={toggleFeed} /></div> : null}
     {error ? <div className="call-error" role="status">{error}{onRetry ? <button onClick={onRetry} disabled={busy}>Try again</button> : null}</div> : null}
     {calling ? <div className="call-calling" role="status" aria-label="Calling"><span aria-hidden="true">Calling<span className="call-calling-dots"><i>.</i><i>.</i><i>.</i></span></span></div> : null}
     <nav className="call-island" aria-label="Call controls">

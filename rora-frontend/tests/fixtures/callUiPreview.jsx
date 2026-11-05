@@ -62,9 +62,9 @@ function Preview() {
     document.addEventListener('visibilitychange', expire);
     return () => { clearTimeout(timer); window.removeEventListener('pageshow', expire); document.removeEventListener('visibilitychange', expire); };
   }, [ended, answered, unansweredDeadline, endCall]);
-  const startCall = kind => {
+  const startCall = (kind, { camEnabled = false } = {}) => {
     const now = Date.now(); setCallKind(kind); setStartedAt(now); setUnansweredDeadline(now + 60_000);
-    setAnswered(false); setEnded(false); setEndedAt(null); setCount(1); setCameraIds([]);
+    setAnswered(false); setEnded(false); setEndedAt(null); setCount(1); setCameraIds(camEnabled ? [0] : []);
     setMic(true); setDeafened(false); setPerson(null); setMinimized(false); setPanel(false);
     setTitle(''); setRecipient(null); setSceneKey(key => key + 1);
   };
@@ -78,7 +78,7 @@ function Preview() {
         : page === 'Messages' && recipient ? <><h2>@{recipient.username}</h2><p>Conversation preview</p><div className="call-preview-empty-chat">Your messages with @{recipient.username} appear here.</div></>
         : page === 'Messages' ? <><h2>{callKind === 'dm' ? '@David2' : 'Rora group'}</h2><p>Conversation preview</p>
           <CallTimelineCard callerUsername="Alex" startedAt={startedAt} endedAt={endedAt} active={!ended} canJoin={!ended} onJoin={() => setMinimized(false)} />
-          {ended ? <div className="call-preview-start"><button onClick={() => startCall('dm')}>Start DM call</button><button onClick={() => startCall('group')}>Start group call</button></div> : null}
+          {ended ? <div className="call-preview-start"><button onClick={() => startCall('dm')}>Start DM audio call</button><button onClick={() => startCall('dm', { camEnabled: true })}>Start DM video call</button><button onClick={() => startCall('group')}>Start group audio call</button><button onClick={() => startCall('group', { camEnabled: true })}>Start group video call</button></div> : null}
         </>
           : <><p>Browse while your call stays with you.</p><div className="call-preview-art" /><div className="call-preview-art second" /></>}
       <nav>{[['Feed', Home], ['Messages', MessageCircle], ['Verses', Layers], ['Profile', UserRound]].map(([name, Icon]) => <button key={name} aria-label={name} aria-pressed={page === name} onClick={() => setPage(name)}><Icon size={21} /></button>)}</nav>
@@ -105,8 +105,8 @@ function Preview() {
     {!person && !minimized ? <button className="call-preview-open" onClick={() => setPanel(!panel)} aria-label="Preview scenarios">Preview</button> : null}
     {panel && !minimized ? <div className="call-preview-panel"><strong>Call UI preview</strong><small>Simulated people, permissions and cameras · no call</small>
       <div>{[1, 2, 3, 4].map(n => <button key={n} aria-pressed={count === n} onClick={() => changeRoster(n)}>{n} {n === 1 ? 'person' : 'people'}</button>)}</div>
-      <div>{[0, 1, 2, 3, 4].filter(n => n <= count).map(n => <button key={n} aria-pressed={cameraIds.length === n} onClick={() => { setCameraIds(Array.from({ length: n }, (_, i) => i)); if (!n) setSceneKey(key => key + 1); }}>{n} cameras</button>)}</div>
-      <div><button onClick={() => startCall('dm')}>Start DM call</button><button onClick={() => startCall('group')}>Start group call</button><button onClick={() => { setStartedAt(Date.now() - 55_000); setUnansweredDeadline(Date.now() + 5_000); setAnswered(false); setCount(1); setPanel(false); }}>Unanswered at 55s</button></div>
+      <div>{[0, 1, 2, 3, 4].filter(n => n <= count).map(n => <button key={n} aria-pressed={cameraIds.length === n} onClick={() => setCameraIds(Array.from({ length: n }, (_, i) => i))}>{n} cameras</button>)}</div>
+      <div><button onClick={() => startCall('dm')}>Start DM audio call</button><button onClick={() => startCall('dm', { camEnabled: true })}>Start DM video call</button><button onClick={() => startCall('group')}>Start group audio call</button><button onClick={() => startCall('group', { camEnabled: true })}>Start group video call</button><button onClick={() => { setStartedAt(Date.now() - 55_000); setUnansweredDeadline(Date.now() + 5_000); setAnswered(false); setCount(1); setPanel(false); }}>Unanswered at 55s</button></div>
       <div><button aria-pressed={callKind === 'dm'} onClick={() => { setCallKind(value => value === 'dm' ? 'group' : 'dm'); setTitle(''); }}>DM call</button></div>
       <div><button aria-pressed={peerStates} onClick={() => setPeerStates(!peerStates)}>Peer muted states</button><button aria-pressed={speaking} onClick={() => setSpeaking(!speaking)}>Speaking</button><button aria-pressed={failedCamera} onClick={() => setFailedCamera(!failedCamera)}>Camera failure</button></div>
       <div><button aria-pressed={messageAllowed} onClick={() => setMessageAllowed(!messageAllowed)}>Messages allowed</button><button onClick={() => { setAnswered(true); setStartedAt(Date.now() - (25 * 3600 + 40 * 60 + 33) * 1000); }}>Long duration</button><button onClick={() => setPanel(false)}>Hide panel</button></div>

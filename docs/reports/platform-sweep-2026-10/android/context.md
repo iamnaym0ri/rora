@@ -2,21 +2,23 @@
 
 ## 1. RESUME HERE
 
-DIRECT OWNER W18 SESSION,5Nov01:40Z. Iteration7 installed/source this containing commit; base c8b1e53fb3b4bc1cf0247749653ee5bef2a2e6e2. Push[skip ci]. NO relay handoff/full tests during design. Last relay#2008@e37680a1.
+DIRECT OWNER W18 SESSION,5Nov02:02Z. Iteration8 installed/source this containing commit; base c53e0e0cd9943df03bfa36311ef4065be55c5880. Push[skip ci]. NO relay handoff/full tests during design. Last relay#2008@e37680a1.
 
 ## 2. Next step
 
-Await owner's next change. Phone left own call-profile sheet OPEN,1person in already-answered simulated call,camOFF/micON/deafenOFF,sparklesON,75%volumes. Close sheet then Preview > Start DM/group call to see Calling and60s expiry; Messages while minimized shows active Join card, ended card on expiry. Do not reinstall043c8bf1. Next change check_go, isolated preview/incremental debug retaining ordinary assets,freshpreservation,install-r,push[skip ci]. Reportrelease225-call-owner-iteration7.md,evidencesame stem. No relaypost/pinboard/fullsuite.
+Await owner change. Phone left4people,all4 simulatedcamerasON but allfeeds locallyhidden -> draggable voice UI with4white bottom-leftcamera badges; islandtopright restoresfeeds. LocalmicON/deafenOFF,sparklesON,75%sliders. Do not reinstall6df96ca1. Next change check_go,isolatedpreview/incrementaldebug retainingordinaryassets,freshpreservation,install-r,push[skip ci]. Reportrelease225-call-owner-iteration8.md,evidencesamestem. No relaypost/pinboard/fullsuite.
 
 ## 3. Done/open and contracts
 
-Iteration7 own sheet content-height (554.8px/505scrollHeight=505clientHeight on A16), both call sheets clamp upward drag with no bottom gap, downward dismissal retained. Calling wave with reducedmotion; shared elapsed formatter and presentational active/ended card. DEBUG fixture only:60s unanswered bothDM/group, answered latch survives participant departure, active Join/ended-duration cards; explicit start controls. Actual timeout observed1m0s. Fixture profile-to-DM navigation preserved. Earlier iterations' menu/list/red audio state/camera/defaults/title/physics/camera layout/roster transitions carry.
+Iteration8 mode requires cameraON+feedvisible for at least one participant. AllOFF or allhidden ->voice draggablePFPs. Island retained ifcamerasonhidden; removed ifalloff; historicalvideoorder clearedalloff. Whitecamera badge bottomleft persistswhilecameraon; redmute/deafen remainsbottomright. Cameraonfailure retainsfallbackvideo. Mini portraitcollapsesifselectedcameraoff. Previewaudio/video start choicesDM/group:micON,camOFF/ON respectively. Existing realentrydefaults already match onsource (unchanged/unverifiedlive).
 
-Still isolated UI preview. Server-owned unanswered expiry and durable conversation call-history projection required before real wiring; APIactive/ended_at insufficient alone. Integration requirements in iteration7 report. Other pending REALadapters:volume/inputgain,authorizedprofile/banner/friendship/Main/DM,sharedtitletransportincllatejoin,calllifetimeacrossMainnavigation. No backend/iOS/contracts/legal edits.24boundbytesexact,unboundhashescurrent,activationfalse,BOUND FILES FINAL:no. Fulltests/lint/hostedCIafterdesign. Never claim live calls/Main routing proven.
+Iteration7 ownsheetfits,bothoverlaysupwardclamp/downwarddismiss; Callingwave;60s unansweredfixture withansweredlatch;activeJoin/endeddurationcards carry. Earlier ownerlayout/title/audio/colors/menu/physics/cameraloading/joinmotion carry.
+
+Still isolatedUIpreview. Server-owned unansweredexpiry and durableconversationhistory required; requirementsiniteration7report. Other pending REALadapters:volume/inputgain,authorizedprofile/banner/friendship/Main/DM,sharedtitletransportincllatejoin,calllifetimeacrossMainnavigation. No backend/iOS/contracts/legal edits.24boundbytesexact,unboundhashescurrent,activationfalse,BOUND FILES FINAL:no. Fulltests/lint/hostedCIafterdesign. Never claimlivecalls/Mainroutingproven.
 
 ## 4. Phone/preservation
 
-A16com.rorasocial.app1.0.0/build2 debug finalAPK043c8bf14cde1925eb71d816c38ceb01862d948d527e82e4301b5595b4948c9e installedexact. Iteration7 first6367a251 then one correction install043c8bf1;154ordinary+4previewassets exact,ordinary27dd7845retained. Account30mr.jj/6drafts/0pending allpre/postexact,working/journal750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a. Ownlockreleased01:39:47Z,noforwards. No realcall/media/social/account/network changes.
+A16com.rorasocial.app1.0.0/build2 debugAPK6df96ca1f99db5e22bdb27e467b56871556a4a6463de917b2e0a909c32763380 installedexact once thisiteration;154ordinary+4previewassets exact,ordinary27dd7845retained. Account30mr.jj/6drafts/0pending pre/postexact,working/journal750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a. Ownlockreleased02:01:32Z,noforwards. No realcall/media/social/account/networkchanges.
 
 ## 5. What not to redo
 

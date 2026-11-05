@@ -103,3 +103,5 @@
 .call-calling-dots{display:inline-flex;margin-left:2px;gap:2px}.call-calling-dots i{font-style:normal;animation:call-dot-wave 1.35s ease-in-out infinite}.call-calling-dots i:nth-child(2){animation-delay:.15s}.call-calling-dots i:nth-child(3){animation-delay:.3s}
 @keyframes call-dot-wave{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
 @media(prefers-reduced-motion:reduce){.call-calling-dots i{animation:none;opacity:1}}
+
+.call-camera-badge{position:absolute;bottom:3px;left:3px;display:grid;place-items:center;width:26px;height:26px;border:2px solid #09090b;border-radius:50%;background:#26262d;color:#fff;pointer-events:none;box-sizing:border-box;z-index:3}.call-camera-badge svg{width:15px;height:15px}
