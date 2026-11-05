@@ -108,7 +108,7 @@ export default function UserDisplayOverlayBlock({ subAccId, verseType = "aesthet
   const { emitIntent, routeState, userSubAccount, patchUserSubAccount, isAestheticTablet } = useVerse();
   const runtime = useVerseRuntime();
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
-  const resolvedVerseType = String(verseType || runtime.verseType || "aesthetics").trim() || "aesthetics";
+  const resolvedVerseType = String(runtime.verseType || verseType || "aesthetics").trim() || "aesthetics";
   const resolvedVerseId = runtime.verseId;
 
   const [profilePayload, setProfilePayload] = useState(null);

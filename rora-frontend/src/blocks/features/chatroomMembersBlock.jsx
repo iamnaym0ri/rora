@@ -11,7 +11,7 @@ export default function ChatRoomMembersBlock({ data, behavior, ui }) {
   const runtime = useVerseRuntime();
   const chatPresencePolicy = useVerseBehavior("chat.presence");
 
-  const verseType = behavior?.verseType || data?.verseType || runtime.verseType;
+  const verseType = runtime.verseType || behavior?.verseType || data?.verseType;
   const verseId = runtime.verseId;
   const accessibleRooms = useMemo(() => (
     Array.isArray(verseRooms)

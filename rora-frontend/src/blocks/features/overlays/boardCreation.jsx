@@ -34,8 +34,8 @@ export default function BoardCreationBlock({
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
   const subAccId = subAccIdProp || userSubAccount?.id || null;
-  const verseType = verseTypeProp || runtime.verseType || "aesthetics";
-  const verseId = verseIdProp ?? runtime.verseId;
+  const verseType = runtime.verseType || verseTypeProp || "aesthetics";
+  const verseId = runtime.verseId ?? verseIdProp;
 
   const isEditMode = !!editBoard;
 

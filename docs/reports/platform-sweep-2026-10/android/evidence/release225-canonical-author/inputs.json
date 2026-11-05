@@ -1,0 +1,40 @@
+{
+  "source": "0560845e874cd55c4b4d6d9ebf5cdb30b11e5068",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/client-parity-8c98051d.md",
+      "sha256": "0a4027d31b102cfac30757ce8defb224bc6f3a08a10e19194b90689200ec822a",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "sha256": "c7fcc56a6a57b54f535ee36051d68f71fb5b72d32648434ce3e585139f6cf4f5",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/findings.json",
+      "sha256": "5c0667c25054e59dd6dedc5822b1bbb60febebd0934a2cb28f734f767c347daf",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/social-ledger.md",
+      "sha256": "733a102c88a8ceebd6ffff41dbde2cb5ed7c299f5b1314ea2d48c7200aaff319",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-8c98051d/attempt2/post-attempt.json",
+      "sha256": "c35b91f9a20f94c5351deb173571d044e019d61652b4be0b0ed5f516c36483d0",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-8c98051d/attempt2/build-install.json",
+      "sha256": "2219f324b92b6e398ca039d2bba6584ba7a76853758eefc7340ceff2bf3bda82",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-8c98051d/attempt2/preservation.json",
+      "sha256": "7a299c5d616aeec2c4ef7d112ebc1126964e6696f370d17994e744b579fb95ab",
+      "matched": true
+    }
+  ]
+}

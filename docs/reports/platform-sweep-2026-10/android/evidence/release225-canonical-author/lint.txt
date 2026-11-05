@@ -1,0 +1,16 @@
+
+C:\rw\main-b4\rora-frontend\src\blocks\features\feedBlock.jsx
+  682:5  warning  React Hook useCallback has an unnecessary dependency: 'filtersKey'. Either exclude it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\rora-frontend\src\blocks\features\grunge\postFocusBlock.jsx
+  1003:9  warning  The 'toggleLike' function makes the dependencies of useCallback Hook (at line 1070) change on every render. To fix this, wrap the definition of 'toggleLike' in its own useCallback() Hook  react-hooks/exhaustive-deps
+
+C:\rw\main-b4\rora-frontend\src\verseNav.jsx
+   359:40  warning  The ref value 'triggerRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'triggerRef.current' to a variable inside the effect, and use that variable in the cleanup function                                                                                                                                react-hooks/exhaustive-deps
+  5674:6   warning  React Hook useCallback has missing dependencies: 'defaultSurface', 'resolveRoomPayload', 'routeState?.activeDmThreadId', 'routeState?.activeDmThreadLabel', 'routeState?.activeRoom', 'routeState?.activeRoomId', 'routeState?.activeRoomKey', 'routeState?.activeRoomLabel', 'routeState?.chatMode', and 'routeState?.overlayOverride?.type'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+  5824:6   warning  React Hook useEffect has a missing dependency: 'canonicalVerseType'. Either include it or remove the dependency array                                                                                                                                                                                                                                                                              react-hooks/exhaustive-deps
+
+C:\rw\main-b4\rora-frontend\tests\fixtures\canonicalAuthor.jsx
+  17:10  warning  Fast refresh only works when a file has exports. Move your component(s) to a separate file  react-refresh/only-export-components
+
+✖ 6 problems (0 errors, 6 warnings)

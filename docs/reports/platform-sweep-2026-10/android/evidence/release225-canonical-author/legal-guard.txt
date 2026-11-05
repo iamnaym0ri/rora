@@ -1,0 +1,2 @@
+Legal artifact integrity failed:
+- source_mismatch:rora-frontend/src/verseNav.jsx

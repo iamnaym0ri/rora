@@ -288,12 +288,12 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
   const contentEmphasisMediaWeight = Number.isFinite(contentEmphasisPolicy?.mediaWeight)
     ? contentEmphasisPolicy.mediaWeight
     : null;
-  const verseId = verseIdProp ?? runtime.verseId;
+  const verseId = runtime.verseId ?? verseIdProp;
   const rawVerseType =
+    runtime.verseType ||
     manifest?.verseType ||
     behavior?.verseType ||
     data?.verseType ||
-    runtime.verseType ||
     "aesthetics";
   const verseType = normalizeVerseAvailabilityKey(rawVerseType) || "aesthetics";
 

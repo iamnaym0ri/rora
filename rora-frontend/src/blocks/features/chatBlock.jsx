@@ -203,9 +203,9 @@ export default function ChatBlock({
   const activeLoadAbortRef = useRef(null);
   const messageSourceKeyRef = useRef(null);
 
-  const verseId = verseIdProp ?? runtime.verseId;
+  const verseId = runtime.verseId ?? verseIdProp;
   const kind = behavior?.kind || data?.kind || "room";
-  const verseType = behavior?.verseType || data?.verseType || runtime.verseType;
+  const verseType = runtime.verseType || behavior?.verseType || data?.verseType;
   const threadId = behavior?.threadId || data?.threadId || null;
   const accessibleRooms = useMemo(() => (
     Array.isArray(verseRooms)

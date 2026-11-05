@@ -5141,7 +5141,7 @@ export default function VerseNav() {
                 data: { mode, postId, seed, presetAesthetic },
                 ui: { title: mode === "edit" ? "Edit post" : "Create post" },
                 behavior: {
-                  verseType: payload?.verseType || s.activeVerseType || s.verseType || canonicalWriteVerseType,
+                  verseType: canonicalWriteVerseType,
                   // You can override these later without rewriting the block
                   createEndpoint: "/verses/aesthetic/posts/create",
                   updateEndpoint: "/verses/aesthetic/posts/update",

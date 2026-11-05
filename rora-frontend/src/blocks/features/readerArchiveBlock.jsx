@@ -55,7 +55,7 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
   const manifest = useVerseManifest();
   const shellRuntime = useVerseShellRuntime();
   const verseId = verse.verseId ?? shellRuntime.verseId ?? verseIdProp ?? null;
-  const verseType = data.verseType || behavior.verseType || shellRuntime.verseType || manifest?.verseType || "";
+  const verseType = shellRuntime.verseType || manifest?.verseType || data.verseType || behavior.verseType || "";
   const model = useReaderRuntime({ verseId, verseType, manifest, emitIntent: verse.emitIntent });
   const {
     runtime, works, resources, dependencies,

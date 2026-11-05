@@ -179,9 +179,10 @@ function postDraftFingerprint(draft = {}) {
   });
 }
 
-export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavior = {} }) {
+export default function PostCurationBlock({ verseId: verseIdProp, data = {}, ui = {}, behavior = {} }) {
   const { emitIntent, userSubAccount } = useVerse();
   const runtime = useVerseRuntime();
+  const verseId = runtime.verseId ?? verseIdProp;
 
   const draftKey = useMemo(() => `rora:aesthetics:postDraft:${verseId}`, [verseId]);
   const refusalScope = `aesthetic-desktop:${verseId}:${data?.mode === 'edit' ? data?.postId : 'new'}`;
@@ -193,7 +194,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
   const fileRefusal = savedRefusal?.code || '';
   const discardRefusal = refusalRecovery.discard;
   const maxFiles = Math.min(6, behavior?.maxFiles ?? 6);
-  const verseType = behavior?.verseType || "aesthetics";
+  const verseType = runtime.verseType || behavior?.verseType || "aesthetics";
 
   const [loading, setLoading] = useState(false);
   const [booting, setBooting] = useState(true);

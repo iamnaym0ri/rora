@@ -111,7 +111,7 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
   // Prefer the resolved NUMERIC verse_id (the block prop falls back to the slug on
   // preview routes, which breaks the numeric-only resource route + feed lookup).
   const verseId = verse.verseId ?? runtime.verseId ?? verseIdProp ?? null;
-  const verseType = data.verseType || behavior.verseType || runtime.verseType || manifest?.verseType || "";
+  const verseType = runtime.verseType || manifest?.verseType || data.verseType || behavior.verseType || "";
   const bp = useAtlasBreakpoint();
 
   const managerByRole = isManagerRole(currentUserRole);

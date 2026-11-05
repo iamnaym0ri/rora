@@ -1,0 +1,89 @@
+rora-frontend/src/blocks/features\aestheticTrackerCard.jsx:311:  const { emitIntent, userSubAccount, verseSettings, verseName, verseId } = useVerse();
+rora-frontend/src/blocks/features\aestheticTrackerCard.jsx:312:  const verseType = normalizeVerseAvailabilityKey(userSubAccount?.versetype || verseName) || "aesthetics";
+rora-frontend/src/blocks/features\aestheticDiscovery.jsx:154:  const rawVerseType =
+rora-frontend/src/blocks/features\aestheticDiscovery.jsx:159:  const verseType = normalizeVerseAvailabilityKey(rawVerseType) || "aesthetics";
+rora-frontend/src/blocks/features\aestheticDiscovery.jsx:160:  const verseId = runtime.verseId;
+rora-frontend/src/blocks/features\channel-hub\runtime\SwitchboardRuntime.jsx:86:  const verseId = positiveId(runtime.verseId) ?? positiveId(payload?.id);
+rora-frontend/src/blocks/features\channel-hub\runtime\SwitchboardRuntime.jsx:236:  const hasChannelScope = !!(verseId && actorUserId && contextRoomId != null && contextChannelId != null);
+rora-frontend/src/blocks/features\collectionAtlasBlock.jsx:113:  const verseId = verse.verseId ?? runtime.verseId ?? verseIdProp ?? null;
+rora-frontend/src/blocks/features\collectionAtlasBlock.jsx:114:  const verseType = data.verseType || behavior.verseType || runtime.verseType || manifest?.verseType || "";
+rora-frontend/src/blocks/features\channel-hub\presentation\layouts\stageRail\StageRailLayoutRoot.jsx:255:  const verseId = domain?.verseId;
+rora-frontend/src/blocks/features\channel-hub\switchboard\SwitchboardLayoutRoot.jsx:79:  const verseId = domain?.verseId;
+rora-frontend/src/blocks/features\chatroomMembersBlock.jsx:14:  const verseType = behavior?.verseType || data?.verseType || runtime.verseType;
+rora-frontend/src/blocks/features\chatroomMembersBlock.jsx:15:  const verseId = runtime.verseId;
+rora-frontend/src/blocks/features\chatroomMembersBlock.jsx:163:    const numericVerseId = Number(verseId);
+rora-frontend/src/blocks/features\chatLobby.jsx:24:  const verseType = runtime.verseType || (runtime.mode === "predefined" ? "aesthetics" : "");
+rora-frontend/src/blocks/features\chatBlock.jsx:206:  const verseId = verseIdProp ?? runtime.verseId;
+rora-frontend/src/blocks/features\chatBlock.jsx:208:  const verseType = behavior?.verseType || data?.verseType || runtime.verseType;
+rora-frontend/src/blocks/features\chatBlock.jsx:723:    const numericVerseId = Number(verseId);
+rora-frontend/src/blocks/features\channelResourceShelf.jsx:68:  const { verseId, currentUserRole, routeState, emitIntent } = useVerse();
+rora-frontend/src/blocks/features\commandPanelTelemetrySections.jsx:52:  const { verseId, verseActor } = useVerse();
+rora-frontend/src/blocks/features\commandPanelTelemetrySections.jsx:186:  const { verseId, verseActor } = useVerse();
+rora-frontend/src/blocks/features\commandPanelInsightsSection.jsx:115:  const { verseId, verseActor: actor, recipeState } = useVerse();
+rora-frontend/src/blocks/features\commandPanelInsightsSection.jsx:270:  const { verseId, verseActor: actor, rawPayload } = useVerse();
+rora-frontend/src/blocks/features\commandPanelInsightsSection.jsx:274:  const read = useCommandRead(`verse:${verseId}:audit`, async ({ signal }) => {
+rora-frontend/src/blocks/features\commandPanelInsightsSection.jsx:300:  const { verseId, verseActor } = useVerse();
+rora-frontend/src/blocks/features\commandPanelOperationalSections.jsx:65:  const { verseId, userId, rawPayload, verseRooms } = useVerse();
+rora-frontend/src/blocks/features\commandPanelServices.jsx:419:  const { verseId, verseActor } = useVerse();
+rora-frontend/src/blocks/features\commandPanelMembersSection.jsx:37:  const history = useCommandRead(`verse:${verseId}:history:${member.subaccount_id}`, async ({ signal }) => {
+rora-frontend/src/blocks/features\commandPanelMembersSection.jsx:63:  const { rawPayload, currentUserRole, userSubAccount, ownerUserId, verseId, verseActor, verseRuntime, emitIntent } = useVerse();
+rora-frontend/src/blocks/features\commandPanelMembersSection.jsx:75:  const roster = useCommandRead(`verse:${verseId}:members:${owner}`, async ({ signal }) => {
+rora-frontend/src/blocks/features\commandPanelMembersSection.jsx:80:  const roles = useCommandRead(`verse:${verseId}:member-roles`, async ({ signal }) => {
+rora-frontend/src/blocks/features\commandPanelResourcesSection.jsx:493:        const result = await recoverResourceAddition({ api: verseResourcesClient, verseId, pending, heldFile: heldFile.current, retry: retry === true, live: operation.live });
+rora-frontend/src/blocks/features\commandPanelAudienceSections.jsx:295:  const { verseId, verseName, rawPayload } = useVerse();
+rora-frontend/src/blocks/features\commandPanelControlSurface.jsx:327:  const { verseId, routeState, emitIntent } = useVerse();
+rora-frontend/src/blocks/features\feedBlock.jsx:291:  const verseId = verseIdProp ?? runtime.verseId;
+rora-frontend/src/blocks/features\feedBlock.jsx:292:  const rawVerseType =
+rora-frontend/src/blocks/features\feedBlock.jsx:298:  const verseType = normalizeVerseAvailabilityKey(rawVerseType) || "aesthetics";
+rora-frontend/src/blocks/features\commandPanelResourcePacksPanel.jsx:52:  const { verseId } = useVerse();
+rora-frontend/src/blocks/features\exploreBlock.jsx:61:  const rawVerseType =
+rora-frontend/src/blocks/features\exploreBlock.jsx:66:  const verseType = normalizeVerseAvailabilityKey(rawVerseType) || "aesthetics";
+rora-frontend/src/blocks/features\exploreBlock.jsx:67:  const verseId = runtime.verseId;
+rora-frontend/src/blocks/features\discoveryLoopBlock.jsx:273:  const verseId = verse.verseId ?? runtime.verseId ?? verseIdProp ?? null;
+rora-frontend/src/blocks/features\discoveryLoopBlock.jsx:274:  const verseType = data.verseType || behavior.verseType || runtime.verseType || manifest?.verseType || "";
+rora-frontend/src/blocks/features\dmThreadBlock.jsx:40:  const verseType = data?.verseType || runtime.verseType;
+rora-frontend/src/blocks/features\dmThreadBlock.jsx:41:  const verseId = runtime.verseId;
+rora-frontend/src/blocks/features\hybridClubLoungeBlock.jsx:1397:  const { emitIntent, verseName, currentUserRole, userSubAccount, verseId, memberCount } = useVerse();
+rora-frontend/src/blocks/features\grunge\AestheticProfileExpandedBlock.jsx:289:  const verseType = normalizeVerseAvailabilityKey(runtime.verseType || userSubAccount?.versetype) || "aesthetics";
+rora-frontend/src/blocks/features\grunge\AestheticProfileExpandedBlock.jsx:290:  const verseId = runtime.verseId;
+rora-frontend/src/blocks/features\grunge\AestheticProfile.jsx:83:  const verseType = normalizeVerseAvailabilityKey(runtime.verseType || userSubAccount?.versetype) || "aesthetics";
+rora-frontend/src/blocks/features\grunge\AestheticProfile.jsx:84:  const verseId = runtime.verseId;
+rora-frontend/src/blocks/features\grunge\aestheticTabletBoardBlock.jsx:49:  const verseType = normalizeVerseAvailabilityKey(runtime.verseType || userSubAccount?.versetype || verseName) || "aesthetics";
+rora-frontend/src/blocks/features\grunge\aestheticTabletBoardBlock.jsx:50:  const verseId = runtime.verseId;
+rora-frontend/src/blocks/features\grunge\aestheticFeedBlock.jsx:46:  const { emitIntent, routeState, isAestheticTablet, tabletSection, verseId } = useVerse();
+rora-frontend/src/blocks/features\grunge\aestheticFeedBlock.jsx:55:  const verseType = useMemo(
+rora-frontend/src/blocks/features\newsBlock.jsx:14:  const { emitIntent, verseId: verseIdCtx } = useVerse();
+rora-frontend/src/blocks/features\newsBlock.jsx:15:  const verseId = verseIdProp || verseIdCtx;
+rora-frontend/src/blocks/features\navBarBlock.jsx:20:  const verseType =
+rora-frontend/src/blocks/features\navBarBlock.jsx:27:  const verseId = runtime.verseId;
+rora-frontend/src/blocks/features\grunge\aestheticTabletViewBoardBlock.jsx:17:  const verseType = normalizeVerseAvailabilityKey(runtime.verseType || routeState?.verseType) || "aesthetics";
+rora-frontend/src/blocks/features\grunge\aestheticTabletViewBoardBlock.jsx:18:  const verseId = runtime.verseId ?? routeState?.verseId ?? null;
+rora-frontend/src/blocks/features\grunge\aestheticTabletViewerBlock.jsx:29:  const verseType = normalizeVerseAvailabilityKey(runtime.verseType || userSubAccount?.versetype || verseName) || "aesthetics";
+rora-frontend/src/blocks/features\grunge\aestheticTabletViewerBlock.jsx:30:  const verseId = runtime.verseId;
+rora-frontend/src/blocks/features\overlays\boardCreation.jsx:37:  const verseType = verseTypeProp || runtime.verseType || "aesthetics";
+rora-frontend/src/blocks/features\overlays\boardCreation.jsx:38:  const verseId = verseIdProp ?? runtime.verseId;
+rora-frontend/src/blocks/features\overlays\activityBlock.jsx:175:  const resolvedVerseType = runtime.verseType || verseType;
+rora-frontend/src/blocks/features\overlays\activityBlock.jsx:176:  const resolvedVerseId = runtime.verseId;
+rora-frontend/src/blocks/features\overlays\aestheticTrackerOverlay.jsx:932:  const { emitIntent, userSubAccount, isAestheticTablet, verseId } = useVerse();
+rora-frontend/src/blocks/features\overlays\postCuration.jsx:187:  const refusalScope = `aesthetic-desktop:${verseId}:${data?.mode === 'edit' ? data?.postId : 'new'}`;
+rora-frontend/src/blocks/features\overlays\postCuration.jsx:196:  const verseType = behavior?.verseType || "aesthetics";
+rora-frontend/src/blocks/features\overlays\postCuration.jsx:242:  const postStages = useComposerStages({ scope: draftKey, target: { kind: "verse_post", verseType, verseId }, files: draft.media.filter(m => m.file).map(m => m.file), enabled: draft.mode !== "edit",
+rora-frontend/src/blocks/features\overlays\userDisplayOverlayBlock.jsx:111:  const resolvedVerseType = String(verseType || runtime.verseType || "aesthetics").trim() || "aesthetics";
+rora-frontend/src/blocks/features\overlays\userDisplayOverlayBlock.jsx:112:  const resolvedVerseId = runtime.verseId;
+rora-frontend/src/blocks/features\settingsBlock.jsx:871:  const verseType =
+rora-frontend/src/blocks/features\settingsBlock.jsx:877:  const verseId = props.verseId ?? runtime.verseId;
+rora-frontend/src/blocks/features\grunge\aestheticTabletMessagesBlock.jsx:11:  const verseType = normalizeVerseAvailabilityKey(runtime.verseType) || "aesthetics";
+rora-frontend/src/blocks/features\grunge\aestheticTabletMessagesBlock.jsx:12:  const verseId = runtime.verseId;
+rora-frontend/src/blocks/features\verseReaderBlock.jsx:62:  const resolvedVerseType = verseType || runtime.verseType;
+rora-frontend/src/blocks/features\verseReaderBlock.jsx:63:  const verseId = runtime.verseId;
+rora-frontend/src/blocks/features\verseIdentityBlock.jsx:39:  const verseId = ctx?.verseId || verseIdProp || data.verseId;
+rora-frontend/src/blocks/features\verseWatchBlock.jsx:42:  const { emitIntent, verseId } = useVerse();
+rora-frontend/src/blocks/features\RecipeResourceMaterials.jsx:101:  const { verseId, currentUserRole, emitIntent } = useVerse();
+rora-frontend/src/blocks/features\readerArchiveBlock.jsx:57:  const verseId = verse.verseId ?? shellRuntime.verseId ?? verseIdProp ?? null;
+rora-frontend/src/blocks/features\readerArchiveBlock.jsx:58:  const verseType = data.verseType || behavior.verseType || shellRuntime.verseType || manifest?.verseType || "";
+rora-frontend/src/blocks/features\grunge\seedAssetFocusBlock.jsx:35:  const verseType = normalizeVerseAvailabilityKey(data?.verseType || behavior?.verseType) || "aesthetics";
+rora-frontend/src/blocks/features\grunge\postFocusBlock.jsx:359:  const rawVerseType =
+rora-frontend/src/blocks/features\grunge\postFocusBlock.jsx:365:  const verseType = normalizeVerseAvailabilityKey(rawVerseType) || "aesthetics";
+rora-frontend/src/blocks/features\grunge\postFocusBlock.jsx:366:  const verseId = runtime.verseId;
+rora-frontend/src/blocks/features\showcase\ShowcaseHost.jsx:51:  const verseId = publicSlug ? null : (verse.verseId ?? runtimeCtx.verseId ?? verseIdProp ?? null);
+rora-frontend/src/blocks/features\channel-hub\presentation\layouts\communityMap\CommunityMapLayoutRoot.jsx:119:  const verseId = domain?.verseId;

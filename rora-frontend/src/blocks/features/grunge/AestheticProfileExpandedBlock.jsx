@@ -1,3 +1,6 @@
+import useAuthoredPosts from "../../../verses/useAuthoredPosts.js";
+import VersePostNotice from "../../../verses/VersePostNotice.jsx";
+import { postMediaView } from "../../../main/contracts/postAdmission.js";
 import { boardIsEmpty, boardCountLabel, adjustBoardItemCount } from "../../../verses/boardCounts.js";
 import { acknowledgedVerseLikeCount } from "../../../verses/postCountsStore.js";
 import { withVersePostCounts } from "../../../verses/versePostCountClient.js";
@@ -557,11 +560,13 @@ export default function AestheticProfileExpandedBlock({
   // Authoritative total from the server (first page carries it) for the
   // "Posts" stat, independent of how many pages are currently loaded.
   const [postsTotal, setPostsTotal] = useState(null);
-  const posts = useMemo(() => {
+  const canonicalPosts = useMemo(() => {
     if (Array.isArray(fetchedPosts)) return fetchedPosts;
     if (profileOverrideSubAccId != null) return [];
     return Array.isArray(postsProp) ? postsProp : [];
   }, [fetchedPosts, postsProp, profileOverrideSubAccId]);
+  const posts = useAuthoredPosts({ account: runtime.userId, verseId, persona: selfSubAccId },
+    canonicalPosts, !privateLocked && selfSubAccId != null && String(profileSubAccId) === String(selfSubAccId));
   const tweets = useMemo(
     () => (profileOverrideSubAccId != null ? [] : Array.isArray(tweetsProp) ? tweetsProp : []),
     [profileOverrideSubAccId, tweetsProp]
@@ -1627,7 +1632,7 @@ export default function AestheticProfileExpandedBlock({
           <div className="aprofX2__leftScroll">
             <ProfileHeaderCard
               identity={identity}
-              postsCount={postsTotal != null ? postsTotal : posts.length}
+              postsCount={postsTotal != null ? Math.max(postsTotal, posts.length) : posts.length}
               profileActions={effectiveProfileActions}
               onOpenFollowers={
                 privateLocked ? null : () => openConnectionsOnRight("followers")
@@ -1723,8 +1728,8 @@ export default function AestheticProfileExpandedBlock({
               />
             ) : null}
 
-            {!privateLocked && rightPane?.type === "post" ? (
-              <SharedPostViewerPane
+            {!privateLocked && rightPane?.type === "post" && activePost ? (
+              postMediaView(activePost).removed ? <VersePostNotice post={activePost} /> : <SharedPostViewerPane
                 apiBase={API_BASE}
                 item={activePost}
                 identity={identity}
@@ -2328,6 +2333,7 @@ function CompactFeedGrid({ items = [], apiBase, username, badgeState = null, onO
   return (
     <div className="aprofX2__compactGrid">
       {items.map((it) => {
+        if (postMediaView(it).removed) return <VersePostNotice key={it.id} post={it} />;
         const media = safeUrl(apiBase, firstMediaUrl(it));
         const cap = itemCaption(it);
         const counts = getItemCounts(it);

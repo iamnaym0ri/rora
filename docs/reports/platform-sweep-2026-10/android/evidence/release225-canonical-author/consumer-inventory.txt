@@ -1,0 +1,24 @@
+rora-frontend/src/verses/aestheticPhone\AestheticPhoneProfile.jsx:5:import useAuthoredPosts from '../useAuthoredPosts.js';
+rora-frontend/src/verses/aestheticPhone\AestheticPhoneProfile.jsx:264:  const posts = useAuthoredPosts({ account: runtime.userId, verseId: resolvedVerseId, persona: viewerId },
+rora-frontend/src/verses/aestheticPhone\AestheticPhoneFeed.jsx:8:import useAuthoredPosts from '../useAuthoredPosts.js';
+rora-frontend/src/verses/aestheticPhone\AestheticPhoneFeed.jsx:247:  const authored = useAuthoredPosts({ account: runtime.userId, verseId, persona: runtime.subaccountId || userSubAccount?.id },
+rora-frontend/src/verses/aestheticPhone\AestheticPhoneComposer.jsx:46:const CREATE_ENDPOINT = "/verses/aesthetic/posts/create";
+rora-frontend/src/blocks/features\collectionAtlasBlock.jsx:3:import useAuthoredPosts from '../../verses/useAuthoredPosts.js';
+rora-frontend/src/blocks/features\collectionAtlasBlock.jsx:134:  const authoredEntries = useAuthoredPosts({ account: runtime.userId, verseId,
+rora-frontend/src/blocks/features\collection-atlas\AtlasComposer.jsx:11://   POST /verses/aesthetic/posts/create   multipart { meta, media[] }
+rora-frontend/src/blocks/features\collection-atlas\AtlasComposer.jsx:24:const CREATE_ENDPOINT = "/verses/aesthetic/posts/create";
+rora-frontend/src/blocks/features\grunge\AestheticProfile.jsx:1:import useAuthoredPosts from "../../../verses/useAuthoredPosts.js";
+rora-frontend/src/blocks/features\grunge\AestheticProfile.jsx:472:  const posts = useAuthoredPosts({ account: runtime.userId, verseId, persona: selfSubAccId },
+rora-frontend/src/blocks/features\discoveryLoopBlock.jsx:3:import useAuthoredPosts from '../../verses/useAuthoredPosts.js';
+rora-frontend/src/blocks/features\discoveryLoopBlock.jsx:291:  const authoredSignals = useAuthoredPosts({ account: runtime.userId, verseId,
+rora-frontend/src/blocks/features\feedBlock.jsx:1:import useAuthoredPosts from '../../verses/useAuthoredPosts.js';
+rora-frontend/src/blocks/features\feedBlock.jsx:579:  const authoredItems = useAuthoredPosts({ account: runtime.userId, verseId, persona: runtime.subaccountId || userSubAccount?.id }, items);
+rora-frontend/src/blocks/features\grunge\AestheticProfileExpandedBlock.jsx:1:import useAuthoredPosts from "../../../verses/useAuthoredPosts.js";
+rora-frontend/src/blocks/features\grunge\AestheticProfileExpandedBlock.jsx:568:  const posts = useAuthoredPosts({ account: runtime.userId, verseId, persona: selfSubAccId },
+rora-frontend/src/blocks/features\discovery-loop\DiscoveryLoopComposer.jsx:11://   POST /verses/aesthetic/posts/create   multipart { meta, media[] }
+rora-frontend/src/blocks/features\discovery-loop\DiscoveryLoopComposer.jsx:26:const CREATE_ENDPOINT = "/verses/aesthetic/posts/create";
+rora-frontend/src/blocks/features\reader\readerCreateRequest.js:5:  return http.post('/verses/aesthetic/posts/create', form, {
+rora-frontend/src/blocks/features\showcase\useShowcaseRuntime.js:382:  const createWork = useCallback(async ({ showcase, visibility, idempotencyKey }) => {
+rora-frontend/src/blocks/features\showcase\useShowcaseRuntime.js:524:    actions: { checkManagement, readCreateReceipt, readWork, readRuntime, checkWorks, stageMedia, discardMedia, readUpload, createWork, editWork, deleteWork, featureWork, share },
+rora-frontend/src/blocks/features\showcase\showcaseOperations.js:63:      const result = await actions.createWork(attempt.request);
+rora-frontend/src/blocks/features\showcase\ShowcaseComposer.jsx:290:      const result = await (isEdit ? actions.editWork(request) : actions.createWork(request));

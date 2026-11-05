@@ -1,0 +1,40 @@
+async page => {
+  const checks = [], errors = [];
+  page.setDefaultTimeout(5000);
+  page.on('pageerror', e => errors.push(e.message));
+  const assert = (ok, text) => { if (!ok) throw Error(text); checks.push(text); };
+  const fresh = async () => {
+    await page.evaluate(() => { if(location.origin !== 'http://127.0.0.1:5252') throw Error('Fixture only'); localStorage.clear(); });
+    await page.goto('http://127.0.0.1:5252/tests/fixtures/canonical-author.html');
+    await page.getByRole('button', {name:'+ No posts yet. Create your first post'}).click();
+  };
+  await fresh();
+  const png = await page.evaluate(() => { const c = document.createElement('canvas'); c.width=8; c.height=8; const x=c.getContext('2d'); x.fillStyle='red'; x.fillRect(0,0,8,8); return c.toDataURL().split(',')[1]; });
+  await page.locator('input[type=file]').setInputFiles({name:'red-square.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await page.waitForFunction(() => canonicalFixture.fixture.calls.some(c => c.url.includes('/uploads/')));
+  assert(await page.evaluate(() => canonicalFixture.fixture.calls.filter(c => c.url.includes('/uploads/')).every(c => c.params.verseId === 138 && c.params.verseType === 'self_verse')), 'real pick-time stage uses canonical numeric ID/type');
+  await page.getByRole('textbox', {name:'Say something. Drop #tags. Set the tone.'}).fill('[sweep-test] media');
+  await page.getByRole('tab', {name:'3 Review Final preview and publish'}).click();
+  await page.getByRole('button', {name:'Post',exact:true}).click();
+  await page.getByRole('dialog').waitFor({state:'hidden'});
+  await page.waitForFunction(() => !!canonicalFixture.fixture.finish);
+  assert(await page.locator('.aprof__mediaThumb img').count() > 0 || await page.locator('img[src^="blob:"]').count() > 0, 'real media submit appears on actual profile before response');
+  assert(await page.evaluate(() => { const c=canonicalFixture.fixture.calls.find(c=>c.url.endsWith('/create')); const m=JSON.parse(c.fields.find(([k])=>k==='meta')[1]); return m.verseId===138 && m.verseType==='self_verse' && !!m.stagedMedia && !c.fields.some(([k])=>k==='media'); }), 'real media create consumes staged refs without reupload');
+  await page.evaluate(() => canonicalFixture.fixture.finish('legacy'));
+  await page.waitForFunction(() => canonicalFixture.row()===null);
+  assert(await page.evaluate(() => canonicalFixture.posts().length===1 && canonicalFixture.posts()[0].id===901), 'media canonical success settles the same author row');
+  await page.evaluate(() => canonicalFixture.verse(139));
+  await page.waitForFunction(() => canonicalFixture.posts().length===0);
+  assert(await page.locator('img[src^="blob:"]').count()===0, 'other Verse cannot read local profile media');
+  await page.evaluate(() => {canonicalFixture.verse(138); canonicalFixture.view('aestheticProfileExpanded');});
+  await page.waitForFunction(() => canonicalFixture.posts().length===1);
+  await page.locator('img[src^="blob:"]').first().waitFor();
+  await page.evaluate(() => canonicalFixture.remove());
+  await page.getByText('This post is unavailable.', {exact:true}).first().waitFor();
+  assert(await page.locator('img[src^="blob:"]').count()===0, 'expanded selected viewer and grid replace refused media with generic notice');
+  await page.evaluate(() => canonicalFixture.forget());
+  await page.waitForFunction(() => canonicalFixture.posts().length===0);
+  assert(await page.getByText('This post is unavailable.', {exact:true}).count()===0, 'selected row removal updates expanded profile without null viewer crash');
+  assert(errors.length===0, 'zero page errors: '+JSON.stringify(errors));
+  return {passed:checks.length,checks,errors};
+}

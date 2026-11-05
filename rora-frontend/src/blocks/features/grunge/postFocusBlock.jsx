@@ -357,9 +357,9 @@ export default function PostFocusBlock({ data, ui, behavior }) {
   const carouselIndexRef = useRef(0);
 
   const rawVerseType =
+    runtime.verseType ||
     behavior?.verseType ||
     data?.verseType ||
-    runtime.verseType ||
     userSubAccount?.versetype ||
     verseName;
   const verseType = normalizeVerseAvailabilityKey(rawVerseType) || "aesthetics";

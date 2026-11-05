@@ -1,0 +1,14 @@
+{
+  "passed": 8,
+  "checks": [
+    "real pick-time stage uses canonical numeric ID/type",
+    "real media submit appears on actual profile before response",
+    "real media create consumes staged refs without reupload",
+    "media canonical success settles the same author row",
+    "other Verse cannot read local profile media",
+    "expanded selected viewer and grid replace refused media with generic notice",
+    "selected row removal updates expanded profile without null viewer crash",
+    "zero page errors: []"
+  ],
+  "errors": []
+}

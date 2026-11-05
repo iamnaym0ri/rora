@@ -1,0 +1,18 @@
+[
+  {
+    "intents": [
+      "OPEN_POST_MODAL"
+    ],
+    "line": 5091,
+    "sheets": [],
+    "bodyHash": "b862daa62ba1a054",
+    "bodyChars": 1479,
+    "destinationShapes": [
+      "navigate"
+    ],
+    "surfacesOutcome": false,
+    "returnsTypedResult": false,
+    "hasOwnerGate": false,
+    "callsAxios": false
+  }
+]

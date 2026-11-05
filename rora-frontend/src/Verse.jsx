@@ -3,11 +3,9 @@ import useDismissLayer from "./platform/useDismissLayer.js";
 // SELF-VERSE REBUILD — Phase 1 Boundary Banner (refreshed in Phase 10B)
 // Owner: shared core
 // Policy: Pure block renderer for both predefined and self-verse runs.
-//   `payload.id` is now the numeric `verse_id` for published self-verses
-//   (see compiler.cjs::compileVersePayload PHASE-10B marker). For
-//   pre-publish previews, `payload.previewMode === true` and `payload.id`
-//   falls back to the slug. Predefined verses keep their existing
-//   string-id contract — the renderer accepts both shapes.
+//   Layout payload IDs may be slugs, including on published self-verses.
+//   Blocks and overlays receive only the provider's canonical runtime ID.
+//   Presentation props must not override the authenticated coordinate.
 // See: docs/self-verse-rebuild/phase-1/PHASE_1_OWNERSHIP_MAP.md
 //      docs/self-verse-rebuild/phase-10/PHASE_10B_CLAUDE_REPAIR_PLAN.md
 
@@ -278,8 +276,8 @@ export default function Verse({ payload }) {
         className={`block-${feature.type}`}
       >
         <Block
-          verseId={payload.id}
           {...feature.props}
+          verseId={canonicalVerseId}
         />
       </BlockShell>
     );
@@ -323,7 +321,7 @@ export default function Verse({ payload }) {
         pad={shell.pad}
         className={`block-${type}`}
       >
-        <Block verseId={payload.id} {...props} />
+        <Block {...props} verseId={canonicalVerseId} />
       </BlockShell>
     ];
   });
@@ -672,7 +670,7 @@ export default function Verse({ payload }) {
             launchVerseId: props.canonicalVerseId,
           }),
         }
-        : { verseId: payload.id, ...props, ...(commandPage ? { phonePage: true, commandBackRef } : {}), ...(panelSheet ? { onPanelReturn: returnToPanel } : {}) };
+        : { ...props, verseId: canonicalVerseId, ...(commandPage ? { phonePage: true, commandBackRef } : {}), ...(panelSheet ? { onPanelReturn: returnToPanel } : {}) };
 
       OverlayNode = (
         <div

@@ -1,5 +1,5 @@
 {
-  "base": "c1fcfd0755c133d79e3de3957e5f42ed979324ea",
+  "base": "eea4c066439fb418719295ebcd19a0776e6f3ff4",
   "mergedServer": "f780f221500516b4c7db4c17cddd54571fcb6f88",
   "activationAllowed": false,
   "files": {
@@ -61,7 +61,7 @@
     },
     "rora-frontend/src/verseNav.jsx": {
       "current": "c6f7ec4f464b5d256a5c45ade58e19bb447346414172c6d4ec176cc0d92668fc",
-      "required": "c6f7ec4f464b5d256a5c45ade58e19bb447346414172c6d4ec176cc0d92668fc"
+      "required": "fbda9a42ed577876a78d163b850afb8361b1f50e9eb7dd3bcfedaf80da7af488"
     },
     "rora-frontend/src/axios.jsx": {
       "current": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
@@ -108,7 +108,7 @@
   "candidate": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": true,
-  "status": "RESOLVED: 357/357 bindings,25 cumulative entries, intact ordinary build and all10 required exact-source hosted jobs pass. No refresh requested. Physical parity/review remain.",
+  "status": "refresh-required",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -529,5 +529,32 @@
       "exceptions": []
     },
     "source": "8c98051d0a7a0ff542072ba0e45e53c285f914c7"
+  },
+  "canonicalAuthor225": {
+    "reviewBase": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+    "input": "imac#2060",
+    "boundFilesFinal": true,
+    "currentMismatches": [
+      "rora-frontend/src/verseNav.jsx"
+    ],
+    "refreshRequired": true,
+    "requestEntries": 25,
+    "ordinaryBuild": "Intact build isolation17/operations18 pass; freeze9812/9813 stops on OPEN_POST_MODAL bodyHash only. Actual legal guard separately reports verseNav.jsx only. No bypass, build artifact or hosted CI.",
+    "freezeRequest": {
+      "path": "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+      "intent": "OPEN_POST_MODAL",
+      "changes": {
+        "bodyHash": {
+          "from": "0b7ec62c0a5074ea",
+          "to": "b862daa62ba1a054"
+        },
+        "bodyChars": {
+          "from": 1537,
+          "to": 1479
+        }
+      },
+      "evidence": "evidence/release225-canonical-author/intent-after.json",
+      "scope": "Update only this existing arm derived fields; all gates/other fields/other arms unchanged."
+    }
   }
 }

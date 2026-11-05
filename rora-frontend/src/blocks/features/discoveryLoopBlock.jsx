@@ -271,7 +271,7 @@ export default function DiscoveryLoopBlock({ verseId: verseIdProp, ui = {}, data
   const runtime = useVerseRuntime();
 
   const verseId = verse.verseId ?? runtime.verseId ?? verseIdProp ?? null;
-  const verseType = data.verseType || behavior.verseType || runtime.verseType || manifest?.verseType || "";
+  const verseType = runtime.verseType || manifest?.verseType || data.verseType || behavior.verseType || "";
   const bp = useLoopBreakpoint();
 
   const managerByRole = isManagerRole(currentUserRole);

@@ -1,0 +1,29 @@
+rora-frontend/src\verses\useAuthoredPosts.js:2:import { authoredPosts } from './authoredPosts.js';
+rora-frontend/src\verses\useAuthoredPosts.js:6:  useEffect(() => authoredPosts.subscribe(() => refresh(value => value + 1)), []);
+rora-frontend/src\verses\useAuthoredPosts.js:7:  return enabled ? authoredPosts.merge(scope, canonical) : canonical;
+rora-frontend/src\blocks\features\collection-atlas\AtlasComposer.jsx:1:import useComposerStages from "../../../platform/useComposerStages.js";
+rora-frontend/src\blocks\features\collection-atlas\AtlasComposer.jsx:11://   POST /verses/aesthetic/posts/create   multipart { meta, media[] }
+rora-frontend/src\blocks\features\collection-atlas\AtlasComposer.jsx:24:const CREATE_ENDPOINT = "/verses/aesthetic/posts/create";
+rora-frontend/src\blocks\features\collection-atlas\AtlasComposer.jsx:81:  const postStages = useComposerStages({ scope: `atlas:1:${verseId}:new`, target: { kind: "verse_post", verseType, verseId }, files: file ? [file] : [], enabled: !isEdit,
+rora-frontend/src\verses\authoredPosts.js:92:export const authoredPosts = createAuthoredPosts({ boundary: nativeSessionBoundary });
+rora-frontend/src\verses\aestheticPhone\AestheticPhonePostFocus.jsx:91:import { authoredPosts } from '../authoredPosts.js';
+rora-frontend/src\verses\aestheticPhone\AestheticPhonePostFocus.jsx:780:      authoredPosts.forget({ account: runtime.userId, verseId, persona: runtime.subaccountId }, post.id);
+rora-frontend/src\verses\aestheticPhone\AestheticPhoneComposer.jsx:1:import useComposerStages, { composerStages } from "../../platform/useComposerStages.js";
+rora-frontend/src\verses\aestheticPhone\AestheticPhoneComposer.jsx:46:const CREATE_ENDPOINT = "/verses/aesthetic/posts/create";
+rora-frontend/src\verses\aestheticPhone\AestheticPhoneComposer.jsx:205:  const postStages = useComposerStages({ scope: draftScope, target: { kind: "verse_post", verseType, verseId }, files: media.filter(m => m.file && m.status !== "removed").map(m => m.file), enabled: mode !== "edit",
+rora-frontend/src\verseNav.jsx:5146:                  createEndpoint: "/verses/aesthetic/posts/create",
+rora-frontend/src\blocks\features\overlays\postCuration.jsx:1:import useComposerStages from "../../../platform/useComposerStages.js";
+rora-frontend/src\blocks\features\overlays\postCuration.jsx:242:  const postStages = useComposerStages({ scope: draftKey, target: { kind: "verse_post", verseType, verseId }, files: draft.media.filter(m => m.file).map(m => m.file), enabled: draft.mode !== "edit",
+rora-frontend/src\blocks\features\discovery-loop\DiscoveryLoopComposer.jsx:1:import useComposerStages from "../../../platform/useComposerStages.js";
+rora-frontend/src\blocks\features\discovery-loop\DiscoveryLoopComposer.jsx:11://   POST /verses/aesthetic/posts/create   multipart { meta, media[] }
+rora-frontend/src\blocks\features\discovery-loop\DiscoveryLoopComposer.jsx:26:const CREATE_ENDPOINT = "/verses/aesthetic/posts/create";
+rora-frontend/src\blocks\features\discovery-loop\DiscoveryLoopComposer.jsx:88:  const postStages = useComposerStages({ scope: `discovery:1:${verseId}:new`, target: { kind: "verse_post", verseType, verseId }, files: file ? [file] : [], enabled: !isEdit,
+rora-frontend/src\platform\useComposerStages.js:8:import { authoredPosts } from '../verses/authoredPosts.js';
+rora-frontend/src\platform\useComposerStages.js:11:export default function useComposerStages({ scope, target, files, enabled = true, draftSnapshot, onRecovered }) {
+rora-frontend/src\platform\useComposerStages.js:44:    const settled = canonicalPost && authoredPosts.settle({ account, verseId: target.verseId }, result.operationId, canonicalPost);
+rora-frontend/src\platform\useComposerStages.js:46:      authoredPosts.rememberCanonical({ account, verseId: target.verseId, persona: canonical.operation.personaId }, canonical.post);
+rora-frontend/src\platform\useComposerStages.js:179:        authoredPosts.remember({ account, verseId: target.verseId, persona: presentation.persona }, post);
+rora-frontend/src\platform\useComposerStages.js:183:      const refuse = () => { if (presented && accountCurrent()) authoredPosts.refuse({ account, verseId: target.verseId }, operationId); };
+rora-frontend/src\platform\useComposerStages.js:242:        if (accountCurrent() && presented && response?.data?.post) authoredPosts.settle(
+rora-frontend/src\blocks\features\reader\readerCreateRequest.js:5:  return http.post('/verses/aesthetic/posts/create', form, {
+rora-frontend/src\main\composer\hooks\useContentCreate.js:1:import { composerStages } from '../../../platform/useComposerStages.js';

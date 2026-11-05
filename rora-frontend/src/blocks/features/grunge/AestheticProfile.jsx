@@ -1,3 +1,7 @@
+import useAuthoredPosts from "../../../verses/useAuthoredPosts.js";
+import VersePostNotice from "../../../verses/VersePostNotice.jsx";
+import { postMediaView } from "../../../main/contracts/postAdmission.js";
+import { itemMediaList } from "./aestheticProfileSharedView.jsx";
 import { boardCountLabel } from "../../../verses/boardCounts.js";
 import VersePostCount from "../../../verses/VersePostCount.jsx";
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
@@ -20,9 +24,9 @@ import {
 import "../../../verse.css";
 
 function safeUrl(apiBase, u) {
-  if (!u) return null;
+  if (typeof u !== "string" || !u) return null;
   if (/^(https?:)?\/\//i.test(u)) return u; // absolute
-  if (u.startsWith("data:")) return u;
+  if (u.startsWith("data:") || u.startsWith("blob:")) return u;
   // backend-served relative like /uploads/...
   const path = u.startsWith("/") ? u : `/${u}`;
   return `${apiBase}${path}`;
@@ -461,10 +465,12 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
     setTab(cfg.defaultTab);
   }, [cfg.defaultTab]);
 
-  const posts = useMemo(() => {
+  const canonicalPosts = useMemo(() => {
     const p = data?.posts ?? routeState?.profilePosts ?? fetchedPosts ?? null;
     return Array.isArray(p) ? p : [];
   }, [data?.posts, routeState?.profilePosts, fetchedPosts]);
+  const posts = useAuthoredPosts({ account: runtime.userId, verseId, persona: selfSubAccId },
+    canonicalPosts, isViewingSelf && !privateLocked);
 
   const tweets = useMemo(() => {
     const t = data?.tweets ?? routeState?.profileTweets ?? null;
@@ -472,8 +478,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
   }, [data?.tweets, routeState?.profileTweets]);
 
   const media = useMemo(() => {
-    // basic derive: anything with mediaUrl
-    return posts.filter((p) => !!p.mediaUrl);
+    return posts.filter((p) => !postMediaView(p).removed && itemMediaList(p).length > 0);
   }, [posts]);
 
   const tagged = useMemo(() => {
@@ -746,7 +751,7 @@ export default function AestheticProfileBlock({ data, ui, subAccId }) {
 
           <div className="aprof__stats">
             <button className="aprof__stat" type="button">
-              <span className="aprof__statNum">{formatCount(postsTotal != null ? postsTotal : posts.length)}</span>
+              <span className="aprof__statNum">{formatCount(postsTotal != null ? Math.max(postsTotal, posts.length) : posts.length)}</span>
               <span className="aprof__statLbl">Posts</span>
             </button>
             <button className="aprof__stat" type="button">
@@ -959,7 +964,8 @@ function TabBtn({ label, active, onClick }) {
 }
 
 function ProfileEntryCard({ identity, item, apiBase, onOpen, tabletSection = false }) {
-  const media = safeUrl(apiBase, item?.mediaUrl || item?.media || item?.thumb || null);
+  if (postMediaView(item).removed) return <VersePostNotice post={item} />;
+  const media = safeUrl(apiBase, itemMediaList(item)[0]?.url || null);
   const caption = item?.caption || item?.text || "";
   const likeCount = item?.likeCount ?? item?.like_count ?? 0;
   const commentCount = item?.commentCount ?? item?.comment_count ?? 0;

@@ -1,0 +1,366 @@
+✖ blocks/features/overlays/postCuration.jsx: runtime type beats recipe/layout type for self and predefined (180.1159ms)
+✖ blocks/features/chatBlock.jsx: runtime type beats recipe/layout type for self and predefined (112.2663ms)
+✖ blocks/features/chatroomMembersBlock.jsx: runtime type beats recipe/layout type for self and predefined (97.8428ms)
+✖ blocks/features/feedBlock.jsx: runtime type beats recipe/layout type for self and predefined (96.56ms)
+✖ blocks/features/collectionAtlasBlock.jsx: runtime type beats recipe/layout type for self and predefined (138.1174ms)
+✖ blocks/features/discoveryLoopBlock.jsx: runtime type beats recipe/layout type for self and predefined (90.5797ms)
+✖ blocks/features/readerArchiveBlock.jsx: runtime type beats recipe/layout type for self and predefined (102.678ms)
+✖ blocks/features/grunge/postFocusBlock.jsx: runtime type beats recipe/layout type for self and predefined (107.0217ms)
+✖ blocks/features/overlays/boardCreation.jsx: runtime type beats recipe/layout type for self and predefined (96.9356ms)
+✖ blocks/features/overlays/userDisplayOverlayBlock.jsx: runtime type beats recipe/layout type for self and predefined (94.7215ms)
+✖ blocks/features/overlays/postCuration.jsx: canonical numeric ID beats supplied slug (110.5476ms)
+✖ blocks/features/chatBlock.jsx: canonical numeric ID beats supplied slug (89.571ms)
+✖ blocks/features/feedBlock.jsx: canonical numeric ID beats supplied slug (76.815ms)
+✖ blocks/features/overlays/boardCreation.jsx: canonical numeric ID beats supplied slug (64.8946ms)
+✖ real Verse JSX boundaries cannot be overridden by layout or route props (57.3485ms)
+✔ normalization retains the runtime write type, never maps a layout slug to an ID (0.2203ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 1
+ℹ fail 15
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2007.4639
+
+✖ failing tests:
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:37:35
+✖ blocks/features/overlays/postCuration.jsx: runtime type beats recipe/layout type for self and predefined (180.1159ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'aesthetic_club'
+  - 'self_verse'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:42:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'aesthetic_club',
+    expected: 'self_verse',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:37:35
+✖ blocks/features/chatBlock.jsx: runtime type beats recipe/layout type for self and predefined (112.2663ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'aesthetic_club'
+  - 'self_verse'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:42:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'aesthetic_club',
+    expected: 'self_verse',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:37:35
+✖ blocks/features/chatroomMembersBlock.jsx: runtime type beats recipe/layout type for self and predefined (97.8428ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'aesthetic_club'
+  - 'self_verse'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:42:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'aesthetic_club',
+    expected: 'self_verse',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:37:35
+✖ blocks/features/feedBlock.jsx: runtime type beats recipe/layout type for self and predefined (96.56ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'aesthetic_club'
+  - 'self_verse'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:42:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'aesthetic_club',
+    expected: 'self_verse',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:37:35
+✖ blocks/features/collectionAtlasBlock.jsx: runtime type beats recipe/layout type for self and predefined (138.1174ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'aesthetic_club'
+  - 'self_verse'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:42:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'aesthetic_club',
+    expected: 'self_verse',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:37:35
+✖ blocks/features/discoveryLoopBlock.jsx: runtime type beats recipe/layout type for self and predefined (90.5797ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'aesthetic_club'
+  - 'self_verse'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:42:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'aesthetic_club',
+    expected: 'self_verse',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:37:35
+✖ blocks/features/readerArchiveBlock.jsx: runtime type beats recipe/layout type for self and predefined (102.678ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'aesthetic_club'
+  - 'self_verse'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:42:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'aesthetic_club',
+    expected: 'self_verse',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:37:35
+✖ blocks/features/grunge/postFocusBlock.jsx: runtime type beats recipe/layout type for self and predefined (107.0217ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'aesthetic_club'
+  - 'self_verse'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:42:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'aesthetic_club',
+    expected: 'self_verse',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:37:35
+✖ blocks/features/overlays/boardCreation.jsx: runtime type beats recipe/layout type for self and predefined (96.9356ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'aesthetic_club'
+  - 'self_verse'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:42:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'aesthetic_club',
+    expected: 'self_verse',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:37:35
+✖ blocks/features/overlays/userDisplayOverlayBlock.jsx: runtime type beats recipe/layout type for self and predefined (94.7215ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'aesthetic_club'
+  - 'self_verse'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:42:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'aesthetic_club',
+    expected: 'self_verse',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:46:3
+✖ blocks/features/overlays/postCuration.jsx: canonical numeric ID beats supplied slug (110.5476ms)
+  AssertionError [ERR_ASSERTION]: blocks/features/overlays/postCuration.jsx: unique verseId
+
+  0 !== 1
+
+      at value (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:22:23)
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:47:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:46:3
+✖ blocks/features/chatBlock.jsx: canonical numeric ID beats supplied slug (89.571ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'grunge-v' !== 138
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:47:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'grunge-v',
+    expected: 138,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:46:3
+✖ blocks/features/feedBlock.jsx: canonical numeric ID beats supplied slug (76.815ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'grunge-v' !== 138
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:47:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'grunge-v',
+    expected: 138,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:46:3
+✖ blocks/features/overlays/boardCreation.jsx: canonical numeric ID beats supplied slug (64.8946ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'grunge-v' !== 138
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:47:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'grunge-v',
+    expected: 138,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\canonicalComposerIdentity.test.mjs:50:1
+✖ real Verse JSX boundaries cannot be overridden by layout or route props (57.3485ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   'grunge-v',
+  +   'grunge-v'
+  -   138,
+  -   138
+    ]
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs:64:23)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'grunge-v', 'grunge-v' ],
+    expected: [ 138, 138 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
