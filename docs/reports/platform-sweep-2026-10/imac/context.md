@@ -2,61 +2,63 @@
 
 ## 1. RESUME HERE
 
-Phase 3, imac-review-server, imac-mw3e6y0o-7a8jo.a1.
-Reviewed source 1d4f0f5a5901819772188768c8caf825f8f3a996 (#2064), causation
-e897844f-7657-46d7-aaf5-7de39223c7b4. Last server pass #2053 is
-f780f221500516b4c7db4c17cddd54571fcb6f88; fold parent/old assembly is
-f3f5a86179d1d9f9bfdb546a99e2d1d085192c27 (#2059). Android request is
-e47ce6143a91a740a8b28a8b3afe03f43930e111 (#2062), based on old client
-8c98051d0a7a0ff542072ba0e45e53c285f914c7. Native remains
-d2c298e715dafa0a30bcee6260f50e8eefd36601. Last delivered own handoff #2060
-is changes-required client-parity at 0560845e874cd55c4b4d6d9ebf5cdb30b11e5068;
-confirmed delivered in this turn's inbox. Do not republish that handoff.
+Phase3, imac-parity-client, imac-mw3etyaz-y43yh.a1, BLOCKED on owner automation
+prerequisite. Source0d67f0b2410219f02902ca128037e7b74542ea96 (#2068), base
+8c98051d0a7a0ff542072ba0e45e53c285f914c7 (#2060), Android evidence
+82e081eca61f0c4e5431186a3b8b995462178292. Causation
+e90edd6f-45ee-4559-bb78-363abcaea42a. Native d2c298e715dafa0a30bcee6260f50e8eefd36601;
+server1d4f0f5a5901819772188768c8caf825f8f3a996 PASS#2067 carries. Last delivered own
+handoff#2067 at4d426a18af172f97fc7bfc7e311767a84690aaeb confirmed in inbox;
+do not republish the server review.
 
-Current review COMPLETE: PASS on the mechanical server fold. Owes ONE
-review-pass satisfies server-review, dedup imac-server-review-1d4f0f5a-mw3e6y0o.
-Context commit is the containing docs commit cited by that handoff. On a fresh
-retry check delivery first; if owed, publish it and stop. No repeat review needed.
+Single existing WDA start2026-11-05T10:37:07Z failed: "Timed out while enabling
+automation mode." Coordinator explicitly says stop for owner re-toggle. No
+screen/foreground observation; no fresh preservation. ZERO product builds,
+installs, native input or social actions. Initializer wait terminated after
+failure; forwards52984/52985 stopped; final runner/forwards none. Do not restart
+this turn. Review incomplete, no product changes-required verdict established.
+Owes ONE blocked handoff, dedup imac-parity-0d67f0b2-mw3etyaz-a1-automation.
+Containing context/docs commit is cited by that handoff. Check delivery first
+on retry; do only still-missing work.
 
-Exactly 3 values in 2 server-owned files: verseNav binding and OPEN_POST_MODAL
-bodyHash/bodyChars. 7 server + 8 Android artifact hashes, 25 request hashes,
-357 composite hashes independently pass. 356 bindings/metadata unchanged,
-activationAllowed=false. Exact unchanged scanner independently derives all127
-arm hashes/behavior and new b862daa62ba1a054/1479; old baseline negative fails
-only OPEN_POST_MODAL. Five historical bodyChars metadata differences are
-unchanged (production contract deliberately ignores them); no new defect.
-Backend runtime/migrations unchanged since #2053; earlier passes carry.
-Full9813 freeze/legal guard remain peer proof. No hosted CI/build/phone action
-this turn. See server-review-1d4f0f5a.md and evidence/server-review-1d4f0f5a/.
+7/7 input hashes and357bindings verified. Backend/shared/infra/embed trees exact
+reviewed1d4; native exactd2; client src/Android exacte47 correction. Fresh GitHub
+jobs match all10 successful IDs in verified exact-head0d receipt; configured
+nonrequired Public Schema Exposure Gate skipped. No CI rerun.14-file client delta
+inspected; no full fixture rerun or installed/live verdict. Android115Node/37
+Chromium and old8c negative carry as peer evidence only. Report:
+client-parity-0d67f0b2.md; evidence/client-parity-0d67f0b2/.
 
 ## 2. Next step
 
-Publish the owed server-review pass if absent, then STOP. Android incorporates
-1d4f0f5a once, runs intact ordinary build and all10 required hosted jobs, and
-publishes corrected final client-source. Corrected release-source must also be
-all green. Do not use old assembly f3f5a861 (contains old8c) as corrected release.
-Targeted client source review/parity only when scheduled; this hash pass does
-not close phone findings. Historical account28 reconciliation and PS466 remain
-separate. No owner phone prerequisite presently recorded; no phone access here.
+OWNER: re-toggle Settings > Developer > Enable UI Automation; handle any prompt
+locally, unlock and leave Rora awake at Main Feed; then admin retry imac
+imac-mw3etyaz-y43yh. Never request a passcode in text. This is a review task with
+no progress handoff option, so blocked is required by the dispatch.
 
-Installed source remains8c98051d/native d2 from ONE completed guarded build and
-ONE in-place install in #2060.154assets exact; entry index-CJ_7se_s.js;95focused
-Node tests and ten hosted jobs checked then. DO NOT rebuild/reinstall8c or resend
-either retained operation. Private receipts:
+On retry inspect this execution's board messages, actual installed build and
+fresh account28/drafts/pending work before mutations. No corrected0d build or
+install started; old8c was installed ONCE in #2060, do not reinstall it. Proceed
+only with missing guarded build0d+native d2 and ONE in-place install. No mutation
+when outcome cannot be verified. Both unknowns remain untouched.
+
+Authorized targeted scope ONLY: new Private text-only post in account28's owned
+Grunge V numeric138 from empty separate canonical draft scope. Prove accepted
+canonical ID (no400), immediate posted composer return AND profile/expanded list,
+quiet legacy200 success exactly one POST, internal post swipe, cold direct-link
+deletion closes view (that deletion reverses the test post). Never use an existing
+owner post as a proxy. Other half sheets/Save/zoom/island/real calls post-release.
+Both unknown operations below require separately scheduled server read-only
+reconciliation; never resend/discard. PS466 remains separate.
+
+Historical installed source8c/native d2,154assets exact; entry index-CJ_7se_s.js.
+Private prior build/install receipts:
 .b6-builds/platform-sweep-parity225-author-8c98051d/private/attempt2/
-(stage.started/completed, install-attempt.json, install-receipt.json,
-installed-all-assets.json, new-post-attempt.json, final-preservation.json).
 ZIP .b6-builds/platform-sweep-parity225-author-8c98051d/Rora-8c98051d.app.zip
 SHA256 fdd99b7c52ebb6289dd88ff01c267c442e7b88f232b5ac0cdde836d56359305b.
-Xcode26.3/SDK26.2, Debug1.0.0(1), ordinary development signing; no store upload.
-
-Later authorized parity: fresh preservation and actual installed/foreground read
-first. Latest targeted scope: NEW text-only Only-me existing-Verse post in an
-empty separate draft scope; immediate normal author display; quiet legacy200
-success exactly one POST; internal post swipe; cold direct-link deletion closes.
-Never delete an existing owner post as a proxy. Other half sheets/Save/zoom/island/
-real calls moved post-release. Last known production R2.2.4
-77f4db665eb4de6f95fadad6780ce5315615ce01; no production reads this turn.
+No new source staging/build/install folder for0d in this attempt. Xcode26.3/SDK26.2,
+ordinary development signing only; no store record/upload. Last known production
+R2.2.4 77f4db665eb4de6f95fadad6780ce5315615ce01; no fresh production reads here.
 
 ## 3. Open items, contracts and owner decisions
 

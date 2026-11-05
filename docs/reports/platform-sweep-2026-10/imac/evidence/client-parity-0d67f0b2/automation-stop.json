@@ -1,0 +1,27 @@
+{
+  "execution": "imac-mw3etyaz-y43yh",
+  "capturedAt": "2026-11-05T10:39:18.863724+00:00",
+  "attempt": "single existing-runner test-without-building start",
+  "startedAt": "2026-11-05T10:37:07Z",
+  "error": "WebDriverAgentRunner-Runner (77236) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))",
+  "screenObserved": false,
+  "freshAccountAndDraftPreservationAvailable": false,
+  "productBuilds": 0,
+  "installs": 0,
+  "phoneInputs": 0,
+  "socialActions": 0,
+  "scope": "Stop required by coordinator: owner re-toggles Enable UI Automation; no fresh installed/live verdict.",
+  "ownInitializationWaitStopped": 52983,
+  "ownForwardsStopped": [
+    52984,
+    52985
+  ],
+  "finalToolingStatus": {
+    "wda": null,
+    "runner_pid": null,
+    "forwards": {
+      "8100": null,
+      "9100": null
+    }
+  }
+}

@@ -1299,3 +1299,16 @@ Corrected final client and release each require all10 hosted jobs green.742/746
 remain open,745 live200/C731/swipe unproved; both account28 unknowns preserved for
 separate read-only reconciliation. No new finding. Report: server-review-1d4f0f5a.md;
 evidence/server-review-1d4f0f5a/. MAIN UI TOUCHED:none. Skills:none applicable.
+
+
+## Corrected canonical client0d67f0b2 — automation prerequisite blocked
+
+Execution imac-mw3etyaz-y43yh.a1: single existing WDA initialization failed with
+"Timed out while enabling automation mode." No screen or fresh preservation;
+zero product build/install/input/social action. Tooling stopped. Owner re-toggles
+Enable UI Automation, handles authorization locally, leaves Rora awake and
+admin-retries this execution.7input hashes,357bindings and10fresh successful
+hosted job IDs verified; preliminary14-file delta inspected, no installed/live
+verdict.746/742/745/C731/swipe unproved; both account28 unknowns untouched.
+Report:client-parity-0d67f0b2.md; evidence/client-parity-0d67f0b2/.
+Skills:rora-iphone. MAIN UI TOUCHED:none.

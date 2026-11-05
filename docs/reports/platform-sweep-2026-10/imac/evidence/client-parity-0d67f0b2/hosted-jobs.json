@@ -1,0 +1,87 @@
+{
+  "source": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "method": "GitHub fetch_workflow_run_jobs; IDs compared with verified exact-head ci-summary receipt",
+  "jobs": [
+    {
+      "id": 127188276263,
+      "name": "Admin Control Plane",
+      "status": "completed",
+      "conclusion": "success",
+      "run": 42010583339
+    },
+    {
+      "id": 127188276589,
+      "name": "Frontend Lint And Build",
+      "status": "completed",
+      "conclusion": "success",
+      "run": 42010583339
+    },
+    {
+      "id": 127188276646,
+      "name": "Backend Syntax Gate",
+      "status": "completed",
+      "conclusion": "success",
+      "run": 42010583339
+    },
+    {
+      "id": 127188276769,
+      "name": "Protected Data Codec",
+      "status": "completed",
+      "conclusion": "success",
+      "run": 42010583339
+    },
+    {
+      "id": 127188278928,
+      "name": "Public Schema Exposure Gate",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run": 42010583339
+    },
+    {
+      "id": 127188275837,
+      "name": "Tracked Source Secret Guardrail",
+      "status": "completed",
+      "conclusion": "success",
+      "run": 42010583382
+    },
+    {
+      "id": 127188276205,
+      "name": "History Secret Scan",
+      "status": "completed",
+      "conclusion": "success",
+      "run": 42010583382
+    },
+    {
+      "id": 127188275772,
+      "name": "Legal Artifact Integrity",
+      "status": "completed",
+      "conclusion": "success",
+      "run": 42010583277
+    },
+    {
+      "id": 127188276231,
+      "name": "Security Node Suites",
+      "status": "completed",
+      "conclusion": "success",
+      "run": 42010583277
+    },
+    {
+      "id": 127188276258,
+      "name": "Embed Worker Proofs",
+      "status": "completed",
+      "conclusion": "success",
+      "run": 42010583277
+    },
+    {
+      "id": 127188276305,
+      "name": "Backend Vitest (whole suite)",
+      "status": "completed",
+      "conclusion": "success",
+      "run": 42010583277
+    }
+  ],
+  "requiredJobMatches": 10,
+  "allRequiredSuccessful": true,
+  "freshJobIdsMatchVerifiedExactHeadReceipt": true,
+  "ciReruns": 0
+}
