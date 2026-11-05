@@ -1,42 +1,41 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — 743/744 corrected; source pushed and CI complete
+## 1. RESUME HERE — 722 generic text-post receipt implemented; source CI next
 
-Current task server-address-review, execution server-mw31bckz-krqci; input iMac
-#2017/be4a15a1-35dd-4ef1-b142-4b5f5afeb9d8, docs a4ac325ff7026fa9f2628fc0e7422983d47b48d3.
-Last DELIVERED handoff #2014: server-source9b58627cc71850960661e893f1dcbdde62f55570,
-receipt d3def3967b33b15ce314012ef963e33c6fae22fd. Do not republish2014.
-Current source a6e9cceba7fad9784e489aa97193cf8bfaa54f28, pushed to both guarded -22 and -22-r. This checkpoint changes documentation only. Based on d3def3967; no prior
-uncommitted work. Exact input fetched/hashed; reviewer3/3 negative probes reproduced.
+Current task server-contract-request, execution server-mw32gs5s-3mbbn;
+input Android#2024/56f4f49e-08ef-4faf-a493-40f77fd9a3a8, exact99c751c4a103304497535f0375abab347ddc1188.
+Latest DELIVERED handoff#2020/f2955de2-f5d5-4fb1-af01-87d2d4a4d79d, source
+a6e9cceba7fad9784e489aa97193cf8bfaa54f28 (iMac PASS#2023). Receipt16e93db74
+was docs-only. Do not republish2020 or redo743/744. Managed tree -22-r.
 
-Implemented743 canonical existing-call authority before replay/conflict payload;
-744 verified durable receipt + atomic transition/completion RPC and restart retry.
-New migration39, sensitive/preapproved, additive and disposable-only. No new table,
-table RLS/grants, dependency/env/client/native/workflow change. E2EE OFF.
-107/108 supersede743/744, proposed fixed-unverified. Review scope only these two.
-Wholebackend296files/4641tests,20newhandler cases,19PG checks,ciGate11 pass.
-One callService binding refreshed;357/357 exact pinned Android70132ce9 source
-integrity,11client-only mismatches remain on server tree; activationfalse.
+Current delta implements ONLY722 text-only create receipt (server109 supersedes
+722/461). Existing key/header/meta; atomic post+receipt; authorized status; unknown
+never licenses new key/resend; durable refusal/deletion/expiry fence. New40 is
+sensitive/preapproved, disposable-only13checks incl runtime D-066; no new env.
+17handler tests plus25Reader on touched writer pass; baseline negative gives2posts.
+Wholebackend297files/4656 passed before final2small test cases, final focused42.
+3touched server legal bindings;357/357 with exact Android99 bytes,11inherited
+server-only client mismatches; activationfalse. No client binding refresh needed.
+Contract contracts/text-post-receipt-225.json (.1); real JSON fixture in backend
+/tests/fixtures/textPostReceipt225.json. No call/lock/workflow/client/native edits.
 
 ## 2. NEXT STEP
 
-Publish ONE source-ready/server-source for execution server-mw31bckz-krqci,
-causation be4a15a1-35dd-4ef1-b142-4b5f5afeb9d8; source a6e9cceba7fad9784e489aa97193cf8bfaa54f28.
-Dedup server-call-review-mw31bckz-a6e9cceb. All work and CI are finished; do not
-rerun tests or CI. If that handoff is already delivered, stop per idle rule.
-Update PS-3.01/3.25 in_progress before posting; report context checkpoint SHA.
-Hosted5runs completed:8/10required green. Frontend9810/9813 only the3known
-freeze fields; legal exactly11client-only hashes,0server mismatch. Rawgatefalse;
-no new exception. Backend whole suite, security-node, worker, syntax, portal,
-protected-data and both secret scans green. All18job results in report/CI receipt.
-Coordinator must disposition the exact frontend/legal failures on this source.
-iMac reviews9b58627c..a6e9cceb; Android incorporates only the reviewed correction.
-Combined client and release must pass ALLjobs; no release/deploy grant here.
+Finish exact-source CI then publish ONE server-source for this execution/causation.
+Source commit is the final product commit WITHOUT[skip ci]; receipt/context/docs
+may be a later [skip ci] commit with identical product. Push only guarded branches.
+Use evidence/release-2-2-5-text-receipt/read-ci.mjs read-only; report each job.
+Do not import client files or weaken any guard. Old exact-head exceptions do not
+grant a new one. All-green combined client/release CI remains mandatory.
 
-722/742 unknown account28 text-only create stays separately scheduled. Coordinator
-corrected prior scoping; Android will send its own receipt contract-request after
-incorporation. Preserve unknown draft/key/body; no blind retry or cleanup. Prior
-client parity#2009 changes-required; no acceptance. Live/prod pin untouched.
+Update moved PS-3.11/3.26 in_progress before handoff. iMac reviews only latest
+reviewed a6e9cceba..new source; Android incorporates reviewed receipt once, adds
+status-only recovery and then runs guarded ordinary build/full client CI.
+Coordinator dispositions any exact server-only freeze/legal failures and separately
+the dev-only npm audit and account28 historical unknown create reconciliation.
+722 original account28 unknown draft/key/body remain untouched; no cleanup/retry.
+Scope was ONLY text receipt. New receipt cannot attest a historical unkeyed post.
+No production apply/deploy/env/user email. Current report: release-2-2-5-text-receipt.md.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 
@@ -59,7 +58,7 @@ team9W8CN9V8NR/bundlecom.rorasocial.app; no Apple portalstep needed. Preserve
 rora_web escape. C-PRIV071/737/734/735/736 signed-in/moderation LIVE matrixUNKNOWN,
 finalphoneparitypending. Source matrix inrelease-2-2-5-privacy-counts.md.
 
-31–39 are disposable-only prepared migrations.39 follows38 before API; see release-2-2-5-call-review.md and its migration.json for SHA, lock-first data-preserving rollback and runtime grant verification. Migration38 is specified in release-2-2-5-call-lifecycle.md and evidence/release-2-2-5-call-lifecycle/migration.json; apply after31–37 beforeAPI. Ordered SQL/rollback/source/log
+31–40 are disposable-only prepared migrations. Migration40 (text create receipt) follows39 before API; see release-2-2-5-text-receipt.md and its migration.json for sensitive retention/erasure, SHA, rollback and runtime D-066.39 follows38 before API; see release-2-2-5-call-review.md and its migration.json for SHA, lock-first data-preserving rollback and runtime grant verification. Migration38 is specified in release-2-2-5-call-lifecycle.md and evidence/release-2-2-5-call-lifecycle/migration.json; apply after31–37 beforeAPI. Ordered SQL/rollback/source/log
 hashes in evidence/release-2-2-5-source/migration-manifest.json;110/110carriedproofs.
 Allproductionapplication only under combinedownergrant; apply31→37 before new
 runtime; verifycatalog+grantsand31D-066read underbackendruntimeidentity. Sensitive
@@ -107,6 +106,9 @@ Every build/install/deploy requires check_go. Migrations only disposable here;
 production application exclusively later owner grant. No early release claim.
 
 Full report paths:
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/contracts/text-post-receipt-225.json
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-review.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-review/
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-lifecycle.md

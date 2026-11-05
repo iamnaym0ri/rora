@@ -1,3 +1,5 @@
+import { requestTextPostOperation, textOperationIdentity, readTextPostReceipt, textPostOutcome,
+  commitTextPost, sendTextPostError, textOperationError } from './recipes/textPostOperation.js';
 import { isAestheticVerse, roomCreationCapabilities, AESTHETIC_ROOM_REFUSAL } from './recipes/aestheticRoomPolicy.js';
 import { contentPolicyCapabilities } from './contentPolicy/contentPolicyProjection.js';
 import { canShareRecipeVerse } from './recipes/recipeShareCapabilities.js';
@@ -14187,8 +14189,63 @@ export async function deleteSearchHistory(req, res) {
   }
 }
 
+// The status route has no historical-authority shortcut. Resolve the current
+// persona again, reject unavailable accounts/Verses, then apply the same post
+// privacy, lifecycle, moderation and minor guards as getAestheticPost.
+async function authorizeTextPostOperation(req, op) {
+  const denied = () => { throw textOperationError(403, 'text_post_operation_denied'); };
+  const { data: hidden, error } = await supabase.rpc('account_is_hidden', { p_user_id: op.userId });
+  if (error) throw error;
+  if (hidden !== false) denied();
+  const sub = await fetchSubAccountUserForRequest({ userId: op.userId, verseType: op.target.verseType, verseId: op.target.verseId });
+  if (!sub || Number(sub.id) !== op.personaId || Number(sub.user_id) !== op.userId || sub.deactivated_at || sub.purged_at) denied();
+  if (op.target.verseId != null) {
+    const access = await _userCanReadVerse({ verseId: op.target.verseId, userId: op.userId });
+    if (!access.ok || access.verse.status !== 'active') denied();
+  }
+  return sub;
+}
+async function projectTextOperationPost(req, op, postId, viewerSubAcc) {
+  const raw = await verseModel.getVersePost({ userId: op.userId, postId: Number(postId) });
+  const post = Array.isArray(raw) ? raw[0] : raw;
+  if (!post?.id) return null;
+  if (Number(post.user_id) !== op.userId || Number(post.verse_subaccount_id) !== op.personaId
+    || String(post.verse_id) !== String(op.target.verseId ?? op.target.verseType)
+    || post.verse_type !== op.target.verseType) return null;
+  const access = await resolvePostPrivateAccess({ post, viewerSubAcc, verseType: op.target.verseType, verseId: op.target.verseId });
+  if (!access.canView || !(await readPostItemsForViewer([post], { viewerSubAcc })).readable.length) return null;
+  const filtered = await filterSinglePost(post, op.userId);
+  if (!filtered) return null;
+  const guarded = await guardSingleContent(projectVersePostForResponse(filtered), req, { metadataOf: row => row?.metadata ?? null });
+  return guarded.item || null;
+}
+async function sendTextPostOutcome(req, res, op) {
+  // Recheck after a potentially slow write/gate as well as before recovery.
+  const sub = await authorizeTextPostOperation(req, op);
+  const result = await textPostOutcome(op, id => projectTextOperationPost(req, op, id, sub));
+  return res.status(result.status).json(result.body);
+}
+export async function getTextPostOperation(req, res) {
+  let op = null;
+  try {
+    const ctx = req.verseCtx;
+    if (!ctx?.userId || !ctx?.verseType || (req.query?.verseId != null && !ctx.verseId)) {
+      throw textOperationError(400, 'invalid_operation_identity');
+    }
+    const sub = await ensureSubaccount(ctx);
+    if (!sub) throw textOperationError(403, 'text_post_operation_denied');
+    op = textOperationIdentity(req.params.operationId, { userId: ctx.userId, personaId: sub.id,
+      verseType: ctx.verseType, verseId: ctx.verseId });
+    return await sendTextPostOutcome(req, res, op);
+  } catch (error) {
+    logger.warn({ code: error?.code, context: 'getTextPostOperation' }, 'Text post operation unavailable');
+    return sendTextPostError(res, error, op);
+  }
+}
+
 export async function createAestheticPost(req, res) {
   // A keyed Reader create (VERSE-B6 SR6-01) and its scope; read by the catch below.
+  let textOperation = null;
   let readerOperation = null;
   let readerScope = null;
   // R222-READER-RESOURCE-STAGE: the work-file stages this create claims (read after the insert and by the catch).
@@ -14221,7 +14278,7 @@ export async function createAestheticPost(req, res) {
         code: "SELF_VERSE_MISSING_VERSE_TYPE",
       });
     }
-    const verseType = explicitVerseType || "aesthetics";
+    let verseType = explicitVerseType || "aesthetics";
     if (ctx) {
       ctx.verseType = verseType;
       if (ctx.verseId == null) ctx.verseId = numericVerseId;
@@ -14243,6 +14300,20 @@ export async function createAestheticPost(req, res) {
     // this entirely and keep the legacy aesthetic-only metadata shape.
     let readerMeta = null;
     const readerContext = await isReaderVerseContext(ctx);
+    // Only the generic text-only branch adopts this protocol. Reader and
+    // staged/media creates retain their existing operation contracts.
+    if (!readerContext && !(req.files || []).length && !(meta.stagedMedia?.length)) {
+      if (req.get?.('Idempotency-Key') || req.headers?.['idempotency-key']) {
+        verseType = normalizeOptionalVerseType(verseType);
+        if (ctx) ctx.verseType = verseType;
+      }
+      const candidate = await requestTextPostOperation(req, { userId, personaId: subAcc.id, verseType, verseId: numericVerseId });
+      if (candidate) {
+        textOperation = candidate;
+        await authorizeTextPostOperation(req, textOperation);
+        if (await readTextPostReceipt(textOperation)) return await sendTextPostOutcome(req, res, textOperation);
+      }
+    }
     const rawReaderCreate =
       meta && typeof meta.reader === "object" && !Array.isArray(meta.reader) ? meta.reader : null;
     if (readerContext) {
@@ -14533,6 +14604,10 @@ export async function createAestheticPost(req, res) {
     if (gate.outcome === GATE_OUTCOMES.REJECTED) {
       logger.warn({ context: "createAestheticPost", userId, reasonCodes: gate.reasonCodes },
         "Publication refused by the gate");
+      if (textOperation) {
+        await commitTextPost(textOperation, null);
+        return await sendTextPostOutcome(req, res, textOperation);
+      }
       return res.status(422).json({ ok: false, error: gate.safeReason, code: "content_refused" });
     }
     const gateBlock = pendingWorkFiles.length ? readerWorkFileHold(gateBlockFor(gate), gate, pendingWorkFiles) : gateBlockFor(gate);
@@ -14575,6 +14650,7 @@ export async function createAestheticPost(req, res) {
       ...(readerMeta ? READER_FEED_V2 : {}),
       // VERSE-B6 SR6-01: the durable receipt boundary for a keyed Reader create.
       ...(readerMeta && readerOperation ? { operation: readerOperation } : {}),
+      ...(textOperation ? { textOperation } : {}),
       // Force the text_image/masonry/contextual semantics for Atlas entries.
       ...(collectionAtlasMeta ? COLLECTION_ATLAS_FEED_V2 : {}),
       // Force the image-dominant/masonry/gallery semantics for Discovery Loop.
@@ -14582,6 +14658,7 @@ export async function createAestheticPost(req, res) {
     });
     // The other request carrying this key committed first (SR6-01): answer
     // with that committed work's current truth; its side effects already ran.
+    if (textOperation && post?.operationReplayed) return await sendTextPostOutcome(req, res, textOperation);
     if (post?.operationReplayed) {
       return sendReaderCreateOutcome(res, await readerCreateCommittedOutcome(post, { verseId: numericVerseId, userId }));
     }
@@ -14633,11 +14710,14 @@ export async function createAestheticPost(req, res) {
     if (readerStageClaims?.stageIds?.length) {
       void noteReaderWorkFilesPublished({ verseId: numericVerseId, userId }, { resourceIds: readerStageClaims.stageIds, workId: post.id });
     }
+    if (textOperation) return await sendTextPostOutcome(req, res, textOperation);
     res.json({ ok: true, postId: post.id, post: projectVersePostForResponse(post),
       // PS-FUNC-API-065: the stage and the owner admission view say whether this is
       // an automated check (normal post for the author) or a person's queue.
       ...(gateBlock?.hold ? { review: publicationReviewForHeldBlock(gateBlock) } : {}) });
   } catch (e) {
+    if (textOperation) return sendTextPostError(res, e, textOperation);
+    if (e?.code === 'invalid_operation_identity') return sendTextPostError(res, e);
     // PS-FUNC-API-728: the insert itself refused a staged file another post already consumed; nothing was written.
     // The database raises only after that holder committed, and a keyed create commits its receipt with its post:
     // so if this key has a receipt, the holder is this same create (a lost-response retry raced its original) and

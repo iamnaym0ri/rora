@@ -1,0 +1,22 @@
+▶ 722 atomic text receipt on disposable PostgreSQL17, runtime identity
+  ✔ D-066 runtime SELECT and execute; no anon/authenticated reads or execute (10.986748ms)
+  ✔ post + receipt + existing publication trigger atomic; lost response reconnects to same ID (8.599812ms)
+  ✔ both concurrent lock orderings yield one post even when late first arrives last (26.997752ms)
+  ✔ different payload/target/persona conflicts before any second insert (4.407399ms)
+  ✔ refusal fences late allowed result; committed fences later refusal (2.958798ms)
+  ✔ transaction rollback and trigger failure leave neither receipt nor post; restart can finish same key (4.293107ms)
+  ✔ receipt insert failure rolls back post too (negative control of atomic boundary) (3.672849ms)
+  ✔ post deletion/30-day expiry never reopen identity (3.771642ms)
+  ✔ SQL refuses media and forged owner/target coordinates (3.160383ms)
+  ✔ negative control: remove identity by using fresh keys gives two posts (2.534926ms)
+  ✔ account erasure purges fences and a late write cannot recreate an orphan receipt (4.307705ms)
+  ✔ data-preserving rollback retains rows/read access, disables only new commit RPC (2.789509ms)
+✔ 722 atomic text receipt on disposable PostgreSQL17, runtime identity (2181.193339ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2266.938559

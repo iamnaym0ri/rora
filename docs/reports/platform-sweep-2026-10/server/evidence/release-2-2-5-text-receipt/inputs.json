@@ -1,0 +1,47 @@
+{
+  "base": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
+  "peer": "99c751c4a103304497535f0375abab347ddc1188",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/text-post-receipt-contract-request.json",
+      "sha256": "7236713a14ceabc298b12c0f51e6c92aaf4ae83d074b08ef9b7bfdf0ff502b38"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-text-receipt-request.md",
+      "sha256": "689620d7b9b249e7f67d3080e1653c71663f700dc0facdd69c6f50a1dfbfac0b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-npm-audit-triage.md",
+      "sha256": "4af50e07c3bd94ed82c33fa9e34e4d52f89b525c92ebfddaa0db418e9478f379"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "8c17a37a10137c3f971b6b009b8d7a756f6f920535b4f28bcea208d2a4eddd5f"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "3ac22542ad27a8fe6667a02f27f00acedbed77bff7bef2548dc4b13bb23717e5"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-text-receipt-request/checks.json",
+      "sha256": "bfda053fa697f9299954498a05c49266d480904906eefbd3cab1b14ed12de9a4"
+    }
+  ],
+  "changes": [
+    {
+      "path": "backend-logic/roraArch/contracts/accountDeletion.js",
+      "before": "315d72a42ba1d2987352e640a7281489d4d092774bc6b54c0f9eb6f4caaa37c5",
+      "after": "7d88dfbbde754d0d91ffa061e1ecdcb90ca2fab8ff66786542c0e4bf1ea69fb3"
+    },
+    {
+      "path": "backend-logic/verseArch/verseController.js",
+      "before": "43f1cd824234b8beb0fd138a48fe6abeb3c8323b4000ae5c34360f6f2b6c8cc0",
+      "after": "a45428447bacc13715a5640e16f567eac303c763284e846bbc8820ba01a219ef"
+    },
+    {
+      "path": "backend-logic/verseArch/verseService.js",
+      "before": "12afe1e6c993c9273f57618af56e333959d6b002c71c0606b1db01e6a15ed6c0",
+      "after": "81ead5c13733d879956cc5d3dd63b84f7ec3b1a9f47a627d94078654528dcbf5"
+    }
+  ]
+}

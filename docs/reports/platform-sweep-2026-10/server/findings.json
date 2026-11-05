@@ -2116,5 +2116,26 @@
       "No live/provider/phone closure; exact-head CI disposition and independent review remain."
     ],
     "proposed_fix": "Proposed source closure by old ID PS-FUNC-API-744; peer review, client incorporation and owner release grant still required."
+  },
+  {
+    "id": "PS-FUNC-API-109",
+    "workstream": "D",
+    "surface": "api",
+    "title": "Generic Verse text create ignored the frozen operation key, permitting duplicate posts after an unknown outcome",
+    "criterion": "PLATFORM-SWEEP r3 Part4 reliable actions; owner post rule286 (1Nov2026); coordinator722 correction; Android text-post-receipt-contract-request.json@99c751c4 (5Nov2026)",
+    "severity": "P1",
+    "proof": "source + fixture + disposable-DB; not installed/live",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "PS-FUNC-IOS-722",
+      "PS-FUNC-WEB-461"
+    ],
+    "evidence": [
+      "release-2-2-5-text-receipt.md and contracts/text-post-receipt-225.json",
+      "Baseline a6e9cceba real-handler negative: same key creates2 posts; new handler/status uses one atomic receipt and current authority.",
+      "17handler fixtures;13disposable-PG checks including D-066, concurrent same-key commits, refusal, rollback, deletion, expiry and erasure.",
+      "Account28 historical unknown create/reversal remains separately unresolved; no claim of live or phone closure."
+    ],
+    "proposed_fix": "Proposed source closure for722/461 duplicate-prevention class. Require iMac review, Android incorporation, all-green combined CI and owner-granted migration40/API release; original account28 reconciliation remains separate."
   }
 ]
