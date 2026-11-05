@@ -1062,3 +1062,14 @@ iMac backend PASS#2036 carries. New fold is [skip ci]/hash-review only by explic
 coordinator note; combined client/release require all-green CI. API109 remains
 fixed-unverified,722/461 and742/462 physical/live remain open. Details:
 release-2-2-5-text-receipt-bindings.md and its evidence directory.
+
+## 2.2.5 author parity bindings — Android #2048
+
+Prior four-binding fold aeebc5afa has iMac PASS#2041. Active c1fcfd075 request
+changes exactly3 existing sourceBindings: composerStages,useComposerStages,
+authoredPosts.8/8 input hashes,25/25 requested Git hashes verified; actual legal
+guard357/357 with exact pinned-client bytes; old-manifest negative exactly3.
+Other354 bindings/allmetadata unchanged,activationfalse. Hash-review/[skip ci]
+fold only; final client/release all-green CI and iMac parity remain. No backend
+change or new product finding. API109 installed/live fixed-unverified; historical
+account28 reconciliation andPS466 separate. See release-2-2-5-author-parity-bindings.md.
