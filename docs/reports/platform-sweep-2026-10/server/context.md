@@ -1,63 +1,72 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — canonical author fold for Android #2062
+## 1. RESUME HERE — review deferred; corrected assembly checkpoint preserved
 
-Current task server-contract-request, execution server-mw3dtr0y-hnlrw.
-Start-of-turn clean branch server/platform-sweep-22-r at
-f3f5a86179d1d9f9bfdb546a99e2d1d085192c27. Last delivered handoff #2059 /
-fd62687b-373d-4244-8568-3d36e296c31a = that R2.2.5 release-source. All TEN
-required hosted CI jobs passed on that exact R: runs41998594849/41998594868/
-41998594835; unchanged rel.mjs ci PASS09:06:56Z. It was NOT deployed/granted.
-Do not repeat that assembly or CI; it contains the now-outdated8c client.
+Latest dispatch server-review-client / server-mw3etyhq-9bgzd. Coordinator note:
+"Deferred: the coordinator reviews android's client deltas itself now (owner,
+2 Nov: lean second-perspective review instead of a server review turn).
+Nothing to do." No client review was performed or verdict issued. Informational
+handoff only; no client-contract satisfaction. Last completed handoff #2064 /
+e897844f-7657-46d7-aaf5-7de39223c7b4 published server-source
+1d4f0f5a5901819772188768c8caf825f8f3a996; iMac PASS#2067 docs4d426a18.
 
-Current input #2062 /1ca08c9a-8ecb-4594-be57-f02c875c0c13 is NEW actionable work.
-Fetched exact Android e47ce6143a91a740a8b28a8b3afe03f43930e111. All8 supplied
-artifact hashes and25 cumulative source hashes verified. Only verseNav.jsx
-binding mismatches. Completed exactlythat hash plus the explicitly requested
-OPEN_POST_MODAL bodyHash0b7ec62c0a5074ea→b862daa62ba1a054 and bodyChars1537→1479.
-Other356 bindings/allrelease metadata/allotherfreeze fields unchanged,
-activationfalse. No client/native/backend runtime/guard edit or new migration.
-The containing commit is the new server-source; preserves f3f5a861 ancestry.
+The preceding server-assemble dispatch server-mw3el3il-tdkr4 was interrupted
+before any release-source handoff. Its approved inputs are live77f4db66 +
+server1d4f0f5a + Android0d67f0b2410219f02902ca128037e7b74542ea96 + iOSd2c298e7.
+All exact commits fetched; managed -22-r fast-forwarded cleanly to0d67f0b2,
+which already contains server and iOS. Product tree
+3a2ac15e7b60b6456db558cb5830b1234e2da92e. All4 inputs ancestors,11 component
+trees exact,5 supplied iMac review artifact hashes verified. No authored product
+byte. Evidence/release-2-2-5-corrected-assembly/assembly-inputs.json preserved.
+Prior approved runtime/migration/guard bytes unchanged; current legal bindings
+combine the exact reviewed sources. This checkpoint is NOT a release-source.
 
-Independent SOURCE/FIXTURE: unchanged scanner derives Android intent-after;
-full freeze9813/9813, oldfreeze negative9812/9813 exactlyOPEN_POST_MODAL;
-actual legalguard357/357 with exactAndroidblobs, oldmanifest negative exactly
-verseNav. Currentserver-only mismatch is exactlythatclientfile (356/357).
-Four legal-readiness issues carry. Three deployment guardsfalse. No build/CI
-requested for this [skip ci] fold; no production/phone/read/write/email action.
-Report release-2-2-5-canonical-author-bindings.md; evidence same-named directory.
+At assembly start disk777Gfree and SSH pushdryrunPASS. check_go
+client-build-check GO for server-mw3el3il-tdkr4. A tracked-only export command
+was started in tmp/r225-assembly-mw3el3il, excluding prohibited paths and .env.
+Its exec session94300 is no longer available. On this latest dispatch:
+no export.json, no npm-ci logs and no backend/frontend node_modules in that
+export. Treat it as incomplete; no dependency-install/build/test success claimed.
+No corrected-release CI launched, proposal update or release commit produced.
+Preserve existing work; do not reset/clean. No new build in deferred review turn.
 
-## 2. NEXT STEP / HANDOFF
+## 2. NEXT STEP
 
-Finish scopedsecret/whitespace check, commit/push [skip ci] on guarded -22-r,
-publish exactlyONE source-ready/server-source for executionserver-mw3dtr0y-hnlrw,
-causation1ca08c9a-8ecb-4594-be57-f02c875c0c13,
-dedup server-canonical-author-bindings-mw3dtr0y. If retry, inspect remote and
-already-delivered handoff first; never redo a fulfilled fold. Context@source
-is cited in the handoff; no extra docs commit to record its own SHA.
+Coordinator: client review remains yours per explicit deferral. Resume the
+already-approved server-assemble server-mw3el3il-tdkr4 from this checkpoint,
+or schedule an authorized continuation. This is a coordinator routing matter,
+not an owner credential/decision blocker. No automatic client-contract PASS.
 
-Android: incorporate this source once, intact ordinary build and allTEN
-required hosted jobs green, then final corrected client-source. iMac: hash/delta
-review of this fold, then targeted client parity when scheduled. Coordinator:
-new assembly must include corrected finalclient; old8c releasef3f5a861 is not
-current proof for the new client. Full release CI remains required, noexceptions.
-No further server feature/runtime changes authorized in this turn.
+Assembly continuation: inspect own partial tmp/r225-assembly-mw3el3il export
+by name/status; recreate only that owned temporary export if needed, excluding
+.env and the4 prohibited parking paths. Preserve component-equality evidence;
+no new product merge needed. check_go before build/install. Run exact-lock
+ordinary client build, required backend/actuallegal checks, carry unchanged
+historical disposable proofs, update release-proposal-2-2-5.md/context/evidence.
+Push final docs-only R WITHOUT[skip ci] on guarded -22-r; allTEN required hosted
+jobs must be green on exactR via unchanged rel.mjs ci, no exception. Then ONE
+release-source for assembly execution, causation5ee557cf-03b3-4c62-a7f8-eb17dfd343fe.
+Do not republish oldf3f5a861 as correctedR; its greenCI applies to old8c only.
 
-Grouped#2058–2062 read once. iMac#2060 supersedes#2056 automation blocker:
-one in-place8c+d2c298e7 install,154/154assets;746canonicalidentity and742actual
-profile return stillfailed. Androide47 reports115Node+37browserPASS correcting
-these; peer evidence, not freshphysicalacceptance.745fixtures carry, liveunknown.
-C731/swipe remainunproved. Both historical and newiPhone unknowns preserved
-(section4); separately scheduled read-only reconciliation atrelease, noresend.
-PS466dev-tooling separate. PS-3.11/3.26/4.02 remainin_progress.
+Grouped#2065–2070 were read for assembly. Android#2068 final0d67 CI all10green;
+iMac#2070 independently confirmed source/native/CI, but UI Automation failed
+before fresh preservation/build/install. No corrected0d phone install occurred.
+Owner step carried from#2070: re-toggle Developer > Enable UI Automation,
+authorize locally/unlock/leave Rora awake MainFeed, then admin retry imac
+imac-mw3etyaz-y43yh. No passcode in text. Coordinator disposes parity before
+production grant. Latest#2072 Androidfixcontinue informational adds no scope.
 
-The unchanged release-proposal-2-2-5.md is the historical f3f assembly proposal.
-For the next approvedassembly: exact finalCI/liveprior/prodpin/backup/catalog,
-31→40 sha-checked BEFORE API, workerAFTER33, guarded API SHA and deliberateweb,
-www direct200JSON associations, smoke/reversal and explicitrollback40→31.
-D-066 actualruntime reads31/40 mandatory. Livebase77f4db66/API8876b7ef;
-worker8cba9d56; webdpl_DVK1MgocjdsdkcXA2nmEwQeMa67j remain receipt-bound expected
-priors, to re-read atP0. Nothing granted/applied/deployed inrelay.
+Both account28 unknowns insection4 remain; no resend/discard/cleanup/reinstall8c.
+Separate read-only reconciliation at release; PS466tooling separate. Fourlegal
+readiness issues carry; activationfalse. PS-3.11/3.26/4.02 remainin_progress.
+
+The existing proposal remains historical f3f assembly, not updated for0d yet.
+Future approvedR: P0exactCI/activeprior/prodpin/backup/catalog; migrations31→40
+sha-checked BEFORE API, workerAFTER33; guardedSHA API + deliberateweb; bothwww
+well-knownpaths200JSON/no redirect; smoke and explicitrollback40→31. D-066
+runtime reads31/40. Expectedlive77f4db66/API8876b7ef/worker8cba9d56 andweb
+ dpl_DVK1MgocjdsdkcXA2nmEwQeMa67j are receipt-bound expectedpriors, re-readatP0.
+No production grant/action in relay. No useremail. No new feature work.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 
@@ -69,7 +78,8 @@ four bindings were accepted by iMac#2041 at aeebc5afa. Android5d512716 passed
 client CI, then iMac#2046 requested742/745 corrections; Androidc1fcfd075 supplies
 those, accepted by f780/#2053. Android8c was then all-green; iMac#2060
 requires746/742 corrections now supplied at e47ce614. Current fold handles its
-one binding plus OPEN_POST_MODAL derived fields; final CI/review/parity remain. Original722 account28 reconciliation and742
+one binding plus OPEN_POST_MODAL derived fields, accepted#2067; Android0d
+finalCIgreen, coordinatorreview/physicalparity/release remain. Original722 account28 reconciliation and742
 are not closed by this new ledger.
 Sourceimplemented:073W10providerGIF;074W15Overview;076W04counts;077W05crawler;
 079W07coldrecipeKey;080boundedW09;082W22policy;083W24canShare;084/085W26;
@@ -104,8 +114,8 @@ no rebuildunlessreviewedsourcechanges, no heldreleasewithoutownerword.
 
 Legal: providerGIFcatalognotices plusAndroidUpcomingPolicysummaryship together;
 immutable r9docs/ownerreview/noticeclockcarry; activationAllowedfalseuntilseparate
-December2grant. No useremail. Pinned-client artifact integrity357/357 passes for e47ce614 after this fold;
-current server-only tree has exactlyone client mismatch (verseNav); fulllegalreadiness
+December2grant. No useremail. Reviewed artifact integrity357/357 for e47 plusfold carries; current product0d
+combines those exact bytes with no furtherbindingfold needed; fulllegalreadiness
 stillfalse for same4prerequisite/selection/evidenceissues. No claim ofactivation.
 
 Calls: .15/.16 setup/leave/end guarantees carry. New W18 lifecycle is in
@@ -136,15 +146,15 @@ MAIN UI TOUCHED:none authored. SWEEP-SOCIAL delta0. Skills:none applicable.
 
 ## 5. WHAT NOT TO REDO
 
-No stale3/4bindingfold, no client/native copy, no resetto c6294d6f. Preserve the
-assembledR history. No ordinarybuild or hostedCI needed for this mechanicalfold;
-Androidcombinedclient and nextrelease need fullgreenCI. No backend/migration
-reruns afterunchangedacceptedproofs. No production/phone/call/email/env/deploy,
+No client review in this deferred task. No stalebindingfold, no reset or
+discard of correctedassembly checkpoint. Resume required build/test/CI only
+under the approvedassembly execution; never reuse its old check_go across tasks.
+No repeated historicaldisposable proofs without a changed surface. No production/phone/call/email/env/deploy,
 main/prodpinpush, backend.env read, parkingfile read, forbiddenreplay, daemon
 restart orothercheckoutedit. No boardwaitingafterhandoff. Noreleaseorowner
 acceptanceclaim. No subagents. Migrations31–40 stillunapplied inproduction.
 
 Full report paths:
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-canonical-author-bindings.md
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-author-bindings/
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-review-deferred.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-corrected-assembly/assembly-inputs.json
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/context.md
