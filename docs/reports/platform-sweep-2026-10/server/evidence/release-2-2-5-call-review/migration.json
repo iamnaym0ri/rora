@@ -1,0 +1,12 @@
+{
+  "migration": 39,
+  "applied": "disposable Postgres17 only",
+  "order": "31 through39 before API; 39 after38",
+  "sensitivity": "call termination and durable webhook completion; service-only SECURITY DEFINER RPCs",
+  "newTables": false,
+  "runtimeRead": "service_role SELECT/EXECUTE proof; live catalog/runtime read at grant",
+  "sha256": {
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_39_call_webhook_recovery.sql": "dc9cb1d46ed5d0548f7a71b908b2355f7931f2f8f14e8538854ff6b19fa41f60",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_39_call_webhook_recovery.rollback.sql": "26b9a2aa5b9b1f4f7020b28e3635532ce64d612d01a632a692941d51d3597296"
+  }
+}

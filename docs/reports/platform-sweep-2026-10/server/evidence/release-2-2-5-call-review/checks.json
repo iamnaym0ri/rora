@@ -1,0 +1,18 @@
+{
+  "base": "d3def3967b33b15ce314012ef963e33c6fae22fd",
+  "wholeVitest": {
+    "files": 296,
+    "tests": 4641
+  },
+  "newHandlerTests": 20,
+  "pgProof": 19,
+  "ciGateTests": 11,
+  "syntax": "pass",
+  "guards": false,
+  "activationAllowed": false,
+  "migrations31Through38": "unchanged",
+  "workflowsClientNative": "unchanged",
+  "localBuild": "not run",
+  "productionWrites": 0,
+  "skills": []
+}

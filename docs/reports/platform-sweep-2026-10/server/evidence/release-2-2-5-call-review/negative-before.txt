@@ -1,0 +1,13 @@
+(node:439266) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ existing-call create discloses a blocked former creator while state denies it (2.063456ms)
+✔ same-key replay bypasses call-peer authority too (0.507389ms)
+✔ failed v2 provider-finished transition becomes an acknowledged but unprocessed redelivery (1.083477ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 210.860889

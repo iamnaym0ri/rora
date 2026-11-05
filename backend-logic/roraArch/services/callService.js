@@ -1,4 +1,5 @@
 import { createLifecycleCall, transitionCall, drainCallLifecycle } from './callLifecycle.js';
+import { acceptCallWebhook, drainCallWebhooks } from './callWebhook.js';
 import {assertContactUsers, assertContactPersonas} from "./contactBoundary.js";
 import { minorCallPeersAllowed, CALL_NOT_ALLOWED } from "./callMinorRule.js";
 import { callSetupEnvelope } from "../contracts/callSetup.js";
@@ -210,6 +211,12 @@ export async function createCall(req, res) {
     if (safeThreadId && mode === "vc") {
       const result = await createLifecycleCall({ scope, verseKey, threadId: safeThreadId, identity, operationId });
       if (result.conflict) return res.status(409).json({ error: "Call operation conflicts with its original target", code: "call_operation_conflict" });
+      // The canonical call can include a former creator/participant who is no
+      // longer in the conversation. Current-thread admission is not read authority.
+      if (!result.session) throw callStateUnavailable();
+      if (result.isExisting && (!(await verifyCallAccess(userId, result.session)) || !(await callPeersAllowed(userId, result.session)))) {
+        return res.status(403).json(CALL_NOT_ALLOWED);
+      }
       if (result.activeConflict) return res.status(409).json({ session: result.session, code: "call_already_active", isExisting: true });
       return res.json({ session: result.session, isExisting: result.isExisting, replayed: result.replayed === true });
     }
@@ -714,12 +721,10 @@ export async function handleWebhook(req, res) {
       });
     }
 
+    let event;
     try {
       const receiver = new WebhookReceiver(LK_API_KEY, LK_API_SECRET);
-      const event = await receiver.receive(rawBody, authHeader);
-
-      // Process verified event
-      return await processWebhookEvent(event, res);
+      event = await receiver.receive(rawBody, authHeader);
     } catch (verifyErr) {
       logger.warn({ err: verifyErr, context: "handleWebhook" }, "Webhook signature verification failed");
       return res.status(401).json({
@@ -727,110 +732,14 @@ export async function handleWebhook(req, res) {
         message: "Invalid webhook signature.",
       });
     }
+    // A valid signature does not imply successful processing. Keep failures
+    // retryable and the durable receipt pending until the DB transaction commits.
+    await acceptCallWebhook(event);
+    return res.json({ ok: true });
   } catch (err) {
-    logger.error({ err, context: 'handleWebhook' }, 'Webhook processing failed');
-    return res.status(500).json({ error: "Webhook processing failed" });
+    logger.warn({ code: err.code, context: 'handleWebhook' }, 'Webhook processing pending retry');
+    return res.status(503).json({ code: 'webhook_processing_unavailable' });
   }
-}
-
-/**
- * Process a verified LiveKit webhook event.
- * Handles room_finished and participant_disconnected for state reconciliation.
- */
-async function processWebhookEvent(event, res) {
-  const eventId = event.id || crypto.randomUUID();
-  const eventType = event.event || "unknown";
-
-  // Idempotency check
-  const { data: existing } = await supabase
-    .from("call_webhook_events")
-    .select("id")
-    .eq("provider", "livekit")
-    .eq("event_id", eventId)
-    .maybeSingle();
-
-  if (existing) {
-    return res.json({ ok: true, message: "Already processed" });
-  }
-
-  // Store event
-  await supabase
-    .from("call_webhook_events")
-    .insert({
-      provider: "livekit",
-      event_id: eventId,
-      event_type: eventType,
-      payload: event,
-      processed: false,
-    });
-
-  // State reconciliation
-  const roomName = event.room?.name;
-  const now = new Date().toISOString();
-
-  if (roomName) {
-    if (eventType === "room_finished") {
-      // Mark session ended if still active
-      const { data: session } = await supabase
-        .from("call_sessions")
-        .select("id, status, lifecycle_version")
-        .eq("provider_room_id", roomName)
-        .in("status", ["waiting", "active"])
-        .maybeSingle();
-
-      if (session?.lifecycle_version === 2) {
-        await transitionCall(session.id, 'provider_end');
-      } else if (session) {
-        await supabase
-          .from("call_sessions")
-          .update({ status: "ended", ended_at: now })
-          .eq("id", session.id);
-
-        await supabase
-          .from("call_participants")
-          .update({ left_at: now })
-          .eq("session_id", session.id)
-          .is("left_at", null);
-
-        await logCallEvent(session.id, "session_ended_by_provider", { event: eventType });
-      }
-    }
-
-    if (eventType === "participant_disconnected" && event.participant) {
-      const participantIdentity = event.participant.identity;
-      const { data: session } = await supabase
-        .from("call_sessions")
-        .select("id")
-        .eq("provider_room_id", roomName)
-        .in("status", ["waiting", "active"])
-        .maybeSingle();
-
-      if (session && participantIdentity) {
-        // Parse identity: "user:123" or "sub:456"
-        const [type, id] = participantIdentity.split(":");
-        const col = type === "sub" ? "subaccount_id" : "user_id";
-        const val = type === "sub" ? id : Number(id);
-
-        await supabase
-          .from("call_participants")
-          .update({ left_at: now })
-          .eq("session_id", session.id)
-          .eq(col, val)
-          .is("left_at", null);
-      }
-    }
-  }
-
-  // Mark processed
-  await supabase
-    .from("call_webhook_events")
-    .update({ processed: true })
-    .eq("provider", "livekit")
-    .eq("event_id", eventId);
-
-  traceLog("call.webhook", { eventType, roomName, result: "processed" });
-
-  return res.json({ ok: true });
 }
 
 // ─── GET /rora/main/calls/active (Phase 3 — verse correctness) ──────
@@ -1051,6 +960,7 @@ async function verifyCallAccess(userId, session) {
 }
 
 export async function runCallLifecycleMaintenance() {
+  await drainCallWebhooks();
   return drainCallLifecycle({ closeRoom: closeProviderRoom });
 }
 

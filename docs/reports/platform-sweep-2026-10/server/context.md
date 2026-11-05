@@ -1,56 +1,41 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — W18 call lifecycle source pushed; CI complete
+## 1. RESUME HERE — 743/744 corrected; final source CI next
 
-Task `server-contract-request`, execution `server-mw2zew96-wmfyf`, input Android
-#2012 / 34faeea9-9bf5-4f38-b5ca-b1ce353f4459. Exact fetched client input:
-70132ce91ab4231cf6ec973d8f3f53a9342a52be. Review base remains
-8044e7af4f58e2b58dd885aa93c780051d4f28c8; working base3626b4e8404f8c10240f360583fdb64d0101fd1e.
-Intervening commits are server documentation only. Last delivered handoff #2003
-was assembly HELD (execution server-mw1w3h5b-k061h); do not repeat it.
-New source:9b58627cc71850960661e893f1dcbdde62f55570, pushed withoutskipCI.
-This documentation checkpoint carries its final CI receipt; product bytes unchanged.
+Current task server-address-review, execution server-mw31bckz-krqci; input iMac
+#2017/be4a15a1-35dd-4ef1-b142-4b5f5afeb9d8, docs a4ac325ff7026fa9f2628fc0e7422983d47b48d3.
+Last DELIVERED handoff #2014: server-source9b58627cc71850960661e893f1dcbdde62f55570,
+receipt d3def3967b33b15ce314012ef963e33c6fae22fd. Do not republish2014.
+Current source is the containing correction commit, based on d3def3967; no prior
+uncommitted work. Exact input fetched/hashed; reviewer3/3 negative probes reproduced.
 
-Owner approved the call UI. Coordinator scope: authoritative lifecycle/history
-and Android binding refresh only. No shared client/native edits. Implemented
-ringing30s + waiting60s, creator-not-answer, atomic counterparty join/expiry,
-immutable keyed intent replay, durable history under existing authority, and
-restart-safe cleanup. New migration38 is sensitive but preapproved; applied only
-to disposable PG. Four Android bindings plus3server bindings, activationfalse.
-New findings105/106 proposed fixed-unverified; PS-3.25 remains in_progress.
-
-Evidence: 9suppliedartifacts+24bindings+163inventory hashes exact; legal357/357
-against exact pinned client; server-only11client mismatches, oldmanifest7negative.
-Wholebackend295files/4621tests; finalfocused90tests; PG13/13; syntax+ciGate11.
-Catalog-only live rora_audit_ro READONLY:25columns/10constraints/11indexes/
-58grantentries/2policies. No call/session/user row was read in production.
-New scheduler uses DB time, no host-clock deadline dependence. No workflow change.
-Hosted CI complete on9b58627c:8/10 requiredpass, frontendonlyfreeze9810/9813
-(two W26 hashes+twoGET inventory); legalonly11clientmismatches. RawciGatefalse.
-No new exception. Exactpeerfreeze9813/9813,operations18,share120,room69;
-legal357/357. One configured schema skip. Runs41964552450/52495/52501.
-Frontendnpmci also signals3high/9moderate on unchangedlockfile: untriaged,
-Android/coordinator owns applicability/next scope. No dependency edit here.
+Implemented743 canonical existing-call authority before replay/conflict payload;
+744 verified durable receipt + atomic transition/completion RPC and restart retry.
+New migration39, sensitive/preapproved, additive and disposable-only. No new table,
+table RLS/grants, dependency/env/client/native/workflow change. E2EE OFF.
+107/108 supersede743/744, proposed fixed-unverified. Review scope only these two.
+Wholebackend296files/4641tests,20newhandler cases,19PG checks,ciGate11 pass.
+One callService binding refreshed;357/357 exact pinned Android70132ce9 source
+integrity,11client-only mismatches remain on server tree; activationfalse.
 
 ## 2. NEXT STEP
 
-Publish ONE source-ready/server-source for this execution, source9b58627cc71850960661e893f1dcbdde62f55570
-and reviewbase8044e7af; dedupserver-w18-lifecycle-mw2zew96-9b58627c.
-Final receipt records every job; no further tests or review before that handoff. iMac reviews this delta;
-Android incorporates once, implements contracts/call-lifecycle-225.json, keeps
-frozen call intent IDs, then intact build/full CI. No client or release head may
-carry a CI exception. If already handed off, do not redo tests/work; stop per idle
-rule. Context/report/evidence are complete at the documentation checkpoint.
+Push the final source without [skip ci] to guarded -22/-22-r (fast-forward), read
+exact-head CI, append its per-job receipt in a docs-only [skip ci] checkpoint,
+update context and PS-3.01/3.25 pinboard, then ONE server-source handoff for this
+execution. No repeat work if that handoff already delivered. Known source-only
+freeze/legal mismatches require coordinator disposition, no blanket waiver.
+Android incorporates reviewed correction once; iMac reviews9b58627c..new source.
+Both combined client/release CI must be all green. No assembly/deploy grant here.
 
-Separate #2012 text-only create receipt and account28 timed-out post reconciliation
-(722/742,WEB461/462) remain UNKNOWN/outside the coordinator's listed call scope.
-Coordinator schedules them. Preserve the draft/body/key; no retry or cleanup.
-Phone evidence #2009 at e459c497 was changes-required, not parity acceptance.
-No assembly without an exact new coordinator release/input note. Keep
-server/platform-sweep-r5549b38626219121faa3ba2b663fe2fe47c9be5d untouched.
+722/742 unknown account28 text-only create stays separately scheduled. Coordinator
+corrected prior scoping; Android will send its own receipt contract-request after
+incorporation. Preserve unknown draft/key/body; no blind retry or cleanup. Prior
+client parity#2009 changes-required; no acceptance. Live/prod pin untouched.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 
+Review corrections107/108 (supersedes743/744) are source fixed-unverified.
 Sourceimplemented:073W10providerGIF;074W15Overview;076W04counts;077W05crawler;
 079W07coldrecipeKey;080boundedW09;082W22policy;083W24canShare;084/085W26;
 086/087Versecounttruth;069portal/067privategate;088–094board/Versecounts;
@@ -69,7 +54,7 @@ team9W8CN9V8NR/bundlecom.rorasocial.app; no Apple portalstep needed. Preserve
 rora_web escape. C-PRIV071/737/734/735/736 signed-in/moderation LIVE matrixUNKNOWN,
 finalphoneparitypending. Source matrix inrelease-2-2-5-privacy-counts.md.
 
-31–38 are disposable-only prepared migrations. Migration38 is specified in release-2-2-5-call-lifecycle.md and evidence/release-2-2-5-call-lifecycle/migration.json; apply after31–37 beforeAPI. Ordered SQL/rollback/source/log
+31–39 are disposable-only prepared migrations.39 follows38 before API; see release-2-2-5-call-review.md and its migration.json for SHA, lock-first data-preserving rollback and runtime grant verification. Migration38 is specified in release-2-2-5-call-lifecycle.md and evidence/release-2-2-5-call-lifecycle/migration.json; apply after31–37 beforeAPI. Ordered SQL/rollback/source/log
 hashes in evidence/release-2-2-5-source/migration-manifest.json;110/110carriedproofs.
 Allproductionapplication only under combinedownergrant; apply31→37 before new
 runtime; verifycatalog+grantsand31D-066read underbackendruntimeidentity. Sensitive
@@ -117,6 +102,8 @@ Every build/install/deploy requires check_go. Migrations only disposable here;
 production application exclusively later owner grant. No early release claim.
 
 Full report paths:
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-review.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-review/
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-lifecycle.md
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/contracts/call-lifecycle-225.json
 /home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/
