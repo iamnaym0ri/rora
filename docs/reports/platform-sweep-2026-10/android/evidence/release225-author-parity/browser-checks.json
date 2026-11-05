@@ -1,0 +1,23 @@
+{
+  "passed": 16,
+  "checks": [
+    "legacy: author sees the frozen submission before HTTP resolves",
+    "legacy: composer has already closed",
+    "legacy: normal post without transfer or recovery copy",
+    "legacy: quiet canonical replacement, one author post",
+    "legacy: exactly one create, no status lookup",
+    "committed: author sees the frozen submission before HTTP resolves",
+    "committed: composer has already closed",
+    "committed: normal post without transfer or recovery copy",
+    "committed: quiet canonical replacement, one author post",
+    "committed: exactly one create, no status lookup",
+    "lost response and unsupported status keep the author row quietly",
+    "remount and explicit status check preserve identity and one POST",
+    "unsupported is no permission to resend or replace",
+    "definite refusal replaces the same feed row with a generic notice and keeps the fence",
+    "account departure clears optimistic state and rejects a late receipt",
+    "no page errors or external network requests"
+  ],
+  "errors": [],
+  "unexpected": []
+}

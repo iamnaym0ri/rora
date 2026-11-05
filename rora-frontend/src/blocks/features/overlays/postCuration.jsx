@@ -10,7 +10,7 @@ import {
   editErrorOutcome,
 } from "../../../main/contracts/editOutcome.js";
 import "../../../verse.css";
-import { useVerse } from "../../../verseContext.js";
+import { useVerse, useVerseRuntime } from "../../../verseContext.js";
 import { useDurableDraft } from "../../../platform/useDurableDraft.js";
 import { nativeSessionBoundary } from "../../../platform/sessionBoundary.js";
 import { unusableFileError, unusableFileMessage } from "../../../platform/mediaRefusal.js";
@@ -180,7 +180,8 @@ function postDraftFingerprint(draft = {}) {
 }
 
 export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavior = {} }) {
-  const { emitIntent } = useVerse();
+  const { emitIntent, userSubAccount } = useVerse();
+  const runtime = useVerseRuntime();
 
   const draftKey = useMemo(() => `rora:aesthetics:postDraft:${verseId}`, [verseId]);
   const refusalScope = `aesthetic-desktop:${verseId}:${data?.mode === 'edit' ? data?.postId : 'new'}`;
@@ -813,6 +814,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
 
     setLoading(true);
     setError(null);
+    let presented = false;
 
     try {
       const mediaMeta = (draft.media || []).map((m) => ({
@@ -862,10 +864,24 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
         if (m.file) fd.append("media", m.file, m.file.name);
       });
 
+      const savedDraftBytes = globalThis.localStorage?.getItem(draftKey);
       const res = await postStages.post(endpoint, fd, {
         headers: { "Content-Type": "multipart/form-data" },
+      }, isEdit ? undefined : {
+        persona: runtime.subaccountId || userSubAccount?.id, author: userSubAccount?.profiledata || userSubAccount,
+        onConfirmed: () => {
+          if (savedDraftBytes != null && globalThis.localStorage?.getItem(draftKey) === savedDraftBytes) {
+            globalThis.localStorage.removeItem(draftKey);
+          }
+        },
+        media: draft.media, onPosted: ({ postId: localId }) => {
+          presented = true;
+          setLoading(false);
+          emitIntent({ type: "POST_CREATED", payload: { postId: localId } });
+          closeImmediately();
+        },
       });
-      if (!currentSubmission()) return;
+      if (presented || !currentSubmission()) return;
       if (!res?.data?.composerRecovered) discardRefusal();
 
       const postId = res?.data?.postId || res?.data?.id || res?.data?.post?.id || null;
@@ -881,7 +897,7 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       emitIntent({ type: "POST_CREATED", payload: { postId } });
       closeImmediately();
     } catch (e) {
-      if (!currentSubmission()) return;
+      if (presented || !currentSubmission()) return;
       if (unusableFileError(e)) {
         const code = e.response.data.code;
         const submitted = new Set(draft.media.filter(item => item.file).map(item => item.id));
@@ -906,13 +922,15 @@ export default function PostCurationBlock({ verseId, data = {}, ui = {}, behavio
       setRefusedFingerprint(failure.outcome === EDIT_OUTCOME.REFUSED ? draftFingerprint : null);
       setError(failure.notice || e?.response?.data?.error || e?.message || "Failed to publish post");
     } finally {
-      if (currentSubmission()) {
+      if (!presented && currentSubmission()) {
         submittingRef.current = false;
         setLoading(false);
       }
     }
   }, [
     postStages,
+    runtime.subaccountId,
+    userSubAccount,
     behavior.createEndpoint,
     behavior.updateEndpoint,
     canPost,

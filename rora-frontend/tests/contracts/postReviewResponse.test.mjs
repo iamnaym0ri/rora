@@ -36,7 +36,7 @@ for (const [label, review, held] of cases) for (const mode of ['create', 'edit']
       primaryAesthetic: null, vibeTags: [], derivedHashtags: [], visibility: 'only_me', contentWarning: '',
       mode, postId: mode === 'edit' ? 997 : null,
       UPDATE_ENDPOINT: '/verses/aesthetic/posts/update', CREATE_ENDPOINT: '/verses/aesthetic/posts/create',
-      postStages: { post: async (url, form) => { requests.push({ url, meta: JSON.parse(form.get('meta')) }); return { data: { postId: 997, review: structuredClone(review) } }; } },
+      postStages: { post: async (url, form, config, presentation) => { requests.push({ url, meta: JSON.parse(form.get('meta')) }); presentation?.onPosted({ postId: 'local:operation' }); return { data: { postId: 997, review: structuredClone(review) } }; } },
       discardSavedDraft: () => { changes.discarded = true; },
       createResponseOutcome, editResponseOutcome, EDIT_OUTCOME,
       setInReview: capture('review'), emitIntent: intent => intents.push(intent),
@@ -44,16 +44,14 @@ for (const [label, review, held] of cases) for (const mode of ['create', 'edit']
     });
     await submit();
     assert.equal(requests.length, 1);
-    assert.equal(changes.discarded, true, 'server accepted the save');
+    assert.equal(changes.discarded, mode === 'edit' ? true : undefined, 'create draft retirement belongs to durable recovery');
     assert.equal(changes.uploading, false);
     assert.equal(changes.error, '');
-    assert.equal(changes.authored?.post.id, mode === 'create' ? 997 : undefined);
-    if (mode === 'create') assert.deepEqual(changes.authored.scope, { account: 999, verseId: 998, persona: 996 });
     assert.equal(intents.length, held ? 0 : 1);
     if (held) assert.match(changes.review.notice, /in review/);
     else {
       assert.equal(changes.review, undefined, 'no notice or Done state');
-      assert.deepEqual(intents[0].payload, { postId: 997, mode });
+      assert.deepEqual(intents[0].payload, { postId: mode === 'create' ? 'local:operation' : 997, mode });
       assert.equal(intents[0].type, 'POST_CREATED');
     }
   });

@@ -1,0 +1,37 @@
+{
+  "classification": "SOURCE/FIXTURE only; no installed/live claim",
+  "focused": {
+    "command": "node --test --test-reporter=tap rora-frontend/src/platform/textPostRecovery.test.mjs rora-frontend/src/platform/composerStages.test.mjs rora-frontend/tests/contracts/composerStageRecovery.test.mjs rora-frontend/tests/contracts/composerStageConsumers.test.mjs rora-frontend/tests/contracts/composerDiscardStage.test.mjs rora-frontend/tests/contracts/postReviewResponse.test.mjs rora-frontend/tests/contracts/release223Client.test.mjs rora-frontend/tests/contracts/release223HeldReads.test.mjs rora-frontend/tests/contracts/aestheticPostDelete.test.mjs",
+    "passed": 143,
+    "failed": 0
+  },
+  "browser": {
+    "passed": 16,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "sessionClosed": true,
+    "fixtureServerClosed": true
+  },
+  "negative": {
+    "command": "node docs/reports/platform-sweep-2026-10/android/evidence/release225-author-parity/negative-controls.mjs",
+    "base": "5d5127165aa171777ca312deecc40ab9542c054c",
+    "differences": 3
+  },
+  "lint": {
+    "files": 16,
+    "errors": 0,
+    "existingWarnings": 1
+  },
+  "build": {
+    "command": "npm run build",
+    "cwd": "rora-frontend",
+    "checkGo": true,
+    "exit": 1,
+    "isolationFiles": 17,
+    "operations": 18,
+    "freeze": 9813,
+    "legalMismatches": 3,
+    "artifactProduced": false
+  },
+  "hostedCI": "Not run on intermediate [skip ci] binding-request checkpoint; all-green client-source pending fold."
+}

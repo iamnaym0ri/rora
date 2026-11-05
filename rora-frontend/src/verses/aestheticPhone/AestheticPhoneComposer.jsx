@@ -1,6 +1,5 @@
 import useComposerStages, { composerStages } from "../../platform/useComposerStages.js";
 import ComposerRecoveryExit from '../../platform/ComposerRecoveryExit.jsx';
-import { authoredPosts } from '../authoredPosts.js';
 import { useDurableFields } from '../../platform/useDurableFields.js';
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 import NativeFileInput from "../../platform/NativeFileInput.jsx";
@@ -597,18 +596,24 @@ export default function AestheticPhoneComposer({ verseName }) {
 
     const endpoint = isEdit ? UPDATE_ENDPOINT : CREATE_ENDPOINT;
 
+    let presented = false;
     try {
       const res = await postStages.post(endpoint, fd, {
         headers: { "Content-Type": "multipart/form-data" },
+      }, isEdit ? undefined : {
+        persona: runtime.subaccountId || userSubAccount?.id,
+        author: userSubAccount?.profiledata || userSubAccount, media: visibleMedia,
+        onPosted: ({ postId: localId }) => {
+          presented = true;
+          setUploading(false);
+          emitIntent({ type: "POST_CREATED", from: "AestheticPhoneComposer",
+            payload: { postId: localId, mode: "create" }, meta: { source: "phone_composer" } });
+        },
       });
-      if (!currentSubmission()) return;
+      if (presented || !currentSubmission()) return;
       if (!res?.data?.composerRecovered) discardSavedDraft();
       const respPostId =
         res?.data?.postId || res?.data?.id || res?.data?.post?.id || postId || null;
-      if (!isEdit && !res?.data?.composerRecovered && respPostId) {
-        authoredPosts.remember({ account: runtime.userId, verseId, persona: runtime.subaccountId || userSubAccount?.id },
-          { id: respPostId, caption, visibility, media: visibleMedia, author: userSubAccount?.profiledata || userSubAccount });
-      }
       // Phone branch of POST_CREATED in verseNav.jsx handles feed
       // nonce + return-to-feed navigation. Composer just emits.
       emitIntent({
@@ -618,7 +623,7 @@ export default function AestheticPhoneComposer({ verseName }) {
         meta: { source: "phone_composer" },
       });
     } catch (err) {
-      if (!currentSubmission()) return;
+      if (presented || !currentSubmission()) return;
       if (unusableFileError(err)) {
         // An exact typed refusal is final for these bytes. Keep the text and
         // existing edit media, but drop submitted local files and their URLs.
@@ -652,7 +657,7 @@ export default function AestheticPhoneComposer({ verseName }) {
       return;
     }
     setUploading(false);
-  }, [canPost, postStages, media, verseId, verseType, caption, primaryAesthetic, vibeTags, derivedHashtags, visibility, contentWarning, mode, postId, currentFingerprint, discardSavedDraft, emitIntent, draftScope, setFileRefusal, setMissingFiles, runtime.userId, runtime.subaccountId, userSubAccount]);
+  }, [canPost, postStages, media, verseId, verseType, caption, primaryAesthetic, vibeTags, derivedHashtags, visibility, contentWarning, mode, postId, currentFingerprint, discardSavedDraft, emitIntent, draftScope, setFileRefusal, setMissingFiles, runtime.subaccountId, userSubAccount]);
 
   const retryFailedSubmit = useCallback(() => {
     setUploadError("");

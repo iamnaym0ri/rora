@@ -17,7 +17,21 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
   function context(account, scope, target) {
     const generation = boundary.capture(), key = composerStageKey(scope);
     const guard = () => { if (!boundary.current(generation) || String(boundary.account()) !== String(account)) throw failed(); };
-    const save = async row => { guard(); if (!store.put(account, key, row, row.submitted ? 'action' : 'draft') || !await store.flush()) throw failed(); guard(); };
+    const save = async row => {
+      guard();
+      const reserved = store.get(account, key);
+      // A pick-time upload may finish after Submit has reserved its identity.
+      // Preserve that durable fence and all selected slots in the late write.
+      if (reserved?.posting) {
+        if (reserved.id !== row.id) throw failed();
+        row.posting = true;
+        if (!row.submitted) row.submittedItems = reserved.submittedItems;
+        row.draftSnapshot = reserved.draftSnapshot;
+        row.slots = reserved.slots.map(ref => row.slots.find(item => item.slot === ref.slot) || ref);
+      }
+      if (!store.put(account, key, row, row.submitted || row.posting ? 'action' : 'draft') || !await store.flush()) throw failed();
+      guard();
+    };
     const load = () => {
       guard(); const row = store.get(account, key);
       if (row && (JSON.stringify(row.target) !== JSON.stringify(target) || !uuidPattern.test(row.id))) throw failed();
@@ -31,6 +45,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
   const paramsFor = target => target.kind === 'main_post' ? {} : { verseType: target.verseType, verseId: target.verseId };
   async function inspectFrozen(account, scope, target) {
     const { guard, load, save } = context(account, scope, target), row = load();
+    if (row?.posting && !row.submitted) return { state: 'unknown', receiptUnavailable: true, operationId: row.id };
     if (!row?.submitted) {
       if (!row?.slots.some(ref => ref.attempted)) return { state: 'none' };
       let ready = true, retry = true;
@@ -51,6 +66,8 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
     }
     if (target.kind !== 'verse_post') throw failed();
     if (row.textOnly) {
+      if (row.receipt) return { ...textPostReceipt(row.receipt, row, account, { creation: true }),
+        operationId: row.id, draftSnapshot: row.draftSnapshot };
       const key = `${boundary.capture()}:${account}:${scope}:${row.id}`;
       if (!textReads.has(key)) {
         const read = readTextPostReceipt(http, row, account, textTimeout).finally(() => textReads.delete(key));
@@ -89,11 +106,12 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
     const state = states.length && states.every(value => value === states[0]) ? states[0] : 'unknown';
     return { state, operationId: row.id, items, draftSnapshot: row.draftSnapshot };
   }
-  async function ensure(account, scope, target, files, { retry = false } = {}) {
+  async function ensure(account, scope, target, files, { retry = false, intentId } = {}) {
     const { guard, save, load } = context(account, scope, target);
     const max = target.kind === 'verse_room' ? 1 : 6;
     if (!['main_post', 'verse_post', 'verse_room'].includes(target.kind) || files.length > max) throw failed();
     let row = load();
+    if (row?.posting && !row.submitted && row.id !== intentId) throw composerRecoveryError();
     if (row?.submitted) {
       const result = await inspectFrozen(account, scope, target);
       if (result.state === 'published') return { ...result, recovered: true };
@@ -162,7 +180,32 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
   return {
     select,
     reconcile: inspectFrozen,
-    async postText(account, scope, target, endpoint, form, config, draftSnapshot) {
+    async reserveMedia(account, scope, target, files, draftSnapshot) {
+      const { guard, load, save } = context(account, scope, target);
+      const sources = await Promise.all(files.map(describeAttachment)); guard();
+      let row = load();
+      if (row?.submitted || row?.posting) throw composerRecoveryError();
+      if (target.kind !== 'verse_post' || !files.length || files.length > 6) throw failed();
+      const available = [...(row?.slots || [])];
+      const missing = sources.filter(source => {
+        const i = available.findIndex(ref => sameAttachmentSource(source, ref.source));
+        if (i < 0) return true;
+        available.splice(i, 1); return false;
+      });
+      if (!row || row.slots.length + missing.length > 6 || now() - row.at >= 86400000) {
+        row = { id: uuid(), target, slots: [], at: now() };
+      }
+      const selected = new Set();
+      const items = sources.map(source => {
+        let ref = row.slots.find(item => !selected.has(item.slot) && sameAttachmentSource(item.source, source));
+        if (!ref) { ref = { slot: row.slots.length, source }; row.slots.push(ref); }
+        selected.add(ref.slot); return { slot: ref.slot, source };
+      });
+      row.posting = true; row.submittedItems = items; row.draftSnapshot = draftSnapshot;
+      await save(row); guard();
+      return { operationId: row.id, items };
+    },
+    async postText(account, scope, target, endpoint, form, config, draftSnapshot, onFrozen) {
       // Freeze once before transport. Every later attempt is a bounded status
       // read, including after process restart; it never dispatches another POST.
       const key = `${account}:${scope}`;
@@ -170,7 +213,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
       const { guard, load, save } = context(account, scope, target);
       const pending = (async () => {
         const existing = load();
-        if (existing?.submitted) {
+        if (existing?.submitted || existing?.posting) {
           const result = await inspectFrozen(account, scope, target);
           if (result.receipt) return { ...result.receipt, composerOperationId: existing.id,
             composerDraftSnapshot: existing.draftSnapshot, data: { ...result.receipt.data, composerRecovered: true } };
@@ -181,17 +224,19 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
           textOnly: true, textReceiptVersion: TEXT_POST_RECEIPT_VERSION,
           at: now(), draftSnapshot, endpoint, fields: [...form.entries()] };
         await save(row); guard();
+        onFrozen?.(row.id);
+        guard();
         const frozen = new FormData(); row.fields.forEach(([name, value]) => frozen.append(name, value));
         let response;
         try { response = await boundedStageTask(options => http.post(endpoint, frozen, { ...config, ...options,
           headers: { ...config?.headers, 'Idempotency-Key': row.id } }), { timeout: textTimeout, signal: config?.signal }); }
         catch (error) {
           guard();
-          if (textPostReceipt(error?.response, row, account).state === 'text_refused') throw error;
+          if (textPostReceipt(error?.response, row, account, { creation: true }).state === 'text_refused') throw error;
           throw composerRecoveryError();
         }
         guard();
-        const result = textPostReceipt(response, row, account);
+        const result = textPostReceipt(response, row, account, { creation: true });
         if (result.state !== 'published') throw composerRecoveryError();
         row.receipt = result.receipt; row.personaId = result.personaId;
         await save(row); guard();
@@ -210,7 +255,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
       if (next && next !== pending || !isCurrent()) return;
       const { load, key, guard } = context(account, scope, target);
       const row = load();
-      if (row && !row.submitted) {
+      if (row && !row.submitted && !row.posting) {
         if (!await store.removeAndFlush(account, key)) throw failed();
         guard();
       }

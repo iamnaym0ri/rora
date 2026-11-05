@@ -1,3 +1,6 @@
+import { postMediaView } from '../../main/contracts/postAdmission.js';
+import VersePostNotice from '../../verses/VersePostNotice.jsx';
+import useAuthoredPosts from '../../verses/useAuthoredPosts.js';
 // DISCOVERY LOOP — media_social.discovery_loop recipe surface ("The Signal
 // Room"). PHASE 3 Frontend Product Surface.
 //
@@ -284,7 +287,13 @@ export default function DiscoveryLoopBlock({ verseId: verseIdProp, ui = {}, data
   const [textNote, setTextNote] = useState(null);
 
   // ── Data ──────────────────────────────────────────────────────────────────
-  const [signals, setSignals] = useState([]);
+  const [serverSignals, setSignals] = useState([]);
+  const authoredSignals = useAuthoredPosts({ account: runtime.userId, verseId,
+    persona: runtime.subaccountId || verse.userSubAccount?.id }, serverSignals.map(item => item.rawPost));
+  const projectedSignals = useMemo(() => normalizeSignals(authoredSignals).map(item =>
+    item.rawPost?.composerOperationId ? item : serverSignals.find(server => server.id === item.id) || item), [authoredSignals, serverSignals]);
+  const signals = useMemo(() => projectedSignals.filter(item => !postMediaView(item.rawPost).removed), [projectedSignals]);
+  const removedSignals = projectedSignals.filter(item => postMediaView(item.rawPost).removed);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [resources, setResources] = useState([]);
@@ -719,7 +728,8 @@ export default function DiscoveryLoopBlock({ verseId: verseIdProp, ui = {}, data
     showToast("Open a post, then Feature or Pin it from the detail view.");
   }, [canManage, toggleFeature, goToLane, showToast]);
 
-  const onComposerSaved = useCallback(async ({ postId, mode } = {}) => {
+  const onComposerSaved = useCallback(async ({ postId, mode, optimistic } = {}) => {
+    if (optimistic) { setComposeSeed(null); setLane("fresh"); setTag(null); setView("loop"); return; }
     // A post or edit held for review is saved but hidden from everyone else
     // (the loop's notice is one line, so the short forms).
     const savedMsg = mode === "edit" ? "Post updated" : "Posted to the loop";
@@ -847,8 +857,8 @@ export default function DiscoveryLoopBlock({ verseId: verseIdProp, ui = {}, data
   const showRightRail = bp === "desktop" && (view === "loop");
 
   const renderMosaic = () => {
-    if (error) return <LoopError message={error} onRetry={fetchSignals} />;
-    if (loading) return <LoadingMosaic />;
+    if (error && !visibleSignals.length) return <LoopError message={error} onRetry={fetchSignals} />;
+    if (loading && !visibleSignals.length) return <LoadingMosaic />;
     if (isEmpty) return <EmptyLoop owner={canManage} onCompose={() => openCompose(null)} />;
     if (!laneList.length) {
       return (
@@ -897,6 +907,8 @@ export default function DiscoveryLoopBlock({ verseId: verseIdProp, ui = {}, data
         <DiscoveryLoopComposer
           verseId={verseId}
           verseType={verseType}
+          persona={runtime.subaccountId || verse.userSubAccount?.id}
+          author={verse.userSubAccount?.profiledata || verse.userSubAccount}
           mode={composeSeed ? "edit" : "create"}
           seedSignal={composeSeed}
           resources={resources}
@@ -1076,7 +1088,8 @@ export default function DiscoveryLoopBlock({ verseId: verseIdProp, ui = {}, data
         ) : null}
 
         <div className="dl-stage">
-          <div className="dl-pad">{renderStage()}</div>
+          <div className="dl-pad">{removedSignals.map(item => <VersePostNotice key={item.id} post={item.rawPost} />)}
+            {renderStage()}</div>
         </div>
 
         {showRightRail ? (

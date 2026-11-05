@@ -1,0 +1,33 @@
+{
+  "files": 16,
+  "errors": 0,
+  "warnings": 1,
+  "details": [
+    {
+      "file": "C:\\rw\\main-b4\\rora-frontend\\src\\blocks\\features\\feedBlock.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "React Hook useCallback has an unnecessary dependency: 'filtersKey'. Either exclude it or remove the dependency array.",
+          "line": 682,
+          "column": 5,
+          "endLine": 698,
+          "endColumn": 6,
+          "suggestions": [
+            {
+              "desc": "Update the dependencies array to be: [verseId, verseType, mode, aestheticId, defaultLane, data?.items, seedIdQ, seedKindQ, seedTextQ, seedTagsQ, contentEmphasis, contentEmphasisMediaWeight, normalizeFeedItem]",
+              "fix": {
+                "range": [
+                  26157,
+                  26510
+                ],
+                "text": "[verseId, verseType, mode, aestheticId, defaultLane, data?.items, seedIdQ, seedKindQ, seedTextQ, seedTagsQ, contentEmphasis, contentEmphasisMediaWeight, normalizeFeedItem]"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

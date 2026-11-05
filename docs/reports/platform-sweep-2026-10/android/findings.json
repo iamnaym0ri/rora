@@ -248,7 +248,7 @@
     "severity": "P2",
     "evidence": [
       "Installed s2-ux2r APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b, account30/thread2: existing shared message334 -> member Post dialog -> Enter Verse -> /verse/myarchive/feed -> hardware Back. Settled /main/messages shows conversation list, selected2 but phone detail hidden",
-      "evidence/journeys/phone-actions.jsonl native inputs01:35:34–01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
+      "evidence/journeys/phone-actions.jsonl native inputs01:35:34â€“01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
       "rora-frontend/src/main/components/SharedVersePostDialog.jsx:151 @ 8a8e286e806cf057154b9418394f78fd3a08c49d navigates without conversation return state; MessagesSection.jsx:650 initializes phoneThreadOpen from return state/URL while711 and2074 preserve conversation state on other entry paths",
       "No content/social mutation or product fix. Existing thread can be reopened; iPhone recheck is not part of this Android verdict",
       "Source/fixture Phase3 F round at containing commit: MessagesSection.jsx remembers conversationReturn before opening the member dialog; SharedVersePostDialog.jsx hands it to existing deepLinkDestinationState. Actual MessagesSection and dialog restore40rows, thread991, anchor1018/1020 and exact offsets via helper return/browser Back; next Back opens list. Verse destination is a fixture, not the complete native runtime. Native Back/iPhone parity remain pending. round2-main-f.md; evidence/round2-main-f/verification.json.",
@@ -1101,7 +1101,8 @@
     "evidence": [
       "SOURCE/FIXTURE: release225-parity-call-adapters.md and evidence/release225-parity-call-adapters.147 Node passes;13 provider-route,24 actual Messages admission and4 generated-audio SDK browser checks. No physical/live claim.",
       "SOURCE/FIXTURE: android-mw322zsc-e3mvp incorporated a6e9cceba once (merge9092a444). 25 focused tests pass including text-only actual-hook single-transport/durable-identity/no-resend proof. Server generic receipt still missing. Exact request: text-post-receipt-contract-request.json; report release225-text-receipt-request.md.",
-      "SOURCE/FIXTURE: release225-text-receipt-client.md; exact c6294d6fa merged once at eeebaabe775e0a7ab583efb7eb4f34f003daee19. 150 focused Node + 98 adjacent callback/recovery tests, 16 actual React Chromium checks pass. Ordinary build passes17/18/9813 then stops on four legal hashes. No physical/live claim. Historical account28 timeout still UNKNOWN; do not replay or clean up before read-only reconciliation."
+      "SOURCE/FIXTURE: release225-text-receipt-client.md; exact c6294d6fa merged once at eeebaabe775e0a7ab583efb7eb4f34f003daee19. 150 focused Node + 98 adjacent callback/recovery tests, 16 actual React Chromium checks pass. Ordinary build passes17/18/9813 then stops on four legal hashes. No physical/live claim. Historical account28 timeout still UNKNOWN; do not replay or clean up before read-only reconciliation.",
+      "SOURCE/FIXTURE: 722 identity/status-only contract carried; legacy-success compatibility correction tracked separately asPS-FUNC-WEB-467 /745. SOURCE/FIXTURE: release225-author-parity.md;143 focused/adjacent Node tests,16 isolated React Chromium checks,3 before/after negative controls. Intact build passes17/18/9813 then stops only on3 legal source hashes. No installed/live claim."
     ],
     "proposed_fix": "Implemented frozen UUID/exact body before first transport and bounded current-authority status-only recovery. No second Create for unknown/expired/denied; canonical same-post completion preserves newer drafts. Binding fold and targeted parity remain.",
     "owner_decision_needed": false
@@ -1110,8 +1111,8 @@
     "id": "PS-UX-WEB-462",
     "workstream": "B",
     "surface": "shared web and mobile client",
-    "title": "Aesthetic post composer shows upload progress instead of quiet author presentation",
-    "criterion": "PLATFORM-SWEEP r3; android-address-parity coordinator note 2026-11-04; iMac #2009 on3863279d; owner W18 refinement accepted#2010; walkthrough-2026-11-04.17; verse-text-post-2026-11-05.1, exact server c6294d6fa, owner author-posted rule #286",
+    "title": "Verse post author presentation waits for create acknowledgement",
+    "criterion": "PLATFORM-SWEEP r3; owner author-posted rule #286; coordinator android-address-parity 2026-11-05; iMac #2046 on5d5127165; verse-text-post-2026-11-05.1 and composer-stage-2026-11-01.2; direct R2.2.4 legacy Create compatibility",
     "severity": "P2",
     "status": "fixed-unverified",
     "supersedes": [
@@ -1120,9 +1121,10 @@
     "evidence": [
       "SOURCE/FIXTURE: release225-parity-call-adapters.md and evidence/release225-parity-call-adapters.147 Node passes;13 provider-route,24 actual Messages admission and4 generated-audio SDK browser checks. No physical/live claim.",
       "CARRIED: no client UI change in this merge; quiet author presentation/progress removal remains partial pending 722 receipt recovery and targeted parity. No new upload or phone action.",
-      "SOURCE/FIXTURE: release225-text-receipt-client.md; exact c6294d6fa merged once at eeebaabe775e0a7ab583efb7eb4f34f003daee19. 150 focused Node + 98 adjacent callback/recovery tests, 16 actual React Chromium checks pass. Ordinary build passes17/18/9813 then stops on four legal hashes. No physical/live claim. Historical account28 timeout still UNKNOWN; do not replay or clean up before read-only reconciliation."
+      "SOURCE/FIXTURE: release225-text-receipt-client.md; exact c6294d6fa merged once at eeebaabe775e0a7ab583efb7eb4f34f003daee19. 150 focused Node + 98 adjacent callback/recovery tests, 16 actual React Chromium checks pass. Ordinary build passes17/18/9813 then stops on four legal hashes. No physical/live claim. Historical account28 timeout still UNKNOWN; do not replay or clean up before read-only reconciliation.",
+      "SOURCE/FIXTURE: release225-author-parity.md;143 focused/adjacent Node tests,16 isolated React Chromium checks,3 before/after negative controls. Intact build passes17/18/9813 then stops only on3 legal source hashes. No installed/live claim."
     ],
-    "proposed_fix": "Progress/percentage UI removed; text-receipt recovery now inserts the canonical normal author post with no scan/review state, preserving quiet uncertainty in place. Binding fold and targeted physical parity remain.",
+    "proposed_fix": "Implemented author-only local projection from a durable frozen identity before Create, including while pick-time media upload is pending; actual four generic Verse submit callbacks return immediately. Quiet canonical replacement, in-place refusal, exact-draft retirement and retained unknown fences. Binding fold, all-green CI and targeted physical parity remain.",
     "owner_decision_needed": false
   },
   {
@@ -1185,6 +1187,24 @@
       "SOURCE: Vite/editor dev tooling, PostCSS/source-map-js, ESLint/Zod/minimatch and Capacitor CLI/glob/xcode/uuid paths reviewed. xcode UUID call is v4 without supplied buffer. Normal dev script binds0.0.0.0; development risk is not waived. See release225-npm-audit-triage.md."
     ],
     "proposed_fix": "Coordinator schedules a compatible development-toolchain update with normal exact-lock build/lint. Triage only in this turn; no audit fix, forced downgrade or lock change. Project P2 is exposure-based, not a rewrite of npm high/moderate severity.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-467",
+    "workstream": "B",
+    "surface": "shared web and mobile Verse post client",
+    "title": "Successful legacy Create is misclassified as unknown without typed operation receipt",
+    "criterion": "PLATFORM-SWEEP r3; owner author-posted rule #286; coordinator android-address-parity 2026-11-05; iMac #2046 on5d5127165; verse-text-post-2026-11-05.1 and composer-stage-2026-11-01.2; direct R2.2.4 legacy Create compatibility",
+    "severity": "P1",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "PS-FUNC-IOS-745"
+    ],
+    "evidence": [
+      "SOURCE/FIXTURE: release225-author-parity.md;143 focused/adjacent Node tests,16 isolated React Chromium checks,3 before/after negative controls. Intact build passes17/18/9813 then stops only on3 legal source hashes. No installed/live claim.",
+      "SOURCE NEGATIVE CONTROL: exact5d parser classifies successful legacy200 asunknown; actual Aesthetic callback navigates only afterack. Corrected parser classifiespublished and callback navigates beforeack. Missing status404 isunsupported; no replacement or second Create."
+    ],
+    "proposed_fix": "Accept only the authenticated direct200 {ok,postId,post} with consistent post/target/available owner identity; preserve typed operation validation. Untyped GET never attests publication. Durable acknowledged receipt survives retirement interruption. Unknown/missing response uses status-only recovery; unsupported404 never authorizes resend. Binding fold/all-green CI and independent phone parity remain.",
     "owner_decision_needed": false
   }
 ]

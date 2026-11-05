@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { unusableFileError } from './mediaRefusal.js';
 import { stageFailure } from './stageTransport.js';
 import axios from '../axios.jsx';
 import { recoveryStore } from './browserRecovery.js';
@@ -24,14 +25,32 @@ export default function useComposerStages({ scope, target, files, enabled = true
       && Object.keys(saved).every(key => saved[key] === view.current[key]);
   };
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
-  const recovered = async result => {
+  const retireDraft = async snapshot => {
+    if (snapshot == null) return;
+    const key = `draft:${scope}`;
+    const saved = recoveryStore.get(account, key);
+    if (saved != null && JSON.stringify(saved) === snapshot) {
+      await recoveryStore.removeAndFlush(account, key);
+    }
+  };
+  const recovered = async (result, onConfirmed) => {
     const current = captureView();
+    const generation = nativeSessionBoundary.capture();
     await composerStages.consumed(account, scope, target, result.operationId);
-    if (!current()) return null;
+    if (!nativeSessionBoundary.current(generation)) return null;
     const canonical = result.receipt?.data;
-    if (canonical?.operation?.state === 'committed' && canonical.post) {
+    const canonicalPost = canonical?.post || (canonical?.operation?.state === 'committed_unavailable'
+      ? { id: canonical.postId, moderation: { moderationState: 'removed', viewerVisibility: 'removed_notice' } } : null);
+    const settled = canonicalPost && authoredPosts.settle({ account, verseId: target.verseId }, result.operationId, canonicalPost);
+    if (!settled && canonical?.operation?.state === 'committed' && canonical.post) {
       authoredPosts.rememberCanonical({ account, verseId: target.verseId, persona: canonical.operation.personaId }, canonical.post);
     }
+    // Closing on Submit must not leave the acknowledged original as a fresh
+    // draft. Only matching durable bytes are retired; newer edits survive.
+    await retireDraft(result.draftSnapshot);
+    if (!nativeSessionBoundary.current(generation)) return null;
+    onConfirmed?.();
+    if (!current()) return null;
     if (result.draftSnapshot != null && result.draftSnapshot === latestDraft.current.draftSnapshot) {
       latestDraft.current.onRecovered?.();
     }
@@ -145,9 +164,23 @@ export default function useComposerStages({ scope, target, files, enabled = true
       finally { running.current = false; }
     },
     prepare: selected => composerStages.select(account, scope, target, selected),
-    async post(endpoint, form, config) {
+    async post(endpoint, form, config, presentation = {}) {
       if (!enabled) return axios.post(endpoint, form, config);
       const current = captureView();
+      const generation = nativeSessionBoundary.capture();
+      const accountCurrent = () => nativeSessionBoundary.current(generation);
+      let presented = false, operationId;
+      const present = id => {
+        if (!current() || !presentation.onPosted) return;
+        operationId = id;
+        const meta = JSON.parse(form.get('meta'));
+        const post = { ...meta, id: `local:${id}`, composerOperationId: id,
+          media: presentation.media || form.getAll('media').map(file => ({ file, kind: 'image' })), author: presentation.author };
+        authoredPosts.remember({ account, verseId: target.verseId, persona: presentation.persona }, post);
+        presented = true;
+        presentation.onPosted({ postId: post.id, post, operationId: id });
+      };
+      const refuse = () => { if (presented && accountCurrent()) authoredPosts.refuse({ account, verseId: target.verseId }, operationId); };
       const selected = form.getAll('media').filter(file => file instanceof File);
 
       if (running.current) throw composerRecoveryError();
@@ -155,12 +188,15 @@ export default function useComposerStages({ scope, target, files, enabled = true
       try {
         if (!selected.length) {
           let response;
-          try { response = await composerStages.postText(account, scope, target, endpoint, form, config, draftSnapshot); }
+          try { response = await composerStages.postText(account, scope, target, endpoint, form, config, draftSnapshot, present); }
           catch (error) {
-            if (current()) {
+            if (error?.response?.status === 422 && error.response.data?.code === 'content_refused') refuse();
+            if (accountCurrent()) {
               const result = await composerStages.reconcile(account, scope, target).catch(() => ({ state: 'unknown', receiptUnavailable: true }));
-              if (current()) {
-                if (result.state === 'published') return await recovered(result);
+              if (accountCurrent()) {
+                if (result.state === 'published') return await recovered(result, presentation.onConfirmed);
+                if (result.state === 'text_refused' || error?.response?.status === 422 && error.response.data?.code === 'content_refused') refuse();
+                if (presented || !current()) throw error;
                 const message = statusCopy(result);
                 setRecovery(message);
                 if (message && error.composerRecovery) error.message = message;
@@ -168,16 +204,21 @@ export default function useComposerStages({ scope, target, files, enabled = true
             }
             throw error;
           }
-          if (!current()) return null;
+          if (!accountCurrent()) return null;
           return await recovered({ operationId: response.composerOperationId,
-            draftSnapshot: response.composerDraftSnapshot, receipt: response });
+            draftSnapshot: response.composerDraftSnapshot, receipt: response }, presentation.onConfirmed);
         }
-        const stagedMedia = await composerStages.select(account, scope, target, selected, { retry: true });
-        if (stagedMedia.recovered) return await recovered(stagedMedia);
+        const reservation = presentation.onPosted
+          ? await composerStages.reserveMedia(account, scope, target, selected, draftSnapshot) : null;
+        if (reservation) present(reservation.operationId);
+        const stagedMedia = await composerStages.select(account, scope, target, selected,
+          { retry: true, intentId: reservation?.operationId });
+        if (stagedMedia.recovered) return await recovered(stagedMedia, presentation.onConfirmed);
         const meta = JSON.parse(form.get('meta'));
         stagedMedia.items = stagedMedia.items.map((item, index) => ({ ...item, alt: meta.mediaMeta?.[index]?.alt || '', isCover: index === (meta.coverIndex || 0) }));
         form.set('meta', JSON.stringify({ ...meta, stagedMedia })); form.delete('media');
         await composerStages.freeze(account, scope, target, stagedMedia.operationId, stagedMedia.items, draftSnapshot);
+        if (!presented) present(stagedMedia.operationId);
         // If the response is lost the durable freeze prevents another create.
         let response;
         try { response = await axios.post(endpoint, form, config); }
@@ -186,20 +227,29 @@ export default function useComposerStages({ scope, target, files, enabled = true
           // errors, including a missing response, retain the submission fence.
           if (error?.response?.status === 422 && error.response.data?.code === 'content_refused') {
             await composerStages.refused(account, scope, target, stagedMedia.operationId);
-            setRecovery(null);
+            refuse();
+            if (current()) setRecovery(null);
             throw error;
           }
           // Includes 429/400/403 and raced 409/503. Read only; NEVER retry
           // Create or allocate a replacement slot from this catch path.
           const result = await composerStages.reconcile(account, scope, target).catch(() => ({ state: 'unknown' }));
-          lastStatus.current = result;
-          if (result.state === 'published') return await recovered(result);
+          if (current()) lastStatus.current = result;
+          if (result.state === 'published') return await recovered(result, presentation.onConfirmed);
           throw composerRecoveryError();
         }
         await composerStages.consumed(account, scope, target, stagedMedia.operationId);
-        setRecovery(null);
-        return response;
+        if (accountCurrent() && presented && response?.data?.post) authoredPosts.settle(
+          { account, verseId: target.verseId }, stagedMedia.operationId, response.data.post);
+        if (accountCurrent()) await retireDraft(draftSnapshot);
+        if (accountCurrent()) presentation.onConfirmed?.();
+        if (current()) setRecovery(null);
+        return current() ? response : null;
       } catch (error) {
+        if (presented) {
+          if (error?.response?.status === 422 && error.response.data?.code === 'content_refused' || unusableFileError(error)) refuse();
+          return null;
+        }
         if (current() && error.composerRecovery) setRecovery(error.message);
         else if (current() && error.stageRecovery) {
           lastStatus.current = { state: error.stageRetryAllowed ? 'upload_absent' : 'upload_unknown' };

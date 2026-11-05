@@ -53,7 +53,7 @@ function seedVisibility(v) {
 }
 
 export default function AtlasComposer({
-  verseId, verseType, mode = "create", seedEntry = null, resources = [], canFeature = false, onCancel, onSaved,
+  verseId, verseType, persona, author, mode = "create", seedEntry = null, resources = [], canFeature = false, onCancel, onSaved,
 }) {
   const isEdit = mode === "edit" && seedEntry?.id;
 
@@ -172,11 +172,18 @@ export default function AtlasComposer({
     fd.append("meta", JSON.stringify(meta));
     if (file) fd.append("media", file);
 
+    let presented = false;
     try {
       const res = await postStages.post(isEdit ? UPDATE_ENDPOINT : CREATE_ENDPOINT, fd, {
         headers: { "Content-Type": "multipart/form-data" },
+      }, isEdit ? undefined : { persona, author,
+        media: file ? [{ file, kind: file.type.startsWith('video/') ? 'video' : 'image' }] : [],
+        onPosted: ({ postId: localId, post }) => {
+          presented = true; setBusy(false);
+          onSaved?.({ postId: localId, post, outcome: EDIT_OUTCOME.VISIBLE, mode: 'create', optimistic: true });
+        },
       });
-      if (!owned()) return;
+      if (presented || !owned()) return;
       if (!res?.data?.composerRecovered) recovery.discard();
       const postId = res?.data?.postId || res?.data?.id || res?.data?.post?.id || (isEdit ? seedEntry.id : null);
       setBusy(false);
@@ -185,7 +192,7 @@ export default function AtlasComposer({
       const accepted = isEdit ? editResponseOutcome(res?.data) : createResponseOutcome(res?.data);
       if (onSaved) onSaved({ postId, post: res?.data?.post || null, outcome: accepted.outcome, mode: isEdit ? "edit" : "create" });
     } catch (err) {
-      if (!owned()) return;
+      if (presented || !owned()) return;
       setBusy(false);
       // A refused entry wrote nothing: the fields keep the text to be changed,
       // and Save waits until something changes.

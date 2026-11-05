@@ -1,7 +1,7 @@
 import { nativeSessionBoundary } from '../platform/sessionBoundary.js';
 import { postMediaView } from '../main/contracts/postAdmission.js';
 
-// Only the current author's confirmed Create receipts. Files never enter
+// Only the current author's frozen submissions and Create receipts. Files never enter
 // storage or route state; other profiles/Verse scopes cannot read this cache.
 export function createAuthoredPosts({ boundary, url = URL, now = Date.now, limit = 8 }) {
   const rows = new Map(), listeners = new Set();
@@ -32,20 +32,44 @@ export function createAuthoredPosts({ boundary, url = URL, now = Date.now, limit
       while (rows.size > limit) remove(rows.keys().next().value);
       notify();
     },
-    remember(scope, { id, caption, visibility, media, author }) {
+    remember(scope, { id, caption, visibility, media = [], author, ...fields }) {
       if (!current(scope) || !id) return;
       const key = `${scopeKey(scope)}:${id}`; remove(key);
       const urls = [];
-      const post = { id, caption, text: caption, visibility, subacc_id: scope.persona,
+      const post = { ...fields, id, caption, text: caption, visibility, subacc_id: scope.persona,
         author: { ...author, subAccId: scope.persona }, created_at: new Date(now()).toISOString(),
         media: media.map(item => {
           const src = item.file ? url.createObjectURL(item.file) : item.url;
           if (item.file) urls.push(src);
           return { url: src, type: item.kind || 'image', isCover: item.isCover, alt: item.alt || '' };
         }) };
-      rows.set(key, { scope: scopeKey(scope), post, urls, at: now() });
+      rows.set(key, { scope: scopeKey(scope), coordinate: { ...scope }, post, urls, at: now() });
       while (rows.size > limit) remove(rows.keys().next().value);
       notify();
+    },
+    settle({ account, verseId }, operationId, canonical) {
+      if (String(boundary.account()) !== String(account)) return;
+      for (const [key, row] of [...rows]) {
+        if (row.post.composerOperationId !== operationId || String(row.coordinate?.account) !== String(account)
+          || String(row.coordinate?.verseId) !== String(verseId)) continue;
+        if (!canonical?.id) continue;
+        rows.delete(key);
+        const removed = postMediaView(canonical).removed;
+        if (removed) row.urls.forEach(value => url.revokeObjectURL(value));
+        const next = { ...row.post, ...canonical,
+          caption: canonical.caption ?? canonical.text ?? canonical.text_content ?? row.post.caption,
+          media: removed ? [] : row.post.media, composerOperationId: operationId };
+        const newKey = `${row.scope}:${canonical.id}`;
+        remove(newKey);
+        rows.set(newKey, { ...row, post: next, urls: removed ? [] : row.urls });
+        notify();
+        return next;
+      }
+      return null;
+    },
+    refuse(coordinate, operationId) {
+      return this.settle(coordinate, operationId, { id: `local:${operationId}`,
+        caption: '', text: '', moderation: { moderationState: 'removed', viewerVisibility: 'removed_notice' } });
     },
     forget(scope, id) { if (current(scope)) { remove(`${scopeKey(scope)}:${id}`); notify(); } },
     read,

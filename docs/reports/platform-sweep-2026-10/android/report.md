@@ -860,3 +860,8 @@ Execution android-mw359o3j-osc2t: exact aeebc5afa merged once at06b109ac54f7dba4
 ### Final 2.2.5 client-source CI receipt
 
 Exact source 5d5127165aa171777ca312deecc40ab9542c054c passes the intact ordinary build and all10 required hosted CI jobs (ciGate ok=true; no exception). Source contains the final aeebc5afa binding fold;357/357 exact. Cumulative client review base3863279d;83 client files, including tests/preview, enumerated in evidence/release225-final-client/review-scope.json. Later evidence-only checkpoint changes no product bytes. See release225-final-client.md. Server review/targeted iMac parity, account28 original unknown reconciliation and separate PS466 tooling remain open. No phone/production action;18 inherited untracked entries preserved.
+
+
+## 2026-11-05 — author parity742/745 correction
+
+PS-UX-WEB-462 / PS-UX-IOS-742 and newPS-FUNC-WEB-467 / PS-FUNC-IOS-745 are fixed-unverified on source/fixtures. All4generic Verse submit callbacks show the author post from a durable identity before acknowledgement; media also returns before pending pick upload completes. Legacy direct200 success is authoritative; missing status404 unsupported and never permits resend.143Node+16Chromium checks,3negative controls; lint0errors/1existingwarning. Intact build17/18/9813passes then stops on exactly3legal binding hashes. One cumulative25-entry binding request; final build/CI/parity remain. MAIN UI TOUCHED:none. No device/production/social/email action. Detailed report: release225-author-parity.md.

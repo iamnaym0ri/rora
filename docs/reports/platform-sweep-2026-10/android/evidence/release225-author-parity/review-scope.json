@@ -1,0 +1,23 @@
+{
+  "base": "5d5127165aa171777ca312deecc40ab9542c054c",
+  "productFiles": [
+    "rora-frontend/src/blocks/features/collection-atlas/AtlasComposer.jsx",
+    "rora-frontend/src/blocks/features/collectionAtlasBlock.jsx",
+    "rora-frontend/src/blocks/features/discovery-loop/DiscoveryLoopComposer.jsx",
+    "rora-frontend/src/blocks/features/discoveryLoopBlock.jsx",
+    "rora-frontend/src/blocks/features/feedBlock.jsx",
+    "rora-frontend/src/blocks/features/overlays/postCuration.jsx",
+    "rora-frontend/src/platform/composerStages.js",
+    "rora-frontend/src/platform/textPostReceipt.js",
+    "rora-frontend/src/platform/textPostRecovery.test.mjs",
+    "rora-frontend/src/platform/useComposerStages.js",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx",
+    "rora-frontend/src/verses/authoredPosts.js",
+    "rora-frontend/tests/contracts/composerStageRecovery.test.mjs",
+    "rora-frontend/tests/contracts/postReviewResponse.test.mjs",
+    "rora-frontend/tests/fixtures/textReceipt.jsx",
+    "rora-frontend/tests/fixtures/textReceiptHttp.mjs"
+  ],
+  "count": 16,
+  "backendNativeLocksWorkflowsChanged": false
+}

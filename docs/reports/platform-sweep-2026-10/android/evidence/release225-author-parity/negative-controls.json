@@ -1,0 +1,19 @@
+{
+  "checks": [
+    {
+      "source": "5d5127165aa171777ca312deecc40ab9542c054c",
+      "legacy": "unknown",
+      "missingStatus": "unknown",
+      "beforeAcknowledgement": 0,
+      "totalNavigations": 1
+    },
+    {
+      "source": "working-client",
+      "legacy": "published",
+      "missingStatus": "unsupported",
+      "beforeAcknowledgement": 1,
+      "totalNavigations": 1
+    }
+  ],
+  "passed": true
+}

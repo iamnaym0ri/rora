@@ -1,3 +1,6 @@
+import { postMediaView } from '../../main/contracts/postAdmission.js';
+import VersePostNotice from '../../verses/VersePostNotice.jsx';
+import useAuthoredPosts from '../../verses/useAuthoredPosts.js';
 // COLLECTION ATLAS — boards_collections.collection_atlas recipe surface
 // ("The Field Table"). PHASE 3 Frontend Product Surface.
 //
@@ -127,7 +130,13 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
   const [textNote, setTextNote] = useState(null);
 
   // ── Data ──────────────────────────────────────────────────────────────────
-  const [entries, setEntries] = useState([]);
+  const [serverEntries, setEntries] = useState([]);
+  const authoredEntries = useAuthoredPosts({ account: runtime.userId, verseId,
+    persona: runtime.subaccountId || verse.userSubAccount?.id }, serverEntries.map(item => item.rawPost));
+  const projectedEntries = useMemo(() => normalizeAtlasEntries(authoredEntries).map(item =>
+    item.rawPost?.composerOperationId ? item : serverEntries.find(server => server.id === item.id) || item), [authoredEntries, serverEntries]);
+  const entries = useMemo(() => projectedEntries.filter(item => !postMediaView(item.rawPost).removed), [projectedEntries]);
+  const removedEntries = projectedEntries.filter(item => postMediaView(item.rawPost).removed);
   const [entriesLoading, setEntriesLoading] = useState(true);
   const [entriesError, setEntriesError] = useState("");
   const [resources, setResources] = useState([]);
@@ -416,7 +425,8 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
     patchEntryMeta(entry, { featured: !entry.featured }, !entry.featured ? "Entry featured" : "Entry unfeatured", "Could not update feature.");
   }, [patchEntryMeta]);
 
-  const onComposerSaved = useCallback(async ({ postId } = {}) => {
+  const onComposerSaved = useCallback(async ({ postId, optimistic } = {}) => {
+    if (optimistic) { setComposeSeed(null); setRegion("all"); setSub("All"); setTag(null); setView("atlas"); return; }
     // An entry or edit held for review is saved but hidden from everyone else.
     const savedMsg = "Entry saved";
     await fetchEntries();
@@ -561,7 +571,7 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
           ? <MobileSections regions={regions} active={region} onPick={(k) => { setRegion(k); if (k !== "all") setView("sections"); }} />
           : <SectionMap regions={regions} active={region} onPick={(k) => { setRegion(k); if (k !== "all") setView("sections"); }} owner={canManage} onManage={() => { setView("sections"); showToast("Sections are charted by the Section label on each entry."); }} />}
 
-        {entriesLoading ? <LoadingTable /> : (() => {
+        {entriesLoading && !entries.length ? <LoadingTable /> : (() => {
           // The keystone already headlines the atlas as a large plate; drop it from
           // the worktable below so the featured entry isn't shown twice on first
           // glance. (A single-entry atlas then shows only the keystone.)
@@ -596,7 +606,7 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
           <span className="h">{region === "all" ? "Whole atlas" : (reg.label || "Region")}</span>
           <span className="c">{visibleList.length} {visibleList.length === 1 ? "entry" : "entries"}{tag ? ` · #${tag}` : ""}</span>
         </div>
-        {entriesLoading ? <LoadingTable />
+        {entriesLoading && !entries.length ? <LoadingTable />
           : visibleList.length ? <Worktable entries={visibleList} regionFor={regionFor} owner={canManage} onOpen={openEntry} />
             : <EmptyRegion label={reg.label || "this region"} owner={canManage} onCompose={() => openCompose(null)} />}
       </>
@@ -616,6 +626,8 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
         <AtlasComposer
           verseId={verseId}
           verseType={verseType}
+          persona={runtime.subaccountId || verse.userSubAccount?.id}
+          author={verse.userSubAccount?.profiledata || verse.userSubAccount}
           mode={composeSeed ? "edit" : "create"}
           seedEntry={composeSeed}
           resources={resources}
@@ -691,7 +703,8 @@ export default function CollectionAtlasBlock({ verseId: verseIdProp, ui = {}, da
 
       <div className="ca-stage">
         <div className="ca-scroll">
-          <div className="ca-pad">{renderStage()}</div>
+          <div className="ca-pad">{removedEntries.map(item => <VersePostNotice key={item.id} post={item.rawPost} />)}
+            {renderStage()}</div>
         </div>
         {showDrawerRail ? (
           <AtlasSourceCabinet resources={resources} loading={resourcesLoading} error={resourcesError} owner={canManage} libraryLabel={libraryLabel} onOpen={openResource} onAdd={openAddSource} />

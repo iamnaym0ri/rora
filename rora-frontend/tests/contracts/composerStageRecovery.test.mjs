@@ -36,7 +36,7 @@ function fixture() {
   const hook = (files = [], enabled = true, options = {}) => {
     const effects = [];
     const use = sourceFunction('platform/useComposerStages.js', 'useComposerStages', {
-      composerStages, nativeSessionBoundary, axios, stageFailure, composerRecoveryError: module.composerRecoveryError || (() => Error('unknown')),
+      composerStages, nativeSessionBoundary, axios, stageFailure, recoveryStore: store, composerRecoveryError: module.composerRecoveryError || (() => Error('unknown')),
       useRef: v => ({ current: v }), useState: v => [v, x => { notice = x; }], useEffect: f => effects.push(f),
     });
     return { api: use({ scope, target, files, enabled, ...options }), effects };

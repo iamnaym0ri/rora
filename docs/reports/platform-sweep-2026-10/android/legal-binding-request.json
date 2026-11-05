@@ -1,5 +1,5 @@
 {
-  "base": "add4e8a297130ef42773d9a73fb583143a5055a8",
+  "base": "70ad7cde19657045387a4d834b3d95908ba23025",
   "mergedServer": "aeebc5afa3daec6372aacbb239c42231acce461e",
   "activationAllowed": false,
   "files": {
@@ -73,7 +73,7 @@
     },
     "rora-frontend/src/platform/composerStages.js": {
       "current": "a9ae4f53f76eb739d0908ad00a625ef17a748dfa4f7af7ec7c26b016d2371c11",
-      "required": "a9ae4f53f76eb739d0908ad00a625ef17a748dfa4f7af7ec7c26b016d2371c11"
+      "required": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae"
     },
     "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": {
       "current": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9",
@@ -81,7 +81,7 @@
     },
     "rora-frontend/src/platform/useComposerStages.js": {
       "current": "cd3b99899fab2c6248b0597c1ce54ecf45603594962ca8ad1103891ebe2dd64d",
-      "required": "cd3b99899fab2c6248b0597c1ce54ecf45603594962ca8ad1103891ebe2dd64d"
+      "required": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a"
     },
     "rora-frontend/src/platform/ComposerRecoveryExit.jsx": {
       "current": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
@@ -101,14 +101,14 @@
     },
     "rora-frontend/src/verses/authoredPosts.js": {
       "current": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73",
-      "required": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73"
+      "required": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65"
     }
   },
-  "instruction": "Fold resolved. All357 source bindings and25 cumulative request hashes match. No further refresh or server behavior requested. Earlier request/checkpoint sections are historical; activationAllowed remains false.",
-  "candidate": "final client-source candidate in this containing commit",
+  "instruction": "Fold exactly authorParity225.mismatches required values from this cumulative25-entry request. Keep all354 other bindings and metadata unchanged; activationAllowed=false. No contract, backend, migration or client change requested. Earlier checkpoints are historical.",
+  "candidate": "742/745 correction in this containing commit; intermediate binding request, not a client-source",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": true,
-  "status": "RESOLVED:357/357 exact; intact ordinary build and all10 required hosted CI jobs PASS on5d5127165; no refresh required",
+  "status": "REQUIRED: exactly3 existing binding values differ;354 others exact. Intact ordinary build stops at these3. Final client-source/CI pending server fold.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -164,7 +164,7 @@
   "newFiles": {
     "rora-frontend/src/platform/ComposerRecoveryExit.jsx": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
     "rora-frontend/src/platform/emptyMessageDraft.js": "e5bb5317cf51013832f6dc711b3dcc964bebbb04243523bcfcfcf00d6aaca7c0",
-    "rora-frontend/src/verses/authoredPosts.js": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73",
+    "rora-frontend/src/verses/authoredPosts.js": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65",
     "rora-frontend/src/verses/useAuthoredPosts.js": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
     "rora-frontend/src/platform/stageTransport.js": "3838c714e6e946c45bb73d3f2e612e8fe0ed657cac80361e812c1d3533734a68",
     "rora-frontend/src/main/messages/lib/hubProviderGif.js": "0a62c95183eddf69dc9b73c3b41039c184814309e4d341369af5e869a21e1c13",
@@ -185,7 +185,7 @@
     "rora-frontend/src/main/profileLibrary/ProfileVerseLibrary.jsx": "4c9ebdce0b1a369551c7b268665e4a067f81051494516eba2d4474f7b07b7383",
     "rora-frontend/src/main/profileLibrary/profileVerseLibrary.css": "0ada9100ff67ce5ab697ee52857b8eec744b84699abddce8a272c479ce1670f7",
     "rora-frontend/src/blocks/features/exploreBlock.jsx": "abd01e06ab4f226474000be2ee206bdafd1093e4dec674b0ae3f247da2f284df",
-    "rora-frontend/src/blocks/features/feedBlock.jsx": "c61420a974e7681a50d9edc2b9903720578d7aa19dfda88a0df6c2ed7ec2bae1",
+    "rora-frontend/src/blocks/features/feedBlock.jsx": "47e3c27ad436811d41fd6bad561b36a9fe26d7b8754446283d2946f0041392bb",
     "rora-frontend/src/blocks/features/grunge/AestheticProfile.jsx": "c5682302132713bb4c8b16d58d4f38a24ef67be75d537f821f97e90de55a2766",
     "rora-frontend/src/blocks/features/grunge/AestheticProfileExpandedBlock.jsx": "d966901bcb69c5240905d6e392c7ad8446f98a20a846ed2f6cdcad1ecee17908",
     "rora-frontend/src/blocks/features/grunge/aestheticProfileSharedView.jsx": "fd5af600a3295bc529bdf5ed43dbd9ea6671e45f17958280f70d2aff1490b1ef",
@@ -324,13 +324,13 @@
     "rora-frontend/src/main/messages/vc/lib/callInputGain.js": "2f9f7f948052932c380e2092dad108b9794ee69e2964ae70f2c81d0bf069ea3c",
     "rora-frontend/src/main/messages/vc/lib/sharedCallTitle.js": "7be2a1b1154ae6bba67bc4d3f586dffe8044182d4aeae137eadb338722cee8e2",
     "rora-frontend/src/main/messages/vc/lib/vcProfile.js": "fdede2e384f4a1ff49ea3a63eff2f80dc3973fe440561c0e089e28a580258af1",
-    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx": "9924c7a8ad7813d117d4514151abe1ff06afac8dbf0884554ff5e5d99e663940",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx": "9c3ac458209d4de35255eb1de195f0e3a4e72c7902a312dc83451e938c17b9f9",
     "rora-frontend/src/main/messages/vc/hooks/useCallHistory.js": "e400d98b3cd51fa81fe97ffe7e1f4a206225bc8ea71d50606198a28031ef87a1",
     "rora-frontend/src/main/messages/vc/lib/callIntent.js": "7bbaf634bc848ae0a23ce23e3467bee150160571193a89fc05495a344d00276a",
     "rora-frontend/src/main/messages/vc/lib/callLifecycle.js": "79d170b8c8cb3b3e1f06c83749a758f1e7507933bf82247b48388014762f88bc"
   },
-  "note": "Final call lifecycle client uses call-lifecycle-2026-11-05.1 as source, not deployed. Separate text-only receipt722/742 remains open.",
-  "deltaReviewBase": "1dfda6a9d6529a6490a9914a51c4779ae16f5ae6",
+  "note": "PS-UX-IOS-742 and PS-FUNC-IOS-745 corrected on source/fixtures. Bound files final. Backend contracts unchanged. Binding-only fold required before ordinary build/all-green client-source.",
+  "deltaReviewBase": "5d5127165aa171777ca312deecc40ab9542c054c",
   "finalFold": {
     "execution": "android-mw1ubwv5-5ua7w",
     "clientSource": "containing commit; exact handoff source",
@@ -478,5 +478,33 @@
       "exceptions": []
     },
     "source": "5d5127165aa171777ca312deecc40ab9542c054c"
+  },
+  "authorParity225": {
+    "base": "5d5127165aa171777ca312deecc40ab9542c054c",
+    "inputReview": "9919994932a9a999b317a36265bf2ee59d479fb6",
+    "mismatches": {
+      "rora-frontend/src/platform/composerStages.js": {
+        "current": "a9ae4f53f76eb739d0908ad00a625ef17a748dfa4f7af7ec7c26b016d2371c11",
+        "required": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae"
+      },
+      "rora-frontend/src/platform/useComposerStages.js": {
+        "current": "cd3b99899fab2c6248b0597c1ce54ecf45603594962ca8ad1103891ebe2dd64d",
+        "required": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a"
+      },
+      "rora-frontend/src/verses/authoredPosts.js": {
+        "current": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73",
+        "required": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65"
+      }
+    },
+    "sourceBindingsMatched": 354,
+    "sourceBindingsTotal": 357,
+    "requestEntries": 25,
+    "refreshRequired": true,
+    "boundFilesFinal": true,
+    "ordinaryBuild": "Intact prebuild17 isolation/18 operations/9813 freeze pass; Vite legal guard stops on exactly3 hashes. No artifact or guard bypass.",
+    "helper": {
+      "path": "rora-frontend/src/platform/textPostReceipt.js",
+      "sha256": "01ca1007a1e3e9bd6a9c76be1e6f8a39e4285b5859c2361e31470cb5c1f1c3c1"
+    }
   }
 }

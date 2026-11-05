@@ -1,3 +1,4 @@
+import useAuthoredPosts from '../../verses/useAuthoredPosts.js';
 import VersePostCount from "../../verses/VersePostCount.jsx";
 import { PostImage, PostVideo } from "../../main/feed/PostMedia.jsx";
 import { postMediaView } from "../../main/contracts/postAdmission.js";
@@ -575,9 +576,10 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
     return response?.data || null;
   }, [verseId, verseType]);
 
+  const authoredItems = useAuthoredPosts({ account: runtime.userId, verseId, persona: runtime.subaccountId || userSubAccount?.id }, items);
   const visibleItems = useMemo(
-    () => items.filter((item) => !hiddenSet.has(String(item.id))),
-    [items, hiddenSet]
+    () => authoredItems.map(item => item.composerOperationId ? normalizeFeedItem(item) : item).filter(Boolean).filter((item) => !hiddenSet.has(String(item.id))),
+    [authoredItems, normalizeFeedItem, hiddenSet]
   );
 
   // The STABLE identity of the filter set. `cfg.filters` is a fresh object on
@@ -857,7 +859,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         </div>
       ) : null}
 
-      {loading && (
+      {loading && !visibleItems.length && (
         <div className="feed-skeleton">
           <div className="sk-row" />
           <div className="sk-row" />
@@ -880,7 +882,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
         </div>
       )}
 
-      {!loading && visibleItems.length !== 0 && (
+      {visibleItems.length !== 0 && (
         <div className="feed-scroll" ref={scrollRef}>
           <div className="feed-list">
             {visibleItems.map((item) => (
