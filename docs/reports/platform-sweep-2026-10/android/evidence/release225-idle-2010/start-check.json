@@ -1,0 +1,54 @@
+{
+  "execution": "android-mw2xtr3m-sn7hp",
+  "task": "android-fix-continue",
+  "capturedAt": "2026-11-05T18:48:09.483433+00:00",
+  "startingHead": "82e081eca61f0c4e5431186a3b8b995462178292",
+  "validatedOlderSource": "1dfda6a9d6529a6490a9914a51c4779ae16f5ae6",
+  "verifiedArtifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-call-owner-final.md",
+      "sha256": "1487740bfa7171fc5812fc87bffe5278f6c0bcbc36cf675f54e2485b047c17d7"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "8f3857fe3135f9577640669dc611e19562361be0660c14c4445c757f9fe85a76"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-call-owner-final/verification.json",
+      "sha256": "625fa45af342f4994e2f4308a068467101f4d9ea161d8ec9720e2a2fbe78c84c"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "83725f8681b651bc5e2b47299d1311a14e5c93a1c6abc3f59892e1ff0f343a78"
+    }
+  ],
+  "olderSourceIsAncestorOfPublishedClient": true,
+  "publishedClient": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "confirmedDeliveredHandoff": {
+    "seq": 2068,
+    "id": "e90edd6f-45ee-4559-bb78-363abcaea42a"
+  },
+  "groupMessagesReadOnce": [
+    2066,
+    2067,
+    2068,
+    2069,
+    2070,
+    2071,
+    2072,
+    2073
+  ],
+  "newActionableClientInput": false,
+  "carriedExactSourceCi": {
+    "requiredSuccesses": 10,
+    "source": "0d67f0b2410219f02902ca128037e7b74542ea96",
+    "freshReadThisTurn": false
+  },
+  "productChanges": false,
+  "buildsOrTestsRerun": false,
+  "phoneActions": false,
+  "socialLedgerDelta": 0,
+  "pinboardStateChanges": [],
+  "deployGuardsFalse": 3,
+  "activationAllowed": false
+}
