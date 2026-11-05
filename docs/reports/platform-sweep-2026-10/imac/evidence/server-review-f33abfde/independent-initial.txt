@@ -1,0 +1,133 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-f33abfde/source/backend-logic
+
+[05:49:18.291] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ❯ tests/imacDeltaBoundary.test.mjs (48 tests | 1 failed | 42 skipped) 72ms
+     × private author: public post still respects the existing private-account gate 19ms
+[05:49:19.829] ERROR: activityDebug
+    service: "rora-backend"
+    traceId: "tr_1793620159827_ba048d7ca36bf"
+    where: "createVersePostComment.activity.failed"
+    ms: 1
+    ctx: {
+      "verseType": "aesthetics",
+      "objectId": 5001
+    }
+    hint: null
+    ts: "2026-11-02T11:49:19.828Z"
+    err: {
+      "type": "Error",
+      "message": "unexpected rpc [token omitted]",
+      "frames": []
+    }
+[05:49:19.877] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793620159843_dd76a33cbe5fd"
+    where: "getVersePostComments.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-02T11:49:19.876Z"
+    err: {
+      "type": "Error",
+      "message": "Post access cannot be verified",
+      "frames": [
+        "at fetchPostAccessRows (postReaderAccess.js:77:36)",
+        "at readPostItemsForViewer (postReaderAccess.js:135:16)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15284:11)",
+        "at getVersePostComments (verseService.js:15323:11)",
+        "at <anonymous> (imacDeltaBoundary.test.mjs:744:21)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[05:49:19.884] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793620159877_b8313ba4568b2"
+    where: "createVersePostComment.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-02T11:49:19.884Z"
+    err: {
+      "type": "Error",
+      "message": "Post access cannot be verified",
+      "frames": [
+        "at fetchPostAccessRows (postReaderAccess.js:77:36)",
+        "at readPostItemsForViewer (postReaderAccess.js:135:16)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15284:11)",
+        "at createVersePostComment (verseService.js:15386:11)",
+        "at <anonymous> (imacDeltaBoundary.test.mjs:744:34)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[05:49:19.885] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793620159885_4df5625165908"
+    where: "getVersePostComments.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-02T11:49:19.885Z"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15284:11)",
+        "at getVersePostComments (verseService.js:15323:11)",
+        "at <anonymous> (imacDeltaBoundary.test.mjs:744:21)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[05:49:19.886] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793620159886_3050838b29411"
+    where: "createVersePostComment.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-02T11:49:19.886Z"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15284:11)",
+        "at createVersePostComment (verseService.js:15386:11)",
+        "at <anonymous> (imacDeltaBoundary.test.mjs:744:34)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/imacDeltaBoundary.test.mjs > Reviewer delta boundaries > private author: public post still respects the existing private-account gate
+AssertionError: expected 200 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 200
+
+ ❯ tests/imacDeltaBoundary.test.mjs:739:71
+    737|     world.settings.set(String(PA),{accountPrivate:true});
+    738|     const m=await import("../verseArch/verseModel.js");
+    739|     for(const r of [await read(),await write()]){expect(r.statusCode).…
+       |                                                                       ^
+    740|     expect(m.createInteraction).not.toHaveBeenCalled();expect(m.getInt…
+    741|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed | 42 skipped (48)
+   Start at  05:49:15
+   Duration  4.53s (transform 3.16s, setup 43ms, import 4.17s, tests 72ms, environment 0ms)

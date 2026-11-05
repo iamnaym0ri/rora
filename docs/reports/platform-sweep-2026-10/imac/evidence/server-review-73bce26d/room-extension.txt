@@ -1,0 +1,70 @@
+  // Independent reviewer additions; insert before S9 in a COPY of roomMediaSeatBinding.pgproof.mjs.
+  await check("R1 byte grants imply real API room-read authority across every existing fixture viewer", async () => {
+    const { createChannelHubChatAuthority } = await import('../verseArch/services/channelHubChatAuthority.js');
+    const resolver = createChannelHubChatAuthority({ model: {
+      fetchVerseById: id => one('SELECT * FROM verses WHERE verse_id=$1', [id]),
+      getVerseChannelById: ({channelId}) => one('SELECT * FROM verse_chat_channels WHERE id=$1', [channelId]),
+      getVerseRoomById: ({roomId}) => one('SELECT * FROM verse_chat_rooms WHERE id=$1', [roomId]),
+      fetchActiveMembership: (verseId,userId) => one("SELECT * FROM verse_memberships WHERE verse_id=$1 AND user_id=$2 AND status='active'",[verseId,userId]),
+      isRoomMember: async ({roomId,userId}) => !!await one("SELECT 1 FROM verse_chat_room_members WHERE room_id=$1 AND user_id=$2 AND status='active'",[roomId,userId]),
+      hasActiveChannelGrant: async ({channelId,userId,verseId}) => !!await one("SELECT 1 FROM verse_chat_channel_grants WHERE channel_id=$1 AND user_id=$2 AND verse_id=$3 AND status='active'",[channelId,userId,verseId]),
+    }});
+    let checks=0, allowed=0;
+    for (const [key,verse,room,channel] of [['pub',1,2,5],['mod',1,2,6],['priv',1,3,7],['held',1,2,5],['removed',1,2,5],['cPub',140,61,71],['cMod',140,61,72],['cPriv',140,62,73]]) {
+      for (const viewer of VIEWERS) {
+        const sql=await may(OBJ[key],viewer);
+        let api=false;
+        try { await resolver({requestVerseId:verse, actorUserId:viewer,roomId:room,channelId:channel, action:'read',requireChannel:true}); api=true; } catch(e) { assert.ok(e.code, 'typed API refusal'); }
+        assert.ok(!sql || api, `${key}:${viewer}: byte grant outside API read`);
+        checks++; allowed+=Number(sql);
+      }
+    }
+    process.stdout.write(`Independent implication: ${checks} pairs, ${allowed} byte grants, zero outside API authority\n`);
+  });
+  await check("R2 all predefined seats (1-4), removed/left/banned/nonmembers, reverse block, closed room/channel and other Verse", async () => {
+    // The author's original proof covers Verse1. Exercise Tech, Car and Anime explicitly.
+    for(const [verse,type] of [[2,'tech'],[3,'anime'],[4,'car']]) {
+      if(verse!==2) await db.query("INSERT INTO verses(verse_id,slug,template_key,status,is_predefined) VALUES($1,$2,$2,'active',true)",[verse,type]);
+      const persona=1100+verse, room=1200+verse, channel=1300+verse;
+      await db.query("INSERT INTO verse_sub_accounts(id,user_id,versetype) VALUES($1,28,$2)",[persona,type]);
+      await db.query("INSERT INTO verse_memberships(verse_id,user_id,status,role,subaccount_id) VALUES($1,28,'active','member',$2),($1,30,'active','member',NULL)",[verse,persona]);
+      await db.query("INSERT INTO verse_chat_rooms(id,verse_id,status,is_private) VALUES($1,$2,'active',false)",[room,verse]);
+      await db.query("INSERT INTO verse_chat_channels(id,room_id,verse_id,status,read_policy) VALUES($1,$2,$3,'active','members')",[channel,room,verse]);
+      const key=`reviewer-${verse}`;
+      await roomImage(key,{persona,verseType:type,room,channel});
+      for(const viewer of [28,30]) assert.equal(await may(OBJ[key],viewer),true,`${type} member`);
+      for(const viewer of [null,35,31]) assert.equal(await may(OBJ[key],viewer),false,`${type} outsider`);
+      for(const status of ['removed','left','banned','pending']) {
+        await db.query('UPDATE verse_memberships SET status=$1 WHERE verse_id=$2 AND user_id=30',[status,verse]);
+        assert.equal(await may(OBJ[key],30),false,`${type} ${status}`);
+      }
+      await db.query("UPDATE verse_memberships SET status='active' WHERE verse_id=$1 AND user_id=30",[verse]);
+      await db.query("INSERT INTO user_blocks(user_id,blocked_user_id,kind) VALUES(30,28,'block')");
+      assert.equal(await may(OBJ[key],30),false,'reverse block');
+      await db.query('DELETE FROM user_blocks WHERE user_id=30 AND blocked_user_id=28');
+      for(const table of ['verse_chat_rooms','verse_chat_channels']) {
+        const id=table.endsWith('rooms')?room:channel;
+        await db.query(`UPDATE ${table} SET status='archived' WHERE id=$1`,[id]);
+        assert.equal(await may(OBJ[key],30),false,`${table} unavailable`);
+        await db.query(`UPDATE ${table} SET status='active' WHERE id=$1`,[id]);
+      }
+      await db.query('UPDATE verse_chat_rooms SET verse_id=140 WHERE id=$1',[room]);
+      assert.equal(await may(OBJ[key],30),false,'room-channel Verse mismatch');
+      await db.query('UPDATE verse_chat_rooms SET verse_id=$1 WHERE id=$2',[verse,room]);
+      assert.equal(await may(OBJ[key],30),true,'restored control');
+    }
+  });
+  await check("R3 grants never substitute membership/private-room admission; held author still needs room read", async () => {
+    await db.query("UPDATE verse_chat_channel_grants SET status='revoked' WHERE channel_id=6 AND user_id=37");
+    assert.equal(await may(OBJ.mod,37),false,'revoked channel grant');
+    await db.query("UPDATE verse_chat_channel_grants SET status='active' WHERE channel_id=6 AND user_id=37");
+    await db.query("UPDATE verse_memberships SET status='removed' WHERE verse_id=1 AND user_id=37");
+    assert.equal(await may(OBJ.mod,37),false,'grant with removed membership');
+    await db.query("UPDATE verse_memberships SET status='active' WHERE verse_id=1 AND user_id=37");
+    await db.query("INSERT INTO verse_chat_channel_grants(verse_id,channel_id,user_id,status) VALUES(1,7,30,'active')");
+    assert.equal(await may(OBJ.priv,30),false,'grant cannot enter private room');
+    await db.query("UPDATE verse_memberships SET status='left' WHERE verse_id=1 AND user_id=28");
+    assert.equal(await may(OBJ.held,28),false,'held owner left Verse');
+    await db.query("UPDATE verse_memberships SET status='active' WHERE verse_id=1 AND user_id=28");
+    assert.equal(await may(OBJ.held,28),true,'held owner restored');
+  });

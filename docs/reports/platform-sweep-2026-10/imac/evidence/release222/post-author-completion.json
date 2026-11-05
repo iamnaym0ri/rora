@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-02T05:38:23.702Z",
+  "path": "/verse/aesthetics/feed",
+  "scanNotice": false,
+  "done": false,
+  "posted": false,
+  "ownPost": [],
+  "dialogs": [],
+  "resources": [
+    {
+      "path": "/verses/aesthetic/posts/uploads/96229ebc-3ebc-456a-82bb-204a789b89f6/0/status",
+      "startAt": "2026-11-02T05:37:33.903Z",
+      "endAt": "2026-11-02T05:37:34.739Z",
+      "duration": 836
+    },
+    {
+      "path": "/verses/aesthetic/posts/uploads/96229ebc-3ebc-456a-82bb-204a789b89f6/0",
+      "startAt": "2026-11-02T05:37:34.767Z",
+      "endAt": "2026-11-02T05:37:36.588Z",
+      "duration": 1821
+    },
+    {
+      "path": "/verses/aesthetic/posts/uploads/96229ebc-3ebc-456a-82bb-204a789b89f6/0/status",
+      "startAt": "2026-11-02T05:38:07.508Z",
+      "endAt": "2026-11-02T05:38:08.325Z",
+      "duration": 817
+    },
+    {
+      "path": "/verses/aesthetic/posts/create",
+      "startAt": "2026-11-02T05:38:08.360Z",
+      "endAt": "2026-11-02T05:38:09.731Z",
+      "duration": 1371
+    }
+  ]
+}

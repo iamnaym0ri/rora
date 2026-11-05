@@ -1,0 +1,13 @@
+{
+  "clientSource": "cc2bb412aac9d47ced8d639497f15286aff5d0a2",
+  "nativeSource": "2f5ea072a27f21cf2c1786af13b683bcd01112d2",
+  "reviewBase": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
+  "artifacts": {
+    "r3-client-source.md": "8634729e5cbfef5cfdc4004602e7dfae90fdae79785b18955fee764139c5acb0",
+    "evidence/cs-client-source/verification.json": "a900e557211a809174cd10a373eb95c607b4af1458e1ecfc616eefe84be7dbd2",
+    "evidence/cs-client-source/ordinary-build.txt": "9e86f992ff0b8bfa80afc40333441012b3e8cc6766d9a71693a2a984b0b04571",
+    "legal-binding-request.json": "c2d726057a85bd3f1d7b06d111e9835147e0a37e7a3e49693f644956d08359ba",
+    "context.md": "fea37b6aa69372e718acddc1c62a16843805b586d008ca4f5c9669a40d8a3b9c"
+  },
+  "verified": true
+}

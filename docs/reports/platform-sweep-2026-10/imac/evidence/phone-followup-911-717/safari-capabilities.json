@@ -1,0 +1,18 @@
+{
+  "at": "2026-10-31T02:12:27.969Z",
+  "method": "Web Inspector feature detection; not touch or media-flow proof",
+  "origin": "https://example.com",
+  "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1",
+  "secureContext": true,
+  "scriptTransform": true,
+  "senderEncodedStreams": false,
+  "receiverEncodedStreams": false,
+  "senderTransformProperty": true,
+  "receiverTransformProperty": true,
+  "worker": true,
+  "transformStream": true,
+  "subtleCrypto": true,
+  "liveKit2172CapabilityPredicate": true,
+  "mediaOrCallAttempted": false,
+  "taskOwnedNewTab": true
+}

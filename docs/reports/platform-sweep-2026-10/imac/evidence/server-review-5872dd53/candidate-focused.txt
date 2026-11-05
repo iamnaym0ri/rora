@@ -1,0 +1,260 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/review-5872dd53/backend-logic
+
+[17:39:52.061] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[17:39:53.630] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[17:39:53.630] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_b7fd2654b0c6f"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[04:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_chat"
+    op: null
+    files: 1
+    bytes: 1500
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_4677b21aa464b"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[04:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_chat"
+    op: null
+    files: 1
+    bytes: 1500
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_f61ebe040d14"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_8befe5b11922b"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[04:00:00.000] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_chat"
+    op: null
+    files: 1
+    bytes: 1500
+    mime: [
+      "image/png"
+    ]
+    outcome: "admitted"
+    held: true
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_d63ed9579f787"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_17ecaa947b715"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_5654892f0d34"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_61926c4054de6"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_a8f3233e6bbb5"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[17:39:55.311] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+
+ Test Files  3 passed (3)
+      Tests  121 passed (121)
+   Start at  17:39:50
+   Duration  5.21s (transform 6.97s, setup 130ms, import 10.96s, tests 286ms, environment 1ms)
+
+[17:39:55.313] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:39:55.317] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:39:55.319] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:39:55.323] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:39:55.328] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:39:55.351] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "feedService.post"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:39:55.356] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:39:55.357] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:39:55.358] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:39:55.360] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:39:55.361] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:39:55.380] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:39:55.381] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:39:55.382] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:39:55.383] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:39:55.383] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:39:55.384] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:39:55.393] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:39:55.417] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"

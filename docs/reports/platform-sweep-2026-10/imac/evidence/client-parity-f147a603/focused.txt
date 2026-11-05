@@ -1,0 +1,340 @@
+TAP version 13
+# Subtest: confirmed delete clears the focused preview and replaces its route immediately
+ok 1 - confirmed delete clears the focused preview and replaces its route immediately
+  ---
+  duration_ms: 843.059769
+  type: 'test'
+  ...
+# Subtest: direct-route delete closes without a saved focus, but another direct focus remains open
+ok 2 - direct-route delete closes without a saved focus, but another direct focus remains open
+  ---
+  duration_ms: 637.684102
+  type: 'test'
+  ...
+# Subtest: failed delete retains the focused post and return path without a refresh or navigation
+ok 3 - failed delete retains the focused post and return path without a refresh or navigation
+  ---
+  duration_ms: 198.668265
+  type: 'test'
+  ...
+# Subtest: late delete success prunes only its stale preview and never closes a different focus
+ok 4 - late delete success prunes only its stale preview and never closes a different focus
+  ---
+  duration_ms: 171.411615
+  type: 'test'
+  ...
+# Subtest: seed content never issues a delete or changes navigation
+ok 5 - seed content never issues a delete or changes navigation
+  ---
+  duration_ms: 147.684014
+  type: 'test'
+  ...
+# Subtest: create keeps its existing success route
+ok 6 - create keeps its existing success route
+  ---
+  duration_ms: 117.008063
+  type: 'test'
+  ...
+# Subtest: edit keeps its existing success route
+ok 7 - edit keeps its existing success route
+  ---
+  duration_ms: 129.802007
+  type: 'test'
+  ...
+# Subtest: published frozen slots reconcile across reload: zero creates/uploads, consumed once, current draft not sent
+ok 8 - published frozen slots reconcile across reload: zero creates/uploads, consumed once, current draft not sent
+  ---
+  duration_ms: 222.102147
+  type: 'test'
+  ...
+# Subtest: stored frozen slots: one explicit create uses identical refs and never stages another slot
+ok 9 - stored frozen slots: one explicit create uses identical refs and never stages another slot
+  ---
+  duration_ms: 49.000566
+  type: 'test'
+  ...
+# Subtest: 400 Create then status-first explicit retry: no automatic create or new slot
+ok 10 - 400 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 75.204627
+  type: 'test'
+  ...
+# Subtest: 403 Create then status-first explicit retry: no automatic create or new slot
+ok 11 - 403 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 48.899854
+  type: 'test'
+  ...
+# Subtest: 429 Create then status-first explicit retry: no automatic create or new slot
+ok 12 - 429 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 56.764137
+  type: 'test'
+  ...
+# Subtest: 409 Create then status-first explicit retry: no automatic create or new slot
+ok 13 - 409 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 39.583704
+  type: 'test'
+  ...
+# Subtest: 503 Create then status-first explicit retry: no automatic create or new slot
+ok 14 - 503 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 99.490092
+  type: 'test'
+  ...
+# Subtest: lost Create then status-first explicit retry: no automatic create or new slot
+ok 15 - lost Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 82.281928
+  type: 'test'
+  ...
+# Subtest: published-lost: catch reconciles committed slots without a second create
+ok 16 - published-lost: catch reconciles committed slots without a second create
+  ---
+  duration_ms: 61.906739
+  type: 'test'
+  ...
+# Subtest: published-race: catch reconciles committed slots without a second create
+ok 17 - published-race: catch reconciles committed slots without a second create
+  ---
+  duration_ms: 28.066245
+  type: 'test'
+  ...
+# Subtest: mixed: every frozen slot read, fence preserved; zero creates/uploads
+ok 18 - mixed: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 13.787719
+  type: 'test'
+  ...
+# Subtest: 503: every frozen slot read, fence preserved; zero creates/uploads
+ok 19 - 503: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 48.130946
+  type: 'test'
+  ...
+# Subtest: bare410: every frozen slot read, fence preserved; zero creates/uploads
+ok 20 - bare410: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 20.476949
+  type: 'test'
+  ...
+# Subtest: wrong-contract: every frozen slot read, fence preserved; zero creates/uploads
+ok 21 - wrong-contract: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 28.91497
+  type: 'test'
+  ...
+# Subtest: reserved: every frozen slot read, fence preserved; zero creates/uploads
+ok 22 - reserved: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 53.567369
+  type: 'test'
+  ...
+# Subtest: wrong-source: every frozen slot read, fence preserved; zero creates/uploads
+ok 23 - wrong-source: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 71.201057
+  type: 'test'
+  ...
+# Subtest: absent: read-only Check retires old operation; next explicit Publish stages a new one
+ok 24 - absent: read-only Check retires old operation; next explicit Publish stages a new one
+  ---
+  duration_ms: 31.669207
+  type: 'test'
+  ...
+# Subtest: expired: read-only Check retires old operation; next explicit Publish stages a new one
+ok 25 - expired: read-only Check retires old operation; next explicit Publish stages a new one
+  ---
+  duration_ms: 22.634518
+  type: 'test'
+  ...
+# Subtest: only slots frozen for Create are read; removed unused stage does not make a false mixed result
+ok 26 - only slots frozen for Create are read; removed unused stage does not make a false mixed result
+  ---
+  duration_ms: 11.471338
+  type: 'test'
+  ...
+# Subtest: stored read followed by different files cannot allocate slots or bypass a late original Create
+ok 27 - stored read followed by different files cannot allocate slots or bypass a late original Create
+  ---
+  duration_ms: 46.294376
+  type: 'test'
+  ...
+# Subtest: reload without local file bytes still exposes read-only Check; no TTL eviction of unresolved submission
+ok 28 - reload without local file bytes still exposes read-only Check; no TTL eviction of unresolved submission
+  ---
+  duration_ms: 18.963983
+  type: 'test'
+  ...
+# Subtest: text-only and disabled edit bypass the Verse media recovery as before
+ok 29 - text-only and disabled edit bypass the Verse media recovery as before
+  ---
+  duration_ms: 55.096788
+  type: 'test'
+  ...
+# Subtest: verses/aestheticPhone/AestheticPhoneComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 30 - verses/aestheticPhone/AestheticPhoneComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.942581
+  type: 'test'
+  ...
+# Subtest: blocks/features/overlays/postCuration.jsx: actual Check again callback refreshes only on confirmed publication
+ok 31 - blocks/features/overlays/postCuration.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.526193
+  type: 'test'
+  ...
+# Subtest: blocks/features/collection-atlas/AtlasComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 32 - blocks/features/collection-atlas/AtlasComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.478072
+  type: 'test'
+  ...
+# Subtest: blocks/features/discovery-loop/DiscoveryLoopComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 33 - blocks/features/discovery-loop/DiscoveryLoopComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.265536
+  type: 'test'
+  ...
+# Subtest: an account change during the status read cannot acknowledge or consume the old submission
+ok 34 - an account change during the status read cannot acknowledge or consume the old submission
+  ---
+  duration_ms: 15.528207
+  type: 'test'
+  ...
+# Subtest: a late Check after unmount cannot refresh or consume the former composer
+ok 35 - a late Check after unmount cannot refresh or consume the former composer
+  ---
+  duration_ms: 16.783219
+  type: 'test'
+  ...
+# Subtest: mount shows the proven stored state without a Create
+ok 36 - mount shows the proven stored state without a Create
+  ---
+  duration_ms: 10.693124
+  type: 'test'
+  ...
+# Subtest: mount shows the proven published state without a Create
+ok 37 - mount shows the proven published state without a Create
+  ---
+  duration_ms: 10.694881
+  type: 'test'
+  ...
+# Subtest: mount shows the proven expired state without a Create
+ok 38 - mount shows the proven expired state without a Create
+  ---
+  duration_ms: 49.934781
+  type: 'test'
+  ...
+# Subtest: mount shows the proven unknown state without a Create
+ok 39 - mount shows the proven unknown state without a Create
+  ---
+  duration_ms: 11.757547
+  type: 'test'
+  ...
+# Subtest: confirmed recovery clears the unchanged submission draft, never a different current draft or legacy unknown snapshot
+ok 40 - confirmed recovery clears the unchanged submission draft, never a different current draft or legacy unknown snapshot
+  ---
+  duration_ms: 50.981348
+  type: 'test'
+  ...
+# Subtest: explicit separate-post choice preserves the uncertain original and allocates new stages only on subsequent Publish
+ok 41 - explicit separate-post choice preserves the uncertain original and allocates new stages only on subsequent Publish
+  ---
+  duration_ms: 10.981458
+  type: 'test'
+  ...
+# Subtest: separate choice rechecks publication and rejects stale operation or account, never creates
+ok 42 - separate choice rechecks publication and rejects stale operation or account, never creates
+  ---
+  duration_ms: 24.622559
+  type: 'test'
+  ...
+# Subtest: confirmed own receipt is available immediately with independent local bytes; all scope boundaries deny it
+ok 43 - confirmed own receipt is available immediately with independent local bytes; all scope boundaries deny it
+  ---
+  duration_ms: 4.053505
+  type: 'test'
+  ...
+# Subtest: canonical metrics and removal win; held local bytes never appear on another post
+ok 44 - canonical metrics and removal win; held local bytes never appear on another post
+  ---
+  duration_ms: 0.694322
+  type: 'test'
+  ...
+# Subtest: delete, session reset, expiry and bounded eviction release local bytes
+ok 45 - delete, session reset, expiry and bounded eviction release local bytes
+  ---
+  duration_ms: 0.501742
+  type: 'test'
+  ...
+# Subtest: no receipt or current account means no local post
+ok 46 - no receipt or current account means no local post
+  ---
+  duration_ms: 0.325523
+  type: 'test'
+  ...
+# Subtest: only known empty message envelopes qualify for retirement
+ok 47 - only known empty message envelopes qualify for retirement
+  ---
+  duration_ms: 0.352744
+  type: 'test'
+  ...
+# Subtest: durable draft hook retires empty envelopes on mount and after send, keeps live edits and foreign owners
+ok 48 - durable draft hook retires empty envelopes on mount and after send, keeps live edits and foreign owners
+  ---
+  duration_ms: 121.400025
+  type: 'test'
+  ...
+# Subtest: completed Reader creation retires its panel origin; ordinary cancel still returns to the panel
+ok 49 - completed Reader creation retires its panel origin; ordinary cancel still returns to the panel
+  ---
+  duration_ms: 12.774146
+  type: 'test'
+  ...
+# Subtest: room original seed cleanup only removes the confirmed UUID under its current owner and target
+ok 50 - room original seed cleanup only removes the confirmed UUID under its current owner and target
+  ---
+  duration_ms: 42.675489
+  type: 'test'
+  ...
+# Subtest: consumes the exact published cs6-send .7 fixture
+ok 51 - consumes the exact published cs6-send .7 fixture
+  ---
+  duration_ms: 1.307531
+  type: 'test'
+  ...
+# Subtest: Post Focus 200 retains held author media with normal display; nonauthor response has no post
+ok 52 - Post Focus 200 retains held author media with normal display; nonauthor response has no post
+  ---
+  duration_ms: 1.17919
+  type: 'test'
+  ...
+# Subtest: all server-projected author holds stay ordinary; removed profile row revokes cached bytes
+ok 53 - all server-projected author holds stay ordinary; removed profile row revokes cached bytes
+  ---
+  duration_ms: 2.708241
+  type: 'test'
+  ...
+# Subtest: blocks/features/grunge/AestheticProfile.jsx: pagination advances by received rows even when deduplicating
+ok 54 - blocks/features/grunge/AestheticProfile.jsx: pagination advances by received rows even when deduplicating
+  ---
+  duration_ms: 25.757987
+  type: 'test'
+  ...
+# Subtest: blocks/features/grunge/AestheticProfileExpandedBlock.jsx: pagination advances by received rows even when deduplicating
+ok 55 - blocks/features/grunge/AestheticProfileExpandedBlock.jsx: pagination advances by received rows even when deduplicating
+  ---
+  duration_ms: 57.679041
+  type: 'test'
+  ...
+1..55
+# tests 55
+# suites 0
+# pass 55
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2989.398068

@@ -10,9 +10,12 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         window = UIWindow(windowScene: windowScene)
         window?.rootViewController = TrialBridgeViewController()
-        window?.makeKeyAndVisible()
 
+        // Capacitor retains cold URLs until the bridge's first viewDidAppear.
+        // Install that observer before making the window visible: UIKit may
+        // deliver the first appearance while makeKeyAndVisible is running.
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+        window?.makeKeyAndVisible()
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {

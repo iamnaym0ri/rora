@@ -1,0 +1,46 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/review-e298456f/backend-logic
+
+[15:07:27.922] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ↓ tests/cs6HubReceiptLookup.test.mjs > review R4: a committed-then-deleted send is never 'safe to resend' > the lost response -> deletion -> status sequence: committed, then committed_unavailable (no replay allowed)
+ ↓ tests/cs6HubReceiptLookup.test.mjs > review R4: a committed-then-deleted send is never 'safe to resend' > review R4 round 2, the rollout: a send committed and deleted BEFORE migration 25 (no tombstone) is unknown, never safe to resend
+ ↓ tests/cs6HubReceiptLookup.test.mjs > review R4: a committed-then-deleted send is never 'safe to resend' > control: a genuinely new action the server never saw is unknown too (absence is never proof); unreadable tables are 503
+ ↓ tests/cs6HubReceiptLookup.test.mjs > review R4: a committed-then-deleted send is never 'safe to resend' > the send path maps the database's refusal of a replay after deletion (R4A04) to a definite 410, never a retry
+ ↓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > the contract's examples are exactly what the code answers (UPDATE_CONTRACT_FIXTURES=1 rewrites them)
+ ↓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > a committed answer carries the canonical reliable-send receipt (same schema as a POST replay), attachments in message order
+ ↓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > only not_received allows an exact replay; every other state forbids sending
+ ↓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > the lookup never writes: no insert, update, upsert or delete in any scenario
+ ↓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > the target and persona are re-checked through the read authority; another account's action is invisible
+ × tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > release 2.2.1 (live S4): the persona is the read authority's membership; a read never carries senderSubaccount; no persona fails closed 10ms
+   → This send belongs to a different Verse persona
+ ↓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > errors are typed: 400 invalid, 409 target or persona mismatch, 404 not a Channel Hub, 503 when a read fails
+ ↓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > the handler answers no-store JSON, maps typed errors and hides unexpected ones as 503
+ ↓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > the route is a GET behind requireAuth and its own rate limit, mounted on the verses router
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > release 2.2.1 (live S4): the persona is the read authority's membership; a read never carries senderSubaccount; no persona fails closed
+ChannelHubReceiptLookupError: This send belongs to a different Verse persona
+ ❯ committedAnswer verseArch/channelHub/send/sendReceiptLookup.js:161:15
+    159|       const persona = authority?.senderSubaccount?.id;
+    160|       if (persona == null || Number(receiptRow.sender_subaccount_id) !…
+    161|         throw new ChannelHubReceiptLookupError(CHANNEL_HUB_RECEIPT_ERR…
+       |               ^
+    162|       }
+    163|       let attachmentRows;
+ ❯ lookup verseArch/channelHub/send/sendReceiptLookup.js:199:23
+ ❯ tests/cs6HubReceiptLookup.test.mjs:190:23
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'CHANNEL_HUB_RECEIPT_SCOPE_MISMATCH', httpStatus: 409, publicMessage: 'This send belongs to a different Verse persona' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 skipped (13)
+   Start at  15:07:27
+   Duration  1.42s (transform 791ms, setup 44ms, import 1.15s, tests 12ms, environment 0ms)

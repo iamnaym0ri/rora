@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-01T01:00:03.058793+00:00",
+  "webAssets": 154,
+  "allAssetsEqualInstalledR85": true,
+  "ordinaryBuild": true,
+  "manifestCollectedTypes": 15,
+  "logs": {
+    "npm-ci.log": "5c42327eddc1b809c19cae348eff404c606eac88f85ac9e7578132835feb56bc",
+    "mobile-build.log": "fef46ed4e272626d9db84376e62e337bd35e32de2f157b25eb131272040236f8",
+    "cap-sync.log": "dbaeca5ae5fe0069206bc117b00e217e41b9979b7e543b93244932e698190bd8",
+    "xcode-build.log": "73248ec5df9734c4bf815e164fe6a938c28cd14eacf62182d30475aa4feb777b"
+  },
+  "warnings": [
+    "2026-10-31 19:56:42.266 appintentsmetadataprocessor[45224:11966528] warning: Metadata extraction skipped. No AppIntents.framework dependency found.",
+    "2026-10-31 19:57:42.719 appintentsmetadataprocessor[45395:11967965] warning: Metadata extraction skipped. No AppIntents.framework dependency found."
+  ],
+  "phoneInstall": false
+}

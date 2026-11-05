@@ -1,0 +1,188 @@
+{
+  "source": "3a0ffaad2f5df0b82ad53ea7aca84083d0c91b9d",
+  "runs": [
+    {
+      "id": 41370688255,
+      "name": "Rora Baseline Checks",
+      "branch": "server/platform-sweep-22",
+      "head": "3a0ffaad2f5df0b82ad53ea7aca84083d0c91b9d",
+      "jobs": [
+        {
+          "id": 125040313406,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 125040313592,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125040313788,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125040313798,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125040314338,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "id": 41370688445,
+      "name": "Rora Baseline Checks",
+      "branch": "server/platform-sweep-22-r",
+      "head": "3a0ffaad2f5df0b82ad53ea7aca84083d0c91b9d",
+      "jobs": [
+        {
+          "id": 125040313807,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 125040314052,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125040314074,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125040314170,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125040315416,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "id": 41370688325,
+      "name": "Secret Scan",
+      "branch": "server/platform-sweep-22-r",
+      "head": "3a0ffaad2f5df0b82ad53ea7aca84083d0c91b9d",
+      "jobs": [
+        {
+          "id": 125040313487,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125040313627,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 41370688183,
+      "name": "Secret Scan",
+      "branch": "server/platform-sweep-22",
+      "head": "3a0ffaad2f5df0b82ad53ea7aca84083d0c91b9d",
+      "jobs": [
+        {
+          "id": 125040313001,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125040313312,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 41370688397,
+      "name": "Rora Backend Suites",
+      "branch": "server/platform-sweep-22-r",
+      "head": "3a0ffaad2f5df0b82ad53ea7aca84083d0c91b9d",
+      "jobs": [
+        {
+          "id": 125040412624,
+          "name": "Legal Artifact Integrity",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 125040412654,
+          "name": "Backend Vitest (whole suite)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125040412676,
+          "name": "Embed Worker Proofs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125040412925,
+          "name": "Security Node Suites",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "selectedLogs": [
+    {
+      "job": 125040313406,
+      "lines": [
+        "2026-11-02T01:07:58.4740305Z ✗ [intents] POST_CREATED — `bodyHash` changed from db683bd781e7c9ad to 8a061a50839579a5"
+      ]
+    },
+    {
+      "job": 125040313807,
+      "lines": [
+        "2026-11-02T01:08:00.9162315Z ✗ [intents] POST_CREATED — `bodyHash` changed from db683bd781e7c9ad to 8a061a50839579a5"
+      ]
+    },
+    {
+      "job": 125040412624,
+      "lines": [
+        "2026-11-02T01:08:45.5571437Z - source_mismatch:rora-frontend/src/verseNav.jsx",
+        "2026-11-02T01:08:45.5572413Z - source_missing:rora-frontend/src/platform/composerStages.js",
+        "2026-11-02T01:08:45.5601337Z - source_missing:rora-frontend/src/platform/useComposerStages.js",
+        "2026-11-02T01:08:45.5602835Z - source_missing:rora-frontend/src/blocks/features/reader/readerWorkFileStage.js",
+        "2026-11-02T01:08:45.5614953Z     'source_mismatch:rora-frontend/src/verseNav.jsx',",
+        "2026-11-02T01:08:45.5615945Z     'source_missing:rora-frontend/src/platform/composerStages.js',",
+        "2026-11-02T01:08:45.5616992Z     'source_missing:rora-frontend/src/platform/useComposerStages.js',",
+        "2026-11-02T01:08:45.5618189Z     'source_missing:rora-frontend/src/blocks/features/reader/readerWorkFileStage.js'"
+      ]
+    },
+    {
+      "job": 125040412654,
+      "lines": [
+        "2026-11-02T01:12:35.4459708Z  Test Files  270 passed (270)",
+        "2026-11-02T01:12:35.4509528Z       Tests  3900 passed (3900)"
+      ]
+    }
+  ],
+  "summary": "All executed non-exempt jobs successful. Public-schema skipped. Legal Artifact Integrity fails exactly verseNav and three absent Android staged modules; frontend stops at POST_CREATED intent freeze before Vite. Combined assembly requires all jobs green."
+}

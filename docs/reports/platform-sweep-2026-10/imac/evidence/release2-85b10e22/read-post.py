@@ -1,0 +1,3 @@
+from phone import *
+d=read("""const r=await fetch('https://api.rorasocial.com/verses/aesthetic/posts/get?verseId=1&postId=3491&verseType=aesthetics',{credentials:'include'});const d=await r.json();const p=d.post||d;return {at:new Date().toISOString(),status:r.status,keys:Object.keys(d),postKeys:Object.keys(p),id:p.id,account:p.user_id,persona:p.verse_subaccount_id,caption:p.text_content,visibility:p.visibility,moderation:p._moderation,gate:p.metadata?.moderationGate,uploadId:p.uploadId,media:(p.media||[]).map(m=>({id:m.id,kind:m.kind,type:m.type,size:m.size,uploadId:m.uploadId,objectId:m.objectId,keys:Object.keys(m)}))};""")
+(E/'post3491-status.json').write_text(json.dumps(d,indent=2)+'\n');print(json.dumps(d))

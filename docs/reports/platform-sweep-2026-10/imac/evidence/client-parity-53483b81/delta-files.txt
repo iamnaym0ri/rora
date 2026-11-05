@@ -1,0 +1,15 @@
+M	docs/reports/platform-sweep-2026-10/android/context.md
+A	docs/reports/platform-sweep-2026-10/android/evidence/release2-ci-fix/verification.json
+A	docs/reports/platform-sweep-2026-10/android/release2-ci-fix.md
+M	rora-frontend/eslint.config.js
+M	rora-frontend/src/blocks/features/collectionAtlasBlock.jsx
+M	rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx
+M	rora-frontend/src/blocks/features/exploreBlock.jsx
+M	rora-frontend/src/blocks/features/ownerSetupBlock.jsx
+M	rora-frontend/src/blocks/features/reader/ReaderView.jsx
+M	rora-frontend/src/commands/pages/CommandMemberSettingsPage.jsx
+M	rora-frontend/src/commands/pages/useVerseLeave.js
+M	rora-frontend/src/verseContext.js
+A	rora-frontend/src/verseContext.test.mjs
+M	rora-frontend/tests/fixtures/verse-cp0607-family.jsx
+M	rora-frontend/tests/fixtures/verse-cp09-fullhost.js

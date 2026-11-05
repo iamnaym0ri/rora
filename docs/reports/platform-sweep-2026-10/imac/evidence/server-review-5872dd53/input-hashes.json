@@ -1,0 +1,32 @@
+[
+  {
+    "commit": "5872dd53",
+    "path": "release-2-2-2-source.md",
+    "sha256": "563845dbeaa4e488956915fa60c68b481a7971387729661b8af0ac9ba3d6385d",
+    "match": true
+  },
+  {
+    "commit": "5872dd53",
+    "path": "contracts/composer-stage-contract.json",
+    "sha256": "e603c83500b988faea72c11940ca9d8f82e053cc4ec44b39e047ceb67ac4f770",
+    "match": true
+  },
+  {
+    "commit": "5872dd53",
+    "path": "evidence/r22-728/composerStageConsumers-pgproof.txt",
+    "sha256": "5ddc7b906bba420a4620e0981d070efac5c065d1629b621e17354cff2b56cb8c",
+    "match": true
+  },
+  {
+    "commit": "5872dd53",
+    "path": "evidence/r22-728/imac-stage-consumption-probe.run.txt",
+    "sha256": "dc568ed38b2c9d3415d2b13fa398986f573f063d1e416923cf768670e6d3e13f",
+    "match": true
+  },
+  {
+    "commit": "45d6f933",
+    "path": "context.md",
+    "sha256": "8d34466ca790348597416fbccd614672513643064511f9b65331bd04b30d0b1e",
+    "match": true
+  }
+]

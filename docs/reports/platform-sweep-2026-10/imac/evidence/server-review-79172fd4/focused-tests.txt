@@ -1,0 +1,140 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/review-79172fd4/backend-logic
+
+[18:24:48.828] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 71
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "message": "queue down",
+      "frames": [
+        "at Object.service.__deps.admitResourceMedia (readerWorkFileStage.test.mjs:149:61)",
+        "at admitCreatedResource (verseResourceService.js:1984:35)",
+        "at Module.stageReaderWorkFile (verseResourceService.js:1746:27)",
+        "at <anonymous> (readerWorkFileStage.test.mjs:150:12)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[18:24:48.848] WARN: resource operation: admission state unavailable
+    service: "rora-backend"
+    resourceId: "c93cec57-af28-50db-ab98-48caaffffc1a"
+    err: {
+      "type": "Error",
+      "code": "57P01",
+      "message": "fixture outage",
+      "frames": []
+    }
+[18:24:49.379] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[18:24:49.580] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[18:24:50.909] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[18:24:50.910] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[18:24:50.914] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[18:24:50.916] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[18:24:50.919] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[18:24:50.923] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[18:24:50.937] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "feedService.post"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[18:24:50.939] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[18:24:50.940] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[18:24:50.941] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[18:24:50.942] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[18:24:50.942] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[18:24:50.959] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[18:24:50.959] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[18:24:50.960] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[18:24:50.961] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[18:24:50.961] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[18:24:50.962] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[18:24:50.973] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[18:24:50.984] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[18:24:50.985] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[18:24:50.986] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+
+ Test Files  2 passed (2)
+      Tests  100 passed (100)
+   Start at  18:24:46
+   Duration  4.06s (transform 3.98s, setup 82ms, import 5.27s, tests 839ms, environment 0ms)

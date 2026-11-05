@@ -1,0 +1,48 @@
+{
+  "setup": {
+    "network": [],
+    "nativeMock": true
+  },
+  "pending": {
+    "text": "Y\nYou\n10:06 AM\nshape.png\n\n[sweep-test] isolated image",
+    "serverRows": 0
+  },
+  "checking": {
+    "text": "Y\nYou\n10:06 AM\n\n[sweep-test] isolated image",
+    "images": 1
+  },
+  "failed": {
+    "text": "Couldn't be sent\nRetry\nRemove",
+    "buttons": [
+      {
+        "text": "Retry",
+        "rect": {
+          "x": 172.59375,
+          "y": 221.46875,
+          "width": 56.28125,
+          "height": 48,
+          "top": 221.46875,
+          "right": 228.875,
+          "bottom": 269.46875,
+          "left": 172.59375
+        }
+      },
+      {
+        "text": "Remove",
+        "rect": {
+          "x": 236.875,
+          "y": 221.46875,
+          "width": 70.65625,
+          "height": 48,
+          "top": 221.46875,
+          "right": 307.53125,
+          "bottom": 269.46875,
+          "left": 236.875
+        }
+      }
+    ],
+    "errors": [],
+    "denied": [],
+    "nativeCalls": []
+  }
+}

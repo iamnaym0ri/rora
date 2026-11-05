@@ -1,0 +1,61 @@
+{
+  "source": "ad09d85645d098d7c17944c81ba625fc9da0c48d",
+  "clientForComposition": "f147a603bdddcc5e4b3a200181e975c6bc0e6abc",
+  "bindingCount": 356,
+  "changedBindings": [
+    "backend-logic/verseArch/verseService.js"
+  ],
+  "nonBindingFieldsUnchanged": true,
+  "activationAllowed": false,
+  "clientSubstitutions": [
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "serverSha256": "95a9ed3eb8b9344a535dc8ea55ca6c7a05542af12f2390d8e258b6fa99d3d45f",
+      "clientSha256": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f",
+      "expected": "8aed18b75b115ac8f6a0416968933135c3b4680c79b5df0646edd2c28d15590f"
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "serverSha256": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058",
+      "clientSha256": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef",
+      "expected": "048b5edc5fca30b1bef3150325f55c1166e99a34e0a687f79b43d7486d230aef"
+    },
+    {
+      "path": "rora-frontend/src/platform/composerStages.js",
+      "serverSha256": "92d7955bc1c75756acb422ada8b850df131cac6c0ffbbaa563aa10523ef6617b",
+      "clientSha256": "250ff88546b43df3842f143244c2b7d55b7f767c3c15dab75c45e8833ad668b1",
+      "expected": "250ff88546b43df3842f143244c2b7d55b7f767c3c15dab75c45e8833ad668b1"
+    },
+    {
+      "path": "rora-frontend/src/platform/useComposerStages.js",
+      "serverSha256": "cc16f8cd1bf9853706441ab555261250123a0f17ebb67a27aa84504466545085",
+      "clientSha256": "cd4e1817ec0d38a0831dda37a8e39f21b8440a955d966857de648b2ba1064a80",
+      "expected": "cd4e1817ec0d38a0831dda37a8e39f21b8440a955d966857de648b2ba1064a80"
+    },
+    {
+      "path": "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+      "serverSha256": null,
+      "clientSha256": "ec78fc8930d41d1ae7c9b20c918849e139b580c9958a91f52a1bc665e0b19321",
+      "expected": "ec78fc8930d41d1ae7c9b20c918849e139b580c9958a91f52a1bc665e0b19321"
+    },
+    {
+      "path": "rora-frontend/src/platform/emptyMessageDraft.js",
+      "serverSha256": null,
+      "clientSha256": "e5bb5317cf51013832f6dc711b3dcc964bebbb04243523bcfcfcf00d6aaca7c0",
+      "expected": "e5bb5317cf51013832f6dc711b3dcc964bebbb04243523bcfcfcf00d6aaca7c0"
+    },
+    {
+      "path": "rora-frontend/src/verses/authoredPosts.js",
+      "serverSha256": null,
+      "clientSha256": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0",
+      "expected": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0"
+    },
+    {
+      "path": "rora-frontend/src/verses/useAuthoredPosts.js",
+      "serverSha256": null,
+      "clientSha256": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
+      "expected": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7"
+    }
+  ],
+  "allComposedMatch": true
+}

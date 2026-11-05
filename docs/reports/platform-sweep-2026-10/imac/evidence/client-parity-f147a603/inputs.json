@@ -1,0 +1,9 @@
+{
+  "source": "f147a603bdddcc5e4b3a200181e975c6bc0e6abc",
+  "base": "65c5bb7a531aeea579dd32947528dc7ada789c1c",
+  "verified": {
+    "docs/reports/platform-sweep-2026-10/android/release223-source.md": "68b4e8e34fefa892205c172d3961a0fa17c3128efa9979ea3f7de80620e65b44",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release223-final/verification.json": "f14bbfda6104b2705e3b26dddd622539d988b2b8e278b4ad84ca40ee43cdba50",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "560e9f1cf2152024c811f2265525c9f8b0aac3d5ac665f375a1463c3db2d6844"
+  }
+}

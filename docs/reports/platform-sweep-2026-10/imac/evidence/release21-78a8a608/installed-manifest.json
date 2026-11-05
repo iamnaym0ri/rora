@@ -1,0 +1,8 @@
+{
+  "at": "2026-11-01T01:11:35.627Z",
+  "method": "read-only existing native Filesystem bridge; installed own app manifest",
+  "path": "file:///private/var/containers/Bundle/Application/36E85CD1-3822-4F68-9B1B-BFD6B9CF8CB9/App.app/PrivacyInfo.xcprivacy",
+  "sha256": "2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee",
+  "collectedTypeCount": 15,
+  "hasPhoneNumber": true
+}

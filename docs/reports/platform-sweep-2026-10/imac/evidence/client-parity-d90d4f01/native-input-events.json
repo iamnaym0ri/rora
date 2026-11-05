@@ -1,0 +1,81 @@
+[
+  {
+    "at": "2026-11-02T19:31:10.686705+00:00",
+    "nativeActiveAppBeforeInput": "com.rorasocial.app"
+  },
+  {
+    "at": "2026-11-02T19:31:12.073285+00:00",
+    "nativeTap": {
+      "ok": true,
+      "tap": [
+        207.0,
+        827.0
+      ],
+      "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+    }
+  },
+  {
+    "at": "2026-11-02T19:31:31.748624+00:00",
+    "nativeActiveAppBeforeInput": "com.rorasocial.app"
+  },
+  {
+    "at": "2026-11-02T19:31:32.773354+00:00",
+    "nativeTap": {
+      "ok": true,
+      "tap": [
+        77.0,
+        415.0
+      ],
+      "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+    }
+  },
+  {
+    "at": "2026-11-02T19:32:00.549159+00:00",
+    "nativeActiveAppBeforeInput": "com.rorasocial.app"
+  },
+  {
+    "at": "2026-11-02T19:32:01.686313+00:00",
+    "nativeTap": {
+      "ok": true,
+      "tap": [
+        206.9921875,
+        834.0
+      ],
+      "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+    }
+  },
+  {
+    "at": "2026-11-02T19:32:16.553085+00:00",
+    "nativeActiveAppBeforeInput": "com.rorasocial.app"
+  },
+  {
+    "at": "2026-11-02T19:32:17.432857+00:00",
+    "nativeTap": {
+      "ok": true,
+      "tap": [
+        34.1875,
+        79.25
+      ],
+      "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+    }
+  },
+  {
+    "at": "2026-11-02T19:32:19.023326+00:00",
+    "nativeActiveAppBeforeInput": "com.rorasocial.app"
+  },
+  {
+    "at": "2026-11-02T19:32:19.865336+00:00",
+    "nativeTap": {
+      "ok": true,
+      "tap": [
+        255.6953125,
+        824.0
+      ],
+      "method": "native: WebDriverAgent v16.15.0 XCTest-synthesised input"
+    }
+  },
+  {
+    "at": "2026-11-02T19:33:31.581408+00:00",
+    "nativeActiveAppBeforeInput": "com.apple.springboard"
+  }
+]

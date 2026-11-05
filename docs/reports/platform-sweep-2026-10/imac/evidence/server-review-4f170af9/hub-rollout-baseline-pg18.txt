@@ -1,0 +1,12 @@
+(node:49531) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+[23:16:37.949] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+{"apiSource":"9c0e35bd","legacy":{"contract":"cs6-hub-receipt-2026-11-01.2","version":1,"actionKey":"44444444-4444-4444-8444-444444444444","state":"not_received","exactReplayAllowed":true},"never":{"contract":"cs6-hub-receipt-2026-11-01.2","version":1,"actionKey":"55555555-5555-4555-8555-555555555555","state":"not_received","exactReplayAllowed":true},"recoveryWrites":1}
+PASS R4 rollout: exact migration + real API, old deletion and genuinely new absence; recovery follows exactReplayAllowed
+
+hubReceiptTombstones.pgproof: all checks passed

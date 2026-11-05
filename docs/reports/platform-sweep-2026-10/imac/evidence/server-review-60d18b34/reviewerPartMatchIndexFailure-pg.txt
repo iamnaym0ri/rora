@@ -1,0 +1,34 @@
+(node:25463) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[04:07:37.988] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+postgres (PostgreSQL) 18.4
+PASS prerequisite: without the CHILD-SAFETY-L1 evidence and pending tables, 16 refuses and creates nothing
+PASS apply: 16 applies and re-applies (idempotent); the partial index covers non-test evidence only
+PASS grants: anon/authenticated call nothing; service_role calls the three functions but cannot read or write the table
+PASS prior match: a sealed evidence row or a match still pending in the fallback counts; a vendor test image never does; a malformed digest is refused
+PASS clearances: same owner, same matcher set, bounded age (at most 7 days), never a known match; recording refreshes the time and prunes old rows
+PASS the REAL stage as service_role: a repeat upload by the same owner asks no matcher; a prior match is blocked unasked and handled
+file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-60d18b34/source/backend-logic/shared/mediaErrors.js:60
+  return Object.assign(new Error(MESSAGES[code]), { code, status: MEDIA_ERROR_STATUS[code], mediaTyped: true, ...extra });
+                       ^
+
+Error: This file could not be safely processed. Use a supported image or attachment.
+    at mediaError (file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-60d18b34/source/backend-logic/shared/mediaErrors.js:60:24)
+    at knownContentBlocked (file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-60d18b34/source/backend-logic/mediaArch/knownContent/admissionStage.js:51:10)
+    at blockAsPriorMatch (file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-60d18b34/source/backend-logic/mediaArch/knownContent/admissionStage.js:230:13)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async Object.admit (file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-60d18b34/source/backend-logic/mediaArch/knownContent/admissionStage.js:234:21)
+    at async file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-60d18b34/source/backend-logic/tests/reviewerPartMatchIndexFailure.pgproof.mjs:190:22
+    at async check (file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-60d18b34/source/backend-logic/tests/reviewerPartMatchIndexFailure.pgproof.mjs:30:38)
+    at async file:///Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-60d18b34/source/backend-logic/tests/reviewerPartMatchIndexFailure.pgproof.mjs:145:3 {
+  code: 'invalid_media_bytes',
+  status: 400,
+  mediaTyped: true,
+  knownContent: 'blocked'
+}
+
+Node.js v22.23.3

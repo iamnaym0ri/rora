@@ -1,0 +1,32 @@
+// Independent fixture: actual scheduler, fake durable lease, no database or network.
+import {test,expect,vi} from 'vitest';
+vi.mock('../shared/db.js',()=>({supabase:{rpc:vi.fn()}}));
+vi.mock('../roraArch/services/accountDeletionService.js',()=>({runDeletionSweep:vi.fn()}));
+vi.mock('../shared/logger.js',()=>({logger:{info:vi.fn(),error:vi.fn(),warn:vi.fn()}}));
+import {startAccountLifecycleScheduler} from '../roraArch/services/accountLifecycleScheduler.js';
+test('runs===2 does not establish persisted completion of the actual scheduler',async()=>{
+  let runs=1, finishJob, announceStarted, announceSucceeded;
+  const started=new Promise(resolve=>{announceStarted=resolve;});
+  const finished=new Promise(resolve=>{announceSucceeded=resolve;});
+  const pendingJob=new Promise(resolve=>{finishJob=resolve;});
+  const state={last_succeeded_at:null,first_failed_at:'fixture prior failure'};
+  const lease=async(_name,p)=>{
+    if(p.p_action==='claim')return {token:'fixture-token'};
+    if(p.p_action==='succeeded'){
+      state.last_succeeded_at='fixture completed';state.first_failed_at=null;announceSucceeded();return true;
+    }
+    throw Error('Unexpected lease action');
+  };
+  const scheduler=startAccountLifecycleScheduler({enabled:true,lease,intervalMs:60000,
+    jobs:[{name:'synthetic',run:async()=>{runs++;announceStarted();await pendingJob;return {purged:1};}}],
+    log:{info(){},error(){}},attention:{succeeded(){},failed(){}}
+  });
+  try{
+    await started;
+    expect(runs).toBe(2); // the changed CI test now exits its wait here
+    expect(state.last_succeeded_at).toBeNull();
+    expect(state.first_failed_at).toBe('fixture prior failure');
+    finishJob();await finished;
+    expect(state.last_succeeded_at).toBe('fixture completed');expect(state.first_failed_at).toBeNull();
+  }finally{finishJob();scheduler.stop();}
+});

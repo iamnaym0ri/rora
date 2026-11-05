@@ -1,0 +1,20 @@
+(node:72882) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS S0 the disposable authority is md5-identical to production (2 Nov read: fixture + 19)
+PASS S1 before 28 (the defect): a seat's released room image is refused to its sender and members, staged or multipart; the legacy key too
+     patched authorize_owned_media_v4 md5 24efe4ded642666129bc61c2e184ef2d
+PASS S2 28 refuses a drifted authorize_owned_media_v4 and changes nothing; it applies once; a re-run changes nothing
+PASS S3 predefined room after 28: sender, member, mod served; anon, seat-only, left, blocked, other-Verse refused; a foreign, deactivated or untyped sender refused
+PASS S4 the audience rule is unchanged: mod-only channel and private room
+PASS S5 every earlier guard still refuses: removed, held (sender only via the 19 owner view), fenced, erased, copyright, contained
+PASS S6 legacy chat key after 28: a seat with chat membership AND an active Verse membership is served; without either refused
+     78 custom (object, viewer) answers unchanged
+PASS S7 custom Verses: every (object, viewer) answer is identical before and after 28
+PASS S8 catalog: SECURITY DEFINER, EXECUTE for service_role only; D-066 runtime read as service_role
+Independent implication: 104 pairs, 18 byte grants, zero outside API authority
+PASS R1 byte grants imply real API room-read authority across every existing fixture viewer
+PASS R2 all predefined seats (1-4), removed/left/banned/nonmembers, reverse block, closed room/channel and other Verse
+PASS R3 grants never substitute membership/private-room admission; held author still needs room read
+PASS S9 rollback restores the live md5 exactly; the defect is back; a second rollback changes nothing; re-apply works
+13/10 cells passed

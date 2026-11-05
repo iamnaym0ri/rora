@@ -1,0 +1,38 @@
+{
+  "at": "2026-11-02T05:54:46.548Z",
+  "id": "de144e99-e079-4841-b123-e54ec718cdfa",
+  "moderation": {
+    "moderationState": "visible",
+    "reportable": true,
+    "reportTarget": {
+      "subject_type": "verse_dm_message",
+      "subject_id": "de144e99-e079-4841-b123-e54ec718cdfa",
+      "origin_architecture": "main",
+      "verse_type": null
+    },
+    "viewerVisibility": "full",
+    "removalReasonCode": null,
+    "admission": {
+      "state": "released",
+      "since": "2026-11-02T05:54:12.983335+00:00"
+    },
+    "review": {
+      "stage": "automated"
+    }
+  },
+  "visibleAt": "2026-11-02T05:54:12.983335+00:00",
+  "attachments": [
+    {
+      "keys": [
+        "url",
+        "mime",
+        "name",
+        "size",
+        "type"
+      ],
+      "type": "image",
+      "hasUrl": true
+    }
+  ],
+  "localPreview": true
+}

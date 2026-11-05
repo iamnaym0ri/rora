@@ -1,0 +1,18 @@
+TAP version 13
+# (node:47758) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: REPRO: object withhold does not fence blurred moderator preview
+ok 1 - REPRO: object withhold does not fence blurred moderator preview
+  ---
+  duration_ms: 5.340108
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 313.732732

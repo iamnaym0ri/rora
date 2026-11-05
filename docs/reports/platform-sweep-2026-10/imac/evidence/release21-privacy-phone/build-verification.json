@@ -1,0 +1,86 @@
+{
+  "result": "BUILD SUCCEEDED",
+  "exitCode": 0,
+  "checkGo": {
+    "action": "ios-build",
+    "executionId": "imac-mvx03a59-464rq",
+    "go": true,
+    "reason": "not paused, batch active, action allowed for this task"
+  },
+  "command": "xcodebuild -project source/rora-frontend/ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath DerivedData -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile CODE_SIGNING_ALLOWED=NO build",
+  "xcode": "26.3 (17C529)",
+  "sdk": "iphoneos 26.2",
+  "configuration": "Debug, generic iOS, unsigned local compile only",
+  "deviceFamily": [
+    1
+  ],
+  "bundledManifestExact": true,
+  "nativeSnapshotExact": true,
+  "bundledPrivacyManifests": [
+    {
+      "path": "Frameworks/Capacitor.framework/PrivacyInfo.xcprivacy",
+      "sha256": "1bac827f49b2b8a5358491b9698203bf191791a6f1ba3a3ace3b1285d52d2d17",
+      "collectedTypes": []
+    },
+    {
+      "path": "Frameworks/Cordova.framework/PrivacyInfo.xcprivacy",
+      "sha256": "5a9b8fc0cddb10201bb47cc2804b3f004c7251476622d25bfc4eb54ed46e1084",
+      "collectedTypes": []
+    },
+    {
+      "path": "PrivacyInfo.xcprivacy",
+      "sha256": "2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee",
+      "collectedTypes": [
+        "NSPrivacyCollectedDataTypeEmailAddress",
+        "NSPrivacyCollectedDataTypePhoneNumber",
+        "NSPrivacyCollectedDataTypeName",
+        "NSPrivacyCollectedDataTypeUserID",
+        "NSPrivacyCollectedDataTypeDeviceID",
+        "NSPrivacyCollectedDataTypeOtherUserContent",
+        "NSPrivacyCollectedDataTypePhotosorVideos",
+        "NSPrivacyCollectedDataTypeAudioData",
+        "NSPrivacyCollectedDataTypeEmailsOrTextMessages",
+        "NSPrivacyCollectedDataTypeContacts",
+        "NSPrivacyCollectedDataTypeCustomerSupport",
+        "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+        "NSPrivacyCollectedDataTypeSearchHistory",
+        "NSPrivacyCollectedDataTypeProductInteraction",
+        "NSPrivacyCollectedDataTypeOtherDataTypes"
+      ]
+    }
+  ],
+  "aggregateCollectedTypes": [
+    "NSPrivacyCollectedDataTypeAudioData",
+    "NSPrivacyCollectedDataTypeContacts",
+    "NSPrivacyCollectedDataTypeCustomerSupport",
+    "NSPrivacyCollectedDataTypeDeviceID",
+    "NSPrivacyCollectedDataTypeEmailAddress",
+    "NSPrivacyCollectedDataTypeEmailsOrTextMessages",
+    "NSPrivacyCollectedDataTypeName",
+    "NSPrivacyCollectedDataTypeOtherDataTypes",
+    "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+    "NSPrivacyCollectedDataTypeOtherUserContent",
+    "NSPrivacyCollectedDataTypePhoneNumber",
+    "NSPrivacyCollectedDataTypePhotosorVideos",
+    "NSPrivacyCollectedDataTypeProductInteraction",
+    "NSPrivacyCollectedDataTypeSearchHistory",
+    "NSPrivacyCollectedDataTypeUserID"
+  ],
+  "hashes": {
+    "native-build.log": "847b94b2e00c4e77aa6af1904bedb42a02e1966a131e2c4ad7d34002694f8ac2",
+    "DerivedData/Build/Products/Debug-iphoneos/App.app/PrivacyInfo.xcprivacy": "2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee",
+    "DerivedData/Build/Products/Debug-iphoneos/App.app/App": "edf7d7cb43edb8858a3373940781f485df1649e65450eb971ad2dea9ba35d2e0",
+    "DerivedData/Build/Products/Debug-iphoneos/App.app/App.debug.dylib": "782766f8a92062430d9bf4ed96e7e3a98efe31e7bc35e587d7244ed379cbdf68"
+  },
+  "warnings": [
+    "2026-10-31 17:59:13.695 appintentsmetadataprocessor[42289:11901370] warning: Metadata extraction skipped. No AppIntents.framework dependency found.",
+    "2026-10-31 17:59:28.084 appintentsmetadataprocessor[42406:11901884] warning: Metadata extraction skipped. No AppIntents.framework dependency found."
+  ],
+  "errors": [],
+  "installed": false,
+  "archived": false,
+  "uploaded": false,
+  "appleRecordChanged": false,
+  "activationAllowed": false,
+  "vercelGuards": false
+}

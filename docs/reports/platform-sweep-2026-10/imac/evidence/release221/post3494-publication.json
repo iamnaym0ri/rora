@@ -1,0 +1,102 @@
+{
+  "at": "2026-11-01T21:42:02.151Z",
+  "status": 200,
+  "id": 3494,
+  "account": 28,
+  "persona": 1,
+  "caption": "[sweep-test] iPhone R2.1 20261101",
+  "visibility": "private",
+  "moderation": {
+    "moderationState": "visible",
+    "reportable": true,
+    "reportTarget": {
+      "subject_type": "post",
+      "subject_id": "3494",
+      "origin_architecture": "verse",
+      "verse_type": "aesthetics"
+    },
+    "viewerVisibility": "full",
+    "removalReasonCode": null,
+    "admission": {
+      "state": "released",
+      "since": "2026-11-01T21:40:04.507Z"
+    },
+    "review": {
+      "stage": "automated"
+    }
+  },
+  "gate": {
+    "hold": true,
+    "checks": {
+      "text": {
+        "ran": true,
+        "terms": 15,
+        "enabled": true
+      },
+      "media": {
+        "total": 1,
+        "images": 1,
+        "videos": 0,
+        "digests": [
+          "ba8e180c50e72e0f549add7e90b223d4e4c3969d67c36c9f4fe6b8d6797a5f10"
+        ],
+        "objects": [
+          {
+            "mime": "image/png",
+            "class": "image",
+            "sha256": "ba8e180c50e72e0f549add7e90b223d4e4c3969d67c36c9f4fe6b8d6797a5f10",
+            "objectId": "aa345c0a-8046-4640-bbaf-25c8a207de91"
+          }
+        ],
+        "unknown": 0,
+        "external": 0,
+        "required": true,
+        "scannable": 0,
+        "unscannable": 0,
+        "authoritative": 1,
+        "policyEnabled": true,
+        "unsupportedClass": 0,
+        "providerAvailable": true,
+        "videoDispatchable": true
+      },
+      "policy": {
+        "active": true,
+        "version": "1.1.0",
+        "versionId": "99af5178-4da2-4f09-aeab-fcb7d8028a05"
+      },
+      "hardPolicy": {
+        "ran": true,
+        "patterns": 0
+      },
+      "sourceRevision": "0861047d1d9f5a83317c41ea8165b315f2f8d692c324dc2507767ab697868f33"
+    },
+    "heldAt": "2026-11-01T21:40:04.507Z",
+    "holdReason": "uncertain_result",
+    "reasonCodes": []
+  },
+  "uploadId": null,
+  "media": [
+    {
+      "id": "bb26136f-5c68-42b3-b777-e7f471dbf8c9",
+      "kind": "image",
+      "size": 432,
+      "uploadId": null
+    }
+  ],
+  "metadataKeys": [
+    "seed",
+    "style",
+    "vibeTags",
+    "allowRemix",
+    "allowComments",
+    "contentWarning",
+    "moderationGate",
+    "primaryAesthetic"
+  ],
+  "imageRendered": true,
+  "imageSize": {
+    "width": 148,
+    "height": 148
+  },
+  "renderedCaption": "[sweep-test] iPhone R2.1 20261101"
+}

@@ -1,0 +1,67 @@
+{
+  "at": "2026-11-02T05:47:16.564Z",
+  "status": 200,
+  "keys": [
+    "summaries"
+  ],
+  "aesthetic": [
+    {
+      "verseKey": "aesthetics",
+      "verseId": 1,
+      "keys": [
+        "verseKey",
+        "verseName",
+        "fontClass",
+        "nativeFontFamily",
+        "accentColor",
+        "iconUrl",
+        "subaccountId",
+        "unreadCount",
+        "lastMessage",
+        "navTarget",
+        "hasUnread",
+        "lastActivityAt",
+        "verseId",
+        "slug",
+        "isPredefined",
+        "defaultSurface",
+        "templateKey",
+        "legacyVerseKey",
+        "recipeKey",
+        "recipeInstanceId",
+        "instanceNavTarget",
+        "communicationModel",
+        "targets",
+        "threads",
+        "capabilities",
+        "enterVerseUrl"
+      ],
+      "threads": [
+        {
+          "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+          "keys": [
+            "threadId",
+            "title",
+            "isGroup",
+            "otherParties",
+            "lastMessagePreview",
+            "lastMessageAt",
+            "unreadCount",
+            "enterVerseUrl",
+            "capabilities"
+          ],
+          "otherParties": [
+            {
+              "keys": [
+                "subaccountId",
+                "displayName",
+                "pfp"
+              ],
+              "subaccountId": 12
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

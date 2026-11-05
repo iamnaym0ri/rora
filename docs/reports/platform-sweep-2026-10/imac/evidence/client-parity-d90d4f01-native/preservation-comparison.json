@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-02T19:56:04.997Z",
+  "activeBundle": "com.rorasocial.app",
+  "account": 28,
+  "meStatus": 200,
+  "path": "/main/feed",
+  "entry": [
+    "capacitor://app.rorasocial.com/assets/index-CkJB-Cwt.js"
+  ],
+  "rowsBefore": 7,
+  "rowsAfter": 7,
+  "rowsIdentical": true,
+  "journalBefore": "ffb8532ede92d85dd658d3e18c2534d200f060470ec63e5a4fcfc431d1b68381",
+  "journalAfter": "ffb8532ede92d85dd658d3e18c2534d200f060470ec63e5a4fcfc431d1b68381",
+  "workingMatchesDurable": true,
+  "pushHashesIdentical": true,
+  "testDraftAndStageAbsent": true,
+  "focus": "BODY",
+  "dialogs": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "scale": 1,
+    "vvHeight": 896,
+    "offsetTop": 0
+  }
+}

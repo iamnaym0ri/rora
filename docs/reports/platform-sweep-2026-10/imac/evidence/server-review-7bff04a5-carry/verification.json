@@ -1,0 +1,37 @@
+{
+  "checked_at": "2026-10-31T18:07:01.840744+00:00",
+  "execution_id": "imac-mvwppgwy-5e8hg",
+  "input_message": 1554,
+  "input_message_id": "e75e98fd-3209-4dbd-91bd-fa4ab7dfa223",
+  "prior_review_message": 1539,
+  "source": "7bff04a5208d3b596a9767588555051c91cccf03",
+  "remote_branch_head": "623ea2a8a24923285fd709a76093dcf3befcd1de",
+  "source_reachable_from_fetched_branch": true,
+  "source_unchanged": true,
+  "branch_delta_docs_only": [
+    "docs/reports/platform-sweep-2026-10/server/client-review-cc2bb412.md",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-client-cc2bb412/data-delete-retry.check.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-client-cc2bb412/data-delete-retry.check.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-client-cc2bb412/mechanical.txt"
+  ],
+  "prior_report_sha256": "b9faae1923bcba34648a3fbe4b55ab8fca02e70a12a22476bbaa667426f016ef",
+  "prior_verification_sha256": "c91e879b069c1de9a47133b00da26d4b8b99f42d117c7706aaea7778cd4b7fa9",
+  "imac_documentation_base": "92d04096127188873b114c605de9271a42033e06",
+  "deployment_guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "inherited_untracked_status": [
+    "?? .b6-builds/",
+    "?? docs/reports/main-batch5/ios/device-readiness-20261020.md",
+    "?? docs/reports/verse-batch6/imac/device-reconnect-20261021T050619Z.md",
+    "?? docs/reports/verse-batch6/imac/device-reconnect-20261022T013205Z.md",
+    "?? docs/reports/verse-batch6/imac/device-reconnect-20261022T031549Z.md"
+  ],
+  "verdict": "review-pass",
+  "evidence_class": "C; prior I/D/P2 limits carry unchanged",
+  "new_build_test_phone_or_production_actions": false,
+  "pinboard_items_moved": []
+}

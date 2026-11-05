@@ -1,0 +1,18 @@
+  PASS  D-005: disabling media scanning holds media; it never approves it unscreened
+  PASS  authoritative MIME: an extension-less owned QuickTime upload is a video awaiting its check
+  PASS  no worker to run the video check: held as provider unavailable, never a pass
+  PASS  binding: digests and the active policy version id are recorded on the block
+  PASS  edited bytes behind the same URL produce a different digest binding
+  PASS  an outside URL never bypasses admission: held for a person
+  PASS  audio/PDF/text: declared unsupported, held for a person, never auto-released
+  PASS  Resource images count as gated media; naming a refused one holds the submission
+  PASS  a failed stage lookup falls back to the legacy rule, which can only hold
+  PASS  objects the server staged for this submission take precedence over a lookup
+  PASS  holdStageOf mirrors rora_publication_gate_auto_releasable_v1
+
+11/11 publication-gate media-safety checks passed
+[01:14:13.599] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000

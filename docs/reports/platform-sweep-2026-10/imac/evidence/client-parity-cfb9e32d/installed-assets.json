@@ -1,0 +1,24 @@
+{
+  "at": "2026-10-31T19:21:57.358Z",
+  "origin": "capacitor://app.rorasocial.com",
+  "rows": [
+    {
+      "path": "index.html",
+      "hash": "27c9dc94314fa986828f89657454429327bd19f41020259f68214a76501e1231",
+      "expected": "27c9dc94314fa986828f89657454429327bd19f41020259f68214a76501e1231",
+      "ok": true
+    },
+    {
+      "path": "assets/index-BhZvEWW1.css",
+      "hash": "b69a35c6c18c38f363c420a3574cb9b0404176ca0a7344336c70998498800659",
+      "expected": "b69a35c6c18c38f363c420a3574cb9b0404176ca0a7344336c70998498800659",
+      "ok": true
+    },
+    {
+      "path": "assets/index-CeCsHoNo.js",
+      "hash": "a8c9716fc440b91aa91310582a38eece676c411cbb4841539492245b03d9e5ac",
+      "expected": "a8c9716fc440b91aa91310582a38eece676c411cbb4841539492245b03d9e5ac",
+      "ok": true
+    }
+  ]
+}

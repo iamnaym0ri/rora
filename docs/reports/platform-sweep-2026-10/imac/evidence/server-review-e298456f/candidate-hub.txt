@@ -1,0 +1,39 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/review-e298456f/backend-logic
+
+[15:06:58.674] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[15:06:59.893] INFO: Reliable chat receipt lookup
+    service: "rora-backend"
+    outcome: "receipt_lookup"
+[15:06:59.893] INFO: Reliable chat receipt lookup rejected
+    service: "rora-backend"
+    outcome: "receipt_lookup_rejected"
+    category: "CHANNEL_HUB_RECEIPT_TARGET_MISMATCH"
+[15:06:59.893] ERROR: Reliable chat receipt lookup failed
+    service: "rora-backend"
+    outcome: "receipt_lookup_failed"
+ ✓ tests/cs6HubReceiptLookup.test.mjs > review R4: a committed-then-deleted send is never 'safe to resend' > the lost response -> deletion -> status sequence: committed, then committed_unavailable (no replay allowed) 8ms
+ ✓ tests/cs6HubReceiptLookup.test.mjs > review R4: a committed-then-deleted send is never 'safe to resend' > review R4 round 2, the rollout: a send committed and deleted BEFORE migration 25 (no tombstone) is unknown, never safe to resend 1ms
+ ✓ tests/cs6HubReceiptLookup.test.mjs > review R4: a committed-then-deleted send is never 'safe to resend' > control: a genuinely new action the server never saw is unknown too (absence is never proof); unreadable tables are 503 5ms
+ ✓ tests/cs6HubReceiptLookup.test.mjs > review R4: a committed-then-deleted send is never 'safe to resend' > the send path maps the database's refusal of a replay after deletion (R4A04) to a definite 410, never a retry 1ms
+ ✓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > the contract's examples are exactly what the code answers (UPDATE_CONTRACT_FIXTURES=1 rewrites them) 3ms
+ ✓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > a committed answer carries the canonical reliable-send receipt (same schema as a POST replay), attachments in message order 1ms
+ ✓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > only not_received allows an exact replay; every other state forbids sending 2ms
+ ✓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > the lookup never writes: no insert, update, upsert or delete in any scenario 0ms
+ ✓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > the target and persona are re-checked through the read authority; another account's action is invisible 1ms
+ ✓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > release 2.2.1 (live S4): the persona is the read authority's membership; a read never carries senderSubaccount; no persona fails closed 1ms
+ ✓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > errors are typed: 400 invalid, 409 target or persona mismatch, 404 not a Channel Hub, 503 when a read fails 2ms
+ ✓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > the handler answers no-store JSON, maps typed errors and hides unexpected ones as 503 1ms
+[15:07:00.323] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ tests/cs6HubReceiptLookup.test.mjs > CS6-HUB-RELEASE-RECEIPT lookup > the route is a GET behind requireAuth and its own rate limit, mounted on the verses router 467ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  15:06:57
+   Duration  2.79s (transform 1.06s, setup 60ms, import 1.86s, tests 497ms, environment 0ms)

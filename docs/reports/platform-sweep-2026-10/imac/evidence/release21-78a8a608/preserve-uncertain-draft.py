@@ -1,0 +1,7 @@
+from phone import *
+before=json.loads((E/'preinstall-preservation.json').read_text());keys=[r['key'] for r in before['rows']]
+d=read("const oldKeys="+json.dumps(keys)+";const j=JSON.parse(localStorage.getItem('rora.recovery.v1'));const rows=j.rows.filter(r=>!oldKeys.includes(r.key));if(rows.length!==1||!JSON.stringify(rows[0]).includes('[sweep-test] iPhone R2.1 20261101'))throw Error('Unexpected new rows');return {at:new Date().toISOString(),account:28,method:'read only exact new sweep draft; original values not exported',rows,ui:{caption:document.querySelector('[data-role=composer-caption]')?.value,error:document.querySelector('[data-role=composer-upload-error]')?.textContent,visibility:document.querySelector('[data-role=visibility-value]')?.textContent,media:document.querySelectorAll('[data-role=media-tile]').length}};")
+(E/'uncertain-draft.json').write_text(json.dumps(d,indent=2)+'\n');print(json.dumps(d));run(I,'screenshot',str(E/'publish-timeout.png'))
+# Avoid Close/Discard, which calls discardSavedDraft. Navigate only; durable state remains.
+v=read("const destination='/main/feed';history.pushState({},'',destination);dispatchEvent(new PopStateEvent('popstate',{state:{}}));return {at:new Date().toISOString(),method:'Inspector same-origin navigation to retain unresolved draft; not native Back proof',destination};")
+(E/'preserved-return-route.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))

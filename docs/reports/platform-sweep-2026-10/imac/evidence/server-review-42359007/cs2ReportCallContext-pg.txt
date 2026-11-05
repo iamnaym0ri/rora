@@ -1,0 +1,20 @@
+(node:19081) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[02:34:29.022] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+postgres (PostgreSQL) 18.4
+PASS prerequisite: without the report and call tables, 17 refuses and creates nothing
+PASS apply: 17 applies and re-applies (idempotent)
+PASS grants: anon/authenticated call and read nothing; service_role calls the function and reads, but cannot write the table
+PASS Main call: both people in it → attached once, with a truthful snapshot (first join, last leave); a second attach changes nothing
+PASS Main call: nothing is attached for someone who wasn't in it, a reporter who wasn't in it, a self-report, or another subject type
+PASS Verse call: proven by the reporter's ACCOUNT personas (a persona id the client claimed plays no part); a persona of the reporter's own account, or a Main-type report, attaches nothing
+PASS unknown session or report, and malformed ids, attach nothing; a database failure answers 'unavailable' and the report stands
+PASS D-066 runtime read: service_role reads the details through the API's own reader and the moderator listing
+PASS the details follow their report (ON DELETE CASCADE)
+PASS rollback keeps the attached details (renamed aside) and removes the function; re-apply works
+
+10/10 checks passed

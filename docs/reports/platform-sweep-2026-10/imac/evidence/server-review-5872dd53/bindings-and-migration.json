@@ -1,0 +1,19 @@
+{
+  "source": "5872dd539a7e529360b630b3987059211ef3dfc1",
+  "base": "069bd8995123d3222a6ed0e84b91f75031d4a4d7",
+  "activationAllowed": false,
+  "changes": [
+    {
+      "key": "/sourceBindings/backend-logic/roraArch/services/mainContentService.js",
+      "before": "7822504c30f1a0084ffe5effe5ed998bbea6d2d8ae5798ea2c414942f39fb9bf",
+      "after": "cadfde0cd135063fdef603ffa6b122186776d05bdd69b17d3e6406ad9df9583e"
+    },
+    {
+      "key": "/sourceBindings/backend-logic/verseArch/verseService.js",
+      "before": "5097eb120c7d4c5d6134778e8cd5a494bb1f68bc75059e9e0993333df61dd3a6",
+      "after": "17f47d43ad89f237945dce385334f9e3eada122f041183b37c1ba613948b9285"
+    }
+  ],
+  "migration_sha256": "5a23d17e4a6c366ebccbcda77a5809a0affc49405a4be19f1dc3631785168d58",
+  "rollback_sha256": "688677d8114a8747d699f8160172cc51f61c67c1220d1ab0eaaf3a40850fa088"
+}

@@ -1,0 +1,24 @@
+(node:21242) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS prerequisite: without the conversation, case and media tables, 18 refuses and creates nothing
+PASS before 18: the live reason constraint refuses child_grooming; the live restricted set is md5-identical and lacks it
+PASS apply: 18 applies and re-applies (idempotent); the two triggers exist
+PASS restricted: anon, authenticated and service_role read nothing and call neither the preservation nor the export; service_role calls only the retry
+PASS a csam report on a Main DM message by a participant preserves the window: the anchor, 100 before it from 30 days, 50 after it from 7 days
+PASS the reported message's case is opened (user_report) and its live object is held under the fence; the one whose removal began is recorded as not held
+PASS once per report; a second participant's report preserves again and reuses the open case
+PASS nothing is preserved for a reporter outside the conversation, another reason, or a missing message; each report still stands
+PASS child_grooming (owner, 31 Oct): accepted, restricted, and a participant's report preserves the conversation exactly as csam does
+PASS a csam report on an account preserves the reporter's direct Main conversation with it (the report's time is the anchor); none for a self-report or no direct conversation
+PASS Verse: a csam report on a DM message is proven by the reporter's account personas and preserves the thread; a persona report finds the direct Verse thread
+PASS an L1 match in a conversation preserves it under the match's case; a vendor test image, a conversation the uploader isn't in, or no conversation preserve nothing
+PASS a failure never blocks the report or the match: it is recorded (state and message only) and the retry completes it
+REPRO result: resolved=1, open_failures=0, preservation absent after anchor deletion
+PASS REPRO CS3: deleting the anchor after a failed snapshot makes retry claim resolved with no preservation
+PASS the retry reports a preservation that keeps failing (3 attempts) so the job alerts; before 18 it is a no-op
+PASS the export: root with a live session and a purpose, logged; ids and text only, no media location; the owner's opener opens every sealed copy
+PASS the copy outlives the messages and the accounts (no reference to either)
+PASS rollback keeps every preserved row (renamed aside) and removes the triggers and functions; re-apply works
+
+18/18 checks passed

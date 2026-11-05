@@ -1,0 +1,54 @@
+{
+  "base": "700de4fbc9f708463312800ded2b92878ac5b102",
+  "source": "85990d77da000e29e3323805effcc92604307da8",
+  "android": "b5fa62d1210453d6cc5ad7d14bcbd085352f9460",
+  "artifacts": {
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md": "f0b6031059437355a9cceba7860239a67bfe6f263fda4659fccedac67174f6a7",
+    "shared/legal/release.json": "df043fae08586fac5252f811ced9bb80f1e9716c886dfbd6aac8b727763c19ca"
+  },
+  "changedBindings": [
+    {
+      "path": "rora-frontend/src/platform/composerStages.js",
+      "previous": "9692dd8c3cd78ee47fdf8ce657e0b51202bf2c35d32a7630fbbc43f491d74d66",
+      "required": "92d7955bc1c75756acb422ada8b850df131cac6c0ffbbaa563aa10523ef6617b",
+      "androidBlobSha256": "92d7955bc1c75756acb422ada8b850df131cac6c0ffbbaa563aa10523ef6617b"
+    },
+    {
+      "path": "rora-frontend/src/platform/useComposerStages.js",
+      "previous": "53a04334bc2d7521bea2ae4e0777542a548fe86ec1899d626c819800c8213770",
+      "required": "cc16f8cd1bf9853706441ab555261250123a0f17ebb67a27aa84504466545085",
+      "androidBlobSha256": "cc16f8cd1bf9853706441ab555261250123a0f17ebb67a27aa84504466545085"
+    }
+  ],
+  "androidRequestSha256": "3b31aba4db59e811df36c60000d239ae7b1787f9e7bd9cff34402c53a2111a33",
+  "requestEntriesMatched": 20,
+  "requestEntriesAlreadyEqual": 18,
+  "combinedBlobBindingsMatched": 352,
+  "activationAllowed": false,
+  "allOtherManifestFieldsEqual": true,
+  "changedPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md",
+    "shared/legal/release.json"
+  ],
+  "backendTreeIdentical": true,
+  "serverOnlyMismatches": [
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "issue": "source_mismatch"
+    },
+    {
+      "path": "rora-frontend/src/platform/composerStages.js",
+      "issue": "source_missing"
+    },
+    {
+      "path": "rora-frontend/src/platform/useComposerStages.js",
+      "issue": "source_missing"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js",
+      "issue": "source_missing"
+    }
+  ],
+  "method": "Exact fetched git blobs; raw-byte SHA256 with no normalization. No build, product test rerun, install or production."
+}

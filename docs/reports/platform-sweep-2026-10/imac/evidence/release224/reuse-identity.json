@@ -1,0 +1,24 @@
+{
+  "release": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "existingClient": "d90d4f0196a3e44322a6c674221ba878b47995a3",
+  "native": "35b27392b4df3f7147fbccf2111988492968991c",
+  "trees": {
+    "rora-frontend": {
+      "77f4db665eb4de6f95fadad6780ce5315615ce01": "7a80f6dda39e85ade4021443c2382987cb965a35",
+      "d90d4f0196a3e44322a6c674221ba878b47995a3": "7a80f6dda39e85ade4021443c2382987cb965a35"
+    },
+    "rora-frontend/ios": {
+      "77f4db665eb4de6f95fadad6780ce5315615ce01": "50736967b4959a3030f30445692a191f430d2867",
+      "d90d4f0196a3e44322a6c674221ba878b47995a3": "50736967b4959a3030f30445692a191f430d2867"
+    },
+    "shared": {
+      "77f4db665eb4de6f95fadad6780ce5315615ce01": "f970521aaada8bc0759b92099bac2618e6314fae",
+      "d90d4f0196a3e44322a6c674221ba878b47995a3": "f970521aaada8bc0759b92099bac2618e6314fae"
+    }
+  },
+  "allChangesDocsOnly": true,
+  "docsChanged": 21,
+  "zipPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity224-d90d4f01/Rora-d90d4f01.app.zip",
+  "zipSha256": "10d79e4a7d8f30cae3ad4037c7339d9349386e125cb40c912c9b18278b0f4259",
+  "decision": "Reuse existing ordinary signed build; no rebuild or reinstall if fresh installed assets match."
+}

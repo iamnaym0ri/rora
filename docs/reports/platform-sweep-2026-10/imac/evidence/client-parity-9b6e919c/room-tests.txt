@@ -1,0 +1,178 @@
+TAP version 13
+# Subtest: expired room operation has a local Dismiss without retry or cancellation
+ok 1 - expired room operation has a local Dismiss without retry or cancellation
+  ---
+  duration_ms: 23.136632
+  type: 'test'
+  ...
+# Subtest: removed_notice send projection survives receipt recovery without local text fallback
+ok 2 - removed_notice send projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 1.420753
+  type: 'test'
+  ...
+# Subtest: removed_notice status projection survives receipt recovery without local text fallback
+ok 3 - removed_notice status projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 0.811291
+  type: 'test'
+  ...
+# Subtest: stripped send projection survives receipt recovery without local text fallback
+ok 4 - stripped send projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 0.610799
+  type: 'test'
+  ...
+# Subtest: stripped status projection survives receipt recovery without local text fallback
+ok 5 - stripped status projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 0.624306
+  type: 'test'
+  ...
+# Subtest: under_review_notice send projection survives receipt recovery without local text fallback
+ok 6 - under_review_notice send projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 0.437226
+  type: 'test'
+  ...
+# Subtest: under_review_notice status projection survives receipt recovery without local text fallback
+ok 7 - under_review_notice status projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 0.547156
+  type: 'test'
+  ...
+# Subtest: own_content send projection survives receipt recovery without local text fallback
+ok 8 - own_content send projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 0.360258
+  type: 'test'
+  ...
+# Subtest: own_content status projection survives receipt recovery without local text fallback
+ok 9 - own_content status projection survives receipt recovery without local text fallback
+  ---
+  duration_ms: 0.770136
+  type: 'test'
+  ...
+# Subtest: terminal recovery hides saved text, and an empty projected receipt never falls back to the draft
+ok 10 - terminal recovery hides saved text, and an empty projected receipt never falls back to the draft
+  ---
+  duration_ms: 0.42216
+  type: 'test'
+  ...
+# Subtest: keyed initial send saves and flushes exact payload before send and receipt after acceptance
+ok 11 - keyed initial send saves and flushes exact payload before send and receipt after acceptance
+  ---
+  duration_ms: 0.434497
+  type: 'test'
+  ...
+# Subtest: lost reply plus reload checks committed receipt and never sends again
+ok 12 - lost reply plus reload checks committed receipt and never sends again
+  ---
+  duration_ms: 0.554598
+  type: 'test'
+  ...
+# Subtest: only explicit operation_not_found permits the exact same request and key
+ok 13 - only explicit operation_not_found permits the exact same request and key
+  ---
+  duration_ms: 1.615284
+  type: 'test'
+  ...
+# Subtest: bare404 never permits a second write
+ok 14 - bare404 never permits a second write
+  ---
+  duration_ms: 0.50534
+  type: 'test'
+  ...
+# Subtest: statusUnavailable never permits a second write
+ok 15 - statusUnavailable never permits a second write
+  ---
+  duration_ms: 0.473935
+  type: 'test'
+  ...
+# Subtest: statusExpired never permits a second write
+ok 16 - statusExpired never permits a second write
+  ---
+  duration_ms: 0.605328
+  type: 'test'
+  ...
+# Subtest: statusCommittedUnavailable never permits a second write
+ok 17 - statusCommittedUnavailable never permits a second write
+  ---
+  duration_ms: 0.466068
+  type: 'test'
+  ...
+# Subtest: statusHeld never permits a second write
+ok 18 - statusHeld never permits a second write
+  ---
+  duration_ms: 0.459633
+  type: 'test'
+  ...
+# Subtest: statusHeldRefused never permits a second write
+ok 19 - statusHeldRefused never permits a second write
+  ---
+  duration_ms: 0.555797
+  type: 'test'
+  ...
+# Subtest: statusCancelled never permits a second write
+ok 20 - statusCancelled never permits a second write
+  ---
+  duration_ms: 3.364866
+  type: 'test'
+  ...
+# Subtest: payload edits, lost durability and account changes refuse before another POST
+ok 21 - payload edits, lost durability and account changes refuse before another POST
+  ---
+  duration_ms: 1.03647
+  type: 'test'
+  ...
+# Subtest: minimal committed-unavailable status is durable without content, resend, cancel or original deletion
+ok 22 - minimal committed-unavailable status is durable without content, resend, cancel or original deletion
+  ---
+  duration_ms: 1.400398
+  type: 'test'
+  ...
+# Subtest: wrong or incomplete terminal identity stays unknown, never authorizes a send
+ok 23 - wrong or incomplete terminal identity stays unknown, never authorizes a send
+  ---
+  duration_ms: 1.57972
+  type: 'test'
+  ...
+# Subtest: committed-unavailable status flush failure keeps terminal evidence and stops later writes
+ok 24 - committed-unavailable status flush failure keeps terminal evidence and stops later writes
+  ---
+  duration_ms: 0.639019
+  type: 'test'
+  ...
+# Subtest: receipt flush failure preserves accepted identity and only flushes again on return
+ok 25 - receipt flush failure preserves accepted identity and only flushes again on return
+  ---
+  duration_ms: 1.566713
+  type: 'test'
+  ...
+# Subtest: cancel losing to commit reads its receipt; a cancelled operation cannot send
+ok 26 - cancel losing to commit reads its receipt; a cancelled operation cannot send
+  ---
+  duration_ms: 3.380309
+  type: 'test'
+  ...
+# Subtest: replacement sends exact original reference and rejects a receipt for another replacement
+ok 27 - replacement sends exact original reference and rejects a receipt for another replacement
+  ---
+  duration_ms: 0.570274
+  type: 'test'
+  ...
+# Subtest: replacement cleanup flushes the bound receipt before delete; lost delete never permits a resend
+ok 28 - replacement cleanup flushes the bound receipt before delete; lost delete never permits a resend
+  ---
+  duration_ms: 0.596143
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 271.620966

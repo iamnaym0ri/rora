@@ -1,0 +1,23 @@
+{
+  "source": "c7b10e88dfc615594275e44d7a9b71b4baeb92ce",
+  "base": "a0e2b791954248302678fa06d100cd6604259201",
+  "count": 356,
+  "changedBindings": [
+    "backend-logic/verseArch/verseService.js"
+  ],
+  "verseServiceSHA256": "081dd53f3bebd874ad21cbd203e2f0819866243d4114f412ea72fc01351be6cd",
+  "activationAllowed": false,
+  "otherReleaseFieldsUnchanged": true,
+  "virtualClientFold": "588531a357ad7aa771a45c7cd7622235638ae762",
+  "clientSubstitutions": [
+    "rora-frontend/src/verseNav.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "rora-frontend/src/platform/composerStages.js",
+    "rora-frontend/src/platform/useComposerStages.js",
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+    "rora-frontend/src/platform/emptyMessageDraft.js",
+    "rora-frontend/src/verses/authoredPosts.js",
+    "rora-frontend/src/verses/useAuthoredPosts.js"
+  ],
+  "result": "356/356 exact in specified composition; all other server bindings exact"
+}

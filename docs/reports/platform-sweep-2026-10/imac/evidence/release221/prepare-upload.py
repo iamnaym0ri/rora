@@ -1,0 +1,9 @@
+from phone import *
+import base64
+assert not (E/'upload-prepared.json').exists(), 'Setup already completed; inspect instead of repeating'
+v=read("return {path:location.pathname,caption:document.querySelector('[data-role=composer-caption]')?.value,visibility:document.querySelector('[data-role=visibility-value]')?.textContent,media:document.querySelectorAll('[data-role=media-tile]').length};")
+assert v=={'path':'/verse/aesthetics/compose','caption':'[sweep-test] iPhone R2.1 20261101','visibility':'Only me','media':0},v
+b64=base64.b64encode((E/'sweep-test-colours.png').read_bytes()).decode()
+v=read("""const e=document.querySelector('[data-role=composer-native-file]');if(!e||e.files.length)throw Error('Expected empty input');const p=e[Object.keys(e).find(k=>k.startsWith('__reactProps$'))];if(!p?.onClick)throw Error('Missing ordinary input boundary');p.onClick({target:e,currentTarget:e,preventDefault(){},stopPropagation(){}});const b=Uint8Array.from(atob("""+json.dumps(b64)+"""),c=>c.charCodeAt(0));const d=new DataTransfer();d.items.add(new File([b],'sweep-test-colours-r221.png',{type:'image/png',lastModified:1793566800000}));const pickedAt=new Date().toISOString();e.files=d.files;e.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,300));return {at:new Date().toISOString(),pickedAt,method:'Inspector file setup through ordinary NativeFileInput boundary; not native picker proof',path:location.pathname,caption:document.querySelector('[data-role=composer-caption]').value,visibility:document.querySelector('[data-role=visibility-value]').textContent,media:document.querySelectorAll('[data-role=media-tile]').length,postDisabled:document.querySelector('[data-role=composer-publish]').disabled};""")
+assert v['media']==1 and v['visibility']=='Only me' and not v['postDisabled']
+(E/'upload-prepared.json').write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v));run(I,'screenshot',str(A/'private/upload-prepared.png'))

@@ -1,0 +1,21 @@
+(node:22841) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS S0 the disposable functions are md5-identical to production (31 Oct capture)
+PASS S1 before 20 (the gap): both writers put an exhausted message scan in a person's queue
+     patched media_safety_fail_job_v1(bigint,text,integer,text,integer,integer) md5 17d6d2abadcc915d4050afeb21ce422a
+     patched media_safety_apply_automated_decision_v1(bigint,text,integer,uuid,text,uuid,jsonb) md5 d1dbb3a6b8e85b31aa82f01fb7d25b6b
+     patched media_safety_release_guard_v1() md5 268ee550b1c195555016ebe77e0348d4
+     patched media_safety_held_target_v1() md5 f7b5d3c380a29ab098527f9492c5e006
+     patched get_channel_hub_attachment_access_target(uuid,uuid) md5 0352e18d4f9af7cd3b20357a3c890751
+     patched media_safety_human_decision_v1(uuid,uuid,uuid,text,text,text[],boolean,text,text) md5 006bfdbe95ed8c10ffc5c4d9b99dedf4
+PASS S2 20 refuses a drifted writer and changes nothing; it applies; a re-run changes nothing
+PASS S3 the job writer's last attempt: Main DM, Verse DM and Verse chat end failed; earlier attempts retry as before
+PASS S4 the decision writer: an exhausted hold ends failed; every other hold goes to a person as before
+PASS S5 child-safety restricted messages, posts and slot subjects are never ended as failed
+PASS S6 failed stays hidden: no visible state, no inbox event, no Channel Hub bytes, no human decision
+PASS S7 catalog: the constraint, SECURITY DEFINER, EXECUTE for service_role and the worker only; D-066 through the worker identity
+PASS S9 review R4: a separate text-policy quarantine or removal is never ended as failed; both writers leave it with a person, whose decisions still apply
+PASS S8 rollback restores every live md5; with a failed row the constraint keeps 'failed'; without, the six states; re-apply works
+
+10/10 checks passed (disposable PostgreSQL 18.4)

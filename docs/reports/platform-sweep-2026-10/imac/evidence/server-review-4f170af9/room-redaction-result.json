@@ -1,0 +1,20 @@
+{
+  "source": "4f170af9",
+  "ordinaryRead": {
+    "count": 1,
+    "visibility": "removed_notice",
+    "originalTextPresent": false
+  },
+  "status": {
+    "http": 200,
+    "originalTextPresent": false,
+    "visibility": "removed_notice",
+    "admission": {
+      "state": "checking",
+      "since": "2026-11-01T10:00:00.000Z"
+    },
+    "review": {
+      "stage": "automated"
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "path": "/legal/upcoming",
+  "outer": 0,
+  "width": 414,
+  "height": 896,
+  "scrollWidth": 414,
+  "headings": [
+    {
+      "text": "Legal",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "font": "24px"
+    },
+    {
+      "text": "Legal",
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0,
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "font": "12px"
+    },
+    {
+      "text": "Privacy Policy",
+      "rect": {
+        "x": 20.6875,
+        "y": 221.34375,
+        "width": 275.421875,
+        "height": 49.65625,
+        "top": 221.34375,
+        "right": 296.109375,
+        "bottom": 271,
+        "left": 20.6875
+      },
+      "font": "43.200001px"
+    },
+    {
+      "text": "Recovery copies kept away from our database server",
+      "rect": {
+        "x": 20.6875,
+        "y": 632.3125,
+        "width": 372.625,
+        "height": 70.1875,
+        "top": 632.3125,
+        "right": 393.3125,
+        "bottom": 702.5,
+        "left": 20.6875
+      },
+      "font": "28.08px"
+    },
+    {
+      "text": "Who operates Rora and what this notice covers",
+      "rect": {
+        "x": 20.6875,
+        "y": 2002.765625,
+        "width": 372.625,
+        "height": 70.1875,
+        "top": 2002.765625,
+        "right": 393.3125,
+        "bottom": 2072.953125,
+        "left": 20.6875
+      },
+      "font": "28.08px"
+    },
+    {
+      "text": "Information you provide",
+      "rect": {
+        "x": 20.6875,
+        "y": 5017.96875,
+        "width": 372.625,
+        "height": 35.09375,
+        "top": 5017.96875,
+        "right": 393.3125,
+        "bottom": 5053.0625,
+        "left": 20.6875
+      },
+      "font": "28.08px"
+    }
+  ],
+  "notice": [
+    {
+      "text": "Section 01 / 21Recovery copies kept away from our database serverRora's daily encrypted recovery copies of the database, stored files and service configuration are also kept away from the server that runs the database, so the service can be recovered even if that server is lost. After each copy is made, it is sent to a storage bucket at Cloudflare (Cloudflare R2). Cloudflare cannot read these copies: each one is encrypted before it leaves our server, to a recovery key that neither that server nor Cloudflare holds.The copies at Cloudflare are deleted automatically about seven days after they are made, like the copies on the database server, so information removed from the live service can remain in an encrypted recovery copy for up to about seven days. Before a restored copy is used, it is checked against current deletion and restriction records, so information you removed is not brought back into service.This section also corrects the updated Privacy Policy that takes effect on 2 Decem",
+      "rect": {
+        "x": 20.6875,
+        "y": 570.921875,
+        "width": 372.625,
+        "height": 1370.453125,
+        "top": 570.921875,
+        "right": 393.3125,
+        "bottom": 1941.375,
+        "left": 20.6875
+      }
+    }
+  ]
+}

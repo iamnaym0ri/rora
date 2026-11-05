@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-02T05:49:05.383Z",
+  "mainStatus": 200,
+  "keys": [
+    "core",
+    "publicCounts",
+    "banner",
+    "savedContent",
+    "friends",
+    "presence",
+    "activity",
+    "viewerRelation",
+    "content"
+  ],
+  "profileKeys": [],
+  "nativeStatus": 200,
+  "persona": 12,
+  "profileDataKeys": [
+    "bio",
+    "pfp",
+    "name",
+    "banner",
+    "username",
+    "profile_picture",
+    "profilePicture",
+    "bannerUrl",
+    "banner_url"
+  ],
+  "nativeUsername": "mr.jj",
+  "mainProfileVerseKeys": []
+}

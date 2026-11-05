@@ -1,0 +1,131 @@
+{
+  "timestamp_utc": "2026-10-31T19:09:22.999214+00:00",
+  "proof": "C: offline exact-source derivation and original freeze contract; no phone/live claim",
+  "verdict": "review-pass",
+  "source": "8736a8b3fb4503856fb1c97f65daf38ebf98f821",
+  "base": "7bff04a5208d3b596a9767588555051c91cccf03",
+  "android_source": "8c76f5018be2b935750ba35dbb26b5f044f20f41",
+  "request_sha256": "493b68184f494000d806d159b0e0b0118066b4720e7fb0372df13b091d996468",
+  "all_changed_paths": [
+    "backend-logic/tests/commandPanelFreeze/frozen/command-inventory.json",
+    "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+    "docs/reports/platform-sweep-2026-10/server/client-review-53483b81.md",
+    "docs/reports/platform-sweep-2026-10/server/client-review-6b725e84.md",
+    "docs/reports/platform-sweep-2026-10/server/client-review-cc2bb412.md",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-client-53483b81/cp05-recovery-53483b81.fail.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-client-53483b81/lint-53483b81.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-client-53483b81/lint-cc2bb412.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-client-53483b81/mechanical.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-client-53483b81/phase4-53483b81.fail.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-client-6b725e84/mechanical.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-client-cc2bb412/data-delete-retry.check.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-client-cc2bb412/data-delete-retry.check.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-client-cc2bb412/mechanical.txt",
+    "docs/reports/platform-sweep-2026-10/server/phase3-round3.md",
+    "shared/legal/release.json"
+  ],
+  "product_paths": [
+    "backend-logic/tests/commandPanelFreeze/frozen/command-inventory.json",
+    "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+    "shared/legal/release.json"
+  ],
+  "intent_hash_changes": [
+    {
+      "intents": [
+        "EXIT_VERSE"
+      ],
+      "old": "030c6f51e47e07ae",
+      "required": "42189610aa38e494"
+    },
+    {
+      "intents": [
+        "OPEN_COMMAND_PANEL"
+      ],
+      "old": "edfb6d6c3198855c",
+      "required": "cb72f1a0f2de8e21"
+    },
+    {
+      "intents": [
+        "OPEN_COMMAND_HELP"
+      ],
+      "old": "f0aa822a4d5fbc61",
+      "required": "24cba4422525cbfb"
+    }
+  ],
+  "inventory_hash_count": 126,
+  "inventory_intent_counts": {
+    "OPEN_COMMAND_PANEL": 119,
+    "OPEN_COMMAND_HELP": 7
+  },
+  "requested_rows_exact_and_unique": true,
+  "all_other_committed_fields_unchanged": true,
+  "recomputed_from_exact_android": {
+    "command-inventory.json": {
+      "non_positional_mismatches": 0,
+      "positional_fields_left_unchanged": 207,
+      "generated_sha256": "11e2314b3a78501559b4b576e5ddb16711859cb48321342c8c010dff68172a7f"
+    },
+    "dynamic-templates.json": {
+      "non_positional_mismatches": 0,
+      "positional_fields_left_unchanged": 0,
+      "generated_sha256": "26a91b55b0f36d7011a2203cbbb1a7a9148ad5ccf0ca6bbc0d4428e191399bae"
+    },
+    "intent-surface.json": {
+      "non_positional_mismatches": 0,
+      "positional_fields_left_unchanged": 130,
+      "generated_sha256": "ff4a825bdfeace323e9931645e626c1bee761d67200cf5770f0309b62fc994c8"
+    },
+    "matrix-summary.json": {
+      "non_positional_mismatches": 0,
+      "positional_fields_left_unchanged": 0,
+      "generated_sha256": "538941e7e40e1fbbbf8ffabfb74de20df5bc810e187ea906a7843a8f03331b95"
+    },
+    "destination-behaviour.json": {
+      "non_positional_mismatches": 0,
+      "positional_fields_left_unchanged": 0,
+      "generated_sha256": "9f6599a67c90242f1dcd3be04c6b738ea0e303e38c52a114215c6dd3d65fa14a"
+    }
+  },
+  "legal_diff": [
+    {
+      "path": [
+        "sourceBindings",
+        "rora-frontend/src/verseNav.jsx"
+      ],
+      "old": "6b64024ea37594fcf944c257c3ca5d09c77565dfe4ce88ebd252c89ed33e02bb",
+      "new": "373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0"
+    }
+  ],
+  "activationAllowed": false,
+  "freeze_contract_exit": 0,
+  "freeze_contract_output": "Command Panel freeze (Phase 0a) \u2014 9813/9813 passed",
+  "deploy_guards": {
+    "7bff04a5208d3b596a9767588555051c91cccf03": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    },
+    "8736a8b3fb4503856fb1c97f65daf38ebf98f821": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    },
+    "8c76f5018be2b935750ba35dbb26b5f044f20f41": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    },
+    "acc7302cabb91b7094443e4de7b0c049aba5a353": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    }
+  },
+  "node_version": "v22.23.3",
+  "scratch": ".b6-builds/server-review-8736a8b3-govuvo3_",
+  "limits": [
+    "PS-UX-IOS-720 client behavior/physical parity remains open until corrected client-source review.",
+    "No build, install, phone, production or environment action. Prior #1539/#1557 accepted facets carry."
+  ]
+}

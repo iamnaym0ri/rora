@@ -1,0 +1,27 @@
+[
+  {
+    "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release222-a69e9868/private/post-removed-no-stale-preview.png",
+    "sha256": "b44764d81fafc374ec5c3f97c59304c3ae969bb28a42102be5e61a32288eeb7f",
+    "description": "Deleted own post remains rendered in direct-focus route"
+  },
+  {
+    "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release222-a69e9868/private/room-released.png",
+    "sha256": "7e05fb719cbbb43e040f8cf76907c51f1a07699619594a4e355a1cd4f415096d",
+    "description": "Own released room image shows Image unavailable"
+  },
+  {
+    "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release222-a69e9868/private/room-native-empty-keyboard.png",
+    "sha256": "17a6d84cb891aea79fdd80b0e0348c13c21d7332628d55ea2085e02823ebc186",
+    "description": "Fresh native focus of empty composer leaves it covered by keyboard"
+  },
+  {
+    "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release222-a69e9868/private/lookinto-released.png",
+    "sha256": "4f425326b9b4d569575a90a9f2368a6dd0093dddae3201621173655e496d7834",
+    "description": "Own Look Into generated image visible"
+  },
+  {
+    "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release222-a69e9868/private/final-feed.png",
+    "sha256": "fa57f28c28e7952e21ad60004e7082757c2abea85e6f463430933be6981c9c8f",
+    "description": "Final Feed stopping point"
+  }
+]

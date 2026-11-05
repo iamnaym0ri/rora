@@ -1,0 +1,12 @@
+postgres (PostgreSQL) 18.4
+Migration26 sha256 5a23d17e4a6c366ebccbcda77a5809a0affc49405a4be19f1dc3631785168d58
+FIX VERIFIED: two pre-commit resolutions, 1 committed post references to one stage.
+CONTROL PASS: one recorded holder; refused second insert leaves no row.
+CONTROL PASS: a new resolve after publication is refused.
+CONTROL PASS: expired stage rejected at resolver and finalizer; no extra post.
+Exact finalizer sha256 7ca27aaa25c917973771cdc6d885f9cd6628b3b2d5955f14d13b784dc2e3746a
+[17:41:08.260] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000

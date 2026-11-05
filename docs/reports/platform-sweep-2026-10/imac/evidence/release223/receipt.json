@@ -1,0 +1,29 @@
+{
+  "release": "758c6998ea84b949c58b2170a53b20fbe8b2620d",
+  "clientSource": "f147a603bdddcc5e4b3a200181e975c6bc0e6abc",
+  "native": "35b27392b4df3f7147fbccf2111988492968991c",
+  "execution": "imac-mvzibx96-2zu0j",
+  "attempt": 2,
+  "installed": true,
+  "builds": 1,
+  "installs": 1,
+  "ordinaryDevelopmentSigning": true,
+  "fixtureBuild": false,
+  "zipSha256": "549a800d83f80995dbd9b6c404555e2080b9a6d3bf306e3eddfcf3afa7e6d354",
+  "appSha256": "9185e7c651e4333b4263108dcaabdbf605e8dd8d656fe393f102615793cb18b7",
+  "dylibSha256": "b72b8d64f97650a2b2a701fb0f33e733b7ba79131a6739b2ec424c9e4c5bf664",
+  "installedAssets": 154,
+  "installedAssetsMatch": 154,
+  "account": 28,
+  "observations": {
+    "PS-UX-IOS-733": "verified native keyboard: input bottom464 <= visualViewport508, outer0",
+    "PS-FUNC-IOS-732": "reproduced: released room image404 and Image unavailable; test message removed",
+    "PS-FUNC-IOS-740": "new open: one post stage unstored beyond observation cutoff; never Create/Retry",
+    "PS-FUNC-IOS-731": "live unverified; no new post available for deletion due740",
+    "#286/R222-A1/A2": "live unverified on post path due740; room send has no scan notice"
+  },
+  "ownerAccepted": false,
+  "serverStageOutcome": "unknown for2ee830cb; correlation required, no upload replay",
+  "phoneFinal": "Aesthetic Only-me composer, draft retained; no keyboard/OS prompt; no Feed-return claim",
+  "automationStopped": true
+}

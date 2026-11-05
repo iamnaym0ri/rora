@@ -1,0 +1,11 @@
+{
+  "source": "9c0e35bd",
+  "scenario": "commit -> lost response -> delete before migration25 -> apply25 -> status",
+  "result": {
+    "contract": "cs6-hub-receipt-2026-11-01.2",
+    "version": 1,
+    "actionKey": "6f1c2b9e-4d3a-4f6b-9c1e-2a7d5b8e0f13",
+    "state": "not_received",
+    "exactReplayAllowed": true
+  }
+}

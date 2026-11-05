@@ -1,0 +1,179 @@
+{
+  "origin": "capacitor://app.rorasocial.com",
+  "path": "/main/verses",
+  "outer": 0,
+  "buttons": [
+    {
+      "label": "Open Search your joined verses",
+      "text": "",
+      "rect": {
+        "x": 274,
+        "y": 56,
+        "width": 40,
+        "height": 40,
+        "top": 56,
+        "right": 314,
+        "bottom": 96,
+        "left": 274
+      }
+    },
+    {
+      "label": "Open inbox",
+      "text": "",
+      "rect": {
+        "x": 319,
+        "y": 56,
+        "width": 40,
+        "height": 40,
+        "top": 56,
+        "right": 359,
+        "bottom": 96,
+        "left": 319
+      }
+    },
+    {
+      "label": "Open menu",
+      "text": "",
+      "rect": {
+        "x": 364,
+        "y": 56,
+        "width": 40,
+        "height": 40,
+        "top": 56,
+        "right": 404,
+        "bottom": 96,
+        "left": 364
+      }
+    },
+    {
+      "label": null,
+      "text": "Joined",
+      "rect": {
+        "x": 15,
+        "y": 121,
+        "width": 96,
+        "height": 34,
+        "top": 121,
+        "right": 111,
+        "bottom": 155,
+        "left": 15
+      }
+    },
+    {
+      "label": null,
+      "text": "Library",
+      "rect": {
+        "x": 111,
+        "y": 121,
+        "width": 96,
+        "height": 34,
+        "top": 121,
+        "right": 207,
+        "bottom": 155,
+        "left": 111
+      }
+    },
+    {
+      "label": null,
+      "text": "Owned",
+      "rect": {
+        "x": 207,
+        "y": 121,
+        "width": 96,
+        "height": 34,
+        "top": 121,
+        "right": 303,
+        "bottom": 155,
+        "left": 207
+      }
+    },
+    {
+      "label": null,
+      "text": "Create",
+      "rect": {
+        "x": 303,
+        "y": 121,
+        "width": 96,
+        "height": 34,
+        "top": 121,
+        "right": 399,
+        "bottom": 155,
+        "left": 303
+      }
+    },
+    {
+      "label": "Feed",
+      "text": "",
+      "rect": {
+        "x": 45,
+        "y": 806,
+        "width": 42,
+        "height": 42,
+        "top": 806,
+        "right": 87,
+        "bottom": 848,
+        "left": 45
+      }
+    },
+    {
+      "label": "Messages",
+      "text": "",
+      "rect": {
+        "x": 114.5,
+        "y": 806,
+        "width": 42,
+        "height": 42,
+        "top": 806,
+        "right": 156.5,
+        "bottom": 848,
+        "left": 114.5
+      }
+    },
+    {
+      "label": "Verse Hub",
+      "text": "",
+      "rect": {
+        "x": 184,
+        "y": 804,
+        "width": 46,
+        "height": 46,
+        "top": 804,
+        "right": 230,
+        "bottom": 850,
+        "left": 184
+      }
+    },
+    {
+      "label": "Overview",
+      "text": "",
+      "rect": {
+        "x": 257.5,
+        "y": 806,
+        "width": 42,
+        "height": 42,
+        "top": 806,
+        "right": 299.5,
+        "bottom": 848,
+        "left": 257.5
+      }
+    },
+    {
+      "label": "Profile",
+      "text": "",
+      "rect": {
+        "x": 327,
+        "y": 806,
+        "width": 42,
+        "height": 42,
+        "top": 806,
+        "right": 369,
+        "bottom": 848,
+        "left": 327
+      }
+    }
+  ],
+  "tier": null,
+  "section": null,
+  "dialogs": [],
+  "probe": null
+}

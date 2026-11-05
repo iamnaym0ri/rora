@@ -1,0 +1,18 @@
+{
+  "path": "/settings",
+  "outer": 0,
+  "width": 414,
+  "scrollWidth": 414,
+  "text": "Who can start a new conversation with you. Existing Rora Main conversations are unaffected by this setting; minor mode limits them to friends unless a linked parent allows more. Verse one-to-one direct messages check this setting on every send.",
+  "rect": {
+    "x": 33,
+    "y": 808.46875,
+    "width": 348,
+    "height": 225.375,
+    "top": 808.46875,
+    "right": 381,
+    "bottom": 1033.84375,
+    "left": 33
+  },
+  "font": "19.440001px"
+}

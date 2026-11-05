@@ -1,0 +1,65 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-60d18b34/source/backend-logic
+
+[04:06:55.141] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[04:06:55.141] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[04:06:55.142] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ❯ tests/childSafetyCs6VerdictCache.test.mjs (7 tests | 1 failed) 757ms
+     × a PDF upload again: no matcher call, and its parts still go back for L2 707ms
+[04:06:56.967] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ❯ tests/childSafetyCs6ForwardReuse.test.mjs (10 tests | 1 failed) 2691ms
+     × only a single image: a PDF forward is checked with its parts as today; a malformed derived digest is ignored 327ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/childSafetyCs6ForwardReuse.test.mjs > L1: the stage reuses the source owner's clearance for a proven forward copy > only a single image: a PDF forward is checked with its parts as today; a malformed derived digest is ignored
+Error: This file could not be safely processed. Use a supported image or attachment.
+ ❯ mediaError shared/mediaErrors.js:60:24
+     58| export function mediaError(code, extra = {}) {
+     59|   if (!MEDIA_ERROR_STATUS[code]) throw new Error(`unknown media error …
+     60|   return Object.assign(new Error(MESSAGES[code]), { code, status: MEDI…
+       |                        ^
+     61| }
+     62|
+ ❯ invalid mediaArch/knownContent/admissionStage.js:66:18
+ ❯ Object.admit mediaArch/knownContent/admissionStage.js:206:73
+ ❯ tests/childSafetyCs6ForwardReuse.test.mjs:114:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/childSafetyCs6VerdictCache.test.mjs > same owner, same bytes, same matchers: the clearance is reused > a PDF upload again: no matcher call, and its parts still go back for L2
+Error: This file could not be safely processed. Use a supported image or attachment.
+ ❯ mediaError shared/mediaErrors.js:60:24
+     58| export function mediaError(code, extra = {}) {
+     59|   if (!MEDIA_ERROR_STATUS[code]) throw new Error(`unknown media error …
+     60|   return Object.assign(new Error(MESSAGES[code]), { code, status: MEDI…
+       |                        ^
+     61| }
+     62|
+ ❯ invalid mediaArch/knownContent/admissionStage.js:66:18
+ ❯ Object.admit mediaArch/knownContent/admissionStage.js:206:73
+ ❯ tests/childSafetyCs6VerdictCache.test.mjs:84:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  2 failed | 40 passed (42)
+   Start at  04:06:53
+   Duration  4.40s (transform 1.03s, setup 0ms, import 4.51s, tests 3.91s, environment 1ms)

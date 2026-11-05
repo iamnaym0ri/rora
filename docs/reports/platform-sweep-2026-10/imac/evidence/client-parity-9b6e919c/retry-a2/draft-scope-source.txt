@@ -1,0 +1,22 @@
+rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx @ 9b6e919c8eaa68512aacb5051bcf8b9d3d942e00
+211:   const draftScope = `aesthetic:1:${verseId}:${postId || 'new'}`;
+212:   const scopeRef = useRef(draftScope);
+213:   scopeRef.current = draftScope;
+214:   const [fields, setters, recovery] = useDurableFields(draftScope, { caption: "", vibeTags: [], vibeInput: "", visibility: "public", contentWarning: false, primaryAesthetic: "", missingFiles: [], fileRefusal: "" });
+215:   const { caption, vibeTags, vibeInput, visibility, contentWarning, primaryAesthetic, missingFiles, fileRefusal } = fields;
+216:   const { setCaption, setVibeTags, setVibeInput, setVisibility, setContentWarning, setPrimaryAesthetic, setMissingFiles, setFileRefusal } = setters;
+217:   const discardSavedDraft = recovery.discard;
+616:     try {
+617:       const res = await axios.post(endpoint, fd, {
+618:         headers: { "Content-Type": "multipart/form-data" },
+619:         onUploadProgress: (evt) => {
+620:           if (!evt || !currentSubmission()) return;
+621:           if (evt.total) setUploadProgress(Math.min(1, evt.loaded / evt.total));
+622:           else if (evt.progress != null) setUploadProgress(Math.min(1, Number(evt.progress) || 0));
+623:         },
+624:       });
+625:       if (!currentSubmission()) return;
+626:       discardSavedDraft();
+627:       const respPostId =
+628:         res?.data?.postId || res?.data?.id || res?.data?.post?.id || postId || null;
+629:       // Saved, but hidden from everyone else until it is checked (8B, the

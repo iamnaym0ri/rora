@@ -1,0 +1,192 @@
+[
+  {
+    "file": "accessibility-tests.txt",
+    "sha256": "1ac59c9d71fbd66086521ab9f99d74cc746c9479408d82ecfc9a40a568b92c20",
+    "bytes": 2880
+  },
+  {
+    "file": "artifacts.json",
+    "sha256": "47fb50a88523107eaaef5568fcd8dc65f152f6e570e7d9b0733c812bf8a8f19e",
+    "bytes": 574
+  },
+  {
+    "file": "automation-stopped.json",
+    "sha256": "ce04395a6098cafe507914a62dc5543232fa06f9e0fddfc754ad04a17a5636fe",
+    "bytes": 106
+  },
+  {
+    "file": "before-install-guard.json",
+    "sha256": "ced743124c86f8652e9e488a7865cc9a162502aac5fc7083ab9e960cc58d8178",
+    "bytes": 3041
+  },
+  {
+    "file": "build-stage.py",
+    "sha256": "3fc58cd66a4816bd9cacdc1b4e2bd694951c5787adfde5614beb3430d3cb60e4",
+    "bytes": 2028
+  },
+  {
+    "file": "capture-copy.py",
+    "sha256": "432871c8ef74737b5ec7450e6349e6a694375ea2d6a5570f05eee6ed2d24d97f",
+    "bytes": 1815
+  },
+  {
+    "file": "capture-preservation.py",
+    "sha256": "b8382afd2736f148975062b109c41ee66f12aa1cb44372273cd7732b23d85bbe",
+    "bytes": 375
+  },
+  {
+    "file": "carried-source.json",
+    "sha256": "61baa6e6547ec2b8de92dac3bb173444ae57f2ef5c1190d7a9f7b8bea50405a8",
+    "bytes": 787
+  },
+  {
+    "file": "checks.json",
+    "sha256": "3bfa78eb3d11717acfa680010d7331cdc7f48b680bfa38e587e9e7b4624f8fc7",
+    "bytes": 1109
+  },
+  {
+    "file": "ci.json",
+    "sha256": "582164d3bf8970685fca61d78cffa6d9fab17a6099e1bd672a90d366e7b45327",
+    "bytes": 10978
+  },
+  {
+    "file": "delta-stat.txt",
+    "sha256": "ad34f0ff05818ec998869161bc98d852fb75f6eb8f63d0a188b8a405ccaeb12e",
+    "bytes": 2687
+  },
+  {
+    "file": "final-preservation.json",
+    "sha256": "acbbcb3cd1883e7671793c10ad3e6430782d304413a07806a7d4961c983df3b9",
+    "bytes": 3041
+  },
+  {
+    "file": "focused-tests.txt",
+    "sha256": "49125a039ea4712a0c5b0a6d700ee01fa5c9a787f8adcde909720b41a1db9a45",
+    "bytes": 15536
+  },
+  {
+    "file": "initial-preservation.json",
+    "sha256": "305fcac129ee795e3c84b75e897733fa91c1e13963b35022a272e5dfc603587a",
+    "bytes": 3050
+  },
+  {
+    "file": "inspector-stream.py",
+    "sha256": "1fb8bb71bd370ef3bf3ab79b30b39ac8ff19b23ffbd1021963481381e9f675e8",
+    "bytes": 3706
+  },
+  {
+    "file": "install-attempt.json",
+    "sha256": "28b9ae96a46077c6370278b0dec3ff13912d99a10a8eaf1bcffadb6d9eb5f1bc",
+    "bytes": 242
+  },
+  {
+    "file": "install-once.py",
+    "sha256": "86f63dd53b8e18816d182439a7cd3e58dac3197eda46627dc671745ba614ca6f",
+    "bytes": 1785
+  },
+  {
+    "file": "install-receipt.json",
+    "sha256": "ba5620f9442c37bf651d7f3c86adbcc042cb39d2349736827a2e3bd48bc01104",
+    "bytes": 1161
+  },
+  {
+    "file": "installed-all-assets.json",
+    "sha256": "d12026ba12fba77a7d1084f3794618abab5d5d461ac74fd59a576bfadd9c499d",
+    "bytes": 27365
+  },
+  {
+    "file": "installed-preservation.json",
+    "sha256": "44b3d734e058393f055deb199b486f99472532b569adf2b2662458d98f32ced3",
+    "bytes": 3050
+  },
+  {
+    "file": "native-events.jsonl",
+    "sha256": "8b109d9684c6f49a003f8c8fb33dbc4dbc159ca8d6b691df3f8828bc63e9b2f7",
+    "bytes": 16149
+  },
+  {
+    "file": "native-labels.json",
+    "sha256": "44605e02150ac0310109efae5708a6cdb7b161af858f0cb650636e4874c2ae75",
+    "bytes": 2554
+  },
+  {
+    "file": "network.jsonl",
+    "sha256": "fc4190a19f367a2c3ef2d4cfb3b6c1c63fd1661b526dba429c16ff2399c0ca56",
+    "bytes": 5929
+  },
+  {
+    "file": "phone.py",
+    "sha256": "3c298e401f4bb59b8261163ff9dc29ca11b2a4f121b2c73973421c192916b927",
+    "bytes": 5344
+  },
+  {
+    "file": "preinstall-preservation.json",
+    "sha256": "4de26c35091815a5b6b79e30d62125e5c3822cffd290184d53e2e8fcced78519",
+    "bytes": 3041
+  },
+  {
+    "file": "prepare-source.py",
+    "sha256": "521a9c4151b763549a02eb6ef32fbd17735ea4fa66d3c9e120ec46ae5ae47d26",
+    "bytes": 2425
+  },
+  {
+    "file": "preservation-comparison.json",
+    "sha256": "e1f850a746e7c45c69fc29638f9019551a010caaf20fbe075fd30b7b7d8b93f2",
+    "bytes": 786
+  },
+  {
+    "file": "report-secret-check.json",
+    "sha256": "da949f99024687b7ab9abab7594e3c3c8291439f098ef54d9c43a2137104ac46",
+    "bytes": 135
+  },
+  {
+    "file": "settings-copy.json",
+    "sha256": "b9ae659cab327cd27e7e5814cc01f0d85ff4e05bf800d5de010a81c18e55c465",
+    "bytes": 782
+  },
+  {
+    "file": "settings-copy.png",
+    "sha256": "afd7534a4e83715f2868bc013de805c15538b559e1f7428ce2d5c1c0361fcbcf",
+    "bytes": 446251
+  },
+  {
+    "file": "signed-build.json",
+    "sha256": "dd298105f878c41b43d20a4a96fda30c65e8f1adcfa16816ed002f896fc6599b",
+    "bytes": 20743
+  },
+  {
+    "file": "source-identity.json",
+    "sha256": "185d2e0b78b4f5f7defea8a15f9f600c303e51661be9d7829ba9a99cebe6dc88",
+    "bytes": 487
+  },
+  {
+    "file": "step.py",
+    "sha256": "0d0e5c9b1250b85fe19fca80656d2bfb7ac8e46b53060d01d9d0368cc9abfd69",
+    "bytes": 754
+  },
+  {
+    "file": "touched-contracts.txt",
+    "sha256": "c4ca7476f42b6b69e2a1540a724a69745f45935357a0cdf255dcb93305bcc78f",
+    "bytes": 14588
+  },
+  {
+    "file": "upcoming-notices.json",
+    "sha256": "af41ab57cc8319ff90a1692bc2834693f4e2536c53e23c394f63fc64ec4a485b",
+    "bytes": 3971
+  },
+  {
+    "file": "upcoming-notices.png",
+    "sha256": "6ba2d56c9d2701a61659ad922cf01d49b4f1b4fe88451b752c9d484dc8ecfae7",
+    "bytes": 421853
+  },
+  {
+    "file": "verify-all-assets.py",
+    "sha256": "62d3b45b02d31efc9014326605d637c26ec336015afd8c81aba00d3d254c0d29",
+    "bytes": 932
+  },
+  {
+    "file": "verify-build.py",
+    "sha256": "10370c1943004310ffb12d28c512ccff88801245a38fa3e93069842c1f664dd1",
+    "bytes": 2738
+  }
+]

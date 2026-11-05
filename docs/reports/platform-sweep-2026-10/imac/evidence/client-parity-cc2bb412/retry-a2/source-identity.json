@@ -1,0 +1,19 @@
+[
+  {
+    "tree": "rora-frontend",
+    "commit": "cc2bb412aac9d47ced8d639497f15286aff5d0a2",
+    "files": 2534,
+    "mismatches": [
+      {
+        "path": "rora-frontend/android/gradlew.bat",
+        "lineEndingsOnly": true
+      }
+    ]
+  },
+  {
+    "tree": "rora-frontend/ios",
+    "commit": "2f5ea072a27f21cf2c1786af13b683bcd01112d2",
+    "files": 42,
+    "mismatches": []
+  }
+]

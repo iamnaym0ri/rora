@@ -1,0 +1,23 @@
+(node:90354) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS S0 the disposable authority is md5-identical to production after 28 (fixture + 19 + 28 = the 2 Nov live read)
+PASS S1 before 30 (the defect): a room-only image is refused to its sender and members, predefined and custom, staged or multipart
+     patched authorize_owned_media_v4 md5 0f1a1d8cc0bf1190472b7b4988d2e0ab
+PASS S2 30 refuses a drifted authorize_owned_media_v4 and changes nothing; it applies once; a re-run changes nothing
+PASS S3 predefined room-only after 30: members served; anon, seat-only, left, banned, blocked, other-Verse refused; foreign, deactivated or untyped sender refused
+PASS S4 room-only binding: private room members only; inactive room, another Verse's room, a dangling or foreign channel refuse everyone
+PASS S5 every earlier guard still refuses a room-only image: removed, held (sender only via the 19 owner view), contained Verse
+PASS S6 custom Verse room-only: owner and member served, outsiders refused; private room members only; another Verse's persona refused
+     294 channel/legacy (object, viewer) answers unchanged
+PASS S7 every message that names a channel, and the legacy key: every (object, viewer) answer is identical before and after 30
+     writers: 2 JS (legacy; room-only or channel), 4 SQL (channel only)
+PASS S8 class probe: the send path writes exactly three shapes, each covered; catalog and D-066
+PASS S9 rollback restores 24efe4de exactly; the defect is back; a second rollback changes nothing; re-apply works
+PASS I1 actual API resolver vs byte authority: original and malformed room/channel coordinates, all viewers
+PASS I2 owner membership is required; private-room grants and moderator role do not bypass room membership
+PASS I3 every predefined Verse1-4 and custom Verse140: staged and multipart room-only images serve members, refuse outsiders
+PASS I4 room-only erasure, storage fence, copyright and reverse block remain fail-closed
+PASS I5 post-apply drift makes rollback refuse without changing the function
+API comparison: 350 byte/API decisions, zero byte grants refused by API
+15/15 cells passed

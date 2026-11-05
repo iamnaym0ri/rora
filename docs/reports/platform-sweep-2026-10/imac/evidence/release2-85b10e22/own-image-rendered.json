@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-31T21:52:54.835Z",
+  "postId": 3491,
+  "path": "/verse/aesthetics/profile",
+  "captionMatches": true,
+  "imageRendered": true,
+  "image": {
+    "naturalWidth": 144,
+    "naturalHeight": 144,
+    "rect": {
+      "x": 0,
+      "y": 160,
+      "width": 414,
+      "height": 414,
+      "top": 160,
+      "right": 414,
+      "bottom": 574,
+      "left": 0
+    }
+  }
+}

@@ -1,0 +1,3 @@
+postgres (PostgreSQL) 18.4
+PASS exact corrected rollback: waits for runtime write; then refuses P0001; column and one synthetic stored value retained.
+Disposable cluster stopped and removed.

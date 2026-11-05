@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-02T17:20:52.864Z",
+  "id": "44ddcf1d-49f3-4751-9fd1-6925f44ef6cf",
+  "mediaOrigin": "https://api.rorasocial.com",
+  "mediaStatus": 404,
+  "type": "application/json; charset=utf-8",
+  "bytes": 38,
+  "sha256": "9adadbe4104e4784657aaa88344c742a56673ccc8864ea5e3567a99bb5db733a",
+  "admission": {
+    "state": "released",
+    "since": "2026-11-02T17:20:31.102302+00:00"
+  },
+  "renderedImageUnavailable": [
+    {
+      "width": 736,
+      "height": 736,
+      "placeholder": false
+    },
+    {
+      "width": 640,
+      "height": 480,
+      "placeholder": false
+    }
+  ],
+  "mediaPathSha256": "50057cd405d70d48c8a1f6c7dddacf457e9dddaa2a67a5fc648d92eeaf2a03a2"
+}

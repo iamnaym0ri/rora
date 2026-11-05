@@ -1,0 +1,82 @@
+{
+  "release": "78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd",
+  "execution": "imac-mvx4597b-nnbuh",
+  "outcome": "blocked-phone-safe-stopping-point",
+  "inputs": {
+    "releaseSource": 1608,
+    "deployVerified": 1617,
+    "phonesAvailable": 1395
+  },
+  "builtArtifact": {
+    "client": "78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd",
+    "native": "35b27392b4df3f7147fbccf2111988492968991c",
+    "appSha256": "00f8b4c541015c7b9638ad7c016e81017097e1c8af1dbacb5eb3915ed34c7259",
+    "dylibSha256": "c4fa43b08112d3495cf88cc45c2cadf3af3b06427b42cdcff0a9eae2ecbb9809",
+    "bundleId": "com.rorasocial.app",
+    "deviceFamily": [
+      1
+    ],
+    "sdk": "iphoneos26.2",
+    "codesignDeepStrict": true,
+    "siwa": [
+      "Default"
+    ],
+    "ageEntitlement": true,
+    "developmentSigned": true,
+    "privacyManifests": [
+      {
+        "path": "Frameworks/Capacitor.framework/PrivacyInfo.xcprivacy",
+        "sha256": "1bac827f49b2b8a5358491b9698203bf191791a6f1ba3a3ace3b1285d52d2d17",
+        "collectedTypes": []
+      },
+      {
+        "path": "Frameworks/Cordova.framework/PrivacyInfo.xcprivacy",
+        "sha256": "5a9b8fc0cddb10201bb47cc2804b3f004c7251476622d25bfc4eb54ed46e1084",
+        "collectedTypes": []
+      },
+      {
+        "path": "PrivacyInfo.xcprivacy",
+        "sha256": "2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee",
+        "collectedTypes": [
+          "NSPrivacyCollectedDataTypeEmailAddress",
+          "NSPrivacyCollectedDataTypePhoneNumber",
+          "NSPrivacyCollectedDataTypeName",
+          "NSPrivacyCollectedDataTypeUserID",
+          "NSPrivacyCollectedDataTypeDeviceID",
+          "NSPrivacyCollectedDataTypeOtherUserContent",
+          "NSPrivacyCollectedDataTypePhotosorVideos",
+          "NSPrivacyCollectedDataTypeAudioData",
+          "NSPrivacyCollectedDataTypeEmailsOrTextMessages",
+          "NSPrivacyCollectedDataTypeContacts",
+          "NSPrivacyCollectedDataTypeCustomerSupport",
+          "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+          "NSPrivacyCollectedDataTypeSearchHistory",
+          "NSPrivacyCollectedDataTypeProductInteraction",
+          "NSPrivacyCollectedDataTypeOtherDataTypes"
+        ]
+      }
+    ],
+    "aggregateCollectedTypeCount": 15,
+    "privacyManifestSha256": "2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee",
+    "zipPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release21-78a8a608/Rora-78a8a608.app.zip",
+    "zipSha256": "62204098e178e3c311140f966110b68020e3a688c9620da467c648dfaee20cb1",
+    "version": "1.0.0",
+    "build": "1"
+  },
+  "physicalInstall": false,
+  "freshPreservationCompleted": false,
+  "socialActions": 0,
+  "uploadId": null,
+  "reversal": null,
+  "screenshots": {
+    "signin-web-simulator.png": "5b12a9f41279809743e6b97450f5c9b6dfaad5b3c94d2fab5f7fd086e996dfc8",
+    "signin-r21-simulator.png": "e405e12af663917a22161c8336b8caede120bcfae2284cc7355777f528eb416b"
+  },
+  "simulatorProof": "three provider buttons, no authentication; not physicalphone evidence",
+  "ownerAction": "Leave iPhone unlocked on Rora Feed, confirm free; admin retry imac imac-mvx4597b-nnbuh",
+  "reuseOnRetry": true,
+  "mainUiTouched": "none",
+  "skillsUsed": [
+    "rora-iphone"
+  ]
+}

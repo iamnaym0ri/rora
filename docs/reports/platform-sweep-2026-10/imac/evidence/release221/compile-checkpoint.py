@@ -1,0 +1,26 @@
+import collections,datetime,hashlib,json,pathlib,shutil
+E=pathlib.Path(__file__).resolve().parent
+A=pathlib.Path('/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release221/private')
+def get(n):return json.loads((E/n).read_text())
+def put(n,d):(E/n).write_text(json.dumps(d,indent=2)+'\n')
+a=get('preinstall-preservation.json');b=get('installed-preservation.json');z=get('stopped-preservation.json')
+aRows={v['key']:v for v in a['rows']};bRows={v['key']:v for v in b['rows']};zRows={v['key']:v for v in z['rows']}
+removed=set(aRows)-set(zRows);added=set(zRows)-set(aRows)
+assert removed=={'draft:aesthetic:1:1:new'} and not added
+assert aRows==bRows and a['push']==b['push']==z['push']
+assert all(aRows[k]==zRows[k] for k in zRows)
+assert z['account']==28 and z['meStatus']==200 and z['durable']['matchesWorking']
+put('preservation-comparison.json',{'before':a['at'],'afterInstall':b['at'],'stopped':z['at'],'allSixRowsExactAfterInstall':True,'allFiveRemainingRowsExactAtStop':True,'authorizedTestDraftConsumedBySuccessfulPost':sorted(removed),'newRows':sorted(added),'pushHashesExact':True,'account':28,'meStatus':200,'finalCounts':z['counts'],'workingEqualsDurable':True,'finalHash':z['journalHash'],'returnToFeed':False,'dialogAtStop':'Can’t reach Rora: The connection timed out. Check your connection or try again shortly.'})
+raw=E/'native-events.jsonl';private=A/'native-events.jsonl'
+if raw.exists():shutil.move(raw,private)
+events=[json.loads(s) for s in private.read_text().splitlines()]
+cleanup=[v for v in events if v['at']>='2026-11-01T21:44:32']
+assert not any('nativeTap' in v or 'nativeSwipe' in v for v in cleanup)
+put('native-input-receipt.json',{'method':'Native WebDriverAgent taps/swipes; Inspector file/route setup and read-only geometry labelled separately','privateRawPath':str(private),'privateRawSha256':hashlib.sha256(private.read_bytes()).hexdigest(),'eventCounts':dict(collections.Counter(k for v in events for k in v if k!='at')),'cleanupNativeActions':0,'cleanupExplanation':'Action/remove target reads found no available target; no cleanup tap or DELETE occurred. Prompt discovered by fresh screenshot; stopped without dismissal.','privateScreens':[{'at':v['at'],'path':v['privateFreshScreen'],'sha256':v['sha256']} for v in events if 'privateFreshScreen' in v]})
+network=[json.loads(s) for s in (E/'network.jsonl').read_text().splitlines()]
+posts=[v for v in network if v.get('method')=='POST' and v.get('path')=='/verses/aesthetic/posts/create']
+sent=[v for v in posts if v.get('phase')=='sent'];responses=[v for v in posts if v.get('status')==200]
+assert len(sent)==len(responses)==1 and not any(v.get('method')=='DELETE' for v in network)
+elapsed=(datetime.datetime.fromisoformat(responses[0]['at'])-datetime.datetime.fromisoformat(sent[0]['at'])).total_seconds()
+put('receipt.json',{'task':'ios-release','execution':'imac-mvycm9up-iz6au','release':'e298456f4e6fdee3d46066e6f6bc922e0e666d42','state':'installed; smoke incomplete; blocked at prompt','dependencySatisfied':False,'client':'9b6e919c8eaa68512aacb5051bcf8b9d3d942e00','native':'35b27392b4df3f7147fbccf2111988492968991c','artifact':{'uri':'receipt://imac/e298456f4e6fdee3d46066e6f6bc922e0e666d42/com.rorasocial.app','sha256':'13c01515f2b35364b62dbd3c4d2148f4a00c4d54736152fa99f705c722f40730'},'newBuilds':0,'inPlaceInstalls':1,'zipEntriesEqualApp':188,'installedAssetsExact':154,'guardResults':{'ios-build':'go true; artifact reused','ios-install':'go true'},'post':{'id':3494,'account':28,'persona':1,'verse':1,'visibility':'private','postAttempts':1,'sourcePngSha256':'cd6fd4facf24a30c9624170503d5a36e13b31c09d5f779d815528d43752d29b7','uploadId':None,'mediaEntryId':'bb26136f-5c68-42b3-b777-e7f471dbf8c9','mediaObjectId':'aa345c0a-8046-4640-bbaf-25c8a207de91','hostRequestSent':sent[0]['at'],'hostResponse200':responses[0]['at'],'hostRequestElapsedSeconds':elapsed,'deviceFilePickAt':'2026-11-01T21:39:28.293Z','deviceInReviewVisibleAt':'2026-11-01T21:40:05.563Z','deviceFirstReleasedReadAt':'2026-11-01T21:40:49.268Z','deviceImageRenderedAt':'2026-11-01T21:42:02.151Z','admission':'released','rendered':True,'removed':False,'reversal':'pending; no DELETE attempted'},'limits':['Only-me owner projection; no recipient-screen latency','File setup through Inspector ordinary input boundary, not native picker proof','Post Focus entered using same-origin exact-owned-post route setup, not native navigation proof','Admission since is original heldAt, not release-decision timestamp','Network capture exists only while each Inspector helper is connected; no exact failed cleanup request/timeout duration captured','R3C-4 and policy notices not repeated this turn; accepted parity evidence carries separately','No store archive, Apple sign-in, consent, calls or owner acceptance'], 'stop':{'screen':'Can’t reach Rora timeout dialog on owned post3494 focus','ownerStep':'Dismiss only Close on that prompt, leave Rora idle, then admin retry imac imac-mvycm9up-iz6au','next':'No reinstall/new post. Finish ordinary native removal of3494 and GET404/list absence, then Settings/notices and Feed preservation.','wdaStopped':True,'forwardsStopped':True}})
+print(json.dumps({'preservation':'PASS','postRequestSeconds':elapsed,'postAttempts':1,'deleteAttempts':0,'newJournalRows':0,'remainingRowsExact':5}))

@@ -1,0 +1,70 @@
+{
+  "at": "2026-11-02T19:54:13.004Z",
+  "path": "/verse/aesthetics/feed/item?postId=3508",
+  "captionPresent": true,
+  "onlyMe": false,
+  "scanNotice": false,
+  "images": [
+    {
+      "complete": true,
+      "width": 192,
+      "height": 192,
+      "scheme": "blob",
+      "url": null
+    },
+    {
+      "complete": true,
+      "width": 192,
+      "height": 192,
+      "scheme": "blob",
+      "url": null
+    }
+  ],
+  "buttons": [
+    {
+      "label": "Open immersive media viewer",
+      "text": ""
+    },
+    {
+      "label": "Close post",
+      "text": ""
+    },
+    {
+      "label": "Post breakdown",
+      "text": ""
+    },
+    {
+      "label": "Post actions",
+      "text": ""
+    },
+    {
+      "label": "Open immersive media viewer",
+      "text": ""
+    },
+    {
+      "label": "Open missMakim4's profile",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "missMakim4"
+    },
+    {
+      "label": "Like post",
+      "text": "0"
+    },
+    {
+      "label": "Open comments",
+      "text": "0"
+    },
+    {
+      "label": "Share post",
+      "text": "Share"
+    },
+    {
+      "label": "Save to board",
+      "text": "0"
+    }
+  ],
+  "imageFilter": "Only generated 192x192 image entries; unrelated background-feed images omitted."
+}

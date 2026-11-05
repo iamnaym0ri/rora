@@ -1,0 +1,16 @@
+{
+  "execution": "imac-mvyzzzzt-hi64h",
+  "attempt": "iphone start 2026-11-02T08:30:25Z",
+  "failure": "WebDriverAgentRunner-Runner (56403) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))",
+  "result": "TEST EXECUTE FAILED",
+  "freshPreservation": "unavailable",
+  "screenAndPrompt": "unobserved; no native input sent",
+  "installAttempted": false,
+  "physicalChecks": [
+    "731 pending",
+    "733 pending"
+  ],
+  "cleanup": "unsuccessful start wait terminated; WDA runner exited; both USB forwards stopped",
+  "previousInstalledReceipt": "a69e98682a25c5ad6f5e21218ba994c8e9228e5b / #1763",
+  "ownerStep": "Unlock iPhone, resolve the UI Automation permission/passcode prompt on the device if shown, return Rora to Main Feed and leave available; then admin retry imac imac-mvyzzzzt-hi64h"
+}

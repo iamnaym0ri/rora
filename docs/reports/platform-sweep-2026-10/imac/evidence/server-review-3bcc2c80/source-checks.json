@@ -1,0 +1,34 @@
+{
+  "reviewed": "3bcc2c8017e6338ce4e90bdb91bbbb353e511a06",
+  "base": "78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd",
+  "sourceBindings": 349,
+  "mismatches": [],
+  "bindingChanges": [
+    "backend-logic/mediaArch/storageObjectStream.js",
+    "backend-logic/roraArch/contracts/accountDeletion.js",
+    "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+    "backend-logic/shared/resourceStorage.js",
+    "backend-logic/shared/stagedMediaUpload.js",
+    "backend-logic/verseArch/channelHub/attachments/attachmentService.js",
+    "backend-logic/verseArch/resources/verseResourceService.js",
+    "backend-logic/verseArch/verseController.js",
+    "backend-logic/verseArch/verseModel.js",
+    "backend-logic/verseArch/verseService.js",
+    "embed-worker/rora_embed_worker.py",
+    "backend-logic/roraArch/services/mobileRetentionService.js"
+  ],
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "migrationHashes": {
+    "PLATFORM_SWEEP_2026-11-01_23_media_prescreen.sql": "50ac3c4291e5307df8073a35b72a17dcaca1d04b36d58edbd6145e1d1a03ec34",
+    "PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql": "4be16a75ef41361322eb9bee104781be945c516e74e625dd8128f22ac98b3e85",
+    "PLATFORM_SWEEP_2026-11-01_23_media_prescreen.rollback.sql": "5237e52df4cea25f5b1cac4f9ebb6b34c0202b64cfacfd881f54a6a297a6a206",
+    "PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql": "1cba01a15eb4b445d712d28e8724b85c8cc9a952053151f37779e76fd0be6aaf",
+    "PLATFORM_SWEEP_2026-11-01_24_media_recheck.rollback.sql": "7593a78de242e28fc3191b9cc132cc81d8fb7156d5c64c71f8dda87b97e1c144",
+    "PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.rollback.sql": "82564c2291612bb78691add762c3c78d121dd7e7f3966037abc1e13bc5efe286"
+  }
+}

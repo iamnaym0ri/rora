@@ -1,0 +1,15 @@
+(node:60104) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS apply: RLS table, no API role access, service_role SELECT+DELETE only, functions granted exactly
+PASS enqueue: queued once per (owner, sha256); the same bytes again is 'duplicate'; another owner gets its own job; an expired stage is 'skipped'; bad input is refused
+PASS no direct access: service_role cannot insert or update rows; the worker role cannot read the table
+PASS claim: the worker gets the location, class and owner (never content), only for the asked classes; the job is claimed with attempt 1
+PASS two workers claiming at once never get the same job (SKIP LOCKED); a row one of them skipped stays queued and is claimed next, so all six are claimed exactly once
+PASS finish: only the claiming worker records the end ('stale' for anyone else or a second time); done/failed/skipped carry a short outcome
+PASS a stage that expires before its prescreen is skipped (stage_expired); a stale claim is re-queued, and after 3 attempts it fails; finished rows older than 7 days are pruned
+PASS control: without the owner+sha key, the same stage bytes queue twice (the key is what makes one prescreen per owner and content)
+PASS rollback refuses while a job is claimed, and while an enqueue is in flight it waits at its lock, then refuses
+PASS rollback with nothing in flight removes the table and functions; a second rollback refuses; forward works again
+
+mediaPrescreen.pgproof: all checks passed

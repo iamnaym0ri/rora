@@ -1,0 +1,26 @@
+[
+  {
+    "stage": "npm-ci",
+    "exit": 0,
+    "sha256": "e5737989ffe9b68ee8415b4651f0c51816ca189f106fca450ec5226726852493",
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release223-758c6998/source/npm-ci.log"
+  },
+  {
+    "stage": "mobile-build",
+    "exit": 0,
+    "sha256": "d2be7b06a4fab6bb712e6f5abe57999c14f8bbf311c3aaf7945c6258fec7afb3",
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release223-758c6998/source/mobile-build.log"
+  },
+  {
+    "stage": "cap-sync",
+    "exit": 0,
+    "sha256": "7897d16847a0460221a3c099a8068afa03cc7a8c4dceb3d3f14cd77f3f067169",
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release223-758c6998/source/cap-sync.log"
+  },
+  {
+    "stage": "xcode-build",
+    "exit": 0,
+    "sha256": "f8c5f4409a472dfba4462111a09d3f8edd1d58d201042626351e4f10ff70c695",
+    "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release223-758c6998/source/xcode-build.log"
+  }
+]

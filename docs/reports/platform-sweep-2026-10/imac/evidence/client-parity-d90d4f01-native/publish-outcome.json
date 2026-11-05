@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-02T19:50:45.861Z",
+  "path": "/verse/aesthetics/feed",
+  "composer": false,
+  "scanNotice": false,
+  "cards": [
+    {
+      "id": "3508",
+      "images": [
+        {
+          "complete": true,
+          "width": 192,
+          "height": 192,
+          "scheme": "blob"
+        }
+      ]
+    }
+  ],
+  "elapsedSeconds": 4.792
+}

@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-01T05:49:54.095Z",
+  "status": 200,
+  "present": true,
+  "keys": [
+    "id",
+    "threadId",
+    "senderId",
+    "body",
+    "meta",
+    "attachments",
+    "createdAt",
+    "editedAt",
+    "visibleAt",
+    "_moderation"
+  ],
+  "id": 344,
+  "senderId": 28,
+  "meta": {
+    "attachments": [
+      {
+        "type": "image/png"
+      }
+    ]
+  },
+  "bodyMatches": true
+}

@@ -1,0 +1,475 @@
+[
+  {
+    "type": "Button",
+    "label": "Back to conversations",
+    "enabled": null,
+    "rect": {
+      "y": 59,
+      "x": 14,
+      "width": 40,
+      "height": 41
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -8542,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -8488,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -8466,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -8443,
+      "x": 379,
+      "width": 22,
+      "height": 22
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -8421,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -8399,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -8376,
+      "x": 379,
+      "width": 22,
+      "height": 22
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -8322,
+      "x": 379,
+      "width": 22,
+      "height": 22
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -8268,
+      "x": 379,
+      "width": 22,
+      "height": 22
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -8246,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -8192,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -8138,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -7986,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -7932,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -7865,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -7811,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -7789,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -7766,
+      "x": 379,
+      "width": 22,
+      "height": 22
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -7744,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -7620,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -7143,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -6815,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -6359,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -6336,
+      "x": 379,
+      "width": 22,
+      "height": 22
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -5793,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -5337,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -4762,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -4186,
+      "x": 379,
+      "width": 22,
+      "height": 22
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -3611,
+      "x": 379,
+      "width": 22,
+      "height": 22
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -3036,
+      "x": 379,
+      "width": 22,
+      "height": 22
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -2982,
+      "x": 379,
+      "width": 22,
+      "height": 22
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -2530,
+      "x": 379,
+      "width": 22,
+      "height": 22
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -1942,
+      "x": 379,
+      "width": 22,
+      "height": 22
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -1323,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -1203,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -515,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": -331,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": 115,
+      "x": 379,
+      "width": 22,
+      "height": 22
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Message actions",
+    "enabled": null,
+    "rect": {
+      "y": 573,
+      "x": 379,
+      "width": 22,
+      "height": 23
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Attach image or file",
+    "enabled": null,
+    "rect": {
+      "y": 817,
+      "x": 16,
+      "width": 37,
+      "height": 37
+    }
+  },
+  {
+    "type": "TextView",
+    "label": "Message",
+    "enabled": null,
+    "rect": {
+      "y": 815,
+      "x": 106,
+      "width": 247,
+      "height": 41
+    }
+  },
+  {
+    "type": "Button",
+    "label": "Send message",
+    "enabled": null,
+    "rect": {
+      "y": 817,
+      "x": 361,
+      "width": 37,
+      "height": 37
+    }
+  }
+]

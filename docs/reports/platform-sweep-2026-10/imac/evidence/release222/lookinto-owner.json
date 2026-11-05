@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-02T05:48:21.623Z",
+  "status": 200,
+  "verseId": 1,
+  "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+  "otherSubaccountId": 12,
+  "profileStatus": 200,
+  "profileKeys": [
+    "me",
+    "user",
+    "isFollowing",
+    "requestPendingOutgoing",
+    "dmThreadId"
+  ],
+  "userKeys": [
+    "id",
+    "versetype",
+    "profiledata",
+    "isBacker",
+    "backerBadgeTier",
+    "showBackerBadge",
+    "shouldShowBackerBadge",
+    "acc_settings",
+    "privacy"
+  ],
+  "profileId": 12,
+  "me": {
+    "id": 1
+  }
+}

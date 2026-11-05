@@ -1,0 +1,172 @@
+{
+  "before": {
+    "path": "/verse/quiet-machines-6n89b/feed",
+    "tier": "member",
+    "outer": 0,
+    "width": 414,
+    "height": 896,
+    "text": "Command Panel/ Settings\nQuiet Machines Settings\nReport\nReport this Verse\nFlag this shared space for review.\nMembership\nLeave this Verse\nDeactivate your membership. Rejoin within 30 days to restore your Verse persona.",
+    "buttons": [
+      {
+        "label": "Back to Command Panel",
+        "text": "",
+        "rect": {
+          "x": 12,
+          "y": 54,
+          "width": 44,
+          "height": 44,
+          "top": 54,
+          "right": 56,
+          "bottom": 98,
+          "left": 12
+        }
+      },
+      {
+        "label": "Close Command Panel",
+        "text": "",
+        "rect": {
+          "x": 358,
+          "y": 54,
+          "width": 44,
+          "height": 44,
+          "top": 54,
+          "right": 402,
+          "bottom": 98,
+          "left": 358
+        }
+      },
+      {
+        "label": "Close Verse menu",
+        "text": "",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "label": null,
+        "text": "Overview",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "label": null,
+        "text": "Resources",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "label": null,
+        "text": "People",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "label": null,
+        "text": "About",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "label": null,
+        "text": "Settings",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "label": "Exit Verse",
+        "text": "Exit Verse",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "left": 0
+        }
+      },
+      {
+        "label": null,
+        "text": "Report this VerseFlag this shared space for review.",
+        "rect": {
+          "x": 18,
+          "y": 209.53125,
+          "width": 378,
+          "height": 77.5,
+          "top": 209.53125,
+          "right": 396,
+          "bottom": 287.03125,
+          "left": 18
+        }
+      },
+      {
+        "label": null,
+        "text": "Leave this VerseDeactivate your membership. Rejoin within 30 days to restore your Verse persona.",
+        "rect": {
+          "x": 18,
+          "y": 345.96875,
+          "width": 378,
+          "height": 123.5,
+          "top": 345.96875,
+          "right": 396,
+          "bottom": 469.46875,
+          "left": 18
+        }
+      }
+    ]
+  },
+  "after": {
+    "path": "/verse/quiet-machines-6n89b/feed",
+    "outer": 0,
+    "text": "Command Panel\nOverview\nResources\nPeople\nAbout\nSettings\nExit Verse",
+    "exitVisible": true
+  }
+}

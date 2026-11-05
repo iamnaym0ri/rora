@@ -1,0 +1,126 @@
+{
+  "at": "2026-11-02T02:14:57.606Z",
+  "path": "/legal/upcoming?document=privacy%3A2026-10-31.r9%3A9540fa379d3d13ba",
+  "outer": 0,
+  "width": 414,
+  "scrollWidth": 414,
+  "headings": [
+    {
+      "text": "Legal",
+      "id": ""
+    },
+    {
+      "text": "Legal",
+      "id": "settings-legal-title"
+    },
+    {
+      "text": "Status",
+      "id": ""
+    },
+    {
+      "text": "Privacy Policy",
+      "id": ""
+    },
+    {
+      "text": "Recovery copies kept away from our database server",
+      "id": "backups-interim-title"
+    },
+    {
+      "text": "Who operates Rora and what this notice covers",
+      "id": "p1-title"
+    },
+    {
+      "text": "Information you provide",
+      "id": "p2-title"
+    },
+    {
+      "text": "Information observed or derived during use",
+      "id": "p3-title"
+    },
+    {
+      "text": "Information from other people and services",
+      "id": "p4-title"
+    },
+    {
+      "text": "Safety checks on uploads and messages",
+      "id": "p15-title"
+    },
+    {
+      "text": "Child safety: preservation and reports to NCMEC",
+      "id": "p16-title"
+    },
+    {
+      "text": "Direct messages and calls",
+      "id": "p17-title"
+    },
+    {
+      "text": "Purposes and legal grounds",
+      "id": "p5-title"
+    },
+    {
+      "text": "Audiences, identity and access",
+      "id": "p6-title"
+    },
+    {
+      "text": "Recommendations, inferred interests and your controls",
+      "id": "p7-title"
+    },
+    {
+      "text": "Service providers and other recipients",
+      "id": "p8-title"
+    },
+    {
+      "text": "Cookies, browser storage and device choices",
+      "id": "p9-title"
+    },
+    {
+      "text": "Retention, deletion and remaining copies",
+      "id": "p10-title"
+    },
+    {
+      "text": "Controls, requests and your rights",
+      "id": "p11-title"
+    },
+    {
+      "text": "International processing and security",
+      "id": "p12-title"
+    },
+    {
+      "text": "Age eligibility and younger people",
+      "id": "p13-title"
+    },
+    {
+      "text": "Teen accounts: minor mode and parent tools",
+      "id": "p18-title"
+    },
+    {
+      "text": "Where Rora is available",
+      "id": "p19-title"
+    },
+    {
+      "text": "Intimate images: TAKE IT DOWN requests",
+      "id": "p20-title"
+    },
+    {
+      "text": "Changes, versions and contact",
+      "id": "p14-title"
+    }
+  ],
+  "notInEffect": true,
+  "interim": [
+    {
+      "id": "backups-interim",
+      "text": "Section 01 / 21Recovery copies kept away from our database serverRora's daily encrypted recovery copies of the database, stored files and service configuration are also kept away from the server that runs the database, so the service can be recovered even if that server is lost. After each copy is made, it is sent to a storage bucket at Cloudflare (Cloudflare R2). Cloudflare cannot read these copies: each one is encrypted before it leaves our server, to a recovery key that neither that server nor Cloudflare holds.The copies at Cloudflare are deleted automatically about seven days after they are made, like the copies on the database server, so information removed from the live service can remain in an encrypted recovery copy for up to about seven days. Before a restored copy is used, it is checked against current deletion and restriction records, so information you removed is not brought back into service.This section also corrects the updated Privacy Policy that takes effect on 2 December 2026. Where that policy says the recovery copies are stored only on the same server as the database, and that OVH holds them, this section applies instead: an encrypted copy is also kept at Cloudflare for about seven days. A later version of the policy will include it.",
+      "rect": {
+        "x": 20.6875,
+        "y": 459.4375,
+        "width": 372.625,
+        "height": 815.953125,
+        "top": 459.4375,
+        "right": 393.3125,
+        "bottom": 1275.390625,
+        "left": 20.6875
+      }
+    }
+  ]
+}

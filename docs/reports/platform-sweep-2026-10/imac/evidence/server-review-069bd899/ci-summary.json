@@ -1,0 +1,125 @@
+{
+  "commit": "069bd8995123d3222a6ed0e84b91f75031d4a4d7",
+  "runs": [
+    {
+      "id": 41360885528,
+      "jobs": [
+        {
+          "id": 125010784391,
+          "name": "Backend Vitest (whole suite)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 41360885528,
+          "failedSteps": []
+        },
+        {
+          "id": 125010784577,
+          "name": "Legal Artifact Integrity",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_id": 41360885528,
+          "failedSteps": [
+            "Terms, privacy and every bound source match release.json"
+          ]
+        },
+        {
+          "id": 125010784597,
+          "name": "Embed Worker Proofs",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 41360885528,
+          "failedSteps": []
+        },
+        {
+          "id": 125010784666,
+          "name": "Security Node Suites",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 41360885528,
+          "failedSteps": []
+        }
+      ]
+    },
+    {
+      "id": 41360885556,
+      "jobs": [
+        {
+          "id": 125010784487,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 41360885556,
+          "failedSteps": []
+        },
+        {
+          "id": 125010784650,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 41360885556,
+          "failedSteps": []
+        },
+        {
+          "id": 125010784702,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_id": 41360885556,
+          "failedSteps": [
+            "Build frontend"
+          ]
+        },
+        {
+          "id": 125010784705,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 41360885556,
+          "failedSteps": []
+        },
+        {
+          "id": 125010785797,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped",
+          "run_id": 41360885556,
+          "failedSteps": []
+        }
+      ]
+    },
+    {
+      "id": 41360885548,
+      "jobs": [
+        {
+          "id": 125010784354,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 41360885548,
+          "failedSteps": []
+        },
+        {
+          "id": 125010784565,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 41360885548,
+          "failedSteps": []
+        }
+      ]
+    }
+  ],
+  "exceptions": {
+    "legal": [
+      "source_mismatch:rora-frontend/src/verseNav.jsx"
+    ],
+    "frontend": [
+      "POST_CREATED bodyHash db683bd781e7c9ad vs server-only 8a061a50839579a5; 9812/9813 freeze"
+    ],
+    "scope": "Coordinator-approved server-only fold; final assembly requires all jobs green."
+  },
+  "notes": [
+    "Public Schema Exposure Gate is configured/skipped; not counted as passed.",
+    "Frontend fails at freeze before Vite, so no claim that later steps ran."
+  ]
+}

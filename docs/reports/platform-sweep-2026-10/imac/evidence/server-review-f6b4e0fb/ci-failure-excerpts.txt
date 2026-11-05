@@ -1,0 +1,25 @@
+Exact head f6b4e0fb6f0203abf59449f00b6d90758b623fa8. Read-only GitHub log excerpts; only failure issue lines retained.
+
+Job 125475313621 — failure; exactly six approved fold issues
+2026-11-02T18:43:47.9872501Z - source_mismatch:rora-frontend/src/main/messages/lib/nativeAttachmentActions.js
+2026-11-02T18:43:47.9888049Z - source_mismatch:rora-frontend/src/platform/composerStages.js
+2026-11-02T18:43:47.9889263Z - source_mismatch:rora-frontend/src/platform/useComposerStages.js
+2026-11-02T18:43:47.9890510Z - source_mismatch:rora-frontend/src/blocks/features/reader/readerWorkFileStage.js
+2026-11-02T18:43:47.9891724Z - source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx
+2026-11-02T18:43:47.9892945Z - source_missing:rora-frontend/src/platform/stageTransport.js
+
+Job 125475314214 — failure; exactly six approved fold issues
+2026-11-02T18:43:44.0553642Z - source_mismatch:rora-frontend/src/main/messages/lib/nativeAttachmentActions.js
+2026-11-02T18:43:44.0554727Z - source_mismatch:rora-frontend/src/platform/composerStages.js
+2026-11-02T18:43:44.0555956Z - source_mismatch:rora-frontend/src/platform/useComposerStages.js
+2026-11-02T18:43:44.0557065Z - source_mismatch:rora-frontend/src/blocks/features/reader/readerWorkFileStage.js
+2026-11-02T18:43:44.0558144Z - source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx
+2026-11-02T18:43:44.0559062Z - source_missing:rora-frontend/src/platform/stageTransport.js
+
+Job 125475312559 — failure; exactly six approved fold issues
+2026-11-02T18:43:59.6275236Z - source_mismatch:rora-frontend/src/main/messages/lib/nativeAttachmentActions.js
+2026-11-02T18:43:59.6277122Z - source_mismatch:rora-frontend/src/platform/composerStages.js
+2026-11-02T18:43:59.6295560Z - source_mismatch:rora-frontend/src/platform/useComposerStages.js
+2026-11-02T18:43:59.6296871Z - source_mismatch:rora-frontend/src/blocks/features/reader/readerWorkFileStage.js
+2026-11-02T18:43:59.6298143Z - source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx
+2026-11-02T18:43:59.6299528Z - source_missing:rora-frontend/src/platform/stageTransport.js

@@ -1,0 +1,6 @@
+(node:49137) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS REPRO R4 rollout: pre-migration committed then deleted action is falsely absent after migration25, and replay writes a new message
+
+hubReceiptTombstones.pgproof: all checks passed

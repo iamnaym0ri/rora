@@ -1,0 +1,19 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-9c0e35bd
+
+[22:39:22.009] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[22:39:23.692] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[22:39:23.692] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+
+ Test Files  3 passed (3)
+      Tests  4 passed (4)
+   Start at  22:39:21
+   Duration  4.11s (transform 6.17s, setup 0ms, import 9.68s, tests 32ms, environment 0ms)

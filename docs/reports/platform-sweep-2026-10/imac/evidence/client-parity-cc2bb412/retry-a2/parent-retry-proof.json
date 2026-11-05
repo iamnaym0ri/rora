@@ -1,0 +1,138 @@
+{
+  "first": [
+    {
+      "method": "post",
+      "url": "/rora/main/parent-link/links/22222222-2222-4222-8222-222222222222/data/delete",
+      "body": {
+        "scopes": [
+          "avatar"
+        ],
+        "confirm": true
+      },
+      "operationId": "50455495-c19d-4720-b747-4fd454bda7bf",
+      "csrfPresent": true,
+      "credentials": true,
+      "pendingBeforeSend": {
+        "v": 1,
+        "id": "50455495-c19d-4720-b747-4fd454bda7bf",
+        "account": 998,
+        "linkId": "22222222-2222-4222-8222-222222222222",
+        "teenUserId": 999,
+        "body": {
+          "scopes": [
+            "avatar"
+          ],
+          "confirm": true
+        }
+      }
+    }
+  ],
+  "statusUnavailable": {
+    "posts": 1,
+    "retry": false,
+    "text": "Parent links\n\nAn eligible teen invites a parent's adult Rora account. Both confirm the link. Rora uses birthday and available store age information to check account eligibility; it does not check identity documents.\n\nA linked parent can manage the teen's privacy and account settings, see and limit time spent, restrict purchases, and review, download or request deletion of the teen's data. They can also change the usual minor privacy and recommendation defaults. Either person can end the link; the other will be notified.\n\nRefresh parent links\n\n1 of 5 parent links active.\n\nLinked teen: Fixture teen\n\nThis parent link is active.\n\nEnd parent link\nView controls and time use\nData and link activity\n\nEach review, download and deletion is recorded for both accounts. Messages and post contents are not included; only counts are shown.\n\nDeletion is not confirmed. The original request is kept. Check status before retrying the original deletion; do not submit a new deletion.\n\nAn unconfirmed deletion request is saved on this device. Leaving this page does not undo it. A missing receipt does not mean nothing changed.\n\nCheck deletion statusContact supportReview teen dataDownload teen data\n\nA download contains personal information. Keep it private. Copies saved outside Rora remain with you after the link ends.\n\nDelete selected data\n\nThis does not delete the teen's account. The display name resets to the username; the bio is cleared. Removing the profile picture removes its profile reference. Protected records may be retained.\n\nDisplay name and bio\nProfile picture reference\nRecorded time use\nReview data deletionKeep all data\nRecent recorded activity\nRead link activity"
+  },
+  "result": {
+    "calls": [
+      {
+        "method": "get",
+        "url": "/rora/main/parent-link/operations/50455495-c19d-4720-b747-4fd454bda7bf",
+        "csrfPresent": false,
+        "credentials": true,
+        "pendingBeforeSend": null
+      },
+      {
+        "method": "post",
+        "url": "/rora/main/parent-link/links/22222222-2222-4222-8222-222222222222/data/delete",
+        "body": {
+          "scopes": [
+            "avatar"
+          ],
+          "confirm": true
+        },
+        "operationId": "50455495-c19d-4720-b747-4fd454bda7bf",
+        "csrfPresent": true,
+        "credentials": true,
+        "pendingBeforeSend": {
+          "v": 1,
+          "id": "50455495-c19d-4720-b747-4fd454bda7bf",
+          "account": 998,
+          "linkId": "22222222-2222-4222-8222-222222222222",
+          "teenUserId": 999,
+          "body": {
+            "scopes": [
+              "avatar"
+            ],
+            "confirm": true
+          }
+        }
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/parent-link",
+        "params": {},
+        "csrfPresent": false,
+        "credentials": true,
+        "pendingBeforeSend": null
+      }
+    ],
+    "posts": [
+      {
+        "method": "post",
+        "url": "/rora/main/parent-link/links/22222222-2222-4222-8222-222222222222/data/delete",
+        "body": {
+          "scopes": [
+            "avatar"
+          ],
+          "confirm": true
+        },
+        "operationId": "50455495-c19d-4720-b747-4fd454bda7bf",
+        "csrfPresent": true,
+        "credentials": true,
+        "pendingBeforeSend": {
+          "v": 1,
+          "id": "50455495-c19d-4720-b747-4fd454bda7bf",
+          "account": 998,
+          "linkId": "22222222-2222-4222-8222-222222222222",
+          "teenUserId": 999,
+          "body": {
+            "scopes": [
+              "avatar"
+            ],
+            "confirm": true
+          }
+        }
+      },
+      {
+        "method": "post",
+        "url": "/rora/main/parent-link/links/22222222-2222-4222-8222-222222222222/data/delete",
+        "body": {
+          "scopes": [
+            "avatar"
+          ],
+          "confirm": true
+        },
+        "operationId": "50455495-c19d-4720-b747-4fd454bda7bf",
+        "csrfPresent": true,
+        "credentials": true,
+        "pendingBeforeSend": {
+          "v": 1,
+          "id": "50455495-c19d-4720-b747-4fd454bda7bf",
+          "account": 998,
+          "linkId": "22222222-2222-4222-8222-222222222222",
+          "teenUserId": 999,
+          "body": {
+            "scopes": [
+              "avatar"
+            ],
+            "confirm": true
+          }
+        }
+      }
+    ],
+    "text": "The deletion request completed. Review the result below.\nParent links\n\nAn eligible teen invites a parent's adult Rora account. Both confirm the link. Rora uses birthday and available store age information to check account eligibility; it does not check identity documents.\n\nA linked parent can manage the teen's privacy and account settings, see and limit time spent, restrict purchases, and review, download or request deletion of the teen's data. They can also change the usual minor privacy and recommendation defaults. Either person can end the link; the other will be notified.\n\nRefresh parent links\n\n1 of 5 parent links active.\n\nLinked teen: Fixture teen\n\nThis parent link is active.\n\nEnd parent link\nView controls and time use\nData and link activity\n\nEach review, download and deletion is recorded for both accounts. Messages and post contents are not included; only counts are shown.\n\nThe deletion request completed. Review the result below.\n\nReview teen dataDownload teen data\n\nA download contains personal information. Keep it private. Copies saved outside Rora remain with you after the link ends.\n\nDelete selected data\n\nThis does not delete the teen's account. The display name resets to the username; the bio is cleared. Removing the profile picture removes its profile reference. Protected records may be retained.\n\nDisplay name and bio\nProfile picture reference\nRecorded time use\nReview data deletionKeep all data\nDeletion result\nProfile picture reference: deleted\nRecent recorded activity\nRead link activity",
+    "errors": [],
+    "denied": [],
+    "nativeCalls": []
+  }
+}

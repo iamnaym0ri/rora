@@ -1,0 +1,101 @@
+{
+  "proof": "native accessibility tree, not a fresh VoiceOver traversal",
+  "rows": [
+    {
+      "type": "Button",
+      "label": "Back",
+      "traits": "Button",
+      "frame": "{{20, 55}, {91, 40}}",
+      "isVisible": "1",
+      "isEnabled": "1"
+    },
+    {
+      "type": "Link",
+      "label": "Privacy Policy",
+      "traits": "Link",
+      "frame": "{{126, 120}, {73, 16}}",
+      "isVisible": "1",
+      "isEnabled": "1"
+    },
+    {
+      "type": "StaticText",
+      "label": "Privacy Policy",
+      "traits": "Link, StaticText",
+      "frame": "{{126, 120}, {73, 16}}",
+      "isVisible": "1",
+      "isEnabled": "1"
+    },
+    {
+      "type": "Link",
+      "label": "Upcoming",
+      "traits": "Link",
+      "frame": "{{210, 120}, {57, 16}}",
+      "isVisible": "1",
+      "isEnabled": "1"
+    },
+    {
+      "type": "StaticText",
+      "label": "Upcoming",
+      "traits": "Link, StaticText",
+      "frame": "{{210, 120}, {57, 16}}",
+      "isVisible": "1",
+      "isEnabled": "1"
+    },
+    {
+      "type": "Other",
+      "label": "Privacy Policy",
+      "traits": "Header",
+      "frame": "{{20, 208}, {205, 43}}",
+      "isVisible": "1",
+      "isEnabled": "1"
+    },
+    {
+      "type": "StaticText",
+      "label": "Privacy Policy",
+      "traits": "Header, StaticText",
+      "frame": "{{20, 208}, {205, 43}}",
+      "isVisible": "1",
+      "isEnabled": "1"
+    },
+    {
+      "type": "StaticText",
+      "label": "Version 2026-10-31.r9. Not in effect. An updated Terms of Service and Privacy Policy take effect on 2026-12-02.",
+      "traits": "StaticText",
+      "frame": "{{20, 284}, {350, 36}}",
+      "isVisible": "1",
+      "isEnabled": "1"
+    },
+    {
+      "type": "Button",
+      "label": "Contents \u00b7 21 sections",
+      "traits": "Button",
+      "frame": "{{20, 387}, {374, 49}}",
+      "isVisible": "1",
+      "isEnabled": "1"
+    },
+    {
+      "type": "Other",
+      "label": "Recovery copies kept away from our database server, region",
+      "traits": "",
+      "frame": "{{20, 459}, {374, 817}}",
+      "isVisible": "1",
+      "isEnabled": "1"
+    },
+    {
+      "type": "Other",
+      "label": "Recovery copies kept away from our database server",
+      "traits": "Header",
+      "frame": "{{20, 514}, {374, 55}}",
+      "isVisible": "1",
+      "isEnabled": "1"
+    },
+    {
+      "type": "StaticText",
+      "label": "Recovery copies kept away from our database server",
+      "traits": "Header, StaticText",
+      "frame": "{{20, 514}, {362, 55}}",
+      "isVisible": "1",
+      "isEnabled": "1"
+    }
+  ]
+}

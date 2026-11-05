@@ -1,0 +1,48 @@
+{
+  "at": "2026-11-01T05:23:59.350620+00:00",
+  "execution": "imac-mvxdqk0f-qpi0y",
+  "client": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
+  "native": "35b27392b4df3f7147fbccf2111988492968991c",
+  "phoneBlocker": "Enter iPhone Passcode for XCTest / Enable UI Automation",
+  "evidence": "ui-automation-passcode.png",
+  "capture": "pymobiledevice3 DVT native screenshot; no touch",
+  "screenshotSha256": "b3cf0d782d28ae4eb278dc7cb97bbdef4022f7088e97bbd5145657020d2cff7e",
+  "noInstall": true,
+  "noSocialAction": true,
+  "freshAccountDraftAndBuildRead": "not obtained; stopped at OS prerequisite",
+  "network": "Wi-Fi icon visible only; no API-connectivity proof and no network change",
+  "automationStopped": {
+    "wda": null,
+    "forward8100": null,
+    "forward9100": null,
+    "runner": null
+  },
+  "fixtureEvidence": {
+    "passed": 164,
+    "initialPassed": 136,
+    "initialSetupFailure": "roomOperations fixture JSON omitted from isolated snapshot",
+    "correction": "copied exact cs6-room-retry-contract.json from client source; room suite 28/28 passed",
+    "liveRequests": false
+  },
+  "signedBuild": {
+    "client": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
+    "native": "35b27392b4df3f7147fbccf2111988492968991c",
+    "zipPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-client-parity-9b6e919c/Rora-9b6e919c.app.zip",
+    "zipSha256": "13c01515f2b35364b62dbd3c4d2148f4a00c4d54736152fa99f705c722f40730",
+    "appSha256": "0beef42e8dde81d48d3e7c24f082ec7080bc438e703cdc81ff14477e39dfab35",
+    "dylibSha256": "2688a4256f3b1da835d47702d9e449f5052e8669187fbf43d0ee8b57981f7454",
+    "sdk": "iphoneos26.2",
+    "codesignDeepStrict": true,
+    "version": "1.0.0",
+    "build": "1",
+    "deviceFamily": [
+      1
+    ]
+  },
+  "buildStages": {
+    "npm-ci": "PASS; check_go ios-build GO before stage",
+    "mobile-build": "PASS; check_go ios-build GO before stage",
+    "cap-sync": "PASS; check_go ios-build GO before stage",
+    "xcode-build": "PASS; check_go ios-build GO before stage"
+  }
+}

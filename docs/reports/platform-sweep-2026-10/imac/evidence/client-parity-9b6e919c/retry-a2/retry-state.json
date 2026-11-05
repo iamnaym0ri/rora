@@ -1,0 +1,26 @@
+{
+  "attempt": "a2",
+  "priorBlockedMessage": 1677,
+  "client": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
+  "native": "35b27392b4df3f7147fbccf2111988492968991c",
+  "priorInstalled": {
+    "appClip": false,
+    "builtByDeveloper": true,
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "defaultApp": false,
+    "hidden": false,
+    "internalApp": false,
+    "name": "Rora",
+    "removable": true,
+    "url": "file:///private/var/containers/Bundle/Application/36E85CD1-3822-4F68-9B1B-BFD6B9CF8CB9/App.app/",
+    "version": "1.0.0"
+  },
+  "priorR21BundleURLMatches": true,
+  "savedArtifactExact": true,
+  "noPriorInstallOrSendMarker": true,
+  "freshAccount": 28,
+  "freshMeStatus": 200,
+  "freshWorkingMatchesDurable": true,
+  "freshJournalHash": "892c1d37e1b2ce7abd10dbaeb795df88eb77c8328e1f621fa53b1bf9120228e3"
+}

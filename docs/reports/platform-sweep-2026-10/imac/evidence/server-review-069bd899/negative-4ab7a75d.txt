@@ -1,0 +1,499 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/review-069bd899-control-4ab7a75d/backend-logic
+
+ ❯ tests/composerStagedMedia.test.mjs (0 test)
+ ❯ tests/profileMainPostsReviewStage.test.mjs (6 tests | 2 failed) 21ms
+     × an automated check says automated / checking; the post stays held (in_review) but is the author's own post (#286) 13ms
+     × #286: every held post of the author (automated, human or escalated) carries its content; others get none of it 2ms
+[17:19:44.423] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[17:19:44.425] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_e0e47c706436"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_066d890017d2d"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[04:00:00.000] WARN: Protected attachment upload failed
+    service: "rora-backend"
+    context: "uploadChatAttachment"
+    err: {
+      "type": "Error",
+      "message": "no multipart upload in a staged send",
+      "frames": [
+        "at <anonymous> (composerStageRoomSend.test.mjs:50:88)",
+        "at Mock (index.js:332:34)",
+        "at uploadChatAttachmentWithFallback (verseService.js:849:28)",
+        "at Module.sendChatMessage (verseService.js:11212:26)",
+        "at send (composerStageRoomSend.test.mjs:81:53)",
+        "at <anonymous> (composerStageRoomSend.test.mjs:113:17)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[04:00:00.000] ERROR: Failed to send chat message
+    service: "rora-backend"
+    context: "sendChatMessage"
+    err: {
+      "type": "Error",
+      "message": "no multipart upload in a staged send",
+      "frames": [
+        "at <anonymous> (composerStageRoomSend.test.mjs:50:88)",
+        "at Mock (index.js:332:34)",
+        "at uploadChatAttachmentWithFallback (verseService.js:849:28)",
+        "at Module.sendChatMessage (verseService.js:11212:26)",
+        "at send (composerStageRoomSend.test.mjs:81:53)",
+        "at <anonymous> (composerStageRoomSend.test.mjs:113:17)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_30f60ca033d5c"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_70fae48cc2f4d"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_8300098619836"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_04c35bee739e7"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_a3c496480f0f8"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+ ❯ tests/composerStageRoomSend.test.mjs (8 tests | 5 failed) 80ms
+     × a keyed staged send writes the stage's object with its admission; nothing is uploaded again 23ms
+     × a staged file with no text is still a message (never 'Missing content') 2ms
+     × files and stagedMedia together are refused before anything is written or resolved 42ms
+     × a malformed stagedMedia is refused (400), never ignored 3ms
+     × an expired or missing stage answers its typed error and writes nothing 2ms
+ ❯ tests/publicationGateEdits.test.mjs (67 tests | 5 failed) 118ms
+     × the staged object becomes the post's media item; nothing is uploaded again 17ms
+     × files and stagedMedia together are refused; nothing is resolved or created 2ms
+     × a malformed stagedMedia is refused (400), never ignored 1ms
+     × an expired stage answers 410 and creates nothing 1ms
+     × the stage scope uses the kernel verseType normalisation (aesthetic -> aesthetics) 3ms
+[17:19:46.225] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.227] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.230] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.233] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.239] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.245] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.264] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "feedService.post"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.266] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.267] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.269] WARN: Publication refused by the gate
+    service: "rora-backend"
+    context: "createAestheticPost"
+    userId: 7
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.270] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.271] WARN: Edit refused by the publication gate
+    service: "rora-backend"
+    context: "updateAestheticPost"
+    userId: 7
+    postId: 501
+    reasonCodes: [
+      "illegal_content"
+    ]
+[17:19:46.294] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.296] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.297] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.298] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.298] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.299] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.305] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.322] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.323] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.324] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+[17:19:46.326] INFO: Embed worker /process ok
+    service: "rora-backend"
+    context: "triggerEmbedWorkerProcess"
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/composerStagedMedia.test.mjs [ tests/composerStagedMedia.test.mjs ]
+Error: Cannot find module '/shared/composerStagedMedia.js' imported from /Users/josh/Projects/rora-main-b4/.b6-builds/review-069bd899-control-4ab7a75d/backend-logic/tests/composerStagedMedia.test.mjs
+ ❯ tests/composerStagedMedia.test.mjs:12:15
+     10| process.env.SUPABASE_SERVICE_ROLE_KEY ||= "fixture-key";
+     11|
+     12| const stage = await import("../shared/composerStagedMedia.js");
+       |               ^
+     13| const { uploadRegistryKey } = await import("../shared/stagedMediaUploa…
+     14| const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/composerStageRoomSend.test.mjs > PS-FUNC-API-066: a native room send consumes the staged file by reference > a keyed staged send writes the stage's object with its admission; nothing is uploaded again
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/composerStageRoomSend.test.mjs:95:32
+     93|     expect(res.statusCode).toBe(200);
+     94|     expect(uploadToBucket).not.toHaveBeenCalled();
+     95|     expect(mocks.resolveCalls).toHaveLength(1);
+       |                                ^
+     96|     expect(mocks.resolveCalls[0]).toMatchObject({ kind: "verse_room", …
+     97|       stagedMedia: { operationId: OP, items: [{ slot: 0, source: SOURC…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  tests/composerStageRoomSend.test.mjs > PS-FUNC-API-066: a native room send consumes the staged file by reference > a staged file with no text is still a message (never 'Missing content')
+AssertionError: expected 400 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 400
+
+ ❯ tests/composerStageRoomSend.test.mjs:107:28
+    105|   test("a staged file with no text is still a message (never 'Missing …
+    106|     const res = await send({ body: { content: "", stagedMedia: stagedM…
+    107|     expect(res.statusCode).toBe(200);
+       |                            ^
+    108|     expect(mocks.writes).toHaveLength(1);
+    109|     expect(mocks.writes[0].content).toBe("[attachment]");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  tests/composerStageRoomSend.test.mjs > PS-FUNC-API-066: a native room send consumes the staged file by reference > files and stagedMedia together are refused before anything is written or resolved
+AssertionError: expected 500 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 500
+
+ ❯ tests/composerStageRoomSend.test.mjs:114:28
+    112|     const file = { originalname: "x.png", mimetype: "image/png", size:…
+    113|     const res = await send({ body: { stagedMedia: stagedMedia() }, fil…
+    114|     expect(res.statusCode).toBe(400);
+       |                            ^
+    115|     expect(res.body.code).toBe("staged_media_mixed");
+    116|     expect(mocks.writes).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  tests/composerStageRoomSend.test.mjs > PS-FUNC-API-066: a native room send consumes the staged file by reference > a malformed stagedMedia is refused (400), never ignored
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/composerStageRoomSend.test.mjs:121:28
+    119|   test("a malformed stagedMedia is refused (400), never ignored", asyn…
+    120|     const res = await send({ body: { stagedMedia: { operationId: "not-…
+    121|     expect(res.statusCode).toBe(400);
+       |                            ^
+    122|     expect(res.body.code).toBe("invalid_attachment_source");
+    123|     expect(mocks.writes).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  tests/composerStageRoomSend.test.mjs > PS-FUNC-API-066: a native room send consumes the staged file by reference > an expired or missing stage answers its typed error and writes nothing
+AssertionError: expected 200 to be 410 // Object.is equality
+
+- Expected
++ Received
+
+- 410
++ 200
+
+ ❯ tests/composerStageRoomSend.test.mjs:128:28
+    126|     mocks.resolveError = mediaError("media_upload_expired");
+    127|     const res = await send({ body: { stagedMedia: stagedMedia() } });
+    128|     expect(res.statusCode).toBe(410);
+       |                            ^
+    129|     expect(res.body.code).toBe("media_upload_expired");
+    130|     expect(mocks.writes).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  tests/profileMainPostsReviewStage.test.mjs > PS-FUNC-API-065: the author's profile post list answers the stage and the owner admission view > an automated check says automated / checking; the post stays held (in_review) but is the author's own post (#286)
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/profileMainPostsReviewStage.test.mjs:85:30
+     83|     expect(held.publication.status).toBe("in_review");
+     84|     // Owner rule #286: the author's held post carries its own content…
+     85|     expect(held.unavailable).toBe(false);
+       |                              ^
+     86|     expect(JSON.stringify(held)).toContain("[sweep-test] 3501");
+     87|     expect(held.review).toEqual({ status: "in_review", reason: "uncert…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  tests/profileMainPostsReviewStage.test.mjs > PS-FUNC-API-065: the author's profile post list answers the stage and the owner admission view > #286: every held post of the author (automated, human or escalated) carries its content; others get none of it
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/profileMainPostsReviewStage.test.mjs:114:42
+    112|     const { body } = await list(OWNER);
+    113|     for (const id of [3501, 3502, 3503]) {
+    114|       expect(item(body, id).unavailable).toBe(false);
+       |                                          ^
+    115|       expect(JSON.stringify(item(body, id))).toContain(`[sweep-test] $…
+    116|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-066: a Verse post create consumes staged media > the staged object becomes the post's media item; nothing is uploaded again
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/publicationGateEdits.test.mjs:771:30
+    769|     expect(response.statusCode).toBe(200);
+    770|     expect(mocks.uploads).toHaveLength(0);
+    771|     expect(mocks.stageCalls).toHaveLength(1);
+       |                              ^
+    772|     expect(mocks.stageCalls[0]).toMatchObject({ kind: "verse_post", us…
+    773|       stagedMedia: { operationId: OP, items: [{ slot: 0, source: SOURC…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-066: a Verse post create consumes staged media > files and stagedMedia together are refused; nothing is resolved or created
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/publicationGateEdits.test.mjs:782:33
+    780|     const file = { originalname: "x.png", mimetype: "image/png", size:…
+    781|     const response = await createPost({ stagedMedia: { operationId: OP…
+    782|     expect(response.statusCode).toBe(400);
+       |                                 ^
+    783|     expect(response.body.code).toBe("staged_media_mixed");
+    784|     expect(mocks.stageCalls).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-066: a Verse post create consumes staged media > a malformed stagedMedia is refused (400), never ignored
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/publicationGateEdits.test.mjs:790:33
+    788|     mocks.recipeKey = "discovery_loop";
+    789|     const response = await createPost({ stagedMedia: { operationId: OP…
+    790|     expect(response.statusCode).toBe(400);
+       |                                 ^
+    791|     expect(response.body.code).toBe("invalid_attachment_source");
+    792|     expect(mocks.creates).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-066: a Verse post create consumes staged media > an expired stage answers 410 and creates nothing
+AssertionError: expected 200 to be 410 // Object.is equality
+
+- Expected
++ Received
+
+- 410
++ 200
+
+ ❯ tests/publicationGateEdits.test.mjs:799:33
+    797|     mocks.stageError = mediaError("media_upload_expired");
+    798|     const response = await createPost({ stagedMedia: { operationId: OP…
+    799|     expect(response.statusCode).toBe(410);
+       |                                 ^
+    800|     expect(mocks.creates).toHaveLength(0);
+    801|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  tests/publicationGateEdits.test.mjs > PS-FUNC-API-066: a Verse post create consumes staged media > the stage scope uses the kernel verseType normalisation (aesthetic -> aesthetics)
+AssertionError: expected undefined to deeply equal { verseType: 'aesthetics' }
+
+- Expected:
+{
+  "verseType": "aesthetics",
+}
+
++ Received:
+undefined
+
+ ❯ tests/publicationGateEdits.test.mjs:806:40
+    804|     mocks.staged = [STAGED];
+    805|     await createPost({ stagedMedia: { operationId: OP, items: [{ slot:…
+    806|     expect(mocks.stageCalls[0]?.scope).toEqual({ verseType: "aesthetic…
+       |                                        ^
+    807|   });
+    808| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  12 failed | 69 passed (81)
+   Start at  17:19:40
+   Duration  6.00s (transform 8.12s, setup 197ms, import 11.13s, tests 220ms, environment 0ms)

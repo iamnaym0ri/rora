@@ -1,0 +1,185 @@
+[
+  {
+    "at": "2026-11-02T05:53:39.882Z",
+    "key": "draft-media:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+    "operationId": "fd41b502-de6f-4101-91d3-df53a14d9f6c",
+    "target": {
+      "verseKey": "aesthetics",
+      "verseId": 1,
+      "threadId": "50a596f5-9edb-40b9-8550-f450a7908417"
+    },
+    "slots": [],
+    "text": "[sweep-test] iPhone R2.2.2 Look Into 2026110",
+    "prompt": false,
+    "errors": []
+  },
+  {
+    "at": "2026-11-02T05:53:40.426Z",
+    "key": "draft-media:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+    "operationId": "fd41b502-de6f-4101-91d3-df53a14d9f6c",
+    "target": {
+      "verseKey": "aesthetics",
+      "verseId": 1,
+      "threadId": "50a596f5-9edb-40b9-8550-f450a7908417"
+    },
+    "slots": [
+      {
+        "slot": 0,
+        "source": {
+          "name": "sweep-test-r222-lookinto.png",
+          "type": "image/png",
+          "size": 465,
+          "sha256": "fe1fa770e16610bcbcd2357f10afeff840519ec5be01ab921b970433536366fe"
+        }
+      }
+    ],
+    "text": "[sweep-test] iPhone R2.2.2 Look Into 20261102",
+    "prompt": false,
+    "errors": []
+  },
+  {
+    "at": "2026-11-02T05:53:40.956Z",
+    "key": "draft-media:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+    "operationId": "fd41b502-de6f-4101-91d3-df53a14d9f6c",
+    "target": {
+      "verseKey": "aesthetics",
+      "verseId": 1,
+      "threadId": "50a596f5-9edb-40b9-8550-f450a7908417"
+    },
+    "slots": [
+      {
+        "slot": 0,
+        "source": {
+          "name": "sweep-test-r222-lookinto.png",
+          "type": "image/png",
+          "size": 465,
+          "sha256": "fe1fa770e16610bcbcd2357f10afeff840519ec5be01ab921b970433536366fe"
+        }
+      }
+    ],
+    "text": "[sweep-test] iPhone R2.2.2 Look Into 20261102",
+    "prompt": false,
+    "errors": []
+  },
+  {
+    "at": "2026-11-02T05:53:41.485Z",
+    "key": "draft-media:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+    "operationId": "fd41b502-de6f-4101-91d3-df53a14d9f6c",
+    "target": {
+      "verseKey": "aesthetics",
+      "verseId": 1,
+      "threadId": "50a596f5-9edb-40b9-8550-f450a7908417"
+    },
+    "slots": [
+      {
+        "slot": 0,
+        "source": {
+          "name": "sweep-test-r222-lookinto.png",
+          "type": "image/png",
+          "size": 465,
+          "sha256": "fe1fa770e16610bcbcd2357f10afeff840519ec5be01ab921b970433536366fe"
+        }
+      }
+    ],
+    "text": "[sweep-test] iPhone R2.2.2 Look Into 20261102",
+    "prompt": false,
+    "errors": []
+  },
+  {
+    "at": "2026-11-02T05:53:42.014Z",
+    "key": "draft-media:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+    "operationId": "fd41b502-de6f-4101-91d3-df53a14d9f6c",
+    "target": {
+      "verseKey": "aesthetics",
+      "verseId": 1,
+      "threadId": "50a596f5-9edb-40b9-8550-f450a7908417"
+    },
+    "slots": [
+      {
+        "slot": 0,
+        "source": {
+          "name": "sweep-test-r222-lookinto.png",
+          "type": "image/png",
+          "size": 465,
+          "sha256": "fe1fa770e16610bcbcd2357f10afeff840519ec5be01ab921b970433536366fe"
+        }
+      }
+    ],
+    "text": "[sweep-test] iPhone R2.2.2 Look Into 20261102",
+    "prompt": false,
+    "errors": []
+  },
+  {
+    "at": "2026-11-02T05:53:42.542Z",
+    "key": "draft-media:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+    "operationId": "fd41b502-de6f-4101-91d3-df53a14d9f6c",
+    "target": {
+      "verseKey": "aesthetics",
+      "verseId": 1,
+      "threadId": "50a596f5-9edb-40b9-8550-f450a7908417"
+    },
+    "slots": [
+      {
+        "slot": 0,
+        "source": {
+          "name": "sweep-test-r222-lookinto.png",
+          "type": "image/png",
+          "size": 465,
+          "sha256": "fe1fa770e16610bcbcd2357f10afeff840519ec5be01ab921b970433536366fe"
+        }
+      }
+    ],
+    "text": "[sweep-test] iPhone R2.2.2 Look Into 20261102",
+    "prompt": false,
+    "errors": []
+  },
+  {
+    "at": "2026-11-02T05:53:43.068Z",
+    "key": "draft-media:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+    "operationId": "fd41b502-de6f-4101-91d3-df53a14d9f6c",
+    "target": {
+      "verseKey": "aesthetics",
+      "verseId": 1,
+      "threadId": "50a596f5-9edb-40b9-8550-f450a7908417"
+    },
+    "slots": [
+      {
+        "slot": 0,
+        "source": {
+          "name": "sweep-test-r222-lookinto.png",
+          "type": "image/png",
+          "size": 465,
+          "sha256": "fe1fa770e16610bcbcd2357f10afeff840519ec5be01ab921b970433536366fe"
+        }
+      }
+    ],
+    "text": "[sweep-test] iPhone R2.2.2 Look Into 20261102",
+    "prompt": false,
+    "errors": []
+  },
+  {
+    "at": "2026-11-02T05:53:43.588Z",
+    "key": "draft-media:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+    "operationId": "fd41b502-de6f-4101-91d3-df53a14d9f6c",
+    "target": {
+      "verseKey": "aesthetics",
+      "verseId": 1,
+      "threadId": "50a596f5-9edb-40b9-8550-f450a7908417"
+    },
+    "slots": [
+      {
+        "slot": 0,
+        "source": {
+          "name": "sweep-test-r222-lookinto.png",
+          "type": "image/png",
+          "size": 465,
+          "sha256": "fe1fa770e16610bcbcd2357f10afeff840519ec5be01ab921b970433536366fe"
+        },
+        "stored": true
+      }
+    ],
+    "text": "[sweep-test] iPhone R2.2.2 Look Into 20261102",
+    "prompt": false,
+    "errors": []
+  }
+]

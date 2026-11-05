@@ -1,0 +1,4 @@
+21da6c5f80d0fec8bbad9fa1deb2d0aafa7c265cd91c916dc4b6b72887838c4c  docs/reports/platform-sweep-2026-10/server/release-2-2-3-source.md
+83414ca804a8b4ecd0238c7fbc5b3bf39a38f37c819372e6af26f2e7373dc3f0  backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_28_room_media_seat_binding.sql
+6c0e95a345eefc3de09a8ae13642f0cfafb9dae774b2b10965a1887ad607e6e6  backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_29_resource_deletion_completes.sql
+74aaea81b82944bfa007cfff366e1d4438a0b02a53fe757daaded1e2bdfb0e5b  docs/reports/platform-sweep-2026-10/server/contracts/cs6-send-contract.json

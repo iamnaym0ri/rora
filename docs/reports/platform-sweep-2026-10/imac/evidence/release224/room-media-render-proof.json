@@ -1,0 +1,32 @@
+{
+  "displayedBytes": 1474,
+  "displayedSha256": "31e2a40584928335f49d03bf5654fce5ebf741d4032d44240eac9b4c61899abe",
+  "displayedMatchesServer": true,
+  "at": "2026-11-03T01:12:07.289Z",
+  "listStatus": 200,
+  "id": "09820d59-f3da-4647-922c-63c5cc7593dd",
+  "sender": 1,
+  "roomId": 2,
+  "channelId": null,
+  "mediaOrigin": "https://api.rorasocial.com",
+  "mediaPathPrefix": "/media/v1/o/",
+  "mediaUrlSha256": "3661a78fdd794f5d415d49567d9183bbd714481246eaa21f84c8504f4fab5dfc",
+  "mediaStatus": 200,
+  "type": "image/png",
+  "bytes": 1474,
+  "sha256": "31e2a40584928335f49d03bf5654fce5ebf741d4032d44240eac9b4c61899abe",
+  "admission": {
+    "state": "released",
+    "since": "2026-11-03T01:11:04.98635+00:00"
+  },
+  "renderedImages": [
+    {
+      "complete": true,
+      "width": 192,
+      "height": 192,
+      "currentSrcEqualsServerUrl": false,
+      "srcEqualsServerUrl": false,
+      "scheme": "blob"
+    }
+  ]
+}

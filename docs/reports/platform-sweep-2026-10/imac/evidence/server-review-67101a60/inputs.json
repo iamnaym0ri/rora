@@ -1,0 +1,35 @@
+{
+  "reviewedSource": "67101a60818a2d3e73b604315fafd83aa0ec030b",
+  "base": "b40b21fc30386e5422b9401e5159f7da28f3b8df",
+  "verifiedAt": "2026-11-02T18:33:30.556546+00:00",
+  "inputs": [
+    {
+      "commit": "67101a60818a2d3e73b604315fafd83aa0ec030b",
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-4-source.md",
+      "sha256": "7893b776a0f446c5603b938fc1822f00c70d5d1668d9d08f54217a64a56b346b",
+      "verified": true
+    },
+    {
+      "commit": "67101a60818a2d3e73b604315fafd83aa0ec030b",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_30_room_only_media_binding.sql",
+      "sha256": "9f7b486542e9c9c1021358b2afbf89007b2ff269805266762fe028d570c20cce",
+      "verified": true
+    },
+    {
+      "commit": "67101a60818a2d3e73b604315fafd83aa0ec030b",
+      "path": "backend-logic/tests/roomOnlyMediaBinding.pgproof.mjs",
+      "sha256": "9bbd9c4478f87206bcedebcb5cb9f233e9736ee68bab3a1350c086f357ab451c",
+      "verified": true
+    },
+    {
+      "commit": "85f0cfa420dabea28a1fb2da3020f92b8a426593",
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "b2526a2f325e84c59aaaaee85858f8259b9ff6f463e1e24d6a3c5212f6c36729",
+      "verified": true
+    }
+  ],
+  "localPostgres": "18.4",
+  "localNode": "22.23.3",
+  "productionActions": false,
+  "phoneActions": false
+}

@@ -1,0 +1,13 @@
+{
+  "release": "78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd",
+  "nativeFilesExactAfterSync": 42,
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "deltaFromInstalled": [
+    "rora-frontend/ios/App/App/PrivacyInfo.xcprivacy"
+  ],
+  "phoneStatus": "Initial native screen was another app; no touch or activation; Rora Inspector page unavailable. Safe stopping point requested; no install performed."
+}

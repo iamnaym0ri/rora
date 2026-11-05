@@ -1,0 +1,197 @@
+{
+  "source": "c7b10e88dfc615594275e44d7a9b71b4baeb92ce",
+  "runs": [
+    {
+      "id": 41414207956,
+      "name": "Rora Baseline Checks",
+      "head_sha": "c7b10e88dfc615594275e44d7a9b71b4baeb92ce",
+      "branch": "server/platform-sweep-22-r",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 125173992470,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125173992516,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 125173992548,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125173992563,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125173994261,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "id": 41414207869,
+      "name": "Secret Scan",
+      "head_sha": "c7b10e88dfc615594275e44d7a9b71b4baeb92ce",
+      "branch": "server/platform-sweep-22-r",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 125173992070,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125173992459,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 41414207913,
+      "name": "Rora Backend Suites",
+      "head_sha": "c7b10e88dfc615594275e44d7a9b71b4baeb92ce",
+      "branch": "server/platform-sweep-22-r",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 125173992189,
+          "name": "Backend Vitest (whole suite)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125173992493,
+          "name": "Legal Artifact Integrity",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 125173992531,
+          "name": "Security Node Suites",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125173992560,
+          "name": "Embed Worker Proofs",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 41414204791,
+      "name": "Rora Baseline Checks",
+      "head_sha": "c7b10e88dfc615594275e44d7a9b71b4baeb92ce",
+      "branch": "server/platform-sweep-22",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 125173982232,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125173982459,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125173982470,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125173982579,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 125173984081,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "id": 41414204741,
+      "name": "Secret Scan",
+      "head_sha": "c7b10e88dfc615594275e44d7a9b71b4baeb92ce",
+      "branch": "server/platform-sweep-22",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 125173982001,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125173982156,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "jobId": 125173992516,
+      "lines": [
+        "2026-11-02T08:37:07.9117677Z ✗ [intents] POST_CREATED — `bodyHash` changed from 14969fcfa376221a to db683bd781e7c9ad",
+        "2026-11-02T08:37:07.9379373Z ##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "jobId": 125173992493,
+      "lines": [
+        "2026-11-02T08:37:03.3079117Z - source_mismatch:rora-frontend/src/verseNav.jsx",
+        "2026-11-02T08:37:03.3079675Z - source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "2026-11-02T08:37:03.3080242Z - source_mismatch:rora-frontend/src/platform/composerStages.js",
+        "2026-11-02T08:37:03.3080742Z - source_mismatch:rora-frontend/src/platform/useComposerStages.js",
+        "2026-11-02T08:37:03.3081261Z - source_missing:rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+        "2026-11-02T08:37:03.3081774Z - source_missing:rora-frontend/src/platform/emptyMessageDraft.js",
+        "2026-11-02T08:37:03.3082259Z - source_missing:rora-frontend/src/verses/authoredPosts.js",
+        "2026-11-02T08:37:03.3082745Z - source_missing:rora-frontend/src/verses/useAuthoredPosts.js",
+        "2026-11-02T08:37:03.3102046Z ##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "jobId": 125173982579,
+      "lines": [
+        "2026-11-02T08:38:05.0196777Z ✗ [intents] POST_CREATED — `bodyHash` changed from 14969fcfa376221a to db683bd781e7c9ad",
+        "2026-11-02T08:38:05.0449385Z ##[error]Process completed with exit code 1."
+      ]
+    }
+  ],
+  "wholeBackend": [
+    "2026-11-02T08:40:26.6418922Z  Test Files  272 passed (272)",
+    "2026-11-02T08:40:26.6438296Z       Tests  3929 passed (3929)"
+  ]
+}

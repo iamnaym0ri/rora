@@ -1,0 +1,28 @@
+Source job https://github.com/iamnaym0ri/rora/actions/runs/41499051996/job/125461491926
+Allowlisted proof results only; raw CI log was not saved.
+2026-11-02T18:19:17.5210354Z ##[group]tests/roomOnlyMediaBinding.pgproof.mjs
+2026-11-02T18:19:19.1829731Z PASS S0 the disposable authority is md5-identical to production after 28 (fixture + 19 + 28 = the 2 Nov live read)
+2026-11-02T18:19:23.0328261Z PASS S1 before 30 (the defect): a room-only image is refused to its sender and members, predefined and custom, staged or multipart
+2026-11-02T18:19:23.0930421Z      patched authorize_owned_media_v4 md5 0f1a1d8cc0bf1190472b7b4988d2e0ab
+2026-11-02T18:19:23.0932534Z PASS S2 30 refuses a drifted authorize_owned_media_v4 and changes nothing; it applies once; a re-run changes nothing
+2026-11-02T18:19:24.8250295Z PASS S3 predefined room-only after 30: members served; anon, seat-only, left, banned, blocked, other-Verse refused; foreign, deactivated or untyped sender refused
+2026-11-02T18:19:25.6060938Z PASS S4 room-only binding: private room members only; inactive room, another Verse's room, a dangling or foreign channel refuse everyone
+2026-11-02T18:19:26.1803605Z PASS S5 every earlier guard still refuses a room-only image: removed, held (sender only via the 19 owner view), contained Verse
+2026-11-02T18:19:26.5252738Z PASS S6 custom Verse room-only: owner and member served, outsiders refused; private room members only; another Verse's persona refused
+2026-11-02T18:19:30.2031347Z      294 channel/legacy (object, viewer) answers unchanged
+2026-11-02T18:19:30.2033289Z PASS S7 every message that names a channel, and the legacy key: every (object, viewer) answer is identical before and after 30
+2026-11-02T18:19:30.3385302Z      writers: 2 JS (legacy; room-only or channel), 4 SQL (channel only)
+2026-11-02T18:19:30.3634190Z PASS S8 class probe: the send path writes exactly three shapes, each covered; catalog and D-066
+2026-11-02T18:19:34.3870880Z PASS S9 rollback restores 24efe4de exactly; the defect is back; a second rollback changes nothing; re-apply works
+2026-11-02T18:19:34.6262659Z 10/10 cells passed
+2026-11-02T18:19:34.6396168Z ##[group]tests/resourceDeletionCompletes.pgproof.mjs
+2026-11-02T18:19:36.0386230Z PASS C0 the disposable shapes equal production: the live columns, content_chk and the write guard md5
+2026-11-02T18:19:36.1150169Z PASS C1 before 29 (070 reproduced): the API's scrub fails 23514 for every deleted type; a deletion leaves its check open
+2026-11-02T18:19:36.1886211Z PASS C2 29 refuses a drifted constraint and changes nothing; applies once; a re-run changes nothing
+2026-11-02T18:19:36.4219034Z PASS C3 after 29: the scrub passes for every deleted type and keeps the access mode; an active or archived row still cannot be content-free; the 2.2.3 patch fails 23502
+2026-11-02T18:19:36.8083514Z PASS C4 settle: a deleted resource's checking or operational hold is cancelled; everything else is untouched
+2026-11-02T18:19:36.8267343Z PASS C5 the live write guard still refuses a direct state change (RMS02)
+2026-11-02T18:19:36.8404459Z PASS C6 the backfill settled exactly the already-deleted operational hold
+2026-11-02T18:19:36.8737468Z PASS C7 catalog: SECURITY DEFINER, EXECUTE for no API role; D-066: as service_role a deletion settles and the scrub passes
+2026-11-02T18:19:37.0020256Z PASS C8 rollback: NOT VALID with scrubbed rows kept; trigger gone; cancelled stays; second rollback no-op; re-apply; clean restore = live md5
+2026-11-02T18:19:37.1811675Z 9/9 cells passed

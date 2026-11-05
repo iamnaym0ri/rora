@@ -1,0 +1,159 @@
+{
+  "source": "a0e2b791954248302678fa06d100cd6604259201",
+  "jobs": [
+    {
+      "run": 41411006060,
+      "id": 125163808638,
+      "name": "Frontend Lint And Build",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "run": 41411006060,
+      "id": 125163808899,
+      "name": "Protected Data Codec",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 41411006060,
+      "id": 125163808915,
+      "name": "Admin Control Plane",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 41411006060,
+      "id": 125163808970,
+      "name": "Backend Syntax Gate",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 41411006060,
+      "id": 125163810679,
+      "name": "Public Schema Exposure Gate",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "run": 41411007167,
+      "id": 125163812434,
+      "name": "Admin Control Plane",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 41411007167,
+      "id": 125163812620,
+      "name": "Backend Syntax Gate",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 41411007167,
+      "id": 125163812807,
+      "name": "Frontend Lint And Build",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "run": 41411007167,
+      "id": 125163812808,
+      "name": "Protected Data Codec",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 41411007167,
+      "id": 125163814802,
+      "name": "Public Schema Exposure Gate",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "run": 41411005459,
+      "id": 125163807069,
+      "name": "History Secret Scan",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 41411005459,
+      "id": 125163807332,
+      "name": "Tracked Source Secret Guardrail",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 41411007181,
+      "id": 125163812013,
+      "name": "Tracked Source Secret Guardrail",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 41411007181,
+      "id": 125163812278,
+      "name": "History Secret Scan",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 41411007409,
+      "id": 125163813239,
+      "name": "Embed Worker Proofs",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 41411007409,
+      "id": 125163813648,
+      "name": "Backend Vitest (whole suite)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 41411007409,
+      "id": 125163813671,
+      "name": "Security Node Suites",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "run": 41411007409,
+      "id": 125163813692,
+      "name": "Legal Artifact Integrity",
+      "status": "completed",
+      "conclusion": "failure"
+    }
+  ],
+  "summary": {
+    "failure": 3,
+    "success": 13,
+    "skipped": 2
+  },
+  "legalFailures": [
+    "2026-11-02T08:11:10.0219608Z - source_mismatch:rora-frontend/src/verseNav.jsx",
+    "2026-11-02T08:11:10.0220789Z - source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "2026-11-02T08:11:10.0222015Z - source_mismatch:rora-frontend/src/platform/composerStages.js",
+    "2026-11-02T08:11:10.0223201Z - source_mismatch:rora-frontend/src/platform/useComposerStages.js",
+    "2026-11-02T08:11:10.0226066Z - source_missing:rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+    "2026-11-02T08:11:10.0242041Z - source_missing:rora-frontend/src/platform/emptyMessageDraft.js",
+    "2026-11-02T08:11:10.0246841Z - source_missing:rora-frontend/src/verses/authoredPosts.js",
+    "2026-11-02T08:11:10.0248073Z - source_missing:rora-frontend/src/verses/useAuthoredPosts.js"
+  ],
+  "frontendFailure": [
+    "2026-11-02T08:11:15.9249039Z ✗ [intents] POST_CREATED — `bodyHash` changed from 14969fcfa376221a to db683bd781e7c9ad",
+    "2026-11-02T08:11:15.9291533Z Command Panel freeze (Phase 0a) — 9812/9813 passed"
+  ],
+  "frontendReleaseBranchFailure": [
+    "2026-11-02T08:11:09.1733687Z ✗ [intents] POST_CREATED — `bodyHash` changed from 14969fcfa376221a to db683bd781e7c9ad",
+    "2026-11-02T08:11:09.1739234Z Command Panel freeze (Phase 0a) — 9812/9813 passed"
+  ],
+  "wholeSuite": [
+    "2026-11-02T08:15:47.9378685Z  Test Files  272 passed (272)",
+    "2026-11-02T08:15:47.9418140Z       Tests  3923 passed (3923)"
+  ],
+  "limit": "Server-only source is not all green. Failure causes exactly match the requested client fold: four missing files, four different client blobs, POST_CREATED snapshot awaiting the client implementation. No guard weakened; combined source still must pass every job."
+}

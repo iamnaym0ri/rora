@@ -1,0 +1,186 @@
+TAP version 13
+# (node:48653) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: open queue items are review work; an assigned item is its assignee's alone
+ok 1 - open queue items are review work; an assigned item is its assignee's alone
+  ---
+  duration_ms: 3.588011
+  type: 'test'
+  ...
+# Subtest: closed items, and subjects nobody is reviewing, get nothing
+ok 2 - closed items, and subjects nobody is reviewing, get nothing
+  ---
+  duration_ms: 0.72492
+  type: 'test'
+  ...
+# Subtest: an open report is review work; a stale assignment on a closed item does not block it
+ok 3 - an open report is review work; a stale assignment on a closed item does not block it
+  ---
+  duration_ms: 0.551779
+  type: 'test'
+  ...
+# Subtest: an open appeal follows the portal's appeal rule: own decision for a mod, any for an admin
+ok 4 - an open appeal follows the portal's appeal rule: own decision for a mod, any for an admin
+  ---
+  duration_ms: 2.285592
+  type: 'test'
+  ...
+# Subtest: child-safety material is never served, at any tier
+ok 5 - child-safety material is never served, at any tier
+  ---
+  duration_ms: 1.21854
+  type: 'test'
+  ...
+# Subtest: only privileged tiers, only known subjects
+ok 6 - only privileged tiers, only known subjects
+  ---
+  duration_ms: 0.330269
+  type: 'test'
+  ...
+# Subtest: objects come from the subject's own row: deduplicated, registered, live, never erased
+ok 7 - objects come from the subject's own row: deduplicated, registered, live, never erased
+  ---
+  duration_ms: 2.69726
+  type: 'test'
+  ...
+# Subtest: message and profile subjects resolve from their media columns only
+ok 8 - message and profile subjects resolve from their media columns only
+  ---
+  duration_ms: 1.718447
+  type: 'test'
+  ...
+# Subtest: the portal descriptor carries paths and kinds, never a key
+ok 9 - the portal descriptor carries paths and kinds, never a key
+  ---
+  duration_ms: 1.061436
+  type: 'test'
+  ...
+# Subtest: authorised review: one audit row BEFORE the bytes, private no-store, same-origin, rechecked before the first byte
+ok 10 - authorised review: one audit row BEFORE the bytes, private no-store, same-origin, rechecked before the first byte
+  ---
+  duration_ms: 33.323791
+  type: 'test'
+  ...
+# Subtest: no audit, no bytes
+ok 11 - no audit, no bytes
+  ---
+  duration_ms: 0.524092
+  type: 'test'
+  ...
+# Subtest: refusals are the gateway's 404, no-store, with a best-effort denial record
+ok 12 - refusals are the gateway's 404, no-store, with a best-effort denial record
+  ---
+  duration_ms: 1.627137
+  type: 'test'
+  ...
+# Subtest: a decision landing between authorisation and the first byte stops the bytes
+ok 13 - a decision landing between authorisation and the first byte stops the bytes
+  ---
+  duration_ms: 1.964554
+  type: 'test'
+  ...
+# Subtest: B1: child-safety media is withheld from every tier, root included, even with the old reveal flag
+ok 14 - B1: child-safety media is withheld from every tier, root included, even with the old reveal flag
+  ---
+  duration_ms: 1.610117
+  type: 'test'
+  ...
+# Subtest: B1: quarantined nudity is served blurred to a moderator: never the original, private, no-store
+ok 15 - B1: quarantined nudity is served blurred to a moderator: never the original, private, no-store
+  ---
+  duration_ms: 3.794241
+  type: 'test'
+  ...
+# Subtest: B1: only root may reveal; every reveal is audited (required, no window) before the bytes; no audit, no bytes
+ok 16 - B1: only root may reveal; every reveal is audited (required, no window) before the bytes; no audit, no bytes
+  ---
+  duration_ms: 10.177798
+  type: 'test'
+  ...
+# Subtest: R2: a withheld object is refused on the blur path (subject review): no download, no render, no bytes
+ok 17 - R2: a withheld object is refused on the blur path (subject review): no download, no render, no bytes
+  ---
+  duration_ms: 0.566533
+  type: 'test'
+  ...
+# Subtest: R2: the fence that cannot answer refuses the blur path (fail-closed)
+ok 18 - R2: the fence that cannot answer refuses the blur path (fail-closed)
+  ---
+  duration_ms: 0.632316
+  type: 'test'
+  ...
+# Subtest: R2: a withhold that lands while the blur renders stops the bytes (in-flight)
+ok 19 - R2: a withhold that lands while the blur renders stops the bytes (in-flight)
+  ---
+  duration_ms: 0.676791
+  type: 'test'
+  ...
+# Subtest: R2 control: an object that is not withheld is still served blurred, with the same checks
+ok 20 - R2 control: an object that is not withheld is still served blurred, with the same checks
+  ---
+  duration_ms: 1.735275
+  type: 'test'
+  ...
+# Subtest: B1: a quarantined video has no blurred preview: withheld until root reveals it
+ok 21 - B1: a quarantined video has no blurred preview: withheld until root reveals it
+  ---
+  duration_ms: 0.495007
+  type: 'test'
+  ...
+# Subtest: B1: the real blur turns a (generated, benign) image into a small JPEG with no recoverable detail
+ok 22 - B1: the real blur turns a (generated, benign) image into a small JPEG with no recoverable detail
+  ---
+  duration_ms: 443.553042
+  type: 'test'
+  ...
+# Subtest: 010 race: a child-safety case added while the blur renders: refused, no bytes
+ok 23 - 010 race: a child-safety case added while the blur renders: refused, no bytes
+  ---
+  duration_ms: 0.687512
+  type: 'test'
+  ...
+# Subtest: 010 race: the blurred mode changing before the response (code cleared, object replaced) is refused
+ok 24 - 010 race: the blurred mode changing before the response (code cleared, object replaced) is refused
+  ---
+  duration_ms: 2.009558
+  type: 'test'
+  ...
+# Subtest: 010 race: an ordinary item gaining a nudity code before the first byte stops the ORIGINAL stream
+ok 25 - 010 race: an ordinary item gaining a nudity code before the first byte stops the ORIGINAL stream
+  ---
+  duration_ms: 0.373248
+  type: 'test'
+  ...
+# Subtest: 010 race: a root reveal is not reused for a changed subject (child-safety case, replaced object)
+ok 26 - 010 race: a root reveal is not reused for a changed subject (child-safety case, replaced object)
+  ---
+  duration_ms: 1.165297
+  type: 'test'
+  ...
+# Subtest: 010 race (admission): steady state serves; a nudity code, a new revision or a child-safety hold before the first byte stops the original
+ok 27 - 010 race (admission): steady state serves; a nudity code, a new revision or a child-safety hold before the first byte stops the original
+  ---
+  duration_ms: 2.084302
+  type: 'test'
+  ...
+# Subtest: 010 race (admission): a blurred held image is refused when authority or mode changes during the render
+ok 28 - 010 race (admission): a blurred held image is refused when authority or mode changes during the render
+  ---
+  duration_ms: 1.634247
+  type: 'test'
+  ...
+# Subtest: R2 (admission review): a withheld held image is refused on the blur path; unknown refuses; not withheld is blurred
+ok 29 - R2 (admission review): a withheld held image is refused on the blur path; unknown refuses; not withheld is blurred
+  ---
+  duration_ms: 0.955099
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1105.866795
