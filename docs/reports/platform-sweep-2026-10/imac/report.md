@@ -1235,3 +1235,17 @@ must each be fully green. 722/742, account28 reconciliation, targeted phone proo
 owner-granted migration/runtime checks and PS466 tooling remain separate.
 Report: server-review-aeebc5af.md; evidence/server-review-aeebc5af/.
 MAIN UI TOUCHED: none. Skills used: none applicable.
+
+
+## Final client parity 5d512716 — automation prerequisite blocked
+
+Execution imac-mw35xt6y-upk9c.a1. One existing WebDriverAgent start failed with
+'Timed out while enabling automation mode.' CoreDevice says unlocked; no screen
+or prompt observed. Fresh preservation unavailable, therefore zero product
+build/install/flow/social action. Tooling stopped. Owner must check Enable UI
+Automation, handle authorization locally, leave Rora awake and admin-retry this
+execution. Eight input hashes and backend/shared identity verified; source/fixture
+and physical verdict incomplete. 722/742 and historical draft remain open.
+New-post authorization requires a separate empty draft scope, preserving #2009.
+Report: client-parity-5d512716.md; evidence/client-parity-5d512716/.
+Skills: rora-iphone. MAIN UI TOUCHED:none. No production action.

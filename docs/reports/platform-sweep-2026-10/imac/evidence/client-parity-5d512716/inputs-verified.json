@@ -1,0 +1,64 @@
+{
+  "source": "5d5127165aa171777ca312deecc40ab9542c054c",
+  "receipt": "70ad7cde19657045387a4d834b3d95908ba23025",
+  "priorClient": "3863279de129cc8d2064596fd94fad43c4373f7f",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-final-client.md",
+      "sha256": "dfd7ad025a342014d08e5a2f790380000a2e61d623a7e679a2bdd81291dc9411",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "c531da7645ab6556f604ee946d72169dd43122d0d60c6a479ad5ca2b06020cc1",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/findings.json",
+      "sha256": "b5b158a27b9bcce426e8a2f50a464d75b3a102d8987f1ca8f0399a262fa11047",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "cf22a8f356be36d4b5ee37004465f25b0ccb89a0fcb830cf559d6e5be87b4535",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-final-client/ci-exact-head.json",
+      "sha256": "7961f2e388901c161e5867fef70ad0f90e361fddf4e481076fb00c9a8e951a88",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-final-client/ci-summary.json",
+      "sha256": "1d3e2fbbb7bc830b98e8fe6b9b7737fc7746debbcb00f2118dbd2dc2ba850ab7",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-final-client/review-scope.json",
+      "sha256": "9ab8960003f80eb48e6a7f193b8b32eb68a05e5b9333911c00ba4a70c4bd9f58",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-final-client/verification.json",
+      "sha256": "1164bae412a7498f73196fe7a5f2a4df42884cb8ae438989344add0c3c26cf16",
+      "matches": true
+    }
+  ],
+  "receiptDocsOnlyPaths": [
+    "docs/reports/platform-sweep-2026-10/android/context.md",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-final-client/ci-exact-head.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-final-client/ci-summary.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-final-client/evidence-secrets.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-final-client/review-scope.json",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+    "docs/reports/platform-sweep-2026-10/android/release225-final-client.md",
+    "docs/reports/platform-sweep-2026-10/android/report.md"
+  ],
+  "reviewedServer": "aeebc5afa3daec6372aacbb239c42231acce461e",
+  "matchingServerTrees": {
+    "backend-logic": "02f1b3cee101dab538b56a7754fc7279f8aa88c9",
+    "shared": "903831313fab2ea93eaa0e94b20524ef25f1d0be"
+  },
+  "clientBehaviorReviewComplete": false,
+  "peerCiClaim": "10/10 required green; evidence hashes verified, not freshly queried here"
+}

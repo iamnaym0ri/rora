@@ -1,0 +1,31 @@
+{
+  "execution": "imac-mw35xt6y-upk9c",
+  "recordedAt": "2026-11-05T06:32:13.477290+00:00",
+  "source": "5d5127165aa171777ca312deecc40ab9542c054c",
+  "automationStarts": 1,
+  "lockRead": {
+    "method": "devicectl device info lockState, 2026-11-05T06:29:29Z",
+    "passcodeRequired": false,
+    "unlockedSinceBoot": true
+  },
+  "automationError": "WebDriverAgentRunner-Runner (75382) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))",
+  "screenCaptured": false,
+  "promptObserved": false,
+  "foregroundVerified": false,
+  "freshAccountDraftPendingInstalledBuildRead": false,
+  "productBuilds": 0,
+  "installs": 0,
+  "flowPasses": 0,
+  "nativeInputs": 0,
+  "socialActions": 0,
+  "deviceSettingsChanged": false,
+  "checkGoCalls": 0,
+  "toolingStopped": {
+    "wda": null,
+    "forward8100": null,
+    "forward9100": null,
+    "runnerPid": null
+  },
+  "ownerAction": "Enable UI Automation on the iPhone; handle any automation prompt locally, leave Rora awake; then admin retry imac imac-mw35xt6y-upk9c. Do not send a passcode in chat.",
+  "limits": "Unlocked state does not establish automation consent or the foreground screen. No app data or installed-build preservation claim can be made fresh."
+}

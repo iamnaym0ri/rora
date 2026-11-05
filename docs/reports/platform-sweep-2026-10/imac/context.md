@@ -1,79 +1,84 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — aeebc5af binding-fold review-pass
+## 1. RESUME HERE — final parity blocked on automation readiness
 
-Phase 3 / imac-review-server / imac-mw359mne-z3heo.
-Reviewed exact server-source aeebc5afa3daec6372aacbb239c42231acce461e (#2038),
-causation b931c46b-6871-499e-a310-37d2c957dd81. Last handoff #2036 accepted
-c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e, docs
-ba05d50c051b7720419c217480cf3871b9be38ff. That backend pass carries unchanged.
-This handoff: review-pass, satisfies server-review. Sequence assigned on delivery;
-dedup imac-server-review-aeebc5af-mw359mne-pass. Read delivery before repeating.
+Phase 3 / imac-parity-client / imac-mw35xt6y-upk9c.a1.
+Candidate client5d5127165aa171777ca312deecc40ab9542c054c (#2042), docs receipt
+70ad7cde19657045387a4d834b3d95908ba23025; intended native
+d2c298e715dafa0a30bcee6260f50e8eefd36601. Causation
+78252b41-184f-484a-b62e-948c02eca145. Last handoff #2041, docs
+5de7c6e4055226008c0dd8ea2bda3cbf77868791, passed server binding fold aeebc5af.
+Current handoff blocked; sequence assigned on delivery; dedup
+imac-client-parity-5d512716-mw35xt6y-automation-blocked. Check delivery on retry.
 
-Completed HASH-ONLY review against Android #2035 request
-add4e8a297130ef42773d9a73fb583143a5055a8: exactly 4 existing sourceBindings change,
-all matching requested SHA256s and exact Git bytes. Other 353 bindings and all
-metadata unchanged; activationAllowed=false. Only product delta is
-shared/legal/release.json. Five supplied artifacts, 25 cumulative request hashes,
-357 composite Git hashes exact. Old-manifest comparison differs exactly on the
-4 requested paths. Server-only checkout has 12 client mismatches, zero server
-mismatches. All 3 Vercel guards false. No product/client review or test/build/
-install/CI run. Report server-review-aeebc5af.md; evidence/server-review-aeebc5af/.
+One existing WDA test-without-building start at2026-11-05T06:28:13Z failed:
+'The test runner failed to initialize for UI testing. (Underlying Error: Timed
+out while enabling automation mode.)' CoreDevice06:29:29Z says
+passcodeRequired=false/unlockedSinceBoot=true. No screen/foreground or specific
+prompt observed. WDA/forwards/start waiter stopped; status no runner/no forwards.
+No fresh preservation or installed-build read, no product build/install, no flow
+or social action, no check_go. Never claim this candidate is installed.
+
+Completed: exact candidate/receipt fetched,8/8 supplied artifact hashes verified;
+receipt eight Android docs-only paths; backend/shared trees equal reviewed aeebc5af.
+Candidate83-path delta/specific receipt changes inspected for scope only; behavioral
+source/fixture review incomplete. Supplied10/10 CI claim not freshly queried.
+Report client-parity-5d512716.md; evidence/client-parity-5d512716/.
 
 ## 2. Next step
 
-Android incorporates aeebc5af once, runs the intact ordinary build and publishes
-the final client-source with every required hosted CI job green. The eventual
-release-source also requires every required job green. The coordinator explicitly
-requires HASH review only and no hosted CI for this bindings-only [skip ci] head.
-No CI result or guard changed. Do not rerun passed backend work.
+OWNER: check Settings > Developer > Enable UI Automation, handle any authorization
+prompt locally, leave Rora open and awake; then admin retry imac
+imac-mw35xt6y-upk9c. No passcode in chat. Review task has no progress-handoff form.
 
-Android #2035 reports consuming verse-text-post-2026-11-05.1 and fixing 722/742
-source facets with 150 focused / 98 adjacent / 16 browser checks. These are PEER
-claims, not this turn's client-behavior verdict. Final client review and targeted
-phone parity remain separate. Frozen identity/body/draft and bounded status-only
-recovery remain required; unknown never permits a blind resend or replacement key.
+On retry inspect actual installed build/account/drafts/pending work and foreground
+FIRST. Nothing built/installed for5d512716 yet. Finish exact delta review since
+#2009/3863279d and appropriate fixtures. Production remainsR2.2.4 per coordinator;
+new text adapter requires typed receipt, so compatibility and successful posting
+against older API remain unproven. Then ONE guarded ordinary build and ONE in-place
+install with native d2c298e7. Targeted phone checks listed in report; real calls later.
+
+Latest note explicitly authorizes a NEW Only-me text post while preserving the
+#2009 unknown draft. It supersedes the earlier blanket wait on all new posts,
+not the no-retry/discard rule for the historical attempt. Inspect and choose a
+separate empty draft scope in an existing Verse; do not overwrite retained
+Aesthetic Verse1/persona1 new-post draft. Reverse new test content only.
 
 ## 3. Open items and carried passes
 
-PS-FUNC-IOS-722 remains OPEN/partial (API109/WEB461 backend facet accepted), pending
-final client review/CI, original-attempt reconciliation and installed/live proof.
-PS-UX-IOS-742 OPEN; client author presentation/targeted parity separate. No new
-product finding. PS-SEC-API-743/PS-FUNC-API-744 PASS #2023 carries by identity.
-Calls remain transport encrypted without recording; E2EE OFF.
-Migration40 sensitive/preapproved but disposable-only: new account-scoped ledger,
-30-day projection, compact fence until account erasure, no draft body. Apply after39
-before API only under owner release grant; verify effective grants/catalog and
-backend runtime read (D-066). Rollback drains keyed API first, retains rows and
-read/erasure access, revokes commit RPC. Never fall back to old unkeyed creation.
-PS466 dev-only advisory follow-up remains separate. PS-3.11/3.26 in_progress.
+722/742 remain OPEN for final client review, preservation and installed/live proof.
+Pending on newcandidate: remaining half sheets/keyboard, ownSend/W21, viewer
+Save/zoom, island, bare/app cold+warm links, internalpostswipe,C731,VoiceOver/large
+text. #2009 accepted facets carry at prior scope only. PS741 physical still open.
+Account28 historical reconciliation and PS466 tooling separately scheduled.
 
-Backend pass #2036 carries #2029 evidence: 42/42 fixtures, 13/13 local PG18.4,
-hosted exact backend 297 files/4658 tests. Local cache/synthetic-trigger limits
-remain in server-review-c6294d6f.md; server PG17 proof separate. Old c6294d6f
-raw CI 8/10/evaluateCi=false was accepted under its precise server-only exception.
-This is historical evidence, not CI for aeebc5af or a combined-source waiver.
+Server binding fold aeebc5afa PASS#2041:4values exact,353otherbindings/metadata
+unchanged;25request and357compositehashes verified. Backend c6294d6fa PASS#2036,
+743/744 PASS#2023 carry unchanged. ActivationAllowed=false; E2EE OFF. Client now
+contains server fold; final combined release still requires allgreen CI and grant.
+Migration40 apply after39 beforeAPI only underowner releasegrant; live effective
+grants/catalog/runtimeD066 proof required. Rollback drains keyedAPI and retains
+rows/read/erasure; never return to blind unkeyed creation. PS3.11/3.26 in_progress.
 
 ## 4. Phone/preservation
 
-No fresh phone access this hash-only turn. Last-known state #2009 below:
-installed3863279d/native d2c298e7, ONE build/install already complete; 10 original
-rows intact plus the retained unknown sweep draft. Reconcile read-only
-account28/persona1/Verse1 caption
-[sweep-test] iPhone 225 cold-focus deletion 20261104
-at host2026-11-04T21:11:14.350054Z before retry/cleanup. New receipt cannot attest
-that historical unkeyed request. No authoritative outcome yet. Empty own lists
-are not nonreceipt. Never resend/discard or reinstall this candidate.
+No fresh app-data read this turn. Last-known #2009 state BELOW remains historical:
+client3863279d/native d2c298e7 installed once,10originalrows+retainedunknown draft.
+Caption [sweep-test] iPhone 225 cold-focus deletion 20261104
+account28/persona1/Verse1 request2026-11-04T21:11:14.350054Z.
+New receipt cannot attest it. Empty lists are not nonreceipt. No retry/discard.
+Device lock read fresh says unlocked; screen, foreground and app-data state UNKNOWN.
+All tooling stopped. No device/account/network/accessibility setting changed.
 
 ## 5. What not to redo
 
-No repeat backend review/tests/build/CI for unchanged c6294d6f behavior; no hosted
-CI required for aeebc5af hash-only fold. Confirmed passes carry. No phone calls,
-real calls, production writes/env/deploys, forbidden parking reads, protected
-evidence/recovery replay. Keep five inherited untracked paths. Only iMac review
-docs/evidence changed. Skills: none applicable. MAIN UI TOUCHED: none.
-Context commit is its containing documentation commit, cited in the handoff.
-Read the board delivery on retry before any duplicate post.
+No repeated WDA loop before owner readiness. Prior3863279d install MUST NOT repeat.
+5d512716 has zero builds/installs this turn; recheck actual state on any retry.
+Do not overwrite uncertain draft or replay protected recovery evidence.
+No full backend rereview, production writes/env/deploys, parking reads, realcalls,
+account switches, store uploads or useremail. Keep five inherited untracked paths.
+Only iMac docs/evidence changed. Skills: rora-iphone. MAIN UI TOUCHED:none.
+Context commit is the containing docs commit cited in handoff.
 
 ## Previous phone parity — preserved #2009 state
 

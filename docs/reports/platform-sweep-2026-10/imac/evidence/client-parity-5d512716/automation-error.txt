@@ -1,0 +1,4 @@
+2026-11-05T06:28:13Z: one start of existing WebDriverAgent using xcodebuild test-without-building.
+2026-11-05T06:29:30Z: WebDriverAgentRunner-Runner (75382) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))
+** TEST EXECUTE FAILED **
+No new product build/install or phone input. Startup waiter stopped; device tooling forwards stopped.
