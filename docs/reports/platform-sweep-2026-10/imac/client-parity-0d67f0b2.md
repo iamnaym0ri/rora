@@ -7,6 +7,33 @@ Android evidence commit **82e081eca61f0c4e5431186a3b8b995462178292**.
 Server **1d4f0f5a5901819772188768c8caf825f8f3a996**, accepted in iMac #2067.
 Native **d2c298e715dafa0a30bcee6260f50e8eefd36601**. Exact Android ref fetched.
 
+## Owner retry, attempt 2 — still blocked
+
+Execution **imac-mw3etyaz-y43yh.a2** confirmed delivery of #2070 and read all four
+new group updates together. The exact source was fetched again. The later Android
+remote head06561a67 is documentation only; no corrected-source change was inferred.
+Local/remote iOS head was eeaec4374, with the same five inherited untracked paths.
+
+One existing WDA start at **2026-11-05T18:50Z** again failed with the same enabling-
+automation timeout. CoreDevice independently reports `passcodeRequired=false`,
+`unlockedSinceBoot=true`, and Rora installed as1.0.0(1). These facts do not establish
+foreground app, asset identity or account preservation. No screen was available;
+a read-only Inspector attempt exited2 without a preservation result. No prompt or
+lock screen is claimed to have been observed.
+
+Following the coordinator's explicit timeout stop rule, device work stopped.
+The owned initializer wait and forwards72476/72477 were stopped; final status has
+no WDA runner or forwards. **Zero product builds, installs, native inputs or social
+actions in either attempt.** No guarded build/install was reached. Both unknowns
+remain untouched, and no fresh app-data or installed-source identity is claimed.
+No corrected0d build or install has started; retry must verify state first.
+
+The owner prerequisite below remains necessary: re-toggle Enable UI Automation,
+handle authorization locally, unlock and leave Rora awake at Main Feed, then
+**admin retry imac imac-mw3etyaz-y43yh**. Source/hash/CI evidence from attempt1
+carries; it was not rerun. The targeted phone verdict remains incomplete.
+Attempt2 evidence: `evidence/client-parity-0d67f0b2/attempt2/automation-stop.json`.
+
 ## Stop and owner action
 
 The single existing WebDriverAgent runner start at **2026-11-05T10:37:07Z**

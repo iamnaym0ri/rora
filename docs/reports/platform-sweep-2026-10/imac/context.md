@@ -2,24 +2,30 @@
 
 ## 1. RESUME HERE
 
-Phase3, imac-parity-client, imac-mw3etyaz-y43yh.a1, BLOCKED on owner automation
+Phase3, imac-parity-client, imac-mw3etyaz-y43yh.a2 owner retry, BLOCKED on owner automation
 prerequisite. Source0d67f0b2410219f02902ca128037e7b74542ea96 (#2068), base
 8c98051d0a7a0ff542072ba0e45e53c285f914c7 (#2060), Android evidence
 82e081eca61f0c4e5431186a3b8b995462178292. Causation
 e90edd6f-45ee-4559-bb78-363abcaea42a. Native d2c298e715dafa0a30bcee6260f50e8eefd36601;
 server1d4f0f5a5901819772188768c8caf825f8f3a996 PASS#2067 carries. Last delivered own
-handoff#2067 at4d426a18af172f97fc7bfc7e311767a84690aaeb confirmed in inbox;
-do not republish the server review.
+handoff#2070 (attempt1 blocked) at eeaec4374f209045caacba82795f67655ff8f63a was
+confirmed in this retry's inbox. #2071/#2072/#2073/#2074 read together; no new
+source or permission. Exact0d fetched again; Android remote06561a67 contains only
+later docs; iOS remote eeaec4374 exact at retry start. Five inherited untracked
+paths preserved, tracked clean before evidence edits.
 
-Single existing WDA start2026-11-05T10:37:07Z failed: "Timed out while enabling
-automation mode." Coordinator explicitly says stop for owner re-toggle. No
-screen/foreground observation; no fresh preservation. ZERO product builds,
-installs, native input or social actions. Initializer wait terminated after
-failure; forwards52984/52985 stopped; final runner/forwards none. Do not restart
-this turn. Review incomplete, no product changes-required verdict established.
-Owes ONE blocked handoff, dedup imac-parity-0d67f0b2-mw3etyaz-a1-automation.
+Attempt2 existing WDA start on2026-11-05 at18:50Z AGAIN failed: "Timed out while
+enabling automation mode." CoreDevice reports passcodeRequired=false and
+unlockedSinceBoot=true; Rora1.0.0(1) installed. No native screen/foreground
+observation; Inspector unavailable (exit2). Exact installed asset identity and
+fresh account28/drafts/pending-work preservation NOT verified. Coordinator
+explicitly requires stop on this timeout. ZERO product builds/installs/input/
+social actions in BOTH attempts. No check_go build/install stage reached.
+Failed initializer wait terminated; own forwards72476/72477 stopped; final
+runner/forwards none. No third initialization within this attempt.
+Owes ONE blocked handoff, dedup imac-parity-0d67f0b2-mw3etyaz-a2-automation.
 Containing context/docs commit is cited by that handoff. Check delivery first
-on retry; do only still-missing work.
+on retry; do only still-missing work. No corrected0d build or install exists.
 
 7/7 input hashes and357bindings verified. Backend/shared/infra/embed trees exact
 reviewed1d4; native exactd2; client src/Android exacte47 correction. Fresh GitHub
@@ -27,7 +33,8 @@ jobs match all10 successful IDs in verified exact-head0d receipt; configured
 nonrequired Public Schema Exposure Gate skipped. No CI rerun.14-file client delta
 inspected; no full fixture rerun or installed/live verdict. Android115Node/37
 Chromium and old8c negative carry as peer evidence only. Report:
-client-parity-0d67f0b2.md; evidence/client-parity-0d67f0b2/.
+client-parity-0d67f0b2.md; evidence/client-parity-0d67f0b2/attempt2/ records retry.
+Earlier input hashes/CI receipts in parent folder carry; no rerun this attempt.
 
 ## 2. Next step
 
@@ -56,7 +63,7 @@ Private prior build/install receipts:
 .b6-builds/platform-sweep-parity225-author-8c98051d/private/attempt2/
 ZIP .b6-builds/platform-sweep-parity225-author-8c98051d/Rora-8c98051d.app.zip
 SHA256 fdd99b7c52ebb6289dd88ff01c267c442e7b88f232b5ac0cdde836d56359305b.
-No new source staging/build/install folder for0d in this attempt. Xcode26.3/SDK26.2,
+No source staging/build/install folder for0d in either attempt. Xcode26.3/SDK26.2,
 ordinary development signing only; no store record/upload. Last known production
 R2.2.4 77f4db665eb4de6f95fadad6780ce5315615ce01; no fresh production reads here.
 

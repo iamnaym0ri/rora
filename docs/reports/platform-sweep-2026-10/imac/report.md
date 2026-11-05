@@ -1312,3 +1312,15 @@ hosted job IDs verified; preliminary14-file delta inspected, no installed/live
 verdict.746/742/745/C731/swipe unproved; both account28 unknowns untouched.
 Report:client-parity-0d67f0b2.md; evidence/client-parity-0d67f0b2/.
 Skills:rora-iphone. MAIN UI TOUCHED:none.
+
+
+## Corrected client0d67f0b2 — owner retry attempt2 still blocked
+
+Execution imac-mw3etyaz-y43yh.a2 confirms prior#2070 delivery and current refs.
+Single new WDA initialization again times out enabling automation. CoreDevice
+unlocked and Rora1.0.0(1) installed; no screen, exact asset identity or app-data
+preservation available. Tooling stopped; zero product build/install/input/social
+action across both attempts. Existing source/CI checks carry, phone verdict
+incomplete. Owner automation re-toggle and admin retry required. Both retained
+unknowns untouched. Report:client-parity-0d67f0b2.md; evidence in
+evidence/client-parity-0d67f0b2/attempt2/. Skills:rora-iphone. MAIN UI TOUCHED:none.

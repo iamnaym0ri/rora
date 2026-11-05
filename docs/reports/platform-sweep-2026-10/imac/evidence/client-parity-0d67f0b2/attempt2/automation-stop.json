@@ -1,0 +1,51 @@
+{
+  "execution": "imac-mw3etyaz-y43yh",
+  "attempt": 2,
+  "capturedAt": "2026-11-05T18:52:57.085628+00:00",
+  "startLine": "2026-11-05T18:50:44Z start xcodebuild test-without-building -xctestrun /Users/josh/.local/share/rora-ios-device/DerivedData/Build/Products/WebDriverAgentRunner_iphoneos26.2-arm64.xctestrun -destination id=00008030-000C4D5C346B402E",
+  "error": "WebDriverAgentRunner-Runner (79402) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))",
+  "coreDevice": {
+    "passcodeRequired": false,
+    "unlockedSinceBoot": true,
+    "roraInstalled": true,
+    "version": "1.0.0",
+    "build": "1"
+  },
+  "screenObserved": false,
+  "inspectorRead": {
+    "available": false,
+    "exit": 2
+  },
+  "freshAccountAndDraftPreservationAvailable": false,
+  "exactInstalledAssetIdentityVerified": false,
+  "productBuilds": 0,
+  "installs": 0,
+  "phoneInputs": 0,
+  "socialActions": 0,
+  "stoppedOwnWaitPids": [
+    72464
+  ],
+  "carriedSourceChecksCommit": "eeaec4374f209045caacba82795f67655ff8f63a",
+  "priorBlockedHandoffConfirmed": 2070,
+  "ownForwardsStopped": [
+    72476,
+    72477
+  ],
+  "finalToolingStatus": {
+    "wda": null,
+    "runner_pid": null,
+    "forwards": {
+      "8100": null,
+      "9100": null
+    }
+  },
+  "source": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "androidRemote": "06561a67e4ea3495615d511ef65cd9cd1b5da8fe",
+  "iosRemoteAtStart": "eeaec4374f209045caacba82795f67655ff8f63a",
+  "groupUpdatesRead": [
+    2071,
+    2072,
+    2073,
+    2074
+  ]
+}
