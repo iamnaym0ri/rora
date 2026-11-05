@@ -1050,3 +1050,15 @@ c6294d6fa CI disposition:3inherited freeze assertions and11client binding hashes
 Coordinator decision requested as server-work, not an owner blocked flow.
 API109 remains fixed-unverified;722/461 installed/live and742/original account28
 reconciliation stay open. Details: release-2-2-5-text-receipt-review.md.
+
+## 2.2.5 final text receipt client bindings — Android #2035
+
+Folded exactly four existing sourceBindings from add4e8a29: composerStages,
+useComposerStages, ComposerRecoveryExit and authoredPosts. Six input artifacts
+and25 requested file hashes verified; unchanged actual legal artifact guard
+passes357/357 with exact client Git bytes, old-manifest negative fails exactly4.
+Activationfalse; all other release metadata unchanged. No functional change.
+iMac backend PASS#2036 carries. New fold is [skip ci]/hash-review only by explicit
+coordinator note; combined client/release require all-green CI. API109 remains
+fixed-unverified,722/461 and742/462 physical/live remain open. Details:
+release-2-2-5-text-receipt-bindings.md and its evidence directory.

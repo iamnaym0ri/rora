@@ -1,0 +1,52 @@
+{
+  "base": "ee284cc935fdbcfcaa62f0be2bd9ba28cfa26af4",
+  "peer": "add4e8a297130ef42773d9a73fb583143a5055a8",
+  "changedBindings": 4,
+  "bindingsVerified": 357,
+  "exactPeerBlobsRead": 77,
+  "serverOnly": {
+    "passed": false,
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/main.jsx",
+      "source_mismatch:rora-frontend/src/main/MainShell.jsx",
+      "source_mismatch:rora-frontend/src/main/sections/FeedSection.jsx",
+      "source_mismatch:rora-frontend/src/main/sections/VersesSection.jsx",
+      "source_mismatch:rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "source_mismatch:rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+      "source_mismatch:rora-frontend/src/verseNav.jsx",
+      "source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "source_mismatch:rora-frontend/src/platform/composerStages.js",
+      "source_mismatch:rora-frontend/src/platform/useComposerStages.js",
+      "source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+      "source_mismatch:rora-frontend/src/verses/authoredPosts.js"
+    ]
+  },
+  "combined": {
+    "passed": true,
+    "issues": []
+  },
+  "negative": {
+    "passed": false,
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/platform/composerStages.js",
+      "source_mismatch:rora-frontend/src/platform/useComposerStages.js",
+      "source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+      "source_mismatch:rora-frontend/src/verses/authoredPosts.js"
+    ]
+  },
+  "readiness": {
+    "passed": false,
+    "code": "legal_release_not_ready",
+    "issues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "activationAllowed": false,
+  "allOtherReleaseMetadataUnchanged": true,
+  "proof": "actual guard with exact Git-backed client bytes; not a build, assembly, activation or CI waiver"
+}

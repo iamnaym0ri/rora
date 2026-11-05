@@ -2136,8 +2136,9 @@
       "17handler fixtures;13disposable-PG checks including D-066, concurrent same-key commits, refusal, rollback, deletion, expiry and erasure.",
       "Account28 historical unknown create/reversal remains separately unresolved; no claim of live or phone closure.",
       "Source c6294d6fa: exact hosted297files/4658tests green;8/10required CI jobs green, frontend3inherited freeze fields and legal11client hashes only. iMac#2029 source/fixture/DB facets accepted; exact-source CI disposition, combined all-green CI and live release pending.",
-      "iMac review4c5bacd2 fetched and7/7dispatch hashes verified; no product defect. Independent42/42fixtures and13/13PG18.4 carried with cache/fixture limits. See release-2-2-5-text-receipt-review.md."
+      "iMac review4c5bacd2 fetched and7/7dispatch hashes verified; no product defect. Independent42/42fixtures and13/13PG18.4 carried with cache/fixture limits. See release-2-2-5-text-receipt-review.md.",
+      "Backend c6294d6fa REVIEW-PASS#2036 under exact CI disposition. Android#2035 add4e8a29 receipt consumer final four bindings folded:6/6artifacts,25/25requested hashes,357/357pinned-client actual artifact guard; oldmanifest negative exactly4. See release-2-2-5-text-receipt-bindings.md; no live/phone claim."
     ],
-    "proposed_fix": "Source duplicate-prevention facet for722/461 independently accepted by iMac#2029; formal gate waits for exact c6294d6fa CI disposition. Android incorporation, all-green combined CI and owner-granted migration40/API release remain; original account28 reconciliation is separate."
+    "proposed_fix": "Source duplicate-prevention facet for722/461 accepted by iMac#2036. Android implemented its receipt consumer at add4e8a29; final binding fold awaits hash review and all-green combined client CI. Owner-granted migration40/API release and installed proof remain; original account28 reconciliation is separate."
   }
 ]
