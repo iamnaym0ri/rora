@@ -7,10 +7,12 @@ export async function exitCall({ sessionId, threadId, scope, endpoint, get, post
   attempt.sessionId = sessionId;
   try {
     if (attempt.count) {
-      const { data } = await get('/rora/main/calls/active', { params: { threadId: String(threadId), ...scope } });
-      if (!data || !Object.hasOwn(data, 'activeCall')) return { confirmed: false };
-      if (data.activeCall && String(data.activeCall.id) !== String(sessionId)) { attempt.pending = false; return { confirmed: true }; }
-      if (data.activeCall === null && !attempt.cleanupPending) { attempt.pending = false; return { confirmed: true }; }
+      const { data } = await get('/rora/main/calls/state', { params: { sessionId } });
+      const card = data?.call;
+      if (!card || String(card.sessionId) !== String(sessionId) || card.scope !== scope.scope
+        || String(card.threadId) !== String(threadId) || (scope.scope === 'verse' && card.verseKey !== scope.verseKey)
+        || !['active', 'ended'].includes(card.status)) return { confirmed: false };
+      if (card.status === 'ended' && !attempt.cleanupPending) { attempt.pending = false; return { confirmed: true, terminal: true }; }
     }
     attempt.count++;
     const { data } = await post(endpoint, { sessionId, ...scope });

@@ -32,7 +32,7 @@ export default function VcRoomOverlay({
   onEnd,
   onToggleMic,
   onToggleCam,
-  onSendChat, startedAt, onGoToProfile, onMessage, messageNotice, onRestore,
+  onSendChat, startedAt, lifecycle, onGoToProfile, onMessage, messageNotice, onRestore,
 }) {
   const [chatOpen, setChatOpen] = useState(false);
   const deafen = useCallDeafen(room);
@@ -92,6 +92,7 @@ export default function VcRoomOverlay({
       <CallScene participants={people} active={open}
         profilesByIdentity={profilesByIdentity} mediaState={{ ...mediaState, deafened: deafen.deafened }}
         busy={busy || deafen.busy} title={sharedTitle.title} onRename={sharedTitle.rename} startedAt={startedAt} status={roomStatus}
+        calling={lifecycle?.state === 'ringing'} waiting={lifecycle?.state === 'waiting'}
         inputVolume={input.level} onInputVolume={input.set} onGoToProfile={onGoToProfile} onMessage={onMessage} messageNotice={messageNotice}
         volume={levels.output} onVolume={levels.setOutput} participantVolumes={levels.people}
         mutedParticipants={levels.muted} onParticipantVolume={levels.setPerson} onParticipantMute={levels.togglePerson}

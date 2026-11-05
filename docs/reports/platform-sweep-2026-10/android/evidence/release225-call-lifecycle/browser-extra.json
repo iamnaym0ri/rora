@@ -1,0 +1,12 @@
+{
+  "passed": 6,
+  "checks": [
+    "group departure leaves exact call active, without host end or false terminal receipt",
+    "canonical history Join rechecks admission without create",
+    "transient history failure retains rows but disables stale Join",
+    "account departure clears history and ignores delayed response",
+    "phone/group fixture has no unexpected routes",
+    "fresh-load phone run has zero page errors"
+  ],
+  "errors": []
+}

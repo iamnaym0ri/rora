@@ -1,0 +1,46 @@
+{
+  "base": "70132ce91ab4231cf6ec973d8f3f53a9342a52be",
+  "server": "9b58627cc71850960661e893f1dcbdde62f55570",
+  "merge": "4daf87ca2cebc4f46a454425c5aa10203f1a7015",
+  "proof": "source/fixture only",
+  "nodeTests": 156,
+  "browserChecks": 22,
+  "lint": {
+    "files": 10,
+    "errors": 0,
+    "warnings": 0
+  },
+  "ordinaryBuild": {
+    "npmExit": 0,
+    "wrapperPrintError": "Windows cp1252 UnicodeEncodeError after successful postbuild",
+    "isolation": 17,
+    "operations": 18,
+    "freeze": 9813,
+    "privatePlaneForbidden": 0
+  },
+  "bindings": {
+    "count": 357,
+    "mismatches": [],
+    "requestEntries": 24,
+    "activationAllowed": false
+  },
+  "boundFilesChanged": [],
+  "deploymentGuards": false,
+  "phone": "untouched",
+  "productionWrites": 0,
+  "socialActions": 0,
+  "realCalls": 0,
+  "processesStopped": [
+    "call-lifecycle browser",
+    "own Vite4246"
+  ],
+  "skills": [
+    "playwright"
+  ],
+  "unresolved": [
+    "722/742 receipt and account28 reconciliation excluded by server call scope",
+    "independent review/physical parity",
+    "migration/API not deployed",
+    "unchanged npm advisory triage"
+  ]
+}

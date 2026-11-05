@@ -1,6 +1,6 @@
 {
-  "base": "1dfda6a9d6529a6490a9914a51c4779ae16f5ae6",
-  "mergedServer": "8044e7af4f58e2b58dd885aa93c780051d4f28c8",
+  "base": "70132ce91ab4231cf6ec973d8f3f53a9342a52be",
+  "mergedServer": "9b58627cc71850960661e893f1dcbdde62f55570",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -72,7 +72,7 @@
       "required": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469"
     },
     "rora-frontend/src/platform/composerStages.js": {
-      "current": "91e505ca677f8be878d984f637b5d46da2f0d1f8070a544ab320d2987fce5236",
+      "current": "562e41f0b3b7b9217f00478aaa08acc575d22426030d6995ca4adc113fc1cd15",
       "required": "562e41f0b3b7b9217f00478aaa08acc575d22426030d6995ca4adc113fc1cd15"
     },
     "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": {
@@ -80,11 +80,11 @@
       "required": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9"
     },
     "rora-frontend/src/platform/useComposerStages.js": {
-      "current": "66bbede93e7433083da3028449ce2f658850272aa8415dee2f53bd4e7a74035a",
+      "current": "96515c95391cfe909c6e5e0031f709e22c479b11544eb253c799b9fe6ec1537c",
       "required": "96515c95391cfe909c6e5e0031f709e22c479b11544eb253c799b9fe6ec1537c"
     },
     "rora-frontend/src/platform/ComposerRecoveryExit.jsx": {
-      "current": "b390ff54de74d8f85b7250cdd01c717f28e5e0578d32bfe1865dc602e62511cf",
+      "current": "dfc88cd99f2d5c78d99aac533479982fbeb46d00f33a246189065901ee4edc4f",
       "required": "dfc88cd99f2d5c78d99aac533479982fbeb46d00f33a246189065901ee4edc4f"
     },
     "rora-frontend/src/pages/VerseGenerateFlow.jsx": {
@@ -96,15 +96,15 @@
       "required": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762"
     },
     "rora-frontend/src/main.jsx": {
-      "current": "e4b2d90362511f55a0c684e38c8a00d54f0c19deecd02de2a0585473022ae28d",
+      "current": "9c329966d5265df65b8ec8f3671184d48f8fa92dc003d792ab7d943918fa6c2b",
       "required": "9c329966d5265df65b8ec8f3671184d48f8fa92dc003d792ab7d943918fa6c2b"
     }
   },
-  "instruction": "Server-owned bindings only. Apply files.required for this exact candidate; activationAllowed remains false. Historical finalFold and ownerIteration entries are prior receipts, not new requests.",
-  "candidate": "Containing commit of release225-parity-call-adapters.md",
+  "instruction": "No further fold required: unchanged bound client bytes match merged server source. Activation remains false. Prior checkpoint sections are historical.",
+  "candidate": "containing client-source commit",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
-  "boundFilesFinal": false,
-  "status": "Request final fold with server call lifecycle/text-post receipt source; four current mismatches",
+  "boundFilesFinal": true,
+  "status": "357/357 exact; no refresh required for call lifecycle integration",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -193,7 +193,7 @@
     "rora-frontend/src/verses/postCountsStore.js": "79f4879e1ac54576428acc567522e686c376abffcbdbfb3e2768c8c0d5b78a68",
     "rora-frontend/src/verses/versePostCountClient.js": "b24ca14dd8fd92391345859839ba4149cb087998cbfd3396754ac397e746c373",
     "rora-frontend/src/verses/VersePostCount.jsx": "73b59764632fcfa79051b7184b8c30ce8f9bbb099d807cdddf0c65166ab20f0d",
-    "rora-frontend/src/main/messages/MessagesSection.jsx": "b9e8b1d530f8e4a174a9dc4ccaf64edfd8cd91d11d3dd3f86211dc823f6cea86",
+    "rora-frontend/src/main/messages/MessagesSection.jsx": "008293b411dc8e6f7350cc94ff78c3ae6d8ff8a1a5714960cb175c60881e95ad",
     "rora-frontend/src/main/messages/components/LookIntoRail.jsx": "274586f10f6460d0e4992edd4522b608eed5cda307e14e75fb41ab2b91d36735",
     "rora-frontend/src/main/messages/components/ThreadList.jsx": "fa735954d24001d61735cf80c3b2c1a066b7f12ad7a3402e58e9ea8a1e37d281",
     "rora-frontend/src/main/messages/components/UnreadBadge.jsx": "afda38dd741d8039f845a50ea8120c49037a0e9ae86182179f99308a48c4e4f3",
@@ -272,10 +272,10 @@
     "rora-frontend/android/app/build.gradle": "f11e4e995b73f7146d5982f8adbace350f72bdff93ba062a88ba539175298b2d",
     "rora-frontend/android/app/src/debug/AndroidManifest.xml": "dd6dfbb2cd1070f8c553d84211fc6e37cdeba5788cf421829f25409a17aafe07",
     "rora-frontend/android/app/src/debug/java/com/rorasocial/trial/CallUiPreviewActivity.java": "2e61a9a9313e3c527abaf1e9a7f391706ec550dfb0adc7b4cb08e38c94eb1624",
-    "rora-frontend/src/main/messages/vc/VcRoomOverlay.jsx": "1d6054ab84b8e2903b52d72ec7f8044e6594023fc5882b3202277c257b28d209",
+    "rora-frontend/src/main/messages/vc/VcRoomOverlay.jsx": "97d91459c3a82bac626e509dbc2799e53adc9155f5156bea305a381facaefa67",
     "rora-frontend/src/main/messages/vc/__tests__/callDeafen.test.mjs": "3fc9a1fbeaf69e56d1c7edaa6ae58079eb8ef908f222d7a1aa1c162fb617c8cc",
     "rora-frontend/src/main/messages/vc/__tests__/callDraft.test.mjs": "bcee1530e8f25683249c30f2b5913713a7eaba4da91dbc074fedd02f5effb35a",
-    "rora-frontend/src/main/messages/vc/__tests__/callExit.test.mjs": "5a76a5404f26139e9c383f73c0b0dac9b54d73e1b18e97cebdb147c94190a212",
+    "rora-frontend/src/main/messages/vc/__tests__/callExit.test.mjs": "0a5b8afa52ddf813c64ee5037daa7affcf2c4828806026a0c9e563684f45fe90",
     "rora-frontend/src/main/messages/vc/__tests__/callMinimize.test.mjs": "d358be9404a7ad2c5a88dd0c45fdc186a209d357551cf435eae19323b5229b96",
     "rora-frontend/src/main/messages/vc/components/CallScene.jsx": "6d66436fd48027fab7d022a3a3ef09502efb10d69ab118ecf88fb7b5cd164669",
     "rora-frontend/src/main/messages/vc/components/RemoteAudioRenderer.jsx": "635e39c3ba67c90626dac0b2396f7b6f2f25ceddd9475d4d474267e7bdf0681c",
@@ -283,7 +283,7 @@
     "rora-frontend/src/main/messages/vc/hooks/useCallDeafen.js": "fc285004198007fdc31d94896306395cfb595f1296ca41cd85b9b1d4b6605247",
     "rora-frontend/src/main/messages/vc/hooks/useCallMotion.js": "1b1a2b2f8df6b31808dec266754ec8cb9da929bbe7504e0c1de4e2da531d75e9",
     "rora-frontend/src/main/messages/vc/hooks/useLiveKitRoom.js": "3c456685c48ef42e77ba4576d5c7ba1717b6419a98b8d3d08fed6e4d36706e6f",
-    "rora-frontend/src/main/messages/vc/lib/callExit.js": "33fc946fa652f3412215c518f6de7cbcafcf7e9849585af282660bf1ed1347c1",
+    "rora-frontend/src/main/messages/vc/lib/callExit.js": "d0b75bac25a5959eb09fafe9c1f09c6b89bee7b78fd7e199eb6d5755ac416568",
     "rora-frontend/src/main/messages/vc/lib/callMediaLock.js": "9b4d545c495b134287272ec3147e46da1afb66b28a34202261454b84671e0355",
     "rora-frontend/src/main/messages/vc/lib/callMotion.js": "51eb289266bc1027013aee061693725f683cafe555bb0aaa6f7ae733eb68a1cb",
     "rora-frontend/src/main/messages/vc/lib/callState.js": "474d6afd941f2967ad07f82146c95e4e4f416aa12cb0c5498aa272694c45dba3",
@@ -299,7 +299,7 @@
     "rora-frontend/src/main/messages/vc/lib/callTitle.js": "9e4fb363959dbb8850e4c3436968c6c1fa8ab21b5dacad6f346da510db8fc20f",
     "rora-frontend/src/main/mobile/useSheetHandle.js": "f0c13cd797ad1f668df4164b1111ad842cd5a63cc2e860fd954154e72c4195b3",
     "rora-frontend/tests/fixtures/callUiPreview.css": "1f7b5a24195622e15bf6a6660a70f9679938dd60801131c9d6b244096d597640",
-    "rora-frontend/src/main/messages/vc/components/CallTimelineCard.jsx": "f1865c2826a3d1389524e1d218e1dd25005766a1df9b0e9b23ce273db143e698",
+    "rora-frontend/src/main/messages/vc/components/CallTimelineCard.jsx": "5b2f5afa17912d8e9081bd36e45786c24388372527cde0ebddd733556761ec6a",
     "rora-frontend/src/main/messages/vc/components/callTimelineCard.css": "cae618b1260c770095a3ff1b6eec806f0aee83d2a51a48635604ac75f9c4f695",
     "rora-frontend/src/main/messages/vc/lib/callDuration.js": "7932010272308d0f6ac3daf05e8363c763ea23381d578d5e69d1a10ae5f73092",
     "rora-frontend/src/main/messages/vc/lib/callAudioLevels.js": "8ce69d91dca33cc2a755ca9450afbadd6b80e2ef3ffa48dfa17e05ba82f94383",
@@ -307,16 +307,19 @@
     "rora-frontend/src/main/messages/vc/lib/remoteAudioPlayback.js": "6314507253a027942673a6a02997bbe20e4eedf9bc4fa65b1a84e52b82f59240",
     "rora-frontend/src/main/messages/vc/hooks/useCallAudioLevels.js": "ba31e965626fd45cbf13d95276684afa00b39e729b67cfe0e028a9541f7cb6f5",
     "rora-frontend/src/main/messages/CallContext.js": "5861e926fdb0d04946ea2a896c5f96087dc1e10730e48ba056a657c8a21ba101",
-    "rora-frontend/src/main/messages/CallProvider.jsx": "c6f6aba3810b9c77c78b85c09d1970a16dd9cf841f433a40667bfe4d4c0e6442",
-    "rora-frontend/src/main/messages/vc/hooks/useCallController.js": "c72325466afd11f6af5fd172f69464ddc5da8a1c7d4dd17be1f1aada73a0e4c1",
+    "rora-frontend/src/main/messages/CallProvider.jsx": "1a603b8228c338df707f188f4fb6854987af2420e82d6c7b261e8d71d5762f6e",
+    "rora-frontend/src/main/messages/vc/hooks/useCallController.js": "a4056c2b9eb5662c8a7b29d22aa1abc3218c5218ba2d2665998a50d380928e4b",
     "rora-frontend/src/main/messages/vc/hooks/useCallInputGain.js": "d5fe21d9ba313c8df59bedf4c18b261dd085b689cec0e321037bf1d81199783d",
     "rora-frontend/src/main/messages/vc/hooks/useSharedCallTitle.js": "02808c751248cf58a7c327560c92f0ff1e5a7afbf3d4e363b463d27c5aa110d1",
     "rora-frontend/src/main/messages/vc/lib/callInputGain.js": "2f9f7f948052932c380e2092dad108b9794ee69e2964ae70f2c81d0bf069ea3c",
     "rora-frontend/src/main/messages/vc/lib/sharedCallTitle.js": "7be2a1b1154ae6bba67bc4d3f586dffe8044182d4aeae137eadb338722cee8e2",
     "rora-frontend/src/main/messages/vc/lib/vcProfile.js": "fdede2e384f4a1ff49ea3a63eff2f80dc3973fe440561c0e089e28a580258af1",
-    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx": "9924c7a8ad7813d117d4514151abe1ff06afac8dbf0884554ff5e5d99e663940"
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx": "9924c7a8ad7813d117d4514151abe1ff06afac8dbf0884554ff5e5d99e663940",
+    "rora-frontend/src/main/messages/vc/hooks/useCallHistory.js": "e400d98b3cd51fa81fe97ffe7e1f4a206225bc8ea71d50606198a28031ef87a1",
+    "rora-frontend/src/main/messages/vc/lib/callIntent.js": "7bbaf634bc848ae0a23ce23e3467bee150160571193a89fc05495a344d00276a",
+    "rora-frontend/src/main/messages/vc/lib/callLifecycle.js": "79d170b8c8cb3b3e1f06c83749a758f1e7507933bf82247b48388014762f88bc"
   },
-  "note": "Direct owner W18 iteration6 icon states: mute/deafen white inactive/red active; camera white on/grey slashed off, consistent island/sheet/list.24bound entries unchanged; unbound hashes updated. Real adapters and fulltests pending; no relayhandoff.",
+  "note": "Final call lifecycle client uses call-lifecycle-2026-11-05.1 as source, not deployed. Separate text-only receipt722/742 remains open.",
   "deltaReviewBase": "1dfda6a9d6529a6490a9914a51c4779ae16f5ae6",
   "finalFold": {
     "execution": "android-mw1ubwv5-5ua7w",
@@ -394,5 +397,14 @@
       }
     },
     "note": "Client room titles, authorized Main navigation/global lifetime and input gain implemented. Lifecycle/history and text-only receipt still need server contract; next client integration may change bound bytes. Use latest cumulative request at combined source."
+  },
+  "callLifecycle225": {
+    "contract": "call-lifecycle-2026-11-05.1",
+    "source": "9b58627cc71850960661e893f1dcbdde62f55570",
+    "boundChanges": [],
+    "mismatches": [],
+    "requestEntries": 24,
+    "ordinaryBuild": "PASS with intact guards; no bypass",
+    "priorFourResolved": "server folded exact Git hashes; local CRLF restored to committed LF bytes"
   }
 }

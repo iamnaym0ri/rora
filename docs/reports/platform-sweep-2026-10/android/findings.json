@@ -1064,7 +1064,8 @@
     "evidence": [
       "SOURCE/FIXTURE: actual VcRoomOverlay closed render returns null at3863279de; callMinimize.test.mjs fails on exact base and passes current. Minimized render now retains RemoteAudioRenderer and the deafen flag. No real call or live provider proof.",
       "FIXTURE: final owner refinement browser-audio.json uses actual VcRoomOverlay and LiveKit RemoteAudioTrack/generated tones in a fixture Room. Master/per-person gains remain effective while minimized and after restore.57 call tests and20 browser checks pass; physical/provider calls remain unverified. See release225-call-owner-final.md.",
-      "SOURCE/FIXTURE: release225-parity-call-adapters.md moves call owner above routes and retains call scene plus audio renderer across Main route changes/minimize.13 adapter and24 actual Messages admission checks; provider/physical parity remains pending."
+      "SOURCE/FIXTURE: release225-parity-call-adapters.md moves call owner above routes and retains call scene plus audio renderer across Main route changes/minimize.13 adapter and24 actual Messages admission checks; provider/physical parity remains pending.",
+      "SOURCE/FIXTURE: release225-call-lifecycle.md; canonical session-state receipts, minimized expiry, exact conversation return and history-only projection.22 Chromium checks; no physical/live proof."
     ],
     "proposed_fix": "Global room lifetime and navigation adapters implemented; independent review, full MainShell and physical/provider parity remain.",
     "owner_decision_needed": false
@@ -1130,9 +1131,40 @@
     "status": "fixed-unverified",
     "supersedes": [],
     "evidence": [
-      "SOURCE/FIXTURE: release225-parity-call-adapters.md and evidence/release225-parity-call-adapters.147 Node passes;13 provider-route,24 actual Messages admission and4 generated-audio SDK browser checks. No physical/live claim."
+      "SOURCE/FIXTURE: release225-parity-call-adapters.md and evidence/release225-parity-call-adapters.147 Node passes;13 provider-route,24 actual Messages admission and4 generated-audio SDK browser checks. No physical/live claim.",
+      "SOURCE/FIXTURE: release225-call-lifecycle.md; canonical session-state receipts, minimized expiry, exact conversation return and history-only projection.22 Chromium checks; no physical/live proof."
     ],
     "proposed_fix": "Termination now chooses the captured joined session first. Actual callback test supplies different active and joined IDs and verifies the joined session is passed to existing exit recovery. Independent review pending.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-PRIV-WEB-464",
+    "workstream": "A",
+    "surface": "shared web and mobile call client",
+    "title": "Call history can fetch an old conversation during an account boundary change",
+    "criterion": "PLATFORM-SWEEP r3; coordinator android-incorporate-server 2026-11-05; call-lifecycle-2026-11-05.1 (sha256 488b93f5d91a628292a3ff3f2ffb1bd146618b417cca580ed337f710dfea1328); owner W18 refinement #2010",
+    "severity": "P1",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "DEVELOPMENT FIXTURE (not deployed/base regression): failed actual Messages browser assertion during this integration, corrected before candidate; browser-checks.json and browser-extra.json pass. release225-call-lifecycle.md."
+    ],
+    "proposed_fix": "Implemented owner-bound history read/response/display fence and immediate retirement of only the exact ended active session. Independent review/physical parity pending.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-465",
+    "workstream": "B",
+    "surface": "shared web and mobile call client",
+    "title": "Expired call can retain a stale Join button until the next active lookup",
+    "criterion": "PLATFORM-SWEEP r3; coordinator android-incorporate-server 2026-11-05; call-lifecycle-2026-11-05.1 (sha256 488b93f5d91a628292a3ff3f2ffb1bd146618b417cca580ed337f710dfea1328); owner W18 refinement #2010",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "DEVELOPMENT FIXTURE (not deployed/base regression): failed actual Messages browser assertion during this integration, corrected before candidate; browser-checks.json and browser-extra.json pass. release225-call-lifecycle.md."
+    ],
+    "proposed_fix": "Implemented owner-bound history read/response/display fence and immediate retirement of only the exact ended active session. Independent review/physical parity pending.",
     "owner_decision_needed": false
   }
 ]

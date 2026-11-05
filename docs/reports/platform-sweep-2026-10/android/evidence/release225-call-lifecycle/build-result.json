@@ -1,0 +1,6 @@
+{
+  "command": "npm run build",
+  "exit": 0,
+  "bypass": false,
+  "checkoutLFReceipt": "checkout-line-endings.json"
+}

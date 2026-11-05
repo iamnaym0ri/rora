@@ -1,0 +1,26 @@
+[
+  {
+    "file": "rora-frontend/src/main.jsx",
+    "before": "f46cb2522dde8322ec2852f162aed14c6c8f476e697e067b62a4fc15a184b074",
+    "gitAndAfter": "9c329966d5265df65b8ec8f3671184d48f8fa92dc003d792ab7d943918fa6c2b",
+    "onlyCRLF": true
+  },
+  {
+    "file": "rora-frontend/src/platform/composerStages.js",
+    "before": "c259451e63319bdc31b0e33963d448be3e4bb52913f4f457deab6debf38024ec",
+    "gitAndAfter": "562e41f0b3b7b9217f00478aaa08acc575d22426030d6995ca4adc113fc1cd15",
+    "onlyCRLF": true
+  },
+  {
+    "file": "rora-frontend/src/platform/useComposerStages.js",
+    "before": "ec27a7709d6446317d0be1019dc016a5ff2cccc0b2c70ab7d1b03f459d5ab876",
+    "gitAndAfter": "96515c95391cfe909c6e5e0031f709e22c479b11544eb253c799b9fe6ec1537c",
+    "onlyCRLF": true
+  },
+  {
+    "file": "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+    "before": "f97d0a83142be551eaddd6fef551ac41c0eb4e775e6ad953a4ed37f0dc45356c",
+    "gitAndAfter": "dfc88cd99f2d5c78d99aac533479982fbeb46d00f33a246189065901ee4edc4f",
+    "onlyCRLF": true
+  }
+]

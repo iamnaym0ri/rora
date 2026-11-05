@@ -835,3 +835,8 @@ W18 owner refinement complete, integration pending: see release225-call-owner-fi
 ## 2.2.5 parity and call adapters — android-mw2mgggv-j77e4
 
 Base1dfda6a9; see release225-parity-call-adapters.md and evidence/release225-parity-call-adapters/. PS-FUNC-WEB-461 carries PS-FUNC-IOS-722 OPEN/partial: durable client no-resend fence, server text receipt absent. PS-UX-WEB-462 carries PS-UX-IOS-742 OPEN/partial: progress removed, acknowledged author presentation normal, immediate admission/unknown timing unverified. PS-FUNC-WEB-463 fixed-unverified: exit targets joined session before refreshed active call. PS459 lifetime/navigation source work advanced; physical/provider proof pending.147 focused tests;41 total Chromium checks with mock HTTP/provider or real SDK generated tone;0 external/page errors. Four exact legal hash gaps stop intact ordinary build after17/18/9813 guard passes. One cumulative server contract/binding request. MAIN UI TOUCHED: approved W18 call host/navigation/adapters; no unrelated redesign. Social0; skills Playwright; no phone/install/production.
+
+
+## 2.2.5 final call lifecycle client
+
+See release225-call-lifecycle.md. One merge of9b58627c; canonical lifecycle/history, durable intent, receipt-first exit, exact return implemented. PS464/465 development-only findings fixed-unverified;722/742 remain open pending separate server receipt/reconciliation. Ordinary build passes,357/357 bindings exact; no activation, real call, capture, phone step or production action. Final hosted exact-head verdict is in this candidate handoff.

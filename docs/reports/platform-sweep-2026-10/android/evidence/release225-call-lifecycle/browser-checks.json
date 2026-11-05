@@ -1,0 +1,23 @@
+{
+  "checks": [
+    "history renders canonical caller and exact duration",
+    "history consumes opaque nextBefore cursor",
+    "actual create freezes identity before transport and joins once",
+    "server waiting removes Calling without local termination",
+    "answered state retained through empty active lookup",
+    "unknown canonical state does not close room or invent end",
+    "uncertain user exit preserves exact call overlay",
+    "uncertain exit reads ended receipt without repeating mutation and retires same intent",
+    "confirmed exit returns to exact originating URL",
+    "confirmed end refreshes durable history without fabricated chat message",
+    "minimize keeps call out of conversation view",
+    "server expiry disconnects without a client end mutation",
+    "expired minimized call returns to originating chat",
+    "history denial clears stale cards and join actions",
+    "no unexpected HTTP routes",
+    "zero page errors and external requests; no actual media"
+  ],
+  "passed": 16,
+  "errors": [],
+  "external": []
+}

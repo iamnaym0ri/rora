@@ -5,7 +5,12 @@ import { nativeSessionBoundary } from '../../../../platform/sessionBoundary.js';
 import { isMediaActive, observeMediaActivity } from '../../../../platform/mediaLifecycle.js';
 import useLiveKitRoom from './useLiveKitRoom.js';
 import { exitCall } from '../lib/callExit.js';
+import { recoveryStore, recoveryReady } from '../../../../platform/browserRecovery.js';
+import { createCallIntents } from '../lib/callIntent.js';
+import { callCard, sessionFromCard } from '../lib/callLifecycle.js';
 import { isCallAdmissionRefused, normalizeCallFailure, noticeFromTokenStatus } from '../lib/vcFormat.js';
+
+const intents = createCallIntents({ store: recoveryStore, boundary: nativeSessionBoundary, ready: recoveryReady });
 
 // Mounted above the router. Selection is pinned for the whole admission/session;
 // navigation cannot retarget credentials, termination, or an in-flight response.
@@ -19,6 +24,8 @@ export default function useCallController() {
   const [callSession, setCallSession] = useState(null);
   const [lkSession, setLkSession] = useState({ wsUrl: '', token: '', roomName: '' });
   const [vcOverlayOpen, setVcOverlayOpen] = useState(false);
+  const [canonicalCard, setCanonicalCard] = useState(null), [exitReceipt, setExitReceipt] = useState(null);
+  const [historyRevision, setHistoryRevision] = useState(0);
   const callSessionRef = useRef(null), callExitRef = useRef(new Map()), callAttemptRef = useRef(0);
   const callFlightRef = useRef(null), callRefusedRef = useRef(false), callContextRef = useRef('');
   callSessionRef.current = callSession;
@@ -47,6 +54,7 @@ export default function useCallController() {
     disconnectRoom();
     callSessionRef.current = null;
     setCallSession(null);
+    setCanonicalCard(null);
     setLkSession({ wsUrl: "", token: "", roomName: "" });
     clearRoomError();
     if (closeOverlay) setVcOverlayOpen(false);
@@ -55,7 +63,7 @@ export default function useCallController() {
   useEffect(() => {
     const attempts = callAttemptRef;
     const stopMedia = observeMediaActivity(active => { if (!active) clearVcRoomState(); });
-    const stopAccount = nativeSessionBoundary.onReset(() => { clearVcRoomState(); latest.current = null; selectionRef.current = null; setSelection(null); });
+    const stopAccount = nativeSessionBoundary.onReset(() => { clearVcRoomState(); setExitReceipt(null); latest.current = null; selectionRef.current = null; setSelection(null); });
     return () => { attempts.current++; stopMedia(); stopAccount(); };
   }, [clearVcRoomState]);
 
@@ -160,7 +168,7 @@ export default function useCallController() {
   }, [connectToTokenRoom]);
 
   const refreshActiveCall = useCallback(async (threadId = activeCallThreadId, { silent = false } = {}) => {
-    if (callRefusedRef.current) return null;
+    if (callRefusedRef.current || !isMediaActive() || document.visibilityState === 'hidden') return null;
     const context = callContextRef.current, ticket = callAttemptRef.current;
     const generation = nativeSessionBoundary.capture();
     const current = () => context === callContextRef.current && ticket === callAttemptRef.current
@@ -185,11 +193,7 @@ export default function useCallController() {
       if (!res.data || !Object.hasOwn(res.data, 'activeCall')) return null;
       const next = res.data.activeCall;
       setActiveCall(next);
-      if (callSessionRef.current?.id && (!next || String(next.id) !== String(callSessionRef.current.id)) && !callFlightRef.current
-        && ![...callExitRef.current.values()].some(attempt => attempt.pending && String(attempt.sessionId) === String(callSessionRef.current.id))) {
-        clearVcRoomState(true);
-        setCallNotice("Call ended.");
-      }
+      // An empty/new active lookup is not a terminal receipt for our session.
       return next;
     } catch (error) {
       if (!silent) {
@@ -200,7 +204,49 @@ export default function useCallController() {
       }
       return null;
     }
-  }, [activeCallThreadId, buildCallScopeParams, clearVcRoomState]);
+  }, [activeCallThreadId, buildCallScopeParams]);
+
+  useEffect(() => {
+    if (!callSession?.id) return;
+    const id = callSession.id, target = { ...selection.scope, threadId: String(selection.threadId) };
+    const generation = nativeSessionBoundary.capture();
+    let live = true, running = false, timer;
+    const current = () => live && nativeSessionBoundary.current(generation) && String(callSessionRef.current?.id) === String(id);
+    const read = async () => {
+      clearTimeout(timer);
+      if (!current() || running || document.visibilityState === 'hidden') return;
+      running = true; let delay = 3000;
+      try {
+        const { data } = await axios.get('/rora/main/calls/state', { params: { sessionId: id } });
+        if (!current()) return;
+        const card = callCard(data?.call, target, id);
+        if (!card) throw Error('Invalid call state');
+        setCanonicalCard(card);
+        const ending = [...callExitRef.current.values()].some(attempt => attempt.pending && String(attempt.sessionId) === String(id));
+        if (card.status === 'ended' && !callFlightRef.current && !ending) {
+          void intents.complete(nativeSessionBoundary.account(), { ...target, mode: 'vc' }, id).catch(() => {});
+          setActiveCall(value => String(value?.id) === String(id) ? null : value);
+          setExitReceipt({ sessionId: id, returnTo: selection.returnTo });
+          setHistoryRevision(value => value + 1); clearVcRoomState(); setCallNotice('Call ended.');
+          return;
+        }
+        const life = card.lifecycle;
+        if (life) {
+          const deadline = life.state === 'ringing' ? life.ringingUntil : life.state === 'waiting' ? life.unansweredUntil : null;
+          const until = Date.parse(deadline) - Date.parse(life.serverNow);
+          if (until > 0) delay = Math.min(delay, until + 50);
+        }
+      } catch (error) {
+        delay = 15000;
+        if (current() && [401, 403].includes(error?.response?.status)) { refuseCallAdmission(); return; }
+        if (current()) setCallNotice('Call status could not be confirmed.');
+      } finally {
+        running = false; if (current()) timer = setTimeout(read, delay);
+      }
+    };
+    void read(); document.addEventListener('visibilitychange', read);
+    return () => { live = false; clearTimeout(timer); document.removeEventListener('visibilitychange', read); };
+  }, [callSession?.id, selection, roomStatus, clearVcRoomState, refuseCallAdmission]);
 
   useEffect(() => {
     if (!activeCallThreadId) {
@@ -226,24 +272,44 @@ export default function useCallController() {
 
     const attempt = beginCallAttempt();
     if (!attempt) return;
+    const target = { ...scopeParams, threadId: String(activeCallThreadId), mode: 'vc' };
+    const account = nativeSessionBoundary.account();
+    let intent;
     try {
-      const created = await axios.post("/rora/main/calls/create", {
-        ...scopeParams,
-        threadId: String(activeCallThreadId),
-        mode: "vc",
-      });
+      intent = await intents.freeze(account, target);
       if (!attempt.current()) return;
-      const sessionId = created.data?.session?.id;
+      let session;
+      if (intent.sessionId) {
+        const { data } = await axios.get('/rora/main/calls/state', { params: { sessionId: intent.sessionId } });
+        if (!attempt.current()) return;
+        const card = callCard(data?.call, target, intent.sessionId);
+        if (!card) throw Error('Call status could not be confirmed');
+        session = sessionFromCard(card);
+      } else {
+        const created = await axios.post('/rora/main/calls/create', { ...intent.target, operationId: intent.operationId });
+        if (!attempt.current()) return;
+        session = created.data?.session;
+      }
+      if (!attempt.current()) return;
+      const sessionId = session?.id;
       if (!sessionId) throw new Error("Call session not created");
-
-      setCallSession(created.data?.session || { id: sessionId, ...scopeParams, thread_id: String(activeCallThreadId) });
+      await intents.receipt(account, target, intent.operationId, { sessionId, terminal: session.status === 'ended' });
+      if (!attempt.current()) return;
+      setHistoryRevision(value => value + 1);
+      if (session.status === 'ended') { setCallNotice('The earlier call ended.'); setExitReceipt({ sessionId, returnTo: selectionRef.current.returnTo }); return; }
+      setCallSession(session);
 
       await axios.post("/rora/main/calls/join", { sessionId, ...scopeParams });
       if (!attempt.current()) return;
-      await acquireTokenAndConnect(sessionId, scopeParams, created.data?.session || null, { camEnabled, attempt });
+      await acquireTokenAndConnect(sessionId, scopeParams, session, { camEnabled, attempt });
       if (attempt.current()) await refreshActiveCall(activeCallThreadId, { silent: true });
     } catch (error) {
       if (!attempt.current()) return;
+      if (error?.response?.status === 409 && error.response.data?.code === 'call_already_active') {
+        if (intent) await intents.receipt(account, target, intent.operationId, { rejected: true }).catch(() => {});
+        if (!attempt.current()) return;
+        setActiveCall(error.response.data.session || null); setCallNotice('A call is already active. Choose Join to enter.'); return;
+      }
       if (isCallAdmissionRefused(error)) { refuseCallAdmission(); return; }
       const failure = normalizeCallFailure(error, "Failed to start call.");
       setCallNotice(failure.message);
@@ -254,13 +320,16 @@ export default function useCallController() {
     }
   }, [acquireTokenAndConnect, activeCallThreadId, beginCallAttempt, buildCallScopeParams, refreshActiveCall, refuseCallAdmission]);
 
-  const joinCall = useCallback(async ({ camEnabled = false } = {}) => {
+  const joinCall = useCallback(async ({ camEnabled = false, card } = {}) => {
     if (callRefusedRef.current) return;
     if ((roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error") && callSession?.id) {
       setVcOverlayOpen(true);
       return;
     }
-    if (!activeCall?.id) return;
+    const requested = card ? callCard(card, { ...buildCallScopeParams(), threadId: String(activeCallThreadId) }) : null;
+    if (card && !requested?.canJoin) return;
+    const joining = requested ? sessionFromCard(requested) : activeCall;
+    if (!joining?.id) return;
     const scopeParams = buildCallScopeParams();
     if (!scopeParams) {
       toast.error("Select a verse thread before joining a call.");
@@ -270,12 +339,12 @@ export default function useCallController() {
     if (!attempt) return;
     try {
       await axios.post("/rora/main/calls/join", {
-        sessionId: activeCall.id,
+        sessionId: joining.id,
         ...scopeParams,
       });
       if (!attempt.current()) return;
-      setCallSession(activeCall);
-      await acquireTokenAndConnect(activeCall.id, scopeParams, activeCall, { camEnabled, attempt });
+      setCallSession(joining); setHistoryRevision(value => value + 1);
+      await acquireTokenAndConnect(joining.id, scopeParams, joining, { camEnabled, attempt });
       if (attempt.current()) await refreshActiveCall(activeCallThreadId, { silent: true });
     } catch (error) {
       if (!attempt.current()) return;
@@ -339,11 +408,13 @@ export default function useCallController() {
         return;
       }
       clearVcRoomState(true);
+      if (result.terminal) void intents.complete(nativeSessionBoundary.account(), { ...scope, threadId: String(activeCallThreadId), mode: 'vc' }, sessionId).catch(() => {});
+      setHistoryRevision(value => value + 1);
       setCallNotice("Call ended.");
       await refreshActiveCall(activeCallThreadId, { silent: true });
       return true;
-    } catch (error) {
-      if (current()) setCallNotice(normalizeCallFailure(error, "You are disconnected. Call ending could not be confirmed.").message);
+    } catch {
+      if (current()) setCallNotice("You are disconnected. Call ending could not be confirmed. Use End to check again.");
     } finally {
       if (current()) setCallBusy(false);
     }
@@ -391,7 +462,7 @@ export default function useCallController() {
   }, [roomError]);
 
 
-  return { ...runtime, selection, configure, activeCall, callNotice, callBusy, callRefused, callSession, lkSession,
+  return { ...runtime, selection, configure, activeCall, callNotice, callBusy, callRefused, callSession, lkSession, canonicalCard, exitReceipt, historyRevision,
     vcOverlayOpen, setVcOverlayOpen, handleVoiceCallClick, handleVideoCallClick, joinCall, cancelCall,
     leaveCurrentCall, retryCallConnection, refreshActiveCall, closeVcOverlay, requestEscOverlayClose };
 }

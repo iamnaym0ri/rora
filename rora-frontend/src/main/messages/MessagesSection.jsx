@@ -1,3 +1,8 @@
+import NativeSubmissionRows from './components/NativeSubmissionRows.jsx';
+import { reportCommentFailure } from '../../components/discussion/reportCommentFailure.js';
+import useCallHistory from './vc/hooks/useCallHistory.js';
+import CallTimelineCard from './vc/components/CallTimelineCard.jsx';
+import { mergeCallTimeline } from './vc/lib/callLifecycle.js';
 import ImageViewer from '../../components/media/ImageViewer.jsx';
 import useMessagesUnread from './useMessagesUnread.js';
 import UnreadBadge from './components/UnreadBadge.jsx';
@@ -4474,6 +4479,14 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     user?.id, user?.username, lookIntoSelfSubaccountId, vcProfilesByIdentity, selectedMainThreadName, selectedThread?.kind,
     location.pathname, location.search, location.hash, location.state, rememberConversationReturn]);
 
+  const historyTarget = activeCallThreadId ? { scope: activeMode === 'main' ? 'main' : 'verse', threadId: activeCallThreadId,
+    ...(activeMode === 'main' ? {} : { verseKey: lookIntoThread?.verseKey }) } : null;
+  const callHistory = useCallHistory(historyTarget, !!activeCallThreadId && (!isPhone || phoneThreadOpen), call.historyRevision, user?.id);
+  const renderCall = card => <CallTimelineCard key={`call-${card.sessionId}`} startedAt={card.startedAt} endedAt={card.endedAt}
+    durationSeconds={card.durationSeconds} active={card.status === 'active'} canJoin={card.canJoin && !call.callBusy}
+    callerUsername={vcProfilesByIdentity[`${card.caller?.kind === 'user' ? 'user' : 'sub'}:${card.caller?.id}`]?.username}
+    onJoin={() => call.joinCall({ card, camEnabled: false })} />;
+
   const tabletCollapsedRailTitle = tabletCollapsedRailMode === "lookInto" ? "LI" : "DM's";
   const tabletCollapsedTargets = tabletCollapsedRailMode === "lookInto" ? collapsedLookIntoRows : collapsedDmTargets;
 
@@ -4887,6 +4900,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       ) : null}
                     </div>
                   ) : null}
+                  {callHistory.error ? <p role="status">{callHistory.error}</p> : null}
+                  {callHistory.more ? <button type="button" className="main-inline-btn" style={{ minHeight: 48 }} onClick={callHistory.loadMore}>Older calls</button> : null}
                   {lookIntoThread?.surfaceKind === LOOK_INTO_MEDIUM.WORK_DISCUSSION ? (
                     <div hidden={!activeWorkDiscussion} className="main-look-work-container">
                       <LookIntoWorkDiscussion key={user?.id} target={lookIntoThread} accountId={user?.id} isPhone={isPhone}
@@ -4935,7 +4950,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       onCancelDelete={() => setDeleteConfirmMessageId(null)}
                       onConfirmDelete={deleteActiveLookIntoMessage}
                     />
-                  ) : (activeMode === "main" ? messages.length === 0 : lookIntoMessages.length === 0) ? (
+                  ) : (activeMode === "main" ? messages.length === 0 : lookIntoMessages.length === 0) && callHistory.cards.length === 0 ? (
                     <div className="main-chat-empty-center">
                       <p>No messages yet.</p>
                     </div>
@@ -4944,7 +4959,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       ? (() => {
                         let prevDateKey = "";
                         let previousMessage = null;
-                        return shownMessages.map((message) => {
+                        return mergeCallTimeline(shownMessages, callHistory.cards).map(({ message, call: card }) => {
+                          if (card) { previousMessage = null; return renderCall(card); }
                           const mine = String(message.senderId) === String(user?.id);
                           const senderProfile = selectedParticipantProfiles.get(String(message.senderId)) || null;
                           const mediaView = mine ? senderMediaView(message) : { removed: false, failed: false, loadingOnError: false };
@@ -5265,7 +5281,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       : (() => {
                         let prevDateKey = "";
                         let previousMessage = null;
-                        return lookIntoMessages.map((message) => {
+                        return mergeCallTimeline(lookIntoMessages, callHistory.cards).map(({ message, call: card }) => {
+                          if (card) return renderCall(card);
                           const mine = String(message.senderSubaccountId) === String(lookIntoSelfSubaccountId);
                           const mediaView = mine ? senderMediaView(message) : { removed: false, loadingOnError: false };
                           const media = mediaView.removed || mediaView.failed ? [] : messageMedia(message, "lookInto");
@@ -5823,5 +5840,3 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     </section>
   );
 }
-import NativeSubmissionRows from './components/NativeSubmissionRows.jsx';
-import { reportCommentFailure } from '../../components/discussion/reportCommentFailure.js';

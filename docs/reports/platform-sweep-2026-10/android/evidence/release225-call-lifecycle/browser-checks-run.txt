@@ -1,0 +1,67 @@
+### Result
+{"checks":["history renders canonical caller and exact duration","history consumes opaque nextBefore cursor","actual create freezes identity before transport and joins once","server waiting removes Calling without local termination","answered state retained through empty active lookup","unknown canonical state does not close room or invent end","uncertain user exit preserves exact call overlay","uncertain exit reads ended receipt without repeating mutation and retires same intent","confirmed exit returns to exact originating URL","confirmed end refreshes durable history without fabricated chat message","minimize keeps call out of conversation view","server expiry disconnects without a client end mutation","expired minimized call returns to originating chat","history denial clears stale cards and join actions","no unexpected HTTP routes","zero page errors and external requests; no actual media"],"passed":16,"errors":[],"external":[]}
+### Ran Playwright code
+```js
+await (async (page) => {
+  const checks = [], errors = [], external = [];
+  const assert = (yes, name) => { if (!yes) throw Error(name); checks.push(name); };
+  page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/*', route => { const url = route.request().url(); if (/^https?:/.test(url) && !url.startsWith('http://127.0.0.1:4246/')) { external.push(url); return route.abort(); } return route.continue(); });
+  await page.addInitScript(() => { localStorage.removeItem('rora.recovery.v1'); navigator.mediaDevices.getUserMedia = () => { throw Error('Capture forbidden'); }; });
+  await page.goto('http://127.0.0.1:4246/tests/fixtures/platform-sweep-call-admission.html?scenario=lifecycle&threadId=991');
+  await page.getByText('Lasted 1m 30s').waitFor();
+  assert(await page.getByText('@peer started a call').count() === 1, 'history renders canonical caller and exact duration');
+  await page.getByRole('button', {name:'Older calls', exact:true}).click();
+  await page.waitForFunction(() => document.querySelectorAll('.call-timeline-card').length === 2);
+  assert(await page.evaluate(() => fixtureCalls.some(c => c.url.endsWith('/history') && c.params.before === '900')), 'history consumes opaque nextBefore cursor');
+  await page.getByRole('button', {name:'Start voice call', exact:true}).click();
+  await page.getByRole('dialog').waitFor();
+  await page.getByRole('status', {name:'Calling', exact:true}).waitFor();
+  const intent = await page.evaluate(() => ({ rows: fixtureJournal(), creates: fixtureCalls.filter(c=>c.url.endsWith('/create')), joins:fixtureCalls.filter(c=>c.url.endsWith('/join')).length, connections:fixtureConnects }));
+  assert(intent.creates.length === 1 && intent.rows[0].value.operationId === intent.creates[0].body.operationId && intent.joins === 1 && intent.connections === 1, 'actual create freezes identity before transport and joins once');
+  await page.evaluate(() => { fixturePhase = 'waiting'; document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForFunction(() => !document.querySelector('[aria-label="Calling"]'));
+  assert(await page.getByRole('dialog').count() === 1, 'server waiting removes Calling without local termination');
+  await page.evaluate(() => { fixturePhase = 'answered'; fixtureActiveEmpty = true; document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForFunction(() => fixtureCalls.filter(c=>c.url.endsWith('/state')).length >= 3);
+  assert(await page.getByRole('dialog').count() === 1, 'answered state retained through empty active lookup');
+  await page.evaluate(() => { fixtureStateStatus = 503; document.dispatchEvent(new Event('visibilitychange')); });
+  await page.getByText('Call status could not be confirmed.', {exact:true}).first().waitFor();
+  assert(await page.getByRole('dialog').count() === 1, 'unknown canonical state does not close room or invent end');
+  await page.evaluate(() => { fixtureStateStatus = null; fixtureExitUnknown = true; });
+  await page.getByRole('dialog').getByRole('button', {name:'End call', exact:true}).click();
+  await page.getByText('You are disconnected. Call ending could not be confirmed. Use End to check again.', {exact:true}).first().waitFor();
+  assert(await page.getByRole('dialog').count() === 1, 'uncertain user exit preserves exact call overlay');
+  await page.evaluate(() => { fixtureExitUnknown = false; fixtureExpire(); });
+  await page.getByRole('dialog').getByRole('button', {name:'End call', exact:true}).click();
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"]'));
+  const ended = await page.evaluate(() => ({ journal:fixtureJournal(), posts:fixtureCalls.filter(c=>c.method==='post'&&/calls\/(leave|end)$/.test(c.url)), calls:fixtureCalls }));
+  assert(ended.posts.length === 1 && ended.journal[0].value.terminal === true, 'uncertain exit reads ended receipt without repeating mutation and retires same intent');
+  assert(page.url().includes('threadId=991'), 'confirmed exit returns to exact originating URL');
+  await page.waitForFunction(() => document.querySelectorAll('.call-timeline-card').length === 3);
+  assert(await page.getByText('Lasted 1m 30s').count() === 3, 'confirmed end refreshes durable history without fabricated chat message');
+  // Fresh independent simulated session: authoritative expiry while minimized.
+  await page.reload(); await page.getByRole('button',{name:'Start voice call',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Start voice call',exact:true}).click(); await page.getByRole('dialog').waitFor();
+  await page.getByRole('button',{name:'Back, keep call open',exact:true}).click();
+  assert(await page.getByRole('dialog').count() === 0, 'minimize keeps call out of conversation view');
+  const before = await page.evaluate(() => fixtureDisconnects);
+  await page.evaluate(() => { fixtureExpire(); document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForFunction(n => fixtureDisconnects > n, before);
+  assert(await page.evaluate(() => !fixtureCalls.some(c => /calls\/(leave|end)$/.test(c.url))), 'server expiry disconnects without a client end mutation');
+  await page.waitForFunction(() => fixtureJournal()[0]?.value.terminal === true);
+  assert(await page.getByRole('button',{name:'Start voice call',exact:true}).count() === 1, 'expired minimized call returns to originating chat');
+  // Authority loss removes history, never leaves a joinable cached card.
+  await page.evaluate(() => { fixtureHistoryStatus = 403; document.dispatchEvent(new Event('visibilitychange')); });
+  await page.getByText('Call history is unavailable. Try again.',{exact:true}).waitFor();
+  assert(await page.locator('.call-timeline-card').count() === 0, 'history denial clears stale cards and join actions');
+  assert((await page.evaluate(() => fixtureUnexpected)).length === 0, 'no unexpected HTTP routes');
+  assert(errors.length === 0 && external.length === 0, 'zero page errors and external requests; no actual media');
+  return {checks, passed:checks.length, errors, external};
+})(page);
+```
+### Page
+- Page URL: http://127.0.0.1:4246/tests/fixtures/platform-sweep-call-admission.html?scenario=lifecycle&threadId=991
+- Page Title: Isolated call admission
+### Events
+- New console entries: .playwright-cli\console-2026-11-05T04-18-54-360Z.log#L444-L445

@@ -1,0 +1,56 @@
+{
+  "source": "9b58627cc71850960661e893f1dcbdde62f55570",
+  "artifactsCommit": "d3def3967b33b15ce314012ef963e33c6fae22fd",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-lifecycle.md",
+      "sha256": "c7b009f58b03c57e94bac9bfde4be6d461a5efcbbb84c9456aac1e3db8206edd",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "181a68062a235a3bdb26eba5954f688b50004c06060d50d9bb8ca52d87520afd",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/call-lifecycle-225.json",
+      "sha256": "488b93f5d91a628292a3ff3f2ffb1bd146618b417cca580ed337f710dfea1328",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "sha256": "5a60feac00665beab94a014b214acf9a1c5052369e4e4a7b716d3f119d7648f4",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/checks.json",
+      "sha256": "05a7500a13325a83355e16093b92d9d6dd7b2ffeb6fd514398ae0b0ebf907db9",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/ci-exact-head.json",
+      "sha256": "445d3dad051f40bab0b04fb330b567bbc4971d3abb435bf2a5c4e77334dd6802",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/migration.json",
+      "sha256": "03504d756dfb6ca8062fbca5c6f1f3ef02ce74a165ce9f28176a97eb7a343a2a",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/pgproof.txt",
+      "sha256": "76263670c759a216e0b232b8587d687d7c074e1fc8d79dd2f8044e1a54ce4fe2",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/legal-proof.json",
+      "sha256": "e59aec0cca9c810c7df5668d03597289c66983bbe92dd26f74ccb96876518175",
+      "verified": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/peer-freeze.txt",
+      "sha256": "456b9878dfcdf868931a719a02b46714bd46ec14a9aea414cbb548db0292b49e",
+      "verified": true
+    }
+  ]
+}

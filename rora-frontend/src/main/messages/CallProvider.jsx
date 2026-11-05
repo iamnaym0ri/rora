@@ -15,9 +15,16 @@ export default function CallProvider({ children }) {
   const [profiles, setProfiles] = useState({}), [navigationError, setNavigationError] = useState('');
   const messageFlight = useRef(false);
   const excursion = useRef(null), current = useRef(call); current.current = call;
+  const returnedReceipt = useRef(null);
   const { setVcOverlayOpen } = call;
   const selection = call.selection, sessionId = call.callSession?.id;
   const participantKey = call.participants.map(person => person.identity).sort().join('|');
+  useEffect(() => {
+    if (!call.exitReceipt || returnedReceipt.current === call.exitReceipt) return;
+    returnedReceipt.current = call.exitReceipt;
+    const back = call.exitReceipt.returnTo;
+    if (back) navigate(back.path, { state: back.state });
+  }, [call.exitReceipt, navigate]);
   useEffect(() => {
     let live = true, loading = false;
     const generation = nativeSessionBoundary.capture();
@@ -93,7 +100,8 @@ export default function CallProvider({ children }) {
     {sessionId ? <VcRoomOverlay key={sessionId} open={call.vcOverlayOpen} busy={call.callBusy}
       canEnd={String(hostId) === String(user?.id)} room={call.room} roomStatus={call.roomStatus}
       participants={call.participants} mediaState={call.mediaState} chatMessages={call.chatMessages} canChat={call.canChat}
-      callTitle={initialTitle} startedAt={call.callSession?.started_at || call.callSession?.created_at}
+      callTitle={initialTitle} startedAt={call.canonicalCard?.startedAt || call.callSession?.created_at}
+      lifecycle={call.canonicalCard?.lifecycle || call.callSession?.lifecycle}
       profilesByIdentity={profiles} onGoToProfile={goProfile} onMessage={message} messageNotice={navigationError}
       errorMessage={call.lastError || call.callNotice} showRetry={!call.callRefused && call.roomStatus === 'error'}
       onRetry={call.retryCallConnection} onClose={call.closeVcOverlay} onRestore={() => call.setVcOverlayOpen(true)}
