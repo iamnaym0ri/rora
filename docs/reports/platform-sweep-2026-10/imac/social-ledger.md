@@ -691,3 +691,23 @@ read-only reconciliation of exactcaption/account28/persona1/Verse1/time is
 required; exactID reversal or authoritative nonreceipt before retiringdraft.
 PS722 reopened andPS742 added. No other socialwrites, no Save/export/upload,
 no testcounterpartyoutside28/30. Phone remains failedcomposer; automationstopped.
+
+
+## 2026-11-05 — final 2.2.5 parity retry imac-mw35xt6y-upk9c.a2
+
+One authorized native text send from account 28 to account 30 in existing Verse 1
+Look Into thread 50a596f5-9edb-40b9-8550-f450a7908417:
+`[sweep-test] iPhone 225 send parity 20261105`. No Main message or other counterparty.
+POST /verses/dm/message at06:51:55.379490Z host,200 at06:51:56.616748Z;
+message aaa2dc87-9bca-437c-affa-ad7e962a472d. Native gray-pending→normal latest-row
+frames; no retry. Native long press exact own new row, Delete message,Confirm once.
+DELETE 200 at06:53:43.742939Z host; GET 20006:54:27.711Z device has0 ID/text matches.
+**Reversed.** No new Aesthetic post/upload/image/share/report/call. Automatic
+activity/heartbeats may accompany navigation. No prior social action replayed.
+
+All11 original recovery rows byte-identical andpush hashes unchanged excluding
+installation record; finalworking=durable d2c7f638f99300b73c7282a6cb893674529c5bb0feafafeabf74caa645e1dacd.
+The #2009 unknown Aesthetic draft remains unchanged, not retried/discarded;
+server reconciliation still required, no nonreceipt/cleanup claim. Textsize50%,
+VoiceOver OFF restored; finalMain Feed/account 28/no dialog; tooling stopped.
+Evidence client-parity-5d512716.md andattempt2/social-reversal.json.

@@ -1,0 +1,120 @@
+{
+  "method": "I/live native input; passive network observation; authenticated GET for reversal",
+  "account": 28,
+  "counterparty": 30,
+  "verseId": 1,
+  "threadId": "50a596f5-9edb-40b9-8550-f450a7908417",
+  "text": "[sweep-test] iPhone 225 send parity 20261105",
+  "messageId": "aaa2dc87-9bca-437c-affa-ad7e962a472d",
+  "nativeInputs": "one send; long press own exact row; Delete message; one Confirm",
+  "network": [
+    {
+      "at": "2026-11-05T06:51:55.379490+00:00",
+      "path": "/verses/dm/message",
+      "method": "POST",
+      "phase": "requestWillBeSent",
+      "requestId": "0.5094",
+      "timestamp": 0,
+      "walltime": 1793861515.41146,
+      "postDataByteLength": 145
+    },
+    {
+      "at": "2026-11-05T06:51:56.616748+00:00",
+      "path": "/verses/dm/message",
+      "method": "POST",
+      "phase": "response",
+      "requestId": "0.5094",
+      "status": 200,
+      "timing": {
+        "startTime": 0,
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0,
+        "domainLookupStart": 0,
+        "domainLookupEnd": 0,
+        "connectStart": 0,
+        "connectEnd": 0,
+        "secureConnectionStart": -2125614327.5085948,
+        "requestStart": 6.6662924364209175,
+        "responseStart": 1031.5879411064088,
+        "responseEnd": 0
+      }
+    },
+    {
+      "at": "2026-11-05T06:51:56.621047+00:00",
+      "path": "/verses/dm/message",
+      "method": "POST",
+      "phase": "finished",
+      "requestId": "0.5094",
+      "metrics": {
+        "protocol": "h3",
+        "requestHeaderBytesSent": 632,
+        "requestBodyBytesSent": 145,
+        "responseHeaderBytesReceived": 1331,
+        "responseBodyBytesReceived": 304,
+        "responseBodyDecodedSize": 495
+      }
+    },
+    {
+      "at": "2026-11-05T06:53:42.580473+00:00",
+      "path": "/verses/dm/messages/aaa2dc87-9bca-437c-affa-ad7e962a472d",
+      "method": "DELETE",
+      "phase": "requestWillBeSent",
+      "requestId": "0.5224",
+      "timestamp": 0,
+      "walltime": 1793861622.611464,
+      "postDataByteLength": 88
+    },
+    {
+      "at": "2026-11-05T06:53:43.742939+00:00",
+      "path": "/verses/dm/messages/aaa2dc87-9bca-437c-affa-ad7e962a472d",
+      "method": "DELETE",
+      "phase": "response",
+      "requestId": "0.5224",
+      "status": 200,
+      "timing": {
+        "startTime": 0,
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0,
+        "domainLookupStart": 0,
+        "domainLookupEnd": 0,
+        "connectStart": 0,
+        "connectEnd": 0,
+        "secureConnectionStart": -2125721549.3127654,
+        "requestStart": 8.380779065191746,
+        "responseStart": 933.3445033989847,
+        "responseEnd": 0
+      }
+    },
+    {
+      "at": "2026-11-05T06:53:43.750142+00:00",
+      "path": "/verses/dm/messages/aaa2dc87-9bca-437c-affa-ad7e962a472d",
+      "method": "DELETE",
+      "phase": "finished",
+      "requestId": "0.5224",
+      "metrics": {
+        "protocol": "h3",
+        "requestHeaderBytesSent": 657,
+        "requestBodyBytesSent": 88,
+        "responseHeaderBytesReceived": 1417,
+        "responseBodyBytesReceived": 85,
+        "responseBodyDecodedSize": 77
+      }
+    }
+  ],
+  "reversal": {
+    "at": "2026-11-05T06:54:27.711Z",
+    "status": 200,
+    "idMatches": 0,
+    "textMatches": 0
+  },
+  "noRetry": true,
+  "newAestheticPosts": 0,
+  "privateFrameProof": {
+    "pending": "own-send-frames/frame-0019-1793861515.905.jpg",
+    "committed": "own-send-frames/frame-0032-1793861517.255.jpg"
+  },
+  "messageRenderedAtBottom": true,
+  "frameLimit": "Full frames contain unrelated owner/private content; hashes retained, raw frames remain local."
+}

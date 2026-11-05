@@ -1,0 +1,123 @@
+{
+  "method": "I/installed native XCTest OS URL open with no forced application; frame capture; read-only final path",
+  "rows": [
+    {
+      "method": "native XCTest OS URL open, no application forced; MJPEG frames",
+      "mode": "warm",
+      "url": "https://rorasocial.com/s/profile/iamnaym0ri",
+      "before": {
+        "path": "/main/feed",
+        "dialogs": 0
+      },
+      "result": {
+        "value": null,
+        "sessionId": "7B3486EE-C728-4FA8-9218-97F5F7C1290B"
+      },
+      "foreground": "com.rorasocial.app",
+      "after": {
+        "path": "/profile/iamnaym0ri",
+        "dialogs": 0,
+        "heading": [
+          "missMakim4"
+        ],
+        "loading": false
+      },
+      "frameReceipt": {
+        "ok": true,
+        "frames": 67,
+        "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-final-5d512716/private/attempt2/link-warm-rorasocial-frames",
+        "first": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-final-5d512716/private/attempt2/link-warm-rorasocial-frames/frame-0000-1793862613.892.jpg",
+        "last": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-final-5d512716/private/attempt2/link-warm-rorasocial-frames/frame-0066-1793862620.754.jpg"
+      }
+    },
+    {
+      "method": "native XCTest OS URL open, no application forced; MJPEG frames",
+      "mode": "warm",
+      "url": "https://app.rorasocial.com/s/profile/iamnaym0ri",
+      "before": {
+        "path": "/profile/iamnaym0ri",
+        "dialogs": 0
+      },
+      "result": {
+        "value": null,
+        "sessionId": "7B3486EE-C728-4FA8-9218-97F5F7C1290B"
+      },
+      "foreground": "com.rorasocial.app",
+      "after": {
+        "path": "/profile/iamnaym0ri",
+        "dialogs": 0,
+        "heading": [
+          "missMakim4"
+        ],
+        "loading": false
+      },
+      "frameReceipt": {
+        "ok": true,
+        "frames": 172,
+        "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-final-5d512716/private/attempt2/link-warm-app-frames",
+        "first": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-final-5d512716/private/attempt2/link-warm-app-frames/frame-0000-1793862723.520.jpg",
+        "last": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-final-5d512716/private/attempt2/link-warm-app-frames/frame-0171-1793862741.404.jpg"
+      }
+    },
+    {
+      "method": "native XCTest OS URL open, no application forced; MJPEG frames",
+      "mode": "cold",
+      "url": "https://app.rorasocial.com/s/profile/iamnaym0ri",
+      "before": {
+        "path": "/profile/iamnaym0ri",
+        "dialogs": 0
+      },
+      "result": {
+        "value": null,
+        "sessionId": "7B3486EE-C728-4FA8-9218-97F5F7C1290B"
+      },
+      "foreground": "com.rorasocial.app",
+      "after": {
+        "path": "/profile/iamnaym0ri",
+        "dialogs": 0,
+        "heading": [
+          "missMakim4"
+        ],
+        "loading": false
+      },
+      "frameReceipt": {
+        "ok": true,
+        "frames": 171,
+        "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-final-5d512716/private/attempt2/link-cold-app-frames",
+        "first": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-final-5d512716/private/attempt2/link-cold-app-frames/frame-0000-1793862766.017.jpg",
+        "last": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-final-5d512716/private/attempt2/link-cold-app-frames/frame-0170-1793862783.884.jpg"
+      }
+    },
+    {
+      "method": "native XCTest OS URL open, no application forced; MJPEG frames",
+      "mode": "cold",
+      "url": "https://rorasocial.com/s/profile/iamnaym0ri",
+      "before": {
+        "path": "/profile/iamnaym0ri",
+        "dialogs": 0
+      },
+      "result": {
+        "value": null,
+        "sessionId": "7B3486EE-C728-4FA8-9218-97F5F7C1290B"
+      },
+      "foreground": "com.rorasocial.app",
+      "after": {
+        "path": "/profile/iamnaym0ri",
+        "dialogs": 0,
+        "heading": [
+          "missMakim4"
+        ],
+        "loading": false
+      },
+      "frameReceipt": {
+        "ok": true,
+        "frames": 171,
+        "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-final-5d512716/private/attempt2/link-cold-rorasocial-complete-frames",
+        "first": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-final-5d512716/private/attempt2/link-cold-rorasocial-complete-frames/frame-0000-1793862831.961.jpg",
+        "last": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-final-5d512716/private/attempt2/link-cold-rorasocial-complete-frames/frame-0170-1793862849.763.jpg"
+      }
+    }
+  ],
+  "frameReview": "Warm guard then profile; cold launch/guard then profile; no Feed detour in observed captured transitions. Bare cold initial 7-second capture did not reach terminal frame, so repeated once with 18-second capture; no install or data mutation. Post-cold Inspector reattached after old bridge timed out.",
+  "scope": "Own profile /s/profile/iamnaym0ri, bare and app origins. www not exercised; C731 post deletion not certified."
+}

@@ -1,0 +1,83 @@
+{
+  "method": "GitHub connector live job reads; commit/run association carried from verified exact-head artifact",
+  "source": "5d5127165aa171777ca312deecc40ab9542c054c",
+  "jobs": [
+    {
+      "id": 127085748924,
+      "name": "Protected Data Codec",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41979399091
+    },
+    {
+      "id": 127085749108,
+      "name": "Frontend Lint And Build",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41979399091
+    },
+    {
+      "id": 127085749209,
+      "name": "Backend Syntax Gate",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41979399091
+    },
+    {
+      "id": 127085749348,
+      "name": "Admin Control Plane",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41979399091
+    },
+    {
+      "id": 127085750605,
+      "name": "Public Schema Exposure Gate",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 41979399091
+    },
+    {
+      "id": 127085749330,
+      "name": "History Secret Scan",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41979399143
+    },
+    {
+      "id": 127085749676,
+      "name": "Tracked Source Secret Guardrail",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41979399143
+    },
+    {
+      "id": 127085749154,
+      "name": "Legal Artifact Integrity",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41979399096
+    },
+    {
+      "id": 127085749391,
+      "name": "Embed Worker Proofs",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41979399096
+    },
+    {
+      "id": 127085749449,
+      "name": "Security Node Suites",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41979399096
+    },
+    {
+      "id": 127085749473,
+      "name": "Backend Vitest (whole suite)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41979399096
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "source": "5d5127165aa171777ca312deecc40ab9542c054c",
+  "base": "3863279de129cc8d2064596fd94fad43c4373f7f",
+  "productionSource": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "sourceAndNativeFiles": 2821,
+  "hashExact": 2821,
+  "focusedTests": 96,
+  "requiredHostedJobs": 10,
+  "requiredHostedJobsGreen": 10,
+  "changesRequired": [
+    "PS-UX-IOS-742",
+    "PS-FUNC-IOS-745"
+  ],
+  "remaining": [
+    "722 original account28 reconciliation",
+    "new text-only Only-me + no duplicate live receipt path",
+    "C731 cold direct-link deletion",
+    "other half-sheet variants",
+    "internal Aesthetic post swipe",
+    "W22 Save/zoom after compatible server policy",
+    "W08 incoming island signal",
+    "full VoiceOver traversal",
+    "real calls after release"
+  ],
+  "ownPostCandidateRead": {
+    "status": 200,
+    "verseId": 1,
+    "personaId": 1,
+    "count": 33,
+    "sweepTestMatches": 0,
+    "meaning": "No safe existing sweep post selected for swipe/delete; not a server nonreceipt proof."
+  },
+  "productFilesEdited": 0,
+  "mainUiTouched": false,
+  "skills": [
+    "rora-iphone"
+  ]
+}

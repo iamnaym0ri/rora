@@ -1,0 +1,12 @@
+{
+  "method": "I/fixture: actual composer engine; synthetic transport matching R2.2.4 successful create shape and missing status route",
+  "legacyCreateHttp": 200,
+  "legacyCreateOk": true,
+  "postId": 901,
+  "result": "unknown",
+  "posts": 1,
+  "statusReads": 2,
+  "durableOperationRetained": true,
+  "noSecondPost": true,
+  "liveWrites": 0
+}

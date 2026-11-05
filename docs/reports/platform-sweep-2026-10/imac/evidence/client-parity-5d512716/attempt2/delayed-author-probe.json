@@ -1,0 +1,14 @@
+{
+  "method": "I/fixture real Aesthetic submit callback, deferred promise only; no HTTP/device mutation",
+  "pending": {
+    "request": 1,
+    "uploading": true,
+    "authorRow": false,
+    "navigationIntents": 0
+  },
+  "afterAcknowledgement": {
+    "uploading": false,
+    "authorRow": 997,
+    "navigationIntents": 1
+  }
+}

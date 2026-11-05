@@ -1,12 +1,20 @@
 # PLATFORM-SWEEP — iMac report
 
-**Current iPhone parity: BLOCKED on Rora foreground, retry 2.**
-[client-parity-3863279d.md](client-parity-3863279d.md) records ready automation but
-a fresh home-screen capture and `com.apple.springboard` foreground. The explicit
-coordinator SpringBoard stop applies. No app activation, Rora build/install or
-flow action. Runner/forwards stopped. Owner must leave Rora at Main Feed and
-retry. Attempt 1's timeout is resolved; source preflight carries unchanged.
-No client-parity verdict or product finding. Earlier source reviews carry.
+**Current final 2.2.5 client parity: CHANGES-REQUIRED on 5d512716.**
+[client-parity-5d512716.md](client-parity-5d512716.md) records owner retry a2:
+one ordinary signed build/install,154 assets and2821 source/native blobs exact,
+96 focused tests,10/10 required hosted jobs green. PS-UX-IOS-742 is partially fixed:
+progress copy removed, but author posting still awaits acknowledgement. New
+PS-FUNC-IOS-745 P1: successful older-production text create becomes unknown with
+an unavailable status route. Both actual-source fixtures confirm; no new live
+Aesthetic post attempted.722 historical reconciliation remains open.
+
+New physical facets: own Verse 1send gray→normal/latest, deleted and verifiedabsent;
+bare/app warm+cold profile link frames; search keyboard and largest standard text.
+All11 originalrows/push hashes preserved; retained unknown draft untouched;VoiceOver
+andtext restored; Main Feed; tooling stopped. Remaining physical rows are explicit
+limits, not passes. Shared fixes go toAndroid; no product code/native change.
+Latest backend#2036 and binding#2041 passes carry; older summaries below historical.
 
 **Current 2.2.5 server review: REVIEW-PASS on 8044e7af.**
 [server-review-8044e7af.md](server-review-8044e7af.md) accepts the final fold from

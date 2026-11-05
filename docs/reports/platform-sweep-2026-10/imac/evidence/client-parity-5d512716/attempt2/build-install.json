@@ -1,0 +1,41 @@
+{
+  "source": "5d5127165aa171777ca312deecc40ab9542c054c",
+  "native": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+  "execution": "imac-mw35xt6y-upk9c.a2",
+  "checkGo": "Approved immediately before each stage, with retry state_verified; see execution relay receipts",
+  "stages": [
+    {
+      "stage": "npm-ci",
+      "started": true,
+      "completed": true,
+      "logSHA256": "55c7dc1196282ca3b97deffc09136ced9237b7534c78dce5265b1a14dd6371ad"
+    },
+    {
+      "stage": "mobile-build",
+      "started": true,
+      "completed": true,
+      "logSHA256": "dff960e65ebe308129372504a0b689f7dbcaba908baf86fb0aceeb959e5c717a"
+    },
+    {
+      "stage": "cap-sync",
+      "started": true,
+      "completed": true,
+      "logSHA256": "44c548d4aead1c44f6c06e6f08931f38514c51442815a32faa62ed0c802a79d6"
+    },
+    {
+      "stage": "xcode-build",
+      "started": true,
+      "completed": true,
+      "logSHA256": "828b773846d81131125d518c2f789e04b2c94164aeda0a20efa64cc5394884a6"
+    }
+  ],
+  "installs": 1,
+  "outcome": "success",
+  "bundleId": "com.rorasocial.app",
+  "version": "1.0.0 (1)",
+  "buildType": "ordinary signed Debug development, not store archive",
+  "zipSHA256": "8720d2135d6e53b7e33a35f5a5757a1db2f04960aaca4521049a462d23a1558f",
+  "lockSHA256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "localLogs": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-final-5d512716/source",
+  "noReinstall": true
+}

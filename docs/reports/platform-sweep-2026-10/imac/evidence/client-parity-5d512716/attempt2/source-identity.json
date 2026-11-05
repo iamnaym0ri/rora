@@ -1,0 +1,56 @@
+{
+  "source": "5d5127165aa171777ca312deecc40ab9542c054c",
+  "native": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+  "checked": 2821,
+  "matching": 2818,
+  "trees": {
+    "rora-frontend": "8867aa8ae8fa6faf2d37fa90cb7c20f7eac2fa5a",
+    "backend-logic": "02f1b3cee101dab538b56a7754fc7279f8aa88c9",
+    "shared": "903831313fab2ea93eaa0e94b20524ef25f1d0be"
+  },
+  "filterComparisonMismatches": [
+    {
+      "path": "rora-frontend/public/fonts/licenses/ibm-plex-mono.OFL.txt",
+      "ref": "5d5127165aa171777ca312deecc40ab9542c054c",
+      "expectedBlob": "c35c4c618fab33da8695177b3a6cefe0810b7b28",
+      "actualBlob": "01497cc60dc7de39750e702c395530760cb014cf",
+      "match": false
+    },
+    {
+      "path": "rora-frontend/public/fonts/licenses/ibm-plex-sans.OFL.txt",
+      "ref": "5d5127165aa171777ca312deecc40ab9542c054c",
+      "expectedBlob": "c35c4c618fab33da8695177b3a6cefe0810b7b28",
+      "actualBlob": "01497cc60dc7de39750e702c395530760cb014cf",
+      "match": false
+    },
+    {
+      "path": "rora-frontend/public/fonts/licenses/space-grotesk.OFL.txt",
+      "ref": "5d5127165aa171777ca312deecc40ab9542c054c",
+      "expectedBlob": "cb512b9af44ff61e75e1aad387b7424cdfab36a3",
+      "actualBlob": "f831dbc69f05a4d5abbb54c530f0123bc0ff2d8b",
+      "match": false
+    }
+  ],
+  "rawBlobCorrections": [
+    {
+      "path": "rora-frontend/public/fonts/licenses/ibm-plex-mono.OFL.txt",
+      "rawBlob": "c35c4c618fab33da8695177b3a6cefe0810b7b28",
+      "rawSHA256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "exact": true
+    },
+    {
+      "path": "rora-frontend/public/fonts/licenses/ibm-plex-sans.OFL.txt",
+      "rawBlob": "c35c4c618fab33da8695177b3a6cefe0810b7b28",
+      "rawSHA256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "exact": true
+    },
+    {
+      "path": "rora-frontend/public/fonts/licenses/space-grotesk.OFL.txt",
+      "rawBlob": "cb512b9af44ff61e75e1aad387b7424cdfab36a3",
+      "rawSHA256": "564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72",
+      "exact": true
+    }
+  ],
+  "rawMatching": 2821,
+  "note": "git hash-object path applied text filters to three CRLF license files. Raw Git blob bytes and SHA256 equal fetched source. No file edits."
+}

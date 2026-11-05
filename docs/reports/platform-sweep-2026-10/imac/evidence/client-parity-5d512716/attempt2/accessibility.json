@@ -1,0 +1,32 @@
+{
+  "method": "I/installed native Settings controls, screenshot/accessibility trees; Web Inspector geometry reads",
+  "textSize": {
+    "before": "50%",
+    "check": "100% largest standard",
+    "after": "50%",
+    "largerAccessibilitySizes": false,
+    "screens": [
+      "Feed",
+      "Search users with keyboard",
+      "Main message list"
+    ],
+    "result": "Visible navigation and search readable, no observed clipping on exercised controls; not all screens certified"
+  },
+  "VoiceOver": {
+    "before": false,
+    "during": true,
+    "after": false,
+    "nativeLabelsInspected": true,
+    "spokenTraversal": "NOT CERTIFIED: WDA VoiceOver state/speech APIs return unsupported runtime; no spoken traversal proof",
+    "restoration": "Native tap selects green switch, native double tap disables; native tree Switch VoiceOver value0 and screenshot confirm"
+  },
+  "keyboard": {
+    "sheet": "Profile Search users top sheet",
+    "outerScroll": 0,
+    "noKeyboardHeight": 472,
+    "withKeyboardHeight": 464,
+    "inputHeight": 31.984375,
+    "nativeDismissAndRefocus": true,
+    "notAllHalfSheets": true
+  }
+}
