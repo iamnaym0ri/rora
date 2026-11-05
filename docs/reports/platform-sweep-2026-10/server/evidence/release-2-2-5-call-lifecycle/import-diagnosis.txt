@@ -24,4 +24,3 @@ Error: ❌ Missing required environment variable: SUPABASE_URL
       Tests  no tests
    Start at  19:41:55
    Duration  484ms (transform 232ms, setup 42ms, import 0ms, tests 0ms, environment 0ms)
-

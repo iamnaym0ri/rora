@@ -4913,4 +4913,3 @@
       Tests  4621 passed (4621)
    Start at  19:42:26
    Duration  83.70s (transform 33.02s, setup 3.93s, import 201.35s, tests 175.32s, environment 55ms)
-
