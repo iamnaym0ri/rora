@@ -1,0 +1,92 @@
+{
+  "source": "5d5127165aa171777ca312deecc40ab9542c054c",
+  "capturedAt": "2026-11-05T06:24:28.740Z",
+  "gate": "infra/release/ciGate.mjs (unchanged)",
+  "ok": true,
+  "requiredJobs": 10,
+  "jobs": [
+    {
+      "workflow": "Rora Baseline Checks",
+      "run": 41979399091,
+      "name": "Frontend Lint And Build",
+      "id": 127085749108,
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41979399091/job/127085749108",
+      "conclusion": "success"
+    },
+    {
+      "workflow": "Rora Baseline Checks",
+      "run": 41979399091,
+      "name": "Backend Syntax Gate",
+      "id": 127085749209,
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41979399091/job/127085749209",
+      "conclusion": "success"
+    },
+    {
+      "workflow": "Rora Baseline Checks",
+      "run": 41979399091,
+      "name": "Protected Data Codec",
+      "id": 127085748924,
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41979399091/job/127085748924",
+      "conclusion": "success"
+    },
+    {
+      "workflow": "Rora Baseline Checks",
+      "run": 41979399091,
+      "name": "Admin Control Plane",
+      "id": 127085749348,
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41979399091/job/127085749348",
+      "conclusion": "success"
+    },
+    {
+      "workflow": "Secret Scan",
+      "run": 41979399143,
+      "name": "Tracked Source Secret Guardrail",
+      "id": 127085749676,
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41979399143/job/127085749676",
+      "conclusion": "success"
+    },
+    {
+      "workflow": "Secret Scan",
+      "run": 41979399143,
+      "name": "History Secret Scan",
+      "id": 127085749330,
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41979399143/job/127085749330",
+      "conclusion": "success"
+    },
+    {
+      "workflow": "Rora Backend Suites",
+      "run": 41979399096,
+      "name": "Backend Vitest (whole suite)",
+      "id": 127085749473,
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41979399096/job/127085749473",
+      "conclusion": "success"
+    },
+    {
+      "workflow": "Rora Backend Suites",
+      "run": 41979399096,
+      "name": "Security Node Suites",
+      "id": 127085749449,
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41979399096/job/127085749449",
+      "conclusion": "success"
+    },
+    {
+      "workflow": "Rora Backend Suites",
+      "run": 41979399096,
+      "name": "Embed Worker Proofs",
+      "id": 127085749391,
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41979399096/job/127085749391",
+      "conclusion": "success"
+    },
+    {
+      "workflow": "Rora Backend Suites",
+      "run": 41979399096,
+      "name": "Legal Artifact Integrity",
+      "id": 127085749154,
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41979399096/job/127085749154",
+      "conclusion": "success"
+    }
+  ],
+  "sourceBranch": "android/platform-sweep",
+  "ciBranch": "android/platform-sweep-225-r",
+  "exceptions": []
+}

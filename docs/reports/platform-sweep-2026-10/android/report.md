@@ -855,3 +855,8 @@ android-mw33o9k1-5nqnv: c6294d6fa incorporated once at eeebaabe775e0a7ab583efb7e
 ## 2.2.5 final binding fold and client candidate
 
 Execution android-mw359o3j-osc2t: exact aeebc5afa merged once at06b109ac54f7dba4abeab3aa659aae722e3ee45d. Four bindings resolved;357/357 and25 cumulative hashes match, activationfalse. Intact ordinary build passes17/18/9813 and private-plane bundle94assets/9661673bytes/0findings. Tracked lint2105files/0errors/344warnings. Client behavior unchanged;248 Node and16 browser proofs carry. Final exact-head hostedCI is required before source-ready; see release225-final-client.md and evidence/release225-final-client/. Review/parity and account28 historical reconciliation remain separate; no phone/production action. MAIN UI delta:none. Skills:none newly applicable.
+
+
+### Final 2.2.5 client-source CI receipt
+
+Exact source 5d5127165aa171777ca312deecc40ab9542c054c passes the intact ordinary build and all10 required hosted CI jobs (ciGate ok=true; no exception). Source contains the final aeebc5afa binding fold;357/357 exact. Cumulative client review base3863279d;83 client files, including tests/preview, enumerated in evidence/release225-final-client/review-scope.json. Later evidence-only checkpoint changes no product bytes. See release225-final-client.md. Server review/targeted iMac parity, account28 original unknown reconciliation and separate PS466 tooling remain open. No phone/production action;18 inherited untracked entries preserved.

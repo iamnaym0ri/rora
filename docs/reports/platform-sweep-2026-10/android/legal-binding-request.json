@@ -108,7 +108,7 @@
   "candidate": "final client-source candidate in this containing commit",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": true,
-  "status": "357/357 exact; final combined client ordinary build passes; hosted exact-head CI required",
+  "status": "RESOLVED:357/357 exact; intact ordinary build and all10 required hosted CI jobs PASS on5d5127165; no refresh required",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -466,6 +466,17 @@
     "sourceBindingsMatched": 357,
     "requestEntriesMatched": 25,
     "ordinaryBuild": "PASS intact npm run build:17 isolation files,18 operations,9813 freeze,357 bindings,94 assets/9661673 bytes/0 forbidden findings",
-    "exactHeadCI": "Pending push; do not publish source-ready until all10 required jobs pass."
+    "exactHeadCI": {
+      "ok": true,
+      "requiredJobs": 10,
+      "runs": [
+        41979399091,
+        41979399143,
+        41979399096
+      ],
+      "evidence": "evidence/release225-final-client/ci-exact-head.json",
+      "exceptions": []
+    },
+    "source": "5d5127165aa171777ca312deecc40ab9542c054c"
   }
 }
