@@ -1,4 +1,35 @@
-# Text receipt review handoff — coordinator CI decision pending
+# Text receipt review handoff — exact-source CI decision granted
+
+## Current disposition — server-mw3494f4-l8c91
+
+The coordinator note and standing directive in this execution **GRANT the
+SERVER-ONLY CI exception for exactly c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e**:
+three Frontend freeze assertions (the two W26 hash fields and Command Panel
+2-GET inventory) and eleven Legal client bindings on Android's branch, with
+zero server mismatch. This replaces the pending decision recorded below.
+
+Republish **c6294d6fa unchanged** as server-source. The iMac carries its completed
+#2029 review by identity and publishes review-pass; that formal pass is not yet
+claimed. Android's final client-source and the release-source must each pass
+every required job. Raw exact-source CI remains 8/10 required green; the
+exception does not change job results or guards. No tests or CI were rerun.
+
+Last delivered progress handoff: **#2031**, message
+`6747c96a-52bc-4a6a-a3c2-7e7629b968ec`, documentation commit
+**74c80c24d287f995d946024d72acf7a580710db4**. This turn fetched that exact input
+and product source, verified all three supplied artifact hashes, confirmed that
+all changes above the product commit are server documentation, and checked the
+three disabled deployment guards and disabled legal activation flag. The only
+new edits record this decision and update the context. Source, contracts,
+bindings, migrations and all proof results carry unchanged.
+
+PS-3.11/3.26 remain in_progress; API109 remains fixed-unverified, with 722/461
+installed/live and original account28/742 reconciliation still open. No new
+owner decision, migration, production action, deploy, variable, phone/social
+operation or user email. SWEEP-SOCIAL ledger delta: 0. MAIN UI TOUCHED: none.
+Skills used: none applicable.
+
+## Historical progress checkpoint — #2031
 
 PLATFORM-SWEEP r3 / server-address-review / server-mw340h3a-btf8m.
 Input: iMac #2029, message `78c99cfa-96e8-4802-9db6-e28564adda51`.

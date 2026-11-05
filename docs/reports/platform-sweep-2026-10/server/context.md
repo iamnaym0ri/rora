@@ -1,65 +1,72 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — iMac source review complete; exact-source CI decision pending
+## 1. RESUME HERE — exact-source CI disposition granted; unchanged republish owed
 
-Current task server-address-review, execution server-mw340h3a-btf8m;
-input iMac #2029 / 78c99cfa-96e8-4802-9db6-e28564adda51, review documentation
-4c5bacd2bec5456d40b70ab20173c75345d4cff5. All seven supplied hashes verified.
-Latest DELIVERED source handoff #2026 / c9659562-36b2-46cc-971b-8f93eb1cf685:
-source c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e; documentation receipt
-8416e5e4a605a3e186ff5fb9d7659f31a63fa1f8. Do not republish an owed #2026.
-Managed branch server/platform-sweep-22-r. This turn is documentation only.
+Current task server-fix-continue, execution server-mw3494f4-l8c91.
+Latest DELIVERED handoff #2031 / 6747c96a-52bc-4a6a-a3c2-7e7629b968ec:
+documentation74c80c24d287f995d946024d72acf7a580710db4, product source unchanged
+c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e. Managed branch server/platform-sweep-22-r.
+Three validated #2031 artifact hashes match the fetched remote commit. No new
+product work. All changes above c6294d6fa are server documentation only.
 
-The iMac found NO product defect in a6e9cceba..c6294d6fa. Source, fixture and
-SQL40 disposable-DB review are complete and accepted; formal changes-required
-is ONLY for coordinator disposition of exact-source CI. Previous source-specific
-exceptions are not extended. Current generic repair note is not that decision.
-No open additional contract change is supplied: Android #2024 is already built.
+NEW AUTHORIZED INPUT: this execution's coordinator note and standing directive
+GRANT the SERVER-ONLY CI exception for EXACT c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e:
+only3 Frontend freeze assertions (2 W26 hash fields + Command Panel 2-GET
+inventory) and11 Legal client bindings on Android's branch; zero server mismatch.
+Republish this UNCHANGED product source. No product commit or test/CI rerun.
+Documentation/context may sit above it. Do not ask for this disposition again.
+
+The iMac #2029 review at4c5bacd2 found NO product defect in a6e9cceba..c6294d6fa.
+Source/fixture/SQL40 disposable-DB facets are accepted. iMac now carries that
+completed review by identity and publishes review-pass. Formal pass is still
+owed by iMac; do not claim it was already delivered. Calls743/744 PASS#2023 carries.
 
 722 generic text-only create uses frozen UUID/account/persona/target/body,
 atomic post+receipt, authorized status-only recovery and durable terminal fences.
-Contract verse-text-post-2026-11-05.1 is in contracts/text-post-receipt-225.json.
-New40 is sensitive/preapproved, disposable-only; no new environment variable.
+Contract verse-text-post-2026-11-05.1: contracts/text-post-receipt-225.json.
 API109 supersedes722/461 for source duplicate prevention; installed/live and
-original account28 reconciliation remain open. Calls743/744 PASS #2023 carries.
+original account28 reconciliation remain open. New40 sensitive/preapproved,
+disposable-only; owner-granted application after39 before API remains required.
 
 ## 2. NEXT STEP
 
-This execution owes ONE source-ready/server-work documentation handoff requesting
-coordinator disposition for exact c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e.
-Dedup: server-text-receipt-review-mw340h3a. If that handoff is already delivered,
-stop. Do not poll the board. This is coordinator-resolvable, not owner blocked.
-After an explicit decision arrives in a dispatch, republish the UNCHANGED product
-source with that decision; iMac #2029 carries the completed review without reruns.
-Do not republish as approved or rerun CI while the decision is missing.
+Publish ONE source-ready/server-source, source EXACT
+c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e, task server-fix-continue,
+execution server-mw3494f4-l8c91, causation6747c96a-52bc-4a6a-a3c2-7e7629b968ec,
+dedup server-text-receipt-approved-mw3494f4-c6294d6fa. Cite this exact coordinator
+CI disposition and documentation checkpoint. If already delivered, stop; no
+repeat work, board polling, test or CI reruns. One handoff only.
 
-Exact hosted source has 8/10 required jobs green, one configured schema skip;
-raw evaluateCi=false. Frontend127064080554 fails exactly3 inherited freeze
-assertions (two W26 hashes + Command Panel missing two GETs). Legal127064079949
-fails exactly11 client hashes, zero server mismatch. All3runs completed.
-Whole backend297files/4658 tests passes. iMac fixture42/42 and PG18.4 proof13/13
-carry separately from server PG17. iMac cache differs from Vitest/Zod lock.
-Detailed job table and seven input hashes: release-2-2-5-text-receipt-review.md
-and evidence/release-2-2-5-text-receipt/review-handoff.json. No product/test reruns.
+iMac carries #2029 by identity and publishes review-pass. Android incorporates
+the reviewed receipt once, preserves frozen operation and draft on unknown,
+and runs guarded build/full combined client CI. Final client-source and release-
+source must each be green on EVERY required job; the exception is server-only.
 
-Android then incorporates the reviewed receipt once, preserves frozen operation
-identity and draft on unknown, and runs guarded build/full combined client CI.
-Both client-source and release-source require ALL required jobs green. No guard,
-workflow or client copying to bypass the server-only failures. Bindings are
-unchanged:357/357 against pinned Android99 bytes;24 requested hashes match;
-server-only346/357; activationAllowed=false. No call/binding follow-up needed.
-PS-3.11/3.26 remain in_progress. Coordinator separately handles dev-only npm
-audit and account28 historical unknown create. No resend/discard/cleanup of the
-retained key/body/draft. New receipt cannot attest that old unkeyed request.
-No production apply/deploy/environment/user email; migration40 remains a grant
-step after39 before API, with live effective grants/catalog/runtime D-066 read.
+Carried exact-source CI:8/10 required green, one configured schema skip, raw
+ evaluateCi=false. Frontend127064080554 exactly3 inherited freeze assertions;
+Legal127064079949 exactly11 client hashes. All3runs complete. Backend whole
+297files/4658tests passes. iMac42/42fixtures and13/13PG18.4 carry separately from
+serverPG17; iMac cache Vitest/Zod difference remains disclosed. Job table and
+input hashes: release-2-2-5-text-receipt-review.md and
+ evidence/release-2-2-5-text-receipt/review-handoff.json (historical request receipt).
+Current approval is recorded in the review report addendum. No guard weakened.
+
+No open additional contract request supplied;Android#2024 is implemented.
+Bindings unchanged:357/357 against pinned Android99 bytes,24 requested hashes
+match; server-only346/357; activationAllowed=false. No call/binding follow-up.
+PS-3.11/3.26 remain in_progress;API109 fixed-unverified. Coordinator separately
+handles dev-only npm audit and account28 historical unknown create. Preserve the
+retained key/body/draft; no resend/discard/cleanup. New ledger cannot attest that
+old unkeyed attempt. Live grants/catalog/actual runtime D-066 remain grant steps.
+No production apply/deploy/environment/user email action.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 
 Review corrections107/108 (supersedes743/744) have independent PASS#2023; live remains unverified.
 109 supersedes722/461 for the source duplicate-prevention class; iMac #2029
-accepted source/fixture/DB facets. Exact-source CI disposition, Android
-incorporation and owner release remain. Original722 account28 reconciliation
+accepted source/fixture/DB facets. Exact-source server-only CI disposition is
+granted in server-mw3494f4-l8c91; formal iMac carry-pass, Android incorporation
+and owner release remain. Original722 account28 reconciliation
 and742 are not closed by this new ledger.
 Sourceimplemented:073W10providerGIF;074W15Overview;076W04counts;077W05crawler;
 079W07coldrecipeKey;080boundedW09;082W22policy;083W24canShare;084/085W26;
@@ -118,8 +125,9 @@ installation, test or hosted-CI rerun; unchanged source evidence carries. Three 
 ## 5. WHAT NOT TO REDO
 
 Do not repeat prior package reviews or source checks except changed surfaces.
-Current #2029 source review is complete; after exact-source CI disposition,
-republish unchanged c6294d6fa and carry it. Do not rerun completed checks.
+Current #2029 source review is complete; exact-source CI disposition is GRANTED.
+Republish unchanged c6294d6fa and carry it. Do not seek approval again or rerun
+completed checks.
 8044/iMac#1995 passes carry for unchanged bytes. No redo of W10/15/counts/portal/
 freeze/setup; no commentGIF routes, expanded discovery or extra encryption work.
 No backfill, real call, phone reset, account switch, networking change, user email,
