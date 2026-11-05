@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { callAvatarState } from './CallParticipantStatus.jsx';
 import { DEFAULT_PFP_URL, normalizeAvatarSource } from '../../../utils/profileDefaults.js';
 
 export function CallAvatar({ person, className = '', onFallback }) {
@@ -46,7 +47,7 @@ export default function CallPersonMedia({ person }) {
   }, [track]);
   return <div className={`call-person-media${defaultAvatar ? ' is-default-avatar' : ''}`}>
     {!defaultAvatar ? <CallAvatar person={person} className="call-person-blur" onFallback={() => setFailedAvatar(avatarSource)} /> : null}
-    <CallAvatar person={person} className="call-person-fallback" onFallback={() => setFailedAvatar(avatarSource)} />
+    <CallAvatar person={person} className={`call-person-fallback${callAvatarState(person)}`} onFallback={() => setFailedAvatar(avatarSource)} />
     {track ? <video className={playing ? 'is-playing' : ''} ref={element} autoPlay playsInline muted /> : simulatedPlaying ? <img className="call-simulated-video" src={person.previewVideo} alt="Simulated camera" draggable="false" /> : null}
     {person.camOn && !playing && !simulatedPlaying ? <span className="call-video-loading" role="status">
       {!timedOut && !person.previewCameraFailed ? <><i aria-hidden="true" />Connecting video…</> : 'Video unavailable'}

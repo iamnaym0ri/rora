@@ -1,0 +1,14 @@
+{
+  "evidence": "installed preview, native taps and read-only DOM",
+  "volumes": [
+    75,
+    75
+  ],
+  "sparkles": true,
+  "titleLimit": 20,
+  "dmTitle": "Alex call",
+  "groupTitle": "Rora call",
+  "cameraOn": "Immediate tap receipt precedes effect; following screenshot and title-limit receipt show background mode.",
+  "red": "rgb(255, 83, 101)",
+  "fullTests": false
+}

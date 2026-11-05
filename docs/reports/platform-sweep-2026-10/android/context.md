@@ -2,25 +2,25 @@
 
 ## 1. RESUME HERE
 
-DIRECT OWNER W18 UI SESSION,5Nov00:35Z. Iteration4 BUILT/INSTALLED,source this containing commit,base4bea38061361cab95045d794196b4bd2ed716d86. Push[skip ci]. No relay handoff. Owner requests rapid direct iterations, installs after changes, full tests at design completion. Last relay#2008@e37680a1. Do not resume old relay task or W18 draft1 instructions.
+DIRECT OWNER W18 SESSION,5Nov01:05Z. Iteration5 installed/source this containing commit;base5c66c8bac8f0fa144197caaa2c867daced9473c0. Push[skip ci],NOrelayhandoff. Lastrelay#2008@e37680a1. Rapid UIiterations,fulltests only atdesigncompletion.
 
 ## 2. Next step
 
-Await owner next design change. A16 preview OPEN on Call settings,4people/0cameras, peer mute/deafen scenario enabled. New Menu action includes volume/input, sparkle switch,Call list. After next change: isolated preview build +incremental debug APK retaining ordinary assets,check_go,fresh preservation,install-r,push[skip ci]. Do not reinstall851d661b; already installed exact. Report release225-call-owner-iteration4.md and evidence same stem.
+Await next owner change. A16 preview4people/0cameras,Call listOPEN,sparklesON,deliberatemuted/deafenedlocal+peerstates(red)forreview. Do not repeat80eee833 install. Nextiteration:check_go,isolatedpreview/incrementaldebugpackage preservingordinaryassets,freshpreservation,install-r,push[skip ci]. Reportrelease225-call-owner-iteration5.md,evidencesamestem. No relaypost/pinboard/fullsuite.
 
-## 3. Done / open and bindings
+## 3. Done/open and contracts
 
-Iteration4 ownsheet labeled rows; speaking text gone; header gradient gone; fullcall island fixedtopright; ONLYfloating call drag4corners. Menu/list halfsheet withsliders/sparkles,friendcheck andcam/mic/deafen states; avatar mute/deafen badges. Preview profileBack restores openlist+scroll. Voice roster survivors preservephysics, arrivals fade/settle; video arrivals/readyfeeds fade; loading/failure fallback. Owner explicit clarification: camera-off joiners go ONLYintoisland,no added video tile. Islandwidth/positions animatejoinleave; up to4shown. Existing camera-off tiles retainPFPfallback.24boundbytesunchanged,unboundmanifestupdated,activationfalse,BOUND FILES FINAL:no,3deployguardsfalse.
+Iteration5 redmute/deafenicons,badges,borders,activeaudio controls;redoverridesspeakinggreen. Menu/listheaderone row(leftback/title23px/redX24px),darkersheet,56pxlistpfps. Defaults sparklesON,input/output75%,camsOFF/micsON. Title16pxpencil/20charlimit,groupname+' call' orinitiatorusername+' call'(notrostersize);longdefaultsclampedwithsuffix. CameraOFF->ONreveals hiddenfeed. Ownerpriorclarification:camera-offjoinersonlyisland,NOTtiles;islandanimateswidth;fullcallfixedtopright,onlyminimizeddrags4corners. Ownsheetrows,noheadergradient/talkingcaption,profileBacklistrestore,loadingfallback/joinphysicscarried.
 
-Pending REAL integration: volume/inputgain adapters; authoritative profile/banner/friendship/Main navigation/DM; title transport toEVERYONE incllatejoin; call lifetime acrossMainnavigation. Preview simulates these. No backend/iOS/contracts changes. Teen rule remains people teen follows,not guessedfriendship. Full tests/lint/hosted CI afterdesign. Current nativechecksboundedpreviewonly,not release/providerproof.
+Still UIpreview. Pending REALadapters:authorizedprofile/banner/friendship/Main/DM,volume/inputgain,sharedtitletransportincllatejoin,calllifetimeacrossMainnavigation. Noowner-onlyUIrenamecheck;realcontractintegrationneeded. No backend/iOS/contracts changes.24boundentriesexact,unboundhashescurrent,activationfalse,BOUND FILES FINAL:no. Fulltests/lint/hostedCIafterdesign. NeverclaimpreviewMainnavigation orlivecallsverified.
 
-## 4. Phone / preservation
+## 4. Phone/preservation
 
-A16 com.rorasocial.app1.0.0/build2 debug APK851d661ba1667894402754dc9b0a0af51975dd31cdb6198d6908e6344165806e,installedhashexact. Oneinstalliteration4; d2ed0c26artifact NOTinstalled (supersededbeforeinstall byownerclarification).154ordinary+4previewassetsbyteexact,ordinary27dd7845guardedbundle retained. Account30mr.jj/6drafts/0actions/0mutations allpre/postvaluesexact,journal+working750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a. Ownlockreleased00:35Z,no forwards. No realcalls/media/account/networkchanges.
+A16com.rorasocial.app1.0.0/build2 debugAPK80eee833a46a07ce098b0eb0b766c13e79eea1b847db189036608e208f5d5683 installedhashexact. Oneinstalliteration5.154ordinary+4previewassetsbyteexact,ordinaryguarded27dd7845retained. Account30mr.jj,6drafts,0actions/mutations,pre/postexact,journal+working750f941120e831f3eef3e3bbf88afc97c0aa65faeaad4d20052ed5859ea3a63a. Ownlockreleased01:03:40Z,no forwards. Phone4voice/listopen/redstates/sparklesON. No realmedia/calls/social/account/networkchanges.
 
 ## 5. What not to redo
 
-No relaypost/pinboard duringdirectsession; no app-wideinventory/3863-8044merge/legalfold/fulltests. Donotclaimpreviewprofile isactualMain. Do not reset/clean16inheriteduntracked orotherchanges. No production/deploy/envchange,backend/iOS/contracts editing,parkingfiles,subagents,realcalls. Preserve drafts and recoveryevidence.
+No relaytask/handoff,fulltests,app-wideinventory,3863/8044merge/legalfold. Preserve16untracked/recoveryproof/accountdrafts. No reset/clean,deploy/productionenv,backend/iOS/contractsediting,parkingfiles,subagentsorrealcalls. Title/volume/Mainadaptersremainpending,don'tmarkdone.
 
 Historical evidence below is not current next-step guidance.
 

@@ -70,3 +70,20 @@
 .call-participant-scroll{flex-shrink:0}
 @media(prefers-reduced-motion:reduce){.call-participant-island{transition:none}}
 @media(prefers-reduced-motion:reduce){.call-orb,.call-mini-person,.call-simulated-video,.call-video-loading i{animation:none}.call-person-media>video,.call-switch,.call-switch::after{transition:none}}
+
+/* Owner defaults and consistent muted/deafened state treatment. */
+.call-menu-sheet{background:rgba(7,7,10,.985)}
+.call-menu-sheet>header{height:86px;flex:0 0 86px;box-sizing:border-box;padding:22px 8px 8px;gap:6px;justify-content:flex-start;align-items:center}
+.call-menu-sheet .call-sheet-back{position:static;flex:0 0 48px}
+.call-menu-title{font-size:23px;line-height:29px;font-weight:600;margin:0 0 0 12px;flex:1;min-width:0}
+.call-sheet-back+.call-menu-title{margin-left:0}
+.call-menu-sheet .call-sheet-close{color:#ff5365;flex:0 0 48px}
+.call-member-row{min-height:78px;gap:9px}.call-member-avatar{width:56px;height:56px;flex-basis:56px}
+.call-orb.is-muted,.call-mini-person.is-muted,.call-member-avatar.is-muted,.call-profile-identity>img.is-muted{border-color:#ff5365!important;box-shadow:none}
+.call-person-fallback.is-muted{outline:2px solid #ff5365;outline-offset:1px}
+.call-mute-badge,.call-participant-status .is-muted,.call-participant-status .is-deafened{color:#ff5365}
+.call-island .call-audio-toggle[aria-pressed=true],.call-person-actions .call-audio-toggle[aria-pressed=true]{color:#ff5365;background:#ff536522}
+.call-island .call-audio-toggle[aria-pressed=true]:disabled{opacity:1}
+.call-heading .call-title-button{display:flex;align-items:center;gap:5px}
+.call-title-button strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.call-title-button>svg{width:16px;height:16px;flex:0 0 16px}

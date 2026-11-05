@@ -15,13 +15,14 @@ function art(index, wide = false) {
 }
 function Preview() {
   const [count, setCount] = useState(1), [cameraIds, setCameraIds] = useState([]), [speaking, setSpeaking] = useState(true);
-  const [sparkles, setSparkles] = useState(false);
-  const [inputVolume, setInputVolume] = useState(1), [dockCorner, setDockCorner] = useState('top-right');
+  const [sparkles, setSparkles] = useState(true);
+  const [inputVolume, setInputVolume] = useState(.75), [dockCorner, setDockCorner] = useState('top-right');
   const [mic, setMic] = useState(true), [deafened, setDeafened] = useState(false), [ended, setEnded] = useState(false), [panel, setPanel] = useState(false);
-  const [title, setTitle] = useState('Rora call'), [startedAt, setStartedAt] = useState(Date.now);
+  const [title, setTitle] = useState(''), [startedAt, setStartedAt] = useState(Date.now);
   const [minimized, setMinimized] = useState(false), [person, setPerson] = useState(null), [page, setPage] = useState('Feed');
   const [recipient, setRecipient] = useState(null), [levels, setLevels] = useState({}), [mutedPeople, setMutedPeople] = useState([]);
   const [failedCamera, setFailedCamera] = useState(false), [messageAllowed, setMessageAllowed] = useState(true), [sceneKey, setSceneKey] = useState(0);
+  const [callKind, setCallKind] = useState('group');
   const [readyCameras, setReadyCameras] = useState([]), [peerStates, setPeerStates] = useState(false);
   const readyRef = useRef([]);
   const cameraKey = cameraIds.join('|');
@@ -57,9 +58,9 @@ function Preview() {
       <nav>{[['Feed', Home], ['Messages', MessageCircle], ['Verses', Layers], ['Profile', UserRound]].map(([name, Icon]) => <button key={name} aria-label={name} aria-pressed={page === name} onClick={() => setPage(name)}><Icon size={21} /></button>)}</nav>
     </div> : null}
     <div className="call-preview-scene-host" hidden={minimized}>
-      <CallScene key={`${sceneKey}-${ended}`} preview participants={ended ? [] : participants} title={ended ? 'Call ended' : title}
+      <CallScene key={`${sceneKey}-${ended}`} preview participants={ended ? [] : participants} title={ended ? 'Call ended' : title} callKind={callKind} groupName="Rora" initiatorUsername="Alex"
         sparkles={sparkles} onSparkles={setSparkles} active={!minimized} onGoToProfile={navigateProfile}
-        volume={levels['preview-0'] ?? 1} onVolume={value => setLevels(previous => ({ ...previous, 'preview-0': value }))} inputVolume={inputVolume} onInputVolume={setInputVolume} startedAt={startedAt} onRename={next => setTitle(next)} onProfile={setPerson}
+        volume={levels['preview-0'] ?? .75} onVolume={value => setLevels(previous => ({ ...previous, 'preview-0': value }))} inputVolume={inputVolume} onInputVolume={setInputVolume} startedAt={startedAt} onRename={next => setTitle(next)} onProfile={setPerson}
         mediaState={{ micEnabled: mic, camEnabled: cameraIds.includes(0), deafened }}
         onMic={toggleMic} onDeafen={toggleDeafen}
         onCamera={toggleCamera} onEnd={endCall}
@@ -70,7 +71,7 @@ function Preview() {
       inputVolume={inputVolume} onInputVolume={setInputVolume}
       mediaState={{ micEnabled: mic, camEnabled: cameraIds.includes(0), deafened }}
       onMic={toggleMic} onDeafen={toggleDeafen} onCamera={toggleCamera} onEnd={endCall}
-      volume={levels[person.sid] ?? 1} muted={mutedPeople.includes(person.sid)}
+      volume={levels[person.sid] ?? .75} muted={mutedPeople.includes(person.sid)}
       onVolume={value => setLevels(previous => ({ ...previous, [person.sid]: value }))}
       onMute={() => setMutedPeople(previous => previous.includes(person.sid) ? previous.filter(sid => sid !== person.sid) : [...previous, person.sid])}
       onGoToProfile={() => navigateProfile(person)} onMessage={navigateMessage} messageAllowed={messageAllowed}
@@ -79,6 +80,7 @@ function Preview() {
     {panel && !minimized ? <div className="call-preview-panel"><strong>Call UI preview</strong><small>Simulated people, permissions and cameras · no call</small>
       <div>{[1, 2, 3, 4].map(n => <button key={n} aria-pressed={count === n} onClick={() => changeRoster(n)}>{n} {n === 1 ? 'person' : 'people'}</button>)}</div>
       <div>{[0, 1, 2, 3, 4].filter(n => n <= count).map(n => <button key={n} aria-pressed={cameraIds.length === n} onClick={() => { setCameraIds(Array.from({ length: n }, (_, i) => i)); if (!n) setSceneKey(key => key + 1); }}>{n} cameras</button>)}</div>
+      <div><button aria-pressed={callKind === 'dm'} onClick={() => { setCallKind(value => value === 'dm' ? 'group' : 'dm'); setTitle(''); }}>DM call</button></div>
       <div><button aria-pressed={peerStates} onClick={() => setPeerStates(!peerStates)}>Peer muted states</button><button aria-pressed={speaking} onClick={() => setSpeaking(!speaking)}>Speaking</button><button aria-pressed={failedCamera} onClick={() => setFailedCamera(!failedCamera)}>Camera failure</button></div>
       <div><button aria-pressed={messageAllowed} onClick={() => setMessageAllowed(!messageAllowed)}>Messages allowed</button><button onClick={() => setStartedAt(Date.now() - (25 * 3600 + 40 * 60 + 33) * 1000)}>Long duration</button><button onClick={() => setPanel(false)}>Hide panel</button></div>
     </div> : null}

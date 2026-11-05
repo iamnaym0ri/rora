@@ -2,10 +2,10 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { CheckCheck, ChevronLeft, ChevronRight, Mic, Sparkle, Users, Volume2, X } from 'lucide-react';
 import useSheetHandle from '../../../mobile/useSheetHandle.js';
 import { CallAvatar } from './CallPersonMedia.jsx';
-import CallParticipantStatus, { CallMuteBadge } from './CallParticipantStatus.jsx';
+import CallParticipantStatus, { CallMuteBadge, callAvatarState } from './CallParticipantStatus.jsx';
 
 export default function CallMenuSheet({ people, view, onView, onClose, onProfile, scrollPosition,
-  volume = 1, onVolume, inputVolume = 1, onInputVolume, sparkles, onSparkles }) {
+  volume = .75, onVolume, inputVolume = .75, onInputVolume, sparkles, onSparkles }) {
   const surface = useRef(null), close = useRef(null), scroll = useRef(null);
   const sheet = useSheetHandle({ surfaceRef: surface, onDismiss: onClose });
   useLayoutEffect(() => { if (scroll.current) scroll.current.scrollTop = scrollPosition.current[view] || 0; }, [view, scrollPosition]);
@@ -29,12 +29,12 @@ export default function CallMenuSheet({ people, view, onView, onClose, onProfile
       <header {...sheet} onClick={undefined} onPointerDown={event => { if (!event.target.closest('button')) sheet.onPointerDown(event); }}>
         <span className="call-sheet-handle" />
         {view === 'people' ? <button className="call-sheet-back" aria-label="Back to call menu" onClick={() => onView('settings')}><ChevronLeft size={25} /></button> : null}
-        <button ref={close} aria-label="Close call menu" onClick={onClose}><X size={20} /></button>
+        <h2 className="call-menu-title">{view === 'people' ? 'Call list' : 'Call settings'}</h2>
+        <button ref={close} className="call-sheet-close" aria-label="Close call menu" onClick={onClose}><X size={24} /></button>
       </header>
       <div ref={scroll} className="call-profile-scroll" onScroll={event => { scrollPosition.current[view] = event.currentTarget.scrollTop; }}>
-        <h2 className="call-menu-title">{view === 'people' ? 'Call list' : 'Call settings'}</h2>
         {view === 'people' ? <div className="call-member-list">{people.map(person => <div className="call-member-row" key={person.sid}>
-          <span className={`call-member-avatar${person.isSpeaking ? ' is-speaking' : ''}`}><CallAvatar person={person} /><CallMuteBadge person={person} /></span>
+          <span className={`call-member-avatar${callAvatarState(person)}`}><CallAvatar person={person} /><CallMuteBadge person={person} /></span>
           <button className="call-member-name" onClick={() => onProfile?.(person)} disabled={!onProfile}>@{String(person.username || person.label).replace(/^@+/, '')}</button>
           {person.isFriend === true ? <span className="call-member-friend" aria-label="Friends"><CheckCheck size={18} strokeWidth={1.55} /></span> : null}
           <CallParticipantStatus person={person} />

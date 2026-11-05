@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, ChevronLeft, Headphones, HeadphoneOff, Mic, MicOff, PhoneOff, Menu, Video, VideoOff } from 'lucide-react';
+import { Check, ChevronLeft, Headphones, HeadphoneOff, Mic, MicOff, PhoneOff, Menu, Pencil, Video, VideoOff } from 'lucide-react';
 import { resolveCallProfile } from '../lib/vcProfile.js';
+import { CALL_TITLE_LIMIT, defaultCallTitle } from '../lib/callTitle.js';
 import { callReportSubject } from '../lib/callReportSubject.js';
 import useCallMotion from '../hooks/useCallMotion.js';
 import useCallTileMotion from '../hooks/useCallTileMotion.js';
@@ -9,7 +10,7 @@ import CallPersonMedia, { CallAvatar } from './CallPersonMedia.jsx';
 import CallParticipantIsland from './CallParticipantIsland.jsx';
 import CallProfilePeek from './CallProfilePeek.jsx';
 import CallMenuSheet from './CallMenuSheet.jsx';
-import { CallMuteBadge } from './CallParticipantStatus.jsx';
+import { CallMuteBadge, callAvatarState } from './CallParticipantStatus.jsx';
 import './callScene.css';
 
 function shuffled(values) {
@@ -19,16 +20,17 @@ function shuffled(values) {
 }
 
 export default function CallScene({ participants = [], profilesByIdentity, mediaState = {}, busy = false,
-  title = 'Voice call', status = 'connected', error = '', onMic, onDeafen, onCamera, onEnd, onMinimize,
+  title: suppliedTitle, callKind = 'group', groupName, initiatorUsername, status = 'connected', error = '', onMic, onDeafen, onCamera, onEnd, onMinimize,
   onRetry, onReport, reportContext, children, preview = false, onProfile, onRename, startedAt, sparkles: controlledSparkles, onSparkles, active = true,
   volume, onVolume, inputVolume, onInputVolume, onGoToProfile }) {
+  const title = suppliedTitle || defaultCallTitle({ kind: callKind, groupName, initiatorUsername });
   const stage = useRef(null), videoGrid = useRef(null), swipe = useRef(null), tileGesture = useRef(null);
   const [hiddenCameras, setHiddenCameras] = useState([]), [order, setOrder] = useState([]), [tileDrag, setTileDrag] = useState(null);
   const [selectedPerson, setSelectedPerson] = useState(null), [tileRevision, setTileRevision] = useState(0);
   const [menuView, setMenuView] = useState(null);
   const menuScroll = useRef({});
   const closeMenu = useCallback(() => setMenuView(null), []);
-  const [localSparkles, setLocalSparkles] = useState(false);
+  const [localSparkles, setLocalSparkles] = useState(true);
   const sparkles = controlledSparkles ?? localSparkles;
   const changeSparkles = next => { setLocalSparkles(next); onSparkles?.(next); };
   const [editing, setEditing] = useState(false), [draftTitle, setDraftTitle] = useState(title);
@@ -42,7 +44,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
   const saveTitle = async event => {
     event.preventDefault();
     const next = draftTitle.trim();
-    if (!next || renaming) return;
+    if (!next || next.length > CALL_TITLE_LIMIT || renaming || !onRename) return;
     setRenaming(true); setTitleError('');
     try { await onRename?.(next); setEditing(false); }
     catch { setTitleError('Could not update the call title. Try again.'); }
@@ -54,6 +56,13 @@ export default function CallScene({ participants = [], profilesByIdentity, media
   });
   const cameras = people.filter(person => person.camOn);
   const cameraKey = cameras.map(person => person.sid).join('|');
+  const priorCameras = useRef([]);
+  useEffect(() => {
+    const current = cameraKey ? cameraKey.split('|') : [];
+    const turnedOn = current.filter(sid => !priorCameras.current.includes(sid));
+    priorCameras.current = current;
+    if (turnedOn.length) setHiddenCameras(previous => previous.filter(sid => !turnedOn.includes(sid)));
+  }, [cameraKey]);
   const peopleKey = people.map(person => person.sid).join('|');
   useEffect(() => {
     const ids = cameraKey ? cameraKey.split('|') : [];
@@ -104,7 +113,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
     {sparkles && mode === 'voice' ? <div className="call-sparkles" aria-hidden="true"><Galaxy /></div> : null}
     <div className="call-stage" ref={stage}>
       {mode === 'voice' ? people.map(person => <button key={person.sid} {...motion(person.sid)} type="button"
-        className={`call-orb${people.length > 2 ? ' is-group' : ''}${person.isSpeaking ? ' is-speaking' : ''}`}
+        className={`call-orb${people.length > 2 ? ' is-group' : ''}${callAvatarState(person)}`}
         aria-label={`${person.label}${person.isSpeaking ? ', speaking' : ''}`}
         onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openPerson(person); } }}>
         <CallAvatar person={person} /><CallMuteBadge person={person} /><span className="call-orb-label">{person.label}</span>
@@ -141,17 +150,17 @@ export default function CallScene({ participants = [], profilesByIdentity, media
       {onMinimize ? <button className="call-back" aria-label="Back, keep call open" onClick={onMinimize}><ChevronLeft size={25} /></button> : null}
       <div><div className="call-title-row">
         {editing ? <form className="call-title-editor" onSubmit={saveTitle}>
-          <input autoFocus aria-label="Call title" value={draftTitle} maxLength={160} onChange={event => setDraftTitle(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setEditing(false); } }} />
+          <input autoFocus aria-label="Call title" value={draftTitle} maxLength={CALL_TITLE_LIMIT} onChange={event => setDraftTitle(event.target.value)} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setEditing(false); } }} />
           <button aria-label="Save call title for everyone" disabled={renaming || !draftTitle.trim()} type="submit"><Check size={20} /></button>
-        </form> : <button className="call-title-button" aria-label="Edit call title" disabled={!onRename} onClick={() => { setDraftTitle(title); setTitleError(''); setEditing(true); }}><strong>{title}</strong></button>}
+        </form> : <button className="call-title-button" aria-label="Edit call title" disabled={!onRename} onClick={() => { setDraftTitle(title); setTitleError(''); setEditing(true); }}><strong>{title}</strong>{onRename ? <Pencil size={16} aria-hidden="true" /> : null}</button>}
         <time className="call-elapsed" aria-label={`Call duration ${elapsed}`}>{elapsed}</time>
       </div><small>{titleError || (preview ? 'Call preview' : status === 'connected' ? 'Encrypted in transit · not recorded' : status)}</small></div>
     </header>
     {videoPeople.length ? <div className="call-scene-island"><CallParticipantIsland people={people} hiddenCameras={hiddenCameras} onPerson={toggleFeed} /></div> : null}
     {error ? <div className="call-error" role="status">{error}{onRetry ? <button onClick={onRetry} disabled={busy}>Try again</button> : null}</div> : null}
     <nav className="call-island" aria-label="Call controls">
-      <button aria-label={mediaState.micEnabled ? 'Mute microphone' : 'Unmute microphone'} aria-pressed={!mediaState.micEnabled} disabled={busy || mediaState.deafened} onClick={onMic}>{mediaState.micEnabled ? <Mic /> : <MicOff />}</button>
-      <button aria-label={mediaState.deafened ? 'Undeafen' : 'Deafen'} aria-pressed={!!mediaState.deafened} disabled={busy} onClick={onDeafen}>{mediaState.deafened ? <HeadphoneOff /> : <Headphones />}</button>
+      <button className="call-audio-toggle" aria-label={mediaState.micEnabled ? 'Mute microphone' : 'Unmute microphone'} aria-pressed={!mediaState.micEnabled} disabled={busy || mediaState.deafened} onClick={onMic}>{mediaState.micEnabled ? <Mic /> : <MicOff />}</button>
+      <button className="call-audio-toggle" aria-label={mediaState.deafened ? 'Undeafen' : 'Deafen'} aria-pressed={!!mediaState.deafened} disabled={busy} onClick={onDeafen}>{mediaState.deafened ? <HeadphoneOff /> : <Headphones />}</button>
       <button aria-label={mediaState.camEnabled ? 'Turn off camera' : 'Turn on camera'} aria-pressed={!!mediaState.camEnabled} disabled={busy} onClick={onCamera}>{mediaState.camEnabled ? <Video /> : <VideoOff />}</button>
       <button aria-label="Call menu" aria-expanded={!!menuView} onClick={() => setMenuView('settings')}><Menu /></button>
       <button className="call-end" aria-label="End call" disabled={busy} onClick={onEnd}><PhoneOff /></button>
