@@ -1,0 +1,124 @@
+{
+  "execution": "imac-mw359mne-z3heo",
+  "source": "aeebc5afa3daec6372aacbb239c42231acce461e",
+  "reviewedBase": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+  "peer": "add4e8a297130ef42773d9a73fb583143a5055a8",
+  "carriedBackendPass": 2036,
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt-bindings.md",
+      "sha256": "0f10e3d16fd68e3fc8a01542dbd93a33abab781eb315e9f67d59c5a6214137a4",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "3e0d2dd8441747266752919f3ddfd8f4d7378e7c22de41b856527fa81e02c4a5",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt-bindings/inputs.json",
+      "sha256": "32adc60f931bed9d1ae564edb90c060d15776c382c572b57a6381df242ff0cf2",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt-bindings/legal-proof.json",
+      "sha256": "39f2171ee000571826b23b8b96e9f1626866bdc55cdf82e00609717ad4a88ce3",
+      "matches": true
+    },
+    {
+      "path": "shared/legal/release.json",
+      "sha256": "b518e4559c12b27fa59004e17f276fba081f7bc2a82aba01f0d172dc296aeb1d",
+      "matches": true
+    }
+  ],
+  "requestPath": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+  "requestSha256": "7b0406e87a46a52157eba4a8d8524c59510d20bd0405a4a7f84dee0603e65405",
+  "onlyChangedProductPath": [
+    "shared/legal/release.json"
+  ],
+  "changedBindings": [
+    {
+      "path": "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+      "before": "dfc88cd99f2d5c78d99aac533479982fbeb46d00f33a246189065901ee4edc4f",
+      "after": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
+      "peerGitBlobSha256": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
+      "requestMatches": true
+    },
+    {
+      "path": "rora-frontend/src/platform/composerStages.js",
+      "before": "562e41f0b3b7b9217f00478aaa08acc575d22426030d6995ca4adc113fc1cd15",
+      "after": "a9ae4f53f76eb739d0908ad00a625ef17a748dfa4f7af7ec7c26b016d2371c11",
+      "peerGitBlobSha256": "a9ae4f53f76eb739d0908ad00a625ef17a748dfa4f7af7ec7c26b016d2371c11",
+      "requestMatches": true
+    },
+    {
+      "path": "rora-frontend/src/platform/useComposerStages.js",
+      "before": "96515c95391cfe909c6e5e0031f709e22c479b11544eb253c799b9fe6ec1537c",
+      "after": "cd3b99899fab2c6248b0597c1ce54ecf45603594962ca8ad1103891ebe2dd64d",
+      "peerGitBlobSha256": "cd3b99899fab2c6248b0597c1ce54ecf45603594962ca8ad1103891ebe2dd64d",
+      "requestMatches": true
+    },
+    {
+      "path": "rora-frontend/src/verses/authoredPosts.js",
+      "before": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0",
+      "after": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73",
+      "peerGitBlobSha256": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73",
+      "requestMatches": true
+    }
+  ],
+  "unchangedBindings": 353,
+  "totalBindings": 357,
+  "metadataUnchanged": true,
+  "activationAllowed": false,
+  "requestedPeerHashesVerified": 25,
+  "compositeGitHashesVerified": 357,
+  "oldManifestNegativePaths": [
+    "rora-frontend/src/platform/composerStages.js",
+    "rora-frontend/src/platform/useComposerStages.js",
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+    "rora-frontend/src/verses/authoredPosts.js"
+  ],
+  "serverOnlyMismatchPaths": [
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx",
+    "rora-frontend/src/main/sections/VersesSection.jsx",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "rora-frontend/src/verseNav.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "rora-frontend/src/platform/composerStages.js",
+    "rora-frontend/src/platform/useComposerStages.js",
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+    "rora-frontend/src/verses/authoredPosts.js"
+  ],
+  "serverOnlyServerMismatches": 0,
+  "deployGuardsFalse": [
+    "rora-frontend/vercel.json",
+    "rora-landing/vercel.json",
+    "rora-waitlist/vercel.json"
+  ],
+  "sourceDiffPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt-bindings/inputs.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt-bindings/legal-proof.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt-bindings/legal-proof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/checks.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/ci-disposition.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/ci-exact-head.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/ci-failures.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/hosted-vitest.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/peer-bindings.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/review-handoff.json",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt-bindings.md",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt-review.md",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt.md",
+    "docs/reports/platform-sweep-2026-10/server/report.md",
+    "shared/legal/release.json"
+  ],
+  "proofScope": "Git-blob SHA256 and manifest comparison only; no product behavior or legal readiness claim.",
+  "hostedCiRequiredForThisFold": false,
+  "combinedClientAndReleaseEachRequireAllGreen": true,
+  "testsBuildsInstallsCiReruns": 0
+}

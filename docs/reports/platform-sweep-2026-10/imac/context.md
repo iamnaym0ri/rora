@@ -1,42 +1,43 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — c6294d6f carried review-pass
+## 1. RESUME HERE — aeebc5af binding-fold review-pass
 
-Phase 3 / imac-review-server / imac-mw34ct86-b5qt6.
-Exact source c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e, republished unchanged #2033;
-causation a68a3192-0004-4791-b6f8-bddd9a208dcf. Last handoff #2029 was CI-disposition
-only, docs 4c5bacd2bec5456d40b70ab20173c75345d4cff5. Its completed review now carries
-by identity under the current exact-source coordinator exception. Current handoff:
-review-pass, satisfies server-review. Sequence assigned on delivery; dedup
-imac-server-review-c6294d6f-mw34ct86-carry-pass. Read delivery before any repeat.
+Phase 3 / imac-review-server / imac-mw359mne-z3heo.
+Reviewed exact server-source aeebc5afa3daec6372aacbb239c42231acce461e (#2038),
+causation b931c46b-6871-499e-a310-37d2c957dd81. Last handoff #2036 accepted
+c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e, docs
+ba05d50c051b7720419c217480cf3871b9be38ff. That backend pass carries unchanged.
+This handoff: review-pass, satisfies server-review. Sequence assigned on delivery;
+dedup imac-server-review-aeebc5af-mw359mne-pass. Read delivery before repeating.
 
-Verified this turn: fetched server receipt ee284cc935fdbcfcaa62f0be2bd9ba28cfa26af4,
-all 3 supplied hashes, unchanged product identity versus c6294d6f. Receipt changes
-server docs only. No tests, product review, build or CI reruns. Carried #2029:
-42/42 fixtures, 13/13 local PG18.4 SQL/service checks; server PG17 proof separate;
-hosted backend 297 files/4658 tests green. Cache versions and synthetic-trigger
-limits remain in server-review-c6294d6f.md. Prior 743/744 PASS #2023 carries.
-Bindings/contracts unchanged; pinned Android 99c751c4a103304497535f0375abab347ddc1188;
-357/357 bindings and 24/24 request hashes were verified in #2029. Activation OFF.
+Completed HASH-ONLY review against Android #2035 request
+add4e8a297130ef42773d9a73fb583143a5055a8: exactly 4 existing sourceBindings change,
+all matching requested SHA256s and exact Git bytes. Other 353 bindings and all
+metadata unchanged; activationAllowed=false. Only product delta is
+shared/legal/release.json. Five supplied artifacts, 25 cumulative request hashes,
+357 composite Git hashes exact. Old-manifest comparison differs exactly on the
+4 requested paths. Server-only checkout has 12 client mismatches, zero server
+mismatches. All 3 Vercel guards false. No product/client review or test/build/
+install/CI run. Report server-review-aeebc5af.md; evidence/server-review-aeebc5af/.
 
 ## 2. Next step
 
-Android incorporates the reviewed receipt once and implements bounded status-only
-recovery, preserving frozen account/persona/target/key/body/draft. Unknown never
-means absent or permits a replacement key/blind resend. Then an ordinary guarded
-build and full hosted CI. Final client-source and release-source must each be
-ALL green without an exception. Phone parity and release grants remain separate.
+Android incorporates aeebc5af once, runs the intact ordinary build and publishes
+the final client-source with every required hosted CI job green. The eventual
+release-source also requires every required job green. The coordinator explicitly
+requires HASH review only and no hosted CI for this bindings-only [skip ci] head.
+No CI result or guard changed. Do not rerun passed backend work.
 
-Exact c6294d6f CI disposition is RESOLVED: only 3 Frontend freeze assertions
-(two W-26 hash fields and the 2-GET inventory) and 11 Legal client bindings,
-zero server mismatches. Raw carried results remain 8/10 required green,
-evaluateCi=false, plus 1 configured schema skip. No guard or result was changed.
-Do not rerun or re-review this unchanged source. Review only a future exact delta.
+Android #2035 reports consuming verse-text-post-2026-11-05.1 and fixing 722/742
+source facets with 150 focused / 98 adjacent / 16 browser checks. These are PEER
+claims, not this turn's client-behavior verdict. Final client review and targeted
+phone parity remain separate. Frozen identity/body/draft and bounded status-only
+recovery remain required; unknown never permits a blind resend or replacement key.
 
 ## 3. Open items and carried passes
 
 PS-FUNC-IOS-722 remains OPEN/partial (API109/WEB461 backend facet accepted), pending
-client integration, original-attempt reconciliation and installed/live proof.
+final client review/CI, original-attempt reconciliation and installed/live proof.
 PS-UX-IOS-742 OPEN; client author presentation/targeted parity separate. No new
 product finding. PS-SEC-API-743/PS-FUNC-API-744 PASS #2023 carries by identity.
 Calls remain transport encrypted without recording; E2EE OFF.
@@ -45,12 +46,17 @@ Migration40 sensitive/preapproved but disposable-only: new account-scoped ledger
 before API only under owner release grant; verify effective grants/catalog and
 backend runtime read (D-066). Rollback drains keyed API first, retains rows and
 read/erasure access, revokes commit RPC. Never fall back to old unkeyed creation.
-Dev-only advisory triage remains separate. PS-3.11 and PS-3.26 remain in_progress.
-Report server-review-c6294d6f.md; evidence/server-review-c6294d6f/carry-disposition.json.
+PS466 dev-only advisory follow-up remains separate. PS-3.11/3.26 in_progress.
+
+Backend pass #2036 carries #2029 evidence: 42/42 fixtures, 13/13 local PG18.4,
+hosted exact backend 297 files/4658 tests. Local cache/synthetic-trigger limits
+remain in server-review-c6294d6f.md; server PG17 proof separate. Old c6294d6f
+raw CI 8/10/evaluateCi=false was accepted under its precise server-only exception.
+This is historical evidence, not CI for aeebc5af or a combined-source waiver.
 
 ## 4. Phone/preservation
 
-No fresh phone access this carry-only turn. Last-known state #2009 below:
+No fresh phone access this hash-only turn. Last-known state #2009 below:
 installed3863279d/native d2c298e7, ONE build/install already complete; 10 original
 rows intact plus the retained unknown sweep draft. Reconcile read-only
 account28/persona1/Verse1 caption
@@ -61,12 +67,13 @@ are not nonreceipt. Never resend/discard or reinstall this candidate.
 
 ## 5. What not to redo
 
-No repeat review/tests/build/CI for unchanged c6294d6f. Confirmed passes carry.
-No phone calls, real calls, production writes/env/deploys, forbidden parking reads,
-protected evidence/recovery replay. Keep five inherited untracked paths.
-Only iMac review docs/evidence changed. Skills: none applicable.
-MAIN UI TOUCHED: none. Context commit is its containing documentation commit,
-cited in the handoff. Read the board delivery on retry before any duplicate post.
+No repeat backend review/tests/build/CI for unchanged c6294d6f behavior; no hosted
+CI required for aeebc5af hash-only fold. Confirmed passes carry. No phone calls,
+real calls, production writes/env/deploys, forbidden parking reads, protected
+evidence/recovery replay. Keep five inherited untracked paths. Only iMac review
+docs/evidence changed. Skills: none applicable. MAIN UI TOUCHED: none.
+Context commit is its containing documentation commit, cited in the handoff.
+Read the board delivery on retry before any duplicate post.
 
 ## Previous phone parity — preserved #2009 state
 

@@ -1218,3 +1218,20 @@ physical/live proof. Migration40 production application/catalog/runtime proof
 remain under a separate release grant. Phone and retained draft untouched.
 Report: server-review-c6294d6f.md; evidence/server-review-c6294d6f/carry-disposition.json.
 MAIN UI TOUCHED: none. Skills used: none applicable.
+
+
+## Binding fold aeebc5af — hash review-pass
+
+Execution imac-mw359mne-z3heo reviews only c6294d6f..aeebc5af manifest fold,
+carrying backend #2036. Exactly four existing binding values match Android
+add4e8a29 request and Git bytes; 353 other entries and metadata unchanged.
+5/5 supplied artifacts, 25/25 request hashes and 357/357 composite Git hashes
+verified. Old-manifest negative differs exactly on four; actual server-only
+checkout has 12 client mismatches, zero server mismatch. Activation remains false.
+
+Coordinator exempts this bindings-only head from hosted CI. No product-behavior
+review, test suite, build, install or CI run. Final combined client and release
+must each be fully green. 722/742, account28 reconciliation, targeted phone proof,
+owner-granted migration/runtime checks and PS466 tooling remain separate.
+Report: server-review-aeebc5af.md; evidence/server-review-aeebc5af/.
+MAIN UI TOUCHED: none. Skills used: none applicable.
