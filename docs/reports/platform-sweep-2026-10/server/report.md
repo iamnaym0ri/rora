@@ -1013,3 +1013,9 @@ No production apply or provider/phone claim. Hosted CI exact source receipt in
 release-2-2-5-call-lifecycle.md and evidence/release-2-2-5-call-lifecycle/.
 722/742 text-only receipt/reconciliation remain separately unresolved. MAIN UI
 TOUCHED:none; SWEEP-SOCIAL0; skills:none. Full current context in context.md.
+
+W18 hosted receipt: source9b58627cc71850960661e893f1dcbdde62f55570,8/10 required
+green; frontendfreeze9810/9813 and legal11client-only mismatches are the onlyred.
+RawciGatefalse, no guard/exception change. Exactpeer70132freeze9813/9813 and
+legal357/357 pass. Combined client/release still must be allgreen. Final report
+includes job links and separate untriaged client npm3high/9moderate signal.

@@ -1,0 +1,57 @@
+{
+  "proof": "Exact hosted job log excerpts fetched with GitHub connector; no gate override",
+  "jobs": [
+    {
+      "jobId": 127038420819,
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41964552450/job/127038420819",
+      "source": "9b58627cc71850960661e893f1dcbdde62f55570",
+      "excerpt": [
+        "2026-11-05T03:55:17.0759067Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9b58627cc71850960661e893f1dcbdde62f55570:refs/remotes/origin/server/platform-sweep-22-r",
+        "2026-11-05T03:56:12.4038439Z  * [new ref]           9b58627cc71850960661e893f1dcbdde62f55570 -> origin/server/platform-sweep-22-r",
+        "2026-11-05T03:56:33.3861225Z 9b58627cc71850960661e893f1dcbdde62f55570",
+        "2026-11-05T03:56:39.8081569Z 12 vulnerabilities (9 moderate, 3 high)",
+        "2026-11-05T03:56:40.2192514Z Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral",
+        "2026-11-05T03:56:41.1801458Z Command Panel operations contract — 18/18 checks passed",
+        "2026-11-05T03:56:42.2332600Z ✗ [inventory] channel_hub / owner:create-room — `handlerBodyHash` changed from 7d353fa49e5130b6 to 3f10b2590b1914b6",
+        "2026-11-05T03:56:42.2362088Z ✗ [intents] OPEN_CHATROOM_CREATE_SHEET|OPEN_ROOM_CREATE_SHEET — `bodyHash` changed from 7d353fa49e5130b6 to 3f10b2590b1914b6",
+        "2026-11-05T03:56:42.2421588Z ✗ [destinations] sheets.commandPanel — `http` changed from {\"direct\":[{\"method\":\"DELETE\",\"url\":\"/verses/:x/channels/:x/grants/:x\"},{\"method\":\"GET\",\"url\":\"/rora/main/verses/:x/engagement-settings\"},{\"method\":\"GET\",\"url\":\"/verses/:x/channels/:x/analytics\"},{\"method\":\"GET\",\"url\":\"/verses/:x/channels/:x/grants/:x\"},{\"method\":\"GET\",\"url\":\"/verses/:x/channels/restricted\"},{\"method\":\"GET\",\"url\":\"/verses/:x/content-policy\"},{\"method\":\"GET\",\"url\":\"/verses/:x/design/visuals\"},{\"method\":\"GET\",\"url\":\"/verses/:x/invites\"},{\"method\":\"GET\",\"url\":\"/verses/:x/members\"},{\"method\":\"GET\",\"url\":\"/verses/:x/moderation/reports\"},{\"method\":\"GET\",\"url\":\"/verses/:x/moderation/reports/:x\"},{\"method\":\"GET\",\"url\":\"/verses/:x/rooms\"},{\"method\":\"GET\",\"url\":\"/verses/archived\"},{\"method\":\"GET\",\"url\":\"/verses/showcase/public/:x/wall\"},{\"method\":\"PATCH\",\"url\":\"/rora/main/verses/:x/engagement-settings\"},{\"method\":\"PATCH\",\"url\":\"/verses/:x/accessRequests/:x\"},{\"method\":\"PATCH\",\"url\":\"/verses/:x/design/visuals/position\"},{\"method\":\"PATCH\",\"url\":\"/verses/:x/moderation/reports/:x\"},{\"method\":\"POST\",\"url\":\"/rora/main/verses/leave\"},{\"method\":\"POST\",\"url\":\"/verses/:x/archive\"},{\"method\":\"POST\",\"url\":\"/verses/:x/design/visuals\"},{\"method\":\"POST\",\"url\":\"/verses/:x/operational-telemetry/command-results\"},{\"method\":\"POST\",\"url\":\"/verses/:x/restore\"}],\"viaClient\":[],\"viaImportedHelper\":[\"accepted\",\"adaptGovernanceControls\",\"authorizeRequiredRole\",\"can\",\"cancelled\",\"captureCommandTrigger\",\"clearCommandTrigger\",\"completeTerminalResult\",\"confirmDestructive\",\"declaresReports\",\"emitCommandResultTelemetry\",\"emitResultSignal\",\"failed\",\"fetchRecipeLiveContext\",\"filterCommands\",\"focusCommandLauncher\",\"getGroupConfig\",\"getVerseCommands\",\"groupCommands\",\"handlerFor\",\"informationSections\",\"intentOutcome\",\"isCommandPanelEnabled\",\"isPanelExecutable\",\"isRegisteredIntent\",\"isSilentCommandOutcome\",\"mintCorrelationId\",\"normalizeCommandResult\",\"readAttachmentScopes\",\"readCommandPanelSections\",\"readOperationalControls\",\"readOptionSources\",\"readTerminalQuery\",\"reportCommandResult\",\"resolveAudienceCommandPanelSections\",\"resolveCommandPanelSections\",\"resolveConfirmation\",\"resolvePanelTier\",\"resolveRecipeKeyFromRuntime\",\"resolveTerminalInput\",\"resolveVerseActor\",\"restoreCommandTrigger\",\"sectionForCommandGroup\",\"shouldKeepCommandPanelOpen\",\"terminalCompletionText\",\"terminalSuggestions\",\"unavailable\",\"useCallback\",\"useEffect\",\"useMemo\",\"useRef\",\"useState\",\"useVerse\"]} to {\"direct\":[{\"method\":\"DELETE\",\"url\":\"/verses/:x/channels/:x/grants/:x\"},{\"method\":\"GET\",\"url\":\"/rora/main/verses/:x/engagement-settings\"},{\"method\":\"GET\",\"url\":\"/verses/:x/channels/:x/analytics\"},{\"method\":\"GET\",\"url\":\"/verses/:x/channels/:x/grants/:x\"},{\"method\":\"GET\",\"url\":\"/verses/:x/channels/restricted\"},{\"method\":\"GET\",\"url\":\"/verses/:x/design/visuals\"},{\"method\":\"GET\",\"url\":\"/verses/:x/invites\"},{\"method\":\"GET\",\"url\":\"/verses/:x/members\"},{\"method\":\"GET\",\"url\":\"/verses/:x/moderation/reports\"},{\"method\":\"GET\",\"url\":\"/verses/:x/moderation/reports/:x\"},{\"method\":\"GET\",\"url\":\"/verses/:x/rooms\"},{\"method\":\"GET\",\"url\":\"/verses/archived\"},{\"method\":\"PATCH\",\"url\":\"/rora/main/verses/:x/engagement-settings\"},{\"method\":\"PATCH\",\"url\":\"/verses/:x/accessRequests/:x\"},{\"method\":\"PATCH\",\"url\":\"/verses/:x/design/visuals/position\"},{\"method\":\"PATCH\",\"url\":\"/verses/:x/moderation/reports/:x\"},{\"method\":\"POST\",\"url\":\"/rora/main/verses/leave\"},{\"method\":\"POST\",\"url\":\"/verses/:x/archive\"},{\"method\":\"POST\",\"url\":\"/verses/:x/design/visuals\"},{\"method\":\"POST\",\"url\":\"/verses/:x/operational-telemetry/command-results\"},{\"method\":\"POST\",\"url\":\"/verses/:x/restore\"}],\"viaClient\":[],\"viaImportedHelper\":[\"accepted\",\"adaptGovernanceControls\",\"authorizeRequiredRole\",\"can\",\"cancelled\",\"captureCommandTrigger\",\"clearCommandTrigger\",\"completeTerminalResult\",\"confirmDestructive\",\"declaresReports\",\"emitCommandResultTelemetry\",\"emitResultSignal\",\"failed\",\"fetchRecipeLiveContext\",\"filterCommands\",\"focusCommandLauncher\",\"getGroupConfig\",\"getVerseCommands\",\"groupCommands\",\"handlerFor\",\"informationSections\",\"intentOutcome\",\"isCommandPanelEnabled\",\"isPanelExecutable\",\"isRegisteredIntent\",\"isSilentCommandOutcome\",\"mintCorrelationId\",\"normalizeCommandResult\",\"readAttachmentScopes\",\"readCommandPanelSections\",\"readOperationalControls\",\"readOptionSources\",\"readTerminalQuery\",\"reportCommandResult\",\"resolveAudienceCommandPanelSections\",\"resolveCommandPanelSections\",\"resolveConfirmation\",\"resolvePanelTier\",\"resolveRecipeKeyFromRuntime\",\"resolveTerminalInput\",\"resolveVerseActor\",\"restoreCommandTrigger\",\"sectionForCommandGroup\",\"shouldKeepCommandPanelOpen\",\"terminalCompletionText\",\"terminalSuggestions\",\"unavailable\",\"useCallback\",\"useEffect\",\"useMemo\",\"useRef\",\"useState\",\"useVerse\"]}",
+        "2026-11-05T03:56:42.2437123Z Command Panel freeze (Phase 0a) — 9810/9813 passed",
+        "2026-11-05T03:56:42.3182162Z ##[error]Process completed with exit code 1."
+      ]
+    },
+    {
+      "jobId": 127038420529,
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/41964552501/job/127038420529",
+      "source": "9b58627cc71850960661e893f1dcbdde62f55570",
+      "excerpt": [
+        "2026-11-05T03:55:17.3749400Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9b58627cc71850960661e893f1dcbdde62f55570:refs/remotes/origin/server/platform-sweep-22-r",
+        "2026-11-05T03:56:14.8925561Z  * [new ref]           9b58627cc71850960661e893f1dcbdde62f55570 -> origin/server/platform-sweep-22-r",
+        "2026-11-05T03:56:26.9967515Z 9b58627cc71850960661e893f1dcbdde62f55570",
+        "2026-11-05T03:56:30.2836873Z Error: Legal artifact integrity failed:",
+        "2026-11-05T03:56:30.2837705Z - source_mismatch:rora-frontend/src/main.jsx",
+        "2026-11-05T03:56:30.2838594Z - source_mismatch:rora-frontend/src/main/MainShell.jsx",
+        "2026-11-05T03:56:30.2839597Z - source_mismatch:rora-frontend/src/main/sections/FeedSection.jsx",
+        "2026-11-05T03:56:30.2840707Z - source_mismatch:rora-frontend/src/main/sections/VersesSection.jsx",
+        "2026-11-05T03:56:30.2841814Z - source_mismatch:rora-frontend/src/pages/VerseGenerateFlow.jsx",
+        "2026-11-05T03:56:30.2842908Z - source_mismatch:rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+        "2026-11-05T03:56:30.2843892Z - source_mismatch:rora-frontend/src/verseNav.jsx",
+        "2026-11-05T03:56:30.2845522Z - source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "2026-11-05T03:56:30.2846736Z - source_mismatch:rora-frontend/src/platform/composerStages.js",
+        "2026-11-05T03:56:30.2847790Z - source_mismatch:rora-frontend/src/platform/useComposerStages.js",
+        "2026-11-05T03:56:30.2848913Z - source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+        "2026-11-05T03:56:30.2858668Z     'source_mismatch:rora-frontend/src/main.jsx',",
+        "2026-11-05T03:56:30.2859520Z     'source_mismatch:rora-frontend/src/main/MainShell.jsx',",
+        "2026-11-05T03:56:30.2860932Z     'source_mismatch:rora-frontend/src/main/sections/FeedSection.jsx',",
+        "2026-11-05T03:56:30.2862069Z     'source_mismatch:rora-frontend/src/main/sections/VersesSection.jsx',",
+        "2026-11-05T03:56:30.2863129Z     'source_mismatch:rora-frontend/src/pages/VerseGenerateFlow.jsx',",
+        "2026-11-05T03:56:30.2864337Z     'source_mismatch:rora-frontend/src/pages/legal/UpcomingPolicy.jsx',",
+        "2026-11-05T03:56:30.2865281Z     'source_mismatch:rora-frontend/src/verseNav.jsx',",
+        "2026-11-05T03:56:30.2866364Z     'source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx',",
+        "2026-11-05T03:56:30.2867581Z     'source_mismatch:rora-frontend/src/platform/composerStages.js',",
+        "2026-11-05T03:56:30.2868659Z     'source_mismatch:rora-frontend/src/platform/useComposerStages.js',",
+        "2026-11-05T03:56:30.2870140Z     'source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx'",
+        "2026-11-05T03:56:30.2899212Z ##[error]Process completed with exit code 1."
+      ]
+    }
+  ]
+}

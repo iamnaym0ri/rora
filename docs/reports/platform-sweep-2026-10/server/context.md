@@ -1,6 +1,6 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — W18 call lifecycle source prepared
+## 1. RESUME HERE — W18 call lifecycle source pushed; CI complete
 
 Task `server-contract-request`, execution `server-mw2zew96-wmfyf`, input Android
 #2012 / 34faeea9-9bf5-4f38-b5ca-b1ce353f4459. Exact fetched client input:
@@ -8,8 +8,8 @@ Task `server-contract-request`, execution `server-mw2zew96-wmfyf`, input Android
 8044e7af4f58e2b58dd885aa93c780051d4f28c8; working base3626b4e8404f8c10240f360583fdb64d0101fd1e.
 Intervening commits are server documentation only. Last delivered handoff #2003
 was assembly HELD (execution server-mw1w3h5b-k061h); do not repeat it.
-This containing commit is the new call source. Exact source SHA and hosted CI
-receipt will be recorded in the documentation checkpoint before the ONE handoff.
+New source:9b58627cc71850960661e893f1dcbdde62f55570, pushed withoutskipCI.
+This documentation checkpoint carries its final CI receipt; product bytes unchanged.
 
 Owner approved the call UI. Coordinator scope: authoritative lifecycle/history
 and Android binding refresh only. No shared client/native edits. Implemented
@@ -25,12 +25,18 @@ Wholebackend295files/4621tests; finalfocused90tests; PG13/13; syntax+ciGate11.
 Catalog-only live rora_audit_ro READONLY:25columns/10constraints/11indexes/
 58grantentries/2policies. No call/session/user row was read in production.
 New scheduler uses DB time, no host-clock deadline dependence. No workflow change.
-Hosted CI must be read on exact pushed source; no server-only exception invented.
+Hosted CI complete on9b58627c:8/10 requiredpass, frontendonlyfreeze9810/9813
+(two W26 hashes+twoGET inventory); legalonly11clientmismatches. RawciGatefalse.
+No new exception. Exactpeerfreeze9813/9813,operations18,share120,room69;
+legal357/357. One configured schema skip. Runs41964552450/52495/52501.
+Frontendnpmci also signals3high/9moderate on unchangedlockfile: untriaged,
+Android/coordinator owns applicability/next scope. No dependency edit here.
 
 ## 2. NEXT STEP
 
-Finish exact-head CI receipt and publish ONE source-ready/server-source for this
-execution, naming the new source and review base8044e7af. iMac reviews this delta;
+Publish ONE source-ready/server-source for this execution, source9b58627cc71850960661e893f1dcbdde62f55570
+and reviewbase8044e7af; dedupserver-w18-lifecycle-mw2zew96-9b58627c.
+Final receipt records every job; no further tests or review before that handoff. iMac reviews this delta;
 Android incorporates once, implements contracts/call-lifecycle-225.json, keeps
 frozen call intent IDs, then intact build/full CI. No client or release head may
 carry a CI exception. If already handed off, do not redo tests/work; stop per idle

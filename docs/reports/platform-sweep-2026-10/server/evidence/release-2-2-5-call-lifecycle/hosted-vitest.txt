@@ -1,0 +1,7 @@
+2026-11-05T03:55:16.7721015Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9b58627cc71850960661e893f1dcbdde62f55570:refs/remotes/origin/server/platform-sweep-22-r
+2026-11-05T03:56:15.6272524Z  * [new ref]           9b58627cc71850960661e893f1dcbdde62f55570 -> origin/server/platform-sweep-22-r
+2026-11-05T03:56:37.6854540Z 9b58627cc71850960661e893f1dcbdde62f55570
+2026-11-05T04:00:21.7435483Z [2m Test Files [22m [1m[32m295 passed[39m[22m[90m (295)[39m
+2026-11-05T04:00:21.7463697Z [2m      Tests [22m [1m[32m4621 passed[39m[22m[90m (4621)[39m
+2026-11-05T04:00:21.7491639Z [2m   Start at [22m 03:56:49
+2026-11-05T04:00:21.7492482Z [2m   Duration [22m 212.06s[2m (transform 8.74s, setup 1.02s, import 79.72s, tests 105.67s, environment 16ms)[22m

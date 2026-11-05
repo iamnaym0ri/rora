@@ -1,0 +1,60 @@
+{
+  "source": "9b58627cc71850960661e893f1dcbdde62f55570",
+  "runs": 3,
+  "gate": {
+    "ok": false,
+    "sha": "9b58627cc71850960661e893f1dcbdde62f55570",
+    "workflows": [
+      {
+        "workflow": "Rora Baseline Checks",
+        "run": 41964552450,
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": {
+          "Frontend Lint And Build": "failure",
+          "Backend Syntax Gate": "success",
+          "Protected Data Codec": "success",
+          "Admin Control Plane": "success"
+        }
+      },
+      {
+        "workflow": "Secret Scan",
+        "run": 41964552495,
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": {
+          "Tracked Source Secret Guardrail": "success",
+          "History Secret Scan": "success"
+        }
+      },
+      {
+        "workflow": "Rora Backend Suites",
+        "run": 41964552501,
+        "status": "completed",
+        "conclusion": "failure",
+        "jobs": {
+          "Backend Vitest (whole suite)": "success",
+          "Security Node Suites": "success",
+          "Embed Worker Proofs": "success",
+          "Legal Artifact Integrity": "failure"
+        }
+      }
+    ],
+    "reasons": [
+      "Rora Baseline Checks: run 41964552450 concluded failure",
+      "Rora Baseline Checks: job \"Frontend Lint And Build\" failure",
+      "Rora Backend Suites: run 41964552501 concluded failure",
+      "Rora Backend Suites: job \"Legal Artifact Integrity\" failure"
+    ]
+  },
+  "jobs": 11,
+  "checks": 0,
+  "annotations": [],
+  "httpFailures": [
+    {
+      "method": "GET",
+      "endpoint": "/repos/iamnaym0ri/rora/commits/9b58627cc71850960661e893f1dcbdde62f55570/check-runs?per_page=100",
+      "status": 403
+    }
+  ]
+}
