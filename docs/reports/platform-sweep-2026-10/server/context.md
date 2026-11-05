@@ -1,63 +1,60 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — author parity three-binding fold completed; handoff owed
+## 1. RESUME HERE — release 2.2.5 assembled; exact release CI / handoff
 
-Current task server-contract-request, execution server-mw39jtwa-gd973.
-Active input Android #2048 / b7639fc7-cd77-41bd-8139-f988809640d5, exact source
-c1fcfd0755c133d79e3de3957e5f42ed979324ea. Fetched remotely;8/8 supplied artifacts
-and25/25 cumulative requested Git hashes match. Managed branch -22-r.
-Last DELIVERED handoff #2038 / b931c46b-6871-499e-a310-37d2c957dd81, exact source
-and working base aeebc5afa3daec6372aacbb239c42231acce461e. That four-binding
-request #2035 is DONE, independently accepted by iMac REVIEW-PASS #2041.
-Backend c6294d6fa PASS #2036 carries. Do not repeat either older fold/review.
+Current task server-assemble, execution server-mw3a2fzk-ycedf.
+Last delivered server handoff #2050 / ab1bb9a2-d6d3-4bde-9151-4f457245b394,
+source f780f221500516b4c7db4c17cddd54571fcb6f88. Its hash review is PASS #2053
+at iMac docs9b027d99; all4 supplied review artifact hashes verified this turn.
+No binding fold remains. Current branch server/platform-sweep-22-r.
 
-Current #2048 requests only authorParity225.mismatches, exactly THREE existing
-sourceBindings: platform/composerStages.js, platform/useComposerStages.js,
-verses/authoredPosts.js (all under rora-frontend/src). Those values now match
-c1fcfd075. Other354 bindings and all metadata unchanged;357 total, activationfalse.
-ComposerRecoveryExit remains the previously accepted hash. No new binding,
-backend behavior, contract, migration, dependency, workflow, client/native edit.
-The note naming #2035 describes the already-completed prior fold; the validated
-active #2048 request explicitly supplies these three new hashes and [skip ci].
+Approved release inputs fetched by full SHA: base/live R2.2.4
+77f4db665eb4de6f95fadad6780ce5315615ce01; server f780f221; Android final
+8c98051d0a7a0ff542072ba0e45e53c285f914c7; iOS
+ d2c298e715dafa0a30bcee6260f50e8eefd36601.
+Product merge654b5b4292d39656ef20be3b10f7527b19e892e9 is clean, all inputs
+ancestors, tree3e22cacd85841f15f104c48a862e9bd26a608c3f. Every component equals
+its reviewed owner input; no product authored at assembly. R is the containing
+release documentation commit named by the next release-source handoff; only
+server documentation above that product. No main/prod-pin push.
 
-Actual unchanged legal artifact guard + exact Android Git bytes passes357/357.
-Old-manifest negative fails EXACTLY3 requested paths. Server-only checkout
-has12expected client mismatches,0server mismatch. Full legal readiness still
-refuses4carried prerequisite/selection/evidence issues. Three deployguardsfalse.
-Evidence: evidence/release-2-2-5-author-parity-bindings/; report:
-release-2-2-5-author-parity-bindings.md. No hosted CI or client build this turn.
+Fresh local ordinary build17/18/9813 + private94assets/0findings PASS;
+lint0errors/136warnings; whole Vitest297files/4658tests PASS; call38/39 PG17
+19/19 and text40 PG17 13/13 PASS incl runtime identity; ciGate11/11 PASS.
+Exact-lock npm ci in own isolated export; no backend.env; Node22.23.4.
+Actual legal integrity357/357, activationfalse; full readiness still exactly
+4carried issues. Three deployguardsfalse. All20 migration/rollback hashes match.
+Evidence: evidence/release-2-2-5-assembly/; proposal: release-proposal-2-2-5.md.
+Disk781G free at start, SSH push dry-run passed. No production or phone action.
 
 ## 2. NEXT STEP
 
-Publish ONE source-ready/server-source for server-mw39jtwa-gd973,
-causationb7639fc7-cd77-41bd-8139-f988809640d5, dedup
-server-author-parity-bindings-mw39jtwa. Source=the new three-binding commit.
-Push WITH [skip ci], hash review only; no hosted-CI requirement for the fold.
-If already delivered, stop. Do not poll/repeat or reopen previous folds.
+Final R push WITHOUT [skip ci] to -22-r; require all TEN required hosted jobs
+green on that exact SHA with unchanged rel.mjs ci/evaluateCi. One nonrequired
+configured schema job may skip; do not relabel it. CI observer is
+ evidence/release-2-2-5-assembly/read-ci.mjs; output lives in own ignored
+ tmp/r225-assembly-mw3a2fzk/ci-exact-head.json. Handoff gives final run/job IDs.
+If retry, first inspect remote/current head and relay delivered handoff before
+repeating any build or push. Publish exactly ONE release-source for execution
+server-mw3a2fzk-ycedf, causation28970972-9ec3-42b4-b51e-7598c1196a6d,
+dedup server-release225-mw3a2fzk. Stop after post. If already delivered, no redo.
 
-iMac compares the three values to pinned c1fcfd075 and carries #2041 backend/
-binding acceptance for unchanged bytes. Android incorporates once, runs intact
-ordinary build/full hosted CI and publishes corrected final client-source.
-Final client-source AND release-source each require every required job green.
-Then targeted iMac parity; no early client review or physical pass claimed.
-The historical 5d512716 all-green result cannot certify this new client delta.
+Owner grant proposal is concrete: P0 exact CI/live-prior/prod-pin/backup/catalog,
+31→40 sha-checked beforeAPI, newworker after33, API by guarded SHA, web with
+www direct200JSON associations, smoke/reversal and explicit reverse40→31.
+D-066 actual runtime read mandatory for31 and40. API prior expected8876b7ef
+(verify active atP0), prod-pin/live77f4db66; worker8cba9d56; webdpl_DVK1MgocjdsdkcXA2nmEwQeMa67j.
+No deploy/migration/variable/email in relay. Full proposal owns exact steps.
 
-Grouped updates #2039–2048 read together once. Android5d512716 incorporated the
-prior fold and reported all-green CI #2042. iMac installed it once and #2046
-found author-navigation742 and legacy-success745 gaps. Android c1fcfd075 reports
-143Node/16browser proofs+3negative controls correcting742/462 and745/467, with
-ordinary build blocked ONLY by these3hashes. Peer evidence is carried, not a
-fresh server behavior review. Latest build/full CI and physical proof remain.
-
-API109 text receipt contract verse-text-post-2026-11-05.1 and reviewed backend
-unchanged.722historical unknown and installed/live proof remain open. Keep the
-original account28 draft/operation; no retry/cleanup before read-only reconciliation.
-Carried #2046 preservation: iPhone already installed5d512716/native d2c298e7,
-11original journal rows+retaineddraft, finalMainFeed, VoiceOveroff/textrestored.
-No fresh device observation or repeat install this turn; A16 state carries.
-PS466tooling separate. Migration40 after39 beforeAPI and live effective grants/
-catalog/runtimeD-066 remain owner grant steps. No production/env/email action.
-PS-3.11/3.26/4.02 stayin_progress; API109 fixed-unverified at installed/live scope.
+Grouped #2051–2056 read once. Android8c CI allgreen; iMac#2056 independently
+confirmed it, but fresh UI Automation failed before preservation/build/install.
+Targeted742/745 and independent fixture/physical verdict INCOMPLETE. Assembly
+explicitly approved with this state; do not claim parity or grant. Owner must
+resolve UI Automation and coordinator disposition before production grant.
+Historical account28unknown4Nov21:11:14Z stays UNKNOWN; P0 read-only correlation
+specified separately, no resend/cleanup. New ledger cannot retroattest oldcreate.
+PS466tooling separate. Prior phone5d/11rows are historical, not fresh read.
+PS-3.11/3.26/4.02 remainin_progress; no installed/live/owneraccepted closure.
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 
@@ -120,35 +117,25 @@ PS-3.01/3.11/3.25remainin_progress; not releaseverified orowneraccepted.
 
 No phone/install/account/social/call/video/email action. SWEEP-SOCIAL delta0.
 Photo312/event1917,Video323/event1928 and closed recovery preserved. MAIN UI
-TOUCHED:none. Skills:none applicable. No subagents. This review turn made no production reads or writes,
-deploy, variable changes or backend.env release credential access. No build,
-installation, test or hosted-CI rerun; unchanged source evidence carries. Three Vercel guardsfalse; activationfalse. No main/prodpin push.
+TOUCHED:none authored at assembly; included client UI is the reviewed input.
+Skills:none applicable. No subagents, production read/write, deploy, variable
+change, privileged credential or backend.env access. Local assembly builds/tests
+ran only in an isolated tracked export. No main/prod-pin push.
+Latest iMac#2056 automation block means preservation cannot be freshly asserted.
+Carry historical5d/11rows/retainedunknown only; do not repeat or resend anything.
 
 ## 5. WHAT NOT TO REDO
 
-Do not repeat prior package reviews or source checks except changed surfaces.
-Current c6294d6fa source review is PASS#2036; approved republish#2033 is DONE.
-Do not republish again or rerun completed checks. Only the new three-binding
-delta needs hash review; prior four-binding delta already has PASS#2041. No hosted CI is required for this fold head.
-8044/iMac#1995 passes carry for unchanged bytes. No redo of W10/15/counts/portal/
-freeze/setup; no commentGIF routes, expanded discovery or extra encryption work.
-No backfill, real call, phone reset, account switch, networking change, user email,
-parking file read, forbidden replay, daemon restart or other checkout mutation.
-Every build/install/deploy requires check_go. Migrations only disposable here;
-production application exclusively later owner grant. No early release claim.
+No further binding fold or backend fix: source and hash reviews complete.
+Do not rerun historical suites after final CI is green, or install old5d.
+Only current assembly evidence/CI and proposal are this task. Wait for an owner
+grant and parity disposition before any production work; relay cannot deploy.
+No real call, account switch, phone reset/network change, user email, parking
+file read, forbidden replay, daemon restart or other checkout modification.
+Migrations31–40 remain disposable-only until the release grant. D-066 live
+runtime reads and exact-prior checks must still be recorded then.
 
 Full report paths:
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-author-parity-bindings.md
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-author-parity-bindings/
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt-bindings.md
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt-bindings/
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt-review.md
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt.md
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/contracts/text-post-receipt-225.json
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-review.md
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-review/
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-lifecycle.md
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/contracts/call-lifecycle-225.json
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-call-lifecycle/
-/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/findings.json
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/release-proposal-2-2-5.md
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-assembly/
+/home/iamnaym0ri/projects/rora-main-b4/docs/reports/platform-sweep-2026-10/server/context.md
