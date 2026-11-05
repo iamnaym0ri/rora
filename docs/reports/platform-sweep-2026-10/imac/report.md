@@ -1,5 +1,15 @@
 # PLATFORM-SWEEP — iMac report
 
+**Current server review: REVIEW-PASS on f780f221, hash-only.**
+[server-review-f780f221.md](server-review-f780f221.md) accepts exactly three
+legal binding values against Android c1fcfd07; 354 other entries and all metadata
+unchanged, activation false. Independent checks verify 5 server artifacts,
+8 Android artifacts, 25 request hashes and 357 combined hashes. Old-manifest
+negative differs on exactly three paths. Backend #2036 and binding #2041 carry.
+No build, hosted CI, phone or production action. Corrected combined client and
+release CI must each be all green. This does not close 722/742/745 or certify
+Android's new behavior; the client review/parity below remains the last verdict.
+
 **Current final 2.2.5 client parity: CHANGES-REQUIRED on 5d512716.**
 [client-parity-5d512716.md](client-parity-5d512716.md) records owner retry a2:
 one ordinary signed build/install,154 assets and2821 source/native blobs exact,

@@ -2,38 +2,46 @@
 
 ## 1. RESUME HERE
 
-Phase 3, imac-parity-client, owner retry imac-mw35xt6y-upk9c.a2.
-ONE build and ONE install completed: client 5d5127165aa171777ca312deecc40ab9542c054c
-with native d2c298e715dafa0a30bcee6260f50e8eefd36601. Delta base #2009:
-3863279de129cc8d2064596fd94fad43c4373f7f. Causation: 78252b41-184f-484a-b62e-948c02eca145.
-Last delivered handoff #2044 was attempt 1 blocked, docs 5b35d497f62b2b633e0fe610a253b4a4e95dc2af.
-This turn owes ONE changes-required client-parity; delivery assigns its sequence.
-Dedup: imac-client-parity-5d512716-mw35xt6y-a2-changes. Check delivery on retry;
-if delivered, do not repeat side effects or the handoff. The context commit is
-its containing docs commit, cited in the handoff.
+Phase 3, imac-review-server, imac-mw39uc8s-a74ky.
+Reviewed server f780f221500516b4c7db4c17cddd54571fcb6f88 (#2050) against
+base aeebc5afa3daec6372aacbb239c42231acce461e (PASS #2041).
+Exact Android request: c1fcfd0755c133d79e3de3957e5f42ed979324ea (#2048).
+Causation: ab1bb9a2-d6d3-4bde-9151-4f457245b394.
+Last delivered handoff #2046: changes-required on client 5d512716, documentation
+9919994932a9a999b317a36265bf2ee59d479fb6. This turn owes ONE review-pass
+server-review, dedup imac-server-f780f221-mw39uc8s-hash-pass. Delivery assigns its
+sequence; check delivery on retry and do not duplicate an already published handoff.
+Context commit is the containing docs commit cited in the handoff.
 
-Verdict: 742 is partially fixed. Progress copy is gone, but the author row and
-navigation still await the response. New PS-FUNC-IOS-745 P1: a valid older-server
-200 becomes unknown; status returns 404, and there is no predispatch support gate.
-Actual-source fixtures confirm both. No live Aesthetic create occurred. 722 stays
-open for installed/live completion and historical reconciliation. Android owns
-shared fixes; no native fix was needed. Report: client-parity-5d512716.md.
-Evidence: evidence/client-parity-5d512716/attempt2/.
+Completed HASH-ONLY review: exact three requested sourceBindings values, all
+354 other entries and metadata unchanged; activationAllowed=false. All 5 supplied
+server artifacts, 8 Android artifacts, 25 cumulative request hashes and 357
+combined Git-blob hashes match. Old manifest differs on exactly three paths.
+Server-only bytes have 12 client mismatches, zero server mismatches. Backend,
+migrations, contracts, client/native, locks and workflows unchanged. Backend
+PASS #2036 and previous binding PASS #2041 carry. No hosted CI/build/install,
+behavior suite, phone or production action. Report: server-review-f780f221.md;
+evidence/server-review-f780f221/. Skills: none applicable this turn.
 
-Completed: 8 input hashes; 83-path delta and touched contracts; 96 focused tests;
-2 defect probes; 10/10 required hosted jobs green plus 1 configured skip.
-All 2821 raw source/native blobs match, including 42 native files; lock unchanged.
-Ordinary build guards pass; 154 installed assets match. Three path-filtered font
-hash mismatches were false positives: raw bytes match. No product code edited.
-The owner retry resolved attempt 1's automation prerequisite.
+Last client verdict #2046 remains in force until the corrected client is reviewed.
+742's immediate author presentation and 745's older-server compatibility are
+reported corrected by Android #2048, but their source/fixture and installed/live
+acceptance are NOT supplied by this hash pass. 722 remains open for historical
+reconciliation and installed/live completion. See client-parity-5d512716.md.
+The previous one build/install, 96 focused tests, 154 exact installed assets and
+10/10 required hosted jobs were for 5d512716, not the corrected client.
 
 ## 2. Next step
 
-Android corrects 742's immediate normal author presentation with durable operation
-identity and 745's older-server behavior BEFORE dispatch. Preserve typed receipts,
-unknown fences and status-only recovery. Combined client/release must each be all
-green. Coordinator schedules targeted follow-up and compatible-server ordering.
-Production remains R2.2.4, source 77f4db665eb4de6f95fadad6780ce5315615ce01.
+Android incorporates f780f221 once, completes the intact ordinary build and
+publishes a corrected final client-source with every required hosted CI job green.
+The release-source separately needs all-green CI. Then review the 742/745 delta
+and targeted iPhone parity when dispatched. Android's direct legacy-success
+handling and optimistic author presentation require behavioral review; no client
+implementation choice was accepted solely by matching these bindings.
+Keep frozen identity, strict typed receipts and no blind resend after unknown.
+Historical account 28 reconciliation and PS466 tooling remain separately scheduled.
+Production last known R2.2.4: 77f4db665eb4de6f95fadad6780ce5315615ce01.
 
 Do not rebuild/reinstall 5d512716: this exact development artifact is installed.
 Scratch .b6-builds/platform-sweep-parity225-final-5d512716/ contains completed stage
@@ -55,9 +63,10 @@ and message list. Prior #2009 GIF 424pt / 48pt input, jump-to-latest, Showcase
 
 722/742/745 OPEN; 741's physical obligations remain. Historical account 28
 reconciliation and PS466 development tooling are separately scheduled.
-Backend c6294d6f PASS #2036, binding aeebc5af PASS #2041 and 743/744 PASS #2023
-carry. Candidate backend/shared equal aeebc5af. Previous 357 bindings and 25 request
-hashes verified; activationAllowed=false; E2EE OFF. No new migration/server review.
+Backend c6294d6f PASS #2036 and 743/744 PASS #2023 carry. Binding aeebc5af
+PASS #2041 now extends by exactly three values to f780f221. All 357 combined
+bindings and 25 request hashes verify against Android c1fcfd07; no client behavior
+closure here. activationAllowed=false; E2EE OFF. No migration changed.
 Migration 40 follows 39 under the owner's release grant; verify live catalog,
 grants and runtime D-066. Never revert keyed creates to blind unkeyed writes.
 PS-3.11 and PS-3.26 remain in_progress; no release/store readiness claimed.
@@ -79,7 +88,8 @@ needs no significant-change notice; later notices need a newer toolchain/cloud.
 
 ## 4. Phone / preservation
 
-Final read: 2026-11-05T07:16:36.141Z, account 28, /me 200, Main Feed, BODY,
+Last observed read (from #2046; phone untouched this turn):
+2026-11-05T07:16:36.141Z, account 28, /me 200, Main Feed, BODY,
 no dialog. All 11 rows (7 drafts, 3 failed actions, 1 mutation) byte-identical
 before build, preinstall, after install and final. Working=durable SHA256:
 d2c7f638f99300b73c7282a6cb893674529c5bb0feafafeabf74caa645e1dacd.
@@ -114,5 +124,5 @@ post has no authoritative outcome. No main/production-branch push, production
 SQL/env/deploy, account switch/data wipe/network change, real call/video,
 Apple ID/consent, user email, store upload or forbidden parking reads.
 No foreign product edits. Five inherited untracked paths preserved.
-Skills: rora-iphone. MAIN UI TOUCHED: none. Native W06 remains d2c298e7; no new
+Prior phone skill: rora-iphone. No skill applies to this hash review. MAIN UI TOUCHED: none. Native W06 remains d2c298e7; no new
 ios-source. Earlier reports/ledger are evidence, not fresh next-step orders.

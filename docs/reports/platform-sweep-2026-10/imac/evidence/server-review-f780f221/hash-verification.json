@@ -1,0 +1,150 @@
+{
+  "execution": "imac-mw39uc8s-a74ky",
+  "source": "f780f221500516b4c7db4c17cddd54571fcb6f88",
+  "reviewedBase": "aeebc5afa3daec6372aacbb239c42231acce461e",
+  "peer": "c1fcfd0755c133d79e3de3957e5f42ed979324ea",
+  "carriedBackendPass": 2036,
+  "carriedBindingPass": 2041,
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-author-parity-bindings.md",
+      "sha256": "ac806fdc242e80df6b7d2ed2d588c0244f6bc2ac24800423136e03b79ee2683b",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "2fd0a5fe56cd69173078da211f7e63d77f5644aad7703091094684eef1e336fc",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-author-parity-bindings/inputs.json",
+      "sha256": "dd0123971ebbbb780b2d2eb86627de8fd96b773828b42a5c37e14887643c3cd6",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-author-parity-bindings/legal-proof.json",
+      "sha256": "064b6c74275a786a8e1afbb7c78161838e58ed13c430cd00bb85795d4b3296f6",
+      "matches": true
+    },
+    {
+      "path": "shared/legal/release.json",
+      "sha256": "910bfa22db1c3da480f24d445189a06f2414ed475a976626a417c17b743df908",
+      "matches": true
+    }
+  ],
+  "peerArtifactHashesVerified": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-author-parity.md",
+      "sha256": "a747fa8a5af89d8043e7eb8bcba0d2bb4a122ba40c0a94ba19d686882b9e4667",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "b160b1c800e742d52c5a2129fb902fe0a2911154830fc871db4420c343e6e731",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "3126a26d6d231eed15c9697ed402fc8815f5f8e4fd6b3e16ce8d67c7e19e468e",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/findings.json",
+      "sha256": "946fb59d7bb57083b37eb859ddc38beb4a8652bbf465064be5d060f6a52400c3",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-author-parity/checks.json",
+      "sha256": "9eb0e7c54d09e1bba78bbf0156c13b813129a32012d677c5141ddf85738d87b2",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-author-parity/binding-proof.json",
+      "sha256": "f081139ae9e7eb9dfaad49b8064d2bdde7835610a1e6ce351d9d661330214a4d",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-author-parity/negative-controls.json",
+      "sha256": "4a0bf69e407e36279333f70e11322479d86695049ce59c68150e9697dfc1341d",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-author-parity/browser-checks.json",
+      "sha256": "c5ac6babc67d66bbe526e114c7cadc920abd85183ef5384d4f7b13a871449244",
+      "matches": true
+    }
+  ],
+  "requestPath": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+  "requestSha256": "3126a26d6d231eed15c9697ed402fc8815f5f8e4fd6b3e16ce8d67c7e19e468e",
+  "onlyChangedProductPath": [
+    "shared/legal/release.json"
+  ],
+  "changedBindings": [
+    {
+      "path": "rora-frontend/src/platform/composerStages.js",
+      "before": "a9ae4f53f76eb739d0908ad00a625ef17a748dfa4f7af7ec7c26b016d2371c11",
+      "after": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae",
+      "peerGitBlobSha256": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae",
+      "requestMatches": true
+    },
+    {
+      "path": "rora-frontend/src/platform/useComposerStages.js",
+      "before": "cd3b99899fab2c6248b0597c1ce54ecf45603594962ca8ad1103891ebe2dd64d",
+      "after": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a",
+      "peerGitBlobSha256": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a",
+      "requestMatches": true
+    },
+    {
+      "path": "rora-frontend/src/verses/authoredPosts.js",
+      "before": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73",
+      "after": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65",
+      "peerGitBlobSha256": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65",
+      "requestMatches": true
+    }
+  ],
+  "unchangedBindings": 354,
+  "totalBindings": 357,
+  "metadataUnchanged": true,
+  "activationAllowed": false,
+  "requestedPeerHashesVerified": 25,
+  "compositeGitHashesVerified": 357,
+  "oldManifestNegativePaths": [
+    "rora-frontend/src/platform/composerStages.js",
+    "rora-frontend/src/platform/useComposerStages.js",
+    "rora-frontend/src/verses/authoredPosts.js"
+  ],
+  "serverOnlyMismatchPaths": [
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/main/MainShell.jsx",
+    "rora-frontend/src/main/sections/FeedSection.jsx",
+    "rora-frontend/src/main/sections/VersesSection.jsx",
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+    "rora-frontend/src/verseNav.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "rora-frontend/src/platform/composerStages.js",
+    "rora-frontend/src/platform/useComposerStages.js",
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+    "rora-frontend/src/verses/authoredPosts.js"
+  ],
+  "serverOnlyServerMismatches": 0,
+  "deployGuardsFalse": [
+    "rora-frontend/vercel.json",
+    "rora-landing/vercel.json",
+    "rora-waitlist/vercel.json"
+  ],
+  "sourceDiffPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-author-parity-bindings/inputs.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-author-parity-bindings/legal-proof.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-author-parity-bindings/legal-proof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-5-author-parity-bindings.md",
+    "docs/reports/platform-sweep-2026-10/server/report.md",
+    "shared/legal/release.json"
+  ],
+  "proofScope": "Git-blob SHA256 and manifest comparison only; no product behavior or legal readiness claim.",
+  "hostedCiRequiredForThisFold": false,
+  "combinedClientAndReleaseEachRequireAllGreen": true,
+  "testsBuildsInstallsCiReruns": 0
+}
