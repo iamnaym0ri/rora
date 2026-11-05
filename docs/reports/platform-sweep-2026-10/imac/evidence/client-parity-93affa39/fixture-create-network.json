@@ -1,0 +1,67 @@
+[
+  {
+    "at": "2026-11-05T21:40:49.067410+00:00",
+    "path": "/verses/aesthetic/posts/create",
+    "method": "POST",
+    "phase": "requestWillBeSent",
+    "requestId": "0.3638",
+    "timestamp": 0,
+    "walltime": 1793914849.122663,
+    "postDataByteLength": 571
+  },
+  {
+    "at": "2026-11-05T21:40:50.318414+00:00",
+    "path": "/verses/aesthetic/posts/create",
+    "method": "POST",
+    "phase": "response",
+    "requestId": "0.3638",
+    "status": 200,
+    "timing": {
+      "startTime": 0,
+      "redirectStart": 0,
+      "redirectEnd": 0,
+      "fetchStart": 0,
+      "domainLookupStart": 0,
+      "domainLookupEnd": 0,
+      "connectStart": 0,
+      "connectEnd": 0,
+      "secureConnectionStart": -2177160862.3818645,
+      "requestStart": 4.943475127220154,
+      "responseStart": 1005.686357151717,
+      "responseEnd": 0
+    }
+  },
+  {
+    "at": "2026-11-05T21:40:50.322515+00:00",
+    "path": "/verses/aesthetic/posts/create",
+    "method": "POST",
+    "phase": "finished",
+    "requestId": "0.3638",
+    "metrics": {
+      "protocol": "h3",
+      "requestHeaderBytesSent": 735,
+      "requestBodyBytesSent": 571,
+      "responseHeaderBytesReceived": 1332,
+      "responseBodyBytesReceived": 517,
+      "responseBodyDecodedSize": 941
+    }
+  },
+  {
+    "at": "2026-11-05T21:40:50.352987+00:00",
+    "path": "/verses/aesthetic/posts/create",
+    "receipt": {
+      "postId": 3513,
+      "ok": true
+    },
+    "nestedIds": {
+      "post": {
+        "id": 3513
+      }
+    },
+    "responseKeys": [
+      "ok",
+      "postId",
+      "post"
+    ]
+  }
+]

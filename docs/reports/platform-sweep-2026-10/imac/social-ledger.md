@@ -773,3 +773,15 @@ Final21:00:33.234Z account28/me200/MainFeed/BODY/0dialogs. All12 originalrows
 byte-identical; working=durable61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6.
 Both historical unknowns #2009 and f7fa063d are UNTOUCHED: no replay/discard or
 noncommit claim. No settings changes; own WDA78714/forwards78712/78713 stopped.
+
+
+## Targeted native links parity 93affa39 — imac-mw421y5t-y4k1j
+
+2026-11-05T21:40:49.067410Z account28 created ONE text-only Private post3513
+in own Grunge V138. Caption: `[sweep-test] iPhone 225 native links 20261105 93`.
+Native single Post tap; one POST /verses/aesthetic/posts/create,571 request bytes,
+HTTP200 at21:40:50.318414Z; authorized final747/C731 fixture. No media or counterparty.
+REVERSED: one native DELETE at21:44:28.419312Z returned200 at21:44:29.370302Z;
+cold-linked focus closed and authenticated GET returned404 at21:44:38.446Z.
+No further create/delete is authorized or needed for3513. Both older unknowns,3511/3512 absence and all12 original journal
+rows preserved. Evidence: evidence/client-parity-93affa39/; raw native capture local.

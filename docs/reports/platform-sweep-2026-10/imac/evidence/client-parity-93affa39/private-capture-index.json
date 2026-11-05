@@ -1,0 +1,72 @@
+{
+  "images": [
+    {
+      "file": ".b6-builds/platform-sweep-parity225-native93-93affa39/private/initial.png",
+      "bytes": 1220486,
+      "sha256": "d84b0c0331693260063c97dec0194b43ab9712e71b7a525933a00c8ca23a74d8"
+    },
+    {
+      "file": ".b6-builds/platform-sweep-parity225-native93-93affa39/private/install-gate.png",
+      "bytes": 1220363,
+      "sha256": "e7faffcf8342ac7dde8c9c94cd95d26bdd583b30404df0277166e600b922a464"
+    },
+    {
+      "file": ".b6-builds/platform-sweep-parity225-native93-93affa39/private/after-install.png",
+      "bytes": 1460647,
+      "sha256": "506bbce453f6da1af3da63fe8444f31aac8a1991ebec88d5d53905e4b5408581"
+    },
+    {
+      "file": ".b6-builds/platform-sweep-parity225-native93-93affa39/private/visibility-private.png",
+      "bytes": 433916,
+      "sha256": "2fbe0fe5b902df89f8291ce52cca9da840d533036a21935af36b49fc96b4daf1"
+    },
+    {
+      "file": ".b6-builds/platform-sweep-parity225-native93-93affa39/private/author-post-after.png",
+      "bytes": 760732,
+      "sha256": "f5bf80cf18014a92383e25f3f14f755ac9002ada420148fa5152d0000155087e"
+    },
+    {
+      "file": ".b6-builds/platform-sweep-parity225-native93-93affa39/private/warm-focus-after.png",
+      "bytes": 658001,
+      "sha256": "f230693898988e3c30cfc23f20d36ae6cb3372ce5a1bccb9952ae76f7319bdb0"
+    },
+    {
+      "file": ".b6-builds/platform-sweep-parity225-native93-93affa39/private/nested-item-after.png",
+      "bytes": 658250,
+      "sha256": "da876833096bec1ada98e1375c7efa31846c3a295aece60eb5c1cd5ab6c540d0"
+    },
+    {
+      "file": ".b6-builds/platform-sweep-parity225-native93-93affa39/private/cold-focus-after.png",
+      "bytes": 657336,
+      "sha256": "e93fad4561ff55a6d7d563f25a6fe3ecd9944bc31ce8066e8e089c53a4f231a5"
+    },
+    {
+      "file": ".b6-builds/platform-sweep-parity225-native93-93affa39/private/delete-3513-confirm.png",
+      "bytes": 466274,
+      "sha256": "57263954f7896fd52408388047590fda77c50c2fbf3de1c3369921b6ceb1deeb"
+    },
+    {
+      "file": ".b6-builds/platform-sweep-parity225-native93-93affa39/private/delete-3513-after.png",
+      "bytes": 463736,
+      "sha256": "97748d689a3d0057f8114b37c3d674d63789a55006747c984d93d6b5d2bbc2f2"
+    }
+  ],
+  "frames": [
+    {
+      "folder": ".b6-builds/platform-sweep-parity225-native93-93affa39/private/warm-focus-frames",
+      "count": 114,
+      "inventorySha256": "d2dfba8091257097036bb4b43f967e3417601d4538930fbe09767a098df1ced7"
+    },
+    {
+      "folder": ".b6-builds/platform-sweep-parity225-native93-93affa39/private/nested-item-frames",
+      "count": 115,
+      "inventorySha256": "38630f75fec0818c97e8995f1b4975f5af1ae55000d07d4f3680b104ecee15ff"
+    },
+    {
+      "folder": ".b6-builds/platform-sweep-parity225-native93-93affa39/private/cold-focus-frames",
+      "count": 111,
+      "inventorySha256": "6c9fa958103f9052dfa28a9c1f28934a62fd230cc7685d16c760a9f31a54d1ad"
+    }
+  ],
+  "method": "Native screenshots and native MJPEG recordings; raw captures remain local"
+}

@@ -1,0 +1,121 @@
+{
+  "postId": 3513,
+  "account": 28,
+  "verse": 138,
+  "visibility": "private",
+  "caption": "[sweep-test] iPhone 225 native links 20261105 93",
+  "writes": [
+    {
+      "at": "2026-11-05T21:40:49.067410+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "method": "POST",
+      "phase": "requestWillBeSent",
+      "requestId": "0.3638",
+      "timestamp": 0,
+      "walltime": 1793914849.122663,
+      "postDataByteLength": 571
+    },
+    {
+      "at": "2026-11-05T21:40:50.318414+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "method": "POST",
+      "phase": "response",
+      "requestId": "0.3638",
+      "status": 200,
+      "timing": {
+        "startTime": 0,
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0,
+        "domainLookupStart": 0,
+        "domainLookupEnd": 0,
+        "connectStart": 0,
+        "connectEnd": 0,
+        "secureConnectionStart": -2177160862.3818645,
+        "requestStart": 4.943475127220154,
+        "responseStart": 1005.686357151717,
+        "responseEnd": 0
+      }
+    },
+    {
+      "at": "2026-11-05T21:40:50.322515+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "method": "POST",
+      "phase": "finished",
+      "requestId": "0.3638",
+      "metrics": {
+        "protocol": "h3",
+        "requestHeaderBytesSent": 735,
+        "requestBodyBytesSent": 571,
+        "responseHeaderBytesReceived": 1332,
+        "responseBodyBytesReceived": 517,
+        "responseBodyDecodedSize": 941
+      }
+    },
+    {
+      "at": "2026-11-05T21:44:28.419312+00:00",
+      "path": "/verses/aesthetic/posts/3513",
+      "method": "DELETE",
+      "phase": "requestWillBeSent",
+      "requestId": "0.649",
+      "timestamp": 0,
+      "walltime": 1793915068.490105,
+      "postDataByteLength": null
+    },
+    {
+      "at": "2026-11-05T21:44:29.370302+00:00",
+      "path": "/verses/aesthetic/posts/3513",
+      "method": "DELETE",
+      "phase": "response",
+      "requestId": "0.649",
+      "status": 200,
+      "timing": {
+        "startTime": 0,
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0,
+        "domainLookupStart": 0,
+        "domainLookupEnd": 0,
+        "connectStart": 0,
+        "connectEnd": 0,
+        "secureConnectionStart": -2177380147.1423073,
+        "requestStart": 21.82484371587634,
+        "responseStart": 756.9743753410876,
+        "responseEnd": 0
+      }
+    },
+    {
+      "at": "2026-11-05T21:44:29.372497+00:00",
+      "path": "/verses/aesthetic/posts/3513",
+      "method": "DELETE",
+      "phase": "finished",
+      "requestId": "0.649",
+      "metrics": {
+        "protocol": "h3",
+        "requestHeaderBytesSent": 662,
+        "requestBodyBytesSent": 0,
+        "responseHeaderBytesReceived": 1417,
+        "responseBodyBytesReceived": 94,
+        "responseBodyDecodedSize": 89
+      }
+    }
+  ],
+  "coldEntry": "cold-focus",
+  "nativeScrollBeforeReversal": true,
+  "firstClosed": {
+    "at": "2026-11-05T21:44:29.502Z",
+    "path": "/verse/grunge-v/feed",
+    "focus": false,
+    "remove": false
+  },
+  "absence": {
+    "at": "2026-11-05T21:44:38.446Z",
+    "method": "authenticated read-only GET",
+    "status": 404,
+    "id": null,
+    "error": "Post not found",
+    "focus": false,
+    "path": "/verse/grunge-v/feed"
+  },
+  "reversed": true
+}

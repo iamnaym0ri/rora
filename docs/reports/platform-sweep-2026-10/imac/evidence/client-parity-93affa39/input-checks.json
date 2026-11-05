@@ -1,0 +1,57 @@
+{
+  "source": "93affa392b63977cb40ae9b9610b5225f849607d",
+  "docs": "0c2e364c5c3016b98c2afb3ea58b4149a3231b7f",
+  "base": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-native-focus.md",
+      "sha256": "ae62ee26d0f01f0be2272059292b21acb8a89714bb3243b1c4bccf09f977d753"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "d42ce3f7043a28816ec3f7cfb3673b1fcb9c461797580245fc10e7b35e3f916b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/findings.json",
+      "sha256": "0df5c3f1065a8aeb622af0a6be847db7d2b19778f4af921c693d6cae82570048"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "dde6db3179810278fe5a387c37df25a90054f84a88935ffc57cfda5d579f3e1c"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/inputs.json",
+      "sha256": "31dbf96c3a88f5930b68fc2601598f056fbf4ba31313c2f672999169a41dfb5f"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/verification.json",
+      "sha256": "1d870402fd195d3235e2e0028a2dbf53bb7c32921d5cab48780efca9d51be605"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/ci-summary.json",
+      "sha256": "0b6fd0e3cfe2112ddb33ac8edf67784ef0eecd0aec1827bacb380b2556b6eb3d"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/source-checks.json",
+      "sha256": "be0d9c1e7fc8391950a5f42a377124165e3de03b45ae7291a547862266dcd6b0"
+    }
+  ],
+  "identities": {
+    "backend-logic": {
+      "sameAs": "e942f689152ea1e36d90f840b0f62403662b2564",
+      "gitObject": "ca548b8740bb102f27bb507557d2c3472ea028de"
+    },
+    "shared": {
+      "sameAs": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+      "gitObject": "35169763eaf2183d5334051afa17f423c5feacad"
+    },
+    "rora-frontend/package-lock.json": {
+      "sameAs": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+      "gitObject": "ed2197358d455d79f8fb201be304542d65977431"
+    },
+    "rora-frontend/ios": {
+      "sameAs": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+      "gitObject": "258a28115a53d5d4943b8b97312be97325cf438f"
+    }
+  }
+}

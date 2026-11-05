@@ -1,5 +1,15 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest client parity: CHANGES-REQUIRED on93affa39 (5 November2026).**
+[client-parity-93affa39.md](client-parity-93affa39.md):747 query loss/loop and
+731/C731/R221-A2 cold deletion verified closed. NewPS-UX-IOS-750: correct post focus
+opens below the initial viewport on native cold/warm/nested self-Verse links.
+One signed build/install,154 assets exact, all10 required hosted jobs green.
+Private3513 created once, removed once,404 absence; all12 original recovery rows
+and both unknowns unchanged. MainFeed, owned tooling stopped.748/749/742/745/746
+passes carry. Android owns the minimal visible-landing fix; no product edits here.
+Earlier summaries below are historical.
+
 **Latest client parity: CHANGES-REQUIRED on b97b798a (5 November 2026).**
 [client-parity-b97b798a.md](client-parity-b97b798a.md) records one guarded signed
 build/install,154/154 installed assets exact and10 required hosted jobs green.

@@ -1,0 +1,28 @@
+{
+  "source": "93affa392b63977cb40ae9b9610b5225f849607d",
+  "base": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+  "productDelta": "10 added lines in src/platform/urlPolicy.js; exact route and positive bounded integer query preservation",
+  "nativeFocusTests": {
+    "tests": 10,
+    "pass": 10,
+    "fail": 0
+  },
+  "mobilePreflight": "First invocation stopped before compilation because isolated staging lacked backend-logic test modules. Staged exact component roots; resumed intact guards. No successful build or install repeated.",
+  "mobileBuild": "PASS",
+  "commandPanelIsolation": 17,
+  "commandPanelOperations": 18,
+  "commandPanelFreeze": 9813,
+  "privatePlane": {
+    "textAssets": 69,
+    "bytes": 9155844,
+    "forbidden": 0
+  },
+  "automation": "First start timed out enabling automation. Owner entered passcode; next start ready. No Rora build or install before fresh preservation.",
+  "xcodeBuild": "PASS",
+  "installedAssets": {
+    "count": 154,
+    "matching": 154,
+    "entry": "index-CWi1qfkN.js"
+  },
+  "install": "One in-place install exit0, receipt success; repeated dispatch received during install and completed receipt carried, no replay"
+}

@@ -1,0 +1,76 @@
+{
+  "source": "93affa392b63977cb40ae9b9610b5225f849607d",
+  "method": "fresh GitHub workflow jobs read; exact-head linkage cross-checked against hash-verified Android ci-summary",
+  "runs": [
+    {
+      "runId": 42111134658,
+      "jobs": [
+        {
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "runId": 42111134415,
+      "jobs": [
+        {
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "runId": 42111134384,
+      "jobs": [
+        {
+          "name": "Security Node Suites",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Embed Worker Proofs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Backend Vitest (whole suite)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Legal Artifact Integrity",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}

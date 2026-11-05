@@ -2,68 +2,71 @@
 
 ## 1. RESUME HERE
 
-Phase 3, targeted imac-parity-client, execution imac-mw402jwa-q2jd1.
-Work COMPLETE; CHANGES-REQUIRED prepared for exact client
-b97b798a0b6105a57be60812b2470e1a6dbf5918, Android #2087, causation
-ce6e7d33-3f01-4e65-99a7-a89435e42aa0. Post exactly one client-parity verdict if
-not already recorded for this execution; inspect board before any repeat.
-Last handoff known before this turn: #2086 server-review PASS e942f689,
-docs740d90ac95cced3980081fd2eea39a332abae93f. This docs commit contains completed
-b97 parity evidence; no build/install/social action remains to repeat.
+Phase3, imac-parity-client, execution imac-mw421y5t-y4k1j (a1/a2 same work).
+Work COMPLETE. CHANGES-REQUIRED prepared for exact client
+93affa392b63977cb40ae9b9610b5225f849607d, Android#2091, causation
+241594d7-9fd5-43bd-8d08-063f770ee7dc. Publish exactly one client-parity verdict
+if not already recorded for this execution; inspect board before any repeat.
+Last handoff before this turn:#2089 changes-required b97, docs
+1a089988e0801b165fdbc0052912197d4ee0b7b3. This commit contains completed93 evidence.
+No build/install/social operation remains to repeat.
 
-Review base0d67f0b2410219f02902ca128037e7b74542ea96 (#2079). Native remains
-d2c298e715dafa0a30bcee6260f50e8eefd36601. Server trees equal reviewed
-e942f689152ea1e36d90f840b0f62403662b2564. Client source/tests equal b65dda02;
-357 combined bindings/25 request hashes exact, activationAllowed=false, E2EE OFF.
-Eight input artifacts verified. Ten required hosted jobs green, optional schema
-job skipped; no rerun. One guarded build + one in-place install COMPLETED.
-Installed 1.0.0(1), index-CO_pSSRt.js,154/154 exact assets. ZIP below.
+Review baseb97b798a0b6105a57be60812b2470e1a6dbf5918. Native unchanged
+d2c298e715dafa0a30bcee6260f50e8eefd36601. Backend tree equals reviewed
+e942f689152ea1e36d90f840b0f62403662b2564 (#2086). Shared and lock unchanged.
+Eight artifacts/357bindings/25request hashes exact; activationAllowed=false;
+E2EE OFF.10required hosted jobs green, optional schema skipped, no rerun.
+Independent native URL pipeline10/10 pass. One successful guarded signed build
+and ONE in-place install,1.0.0(1),index-CWi1qfkN.js,154/154 assets exact.
+First mobile preflight lacked exact backend test modules in my staging directory;
+fixed local staging and resumed before compilation, intact guards17/18/9813.
+No product file or guard changed. No completed build repeated.
 
-748 PASS installed/native: nine focus controls reachable, >=48pt high, real Remove
-and confirmation work.749 PASS: native edge swipe closes focus, stays GrungeV/feed.
-747 STILL OPEN: warm+cold OS focusPostId URLs lose ID; nested postId no longer
-loops/blackens but also loses target. Real exact-source parseInternalDestination
-in platform/urlPolicy.js:40-54 strips both query names; linkDelivery parses twice.
-C731 cold-entry deletion unverified; ordinary internal delete closes correctly.
+747 query loss/redirect-loop VERIFIED CLOSED: native warm/cold focusPostId and
+nestedpostId all open exact3513.731/C731/R221-A2 VERIFIED CLOSED: cold link then
+native scroll to its offscreen focus, real Remove/confirmation, oneDELETE200,
+focus closes, authenticated404.748/749/742/745/746 scoped passes carry.
+NEW PS-UX-IOS-750 P2 OPEN: correct focus is below initial viewport. Native cold/
+nested geometry focus top955.5,caption1126.6875,viewport414x896; screenshots show
+Verse panels, not target. Same initial warm presentation. Source inference:
+Grunge self-Verse takes generic center override, no viewport alignment.
 
-3511 and the coordinator-authorized fresh3512 are BOTH REVERSED: oneDELETE each,
-200 and authenticated404 absence proofs. No new confirmed residue. Both older
-unknowns unchanged. Do not retry any create/delete or build/install.
-Report: client-parity-b97b798a.md; evidence/client-parity-b97b798a/.
+One authorized fresh Private text3513 in GrungeV138 was created and fully REVERSED.
+Caption `[sweep-test] iPhone 225 native links 20261105 93`, operation
+6233ab6c-9592-4772-af0a-823474b0643c. POST21:40:49.067410Z→20021:40:50.318414Z;
+DELETE21:44:28.419312Z→20021:44:29.370302Z;40421:44:38.446Z.
+3511/3512 already absent and untouched. Both old unknowns untouched.
+Report client-parity-93affa39.md; evidence/client-parity-93affa39/.
 
 ## 2. Next step
 
-Android fixes ONLY remaining747 native URL boundary with narrowly validated
-numeric focusPostId/postId on supported Verse routes, duplicate rejection, exact
-origins and existing unsafe-query denial intact. Test real receive+dispatch,
-then corrected source and all required CI green. Native parity only when scheduled.
-Carry748/749 and prior742/745/746 scoped passes. Future C731 proof requires a
-coordinator-authorized fixture because3511/3512 are already absent. No blind post.
-Coordinator keeps old unknown reconciliation and PS466 separate. Full release
-assembly needs all required hosted jobs green. No production grant in this task.
+Android fixes only750 so a phone self-Verse direct post link displays its focused
+post in the initial viewport, preserving existing layout/navigation/delete and
+query restrictions. Use actual visible-rectangle assertions, not DOM presence.
+Publish minimal corrected client-source with all required CI green. Coordinator
+schedules any further phone fixture;3513 is already reversed, no blind write.
+Carry747/C731/748/749/742/745/746 passes. Oldunknown reconciliation andPS466 separate.
+Release assembly still needs all10green; no production grant in this task.
 
-Owned WDA runner78714/forwards78712/78713 stopped; final status none. The first
-initialization timed out, owner said "pass entered", second succeeded in same
-turn. Historical timeout is RESOLVED, never publish it as current blocked.
-No owner action needed for this handoff. Five inherited untracked paths preserved.
-Only iMac docs/evidence changed; MAIN UI TOUCHED:none; no ios-source change.
+Owned WDA runner82148/forwards81979/81980 STOPPED; final none. First startup timed
+out, owner entered passcode and second succeeded; RESOLVED, not current blocked.
+The a2 dispatch arrived during install; successful receipt carried, never replayed.
+No owner action needed now. Five inherited untracked paths preserved.
+Only iMac docs/evidence changed. MAIN UI TOUCHED:none; no ios-source change.
 
-Local signed ZIP:
-.b6-builds/platform-sweep-parity225-focus-b97b798a/Rora-b97b798a.app.zip
-SHA256 f27d2420d94501231f0f09b556ed01fed68ec9d1b9fa00e2d3e178f3e1f8326e.
-All local native helpers, attempt markers and raw screenshots/recordings under
-.b6-builds/platform-sweep-parity225-focus-b97b798a/private/. Never run install-once,
-submit-new-post or remove-owned-post again for completed attempts. Raw images
-stay local; committed evidence index has hashes. No product checkout transplant.
+SignedZIP .b6-builds/platform-sweep-parity225-native93-93affa39/Rora-93affa39.app.zip
+SHAe2b76c9d2d5d7a3025b2137324def56374fab52b010fc29c5e0bcea8b71c66ee.
+Helpers/markers/rawcaptures in that folder's private/. Never rerun install-once,
+submit-new-post or remove-owned-post for completed operations. No product transplant.
 
 ## 3. Open items, contracts and owner decisions
 
-747 P2 open, source/native boundary above; partial nested-loop fix accepted.
-748 and749 verified; W-25/W-27 closed for internal self-Verse focus Back only.
-731 fixed-unverified for C731 native cold-entry deletion.742/745/746 verified
-ONLY text-only Private owner case. Broader half sheets/Save/zoom, island,
-real calls/media/refusal remain post-release.722/#2009 historical unkeyed unknown
-and f7fa063d separately reconcile READ-ONLY; never resend/discard. PS466 separate.
+750 initial visible landing only new open issue.747 identity/loop and731 including
+R221-A2 closed at the proof above. W-06 visible landing remains with750.
+748/749 verified; W-25/W-27 internal self-Verse focusBack only.742/745/746 text-only
+Private owner-case passes carry; broader sheets/Save/zoom/island/call/media/refusal
+remain post-release.722/#2009 historical unkeyedunknown and f7fa063d separately
+reconcile READ-ONLY, never resend/discard. PS466 separate.
 Backend c6294 PASS#2036,743/744 PASS#2023; binding aeebc5af PASS#2041,
 f780 PASS#2053,1d4 PASS#2067,e942 PASS#2086 carry. Full legal readiness four carried
 issues remain; no release/store-ready claim. Migration40 after39 only under owner
@@ -88,19 +91,13 @@ significant-change notice; later notices require newer toolchain/cloud.
 
 ## 4. Phone / preservation
 
-FRESH final2026-11-05T21:00:33.234Z: account28,/me200,MainFeed,BODY,0dialogs.
-All12 original rows byte-identical:7drafts,4actions,1mutation. Working=durable SHA
+Fresh final2026-11-05T21:45:51.671Z: account28,/me200,MainFeed,BODY,0dialogs.
+All12original rows byte-identical:7drafts,4actions,1mutation. Working=durableSHA
 61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6.
-Ordinary signed b97 installed1.0.0(1);154/154 assets exact. No account/network/
-VoiceOver/text-size setting changes. Native accessibility tree checked; no new
-full VO/largest-text interaction claim. Own tooling stopped; final no prompt.
-
-3511 `[sweep-test] iPhone 225 canonical parity 20261105`, account28/GrungeV138,
-was created19:10:09.198772Z and is NOW REVERSED: DELETE20020:53:38.668797Z,
-GET40420:53:47.727Z.3512 `[sweep-test] iPhone 225 focus links 20261105 b97`,
-Private, created once20:55:54.645477Z→20020:55:55.673016Z; operation
-b42b2a20-4eef-49fb-aea3-022f2882081d. REVERSED DELETE20020:59:36.866162Z,
-GET40420:59:45.926Z. Both internal deletion views closed. No replay needed.
+Installed93 ordinary signed1.0.0(1),154/154assets exact. No account/network/
+VoiceOver/textsize change. No new full accessibility interaction claim.
+Owned tooling stopped, final no prompt.3513 reversed above;3511/3512 previously
+reversed by#2089, never repeat their creates/deletes or proof journeys.
 
 OLDER UNKNOWN UNTOUCHED: `[sweep-test] iPhone 225 author parity 20261105`,
 ownedGrungeV138,Private. Native singlePOST09:19:03.066777Z host576bytes,
@@ -125,13 +122,12 @@ No media/upload/call this turn. New successful canonical draft/action cleared.
 
 ## 5. What not to redo
 
-No repeated build/install/create/delete. No historical unknown replay0947aa67/
-20dcb1ce; preservePhoto312/event1917,Video323/event1928 and closed recovery.
+No repeated build/install/create/delete.3511/3512/3513 absent. No unknown replay,
+no0947aa67/20dcb1ce. PreservePhoto312/event1917,Video323/event1928/closedrecovery.
 NeverredeployRailway79b56524/4d2327da. No main/deploy-branch push,SQL/env/deploy,
 account switch/logout/wipe/network change,call/video,AppleID/consent,email/store
-upload,parking-file reads or foreign product edits. Keep native input distinct
-from Inspector reads; no DOM/CSS bypass to manufacture parity. Freshscreen and
-preservation before futurephonework. UnlockedHome canlaunchRora; stoplock/prompt/
-call/otherapp. Skills used this turn:rora-iphone at
-/Users/josh/.codex/skills/rora-iphone/SKILL.md, ordinary native input under explicit
-SWEEP-SOCIAL/current coordinator authorization. No subagents.
+upload,parking-file reads or foreign product edits. Native input distinct from
+Inspector reads; no DOM/CSS bypass. Fresh preservation/screen before futurephonework.
+UnlockedHome canlaunchRora; stoplock/prompt/call/otherapp. Skill:rora-iphone at
+/Users/josh/.codex/skills/rora-iphone/SKILL.md under explicitSWEEP-SOCIAL/current
+fixture authorization. No subagents.

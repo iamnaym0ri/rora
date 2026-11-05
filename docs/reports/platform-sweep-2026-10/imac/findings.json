@@ -667,13 +667,14 @@
       "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-f147a603/",
       "I/P2 release223 installed154/154 assets; physical direct-focus deletion was not exercised: the sole new Only-me post stage stalled before Create (new740). Source/fixture pass#1788 carries; no live closure. release223-iphone-receipt.md.",
       "I/0d67f0b2: new post3511 create successful, but supported cold focus link drops focus747 and ordinary post view owner Remove is occluded748. Zero DELETE; C731 live closure remains unverified. client-parity-0d67f0b2.md.",
-      "I/native b97b798a: both internal feed-open deletion views close after native Remove, DELETE200 and404 absence. Cold-entry deletion remains unverified because747 strips native post query before focus opens.3511/3512 reversed, no confirmed residue. client-parity-b97b798a.md and social-reversal.json."
+      "I/native b97b798a: both internal feed-open deletion views close after native Remove, DELETE200 and404 absence. Cold-entry deletion remains unverified because747 strips native post query before focus opens.3511/3512 reversed, no confirmed residue. client-parity-b97b798a.md and social-reversal.json.",
+      "I/native installed93affa39: cold OS focusPostId=3513 opens exact post. One native scroll reveals its offscreen region (separate750), then real Remove confirmation sends exactly one DELETE200 at2026-11-05T21:44:29.370302Z; focus closes and authenticated GET404 at21:44:38.446Z. R221-A2/C731 verified closed. evidence/client-parity-93affa39/social-reversal.json."
     ],
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [
       "R221-A2"
     ],
-    "proposed_fix": "Carry source/fixture pass and ordinary internal deletion close. Fix747 native URL boundary, then scheduled cold native-entry deletion proof with coordinator-authorized test scope.3511/3512 are already absent; do not replay their writes or either historical unknown.",
+    "proposed_fix": "Verified closed including R221-A2: deletion after native cold entry closes focus. No repeated write;3513 is absent. Separate750 covers initial viewport positioning.",
     "owner_decision_needed": false
   },
   {
@@ -1000,14 +1001,15 @@
       "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-0d67f0b2/attempt2/navigation.json",
       "I/native b97b798a: warm and cold OS /verse/grunge-v/feed?focusPostId=3512 settle on bare feed without focus. Nested /feed/item?postId=3512 no longer loops/blackens, but also loses target. Same warm loss on3511. Both confirmed Private posts removed with real native controls; no residue.",
       "C/independent real-function fixture: platform/urlPolicy.js:40-54 strips both focusPostId and postId. linkDelivery.js parses at receipt and dispatch. This native boundary prevents the corrected router from receiving the ID. docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-b97b798a/native-query-fixture.json",
-      "docs/reports/platform-sweep-2026-10/imac/client-parity-b97b798a.md; native-links.json in its evidence folder."
+      "docs/reports/platform-sweep-2026-10/imac/client-parity-b97b798a.md; native-links.json in its evidence folder.",
+      "I/native installed93affa39: warm/cold focusPostId=3513 and nested feed/item?postId=3513 all select exact post3513 and render its focus/caption. No target loss, loop or black screen in settled observations. Separate750 records offscreen initial presentation. client-parity-93affa39.md; evidence/client-parity-93affa39/native-links.json."
     ],
-    "status": "open",
+    "status": "verified",
     "supersedes": [
       "W-06",
       "C-731-entry"
     ],
-    "proposed_fix": "Android: preserve narrowly validated numeric focusPostId/postId on supported Verse routes through both native URL policy passes. Keep origin/unsafe-query restrictions and reject duplicate IDs. Test real OS receive/dispatch boundary, publish corrected all-green source, then scheduled native cold/warm and C731 parity.3511/3512 are already reversed; never replay old unknowns.",
+    "proposed_fix": "Query-loss/redirect defect verified closed at93affa39; W-06 immediate visible landing remains open under PS-UX-IOS-750. Preserve this routing fix and previous748/749 passes.",
     "owner_decision_needed": false
   },
   {
@@ -1049,6 +1051,28 @@
       "W-27"
     ],
     "proposed_fix": "Verified scoped internal self-Verse post edge Back on installed b97b798a; carry W-25/W-27 at this scope. Cold-link entry still747.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-IOS-750",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Self-Verse native post links open the target below the visible screen",
+    "criterion": "PLATFORM-SWEEP r3 final93affa39 targeted parity coordinator note (5 November 2026): cold/warm/nested links land ON the post; W-06; Apple HIG pinned2026-10-28; WCAG2.2 AA where applicable",
+    "severity": "P2",
+    "evidence": [
+      "I/native: one ordinary signed93affa39 install,154/154 assets exact. Account28, ownedGrungeV138, newPrivate text post3513. Warm focusPostId, nested postId and cold focusPostId load the correct focus while native initial screenshots show Verse header/member/search panels; target is not visible.",
+      "I/Inspector read-only geometry, 30 settled observations each for nested and cold: viewport414x896, focus top955.5 and caption top1126.6875. No keyboard/dialog. Cold native URL terminates Rora before opening; no DOM navigation/setup or CSS changes. Native scroll after proof moves focus to y175.5, then real removal succeeds.",
+      "C/source inference: verseNav.jsx:616 restricts AestheticPhone to normalized slug aesthetics; Grunge V takes the generic OPEN_POST_FOCUS center override at4809, with no viewport alignment in that branch. Correct query consumed and postFocus/center state persist; urlPolicy identity repair is sound.",
+      "docs/reports/platform-sweep-2026-10/imac/client-parity-93affa39.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-93affa39/native-links.json",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-93affa39/private-capture-index.json"
+    ],
+    "status": "open",
+    "supersedes": [
+      "W-06-visible-landing"
+    ],
+    "proposed_fix": "Android: make a phone self-Verse direct post link present its focused post within the initial visible viewport using the existing focus/scroll lifecycle. Preserve the self-Verse layout, Back/close/delete and validated query handling; no redesign or broad Main change. Add a real layout/viewport assertion, not just DOM presence, then publish the minimal corrected source. Fixture3513 is reversed; any later fixture requires coordinator scope.",
     "owner_decision_needed": false
   }
 ]
