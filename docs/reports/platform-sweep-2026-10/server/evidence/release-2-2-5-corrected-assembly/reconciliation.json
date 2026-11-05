@@ -1,0 +1,468 @@
+{
+  "startedAt": "2026-11-05T19:10:32.299Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "receipt_table": {
+      "label": "receipt_table",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "direct_read_privilege": {
+      "label": "direct_read_privilege",
+      "ok": true,
+      "rows": [
+        {
+          "permitted": false
+        }
+      ],
+      "rowCount": 1
+    },
+    "windows": {
+      "original_20261104": {
+        "rora_posts": {
+          "lower": {
+            "label": "original_20261104_rora_posts_0",
+            "ok": true,
+            "rows": [
+              {
+                "n": "1"
+              }
+            ],
+            "rowCount": 1
+          },
+          "upper": {
+            "label": "original_20261104_rora_posts_1",
+            "ok": true,
+            "rows": [
+              {
+                "n": "1"
+              }
+            ],
+            "rowCount": 1
+          },
+          "count": 0
+        },
+        "media_upload_stages": {
+          "lower": {
+            "label": "original_20261104_media_upload_stages_0",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "upper": {
+            "label": "original_20261104_media_upload_stages_1",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "count": 0
+        },
+        "media_admissions": {
+          "lower": {
+            "label": "original_20261104_media_admissions_0",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "upper": {
+            "label": "original_20261104_media_admissions_1",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "count": 0
+        },
+        "moderation_media_jobs": {
+          "lower": {
+            "label": "original_20261104_moderation_media_jobs_0",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "upper": {
+            "label": "original_20261104_moderation_media_jobs_1",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "count": 0
+        },
+        "held_texts": {
+          "lower": {
+            "label": "original_20261104_held_texts_0",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "upper": {
+            "label": "original_20261104_held_texts_1",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "count": 0
+        }
+      },
+      "canonical_20261105": {
+        "rora_posts": {
+          "lower": {
+            "label": "canonical_20261105_rora_posts_0",
+            "ok": true,
+            "rows": [
+              {
+                "n": "1"
+              }
+            ],
+            "rowCount": 1
+          },
+          "upper": {
+            "label": "canonical_20261105_rora_posts_1",
+            "ok": true,
+            "rows": [
+              {
+                "n": "1"
+              }
+            ],
+            "rowCount": 1
+          },
+          "count": 0
+        },
+        "media_upload_stages": {
+          "lower": {
+            "label": "canonical_20261105_media_upload_stages_0",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "upper": {
+            "label": "canonical_20261105_media_upload_stages_1",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "count": 0
+        },
+        "media_admissions": {
+          "lower": {
+            "label": "canonical_20261105_media_admissions_0",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "upper": {
+            "label": "canonical_20261105_media_admissions_1",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "count": 0
+        },
+        "moderation_media_jobs": {
+          "lower": {
+            "label": "canonical_20261105_moderation_media_jobs_0",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "upper": {
+            "label": "canonical_20261105_moderation_media_jobs_1",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "count": 0
+        },
+        "held_texts": {
+          "lower": {
+            "label": "canonical_20261105_held_texts_0",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "upper": {
+            "label": "canonical_20261105_held_texts_1",
+            "ok": true,
+            "rows": [
+              {
+                "n": "0"
+              }
+            ],
+            "rowCount": 1
+          },
+          "count": 0
+        }
+      }
+    }
+  },
+  "queries": [
+    {
+      "label": "receipt_table",
+      "sql": "SELECT count(*) AS n FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname='verse_text_post_operations'",
+      "params": []
+    },
+    {
+      "label": "direct_read_privilege",
+      "sql": "SELECT has_table_privilege(current_user,'public.rora_posts','SELECT') AS permitted",
+      "params": []
+    },
+    {
+      "label": "original_20261104_rora_posts_0",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.rora_posts",
+        "created_at",
+        "2026-11-04T21:10:44Z"
+      ]
+    },
+    {
+      "label": "original_20261104_rora_posts_1",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.rora_posts",
+        "created_at",
+        "2026-11-04T21:13:14Z"
+      ]
+    },
+    {
+      "label": "original_20261104_media_upload_stages_0",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_upload_stages",
+        "created_at",
+        "2026-11-04T21:10:44Z"
+      ]
+    },
+    {
+      "label": "original_20261104_media_upload_stages_1",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_upload_stages",
+        "created_at",
+        "2026-11-04T21:13:14Z"
+      ]
+    },
+    {
+      "label": "original_20261104_media_admissions_0",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_admissions",
+        "admitted_at",
+        "2026-11-04T21:10:44Z"
+      ]
+    },
+    {
+      "label": "original_20261104_media_admissions_1",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_admissions",
+        "admitted_at",
+        "2026-11-04T21:13:14Z"
+      ]
+    },
+    {
+      "label": "original_20261104_moderation_media_jobs_0",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.moderation_media_jobs",
+        "created_at",
+        "2026-11-04T21:10:44Z"
+      ]
+    },
+    {
+      "label": "original_20261104_moderation_media_jobs_1",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.moderation_media_jobs",
+        "created_at",
+        "2026-11-04T21:13:14Z"
+      ]
+    },
+    {
+      "label": "original_20261104_held_texts_0",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.held_texts",
+        "created_at",
+        "2026-11-04T21:10:44Z"
+      ]
+    },
+    {
+      "label": "original_20261104_held_texts_1",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.held_texts",
+        "created_at",
+        "2026-11-04T21:13:14Z"
+      ]
+    },
+    {
+      "label": "canonical_20261105_rora_posts_0",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.rora_posts",
+        "created_at",
+        "2026-11-05T09:18:33Z"
+      ]
+    },
+    {
+      "label": "canonical_20261105_rora_posts_1",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.rora_posts",
+        "created_at",
+        "2026-11-05T09:21:03Z"
+      ]
+    },
+    {
+      "label": "canonical_20261105_media_upload_stages_0",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_upload_stages",
+        "created_at",
+        "2026-11-05T09:18:33Z"
+      ]
+    },
+    {
+      "label": "canonical_20261105_media_upload_stages_1",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_upload_stages",
+        "created_at",
+        "2026-11-05T09:21:03Z"
+      ]
+    },
+    {
+      "label": "canonical_20261105_media_admissions_0",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_admissions",
+        "admitted_at",
+        "2026-11-05T09:18:33Z"
+      ]
+    },
+    {
+      "label": "canonical_20261105_media_admissions_1",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_admissions",
+        "admitted_at",
+        "2026-11-05T09:21:03Z"
+      ]
+    },
+    {
+      "label": "canonical_20261105_moderation_media_jobs_0",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.moderation_media_jobs",
+        "created_at",
+        "2026-11-05T09:18:33Z"
+      ]
+    },
+    {
+      "label": "canonical_20261105_moderation_media_jobs_1",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.moderation_media_jobs",
+        "created_at",
+        "2026-11-05T09:21:03Z"
+      ]
+    },
+    {
+      "label": "canonical_20261105_held_texts_0",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.held_texts",
+        "created_at",
+        "2026-11-05T09:18:33Z"
+      ]
+    },
+    {
+      "label": "canonical_20261105_held_texts_1",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.held_texts",
+        "created_at",
+        "2026-11-05T09:21:03Z"
+      ]
+    }
+  ],
+  "interpretation": "Temporal aggregate only, not account/operation correlation. Both outcomes remain UNKNOWN without authoritative identity-bound logs/receipts; no resend or cleanup.",
+  "productionWrites": 0,
+  "transactionProtocol": [
+    "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY",
+    "SHOW transaction_read_only",
+    "SET LOCAL statement_timeout = '30s'",
+    "SELECT clock_timestamp() t",
+    "SELECT current_user AS r",
+    "SAVEPOINT q (before each recorded query)",
+    "RELEASE SAVEPOINT q (success) / ROLLBACK TO SAVEPOINT q (error)",
+    "ROLLBACK"
+  ]
+}
