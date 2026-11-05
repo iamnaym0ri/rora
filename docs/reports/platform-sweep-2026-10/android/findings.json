@@ -1250,9 +1250,10 @@
     "evidence": [
       "PEER/INSTALLED: imac#2079, eight supplied artifact hashes verified from17adce22c. Private3511 and both historical unknowns untouched.",
       "SOURCE/FIXTURE: release225-focus-parity.md and evidence/release225-focus-parity/.27 Chromium cases pass plus6 bounded-route rechecks;82 Node tests pass. Exact0d generic negative control5fail/1pass. Direct cold-query baseline passes fixture; its installed failure remains peer evidence.",
-      "BUILD: intact ordinary17/18/9813 pass, then stops only on verseNav.jsx legal hash. Lint0errors/4inherited warnings. No buildable client-source/CI/device acceptance claim."
+      "BUILD: intact ordinary17/18/9813 pass, then stops only on verseNav.jsx legal hash. Lint0errors/4inherited warnings. No buildable client-source/CI/device acceptance claim.",
+      "BUILD/SOURCE: release225-focus-final.md; e942f689 fold merged once f4e1245b. Client/test/lock/guards unchanged from b65dda027. Ordinary build17/18/9813, legal357/357,25 requested hashes and bundle94assets/9670596bytes/0forbidden PASS. Exact-source hosted CI and targeted phone acceptance remain to be recorded."
     ],
-    "proposed_fix": "Explicit mobile grid areas, natural rows and wrapping text/confirmation; generic and predefined focus controls have 48px minimum targets. Source/fixture complete; one legal binding fold, intact build, all-green exact-head CI and targeted phone parity remain.",
+    "proposed_fix": "Explicit mobile grid areas, natural rows and wrapping text/confirmation; generic and predefined focus controls have 48px minimum targets. Source/fixture and intact build complete; binding fold resolved. Exact-head hosted CI and targeted phone parity remain.",
     "owner_decision_needed": false
   },
   {
@@ -1269,9 +1270,10 @@
     "evidence": [
       "PEER/INSTALLED: imac#2079, eight supplied artifact hashes verified from17adce22c. Private3511 and both historical unknowns untouched.",
       "SOURCE/FIXTURE: release225-focus-parity.md and evidence/release225-focus-parity/.27 Chromium cases pass plus6 bounded-route rechecks;82 Node tests pass. Exact0d generic negative control5fail/1pass. Direct cold-query baseline passes fixture; its installed failure remains peer evidence.",
-      "BUILD: intact ordinary17/18/9813 pass, then stops only on verseNav.jsx legal hash. Lint0errors/4inherited warnings. No buildable client-source/CI/device acceptance claim."
+      "BUILD: intact ordinary17/18/9813 pass, then stops only on verseNav.jsx legal hash. Lint0errors/4inherited warnings. No buildable client-source/CI/device acceptance claim.",
+      "BUILD/SOURCE: release225-focus-final.md; e942f689 fold merged once f4e1245b. Client/test/lock/guards unchanged from b65dda027. Ordinary build17/18/9813, legal357/357,25 requested hashes and bundle94assets/9670596bytes/0forbidden PASS. Exact-source hosted CI and targeted phone acceptance remain to be recorded."
     ],
-    "proposed_fix": "Register existing focus Back behavior on the dismiss stack; restore feed/profile center, preserving nested modal priority and Verse exit fences. Source/fixture complete; one legal binding fold, intact build, all-green exact-head CI and targeted phone parity remain.",
+    "proposed_fix": "Register existing focus Back behavior on the dismiss stack; restore feed/profile center, preserving nested modal priority and Verse exit fences. Source/fixture and intact build complete; binding fold resolved. Exact-head hosted CI and targeted phone parity remain.",
     "owner_decision_needed": false
   },
   {
@@ -1288,9 +1290,10 @@
     "evidence": [
       "PEER/INSTALLED: imac#2079, eight supplied artifact hashes verified from17adce22c. Private3511 and both historical unknowns untouched.",
       "SOURCE/FIXTURE: release225-focus-parity.md and evidence/release225-focus-parity/.27 Chromium cases pass plus6 bounded-route rechecks;82 Node tests pass. Exact0d generic negative control5fail/1pass. Direct cold-query baseline passes fixture; its installed failure remains peer evidence.",
-      "BUILD: intact ordinary17/18/9813 pass, then stops only on verseNav.jsx legal hash. Lint0errors/4inherited warnings. No buildable client-source/CI/device acceptance claim."
+      "BUILD: intact ordinary17/18/9813 pass, then stops only on verseNav.jsx legal hash. Lint0errors/4inherited warnings. No buildable client-source/CI/device acceptance claim.",
+      "BUILD/SOURCE: release225-focus-final.md; e942f689 fold merged once f4e1245b. Client/test/lock/guards unchanged from b65dda027. Ordinary build17/18/9813, legal357/357,25 requested hashes and bundle94assets/9670596bytes/0forbidden PASS. Exact-source hosted CI and targeted phone acceptance remain to be recorded."
     ],
-    "proposed_fix": "Settle canonical entry identity before consuming focus; normalize nested postId links; use an absolute in-Verse wildcard destination. Preserve recipe-owned focus and existing phone shell routing. Source/fixture complete; one legal binding fold, intact build, all-green exact-head CI and targeted phone parity remain.",
+    "proposed_fix": "Settle canonical entry identity before consuming focus; normalize nested postId links; use an absolute in-Verse wildcard destination. Preserve recipe-owned focus and existing phone shell routing. Source/fixture and intact build complete; binding fold resolved. Exact-head hosted CI and targeted phone parity remain.",
     "owner_decision_needed": false
   }
 ]

@@ -1,6 +1,6 @@
 {
-  "base": "06561a67e4ea3495615d511ef65cd9cd1b5da8fe",
-  "mergedServer": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+  "base": "b65dda027d3795d8262caa6e52f51ef2897ca348",
+  "mergedServer": "e942f689152ea1e36d90f840b0f62403662b2564",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -60,7 +60,7 @@
       "required": "721cfddb00884d4b9ceed34c62749469026a731a1b291f248894fe03b8a5ff17"
     },
     "rora-frontend/src/verseNav.jsx": {
-      "current": "fbda9a42ed577876a78d163b850afb8361b1f50e9eb7dd3bcfedaf80da7af488",
+      "current": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0",
       "required": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0"
     },
     "rora-frontend/src/axios.jsx": {
@@ -104,11 +104,11 @@
       "required": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65"
     }
   },
-  "instruction": "CURRENT request: focusParity225 only. Fold the one verseNav.jsx hash from files; leave all other bindings, metadata and activationAllowed=false unchanged. No freeze change: intact9813/9813 pass. Earlier request sections are historical and superseded by their final sections.",
+  "instruction": "CURRENT: focusFinal225. All25 cumulative entries match after one reviewed server fold. No refresh outstanding; prior request sections are historical. BOUND FILES FINAL: yes; activationAllowed=false.",
   "candidate": "containing commit; exact source supplied in handoff",
   "reviewBase": "0d67f0b2410219f02902ca128037e7b74542ea96",
   "boundFilesFinal": true,
-  "status": "refresh-required",
+  "status": "resolved",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -595,5 +595,17 @@
     "requestEntries": 25,
     "freezeChanges": null,
     "ordinaryBuild": "Intact npm run build:17 isolation,18 operations,9813 freeze pass; Vite stops only on verseNav.jsx legal hash. No bypass, artifact, hosted CI or phone action."
+  },
+  "focusFinal225": {
+    "server": "e942f689152ea1e36d90f840b0f62403662b2564",
+    "merge": "f4e1245bfc61b7fd882b14bc08b1311ab7b6658d",
+    "correction": "b65dda027d3795d8262caa6e52f51ef2897ca348",
+    "status": "resolved",
+    "bindingsVerified": 357,
+    "requestedHashesVerified": 25,
+    "boundFilesEditedDuringIncorporation": [],
+    "ordinaryBuildExit": 0,
+    "freezePassed": 9813,
+    "hostedCi": "Required on final source; receipt follows exact-head completion"
   }
 }

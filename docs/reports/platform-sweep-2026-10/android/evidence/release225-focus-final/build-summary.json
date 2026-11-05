@@ -1,0 +1,25 @@
+{
+  "command": "npm run build",
+  "merge": "f4e1245bfc61b7fd882b14bc08b1311ab7b6658d",
+  "exitCode": 0,
+  "isolationFiles": 17,
+  "operationChecks": 18,
+  "freezePassed": 9813,
+  "freezeTotal": 9813,
+  "legalBindingsPassed": 357,
+  "bundleTextAssets": 94,
+  "bundleBytes": 9670596,
+  "forbiddenFindings": 0,
+  "entry": "index-CP3yhLJb.js",
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "closedServerDiagnostics": 0,
+  "activationAllowed": false,
+  "carriedTests": {
+    "source": "b65dda027d3795d8262caa6e52f51ef2897ca348",
+    "node": 82,
+    "chromium": 27,
+    "boundedLoopRechecks": 6,
+    "rerun": false,
+    "reason": "All client and test bytes unchanged after mechanical binding fold"
+  }
+}

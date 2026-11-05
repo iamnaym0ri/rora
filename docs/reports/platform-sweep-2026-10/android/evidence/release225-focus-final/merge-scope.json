@@ -1,0 +1,24 @@
+{
+  "merge": "f4e1245bfc61b7fd882b14bc08b1311ab7b6658d",
+  "parents": [
+    "b65dda027d3795d8262caa6e52f51ef2897ca348",
+    "e942f689152ea1e36d90f840b0f62403662b2564"
+  ],
+  "productAndGuardsUnchangedFrom": "b65dda027d3795d8262caa6e52f51ef2897ca348",
+  "unchangedPaths": [
+    "rora-frontend",
+    "backend-logic",
+    "shared/contracts",
+    ".github",
+    "infra",
+    "scripts"
+  ],
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "workingTrackedDiff": "",
+  "statusEntriesPreserved": 23
+}

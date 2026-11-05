@@ -1,0 +1,18 @@
+{
+  "files": [
+    "docs/reports/platform-sweep-2026-10/android/context.md",
+    "docs/reports/platform-sweep-2026-10/android/findings.json",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+    "docs/reports/platform-sweep-2026-10/android/report.md",
+    "docs/reports/platform-sweep-2026-10/android/release225-focus-final.md",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/build-summary.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/inputs.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/merge-scope.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/ordinary-build.txt"
+  ],
+  "secretScan": "pass",
+  "suppressions": 0,
+  "json": "pass",
+  "whitespace": "pass",
+  "guardImplementationsUnchanged": true
+}
