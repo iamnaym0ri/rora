@@ -1,0 +1,25 @@
+{
+  "source": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+  "correction": "b65dda027d3795d8262caa6e52f51ef2897ca348",
+  "merge": "f4e1245bfc61b7fd882b14bc08b1311ab7b6658d",
+  "server": "e942f689152ea1e36d90f840b0f62403662b2564",
+  "remoteBranches": {
+    "android/platform-sweep": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+    "android/platform-sweep-225-r": "b97b798a0b6105a57be60812b2470e1a6dbf5918"
+  },
+  "sourceHashes": {
+    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx": "1fa9564649142efa49d0c4c45b22ea77f18d7a6f54b04fec7366b4f867786e22",
+    "rora-frontend/src/verse.css": "60cbaed2731b85fdfc700634794d3515b9bcf048408ddd14508dd0cddae6848a",
+    "rora-frontend/src/verseNav.jsx": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0",
+    "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css": "9743361136d4b691e723b05be5382050c0c05ed20d6d288ec440033f447767e0"
+  },
+  "freeze": {
+    "path": "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+    "sha256": "855dc56240c566e814cbb26bf84f8db6e3facd5906f06e3a246e83f525d4b0c5"
+  },
+  "activationAllowed": false,
+  "phoneActions": 0,
+  "socialLedgerDelta": 0,
+  "productionActions": 0,
+  "receiptOnly": true
+}

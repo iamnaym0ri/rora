@@ -6,13 +6,20 @@
     "docs/reports/platform-sweep-2026-10/android/report.md",
     "docs/reports/platform-sweep-2026-10/android/release225-focus-final.md",
     "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/build-summary.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/ci-exact-head.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/ci-summary.json",
     "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/inputs.json",
     "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/merge-scope.json",
-    "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/ordinary-build.txt"
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/ordinary-build.txt",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/source-identity.json"
   ],
   "secretScan": "pass",
   "suppressions": 0,
   "json": "pass",
   "whitespace": "pass",
-  "guardImplementationsUnchanged": true
+  "guardImplementationsUnchanged": true,
+  "productSource": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+  "ciRequiredJobsPassed": 10,
+  "ciGate": true,
+  "docsReceiptOnly": true
 }

@@ -248,7 +248,7 @@
     "severity": "P2",
     "evidence": [
       "Installed s2-ux2r APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b, account30/thread2: existing shared message334 -> member Post dialog -> Enter Verse -> /verse/myarchive/feed -> hardware Back. Settled /main/messages shows conversation list, selected2 but phone detail hidden",
-      "evidence/journeys/phone-actions.jsonl native inputs01:35:34Ã¢â‚¬â€œ01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
+      "evidence/journeys/phone-actions.jsonl native inputs01:35:34ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
       "rora-frontend/src/main/components/SharedVersePostDialog.jsx:151 @ 8a8e286e806cf057154b9418394f78fd3a08c49d navigates without conversation return state; MessagesSection.jsx:650 initializes phoneThreadOpen from return state/URL while711 and2074 preserve conversation state on other entry paths",
       "No content/social mutation or product fix. Existing thread can be reopened; iPhone recheck is not part of this Android verdict",
       "Source/fixture Phase3 F round at containing commit: MessagesSection.jsx remembers conversationReturn before opening the member dialog; SharedVersePostDialog.jsx hands it to existing deepLinkDestinationState. Actual MessagesSection and dialog restore40rows, thread991, anchor1018/1020 and exact offsets via helper return/browser Back; next Back opens list. Verse destination is a fixture, not the complete native runtime. Native Back/iPhone parity remain pending. round2-main-f.md; evidence/round2-main-f/verification.json.",
@@ -1251,9 +1251,9 @@
       "PEER/INSTALLED: imac#2079, eight supplied artifact hashes verified from17adce22c. Private3511 and both historical unknowns untouched.",
       "SOURCE/FIXTURE: release225-focus-parity.md and evidence/release225-focus-parity/.27 Chromium cases pass plus6 bounded-route rechecks;82 Node tests pass. Exact0d generic negative control5fail/1pass. Direct cold-query baseline passes fixture; its installed failure remains peer evidence.",
       "BUILD: intact ordinary17/18/9813 pass, then stops only on verseNav.jsx legal hash. Lint0errors/4inherited warnings. No buildable client-source/CI/device acceptance claim.",
-      "BUILD/SOURCE: release225-focus-final.md; e942f689 fold merged once f4e1245b. Client/test/lock/guards unchanged from b65dda027. Ordinary build17/18/9813, legal357/357,25 requested hashes and bundle94assets/9670596bytes/0forbidden PASS. Exact-source hosted CI and targeted phone acceptance remain to be recorded."
+      "BUILD/SOURCE: release225-focus-final.md; e942f689 fold merged once f4e1245b. Client/test/lock/guards unchanged from b65dda027. Ordinary build17/18/9813, legal357/357,25 requested hashes and bundle94assets/9670596bytes/0forbidden PASS. All10 required hosted jobs PASS on exact b97b798a0b6105a57be60812b2470e1a6dbf5918; ciGate ok=true,0exceptions/0reruns. Targeted phone acceptance remains."
     ],
-    "proposed_fix": "Explicit mobile grid areas, natural rows and wrapping text/confirmation; generic and predefined focus controls have 48px minimum targets. Source/fixture and intact build complete; binding fold resolved. Exact-head hosted CI and targeted phone parity remain.",
+    "proposed_fix": "Explicit mobile grid areas, natural rows and wrapping text/confirmation; generic and predefined focus controls have 48px minimum targets. Source/fixture and intact build complete; binding fold resolved. All10 exact-head hosted jobs pass. Targeted phone parity remains.",
     "owner_decision_needed": false
   },
   {
@@ -1271,9 +1271,9 @@
       "PEER/INSTALLED: imac#2079, eight supplied artifact hashes verified from17adce22c. Private3511 and both historical unknowns untouched.",
       "SOURCE/FIXTURE: release225-focus-parity.md and evidence/release225-focus-parity/.27 Chromium cases pass plus6 bounded-route rechecks;82 Node tests pass. Exact0d generic negative control5fail/1pass. Direct cold-query baseline passes fixture; its installed failure remains peer evidence.",
       "BUILD: intact ordinary17/18/9813 pass, then stops only on verseNav.jsx legal hash. Lint0errors/4inherited warnings. No buildable client-source/CI/device acceptance claim.",
-      "BUILD/SOURCE: release225-focus-final.md; e942f689 fold merged once f4e1245b. Client/test/lock/guards unchanged from b65dda027. Ordinary build17/18/9813, legal357/357,25 requested hashes and bundle94assets/9670596bytes/0forbidden PASS. Exact-source hosted CI and targeted phone acceptance remain to be recorded."
+      "BUILD/SOURCE: release225-focus-final.md; e942f689 fold merged once f4e1245b. Client/test/lock/guards unchanged from b65dda027. Ordinary build17/18/9813, legal357/357,25 requested hashes and bundle94assets/9670596bytes/0forbidden PASS. All10 required hosted jobs PASS on exact b97b798a0b6105a57be60812b2470e1a6dbf5918; ciGate ok=true,0exceptions/0reruns. Targeted phone acceptance remains."
     ],
-    "proposed_fix": "Register existing focus Back behavior on the dismiss stack; restore feed/profile center, preserving nested modal priority and Verse exit fences. Source/fixture and intact build complete; binding fold resolved. Exact-head hosted CI and targeted phone parity remain.",
+    "proposed_fix": "Register existing focus Back behavior on the dismiss stack; restore feed/profile center, preserving nested modal priority and Verse exit fences. Source/fixture and intact build complete; binding fold resolved. All10 exact-head hosted jobs pass. Targeted phone parity remains.",
     "owner_decision_needed": false
   },
   {
@@ -1291,9 +1291,9 @@
       "PEER/INSTALLED: imac#2079, eight supplied artifact hashes verified from17adce22c. Private3511 and both historical unknowns untouched.",
       "SOURCE/FIXTURE: release225-focus-parity.md and evidence/release225-focus-parity/.27 Chromium cases pass plus6 bounded-route rechecks;82 Node tests pass. Exact0d generic negative control5fail/1pass. Direct cold-query baseline passes fixture; its installed failure remains peer evidence.",
       "BUILD: intact ordinary17/18/9813 pass, then stops only on verseNav.jsx legal hash. Lint0errors/4inherited warnings. No buildable client-source/CI/device acceptance claim.",
-      "BUILD/SOURCE: release225-focus-final.md; e942f689 fold merged once f4e1245b. Client/test/lock/guards unchanged from b65dda027. Ordinary build17/18/9813, legal357/357,25 requested hashes and bundle94assets/9670596bytes/0forbidden PASS. Exact-source hosted CI and targeted phone acceptance remain to be recorded."
+      "BUILD/SOURCE: release225-focus-final.md; e942f689 fold merged once f4e1245b. Client/test/lock/guards unchanged from b65dda027. Ordinary build17/18/9813, legal357/357,25 requested hashes and bundle94assets/9670596bytes/0forbidden PASS. All10 required hosted jobs PASS on exact b97b798a0b6105a57be60812b2470e1a6dbf5918; ciGate ok=true,0exceptions/0reruns. Targeted phone acceptance remains."
     ],
-    "proposed_fix": "Settle canonical entry identity before consuming focus; normalize nested postId links; use an absolute in-Verse wildcard destination. Preserve recipe-owned focus and existing phone shell routing. Source/fixture and intact build complete; binding fold resolved. Exact-head hosted CI and targeted phone parity remain.",
+    "proposed_fix": "Settle canonical entry identity before consuming focus; normalize nested postId links; use an absolute in-Verse wildcard destination. Preserve recipe-owned focus and existing phone shell routing. Source/fixture and intact build complete; binding fold resolved. All10 exact-head hosted jobs pass. Targeted phone parity remains.",
     "owner_decision_needed": false
   }
 ]

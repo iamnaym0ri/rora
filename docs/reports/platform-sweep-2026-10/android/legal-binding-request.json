@@ -105,7 +105,7 @@
     }
   },
   "instruction": "CURRENT: focusFinal225. All25 cumulative entries match after one reviewed server fold. No refresh outstanding; prior request sections are historical. BOUND FILES FINAL: yes; activationAllowed=false.",
-  "candidate": "containing commit; exact source supplied in handoff",
+  "candidate": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
   "reviewBase": "0d67f0b2410219f02902ca128037e7b74542ea96",
   "boundFilesFinal": true,
   "status": "resolved",
@@ -606,6 +606,16 @@
     "boundFilesEditedDuringIncorporation": [],
     "ordinaryBuildExit": 0,
     "freezePassed": 9813,
-    "hostedCi": "Required on final source; receipt follows exact-head completion"
+    "hostedCi": {
+      "source": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+      "ok": true,
+      "requiredJobs": 10,
+      "exceptions": 0,
+      "runs": [
+        42102437541,
+        42102436400,
+        42102436494
+      ]
+    }
   }
 }

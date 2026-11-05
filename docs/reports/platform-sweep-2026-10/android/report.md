@@ -897,3 +897,5 @@ PS-UX-WEB-469/PS-FUNC-WEB-470/PS-FUNC-WEB-471 supersede IOS748/749/747: fixed-un
 ## 2026-11-05 focus correction final binding incorporation
 
 Exact server e942f689 merged once f4e1245b onto b65dda027. One legal hash; all client/test/lock/guards unchanged. Intact build17/18/9813, legal357,25 cumulative hashes and bundle94/9670596/0forbidden pass. 469/470/471 remain fixed-unverified pending targeted iPhone parity; exact-head CI receipt follows. No phone/social/production action; Private3511 and both historical unknowns preserved. Report: release225-focus-final.md; evidence: evidence/release225-focus-final/.
+
+Exact-source CI receipt: b97b798a0b6105a57be60812b2470e1a6dbf5918 passes all10 required hosted jobs; unchanged ciGate ok=true,0exceptions/0reruns. Docs-only receipt; no product change. Targeted iPhone747/748/749 acceptance and exact3511 removal remain. See release225-focus-final.md and evidence/release225-focus-final/ci-summary.json.
