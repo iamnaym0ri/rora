@@ -1,0 +1,47 @@
+{
+  "capturedAt": "2026-11-05T10:26:03.564088+00:00",
+  "source": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "correction": "e47ce6143a91a740a8b28a8b3afe03f43930e111",
+  "reviewBase": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+  "serverFold": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+  "mergedOnceAt": "541d7101d5db98473002c52bef562b90810fd26f",
+  "commitSubject": "fix(client): finalize canonical Verse identity and immediate author profile posts",
+  "remoteBranches": {
+    "refs/heads/android/platform-sweep": "0d67f0b2410219f02902ca128037e7b74542ea96",
+    "refs/heads/android/platform-sweep-225-r": "0d67f0b2410219f02902ca128037e7b74542ea96"
+  },
+  "nonDocumentReviewDelta": [
+    "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+    "rora-frontend/ios/App/App/App.entitlements",
+    "rora-frontend/ios/App/App/SceneDelegate.swift",
+    "rora-frontend/ios/rora-build.sh",
+    "rora-frontend/src/Verse.jsx",
+    "rora-frontend/src/blocks/features/chatBlock.jsx",
+    "rora-frontend/src/blocks/features/chatroomMembersBlock.jsx",
+    "rora-frontend/src/blocks/features/collectionAtlasBlock.jsx",
+    "rora-frontend/src/blocks/features/discoveryLoopBlock.jsx",
+    "rora-frontend/src/blocks/features/feedBlock.jsx",
+    "rora-frontend/src/blocks/features/grunge/AestheticProfile.jsx",
+    "rora-frontend/src/blocks/features/grunge/AestheticProfileExpandedBlock.jsx",
+    "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx",
+    "rora-frontend/src/blocks/features/overlays/boardCreation.jsx",
+    "rora-frontend/src/blocks/features/overlays/postCuration.jsx",
+    "rora-frontend/src/blocks/features/overlays/userDisplayOverlayBlock.jsx",
+    "rora-frontend/src/blocks/features/readerArchiveBlock.jsx",
+    "rora-frontend/src/verseNav.jsx",
+    "rora-frontend/tests/contracts/canonicalComposerIdentity.test.mjs",
+    "rora-frontend/tests/fixtures/canonical-author.html",
+    "rora-frontend/tests/fixtures/canonicalAuthor.jsx",
+    "rora-frontend/tests/fixtures/canonicalAuthor.vite.mjs",
+    "rora-frontend/tests/fixtures/canonicalAuthorHttp.mjs",
+    "shared/legal/release.json"
+  ],
+  "productChangesSinceCorrection": [],
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "activationAllowed": false,
+  "preservedTrackedTestPathsContentEqual": true
+}

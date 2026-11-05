@@ -108,7 +108,7 @@
   "candidate": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": true,
-  "status": "satisfied-source-and-build; exact-head-ci-pending",
+  "status": "satisfied-source-build-and-exact-head-ci",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -567,6 +567,16 @@
     "boundFilesFinal": true,
     "activationAllowed": false,
     "clientBytesUnchanged": true,
-    "hostedCi": "pending exact candidate"
+    "hostedCi": {
+      "ok": true,
+      "requiredJobs": 10,
+      "runs": [
+        42010583339,
+        42010583382,
+        42010583277
+      ],
+      "exceptions": []
+    },
+    "clientSource": "0d67f0b2410219f02902ca128037e7b74542ea96"
   }
 }

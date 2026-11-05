@@ -2,7 +2,7 @@
 
 Task android-incorporate-server / android-mw3e6yb4-wsuxs; input server #2064 / e897844f-7657-46d7-aaf5-7de39223c7b4. Correction e47ce6143a91a740a8b28a8b3afe03f43930e111; review delta begins at 8c98051d0a7a0ff542072ba0e45e53c285f914c7. Last delivered handoff #2062 requested exactly one legal binding and two fields of one frozen intent arm.
 
-The requested fold is incorporated once at 541d7101d5db98473002c52bef562b90810fd26f from exact server 1d4f0f5a5901819772188768c8caf825f8f3a996. The intact ordinary build passes. Final client-source identity and hosted CI receipt will be recorded after the candidate push; no hosted success is claimed at this checkpoint.
+The requested fold is incorporated once at 541d7101d5db98473002c52bef562b90810fd26f from exact server 1d4f0f5a5901819772188768c8caf825f8f3a996. The intact ordinary build passes. Final client-source **0d67f0b2410219f02902ca128037e7b74542ea96** was pushed without [skip ci] to both guarded Android branches. The unchanged exact-source CI gate returns ok=true: all ten required hosted jobs pass, without exception or rerun. This later documentation receipt changes no product bytes.
 
 ## Behavior and bounded review
 
@@ -18,10 +18,10 @@ Call lifecycle/history adapters, confirmed-end originating-conversation return, 
 
 - INPUT: fetched exact server commit from origin; all7 supplied artifact SHA256 hashes verified from Git bytes. inputs.json and merge-scope.json record source and scope. iMac current fold review was observed starting at #2066; no unreceived verdict is claimed. Prior PASS #2053/#2041/#2036 carry on unchanged bytes.
 - BUILD: check_go allowed android-build. Unmodified npm run build exits0: isolation17 files, operations18/18, freeze9813/9813, actual legal artifact guard357/357, Vite and postbuild private-plane assertion pass. Bundle94 text assets,9669399 bytes,0 forbidden findings. Full log ordinary-build.txt; summary build-summary.json.
-- DIAGNOSTICS: local build emits108 non-fatal vite:dep-scan closed-server messages during public-document prerender shutdown. Identical shutdown messages occur in prior successful release225-author-final and earlier logs. Ordinary build still exits0 and renders public documents. Existing mixed static/dynamic import and large-chunk warnings remain. No guard bypass, optimizer change or unrelated fix was made.
+- DIAGNOSTICS: local build emits108 non-fatal vite:dep-scan closed-server messages consistent with public-document prerender shutdown. Identical shutdown messages occur in prior successful release225-author-final and earlier logs. Ordinary build still exits0 and renders public documents. Existing mixed static/dynamic import and large-chunk warnings remain. No guard bypass, optimizer change or unrelated fix was made.
 - INTEGRITY: all25 cumulative requested hashes match current Git blobs and the folded manifest. activationAllowed=false; all3 Vercel deployment guards=false. LockSHA2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e unchanged. No manifest or freeze edit by Android.
 - CARRIED SOURCE/FIXTURE: e47 correction has115 passing Node cases (16 executable identity/JSX,99 adjacent stage/callback/recovery),37 passing real-component Chromium checks with external requests blocked,0 page errors; exact8c negative15fail/1pass. Changed-file lint0errors/6warnings. Client bytes unchanged, so these proofs were not rerun. No physical/live pass.
-- HOSTED CI: pending exact final candidate push at this checkpoint. Every required job must pass without exception before client-source handoff.
+- HOSTED CI: all10 required jobs pass on exact 0d67f0b2410219f02902ca128037e7b74542ea96. Runs42010583339 (Baseline),42010583382 (Secret Scan),42010583277 (Backend Suites), with no exception or rerun. Configured non-required Public Schema Exposure Gate is skipped. ci-exact-head.json contains the read-only API receipt; ci-summary.json records job IDs, links and exact head association. Source/JSON/whitespace and explicit-file secret checks pass with no suppressions.
 
 ## Remaining work and preservation
 
@@ -32,3 +32,18 @@ Preserve both account28 unknown attempts: historical #2009 and Verse138 operatio
 No phone or social actions this turn. A16 preview and drafts unchanged, no fresh preservation claim. iMac peer preservation from #2060 carries in context.md. Nineteen inherited/prior-owned untracked entries and two byte-identical racily modified test paths remain preserved. No production write, deploy, environment change, migration, install, call, user email or parking-file read. E2EE remains off.
 
 Skills used: none newly applicable; prior Playwright proof carries without browser rerun. No subagents.
+
+## Exact-source hosted jobs
+
+| Workflow | Required job | Result | Evidence |
+| --- | --- | --- | --- |
+| Rora Baseline Checks | Frontend Lint And Build | success | [job 127188276589](https://github.com/iamnaym0ri/rora/actions/runs/42010583339/job/127188276589) |
+| Rora Baseline Checks | Backend Syntax Gate | success | [job 127188276646](https://github.com/iamnaym0ri/rora/actions/runs/42010583339/job/127188276646) |
+| Rora Baseline Checks | Protected Data Codec | success | [job 127188276769](https://github.com/iamnaym0ri/rora/actions/runs/42010583339/job/127188276769) |
+| Rora Baseline Checks | Admin Control Plane | success | [job 127188276263](https://github.com/iamnaym0ri/rora/actions/runs/42010583339/job/127188276263) |
+| Secret Scan | Tracked Source Secret Guardrail | success | [job 127188275837](https://github.com/iamnaym0ri/rora/actions/runs/42010583382/job/127188275837) |
+| Secret Scan | History Secret Scan | success | [job 127188276205](https://github.com/iamnaym0ri/rora/actions/runs/42010583382/job/127188276205) |
+| Rora Backend Suites | Backend Vitest (whole suite) | success | [job 127188276305](https://github.com/iamnaym0ri/rora/actions/runs/42010583277/job/127188276305) |
+| Rora Backend Suites | Security Node Suites | success | [job 127188276231](https://github.com/iamnaym0ri/rora/actions/runs/42010583277/job/127188276231) |
+| Rora Backend Suites | Embed Worker Proofs | success | [job 127188276258](https://github.com/iamnaym0ri/rora/actions/runs/42010583277/job/127188276258) |
+| Rora Backend Suites | Legal Artifact Integrity | success | [job 127188275772](https://github.com/iamnaym0ri/rora/actions/runs/42010583277/job/127188275772) |

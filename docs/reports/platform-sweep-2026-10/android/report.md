@@ -881,4 +881,4 @@ PS-FUNC-WEB-468 supersedes746; PS-UX-WEB-462/742 actual consumer correction;467/
 
 ## R2.2.5 canonical composer final incorporation (2026-11-05)
 
-Server1d4f0f5a incorporated once at541d7101; unchanged e47 canonical-ID and immediate own-profile corrections. Ordinary build17/18/9813, legal357/357, requested25/25, bundle94assets/9669399bytes/0findings PASS. Exact-source hosted CI pending final candidate. No phone/live acceptance. See release225-canonical-final.md and evidence/release225-canonical-final/.
+Server1d4f0f5a incorporated once at541d7101; unchanged e47 canonical-ID and immediate own-profile corrections. Ordinary build17/18/9813, legal357/357, requested25/25, bundle94assets/9669399bytes/0findings PASS. All10 required hosted jobs green on exact0d67f0b2410219f02902ca128037e7b74542ea96; unchanged ciGate ok=true,0exceptions. No phone/live acceptance. See release225-canonical-final.md and evidence/release225-canonical-final/.

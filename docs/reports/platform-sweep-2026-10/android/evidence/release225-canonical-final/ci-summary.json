@@ -1,0 +1,106 @@
+{
+  "source": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "capturedAt": "2026-11-05T10:33:28.293Z",
+  "gate": "infra/release/ciGate.mjs unchanged readCi",
+  "ok": true,
+  "requiredJobs": [
+    {
+      "workflow": "Rora Baseline Checks",
+      "run": 42010583339,
+      "job": "Frontend Lint And Build",
+      "id": 127188276589,
+      "headSha": "0d67f0b2410219f02902ca128037e7b74542ea96",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42010583339/job/127188276589"
+    },
+    {
+      "workflow": "Rora Baseline Checks",
+      "run": 42010583339,
+      "job": "Backend Syntax Gate",
+      "id": 127188276646,
+      "headSha": "0d67f0b2410219f02902ca128037e7b74542ea96",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42010583339/job/127188276646"
+    },
+    {
+      "workflow": "Rora Baseline Checks",
+      "run": 42010583339,
+      "job": "Protected Data Codec",
+      "id": 127188276769,
+      "headSha": "0d67f0b2410219f02902ca128037e7b74542ea96",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42010583339/job/127188276769"
+    },
+    {
+      "workflow": "Rora Baseline Checks",
+      "run": 42010583339,
+      "job": "Admin Control Plane",
+      "id": 127188276263,
+      "headSha": "0d67f0b2410219f02902ca128037e7b74542ea96",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42010583339/job/127188276263"
+    },
+    {
+      "workflow": "Secret Scan",
+      "run": 42010583382,
+      "job": "Tracked Source Secret Guardrail",
+      "id": 127188275837,
+      "headSha": "0d67f0b2410219f02902ca128037e7b74542ea96",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42010583382/job/127188275837"
+    },
+    {
+      "workflow": "Secret Scan",
+      "run": 42010583382,
+      "job": "History Secret Scan",
+      "id": 127188276205,
+      "headSha": "0d67f0b2410219f02902ca128037e7b74542ea96",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42010583382/job/127188276205"
+    },
+    {
+      "workflow": "Rora Backend Suites",
+      "run": 42010583277,
+      "job": "Backend Vitest (whole suite)",
+      "id": 127188276305,
+      "headSha": "0d67f0b2410219f02902ca128037e7b74542ea96",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42010583277/job/127188276305"
+    },
+    {
+      "workflow": "Rora Backend Suites",
+      "run": 42010583277,
+      "job": "Security Node Suites",
+      "id": 127188276231,
+      "headSha": "0d67f0b2410219f02902ca128037e7b74542ea96",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42010583277/job/127188276231"
+    },
+    {
+      "workflow": "Rora Backend Suites",
+      "run": 42010583277,
+      "job": "Embed Worker Proofs",
+      "id": 127188276258,
+      "headSha": "0d67f0b2410219f02902ca128037e7b74542ea96",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42010583277/job/127188276258"
+    },
+    {
+      "workflow": "Rora Backend Suites",
+      "run": 42010583277,
+      "job": "Legal Artifact Integrity",
+      "id": 127188275772,
+      "headSha": "0d67f0b2410219f02902ca128037e7b74542ea96",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42010583277/job/127188275772"
+    }
+  ],
+  "configuredNonRequiredJobs": [
+    {
+      "name": "Public Schema Exposure Gate",
+      "conclusion": "skipped"
+    }
+  ],
+  "reruns": 0,
+  "exceptions": []
+}
