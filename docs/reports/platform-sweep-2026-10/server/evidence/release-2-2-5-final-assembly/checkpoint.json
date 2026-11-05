@@ -1,0 +1,19 @@
+{
+  "execution": "server-mw3zs6ah-y74zs",
+  "status": "blocked-owner-ssh-agent",
+  "product": "93affa392b63977cb40ae9b9610b5225f849607d",
+  "socket": "/home/iamnaym0ri/.ssh/rora-agent.sock",
+  "initialIdentityCount": 1,
+  "freshAgentResult": "connection refused",
+  "freshPushDryRun": "Permission denied (publickey)",
+  "checkGo": true,
+  "buildsStarted": 0,
+  "dependencyInstalls": 0,
+  "hostedCiRunsTriggered": 0,
+  "pushes": 0,
+  "productionActions": 0,
+  "phoneActions": 0,
+  "ownPartialExportProcessTerminated": true,
+  "exportVerified": false,
+  "requiredAction": "owner reload agent, then admin retry server server-mw3zs6ah-y74zs"
+}

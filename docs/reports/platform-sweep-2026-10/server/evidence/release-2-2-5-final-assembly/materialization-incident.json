@@ -1,0 +1,429 @@
+{
+  "observedAt": "2026-11-05T21:49:23.224733+00:00",
+  "initialTreeClean": true,
+  "head": "93affa392b63977cb40ae9b9610b5225f849607d",
+  "affectedPathsEqualFastForwardDelta": true,
+  "allAffectedFilesEmpty": true,
+  "gitBlobsIntact": true,
+  "existingExportAll12702FilesEmpty": true,
+  "filesystemFree": "777G",
+  "writeReadbackProbe": "PASS",
+  "cause": "unknown; interrupted materialization observed after fast-forward; no user-authored changes found",
+  "records": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "size": 0,
+      "mtimeNs": 1793914217344241675,
+      "expectedBytes": 6302,
+      "expectedSha256": "f73a2e54ca7f02d3bb33897d8e071ae3d2dbc78955afc31deb40c4a96003be96"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-final/ci-exact-head.json",
+      "size": 0,
+      "mtimeNs": 1793914217347392815,
+      "expectedBytes": 119242,
+      "expectedSha256": "8683636c3738db286313a884408a13b5dc653a928b838f0f1b1d1193d583365b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-final/ci-summary.json",
+      "size": 0,
+      "mtimeNs": 1793914217347392815,
+      "expectedBytes": 3636,
+      "expectedSha256": "52dff91ee756a61e709d15074da518636d3f7173530b1ef84867e11389b9faef"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-final/secrets-final.txt",
+      "size": 0,
+      "mtimeNs": 1793914217347990780,
+      "expectedBytes": 117,
+      "expectedSha256": "6f16b191b83404bc4f39dd04dccbf97096c17dc1091c97e336ac08d43a527990"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-canonical-final/source-integrity.json",
+      "size": 0,
+      "mtimeNs": 1793914217347990780,
+      "expectedBytes": 2383,
+      "expectedSha256": "67a8daa7bc4336e2dc22753bbddcd647f12bcc102d4e041048e2474035e53b7b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/build-summary.json",
+      "size": 0,
+      "mtimeNs": 1793914217348166617,
+      "expectedBytes": 738,
+      "expectedSha256": "b8da87122d5960216e3c55c6108bbc91a4aaa4740337582f61f3fc1ca7c4f0b8"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/ci-exact-head.json",
+      "size": 0,
+      "mtimeNs": 1793914217348644283,
+      "expectedBytes": 119244,
+      "expectedSha256": "516824cbb225aef6ccd82469d8685b70607cc5e23fc7c6ec935db7446c92e172"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/ci-summary.json",
+      "size": 0,
+      "mtimeNs": 1793914217348977412,
+      "expectedBytes": 3779,
+      "expectedSha256": "2760f1bddb2ba4cb3b5ad7521ed9495c456cfd2936411119939731b0117d39dc"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/inputs.json",
+      "size": 0,
+      "mtimeNs": 1793914217349042075,
+      "expectedBytes": 8354,
+      "expectedSha256": "adfe4f8b8c04d9602312e75d01ec5db49bd2f51f4fc614ac38a81df5fcbd767b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/merge-scope.json",
+      "size": 0,
+      "mtimeNs": 1793914217349042075,
+      "expectedBytes": 674,
+      "expectedSha256": "cbb0ae3a4d66bf1b24fc48e905d609edb039e0a2ae8f66f0a6c4cb8701c8e4ff"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/ordinary-build.txt",
+      "size": 0,
+      "mtimeNs": 1793914217349177388,
+      "expectedBytes": 12983,
+      "expectedSha256": "028f12cd3cb5e665988aca32c0bfb601fec9bdb91caee1c3902d95cbc132f4db"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/source-checks.json",
+      "size": 0,
+      "mtimeNs": 1793914217349177388,
+      "expectedBytes": 1333,
+      "expectedSha256": "09202cf4423760bc55931ee8d1f1bc420d909a06cd3bac310d5bdb2856ad5bf7"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-final/source-identity.json",
+      "size": 0,
+      "mtimeNs": 1793914217349177388,
+      "expectedBytes": 1226,
+      "expectedSha256": "e592cff70837d3d66c02dd22f9d40234987e9c707a1d504eaab8b08938a678de"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/after-playwright.cjs",
+      "size": 0,
+      "mtimeNs": 1793914217349177388,
+      "expectedBytes": 988,
+      "expectedSha256": "d47d706511a45238aaa4a919dbb1d2cdbb5c45cbe6f1a966e57b8406bd2b6231"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/after.txt",
+      "size": 0,
+      "mtimeNs": 1793914217349678897,
+      "expectedBytes": 1901,
+      "expectedSha256": "356f77f6b87afbcf8544a5f3e9476f69fb4d8c161adb7d6993d1a3563dd2f299"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/after390-large.png",
+      "size": 0,
+      "mtimeNs": 1793914217349863958,
+      "expectedBytes": 39086,
+      "expectedSha256": "57ada41908eb18cfcadfa229ea7268d6ba618b74dcf85947087d7fc3d6483a2b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/before-playwright.cjs",
+      "size": 0,
+      "mtimeNs": 1793914217349863958,
+      "expectedBytes": 1263,
+      "expectedSha256": "901d95072491811d3dc3b531eea3c3b98c558a3aa080fcb632f26f7dea1b1fed"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/before.txt",
+      "size": 0,
+      "mtimeNs": 1793914217349863958,
+      "expectedBytes": 2997,
+      "expectedSha256": "edfc8d1d1e98b325683a25ff8a306410458c248240c422f8fd6346a4d4983965"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/browser-baseline.txt",
+      "size": 0,
+      "mtimeNs": 1793914217350063738,
+      "expectedBytes": 13116,
+      "expectedSha256": "79b5e31d9fdcdcae0751eb393ca41df3353735047d65bb2a64dffea2cc597635"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/browser-current.txt",
+      "size": 0,
+      "mtimeNs": 1793914217350063738,
+      "expectedBytes": 3382,
+      "expectedSha256": "f9074e757d2286104a595221bf37ee32de2a358761a18c0344a0ff3aacffe8c0"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/browser-extra.txt",
+      "size": 0,
+      "mtimeNs": 1793914217350063738,
+      "expectedBytes": 876,
+      "expectedSha256": "d22a4525162213f131a4e7135f64653520e34a32f1f563aff6bfca82169910a0"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/browser-first.txt",
+      "size": 0,
+      "mtimeNs": 1793914217350063738,
+      "expectedBytes": 1614,
+      "expectedSha256": "09271673f363b320137bffbec31784df07dbb2c7721482ca6cfac17c2175c17e"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/browser-recheck.txt",
+      "size": 0,
+      "mtimeNs": 1793914217350063738,
+      "expectedBytes": 1359,
+      "expectedSha256": "8ff29de9f9ce56c37afe48514f7b84034494327e22ca18b229fbb3c50278aa9b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/inputs.json",
+      "size": 0,
+      "mtimeNs": 1793914217350063738,
+      "expectedBytes": 1662,
+      "expectedSha256": "edcbf955115085988faa23062d6598f94d55c36d495672fcd0df627b3a72ff32"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/lint.txt",
+      "size": 0,
+      "mtimeNs": 1793914217350063738,
+      "expectedBytes": 1968,
+      "expectedSha256": "94b6a487795b58e64dd675e4d838c0c8fe0c7c18d71bc38e8acbe7468febce0d"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/node-tests.txt",
+      "size": 0,
+      "mtimeNs": 1793914217350464572,
+      "expectedBytes": 8585,
+      "expectedSha256": "b3c6ffc30f16f306cc5f94383f4ee4e649e116dcf81df097ba5339edbdf2fc44"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/ordinary-build.txt",
+      "size": 0,
+      "mtimeNs": 1793914217350574275,
+      "expectedBytes": 3477,
+      "expectedSha256": "e89b246b3778e047b02b86a89c920533549e70621168b92d171553a13cfdb64e"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/secret-scan.txt",
+      "size": 0,
+      "mtimeNs": 1793914217350574275,
+      "expectedBytes": 117,
+      "expectedSha256": "74a034fddb8c917ba971e2371e7539ab2029092031959fbdbe61000be45825cd"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-parity/verification.json",
+      "size": 0,
+      "mtimeNs": 1793914217350574275,
+      "expectedBytes": 2529,
+      "expectedSha256": "5da238f6ae2a4e47e8176e77b4808e834266cda8c340f2ff23e478b2981376fd"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-idle-2010/secrets.txt",
+      "size": 0,
+      "mtimeNs": 1793914217350574275,
+      "expectedBytes": 116,
+      "expectedSha256": "26c9d6fdf65837c4b6241a678a66634f1b056935604bc4fefdb5f16b77066a8d"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-idle-2010/start-check.json",
+      "size": 0,
+      "mtimeNs": 1793914217351008471,
+      "expectedBytes": 1758,
+      "expectedSha256": "67e6b372a121781334cdc0d1758a98125b394ed724951195eba202ef17de0c4c"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/after.txt",
+      "size": 0,
+      "mtimeNs": 1793914217351008471,
+      "expectedBytes": 5268,
+      "expectedSha256": "2ffc0d6bde988c51c55045f5149415ab0e5cda096e5dbe149cfd87917094ed44"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/before.txt",
+      "size": 0,
+      "mtimeNs": 1793914217351390368,
+      "expectedBytes": 5920,
+      "expectedSha256": "7b1bcdcf601d883b151f67265201c8e63c7b73af8876b8869cfb14f9613d23f0"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/browser-share.txt",
+      "size": 0,
+      "mtimeNs": 1793914217351452088,
+      "expectedBytes": 983,
+      "expectedSha256": "b62aca90002f73a017725b51f77201251e88271d20df191153f3a80117884121"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/inputs.json",
+      "size": 0,
+      "mtimeNs": 1793914217351452088,
+      "expectedBytes": 1517,
+      "expectedSha256": "31dbf96c3a88f5930b68fc2601598f056fbf4ba31313c2f672999169a41dfb5f"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/lint.txt",
+      "size": 0,
+      "mtimeNs": 1793914217351533629,
+      "expectedBytes": 1,
+      "expectedSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/ordinary-build.txt",
+      "size": 0,
+      "mtimeNs": 1793914217351588381,
+      "expectedBytes": 12983,
+      "expectedSha256": "39d0d502cfa058fddd2a2e2e1bafafff14ffa1b4bd82d733ce4d91b12298ece3"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/source-checks.json",
+      "size": 0,
+      "mtimeNs": 1793914217351588381,
+      "expectedBytes": 1353,
+      "expectedSha256": "35f7f57cfb4c0a54a28a4cb9565b5bb72f707b220713637e2b72ed4db061278b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-native-focus/verification.json",
+      "size": 0,
+      "mtimeNs": 1793914217351941528,
+      "expectedBytes": 5597,
+      "expectedSha256": "1d870402fd195d3235e2e0028a2dbf53bb7c32921d5cab48780efca9d51be605"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/findings.json",
+      "size": 0,
+      "mtimeNs": 1793914217353138145,
+      "expectedBytes": 110792,
+      "expectedSha256": "badcee7f2aede7d276d6dbb421db4dc1302988d4847ca52ff724888c2284953f"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "size": 0,
+      "mtimeNs": 1793914217353138145,
+      "expectedBytes": 45035,
+      "expectedSha256": "22fea12e9bdab71363d48754c92147d95917d75a0198a4738527a1c8c64c3d87"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-canonical-final.md",
+      "size": 0,
+      "mtimeNs": 1793914217353830406,
+      "expectedBytes": 8303,
+      "expectedSha256": "f211b2480562c1ec47b33246bd1154d413667074982d3b59f8d581d61703bf27"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-focus-final.md",
+      "size": 0,
+      "mtimeNs": 1793914217353830406,
+      "expectedBytes": 7663,
+      "expectedSha256": "a4791071a43224d641d3a85a1d516e649355dd94f447285f229b54988d1228b6"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-focus-parity.md",
+      "size": 0,
+      "mtimeNs": 1793914217354018804,
+      "expectedBytes": 8568,
+      "expectedSha256": "1d4f090907a50646de0eb5c5597db2689229aecc27a23acc9e69528d1cb0ef52"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-idle-2010.md",
+      "size": 0,
+      "mtimeNs": 1793914217354018804,
+      "expectedBytes": 3158,
+      "expectedSha256": "615a74c7463a86f9792dba23ec2fd6f06242decbadc89b22f14327a1091b55d5"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-native-focus.md",
+      "size": 0,
+      "mtimeNs": 1793914217354159317,
+      "expectedBytes": 6713,
+      "expectedSha256": "45d2dd94bfd352280f49af4ef775ab793eb4a33711e2845cc2f98a7da2555ecb"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/report.md",
+      "size": 0,
+      "mtimeNs": 1793914217355553750,
+      "expectedBytes": 136933,
+      "expectedSha256": "783f60b56854ff1562aa9ec2b047d047cbfe11362bb8c8d044091416760ee945"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/grunge/postFocusBlock.jsx",
+      "size": 0,
+      "mtimeNs": 1793914217356016501,
+      "expectedBytes": 111088,
+      "expectedSha256": "1fa9564649142efa49d0c4c45b22ea77f18d7a6f54b04fec7366b4f867786e22"
+    },
+    {
+      "path": "rora-frontend/src/platform/nativeFocusLinks.test.mjs",
+      "size": 0,
+      "mtimeNs": 1793914217356016501,
+      "expectedBytes": 8031,
+      "expectedSha256": "ae8f470466f2ebf0fcc182efb5b22e4258d2a76426d20f9eaea15752738feb9e"
+    },
+    {
+      "path": "rora-frontend/src/platform/urlPolicy.js",
+      "size": 0,
+      "mtimeNs": 1793914217357726304,
+      "expectedBytes": 6268,
+      "expectedSha256": "c55a5a1084ed620d0a7edc80ec364f352c3c3d05e95b95fa4630d0cc277a9710"
+    },
+    {
+      "path": "rora-frontend/src/verse.css",
+      "size": 0,
+      "mtimeNs": 1793914217360003849,
+      "expectedBytes": 415891,
+      "expectedSha256": "60cbaed2731b85fdfc700634794d3515b9bcf048408ddd14508dd0cddae6848a"
+    },
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "size": 0,
+      "mtimeNs": 1793914217361468932,
+      "expectedBytes": 248936,
+      "expectedSha256": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0"
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css",
+      "size": 0,
+      "mtimeNs": 1793914217362654265,
+      "expectedBytes": 249500,
+      "expectedSha256": "9743361136d4b691e723b05be5382050c0c05ed20d6d288ec440033f447767e0"
+    },
+    {
+      "path": "rora-frontend/tests/fixtures/focus-parity.html",
+      "size": 0,
+      "mtimeNs": 1793914217362654265,
+      "expectedBytes": 214,
+      "expectedSha256": "49df86eb1ae1aa9bd39085dfea330b836f373064e586ef31cee399662ff69ee5"
+    },
+    {
+      "path": "rora-frontend/tests/fixtures/focusParity.jsx",
+      "size": 0,
+      "mtimeNs": 1793914217362654265,
+      "expectedBytes": 1800,
+      "expectedSha256": "02ede78efcee39b067c52d264e4b09f7ec9c911714acff433c5afbe5b73d3e33"
+    },
+    {
+      "path": "rora-frontend/tests/fixtures/focusParity.playwright.mjs",
+      "size": 0,
+      "mtimeNs": 1793914217362819799,
+      "expectedBytes": 529,
+      "expectedSha256": "cf5a666ebee3efc1182c3eacfdb6ddbaad42dabd2ac55a61055dac1742484f63"
+    },
+    {
+      "path": "rora-frontend/tests/fixtures/focusParity.vite.mjs",
+      "size": 0,
+      "mtimeNs": 1793914217362862287,
+      "expectedBytes": 1527,
+      "expectedSha256": "217da15420c5160d98c90906aa71fc0bf386d2774018c8830fd24d6147a07e70"
+    },
+    {
+      "path": "rora-frontend/tests/fixtures/focusParityHttp.mjs",
+      "size": 0,
+      "mtimeNs": 1793914217362913213,
+      "expectedBytes": 2975,
+      "expectedSha256": "524585359137be1d5ed980bc26bb735c65542951f1707b31533851d8c96ab31a"
+    },
+    {
+      "path": "rora-frontend/tests/visual/focusParity225.spec.ts",
+      "size": 0,
+      "mtimeNs": 1793914217362913213,
+      "expectedBytes": 9790,
+      "expectedSha256": "db555a1578eb21b2862a831f9872eace77958232a79317783cf5657937f5a15c"
+    }
+  ],
+  "restoredExactGitBlobs": 59,
+  "trackedTreeCleanAfterRestoration": true
+}
