@@ -1,0 +1,14 @@
+{
+  "start": "2026-11-05T08:39:03Z",
+  "failure": "2026-11-05T08:40:21.960Z",
+  "method": "existing signed WDA test-without-building; no Rora build",
+  "error": "WebDriverAgentRunner-Runner (76663) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))",
+  "restartCount": 0,
+  "screenObserved": false,
+  "freshPreservationAvailable": false,
+  "build": false,
+  "install": false,
+  "nativeFlowInput": false,
+  "socialActions": 0,
+  "cleanup": "own startup waiters and USB forwards stopped; runner exited"
+}

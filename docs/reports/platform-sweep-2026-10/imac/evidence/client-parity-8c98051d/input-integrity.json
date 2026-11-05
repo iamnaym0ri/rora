@@ -1,0 +1,53 @@
+{
+  "source": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+  "docs": "eea4c066439fb418719295ebcd19a0776e6f3ff4",
+  "artifacts": [
+    {
+      "path": "release225-author-final.md",
+      "sha256": "469affb86a2fe51a321861066427f71aab86833f0f711c390a245e7e56804a68"
+    },
+    {
+      "path": "context.md",
+      "sha256": "6a0de4fb2ca58633a98607183ebdb26fa9e088e0c3d3e275ad18195c6f7cfda6"
+    },
+    {
+      "path": "findings.json",
+      "sha256": "44742ae255624373731696235dd409bfdcb7e51ff3853ee4a8b1bdefa2e9371c"
+    },
+    {
+      "path": "legal-binding-request.json",
+      "sha256": "39215d54507785a28f5139d8722be03e6fafdc086b3d75425e4434175dafbd6a"
+    },
+    {
+      "path": "evidence/release225-author-final/ci-exact-head.json",
+      "sha256": "f948581704892844109a58d212d9ff5b8ef374b61955b1ff6d87d443fbda45bd"
+    },
+    {
+      "path": "evidence/release225-author-final/ci-summary.json",
+      "sha256": "f8fda18f591b87f2730735085996c79914eb6bf61ed7ea53e5439da59c2d53b9"
+    },
+    {
+      "path": "evidence/release225-author-final/review-scope.json",
+      "sha256": "a1873830ab22a04742d1185b059a01b4b0fd4282e7b4993eedb8afb4367ff646"
+    },
+    {
+      "path": "evidence/release225-author-final/ordinary-build.txt",
+      "sha256": "6c0dfdc4fb2f60df98468b401452a0ef0c7ba8a4869136adae58ccc326a299fa"
+    },
+    {
+      "path": "evidence/release225-author-final/integrity.json",
+      "sha256": "f83d0dae08439df5cfcc91a5e89006f2d8b52bc560647eb8737e8724358ab43d"
+    }
+  ],
+  "docsOnly": [
+    "docs/reports/platform-sweep-2026-10/android/context.md",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-author-final/candidate-integrity.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-author-final/ci-exact-head.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-author-final/ci-summary.json",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release225-author-final/secrets.txt",
+    "docs/reports/platform-sweep-2026-10/android/findings.json",
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+    "docs/reports/platform-sweep-2026-10/android/release225-author-final.md",
+    "docs/reports/platform-sweep-2026-10/android/report.md"
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "source": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+  "jobs": [
+    {
+      "id": 127133409423,
+      "name": "Frontend Lint And Build",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41994228319
+    },
+    {
+      "id": 127133409726,
+      "name": "Admin Control Plane",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41994228319
+    },
+    {
+      "id": 127133409812,
+      "name": "Protected Data Codec",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41994228319
+    },
+    {
+      "id": 127133409903,
+      "name": "Backend Syntax Gate",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41994228319
+    },
+    {
+      "id": 127133411749,
+      "name": "Public Schema Exposure Gate",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 41994228319
+    },
+    {
+      "id": 127133409615,
+      "name": "Tracked Source Secret Guardrail",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41994228285
+    },
+    {
+      "id": 127133409833,
+      "name": "History Secret Scan",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41994228285
+    },
+    {
+      "id": 127133409271,
+      "name": "Security Node Suites",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41994228181
+    },
+    {
+      "id": 127133409626,
+      "name": "Embed Worker Proofs",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41994228181
+    },
+    {
+      "id": 127133409665,
+      "name": "Backend Vitest (whole suite)",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41994228181
+    },
+    {
+      "id": 127133409758,
+      "name": "Legal Artifact Integrity",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 41994228181
+    }
+  ]
+}

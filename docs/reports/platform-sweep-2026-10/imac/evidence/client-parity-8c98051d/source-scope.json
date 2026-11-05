@@ -1,0 +1,31 @@
+{
+  "source": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+  "base": "5d5127165aa171777ca312deecc40ab9542c054c",
+  "serverTreesEqual": {
+    "backend-logic": true,
+    "shared": true,
+    "infra": true,
+    "embed-worker": true
+  },
+  "clientTreeEqualsCorrection": true,
+  "changedPaths": [
+    "rora-frontend/src/blocks/features/collection-atlas/AtlasComposer.jsx",
+    "rora-frontend/src/blocks/features/collectionAtlasBlock.jsx",
+    "rora-frontend/src/blocks/features/discovery-loop/DiscoveryLoopComposer.jsx",
+    "rora-frontend/src/blocks/features/discoveryLoopBlock.jsx",
+    "rora-frontend/src/blocks/features/feedBlock.jsx",
+    "rora-frontend/src/blocks/features/overlays/postCuration.jsx",
+    "rora-frontend/src/platform/composerStages.js",
+    "rora-frontend/src/platform/textPostReceipt.js",
+    "rora-frontend/src/platform/textPostRecovery.test.mjs",
+    "rora-frontend/src/platform/useComposerStages.js",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx",
+    "rora-frontend/src/verses/authoredPosts.js",
+    "rora-frontend/tests/contracts/composerStageRecovery.test.mjs",
+    "rora-frontend/tests/contracts/postReviewResponse.test.mjs",
+    "rora-frontend/tests/fixtures/textReceipt.jsx",
+    "rora-frontend/tests/fixtures/textReceiptHttp.mjs",
+    "shared/legal/release.json"
+  ],
+  "behaviorReview": "Source delta inspected; no fixture or installed/live acceptance supplied by this blocked turn."
+}

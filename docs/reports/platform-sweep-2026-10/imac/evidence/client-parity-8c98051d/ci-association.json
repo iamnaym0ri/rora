@@ -1,0 +1,68 @@
+{
+  "source": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+  "associationProof": "hash-verified Android receipt; latest jobs independently queried",
+  "runs": [
+    {
+      "id": 41994228319,
+      "name": "Rora Baseline Checks",
+      "head_sha": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 41994228285,
+      "name": "Secret Scan",
+      "head_sha": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 41994228181,
+      "name": "Rora Backend Suites",
+      "head_sha": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "verdict": {
+    "ok": true,
+    "sha": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+    "workflows": [
+      {
+        "workflow": "Rora Baseline Checks",
+        "run": 41994228319,
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": {
+          "Frontend Lint And Build": "success",
+          "Backend Syntax Gate": "success",
+          "Protected Data Codec": "success",
+          "Admin Control Plane": "success"
+        }
+      },
+      {
+        "workflow": "Secret Scan",
+        "run": 41994228285,
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": {
+          "Tracked Source Secret Guardrail": "success",
+          "History Secret Scan": "success"
+        }
+      },
+      {
+        "workflow": "Rora Backend Suites",
+        "run": 41994228181,
+        "status": "completed",
+        "conclusion": "success",
+        "jobs": {
+          "Backend Vitest (whole suite)": "success",
+          "Security Node Suites": "success",
+          "Embed Worker Proofs": "success",
+          "Legal Artifact Integrity": "success"
+        }
+      }
+    ],
+    "reasons": []
+  }
+}

@@ -1267,3 +1267,16 @@ and physical verdict incomplete. 722/742 and historical draft remain open.
 New-post authorization requires a separate empty draft scope, preserving #2009.
 Report: client-parity-5d512716.md; evidence/client-parity-5d512716/.
 Skills: rora-iphone. MAIN UI TOUCHED:none. No production action.
+
+
+## Corrected client 8c98051d — targeted parity blocked
+
+Execution imac-mw3ahsos-i7uu1.a1. Existing WDA initialization failed with
+“Timed out while enabling automation mode.” CoreDevice unlocked; no screen or
+prompt observed. Fresh preservation unavailable; no product build/install/input
+or social action. Tooling stopped. Nine input hashes, 357 bindings and ten fresh
+hosted job successes verified; source delta inspected, behavior/phone verdict
+incomplete. 742/745 and C731/internal swipe await owner automation prerequisite
+and targeted retry. #2009 unknown untouched; other physical cases post-release.
+Report: client-parity-8c98051d.md; evidence/client-parity-8c98051d/.
+Skills: rora-iphone. MAIN UI TOUCHED: none.

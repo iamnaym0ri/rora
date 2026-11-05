@@ -2,62 +2,56 @@
 
 ## 1. RESUME HERE
 
-Phase 3, imac-review-server, imac-mw39uc8s-a74ky.
-Reviewed server f780f221500516b4c7db4c17cddd54571fcb6f88 (#2050) against
-base aeebc5afa3daec6372aacbb239c42231acce461e (PASS #2041).
-Exact Android request: c1fcfd0755c133d79e3de3957e5f42ed979324ea (#2048).
-Causation: ab1bb9a2-d6d3-4bde-9151-4f457245b394.
-Last delivered handoff #2046: changes-required on client 5d512716, documentation
-9919994932a9a999b317a36265bf2ee59d479fb6. This turn owes ONE review-pass
-server-review, dedup imac-server-f780f221-mw39uc8s-hash-pass. Delivery assigns its
-sequence; check delivery on retry and do not duplicate an already published handoff.
-Context commit is the containing docs commit cited in the handoff.
+Phase 3, imac-parity-client, imac-mw3ahsos-i7uu1.a1. Source
+8c98051d0a7a0ff542072ba0e45e53c285f914c7 (#2054), base
+5d5127165aa171777ca312deecc40ab9542c054c (#2046).
+Docs receipt eea4c066439fb418719295ebcd19a0776e6f3ff4.
+Causation 2242c73a-cdeb-45db-8742-e398695fe3e0.
+Last delivered handoff #2053: server-review PASS for f780f221, documentation
+9b027d99dae6f3cb189c9450ae0260fe3aae6591. This turn owes ONE blocked handoff,
+dedup imac-parity-8c98051d-mw3ahsos-automation-blocked. On retry check delivery
+first. Context commit is the containing docs commit cited in that handoff.
 
-Completed HASH-ONLY review: exact three requested sourceBindings values, all
-354 other entries and metadata unchanged; activationAllowed=false. All 5 supplied
-server artifacts, 8 Android artifacts, 25 cumulative request hashes and 357
-combined Git-blob hashes match. Old manifest differs on exactly three paths.
-Server-only bytes have 12 client mismatches, zero server mismatches. Backend,
-migrations, contracts, client/native, locks and workflows unchanged. Backend
-PASS #2036 and previous binding PASS #2041 carry. No hosted CI/build/install,
-behavior suite, phone or production action. Report: server-review-f780f221.md;
-evidence/server-review-f780f221/. Skills: none applicable this turn.
+BLOCKED before fresh preservation/build/install: existing signed WDA startup
+08:39:03Z failed 08:40:21.960Z with “Timed out while enabling automation mode.”
+CoreDevice 08:40:34Z says unlocked/passcodeRequired=false; no screen or prompt
+observed. Runner exited; own waiters and forwards stopped. No Rora build,
+install, test suite, native flow or social action. Do not claim fresh preservation.
+Report client-parity-8c98051d.md; evidence/client-parity-8c98051d/.
 
-Last client verdict #2046 remains in force until the corrected client is reviewed.
-742's immediate author presentation and 745's older-server compatibility are
-reported corrected by Android #2048, but their source/fixture and installed/live
-acceptance are NOT supplied by this hash pass. 722 remains open for historical
-reconciliation and installed/live completion. See client-parity-5d512716.md.
-The previous one build/install, 96 focused tests, 154 exact installed assets and
-10/10 required hosted jobs were for 5d512716, not the corrected client.
+Completed: fetched exact source; 9/9 artifact hashes, product-identical docs,
+server backend/shared/infra/embed-worker tree identity to f780f221, 357/357 bindings
+with exactly three changed and 354 unchanged, metadata unchanged/activationfalse.
+Independently queried all ten hosted required jobs: success, one configured
+non-required skip. Exact-head association from hash-verified Android API receipt.
+Source delta inspected, but independent behavioral and installed/live verdict is
+incomplete. Android's 143 Node/16 React/3 negative controls remain peer evidence.
+No closure of 742/745/722. No product changes. Skills: rora-iphone.
 
 ## 2. Next step
 
-Android incorporates f780f221 once, completes the intact ordinary build and
-publishes a corrected final client-source with every required hosted CI job green.
-The release-source separately needs all-green CI. Then review the 742/745 delta
-and targeted iPhone parity when dispatched. Android's direct legacy-success
-handling and optimistic author presentation require behavioral review; no client
-implementation choice was accepted solely by matching these bindings.
-Keep frozen identity, strict typed receipts and no blind resend after unknown.
-Historical account 28 reconciliation and PS466 tooling remain separately scheduled.
-Production last known R2.2.4: 77f4db665eb4de6f95fadad6780ce5315615ce01.
+Owner: check Settings > Developer > Enable UI Automation, handle authorization
+locally, leave Rora open and awake, then admin retry imac imac-mw3ahsos-i7uu1.
+Never ask for the passcode in text. On retry inspect actual state and delivery
+before mutation; nothing was built or installed in this attempt. Fresh screen,
+account28 drafts/actions/mutations and installed asset identity first.
 
-Do not rebuild/reinstall 5d512716: this exact development artifact is installed.
-Scratch .b6-builds/platform-sweep-parity225-final-5d512716/ contains completed stage
-markers and one install receipt. ZIP SHA256:
-8720d2135d6e53b7e33a35f5a5757a1db2f04960aaca4521049a462d23a1558f.
-Entry index-DixZ0C6C.js; Xcode 26.3 / SDK 26.2; Debug 1.0.0(1); iPhone only;
-SIWA, age and three applinks entitlements. Never rerun its build/install helpers.
+Then finish 742/745 source/fixture review and ONE guarded build of client8c98051d
+plus native d2c298e715dafa0a30bcee6260f50e8eefd36601; ONE in-place install.
+Four checks ONLY: NEW text-only Only-me existing-Verse post from a separate EMPTY
+draft scope appears at once, quietly reconciles normal legacy200 success with
+exactly one POST on current R2.2.4; internal post swipe; cold direct-link deletion
+closes its view. Reverse only this new content. Never touch #2009 unknown draft.
+All other pending half-sheet/Save/zoom/island/call cases move post-release.
+Production last known R2.2.4 77f4db665eb4de6f95fadad6780ce5315615ce01.
 
-Remaining physical cases: new text Only-me/recovery, C731 cold deletion, internal
-Aesthetic post swipe, other half sheets, W22 Save/zoom, incoming W08 island and
-full spoken VoiceOver traversal. Real calls are after release only. No safe
-existing sweep post was found in the own Verse 1 list; no owner post was changed.
-New facets carry: own send gray→normal/latest and reversal; bare/app warm/cold
-profile universal links; Search keyboard; largest standard text on Feed, Search
-and message list. Prior #2009 GIF 424pt / 48pt input, jump-to-latest, Showcase
-3487 Full/close, root Aesthetic edge-back and older-policy Save hiding carry.
+Do not rebuild/reinstall old5d512716. Its last verified installed development
+artifact: .b6-builds/platform-sweep-parity225-final-5d512716/, ZIP SHA
+8720d2135d6e53b7e33a35f5a5757a1db2f04960aaca4521049a462d23a1558f,
+entry index-DixZ0C6C.js, Debug1.0.0(1), Xcode26.3/SDK26.2.
+NEW scratch .b6-builds/platform-sweep-parity225-author-8c98051d/private/attempt1/
+has only read-only inspection helpers and input receipts; no build/install markers.
+Prior #2046 accepted phone facets carry; latest required scope is ONLY four checks.
 
 ## 3. Open items, contracts and owner decisions
 
