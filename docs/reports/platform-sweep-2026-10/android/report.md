@@ -870,3 +870,5 @@ PS-UX-WEB-462 / PS-UX-IOS-742 and newPS-FUNC-WEB-467 / PS-FUNC-IOS-745 are fixed
 ## 2026-11-05 - corrected author-post final binding incorporation
 
 Server f780f2215 merged once at39d59a9b; exactly3 requested hashes resolved,354 other entries and metadata unchanged.357/357 legal and25 cumulative hashes exact. Intact ordinary build17/18/9813 and private bundle94assets/9669144bytes/0findings PASS. Client bytes unchanged fromc1fcfd075;143 Node/16 Chromium/3 negatives and lint0errors carry. PS462/742 andPS467/745 remain fixed-unverified pending physical parity; full exact-source hosted CI required before handoff. No Main delta, phone/social/production action; skills none newly applicable. See release225-author-final.md and evidence/release225-author-final/.
+
+Final corrected client-source 8c98051d0a7a0ff542072ba0e45e53c285f914c7: all10 required hosted CI jobs SUCCESS, ciGate ok=true, no exception; runs41994228319/41994228285/41994228181. One configured non-required skip. Current docs-only receipt preserves product bytes. PS462/742 andPS467/745 await independent review/targeted phone parity; no installed/live claim. Full report release225-author-final.md.

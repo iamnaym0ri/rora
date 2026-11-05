@@ -105,10 +105,10 @@
     }
   },
   "instruction": "RESOLVED: exact three authorParity225 hashes folded by server f780f2215 and incorporated once. No further refresh requested. Historical checkpoint sections retain their original evidence.",
-  "candidate": "Corrected 742/745 client-source in this containing commit; exact hosted CI receipt follows before handoff.",
+  "candidate": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": true,
-  "status": "RESOLVED: 357/357 bindings and 25 cumulative requested hashes match. Ordinary guarded build passes. Exact-source hosted CI pending; physical parity remains.",
+  "status": "RESOLVED: 357/357 bindings,25 cumulative entries, intact ordinary build and all10 required exact-source hosted jobs pass. No refresh requested. Physical parity/review remain.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -517,6 +517,17 @@
     "sourceBindingsMatched": 357,
     "requestEntriesMatched": 25,
     "ordinaryBuild": "PASS intact npm run build: 17 isolation files, 18 operations, 9813 freeze, legal guard, Vite, 94 assets / 9669144 bytes / 0 forbidden findings",
-    "exactHeadCI": "Pending on candidate; no earlier result substituted."
+    "exactHeadCI": {
+      "ok": true,
+      "requiredJobs": 10,
+      "runs": [
+        41994228319,
+        41994228285,
+        41994228181
+      ],
+      "evidence": "evidence/release225-author-final/ci-exact-head.json",
+      "exceptions": []
+    },
+    "source": "8c98051d0a7a0ff542072ba0e45e53c285f914c7"
   }
 }
