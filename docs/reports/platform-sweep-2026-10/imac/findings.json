@@ -909,11 +909,14 @@
       "C exact9b58627c callService.js:201-214 checks current thread only, then echoes canonical existing session for replay/activeConflict; state/history/active/join apply call creator/peer authority.",
       "I isolated actual-service probes: blocked former creator3 absent from current thread[1,2]: state403, create409 containing creator/provider room; same-key actor1 replay with blocked active former member3: state403, replay200/session. No token/media access or live action claimed.",
       "evidence/server-review-9b58627c/review-probes.mjs",
-      "evidence/server-review-9b58627c/probe-results.json"
+      "evidence/server-review-9b58627c/probe-results.json",
+      "C/I correction a6e9cceba7fad9784e489aa97193cf8bfaa54f28: canonical reused sessions now pass verifyCallAccess and callPeersAllowed before replay/conflict output; immutable operation identity preserved.",
+      "I 16-case Main/Verse former creator/participant block/minor/unavailable/allowed matrix passes inside 102/102 focused fixtures; denial returns403 or503 without session/provider room. Source/fixture verified only; live release verification separate.",
+      "server-review-a6e9cceb.md; evidence/server-review-a6e9cceb/focused-tests.txt; inputs-verified.json; ci-observed.json"
     ],
-    "status": "open",
+    "status": "verified",
     "supersedes": [],
-    "proposed_fix": "Server applies the existing call reader/peer authority to canonical existing sessions before any replay or conflict payload; generic denial with no session. Preserve operation identity; cover Main/Verse former creators, participants, minor rules and failed reads.",
+    "proposed_fix": "Implemented and independently verified in a6e9cceb; carry to combined-source CI and owner-granted release. This source/fixture closure does not claim a deployed or live fix.",
     "owner_decision_needed": false
   },
   {
@@ -927,11 +930,14 @@
       "C exact9b58627c callService.js:756-765 persists processed:false, new v2 provider_end at781-782 can fail; existing receipt branch744-753 ignores processed. Outer signature catch returns401 for transition failures. Drainer handles unanswered/ended, not stranded answered active calls.",
       "I actual handleWebhook with synthetic verified event: transition failure gives401; RPC then recovers but same-event redelivery200Already processed, invocation count remains1, inbox processedfalse and answered call active. No real provider/webhook/network action.",
       "evidence/server-review-9b58627c/review-probes.mjs",
-      "evidence/server-review-9b58627c/probe-results.json"
+      "evidence/server-review-9b58627c/probe-results.json",
+      "C/I correction a6e9cceba7fad9784e489aa97193cf8bfaa54f28: signed receipt and completion separated; failures503; duplicate event processes original stored payload; SQL39 serializes receipt/session and commits processed with transition; maintenance recovers pending receipts.",
+      "I/disposable-DB exact SQL/service19/19 on PostgreSQL18.4: transient error/redelivery, completion rollback, restart without redelivery, duplicate/different concurrent events, one terminal timestamp/event, runtime grants/denials, negative control and rollback/reapply. Server PostgreSQL17 receipt hash verified; no production apply or live provider proof.",
+      "server-review-a6e9cceb.md; evidence/server-review-a6e9cceb/pgproof-local.txt; inputs-verified.json; ci-observed.json"
     ],
-    "status": "open",
+    "status": "verified",
     "supersedes": [],
-    "proposed_fix": "Server separates event receipt/completion and signature/processing failures; retries pending events durably, marks complete only after committed transition; tests transient failure, redelivery, concurrent duplicates and one terminal event/timestamp.",
+    "proposed_fix": "Implemented and independently verified in a6e9cceb plus migration39 on disposable DB. Owner-granted release must apply39 after38 before API and verify runtime/catalog; source closure does not claim migration is live.",
     "owner_decision_needed": false
   }
 ]

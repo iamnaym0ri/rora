@@ -1,0 +1,128 @@
+(node:29713) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+postgres (PostgreSQL) 18.4
+# Subtest: W18 real RPCs and service handlers on disposable PostgreSQL
+    # Subtest: service-only functions, runtime read, idempotent apply; no new tables
+    ok 1 - service-only functions, runtime read, idempotent apply; no new tables
+      ---
+      duration_ms: 37.878778
+      type: 'test'
+      ...
+    # Subtest: 30s ringing then 60s waiting; creator is not answer; Main and Verse group/direct
+    ok 2 - 30s ringing then 60s waiting; creator is not answer; Main and Verse group/direct
+      ---
+      duration_ms: 126.397812
+      type: 'test'
+      ...
+    # Subtest: keyed create replays through expiry, conflict does not restart a call
+    ok 3 - keyed create replays through expiry, conflict does not restart a call
+      ---
+      duration_ms: 63.685173
+      type: 'test'
+      ...
+    # Subtest: failed create rolls back session, host and event; same frozen key recovers once
+    ok 4 - failed create rolls back session, host and event; same frozen key recovers once
+      ---
+      duration_ms: 52.660608
+      type: 'test'
+      ...
+    # Subtest: answer latch survives reconnect, suspension and deadline; one participant and answer event
+    ok 5 - answer latch survives reconnect, suspension and deadline; one participant and answer event
+      ---
+      duration_ms: 117.950133
+      type: 'test'
+      ...
+    # Subtest: expiry wins: late join/token refused, no guest row; one event and deadline timestamp
+    ok 6 - expiry wins: late join/token refused, no guest row; one event and deadline timestamp
+      ---
+      duration_ms: 48.645586
+      type: 'test'
+      ...
+    # Subtest: concurrent join/expiry in both lock orderings never resurrects or double-answers
+    ok 7 - concurrent join/expiry in both lock orderings never resurrects or double-answers
+      ---
+      duration_ms: 117.889739
+      type: 'test'
+      ...
+    # Subtest: concurrent create commits only one conversation call
+    ok 8 - concurrent create commits only one conversation call
+      ---
+      duration_ms: 26.753267
+      type: 'test'
+      ...
+    # Subtest: history is durable and paged; no credentials or synthetic messages; authority both ways
+    ok 9 - history is durable and paged; no credentials or synthetic messages; authority both ways
+      ---
+      duration_ms: 98.733797
+      type: 'test'
+      ...
+    # Subtest: worker expires without clients; provider retry durable; answered direct/group leave unchanged
+    ok 10 - worker expires without clients; provider retry durable; answered direct/group leave unchanged
+      ---
+      duration_ms: 151.094941
+      type: 'test'
+      ...
+    # Subtest: 744 real handler retries pending receipt after transition failure; no false 401 or success
+    ok 11 - 744 real handler retries pending receipt after transition failure; no false 401 or success
+      ---
+      duration_ms: 88.907545
+      type: 'test'
+      ...
+    # Subtest: 744 completion-write failure rolls back termination; restart drainer recovers without redelivery
+    ok 12 - 744 completion-write failure rolls back termination; restart drainer recovers without redelivery
+      ---
+      duration_ms: 112.091076
+      type: 'test'
+      ...
+    # Subtest: 744 concurrent duplicate/different events serialize one terminal timestamp and event
+    ok 13 - 744 concurrent duplicate/different events serialize one terminal timestamp and event
+      ---
+      duration_ms: 72.556388
+      type: 'test'
+      ...
+    # Subtest: 744 pending unanswered/participant/legacy/unknown events retain prior semantics
+    ok 14 - 744 pending unanswered/participant/legacy/unknown events retain prior semantics
+      ---
+      duration_ms: 61.659823
+      type: 'test'
+      ...
+    # Subtest: 744 negative control: receipt-existence shortcut falsely completes pending work; restored RPC recovers
+    ok 15 - 744 negative control: receipt-existence shortcut falsely completes pending work; restored RPC recovers
+      ---
+      duration_ms: 137.242127
+      type: 'test'
+      ...
+    # Subtest: 39 rollback retains receipts and call data, denies runtime RPC, reapply resumes
+    ok 16 - 39 rollback retains receipts and call data, denies runtime RPC, reapply resumes
+      ---
+      duration_ms: 45.300536
+      type: 'test'
+      ...
+    # Subtest: negative control: removing deadline fence admits expired join; restored fence refuses
+    ok 17 - negative control: removing deadline fence admits expired join; restored fence refuses
+      ---
+      duration_ms: 91.237669
+      type: 'test'
+      ...
+    # Subtest: rollback preserves all session rows and timestamps; runtime function revoked; reapply works
+    ok 18 - rollback preserves all session rows and timestamps; runtime function revoked; reapply works
+      ---
+      duration_ms: 47.192168
+      type: 'test'
+      ...
+    1..18
+ok 1 - W18 real RPCs and service handlers on disposable PostgreSQL
+  ---
+  duration_ms: 5324.793133
+  type: 'test'
+  ...
+1..1
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5459.546718

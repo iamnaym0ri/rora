@@ -1,58 +1,76 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE — server lifecycle delta requires changes
+## 1. RESUME HERE — server correction delta passed
 
-Phase3 / imac-review-server / imac-mw30ujr4-jqiku.
-Review source9b58627cc71850960661e893f1dcbdde62f55570 (#2014), base8044e7af4f58e2b58dd885aa93c780051d4f28c8 (#1995 pass).
-Receipt d3def3967b33b15ce314012ef963e33c6fae22fd is docs-only; pinned Android70132ce91ab4231cf6ec973d8f3f53a9342a52be for bindings.
-Last handoff#2009 changes-required client3863279d, docs e459c497063ee93e393320df9ff2563aeda8a81b.
-Current handoff changes-required server-review, sequence assigned at delivery;
-dedup imac-server-review-9b58627c-mw30ujr4-changes. Read delivery on retry; no duplicate work.
+Phase 3 / imac-review-server / imac-mw322z30-x332y.
+Source a6e9cceba7fad9784e489aa97193cf8bfaa54f28 (#2020), reviewed only from
+9b58627cc71850960661e893f1dcbdde62f55570 (#2017 changes-required).
+Receipt 16e93db74c018617f2d271275f9034e71b9dc10f is docs-only. Binding peer
+70132ce91ab4231cf6ec973d8f3f53a9342a52be. Previous handoff #2017, docs
+a4ac325ff7026fa9f2628fc0e7422983d47b48d3. Current handoff review-pass server-review;
+sequence assigned on delivery. Dedup imac-server-review-a6e9cceb-mw322z30-pass.
+Read delivery on retry and publish only an owed handoff; do not repeat review.
 
-Completed: exact source fetched and15product/test-path delta reviewed;10/10 input hashes,
-357/357 bindings,24/24 request hashes,7changedvalues,activationfalse and3guardsfalse.
-82/82 local call fixtures with cached dependencies (Vitest/Zod versions differ from lock;
-report records them),13/13 exact SQL/service proof on disposablePG18.4 (serverPG17 carries),
-3/3 reviewer probes reproduce two defects. All temporary PG stopped/removed.
-Exact GitHubCI8/10, frontend3freeze+legal11client mismatches, no new exception.
-No product edits, build/install, production SQL/deploy/env, email or phone action.
+Completed: 743 canonical-session replay/conflict authority and 744 transactional
+webhook recovery verified at source/fixture/disposable-DB level. Seven changed
+product/test paths, 7/7 artifact hashes, 357/357 bindings, 24/24 requested client
+hashes, only one changed server binding; activationAllowed=false, three guards=false.
+102/102 focused fixtures using cached dependencies (Vitest/Zod differ from lock),
+19/19 exact SQL/service proofs on disposable PostgreSQL18.4; server PG17 evidence
+hash-verified. Fresh hosted backend 296 files/4641 tests green. All temporary PG
+stopped/removed. No phone/build/install/production access or product-code edits.
 
 ## 2. Next step
 
-Server fixes743 canonical-session authority on create replay/conflict and744 durable
-provider-finished webhook processing; publish one source/test delta. Coordinator dispositions
-exact source-only CI gate. Both combined client/release sources must pass all jobs.
-Android then integrates reviewed call-lifecycle-2026-11-05.1, freezing call intent keys.
-W18 owner refinement completed per#2010; integration/provider/iPhone parity remains separate.
-Prior W10/W05/W06/W09/W22/W24 facets and migrations31–37 carry by identity.
+Android incorporates reviewed a6e9cceb once, preserving frozen call operation
+identity; intact ordinary build and full hosted CI on the combined head. Its
+14f49ff31dd1123aa9f12b24a291c2bbf46b6d8e incorporates only the prior 9b head,
+so earlier green CI does not cover this correction. Combined client-source and
+release-source both require every job green. No new install/release grant here.
 
-## 3. Open items
+Current coordinator explicitly accepts a6e9cceb server-only CI: frontend exactly
+three freeze differences (two W26 hashes + two-GET inventory), legal exactly
+11 client bindings. Fresh five runs/18 jobs: 13 green, 3 failed, 2 configured
+schema skips; required 8/10, raw evaluateCi=false. This limited exception
+supersedes the receipt's older no-exception note; never weaken a guard.
 
-PS-SEC-API-743 P1: state403 but create409/session or keyed replay200 when former creator/
-active peer is blocked; exact-handler fixtures. PS-FUNC-API-744 P2: failed provider_end
-RPC leaves processedfalse; redelivery200 skips transition and answered call staysactive.
-Source-onlyCI gate unresolved, not an invented product defect or granted waiver.
-PS722/742 remain OPEN: Android#2012/70132 partial WEB461/462; server#2014 excludes
-text receipt/reconciliation. Old call provider/issued-token limitations carry, E2EEOFF.
-Migration38 sensitive, additive8columns/5indexes/3functions; owner-granted release apply only,
-then catalog/runtime verification. No new table; D066 table criterion N/A, runtime read proven.
+Android must send the separate 722 text-only create/status receipt contract
+request; server implements it under the coordinator's corrected scope. No blind
+post retry. 722 reconciliation and 742 client presentation remain separate.
+Prior accepted facets and migrations31–38 carry. Report server-review-a6e9cceb.md;
+evidence/server-review-a6e9cceb/ contains exact input/CI/test receipts.
+
+## 3. Open items and verified corrections
+
+PS-SEC-API-743 and PS-FUNC-API-744 closed by their original IDs as verified
+source/fixture/disposable-DB, not deployed or live. Main/Verse block/minor/failed
+reads deny canonical sessions; provider failures return503 and pending receipts
+recover after redelivery/restart, with one terminal timestamp/event.
+Migration39 is sensitive and additive: nullable next_attempt_at, partial index,
+two service-only RPCs. Owner-granted release applies after38 beforeAPI; runtime
+and catalog verification then. No new table (D066 new-table criterion N/A),
+disposable service-role SELECT/EXECUTE proven. Rollback39 before38, compatible
+API first; retain all data and acknowledge old API recovery limitation.
+722/742 remain OPEN. W18 provider/installed parity, release/store gates remain
+separate; calls use transport encryption without recording, E2EE stays OFF.
 
 ## 4. Phone/preservation
 
 No fresh phone access this source-only turn. Last-known state is #2009 below:
-installed3863279d/native d2c298e7, ONE build/install already complete;10original rows intact,
-only new unknown sweepdraft retained. Server must read-only reconcile account28/persona1/
-Verse1 caption [sweep-test] iPhone 225 cold-focus deletion 20261104 at host
-2026-11-04T21:11:14.350054Z before retry/cleanup. No authoritative receipt yet.
-Never infer nonreceipt from empty lists. Do not resend/discard or rebuild/reinstall samecandidate.
+installed3863279d/native d2c298e7, ONE build/install already complete;10 original
+rows intact, only new unknown sweep draft retained. Server must read-only
+reconcile account28/persona1/Verse1 caption
+[sweep-test] iPhone 225 cold-focus deletion 20261104
+at host2026-11-04T21:11:14.350054Z before retry/cleanup. No authoritative receipt.
+Never infer nonreceipt from empty lists. Do not resend/discard or reinstall.
 
 ## 5. What not to redo
 
-No broader re-review; confirmed passes carry. No device calls or permission prompts,
-production writes/env/deploys, forbidden parking reads, protected photo/event/recovery replay.
-Keep the five inherited untracked paths. Only iMac docs/evidence committed this turn.
-Report server-review-9b58627c.md; evidence/server-review-9b58627c/; findings743/744 open.
-Skills:none applicable. MAIN UI TOUCHED:none. Context commit is its containing docs commit.
+No broader re-review; confirmed passes carry. No device calls, real calls,
+production writes/env/deploys, forbidden parking reads or protected recovery replay.
+Preserve the five inherited untracked paths. Only iMac docs/evidence committed.
+Skills: none applicable. MAIN UI TOUCHED: none. This context's commit is the
+containing documentation commit; cite it in the final handoff.
 
 ## Previous phone parity — preserved #2009 state
 

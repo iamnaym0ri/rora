@@ -1163,3 +1163,24 @@ Evidence: evidence/client-parity-3863279d/attempt3/.
 ## 2.2.5 call lifecycle review — 9b58627c
 
 Changes required on8044e7af..9b58627c: PS-SEC-API-743 P1 canonical-call authority bypass on create replay/conflict; PS-FUNC-API-744 P2 lost provider-finished transition after receipt-first retry. Three actual-handler synthetic probes reproduce the issues. Local82/82 call fixtures and exact candidate disposable PostgreSQL18.4 proof13/13 pass separately (server17 proof carries). Ten input hashes/357bindings/24requested bindings verified. Exact hosted CI8/10; frontend3freeze differences and legal11client mismatches require coordinator disposition, no new waiver. Details: server-review-9b58627c.md and evidence/server-review-9b58627c/. No product/phone/production action;722/742 residue remains UNKNOWN. Skills:none applicable.
+
+## Server correction review a6e9cceb — pass
+
+PLATFORM-SWEEP r3 / imac-mw322z30-x332y. Exact delta9b58627c..a6e9cceb
+closes PS-SEC-API-743 and PS-FUNC-API-744 at source/fixture/disposable-DB scope.
+Canonical reused call sessions obey reader/peer authority; webhook receipt and
+completion are transactional, pending work recovers after failure or restart.
+102/102 focused tests and19/19 real SQL/service proofs pass locally; cache
+version differences are recorded. Fresh hosted backend296files/4641tests passes.
+7/7 artifact hashes,357/357 bindings and24/24 request hashes verified.
+
+Migration39 sensitive/additive, runtime grants/denials and rollback/reapply proven;
+no production application. Exact source CI remains8/10/rawfalse, accepted under
+the current coordinator's precise server-only exception: three freeze assertions
+and11client bindings only. Both combined client-source and release-source must
+be allgreen. No workflows/guards or product code changed.
+
+722 text-only create/status receipt is carried separate contract work, not a defect
+of this delta. 722/742 and the unknown iPhone draft outcome remain open; phone
+untouched. Full review: server-review-a6e9cceb.md; evidence/server-review-a6e9cceb/.
+MAIN UI TOUCHED:none. Skills used:none applicable.

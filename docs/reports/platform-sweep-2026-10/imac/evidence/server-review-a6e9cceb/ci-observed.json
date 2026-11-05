@@ -1,0 +1,228 @@
+{
+  "source": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
+  "proofSource": "Fresh GitHub connector job metadata and decoded job logs",
+  "runs": [
+    {
+      "run_id": 41968174238,
+      "jobs": [
+        {
+          "id": 127049971038,
+          "name": "Security Node Suites",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127049971411,
+          "name": "Legal Artifact Integrity",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 127049971439,
+          "name": "Backend Vitest (whole suite)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127049971715,
+          "name": "Embed Worker Proofs",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run_id": 41968174586,
+      "jobs": [
+        {
+          "id": 127049971972,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127049972181,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127049972306,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 127049972347,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127049974232,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "run_id": 41968174604,
+      "jobs": [
+        {
+          "id": 127049972030,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127049972427,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run_id": 41968174271,
+      "jobs": [
+        {
+          "id": 127049972178,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127049972522,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 127049972523,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127049972568,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127049973686,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "run_id": 41968174124,
+      "jobs": [
+        {
+          "id": 127049970467,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127049971534,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "checkoutAndFailureProofs": [
+    {
+      "run_id": 41968174238,
+      "job_id": 127049971411,
+      "exactCheckout": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
+      "clientMismatchPaths": [
+        "rora-frontend/src/main.jsx",
+        "rora-frontend/src/main/MainShell.jsx",
+        "rora-frontend/src/main/sections/FeedSection.jsx",
+        "rora-frontend/src/main/sections/VersesSection.jsx",
+        "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+        "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+        "rora-frontend/src/verseNav.jsx",
+        "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "rora-frontend/src/platform/composerStages.js",
+        "rora-frontend/src/platform/useComposerStages.js",
+        "rora-frontend/src/platform/ComposerRecoveryExit.jsx"
+      ]
+    },
+    {
+      "run_id": 41968174586,
+      "job_id": 127049972306,
+      "exactCheckout": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
+      "freezeResult": "9810/9813",
+      "hashMismatches": [
+        "✗ [inventory] channel_hub / owner:create-room — `handlerBodyHash` changed from 7d353fa49e5130b6 to 3f10b2590b1914b6",
+        "✗ [intents] OPEN_CHATROOM_CREATE_SHEET|OPEN_ROOM_CREATE_SHEET — `bodyHash` changed from 7d353fa49e5130b6 to 3f10b2590b1914b6"
+      ],
+      "missingDirect": [
+        {
+          "method": "GET",
+          "url": "/verses/:x/content-policy"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/showcase/public/:x/wall"
+        }
+      ],
+      "unexpectedDirect": []
+    },
+    {
+      "run_id": 41968174604,
+      "job_id": 127049972030,
+      "exactCheckout": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28"
+    },
+    {
+      "run_id": 41968174271,
+      "job_id": 127049972522,
+      "exactCheckout": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
+      "freezeResult": "9810/9813",
+      "hashMismatches": [
+        "✗ [inventory] channel_hub / owner:create-room — `handlerBodyHash` changed from 7d353fa49e5130b6 to 3f10b2590b1914b6",
+        "✗ [intents] OPEN_CHATROOM_CREATE_SHEET|OPEN_ROOM_CREATE_SHEET — `bodyHash` changed from 7d353fa49e5130b6 to 3f10b2590b1914b6"
+      ],
+      "missingDirect": [
+        {
+          "method": "GET",
+          "url": "/verses/:x/content-policy"
+        },
+        {
+          "method": "GET",
+          "url": "/verses/showcase/public/:x/wall"
+        }
+      ],
+      "unexpectedDirect": []
+    },
+    {
+      "run_id": 41968174124,
+      "job_id": 127049970467,
+      "exactCheckout": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28"
+    }
+  ],
+  "requiredGreen": 8,
+  "requiredTotal": 10,
+  "rawEvaluateCi": false,
+  "allRuns": {
+    "jobs": 18,
+    "success": 13,
+    "failure": 3,
+    "configuredSchemaSkips": 2
+  },
+  "exception": "Current coordinator directive for exactly a6e9cceb accepts these server-only freeze/client-binding failures. Combined client-source and release-source require all jobs green, no exception.",
+  "backendWholeSuite": {
+    "job": 127049971439,
+    "files": 296,
+    "tests": 4641,
+    "exactCheckout": true
+  },
+  "rerunsRequested": 0
+}

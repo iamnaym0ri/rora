@@ -1,0 +1,58 @@
+{
+  "source": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
+  "commands": {
+    "inputs": "python3 docs/reports/platform-sweep-2026-10/imac/evidence/server-review-a6e9cceb/verify-inputs.py",
+    "fixtures": "SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=review-fixture node node_modules/vitest/vitest.mjs run tests/callReview225.test.mjs tests/callLifecycle225.test.mjs tests/callHangup225.test.mjs tests/callMinorRule.test.mjs tests/callSetup225.test.mjs tests/callServiceReadiness.test.mjs",
+    "fixturesCwd": ".b6-builds/server-review-a6e9cceb/backend-logic",
+    "postgres": "node --experimental-test-module-mocks docs/reports/platform-sweep-2026-10/imac/evidence/server-review-a6e9cceb/pgproof-local.mjs .b6-builds/server-review-a6e9cceb/backend-logic",
+    "syntax": "node --check <exact source callService.js>; node --check <exact source callWebhook.js>",
+    "deltaWhitespace": "git diff --check 9b58627cc71850960661e893f1dcbdde62f55570 a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
+    "secretScan": "node scripts/security/scan-secrets.mjs --no-allowlist --path <each review file and changed product/test file>"
+  },
+  "exitCodes": {
+    "inputs": 0,
+    "fixtures": 0,
+    "postgres": 0,
+    "syntax": 0,
+    "deltaWhitespace": 0,
+    "secretScan": 0
+  },
+  "fixtureTests": 102,
+  "fixtureFiles": 6,
+  "postgresTests": 19,
+  "postgresVersion": "18.4",
+  "temporaryPostgresStoppedAndRemoved": true,
+  "nodeVersion": "22.23.3",
+  "dependencyCache": {
+    "vitest": {
+      "installed": "4.1.11",
+      "locked": "4.1.12"
+    },
+    "zod": {
+      "installed": "4.3.6",
+      "locked": "4.6.7"
+    },
+    "pg": {
+      "installed": "8.17.2",
+      "locked": "8.17.2"
+    },
+    "livekit-server-sdk": {
+      "installed": "2.15.0",
+      "locked": "2.15.0"
+    }
+  },
+  "limits": [
+    "No exact-lock local dependency installation",
+    "No production DB access",
+    "No real provider or device interaction",
+    "No build/install or deployment"
+  ],
+  "findingsVerified": [
+    "PS-SEC-API-743",
+    "PS-FUNC-API-744"
+  ],
+  "carriedOpen": [
+    "PS-FUNC-IOS-722",
+    "PS-UX-IOS-742"
+  ]
+}

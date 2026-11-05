@@ -1,0 +1,51 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a6e9cceb/backend-logic
+
+[22:42:53.933] INFO: calls:call.join
+    service: "rora-backend"
+    traceId: "9cd9666b"
+    action: "call.join"
+    scope: "main"
+    verseKey: null
+    actor: "user:28"
+    result: "joined"
+[22:42:53.937] INFO: calls:call.token
+    service: "rora-backend"
+    traceId: "16d1d2a6"
+    action: "call.token"
+    scope: "main"
+    verseKey: null
+    actor: "user:28"
+    result: "ready"
+[22:42:53.938] INFO: calls:call.join
+    service: "rora-backend"
+    traceId: "c7672dd8"
+    action: "call.join"
+    scope: "main"
+    verseKey: null
+    actor: "user:28"
+    result: "joined"
+[22:42:53.940] WARN: Minor-mode rules unavailable; denying by policy
+    service: "rora-backend"
+    context: "directMessagePolicy.followRule"
+[22:42:53.942] INFO: calls:call.join
+    service: "rora-backend"
+    traceId: "93c34efa"
+    action: "call.join"
+    scope: "verse"
+    verseKey: "aesthetics"
+    actor: "sub:300"
+    result: "joined"
+[22:42:53.943] INFO: calls:call.token
+    service: "rora-backend"
+    traceId: "987c0947"
+    action: "call.token"
+    scope: "verse"
+    verseKey: "aesthetics"
+    actor: "sub:300"
+    result: "ready"
+
+ Test Files  6 passed (6)
+      Tests  102 passed (102)
+   Start at  22:42:52
+   Duration  2.00s (transform 779ms, setup 219ms, import 2.51s, tests 450ms, environment 1ms)
