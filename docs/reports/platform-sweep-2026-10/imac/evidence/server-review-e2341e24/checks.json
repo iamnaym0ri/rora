@@ -1,0 +1,27 @@
+{
+  "source": "e2341e2464d5f0c6d2f0b711cb3b68e78278225c",
+  "jsonPass": true,
+  "secretScan": {
+    "exitCode": 0,
+    "files": [
+      "docs/reports/platform-sweep-2026-10/imac/server-review-e2341e24.md",
+      "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "docs/reports/platform-sweep-2026-10/imac/report.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-e2341e24/verify-fold.py",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-e2341e24/verification.json"
+    ],
+    "suppressions": 0,
+    "result": "PASS"
+  },
+  "deployGuardsFalse": [
+    "rora-frontend/vercel.json",
+    "rora-landing/vercel.json",
+    "rora-waitlist/vercel.json"
+  ],
+  "builds": 0,
+  "installs": 0,
+  "phoneAccess": 0,
+  "productionActions": 0,
+  "hostedCiRuns": 0,
+  "skillsUsed": []
+}

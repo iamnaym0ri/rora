@@ -1,5 +1,14 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: REVIEW-PASS on e2341e24, hash-only.**
+[server-review-e2341e24.md](server-review-e2341e24.md) verifies the sole verseNav
+binding against Android627:5server/8Android artifacts,25request/357combined hashes,
+356 other bindings and metadata unchanged. Actual legal guard positive and both
+single-path negative controls pass; activationfalse. Carried93 component trees
+and servere942 runtime identities match. No build/hostedCI/phone action. Android's
+combined client and the replacement release each require all10 CI green.
+750 behavior proof and peer473 triage remain separate; previous#2095 passes carry.
+
 **Latest client parity: CHANGES-REQUIRED on93affa39 (5 November2026).**
 [client-parity-93affa39.md](client-parity-93affa39.md):747 query loss/loop and
 731/C731/R221-A2 cold deletion verified closed. NewPS-UX-IOS-750: correct post focus
