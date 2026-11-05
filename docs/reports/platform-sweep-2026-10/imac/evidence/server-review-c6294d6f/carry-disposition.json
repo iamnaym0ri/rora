@@ -1,0 +1,92 @@
+{
+  "execution": "imac-mw34ct86-b5qt6",
+  "recordedAt": "2026-11-05T05:46:07.996718+00:00",
+  "source": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+  "base": "a6e9cceba7fad9784e489aa97193cf8bfaa54f28",
+  "priorReview": {
+    "seq": 2029,
+    "commit": "4c5bacd2bec5456d40b70ab20173c75345d4cff5",
+    "productDefects": 0
+  },
+  "republish": {
+    "seq": 2033,
+    "messageId": "a68a3192-0004-4791-b6f8-bddd9a208dcf",
+    "receipt": "ee284cc935fdbcfcaa62f0be2bd9ba28cfa26af4"
+  },
+  "artifacts": [
+    {
+      "commit": "ee284cc935fdbcfcaa62f0be2bd9ba28cfa26af4",
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt-review.md",
+      "sha256": "e3dc320d3cd58f8a30455d7fb00d96bdca960c78ed5409ebfe723f754470d1b8",
+      "matches": true
+    },
+    {
+      "commit": "ee284cc935fdbcfcaa62f0be2bd9ba28cfa26af4",
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "cc3af5758da7a08ef11d153a57ac7ecfd5f209045db78411cf14ed1513e16e7a",
+      "matches": true
+    },
+    {
+      "commit": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/text-post-receipt-225.json",
+      "sha256": "eb4f186b7d500cd4445f61495fd0ae272cf0928c16cd0616ad41a05253ad7284",
+      "matches": true
+    }
+  ],
+  "identityMatchesPriorReview": true,
+  "receiptDocsOnlyPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/checks.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/ci-disposition.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/ci-exact-head.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/ci-failures.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/hosted-vitest.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/peer-bindings.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-text-receipt/review-handoff.json",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt-review.md",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt.md",
+    "docs/reports/platform-sweep-2026-10/server/report.md"
+  ],
+  "verdict": "review-pass",
+  "satisfies": "server-review",
+  "ciDisposition": {
+    "authority": "Current owner dispatch exact-source coordinator directive",
+    "scope": "SERVER-ONLY c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+    "approvedFailures": {
+      "frontend": [
+        "W-26 inventory handlerBodyHash",
+        "W-26 intent bodyHash",
+        "Command Panel HTTP inventory: GET /verses/:x/content-policy and GET /verses/showcase/public/:x/wall"
+      ],
+      "legalClientBindings": 11,
+      "legalServerMismatches": 0
+    },
+    "carriedRawRequiredSuccess": 8,
+    "carriedRequiredTotal": 10,
+    "carriedRawEvaluateCi": false,
+    "configuredSkip": 1,
+    "finalCombinedClientAndReleaseMustEachPassEveryRequiredJob": true
+  },
+  "carriedProof": {
+    "fixturePassed": 42,
+    "localDisposablePG18_4Passed": 13,
+    "hostedBackendFiles": 297,
+    "hostedBackendTests": 4658,
+    "limits": "Local Vitest4.1.11/Zod4.3.6 differ from lock4.1.12/4.6.7; PG publication trigger synthetic; server PG17 receipt separate. Existing report and historical checks retained."
+  },
+  "newTests": 0,
+  "newBuilds": 0,
+  "ciReruns": 0,
+  "productEdits": 0,
+  "phoneActions": 0,
+  "productionActions": 0,
+  "remaining": [
+    "722 client integration and installed/live proof",
+    "742 client author presentation and targeted parity",
+    "Historical account28 unkeyed request reconciliation; preserve draft",
+    "Migration40 owner-granted apply after39/beforeAPI with catalog/effective grants and runtime D-066 verification",
+    "Final combined client and release exact-head all-green CI"
+  ],
+  "skillsUsed": []
+}

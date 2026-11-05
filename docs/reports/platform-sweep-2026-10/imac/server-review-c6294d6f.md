@@ -1,4 +1,43 @@
-# Text-post receipt review — source accepted, CI disposition required
+# Text-post receipt review — carried review-pass
+
+## Carry verdict — review-pass, 2026-11-05 UTC
+
+PLATFORM-SWEEP r3 / imac-review-server / imac-mw34ct86-b5qt6.
+Server #2033 republishes **c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e** unchanged.
+The completed #2029 review at **4c5bacd2bec5456d40b70ab20173c75345d4cff5**
+carries by exact commit identity. The current coordinator directive explicitly
+approves the server-only CI exception for this exact source: only the three
+Frontend freeze assertions (two W-26 hashes and the two-GET inventory) and eleven
+Legal client bindings, with zero server mismatches. This resolves the sole #2029
+gate. **Verdict: review-pass, satisfies server-review.**
+
+Fresh verification here is limited to identity and inputs: fetched the server
+branch, verified all three supplied artifact SHA256s, and confirmed receipt
+**ee284cc935fdbcfcaa62f0be2bd9ba28cfa26af4** differs from the source only in server
+report documents. No product review, test, build or CI rerun was performed.
+The original evidence below remains historical: 42/42 fixtures, 13/13 local
+PostgreSQL18.4 checks, and hosted backend 297 files / 4658 tests. Local dependency
+cache and synthetic-trigger limits still apply; server PostgreSQL17 proof is
+separate. Raw CI remains 8/10 required green and evaluateCi=false, plus one
+configured skip. The exception accepts those exact server-only failures;
+**the final combined client-source and release-source must each pass every
+required job without an exception.**
+
+PS-FUNC-IOS-722 remains open/partial for client integration, original account28
+unkeyed-request reconciliation and installed/live evidence. PS-UX-IOS-742 remains
+open. Preserve the retained draft; the new receipt cannot attest the historical
+attempt. Migration40 application and live catalog/effective grants/runtime D-066
+verification remain owner-granted release steps. Prior 743/744 pass carries.
+Android can incorporate the reviewed status-only receipt once, retaining frozen
+operation identity and never treating unknown as permission to resend.
+
+Evidence: `evidence/server-review-c6294d6f/carry-disposition.json`.
+No product or phone action. MAIN UI TOUCHED: none. Skills used: none applicable.
+
+## Original #2029 review — preserved historical evidence
+
+The CI disposition requested in this section is now resolved by the carry verdict
+above; the original observations and verification limits are retained unchanged.
 
 PLATFORM-SWEEP r3 / imac-review-server / imac-mw33o9br-vzs8c.
 Exact source **c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e** (#2026), delta from
