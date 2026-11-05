@@ -1,6 +1,6 @@
 {
-  "base": "0c2e364c5c3016b98c2afb3ea58b4149a3231b7f",
-  "mergedServer": "e942f689152ea1e36d90f840b0f62403662b2564",
+  "base": "627e37919a317d8318e2f6bcf3af9a8ce2cfa89b",
+  "mergedServer": "e2341e2464d5f0c6d2f0b711cb3b68e78278225c",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -60,7 +60,7 @@
       "required": "721cfddb00884d4b9ceed34c62749469026a731a1b291f248894fe03b8a5ff17"
     },
     "rora-frontend/src/verseNav.jsx": {
-      "current": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0",
+      "current": "0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab",
       "required": "0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab"
     },
     "rora-frontend/src/axios.jsx": {
@@ -641,9 +641,9 @@
     }
   },
   "focusLanding225": {
-    "status": "requested",
+    "status": "resolved",
     "boundFilesFinal": true,
-    "refreshRequired": true,
+    "refreshRequired": false,
     "mismatches": {
       "rora-frontend/src/verseNav.jsx": {
         "current": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0",
@@ -659,5 +659,21 @@
       "sha256": "6cb1f063edcd45558599f10896b5647f60dbee0c6eca5c89ee3f020ad9453e09"
     },
     "ordinaryBuild": "Intact build17 isolation/18 operations/9813 freeze pass; Vite stops only on verseNav.jsx legal hash. No bypass or product artifact. Final source/CI follows server fold."
+  },
+  "focusLandingFinal225": {
+    "server": "e2341e2464d5f0c6d2f0b711cb3b68e78278225c",
+    "merge": "be917a0f254f3cc8fbc9d7796dc569947c2bd500",
+    "correction": "627e37919a317d8318e2f6bcf3af9a8ce2cfa89b",
+    "status": "resolved",
+    "bindingsVerified": 357,
+    "requestedHashesVerified": 25,
+    "boundFilesEditedDuringIncorporation": [],
+    "ordinaryBuildExit": 0,
+    "freezePassed": 9813,
+    "hostedCi": {
+      "status": "pending exact candidate push",
+      "requiredJobs": 10,
+      "exceptions": 0
+    }
   }
 }

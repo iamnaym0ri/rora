@@ -1,0 +1,40 @@
+{
+  "base": "627e37919a317d8318e2f6bcf3af9a8ce2cfa89b",
+  "server": "e2341e2464d5f0c6d2f0b711cb3b68e78278225c",
+  "merge": "be917a0f254f3cc8fbc9d7796dc569947c2bd500",
+  "changedPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-assembly/assembly-inputs.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-assembly/checkpoint.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-assembly/materialization-incident.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-final-assembly/read-ci.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-landing-binding/checks.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-landing-binding/inputs.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-landing-binding/secret-scan.json",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-5-final-assembly-checkpoint.md",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-5-landing-binding.md",
+    "shared/legal/release.json"
+  ],
+  "productDelta": [
+    "shared/legal/release.json"
+  ],
+  "changedBindings": [
+    "rora-frontend/src/verseNav.jsx"
+  ],
+  "otherBindingsUnchanged": 356,
+  "allMetadataUnchanged": true,
+  "actualLegalGuard": "PASS",
+  "bindingsVerified": 357,
+  "requestedHashesVerified": 25,
+  "clientAndTestBytesUnchanged": true,
+  "boundFilesEditedDuringIncorporation": [],
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "lockSHA256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "freezeSHA256": "855dc56240c566e814cbb26bf84f8db6e3facd5906f06e3a246e83f525d4b0c5",
+  "freezePath": "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json"
+}

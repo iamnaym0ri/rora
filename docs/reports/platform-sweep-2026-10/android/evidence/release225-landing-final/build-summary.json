@@ -1,0 +1,30 @@
+{
+  "merge": "be917a0f254f3cc8fbc9d7796dc569947c2bd500",
+  "command": "npm run build",
+  "checkGo": {
+    "action": "android-build",
+    "executionId": "android-mw449unu-8prco",
+    "go": true
+  },
+  "exitCode": 0,
+  "isolation": 17,
+  "operations": 18,
+  "freeze": 9813,
+  "actualLegalGuard": 357,
+  "postbuild": {
+    "textAssets": 94,
+    "bytes": 9673283,
+    "forbidden": 0,
+    "entry": "index-BNC6z2bu.js"
+  },
+  "clientSourceUnchangedFrom": "627e37919a317d8318e2f6bcf3af9a8ce2cfa89b",
+  "sourceFixtureAcceptanceCarried": {
+    "matrix": 54,
+    "controls": 5,
+    "regression": 6,
+    "nativeBoundary": 50,
+    "negative": 3
+  },
+  "warnings": "Inherited mixed static/dynamic imports and large-chunk warnings; no guard bypass",
+  "phoneActions": 0
+}

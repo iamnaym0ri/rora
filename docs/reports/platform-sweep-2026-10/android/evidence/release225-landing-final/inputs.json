@@ -1,0 +1,12 @@
+{
+  "server": "e2341e2464d5f0c6d2f0b711cb3b68e78278225c",
+  "androidBase": "627e37919a317d8318e2f6bcf3af9a8ce2cfa89b",
+  "hashes": {
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-5-landing-binding.md": "5904a43874808c48169eecedb7719f5c157c242fe4bc0bcd42162cbe045b74a5",
+    "docs/reports/platform-sweep-2026-10/server/context.md": "10f0bcfec157093a5e119fd428d7bd963fdc3ae6afdad82d42b552d91d2739f9",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-landing-binding/inputs.json": "a19e5236a88b7aa1d29b422ed4aa595415d0f9a977d0f26947bbfd79f9d39d2e",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-landing-binding/checks.json": "a2e520bdf826c190cfaebec27466eaf86253fefd33f3f83becaacf4d614ebd14",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-landing-binding/secret-scan.json": "0b2021970bc98e86ed0a7c21f40dded412f4e34c55bc202a653206ccc5543260"
+  },
+  "verified": 5
+}
