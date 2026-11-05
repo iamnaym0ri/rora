@@ -1324,3 +1324,21 @@ action across both attempts. Existing source/CI checks carry, phone verdict
 incomplete. Owner automation re-toggle and admin retry required. Both retained
 unknowns untouched. Report:client-parity-0d67f0b2.md; evidence in
 evidence/client-parity-0d67f0b2/attempt2/. Skills:rora-iphone. MAIN UI TOUCHED:none.
+
+
+## 2026-11-05 — corrected0d67f0b2 targeted installed parity (owner retry)
+
+CHANGES REQUIRED. 742/745/746 verified in the authorized Private text-only
+GrungeV138 case: one POST200 post3511; immediate normal author tile beforeACK,
+expanded profile visible, no new unknown/resend. Signed build/install once,
+154/154 assets exact; source357bindings and10green hosted jobs carry;16local
+canonical tests pass. Owner automation prerequisite was cleared; no blocked
+handoff was published in this retry.
+
+New P2s747 (cold focus links lose target; nested route loops),748 (phone post-focus
+grid overlaps and covers Remove),749 (internal post edge Back unchanged). C731
+remains unverified. **Private test post3511 remains because748 prevents native
+reversal; zeroDELETE.** Android fixes shared sources, then exact3511 cleanup and
+remaining native proof; no replacement create. All12 original recovery records
+and both unknowns byte-identical; phone MainFeed, own tooling stopped. No product
+edits. Full report client-parity-0d67f0b2.md; evidence/client-parity-0d67f0b2/attempt2/.

@@ -1,0 +1,66 @@
+{
+  "proof": "installed/live; read-only Web Inspector",
+  "source": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "before": {
+    "at": "2026-11-05T18:55:55.169Z",
+    "account": 28,
+    "meStatus": 200,
+    "path": "/profile/iamnaym0ri",
+    "counts": {
+      "drafts": 7,
+      "actions": 4,
+      "mutations": 1
+    },
+    "journalHash": "61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6",
+    "durable": {
+      "present": true,
+      "recordPresent": true,
+      "matchesWorking": true,
+      "hash": "61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6"
+    },
+    "entry": [
+      "capacitor://app.rorasocial.com/assets/index-CJ_7se_s.js"
+    ]
+  },
+  "final": {
+    "at": "2026-11-05T19:25:52.856Z",
+    "account": 28,
+    "meStatus": 200,
+    "path": "/main/feed",
+    "counts": {
+      "drafts": 7,
+      "actions": 4,
+      "mutations": 1
+    },
+    "journalHash": "61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6",
+    "durable": {
+      "present": true,
+      "recordPresent": true,
+      "matchesWorking": true,
+      "hash": "61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6"
+    },
+    "entry": [
+      "capacitor://app.rorasocial.com/assets/index-2PnfqHMs.js"
+    ],
+    "focus": "BODY",
+    "dialogs": 0
+  },
+  "all12OriginalRowsByteIdentical": true,
+  "bothRetainedUnknownsUntouched": true,
+  "pushStateUnchangedExceptInstallationKey": true,
+  "settingsChanged": [],
+  "toolingStopped": {
+    "runner": 72673,
+    "forwards": [
+      72670,
+      72671
+    ]
+  },
+  "newServerResidue": {
+    "postId": 3511,
+    "verseId": 138,
+    "account": 28,
+    "visibility": "private",
+    "reversal": "NOT completed; Remove post covered by overlapping breakdown panel; zero DELETE requests"
+  }
+}

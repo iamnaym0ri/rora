@@ -1,0 +1,16 @@
+{
+  "source": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "scope": "iMac docs/evidence only",
+  "explicitFilesScanned": 15,
+  "secretScanExit": 0,
+  "suppressions": 0,
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "allJsonParsed": true,
+  "whitespace": "git diff --check PASS",
+  "productChanges": 0,
+  "inheritedUntrackedPathsPreserved": 5
+}

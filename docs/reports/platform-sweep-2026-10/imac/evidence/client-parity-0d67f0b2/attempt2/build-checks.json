@@ -1,0 +1,24 @@
+{
+  "source": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "native": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+  "sourceHashChecksCarried": "parent input-verification.json; exact0d fetched again",
+  "hosted": "all10 exact-head required jobs green; parent hosted-jobs.json; no reruns",
+  "mobileBuild": {
+    "result": "PASS",
+    "isolation": 17,
+    "operations": 18,
+    "freeze": 9813,
+    "textAssets": 69,
+    "bytes": 9154336,
+    "forbiddenFindings": 0,
+    "priorPreparationFailure": "First archive excluded reports; legal guard correctly stopped before module build for31 bound docs. Exact pinned Git blobs staged and357 bindings verified; new check_go allowed retry; no guard/source changes."
+  },
+  "dependencyInstall": "npm ci --no-audit --no-fund completed once; lock unchanged",
+  "sourceStagingCorrection": "Python3.9 tar filter unsupported before extracting source; npm-ci initially did not launch; completed exact source staging then proceeded",
+  "signedXcodeBuilds": 1,
+  "inPlaceInstallAttempts": 1,
+  "installExit": 0,
+  "independentCanonicalTests": 16,
+  "initialAutomationStopSupersededBy": "owner pass entered, retry if failed; WDA recovered, later owner phone use respected, owner said carry on",
+  "noProductionDeployEnvStoreOrEmail": true
+}

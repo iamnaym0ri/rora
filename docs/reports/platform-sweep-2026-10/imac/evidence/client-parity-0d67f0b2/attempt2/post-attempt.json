@@ -1,0 +1,128 @@
+{
+  "proof": "native WDA submission + native frames; DOM observation and passive Inspector network separately labelled",
+  "source": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "account": 28,
+  "verseId": 138,
+  "caption": "[sweep-test] iPhone 225 canonical parity 20261105",
+  "visibility": "private",
+  "textOnly": true,
+  "createCount": 1,
+  "deleteCount": 0,
+  "operation": {
+    "key": "composer-stage:rora:aesthetics:postDraft:138",
+    "type": "action",
+    "operationId": "a9a2e92c-98c9-4915-8da5-59f6a4041999",
+    "target": {
+      "kind": "verse_post",
+      "verseType": "aesthetic_club",
+      "verseId": 138
+    }
+  },
+  "network": [
+    {
+      "at": "2026-11-05T19:10:09.198772+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "method": "POST",
+      "phase": "requestWillBeSent",
+      "requestId": "0.1702",
+      "timestamp": 0,
+      "walltime": 1793905809.277777,
+      "postDataByteLength": 572
+    },
+    {
+      "at": "2026-11-05T19:10:10.367514+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "method": "POST",
+      "phase": "response",
+      "requestId": "0.1702",
+      "status": 200,
+      "timing": {
+        "startTime": 0,
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0,
+        "domainLookupStart": 0,
+        "domainLookupEnd": 0,
+        "connectStart": 0,
+        "connectEnd": 0,
+        "secureConnectionStart": -2168120992.818394,
+        "requestStart": 5.083748605102301,
+        "responseStart": 917.0290613546968,
+        "responseEnd": 0
+      }
+    },
+    {
+      "at": "2026-11-05T19:10:10.371646+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "method": "POST",
+      "phase": "finished",
+      "requestId": "0.1702",
+      "metrics": {
+        "protocol": "h3",
+        "requestHeaderBytesSent": 733,
+        "requestBodyBytesSent": 572,
+        "responseHeaderBytesReceived": 1329,
+        "responseBodyBytesReceived": 517,
+        "responseBodyDecodedSize": 942
+      }
+    },
+    {
+      "at": "2026-11-05T19:10:10.376835+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "receipt": {
+        "postId": 3511,
+        "ok": true
+      },
+      "nestedIds": {
+        "post": {
+          "id": 3511
+        }
+      },
+      "responseKeys": [
+        "ok",
+        "postId",
+        "post"
+      ]
+    }
+  ],
+  "firstAuthorDOM": {
+    "at": "2026-11-05T19:10:09.518Z",
+    "ms": 987,
+    "path": "/verse/grunge-v/profile",
+    "composer": false,
+    "testCaptionPresent": true,
+    "progress": false,
+    "newRows": [
+      {
+        "key": "composer-stage:rora:aesthetics:postDraft:138",
+        "type": "action",
+        "operationId": "a9a2e92c-98c9-4915-8da5-59f6a4041999",
+        "target": {
+          "kind": "verse_post",
+          "verseType": "aesthetic_club",
+          "verseId": 138
+        }
+      }
+    ]
+  },
+  "finalObservation": {
+    "at": "2026-11-05T19:10:24.495Z",
+    "ms": 15965,
+    "path": "/verse/grunge-v/profile",
+    "composer": false,
+    "testCaptionPresent": true,
+    "progress": false,
+    "newRows": []
+  },
+  "progressSeen": false,
+  "nativeFrameBeforeResponse": {
+    "file": "author-post-frames/frame-0006-1793905809.509.jpg",
+    "sha256": "253ec99df657d0c59e408e7b71b0bca6599cf56d4599c915b4f6e56a56705170",
+    "authorPostVisible": true
+  },
+  "postId": 3511,
+  "legacy200Accepted": true,
+  "newDraftAndPendingActionCleared": true,
+  "expandedProfileAlsoRendered": true,
+  "reversal": "Uncompleted: native Remove control occluded, no DELETE sent. Preserve exact3511 for cleanup after shared-client fix; never create another substitute."
+}

@@ -665,13 +665,14 @@
       "C/I: independent source/fixture parity @f147a603bdddcc5e4b3a200181e975c6bc0e6abc (base65c5bb7a); focused55/55, isolated browser14/14. Signed development artifact prepared, not installed: WDA automation initialization timeout prevents fresh preservation and physical verification.",
       "docs/reports/platform-sweep-2026-10/imac/client-parity-f147a603.md",
       "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-f147a603/",
-      "I/P2 release223 installed154/154 assets; physical direct-focus deletion was not exercised: the sole new Only-me post stage stalled before Create (new740). Source/fixture pass#1788 carries; no live closure. release223-iphone-receipt.md."
+      "I/P2 release223 installed154/154 assets; physical direct-focus deletion was not exercised: the sole new Only-me post stage stalled before Create (new740). Source/fixture pass#1788 carries; no live closure. release223-iphone-receipt.md.",
+      "I/0d67f0b2: new post3511 create successful, but supported cold focus link drops focus747 and ordinary post view owner Remove is occluded748. Zero DELETE; C731 live closure remains unverified. client-parity-0d67f0b2.md."
     ],
     "status": "fixed-unverified",
     "supersedes": [
       "R221-A2"
     ],
-    "proposed_fix": "Source/fixture correction accepted#1788 and installed R758c6998. Live deletion-focus proof remains pending because740 prevented creation of this turn's test post; do not replay the uncertain stage without reconciliation.",
+    "proposed_fix": "Source/fixture pass carries. Fix747/748, then use confirmed Private post3511 for one native cold-link deletion/reversal and closed-view proof; no substitute post or old-unknown replay.",
     "owner_decision_needed": false
   },
   {
@@ -895,14 +896,15 @@
       "P2/I installed3863279d+native d2c298e7: a text-only Only-me [sweep-test] post in Verse1 shows0% button and Uploading post (0%) for the pending request. Native frame sequence plus post-progress.png; first17.455s monotonic observations and later DOM snapshots. No image or scanning fixture was submitted.",
       "C exact source AestheticPhoneComposer.jsx:797 renders uploading percentage; :829-846 renders progressbar/text; :603 awaits response before remembered authored post/navigation. This is retained source surfaced by the required C731 create setup, not claimed newly introduced by this delta.",
       "C/I: client 5d512716 removes upload progress copy, but the actual submit callback awaits postStages.post before authoredPosts.remember and POST_CREATED. Deferred-response fixture: uploading=true, authorRow=false, navigationIntents=0 until acknowledgement; then authorRow997/navigationIntents1. Partial fix only; OPEN. client-parity-5d512716.md and evidence/client-parity-5d512716/attempt2/delayed-author-probe.{mjs,json}. No new live post.",
-      "I/source/installed live8c98051d attempt2: the callback now closes before ACK and95focused tests pass, but the actual self-Verse AestheticProfile return surface never shows the new caption; AestheticProfile.jsx:464-490 has no authoredPosts subscription/merge. Native first closed09:19:03.354Z beforeHTTP400; no author row through09:19:18.384Z. Target-identity defect746 is separate. client-parity-8c98051d.md and attempt2/post-attempt.json. OPEN; phone-specific corrected path not independently passed."
+      "I/source/installed live8c98051d attempt2: the callback now closes before ACK and95focused tests pass, but the actual self-Verse AestheticProfile return surface never shows the new caption; AestheticProfile.jsx:464-490 has no authoredPosts subscription/merge. Native first closed09:19:03.354Z beforeHTTP400; no author row through09:19:18.384Z. Target-identity defect746 is separate. client-parity-8c98051d.md and attempt2/post-attempt.json. OPEN; phone-specific corrected path not independently passed.",
+      "I/installed/live exact0d67f0b2 + native d2: one Private text-only account28/GrungeV138 create, canonical target138, HTTP200 post3511; native author tile before ACK, expanded profile present, new operation/draft cleared, no resend. client-parity-0d67f0b2.md and attempt2/post-attempt.json. Scoped text-only proof; no claim for deferred media/refusal surfaces."
     ],
-    "status": "open",
+    "status": "verified",
     "supersedes": [
       "WALKTHROUGH-225-W-21-posts",
       "#286-author-posted-rule"
     ],
-    "proposed_fix": "Android: wire scoped immediate author rows into every touched composer return consumer, including AestheticProfile; retain canonical authority/removal precedence. Test the real composer-return pair before ACK, success and refusal. Correct746 target identity separately; preserve722/745 no-resend rules.",
+    "proposed_fix": "Verified in the authorized corrected self-Verse text-only Private case. Carry this pass; do not repeat creation. New navigation/layout747-749 and post3511 reversal remain separate; preserve both old unknowns.",
     "owner_decision_needed": false
   },
   {
@@ -958,11 +960,12 @@
       "C: production source 77f4db665 verseService.js:14577 returns 200 ok/postId/post without a typed operation; new status route absent. Candidate composerStages.js:165 freezes/submits before support discovery; textPostReceipt.js:17 requires the new typed contract and committed field.",
       "I: actual composer engine/recovery-store fixture with old successful 200/post901 and missing-status 404 yields unknown, retains the frozen operation and performs status-only recovery across repeated/remounted invocations. One POST, no duplicate, no live create. evidence/client-parity-5d512716/attempt2/legacy-api-probe.{mjs,json}.",
       "P2: client 5d512716 plus native d2c298e7 installed once; 154/154 assets match. No new post attempted after the fixture confirmed incompatibility. Existing account 28 unknown draft and all 11 rows unchanged. Source/fixture compatibility proof, not a new live timeout.",
-      "I/source-fixture8c98051d:95focused Node tests pass including direct legacy200 and unsupported404/no-resend. Installed154/154assets, but the one live create returned400 from a slug-target submission746; no live legacy200 success claimed. client-parity-8c98051d.md, attempt2/focused-tests.txt."
+      "I/source-fixture8c98051d:95focused Node tests pass including direct legacy200 and unsupported404/no-resend. Installed154/154assets, but the one live create returned400 from a slug-target submission746; no live legacy200 success claimed. client-parity-8c98051d.md, attempt2/focused-tests.txt.",
+      "I/installed/live exact0d67f0b2 + native d2: one Private text-only account28/GrungeV138 create, canonical target138, HTTP200 post3511; native author tile before ACK, expanded profile present, new operation/draft cleared, no resend. client-parity-0d67f0b2.md and attempt2/post-attempt.json. Scoped text-only proof; no claim for deferred media/refusal surfaces."
     ],
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [],
-    "proposed_fix": "Bounded direct legacy200 acceptance is independently fixture-verified. Preserve the typed/unknown fences and complete live legacy200 proof after746/742 correction; do not resend either retained operation.",
+    "proposed_fix": "Verified in the authorized corrected self-Verse text-only Private case. Carry this pass; do not repeat creation. New navigation/layout747-749 and post3511 reversal remain separate; preserve both old unknowns.",
     "owner_decision_needed": false
   },
   {
@@ -975,11 +978,69 @@
     "evidence": [
       "I/installed/live8c98051d+native d2c298e7: account28 existing owned GrungeV numeric138, empty composer, one text-only Private [sweep-test] request. POST576bytes at09:19:03.066777Z returns400; statusGET404. No secondPOST. Captured frozen target/meta verseId=grunge-v, verseType=aesthetic_club. No postId; retained operation f7fa063d-9353-47aa-8acf-6a7507b1667e.",
       "C/source: Verse.jsx:151 receives canonicalVerseId but :675 ordinary overlay receives payload.id; postCuration.jsx:182,186,242 forwards it to scope/target/wire metadata. Actual owner-list read established numeric138. No authorization or server change requested.",
-      "docs/reports/platform-sweep-2026-10/imac/client-parity-8c98051d.md and evidence/client-parity-8c98051d/attempt2/{post-attempt,source-review,preservation,frames}.json. All11original rows preserved, final12 working=durable. 95focused fixtures and guarded build passed but missed this real boundary."
+      "docs/reports/platform-sweep-2026-10/imac/client-parity-8c98051d.md and evidence/client-parity-8c98051d/attempt2/{post-attempt,source-review,preservation,frames}.json. All11original rows preserved, final12 working=durable. 95focused fixtures and guarded build passed but missed this real boundary.",
+      "I/installed/live exact0d67f0b2 + native d2: one Private text-only account28/GrungeV138 create, canonical target138, HTTP200 post3511; native author tile before ACK, expanded profile present, new operation/draft cleared, no resend. client-parity-0d67f0b2.md and attempt2/post-attempt.json. Scoped text-only proof; no claim for deferred media/refusal surfaces."
+    ],
+    "status": "verified",
+    "supersedes": [],
+    "proposed_fix": "Verified in the authorized corrected self-Verse text-only Private case. Carry this pass; do not repeat creation. New navigation/layout747-749 and post3511 reversal remain separate; preserve both old unknowns.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-IOS-747",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Self-Verse post links lose focus or enter a relative feed redirect loop",
+    "criterion": "PLATFORM-SWEEP r3 targeted0d67f0b2 parity coordinator note (5Nov2026); W-06/C731/internal post Back; Apple HIG pinned2026-10-28; WCAG2.2 AA where applicable",
+    "severity": "P2",
+    "evidence": [
+      "I/native installed0d: two cold OS focusPostId=3511 links to GrungeV138 finish on bare/feed, nofocus; native feed caption tap opens same own post. Nested/feed/item?postId=3511 produces black screen and repeated/feed; recovered by cold valid link.",
+      "C/source ShareLandingPage.jsx:65; verseNav.jsx:5706-5782 query lifecycle (loss root cause unproven), :6095 relative wildcard fallback; no nested route in non-AestheticPhone Routes.",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-0d67f0b2/attempt2/navigation.json"
+    ],
+    "status": "open",
+    "supersedes": [
+      "W-06",
+      "C-731-entry"
+    ],
+    "proposed_fix": "Android: preserve cold shared focus through self-Verse initialization and bound unknown/nested-route fallback to an absolute valid route. Prove cold/warm exactown3511 entries; no new create.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-IOS-748",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Self-Verse post-focus panels overlap on iPhone and cover Remove post",
+    "criterion": "PLATFORM-SWEEP r3 targeted0d67f0b2 parity coordinator note (5Nov2026); W-06/C731/internal post Back; Apple HIG pinned2026-10-28; WCAG2.2 AA where applicable",
+    "severity": "P2",
+    "evidence": [
+      "I/native installed0d at414x896: three panels share same344x691 rectangle; caption/stats/Breakdown overlap. All15 DOM hit-test points in Remove post covered by Breakdown; no native delete delivered, confirmed Private3511 remains.",
+      "C/source verse.css:7513-7527 named child grid areas survive parent grid-template-areas:none below900; computed columns0px0px344px.",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-0d67f0b2/attempt2/layout.json"
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Android: use canonical runtime numeric Verse identity at the shared overlay/composer boundary; validate identity before freezing/submitting. Exercise a self-Verse with slug different from its numeric ID through the actual composer/profile return. Preserve uncertainty/no-resend and all authorization checks. Complete742 consumer projection and live745 proof; server read-only reconciliation of this one new attempt remains separate.",
+    "proposed_fix": "Android: correct phone responsive grid areas/placement and restore native reachable owner controls. Then coordinate exact3511 removal and absence proof. Do not change authorization or clear retained journals.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-IOS-749",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Internal self-Verse post edge Back leaves post focus open",
+    "criterion": "PLATFORM-SWEEP r3 targeted0d67f0b2 parity coordinator note (5Nov2026); W-06/C731/internal post Back; Apple HIG pinned2026-10-28; WCAG2.2 AA where applicable",
+    "severity": "P2",
+    "evidence": [
+      "I/native installed0d: open own3511 by native feed-caption tap; after positioningfocus inviewport, edge swipe20,560 to355,560 over450ms leaves focus/Remove and same/feed. No modal; data-verse-phone=true. Native frames/DOM beforeafter; no Verse exit.",
+      "C/source follow-up: verseNav.jsx:1104-1116 useSwipeBack/back-stack gating and self-Verse post-focus registration; exact cause not claimed.",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-0d67f0b2/attempt2/navigation.json"
+    ],
+    "status": "open",
+    "supersedes": [
+      "W-25",
+      "W-27"
+    ],
+    "proposed_fix": "Android: make the internal self-Verse post Back dismiss focus to the prior Verse view; verify real native edge gesture without leaving Verse.",
     "owner_decision_needed": false
   }
 ]

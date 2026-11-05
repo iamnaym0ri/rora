@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: blocks/features/overlays/postCuration.jsx: runtime type beats recipe/layout type for self and predefined
+ok 1 - blocks/features/overlays/postCuration.jsx: runtime type beats recipe/layout type for self and predefined
+  ---
+  duration_ms: 110.405392
+  type: 'test'
+  ...
+# Subtest: blocks/features/chatBlock.jsx: runtime type beats recipe/layout type for self and predefined
+ok 2 - blocks/features/chatBlock.jsx: runtime type beats recipe/layout type for self and predefined
+  ---
+  duration_ms: 62.267315
+  type: 'test'
+  ...
+# Subtest: blocks/features/chatroomMembersBlock.jsx: runtime type beats recipe/layout type for self and predefined
+ok 3 - blocks/features/chatroomMembersBlock.jsx: runtime type beats recipe/layout type for self and predefined
+  ---
+  duration_ms: 16.907013
+  type: 'test'
+  ...
+# Subtest: blocks/features/feedBlock.jsx: runtime type beats recipe/layout type for self and predefined
+ok 4 - blocks/features/feedBlock.jsx: runtime type beats recipe/layout type for self and predefined
+  ---
+  duration_ms: 45.197259
+  type: 'test'
+  ...
+# Subtest: blocks/features/collectionAtlasBlock.jsx: runtime type beats recipe/layout type for self and predefined
+ok 5 - blocks/features/collectionAtlasBlock.jsx: runtime type beats recipe/layout type for self and predefined
+  ---
+  duration_ms: 22.133406
+  type: 'test'
+  ...
+# Subtest: blocks/features/discoveryLoopBlock.jsx: runtime type beats recipe/layout type for self and predefined
+ok 6 - blocks/features/discoveryLoopBlock.jsx: runtime type beats recipe/layout type for self and predefined
+  ---
+  duration_ms: 33.939634
+  type: 'test'
+  ...
+# Subtest: blocks/features/readerArchiveBlock.jsx: runtime type beats recipe/layout type for self and predefined
+ok 7 - blocks/features/readerArchiveBlock.jsx: runtime type beats recipe/layout type for self and predefined
+  ---
+  duration_ms: 6.66495
+  type: 'test'
+  ...
+# Subtest: blocks/features/grunge/postFocusBlock.jsx: runtime type beats recipe/layout type for self and predefined
+ok 8 - blocks/features/grunge/postFocusBlock.jsx: runtime type beats recipe/layout type for self and predefined
+  ---
+  duration_ms: 64.089874
+  type: 'test'
+  ...
+# Subtest: blocks/features/overlays/boardCreation.jsx: runtime type beats recipe/layout type for self and predefined
+ok 9 - blocks/features/overlays/boardCreation.jsx: runtime type beats recipe/layout type for self and predefined
+  ---
+  duration_ms: 27.792654
+  type: 'test'
+  ...
+# Subtest: blocks/features/overlays/userDisplayOverlayBlock.jsx: runtime type beats recipe/layout type for self and predefined
+ok 10 - blocks/features/overlays/userDisplayOverlayBlock.jsx: runtime type beats recipe/layout type for self and predefined
+  ---
+  duration_ms: 14.831035
+  type: 'test'
+  ...
+# Subtest: blocks/features/overlays/postCuration.jsx: canonical numeric ID beats supplied slug
+ok 11 - blocks/features/overlays/postCuration.jsx: canonical numeric ID beats supplied slug
+  ---
+  duration_ms: 18.655741
+  type: 'test'
+  ...
+# Subtest: blocks/features/chatBlock.jsx: canonical numeric ID beats supplied slug
+ok 12 - blocks/features/chatBlock.jsx: canonical numeric ID beats supplied slug
+  ---
+  duration_ms: 20.587694
+  type: 'test'
+  ...
+# Subtest: blocks/features/feedBlock.jsx: canonical numeric ID beats supplied slug
+ok 13 - blocks/features/feedBlock.jsx: canonical numeric ID beats supplied slug
+  ---
+  duration_ms: 9.175699
+  type: 'test'
+  ...
+# Subtest: blocks/features/overlays/boardCreation.jsx: canonical numeric ID beats supplied slug
+ok 14 - blocks/features/overlays/boardCreation.jsx: canonical numeric ID beats supplied slug
+  ---
+  duration_ms: 2.590416
+  type: 'test'
+  ...
+# Subtest: real Verse JSX boundaries cannot be overridden by layout or route props
+ok 15 - real Verse JSX boundaries cannot be overridden by layout or route props
+  ---
+  duration_ms: 9.315479
+  type: 'test'
+  ...
+# Subtest: normalization retains the runtime write type, never maps a layout slug to an ID
+ok 16 - normalization retains the runtime write type, never maps a layout slug to an ID
+  ---
+  duration_ms: 0.131443
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1043.788862

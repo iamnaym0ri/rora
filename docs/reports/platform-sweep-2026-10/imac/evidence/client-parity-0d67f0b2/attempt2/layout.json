@@ -1,0 +1,56 @@
+{
+  "source": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "proof": "installed/native screenshot + read-only DOM hit testing and source",
+  "viewport": {
+    "width": 414,
+    "height": 896
+  },
+  "grid": {
+    "class": "v-postFocus-grid",
+    "columns": "0px 0px 344px",
+    "rows": "8.8125px 691.1875px"
+  },
+  "panels": {
+    "left": {
+      "x": 47,
+      "y": 528.5,
+      "width": 344,
+      "height": 691.1875,
+      "gridArea": "left"
+    },
+    "center": {
+      "x": 47,
+      "y": 528.5,
+      "width": 344,
+      "height": 691.1875,
+      "gridArea": "center"
+    },
+    "right": {
+      "x": 47,
+      "y": 528.5,
+      "width": 344,
+      "height": 691.1875,
+      "gridArea": "right"
+    }
+  },
+  "removePostControl": {
+    "x": 162.796875,
+    "y": 695.46875,
+    "width": 119.828125,
+    "height": 32,
+    "hitTestPoints": 15,
+    "unobscuredPoints": 0,
+    "coveringElements": [
+      "v-postFocus-breakCard v-postFocus-breakIntro",
+      "v-postFocus-breakdown"
+    ]
+  },
+  "sourceEvidence": [
+    "verse.css:7513-7522 assigns named child grid-area left/center/right",
+    "verse.css:7525-7527 sets parent grid-template-areas:none at <=900 without resetting child grid-area",
+    "postFocusBlock.jsx:2026-2053 renders center and right panels for this non-tablet self-Verse phone"
+  ],
+  "deletionRequestsSent": 0,
+  "nativeScreenshot": "focus-swipe-after.png",
+  "sha256": "83a2815788a46b27a59fd111edbbef8c6207a0ab508eb088d41432e0033953f7"
+}

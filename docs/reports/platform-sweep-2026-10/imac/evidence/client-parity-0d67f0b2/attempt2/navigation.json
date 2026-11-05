@@ -1,0 +1,52 @@
+{
+  "source": "0d67f0b2410219f02902ca128037e7b74542ea96",
+  "proof": "installed/native input and screenshots; DOM state read only",
+  "nestedLink": {
+    "requested": "https://app.rorasocial.com/verse/grunge-v/feed/item?postId=3511",
+    "cold": false,
+    "observedPath": "/verse/grunge-v/feed/item/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed/feed",
+    "buttonCount": 0,
+    "screen": "black/empty",
+    "source": "verseNav.jsx:6095 relative wildcard Navigate to defaultSurface; non-AestheticPhone Routes has no feed/item route"
+  },
+  "supportedColdLink": {
+    "requested": "https://app.rorasocial.com/verse/grunge-v/feed?focusPostId=3511",
+    "entry": "native terminate + OS URL; two cold observations same outcome",
+    "observedPath": "/verse/grunge-v/feed",
+    "postFocusPresent": false,
+    "ownerRemoveControlPresent": false,
+    "source": "ShareLandingPage.jsx:65 generates focusPostId form; verseNav.jsx:5706-5782 handles/cleans query; root cause unproven"
+  },
+  "internalCardOpen": {
+    "nativeTarget": "own article.feed-card .feed-title",
+    "caption": "[sweep-test] iPhone 225 canonical parity 20261105",
+    "postFocusPresent": true,
+    "ownerRemoveControlPresent": true
+  },
+  "internalSwipe": {
+    "before": {
+      "at": "2026-11-05T19:22:26.198Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": true,
+      "remove": true,
+      "caption": true,
+      "dialogs": 0
+    },
+    "after": {
+      "at": "2026-11-05T19:22:31.090Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": true,
+      "remove": true,
+      "caption": true,
+      "dialogs": 0
+    },
+    "frameReceipt": {
+      "ok": true,
+      "frames": 37,
+      "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-canonical-0d67f0b2/private/attempt2/focus-swipe-frames",
+      "first": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-canonical-0d67f0b2/private/attempt2/focus-swipe-frames/frame-0000-1793906547.096.jpg",
+      "last": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-parity225-canonical-0d67f0b2/private/attempt2/focus-swipe-frames/frame-0036-1793906550.832.jpg"
+    }
+  },
+  "coldDeletionProof": "NOT reached: cold link does not focus; own-card fallback cannot reach Remove due748. C731 remains fixed-unverified."
+}

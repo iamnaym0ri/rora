@@ -718,3 +718,27 @@ Evidence client-parity-5d512716.md andattempt2/social-reversal.json.
 Prepared one NEW text-only Private (Only-me) post in account28-owned Grunge V, Verse138, from an empty desktop composer scope. Caption: `[sweep-test] iPhone 225 author parity 20261105`. No media/counterparty. Native visibility Private verified before the single submit. Attempt marker and passive network/frame observations are in `.b6-builds/platform-sweep-parity225-author-8c98051d/private/attempt2/`; outcome and reversal appended below. Historical #2009 remains untouched.
 
 Outcome: native submit once; POST /verses/aesthetic/posts/create at09:19:03.066777Z host,576bytes, HTTP400 at09:19:03.893295Z; statusGET404 at09:19:04.284217Z. Frozen operation f7fa063d-9353-47aa-8acf-6a7507b1667e has target/meta verseId=grunge-v (wrong; numeric138 required). No confirmed postID. No retry, share, media or delete. Reversal NOT claimed: preserved own test draft and frozen action for authoritative read-only server reconciliation; no blind cleanup. This is separate from #2009. Final09:23:36.280Z MainFeed/account28;11original rows byte-identical, one added action, working=durable61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6. WDA/forwards stopped; settings unchanged. Evidence attempt2/post-attempt.json.
+
+
+## Corrected0d67f0b2 targeted parity — imac-mw3etyaz-y43yh.a2
+
+Owner cleared automation and later resumed after personal phone use. ONE native
+Private text-only post in account28's existing owned GrungeV138, empty canonical
+scope; caption `[sweep-test] iPhone 225 canonical parity 20261105`.
+POST19:10:09.198772Z572bytes → HTTP20019:10:10.367514Z, **post3511**; operation
+a9a2e92c-98c9-4915-8da5-59f6a4041999, target numeric138. Exactlyone create, no retry,
+no image or counterparty. Immediate own author display and legacy200 settle pass.
+
+**REVERSAL OUTSTANDING:** Private3511 is confirmed created, not unknown. Native
+Remove post could not be reached: overlapping Breakdown panel covers15/15 tested
+button points (PS-UX-IOS-748). No confirmation or DELETE request was sent. Fix UI,
+then delete exactly3511 once; do not create a replacement. Native UI bypass/DOM
+mutation was not used to manufacture a cleanup pass. C731 cold-entry proof also
+stopped on747; internal Back749. See client-parity-0d67f0b2.md and evidence/
+client-parity-0d67f0b2/attempt2/{post-attempt,layout,navigation,preservation}.json.
+
+Both #2009 and f7fa063d retained unknowns untouched. Final19:25:52.856Z account28,
+MainFeed,BODY,0dialogs; all12 original recovery rows byte-identical, working=durable
+61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6. New successful
+draft/action cleared. No settings changed. Own WDA/forwards stopped. Ordinary
+background telemetry occurred; two read-timeout dialogs closed without retry.
