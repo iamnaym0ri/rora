@@ -1,0 +1,145 @@
+{
+  "source": "containing commit",
+  "base": "0c2e364c5c3016b98c2afb3ea58b4149a3231b7f",
+  "reviewBase": "93affa392b63977cb40ae9b9610b5225f849607d",
+  "executionId": "android-mw42y8bk-zx2sc",
+  "proof": "SOURCE/FIXTURE only; peer installed evidence separately attributed",
+  "productHashes": {
+    "rora-frontend/src/verseNav.jsx": "0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab",
+    "rora-frontend/src/platform/useFocusLinkLanding.js": "6cb1f063edcd45558599f10896b5647f60dbee0c6eca5c89ee3f020ad9453e09"
+  },
+  "browser": {
+    "matrix": {
+      "passed": 54,
+      "total": 54,
+      "log": "browser-final.txt",
+      "views": [
+        "generic VerseNav",
+        "Aesthetic phone VerseNav",
+        "ReaderView",
+        "ShowcaseWorkView",
+        "AtlasEntryLedger",
+        "DiscoveryLoopDetail"
+      ],
+      "widths": [
+        360,
+        390,
+        414
+      ],
+      "entries": [
+        "cold",
+        "warm",
+        "nested"
+      ],
+      "safeTop": 42,
+      "reducedMotionWidth": 390,
+      "note": "First54 cases all pass on final product bytes. The same log later contains development-control failures; it is not an all-green run."
+    },
+    "controls": {
+      "passed": 5,
+      "total": 5,
+      "log": "browser-controls-accepted.txt",
+      "cases": [
+        "overlay deferral",
+        "editor deferral",
+        "user scroll cancellation",
+        "completed landing leaves later scrolling alone",
+        "leaving destination cancellation"
+      ],
+      "note": "Final test controls corrected asynchronous-wheel/default-viewport assumptions. Product bytes unchanged since matrix."
+    },
+    "regression": {
+      "passed": 6,
+      "total": 6,
+      "log": "browser-regression.txt"
+    },
+    "negative": {
+      "expectedFailures": 3,
+      "actualFailures": 3,
+      "baseline": "93affa392b63977cb40ae9b9610b5225f849607d",
+      "log": "browser-before2.txt",
+      "observedFocusTop": 1067,
+      "nativeGeometry": false
+    },
+    "visualInspection": "Generic414 screenshot inspected: title/author/caption/Remove initially visible. Browser screenshot is not phone evidence.",
+    "externalRequestsAllowed": false
+  },
+  "nativeBoundary": {
+    "passed": 50,
+    "total": 50,
+    "log": "boundaries.txt",
+    "sourceChanged": false
+  },
+  "lint": {
+    "errors": 0,
+    "inheritedWarnings": 3,
+    "log": "lint-final.txt"
+  },
+  "ordinaryBuild": {
+    "command": "npm run build",
+    "checkGo": "allowed before build",
+    "exitCode": 1,
+    "isolation": 17,
+    "operations": 18,
+    "freeze": 9813,
+    "legalMismatches": [
+      "rora-frontend/src/verseNav.jsx"
+    ],
+    "log": "ordinary-build-final.txt",
+    "bypass": false,
+    "productBundleProduced": false,
+    "hostedCiRun": false
+  },
+  "bindingFold": {
+    "required": 1,
+    "otherMatching": 356,
+    "cumulativeRequestedExact": 25,
+    "boundFilesFinal": true,
+    "proof": "binding-proof.json"
+  },
+  "separateFinding": {
+    "id": "PS-FUNC-WEB-473",
+    "status": "open",
+    "baselineReproduced": true,
+    "proof": "repeated-link-carried.json",
+    "nativeReachability": "UNKNOWN",
+    "scopeDecision": "Coordinator triage; routing changes prohibited for750"
+  },
+  "peerCarry": {
+    "source": "iMac#2095/ad8836849",
+    "verified": [
+      "PS-FUNC-IOS-747",
+      "C731",
+      "PS-FUNC-IOS-731",
+      "R221-A2"
+    ],
+    "unchanged": [
+      "PS-UX-IOS-748",
+      "PS-FUNC-IOS-749",
+      "scoped742/745/746"
+    ],
+    "post3513": "fully reversed by iMac before this turn"
+  },
+  "preservation": {
+    "phoneActions": 0,
+    "socialLedgerDelta": 0,
+    "productionActions": 0,
+    "emails": 0,
+    "preexistingStatusEntriesUntouched": 23,
+    "ownedFixturePortsStopped": [
+      5253,
+      5256
+    ],
+    "historicalUnknowns": "both retained; no replay or absence inference"
+  },
+  "remaining": [
+    "one server-owned legal binding fold",
+    "guarded ordinary build after fold",
+    "all10 exact-source hosted jobs before client-source",
+    "750 iPhone proof at post-release live checks",
+    "coordinator triage473"
+  ],
+  "skills": [
+    "Playwright"
+  ]
+}

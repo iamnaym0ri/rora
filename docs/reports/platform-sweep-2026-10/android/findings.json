@@ -1285,7 +1285,7 @@
     "title": "Shared post links can lose focus or loop through relative nested routes",
     "criterion": "PLATFORM-SWEEP r3; coordinator android-address-parity 2026-11-05 / imac#2079; owner W-25/W-27 and 48px controls; client0d67f0b2410219f02902ca128037e7b74542ea96",
     "severity": "P1",
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [
       "PS-FUNC-IOS-747"
     ],
@@ -1294,9 +1294,45 @@
       "SOURCE/FIXTURE: release225-focus-parity.md and evidence/release225-focus-parity/.27 Chromium cases pass plus6 bounded-route rechecks;82 Node tests pass. Exact0d generic negative control5fail/1pass. Direct cold-query baseline passes fixture; its installed failure remains peer evidence.",
       "BUILD: intact ordinary17/18/9813 pass, then stops only on verseNav.jsx legal hash. Lint0errors/4inherited warnings. No buildable client-source/CI/device acceptance claim.",
       "BUILD/SOURCE: release225-focus-final.md; e942f689 fold merged once f4e1245b. Client/test/lock/guards unchanged from b65dda027. Ordinary build17/18/9813, legal357/357,25 requested hashes and bundle94assets/9670596bytes/0forbidden PASS. All10 required hosted jobs PASS on exact b97b798a0b6105a57be60812b2470e1a6dbf5918; ciGate ok=true,0exceptions/0reruns. Targeted phone acceptance remains.",
-      "PEER/INSTALLED plus real-function SOURCE: iMac#2089 confirms router-only fix incomplete; native urlPolicy strips focusPostId/postId at receipt+dispatch. release225-native-focus.md: ten-line policy correction;5fail/5pass before,50/50 Node after,3 real-component W05 share checks; lint0/0; intact17/18/9813 build and357legal pass. No binding change. Exact-source93affa392 hostedCI10/10PASS,0exceptions/0reruns. Targeted747/C731 phone acceptance pending."
+      "PEER/INSTALLED plus real-function SOURCE: iMac#2089 confirms router-only fix incomplete; native urlPolicy strips focusPostId/postId at receipt+dispatch. release225-native-focus.md: ten-line policy correction;5fail/5pass before,50/50 Node after,3 real-component W05 share checks; lint0/0; intact17/18/9813 build and357legal pass. No binding change. Exact-source93affa392 hostedCI10/10PASS,0exceptions/0reruns. Targeted747/C731 phone acceptance pending.",
+      "PEER/INSTALLED/NATIVE: iMac#2095 at exact93affa392, five supplied artifact hashes verified fromad8836849. Warm/cold focusPostId and nested postId select exact3513, no loop. C731/PS-FUNC-IOS-731/R221-A2 closed: native scroll then oneDELETE200, focus closes, authenticated404. Visible initial landing is separately PS-UX-WEB-472/IOS750."
     ],
-    "proposed_fix": "Preserve one bounded positive-integer string only on exact Verse feed/focus routes; drop invalid/duplicate/conflicting/other-route new keys. Keep existing unsafe URL/query refusals and rora_web escape. Router and accepted748/749 bytes unchanged. Source/fixture and exact-head CI complete; native747/C731 acceptance remains.",
+    "proposed_fix": "Verified query-loss/loop correction at iMac#2095 native scope; retain exact urlPolicy/routing behavior. Offscreen initial presentation is separate PS-UX-WEB-472/IOS750.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-WEB-472",
+    "workstream": "B",
+    "surface": "shared web/mobile Verse focus landing",
+    "title": "Linked focused post opens below the initial visible viewport",
+    "criterion": "PLATFORM-SWEEP r3; coordinator android-address-parity 2026-11-05 / iMac#2095; owner W-25/W-27 links land directly; reviewed client93affa392b63977cb40ae9b9610b5225f849607d",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "PS-UX-IOS-750"
+    ],
+    "evidence": [
+      "PEER/INSTALLED/NATIVE: exact post3513 selected but root top955.5/caption1126.6875 at414x896; cold and nested30 settled samples, warm screenshot. Five peer artifact hashes verified fromad8836849.",
+      "SOURCE/FIXTURE: release225-focus-landing.md; 54/54 actual-component matrix cases at360/390/414 cold/warm/nested, plus5/5 final presentation controls. Actual VerseNav for generic/phone and real focused recipe components with synthetic props/nested scrollers for Reader/Showcase/Atlas/Discovery. Final results in verification.json; exact93 fails3/3 offscreen controls. Native boundary50 and Back/Remove/denied/overlay6 pass.",
+      "BUILD: intact17/18/9813 pass, then stops only on verseNav.jsx legal hash. One-binding fold requested; no bypass, product build or hostedCI claim."
+    ],
+    "proposed_fix": "Wait for the selected focus view to render, then align it to the safe visible top. Preserve routing/identity/URL policy, defer for overlays/editors, cancel on user scroll or leaving. Source corrected; server binding fold, ordinary build/all10 exact-source CI and post-release iPhone live proof remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-473",
+    "workstream": "B",
+    "surface": "shared Verse router focus state",
+    "title": "Repeated navigation to an already focused post can clear focus state",
+    "criterion": "PLATFORM-SWEEP r3; coordinator android-address-parity 2026-11-05 / iMac#2095 prohibits routing changes in the750 viewport delta; reproduced against exact client93affa392b63977cb40ae9b9610b5225f849607d",
+    "severity": "P2",
+    "status": "open",
+    "supersedes": [],
+    "evidence": [
+      "SOURCE/FIXTURE ONLY: repeated-link-carried.json, existing exact93 VerseNav without the new alignment hook. Start with one focused post9001; a second router navigation to the same /verse/fixture-grunge/feed?focusPostId=9001 without prior state ends on bare feed with0 focus views. Zero writes. Native OS link delivery and real content not tested.",
+      "Exploratory browser-controls-final.txt reproduced the same routing loss on the corrected presentation branch. This is distinct from initial cold/warm/nested landing and predates750. Native delivery duplicate suppression may affect reachability; no installed/live claim."
+    ],
+    "proposed_fix": "Coordinator triages and schedules a separate route-state correction if appropriate. Current750 scope explicitly forbids routing/identity/urlPolicy changes; do not expand this presentation delta or infer a native regression.",
     "owner_decision_needed": false
   }
 ]

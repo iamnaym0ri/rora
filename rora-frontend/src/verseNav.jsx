@@ -36,6 +36,7 @@ import {
 // Hub composer can lift above the OS keyboard. Neither touches Main state.
 import useMobileViewport from "./main/mobile/useMobileViewport.js";
 import useKeyboardInset from "./main/mobile/useKeyboardInset.js";
+import useFocusLinkLanding from "./platform/useFocusLinkLanding.js";
 import useBodyScrollLock from "./main/mobile/useBodyScrollLock.js";
 import { useSwipeBack } from "./main/mobile/swipeGestures.js";
 import { dismissNativeTop, nativeBackGoesBack } from "./platform/backStack.js";
@@ -608,6 +609,7 @@ export default function VerseNav() {
   // on desktop/tablet keeps the wrapper layout-invisible there).
   const { isPhone: isVersePhone } = useMobileViewport();
   const verseRuntimeRef = useRef(null);
+  useFocusLinkLanding(verseRuntimeRef, location);
   const { keyboardInset } = useKeyboardInset({ enabled: isVersePhone, targetRef: verseRuntimeRef });
   // AESTHETIC PHONE Phase 1 — phone branch beside the existing Aesthetic
   // tablet branch. The shell mounts only when the verse is Aesthetic AND the

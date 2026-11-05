@@ -1,0 +1,9 @@
+{
+  "scope": "SOURCE/FIXTURE only; existing exact93 VerseNav, no new alignment hook",
+  "baseline": "93affa392b63977cb40ae9b9610b5225f849607d",
+  "beforeFocusCount": 1,
+  "afterFocusCount": 0,
+  "path": "/verse/fixture-grunge/feed",
+  "fixture": "Repeated router navigation without carrying previous state while the same target is focused; live/native delivery not tested",
+  "writes": 0
+}

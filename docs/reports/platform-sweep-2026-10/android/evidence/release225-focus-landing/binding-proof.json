@@ -1,0 +1,26 @@
+{
+  "source": "containing commit",
+  "base": "0c2e364c5c3016b98c2afb3ea58b4149a3231b7f",
+  "reviewBase": "93affa392b63977cb40ae9b9610b5225f849607d",
+  "sourceBindings": 357,
+  "matchingBindings": 356,
+  "mismatches": [
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "current": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0",
+      "required": "0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab"
+    }
+  ],
+  "cumulativeRequestedHashesVerified": 25,
+  "activationAllowed": false,
+  "freezeSHA256": "855dc56240c566e814cbb26bf84f8db6e3facd5906f06e3a246e83f525d4b0c5",
+  "lockSHA256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "deployGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "mainUiTouched": false,
+  "phoneActions": 0,
+  "socialLedgerDelta": 0
+}

@@ -1,0 +1,44 @@
+
+Running 5 tests using 1 worker
+
+(node:34164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34164) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [current] › tests\visual\focusLanding225.spec.ts:45:1 › an open overlay defers alignment without dismissal or focus theft (3.3s)
+  ok 2 [current] › tests\visual\focusLanding225.spec.ts:61:1 › an active editor defers the landing until blur (3.5s)
+  ok 3 [current] › tests\visual\focusLanding225.spec.ts:76:1 › user scroll retires a deferred landing (4.5s)
+  x  4 [current] › tests\visual\focusLanding225.spec.ts:93:1 › a repeated warm link aligns again after the prior query was consumed (8.2s)
+(node:4704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4704) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 5 [current] › tests\visual\focusLanding225.spec.ts:107:1 › leaving the destination cancels a deferred landing (3.3s)
+
+
+  1) [current] › tests\visual\focusLanding225.spec.ts:93:1 › a repeated warm link aligns again after the prior query was consumed
+
+    Error: Timeout 5000ms exceeded while waiting on the predicate
+
+      102 |   expect(await focus.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThan(896);
+      103 |   await page.evaluate(() => (window as any).focusFixture.goto('/verse/fixture-grunge/feed?focusPostId=9001'));
+    > 104 |   await expect.poll(() => focus.evaluate(el => el.getBoundingClientRect().top)).toBeLessThan(150);
+          |   ^
+      105 | });
+      106 |
+      107 | test('leaving the destination cancels a deferred landing', async ({ page }) => {
+        at C:\rw\main-b4\rora-frontend\tests\visual\focusLanding225.spec.ts:104:3
+
+    Error Context: ..\output\playwright\focus-landing225\focusLanding225-a-repeated-937a2-he-prior-query-was-consumed-current\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\output\playwright\focus-landing225\focusLanding225-a-repeated-937a2-he-prior-query-was-consumed-current\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\output\playwright\focus-landing225\focusLanding225-a-repeated-937a2-he-prior-query-was-consumed-current\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [current] › tests\visual\focusLanding225.spec.ts:93:1 › a repeated warm link aligns again after the prior query was consumed
+  4 passed (28.6s)

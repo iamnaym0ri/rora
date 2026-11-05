@@ -1,0 +1,90 @@
+{
+  "source": "containing commit",
+  "base": "0c2e364c5c3016b98c2afb3ea58b4149a3231b7f",
+  "jsonParse": "PASS",
+  "stagedWhitespace": "PASS",
+  "secretScan": {
+    "files": 32,
+    "allowlist": false,
+    "suppressions": 0,
+    "result": "Secret scan passed: 32 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.",
+    "paths": [
+      "docs/reports/platform-sweep-2026-10/android/context.md",
+      "docs/reports/platform-sweep-2026-10/android/findings.json",
+      "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "docs/reports/platform-sweep-2026-10/android/report.md",
+      "docs/reports/platform-sweep-2026-10/android/release225-focus-landing.md",
+      "rora-frontend/src/platform/useFocusLinkLanding.js",
+      "rora-frontend/src/verseNav.jsx",
+      "rora-frontend/tests/fixtures/focusParity.jsx",
+      "rora-frontend/tests/fixtures/focusParityHttp.mjs",
+      "rora-frontend/tests/fixtures/focusParity.vite.mjs",
+      "rora-frontend/tests/fixtures/focusRecipeLanding.jsx",
+      "rora-frontend/tests/fixtures/focusLanding.playwright.mjs",
+      "rora-frontend/tests/visual/focusLanding225.spec.ts",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/binding-proof.json",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/boundaries.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/browser-after.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/browser-after2.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/browser-after3.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/browser-before.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/browser-before2.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/browser-controls-accepted.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/browser-controls-final.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/browser-controls.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/browser-final.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/browser-regression.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/inputs.json",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/lint-final.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/lint.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/ordinary-build-final.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/ordinary-build.txt",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/repeated-link-carried.json",
+      "docs/reports/platform-sweep-2026-10/android/evidence/release225-focus-landing/verification.json"
+    ]
+  },
+  "productHashes": {
+    "rora-frontend/src/verseNav.jsx": "0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab",
+    "rora-frontend/src/platform/useFocusLinkLanding.js": "6cb1f063edcd45558599f10896b5647f60dbee0c6eca5c89ee3f020ad9453e09"
+  },
+  "sourceBindingMismatches": [
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "current": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0",
+      "required": "0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab"
+    }
+  ],
+  "sourceBindingsMatching": 356,
+  "cumulativeRequestHashes": 25,
+  "findingObjectsChanged": [
+    "PS-FUNC-WEB-471",
+    "PS-UX-WEB-472",
+    "PS-FUNC-WEB-473"
+  ],
+  "protectedPathsUnchanged": [
+    "backend-logic",
+    "shared",
+    "rora-frontend/ios",
+    "rora-frontend/android",
+    "rora-frontend/package-lock.json",
+    "rora-frontend/src/platform/urlPolicy.js",
+    "rora-frontend/src/platform/linkDelivery.js",
+    "rora-frontend/src/platform/native.js",
+    ".github",
+    "rora-frontend/vercel.json",
+    "rora-landing/vercel.json",
+    "rora-waitlist/vercel.json"
+  ],
+  "activationAllowed": false,
+  "deployGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  },
+  "ownedFixturePortsStopped": [
+    5253,
+    5256
+  ],
+  "phoneActions": 0,
+  "socialLedgerDelta": 0
+}

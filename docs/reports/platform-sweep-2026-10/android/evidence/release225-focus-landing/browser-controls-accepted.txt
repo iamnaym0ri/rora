@@ -1,0 +1,14 @@
+
+Running 5 tests using 1 worker
+
+(node:28196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:28196) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [current] › tests\visual\focusLanding225.spec.ts:45:1 › an open overlay defers alignment without dismissal or focus theft (3.4s)
+  ok 2 [current] › tests\visual\focusLanding225.spec.ts:61:1 › an active editor defers the landing until blur (3.4s)
+  ok 3 [current] › tests\visual\focusLanding225.spec.ts:76:1 › user scroll retires a deferred landing (3.2s)
+  ok 4 [current] › tests\visual\focusLanding225.spec.ts:93:1 › completed landing leaves later user scrolling alone (3.4s)
+  ok 5 [current] › tests\visual\focusLanding225.spec.ts:111:1 › leaving the destination cancels a deferred landing (3.2s)
+
+  5 passed (20.1s)

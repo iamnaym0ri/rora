@@ -1,5 +1,5 @@
 {
-  "base": "26de17a2f952d6e857357eb124b7272cec36d42c",
+  "base": "0c2e364c5c3016b98c2afb3ea58b4149a3231b7f",
   "mergedServer": "e942f689152ea1e36d90f840b0f62403662b2564",
   "activationAllowed": false,
   "files": {
@@ -61,7 +61,7 @@
     },
     "rora-frontend/src/verseNav.jsx": {
       "current": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0",
-      "required": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0"
+      "required": "0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab"
     },
     "rora-frontend/src/axios.jsx": {
       "current": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
@@ -104,11 +104,11 @@
       "required": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65"
     }
   },
-  "instruction": "CURRENT: nativeFocus225; no bound source changed, all357 bindings and25 cumulative requested hashes match. No refresh needed; prior requests are historical.",
-  "candidate": "93affa392b63977cb40ae9b9610b5225f849607d",
-  "reviewBase": "b97b798a0b6105a57be60812b2470e1a6dbf5918",
+  "instruction": "CURRENT: focusLanding225; fold ONLY the verseNav.jsx source binding from the current 25-entry cumulative request. All other 356 bindings, metadata, freeze inventory and activationAllowed=false unchanged. Prior requests below are historical.",
+  "candidate": "containing commit; exact source in handoff",
+  "reviewBase": "93affa392b63977cb40ae9b9610b5225f849607d",
   "boundFilesFinal": true,
-  "status": "resolved",
+  "status": "requested",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -329,7 +329,7 @@
     "rora-frontend/src/main/messages/vc/lib/callIntent.js": "7bbaf634bc848ae0a23ce23e3467bee150160571193a89fc05495a344d00276a",
     "rora-frontend/src/main/messages/vc/lib/callLifecycle.js": "79d170b8c8cb3b3e1f06c83749a758f1e7507933bf82247b48388014762f88bc"
   },
-  "note": "PS-UX-IOS-742 and PS-FUNC-IOS-745 source corrections unchanged from c1fcfd075. Binding fold resolved; no new product edits in this incorporation.",
+  "note": "PS-UX-IOS-750 shared focus-link viewport alignment; only bound edit is one import plus one hook call in verseNav.jsx. No routing or URL boundary change.",
   "deltaReviewBase": "5d5127165aa171777ca312deecc40ab9542c054c",
   "finalFold": {
     "execution": "android-mw1ubwv5-5ua7w",
@@ -639,5 +639,25 @@
       ],
       "evidence": "evidence/release225-native-focus/ci-summary.json"
     }
+  },
+  "focusLanding225": {
+    "status": "requested",
+    "boundFilesFinal": true,
+    "refreshRequired": true,
+    "mismatches": {
+      "rora-frontend/src/verseNav.jsx": {
+        "current": "8445d6d1855bcc655a1eeb53f8cf238d1f3ce3d14a47fe2f61830960ac05a1d0",
+        "required": "0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab"
+      }
+    },
+    "sourceBindingsTotal": 357,
+    "unchangedBindings": 356,
+    "requestEntries": 25,
+    "freezeChanges": null,
+    "helper": {
+      "path": "rora-frontend/src/platform/useFocusLinkLanding.js",
+      "sha256": "6cb1f063edcd45558599f10896b5647f60dbee0c6eca5c89ee3f020ad9453e09"
+    },
+    "ordinaryBuild": "Intact build17 isolation/18 operations/9813 freeze pass; Vite stops only on verseNav.jsx legal hash. No bypass or product artifact. Final source/CI follows server fold."
   }
 }

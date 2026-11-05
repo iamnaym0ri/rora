@@ -907,3 +907,8 @@ PS471/IOS747: router-only change was incomplete; native policy removed both iden
 
 
 Release225 native-focus CI receipt: source 93affa392b63977cb40ae9b9610b5225f849607d passes all10 required exact-head jobs; unchanged ciGate ok=true,0exceptions/0reruns. Runs42111134658/42111134415/42111134384. Docs-only receipt carries no product edits. PS-UX-WEB-469/IOS748 and PS-FUNC-WEB-470/IOS749 verified by peer#2089; PS-FUNC-WEB-471/IOS747 fixed-unverified pending targeted native747/C731. Report release225-native-focus.md; evidence evidence/release225-native-focus/ci-summary.json. No Android phone/social/production action; ledger delta0.
+
+
+Release225 focus landing: PS-UX-WEB-472 supersedes PS-UX-IOS-750, fixed-unverified. Shared six-view alignment hook; real viewport tests and existing native URL/Back/Remove controls. PS-FUNC-WEB-471/IOS747 verified by peer#2095; C731/IOS731/R221-A2 closed at disclosed native scroll/delete scope. One verseNav.jsx binding fold required before ordinary build/all10 CI; no guard bypass. Report release225-focus-landing.md; evidence evidence/release225-focus-landing/. No phone/social/production action; ledger delta0;3513 already reversed, historical unknowns untouched.
+
+2026-11-05 focus-landing verification:54/54 matrix plus5/5 final lifecycle controls on unchanged product;6 regressions and50 native-boundary tests PASS. Ordinary17/18/9813 passes then legal verseNav only; one-binding fold required. PS-FUNC-WEB-473 P2/open: repeated same-post router navigation loses existing focus on exact93, SOURCE/FIXTURE only, native reachability UNKNOWN. Current750 note prohibits routing changes; coordinator triage requested. Details: release225-focus-landing.md and evidence/release225-focus-landing/verification.json.

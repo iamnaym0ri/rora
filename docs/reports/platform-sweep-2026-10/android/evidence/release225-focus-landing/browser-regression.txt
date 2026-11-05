@@ -1,0 +1,15 @@
+
+Running 6 tests using 1 worker
+
+(node:32832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:32832) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [current] › tests\visual\focusParity225.spec.ts:99:43 › generic internal edge Back restores feed (8.1s)
+  ok 2 [current] › tests\visual\focusParity225.spec.ts:99:43 › generic internal edge Back restores profile (7.8s)
+  ok 3 [current] › tests\visual\focusParity225.spec.ts:110:1 › unknown nested path returns once to Verse home (5.9s)
+  ok 4 [current] › tests\visual\focusParity225.spec.ts:115:1 › authorized local Remove closes focus; another author has no Remove (6.6s)
+  ok 5 [current] › tests\visual\focusParity225.spec.ts:127:1 › denied post fetch never supplies author actions or a write (5.8s)
+  ok 6 [current] › tests\visual\focusParity225.spec.ts:137:1 › post edit overlay takes Back before the underlying focus (5.6s)
+
+  6 passed (45.6s)

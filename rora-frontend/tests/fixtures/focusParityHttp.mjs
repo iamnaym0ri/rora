@@ -6,8 +6,9 @@ export function fixturePost(id = 9001) {
     metrics: { likeCount: 1, commentCount: 0 }, media: fixture.media ? [{ type: 'image',
       url: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="300" height="450"%3E%3Crect width="300" height="450" fill="red"/%3E%3C/svg%3E' }] : [], visibility: 'public' };
 }
-const route = name => ({ id: 'fixture-grunge', layout: { type: 'freeform' }, regions: { center: {} },
-  features: [{ type: 'focusFixtureProbe', region: 'center', props: { name } }] });
+const route = name => ({ id: 'fixture-grunge', layout: { type: window.focusLanding ? 'grid' : 'freeform' }, regions: { center: {}, ...(window.focusLanding ? { topbar: {} } : {}) },
+  features: [...(window.focusLanding ? [{ type: 'focusFixtureProbe', region: 'topbar', props: { name: 'leading-panels' } }] : []),
+    { type: 'focusFixtureProbe', region: 'center', props: { name } }] });
 export default {
   async get(url, config = {}) {
     fixture.calls.push({ method: 'GET', url, params: config.params });

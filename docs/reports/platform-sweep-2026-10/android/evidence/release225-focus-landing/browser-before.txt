@@ -1,0 +1,102 @@
+
+Running 3 tests using 1 worker
+
+(node:30128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  1 [baseline] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge cold visible landing 414 (18.0s)
+(node:27948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:27948) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  2 [baseline] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge warm visible landing 414 (6.5s)
+(node:30528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:30528) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  3 [baseline] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge nested visible landing 414 (4.5s)
+
+
+  1) [baseline] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge cold visible landing 414
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m40[39m
+    Received:    [31m37[39m
+
+      35 |     await expect.poll(() => focus.evaluate(el => el.getBoundingClientRect().top)).toBeLessThan(150);
+      36 |     const bounds = await focus.boundingBox();
+    > 37 |     expect(bounds!.y).toBeGreaterThanOrEqual(recipe === 'aesthetics' ? 0 : 40);
+         |                       ^
+      38 |     expect(bounds!.y + Math.min(bounds!.height, 48)).toBeLessThan(896);
+      39 |     expect(errors).toEqual([]);
+      40 |     if (recipe === 'fixture-grunge' && width === 414 && entry === 'cold') await page.screenshot({ path: '../output/playwright/focus-landing225/generic-414.png' });
+        at C:\rw\main-b4\rora-frontend\tests\visual\focusLanding225.spec.ts:37:23
+
+    Error Context: ..\output\playwright\focus-landing225\focusLanding225-fixture-grunge-cold-visible-landing-414-baseline\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\output\playwright\focus-landing225\focusLanding225-fixture-grunge-cold-visible-landing-414-baseline\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\output\playwright\focus-landing225\focusLanding225-fixture-grunge-cold-visible-landing-414-baseline\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [baseline] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge warm visible landing 414
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m40[39m
+    Received:    [31m37[39m
+
+      35 |     await expect.poll(() => focus.evaluate(el => el.getBoundingClientRect().top)).toBeLessThan(150);
+      36 |     const bounds = await focus.boundingBox();
+    > 37 |     expect(bounds!.y).toBeGreaterThanOrEqual(recipe === 'aesthetics' ? 0 : 40);
+         |                       ^
+      38 |     expect(bounds!.y + Math.min(bounds!.height, 48)).toBeLessThan(896);
+      39 |     expect(errors).toEqual([]);
+      40 |     if (recipe === 'fixture-grunge' && width === 414 && entry === 'cold') await page.screenshot({ path: '../output/playwright/focus-landing225/generic-414.png' });
+        at C:\rw\main-b4\rora-frontend\tests\visual\focusLanding225.spec.ts:37:23
+
+    Error Context: ..\output\playwright\focus-landing225\focusLanding225-fixture-grunge-warm-visible-landing-414-baseline\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\output\playwright\focus-landing225\focusLanding225-fixture-grunge-warm-visible-landing-414-baseline\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\output\playwright\focus-landing225\focusLanding225-fixture-grunge-warm-visible-landing-414-baseline\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [baseline] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge nested visible landing 414
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBeGreaterThanOrEqual[2m([22m[32mexpected[39m[2m)[22m
+
+    Expected: >= [32m40[39m
+    Received:    [31m37[39m
+
+      35 |     await expect.poll(() => focus.evaluate(el => el.getBoundingClientRect().top)).toBeLessThan(150);
+      36 |     const bounds = await focus.boundingBox();
+    > 37 |     expect(bounds!.y).toBeGreaterThanOrEqual(recipe === 'aesthetics' ? 0 : 40);
+         |                       ^
+      38 |     expect(bounds!.y + Math.min(bounds!.height, 48)).toBeLessThan(896);
+      39 |     expect(errors).toEqual([]);
+      40 |     if (recipe === 'fixture-grunge' && width === 414 && entry === 'cold') await page.screenshot({ path: '../output/playwright/focus-landing225/generic-414.png' });
+        at C:\rw\main-b4\rora-frontend\tests\visual\focusLanding225.spec.ts:37:23
+
+    Error Context: ..\output\playwright\focus-landing225\focusLanding225-fixture-grunge-nested-visible-landing-414-baseline\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\output\playwright\focus-landing225\focusLanding225-fixture-grunge-nested-visible-landing-414-baseline\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\output\playwright\focus-landing225\focusLanding225-fixture-grunge-nested-visible-landing-414-baseline\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [baseline] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge cold visible landing 414
+    [baseline] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge warm visible landing 414
+    [baseline] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge nested visible landing 414

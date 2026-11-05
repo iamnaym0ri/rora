@@ -1,0 +1,133 @@
+
+Running 55 tests using 1 worker
+
+(node:33872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:33872) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [current] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge cold visible landing 360 (3.8s)
+  ok  2 [current] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge warm visible landing 360 (3.6s)
+  ok  3 [current] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge nested visible landing 360 (5.1s)
+  ok  4 [current] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge cold visible landing 390 (4.4s)
+  ok  5 [current] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge warm visible landing 390 (3.9s)
+  ok  6 [current] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge nested visible landing 390 (3.2s)
+  ok  7 [current] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge cold visible landing 414 (3.3s)
+  ok  8 [current] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge warm visible landing 414 (2.9s)
+  ok  9 [current] › tests\visual\focusLanding225.spec.ts:20:3 › fixture-grunge nested visible landing 414 (3.2s)
+  ok 10 [current] › tests\visual\focusLanding225.spec.ts:20:3 › aesthetics cold visible landing 360 (3.4s)
+  ok 11 [current] › tests\visual\focusLanding225.spec.ts:20:3 › aesthetics warm visible landing 360 (5.8s)
+  ok 12 [current] › tests\visual\focusLanding225.spec.ts:20:3 › aesthetics nested visible landing 360 (4.0s)
+  ok 13 [current] › tests\visual\focusLanding225.spec.ts:20:3 › aesthetics cold visible landing 390 (3.1s)
+  ok 14 [current] › tests\visual\focusLanding225.spec.ts:20:3 › aesthetics warm visible landing 390 (3.8s)
+  ok 15 [current] › tests\visual\focusLanding225.spec.ts:20:3 › aesthetics nested visible landing 390 (3.4s)
+  ok 16 [current] › tests\visual\focusLanding225.spec.ts:20:3 › aesthetics cold visible landing 414 (4.7s)
+  ok 17 [current] › tests\visual\focusLanding225.spec.ts:20:3 › aesthetics warm visible landing 414 (4.0s)
+  ok 18 [current] › tests\visual\focusLanding225.spec.ts:20:3 › aesthetics nested visible landing 414 (3.6s)
+  ok 19 [current] › tests\visual\focusLanding225.spec.ts:20:3 › reader cold visible landing 360 (3.7s)
+  ok 20 [current] › tests\visual\focusLanding225.spec.ts:20:3 › reader warm visible landing 360 (3.1s)
+  ok 21 [current] › tests\visual\focusLanding225.spec.ts:20:3 › reader nested visible landing 360 (3.3s)
+  ok 22 [current] › tests\visual\focusLanding225.spec.ts:20:3 › reader cold visible landing 390 (3.8s)
+  ok 23 [current] › tests\visual\focusLanding225.spec.ts:20:3 › reader warm visible landing 390 (2.8s)
+  ok 24 [current] › tests\visual\focusLanding225.spec.ts:20:3 › reader nested visible landing 390 (3.1s)
+  ok 25 [current] › tests\visual\focusLanding225.spec.ts:20:3 › reader cold visible landing 414 (3.0s)
+  ok 26 [current] › tests\visual\focusLanding225.spec.ts:20:3 › reader warm visible landing 414 (3.4s)
+  ok 27 [current] › tests\visual\focusLanding225.spec.ts:20:3 › reader nested visible landing 414 (2.9s)
+  ok 28 [current] › tests\visual\focusLanding225.spec.ts:20:3 › showcase cold visible landing 360 (3.3s)
+  ok 29 [current] › tests\visual\focusLanding225.spec.ts:20:3 › showcase warm visible landing 360 (2.9s)
+  ok 30 [current] › tests\visual\focusLanding225.spec.ts:20:3 › showcase nested visible landing 360 (3.1s)
+  ok 31 [current] › tests\visual\focusLanding225.spec.ts:20:3 › showcase cold visible landing 390 (3.1s)
+  ok 32 [current] › tests\visual\focusLanding225.spec.ts:20:3 › showcase warm visible landing 390 (3.3s)
+  ok 33 [current] › tests\visual\focusLanding225.spec.ts:20:3 › showcase nested visible landing 390 (3.1s)
+  ok 34 [current] › tests\visual\focusLanding225.spec.ts:20:3 › showcase cold visible landing 414 (3.1s)
+  ok 35 [current] › tests\visual\focusLanding225.spec.ts:20:3 › showcase warm visible landing 414 (4.0s)
+  ok 36 [current] › tests\visual\focusLanding225.spec.ts:20:3 › showcase nested visible landing 414 (3.5s)
+  ok 37 [current] › tests\visual\focusLanding225.spec.ts:20:3 › atlas cold visible landing 360 (4.1s)
+  ok 38 [current] › tests\visual\focusLanding225.spec.ts:20:3 › atlas warm visible landing 360 (4.0s)
+  ok 39 [current] › tests\visual\focusLanding225.spec.ts:20:3 › atlas nested visible landing 360 (3.4s)
+  ok 40 [current] › tests\visual\focusLanding225.spec.ts:20:3 › atlas cold visible landing 390 (3.1s)
+  ok 41 [current] › tests\visual\focusLanding225.spec.ts:20:3 › atlas warm visible landing 390 (3.3s)
+  ok 42 [current] › tests\visual\focusLanding225.spec.ts:20:3 › atlas nested visible landing 390 (3.4s)
+  ok 43 [current] › tests\visual\focusLanding225.spec.ts:20:3 › atlas cold visible landing 414 (3.1s)
+  ok 44 [current] › tests\visual\focusLanding225.spec.ts:20:3 › atlas warm visible landing 414 (3.5s)
+  ok 45 [current] › tests\visual\focusLanding225.spec.ts:20:3 › atlas nested visible landing 414 (3.0s)
+  x  46 [current] › tests\visual\focusLanding225.spec.ts:20:3 › discovery cold visible landing 360 (8.8s)
+(node:34200) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:34200) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  47 [current] › tests\visual\focusLanding225.spec.ts:20:3 › discovery warm visible landing 360 (8.6s)
+[31mTesting stopped early after 2 maximum allowed failures.[39m
+
+
+  1) [current] › tests\visual\focusLanding225.spec.ts:20:3 › discovery cold visible landing 360 ────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('[data-role="dl-detail"]')
+    Expected: [32m1[39m
+    Received: [31m0[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveCount" with timeout 5000ms[22m
+    [2m  - waiting for locator('[data-role="dl-detail"]')[22m
+    [2m    9 × locator resolved to 0 elements[22m
+    [2m      - unexpected value "0"[22m
+
+
+      30 |     } else await page.goto(path);
+      31 |     const focus = page.locator(selector);
+    > 32 |     await expect(focus).toHaveCount(1);
+         |                         ^
+      33 |     // No click, scrollIntoView or Playwright visibility helper can repair the
+      34 |     // viewport for this assertion: inspect the initial actual component box.
+      35 |     await expect.poll(() => focus.evaluate(el => el.getBoundingClientRect().top)).toBeLessThan(150);
+        at C:\rw\main-b4\rora-frontend\tests\visual\focusLanding225.spec.ts:32:25
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\output\playwright\focus-landing225\focusLanding225-discovery-cold-visible-landing-360-current\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\output\playwright\focus-landing225\focusLanding225-discovery-cold-visible-landing-360-current\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [current] › tests\visual\focusLanding225.spec.ts:20:3 › discovery warm visible landing 360 ────
+
+    Error: [2mexpect([22m[31mlocator[39m[2m).[22mtoHaveCount[2m([22m[32mexpected[39m[2m)[22m failed
+
+    Locator:  locator('[data-role="dl-detail"]')
+    Expected: [32m1[39m
+    Received: [31m0[39m
+    Timeout:  5000ms
+
+    Call log:
+    [2m  - Expect "toHaveCount" with timeout 5000ms[22m
+    [2m  - waiting for locator('[data-role="dl-detail"]')[22m
+    [2m    9 × locator resolved to 0 elements[22m
+    [2m      - unexpected value "0"[22m
+
+
+      30 |     } else await page.goto(path);
+      31 |     const focus = page.locator(selector);
+    > 32 |     await expect(focus).toHaveCount(1);
+         |                         ^
+      33 |     // No click, scrollIntoView or Playwright visibility helper can repair the
+      34 |     // viewport for this assertion: inspect the initial actual component box.
+      35 |     await expect.poll(() => focus.evaluate(el => el.getBoundingClientRect().top)).toBeLessThan(150);
+        at C:\rw\main-b4\rora-frontend\tests\visual\focusLanding225.spec.ts:32:25
+
+    attachment #1: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\output\playwright\focus-landing225\focusLanding225-discovery-warm-visible-landing-360-current\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\output\playwright\focus-landing225\focusLanding225-discovery-warm-visible-landing-360-current\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [current] › tests\visual\focusLanding225.spec.ts:20:3 › discovery cold visible landing 360 ─────
+    [current] › tests\visual\focusLanding225.spec.ts:20:3 › discovery warm visible landing 360 ─────
+  8 did not run
+  45 passed (3.1m)
+  1 error was not a part of any test, see above for details

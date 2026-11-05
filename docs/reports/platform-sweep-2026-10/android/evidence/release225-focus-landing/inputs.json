@@ -1,0 +1,26 @@
+{
+  "peerCommit": "ad8836849fc0ec43dcf746274793124bbb8e5577",
+  "client": "93affa392b63977cb40ae9b9610b5225f849607d",
+  "verified": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/client-parity-93affa39.md",
+      "sha256": "4554ea103065062acea46182360df64f64b2542aec514ad6918ca09d9f99c557"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "sha256": "804f79c850316d1b49fddac06e66e70bc2f0950835a918cac57e63ab05e0a6f4"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-93affa39/native-links.json",
+      "sha256": "d69a940b1a61fced05ac86d6e2926f8b7de99b3f4f37cc69e114280dc95a90b8"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-93affa39/social-reversal.json",
+      "sha256": "5ef43ba070547534dfb410c6fcb0a315d20c0d835ee1f79f85c19c07276c7200"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-93affa39/preservation-final.json",
+      "sha256": "a0ed0121c0187ffcec4ba8cba5792f7767c2968f9b8d5a4efd8ec9bdf9586e86"
+    }
+  ]
+}
