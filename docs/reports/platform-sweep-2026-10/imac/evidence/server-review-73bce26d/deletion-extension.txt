@@ -1,0 +1,33 @@
+  // Independent reviewer additions; insert before C8 in a COPY of resourceDeletionCompletes.pgproof.mjs.
+  await check("R4 safety-case restrictions preserve checking and operational holds; same ID other subject untouched", async () => {
+    for (const state of ['checking','awaiting_review']) {
+      const id=await resource();
+      const a=await admission(id,{state,holdReason:'screening_unavailable'});
+      await db.query("INSERT INTO child_safety_cases(subject_type,subject_id,state) VALUES('verse_resource',$1,'report_pending')",[id]);
+      await del(id);
+      assert.equal((await admissionState(a)).state,state,'L4 case retained');
+      assert.equal((await jobState(a)).status,'pending','case job untouched');
+    }
+    const id=await resource(), a=await admission(id);
+    const c=new pg.Client({connectionString:db.connectionString});await c.connect();
+    try { await c.query("SELECT set_config('rora.media_safety_writer','hold',false)");await c.query("UPDATE media_admissions SET subject_type='verse_post' WHERE id=$1",[a]); } finally {await c.end();}
+    await del(id);
+    assert.equal((await admissionState(a)).state,'checking','different subject same ID unchanged');
+  });
+  await check("R5 unknown restriction fails closed and preserves jobs; rollback with scrubbed rows preserves full inventory", async () => {
+    const sig='public.media_safety_admission_restricted_v1(uuid)';
+    const old=(await one('SELECT pg_get_functiondef($1::regprocedure) d',[sig])).d;
+    await db.query('CREATE OR REPLACE FUNCTION public.media_safety_admission_restricted_v1(p_admission_id uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT NULL::boolean $$');
+    const id=await resource(), a=await admission(id);
+    await del(id);
+    assert.equal((await admissionState(a)).state,'checking','unknown restriction not cancelled');
+    assert.equal((await jobState(a)).status,'pending');
+    await db.query(old);
+    const scrubbed=await resource({status:'deleted'});await scrub(scrubbed);
+    const before=(await db.query('SELECT * FROM verse_resources ORDER BY id')).rows;
+    const admissions=(await db.query('SELECT * FROM media_admissions ORDER BY id')).rows;
+    await db.query(rollback);
+    assert.deepEqual((await db.query('SELECT * FROM verse_resources ORDER BY id')).rows,before,'every resource field retained');
+    assert.deepEqual((await db.query('SELECT * FROM media_admissions ORDER BY id')).rows,admissions,'every admission field retained');
+    await db.query(migration);
+  });

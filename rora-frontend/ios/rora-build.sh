@@ -72,7 +72,7 @@ app, nse = json.loads(sys.argv[1]), json.loads(sys.argv[2])
 group = "9W8CN9V8NR.com.rorasocial.app.notifications"
 problems = []
 if app.get("aps-environment") != "development": problems.append("app aps-environment")
-if set(app.get("com.apple.developer.associated-domains", [])) != {"applinks:app.rorasocial.com", "applinks:rorasocial.com"}: problems.append("associated domains")
+if set(app.get("com.apple.developer.associated-domains", [])) != {"applinks:app.rorasocial.com", "applinks:rorasocial.com", "applinks:www.rorasocial.com"}: problems.append("associated domains")
 if app.get("com.apple.developer.usernotifications.communication") is not True: problems.append("communication notifications")
 if group not in app.get("keychain-access-groups", []): problems.append("app keychain group")
 if nse.get("keychain-access-groups") != [group]: problems.append("extension keychain group")

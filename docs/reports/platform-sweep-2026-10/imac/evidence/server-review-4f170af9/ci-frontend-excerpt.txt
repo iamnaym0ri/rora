@@ -1,0 +1,11 @@
+Exact head 4f170af99548da92c9e8dbce3335fca5f9ac0375, GitHub job 124747045584
+2026-11-01T04:14:06.4797037Z ✓ 0 modules transformed.
+2026-11-01T04:14:06.4857483Z ✗ Build failed in 53ms
+2026-11-01T04:14:06.4858644Z error during build:
+2026-11-01T04:14:06.4859750Z [coordinated-legal-release-check] Legal artifact integrity failed:
+2026-11-01T04:14:06.4860812Z - source_mismatch:rora-frontend/src/axios.jsx
+2026-11-01T04:14:06.4861902Z - source_mismatch:rora-frontend/src/pages/legal/UpcomingPolicy.jsx
+2026-11-01T04:14:06.4863339Z - source_mismatch:rora-frontend/src/main/messages/lib/nativeAttachmentActions.js
+2026-11-01T04:14:06.4865630Z     at assertLegalArtifactIntegrity (file:///home/runner/work/rora/rora/rora-frontend/node_modules/.vite-temp/vite.config.js.timestamp-1793506446342-36daf6ca92458.mjs:37:42)
+2026-11-01T04:14:06.4868129Z     at Object.buildStart (file:///home/runner/work/rora/rora/rora-frontend/node_modules/.vite-temp/vite.config.js.timestamp-1793506446342-36daf6ca92458.mjs:216:37)
+2026-11-01T04:14:06.4870272Z     at Object.handler (file:///home/runner/work/rora/rora/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:46688:15)

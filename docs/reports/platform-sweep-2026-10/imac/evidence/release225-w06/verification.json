@@ -1,0 +1,54 @@
+{
+  "at": "2026-11-03T22:53:58.153352+00:00",
+  "execution": "imac-mw0cjwhp-wpdxx.a2",
+  "priorAttemptHandoff": {
+    "seq": 1861,
+    "commit": "3d0b831ae88d4200d1f9bc29a955cfab8be63169",
+    "status": "delivered; not owed or replayed"
+  },
+  "nativeBase": "3d0b831ae88d4200d1f9bc29a955cfab8be63169",
+  "nativeSource": "0a7ac8fc2c304bfcfe8022a7d4ca9e42eb043e30",
+  "inputHashesVerified": 2,
+  "phone": {
+    "foreground": "com.apple.springboard",
+    "screen": "Home Screen; private capture not committed",
+    "initialScreenSha256": "f784eed705b85a35708aff6b0bc9beb944b54c82194fbbda419f26261ec3b35f",
+    "installedMetadata": {
+      "bundleId": "com.rorasocial.app",
+      "version": "1.0.0",
+      "build": "1"
+    },
+    "preservationRead": "no Rora page (app not running, or not an inspectable build)",
+    "currentAccountDraftsAndExactAssets": "unverified; Rora not activated",
+    "lastExactInstalledReceipt": "#1847 / release77f4db665eb4de6f95fadad6780ce5315615ce01; historical only",
+    "nativeInputCount": 0,
+    "activationCount": 0,
+    "installs": 0,
+    "socialActions": 0,
+    "wdaStopped": true,
+    "runnerAndForwards": null
+  },
+  "checks": {
+    "plutil": "PASS",
+    "shellSyntax": "PASS",
+    "diffCheck": "PASS",
+    "clientLinkTests": "16/16 PASS on exact copied d90d4f01 source",
+    "nativeBuild": "PASS after check_go ios-build GO with state_verified",
+    "bridgeOuterScrollBodyByteIdentical": true,
+    "sharedClientEdits": 0,
+    "legalBindingPathsTouched": 0,
+    "activationAllowedUnchanged": true,
+    "vercelDeploymentEnabled": [
+      false,
+      false,
+      false
+    ],
+    "inheritedUntrackedEntriesPreserved": 5
+  },
+  "limits": [
+    "No Universal Link cold/warm phone or frame proof",
+    "No W-02/W-11/W-25/W-27/C-731 phone input",
+    "www AASA and shared allowlist companion changes remain",
+    "Not independently reviewed, installed, accepted, or store validated"
+  ]
+}

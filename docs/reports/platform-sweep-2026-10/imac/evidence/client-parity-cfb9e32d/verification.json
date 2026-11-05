@@ -1,0 +1,90 @@
+{
+  "execution": "imac-mvws6x3a-pbw8d",
+  "client": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab",
+  "base": "53483b81cc657786cc558970771d4d385f39ead1",
+  "native": "2f5ea072a27f21cf2c1786af13b683bcd01112d2",
+  "serverFoldPass": "8736a8b3fb4503856fb1c97f65daf38ebf98f821 / #1575",
+  "verdict": "review-pass",
+  "finding": "PS-UX-IOS-720",
+  "proposedRegisterState": "fixed-unverified (development parity passed; final combined release pending)",
+  "installedOnce": true,
+  "buildIdentity": "signed-build.json",
+  "sourceIdentity": "source-identity.json",
+  "compositionIdentity": "composition-identity.json",
+  "installedAssets": "installed-assets.json",
+  "tests": {
+    "launcherRuntime": "22/22",
+    "ordinaryMobileBuild": "PASS; operations18/18; freeze9813/9813; bundle0forbidden",
+    "signing": "Xcode26.3/iOSSDK26.2; development; bothAppleentitlements; iPhone-only; codesignDeepStrict"
+  },
+  "physical": {
+    "controlledOptout": "PASS: native Open Verse menu opens audience shell; Exit visible",
+    "nestedEdgeBack": "PASS: Overview to index",
+    "indexEdgeBack": "PASS: stays at index",
+    "ordinaryControl": "PASS: menu/Settings; Leave confirmation opened and Cancel native-tapped; Settings edge Back to index",
+    "exitSemantics": "Structural Exit is route navigation without confirmation. Membership Leave owns confirmation. Cancelled that dialog, never tapped Leave Quiet Machines. Structural route Exit used for Feed cleanup; member315 still joined.",
+    "probeRemoved": true,
+    "nativeAccessibilityLabels": "Settings/Exit Verse/Close Command Panel exposed in WDA tree",
+    "keyboardVoiceOverTextSize": "unchanged #1548 facets carried; settings untouched; no fresh VoiceOver/large-text claim"
+  },
+  "preservation": {
+    "account": 28,
+    "rowsExact": true,
+    "journalExact": true,
+    "pushExact": true,
+    "rows": 5,
+    "journalHash": "241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f",
+    "finalAt": "2026-10-31T19:26:11.156Z",
+    "finalPath": "/main/feed",
+    "focus": "BODY",
+    "dialogs": 0,
+    "automationStopped": true
+  },
+  "setupNotes": [
+    "Initial mobile build snapshot omitted legal-bound proof files; added exact committed blobs and ordinary build then passed; no guard/config weakening.",
+    "Ordinary reload retained open Command Panel; a request to find the root Open Verse menu safely stopped without input. Then Settings was checked, panel closed, and actual ordinary launcher rechecked successfully."
+  ],
+  "rawLogs": {
+    "cap-sync.log": {
+      "sha256": "5cdb89381305353ecc1f29a9cae709b3e3c87b6675a357e400d282dc955ca5d6",
+      "bytes": 615
+    },
+    "npm-ci.log": {
+      "sha256": "5c42327eddc1b809c19cae348eff404c606eac88f85ac9e7578132835feb56bc",
+      "bytes": 243
+    },
+    "xcode-build.log": {
+      "sha256": "58eb2cb56f8fc1badfa7b12c119b71602e9dbda9f36b0074bc7a50f86c4d354f",
+      "bytes": 526389
+    },
+    "launcher-tests.log": {
+      "sha256": "bbe8da49a6a70af114254f8e9e17827bdc88ff989620a5fba6cbe6d1a79914b1",
+      "bytes": 4693
+    },
+    "mobile-build-incomplete-snapshot.log": {
+      "sha256": "0145775efd4b7076890d1bfdd0dd2771565991af5dbf8cbccf88344eafe93ab5",
+      "bytes": 3962
+    },
+    "install.log": {
+      "sha256": "a14a731109919f65eb00541e5e752255f9294ab2fb2616ad74253f6b8bdf6d9e",
+      "bytes": 439
+    },
+    "mobile-build.log": {
+      "sha256": "820f6b22fabd3d532ec2ad611248964376be60f8b88adfed09916cc4a0d08496",
+      "bytes": 9258
+    }
+  },
+  "fixtureMarkersInArtifact": [],
+  "productEdits": 0,
+  "liveSocialMutations": 0,
+  "productionActions": 0,
+  "mainUiTouched": "none",
+  "skills": [
+    "rora-iphone"
+  ],
+  "limits": [
+    "Response-only recipe opt-out is controlled input, not a saved recipe change.",
+    "No production/provider/store acceptance; final combined-R gates and install remain.",
+    "PS-UX-IOS-720 accepted on this development candidate; final-release verification pending."
+  ]
+}

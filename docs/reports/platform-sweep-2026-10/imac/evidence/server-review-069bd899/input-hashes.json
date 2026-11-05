@@ -1,0 +1,32 @@
+[
+  {
+    "commit": "069bd899",
+    "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-2-source.md",
+    "sha256": "0d0ca5db68737a9faaa4958aaf5bd5d11e586c632c85824db0cbbb2464c99164",
+    "match": true
+  },
+  {
+    "commit": "069bd899",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/composer-stage-contract.json",
+    "sha256": "0fae16aacbde70d5045e28d8b43653621c9610f4ef0a3a8c8bc95994b1cba929",
+    "match": true
+  },
+  {
+    "commit": "069bd899",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/cs6-send-contract.json",
+    "sha256": "8dcb034f8336c7e5e3e55b673e68526412e256c5df30e35a1c05cb4b72fbf204",
+    "match": true
+  },
+  {
+    "commit": "069bd899",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/cs6-presend-contract.json",
+    "sha256": "cee00e3e9d0445dc5d613749f2654abc0943b06a29d7e827f904cd11a9662958",
+    "match": true
+  },
+  {
+    "commit": "6947c941",
+    "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+    "sha256": "a5d9af8a01fb764176f73aff291832642db75bb80c4977eea98034d45c86d041",
+    "match": true
+  }
+]

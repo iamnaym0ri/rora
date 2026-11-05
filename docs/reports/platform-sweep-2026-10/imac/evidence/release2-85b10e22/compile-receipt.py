@@ -1,0 +1,32 @@
+from pathlib import Path
+import subprocess,json,hashlib,datetime
+E=Path(__file__).resolve().parent;R=Path('/Users/josh/Projects/rora-main-b4');A=R/'.b6-builds/platform-sweep-release2-85b10e22';C='85b10e22ccc7936024b58d116487b95e304f324a'
+load=lambda n:json.loads((E/n).read_text());sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+I='/Users/josh/.local/share/rora-ios-device/bin/iphone'
+s=json.loads(subprocess.run([I,'status'],capture_output=True,text=True).stdout);l=json.loads(subprocess.check_output([I,'lock-status'],text=True))
+stopped={'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'wdaStopped':s['wda'] is None,'runnerStopped':s['runner_pid'] is None,'forwardsStopped':all(v is None for v in s['forwards'].values()),'lockFree':l['holder'] is None};assert all(v for k,v in stopped.items() if k!='at');(E/'automation-stopped.json').write_text(json.dumps(stopped,indent=2)+'\n')
+a=load('preinstall-preservation.json');b=load('installed-preservation.json');f=load('final-preservation.json');p=load('post3491-status.json');n=[json.loads(x) for x in (E/'network.jsonl').read_text().splitlines()];m=[x for x in n if x.get('method') in ['POST','DELETE'] and x['path'].startswith('/verses/aesthetic/posts')]
+assert len([x for x in m if x['method']=='POST' and x.get('phase')=='sent'])==1
+assert len([x for x in m if x['method']=='DELETE' and x.get('phase')=='sent'])==1
+assert p['moderation']['admission']['state']=='released' and p['account']==28 and p['id']==3491
+assert load('own-image-rendered.json')['imageRendered'] and load('remove-readback.json')['detailStatus']==404
+assert a['rows']==b['rows']==f['rows'] and a['journalHash']==b['journalHash']==f['journalHash'] and a['durable']==b['durable']==f['durable'] and a['push']==b['push']==f['push']
+assert f['path']=='/main/feed' and f['focus']=='BODY' and f['dialogs']==0
+assets=load('installed-all-assets.json');assert assets['count']==assets['matching']==154
+built=load('signed-build.json');assert built['client']==C and load('install-receipt.json')['info']['outcome']=='success'
+# Unchanged physical facets carry only after byte equality of their actual source.
+paths=['rora-frontend/src/main/settings/components/SettingsDangerZone.jsx','rora-frontend/src/main/main.css','rora-frontend/src/verseNav.jsx','rora-frontend/src/blocks/features/commandPanelBlock.jsx']
+carry=[]
+for path in paths:
+ base=subprocess.run(['git','show','cfb9e32d:'+path],cwd=R,capture_output=True)
+ assert base.returncode==0,path
+ target=subprocess.check_output(['git','show',C+':'+path],cwd=R);assert base.stdout==target;carry.append({'path':path,'sha256':hashlib.sha256(target).hexdigest(),'unchangedFrom':'cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab'})
+guards={}
+for path in ['rora-frontend/vercel.json','rora-landing/vercel.json','rora-waitlist/vercel.json']:
+ v=subprocess.run(['git','show',C+':'+path],cwd=R,capture_output=True)
+ assert v.returncode==0,path
+ guards[path]=json.loads(v.stdout)['git']['deploymentEnabled'];assert guards[path] is False
+zipfile=A/'Rora-85b10e22.app.zip';loghash={name:sha(A/'source'/name) for name in ['npm-ci.log','mobile-build.log','cap-sync.log','xcode-build.log','install.log']}
+receipt={'release':C,'execution':'imac-mvwxfo94-wy7u4','outcome':'ios-installed','inputs':{'releaseSource':1582,'deployVerified':1585,'phonesAvailable':1395},'installed':{'app':'com.rorasocial.app','version':'1.0.0','build':'1','configuration':'Debug, ordinary signed development build','native':'2f5ea072a27f21cf2c1786af13b683bcd01112d2','builds':1,'installs':1,'appZipPath':str(zipfile),'appZipSha256':sha(zipfile),'appSha256':built['appSha256'],'debugDylibSha256':built['dylibSha256'],'sdk':built['sdk'],'family':built['deviceFamily'],'siwa':built['siwa'],'ageEntitlement':built['ageEntitlement'],'entry':f['entry'],'assets':154,'matchingAssets':154},'source':load('source-identity.json'),'guards':guards,'buildLogHashes':loghash,'carriedPhysicalSourceIdentity':carry,'smoke':{'settingsKeyboard':load('settings-keyboard.json'),'settingsClosed':load('settings-closed.json'),'priorLargestTextAndOptoutPhysicalPass':1580,'scope':'default keyboard and normal entry/exit repeated; unchanged largest-text, opt-out and accessibility facets carry'},'upload':{'account':28,'persona':1,'verseId':1,'postId':3491,'uploadId':None,'uploadIdLimit':'Create endpoint exposed postId; no separate uploadId. mediaEntryId and mediaObjectId are distinct identifiers.','mediaEntryId':p['media'][0]['id'],'mediaObjectId':p['gate']['checks']['media']['objects'][0]['objectId'],'caption':p['caption'],'visibility':p['visibility'],'fixture':load('fixture.json'),'preparedAt':load('upload-prepared.json')['at'],'requests':m,'createReceiptAt':next(x['at'] for x in n if x.get('receipt',{}).get('postId')==3491),'initialReview':load('publish-outcome.json'),'moderation':p['moderation'],'imageRendered':load('own-image-rendered.json'),'attempts':1,'resends':0,'reversal':load('remove-readback.json'),'deleteResponseLimit':'Inspector process ended before DELETE response was captured; one DELETE send plus subsequent GET404 and list absence prove reversal. No HTTP status invented.'},'preservation':{'beforeAt':a['at'],'installedAt':b['at'],'finalAt':f['at'],'account':28,'meStatus':f['meStatus'],'allFiveRowsEqual':True,'workingAndDurableEqual':True,'journalHash':f['journalHash'],'counts':f['counts'],'pushHashesEqual':True,'finalPath':f['path'],'focus':f['focus'],'dialogs':f['dialogs'],'settings':'VoiceOver/text-size/network/account settings untouched'},'automation':stopped,'limits':['Ordinary development-signed build, not App Store archive/distribution validation.','Inspector file placement and cleanup route setup are I, not native picker/navigation evidence. All publish/removal/focus/dismissal inputs are P2 native.','Private owner-only post: no recipient-delivery or general latency benchmark. Historical gate metadata hold=true persists; current admission released/viewer full is the result.','No live failure/match injection, Apple consent, provider sign-in, age/parent real-account test, call, user email, production SQL/env/deploy or other-account action.','717 original recovery mutation preserved; O15/O16 provider/revocation, store/archive, PhoneNumber privacy-manifest prerequisite, F1/F2 and CS4/remainingCS6 stay separate.']}
+(E/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print(json.dumps({'receiptSha256':sha(E/'receipt.json'),'zipSha256':sha(zipfile),'preservation':receipt['preservation'],'sourceCarry':carry,'mutations':m},indent=2))

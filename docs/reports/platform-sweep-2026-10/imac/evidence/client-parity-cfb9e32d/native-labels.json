@@ -1,0 +1,41 @@
+{
+  "method": "native WebDriverAgent accessibility tree; VoiceOver unchanged and not re-tested",
+  "controls": [
+    {
+      "type": "Switch",
+      "name": "Close Command Panel",
+      "label": "Close Command Panel",
+      "value": "1",
+      "rect": {
+        "y": 54,
+        "x": 358,
+        "width": 44,
+        "height": 44
+      }
+    },
+    {
+      "type": "Button",
+      "name": "Settings",
+      "label": "Settings",
+      "value": null,
+      "rect": {
+        "y": 318,
+        "x": 12,
+        "width": 390,
+        "height": 48
+      }
+    },
+    {
+      "type": "Button",
+      "name": "Exit Verse",
+      "label": "Exit Verse",
+      "value": null,
+      "rect": {
+        "y": 380,
+        "x": 12,
+        "width": 390,
+        "height": 50
+      }
+    }
+  ]
+}

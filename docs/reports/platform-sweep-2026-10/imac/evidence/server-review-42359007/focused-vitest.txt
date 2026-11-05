@@ -1,0 +1,208 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-42359007/source/backend-logic
+
+[02:34:11.878] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[02:34:14.205] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 18
+    mime: [
+      "application/pdf"
+    ]
+    outcome: "admitted"
+    held: true
+[02:34:14.205] WARN: Scan parts not expanded; the file waits for a person
+    service: "rora-backend"
+    context: "media.admission.scanParts"
+[02:34:14.206] INFO: Media admission
+    service: "rora-backend"
+    context: "media.admission"
+    surface: "verse_resource"
+    op: null
+    files: 1
+    bytes: 18
+    mime: [
+      "application/pdf"
+    ]
+    outcome: "admitted"
+    held: true
+[02:34:14.497] WARN: Scan parts not stored; the upload waits for a person instead
+    service: "rora-backend"
+    context: "knownContent.scanParts"
+    parentClass: "video"
+    parts: 1
+    code: "scan_part_upload_failed"
+ ❯ tests/childSafetyCs1PartsStore.test.mjs (14 tests | 3 failed) 2568ms
+     × stageMediaUpload: a benign PDF Resource clears L1 (real stage and parts worker), then its parts are stored and registered against the stored parent 335ms
+     × stageMediaUpload: when the parts can't be stored, the upload still succeeds (the file then waits for a person) 364ms
+     × Channel Hub: after the stored bytes are verified, the parts are registered against the Channel Hub stage (class pdf from MIME); a part-store failure never fails the attachment 501ms
+[02:34:15.687] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ❯ tests/childSafetyCs6ForwardReuse.test.mjs (10 tests | 1 failed) 1816ms
+     × only a single image: a PDF forward is checked with its parts as today; a malformed derived digest is ignored 303ms
+[02:34:19.045] WARN: Google OAuth not configured - missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET
+    service: "rora-backend"
+[02:34:19.045] WARN: Discord OAuth not configured - missing DISCORD_CLIENT_ID / DISCORD_CLIENT_SECRET
+    service: "rora-backend"
+[02:34:19.045] WARN: Apple OAuth not configured - missing APPLE_CLIENT_ID / APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY (or APPLE_PRIVATE_KEY_PATH) / APPLE_CALLBACK_URL
+    service: "rora-backend"
+[02:34:20.226] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[02:34:20.725] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ❯ tests/childSafetyCs6VerdictCache.test.mjs (7 tests | 1 failed) 441ms
+     × a PDF upload again: no matcher call, and its parts still go back for L2 389ms
+[02:34:21.628] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[02:34:21.946] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[02:34:22.404] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[02:34:22.981] ERROR: TAKE IT DOWN alert failed; the notice is recorded and listed in the portal
+    service: "rora-backend"
+    reference: "TD-LEPUP2U6DZ"
+    context: "takedownRequest.alert"
+    err: {
+      "type": "Error",
+      "message": "smtp down",
+      "frames": [
+        "at <anonymous> (takedownRequests.test.mjs:107:77)",
+        "at Mock (index.js:332:34)",
+        "at alertTakedownReceived (takedownRequestService.js:62:24)",
+        "at Module.submitTakedownRequest (takedownRequestService.js:113:13)",
+        "at <anonymous> (mainController.js:1551:20)"
+      ]
+    }
+[02:34:23.321] ERROR: TAKE IT DOWN alert still not accepted; retried next tick
+    service: "rora-backend"
+    reference: "TD-AAAAAAAAA1"
+    context: "takedownRequest.alertRetry"
+    err: {
+      "type": "Error",
+      "message": "route not configured",
+      "frames": [
+        "at alert (takedownRequests.test.mjs:474:155)",
+        "at retryTakedownAlerts (takedownRequestService.js:86:17)",
+        "at <anonymous> (takedownRequests.test.mjs:474:5)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[02:34:23.635] INFO: Report filed without call details
+    service: "rora-backend"
+    context: "moderation.report.callContext"
+    outcome: "not_in_call"
+[02:34:23.651] WARN: Call details could not be attached; the report stands
+    service: "rora-backend"
+    code: "call_context_unexpected"
+    context: "moderation.report.callContext"
+[02:34:23.905] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/childSafetyCs1PartsStore.test.mjs > the upload paths store the cleared parts > stageMediaUpload: a benign PDF Resource clears L1 (real stage and parts worker), then its parts are stored and registered against the stored parent
+Error: This file could not be safely processed. Use a supported image or attachment.
+ ❯ mediaError shared/mediaErrors.js:60:24
+     58| export function mediaError(code, extra = {}) {
+     59|   if (!MEDIA_ERROR_STATUS[code]) throw new Error(`unknown media error …
+     60|   return Object.assign(new Error(MESSAGES[code]), { code, status: MEDI…
+       |                        ^
+     61| }
+     62|
+ ❯ invalid mediaArch/knownContent/admissionStage.js:65:18
+ ❯ Object.admit mediaArch/knownContent/admissionStage.js:179:73
+ ❯ stageUpload shared/stagedMediaUpload.js:89:17
+ ❯ tests/childSafetyCs1PartsStore.test.mjs:154:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/childSafetyCs1PartsStore.test.mjs > the upload paths store the cleared parts > stageMediaUpload: when the parts can't be stored, the upload still succeeds (the file then waits for a person)
+Error: This file could not be safely processed. Use a supported image or attachment.
+ ❯ mediaError shared/mediaErrors.js:60:24
+     58| export function mediaError(code, extra = {}) {
+     59|   if (!MEDIA_ERROR_STATUS[code]) throw new Error(`unknown media error …
+     60|   return Object.assign(new Error(MESSAGES[code]), { code, status: MEDI…
+       |                        ^
+     61| }
+     62|
+ ❯ invalid mediaArch/knownContent/admissionStage.js:65:18
+ ❯ Object.admit mediaArch/knownContent/admissionStage.js:179:73
+ ❯ stageUpload shared/stagedMediaUpload.js:89:17
+ ❯ tests/childSafetyCs1PartsStore.test.mjs:175:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/childSafetyCs1PartsStore.test.mjs > the upload paths store the cleared parts > Channel Hub: after the stored bytes are verified, the parts are registered against the Channel Hub stage (class pdf from MIME); a part-store failure never fails the attachment
+ChannelHubAttachmentError: This file could not be safely processed. Use a supported image or attachment.
+ ❯ Object.stage verseArch/channelHub/attachments/attachmentService.js:165:54
+    163|         // CS-1 (PS-SAFE-API-906): a file the pipeline can't check (ov…
+    164|         // carrying an embedded file, unparseable) is a permanent refu…
+    165|         if (error?.knownContent === "refused") throw new ChannelHubAtt…
+       |                                                      ^
+    166|         throw new ChannelHubAttachmentError("CHANNEL_HUB_ATTACHMENT_TE…
+    167|       }
+ ❯ tests/childSafetyCs1PartsStore.test.mjs:222:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/childSafetyCs6ForwardReuse.test.mjs > L1: the stage reuses the source owner's clearance for a proven forward copy > only a single image: a PDF forward is checked with its parts as today; a malformed derived digest is ignored
+Error: This file could not be safely processed. Use a supported image or attachment.
+ ❯ mediaError shared/mediaErrors.js:60:24
+     58| export function mediaError(code, extra = {}) {
+     59|   if (!MEDIA_ERROR_STATUS[code]) throw new Error(`unknown media error …
+     60|   return Object.assign(new Error(MESSAGES[code]), { code, status: MEDI…
+       |                        ^
+     61| }
+     62|
+ ❯ invalid mediaArch/knownContent/admissionStage.js:65:18
+ ❯ Object.admit mediaArch/knownContent/admissionStage.js:179:73
+ ❯ tests/childSafetyCs6ForwardReuse.test.mjs:112:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/childSafetyCs6VerdictCache.test.mjs > same owner, same bytes, same matchers: the clearance is reused > a PDF upload again: no matcher call, and its parts still go back for L2
+Error: This file could not be safely processed. Use a supported image or attachment.
+ ❯ mediaError shared/mediaErrors.js:60:24
+     58| export function mediaError(code, extra = {}) {
+     59|   if (!MEDIA_ERROR_STATUS[code]) throw new Error(`unknown media error …
+     60|   return Object.assign(new Error(MESSAGES[code]), { code, status: MEDI…
+       |                        ^
+     61| }
+     62|
+ ❯ invalid mediaArch/knownContent/admissionStage.js:65:18
+ ❯ Object.admit mediaArch/knownContent/admissionStage.js:179:73
+ ❯ tests/childSafetyCs6VerdictCache.test.mjs:82:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  3 failed | 13 passed (16)
+      Tests  5 failed | 139 passed (144)
+   Start at  02:34:09
+   Duration  14.55s (transform 10.11s, setup 0ms, import 23.28s, tests 14.33s, environment 2ms)

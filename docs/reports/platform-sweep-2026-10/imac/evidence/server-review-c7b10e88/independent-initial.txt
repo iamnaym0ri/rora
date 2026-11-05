@@ -1,0 +1,590 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-c7b10e88/source/backend-logic
+
+[02:49:10.126] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give > predefined: another member gets only released public posts; page and total count readable posts only 11ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give > negative control: the raw model list (what the route returned before) carries the hidden posts 1ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give > self-Verse: a member gets public + members; the Verse owner also owner_only; never held or archived 2ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give > self-Verse: a viewer with no active membership gets nothing 0ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give > a blocked viewer gets nothing; a private account still answers 403 as before 1ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give > fails closed: an unreadable moderation state answers an error, never an unfiltered list 38ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give > the profile postsCount: another viewer's count is their readable count; the author's is the raw count 2ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > 071 siblings: saved posts and boards apply the same reader rule; the viewer's own posts are kept > GET /users/subacc/:id/saved: B's own held post kept for B, withheld from D; A's removed post withheld 3ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > 071 siblings: saved posts and boards apply the same reader rule; the viewer's own posts are kept > GET /boards and GET /boards/:id: A's Only-me and held items only for A 10ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-FUNC-API-734: the author's own posts in boards and saved lists carry the profile list's owner projection > board previews (GET /boards): own removed redacted, own held as posted; another viewer gets neither 2ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-FUNC-API-734: the author's own posts in boards and saved lists carry the profile list's owner projection > board detail (GET /boards/:id): same projection, same denial 1ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-FUNC-API-734: the author's own posts in boards and saved lists carry the profile list's owner projection > saved posts (GET /users/subacc/:id/saved): the author's own saved removed post is redacted; held as posted 1ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-FUNC-API-734: the author's own posts in boards and saved lists carry the profile list's owner projection > one shape: a board item, a saved item and the profile list item for the same removed post agree 2ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-FUNC-API-734: the author's own posts in boards and saved lists carry the profile list's owner projection > 071 sibling, GET /verses/posts (the template pool): other viewers get only readable posts; the author gets the projection 3ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-FUNC-API-734: the author's own posts in boards and saved lists carry the profile list's owner projection > 071 sibling, the tracker's community pool goes through the same read (source) 3ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > R222-A1/A2 held-post reads: the author reads every own post (#286) > own profile list: every own post through the owner view; held renders as posted; removed carries its notice 1ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > R222-A1/A2 held-post reads: the author reads every own post (#286) > Post Focus: the author opens their own held post (200, owner view); others and a removed post stay 404 9ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > R222-A1/A2 held-post reads: the author reads every own post (#286) > the fixture android consumes is exactly what the handlers answer 0ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > anonymous requests cannot receive hidden post content 3ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > missing/deleted posts and blocked authors are omitted from every sibling 2ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > database failure cannot return content through boards, saved or author fallback 7ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > other persona and cross-Verse coordinates cannot use the held-author fallback 2ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > same-author removed post is redacted on listBoards 1ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > same-author removed post is redacted on getBoard 1ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > same-author removed post is redacted on getSubAccountSavedPosts 1ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent c7b10e88 owner projection and new pool negatives > the same removed post in two boards keeps its board coordinates and both copies are redacted 1ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent c7b10e88 owner projection and new pool negatives > human-held own board item stays intact only for its author 1ms
+ × tests/reviewerHeldPostReads.test.mjs > Independent c7b10e88 owner projection and new pool negatives > GET /verses/posts denies blocked authors and fails closed on post-access or moderation lookup errors 1ms
+   → expected 200 to be greater than or equal to 400
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent c7b10e88 owner projection and new pool negatives > GET /verses/posts does not expose human-held or removed captions to an anonymous viewer 0ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent c7b10e88 owner projection and new pool negatives > an untrusted item owner cannot confer author projection; ownership comes from post access rows 0ms
+ × tests/reviewerHeldPostReads.test.mjs > Required #286 Overview and recipe corrections: expected regressions > Overview feed panel must redact the own removed post and all media aliases 3ms
+   → expected undefined to be 'removed_notice' // Object.is equality
+ × tests/reviewerHeldPostReads.test.mjs > Required #286 Overview and recipe corrections: expected regressions > Overview subaccount posts must keep the own removed notice and remove mediaUrl 2ms
+   → expected 'verse-posts/7/5004.png' to be null
+ × tests/reviewerHeldPostReads.test.mjs > Required #286 Overview and recipe corrections: expected regressions > Overview subaccount board previews must redact removed own posts too 1ms
+   → expected undefined to be 'removed_notice' // Object.is equality
+ ✓ tests/reviewerHeldPostReads.test.mjs > Required #286 Overview and recipe corrections: expected regressions > Overview owner-only handlers still deny a different account 0ms
+ × tests/reviewerHeldPostReads.test.mjs > Required #286 Overview and recipe corrections: expected regressions > shared Reader/Showcase projection must retain the author human-held row 3ms
+   → expected [ 5003 ] to deeply equal [ 5003, 5005 ]
+ ✓ tests/reviewerHeldPostReads.test.mjs > Required #286 Overview and recipe corrections: expected regressions > shared Reader/Showcase projection still withholds holds from others and removed content from everyone 1ms
+[02:49:11.667] ERROR: Failed to get subaccount posts
+    service: "rora-backend"
+    params: {
+      "subAccId": "701"
+    }
+    query: {}
+    context: "getSubAccountPosts"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readablePersonaPostRows (verseService.js:17568:20)",
+        "at listPersonaPostsForReader (verseService.js:17580:31)",
+        "at getSubAccountPosts (verseService.js:17627:20)",
+        "at <anonymous> (reviewerHeldPostReads.test.mjs:288:15)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[02:49:11.701] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351698_5fa64801c2618"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 3
+    providerRoundTrips: 4
+    responseBytes: 2278
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:49:11.702] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351701_1749a26c11a44"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 2281
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:49:11.703] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351702_1aedf84b47516"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 1940
+    slowestStage: "visibilityFilter"
+    slowestStageMs: 1
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 1
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:49:11.703] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351703_c3a7a59c07f2d"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:49:11.704] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351704_98a88483c56b8"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:49:11.704] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351704_d680bf1b1f674"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:49:11.704] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351704_ffaea3630d7fb"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:49:11.704] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351704_575f64fce2d85"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:49:11.705] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351705_bb4490276a07a"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:49:11.705] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351705_7df3c123d087b"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 1940
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:49:11.712] ERROR: Failed to list boards
+    service: "rora-backend"
+    query: {
+      "subAccId": "701"
+    }
+    context: "listBoards"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at readablePostItemsForViewer (verseService.js:17531:32)",
+        "at listBoards (verseService.js:16911:30)",
+        "at <anonymous> (reviewerHeldPostReads.test.mjs:483:21)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[02:49:11.713] ERROR: Failed to get board
+    service: "rora-backend"
+    params: {
+      "boardId": "91"
+    }
+    query: {}
+    context: "getBoard"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at readablePostItemsForViewer (verseService.js:17531:32)",
+        "at getBoard (verseService.js:17036:16)",
+        "at <anonymous> (reviewerHeldPostReads.test.mjs:483:97)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[02:49:11.713] ERROR: Failed to get subaccount saved posts
+    service: "rora-backend"
+    params: {
+      "subAccId": "801"
+    }
+    query: {}
+    context: "getSubAccountSavedPosts"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at readablePostItemsForViewer (verseService.js:17531:32)",
+        "at getSubAccountSavedPosts (verseService.js:17718:14)",
+        "at <anonymous> (reviewerHeldPostReads.test.mjs:483:165)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[02:49:11.713] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351713_56f61ba647845"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    failed: true
+[02:49:11.718] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793609351713_56f61ba647845"
+    where: "getFeedItem.unhandled"
+    userId: 7
+    extra: {}
+    ts: "2026-11-02T08:49:11.717Z"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at Module.getSubjectState (repository.js:62:20)",
+        "at Module.filterSingleItem (readFilter.js:116:33)",
+        "at fetchAuthorHeldPostDetail (verseService.js:13402:15)",
+        "at servePostFocusFromPrimitives (verseService.js:13424:9)",
+        "at getFeedItem (verseService.js:13638:18)",
+        "at <anonymous> (reviewerHeldPostReads.test.mjs:483:255)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[02:49:11.719] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351718_6da1898b1442"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:49:11.719] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351719_de68a6071d027"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:49:11.719] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351719_0439d56fe1466"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:49:11.719] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351719_85d616bf0e11f"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:49:11.720] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793609351719_4505eb89d4d11"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 2283
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:49:11.737] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5003"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793609351698_5fa64801c2618"
+[02:49:11.737] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5005"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793609351701_1749a26c11a44"
+[02:49:11.737] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5002"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793609351702_1aedf84b47516"
+[02:49:11.737] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5001"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793609351705_7df3c123d087b"
+[02:49:11.737] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6004"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793609351719_4505eb89d4d11"
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/reviewerHeldPostReads.test.mjs > Independent c7b10e88 owner projection and new pool negatives > GET /verses/posts denies blocked authors and fails closed on post-access or moderation lookup errors
+AssertionError: expected 200 to be greater than or equal to 400
+ ❯ tests/reviewerHeldPostReads.test.mjs:539:28
+    537|     for(const table of ['rora_posts','moderation_subject_state']) {
+    538|       seed();world.failing.add(table);r=await call(verseService.getVer…
+    539|       expect(r.statusCode).toBeGreaterThanOrEqual(400);expect(JSON.str…
+       |                            ^
+    540|     }
+    541|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/reviewerHeldPostReads.test.mjs > Required #286 Overview and recipe corrections: expected regressions > Overview feed panel must redact the own removed post and all media aliases
+AssertionError: expected undefined to be 'removed_notice' // Object.is equality
+
+- Expected:
+"removed_notice"
+
++ Received:
+undefined
+
+ ❯ tests/reviewerHeldPostReads.test.mjs:560:51
+    558|     const removed=r.body.data.posts.find(p=>Number(p.id)===5004);
+    559|     expect(removed).toBeTruthy();
+    560|     expect(removed._moderation?.viewerVisibility).toBe('removed_notice…
+       |                                                   ^
+    561|     expect(removed.mediaUrl).toBeNull();expect(JSON.stringify(removed)…
+    562|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/reviewerHeldPostReads.test.mjs > Required #286 Overview and recipe corrections: expected regressions > Overview subaccount posts must keep the own removed notice and remove mediaUrl
+AssertionError: expected 'verse-posts/7/5004.png' to be null
+
+- Expected:
+null
+
++ Received:
+"verse-posts/7/5004.png"
+
+ ❯ tests/reviewerHeldPostReads.test.mjs:568:30
+    566|     const removed=r.body.items.find(p=>Number(p.id)===5004);
+    567|     expect(removed).toBeTruthy();expect(removed._moderation?.viewerVis…
+    568|     expect(removed.mediaUrl).toBeNull();expect(JSON.stringify(removed)…
+       |                              ^
+    569|   });
+    570|   test('Overview subaccount board previews must redact removed own pos…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/reviewerHeldPostReads.test.mjs > Required #286 Overview and recipe corrections: expected regressions > Overview subaccount board previews must redact removed own posts too
+AssertionError: expected undefined to be 'removed_notice' // Object.is equality
+
+- Expected:
+"removed_notice"
+
++ Received:
+undefined
+
+ ❯ tests/reviewerHeldPostReads.test.mjs:575:80
+    573|     expect(r.statusCode).toBe(200);
+    574|     const removed=r.body.items[0].items.find(p=>Number(p.id)===5004);
+    575|     expect(removed).toBeTruthy();expect(removed._moderation?.viewerVis…
+       |                                                                                ^
+    576|     expect(removed.mediaUrl).toBeNull();expect(JSON.stringify(removed)…
+    577|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/reviewerHeldPostReads.test.mjs > Required #286 Overview and recipe corrections: expected regressions > shared Reader/Showcase projection must retain the author human-held row
+AssertionError: expected [ 5003 ] to deeply equal [ 5003, 5005 ]
+
+- Expected
++ Received
+
+  [
+    5003,
+-   5005,
+  ]
+
+ ❯ tests/reviewerHeldPostReads.test.mjs:588:25
+    586|     const rows=world.tables.rora_posts.filter(p=>[5003,5005].includes(…
+    587|     const result=await recipeReview.filterRecipePublicationRows(rows,A…
+    588|     expect(ids(result)).toEqual([5003,5005]);
+       |                         ^
+    589|   });
+    590|   test('shared Reader/Showcase projection still withholds holds from o…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 31 passed (36)
+   Start at  02:49:07
+   Duration  4.47s (transform 3.03s, setup 41ms, import 4.06s, tests 124ms, environment 0ms)

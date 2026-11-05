@@ -1,0 +1,44 @@
+{
+  "at": "2026-11-03T22:52:16.835956+00:00",
+  "kind": "I: signed native-only build, NOT installed, NOT a combined release",
+  "nativeSource": "0a7ac8fc2c304bfcfe8022a7d4ca9e42eb043e30",
+  "nativeTree": "258a28115a53d5d4943b8b97312be97325cf438f",
+  "clientSource": "d90d4f0196a3e44322a6c674221ba878b47995a3",
+  "clientAssetsReusedWithoutRebuild": true,
+  "assetCount": 154,
+  "assetsEqualPriorSignedBuild": true,
+  "codesignDeepStrict": true,
+  "appSha256": "8c0e40876dcd52f2b0a5b53fdbb9bc057b19f63ea28a4cfdf6524a7af8d2e95e",
+  "debugDylibSha256": "91a4e97601ecd26da70f44ebe9c8eaf9b170b88976b47519e9b246afdce7b813",
+  "zipSha256": "fedf60f7764e5ffaa47c89f82b3f0572a20e4cd5b7882847d376587b4f83bba8",
+  "zipPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-225-w06/Rora-225-w06-native.app.zip",
+  "bundleId": "com.rorasocial.app",
+  "version": "1.0.0",
+  "build": "1",
+  "deviceFamily": [
+    1
+  ],
+  "xcode": "26.3 (17C529)",
+  "sdk": "iphoneos26.2",
+  "signedDomains": [
+    "applinks:app.rorasocial.com",
+    "applinks:rorasocial.com",
+    "applinks:www.rorasocial.com"
+  ],
+  "appIdentifier": "9W8CN9V8NR.com.rorasocial.app",
+  "team": [
+    "9W8CN9V8NR"
+  ],
+  "profileCreated": "2026-10-31 01:31:00",
+  "profileExpires": "2027-10-31 01:31:00",
+  "profileDomains": "*",
+  "developmentSigned": true,
+  "siwa": [
+    "Default"
+  ],
+  "declaredAgeRange": true,
+  "privacyTypeCount": 15,
+  "privacyManifestUnchanged": true,
+  "buildLogSha256": "36686a009b75544bf42615c24847c3eec6fa8bdffff9f04e250e738664133efa",
+  "installsThisTurn": 0
+}

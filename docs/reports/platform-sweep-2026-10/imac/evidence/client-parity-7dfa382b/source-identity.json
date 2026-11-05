@@ -1,0 +1,13 @@
+{
+  "client": "7dfa382b983809ab185d643ccb4bc4066b3ffba0",
+  "native": "35b27392b4df3f7147fbccf2111988492968991c",
+  "sourceBindings": 352,
+  "allMatch": true,
+  "activationAllowed": false,
+  "nativeFiles": 42,
+  "nativeExact": true,
+  "snapshotFiles": 5088,
+  "frontendLockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "releaseFrontendTree": "9447dab2f8e082c935e46b890a8fb619a3bd237b",
+  "releaseNativeTree": "50736967b4959a3030f30445692a191f430d2867"
+}

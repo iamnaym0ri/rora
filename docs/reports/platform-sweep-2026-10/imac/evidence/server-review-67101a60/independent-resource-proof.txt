@@ -1,0 +1,15 @@
+(node:90365) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS C0 the disposable shapes equal production: the live columns, content_chk and the write guard md5
+PASS C1 before 29 (070 reproduced): the API's scrub fails 23514 for every deleted type; a deletion leaves its check open
+PASS C2 29 refuses a drifted constraint and changes nothing; applies once; a re-run changes nothing
+PASS C3 after 29: the scrub passes for every deleted type and keeps the access mode; an active or archived row still cannot be content-free; the 2.2.3 patch fails 23502
+PASS C4 settle: a deleted resource's checking or operational hold is cancelled; everything else is untouched
+PASS C5 the live write guard still refuses a direct state change (RMS02)
+PASS C6 the backfill settled exactly the already-deleted operational hold
+PASS C7 catalog: SECURITY DEFINER, EXECUTE for no API role; D-066: as service_role a deletion settles and the scrub passes
+PASS C8 rollback: NOT VALID with scrubbed rows kept; trigger gone; cancelled stays; second rollback no-op; re-apply; clean restore = live md5
+PASS I1 public/private modes preserved on repeated scrubs; active/archived and invalid modes still refused
+PASS I2 captured AFTER triggers: deleted pointer scrub drops references, invalidates, never finalizes expired stages or repeats deletion
+11/11 cells passed

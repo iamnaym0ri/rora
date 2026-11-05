@@ -1,0 +1,6 @@
+✗ [intents] OPEN_POST_MODAL — `bodyHash` changed from 0b7ec62c0a5074ea to b862daa62ba1a054
+
+The frozen baseline and the live panel disagree. If this change was
+intended, say so in the phase report and regenerate deliberately:
+  node tests/commandPanelFreeze/regenerate.mjs
+Command Panel freeze (Phase 0a) — 9812/9813 passed

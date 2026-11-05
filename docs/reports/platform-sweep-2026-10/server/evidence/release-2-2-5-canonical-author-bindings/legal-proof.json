@@ -1,0 +1,38 @@
+{
+  "base": "f3f5a86179d1d9f9bfdb546a99e2d1d085192c27",
+  "peer": "e47ce6143a91a740a8b28a8b3afe03f43930e111",
+  "changedBindings": 1,
+  "bindingsVerified": 357,
+  "exactPeerBlobsRead": 77,
+  "serverOnly": {
+    "passed": false,
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/verseNav.jsx"
+    ]
+  },
+  "combined": {
+    "passed": true,
+    "issues": []
+  },
+  "negative": {
+    "passed": false,
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/verseNav.jsx"
+    ]
+  },
+  "readiness": {
+    "passed": false,
+    "code": "legal_release_not_ready",
+    "issues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "activationAllowed": false,
+  "allOtherReleaseMetadataUnchanged": true,
+  "proof": "actual guard with exact Git-backed client bytes; not a build, assembly, activation or CI waiver"
+}

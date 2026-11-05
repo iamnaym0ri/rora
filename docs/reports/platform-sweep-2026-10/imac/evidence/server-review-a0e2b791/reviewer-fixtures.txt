@@ -1,0 +1,526 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-a0e2b791/source/backend-logic
+
+[02:16:51.341] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give > predefined: another member gets only released public posts; page and total count readable posts only 11ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give > negative control: the raw model list (what the route returned before) carries the hidden posts 1ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give > self-Verse: a member gets public + members; the Verse owner also owner_only; never held or archived 2ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give > self-Verse: a viewer with no active membership gets nothing 0ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give > a blocked viewer gets nothing; a private account still answers 403 as before 1ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give > fails closed: an unreadable moderation state answers an error, never an unfiltered list 36ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > PS-SEC-API-071: another viewer of a persona's posts gets only what the feed and Post Focus give > the profile postsCount: another viewer's count is their readable count; the author's is the raw count 2ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > 071 siblings: saved posts and boards apply the same reader rule; the viewer's own posts are kept > GET /users/subacc/:id/saved: B's own held post kept for B, withheld from D; A's removed post withheld 2ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > 071 siblings: saved posts and boards apply the same reader rule; the viewer's own posts are kept > GET /boards and GET /boards/:id: A's Only-me and held items only for A 3ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > R222-A1/A2 held-post reads: the author reads every own post (#286) > own profile list: every own post through the owner view; held renders as posted; removed carries its notice 2ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > R222-A1/A2 held-post reads: the author reads every own post (#286) > Post Focus: the author opens their own held post (200, owner view); others and a removed post stay 404 13ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > R222-A1/A2 held-post reads: the author reads every own post (#286) > the fixture android consumes is exactly what the handlers answer 0ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > anonymous requests cannot receive hidden post content 4ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > missing/deleted posts and blocked authors are omitted from every sibling 2ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > database failure cannot return content through boards, saved or author fallback 6ms
+ ✓ tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > other persona and cross-Verse coordinates cannot use the held-author fallback 2ms
+ × tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > same-author removed post is redacted on listBoards 7ms
+   → expected '{"ok":true,"boards":[{"id":91,"name":…' not to contain '[sweep-test] post 5004'
+[02:16:52.792] ERROR: Failed to get subaccount posts
+    service: "rora-backend"
+    params: {
+      "subAccId": "701"
+    }
+    query: {}
+    context: "getSubAccountPosts"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readablePersonaPostRows (verseService.js:17501:20)",
+        "at listPersonaPostsForReader (verseService.js:17513:31)",
+        "at getSubAccountPosts (verseService.js:17560:20)",
+        "at <anonymous> (reviewerHeldPostReads.test.mjs:274:15)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+ × tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > same-author removed post is redacted on getBoard 4ms
+   → expected '{"ok":true,"board":{"id":91,"name":"A…' not to contain '[sweep-test] post 5004'
+ × tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > same-author removed post is redacted on getSubAccountSavedPosts 3ms
+   → expected '{"ok":true,"savedPosts":[{"id":5004,"…' not to contain '[sweep-test] post 5004'
+[02:16:52.806] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412803_539a14ec66007"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 3
+    providerRoundTrips: 4
+    responseBytes: 2278
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:16:52.807] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412806_baa5437ca963b"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 2281
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:16:52.807] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412807_837672d492a3e"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 1940
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:16:52.808] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412807_9c501b4b066c5"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:16:52.808] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412808_27bd887137dcb"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:16:52.808] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412808_c12d16f581b06"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:16:52.808] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412808_d3e9c66af2572"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:16:52.808] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412808_7f57e0db26722"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:16:52.809] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412809_bcf922208ea5a"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:16:52.815] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412809_f91c2c75651ee"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 1940
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:16:52.823] ERROR: Failed to list boards
+    service: "rora-backend"
+    query: {
+      "subAccId": "701"
+    }
+    context: "listBoards"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at filterPostItemsForReader (postReaderAccess.js:135:20)",
+        "at listBoards (verseService.js:16904:38)",
+        "at <anonymous> (reviewerHeldPostReads.test.mjs:385:21)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[02:16:52.823] ERROR: Failed to get board
+    service: "rora-backend"
+    params: {
+      "boardId": "91"
+    }
+    query: {}
+    context: "getBoard"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at filterPostItemsForReader (postReaderAccess.js:135:20)",
+        "at getBoard (verseService.js:17020:16)",
+        "at <anonymous> (reviewerHeldPostReads.test.mjs:385:97)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[02:16:52.824] ERROR: Failed to get subaccount saved posts
+    service: "rora-backend"
+    params: {
+      "subAccId": "801"
+    }
+    query: {}
+    context: "getSubAccountSavedPosts"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at filterPostItemsForReader (postReaderAccess.js:135:20)",
+        "at getSubAccountSavedPosts (verseService.js:17652:14)",
+        "at <anonymous> (reviewerHeldPostReads.test.mjs:385:165)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[02:16:52.824] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412824_16f151aa2c1db"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    failed: true
+[02:16:52.827] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793607412824_16f151aa2c1db"
+    where: "getFeedItem.unhandled"
+    userId: 7
+    extra: {}
+    ts: "2026-11-02T08:16:52.827Z"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at Module.getSubjectState (repository.js:62:20)",
+        "at Module.filterSingleItem (readFilter.js:116:33)",
+        "at fetchAuthorHeldPostDetail (verseService.js:13397:15)",
+        "at servePostFocusFromPrimitives (verseService.js:13419:9)",
+        "at getFeedItem (verseService.js:13633:18)",
+        "at <anonymous> (reviewerHeldPostReads.test.mjs:385:255)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[02:16:52.828] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412828_51895afb061f5"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:16:52.828] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412828_06113c82d228f"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:16:52.828] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412828_215d1ced8aa2b"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:16:52.829] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412828_bae3253b5e2df"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[02:16:52.830] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793607412829_e0b01ef61cd5a"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 2283
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[02:16:52.846] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5003"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793607412803_539a14ec66007"
+[02:16:52.846] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5005"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793607412806_baa5437ca963b"
+[02:16:52.846] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5002"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793607412807_837672d492a3e"
+[02:16:52.846] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5001"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793607412809_f91c2c75651ee"
+[02:16:52.846] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6004"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793607412829_e0b01ef61cd5a"
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > same-author removed post is redacted on listBoards
+AssertionError: expected '{"ok":true,"boards":[{"id":91,"name":…' not to contain '[sweep-test] post 5004'
+
+Expected: "[sweep-test] post 5004"
+Received: "{"ok":true,"boards":[{"id":91,"name":"A public","description":"","isPrivate":false,"displayImageUrl":null,"itemCount":4,"createdAt":"2026-11-02T06:40:00.000Z","updatedAt":"2026-11-02T06:40:00.000Z","items":[{"id":5001,"kind":"post","caption":"[sweep-test] post 5001","mediaUrl":"verse-posts/7/5001.png","media":[{"url":"verse-posts/7/5001.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:01:00.000Z","subAccId":701},{"id":5002,"kind":"post","caption":"[sweep-test] post 5002","mediaUrl":"verse-posts/7/5002.png","media":[{"url":"verse-posts/7/5002.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:02:00.000Z","subAccId":701},{"id":5003,"kind":"post","caption":"[sweep-test] post 5003","mediaUrl":"verse-posts/7/5003.png","media":[{"url":"verse-posts/7/5003.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:03:00.000Z","subAccId":701},{"id":5004,"kind":"post","caption":"[sweep-test] post 5004","mediaUrl":"verse-posts/7/5004.png","media":[{"url":"verse-posts/7/5004.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:04:00.000Z","subAccId":701}]}],"privacy":{"isSelf":true,"accountPrivate":false,"viewerFollowsTarget":false,"targetFollowsViewer":false,"isMutualFollowing":false,"canViewPrivateContent":true,"requestPendingOutgoing":false,"requestPendingIncoming":false}}"
+
+ ❯ tests/reviewerHeldPostReads.test.mjs:402:42
+    400|     for(const r of replies) {
+    401|       expect(r.statusCode).toBe(200);
+    402|       expect(JSON.stringify(r.body)).not.toContain('[sweep-test] post …
+       |                                          ^
+    403|       expect(JSON.stringify(r.body)).not.toContain('verse-posts/7/5004…
+    404|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > same-author removed post is redacted on getBoard
+AssertionError: expected '{"ok":true,"board":{"id":91,"name":"A…' not to contain '[sweep-test] post 5004'
+
+Expected: "[sweep-test] post 5004"
+Received: "{"ok":true,"board":{"id":91,"name":"A public","description":"","isPrivate":false,"displayImageUrl":null,"ownerSubAccId":701,"verseType":"aesthetics","createdAt":"2026-11-02T06:40:00.000Z","updatedAt":"2026-11-02T06:40:00.000Z","itemCount":4,"items":[{"id":5001,"kind":"post","caption":"[sweep-test] post 5001","mediaUrl":"verse-posts/7/5001.png","media":[{"url":"verse-posts/7/5001.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:01:00.000Z","subAccId":701,"boardItemId":1,"boardId":91,"sortIndex":0,"addedAt":"2026-11-02T06:42:00.000Z"},{"id":5002,"kind":"post","caption":"[sweep-test] post 5002","mediaUrl":"verse-posts/7/5002.png","media":[{"url":"verse-posts/7/5002.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:02:00.000Z","subAccId":701,"boardItemId":2,"boardId":91,"sortIndex":1,"addedAt":"2026-11-02T06:43:00.000Z"},{"id":5003,"kind":"post","caption":"[sweep-test] post 5003","mediaUrl":"verse-posts/7/5003.png","media":[{"url":"verse-posts/7/5003.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:03:00.000Z","subAccId":701,"boardItemId":3,"boardId":91,"sortIndex":2,"addedAt":"2026-11-02T06:44:00.000Z"},{"id":5004,"kind":"post","caption":"[sweep-test] post 5004","mediaUrl":"verse-posts/7/5004.png","media":[{"url":"verse-posts/7/5004.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:04:00.000Z","subAccId":701,"boardItemId":77,"boardId":91,"sortIndex":3,"addedAt":"2026-11-02T06:48:00.000Z"}]}}"
+
+ ❯ tests/reviewerHeldPostReads.test.mjs:402:42
+    400|     for(const r of replies) {
+    401|       expect(r.statusCode).toBe(200);
+    402|       expect(JSON.stringify(r.body)).not.toContain('[sweep-test] post …
+       |                                          ^
+    403|       expect(JSON.stringify(r.body)).not.toContain('verse-posts/7/5004…
+    404|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/reviewerHeldPostReads.test.mjs > Independent reviewer boundaries for 071 and held reads > same-author removed post is redacted on getSubAccountSavedPosts
+AssertionError: expected '{"ok":true,"savedPosts":[{"id":5004,"…' not to contain '[sweep-test] post 5004'
+
+Expected: "[sweep-test] post 5004"
+Received: "{"ok":true,"savedPosts":[{"id":5004,"kind":"post","caption":"[sweep-test] post 5004","mediaUrl":"verse-posts/7/5004.png","media":[{"url":"verse-posts/7/5004.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:04:00.000Z","subAccId":701,"postId":5004,"boardItemId":77,"boardId":91,"boardTitle":"A public","savedAt":"2026-11-02T06:48:00.000Z","addedAt":"2026-11-02T06:48:00.000Z","sensitive":false},{"id":5003,"kind":"post","caption":"[sweep-test] post 5003","mediaUrl":"verse-posts/7/5003.png","media":[{"url":"verse-posts/7/5003.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:03:00.000Z","subAccId":701,"postId":5003,"boardItemId":3,"boardId":91,"boardTitle":"A public","savedAt":"2026-11-02T06:44:00.000Z","addedAt":"2026-11-02T06:44:00.000Z","sensitive":false},{"id":5002,"kind":"post","caption":"[sweep-test] post 5002","mediaUrl":"verse-posts/7/5002.png","media":[{"url":"verse-posts/7/5002.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:02:00.000Z","subAccId":701,"postId":5002,"boardItemId":2,"boardId":91,"boardTitle":"A public","savedAt":"2026-11-02T06:43:00.000Z","addedAt":"2026-11-02T06:43:00.000Z","sensitive":false},{"id":5001,"kind":"post","caption":"[sweep-test] post 5001","mediaUrl":"verse-posts/7/5001.png","media":[{"url":"verse-posts/7/5001.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:01:00.000Z","subAccId":701,"postId":5001,"boardItemId":1,"boardId":91,"boardTitle":"A public","savedAt":"2026-11-02T06:42:00.000Z","addedAt":"2026-11-02T06:42:00.000Z","sensitive":false}],"posts":[{"id":5004,"kind":"post","caption":"[sweep-test] post 5004","mediaUrl":"verse-posts/7/5004.png","media":[{"url":"verse-posts/7/5004.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:04:00.000Z","subAccId":701,"postId":5004,"boardItemId":77,"boardId":91,"boardTitle":"A public","savedAt":"2026-11-02T06:48:00.000Z","addedAt":"2026-11-02T06:48:00.000Z","sensitive":false},{"id":5003,"kind":"post","caption":"[sweep-test] post 5003","mediaUrl":"verse-posts/7/5003.png","media":[{"url":"verse-posts/7/5003.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:03:00.000Z","subAccId":701,"postId":5003,"boardItemId":3,"boardId":91,"boardTitle":"A public","savedAt":"2026-11-02T06:44:00.000Z","addedAt":"2026-11-02T06:44:00.000Z","sensitive":false},{"id":5002,"kind":"post","caption":"[sweep-test] post 5002","mediaUrl":"verse-posts/7/5002.png","media":[{"url":"verse-posts/7/5002.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:02:00.000Z","subAccId":701,"postId":5002,"boardItemId":2,"boardId":91,"boardTitle":"A public","savedAt":"2026-11-02T06:43:00.000Z","addedAt":"2026-11-02T06:43:00.000Z","sensitive":false},{"id":5001,"kind":"post","caption":"[sweep-test] post 5001","mediaUrl":"verse-posts/7/5001.png","media":[{"url":"verse-posts/7/5001.png","type":"image","alt":""}],"likeCount":0,"commentCount":0,"viewCount":0,"saveCount":0,"createdAt":"2026-11-02T06:01:00.000Z","subAccId":701,"postId":5001,"boardItemId":1,"boardId":91,"boardTitle":"A public","savedAt":"2026-11-02T06:42:00.000Z","addedAt":"2026-11-02T06:42:00.000Z","sensitive":false}],"privacy":{"isSelf":true,"accountPrivate":false,"viewerFollowsTarget":false,"targetFollowsViewer":false,"isMutualFollowing":false,"canViewPrivateContent":true,"requestPendingOutgoing":false,"requestPendingIncoming":false}}"
+
+ ❯ tests/reviewerHeldPostReads.test.mjs:402:42
+    400|     for(const r of replies) {
+    401|       expect(r.statusCode).toBe(200);
+    402|       expect(JSON.stringify(r.body)).not.toContain('[sweep-test] post …
+       |                                          ^
+    403|       expect(JSON.stringify(r.body)).not.toContain('verse-posts/7/5004…
+    404|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 16 passed (19)
+   Start at  02:16:48
+   Duration  4.35s (transform 2.98s, setup 41ms, import 3.98s, tests 105ms, environment 0ms)

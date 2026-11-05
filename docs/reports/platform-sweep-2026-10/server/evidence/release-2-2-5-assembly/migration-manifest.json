@@ -1,0 +1,235 @@
+{
+  "order": "31 through 40 before API; new worker after 33 and before API",
+  "productionApplied": false,
+  "migrations": [
+    {
+      "number": 31,
+      "sql": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_31_provider_gif_clearances.sql",
+        "sha256": "31a47a1c6456b7fae561825eeef04036bf0407245a537d63a2d523bdad323d43"
+      },
+      "rollback": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_31_provider_gif_clearances.rollback.sql",
+        "sha256": "110d4b8e271ab7d4d2d04a75073fb6bad4b69b90e29b66b30de59be8f6e9be0b"
+      },
+      "proof": {
+        "path": "backend-logic/tests/providerGifClearance.pgproof.mjs",
+        "sha256": "1a43962a46a071b44933a53707db1b479e1b39e9165724213ec46518bea0059f"
+      },
+      "report": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-provider-gif.md",
+      "carriedProofLogs": [
+        {
+          "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-provider-gif/postgres.txt",
+          "sha256": "1a631fbb902075aec8d3a2fe590c92d24386b48bda63075426e294904c76b7cf"
+        }
+      ],
+      "appliedLive": false,
+      "newTable": true,
+      "ownerGrantRequired": true
+    },
+    {
+      "number": 32,
+      "sql": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_32_provider_gif_dm_delivery.sql",
+        "sha256": "77a19af8d68f4eaf6d3a43a60311b8d298dc3e60dcc1947597be94f067466996"
+      },
+      "rollback": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_32_provider_gif_dm_delivery.rollback.sql",
+        "sha256": "d8daa7a463ed7d9c03dc02ffb3fd592fb35bce0f9da6d80ba2d2d51ffa11fe07"
+      },
+      "proof": {
+        "path": "backend-logic/tests/providerGifDelivery.pgproof.mjs",
+        "sha256": "f70d6fc033a62576da9eec8a7a815d77ae627f51a86583e75ed7f06b5b756303"
+      },
+      "report": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-gif-delivery.md",
+      "carriedProofLogs": [
+        {
+          "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-gif-delivery/postgres.txt",
+          "sha256": "679e55dd02ab97303d0ac126000974a2a116c8594cbbb023eb1274b8df2ca156"
+        }
+      ],
+      "appliedLive": false,
+      "newTable": false,
+      "ownerGrantRequired": true
+    },
+    {
+      "number": 33,
+      "sql": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_33_provider_gif_mixed.sql",
+        "sha256": "62fb4a8e1cd4981063b2023ba83a922bf76e862c9a8c40621650619fab06f864"
+      },
+      "rollback": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_33_provider_gif_mixed.rollback.sql",
+        "sha256": "fa6415372a7f8433823b3f0dc2169b751504ecb9e2cffbced81639cb08fa0c5a"
+      },
+      "proof": {
+        "path": "backend-logic/tests/providerGifMixed.pgproof.mjs",
+        "sha256": "0d8069fea65ca78f02970c4f5d8a24b337ea0f565095e09eac25b55461df889d"
+      },
+      "report": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-gif-mixed.md",
+      "carriedProofLogs": [
+        {
+          "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-gif-mixed/postgres.txt",
+          "sha256": "1a9be022c102d840a5b28aba9f9d520b0fd10be933f80b9e4852307111e6347b"
+        }
+      ],
+      "appliedLive": false,
+      "newTable": false,
+      "ownerGrantRequired": true
+    },
+    {
+      "number": 34,
+      "sql": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_34_hub_provider_gif_stage.sql",
+        "sha256": "e0483ef0b42b3fc1a35dba59355b67a0665bd885302fe8602384b3b53625000f"
+      },
+      "rollback": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_34_hub_provider_gif_stage.rollback.sql",
+        "sha256": "8ea6153cc1c6c78ced17bb1ec9d2637a7b1d3eb22f5d5b6aad5a2b1b9ed010a8"
+      },
+      "proof": {
+        "path": "backend-logic/tests/hubProviderGifStage.pgproof.mjs",
+        "sha256": "918390cfd47029bf7d26c6b04f68ea54c89cd7043656f8301a9e5bf48ed1fa38"
+      },
+      "report": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-hub-gif-stage.md",
+      "carriedProofLogs": [
+        {
+          "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-hub-gif-stage/postgres.txt",
+          "sha256": "cb554ce7e0e71202d5781f3b2beeaf6468fc62c424076b9ec53853f2527b9d53"
+        }
+      ],
+      "appliedLive": false,
+      "newTable": false,
+      "ownerGrantRequired": true
+    },
+    {
+      "number": 35,
+      "sql": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_35_hub_provider_gif_delivery.sql",
+        "sha256": "f35439fccdaa066378354b5adc8ae59b213b46a12336a4d77027468a536caf4b"
+      },
+      "rollback": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_35_hub_provider_gif_delivery.rollback.sql",
+        "sha256": "52f8613345d473f3e35adb84e3811156a205fde2b2cccc29f9ad99de40b85724"
+      },
+      "proof": {
+        "path": "backend-logic/tests/hubProviderGifDelivery.pgproof.mjs",
+        "sha256": "13099ef24c685338cc49fc8ccdc4944584d4008aab237081256395200f1e5ec1"
+      },
+      "report": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-hub-gif-delivery.md",
+      "carriedProofLogs": [
+        {
+          "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-hub-gif-delivery/postgres.txt",
+          "sha256": "e8500ba5d1846273b73078a91f7325fbb66988a182c6a5bae3f2baa61a7b7b2b"
+        }
+      ],
+      "appliedLive": false,
+      "newTable": false,
+      "ownerGrantRequired": true
+    },
+    {
+      "number": 36,
+      "sql": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_36_post_counts.sql",
+        "sha256": "25bbd14436e6cba59186ebbeba20d25c5051fbfcd9892334e3fe8bdc0f93d95c"
+      },
+      "rollback": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_36_post_counts.rollback.sql",
+        "sha256": "001c3298832ab2bbb055f7dfa68e7b0df3b38bcc495026af3e696f2ec4b93437"
+      },
+      "proof": {
+        "path": "backend-logic/tests/postCounts.pgproof.mjs",
+        "sha256": "6e4757025ec0bcf8c174f45fa44d5be4b8407f3b784bf690ff4f82c92ee81c8f"
+      },
+      "report": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-counts.md",
+      "carriedProofLogs": [
+        {
+          "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-counts/postgres.txt",
+          "sha256": "794f7d40b93140b655692e040783ef92f81832a19008ee27d2bfd0e126a1538b"
+        }
+      ],
+      "appliedLive": false,
+      "newTable": false,
+      "ownerGrantRequired": true
+    },
+    {
+      "number": 37,
+      "sql": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_37_verse_content_policy.sql",
+        "sha256": "2b5e5a7b16ff645e9aa269210316b41bf32caf4fdd5ae63e007cac160c3c5356"
+      },
+      "rollback": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_37_verse_content_policy.rollback.sql",
+        "sha256": "a08b18234f10994bd24f4ec9039466a2e7c82f8d34cb787f57385a835ad6d15e"
+      },
+      "proof": {
+        "path": "backend-logic/tests/verseContentPolicy.pgproof.mjs",
+        "sha256": "f23b3e05378c0d2680b4eaa515b05104e50fe58fcd3f957e4f1149949efcec92"
+      },
+      "report": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-image-save.md",
+      "carriedProofLogs": [
+        {
+          "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-image-save/postgres.txt",
+          "sha256": "61bdc2a46973f00a0bbe91eabadd4754b8a9ec00dda4165452ccb553623f4328"
+        }
+      ],
+      "appliedLive": false,
+      "newTable": false,
+      "ownerGrantRequired": true
+    },
+    {
+      "number": 38,
+      "sql": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_38_call_lifecycle.sql",
+        "sha256": "976713650cc912919e1bd2a33b7b55bc69bbce563eb5244586d6b1bc6d80723e"
+      },
+      "rollback": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_38_call_lifecycle.rollback.sql",
+        "sha256": "fcd5052bc47cde9b86902ccc4874911794a0a1b5d57bcd4b012cffb6cdc61dba"
+      },
+      "report": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-lifecycle.md",
+      "proof": {
+        "path": "backend-logic/tests/callLifecycle225.pgproof.mjs"
+      },
+      "newTable": false,
+      "appliedLive": false,
+      "ownerGrantRequired": true
+    },
+    {
+      "number": 39,
+      "sql": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_39_call_webhook_recovery.sql",
+        "sha256": "dc9cb1d46ed5d0548f7a71b908b2355f7931f2f8f14e8538854ff6b19fa41f60"
+      },
+      "rollback": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_39_call_webhook_recovery.rollback.sql",
+        "sha256": "26b9a2aa5b9b1f4f7020b28e3635532ce64d612d01a632a692941d51d3597296"
+      },
+      "report": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-call-review.md",
+      "proof": {
+        "path": "backend-logic/tests/callLifecycle225.pgproof.mjs"
+      },
+      "newTable": false,
+      "appliedLive": false,
+      "ownerGrantRequired": true
+    },
+    {
+      "number": 40,
+      "sql": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_40_text_post_receipt.sql",
+        "sha256": "f1c4f64045bd7f180a686431b792e7e0ab92e92700c705e50490ea98152b37bd"
+      },
+      "rollback": {
+        "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_40_text_post_receipt.rollback.sql",
+        "sha256": "8a724aa4c01bfce29ac42d52be5af24d2a0233981ff6e638febbb3c81df70bc5"
+      },
+      "report": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-text-receipt.md",
+      "proof": {
+        "path": "backend-logic/tests/textPostReceipt225.pgproof.mjs"
+      },
+      "newTable": true,
+      "appliedLive": false,
+      "ownerGrantRequired": true
+    }
+  ]
+}

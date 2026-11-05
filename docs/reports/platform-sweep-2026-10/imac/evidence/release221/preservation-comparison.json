@@ -1,0 +1,27 @@
+{
+  "before": "2026-11-01T21:37:01.555Z",
+  "afterInstall": "2026-11-01T21:37:33.099Z",
+  "stopped": "2026-11-01T21:45:37.454Z",
+  "allSixRowsExactAfterInstall": true,
+  "allFiveRemainingRowsExactAtStop": true,
+  "authorizedTestDraftConsumedBySuccessfulPost": [
+    "draft:aesthetic:1:1:new"
+  ],
+  "newRows": [],
+  "pushHashesExact": true,
+  "account": 28,
+  "meStatus": 200,
+  "finalCounts": {
+    "drafts": 1,
+    "actions": 3,
+    "mutations": 1
+  },
+  "workingEqualsDurable": true,
+  "finalHash": "a834ed0b15328b3c3d6bbbcdce72b7e2d6ff3daccc842cfcadbf436f54bb0757",
+  "returnToFeed": true,
+  "dialogAtStop": "Can\u2019t reach Rora: The connection timed out. Check your connection or try again shortly.",
+  "finalAt": "2026-11-01T21:54:47.000Z",
+  "allFiveRemainingRowsExactAtFinal": true,
+  "finalDialogs": 0,
+  "ownerRetry": "retry cleanup in same turn; fresh pre-retry state recorded"
+}

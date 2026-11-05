@@ -1,0 +1,2255 @@
+{
+  "verdict": "review-pass",
+  "proof": "C: exact source/blob inspection; no build, runtime, phone, live or owner acceptance claim",
+  "base": "60d18b34569083fc627427fb400fc525fd3326e5",
+  "source": "7bff04a5208d3b596a9767588555051c91cccf03",
+  "android": "268a7e428c97dca958a811849411cc64bffabbfa",
+  "inputArtifacts": {
+    "docs/reports/platform-sweep-2026-10/server/phase3-round3.md": "98b724c7fb35c07054162ab35730b0548e50c138a503e0dc8ce670795c27b832",
+    "shared/legal/release.json": "9593384c4af071acf9454d9e5172015d8a3751b04402a1951e12d882752eb55d",
+    "docs/reports/platform-sweep-2026-10/server/context.md": "070cc121038d21b7da69aa614681a31c47cdd9134145bca54792fd400988f724"
+  },
+  "requestArtifactSha256": "094d4cfe85cec963d8e570bd9dcca014a75dc6ab5511b697d10fe10f13fee5db",
+  "changedPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/phase3-round3.md",
+    "shared/legal/release.json"
+  ],
+  "bindingDelta": [
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx"
+  ],
+  "activationAllowed": false,
+  "onlyOneHashChangedInRawManifest": true,
+  "boundFilesFinal": true,
+  "requestedBindings": [
+    {
+      "path": "rora-frontend/src/Auth.jsx",
+      "androidBlobSha256": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617",
+      "requestedSha256": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617",
+      "previousBinding": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617",
+      "reviewedBinding": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "androidBlobSha256": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39",
+      "requestedSha256": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39",
+      "previousBinding": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39",
+      "reviewedBinding": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "androidBlobSha256": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
+      "requestedSha256": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
+      "previousBinding": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
+      "reviewedBinding": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/SettingsPage.jsx",
+      "androidBlobSha256": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b",
+      "requestedSha256": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b",
+      "previousBinding": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b",
+      "reviewedBinding": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "androidBlobSha256": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f",
+      "requestedSha256": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f",
+      "previousBinding": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f",
+      "reviewedBinding": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/Login.jsx",
+      "androidBlobSha256": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d",
+      "requestedSha256": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d",
+      "previousBinding": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d",
+      "reviewedBinding": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "androidBlobSha256": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058",
+      "requestedSha256": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058",
+      "previousBinding": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1",
+      "reviewedBinding": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+      "androidBlobSha256": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
+      "requestedSha256": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
+      "previousBinding": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
+      "reviewedBinding": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "androidBlobSha256": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd",
+      "requestedSha256": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd",
+      "previousBinding": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd",
+      "reviewedBinding": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+      "androidBlobSha256": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
+      "requestedSha256": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
+      "previousBinding": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
+      "reviewedBinding": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+      "androidBlobSha256": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92",
+      "requestedSha256": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92",
+      "previousBinding": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92",
+      "reviewedBinding": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+      "androidBlobSha256": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a",
+      "requestedSha256": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a",
+      "previousBinding": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a",
+      "reviewedBinding": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/reportSubmission.js",
+      "androidBlobSha256": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157",
+      "requestedSha256": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157",
+      "previousBinding": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157",
+      "reviewedBinding": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "androidBlobSha256": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "requestedSha256": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "previousBinding": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "reviewedBinding": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "match": true
+    }
+  ],
+  "requestedMatches": 14,
+  "combinedBeforeMatches": 348,
+  "combinedAfterMatches": 349,
+  "combinedBindings": [
+    {
+      "path": "aestheticBuilder/discoverEmergentSeeds.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "9fa59c8c7839db8ccf1eb51c0b6e2993c2b2582269a1306b39d82608ff29221b",
+      "match": true
+    },
+    {
+      "path": "backend-logic/controlPlaneArch/adapters/usersAdapter.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "924b2e104e4e942e3cc43341b326d839540c610969097012c215672e286cc766",
+      "match": true
+    },
+    {
+      "path": "backend-logic/intelligenceArch/contract/legalInputBoundary.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "842a0bf2ba36d811291db8355e68a370461a329a7b1e5175dc49fd63a2367042",
+      "match": true
+    },
+    {
+      "path": "backend-logic/intelligenceArch/execute.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "08f9b522dba443d515d01f8d5d60bd979ec36bbddef6d74a2948102c5103bc24",
+      "match": true
+    },
+    {
+      "path": "backend-logic/intelligenceArch/invoke.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c332f4fdcc722c8e91199736f810c8f0a9550796a17ffe6fcbeb1610a4b99ac3",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/cdnPurge.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "f2d1b384b3e38c45bfdcd4c53a7efddb60d07b23ad5abf41cd75619b663c81af",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/historicalMediaOwnership.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "5af1f47fc9f6ac14b1499d472011f71c59c1944d910a15ca38042e0e56c372a6",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaContract.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "f61244051618d0742208d4d8f50bb87a07246b5a5ccb8c6182e082eb139bab0f",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaDeliveryProgress.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "84b886dd0d05f19dc20ce52dc35e1ebf4705a3714054263971c5e7fde8934cc4",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaDiagnostics.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "92fa9b1c9e70d491235337ceefc41f0b5e8d20daee96f1ec3cc267e989efb42d",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaInvalidation.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "17093f084fe4152ec91f7b7ca6beaec6c5f6d64ce28b87815ecbd6ede2ff8f48",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaOperatorAlert.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "648cf276a296f2bdbebe83240abffd5c3ca570924408960eabc61314718194bd",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaReference.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "213ee733a975c443da4048895f442e6a6bed480b1cd2eeb69ec594d05d2bcc9a",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaRouter.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "e31ef2fe87b56358c38764d940c1d7143ba9bf1809224c4deab2b987e84fb681",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaRuntime.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "09fdf9baecb4501bc7413f56ea5fd230f0e2bf0d5da9338e3fbbb0bf522e2aed",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/ownedMedia.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c642522a02717cc220216ab34afe76439581a7abf0ac21531ffacd53b2ba0544",
+      "match": true
+    },
+    {
+      "path": "backend-logic/mediaArch/storageObjectStream.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "891f4f0ba9256afd5afa8eacc0a608a364ae7d53dda498124a6230b416bef687",
+      "match": true
+    },
+    {
+      "path": "backend-logic/middlewares/legalReleaseBoundary.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "9fb1d80ef7d894e90debc8f853e7cdaabb716ed3a91434c5912f9cc67f99a072",
+      "match": true
+    },
+    {
+      "path": "backend-logic/middlewares/requireAuth.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "4014e36a4df1e6ae0b2a217ea8d78613d49b80486d32e2fe3fd64a8398a1cc0f",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/decisionService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "a5952b2b5da65311ba02ec9ee1a0b0d5b571c477d532f892d9961d5b068da88e",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/readFilter.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "3f765f929b241edf705dc97d10d56b4fbcfd51b58bba7bd46a110d8cc2802379",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/caseNoteService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "a5046f07b3b33f34e642f11ddb325896d45a640a611edd635fb916bc0ac73e46",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/contactAccessService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "6eed30c59bd7b41bd347cd10800a034ed786a842630493af5555c185cea2e5e1",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeAuditService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "e8db99fae05e87da0760a15f7c8485ec67a93901dff62cd6aa226f5861193293",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "9248b4629a0e06b3992b2cdd433a188c54d342099d97b4cb424eec5ec3a382aa",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "f27c8a19e61887359a9ae28158104c6037dae2a17962a3946f28501a4a9c8532",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/reviewedErasureService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "a8b0c2d997b400cf21a40862959c3c62d6ac1271829a77176df344155c959baf",
+      "match": true
+    },
+    {
+      "path": "backend-logic/observerArch/contextBuilder.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "4491aa171191f2d428a6fceabdc0be0bca1bcc1057ee300dd40b9f1ff2773235",
+      "match": true
+    },
+    {
+      "path": "backend-logic/package-lock.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+      "match": true
+    },
+    {
+      "path": "backend-logic/package.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "ebaf2b8f15fb0cfc932378ded5a1e7026e122b277503311af4bf89983f5bfc6a",
+      "match": true
+    },
+    {
+      "path": "backend-logic/realtimeArch/realtimeEmit.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c632d4745118730126d72a5ee15de24f2dd99696feec898462268b3b991d2518",
+      "match": true
+    },
+    {
+      "path": "backend-logic/realtimeArch/realtimeRoutes.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "4a2a9dcf57193ef4eabb428c66a0b8b979c4da2a989e259c57246e0f85fb07d2",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/accountDeletion.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "2aed2c0bc31291ab75029eb2779cf1493cd5c3167f20e9fa4c03beeca27c71b3",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/agePrivacyDefaults.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "5c142551a5af95c4f7b6c339b13e1440299459ba0b4afe9bcb598f6c1d67aee3",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/audienceMetrics.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "1edfd2023d88722c01011d6ec25df8190df821de55e584e3733dee806528e893",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/audiencePrivacy.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "2ecc83ee451d7024410981fdf2784c00aac0618e57ba91e3468917dca863764c",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/birthdayPolicy.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "89bcf1239d562499d7b13a20294715f8a19b25385b6d6f11e4335e4917c47935",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/connectorContract.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "cf9f35481f0c8648d93a5906e7158d908fde37b77719e6f362c1e68f89bb6a95",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/directMessagePolicy.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "83bc249a7e30c4daa037881077c042e625d33035fbbfe6cb809c6b333c36a0de",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/discordImport.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "b8955ff9eec94a82eeb0ff640299e42d63e0ce9c9d79d36ea21837d2bad3771f",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/legalCatalog.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "745480c3ca6a35a9c6f239cd08131cc44be0a455474f3e3b8b8c39f15f9310a5",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/legalPolicy.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "17ddc9619d307b9f6e738e35f58cb747f03aa15107025c0f71bf6f24f407d4dd",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/mainSettingsSchema.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "ee88c3707509af6cfa5614dc21733b3106d72b8d8a2ee8af227becedf689c525",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/oauthContracts.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "911e08bcefec02128fbe922f7f6417d91812d256efa7107054e0d4fab0cf7031",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/oauthStateStore.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "6f5f6c2048c12ee9c8e2e566768ba73f887876d2500a5b6b6ea4ffb4385be6ad",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/profileFieldPrivacy.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "392888c3081a9f2d0372ccf3920e54626ebc82d7f26387b0d0fd572d57982ffe",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/profilePrivacy.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c5f38a93ef3e7c0aeef6f0c9688ea38627587646e086c9a36ca7b50ccbf78183",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/sessionGuard.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "193a7fd251b6ad86c430dab88d42178de83edd760276f1010ba9fc6f219416ce",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/sessionUser.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "e59c2c30822407f93c26e39808941c9fb30b64a7e862bb7209a969db6a458602",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/mainController.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "d76ccff28a593240a267389e47c492bc28815bcbccbd9221f9cab7b2ffd9024e",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/accountDeletionModel.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "ea7c4c739557348542672f08c70f59adce1236db2675fe3786740267cd4c32e6",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/audienceDailyModel.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "e5bbb7b6143c258556220e0eefc088655adb1ec7fd1bed6e4fb615ae0dfa8c53",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/authOnboardingModel.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "73d1aee505543806f856e708a687dbcd64bb43e38f69996d33ee627a3e6c2f12",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/inboxModel.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "bc177bcaabc0d2964926bcdbee10b468475687fec985882789a7ba146a0d40e4",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/lifecycleVisibility.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "dcdf99ab27a8d66f1ba2cd03abef3965ed7ef3e612bbfbf39ad3dc7ef745f996",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/recommendationV2Model.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "09fe651a33e25abd487a32610fd6f49d8cb846b1c59fa585bd13357aec461bef",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/settingsModel.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "617e3293efe70f15a471cc3228c198b6822a93f1b1bc5f4aea62e09cfe1fb7c0",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/signupEligibilityModel.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "3e07ec3571d90ee1826196c6ababc1323be84772c9012778420fea39e2d989b4",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/models/verseEventModel.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "07ceddb2d5ca4fb6e9742dbc36babde147548f4918f6293139ca2613311067f2",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/birthdaySchema.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "3414783aa4179e7bae4fb76be9654b49a1bce7ab80402b210a0190cb43540dce",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/loginSchema.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "dd726f029e20fcd6d54fcce504d1342132f211b67171bc32f04c7598cadacee6",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/signupCompleteProfileSchema.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "4eda7c44900aa175f4e3d503b6a0335cda3adc3c10e8eada1eddfcf04b9a497d",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountCleanupService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "927884f35e41db6f2fe5b6ba9711687a9bd997bfb9d7e0b7ffa1f394707c4f5f",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountDeletionService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "2c3cc977a12a5984511be84520271eee15ffbf7dfa01cf9889b0c28b0653114e",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c6c4779b526abe123f054fc54f2abfb857fc2d39e177fe04eddf0d7bad502aaa",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountSecurityService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "fc24323f7543b67e630787e61d1cc4c5a848c99fdcdbb265c493d2e4440bf10a",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/audienceMetricsService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "5ce7a5f4655259b8971fc819c5579145cefa6ec968715f31de147bf0f5f2124e",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/authOnboardingService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "6e5fa34400fc2e8d25a24dcfabad830006aacfa8664bdf8c45722ea1f58e60a9",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/birthdayService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "9fc9045aa10651a5a09fddb7a13689cf4dab9c91dbdb2cc2e463984f3f92edd0",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/blockService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "04017ec5856c143e0ab9c46506babcaef25129c3360c1d43659bca023d799cdc",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/blockedCallCleanup.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "e4c63f59f68b0ca5e24eba3ff412f7a89ffdf163bce0ff5b51f8ef35baa0a808",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/callService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "a82246516fdcecf3cc6c88f3b6a575766b08af518c6e43d56fcdc29e5add2d97",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/contactBoundary.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "92e80d3000f593e3993b8ae46d2875d59fe8d192220b006ecb30a891aff620d6",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/emailSender.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "1b19f8b328bbf1c6f361875c0ab4a7857eddba4d31b6607eb1810e2f6f7f0f37",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/identityService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "da13fe0bec3a02e8fe7a2ff5f49e278ab672c91b28d37385153944a7b2bd9fb0",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/learningCleanupService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "07a16a1ec0ddbad3b2e3eab96e98994f9d686a1a59a2f1117f61d0de04e90454",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/legalConsentService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "94892aebbf4200d93bf625e87c0888a6ffeaea9e49e7e9c5a890649c013a1eb1",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "1631fc8679f0ae067651e9907e7eef6430c207d9475a8d6ef2b66191efe63ce9",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/mainContentService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "2bbb1d99050e85bb00205fe3f97df1b815fec3f8d87abf79db62b7b59ffda2f8",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/messagingService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "5769292baaa221f2d71c590e87d5b7446ddc3de3585a299afea6e9832fad65ca",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/oauthAccountLinkService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "76a35adbad79c38a1f3141380e9036b1b270530608567ff3154ecf545538d721",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/passportSetup.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "949d6f5140db7a2b9218540a4ae17f0ee7fa7bc1aa6583f8fb7d76b452e6f477",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/recommendationService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "2df869ff8235ee1653030b8747af474413d96191550aebd427c5e4cf605657b1",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/settingsService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "6dee8a0e4c990649dbb7900a9d3a82c038e5b349178a24d90fd77048f4455ba5",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/signupEligibilityService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "208859917bb0b5ead0671a917987f752623c627d1f7ef7eaa4f6912265bd98fd",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseEventService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "28dc5b4b8f1dfa1b86870456ca8de1f4b96feaaeefcc08d8691b00a5a6c39c1a",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseOwnershipService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "2ae6c45c5556b9b88eb12734a5d3289032618d7707bd931236714a6d80cceb3e",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseRootSettingsService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "691eb13d7123d082f2c8a74126c73f901517acf0f4f20e57981bb72d59c2f741",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/activateLegalCatalog.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "e90e2cc904731071946779f8c9d3753385d79f0a1867f7e4699157fe0d228945",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/applyLegalMigration.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "b2d490a70bb234d223e98d56cdefaf2065c08ba79c200ba5eec4058c06948233",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/backfillCanonicalAestheticImages.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "bd296f6940a9003829ae05402419392c3348bb967583bcac44b21a4518d6a920",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/checkCookieSessionEvidence.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "aa35b1b1201c5b8c306cb54cc30ea2234d37982c1deaa1119d0a345e48018d86",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/checkLegalActivationDue.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "20b312dc23bf82fedd48be6cf2fcf72e151ed96379ea9c8e3c806785a897ead2",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/computeAudienceDaily.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "01594a4cbe9fa7c2ddf0feaf4cb11519edc7bb5b46b7e9c8acbe0fbba519e536",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/computeDailyStats.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "89cca98730f21d972f013afd5481e4da94c09f04b484f877c954ecf4ac2ed2b6",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/copyrightCase.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "d24b5a458863cadb5b21e7ea65b1377f301c9c65ac514862944db1b9079c5b42",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/expirePrivacyDeliveries.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "b2aa3cbd089b69fdbdb96eb462612db8725b3c618fbf62755d6aff61215f01df",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/exportRestorePrivacy.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "3a3180eb3e1bc80b11ee88c8782146740ad4e6737d4e71867b9222a486f93086",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/inventoryHistoricalMedia.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "0becf80f5575195a7ce728326e60109d23d0fbe47335a42e1195ec2582adfd2f",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/legalAdminRecords.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "5ed96e0da8a129cff7a7a17d79d2262c41485d324429d40d332a6a58df17bba9",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/legalCase.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "85172aa656d831cfdb2bbd7a10f6164d8396c8aa7bd342589c8275a896e0304c",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/licensedAssetFetcher.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "823d052594cc6944e3d2536ca1f88c733abe08727a4adac2b5b7b9f8289ece45",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/prepareRiskPolicy.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "4a15dc8cc892278cf507a96e2b471e5cb864959b756ff39c5df445f07ad94440",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/primeSeedEmb.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "962a431a215902a28e4035250c7eaa927a5ab71fc790f4084b358ba0b9ff624e",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/registerHistoricalMedia.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "18456ca1ba735bf68a542b512cee020aaa48a266c37829e5761844dcb81d0863",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/repairRiskContracts.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "2ee31bfc5ede59bbab867f6a17fb6e6a76b968c52faf00c9c357fac87f40d71a",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/repairVerseHub.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "b127224d753949069adf83716bf67e6375e78363477e8207d918fe493652f9b2",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/restoreQuarantine.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "84bdd545a14a8ff15f952c2926e78f8281ffeefa9088167f39a8f12457918830",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskAgeSql.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "934693045072fbf4bda496f35bc03c82876c790579f7d4658cb719203954fe35",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskBlockOperationsSql.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "b29198e4fde1e11d444078c9d0d5b00ba9933321d07cc4c607cd5c597f9f1f5b",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskBlockSql.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "ee94aae27c9f4530577ae7bcdcbb8090105522d57750ddee607ea3452f1862ed",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskDiscordSql.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "9b383721a1d0dd821f9ef368e34fdffe76f41e80de997f29d0cce7d9215cfbbb",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskLearningSql.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "1003b1204178303807573cfd3d63d86ef8d24bdbbce92bb6337904054fcb7b30",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskPolicyRelease.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "edbebbed3bc3d305e6b0bbacfb3219198b64990acd8bf536e6a3e8c4ff89d307",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskPolicySql.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "2c0e1d4b36feb564086106dcbeca046e6599e7dea31d898730538e2aba6a2aa2",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskSafetyFenceSql.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "2ea6972123e45e366637d01d747638e8a954630434cc199e5044019a70158a1f",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/riskSafetySql.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "4ae7ecddd1163009af5748486007f0611302f93313c0ced6c06a463c3c94e98b",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/runAccountDeletionSweep.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c17a4bfeed41a26262998b2cfe4169deac31bd85882954ae5264bdbbae6d04dc",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_account_lifecycle.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "a679579f0d8f454b581412254d60ea94d5a00321ff7aa7c5b8173a31aebd343a",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_assent_authority.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "ea3006063b9a56e6277948bcc140dd6722c16c3020886912e895079e33705dc7",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_catalog_seed.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "8f391710248d3cccedf5314aa57c30c70faae130a928c85c211dc8f211e0c666",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_content_boundaries.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "35f945846b16f0333b76c570f1f4887cb6924ec751b2e9b8d4d96756c8e31c38",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_learning_controls.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "3f8f6bba2fa87803d34e546858f529da7c9a79936da376503485f0862c9d9a42",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_media_authority.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "83475c356641908b54275a3ee881bc19f40c9a793316e3a55d3fc779ad66ed98",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_purge_authority.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "62dab401899389e8b16a6c33d4f4a1b7a2c34c3c8400423af30526dc56b3a2c5",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-06_legal_retention.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c6b0484619e91062985dc4139d1a4d2f75923fdf8f07eac77353bf2e3f2cb5cd",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_admin_records.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "07eb3e4013566bca77110176a8d9f4eaedfb81f6c23082dec8c9585f1cb62664",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_admin_transition.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "925609222da197813ebba722bc6cd0b26239ce28b22126a77656390d09c8b878",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_audience_controls.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "8505027390fdc961ae8429454a098cdf7fb712aad154c61dcf9bdcfa82b16682",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_compatibility_repairs.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "eee36c9cd9c7ac0b073f2a85f021899e9e4e95c8c39e8c2624fd269bbd92ab41",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_eligibility.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "285fb6987f6a716119e9a4320da1bbb3b5269290389b0608b79ca0fd874e762e",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_release_prepare.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "b266d32b9a1974da14a8023f79f531bab6c71758bfcf233044f1ee23e4c78714",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-07_legal_restore_authority.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "717de776da2442d1c231e1400fd7f2403e6935baadae0acefdd21aa02750b9fb",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_legal_essential_retention.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "58a9946b33001b742a571d3d73c08c1408e90e636c84453f21aa0a53c8abeb3e",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_legal_media_historical_alias.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "3d326117b34144361e7b84ee3f5ff8aaa68db5b6f902b02048e613f26ffff78d",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_legal_media_integration.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "a424aa94e3c9ca29f7e83e43e9922c9287035d0eb90eb643c993e0d365aa85de",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_legal_media_invalidation.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "199b52ecce2655e2dd20a46d5091939f742dc62aa976fefcfcf11664dacbf392",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_legal_media_legacy_context.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "488c4cafacc6b22f530ad34f47a6fb9fc37a3fd8d0ef494f5299c8b3daadb5bb",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_legal_media_transition_postlude.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "3f9ef0f94d3fc377ab219d7877e4dd9dd3ca53a7208b3dbbbf9c3118be8bbf95",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_media_cache_cutover.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "32aadbca0938fe2b9aa2a75853380609c93e4615453b68b639934f97be72265a",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_media_cache_preparation.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "70c6880e9a9eb22d4c0dee832b65aa2d1e9947cdb248d73d711229852a4f63c2",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-08_owned_media_historical_inventory.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "b6b083b6a01c1bb689821624d149dc212f7a30150f20cfdae8bddb1d67980839",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-09_legal_upcoming_notice.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "90eb9712fe7809e6f4cf6ed6251ef273f0af2f9b33870495bc7cfe1fb131babd",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-10_copyright_use_restrictions.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "93367a900e397a44f57a17d647d6a28196b55cb615325cccd0cfc519baf4b590",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-10_media_case_retention.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "f22cab371722ae63bcb88a2b895e41d12b0770c4c97900a84ef8762336a25670",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-10_media_upload_aliases.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "8615113a518d2aa4999afa22ff56f1825f3e94c24d38dd94d4592bafe3bb3e58",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-10_media_upload_reference_match.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "1c7baa2bed7d4b1f10c59dac3b415d9ddd1d97ec3f9bcf374f131d14ca271868",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/2026-09-10_user_media_staging.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "d85ed4b6f14aed6b3c2cdeda4e296302a752843e69a0a1ace1cf133960befc7e",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/verifyBackendProductionLayout.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "96aaf16f1b7495107dce5c46ae946996b8c4e6b379e8a222f0b30a59ce8c2388",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/verifyRiskRollout.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "65484c438a7c063752f53a02878c0c68d2d8a8b1d9c331a1f83e82cd4de3e9fa",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/watchLegalCases.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "3b641229d69dc600816d025df84ecc2d4f467f672b89215ead6467e11020c4e5",
+      "match": true
+    },
+    {
+      "path": "backend-logic/server.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "8884c13d3d4443ba1269f9951a48913ca99dad233a6f55884b677b0f062c956e",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/copyrightCaseWorkflow.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "a406cc4cd21e84520f5c52bef45e29146e9403913445ad88c3abc79bcdbeec9a",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/imageUploadWorker.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "aae5983c2d8c80d660abe22b267bbf7ec91957a9e938124cb7ff0a6cffa8a982",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/legalCaseAlerts.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "47d9f1bca62cc816a8eb4a5f6909ea0132175c0774c1673d870edb11b3095212",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/legalCaseWatch.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "620b404538591718c563b506e573584750580dcfc5346dbdbe1b79f34456edaa",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/legalCaseWorkflow.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "82a7b2b031e31a1c9b67fff7e5dbc8d4008f4526aac46ee526d9c32e687e79a9",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/logPrivacy.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "fa9a38923da6fa9d962d0620913b7351b59b5261f9c30125fbc8f1d498eba801",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/logger.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "4def79b9fc59edaed9efb5cbc7ef5858a734ac1a2c670b0b39dd1a3cee52a5e3",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/mediaUpload.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "63c99e14e02c9d5337b360e1254763bd33e1d5160419ea4080ee3fedffdf1375",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/minimizeAuditPayload.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "93156b110703d84473dbbb07f50ab431ba698302b2dc92ba3f504a708460f95e",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/operatorMediaUpload.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "b80873bfa7498bd569ffc060ff9031ed14a59a9f7b3e50bde0ad1eb2e3f1c207",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/privacyResponse.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "ee6ffb0192420e93e83585597cc3b9f115e17408ef5dad825c6a6a8db6d274a1",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/publicAssetFetch.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "3da084f36b9478a70b5b2f0eda9df3d515fe6d28ccf3a68294216ed542cb5d12",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/resourceStorage.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c0d960b5e48bb0e8c2b735b520af130c13c724c43dfbbdf1d39a6230ad8e6b46",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/restorePrivacy.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "a5e03873dfdf0f227668adf13afc37e13c0d2467ef628f5bb8f9d4c529aaa26b",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/stagedMediaUpload.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "3b72680078ba4a34746f1326725b6eb62e820c83b541d95b0202341816061376",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/uploadByteLimits.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "8907bebfe8fffe75911e0f803ea569a807b8c24076203e329d8eb30f76910b87",
+      "match": true
+    },
+    {
+      "path": "backend-logic/shared/uploadBytes.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "dcd6f726789f84c4097e8a6bd6b32d1bc8156d4b10b923f18316adc85f958ff4",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/authOAuthContract.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "a8b5fb4f3592212bf481bde9185e5f61e020211286620428661aac455f89d44f",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/discordConnection.test.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "f503df113c1c7280efdd543b8f731c5b6c2f51f7f4e987bae7cf784fb5a151ba",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/discordTransport.test.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "ff4fb462c87b4a13f7064cade9095498c898f268f7be7dbfcc0c8d6b9a439fdb",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/oauthStateStore.test.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "93de0827c69f09898ba4eb7b6c7faa82b7a3ccfb46c1a4131d9c729c97a77ef4",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseHubPagination.test.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "fdd35cb2274c34404eb41b0d986e29f6bf30bc5c02f18cb992516276bbb2cfe2",
+      "match": true
+    },
+    {
+      "path": "backend-logic/tests/verseHubRepairs.pgproof.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "f62f461be4fae9d5b3344d30ad0e2564739fa1d3c51abe37e797fa21690ea565",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/aestheticNaming/aestheticNamingService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "0e0aff7d1729690a69393f3fbd282197f4cc08d00be91a38ef3a8093ee53a62e",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentHandler.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "ea30c908588171e916333ace9f53d16532c8e7b3ce7116d218e3e3ee394b61e5",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "578a78c46255ec37a9a07ea05af931e8dc01ce63274f5edbe27c55831e7610ab",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/privateAttachmentStorage.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "52c0d5503df82658def65e1aec83e9a4fee62a4b41c495dbaba7aff7588a416d",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/contracts/versePreviewAccess.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "0db6fa01e18a72dd8851604def4617230a073d468898efb929f9897d1cdd18e4",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/contracts/verseSettingsDeclaration.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "e7eaad39ba0b8d433b277a89fbe4f4b9b24d84b2c46fac4c3086707fe74c9056",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourceController.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "d49e3e5d2963ce89fcafc28d0f40da933729c886ddebc8c4c66e18cb01513b0a",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourceModel.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "6ec6c2c35537060edf5bbb4f1382ae785672220847d68812a447f0eceb01fe24",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/resources/verseResourceService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "63c34cff629506fb1341b4f88d32a3b98f1c4021d07f5642238685abf4081dd2",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/selfVerseSignals/selfVerseSignalModel.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "e31bb23c08d24e2176d59492f94ea47657bbece3756fec5415a5664ad598e591",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/translation/core/modelProvider.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "46f378b8158b6b47bfdd677a9c46ec60d2f904446f8c793ad1ec5eabf08c12b5",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/translation/translationRoutes.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "00136900b7edaeb38a8a844ed1d6599c9a5bd495e1160768e2bbb9ca9f4cf24e",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/verseController.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "f9f2c00403892536c5fff317d1c108cc66b615de2ce011ec9485f2a9b8430b0c",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/verseModel.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c7faee38013f9d64e915fca63e780afff506fadbd4cb6762c3e798eca26c750f",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/verseService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "4e386b1437b0bec8649fed95ff2c37d975e283158926cf4f023028efcbff6f9f",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/liability-recommendation.md",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "fdfed12a0d5cc371f479f2099cc6b0967846c2d5bf8a7045f918423dc7f1fd2f",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-final-repair-2026-09-07/readiness.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "1b3ed0df755ecdeae79ed3d4a5f5e21add1217c6d5b18e30a9953dc1af68f52c",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/age-boundaries-followup.log",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "a5ffada5c839d5ec618b1f377e85666fe8b2f73ea1e207d28ab85ebebecbb528",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/browser-built-followup.log",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "bf24953d4fbdc0eedbfc11f342e729772222e27e42044841be5e07dc64ef45f9",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/canonical-preview-followup.log",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "74fd72f0a5118c6358d85b8715b7739f7fe43de83ff9e13d0fe4dc17afd0e632",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/changes-notice.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "1e1dfb1e05d01a8c1f488f9e7d8078d12e1dfb5265eaf93c14dee667a120235f",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/combined-media-full-schema.log",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "895e9e417b04b82f5ee597bb65acb04e2df0cd8a341d3b31fe3f466eb5f67c18",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/combined-media-migration-rehearsal.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "006afb6b1703683e4bca5b8deefaf20bd27b4b91036b3adc216c4897859c9508",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/essential-retention-proof.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "569b92961b7fcbd7e4c673dcf469d79da37ca07202e73a7004782cefb4486120",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/final-database-proofs.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "3e75a976a07b2f63ca98efb6804fc52d25b2ee6a0505c719b8ae731123dc83eb",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/followup-ledger-rehearsal.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "6b5e5af37352892c6cf2f26885a53c7658514a8d513a75a69642c6ec412a57a6",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/full-schema-followup.log",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "895e9e417b04b82f5ee597bb65acb04e2df0cd8a341d3b31fe3f466eb5f67c18",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/migration-phases.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "0c5cc3824b62c7785ee3d080d2460022ce0a6745ffef12da267660ced9c92e17",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-full-schema-final.log",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "895e9e417b04b82f5ee597bb65acb04e2df0cd8a341d3b31fe3f466eb5f67c18",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-preparation-final.log",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "496a9e3c8c8e6a5d7198c9d59daed76d7254315968bfa95261c1031255072bae",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/node22-production-layout.log",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "8582dd915ccc2a856ad0613bd4fa8df7402d0869476402ceb5e1e148af68a30a",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/owner-approval-2026-09-08.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "06a568ee5964f633e33d0517e28c3079d67fef43545f22835937f67bd83aa652",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/owner-approval-2026-09-09-privacy-r6.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "2ecaa5791082ea580b900523ce1709bdc9e9567d7b8d692fff554164a241a554",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/owner-decisions.md",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "ac95c9c296baf310422829cdefbf5e2012795f096b3a8380d50ce8ba9a227533",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-amendment-migration-receipt.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "b1faeffe9eb48f39e9a20018cea54ccf68eb7881cc36e7c777de3bd870edd22e",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-closure-state.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "96a59c43fc3a917a5c3863f725e605b9f379958dcadc3ba359c5ed1bd8da9e86",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-essential-retention-receipt.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "2e5519bb8347c37afc8af640b98be07c989615753a7d6d30781ffd14bd717c32",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/production-media-after.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "e174555e82e5aa585a51af442790b30d5711dc454784b6e9d6786f448827e77e",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/public-cache-decoupling-tests.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "1bc88edcd0855922d9ee7401d92db09d243efe793133498cf5ecfc9521b9bdf1",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/public-cache-migration-rehearsal.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "67ba530efea2701bc5dcf7aa5381ef922b8b96c3ee8f5d8ea4c91a819f764f3b",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/public-cache-production-preparation-receipt.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "99edebabde176d0919744c8b9383a48797b276a5ee9b960679e19e95545dee9c",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/rest-adapter-proof.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "91e4ff4d0c8189f04586a9e6fbdc6b135cf4e9d4708c916c3cdc9e7d58b961b0",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/restore-followup.log",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "f1e61b48b19c4450bd9fed7ebcd0e4f80059984921328116d745725a813985d2",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/schema-capture.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "97920854473419ac1657338a44b67922a5d88382f47fae13a478c4ee16c77f85",
+      "match": true
+    },
+    {
+      "path": "docs/reports/legal-release-execution-2026-09-07/t19-candidate.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "ab4353e6a0b3a07fe6c7f9011599591ec03c3509beb01daa8ae254ab1ef6f8af",
+      "match": true
+    },
+    {
+      "path": "docs/reports/user-media-copyright-2026-09-10/migrations.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "4f290fa9ca01620a47b2fa200054708972301d6a7168bfb829b0dbbdde27b657",
+      "match": true
+    },
+    {
+      "path": "embed-worker/legal_release.py",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "085941aeea8bd4ebd9009b21cedbd87756ac5a7ca1595707cecee9c73a9b857d",
+      "match": true
+    },
+    {
+      "path": "embed-worker/rora_embed_worker.py",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "b701d78342fc493003e3440138021fe3bfca1769fd3c2872a3cb55e3b7403814",
+      "match": true
+    },
+    {
+      "path": "infra/cloudflare/README.md",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "e70abd75490e90fa6393f3f87dd3d257c17ffb7ef9aba5ef8f775b2ebc530058",
+      "match": true
+    },
+    {
+      "path": "infra/cloudflare/cache-rules.json",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "e8cc6ef466cc17c4d5873137a27509b8b93a6357a9f046728635f077f47801d6",
+      "match": true
+    },
+    {
+      "path": "infra/cloudflare/purge-runbook.md",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "2269754c9ac72158d0b246a21e9f047ec6ebf175489b68ab60a8cf838c9102c3",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/backend.Dockerfile",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "347532ae918ba6ea56cad6934b6f44bc6b3b6e4698a55761eb79e1a674360316",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/backend.Dockerfile.dockerignore",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "ed17bc94019fa2667f9212ef70d9148f38b8205ec94a53553902177e22276b75",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/embed.Dockerfile",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "6babb5f6777b6b481af4e1a03146d46a3a34a373f44c3dddf2ad0bdbe7cb5ead",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/embed.Dockerfile.dockerignore",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "6e97eab779666d2e433fac2bb48f35b19e3f9150a60bd0b109cada6e8b52556e",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/rora-legal-case-watch.service",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "d90858d27a1ef01e7adfe0d2dafba905e858f183bc42cf61cdc35fcc483dba99",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/rora-legal-case-watch.timer",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "e29d4ec6047f36d892616e2a6ccfd3107a81ee9892f02e2914fdc81d1dae4f1b",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/rora-privacy-delivery-expiry.service",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "7ea67d082f49c4f9175debfcbd975a88c1430522b4157610aa18148d1561f855",
+      "match": true
+    },
+    {
+      "path": "infra/legal-release/rora-privacy-delivery-expiry.timer",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "f14cca5dcc2f9dc7707c6ea8b0fd0cb7f3794b210e80904bdd6ad12c6600b4ff",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/components/TaskContactLookup.jsx",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c6e6cf5e9db075198f3043759e3a7846870ad133cca0d74768c1296e3b19fae3",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/AudienceScreen.jsx",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "08224a9761ae2bd2b36c97acb451a0c6491119bf48fa3592404e947227c7316a",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/UserDetailScreen.jsx",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "49b543325f56020bd264f20affe9ee63ee7790847038d39b2210955e8ff8b322",
+      "match": true
+    },
+    {
+      "path": "rora-admin-portal/src/screens/UsersScreen.jsx",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "69ec26c09fbd88c3b701b47dd19a1d43ca74df311c1c5472bfb138086c909480",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/Auth.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/api/mediaDeliveryProgress.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "05ec7ed7a90e7c67d4f5d8f92981bff319aaee2e7047b54b3db308e6cf14efbb",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/api/verseHubInvalidation.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "19216b856d11a5bdfe05cae617f053b3bf551780bd052114ded83e27edde5713",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/axios.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "312fc983464e1ccb23195055d0e886092b6c2f444e448e66f8f3a364d3b369df",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/components/DeletionRecovery.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "8461bda75dacb8c3e97dc81867dc9e174b6c6a590eb0fee90822cb43291ab928",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "5c280eaefd2e335ca90815c3b4f9bfeb04a72667a22d303b926a550518214bd3",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/composer/steps/PublishSettingsStep.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "6664bc3a34c3d82dfc0837c979f8add2c45fe2247234eef14dff73fe0d809075",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/composer/steps/PublishStep.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "032dbb2a67898540b0f45fc43c0f40b2c02a7537d5f0eb72f6376ed10cd88def",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/sections/VersesSection.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "0b8f9fa33de7b36da4cbe23a51056ff6f78367eae24bc029758ab1c404a205b2",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/SettingsPage.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsProviderRow.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "6ca2ca3d8aa375fe7d30354a3ea000ca3aea5733583fa1c20e5526aedb4d84d9",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/utils/createIdempotencyKey.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "fc0eb93243d69fbbda39b82b67cb33ec1cfb756a89673c46e213de3b6f7cd4e9",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/utils/verseHeroStyle.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "f02014bb19363cac99d266129c41bf2863d4b7105906c31126c102b9ed3183a4",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/utils/verseHubOrder.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "bded06193a85c4d1b2f87957648c27d9ef2b350415f0a3053c8591f375b84956",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/Contact.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "1f73d001ca84c4f09a517c9c4c16a56f8aa4b1eab084db777364858d1d4fcb6f",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/ForgotPassword.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "f327062a06bd1f99442600920ed450f3b79dedcd5174fc19fe2a85e4a5b48553",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/Login.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/PrivacyPolicy.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "99b4b20d4294065a085e39fd6e060f3d3efe4be2239869999888f3e78c0c9333",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/Register.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "2f1e197abd2f9d3f68d7f8c7365b3bc20ce750adb5d0570b95d6f6a85082d7c8",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/RegisterComplete.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "1a73bd2eea07d6010f192c2897dc9457ab4ba0fadfcd930faca2258180303f8e",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/TermsOfService.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "6b24fe534a668c7cfaab6ce7eea727e2f425362d58ab87397aa5eb2296090fe5",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "c7c395a303b9fd37503f321cf403a3e5049882809e2cede6e9815b49599edd2e",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/AuthFooter.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "5c3b74be78f4314b98e9605fcbe547d648e956f4388d48d7a5f180aaf7370665",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/AuthShell.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "40f89f7bbe5bf825625ed14065d7bf957163777acd1acf721cc1b3fb1ba57e08",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/BirthdayCompletion.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "c306647a0a7ed892a5e42181216b6e9a0f0aa3d4b29162ee7af52d1022c33749",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/BirthdayFields.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "27c14c12141b5f85d7e7b8faf96cf1d9fabe6df2801618e89de9f53e39b0088e",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/Galaxy.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "35f97363b76c5f671080e0207373f2f74980ab0f7f36d54e6166e04feecc421a",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/LoginLayout.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "42c256720ccf3e8053a6aa624ab48d79f6f3d220edc7a22ab022a6c664903f99",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/LoginShowcase.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "be5a74be4cbf6a7c3edf3b29709040e193987f716e2c2a4514c908f5909b74a2",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/SignupLayout.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "c34ee898a85db46f4c97b2bfe32f9273ab0f0d6109357b355f6fddf405836de8",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/SignupPasswordField.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "7cc1b398231a26c9a9b3c4191b48024dbe268774f8a7c56f44af41990fd11400",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/SignupProgress.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "9f7cb96b3e4a1fa594db3a6eafde9dc82e37cfe1df80cd245d6262949012f077",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/birthdayPolicy.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "29f19372e68ca1e656c61331e2ec06fe4a55b1ac3b2eb322a14345ed9857f238",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/passwordStrength.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "e9c966727f48b9eb540c83a258a3d2989b1fb18408a824c31f0d12c8dc8fee51",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/screenBirthday.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "611fd4398aeb5b8e452e5b2357f11aa8e3e0b681e908989308d5f3929ef5c6f3",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/signup-layout.css",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "ca785859a6953ce085d366d52a55fb39ea77223c45b30689301f175dbdc71efc",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/signupValidation.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "87d97ba49094d31aa8f442c2ffe7b5b8550c3c2ed0c237713634b00b3706d264",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/auth/useReducedMotion.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "073987572115016e7ed6a24e70ca63fd553e1cda89c1c410990fc713eef55919",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoLink.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "8f32232fb7eee6e2685028d8ae6aa62c55a48ff3ef2cb1efb2a51304ef87dbb8",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoPageFrame.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "f721df7d907890fac4ea6bf3c8c706283525848573fce45b4f8ff73bda376d70",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/InfoRouteHost.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "253807010749aaadf672f9f03668013854965cd1f1d559645dfe6662039fee10",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/LegalContentsDropdown.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "af4dfc3b6232374d26793894a16552bb9257b46f00b9c31c2c238f5938d76e28",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/LegalDocument.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "f71422a79f20de021bc46e2d9ab5bdb5733f9df42d9bd179d11c31261fcbab75",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/LegalHistory.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "ef769c4578ec8f928e1c3e7520a1e0d5057276a2bb92aa22830047d26daf4b6b",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "b051abe1c982c35c2b9bcd726e1c86d8597e6be7444f1438b2d2be8c46221a02",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/archive/notices.json",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "f444b822538124e1f9d1aec289f5bdfcf0e84ed67214b9fc063fe19e32dfc8c5",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/currentLegal.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "2f605178da7969ca1501e6bd4051422f46b5a45f4ddb88eea2f8fd8b858c5bdd",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/infoNavigation.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "822bf21e8d0d1002ef70f31a46f513353f99f86f032be23ff252337cfb853152",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/review/Review.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "d79d27c18955e40a0189b6501b286032fc04011134266edd00965190050f37a7",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/review/drafts.json",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "07c9ccfd4c4c22d67c364ffc268b08be6a2531b2aad0f8871ca7c1c16da60b83",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/review/entry.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "8e3d2bfec5ce57c8a94a4b1f333c9199f8f248e3a3b19f0a0edb783b940a24cf",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/upcomingLegal.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "d643fadf744e786f6f67921c40724344150895c09fce88a44eed9430c43f929e",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/utils/mediaFallback.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "295acd6620a7ec1317d44e1980ca177d6cfad2ebb6a11d18eafc948697205d6b",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "6b64024ea37594fcf944c257c3ca5d09c77565dfe4ce88ebd252c89ed33e02bb",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "082cdc32eaad344f2ae85acde268f00338f973291b89eb50f0b7e247cdd76058",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/tests/unit/verseHubOrder.test.mjs",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "1918d31e61275fbd0eb60a1e9c9d91b7280419a454cc7ddecda1e9d8f85755a1",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/tests/visual/parking-repairs.spec.ts",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "fe02ed62b1048ef4a60f3cc8ca0a70124449c9e24d5bd34e8da36dc14c8013f3",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/vite.config.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "7573ade0d9a8a8f75dd9c762a4a73c7b4e2b540b82fa6ce5c5c20c3804538a0c",
+      "match": true
+    },
+    {
+      "path": "scripts/checkLegalRelease.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "4d55cac4d8cd3b984e7d01316633d8041a067368146baeebcac66f08974f35a9",
+      "match": true
+    },
+    {
+      "path": "shared/auth/birthdayPolicy.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "3c9d8d422f461161e4ef1664a02d6cc9853122a6d31e2a32ba46b3ad61ea09cc",
+      "match": true
+    },
+    {
+      "path": "shared/legal/releaseGuard.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "9022d1e840a65df173714936f0dbf43f33da1ad2cad6ae2eeb3ce0ab72402b55",
+      "match": true
+    },
+    {
+      "path": "backend-logic/middlewares/messageUploadTransport.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "0e6f235aed2fe08abb8213cbdf62b435630b0e8c2a31b076a2389c9327fc8f72",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/sendMessageSchema.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "cb5547dbf3478be6be2b5e60e6ab6aeaeb41f7b2a8635d024eb788398c991bb1",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/schemas/messageAttachmentSchema.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "725bf9515b2801f4d98490353ada3a61ea1acd886872f387cdf530aff3def316",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/mainMessageAttachments.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "66305fd5bda538d1bdccc54fa49f1e20d61e1afa97a5d3744af40f3a3357ff48",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoMessageAccess.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "9400e7304f232beedc19c058b6b4f2f0311a327cbe87fdecab74b71b6fda9105",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/lookIntoMessageAttachments.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "19bc124340bbbe4996e4ad181dc44b8a23a45107bf60346c61ce832255b43eb1",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/reliability/lookIntoOperationIdentity.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "a85840d96416ace2ffce54b06fcb0a3111745f291a6fbd087de9292c5c015592",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/postReportTarget.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "40490976ae3f7f98cef3aa2d55ed86859592c72f3cfdc59983762d71d84ab971",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/reportingService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "e4813262db84bb53bbeb7d9192d29bb2ffc0ed4c8162a6d57eaccd1486c178ff",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/repository.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c75ed856d510d4e52953091d93c125b54eee1057df490a88ee5f2b75e5693605",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderationController.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "83273c0d07bc3723d99d8e8e5983f2cfa7b46a4a3a6c98a8dba9c1db26610665",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/verseCollectionOrder.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "7f712c249dce876e3bd2d828c259764e0a6caa9809a8b5c61d0eefc98517a354",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseMembershipPayloadService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "37d1d7788b687500f2a3dd1e65ae06c99e700081180538852f6ad1f6e91b3473",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/batch4ReportDuplicateProposal.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "a0e6f4215405524b75101b5585a3416e12a49452285e47f3660e3ad69267eac7",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/batch4VerseFavouriteProposal.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "52a7b8e3b241691670ec6ccd2d97f5ee20290d46a80ec084ead8806bb3b5a8e3",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/outreach/outreachDraftModel.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "cd1ecd128f2c3780abe280f5f4df00cf19e7c0abfc70c6ce1e1909b22ebe875b",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/recipes/showcaseRuntimeService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c6000f842d3de2cacfac6527ccd9c1c8dd515bb252af7104628f80e51bbcce2b",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/shared/legacyVerseCatalog.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "2e15adfe441e485006befa373faf8d4d079d5227c0ab34a359de41a06a527821",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/mobileRetentionService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "32ef596f2b888153bd0a745fee970eff62ba0824b15da508d7b34e95189dcc81",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/stagedLookIntoMessage.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "0899b46dbc2ae19505440d20606984811915e29caa4b9de4900514c6dabbbaac",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/batch4HubLimitProposal.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "9b6bbc8f0915725e58591387f77ccee197935681533cfc4146d49742f44f00ff",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/batch4NativeMessageProposal.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "13daa0291da6e7786f35cdcf95fcb35947388c0583394b6d3b323605469e7ca0",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentInspection.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "ab5bdf4935ced346bd723013bc5e246ae9f0ea014b6e1e8ba1645cd2d629ee6d",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentRoutes.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "d6e65a9fa1277c837bab400158b2169807eb3fe4e889b09bc7ca55793995db80",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/channelHub/attachments/attachmentSchemas.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "df8b16b49c44f88756dce707894176595b73dc19d2bb09f851494e1cf73779e2",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/subaccountCockpit.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "b22ba096eac0d3f93f1c0f1d22e4dbc27471aedf948f7b6d996660b8f56ddaf7",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/versePostReadRule.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "3732133445ab30fb8621a2256528b0a863ad0391f29445c378b858c999abdbe9",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/starterVerseService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "5fe246e6644bf3b39d3f8a4aad53a937b253b570a323889b81f08770a1d9d840",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/services/verseHubService.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "690bdafd0ba9b7a407318f0373eecc23a668d58c6e2929b2c013e13bb61f0b64",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/batch4FirstGenerationProposal.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "0ebcb1ae0310baa7b2d3550cd9c6121014870b0c281eea074eeb89f23bf822a4",
+      "match": true
+    },
+    {
+      "path": "backend-logic/verseArch/shared/firstGenerationAdmission.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "fd772cbb16f2a2e0ddea02d1ab0284333ebbd176fca303ee8c2395e3b55c36aa",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/batch4LifecycleCompatibility.mjs",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "e973f6fb177fc202a16659efcfe8188a72c4d191eea8d41ae570cbf98eebc046",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/attachmentRelease.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "637578616745a39d1d6ad98c07544082caedc301d61a73dc6fc99f755bfab178",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/reportSubmission.js",
+      "bytesFrom": "268a7e428c97dca958a811849411cc64bffabbfa",
+      "sha256": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/reportContext.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "df9778378b0aaefae672ad3b59424aa4f8b24552cd4b4a6ceb3b901abb738d13",
+      "match": true
+    },
+    {
+      "path": "backend-logic/moderationArch/shared/contracts.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "f64f2fd0e57ffc260dd014e8d26036340f54d84ced0861112626c570fc01af07",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/MAIN_B5_2026-10-17_report_reason_categories.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "1faafbf9b2f08a6503303a7642544789b1bf8f37fe210cd06de2a9037b2300e6",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/MAIN_B5_2026-10-17_report_reason_categories.rollback.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "eac7707dcc00e03600848098afc876a6ead46d7ee439b87538614adf7a944f47",
+      "match": true
+    },
+    {
+      "path": "backend-logic/roraArch/contracts/librarySections.js",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "1181afe2c72e200517e6d0d9e536b5cb0638ac438b9d25b98b918a55ffaecc7d",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/MAIN_B5_2026-10-18_aesthetic_public.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c41e0244a11e73d7ef78ae52de742c86841fe7cfa6ccd23203d1f557052b85d6",
+      "match": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/MAIN_B5_2026-10-18_aesthetic_public.rollback.sql",
+      "bytesFrom": "7bff04a5208d3b596a9767588555051c91cccf03",
+      "sha256": "c25fb00b3ebea2cd07204059e95bf5d6f7514b6a403a0a9f0c44ce3d6f4121a0",
+      "match": true
+    }
+  ],
+  "deploymentGuards": {
+    "7bff04a5208d3b596a9767588555051c91cccf03": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    },
+    "268a7e428c97dca958a811849411cc64bffabbfa": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    },
+    "HEAD": {
+      "rora-frontend/vercel.json": false,
+      "rora-landing/vercel.json": false,
+      "rora-waitlist/vercel.json": false
+    }
+  },
+  "gitDiffCheck": "pass"
+}

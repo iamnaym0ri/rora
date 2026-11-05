@@ -1,0 +1,41 @@
+{
+  "handling": "Raw Photos/phone screenshots private; no unrelated photos or conversations published.",
+  "captures": [
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release224-77f4db66/private/automation/initial.png",
+      "sha256": "f69d3abc6e1934e26f5bcedb5e3d01191ae79c9389400e78ae59ac17ea1ac241"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release224-77f4db66/private/automation/room-selected-generated.png",
+      "sha256": "5eec5c6ce571d38029b1fbdaa6e1fa5d62746662f2f7318558d008c3e848db07"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release224-77f4db66/private/automation/room-sent.png",
+      "sha256": "aed773ec97ef8f949b53c366ef2066dfd5ae0786f49d93060b62fca1064feb18"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release224-77f4db66/private/automation/room-server-image.png",
+      "sha256": "89a6d26704c997d4f4c02074f127838bf006ec05ff81fa223cff89a5e54b3113"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release224-77f4db66/private/automation/post-selected-generated.png",
+      "sha256": "8a4a471426a97500f55a1e3a80add2e815a3a03b1c6334e42364df32dae936fa"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release224-77f4db66/private/automation/published-post.png",
+      "sha256": "bb97976bf48ae0c6ad3e854663293dc3672642b9ac7dd33fdce44834d0a64dc9"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release224-77f4db66/private/automation/own-profile-post.png",
+      "sha256": "dc508e7b87bc3f25cb9a9eed1af4b115eda11361658f09e434f313d15f0a8a8b"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release224-77f4db66/private/automation/after-delete.png",
+      "sha256": "1a1611d193b28b06ecdd636b2bd73c9603d956f9d2d830110bc35ff6cfea610b"
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release224-77f4db66/private/automation/final.png",
+      "sha256": "799a78ecde1d146ec4450303b78c4dff5f0f5537e06c6151245e1508c8f2bda8"
+    }
+  ]
+}

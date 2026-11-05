@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-01T21:52:41.729Z",
+  "path": "/legal/upcoming?document=privacy%3A2026-10-31.r9%3A9540fa379d3d13ba",
+  "notInEffect": true,
+  "privacyVersion": true,
+  "sectionText": "SECTION 01 / 21\n\nRecovery copies kept away from our database server\n\nRora's daily encrypted recovery copies of the database, stored files and service configuration are also kept away from the server that runs the database, so the service can be recovered even if that server is lost. After each copy is made, it is sent to a storage bucket at Cloudflare (Cloudflare R2). Cloudflare cannot read these copies: each one is encrypted before it leaves our server, to a recovery key that neither that server nor Cloudflare holds.\n\nThe copies at Cloudflare are deleted automatically about seven days after they are made, like the copies on the database server, so information removed from the live service can remain in an encrypted recovery copy for up to about seven days. Before a restored copy is used, it is checked against current deletion and restriction records, so information you removed is not brought back into service.\n\nThis section also corrects the updated Privacy Policy that takes effect on 2 December 2026. Where that policy says the recovery copies are stored only on the same server as the database, and that OVH holds them, this section applies instead: an encrypted copy is also kept at Cloudflare for about seven days. A later version of the policy will include it.",
+  "sectionRect": {
+    "x": 20.6875,
+    "y": 459.4375,
+    "width": 372.625,
+    "height": 815.953125,
+    "top": 459.4375,
+    "right": 393.3125,
+    "bottom": 1275.390625,
+    "left": 20.6875
+  },
+  "interimIds": [
+    "backups-interim"
+  ],
+  "outer": 0,
+  "noAcknowledgementPhrasePresent": false
+}

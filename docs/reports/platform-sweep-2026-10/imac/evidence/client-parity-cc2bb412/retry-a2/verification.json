@@ -1,0 +1,63 @@
+{
+  "client": "cc2bb412aac9d47ced8d639497f15286aff5d0a2",
+  "native": "2f5ea072a27f21cf2c1786af13b683bcd01112d2",
+  "base": "3eef61b3212a2a24bbebf739abd1d13b20a643ce",
+  "verdict": "review-pass",
+  "scope": "requested delta; development composition; final combined release unverified",
+  "installCount": 1,
+  "ordinaryFixtureMarkersAbsent": true,
+  "legalBindings": {
+    "matched": 349,
+    "total": 349,
+    "activationAllowed": false
+  },
+  "preservation": {
+    "account": 28,
+    "allFiveRowsExact": true,
+    "workingEqualsDurable": true,
+    "journalSHA256": "241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f",
+    "pushBindingsExact": true,
+    "finalPath": "/main/feed",
+    "finalAt": "2026-10-31T15:22:18.617Z",
+    "fixtureWorkingCopyMismatchRecoveredByNormalStartup": true
+  },
+  "fixtureHarnessRetired": true,
+  "proofs": [
+    "modal default/largest keyboard and header",
+    "modal isolation and Settings edge Back",
+    "Main optimistic/failure render",
+    "room Remove-only fresh-status removal",
+    "resource and channel refusal",
+    "parent same-operation status-first retry",
+    "minor DM copy and VoiceOver focus"
+  ],
+  "realSocialMutations": 0,
+  "VoiceOverFinal": "off",
+  "standardTextSizeFinal": "50%",
+  "largerAccessibilitySizes": "off",
+  "logHashes": {
+    "cap-sync.log": "323d72755fb65106d8e33178908bb538bc296306bf44b0144cab6107ac6fd292",
+    "fixture-build-2.log": "bab4f1657fb81bd05fff0063b4d34082a33a7232ab018e2b336efcf5f28cc9b2",
+    "fixture-build-3.log": "bab4f1657fb81bd05fff0063b4d34082a33a7232ab018e2b336efcf5f28cc9b2",
+    "npm-ci.log": "5c42327eddc1b809c19cae348eff404c606eac88f85ac9e7578132835feb56bc",
+    "xcode-build.log": "66c1008c3abd6a28d1485309c387a1e36b6fb9e06758c099e9b13049d4d596bd",
+    "fixture-build-final.log": "1af708f4be4aebbb957aa51ff1b37b44f4bee802d5c22b5c3617b31d2d900aa8",
+    "fixture-build.log": "f807f8ed1541508b0e4e8e3784ee71903aad002ae0b4906cd037f85b22b981c6",
+    "mobile-build-2.log": "617a9028eaff0326e6e8bacdf8160dd1ad4a22434ea59fe7132423df2a0f253d",
+    "mobile-build.log": "026e570144090ed2be8a1dc7023a1ab0f7b443b15e3092a34e1c590df0c1f198"
+  },
+  "deployGuards": {
+    "frontend": false,
+    "landing": false,
+    "waitlist": false
+  },
+  "automationStopped": {
+    "ok": false,
+    "wda": null,
+    "forwards": {
+      "8100": null,
+      "9100": null
+    },
+    "runner_pid": null
+  }
+}

@@ -1,0 +1,146 @@
+[
+  {
+    "run": 41366656748,
+    "branch": "server/platform-sweep-22-r",
+    "job": 125028119370,
+    "name": "Embed Worker Proofs",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "run": 41366656748,
+    "branch": "server/platform-sweep-22-r",
+    "job": 125028119561,
+    "name": "Backend Vitest (whole suite)",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "run": 41366656748,
+    "branch": "server/platform-sweep-22-r",
+    "job": 125028119623,
+    "name": "Legal Artifact Integrity",
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  {
+    "run": 41366656748,
+    "branch": "server/platform-sweep-22-r",
+    "job": 125028119661,
+    "name": "Security Node Suites",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "run": 41366656753,
+    "branch": "server/platform-sweep-22-r",
+    "job": 125028119427,
+    "name": "Tracked Source Secret Guardrail",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "run": 41366656753,
+    "branch": "server/platform-sweep-22-r",
+    "job": 125028119662,
+    "name": "History Secret Scan",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "run": 41366656722,
+    "branch": "server/platform-sweep-22-r",
+    "job": 125028119675,
+    "name": "Admin Control Plane",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "run": 41366656722,
+    "branch": "server/platform-sweep-22-r",
+    "job": 125028119817,
+    "name": "Protected Data Codec",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "run": 41366656722,
+    "branch": "server/platform-sweep-22-r",
+    "job": 125028119825,
+    "name": "Backend Syntax Gate",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "run": 41366656722,
+    "branch": "server/platform-sweep-22-r",
+    "job": 125028120026,
+    "name": "Frontend Lint And Build",
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  {
+    "run": 41366656722,
+    "branch": "server/platform-sweep-22-r",
+    "job": 125028121035,
+    "name": "Public Schema Exposure Gate",
+    "status": "completed",
+    "conclusion": "skipped"
+  },
+  {
+    "run": 41366656750,
+    "branch": "server/platform-sweep-22",
+    "job": 125028119563,
+    "name": "Backend Syntax Gate",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "run": 41366656750,
+    "branch": "server/platform-sweep-22",
+    "job": 125028119799,
+    "name": "Protected Data Codec",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "run": 41366656750,
+    "branch": "server/platform-sweep-22",
+    "job": 125028119901,
+    "name": "Frontend Lint And Build",
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  {
+    "run": 41366656750,
+    "branch": "server/platform-sweep-22",
+    "job": 125028119922,
+    "name": "Admin Control Plane",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "run": 41366656750,
+    "branch": "server/platform-sweep-22",
+    "job": 125028120643,
+    "name": "Public Schema Exposure Gate",
+    "status": "completed",
+    "conclusion": "skipped"
+  },
+  {
+    "run": 41366656758,
+    "branch": "server/platform-sweep-22",
+    "job": 125028119204,
+    "name": "Tracked Source Secret Guardrail",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  {
+    "run": 41366656758,
+    "branch": "server/platform-sweep-22",
+    "job": 125028119537,
+    "name": "History Secret Scan",
+    "status": "completed",
+    "conclusion": "success"
+  }
+]

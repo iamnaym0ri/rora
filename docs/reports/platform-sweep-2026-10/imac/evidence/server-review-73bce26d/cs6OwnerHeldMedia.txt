@@ -1,0 +1,16 @@
+(node:71596) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS G0 the disposable authorities are md5-identical to production (31 Oct capture)
+PASS G1 before 19 (the gap): every owner's own held media is refused to the owner too
+     patched authorize_owned_media_v4 md5 1592aaed67aacbe012d5030725b3fbe1
+PASS G2 19 refuses a drifted authorize_owned_media_v4 and changes nothing; it applies, and a re-run changes nothing
+PASS G3 messages: the owner reads while checking and while held for review; the peer, a stranger and anonymous never do
+PASS G4 refused, removed, restricted, a foreign reason code and a quarantine without an admission stay refused to the owner
+PASS G5 released: everyone the branch admits reads, exactly as before
+PASS G6 posts: the author reads during the gate's machine hold; nobody else does; other holds stay refused to the author
+PASS G7 Channel Hub v2: the sender gets the row while checking; others nothing; refused, restricted, released as v1; v1 unchanged
+PASS G8 catalog: SECURITY DEFINER, EXECUTE for service_role only; D-066 runtime reads as service_role
+PASS G9 rollback restores the live md5 exactly and drops v2 and the helper; re-apply works
+
+10/10 checks passed (disposable PostgreSQL 18.4)

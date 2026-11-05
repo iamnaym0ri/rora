@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-02T05:53:02.395Z",
+  "path": "/main/messages",
+  "composer": {
+    "disabled": false,
+    "text": "",
+    "placeholder": "start yapping"
+  },
+  "attachDisabled": false,
+  "ownRows": 27
+}

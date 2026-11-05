@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-03T01:11:01.855Z",
+  "id": "09820d59-f3da-4647-922c-63c5cc7593dd",
+  "pending": false,
+  "composer": "",
+  "scanNotice": false,
+  "images": [
+    {
+      "complete": true,
+      "width": 736,
+      "height": 736,
+      "scheme": "https",
+      "origin": "https://api.rorasocial.com"
+    },
+    {
+      "complete": true,
+      "width": 0,
+      "height": 0,
+      "scheme": "",
+      "origin": null
+    }
+  ],
+  "elapsedSeconds": 4.904
+}

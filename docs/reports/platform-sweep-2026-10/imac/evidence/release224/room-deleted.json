@@ -1,0 +1,13 @@
+{
+  "dom": {
+    "at": "2026-11-03T01:12:29.757Z",
+    "present": false,
+    "prompt": false
+  },
+  "api": {
+    "at": "2026-11-03T01:12:30.335Z",
+    "status": 200,
+    "messagePresent": false,
+    "captionMatches": 0
+  }
+}

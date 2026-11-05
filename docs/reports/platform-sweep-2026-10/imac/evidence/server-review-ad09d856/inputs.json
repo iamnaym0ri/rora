@@ -1,0 +1,30 @@
+{
+  "source": "ad09d85645d098d7c17944c81ba625fc9da0c48d",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-3-source.md",
+      "sha256": "099cb92d3784881cc7edf7910b490c61b013a61989fc8210ac61b4a529381dcf",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/cs6-send-contract.json",
+      "sha256": "992bde86f4005f881a58be92a1842fdec06e17f126d7f5b673dfee16c0638479",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-3-737/negative-control-c7b10e88.txt",
+      "sha256": "29b25fba5793f14c8a2845a5351c5127f61684b696e65ac1bc0d30afce4b9562",
+      "matches": true
+    },
+    {
+      "path": "shared/legal/release.json",
+      "sha256": "1164598f8b84fa98ab6d19fa438ba78356f3f5ff6c1fd5125711c063588db7b7",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "b03f60b51242c9484f25229c21ec2456db5c11dddf06af8dcc44808b5c7bd411",
+      "matches": true
+    }
+  ]
+}

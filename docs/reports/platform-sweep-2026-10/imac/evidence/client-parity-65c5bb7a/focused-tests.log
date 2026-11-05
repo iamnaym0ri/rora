@@ -1,0 +1,466 @@
+TAP version 13
+# Subtest: client consumes the incorporated server contract version, including the 728 correction
+ok 1 - client consumes the incorporated server contract version, including the 728 correction
+  ---
+  duration_ms: 1.656618
+  type: 'test'
+  ...
+# Subtest: main_post: pick uploads; Send reuses the exact stored reference
+ok 2 - main_post: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 33.283455
+  type: 'test'
+  ...
+# Subtest: verse_post: pick uploads; Send reuses the exact stored reference
+ok 3 - verse_post: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 1.834845
+  type: 'test'
+  ...
+# Subtest: verse_room: pick uploads; Send reuses the exact stored reference
+ok 4 - verse_room: pick uploads; Send reuses the exact stored reference
+  ---
+  duration_ms: 2.474535
+  type: 'test'
+  ...
+# Subtest: reorder/remove preserves slots; changed bytes with the same filename get another slot
+ok 5 - reorder/remove preserves slots; changed bytes with the same filename get another slot
+  ---
+  duration_ms: 5.925227
+  type: 'test'
+  ...
+# Subtest: one-slot room replacement uses a new operation, never overwrites slot zero
+ok 6 - one-slot room replacement uses a new operation, never overwrites slot zero
+  ---
+  duration_ms: 1.549255
+  type: 'test'
+  ...
+# Subtest: lost upload response plus reload reconciles stored bytes without upload
+ok 7 - lost upload response plus reload reconciles stored bytes without upload
+  ---
+  duration_ms: 1.566392
+  type: 'test'
+  ...
+# Subtest: bare404 stage cannot authorize an upload
+ok 8 - bare404 stage cannot authorize an upload
+  ---
+  duration_ms: 2.13374
+  type: 'test'
+  ...
+# Subtest: unknown stage cannot authorize an upload
+ok 9 - unknown stage cannot authorize an upload
+  ---
+  duration_ms: 1.167768
+  type: 'test'
+  ...
+# Subtest: published stage cannot authorize an upload
+ok 10 - published stage cannot authorize an upload
+  ---
+  duration_ms: 1.276685
+  type: 'test'
+  ...
+# Subtest: wrong-contract stage cannot authorize an upload
+ok 11 - wrong-contract stage cannot authorize an upload
+  ---
+  duration_ms: 3.619581
+  type: 'test'
+  ...
+# Subtest: definite file refusal remains refused across reloads without another request
+ok 12 - definite file refusal remains refused across reloads without another request
+  ---
+  duration_ms: 1.526294
+  type: 'test'
+  ...
+# Subtest: unknown post creation freezes stages across reload, including changed selections
+ok 13 - unknown post creation freezes stages across reload, including changed selections
+  ---
+  duration_ms: 4.513274
+  type: 'test'
+  ...
+# Subtest: storage failure, account change and destination change cannot write uploads
+ok 14 - storage failure, account change and destination change cannot write uploads
+  ---
+  duration_ms: 1.877385
+  type: 'test'
+  ...
+# Subtest: room attachment: pick, keyed send, lost response, committed receipt; no second upload or send
+ok 15 - room attachment: pick, keyed send, lost response, committed receipt; no second upload or send
+  ---
+  duration_ms: 18.619147
+  type: 'test'
+  ...
+# Subtest: actual post hook starts at pick, then creates with refs only; lost creation retries only on explicit same-slot Publish
+ok 16 - actual post hook starts at pick, then creates with refs only; lost creation retries only on explicit same-slot Publish
+  ---
+  duration_ms: 116.087313
+  type: 'test'
+  ...
+# Subtest: actual Main create callback journals staged refs and no file before accepting a held author post
+ok 17 - actual Main create callback journals staged refs and no file before accepting a held author post
+  ---
+  duration_ms: 21.29769
+  type: 'test'
+  ...
+# Subtest: image-edit cache reuses identical baked bytes and changes bytes only for another edit
+ok 18 - image-edit cache reuses identical baked bytes and changes bytes only for another edit
+  ---
+  duration_ms: 14.800969
+  type: 'test'
+  ...
+# Subtest: published frozen slots reconcile across reload: zero creates/uploads, consumed once, current draft not sent
+ok 19 - published frozen slots reconcile across reload: zero creates/uploads, consumed once, current draft not sent
+  ---
+  duration_ms: 139.108271
+  type: 'test'
+  ...
+# Subtest: stored frozen slots: one explicit create uses identical refs and never stages another slot
+ok 20 - stored frozen slots: one explicit create uses identical refs and never stages another slot
+  ---
+  duration_ms: 25.855388
+  type: 'test'
+  ...
+# Subtest: 400 Create then status-first explicit retry: no automatic create or new slot
+ok 21 - 400 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 22.023403
+  type: 'test'
+  ...
+# Subtest: 403 Create then status-first explicit retry: no automatic create or new slot
+ok 22 - 403 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 24.055152
+  type: 'test'
+  ...
+# Subtest: 429 Create then status-first explicit retry: no automatic create or new slot
+ok 23 - 429 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 14.789308
+  type: 'test'
+  ...
+# Subtest: 409 Create then status-first explicit retry: no automatic create or new slot
+ok 24 - 409 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 18.505258
+  type: 'test'
+  ...
+# Subtest: 503 Create then status-first explicit retry: no automatic create or new slot
+ok 25 - 503 Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 16.860976
+  type: 'test'
+  ...
+# Subtest: lost Create then status-first explicit retry: no automatic create or new slot
+ok 26 - lost Create then status-first explicit retry: no automatic create or new slot
+  ---
+  duration_ms: 16.947759
+  type: 'test'
+  ...
+# Subtest: published-lost: catch reconciles committed slots without a second create
+ok 27 - published-lost: catch reconciles committed slots without a second create
+  ---
+  duration_ms: 23.860198
+  type: 'test'
+  ...
+# Subtest: published-race: catch reconciles committed slots without a second create
+ok 28 - published-race: catch reconciles committed slots without a second create
+  ---
+  duration_ms: 11.839415
+  type: 'test'
+  ...
+# Subtest: mixed: every frozen slot read, fence preserved; zero creates/uploads
+ok 29 - mixed: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 14.717809
+  type: 'test'
+  ...
+# Subtest: 503: every frozen slot read, fence preserved; zero creates/uploads
+ok 30 - 503: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 15.585701
+  type: 'test'
+  ...
+# Subtest: bare410: every frozen slot read, fence preserved; zero creates/uploads
+ok 31 - bare410: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 10.679304
+  type: 'test'
+  ...
+# Subtest: wrong-contract: every frozen slot read, fence preserved; zero creates/uploads
+ok 32 - wrong-contract: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 19.996845
+  type: 'test'
+  ...
+# Subtest: reserved: every frozen slot read, fence preserved; zero creates/uploads
+ok 33 - reserved: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 13.398186
+  type: 'test'
+  ...
+# Subtest: wrong-source: every frozen slot read, fence preserved; zero creates/uploads
+ok 34 - wrong-source: every frozen slot read, fence preserved; zero creates/uploads
+  ---
+  duration_ms: 20.581165
+  type: 'test'
+  ...
+# Subtest: absent: read-only Check retires old operation; next explicit Publish stages a new one
+ok 35 - absent: read-only Check retires old operation; next explicit Publish stages a new one
+  ---
+  duration_ms: 14.079982
+  type: 'test'
+  ...
+# Subtest: expired: read-only Check retires old operation; next explicit Publish stages a new one
+ok 36 - expired: read-only Check retires old operation; next explicit Publish stages a new one
+  ---
+  duration_ms: 9.187551
+  type: 'test'
+  ...
+# Subtest: only slots frozen for Create are read; removed unused stage does not make a false mixed result
+ok 37 - only slots frozen for Create are read; removed unused stage does not make a false mixed result
+  ---
+  duration_ms: 11.0092
+  type: 'test'
+  ...
+# Subtest: stored read followed by different files cannot allocate slots or bypass a late original Create
+ok 38 - stored read followed by different files cannot allocate slots or bypass a late original Create
+  ---
+  duration_ms: 9.916673
+  type: 'test'
+  ...
+# Subtest: reload without local file bytes still exposes read-only Check; no TTL eviction of unresolved submission
+ok 39 - reload without local file bytes still exposes read-only Check; no TTL eviction of unresolved submission
+  ---
+  duration_ms: 14.302357
+  type: 'test'
+  ...
+# Subtest: text-only and disabled edit bypass the Verse media recovery as before
+ok 40 - text-only and disabled edit bypass the Verse media recovery as before
+  ---
+  duration_ms: 18.634073
+  type: 'test'
+  ...
+# Subtest: verses/aestheticPhone/AestheticPhoneComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 41 - verses/aestheticPhone/AestheticPhoneComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 1.015235
+  type: 'test'
+  ...
+# Subtest: blocks/features/overlays/postCuration.jsx: actual Check again callback refreshes only on confirmed publication
+ok 42 - blocks/features/overlays/postCuration.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.536541
+  type: 'test'
+  ...
+# Subtest: blocks/features/collection-atlas/AtlasComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 43 - blocks/features/collection-atlas/AtlasComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.570934
+  type: 'test'
+  ...
+# Subtest: blocks/features/discovery-loop/DiscoveryLoopComposer.jsx: actual Check again callback refreshes only on confirmed publication
+ok 44 - blocks/features/discovery-loop/DiscoveryLoopComposer.jsx: actual Check again callback refreshes only on confirmed publication
+  ---
+  duration_ms: 0.245786
+  type: 'test'
+  ...
+# Subtest: an account change during the status read cannot acknowledge or consume the old submission
+ok 45 - an account change during the status read cannot acknowledge or consume the old submission
+  ---
+  duration_ms: 9.497852
+  type: 'test'
+  ...
+# Subtest: a late Check after unmount cannot refresh or consume the former composer
+ok 46 - a late Check after unmount cannot refresh or consume the former composer
+  ---
+  duration_ms: 7.959398
+  type: 'test'
+  ...
+# Subtest: legacy selection is uncertain, known selection is discardable, pending rows never expire as drafts
+ok 47 - legacy selection is uncertain, known selection is discardable, pending rows never expire as drafts
+  ---
+  duration_ms: 1.501698
+  type: 'test'
+  ...
+# Subtest: upload intent is durable before POST; only resource identity is saved, no URL or bytes
+ok 48 - upload intent is durable before POST; only resource identity is saved, no URL or bytes
+  ---
+  duration_ms: 2.378796
+  type: 'test'
+  ...
+# Subtest: lost response, malformed success and HTTP refusal keep the original key and block another upload/discard
+ok 49 - lost response, malformed success and HTTP refusal keep the original key and block another upload/discard
+  ---
+  duration_ms: 6.931006
+  type: 'test'
+  ...
+# Subtest: CS-1 definite stage refusals retain prose and a durable marker, retire bytes and never restage that upload
+ok 50 - CS-1 definite stage refusals retain prose and a durable marker, retire bytes and never restage that upload
+  ---
+  duration_ms: 1.945421
+  type: 'test'
+  ...
+# Subtest: lookalike codes, ambiguous status and whole-request limits remain unresolved
+ok 51 - lookalike codes, ambiguous status and whole-request limits remain unresolved
+  ---
+  duration_ms: 0.934616
+  type: 'test'
+  ...
+# Subtest: late CS-1 refusal preserves newer text but never overwrites another account, coordinate or resource
+ok 52 - late CS-1 refusal preserves newer text but never overwrites another account, coordinate or resource
+  ---
+  duration_ms: 1.252028
+  type: 'test'
+  ...
+# Subtest: failed refusal persistence never permits restaging the rejected upload
+ok 53 - failed refusal persistence never permits restaging the rejected upload
+  ---
+  duration_ms: 0.618881
+  type: 'test'
+  ...
+# Subtest: flush failure prevents upload; expired caller prevents a side effect
+ok 54 - flush failure prevents upload; expired caller prevents a side effect
+  ---
+  duration_ms: 0.433261
+  type: 'test'
+  ...
+# Subtest: late upload preserves newer text; changed account or coordinate cannot overwrite another row
+ok 55 - late upload preserves newer text; changed account or coordinate cannot overwrite another row
+  ---
+  duration_ms: 1.83216
+  type: 'test'
+  ...
+# Subtest: text/selected-file draft discard deletes only this row and sends nothing
+ok 56 - text/selected-file draft discard deletes only this row and sends nothing
+  ---
+  duration_ms: 0.649764
+  type: 'test'
+  ...
+# Subtest: pending save, legacy upload and unknown discard cannot be forgotten or resent
+ok 57 - pending save, legacy upload and unknown discard cannot be forgotten or resent
+  ---
+  duration_ms: 0.679067
+  type: 'test'
+  ...
+# Subtest: confirmed staged image removal precedes local discard; upload failure never masquerades as discard
+ok 58 - confirmed staged image removal precedes local discard; upload failure never masquerades as discard
+  ---
+  duration_ms: 0.825384
+  type: 'test'
+  ...
+# Subtest: replacement keeps text and rotates upload key only after acknowledged image removal
+ok 59 - replacement keeps text and rotates upload key only after acknowledged image removal
+  ---
+  duration_ms: 0.399737
+  type: 'test'
+  ...
+# Subtest: failed removal flush retains the acknowledged receipt and retries local removal without DELETE
+ok 60 - failed removal flush retains the acknowledged receipt and retries local removal without DELETE
+  ---
+  duration_ms: 0.344382
+  type: 'test'
+  ...
+# Subtest: local discard is marked before delayed storage acknowledgement so a reopened editor stays locked
+ok 61 - local discard is marked before delayed storage acknowledgement so a reopened editor stays locked
+  ---
+  duration_ms: 0.367665
+  type: 'test'
+  ...
+# Subtest: authoritative absent releases the legacy image but only explicit discard removes the local draft
+ok 62 - authoritative absent releases the legacy image but only explicit discard removes the local draft
+  ---
+  duration_ms: 0.925736
+  type: 'test'
+  ...
+# Subtest: staged pending/clear recovers only resource identity, retains the newest text and does not publish
+ok 63 - staged pending/clear recovers only resource identity, retains the newest text and does not publish
+  ---
+  duration_ms: 0.610641
+  type: 'test'
+  ...
+# Subtest: in-flight and bound remain protected from replacement, resending and discard
+ok 64 - in-flight and bound remain protected from replacement, resending and discard
+  ---
+  duration_ms: 0.793752
+  type: 'test'
+  ...
+# Subtest: failed status, unknown states, mismatched identity and malformed receipts cannot release recovery
+ok 65 - failed status, unknown states, mismatched identity and malformed receipts cannot release recovery
+  ---
+  duration_ms: 1.683745
+  type: 'test'
+  ...
+# Subtest: status cannot cross account, upload coordinate, save intent or staged-resource identity
+ok 66 - status cannot cross account, upload coordinate, save intent or staged-resource identity
+  ---
+  duration_ms: 0.777959
+  type: 'test'
+  ...
+# Subtest: a running upload from a previous editor blocks status reads until its outcome settles
+ok 67 - a running upload from a previous editor blocks status reads until its outcome settles
+  ---
+  duration_ms: 0.486221
+  type: 'test'
+  ...
+# Subtest: a delayed status cannot erase a later durable upload receipt
+ok 68 - a delayed status cannot erase a later durable upload receipt
+  ---
+  duration_ms: 0.326817
+  type: 'test'
+  ...
+# Subtest: lost DELETE then confirmed complete needs no second server mutation
+ok 69 - lost DELETE then confirmed complete needs no second server mutation
+  ---
+  duration_ms: 0.527352
+  type: 'test'
+  ...
+# Subtest: cleanup retry keeps intent, requires a read, and retries exactly the known resource on explicit discard
+ok 70 - cleanup retry keeps intent, requires a read, and retries exactly the known resource on explicit discard
+  ---
+  duration_ms: 0.799017
+  type: 'test'
+  ...
+# Subtest: cleanup retry without a resource receipt cannot guess a deletion path or forget the draft
+ok 71 - cleanup retry without a resource receipt cannot guess a deletion path or forget the draft
+  ---
+  duration_ms: 0.355578
+  type: 'test'
+  ...
+# Subtest: v2 cleanup read restores its resource from the original upload ID; changed handles fail closed
+ok 72 - v2 cleanup read restores its resource from the original upload ID; changed handles fail closed
+  ---
+  duration_ms: 0.744835
+  type: 'test'
+  ...
+# Subtest: expired and discarded upload IDs retire without replay; explicit removal is local after expiry
+ok 73 - expired and discarded upload IDs retire without replay; explicit removal is local after expiry
+  ---
+  duration_ms: 1.501242
+  type: 'test'
+  ...
+# Subtest: staged after lost DELETE permits one explicit retry; bound-after-check refusal keeps the removal intent
+ok 74 - staged after lost DELETE permits one explicit retry; bound-after-check refusal keeps the removal intent
+  ---
+  duration_ms: 0.652493
+  type: 'test'
+  ...
+# Subtest: confirmed absence after lost replacement preserves original replacement coordinate and text
+ok 75 - confirmed absence after lost replacement preserves original replacement coordinate and text
+  ---
+  duration_ms: 1.005022
+  type: 'test'
+  ...
+# Subtest: unknown legacy cleanup receipts and failed status flush are never reported as durable removal
+ok 76 - unknown legacy cleanup receipts and failed status flush are never reported as durable removal
+  ---
+  duration_ms: 0.446437
+  type: 'test'
+  ...
+1..76
+# tests 76
+# suites 0
+# pass 76
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2260.826347

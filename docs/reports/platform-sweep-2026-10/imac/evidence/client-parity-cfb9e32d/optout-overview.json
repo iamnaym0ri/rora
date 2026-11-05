@@ -1,0 +1,48 @@
+{
+  "origin": "capacitor://app.rorasocial.com",
+  "path": "/verse/quiet-machines-6n89b/feed",
+  "outer": 0,
+  "buttons": [
+    {
+      "label": "Back to Command Panel",
+      "text": "",
+      "rect": {
+        "x": 12,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 56,
+        "bottom": 98,
+        "left": 12
+      }
+    },
+    {
+      "label": "Close Command Panel",
+      "text": "",
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    }
+  ],
+  "tier": null,
+  "section": null,
+  "dialogs": [],
+  "probe": [
+    {
+      "at": "2026-10-31T19:22:48.721Z",
+      "path": "/verses/enter/219",
+      "status": 200,
+      "originalEnabled": true,
+      "injectedEnabled": false,
+      "recipe": "reader"
+    }
+  ]
+}

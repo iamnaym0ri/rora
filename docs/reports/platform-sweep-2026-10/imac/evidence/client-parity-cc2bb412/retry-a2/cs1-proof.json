@@ -1,0 +1,15 @@
+{
+  "refusal": {
+    "text": "Upload file\nMembers and Owners-only files are stored privately and opened through short-lived signed access links \u2014 no permanent public URL is exposed.\nTitle\nType\nFile\nFile\nDescription\nVisibility\nMembers\nAttach to Verse library\nThis file is too large to check.\nUpload resource",
+    "title": "[sweep-test] title stays",
+    "description": "[sweep-test] description stays",
+    "files": 0,
+    "posts": 1,
+    "errors": [],
+    "denied": []
+  },
+  "secondTap": {
+    "text": "Upload file\nMembers and Owners-only files are stored privately and opened through short-lived signed access links \u2014 no permanent public URL is exposed.\nTitle\nType\nFile\nFile\nDescription\nVisibility\nMembers\nAttach to Verse library\nChoose a file to upload.\nUpload resource",
+    "posts": 1
+  }
+}

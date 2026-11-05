@@ -1,0 +1,14 @@
+{
+  "source": "069bd8995123d3222a6ed0e84b91f75031d4a4d7",
+  "checked": 349,
+  "mismatches": [
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "expected": "95a9ed3eb8b9344a535dc8ea55ca6c7a05542af12f2390d8e258b6fa99d3d45f",
+      "actual": "373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0"
+    }
+  ],
+  "androidVerseNavSha256": "95a9ed3eb8b9344a535dc8ea55ca6c7a05542af12f2390d8e258b6fa99d3d45f",
+  "activationAllowed": false,
+  "freezeDelta": "exact diff is POST_CREATED bodyHash only; coordinator exception; final assembly gate mandatory"
+}

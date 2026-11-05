@@ -1073,3 +1073,32 @@ Other354 bindings/allmetadata unchanged,activationfalse. Hash-review/[skip ci]
 fold only; final client/release all-green CI and iMac parity remain. No backend
 change or new product finding. API109 installed/live fixed-unverified; historical
 account28 reconciliation andPS466 separate. See release-2-2-5-author-parity-bindings.md.
+
+
+## Release 2.2.5 assembly — server-mw3a2fzk-ycedf
+
+Approved sources f780f221 + Android8c98051d + iOSd2c298e7 are combined at
+product654b5b42, descendant of live77f4db66. Only server documentation on top;
+no new product bytes. Proposal release-proposal-2-2-5.md and evidence/
+release-2-2-5-assembly record exact trees, locks, twenty migration hashes, local
+whole Vitest4658/4658, ordinary build17/18/9813, legal357/357 and PG17 proofs
+19/19+13/13. Final release-source requires exact-head all-green hosted CI,
+reported in its handoff; no server-only exception. iMac#2056 physical parity
+blocked before new install; historical account28 unknown stays separate.
+PS-3.11/3.26/4.02 remainin_progress. No production/phone/social/email action.
+
+## R2.2.5 canonical author fold — Android #2062
+
+Current e47ce614 request verified:8 artifact hashes,25 requested source hashes.
+Only verseNav.jsx binding and OPEN_POST_MODAL bodyHash/bodyChars changed;356
+bindings and all other metadata/frozen fields unchanged,activationfalse.
+Unchanged scanner derives both values; full freeze9813/9813, old negative
+9812/9813 exactlyOPEN_POST_MODAL; actual legal357/357 with peer bytes, old
+negative exactlyverseNav. No backend runtime/client/native/guard change.
+Prior release#2059 f3f5a861 had all10 required CI green, but its8c client now
+has iMac changes-required#2060. Corrected final client/fullCI/parity and new
+approved assembly remain. Both account28 unknowns (4Nov21:11:14Z,5Nov09:19:03Z
+Verse138 operationf7fa063d-9353-47aa-8acf-6a7507b1667e) preserved; no resend or
+absence inference. Read-only reconciliation separately scheduled at release.
+PS-3.11/3.26/4.02 remainin_progress. Detailed report:
+release-2-2-5-canonical-author-bindings.md; evidence directory of the same name.

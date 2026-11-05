@@ -1,0 +1,31 @@
+job 125142822624
+# tests 11
+# pass 11
+# fail 0
+childSafetyL1Evidence.pgproof: 28 checks passed
+20 passed, 0 failed
+11 passed, 0 failed
+16 passed, 0 failed
+10 passed, 0 failed
+19/19 checks passed
+19 passed, 0 failed
+30 passed, 0 failed
+11 passed, 0 failed
+migration21OauthIdentities.pgproof: all checks passed
+rollbackLockFirst.pgproof: all checks passed
+verseChatOperations.pgproof: all checks passed
+mediaPrescreen.pgproof: all checks passed
+mediaRecheck.pgproof: all checks passed
+hubReceiptTombstones.pgproof: all checks passed
+composerStageConsumers.pgproof: all checks passed
+PASS S8 catalog: SECURITY DEFINER, EXECUTE for service_role only; D-066 runtime read as service_role
+10/10 cells passed
+PASS C7 catalog: SECURITY DEFINER, EXECUTE for no API role; D-066: as service_role a deletion settles and the scrub passes
+9/9 cells passed
+
+job 125142822631
+Test Files  271 passed (271)
+Tests  3910 passed (3910)
+
+job 125142822604
+{"bound":352,"activationAllowed":false}

@@ -1,0 +1,87 @@
+{
+  "source": "bea6b2a7ae93dd6a493eae3ced2c55c7e90e9f21",
+  "base": "37f15ac04699ea33df04853db99265b97496b17b",
+  "files": {
+    "backend-logic/package.json": {
+      "sha256": "ebaf2b8f15fb0cfc932378ded5a1e7026e122b277503311af4bf89983f5bfc6a",
+      "unchanged": true
+    },
+    "backend-logic/package-lock.json": {
+      "sha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+      "unchanged": true
+    },
+    "backend-logic/tests/migration21OauthIdentities.pgproof.mjs": {
+      "sha256": "225fddb8e1270b17b743b35507e7e8f4669c3b0cff0508a41ae9af77d828d734",
+      "unchanged": false
+    },
+    "backend-logic/tests/helpers/disposablePostgres.mjs": {
+      "sha256": "ea9967657b7f05299ad32d80e31c6c1dd3353972f48b80d03285d083d3bbd08e",
+      "unchanged": true
+    },
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_21_oauth_identities_apple_column.sql": {
+      "sha256": "fa181832d9637a8f622456e4959480340edfbdd0553a6b28e7b4c8f9a6f414ee",
+      "unchanged": true
+    },
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_21_oauth_identities_apple_column.rollback.sql": {
+      "sha256": "9df8429ac84dafc2e70a54d8cab35b3f7bf61c0b5943afeca6bd48adc803fc34",
+      "unchanged": false
+    },
+    "backend-logic/scripts/sql/TRACK_B_2026-09-22_apple_revocation_token.sql": {
+      "sha256": "9671efd9ea625b264d760b21603938e3738901945c02269b24f3cb8905f56100",
+      "unchanged": true
+    },
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-1/oauth-identities-usage-results.json": {
+      "sha256": "07172cae56f19243cd670c813ad5cf88c92bbeec33acfc973001257041a35a02",
+      "unchanged": true
+    }
+  },
+  "delta": [
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_21_oauth_identities_apple_column.rollback.sql",
+    "backend-logic/tests/migration21OauthIdentities.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-1/m21-721-negative-control.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-1/m21-721-pgproof.txt",
+    "docs/reports/platform-sweep-2026-10/server/release-2-1-source.md"
+  ],
+  "adapter": "Only disposable startup replaced with existing loopback PostgreSQL18.4; candidate assertions and SQL unchanged.",
+  "retainedTreesEqual": {
+    "rora-frontend": true,
+    "rora-admin-portal": true,
+    "embed-worker": true,
+    "shared": true,
+    "infra": true,
+    ".github": true,
+    "backend-logic/priv-portal-dist": true
+  },
+  "artifacts": [
+    {
+      "commit": "bea6b2a7ae93dd6a493eae3ced2c55c7e90e9f21",
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-1-source.md",
+      "sha256": "0463e2f695d0844ecc03a9a9649decbe87fa0ea1e07a02c11d74bfad490b90ce",
+      "match": true
+    },
+    {
+      "commit": "bea6b2a7ae93dd6a493eae3ced2c55c7e90e9f21",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-1/m21-721-pgproof.txt",
+      "sha256": "a50a51ba8bcaff1f599589088c9b47d0ee8baa73bd9168449329123d7b1e4f7e",
+      "match": true
+    },
+    {
+      "commit": "bea6b2a7ae93dd6a493eae3ced2c55c7e90e9f21",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-1/m21-721-negative-control.txt",
+      "sha256": "a2c5b451d8ff405f42b51a2aa4dc008c9ff42b0e2d8f29712d8fa23a51d2e8d3",
+      "match": true
+    },
+    {
+      "commit": "7e8570c54b0c8c39bdb5e60347c35ddefb4d59f2",
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "010b09b77c87feaf6932db68a36efac84b2594e6edced7490dd4ed00944bf0f2",
+      "match": true
+    },
+    {
+      "commit": "7e8570c54b0c8c39bdb5e60347c35ddefb4d59f2",
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "sha256": "badc9ec6aef3f4800f7148396b65414b9d9b6cbff0e0e2a18c91d761b667b48c",
+      "match": true
+    }
+  ]
+}

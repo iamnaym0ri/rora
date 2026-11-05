@@ -1,0 +1,14 @@
+(node:49493) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+postgres (PostgreSQL) 18.4
+PASS rollout, before migration 25: a text-only send is committed, its response lost, and its message deleted from another session (no tombstone yet)
+PASS apply: RLS table with SELECT for service_role only; both triggers on channel_hub_send_receipts; no API role can call the functions
+PASS lost response, deletion from another session, status, attempted replay (text-only): committed, then committed_unavailable, and the replay writes NOTHING
+PASS rollout, after migration 25: the pre-migration deletion is UNKNOWN (no tombstone exists for it), and the recovery writes nothing
+PASS control: a genuinely new action the server never saw is unknown too (no false proof either way)
+PASS another action is unaffected, and an action never sent is unknown (absence is never proof)
+PASS an account in its purge leaves no tombstone (nobody is left to ask; the manifest purges older ones)
+PASS a replay racing the deletion waits on the action lock, then sees the tombstone and is refused; without the lock (negative control) it recreates the receipt
+PASS rollback refuses while a tombstone exists; with none it removes everything and leaves channel_hub_send_receipts as it was; forward works again
+
+hubReceiptTombstones.pgproof: all checks passed

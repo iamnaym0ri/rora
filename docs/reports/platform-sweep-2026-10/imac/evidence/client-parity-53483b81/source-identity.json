@@ -1,0 +1,32 @@
+{
+  "client": "53483b81cc657786cc558970771d4d385f39ead1",
+  "base": "cc2bb412aac9d47ced8d639497f15286aff5d0a2",
+  "native": "2f5ea072a27f21cf2c1786af13b683bcd01112d2",
+  "inputArtifacts": {
+    "docs/reports/platform-sweep-2026-10/android/release2-ci-fix.md": "f6e1f8710da21cc9ce5b4bf957116cc18b1e23427ea8fd226c724082604677d2",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release2-ci-fix/verification.json": "9cdd3b79d4e5f61f0b7e5aa48d43e5bfebe3cf24957dea3a73650e7ac23c7c56",
+    "docs/reports/platform-sweep-2026-10/android/context.md": "450f07ee2d2e90b685a2f9b8b31b85def887d3d6e3c1de7bbbb6c61c740ff45f"
+  },
+  "allInputHashesMatch": true,
+  "leaveHookBodyIdenticalAfterExportAndQuoteNormalization": true,
+  "requiresPhysicalDelta": true,
+  "reason": "Verse context hook order and audience Leave module ownership changed",
+  "deltaFiles": [
+    "M\tdocs/reports/platform-sweep-2026-10/android/context.md",
+    "A\tdocs/reports/platform-sweep-2026-10/android/evidence/release2-ci-fix/verification.json",
+    "A\tdocs/reports/platform-sweep-2026-10/android/release2-ci-fix.md",
+    "M\trora-frontend/eslint.config.js",
+    "M\trora-frontend/src/blocks/features/collectionAtlasBlock.jsx",
+    "M\trora-frontend/src/blocks/features/commandPanelAudienceSections.jsx",
+    "M\trora-frontend/src/blocks/features/exploreBlock.jsx",
+    "M\trora-frontend/src/blocks/features/ownerSetupBlock.jsx",
+    "M\trora-frontend/src/blocks/features/reader/ReaderView.jsx",
+    "M\trora-frontend/src/commands/pages/CommandMemberSettingsPage.jsx",
+    "M\trora-frontend/src/commands/pages/useVerseLeave.js",
+    "M\trora-frontend/src/verseContext.js",
+    "A\trora-frontend/src/verseContext.test.mjs",
+    "M\trora-frontend/tests/fixtures/verse-cp0607-family.jsx",
+    "M\trora-frontend/tests/fixtures/verse-cp09-fullhost.js"
+  ],
+  "productNativeUnchanged": true
+}

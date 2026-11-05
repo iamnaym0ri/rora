@@ -1,0 +1,52 @@
+{
+  "account": 28,
+  "path": "/main/feed",
+  "focus": "BODY",
+  "dialogs": 0,
+  "beforeCount": 6,
+  "afterCount": 6,
+  "added": [],
+  "removed": [],
+  "sameValueKeys": [
+    "draft:showcase:1:215:new",
+    "action:share:verse-post:1943",
+    "draft:message:main:2",
+    "action:share:verse-post:2937",
+    "draft:aesthetic:1:1:new",
+    "action:share:verse-post:1849"
+  ],
+  "changedRows": [
+    {
+      "key": "draft:message:main:2",
+      "before": {
+        "account": 28,
+        "key": "draft:message:main:2",
+        "type": "draft",
+        "at": 1793248411934,
+        "state": null,
+        "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c",
+        "rowHash": "8f8551c2926cb2212b558b037e57891d162168095cfe507345e18c809b34e063",
+        "textChars": 0,
+        "files": 0
+      },
+      "after": {
+        "account": 28,
+        "key": "draft:message:main:2",
+        "type": "draft",
+        "at": 1793512406302,
+        "state": null,
+        "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c",
+        "rowHash": "42ff143e253205dca4856e21558c54bc5426118ecfda0e21e968a2b01d57505e",
+        "textChars": 0,
+        "files": 0
+      }
+    }
+  ],
+  "pushUnchanged": true,
+  "durable": {
+    "present": true,
+    "recordPresent": true,
+    "matchesWorking": true,
+    "hash": "705f8dbf8e7731e23e9000ee65c1e2474d3d82ef335b86d1b3320fb02864aab6"
+  }
+}

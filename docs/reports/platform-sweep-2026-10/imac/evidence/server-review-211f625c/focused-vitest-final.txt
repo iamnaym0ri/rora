@@ -1,0 +1,200 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-211f625c/source/backend-logic
+
+[03:34:45.110] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "storage.b6-panel.invalid"
+    requestTimeoutMs: 10000
+[03:34:46.083] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ❯ tests/reportReasonsContract.test.mjs (0 test)
+[03:34:48.217] WARN: report duplicate check failed; nothing filed
+    service: "rora-backend"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "code": "57014",
+      "message": "canceling statement due to statement timeout",
+      "frames": []
+    }
+[03:34:48.221] WARN: report conflict could not be resolved; nothing filed
+    service: "rora-backend"
+    verseId: 900
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "message": "connection failure",
+      "frames": []
+    }
+[03:34:48.798] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[03:34:49.300] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[03:34:49.598] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[03:34:49.989] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[03:34:50.656] ERROR: getReport failed
+    service: "rora-backend"
+    verseId: 41
+    reportId: 5
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "message": "isolated read failure",
+      "frames": [
+        "at <anonymous> (verseB6ReportRecovery.test.mjs:123:70)",
+        "at <anonymous> (chunk-artifact.js:302:11)",
+        "at <anonymous> (chunk-artifact.js:1903:26)",
+        "at <anonymous> (chunk-artifact.js:2326:20)",
+        "at runWithCancel (chunk-artifact.js:2323:10)",
+        "at <anonymous> (chunk-artifact.js:2305:20)",
+        "at runWithTimeout (chunk-artifact.js:2272:10)",
+        "at <anonymous> (chunk-artifact.js:2956:64)"
+      ]
+    }
+[03:34:50.663] ERROR: listReports failed
+    service: "rora-backend"
+    verseId: 41
+    err: {
+      "type": "Error",
+      "code": "08006",
+      "message": "isolated read failure",
+      "frames": [
+        "at <anonymous> (verseB6ReportRecovery.test.mjs:140:70)",
+        "at <anonymous> (chunk-artifact.js:302:11)",
+        "at <anonymous> (chunk-artifact.js:1903:26)",
+        "at <anonymous> (chunk-artifact.js:2326:20)",
+        "at runWithCancel (chunk-artifact.js:2323:10)",
+        "at <anonymous> (chunk-artifact.js:2305:20)",
+        "at runWithTimeout (chunk-artifact.js:2272:10)",
+        "at <anonymous> (chunk-artifact.js:2956:64)"
+      ]
+    }
+[03:34:51.657] WARN: Role holders unreadable; refusing a change that depends on them
+    service: "rora-backend"
+    verseId: 71
+    where: "verseRolesRoutes.holderRows"
+    err: {
+      "type": "Error",
+      "message": "fixture outage",
+      "frames": []
+    }
+[03:34:51.755] WARN: report target summary read failed
+    service: "rora-backend"
+    verseId: 71
+    label: "messages"
+    err: {
+      "type": "Error",
+      "message": "fixture outage",
+      "frames": []
+    }
+[03:34:51.911] ERROR: listReports failed
+    service: "rora-backend"
+    verseId: 71
+    err: {
+      "type": "Error",
+      "message": "fixture outage",
+      "frames": []
+    }
+[03:34:51.920] ERROR: listVerseAuditEvents failed
+    service: "rora-backend"
+    verseId: 71
+    err: {
+      "type": "Error",
+      "message": "fixture outage",
+      "frames": []
+    }
+[04:00:00.000] ERROR: patchReport decision function unavailable
+    service: "rora-backend"
+    verseId: 71
+    reportId: 1
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "Could not find the function public.[token omitted]",
+      "frames": []
+    }
+[04:00:00.000] ERROR: listVerseAuditEvents failed
+    service: "rora-backend"
+    verseId: 71
+    err: {
+      "type": "Error",
+      "message": "fixture outage",
+      "frames": []
+    }
+[03:34:52.163] ERROR: patchReport decision failed
+    service: "rora-backend"
+    reportId: 1
+    err: {
+      "type": "Error",
+      "message": "fixture outage",
+      "frames": []
+    }
+[03:34:52.166] ERROR: patchReport decision function unavailable
+    service: "rora-backend"
+    verseId: 71
+    reportId: 1
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "Could not find the function public.[token omitted]",
+      "frames": []
+    }
+[03:34:52.178] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793435692178_f863ed37abe2"
+    where: "readVerseChannelGrantHandler"
+    userId: 7
+    extra: {}
+    ts: "2026-10-31T08:34:52.178Z"
+    err: {
+      "type": "Error",
+      "code": "PGRST205",
+      "message": "relation \"[value omitted]\" does not exist",
+      "frames": []
+    }
+[03:34:52.179] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793435692179_5eb95cf899f57"
+    where: "readVerseChannelGrantHandler"
+    userId: 7
+    extra: {}
+    ts: "2026-10-31T08:34:52.179Z"
+    err: {
+      "type": "Error",
+      "code": "42P01",
+      "message": "relation \"[value omitted]\" does not exist",
+      "frames": []
+    }
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/reportReasonsContract.test.mjs [ tests/reportReasonsContract.test.mjs ]
+Error: ENOENT: no such file or directory, open '/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-review-211f625c/source/embed-worker/media_policy.py'
+ ❯ read tests/reportReasonsContract.test.mjs:16:26
+     14| const verseCs = await import("../verseArch/services/verseChildSafetyRe…
+     15| const verseSchema = await import("../verseArch/schemas/verseModeration…
+     16| const read = (rel) => fs.readFileSync(new URL(rel, import.meta.url), "…
+       |                          ^
+     17| const contract = JSON.parse(read("../../docs/reports/platform-sweep-20…
+     18| const m18 = read("../scripts/sql/PLATFORM_SWEEP_2026-10-31_18_child_sa…
+ ❯ tests/reportReasonsContract.test.mjs:19:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  187 passed (187)
+   Start at  03:34:44
+   Duration  7.86s (transform 10.48s, setup 0ms, import 13.52s, tests 1.44s, environment 1ms)

@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-02T02:11:34.699Z",
+  "path": "/settings",
+  "outer": 0,
+  "copy": "Who can start a new conversation with you. Existing Rora Main conversations are unaffected by this setting; minor mode limits them to friends unless a linked parent allows more. Verse one-to-one direct messages check this setting on every send.",
+  "rect": {
+    "x": 33,
+    "y": 678.015625,
+    "width": 348,
+    "height": 125.15625,
+    "top": 678.015625,
+    "right": 381,
+    "bottom": 803.171875,
+    "left": 33
+  },
+  "viewport": {
+    "w": 414,
+    "h": 896,
+    "vh": 896
+  },
+  "buttons": [
+    {
+      "label": "Back to settings",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Log out"
+    },
+    {
+      "label": "Show Online Status",
+      "text": ""
+    }
+  ]
+}

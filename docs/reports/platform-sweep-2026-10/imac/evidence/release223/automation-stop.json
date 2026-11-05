@@ -1,0 +1,13 @@
+{
+  "execution": "imac-mvzibx96-2zu0j",
+  "observedAt": "2026-11-02T17:04:58Z",
+  "method": "Xcode test-without-building of existing WebDriverAgent runner; not Rora build or phone proof",
+  "error": "WebDriverAgentRunner-Runner (58508) encountered an error (The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.))",
+  "freshPreservationEstablished": false,
+  "installAttempted": false,
+  "roraBuildAttempted": false,
+  "socialActions": 0,
+  "wdaStopped": true,
+  "forward8100Stopped": true,
+  "forward9100Stopped": true
+}

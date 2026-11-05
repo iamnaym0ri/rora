@@ -1,0 +1,73 @@
+{
+  "at": "2026-11-02T19:54:40.946Z",
+  "status": 200,
+  "matches": [
+    {
+      "id": 3508,
+      "caption": "[sweep-test] iPhone 740 native picker d90 20261102",
+      "moderation": {
+        "moderationState": "visible",
+        "reportable": true,
+        "reportTarget": {
+          "subject_type": "post",
+          "subject_id": "3508",
+          "origin_architecture": "main",
+          "verse_type": null
+        },
+        "viewerVisibility": "full",
+        "removalReasonCode": null,
+        "admission": {
+          "state": "released",
+          "since": "2026-11-02T19:50:45.074Z"
+        },
+        "review": {
+          "stage": "automated"
+        }
+      },
+      "media": [
+        {}
+      ]
+    }
+  ],
+  "path": "/verse/aesthetics/feed/item?postId=3508",
+  "buttons": [
+    {
+      "label": "Close Post actions",
+      "text": ""
+    },
+    {
+      "label": "Close actions",
+      "text": ""
+    },
+    {
+      "label": null,
+      "text": "Share",
+      "action": "share"
+    },
+    {
+      "label": null,
+      "text": "Copy link",
+      "action": "copy-link"
+    },
+    {
+      "label": null,
+      "text": "Save to board",
+      "action": "save-shortcut"
+    },
+    {
+      "label": null,
+      "text": "Hide",
+      "action": "hide"
+    },
+    {
+      "label": null,
+      "text": "Edit post",
+      "action": "owner-edit"
+    },
+    {
+      "label": null,
+      "text": "Remove post",
+      "action": "owner-delete"
+    }
+  ]
+}

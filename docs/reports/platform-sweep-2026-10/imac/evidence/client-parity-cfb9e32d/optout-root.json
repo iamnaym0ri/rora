@@ -1,0 +1,160 @@
+{
+  "origin": "capacitor://app.rorasocial.com",
+  "path": "/verse/quiet-machines-6n89b/feed",
+  "outer": 0,
+  "buttons": [
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "All works",
+      "rect": {
+        "x": 20,
+        "y": 328.859375,
+        "width": 374,
+        "height": 56,
+        "top": 328.859375,
+        "right": 394,
+        "bottom": 384.859375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "02Saved",
+      "rect": {
+        "x": 20,
+        "y": 384.859375,
+        "width": 374,
+        "height": 56,
+        "top": 384.859375,
+        "right": 394,
+        "bottom": 440.859375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "03References",
+      "rect": {
+        "x": 20,
+        "y": 440.859375,
+        "width": 374,
+        "height": 56,
+        "top": 440.859375,
+        "right": 394,
+        "bottom": 496.859375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "04Curator",
+      "rect": {
+        "x": 20,
+        "y": 496.859375,
+        "width": 374,
+        "height": 56,
+        "top": 496.859375,
+        "right": 394,
+        "bottom": 552.859375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Papers0 works",
+      "rect": {
+        "x": 20,
+        "y": 616.15625,
+        "width": 374,
+        "height": 84.5,
+        "top": 616.15625,
+        "right": 394,
+        "bottom": 700.65625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Sources0 works",
+      "rect": {
+        "x": 20,
+        "y": 708.65625,
+        "width": 374,
+        "height": 84.5,
+        "top": 708.65625,
+        "right": 394,
+        "bottom": 793.15625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Notes0 works",
+      "rect": {
+        "x": 20,
+        "y": 801.15625,
+        "width": 374,
+        "height": 84.5,
+        "top": 801.15625,
+        "right": 394,
+        "bottom": 885.65625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Literature0 works",
+      "rect": {
+        "x": 20,
+        "y": 893.65625,
+        "width": 374,
+        "height": 84.5,
+        "top": 893.65625,
+        "right": 394,
+        "bottom": 978.15625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Reports0 works",
+      "rect": {
+        "x": 20,
+        "y": 986.15625,
+        "width": 374,
+        "height": 84.5,
+        "top": 986.15625,
+        "right": 394,
+        "bottom": 1070.65625,
+        "left": 20
+      }
+    }
+  ],
+  "tier": null,
+  "section": null,
+  "dialogs": [],
+  "probe": [
+    {
+      "at": "2026-10-31T19:22:48.721Z",
+      "path": "/verses/enter/219",
+      "status": 200,
+      "originalEnabled": true,
+      "injectedEnabled": false,
+      "recipe": "reader"
+    }
+  ]
+}

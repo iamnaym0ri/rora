@@ -1,0 +1,10 @@
+{
+  "source": "73bce26d5e376b37fd4cc7bfb8260de890df593e",
+  "verifiedBindings": 352,
+  "changedBindings": [
+    "backend-logic/mediaArch/mediaInvalidation.js",
+    "backend-logic/verseArch/resources/verseResourceService.js"
+  ],
+  "otherManifestFieldsUnchanged": true,
+  "activationAllowed": false
+}

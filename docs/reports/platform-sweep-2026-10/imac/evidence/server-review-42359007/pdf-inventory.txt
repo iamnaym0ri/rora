@@ -1,0 +1,3 @@
+{"name":"direct-unused","bytes":986,"embeddedJpeg":true,"imageStreams":1,"drawn":false}
+{"name":"indirect-unused","bytes":985,"embeddedJpeg":true,"imageStreams":0,"drawn":false}
+{"name":"indirect-drawn","bytes":1016,"embeddedJpeg":true,"imageStreams":0,"drawn":true}

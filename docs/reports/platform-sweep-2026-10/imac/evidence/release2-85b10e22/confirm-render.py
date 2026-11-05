@@ -1,0 +1,3 @@
+from phone import *
+d=read("""const item=document.querySelector('[data-role=profile-post-view-item][data-post-id="3491"]');const img=item?.querySelector('[data-role=profile-post-carousel] img');return {at:new Date().toISOString(),postId:3491,path:location.pathname,captionMatches:!!item?.textContent.includes('[sweep-test] iPhone Release 2 20261031'),imageRendered:!!img?.complete&&img.naturalWidth===144&&img.naturalHeight===144,image:img?{naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight,rect:img.getBoundingClientRect().toJSON()}:null};""")
+assert d['imageRendered'] and d['captionMatches'];(E/'own-image-rendered.json').write_text(json.dumps(d,indent=2)+'\n');run(I,'screenshot',str(A/'private/own-image-rendered.png'));print(json.dumps(d))

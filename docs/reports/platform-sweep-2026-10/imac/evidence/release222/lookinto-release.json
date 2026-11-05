@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-02T05:54:30.988Z",
+  "status": 200,
+  "id": "de144e99-e079-4841-b123-e54ec718cdfa",
+  "messageKeys": [
+    "id",
+    "messageId",
+    "threadId",
+    "senderSubaccountId",
+    "senderDisplayName",
+    "senderPfp",
+    "text",
+    "attachments",
+    "replyToMessageId",
+    "createdAt",
+    "visibleAt",
+    "_moderation"
+  ],
+  "sender": 1,
+  "domImage": {
+    "complete": true,
+    "width": 164,
+    "height": 164
+  },
+  "ownText": true,
+  "scanNotice": false
+}

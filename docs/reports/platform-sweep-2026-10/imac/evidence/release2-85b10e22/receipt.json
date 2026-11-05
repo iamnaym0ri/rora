@@ -1,0 +1,345 @@
+{
+  "release": "85b10e22ccc7936024b58d116487b95e304f324a",
+  "execution": "imac-mvwxfo94-wy7u4",
+  "outcome": "ios-installed",
+  "inputs": {
+    "releaseSource": 1582,
+    "deployVerified": 1585,
+    "phonesAvailable": 1395
+  },
+  "installed": {
+    "app": "com.rorasocial.app",
+    "version": "1.0.0",
+    "build": "1",
+    "configuration": "Debug, ordinary signed development build",
+    "native": "2f5ea072a27f21cf2c1786af13b683bcd01112d2",
+    "builds": 1,
+    "installs": 1,
+    "appZipPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release2-85b10e22/Rora-85b10e22.app.zip",
+    "appZipSha256": "1c7189f43a6145a02d335abd4cb291f18fa1a2d658b003a964374d364c8cee9f",
+    "appSha256": "b96b96aa91b44199d0ca6161002f942cc0324026f2e4a80b6450ede10a5cac5b",
+    "debugDylibSha256": "ab2cb16c18bb05d359aea2d0c036845653a2a4d4f8b34e55c334e384c74cf5a5",
+    "sdk": "iphoneos26.2",
+    "family": [
+      1
+    ],
+    "siwa": [
+      "Default"
+    ],
+    "ageEntitlement": true,
+    "entry": [
+      "capacitor://app.rorasocial.com/assets/index-OvvtaXrf.js"
+    ],
+    "assets": 154,
+    "matchingAssets": 154
+  },
+  "source": {
+    "release": "85b10e22ccc7936024b58d116487b95e304f324a",
+    "native": "2f5ea072a27f21cf2c1786af13b683bcd01112d2",
+    "sourceBindings": 349,
+    "allMatch": true,
+    "activationAllowed": false,
+    "nativeFiles": 42,
+    "nativeExact": true,
+    "snapshotFiles": 4999,
+    "frontendLockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "releaseFrontendTree": "3bc5ff12bea8a9ea077b070f864232e39b9da33e",
+    "releaseNativeTree": "0342c257ed63a26056b8c9aa36a080542e3819f8"
+  },
+  "guards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "buildLogHashes": {
+    "npm-ci.log": "5c42327eddc1b809c19cae348eff404c606eac88f85ac9e7578132835feb56bc",
+    "mobile-build.log": "5513d6617755eef48fc3ef6ea578331d7721654427f314e9706d1ab80984df5d",
+    "cap-sync.log": "39778f1b8212bfd1b7abf8f749f9ddc0670de16742aba1e1b18a9f11d8a3015b",
+    "xcode-build.log": "bea9f198278923a7bb6ee53516aafef61ae06b791dc36d88f2f4332c98141274",
+    "install.log": "5665c624694a6b036dffdf479808e1e6d82fff010045c93f84b023d21411c524"
+  },
+  "carriedPhysicalSourceIdentity": [
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "sha256": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd",
+      "unchangedFrom": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab"
+    },
+    {
+      "path": "rora-frontend/src/main/main.css",
+      "sha256": "9c8ad64a38d33c8ef968663d15048da1f2023e795bc518668dac44c6fd98e47f",
+      "unchangedFrom": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab"
+    },
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "sha256": "373856b7ebbe8509d89cca250089cf8df19343acbd7b3ea056621019aaf160d0",
+      "unchangedFrom": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab"
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/commandPanelBlock.jsx",
+      "sha256": "cf7554eacbec661386e46351219b3e18ae9e07685efd45941e4fe171c1cbaeb7",
+      "unchangedFrom": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab"
+    }
+  ],
+  "smoke": {
+    "settingsKeyboard": {
+      "at": "2026-10-31T21:48:20.795Z",
+      "method": "Web Inspector geometry after native input; not touch proof alone",
+      "path": "/settings",
+      "outer": 0,
+      "viewport": {
+        "h": 896,
+        "vv": 508,
+        "offset": 0
+      },
+      "keyboardCover": "",
+      "dialog": {
+        "x": 20,
+        "y": 48,
+        "width": 374,
+        "height": 426,
+        "top": 48,
+        "right": 394,
+        "bottom": 474,
+        "left": 20
+      },
+      "dialogScroll": 29,
+      "header": {
+        "x": 37,
+        "y": 36,
+        "width": 340,
+        "height": 48,
+        "top": 36,
+        "right": 377,
+        "bottom": 84,
+        "left": 37
+      },
+      "close": {
+        "x": 329,
+        "y": 36,
+        "width": 48,
+        "height": 48,
+        "top": 36,
+        "right": 377,
+        "bottom": 84,
+        "left": 329
+      },
+      "title": {
+        "x": 37,
+        "y": 55.859375,
+        "width": 269.421875,
+        "height": 28.078125,
+        "top": 55.859375,
+        "right": 306.421875,
+        "bottom": 83.9375,
+        "left": 37
+      },
+      "activeTag": "TEXTAREA",
+      "feedback": {
+        "x": 37,
+        "y": 372.109375,
+        "width": 340,
+        "height": 92.9375,
+        "top": 372.109375,
+        "right": 377,
+        "bottom": 465.046875,
+        "left": 37
+      },
+      "bodyInert": false,
+      "fields": [
+        {
+          "tag": "SELECT",
+          "type": "select-one",
+          "chars": 14,
+          "rect": {
+            "x": 37,
+            "y": 297.375,
+            "width": 340,
+            "height": 38,
+            "top": 297.375,
+            "right": 377,
+            "bottom": 335.375,
+            "left": 37
+          }
+        },
+        {
+          "tag": "TEXTAREA",
+          "type": "textarea",
+          "chars": 0,
+          "rect": {
+            "x": 37,
+            "y": 372.109375,
+            "width": 340,
+            "height": 92.9375,
+            "top": 372.109375,
+            "right": 377,
+            "bottom": 465.046875,
+            "left": 37
+          }
+        },
+        {
+          "tag": "INPUT",
+          "type": "password",
+          "chars": 0,
+          "rect": {
+            "x": 37,
+            "y": 501.78125,
+            "width": 340,
+            "height": 39.734375,
+            "top": 501.78125,
+            "right": 377,
+            "bottom": 541.515625,
+            "left": 37
+          }
+        }
+      ]
+    },
+    "settingsClosed": {
+      "at": "2026-10-31T21:48:37.817Z",
+      "path": "/main/feed",
+      "outer": 0,
+      "focus": "BODY",
+      "dialogs": 0
+    },
+    "priorLargestTextAndOptoutPhysicalPass": 1580,
+    "scope": "default keyboard and normal entry/exit repeated; unchanged largest-text, opt-out and accessibility facets carry"
+  },
+  "upload": {
+    "account": 28,
+    "persona": 1,
+    "verseId": 1,
+    "postId": 3491,
+    "uploadId": null,
+    "uploadIdLimit": "Create endpoint exposed postId; no separate uploadId. mediaEntryId and mediaObjectId are distinct identifiers.",
+    "mediaEntryId": "7cb3b02f-c5bc-4220-8e83-ac5a433cb7c2",
+    "mediaObjectId": "bd4f242a-0eaa-4735-8a14-62c4275e47e2",
+    "caption": "[sweep-test] iPhone Release 2 20261031",
+    "visibility": "private",
+    "fixture": {
+      "kind": "generated PNG, two colour rectangles only",
+      "width": 144,
+      "height": 144,
+      "bytes": 422,
+      "sha256": "1fa14bb7f032cf93caa6308db652cc3c6b9182946f3e145d1e1460189341a994"
+    },
+    "preparedAt": "2026-10-31T21:51:20.647Z",
+    "requests": [
+      {
+        "at": "2026-10-31T21:51:34.112178+00:00",
+        "path": "/verses/aesthetic/posts/create",
+        "method": "POST",
+        "phase": "sent"
+      },
+      {
+        "at": "2026-10-31T21:51:36.170547+00:00",
+        "path": "/verses/aesthetic/posts/create",
+        "method": "POST",
+        "status": 200
+      },
+      {
+        "at": "2026-10-31T21:53:42.111857+00:00",
+        "path": "/verses/aesthetic/posts/3491",
+        "method": "DELETE",
+        "phase": "sent"
+      }
+    ],
+    "createReceiptAt": "2026-10-31T21:51:36.183778+00:00",
+    "initialReview": {
+      "at": "2026-10-31T21:51:37.657Z",
+      "path": "/verse/aesthetics/compose",
+      "publish": "Post",
+      "review": "Your post is in review. Only you can see it until it\u2019s checked.Done"
+    },
+    "moderation": {
+      "moderationState": "visible",
+      "reportable": true,
+      "reportTarget": {
+        "subject_type": "post",
+        "subject_id": "3491",
+        "origin_architecture": "verse",
+        "verse_type": "aesthetics"
+      },
+      "viewerVisibility": "full",
+      "removalReasonCode": null,
+      "admission": {
+        "state": "released",
+        "since": "2026-10-31T21:51:36.674Z"
+      },
+      "review": {
+        "stage": "automated"
+      }
+    },
+    "imageRendered": {
+      "at": "2026-10-31T21:52:54.835Z",
+      "postId": 3491,
+      "path": "/verse/aesthetics/profile",
+      "captionMatches": true,
+      "imageRendered": true,
+      "image": {
+        "naturalWidth": 144,
+        "naturalHeight": 144,
+        "rect": {
+          "x": 0,
+          "y": 160,
+          "width": 414,
+          "height": 414,
+          "top": 160,
+          "right": 414,
+          "bottom": 574,
+          "left": 0
+        }
+      }
+    },
+    "attempts": 1,
+    "resends": 0,
+    "reversal": {
+      "at": "2026-10-31T21:53:58.743Z",
+      "postId": 3491,
+      "detailStatus": 404,
+      "detailCode": "Post not found",
+      "ownPostsStatus": 200,
+      "ownKeys": [
+        "ok",
+        "posts",
+        "total",
+        "privacy"
+      ],
+      "count": 33,
+      "tagged": []
+    },
+    "deleteResponseLimit": "Inspector process ended before DELETE response was captured; one DELETE send plus subsequent GET404 and list absence prove reversal. No HTTP status invented."
+  },
+  "preservation": {
+    "beforeAt": "2026-10-31T21:46:34.220Z",
+    "installedAt": "2026-10-31T21:46:59.720Z",
+    "finalAt": "2026-10-31T21:54:30.798Z",
+    "account": 28,
+    "meStatus": 200,
+    "allFiveRowsEqual": true,
+    "workingAndDurableEqual": true,
+    "journalHash": "241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f",
+    "counts": {
+      "drafts": 1,
+      "actions": 3,
+      "mutations": 1
+    },
+    "pushHashesEqual": true,
+    "finalPath": "/main/feed",
+    "focus": "BODY",
+    "dialogs": 0,
+    "settings": "VoiceOver/text-size/network/account settings untouched"
+  },
+  "automation": {
+    "at": "2026-10-31T21:56:53.099469+00:00",
+    "wdaStopped": true,
+    "runnerStopped": true,
+    "forwardsStopped": true,
+    "lockFree": true
+  },
+  "limits": [
+    "Ordinary development-signed build, not App Store archive/distribution validation.",
+    "Inspector file placement and cleanup route setup are I, not native picker/navigation evidence. All publish/removal/focus/dismissal inputs are P2 native.",
+    "Private owner-only post: no recipient-delivery or general latency benchmark. Historical gate metadata hold=true persists; current admission released/viewer full is the result.",
+    "No live failure/match injection, Apple consent, provider sign-in, age/parent real-account test, call, user email, production SQL/env/deploy or other-account action.",
+    "717 original recovery mutation preserved; O15/O16 provider/revocation, store/archive, PhoneNumber privacy-manifest prerequisite, F1/F2 and CS4/remainingCS6 stay separate."
+  ]
+}

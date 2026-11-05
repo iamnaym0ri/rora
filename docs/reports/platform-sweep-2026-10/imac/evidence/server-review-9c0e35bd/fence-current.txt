@@ -1,0 +1,26 @@
+{
+  "baseline": false,
+  "source": "/Users/josh/Projects/rora-main-b4/.b6-builds/review-9c0e35bd/backend-logic",
+  "checks": [
+    {
+      "case": "clean complete control",
+      "result": false
+    },
+    {
+      "case": "capped 206 Content-Range 0-999/1001 omits target",
+      "result": "unknown"
+    },
+    {
+      "case": "malformed successful answer",
+      "result": "unknown"
+    },
+    {
+      "case": "missing RPC after known withhold",
+      "result": true
+    },
+    {
+      "case": "missing RPC beyond stale limit",
+      "result": "unknown"
+    }
+  ]
+}

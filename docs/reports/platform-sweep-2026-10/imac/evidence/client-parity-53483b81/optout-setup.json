@@ -1,0 +1,8 @@
+{
+  "installed": true,
+  "target": "/verses/enter/219",
+  "field": "manifest.runtime.commandPanel.enabled",
+  "value": false,
+  "requestChanges": false,
+  "storageAccess": false
+}

@@ -1,0 +1,38 @@
+{
+  "node": "v24.14.1",
+  "proofSource": "source/fixture; exact Git-backed Android sources, no client files written",
+  "freeze": {
+    "passed": 9813,
+    "total": 9813,
+    "exit": 0
+  },
+  "negativeFreeze": {
+    "passed": 9812,
+    "total": 9813,
+    "exit": 1,
+    "onlyFailure": "OPEN_POST_MODAL bodyHash"
+  },
+  "artifactHashesVerified": 8,
+  "cumulativeRequestedSourceHashesVerified": 25,
+  "legalCombined": {
+    "matched": 357,
+    "total": 357
+  },
+  "unchangedBindings": 356,
+  "serverOnlyLegalMismatch": [
+    "rora-frontend/src/verseNav.jsx"
+  ],
+  "guardChanges": 0,
+  "deploymentGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "activationAllowed": false,
+  "build": false,
+  "hostedCI": false,
+  "productionActions": 0,
+  "phoneActions": 0,
+  "migrationChanges": 0,
+  "backendRuntimeChanges": 0
+}

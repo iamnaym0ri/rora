@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-01T01:05:47.039239+00:00",
+  "source": "78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd",
+  "simulator": "D2629951-22D9-47A7-980A-A21B9EF6FA6C",
+  "device": "iPhone16/iOS26.3 clean task-owned Simulator",
+  "sdk": "iphonesimulator26.2",
+  "all154WebAssetsMatchSignedPhoneArtifact": true,
+  "privacyManifestSha256": "2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee",
+  "executableSha256": "5634e29e04a024259fb9afda884cb9a7931c978ec8b3a89a9750a9d0eb284f17",
+  "dylibSha256": "8ede2546ec896771580113fd7f07718526b8d4b6cc659bc1a23e797479541b75",
+  "simulatorBuildLogSha256": "789d252cdb8da3604936ff7f62c19a2e7bc734cb8c4eb3a230f9160b2670f776",
+  "scope": "Simulator only; not physical-phone install or touch evidence; no account or provider authentication",
+  "gates": [
+    "ios-build GO",
+    "ios-install GO (Simulator only)"
+  ],
+  "installedManifestSha256": "2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee",
+  "simulatorInstall": true
+}

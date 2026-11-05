@@ -1,0 +1,202 @@
+{
+  "source": "ad09d85645d098d7c17944c81ba625fc9da0c48d",
+  "runs": [
+    {
+      "id": 41419503370,
+      "name": "Rora Backend Suites",
+      "head_sha": "ad09d85645d098d7c17944c81ba625fc9da0c48d",
+      "branch": "server/platform-sweep-22-r",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 125191381282,
+          "name": "Backend Vitest (whole suite)",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 125191381708,
+          "name": "Embed Worker Proofs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125191381843,
+          "name": "Legal Artifact Integrity",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 125191381848,
+          "name": "Security Node Suites",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 41419503409,
+      "name": "Rora Baseline Checks",
+      "head_sha": "ad09d85645d098d7c17944c81ba625fc9da0c48d",
+      "branch": "server/platform-sweep-22-r",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 125191380476,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125191380921,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125191380964,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 125191381035,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125191382426,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "id": 41419503368,
+      "name": "Secret Scan",
+      "head_sha": "ad09d85645d098d7c17944c81ba625fc9da0c48d",
+      "branch": "server/platform-sweep-22-r",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 125191380068,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125191380346,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 41419501026,
+      "name": "Secret Scan",
+      "head_sha": "ad09d85645d098d7c17944c81ba625fc9da0c48d",
+      "branch": "server/platform-sweep-22",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": [
+        {
+          "id": 125191373487,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125191373971,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 41419501030,
+      "name": "Rora Baseline Checks",
+      "head_sha": "ad09d85645d098d7c17944c81ba625fc9da0c48d",
+      "branch": "server/platform-sweep-22",
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": [
+        {
+          "id": 125191373223,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "failure"
+        },
+        {
+          "id": 125191373502,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125191373566,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125191373886,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 125191375127,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  ],
+  "failures": [
+    {
+      "id": 125191381843,
+      "lines": [
+        "2026-11-02T09:19:30.9065249Z - source_mismatch:rora-frontend/src/verseNav.jsx",
+        "2026-11-02T09:19:30.9066156Z - source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "2026-11-02T09:19:30.9067103Z - source_mismatch:rora-frontend/src/platform/composerStages.js",
+        "2026-11-02T09:19:30.9067919Z - source_mismatch:rora-frontend/src/platform/useComposerStages.js",
+        "2026-11-02T09:19:30.9068739Z - source_missing:rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+        "2026-11-02T09:19:30.9069540Z - source_missing:rora-frontend/src/platform/emptyMessageDraft.js",
+        "2026-11-02T09:19:30.9070271Z - source_missing:rora-frontend/src/verses/authoredPosts.js",
+        "2026-11-02T09:19:30.9071036Z - source_missing:rora-frontend/src/verses/useAuthoredPosts.js",
+        "2026-11-02T09:19:30.9078357Z     'source_mismatch:rora-frontend/src/verseNav.jsx',",
+        "2026-11-02T09:19:30.9079196Z     'source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx',",
+        "2026-11-02T09:19:30.9080124Z     'source_mismatch:rora-frontend/src/platform/composerStages.js',",
+        "2026-11-02T09:19:30.9080915Z     'source_mismatch:rora-frontend/src/platform/useComposerStages.js',",
+        "2026-11-02T09:19:30.9081730Z     'source_missing:rora-frontend/src/platform/ComposerRecoveryExit.jsx',",
+        "2026-11-02T09:19:30.9082565Z     'source_missing:rora-frontend/src/platform/emptyMessageDraft.js',",
+        "2026-11-02T09:19:30.9083350Z     'source_missing:rora-frontend/src/verses/authoredPosts.js',",
+        "2026-11-02T09:19:30.9084219Z     'source_missing:rora-frontend/src/verses/useAuthoredPosts.js'"
+      ]
+    },
+    {
+      "id": 125191380964,
+      "lines": [
+        "2026-11-02T09:19:37.3299635Z \u2717 [intents] POST_CREATED \u2014 `bodyHash` changed from 14969fcfa376221a to db683bd781e7c9ad"
+      ]
+    },
+    {
+      "id": 125191373223,
+      "lines": [
+        "2026-11-02T09:19:33.7243614Z \u2717 [intents] POST_CREATED \u2014 `bodyHash` changed from 14969fcfa376221a to db683bd781e7c9ad"
+      ]
+    }
+  ],
+  "backendFailure": {
+    "job": 125191381282,
+    "excerpt": "2026-11-02T09:24:18.5482613Z \u23af\u23af\u23af\u23af\u23af\u23af\u23af Failed Tests 1 \u23af\u23af\u23af\u23af\u23af\u23af\u23af\n2026-11-02T09:24:18.5501122Z \n2026-11-02T09:24:18.5520111Z \n2026-11-02T09:24:18.5522737Z  FAIL  tests/essentialScheduler.test.mjs > durable leases, scheduled ticks, failure retry and restart operate with legal activation false\n2026-11-02T09:24:18.5524171Z AssertionError: expected null to be truthy\n2026-11-02T09:24:18.5524627Z \n2026-11-02T09:24:18.5524843Z - Expected:\n2026-11-02T09:24:18.5525171Z true\n2026-11-02T09:24:18.5525333Z \n2026-11-02T09:24:18.5525520Z + Received:\n2026-11-02T09:24:18.5525837Z null\n2026-11-02T09:24:18.5525990Z \n2026-11-02T09:24:18.5526528Z  \u276f tests/essentialScheduler.test.mjs:31:145\n2026-11-02T09:24:18.5526996Z \n2026-11-02T09:24:18.5527006Z \n2026-11-02T09:24:18.5527340Z \u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af\u23af[1/1]\u23af\n2026-11-02T09:24:18.5534488Z \n2026-11-02T09:24:18.5535319Z  Test Files  1 failed | 272 passed (273)\n2026-11-02T09:24:18.5582358Z       Tests  1 failed | 3949 passed (3950)\n2026-11-02T09:24:18.5585310Z    Start at  09:19:57\n2026-11-02T09:24:18.5586647Z    Duration  260.54s (transform 12.12s, setup 1.46s, import 107.62s, tests 118.42s, environment 23ms)\n2026-11-02T09:24:18.5587400Z \n2026-11-02T09:24:18.5631297Z \n2026-11-02T09:24:18.5735194Z ##[error]AssertionError: expected null to be truthy\n\n- Expected:\ntrue\n"
+  }
+}

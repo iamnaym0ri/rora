@@ -1,0 +1,4 @@
+from phone import *
+d=read("const root='https://api.rorasocial.com';const r=await fetch(root+'/verses/aesthetic/posts/get?verseId=1&verseType=aesthetics&postId=3494',{credentials:'include'});const l=await fetch(root+'/verses/users/subacc/1/posts?verseType=aesthetics&verseId=1',{credentials:'include'});const d=await l.json();const a=Array.isArray(d)?d:(d.posts||d.items||[]);return {at:new Date().toISOString(),postId:3494,detailStatus:r.status,listStatus:l.status,listCount:a.length,idMatches:a.filter(p=>String(p.id||p.postId)==='3494').length,captionMatches:a.filter(p=>String(p.caption||p.text||'').includes('[sweep-test] iPhone R2.1 20261101')).length};")
+(E/'removal-proof.json').write_text(json.dumps(d,indent=2)+'\n');print(json.dumps(d))
+assert d['detailStatus']==404 and d['listStatus']==200 and d['idMatches']==0 and d['captionMatches']==0

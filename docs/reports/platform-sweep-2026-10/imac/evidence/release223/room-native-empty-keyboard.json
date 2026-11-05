@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-02T17:18:28.029Z",
+  "textChars": 0,
+  "focus": true,
+  "rect": {
+    "x": 58.375,
+    "y": 420.890625,
+    "width": 297.625,
+    "height": 43.109375,
+    "top": 420.890625,
+    "right": 356,
+    "bottom": 464,
+    "left": 58.375
+  },
+  "outer": 0,
+  "vvHeight": 508,
+  "vvOffset": 0,
+  "innerHeight": 896,
+  "keyboardCover": "",
+  "send": {
+    "x": 364,
+    "y": 424,
+    "width": 40,
+    "height": 40,
+    "top": 424,
+    "right": 404,
+    "bottom": 464,
+    "left": 364
+  }
+}

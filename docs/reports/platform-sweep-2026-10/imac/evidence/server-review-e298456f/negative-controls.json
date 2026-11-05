@@ -1,0 +1,26 @@
+[
+  {
+    "name": "negative-hub",
+    "command": [
+      "/Users/josh/.local/share/rora-relay/node-v22.23.3-darwin-x64/bin/node",
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "tests/cs6HubReceiptLookup.test.mjs",
+      "--reporter=verbose",
+      "-t",
+      "release 2.2.1"
+    ],
+    "exit_code": 1,
+    "candidate_test_old_implementation": true
+  },
+  {
+    "name": "negative-prescreen",
+    "command": [
+      "/usr/bin/python3",
+      "embed-worker/proofs/prescreen_contract.py",
+      "PrescreenRuns.test_release_221_only_required_capabilities_decide_the_bookkeeping"
+    ],
+    "exit_code": 1,
+    "candidate_test_old_implementation": true
+  }
+]

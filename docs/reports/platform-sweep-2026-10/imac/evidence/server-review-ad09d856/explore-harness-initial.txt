@@ -1,0 +1,1077 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-ad09d856/source/backend-logic
+
+[03:24:21.972] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[03:24:23.566] ERROR: Failed to get subaccount posts
+    service: "rora-backend"
+    params: {
+      "subAccId": "701"
+    }
+    query: {}
+    context: "getSubAccountPosts"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readablePersonaPostRows (verseService.js:17617:20)",
+        "at listPersonaPostsForReader (verseService.js:17629:31)",
+        "at getSubAccountPosts (verseService.js:17676:20)",
+        "at <anonymous> (reviewerHeld.test.mjs:305:15)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+ ❯ tests/reviewerHeld.test.mjs (72 tests | 1 failed) 172ms
+     × explore trending and emergent candidates exclude hidden or blocked authors 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/reviewerHeld.test.mjs > Independent ad09d856 authority and owner-projection boundaries > explore trending and emergent candidates exclude hidden or blocked authors
+AssertionError: expected 500 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 500
+
+ ❯ tests/reviewerHeld.test.mjs:852:28
+    850|       world.candidates=true;
+    851|       let r=await call(verseService.getAestheticExplore,{viewer:SB,sco…
+    852|       expect(r.statusCode).toBe(200);
+       |                            ^
+    853|       for(const postId of [6003,6004,6005,6006])expect(JSON.stringify(…
+    854|       expect(r.body.trending.length).toBeGreaterThan(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 71 passed (72)
+   Start at  03:24:19
+   Duration  4.54s (transform 3.10s, setup 43ms, import 4.09s, tests 172ms, environment 0ms)
+
+[03:24:23.606] ERROR: Failed to query subject moderation map
+    service: "rora-backend"
+    context: "getSubjectModerationMap"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "[token omitted] unavailable",
+      "frames": []
+    }
+[03:24:23.607] ERROR: Failed to fetch subaccount content
+    service: "rora-backend"
+    context: "subaccountContent.getContent"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at readablePostItemsForViewer (verseService.js:17580:32)",
+        "at readPostItemsWithAuthority (verseService.js:17567:12)",
+        "at readableBoardPreviews (subaccountContentService.js:41:20)",
+        "at getSubaccountContent (subaccountContentService.js:134:15)",
+        "at <anonymous> (reviewerHeld.test.mjs:466:19)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:24:23.613] ERROR: Failed to query subject moderation map
+    service: "rora-backend"
+    context: "getSubjectModerationMap"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "[token omitted] unavailable",
+      "frames": []
+    }
+[03:24:23.615] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463613_c00f0aa839c23"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 2
+    providerRoundTrips: 4
+    responseBytes: null
+    slowestStage: "visibilityFilter"
+    slowestStageMs: 1
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 1
+    }
+    counters: {
+      "related.rows": 0
+    }
+    path: "postDetail"
+    notFound: true
+[03:24:23.615] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463615_b9e3c33f7abfa"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0
+    }
+    path: "postDetail"
+    notFound: true
+[03:24:23.616] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463615_631ce035e02af"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: null
+    slowestStage: "visibilityFilter"
+    slowestStageMs: 1
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 1
+    }
+    counters: {
+      "related.rows": 0
+    }
+    path: "postDetail"
+    notFound: true
+[03:24:23.618] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463616_07e603ba329ba"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 2
+    providerRoundTrips: 4
+    responseBytes: 1945
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[03:24:23.618] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463618_9835b5f99ec81"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 1945
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[03:24:23.619] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463619_635145f90578e"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 1945
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[03:24:23.619] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463619_0f1417e8e1348"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 1945
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[03:24:23.622] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793611463621_b8b1990c1e19d"
+    where: "getWatchPostItem.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-02T09:24:23.621Z"
+    err: {
+      "type": "ReferenceError",
+      "message": "pickUserHandle is not defined",
+      "frames": [
+        "at getWatchPostItem (verseService.js:13799:22)",
+        "at <anonymous> (reviewerHeld.test.mjs:545:13)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:24:23.622] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793611463622_b80d8ba23cace"
+    where: "getWatchPostItem.unhandled"
+    userId: 7
+    extra: {}
+    ts: "2026-11-02T09:24:23.622Z"
+    err: {
+      "type": "ReferenceError",
+      "message": "pickUserHandle is not defined",
+      "frames": [
+        "at getWatchPostItem (verseService.js:13799:22)",
+        "at <anonymous> (reviewerHeld.test.mjs:546:13)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:24:23.628] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeed"
+    traceId: "tr_1793611463625_79695804479d2"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 3
+    providerRoundTrips: 4
+    responseBytes: 1616
+    slowestStage: "visibilityFilter"
+    slowestStageMs: 1
+    stages: {
+      "candidates.followed": 0,
+      "candidateSelection": 0,
+      "visibilityFilter": 1
+    }
+    counters: {
+      "candidateSelection.rows": 5,
+      "visibilityFilter.rows": 2,
+      "candidates.widening_passes": 1,
+      "candidates.rejected_by_authority": 3,
+      "returned": 2
+    }
+    path: "candidates"
+[03:24:23.630] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463629_c3466d38747e3"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 2278
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[03:24:23.631] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463630_c94a92e6cbf5f"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 2281
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[03:24:23.632] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463631_f08ad7f50c5a3"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 1940
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[03:24:23.632] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463632_a94b272116fdd"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[03:24:23.632] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463632_08ee2ca25fe17"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[03:24:23.632] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463632_909b84627dbe6"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[03:24:23.632] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463632_a95ecc6256517"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[03:24:23.632] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463632_47cd08fc10b86"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[03:24:23.633] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463633_0bde97ca9a481"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[03:24:23.633] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463633_064bdc94b0cb5"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 1940
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[03:24:23.638] ERROR: Failed to list boards
+    service: "rora-backend"
+    query: {
+      "subAccId": "701"
+    }
+    context: "listBoards"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at readablePostItemsForViewer (verseService.js:17580:32)",
+        "at listBoards (verseService.js:16934:30)",
+        "at <anonymous> (reviewerHeld.test.mjs:645:21)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:24:23.639] ERROR: Failed to get board
+    service: "rora-backend"
+    params: {
+      "boardId": "91"
+    }
+    query: {}
+    context: "getBoard"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at readablePostItemsForViewer (verseService.js:17580:32)",
+        "at getBoard (verseService.js:17059:16)",
+        "at <anonymous> (reviewerHeld.test.mjs:645:97)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:24:23.639] ERROR: Failed to get subaccount saved posts
+    service: "rora-backend"
+    params: {
+      "subAccId": "801"
+    }
+    query: {}
+    context: "getSubAccountSavedPosts"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at readablePostItemsForViewer (verseService.js:17580:32)",
+        "at getSubAccountSavedPosts (verseService.js:17767:14)",
+        "at <anonymous> (reviewerHeld.test.mjs:645:165)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:24:23.639] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463639_7de41e09b559f"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    failed: true
+[03:24:23.647] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793611463639_7de41e09b559f"
+    where: "getFeedItem.unhandled"
+    userId: 7
+    extra: {}
+    ts: "2026-11-02T09:24:23.647Z"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at Module.getSubjectState (repository.js:62:20)",
+        "at Module.filterSingleItem (readFilter.js:116:33)",
+        "at fetchAuthorHeldPostDetail (verseService.js:13402:15)",
+        "at servePostFocusFromPrimitives (verseService.js:13424:9)",
+        "at getFeedItem (verseService.js:13639:18)",
+        "at <anonymous> (reviewerHeld.test.mjs:645:255)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:24:23.647] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463647_8ec75318ac3d4"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[03:24:23.648] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463647_d8cf0457d861e"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 1
+    stages: {
+      "postDetail": 1
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[03:24:23.648] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463648_a90b6dfe0623"
+    verseType: "aesthetics"
+    verseId: null
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[03:24:23.648] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463648_93b185c4eba94"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 1
+    responseBytes: null
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0
+    }
+    counters: {}
+    path: "postDetail"
+    notFound: true
+[03:24:23.649] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463648_3b30900314ca8"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 4
+    responseBytes: 2283
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 0,
+      "related": 0
+    }
+    path: "postDetail"
+[03:24:23.657] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793611463657_1809f31f5151d"
+    where: "getVersePosts.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-02T09:24:23.657Z"
+    err: {
+      "type": "Error",
+      "message": "Post access cannot be verified",
+      "frames": [
+        "at fetchPostAccessRows (postReaderAccess.js:77:36)",
+        "at readPostItemsForViewer (postReaderAccess.js:135:16)",
+        "at readablePostItemsForViewer (verseService.js:17580:32)",
+        "at getVersePosts (verseService.js:8598:14)",
+        "at <anonymous> (reviewerHeld.test.mjs:700:41)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:24:23.658] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793611463657_3031e9095380a"
+    where: "getVersePosts.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-02T09:24:23.658Z"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at readablePostItemsForViewer (verseService.js:17580:32)",
+        "at getVersePosts (verseService.js:8598:14)",
+        "at <anonymous> (reviewerHeld.test.mjs:700:41)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:24:23.667] ERROR: Failed to fetch subaccount content
+    service: "rora-backend"
+    context: "subaccountContent.getContent"
+    err: {
+      "type": "Error",
+      "message": "rora_posts.select.by_ids: rora_posts unavailable",
+      "frames": [
+        "at assertOk (verseModel.js:306:20)",
+        "at _boardFetchPostsByIds (verseModel.js:528:3)",
+        "at listProfileBoards (verseModel.js:3042:9)",
+        "at getSubaccountContent (subaccountContentService.js:122:22)",
+        "at <anonymous> (reviewerHeld.test.mjs:790:13)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:24:23.667] ERROR: Failed to fetch subaccount content
+    service: "rora-backend"
+    context: "subaccountContent.getContent"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at readablePostItemsForViewer (verseService.js:17580:32)",
+        "at readPostItemsWithAuthority (verseService.js:17567:12)",
+        "at readableBoardPreviews (subaccountContentService.js:41:20)",
+        "at getSubaccountContent (subaccountContentService.js:134:15)",
+        "at <anonymous> (reviewerHeld.test.mjs:790:13)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:24:23.668] ERROR: Failed to fetch subaccount content
+    service: "rora-backend"
+    context: "subaccountContent.getContent"
+    err: {
+      "type": "Error",
+      "message": "verse_board_items.select.profile_list: verse_board_items unavailable",
+      "frames": [
+        "at assertOk (verseModel.js:306:20)",
+        "at listProfileBoards (verseModel.js:3028:3)",
+        "at getSubaccountContent (subaccountContentService.js:122:22)",
+        "at <anonymous> (reviewerHeld.test.mjs:790:13)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:24:23.668] ERROR: Failed to fetch subaccount content
+    service: "rora-backend"
+    context: "subaccountContent.getContent"
+    err: {
+      "type": "Error",
+      "code": "XX000",
+      "message": "verse_sub_accounts unavailable",
+      "frames": []
+    }
+[03:24:23.670] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeed"
+    traceId: "tr_1793611463670_1ff7d8116dc15"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 414
+    slowestStage: "candidates.followed"
+    slowestStageMs: 0
+    stages: {
+      "candidates.followed": 0,
+      "candidateSelection": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "candidateSelection.rows": 5,
+      "visibilityFilter.rows": 0,
+      "candidates.widening_passes": 1,
+      "candidates.rejected_by_authority": 5,
+      "returned": 0
+    }
+    path: "candidates"
+[03:24:23.671] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeed"
+    traceId: "tr_1793611463670_b63a031d7a3aa"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 414
+    slowestStage: "candidates.followed"
+    slowestStageMs: 0
+    stages: {
+      "candidates.followed": 0,
+      "candidateSelection": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "candidateSelection.rows": 5,
+      "visibilityFilter.rows": 0,
+      "candidates.widening_passes": 1,
+      "candidates.rejected_by_authority": 5,
+      "returned": 0
+    }
+    path: "candidates"
+[03:24:23.671] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeed"
+    traceId: "tr_1793611463671_6cebc38a4c989"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: null
+    slowestStage: "candidates.followed"
+    slowestStageMs: 0
+    stages: {
+      "candidates.followed": 0,
+      "candidateSelection": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "candidateSelection.rows": 5,
+      "visibilityFilter.errors": 1
+    }
+    failed: true
+[03:24:23.672] ERROR: Failed to fetch feed
+    service: "rora-backend"
+    context: "getFeed"
+    err: {
+      "type": "Error",
+      "code": "post_access_unavailable",
+      "message": "Post access cannot be verified",
+      "frames": [
+        "at fetchPostAccessRows (postReaderAccess.js:77:36)",
+        "at readPostItemsForViewer (postReaderAccess.js:135:16)",
+        "at readableCandidateRows (verseService.js:17556:11)",
+        "at obs.track.roundTrips (verseService.js:12247:55)",
+        "at FeedObservation.track (feedObservability.js:110:22)",
+        "at serveFeedFromCandidates (verseService.js:12245:16)",
+        "at getFeed (verseService.js:12445:18)",
+        "at <anonymous> (reviewerHeld.test.mjs:832:13)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:24:23.672] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeed"
+    traceId: "tr_1793611463672_06bf7db8dda0b"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: null
+    slowestStage: "candidates.followed"
+    slowestStageMs: 0
+    stages: {
+      "candidates.followed": 0,
+      "candidateSelection": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "candidateSelection.rows": 5,
+      "visibilityFilter.errors": 1
+    }
+    failed: true
+[03:24:23.673] ERROR: Failed to fetch feed
+    service: "rora-backend"
+    context: "getFeed"
+    err: {
+      "type": "ModerationStateUnavailableError",
+      "code": "moderation_state_unavailable",
+      "message": "Moderation visibility state is unavailable.",
+      "frames": [
+        "at readerHiddenPostIds (postReaderAccess.js:59:22)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:18)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:24)",
+        "at readableCandidateRows (verseService.js:17556:11)",
+        "at obs.track.roundTrips (verseService.js:12247:55)",
+        "at FeedObservation.track (feedObservability.js:110:22)",
+        "at serveFeedFromCandidates (verseService.js:12245:16)",
+        "at getFeed (verseService.js:12445:18)",
+        "at <anonymous> (reviewerHeld.test.mjs:832:13)"
+      ]
+    }
+[03:24:23.674] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getFeedItem"
+    traceId: "tr_1793611463674_be21df443b24"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 0
+    providerRoundTrips: 4
+    responseBytes: 1944
+    slowestStage: "postDetail"
+    slowestStageMs: 0
+    stages: {
+      "postDetail": 0,
+      "related": 0,
+      "visibilityFilter": 0
+    }
+    counters: {
+      "related.rows": 5,
+      "related": 0
+    }
+    path: "postDetail"
+[03:24:23.676] INFO: feedObservation
+    service: "rora-backend"
+    surface: "getAestheticExplore"
+    traceId: "tr_1793611463675_0cd0c4f744b78"
+    verseType: "aesthetic_club"
+    verseId: 41
+    mode: null
+    totalMs: 1
+    providerRoundTrips: 3
+    responseBytes: null
+    slowestStage: "trending.supply"
+    slowestStageMs: 1
+    stages: {
+      "trending.supply": 1,
+      "emergent.candidates": 0
+    }
+    counters: {
+      "trending.supply.errors": 1,
+      "emergent.candidates.rows": 5
+    }
+    failed: true
+[03:24:23.676] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1793611463675_0cd0c4f744b78"
+    where: "getAestheticExplore.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-02T09:24:23.676Z"
+    err: {
+      "type": "Error",
+      "message": "fake db: verse_feed_events.gte not modelled",
+      "frames": [
+        "at Proxy.<anonymous> (reviewerHeld.test.mjs:80:84)",
+        "at Proxy.getTrendingSupply (verseModel.js:1877:8)",
+        "at obs.track.roundTrips (verseService.js:15646:22)",
+        "at FeedObservation.track (feedObservability.js:110:28)",
+        "at buildTrendingSection (verseService.js:15644:28)",
+        "at getAestheticExplore (verseService.js:15826:11)",
+        "at <anonymous> (reviewerHeld.test.mjs:851:13)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:24:23.681] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6003"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793611463613_c00f0aa839c23"
+[03:24:23.681] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6005"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793611463615_b9e3c33f7abfa"
+[03:24:23.681] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6006"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793611463615_631ce035e02af"
+[03:24:23.681] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6001"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793611463616_07e603ba329ba"
+[03:24:23.681] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6002"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793611463618_9835b5f99ec81"
+[03:24:23.681] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6003"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793611463619_635145f90578e"
+[03:24:23.681] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6003"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793611463619_0f1417e8e1348"
+[03:24:23.681] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5003"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793611463629_c3466d38747e3"
+[03:24:23.682] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5005"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793611463630_c94a92e6cbf5f"
+[03:24:23.682] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5002"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793611463631_f08ad7f50c5a3"
+[03:24:23.682] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "5001"
+    verseType: "aesthetics"
+    reason: "related_no_embedding"
+    traceId: "tr_1793611463633_064bdc94b0cb5"
+[03:24:23.682] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6004"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793611463648_3b30900314ca8"
+[03:24:23.682] INFO: Queued embedding repair for a post with no usable feature
+    service: "rora-backend"
+    context: "featureRepair.enqueued"
+    postId: "6001"
+    verseType: "aesthetic_club"
+    reason: "related_no_embedding"
+    traceId: "tr_1793611463674_be21df443b24"

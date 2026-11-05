@@ -1,0 +1,54 @@
+--- readerWorkFileStages.pgproof.mjs
++++ reviewerReaderRollback.pgproof.mjs
+@@ -541,0 +542,51 @@
++  // Reviewer additions: real Restore/Overturn RPC controls and the original Clear assertion.
++  async function reviewerDecision(id, action, appealId = null) {
++    const { v } = await one(`SELECT public.post_review_version_v1(to_jsonb(p),to_jsonb(s)) v
++      FROM public.rora_posts p JOIN public.moderation_subject_state s ON s.subject_type='post' AND s.subject_id=p.id::text WHERE p.id=$1`,[id]);
++    return commitOne(c => c.query("SELECT public.decide_reviewed_post_v1($1,$2,$3,$4,$5,NULL,'{}','{}',NULL,$6) result",
++      [id, action, v, REVIEW_ACTOR, REVIEW_SESSION, appealId]));
++  }
++  await step("REVIEWER original 729 moderator Clear: RMS01 and unchanged hidden parent, checking file, no audit", async () => {
++    const s=await pendingStage("checking");
++    const id=await commitOne(c=>work(c,readerMeta({refs:[s],claims:[s],gate:FILES_HOLD([s])})));
++    const before=(await one("SELECT count(*)::int n FROM public.privilege_audit_log")).n;
++    const result=await settle(reviewerDecision(id,"clear"));
++    const parent=await stateOf(id); const file=await one("SELECT state FROM public.media_admissions WHERE subject_id=$1",[s]);
++    process.stdout.write(JSON.stringify({case:"reviewed-clear-pending-file",ok:result.ok,code:result.code,parent:parent.v,file:file.state,
++      auditDelta:(await one("SELECT count(*)::int n FROM public.privilege_audit_log")).n-before})+"\n");
++    assert.equal(result.code,"RMS01"); assert.equal(parent.v,"soft_hidden"); assert.equal(file.state,"checking");
++    assert.equal((await one("SELECT count(*)::int n FROM public.privilege_audit_log")).n,before);
++  });
++  await step("REVIEWER actual Restore and appeal Overturn: refused before file clearance, succeed after, one audit and no premature appeal mutation", async () => {
++    for(const action of ["restore","overturn"]) for(const state of ["checking","awaiting_review"]){
++      const s=await pendingStage(state);
++      const id=await commitOne(c=>work(c,readerMeta({refs:[s],claims:[s],gate:HUMAN_HOLD([s])})));
++      await db.query("UPDATE public.moderation_subject_state SET visibility_state='removed',decision_state='actioned',actioned_by=$2 WHERE subject_id=$1",[String(id),REVIEW_ACTOR]);
++      const appealId=action==="overturn"?crypto.randomUUID():null;
++      if(appealId)await db.query("INSERT INTO public.appeal_submissions(id,subject_type,subject_id,status) VALUES($1,'post',$2,'open')",[appealId,String(id)]);
++      const before=(await one("SELECT count(*)::int n FROM public.privilege_audit_log")).n;
++      const out=await settle(reviewerDecision(id,action,appealId));
++      assert.equal(out.code,"RMS01",action+":"+state+":"+out.message);assert.equal((await stateOf(id)).v,"removed");
++      assert.equal((await one("SELECT count(*)::int n FROM public.privilege_audit_log")).n,before);
++      if(appealId)assert.equal((await one("SELECT status FROM public.appeal_submissions WHERE id=$1",[appealId])).status,"open");
++      await commitOne(c=>verdict(c,s,"released"));
++      const clean=await settle(reviewerDecision(id,action,appealId));assert.equal(clean.ok,true,clean.message);
++      assert.equal((await stateOf(id)).v,"visible");assert.equal((await one("SELECT count(*)::int n FROM public.privilege_audit_log")).n,before+1);
++      if(appealId)assert.equal((await one("SELECT status FROM public.appeal_submissions WHERE id=$1",[appealId])).status,"overturned");
++    }
++  });
++  await step("REVIEWER ordinary held post: real Clear still succeeds and writes its audit", async () => {
++    const id=await commitOne(c=>work(c,{caption:"[sweep-test] ordinary post",moderationGate:HUMAN_HOLD([])}));
++    const before=(await one("SELECT count(*)::int n FROM public.privilege_audit_log")).n;
++    const out=await settle(reviewerDecision(id,"clear"));assert.equal(out.ok,true,out.message);
++    assert.equal((await stateOf(id)).v,"visible");assert.equal((await one("SELECT count(*)::int n FROM public.privilege_audit_log")).n,before+1);
++  });
++  await step("REVIEWER mixed files: one cleared file never permits a moderator Clear while another waits", async () => {
++    const s1=await pendingStage("checking"),s2=await pendingStage("awaiting_review");
++    const id=await commitOne(c=>work(c,readerMeta({refs:[s1,s2],claims:[s1,s2],gate:HUMAN_HOLD([s1,s2])})));
++    await commitOne(c=>verdict(c,s1,"released"));
++    assert.equal((await settle(reviewerDecision(id,"clear"))).code,"RMS01");assert.equal((await stateOf(id)).v,"soft_hidden");
++    await commitOne(c=>verdict(c,s2,"released"));
++    assert.equal((await settle(reviewerDecision(id,"clear"))).ok,true);assert.equal((await stateOf(id)).v,"visible");
++  });
++

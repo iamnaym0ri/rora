@@ -1,0 +1,112 @@
+{
+  "at": "2026-10-31T14:50:12.096Z",
+  "method": "Web Inspector geometry after native input; not touch proof alone",
+  "path": "/settings",
+  "outer": 0,
+  "viewport": {
+    "h": 896,
+    "vv": 896,
+    "offset": 0
+  },
+  "keyboardCover": "",
+  "dialog": {
+    "x": 20,
+    "y": 75,
+    "width": 374,
+    "height": 760,
+    "top": 75,
+    "right": 394,
+    "bottom": 835,
+    "left": 20
+  },
+  "dialogScroll": 0,
+  "header": {
+    "x": 37,
+    "y": 92,
+    "width": 340,
+    "height": 101.15625,
+    "top": 92,
+    "right": 377,
+    "bottom": 193.15625,
+    "left": 37
+  },
+  "close": {
+    "x": 329,
+    "y": 118.578125,
+    "width": 48,
+    "height": 48,
+    "top": 118.578125,
+    "right": 377,
+    "bottom": 166.578125,
+    "left": 329
+  },
+  "title": {
+    "x": 37,
+    "y": 117.375,
+    "width": 278,
+    "height": 75.78125,
+    "top": 117.375,
+    "right": 315,
+    "bottom": 193.15625,
+    "left": 37
+  },
+  "activeTag": "BUTTON",
+  "feedback": {
+    "x": 37,
+    "y": 641.109375,
+    "width": 340,
+    "height": 117.8125,
+    "top": 641.109375,
+    "right": 377,
+    "bottom": 758.921875,
+    "left": 37
+  },
+  "bodyInert": false,
+  "fields": [
+    {
+      "tag": "SELECT",
+      "type": "select-one",
+      "chars": 14,
+      "rect": {
+        "x": 37,
+        "y": 531.203125,
+        "width": 340,
+        "height": 43,
+        "top": 531.203125,
+        "right": 377,
+        "bottom": 574.203125,
+        "left": 37
+      }
+    },
+    {
+      "tag": "TEXTAREA",
+      "type": "textarea",
+      "chars": 0,
+      "rect": {
+        "x": 37,
+        "y": 641.109375,
+        "width": 340,
+        "height": 117.8125,
+        "top": 641.109375,
+        "right": 377,
+        "bottom": 758.921875,
+        "left": 37
+      }
+    },
+    {
+      "tag": "INPUT",
+      "type": "password",
+      "chars": 0,
+      "rect": {
+        "x": 37,
+        "y": 801.875,
+        "width": 340,
+        "height": 45.953125,
+        "top": 801.875,
+        "right": 377,
+        "bottom": 847.828125,
+        "left": 37
+      }
+    }
+  ]
+}

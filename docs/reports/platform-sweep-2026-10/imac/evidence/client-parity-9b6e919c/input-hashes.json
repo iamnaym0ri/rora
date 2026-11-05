@@ -1,0 +1,10 @@
+{
+  "client": "9b6e919c8eaa68512aacb5051bcf8b9d3d942e00",
+  "artifacts": {
+    "ps064-terminal-dismiss.md": "e173106e66d96bef239605adf35e0177c4929597c2a567405ba34357a7ba1992",
+    "evidence/ps064-terminal/verification.json": "9539d49f163eed3437dd7ac71719c79d61f1acaf3c884ddd6fcb3284274cc480",
+    "evidence/ps064-terminal/input-hashes.json": "096dcaf34f6f70f874012e7964a1e91520486f26f89138c9fdf3d60e89009619",
+    "context.md": "6a59644278b18a4f121bbaf541febdbc9822af385c04edbd0083af265048441b"
+  },
+  "allMatch": true
+}

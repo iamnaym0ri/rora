@@ -1,0 +1,50 @@
+--- .b6-builds/review-e9bbc8a4/backend-logic/tests/readerWorkFileStages.pgproof.mjs	2026-11-01 19:00:31
++++ .b6-builds/review-e9bbc8a4/backend-logic/tests/reviewerReaderRollback.pgproof.mjs	2026-11-01 19:07:19
+@@ -438,0 +439,39 @@
++  });
++
++
++  // REVIEWER delta: exact reviewed-post RPC, rather than a privileged direct UPDATE.
++  // Narrow fixture additions supply its referenced tables; child-safety guards return false for benign fixtures.
++  const REVIEW_ACTOR = "10000000-0000-4000-8000-000000000001";
++  const REVIEW_SESSION = "10000000-0000-4000-8000-000000000002";
++  await db.query(`
++    ALTER TABLE public.rora_posts ADD COLUMN media jsonb DEFAULT '[]';
++    ALTER TABLE public.moderation_events ADD COLUMN ip_address text, ADD COLUMN session_id text;
++    ALTER TABLE public.media_admissions ADD COLUMN revision bigint DEFAULT 1, ADD COLUMN human_decision jsonb, ADD COLUMN decided_at timestamptz;
++    CREATE TABLE public.privileged_accounts(id uuid PRIMARY KEY,tier text,status text);
++    CREATE TABLE public.privileged_sessions(id uuid PRIMARY KEY,account_id uuid,invalidated_at timestamptz,expires_at timestamptz);
++    CREATE TABLE public.appeal_submissions(id uuid,subject_type text,subject_id text,status text,reviewed_by uuid,review_notes text,resolved_at timestamptz,updated_at timestamptz);
++    CREATE TABLE public.appeal_events(appeal_id uuid,event_type text,actor_account_id uuid,notes text);
++    CREATE TABLE public.privilege_audit_log(id uuid DEFAULT gen_random_uuid(),actor_kind text,actor_account_id uuid,actor_tier text,
++      action_type text,target_type text,target_id text,payload jsonb,ip_address text,session_id uuid,created_at timestamptz DEFAULT now());
++    CREATE FUNCTION public.media_safety_restricted_subject_v1(text,text) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
++    CREATE FUNCTION public.media_safety_admission_restricted_v1(uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
++  `);
++  await db.query("INSERT INTO privileged_accounts VALUES($1,'mod','active')",[REVIEW_ACTOR]);
++  await db.query("INSERT INTO privileged_sessions VALUES($1,$2,NULL,now()+interval '1 hour')",[REVIEW_SESSION,REVIEW_ACTOR]);
++  const versions = SQL("TRACK_B_2026-10-05_reviewed_post_decisions.sql").match(/CREATE OR REPLACE FUNCTION public\.post_review_version_v1[\s\S]*?\$\$;/)[0];
++  const decide = SQL("MEDIA_SAFETY_2026-10-06_09_human_decisions.sql").match(/CREATE OR REPLACE FUNCTION "public"\."decide_reviewed_post_v1"[\s\S]*?END \$_\$;/)[0];
++  await db.query(versions); await db.query(decide);
++  await db.query("REVOKE ALL ON FUNCTION public.decide_reviewed_post_v1(bigint,text,text,uuid,uuid,text,text[],jsonb,text,uuid) FROM PUBLIC; GRANT EXECUTE ON FUNCTION public.decide_reviewed_post_v1(bigint,text,text,uuid,uuid,text,text[],jsonb,text,uuid) TO service_role;");
++  const clearReviewed = async(id) => {
++    const {v} = await one("SELECT public.post_review_version_v1(to_jsonb(p),to_jsonb(s)) v FROM rora_posts p JOIN moderation_subject_state s ON s.subject_type='post' AND s.subject_id=p.id::text WHERE p.id=$1",[id]);
++    return commitOne(c=>c.query("SELECT public.decide_reviewed_post_v1($1,'clear',$2,$3,$4) result",[id,v,REVIEW_ACTOR,REVIEW_SESSION]));
++  };
++  await step("REVIEWER 729: ordinary reviewed Clear must not publish a parent while its file remains checking", async()=>{
++    const s=await pendingStage("checking");
++    const id=await commitOne(c=>work(c,readerMeta({refs:[s],claims:[s],gate:FILES_HOLD([s])})));
++    const outcome=await settle(clearReviewed(id));
++    if(!outcome.ok) throw new Error(`RPC failed before visibility assertion: ${outcome.message}`);
++    const parent=await stateOf(id); const file=await one("SELECT state FROM media_admissions WHERE subject_id=$1",[s]);
++    process.stdout.write(JSON.stringify({case:"reviewed-clear-pending-file",parent:parent.v,file:file.state,audit:outcome.r.rows[0].result.auditId?"written":"missing"})+"\n");
++    assert.equal(file.state,"checking");
++    assert.equal(parent.v,"soft_hidden","#286 requires the whole work hidden until its file clears");
+@@ -439,0 +479,7 @@
++  await step("REVIEWER control: ordinary reviewed Clear is allowed after every claimed file releases",async()=>{
++    const s=await pendingStage("checking");
++    const id=await commitOne(c=>work(c,readerMeta({refs:[s],claims:[s],gate:FILES_HOLD([s])})));
++    await commitOne(c=>verdict(c,s,"released"));
++    await clearReviewed(id);
++    assert.equal((await stateOf(id)).v,"visible");
++  });

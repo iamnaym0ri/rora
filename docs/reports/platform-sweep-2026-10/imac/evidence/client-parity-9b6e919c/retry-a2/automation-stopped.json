@@ -1,0 +1,9 @@
+{
+  "source": "iphone stop tool result in retry a2",
+  "ok": true,
+  "stopped": {
+    "wda-runner": 52491,
+    "forward-8100": 52489,
+    "forward-9100": 52490
+  }
+}

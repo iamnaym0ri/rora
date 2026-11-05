@@ -1,0 +1,5 @@
+PASS cover verdict manual never releases
+PASS cover verdict remove never releases
+PASS cover verdict retry never releases
+PASS cover verdict pending never releases
+PASS missing registered covers never release

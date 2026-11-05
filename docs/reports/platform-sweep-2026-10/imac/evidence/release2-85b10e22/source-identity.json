@@ -1,0 +1,13 @@
+{
+  "release": "85b10e22ccc7936024b58d116487b95e304f324a",
+  "native": "2f5ea072a27f21cf2c1786af13b683bcd01112d2",
+  "sourceBindings": 349,
+  "allMatch": true,
+  "activationAllowed": false,
+  "nativeFiles": 42,
+  "nativeExact": true,
+  "snapshotFiles": 4999,
+  "frontendLockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "releaseFrontendTree": "3bc5ff12bea8a9ea077b070f864232e39b9da33e",
+  "releaseNativeTree": "0342c257ed63a26056b8c9aa36a080542e3819f8"
+}

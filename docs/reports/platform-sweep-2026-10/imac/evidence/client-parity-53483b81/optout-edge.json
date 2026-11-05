@@ -1,0 +1,27 @@
+{
+  "before": {
+    "path": "/verse/quiet-machines-6n89b/feed",
+    "outer": 0,
+    "panel": false,
+    "width": 414,
+    "height": 896
+  },
+  "after": {
+    "path": "/verse/quiet-machines-6n89b/feed",
+    "outer": 0,
+    "panel": false
+  },
+  "cleanup": {
+    "events": [
+      {
+        "at": "2026-10-31T18:37:25.680Z",
+        "path": "/verses/enter/219",
+        "status": 200,
+        "originalEnabled": true,
+        "injectedEnabled": false,
+        "recipe": "reader"
+      }
+    ],
+    "probeGone": true
+  }
+}

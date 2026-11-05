@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: the message actions trigger is hidden from sight, never from the accessibility tree
+ok 1 - the message actions trigger is hidden from sight, never from the accessibility tree
+  ---
+  duration_ms: 1.638993
+  type: 'test'
+  ...
+# Subtest: focus from a key or assistive technology reveals the trigger; focus after a tap does not
+ok 2 - focus from a key or assistive technology reveals the trigger; focus after a tap does not
+  ---
+  duration_ms: 1.04896
+  type: 'test'
+  ...
+# Subtest: a message row carries no aria-selected and reads its message before its actions
+ok 3 - a message row carries no aria-selected and reads its message before its actions
+  ---
+  duration_ms: 0.139017
+  type: 'test'
+  ...
+# Subtest: an overlay gives focus back to what had it, while that is still there
+ok 4 - an overlay gives focus back to what had it, while that is still there
+  ---
+  duration_ms: 0.503685
+  type: 'test'
+  ...
+# Subtest: when it has gone, focus falls back to the menu's trigger or the nearest surviving control
+ok 5 - when it has gone, focus falls back to the menu's trigger or the nearest surviving control
+  ---
+  duration_ms: 0.366938
+  type: 'test'
+  ...
+# Subtest: focus never goes back into a region another overlay has made inert, and nothing is invented
+ok 6 - focus never goes back into a region another overlay has made inert, and nothing is invented
+  ---
+  duration_ms: 0.173655
+  type: 'test'
+  ...
+# Subtest: the message menu keeps focus on its own items and leaves a text field alone
+ok 7 - the message menu keeps focus on its own items and leaves a text field alone
+  ---
+  duration_ms: 0.474611
+  type: 'test'
+  ...
+# Subtest: the message menu is on the back stack and hands focus back before an item runs
+ok 8 - the message menu is on the back stack and hands focus back before an item runs
+  ---
+  duration_ms: 0.181065
+  type: 'test'
+  ...
+# Subtest: a delete confirmation takes focus and says what it confirms; its visible text is unchanged
+ok 9 - a delete confirmation takes focus and says what it confirms; its visible text is unchanged
+  ---
+  duration_ms: 0.877232
+  type: 'test'
+  ...
+# Subtest: a tap on a control inside a clickable row belongs to that control, never to the row
+ok 10 - a tap on a control inside a clickable row belongs to that control, never to the row
+  ---
+  duration_ms: 0.748358
+  type: 'test'
+  ...
+# Subtest: a Verse chat row is not a button; its avatar opens the profile
+ok 11 - a Verse chat row is not a button; its avatar opens the profile
+  ---
+  duration_ms: 0.767247
+  type: 'test'
+  ...
+# Subtest: the Feed's phone comments sheet is a dialog only while it is open
+ok 12 - the Feed's phone comments sheet is a dialog only while it is open
+  ---
+  duration_ms: 0.312443
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 187.780568

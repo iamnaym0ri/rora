@@ -1,0 +1,30 @@
+// Independent R1 regression, real Supabase JS response parsing, mocked loopback HTTP only.
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const source=path.resolve(process.argv[2]), baseline=process.argv[3]==='baseline';
+process.env.SUPABASE_URL='http://127.0.0.1:9';
+process.env.SUPABASE_SERVICE_ROLE_KEY='fixture-not-a-secret';
+const target={bucket:'rora-media',objectKey:'fixture-1000'};
+const envelope=items=>({contract:'media-withholds-v1',complete:true,count:items.length,items});
+const valid=items=>baseline?items.map(([bucket,object_key])=>({bucket,object_key})):envelope(items);
+let body=valid([]),status=200,headers={},calls=0;
+globalThis.fetch=async url=>{
+ assert.match(String(url),/^http:\/\/127\.0\.0\.1:9\/rest\/v1\/rpc\/media_object_withholds_v1$/);calls++;
+ return new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json',...headers}});
+};
+const f=await import(pathToFileURL(path.join(source,'mediaArch/withheldObjects.js')));
+const out={baseline,source,checks:[]};
+const get=async opts=>{try{return await f.isMediaObjectWithheld(target,opts);}catch(e){assert.equal(e.code,'media_withhold_unknown');return 'unknown';}};
+assert.equal(await get(),false);assert.equal(calls,1);out.checks.push({case:'clean complete control',result:false});
+f.__resetWithheldObjectsForTests();body=Array.from({length:1000},(_,i)=>({bucket:'rora-media',object_key:`fixture-${i}`}));status=206;headers={'content-range':'0-999/1001'};
+let r=await get();assert.equal(r,baseline?false:'unknown');out.checks.push({case:'capped 206 Content-Range 0-999/1001 omits target',result:r});
+f.__resetWithheldObjectsForTests();r=await get({db:{rpc:async()=>({data:null,error:null})}});assert.equal(r,baseline?false:'unknown');out.checks.push({case:'malformed successful answer',result:r});
+f.__resetWithheldObjectsForTests();let t=1000000;
+assert.equal(await get({now:()=>t,db:{rpc:async()=>({data:valid([[target.bucket,target.objectKey]]),error:null})}}),true);
+t+=f.REFRESH_MS;const missing={now:()=>t,db:{rpc:async()=>({data:null,error:{code:'PGRST202'}})}};
+r=await get(missing);assert.equal(r,baseline?false:true);out.checks.push({case:'missing RPC after known withhold',result:r});
+t+=f.STALE_LIMIT_MS;r=await get(missing);assert.equal(r,baseline?false:'unknown');out.checks.push({case:'missing RPC beyond stale limit',result:r});
+fs.writeFileSync(new URL(baseline?'fence-baseline.json':'fence-current.json',import.meta.url),JSON.stringify(out,null,2)+'\n');
+process.stdout.write(JSON.stringify(out,null,2)+'\n');

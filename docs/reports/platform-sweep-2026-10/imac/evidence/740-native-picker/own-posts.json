@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-02T18:10:26.503Z",
+  "ownListStatus": 200,
+  "exactCaptionMatches": [],
+  "healthStatus": 200,
+  "deployedSha": "758c6998ea84b949c58b2170a53b20fbe8b2620d",
+  "healthKeys": [
+    "status",
+    "checks",
+    "version",
+    "deployedSha",
+    "variantLayer",
+    "workers",
+    "knownContent"
+  ]
+}

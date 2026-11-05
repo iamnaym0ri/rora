@@ -1,0 +1,14 @@
+{
+  "at": "2026-11-01T05:52:39.881Z",
+  "messageId": 344,
+  "senderId": 28,
+  "visibleAt": "2026-11-01T05:49:54.416312+00:00",
+  "moderation": {
+    "viewerVisibility": "full",
+    "admissionState": "released"
+  },
+  "mediaStatus": 200,
+  "type": "image/png",
+  "bytes": 1207,
+  "sha256": "0fa08883d20c4b558305a3a11254edd4ab382a939fa35ca960f93662b67fb45b"
+}

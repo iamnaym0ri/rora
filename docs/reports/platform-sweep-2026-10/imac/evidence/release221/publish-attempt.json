@@ -1,0 +1,13 @@
+{
+  "account": 28,
+  "release": "e298456f4e6fdee3d46066e6f6bc922e0e666d42",
+  "intent": "ONE native Post, retained 722 caption/private settings plus newly generated two-colour PNG",
+  "before": {
+    "at": "2026-11-01T21:40:00.468Z",
+    "path": "/verse/aesthetics/compose",
+    "caption": "[sweep-test] iPhone R2.1 20261101",
+    "visibility": "Only me",
+    "media": 1
+  },
+  "hostStartedAt": "2026-11-01T21:40:01.307711+00:00"
+}

@@ -1,0 +1,39 @@
+{
+  "origin": "capacitor://app.rorasocial.com",
+  "path": "/verse/quiet-machines-6n89b/feed",
+  "outer": 0,
+  "buttons": [
+    {
+      "label": null,
+      "text": "Cancel",
+      "rect": {
+        "x": 31,
+        "y": 556.6875,
+        "width": 352,
+        "height": 44,
+        "top": 556.6875,
+        "right": 383,
+        "bottom": 600.6875,
+        "left": 31
+      }
+    },
+    {
+      "label": null,
+      "text": "Leave Quiet Machines",
+      "rect": {
+        "x": 31,
+        "y": 504.6875,
+        "width": 352,
+        "height": 44,
+        "top": 504.6875,
+        "right": 383,
+        "bottom": 548.6875,
+        "left": 31
+      }
+    }
+  ],
+  "tier": "member",
+  "section": "moderation",
+  "dialogs": [],
+  "probe": null
+}

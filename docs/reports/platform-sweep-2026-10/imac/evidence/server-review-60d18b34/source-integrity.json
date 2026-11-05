@@ -1,0 +1,119 @@
+{
+  "commit": "60d18b34569083fc627427fb400fc525fd3326e5",
+  "base": "211f625cf82ed388067048712da408b7095310f4",
+  "artifacts": {
+    "docs/reports/platform-sweep-2026-10/server/phase3-round3.md": "3d892bae2c95be9ba1a55a242707ccdbeec58fdd83f65e2f17b341b4f1532c9e",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-211f625c/README.md": "e71bbd8c8cf274d1fdd899a13c57bbfc4ded8b2074d1d6d644fddcdf4457fc20",
+    "docs/reports/platform-sweep-2026-10/server/context.md": "5876c166f60370226d6ccd52b2c4443cd65a0a37ed54d8261eaae837cdab45b6"
+  },
+  "changedFiles": [
+    "backend-logic/mediaArch/knownContent/admissionStage.js",
+    "backend-logic/mediaArch/knownContent/matchFence.js",
+    "backend-logic/mediaArch/knownContent/matchHandling.js",
+    "backend-logic/tests/childSafetyCs6ForwardReuse.test.mjs",
+    "backend-logic/tests/childSafetyCs6VerdictCache.pgproof.mjs",
+    "backend-logic/tests/childSafetyCs6VerdictCache.test.mjs",
+    "backend-logic/tests/childSafetyL1Evidence.pgproof.mjs",
+    "backend-logic/tests/childSafetyR3Fence.pgproof.mjs",
+    "backend-logic/tests/childSafetyR3Fence.test.mjs",
+    "backend-logic/tests/helpers/childSafetyL1Base.mjs",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-211f625c/README.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-211f625c/childSafetyR3Fence-on-base-211f625c-pg.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-211f625c/childSafetyR3Fence-pg.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-211f625c/reviewerPartMatchIndexFailure.adapted-pg.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-211f625c/reviewerPartMatchIndexFailure.adapted.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-211f625c/reviewerPartMatchSecondPart.adapted-pg.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-211f625c/reviewerPartMatchSecondPart.adapted.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/r3-review-211f625c/whole-vitest-summary.json",
+    "docs/reports/platform-sweep-2026-10/server/phase3-round3.md",
+    "shared/legal/release.json"
+  ],
+  "migrationsChanged": false,
+  "bindingsChanged": [
+    "rora-frontend/src/main/sections/FeedSection.jsx"
+  ],
+  "activationAllowed": false,
+  "feedBinding": {
+    "client": "2e0c31c97be3176fdf5bea517100448266bab97e",
+    "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+    "sha256": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4",
+    "match": true
+  },
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "combinedBindings": {
+    "total": 349,
+    "matches": 349,
+    "mismatches": [],
+    "client": "2e0c31c97be3176fdf5bea517100448266bab97e"
+  },
+  "cumulativeBindingRequest": {
+    "source": "2e0c31c97be3176fdf5bea517100448266bab97e",
+    "matches": 14,
+    "total": 14,
+    "boundFilesFinal": false,
+    "files": [
+      {
+        "path": "rora-frontend/src/Auth.jsx",
+        "sha256": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617"
+      },
+      {
+        "path": "rora-frontend/src/blocks/features/settingsBlock.jsx",
+        "sha256": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39"
+      },
+      {
+        "path": "rora-frontend/src/main/MainShell.jsx",
+        "sha256": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced"
+      },
+      {
+        "path": "rora-frontend/src/main/settings/SettingsPage.jsx",
+        "sha256": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b"
+      },
+      {
+        "path": "rora-frontend/src/main/utils/oauthErrorCopy.js",
+        "sha256": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f"
+      },
+      {
+        "path": "rora-frontend/src/pages/Login.jsx",
+        "sha256": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d"
+      },
+      {
+        "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "sha256": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1"
+      },
+      {
+        "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+        "sha256": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539"
+      },
+      {
+        "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+        "sha256": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd"
+      },
+      {
+        "path": "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+        "sha256": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9"
+      },
+      {
+        "path": "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+        "sha256": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92"
+      },
+      {
+        "path": "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+        "sha256": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a"
+      },
+      {
+        "path": "rora-frontend/src/main/moderation/reportSubmission.js",
+        "sha256": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157"
+      },
+      {
+        "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+        "sha256": "9910755799fbecc230bee2d8b7733c91967e2d033b23a7224dfe639b118769b4"
+      }
+    ]
+  },
+  "changedBoundBackendFiles": []
+}

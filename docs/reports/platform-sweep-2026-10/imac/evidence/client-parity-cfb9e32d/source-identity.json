@@ -1,0 +1,11 @@
+{
+  "client": "cfb9e32d53dfa8cdcbbcb335b7afb422701b31ab",
+  "native": "2f5ea072a27f21cf2c1786af13b683bcd01112d2",
+  "inputArtifactHashes": {
+    "ps720-fold-candidate.md": "8fd25d5e965f23ebaad39b65494115b98b1a827fb4504cd5ffcc1e8b64690b91",
+    "evidence/ps720-fold/verification.json": "6c1afdc8ccc24a0a5656b2a6b282c27d36587eb0cda34584bbfdd415dff9d296",
+    "context.md": "4e8322825ed6cdee4a21ff099c72a090904a4c3008ab7f479e8e288a642b693f",
+    "legal-binding-request.json": "da27c80842aeb1ec57ef34c342cdd8ce7ee99065b303f0c3ec216f926a97873b"
+  },
+  "allMatch": true
+}

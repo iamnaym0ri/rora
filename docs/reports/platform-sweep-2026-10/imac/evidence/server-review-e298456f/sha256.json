@@ -1,0 +1,11 @@
+{
+  "candidate-hub.txt": "ad90a31fef70a6bb07e42ebb96ccf182b6864330db4dd67508f5e8c36deb386e",
+  "candidate-worker-ci.txt": "5bcd72c852a76d1084faf12b52948d5fb251a16a4adcacc42a455b55aa97b36e",
+  "ci.json": "8cd63abef4f50cf613cd7526adc40a8f20ca98e51e952d02af6083951dc4ec02",
+  "negative-controls.json": "a9e6768ee23ac99cec94f34d261f9c9160411da1f8cceaf976af09e1040e034b",
+  "negative-hub.txt": "b500b7c2f027d0187f50a03030ccc510792dc80739f098541aab298dd5b2d73a",
+  "negative-prescreen.txt": "eebddb6261dc34972fa15c68d2e3cce6e930dc1c83daa3e97dfeaf3faf014b5e",
+  "reviewer-hub.test.mjs": "2b925bad912158974e4b4f02a6588c96fbb36acec3e11a8cfd913b0465a01d96",
+  "reviewer-hub.txt": "c69cf0c5cf598d37a83f6fd53153abb6b4cac0d91e9938eea7a7e2e319518c90",
+  "source-integrity.json": "9d02e4dd3a906233e7d144c04d47150f4b6016e9b752cbb6662d468a231e3918"
+}

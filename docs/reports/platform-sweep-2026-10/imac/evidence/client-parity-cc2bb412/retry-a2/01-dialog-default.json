@@ -1,0 +1,112 @@
+{
+  "at": "2026-10-31T14:49:08.724Z",
+  "method": "Web Inspector geometry after native input; not touch proof alone",
+  "path": "/settings",
+  "outer": 0,
+  "viewport": {
+    "h": 896,
+    "vv": 896,
+    "offset": 0
+  },
+  "keyboardCover": "",
+  "dialog": {
+    "x": 20,
+    "y": 152.234375,
+    "width": 374,
+    "height": 605.515625,
+    "top": 152.234375,
+    "right": 394,
+    "bottom": 757.75,
+    "left": 20
+  },
+  "dialogScroll": 0,
+  "header": {
+    "x": 37,
+    "y": 169.234375,
+    "width": 340,
+    "height": 48,
+    "top": 169.234375,
+    "right": 377,
+    "bottom": 217.234375,
+    "left": 37
+  },
+  "close": {
+    "x": 329,
+    "y": 169.234375,
+    "width": 48,
+    "height": 48,
+    "top": 169.234375,
+    "right": 377,
+    "bottom": 217.234375,
+    "left": 329
+  },
+  "title": {
+    "x": 37,
+    "y": 189.09375,
+    "width": 269.421875,
+    "height": 28.078125,
+    "top": 189.09375,
+    "right": 306.421875,
+    "bottom": 217.171875,
+    "left": 37
+  },
+  "activeTag": "BUTTON",
+  "feedback": {
+    "x": 37,
+    "y": 505.34375,
+    "width": 340,
+    "height": 92.9375,
+    "top": 505.34375,
+    "right": 377,
+    "bottom": 598.28125,
+    "left": 37
+  },
+  "bodyInert": false,
+  "fields": [
+    {
+      "tag": "SELECT",
+      "type": "select-one",
+      "chars": 14,
+      "rect": {
+        "x": 37,
+        "y": 430.609375,
+        "width": 340,
+        "height": 38,
+        "top": 430.609375,
+        "right": 377,
+        "bottom": 468.609375,
+        "left": 37
+      }
+    },
+    {
+      "tag": "TEXTAREA",
+      "type": "textarea",
+      "chars": 0,
+      "rect": {
+        "x": 37,
+        "y": 505.34375,
+        "width": 340,
+        "height": 92.9375,
+        "top": 505.34375,
+        "right": 377,
+        "bottom": 598.28125,
+        "left": 37
+      }
+    },
+    {
+      "tag": "INPUT",
+      "type": "password",
+      "chars": 0,
+      "rect": {
+        "x": 37,
+        "y": 635.015625,
+        "width": 340,
+        "height": 39.734375,
+        "top": 635.015625,
+        "right": 377,
+        "bottom": 674.75,
+        "left": 37
+      }
+    }
+  ]
+}

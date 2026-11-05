@@ -1,0 +1,52 @@
+postgres (PostgreSQL) 18.4
+Migration26 sha256 5a23d17e4a6c366ebccbcda77a5809a0affc49405a4be19f1dc3631785168d58
+FIX VERIFIED: two pre-commit resolutions, 1 committed post references to one stage.
+CONTROL PASS: one recorded holder; refused second insert leaves no row.
+CONTROL PASS: a new resolve after publication is refused.
+[17:40:24.664] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /media_upload_not_ready/. Input:
+
+'error: media_upload_already_used'
+
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5872dd53/stage-consumption-probe.mjs:110:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: error: media_upload_already_used
+      at /Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/pg/lib/client.js:588:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async waitForActual (node:assert:644:5)
+      at async Function.rejects (node:assert:767:25)
+      at async file:///Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5872dd53/stage-consumption-probe.mjs:110:3 {
+    length: 228,
+    severity: 'ERROR',
+    code: 'P0001',
+    detail: undefined,
+    hint: 'A staged upload belongs to one post or message. Stage the file again.',
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: 'PL/pgSQL function composer_stage_single_parent_v1() line 28 at RAISE',
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'pl_exec.c',
+    line: '3923',
+    routine: 'exec_stmt_raise'
+  },
+  expected: /media_upload_not_ready/,
+  operator: 'rejects',
+  diff: 'simple'
+}
+
+Node.js v22.23.3

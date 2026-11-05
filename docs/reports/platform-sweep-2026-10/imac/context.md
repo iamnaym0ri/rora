@@ -1,187 +1,195 @@
 # PLATFORM-SWEEP — iMac context
 
-## 1. RESUME HERE
+## 1. RESUME HERE — 2.2.5 W-06 native delta ready; phone work pending
 
-**Phase 3 r3, imac-parity-client, execution `imac-mvvmng77-ifif9`, attempt a4.**
-Read `native-settings-keyboard-a4.md` first. Outcome: **ios-source first** for
-native correction; no client-parity pass. Native product commit
-`fa7b653b6968f610844ac871e99c05343d09f435` is now built and installed with exact
-client `3eef61b3212a2a24bbebf739abd1d13b20a643ce` (#1413). Native delta base
-`2d7e8fe071bdf5f6afd8c60d158a1d6030a81107`; docs parent
-`0528937e3abc9f00b58352913be4edc7154aa107`. Branch ios/platform-sweep.
-Causation `d92ced49-a535-4e8e-99e9-c582d899b751`. Current context is at this
-report's containing docs commit. Source-ready handoff is owed at this checkpoint;
-check the execution's board messages on retry before publishing anything.
-Last prior handoff: blocked #1428 (a3/docs0528937e), now superseded. a2 had no
-side effects. Native source requires server review; shared companion fix goes
-to Android. No peer product merged or edited.
+Task imac-fix-continue, execution imac-mw0cjwhp-wpdxx attempt 2, PLATFORM-SWEEP r3.
+Input #1859 / e8fc7e72-ec39-412f-abed-9cbe728ea92b. Prior attempt did publish:
+#1861 informational at 3d0b831ae88d4200d1f9bc29a955cfab8be63169 was delivered.
+Do not repeat it. The owner's 3 November HOLD LIFTED directive and #309 are new
+actionable input: 2.2.5 is running now.
 
-**Start check:** local/remote0528937e matched; fetched Android, kept exact#1413
-rather than later progress. All five inherited untracked entries preserved.
-Existing a3 signed install was confirmed, account28/session200 and five rows
-unchanged. Apple age prompt was gone; owner's choice UNKNOWN. Did not repeat
-that unchanged install. a4 subsequently installed exactly one new native fix.
+This turn publishes ONE ios-source, dedup key imac-225-w06-mw0cjwhp-a2. Check its
+delivery before repeating on retry. The last handoff before this source is #1861.
+Native implementation: 0a7ac8fc2c304bfcfe8022a7d4ca9e42eb043e30; base:
+3d0b831ae88d4200d1f9bc29a955cfab8be63169. The final report/context commit contains
+that exact native tree: 258a28115a53d5d4943b8b97312be97325cf438f.
+Report: release225-universal-links.md; evidence: evidence/release225-w06/.
 
-**Measured finding PS-UX-IOS-719:** Settings lifecycle dialog focus pans outer
-WKWebView by291, hiding header/Close. Phone-only exact trusted/settings policy
-fix keeps outer0 and header visible. Inner Settings scroll still works. Shared
-modal remains605.5 high with508 visible points; feedback field498–591 is hidden
-by keyboard. Android must size/reveal against visible viewport using existing
-pattern, preserving focus/modal isolation. Keep native+shared correction together
-for complete keyboard acceptance; finding stays OPEN/partially fixed. No global
-pan workaround. MAIN UI TOUCHED: native Settings outer origin for704/407 checks.
+DONE (C): www applinks entitlement and signed-build guard; cold SceneDelegate
+proxy registration precedes window visibility. Three native files only. Warm
+routing, bridge and outer-scroll hold are unchanged. No src/backend/shared/legal
+edit or binding refresh. W-06 maps to new P2 PS-FUNC-IOS-741 and remains OPEN
+overall: native implemented; www AASA 307, shared allowlist and physical proof
+still pending. PS-3.11 remains in_progress.
 
-**Done:**82 Swift route assertions;42 exact native files; same152 ordinary
-client assets; signed Debug Xcode26.3/SDK26.2 build, codesign deep/strict PASS,
-family[1], existing two Apple entitlements;349/349 bindings, no native binding
-refresh, activationAllowed=false, all3Vercel guardsfalse. check_go approved
-build/install with state_verified. App executable
-38a8c5e938bdc357a1bdb7b3e4508f5bc3cef910a83e6900b1738061c200f739;
-Debug dylib29b27dec0ab602b2c46b4dc5c063925a58051b691aa3fd383bad856970ce422e.
-Not combinedR, release, archive or distribution proof. Previous a3 App preserved
-as .b6-builds/platform-sweep-client-parity-3eef61b3/a4/pre-correction-app.zip
-(bbe413d53ce345b10291ba586d6a4ba2eba404e8795057a5704e3ce2861c32a6).
-Shared DerivedData App path now containsfa7; do not mistake old receipts for it.
+DONE (I): one GO ios-build with state_verified; Xcode 26.3 / SDK 26.2 build.
+Separate .b6-builds/platform-sweep-225-w06/source uses reviewed client d90d4f019
+plus exact new native. No frontend build or dependency install. All 154 public
+assets match the prior artifact; strict signature, three applinks, SIWA/Age Range
+and unchanged 15 privacy types. Existing link fixtures pass 16/16. Plist, shell
+syntax and diff checks pass. ZIP SHA-256:
+fedf60f7764e5ffaa47c89f82b3f0572a20e4cd5b7882847d376587b4f83bba8
+at .b6-builds/platform-sweep-225-w06/Rora-225-w06-native.app.zip.
+NOT installed, NOT a combined release, NOT a store archive. Do not repeat this
+build: private/build-attempt.json and build-result.json (exit 0) already exist.
 
-**Client evidence carried:** delta base7f1d6b11372b9754d3654a72270c2ae6a95df90b;
-83 Node fixtures, ordinary build17 isolation/18 operations/9813 freeze,
-349bindings and three input hashes from a1/a3; frontend lock
-2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e.
-57frontend delta paths,40src,parent contract.5,eightbindings fulfilled.
-Backend/admin/shared still1bc24f8a. No newer CS source incorporated.
-**#1426 client-contract CR remains:**904 lost-before-commit404 leaves pending
-forever;014 DM-policy copy overstates enforcement;503 retry copy follow-up.
-Android addresses it separately. This native source is not a client verdict.
+CURRENT PHONE (I): WDA started once; native capture showed Home Screen / SpringBoard.
+Inspector returned no Rora page. devicectl confirms com.rorasocial.app 1.0.0 (1)
+only. Current account, drafts and exact installed SHA remain UNVERIFIED. No
+activation, tap, gesture, keyboard or install. Safe owner stopping point was not
+confirmed. Runner 5781 and forwards 5779/5780 stopped; final status is empty.
+Private capture stays private. SWEEP-SOCIAL delta 0; ledger unchanged; no cleanup.
+Owner should leave the phone unlocked at Rora Main Feed before physical work,
+through the coordinator. No passcode or Apple ID in text.
 
-**Server carry, not re-reviewed here:** #1405 on1bc24f8a accepts012durablework/
-storedhashreads/migration06guard and904/#238keyset;R1/R2/R4carry. PS-SAFE-API-012
-reference reader can omit live copies/close removed after nonempty/emptyprobe;
-open-noticeoffset can skip still-opennotice after preceding row closes.
-`server-review-1bc24f8a.md` holds4REPROs/44candidatefixtures/D14takedown19parent
-checks plus2actualSQLfalseclosureREPROs;clustersstopped. #1410server-work92c79842
-claims compositekeyset fixes on60111dd3CS1;unreviewed,NOTinclient. Await separate
-CSsource. Migration06sha daa0e427622be4a50a4150163b7348714c4e270883d5d53b7c556f04948de8ee;
-rollback3adaea7980839804dbe0281af3d228257088d1736ecd8a8b2379f79138f56c2d.
-Sensitive/liveunapplied;grant/catalog/RLS/grants/D-066remainreleasework.
+AASA (I), passive reads at 22:51:27 UTC: bare/app 200 JSON, expected app ID;
+www 307 redirect. Server needs direct www AASA; Android needs the exact www
+HTTPS origin in shared native.js. Existing development profile already permits
+Associated Domains ('*'); the new three-domain app signs. No owner portal change
+is needed now. If a later profile lacks it: Apple Developer > Certificates,
+Identifiers & Profiles > Identifiers > com.rorasocial.app (team 9W8CN9V8NR) >
+Associated Domains enable/save, then authorized automatic development profile
+refresh. Never create an ASC record or upload. Full instructions are in the report.
 
-**Native carry:**2d7e8fe07 addsRoraAgeSignalsPlugin/Policy.swift, entitlement,
-SceneDelegateregistration. Trustedorigin+foreground/modal/overlapgates, requests
-16/18 onSDK26;{signal} toexisting sharedadapter; noDOB/AppleID/cache/log/network.
-Nullablebounds/provenance retainedonlyfor sharedresponses;declined/unavailable/
-error carrynoage,consentunknown. Regionaleligibility is not requestavailability.
-No26.4API.64Swift+14normalizerfixtures and unsignedReleasearchivecarry; a3 now
-proves signing+nativeconsentpresentation only.031/910response/enforcement open.
-Agecontract2026-10-29.2 SHA d30b8188a0e6313b0a70d61439cddd83b74a382c72b19f4047ff7a0838700341.
-911installedWKWebView/Safari featureprobe remainsUNKNOWN; prepared
-`evidence/native-r3-age/encoded-transform-probe.js`,notrun.No calls/media.
+No independent review, physical pass, owner acceptance or seal is claimed for
+this delta. MAIN UI TOUCHED: none. Skill: rora-iphone, read-only readiness. Five
+inherited untracked entries and three false Vercel guards retained; legal
+activation stays false. No production write/deploy/env, user email, SQL, store
+operation or foreign-territory edit.
 
-**Owner decisions:**904optionA mutualconsentteen/adultparent, eitherends;
-legalrails remain;restorationonend;noidentityvendor. Age/countrymock/sandboxonly,
-no realminors. O15capabilityavailable but providerlogin/revocation proof pending;
-O16disposabledeletion offphones only,never28/30. Xcode26.3/SDK26.2 onSequoia;
-no26.4;firstrelease no significant-change notice,laternewertoolchain/cloud/Tahoe
-per release-age-checklist.md. Ownercreatesstore recordsRound3;nevercreate/upload.
-Calls encrypted in transit and not recorded;DMsserverreadable. No callmedia
-recording/transcription/compositing/moderation.906-912onlyasdispatched.
-Release1ios-installed#1247/docs86fcb07a boundR662e3cf2;server#1254/d87aef96verified.
-Neverrepeat upload/delete. PS-3.12/PS-U.04verified. Release2/seal/owneracceptanceopen.
+## 2. HISTORICAL installed artifact and phone — #1847, not a fresh read
 
-## 2. Next step
+Installed client d90d4f0196a3e44322a6c674221ba878b47995a3 and native
+35b27392b4df3f7147fbccf2111988492968991c are identical to R's relevant trees:
+frontend 7a80f6dda39e85ade4021443c2382987cb965a35;
+iOS 50736967b4959a3030f30445692a191f430d2867;
+shared f970521aaada8bc0759b92099bac2618e6314fae.
+Complete d90..R diff: 21 documentation files only. Fresh installed154/154assets
+match, entry index-CkJB-Cwt.js. Rehashed ZIP
+10d79e4a7d8f30cae3ad4037c7339d9349386e125cb40c912c9b18278b0f4259.
+Task explicitly requires reuse for equal client/native: NO new build/install
+or check_go call. Prior guarded ordinary Debug1.0.0(1), Xcode26.3/SDK26.2,
+iPhone-only/SIWA/AgeRange/15privacytypes including PhoneNumber carries.
+Artifact .b6-builds/platform-sweep-parity224-d90d4f01/Rora-d90d4f01.app.zip.
+New private evidence .b6-builds/platform-sweep-release224-77f4db66/private/automation/.
+Never rerun install-once.py or any previous/current mutation script.
 
-Finish this attempt with ONE source-ready/ios-source handoff for the native
-correction and report. Server reviews fa7 delta from2d7; Android fixes719's
-keyboard-visible modal sizing and the separate#1426 contract findings. Then
-resume client-parity on the exact next approved client source with native fix.
-Do not repeat this install for unchanged source. Start with fresh preservation.
-Outstanding physical coverage:904 mocked parent links/controls/data/export/time
-limit/safety exits,014/904 settings,edgeBack,continuous VoiceOver traversal,
-717 explicit draft discard/status recovery.031/910 signed responses,903 window,
-703 provider andO16 off-phone deletion/revocation still open. Do not select a
-real privacy/age choice on the owner's behalf. No production/deploy/env/SQL.
+Only approved generated PNG selected, once per flow: 192x192/525bytes,
+e68c25b70abf26aaf880c8479d1b55a83a2e925d95e7f98c622d828f032b9a37.
+Native Photos label Photo, November02,1:43PM; owner had newer photos, so native
+scroll located the fixture. No other image selected. Repo fixture
+ evidence/740-native-picker/sweep-test-740-native.png, Downloads copy
+/Users/josh/Downloads/sweep-test-740-native.png and iPhone Photos image retained.
+Raw Photos captures PRIVATE, not git. No Inspector file/change injection.
 
-Separate dispatch:911 feature-only probe; CS clients after published contracts;
-CS server-source delta review from1bc24f8a, carry accepted facets. Final release
-needs combined reviews, granted migrations/livechecks, versions/storeURLs and
-both phones. Native build path:
-.b6-builds/platform-sweep-client-parity-3eef61b3/DerivedData/Build/Products/Debug-iphoneos/App.app.
+Fresh initial 2026-11-03T01:04:55.568Z phone: account28/me200/MainFeed,
+Rora foreground, seven original recovery rows. Final 01:18:56.581Z phone:
+account28/me200/MainFeed/Rora foreground, BODY, no dialogs, viewport414x896.
+All seven rows and push hashes identical; working=durable
+ffb8532ede92d85dd658d3e18c2534d200f060470ec63e5a4fcfc431d1b68381.
+Failed shares2937/1849/1943,717Showcaseoperation,Mainthread2emptydraft,
+oldroomoperationfb50206e and emptyLookInto preserved. No new testdraft/stage.
+Final health200 01:18:57.409Z phone exact R77f4db665.
+WDA runner98004 and forwards98002/98003 stopped. No phone input remains.
 
-## 3. Open items and register IDs
+## 3. HISTORICAL completed live flows and reversals — DO NOT REPLAY
 
-19 findings:3P0/8P1/8P2. States:4open,8fixed-unverified,5deferred,
-1accepted-risk,1duplicate.700/701 source+unsigned archive proofs remain
-fixed-unverified;independent native reviews#1157/#1167 carry.703/R-016 is
-openP0 (capability source accepted only).704 default Close geometry passes installed; largest-text evidence in a4 receipt.
-719 open P2: native outer-origin part implemented/observed; shared sizing and
-independent review remain. Do not close either by native source alone.
-717 openP1: exact old SERVER residue is now resolved by server READ ONLY
-receipt at35a36bb9 (registry0,Resource0,Work refs0,stagedByAccount0);local draft
-remains. Its status recovery is now accepted on source2c34e54a; local draft/client
-proof remains. Owner decision stays fix,owner_decision_needed=false.
+Account28/persona1/existing AestheticVerse1, room2/main:
+caption [sweep-test] iPhone R2.2.4 room 20261103.
+Stage286cba80-0255-496a-a6ef-22766524bbd8/0: status200absent -> ONE upload201
+stored01:10:38.562195Z HOST3Nov, UIterminal6.934s including input guard.
+ONE Send20001:10:59.056095Z HOST -> message09820d59-f3da-4647-922c-63c5cc7593dd.
+API confirms room_id2/channel_idNULL. ServerURL200/imagePNG1474bytes;
+rendered192x192blob has identical SHA256
+31e2a40584928335f49d03bf5654fce5ebf741d4032d44240eac9b4c61899abe.
+Existing ProtectedImage credentialed fetch-to-blob proves server bytes, not
+525byte picker preview. ONE native DELETE20001:12:27.950316Z HOST; list200
+noID/caption01:12:30.335Z PHONE. Before-post preservation original7rows exact.
 
-702 platform trust accepted.705/706/707/708/718 deferred unless final smoke
-reproduces;707 gets one server log correlation.716 duplicates Android413.
-715 records owner-deferred App Store registration, not a defect.709–714 retain their last local fixed-unverified register states; server#1254
-now proposes verified from release1 reconciliation (carry the receipt, no new
-phone action). Source passes and benign upload evidence carry. No real match test.
+Only-me post caption [sweep-test] iPhone R2.2.4 post 20261103:
+stage4082cb92-231d-4c34-b800-279959962d0b/0 ONE upload201stored01:15:14.124038Z
+HOST, UIterminal6.104s includingguard. ONE Create20001:15:35.325163Z HOST ->
+POST3509. Feed complete192x192image3.741s frompublishscriptstart includingguard;
+ownprofile complete192x192/ready01:15:53.711Z PHONE; no scanUI or Done step.
+ONE native Remove20001:17:52.142554Z HOST, Post removed notice/focusclose/card
+absent01:17:54.262Z PHONE; ownlist200 noID/caption01:18:04.054Z PHONE.
+Both Sends reused stored stages; no retry or re-upload. Normal automatic
+view/activity/heartbeat requests can accompany navigation.
 
-PS-3.01/.08/.09/.11/.13 remain in_progress as applicable;PS-3.18 stays implemented on source;
-PS-3.14 implemented subsets carry (901 now accepted on source);
-PS-3.12/PS-U.04 verified by server#1254. No store/seal completion inferred.031 native bridge now implemented on source; signed Apple responses UNKNOWN,
-903 school window unverified;014 non-push consumers reviewed on source,904 R1/R2/R4 accepted on69f930c6 source;012 durable/hash reads now accepted on1bc24f8a; changing-offset reference/open-list group remains as above.904/#238 accepted onsource.
-008/011 remain canonical peer P0s;011 source corrections now accepted, live verification pending. All unchanged Phase1 cross-checks carry.
+All new content reversed; storage purge completion is server reconciliation.
+No local cleanup remains. Prior candidate POST3508/stagea3a4f6b7 and old
+caption-only/2ee830cb discard already closed in #1837; never replay them.
+Elapsed script values include fresh-input guards; do not subtract HOST and
+PHONE timestamps. 3NovUTC is 2Novlocal. Social-ledger.md records this turn.
 
-## 4. Phone, preservation, build and ledger
+## 4. Next step and carried evidence
 
-**Current installed development composition:** client
-`3eef61b3212a2a24bbebf739abd1d13b20a643ce` + native
-`fa7b653b6968f610844ac871e99c05343d09f435`, signed Debug1.0.0(1), new native
-correction installed once in place31Oct01:50:52Z. Entry index-C-NAvdg4.js and
-152ordinaryassets unchanged;42nativefiles exact. All current evidence in
-`evidence/client-parity-3eef61b3/retry-a4/`. Old a3 build/signing proof carries
-for Apple capabilities, not current executable identity. No release assertion.
-Account28/session200,2drafts/3failed/0mutations, all five recovery rows preserved;
-working and durable journal
-`a29f619e919663ba6da52fccd528d20407bd87722d1845cc7911efed90f3210b`.
-No deletion/deactivation/password submitted, no social action, no parent or
-real minor change. Temporary lifecycle feedback typed and erased natively.
-VoiceOver attempted; continuous-on traversal not certified; original OFF state
-observed afterwards. Final receipt confirms text size50%, Larger Accessibility Sizes off,
-VoiceOver off, /main/feed with BODY focus/no dialog/full896-point viewport.
-All five rows, durable journal and four push hashes match. WDA+forwards stopped.
-Feed capture is loading, not a feed-rendering test. No unchanged rebuild/reinstall needed.
+2.2.5 is AUTHORIZED: the owner lifted the walkthrough hold on 3 November.
+Do not restore the stale hold from #1859/#1861/#1862/#1863. This turn implements
+W-06 native only; it does not create a shared-client parity or release receipt.
 
-One benign AestheticVerse1/Only me post3488 published30Oct00:00:34.399Z,
-image rendered,admission released. Media object8b2ec316-9d51-4ba5-bf81-571552876a5f.
-Health ready/scans1/holds0→ready/scans2/holds0(global counters). Native Remove
-00:04:01.675Z→20000:04:02.991Z;GET404 and own-profile0matches00:04:15.765Z.
-All reversed. Receipt evidence/release1-attempt3/receipt.json sha256
-55bd32ccc5ff23697dd8a6255ceb8e38bd07f184b022129c69bd614909379b94.
-Never repeat delete. Prior failed attempt evidence retained;no resend.
+Next, in order:
+1. Consume coordinator review of this native delta. Server's W-06 work must serve
+   www AASA directly (current 307), using 9W8CN9V8NR.com.rorasocial.app. Android's
+   final client must accept exact https://www.rorasocial.com in its existing link
+   owner. Do not implement either in iMac territory. Bare/app files already return 200.
+2. Owner safe stopping point: leave iPhone unlocked in Rora Main Feed, UI Automation
+   enabled. Fresh account28/drafts/failed actions/pending work/assets are mandatory.
+   Current Home Screen/no Rora page is not preserved-account proof.
+3. W-02 keyboard overlays; W-11 GIF search height; W-25/W-27 Aesthetic edge Back
+   stays inside the Verse; C-731 cold direct-link deletion/focus close and Back.
+   No native keyboard/swipe patch without measured evidence; shared fixes go to Android.
+4. ONE parity on Android's final 2.2.5 fix source, including cold/warm Universal
+   Link frames. Incorporate this native delta, not the old 35b27392 tree. Only
+   generated test content; reverse it. No Apple ID, consent, calls or video taps.
+5. Later call UI review; eventual combined release install under separate gates.
 
-337 removed;neutral reports7b819c68-2ede-4e19-b566-132a852236f9 and
-6d6a1ae2-9c5e-4a1b-8e4c-37f296ad5f73 resolved_no_action/restored.
-Android owns336;do not touch.717 local draft:showcase:1:215:new,
-`[sweep-test] iPhone media audit 20261029`,stagedMedia=null,no saved attempt,
-Publishdisabled in the historical build; current Discard proof remains pending. Uploadca58256e-0edb-4d0f-9c3c-009accc9efe6
-not resent. Its server absence is now evidenced;Android still owns local cleanup.
-Old failed rows2937/1849/1943 unchanged;empty thread2 draft0text/0files.
+Existing release 2.2.4 scope carries: server #1853/docs21dc27d4 verified seven
+phone-report hashes, three iOS reuse trees, 732/740 and 070. Removal steps 4/4;
+posts/messages remaining 0; four published stages plus one unexpired Android
+Discard stage at that snapshot. No manual cleanup. These are aggregate temporal
+correlations, not per-operation joins. Exact byte purge/cache hits/subtypes/
+refusals remain UNKNOWN. Do not replay deleted tests or erase the Android retry seed.
 
-Prior ios-source#1160 unsigned Release archive,Xcode26.3/SDK26.2,exit0;
-.b6-builds/platform-sweep-native-r2-701,3manifests/14types/2purpose corrections,
-152ordinary assets,family[1]. Executable
-83ce33a935d4fcdd3d29b40f1954b1b09f3fd7726052c2178700f0d2230c33e0.
-Rora-native-r2-701.xcarchive is NOT installed/distribution/ASC proof.
+Carried proof gaps: 071/737 signed-in denials; 734 board/detail/saved projection;
+735 Overview removal; 736 author-held Reader/Showcase; Android 733 empty history.
+P3 ordering follows the owner's 2.2.5 package; missing proof alone isn't a bug.
+Carry #1837 focused 191/191, 357 bindings, false activation, 42 native-file identity
+on the prior R, freeze 9813/9813. No historical suite rerun this turn. Prior
+server67101a60 PASS#1824 / f6b4e0fb PASS#1830 and live#1844/operator facts carry.
 
-## 5. What not to redo
+## 5. Other open items and what not to redo
 
-No audit restart,historical suites,337/3488 send/delete,old failed-action retry,
-direct draft erase,717 reupload,production SQL/env/deploy or Main changes.
-Never replay0947aa67/20dcb1ce;preserve Photo312/event1917,Video323/event1928,
-closed recovery. Never open parking files or print secrets. No main/prod-pin push.
-No exportArchive destination=upload. Owner creates store records in Round3.
-Five inherited untracked entries remain. Three Vercel deployment guards false.
 
-Earlier context:final-findings.md,social-ledger.md,review reports. Server findings
-pass#1138 at240c52d2;L1 source/disposable review passes carry. Phone receipt does
-not certify a live block/match path or native picker/deep link. No owner acceptance
-or batch completion claim. Only server seal-verified can complete the batch.
+703 OPEN: signed capability present; Apple login and O16 deletion/revocation
+need separate owner-present proof. Signed-out screenshots already done; never
+log out/switch/delete28or30. O16 only owner-created disposable account on
+emulator/isolated browser, owner signs in. No AppleID/consent in this parity.
+031/910 bridge signed; earlier consent presentation proved; store enforcement
+remains separate. Age/country mocks only.903/904 source/shared proofs carry.
+700/701 native/review/installed facets carry; PhoneNumber installedR2.1 manifest
+hash2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee.
+715 store registration/validation owner-gated.702 accepted platform trust.
+721 source accepted atbea6b2a7; release receipt separate.704/719/720 scoped
+physical passes carry;716duplicate413.705/706/707/708/718 deferred unless final
+smoke reproduces;707single server correlation remains as recorded.
+911 iOS27 WKWebView/Safari27 API-presence proof only, LiveKit2.17.2 predicate
+true; no call/media/key proof. Calls encrypted in transit and not recorded;
+DMs server-readable. CS4/NCMEC interface and first rescan approval separate.
+904 optionA mutual consent parent link, exact legal description only.
+Toolchain Sequoia15.7.9/Xcode26.3/SDK26.2; NEVER SDK26.4 APIs. First version
+needs no significant-change notice; later notices need newer toolchain/cloud.
+
+Review identities: native35b27392 PASS#1600; serverbea6b2a7 PASS#1606;
+clientcfb9e32d contract#1579/parity#1580; native2f5ea072 PASS#1442;
+server7bff04a5#1539/#1557 and earlier proofs carry. OldR68c9945a never deployed.
+Do not repeat R1post3488/337, R85post3491 removals, original717 upload,
+failedshares2937/1849/1943 or legitimate emptythread2 draft. Preserve
+Photo312/event1917/Video323/event1928; never replay0947aa67/20dcb1ce;
+never redeploy79b56524/4d2327da. No main/prod-pin push, productionSQL/env/deploy,
+phone uninstall/data-clear/logout/accountswitch/network change/calls/video.
+Never open docs/parking* or print secrets. No user email without specific yes.
+Retired #1548 live-origin iframe harness altered working journal temporarily;
+NEVER reuse it on an owner phone. Durable originals survived; historical report
+client-parity-cc2bb412.md contains the proof. Context above supersedes historical
+next-step statements in release21-iphone-receipt.md and earlier parity reports.

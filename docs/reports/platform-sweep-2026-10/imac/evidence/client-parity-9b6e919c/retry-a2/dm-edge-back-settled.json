@@ -1,0 +1,15 @@
+{
+  "at": "2026-11-01T05:51:29.678Z",
+  "path": "/main/messages",
+  "conversationBackVisible": false,
+  "thread2Visible": {
+    "x": 10,
+    "y": 272.421875,
+    "width": 394,
+    "height": 95.3125,
+    "top": 272.421875,
+    "right": 404,
+    "bottom": 367.734375,
+    "left": 10
+  }
+}

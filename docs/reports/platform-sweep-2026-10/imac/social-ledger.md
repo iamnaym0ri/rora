@@ -307,3 +307,368 @@ and all five recovery rows remain byte-identical. Native correction installed
 once in place; no unchanged install replay. Text size restored; VoiceOver off;
 phone returned to Feed route and automation stopped. Evidence:
 `evidence/client-parity-3eef61b3/retry-a4/receipt.json` and final-preservation.json.
+
+## Phase3 physical follow-up911/717 — 31 Oct2026
+
+Account28 entered existing owner Verse215 through Preview/Enter and opened its
+saved `[sweep-test] iPhone media audit 20261029` draft. Normal member-entry and
+command-result telemetry occurred. No new content, social interaction, upload,
+report or delete. Exactly one Check image GET for original uploadca58256e at
+02:17:35Z returned404; Discard/Publish stayed disabled and no retry occurred.
+Client mount promotes the legacy draft to a non-expiring mutation row without
+changing its value; the other four saved entries are exact. Closed via Close
+editor and keep draft. No direct storage erase. Cleanup of717 remains pending
+receipt availability after the reviewed release; earlier server absence proof
+is not substituted into local state.
+
+Temporary anShow search returned empty; its overlay was closed and Feed restored.
+One neutral Safari probe tab was opened and closed; existing tabs not operated.
+Feature probes did not create a call/media/worker/key/peer connection. Final
+account28/session, five entry values, durable journal and push bindings preserved;
+no accessibility settings changed; WDA/forwards stopped. Evidence:
+`evidence/phone-followup-911-717/receipt.json`. No owner cleanup step remains.
+
+
+## 31 October — cc2bb412 parity retry a2
+
+Zero live social mutations. One ordinary in-place development install preserved account28 and durable recovery. Settings lifecycle form walked/focused/closed without submission; no logout/deactivate/delete. Synthetic997–999 fixture actions were mocked, with no real counterparties/uploads/calls/reports. VoiceOver and standard text size were checked and restored.
+
+Fixture harness working-copy mismatch recovered through normal native startup; durable five rows, their values and push bindings match pre-install exactly. No direct storage clear or draft discard;717 and all failed actions preserved. Retired loader and mismatch/recovery evidence: client-parity-cc2bb412.md, retry-a2/final-preservation.json and final-restored-preservation.json. Final account28 Main Feed; WDA/forwards stopped.
+
+
+## 31 October — 53483b81 parity
+
+Zero live social mutations. One in-place development upgrade; account28's existing Reader219/persona315 entered through Joined for the requested member-navigation proof. Normal entry bookkeeping may record activity. Recipe opt-out was only a temporary local response field; no server setting changed and no authority override. Probe restored and ordinary reload discarded the altered runtime response. Settings Leave/Report were observed only; structural Exit returned to Joined and membership remained. No counterparty/content action, call, report, join/leave mutation, draft discard or717 recovery. Temporary search cleared/closed without result selection. All5 journal entries and push hashes preserved, final Feed, automation stopped. See client-parity-53483b81.md and evidence/client-parity-53483b81/final-preservation.json. No cleanup debt added.
+
+## Release 2 — 85b10e22, 31 October 2026 (execution imac-mvwxfo94-wy7u4)
+
+Account28 only, existing Aesthetic Verse1 / persona1. Prepared one freshly generated
+144×144 two-colour PNG (422 bytes), SHA256
+1fa14bb7f032cf93caa6308db652cc3c6b9182946f3e145d1e1460189341a994,
+caption `[sweep-test] iPhone Release 2 20261031`, visibility Only me.
+File placement uses Inspector through the ordinary NativeFileInput boundary;
+native keyboard and publish/removal controls are separately recorded. No picker
+claim. The completed receipt/reversal is recorded below.
+Evidence: evidence/release2-85b10e22/ (publish-attempt marker forbids a blind resend).
+
+
+| UTC on31Oct | Action / result |
+| --- | --- |
+|21:51:34.112|One native Post, HTTP200 at21:51:36.171, post3491; initially in review.|
+|21:52:06.612|GET confirms released/visible/full; native own-profile view renders the144×144 image at21:52:54.835.|
+|21:53:42.112|One native Remove for3491. DELETE response not captured; no retry.|
+|21:53:58.743|GET404 and own posts GET200/33rows/zero matching test ID or caption prove reversal.|
+|21:54:30.798|Final Feed; original1draft/3failed/717mutation and working/durable journal/push hashes exact. WDA/forwards stopped afterwards.|
+
+No separate uploadId exposed. Media entry7cb3b02f-c5bc-4220-8e83-ac5a433cb7c2;
+media objectbd4f242a-0eaa-4735-8a14-62c4275e47e2. IDs are not interchangeable.
+All new test content reversed through the UI; server owns physical storage
+reconciliation. No other counterparty, message, reaction, report, call, video,
+Main post, user email or settings mutation. Native Settings lifecycle focus and
+Close were read-only, with no text/password/code/submission. Existing717 remains
+untouched. Evidence: release2-iphone-receipt.md and release2-85b10e22/receipt.json.
+
+## R2.1 install checkpoint — imac-mvx4597b-nnbuh (1 November UTC)
+
+Zero social actions. Phone safe stopping point unavailable; no upload, new content ID, or reversal. Existing entries unchanged. See release21-iphone-receipt.md.
+
+## R2.1 retry a2 — imac-mvx4597b-nnbuh (1 November UTC)
+
+Account28/persona1, existing AestheticVerse1, Only me. ONE native Post of
+`[sweep-test] iPhone R2.1 20261101`, generated144×144 PNG
+8057b695656a84ae047134e3807b6336c5723dc2ad4b2ce7c96559934214e714.
+Sent01Nov01:14:15.822378Z, cancelled01:14:27.826468Z, no HTTP response or
+post/upload ID. Composer says Can’t reach Rora / Retry. No Retry or reupload.
+Two read-only own-list checks returned33rows/0caption matches (JS200/wire304
+revalidation); this is not proof that storage/held content is absent.
+**Historical checkpoint: authoritative outcome was outstanding. Resolved by server #1632; see the 2.2 parity entry below. PS-FUNC-IOS-722 physical proof remains open.**
+No Remove/discard performed. Own uncertain draft `draft:aesthetic:1:1:new`
+retained with private visibility/caption/missingFiles; generated bytes preserved.
+Original5journal rows and push hashes unchanged. Final Feed01:18:33.545Z,
+working=durable892c1d37…;2drafts/3failed actions/1old717mutation. WDA stopped.
+No other-account action, call, user email or settings/network/account change.
+Server must correlate this single request read-only before any scoped cleanup;
+production cleanup writes require the owner's release grant. Never resend from
+absence in the list alone. Evidence: release21-iphone-receipt.md and
+release21-78a8a608/{receipt.json,network.jsonl,uncertain-draft.json}.
+
+
+## R2.2 parity prerequisite — imac-mvxdqk0f-qpi0y (1 November UTC)
+
+**722 attempt 1: not received, no server write.** Authoritative server #1632
+found only the CORS preflight at 01:14:16.898Z, zero stages/admissions/jobs, and
+no server cleanup required. This resolves the uncertain server-write status of
+the R2.1 attempt above. It does not authorize deleting its retained draft.
+
+This turn made zero social actions, uploads, sends or removals. XCTest requested
+the iPhone passcode for Enable UI Automation before a fresh preservation/flow
+read; no install or device input occurred. WDA/USB forwards stopped. Account,
+drafts, failed actions, pending work and installed build were not freshly read;
+last known R2.1 state is historical only. No networking/accessibility change.
+
+The coordinator authorizes ONE fresh generated Only-me post and ONE generated
+image DM to account30 on the parity retry, each released then removed/unsent and
+ledgered. Neither has been attempted in this execution. Preserve the old722
+draft and original717 mutation. No repeat of earlier publish-once.py or installs.
+Evidence: client-parity-9b6e919c.md and evidence/client-parity-9b6e919c/checkpoint.json.
+
+## R2.2 parity retry a2 — imac-mvxdqk0f-qpi0y (1 November UTC)
+
+One in-place ordinary Debug install completed; account28 and all six saved rows
+were exact before/after. No Aesthetic post attempted: the old722 draft still
+occupies its only new-post slot and remains untouched.
+
+DM test in existing thread2, counterpart account30 (fresh GET200; display
+hack3r, username mr.jj). Native typing starts `[sweep-test] iPhone R2.2 pick-stage`.
+One589-byte code-generated teal/purple PNG, SHA256
+`dc05b80737c9a28567cd1ba900f59443cf98e0db6d3766bfe2083634e4ad7cd7`.
+File setup used Inspector at the ordinary NativeFileInput event boundary; it
+is not proof of native picker selection. Native typing/control input is separate.
+
+| Time / clock | Action and result |
+|---|---|
+|05:47:58.152 device|Read-only thread2 lookup confirms counterpart30; existing empty composer. Opening it can mark that owner's conversation read.|
+|05:48:52.594 device|ONE file selection, operation14a8d375-b41d-4a94-9aa7-ccc8638061a9 slot0.|
+|05:48:51.159 host|App sends stage status POST before Send.|
+|05:48:52.295 host|App starts upload POST before Send;201 at05:48:54.225 host.|
+|05:48:55.734 device|Stored stage confirmed,3.140s after selection on the same device clock.|
+
+Send and reversal are pending at this checkpoint. Never replay selection or
+send without inspecting these attempt markers. Device and host clock values
+are labelled separately; do not subtract across clocks. Evidence:
+`evidence/client-parity-9b6e919c/retry-a2/`.
+
+
+**Retry a2 completed DM reversal:** native Send once created344 (sender28,
+thread2). App send-staged POST201 at05:49:50.642 host, no repeat upload.
+Device05:52:39.881 read: viewerVisibility=full, admissionState=released;
+generated media GET200,image/png,1207bytes. One native Unsend confirmation;
+DELETE /rora/main/messages/344200 at05:53:24.790 host. Device05:53:28.208
+thread GET200 shows344 absent and exact test-text matches0; UI row absent.
+No recipient-screen latency claim; host/device/server clocks are distinct.
+
+Final05:54:12.146 device: Feed/account28/BODY/no dialog. Six saved VALUES and
+push hashes exact, no new rows. Only the already-empty thread2 draft timestamp
+changed; its value hash is exact and it is empty again. All other rows exact,
+including717 and722. Working=durable705f8dbf8e7731e23e9000ee65c1e2474d3d82ef335b86d1b3320fb02864aab6.
+VoiceOver OFF, original normal text50%, larger accessibility sizes OFF. WDA and
+forwards stopped. No Aesthetic post attempted, no other counterparty or user
+email, no account/network setting changed. Ordinary conversation-read receipts
+on owner thread2 are expected. Do not repeat this completed DM test on retry.
+Evidence: client-parity-9b6e919c-a2.md and retry-a2/{dm-media-read.json,
+dm-unsent-proof.json,preservation-comparison.json,receipt.json}.
+
+## R2.2.1 release attempt a1 — imac-mvycm9up-iz6au (1 November UTC)
+
+**One post created; reversal pending at a prompt stop. Do not create another.**
+722 attempt 1 remains authoritative `not received, no server write` (#1632).
+The coordinator subsequently allowed its retained sweep draft to be used or
+retired. This attempt restored that draft normally, reused its text and Only me
+visibility, and reselected NEW generated teal/orange PNG bytes (148×148,432bytes;
+SHA256 cd6fd4facf24a30c9624170503d5a36e13b31c09d5f779d815528d43752d29b7).
+No other account or content was targeted. File setup was Inspector ordinary
+NativeFileInput setup, not native picker proof; Post was ONE native tap.
+
+Account28/persona1/existing AestheticVerse1. Caption starts `[sweep-test]`:
+`[sweep-test] iPhone R2.1 20261101`. File selection21:39:28.293 deviceclock;
+POST create21:40:03.006341 hostclock;200 at21:40:04.703642,1.697301seconds.
+Created **post3494**, visibilityprivate. Device21:40:05.563 in-review notice;
+first released read21:40:49.268; device21:42:02.151 confirms released/full,
+private, generatedimage148×148 rendered in own profileviewer.
+Mediaentry bb26136f-5c68-42b3-b777-e7f471dbf8c9; mediaobject
+ aa345c0a-8046-4640-bbaf-25c8a207de91. Separate uploadID notexposed.
+No recipient-screen timing; clocks labelled separately; admission.since is
+original heldAt, not release time. No additional post, upload or DM was made.
+Ordinary feed navigation generated automatic feed-event/read activity; no
+reaction/comment/follow/report/other-account control was used.
+
+Cleanup: own profileviewer lacks removalcontrols. Same-origin Inspector route
+setup opened existing owned PostFocus3494 at21:44:32.890 deviceclock (I/setup,
+not native navigationproof). It subsequently displayed “Can’t reach Rora /
+The connection timed out. Check your connection or try again shortly.”
+Action/remove target checks sent ZERO cleanup native taps; no DELETE attempted.
+**No reversal**. No Retry or Close after promptdiscovery. Owner's explicit
+stop-on-any-prompt instruction applies. No serveroutage/rootcause claim.
+
+Stop21:45:37.454 deviceclock: account28/me200; five remaining journalrows and
+pushhashes exact; only the authorized722 draft consumed by successfulpost.
+1draft/3failedactions/1original717mutation; no newrows; working=durable
+ a834ed0b15328b3c3d6bbbcdce72b7e2d6ff3daccc842cfcadbf436f54bb0757.
+No account/network/accessibilitychange or useremail. WDA/forwards stopped.
+Phone remains at the prompt; not Feed. Owner: Close only, leaveRoraidle, then
+admin retry imac imac-mvycm9up-iz6au. Retry removes3494only and proves absence,
+then Settings/notices; NEVER repeat publish-once.py, attach, install, or DM344.
+Evidence: release221-iphone-receipt.md and evidence/release221/receipt.json.
+
+**Same-turn owner retry resolved the stop:** owner explicitly said “retry
+cleanup” before any relay handoff. Fresh21:48:59.847 devicepreservation showed
+account28/me200, no dialog, same five rows/hash. No reinstall or upload.
+Exactowned3494 PostFocus setup loaded successfully; native Post actions →
+Remove post → Remove once. DELETE /verses/aesthetic/posts/3494 returned200
+(the exact network timestamps are in evidence/release221/network.jsonl).
+At21:50:01.266 deviceclock, canonical detailGET404 and own persona1 listGET200
+(33rows) show0IDmatches and0exactcaptionmatches. **3494 reversal complete.**
+No third create or seconddelete; empty722draft was already consumed normally.
+R3C-4 Privacy text and current/upcoming policy notices observed subsequently;
+no settingschanged or consenttap. This completion supersedes the pending-owner
+step in the checkpoint above. Final preservation/Feed receipt follows below.
+
+Final device21:54:47.000Z: Main Feed, account28/me200, BODY/no dialog; all five
+remaining full rows and push hashes exact. Counts1draft/3failedactions/1original
+717mutation; working=durable a834ed0b15328b3c3d6bbbcdce72b7e2d6ff3daccc842cfcadbf436f54bb0757.
+Settled read21:55:15.400: no loading or timeout. WDA/forwards stopped. This turn's
+only content creation3494 is removed, and its testdraft was consumed normally.
+No owner step remains for this ledger entry.
+
+
+## 1 November — client7dfa382b parity (imac-mvym3ilf-xyl8y)
+
+No social action, upload, test content, setting mutation or user email. One
+authorized development install in place; read-only Settings and legal navigation.
+MainDM prior staging/reversal carried unchanged; posts/rooms/LookInto reserved
+for2.2.2 afterdeploy. Existing3494 removal/722 cleanup remain closed.
+Final device2026-11-02T02:18:13.372Z: account28,/main/feed,/me200,BODY,no dialog.
+All five full journalrows and pushhashes identical; counts1draft/3failedactions/
+1original717mutation; working=durable
+a834ed0b15328b3c3d6bbbcdce72b7e2d6ff3daccc842cfcadbf436f54bb0757.
+WDA/forwards stopped. Nothing newly created needs reversal.
+Evidence: evidence/client-parity-7dfa382b/preservation-comparison.json.
+
+
+## Release 2.2.2 — iPhone account 28, 2 November 2026 UTC
+
+Execution `imac-mvytl00z-diuzv`, release a69e98682a25c5ad6f5e21218ba994c8e9228e5b.
+Three new generated rectangle PNGs, each picked once through ordinary file-change
+boundary setup, then one native create/send. No call, report, mention, reply or
+interaction with another user's content. Native deletion only targets these IDs.
+
+| Action | Target and identity | Time and outcome | Reversal |
+|---|---|---|---|
+| Aesthetic Only-me post | Account28/persona1, Verse1, post3500; stage96229ebc-3ebc-456a-82bb-204a789b89f6/0; `[sweep-test] iPhone R2.2.2 post 20261102` | Pick05:37:33.856; upload completed05:37:36.589; Create05:38:08.360–09.731; released/full confirmed05:39:27.096; generated156×156 rendered | One native Remove; DELETE200 at05:40:24.735359 Mac; canonical detail404 and own list0matches05:40:45.127. Stale direct-focus view731 closed natively. |
+| Aesthetic native room message | Account28/persona1, existing Verse1/room2/#main; messagefb50206e-619a-4715-92de-7c4737334b95; stage0aba5344-ec45-48b4-aa35-9f72954c5fa4/0; `[sweep-test] iPhone R2.2.2 room 20261102` | Pick05:42:50.384; stored05:42:53.498; ONE actualSend after keyboard dismissal,200 at05:44:05.435808 Mac; released/full05:44:32.144; image404 finding732 | One native Delete; DELETE20005:46:00.641852 Mac; room list0ID/captionmatches05:46:02.087. |
+| Existing Look Into conversation with owner30 | Account28/persona1 to account30/persona12; Verse1, exact thread below; message de144e99-e079-4841-b123-e54ec718cdfa; stagefd41b502-de6f-4101-91d3-df53a14d9f6c/0; `[sweep-test] iPhone R2.2.2 Look Into 20261102` | Pick05:53:39.827; stored05:53:43.588; Send20005:54:11.737482 Mac; normal committed05:54:13.364; released/full05:54:46.548; remotePNG20005:55:08.563 | One native Delete; DELETE20005:55:17.116822 Mac; thread list0ID/captionmatches05:55:19.009. |
+
+Exact Look Into thread: `50a596f5-9edb-40b9-8550-f450a7908417`.
+All three server-visible test items are removed. No remaining uncertain send.
+Original722 attempt remains authoritative “not received, no server write”#1632;
+its old residue was previously settled, not replayed here. Room Send locator
+failure occurred before any native Send/request; there was one actual Send.
+
+Final preservation05:55:41.230Z: original five fullrows and push hashes unchanged,
+account28/me200,Feed,BODY,no dialog. Three new local bookkeeping drafts remain:
+empty room composer, empty Look Into composer, and `room-operation:...:original:
+fb50206e-619a-4715-92de-7c4737334b95` fields/sources/self. Exact full keys/hashes
+are in evidence/release222/preservation-comparison.json. No direct journal
+writes, no restoration of the deleted message, no legitimate owner-data removal.
+These local rows need normal product cleanup if the coordinator requires it;
+no new production removal is necessary for the three social objects.
+WDA and both forwards stopped. Evidence/limits: release222-iphone-receipt.md,
+evidence/release222/{receipt,post-removal-proof,room-deleted,lookinto-deleted}.json.
+
+
+## 2 November 2026 — release2.2.3 attempt1, no social action
+
+Execution imac-mvzibx96-2zu0j: automation initialization timed out before a fresh screen or preservation read. No create/send/remove, file pick, new draft or phone gesture attempted. No new reversal required; prior release222 cleanup remains historical evidence. See release223-iphone-prerequisite.md.
+
+
+## 2 November 2026 — release2.2.3 retrya2
+
+Account28/persona1, alreadyjoinedAestheticVerse1. Nativeinput for captions,
+visibility,send/delete; InspectorFile/change setup for generated shapes only.
+No Mainpost or unrelatedcounterparty interaction.
+
+| Action | Identity and observed time | Reversal/state |
+|---|---|---|
+| Generated room image | Existingroom2/main; `[sweep-test] iPhone R2.2.3 room 20261102`; stage09cfb132-70f0-4897-9ffd-c1b46306a76e/0; pick17:20:21.719,stored17:20:25.871 device; ONE Send20017:20:29.271560 host; message44ddcf1d-49f3-4751-9fd1-6925f44ef6cf | ONE nativeDelete20017:22:09.458566 host; list200/noID+caption17:22:11.461 device. Roomimage404 finding732. Do not replay. |
+| Onlyme post draft and pick | `[sweep-test] iPhone R2.2.3 post 20261102`; generated164×164PNG642bytes; stage2ee830cb-347d-448c-9e6f-15b0141e2d69/0; pick17:23:18.622 device; oneuploadstart17:23:18.785101 host | NoCreate/noPostID/noRetry. Stageunstored17:28:26.049; ownlist200/zerocaption17:29:32.298. ServerreceiptofuploadUNKNOWN; no claim of zerostoragewrite. Draft+stage retained;740correlationrequired. |
+
+Originalfiveownerrows remainexact.7/8baseline rows unchanged; prior emptyroom
+composerrow consumed normally. Criticalpushbinding/owner/taps same, optional
+installationhint recreated atlaunch. Final17:31:26.744 working=durablef31e76eb,
+9rows,account28/BODY,composeronlydialog. Close offeredKeepediting/Discard;
+Keepeditingchosen. Phoneleftcomposer withtaggeddraft, no keyboard/OSprompt.
+Automation stopped. No direct journal writes or discard. After the stage stalled,
+no further outgoing message or post was attempted.
+Original722attempt remains server#1632 not received/no serverwrite; this NEW
+stage is740 withunknownreceipt. Evidence:release223-iphone-receipt.md and
+ evidence/release223/{test-network,post-stall,room-deleted,preservation-comparison}.
+
+
+## 2 November 2026 — 740 native-picker prerequisite checkpoint
+
+Execution imac-mvzkaqle-z45j7; account28/persona1,existingAestheticVerse1.
+Server#1817/c354fd80 proves oldstage2ee830cb/0 never reachedAPI (no stage,
+object,prescreen orpost). This supersedes prior unknown serverreceipt above.
+Oldvisible draft Discard native18:05:10.076913Z; absent18:05:21.532Z.
+Its composer-stage recoveryrow remains unchanged; no directjournalcleanup.
+
+Newcaption-onlyOnlyme draft `[sweep-test] iPhone native picker 740 20261102`
+prepared18:05:46.133Z. NativePhotoLibraryopened/cancelled withzeroitemselected.
+No newupload/status/create/send/post. Generated525bytePNGpreparedlocallyonly.
+NewdraftClose openedDiscarddialog, but foregroundguardcom.apple.springboard
+18:09:24.080502Z stoppedbeforeDiscardtap. Cleanupincomplete; no furthernative
+input. Finalaccount28,9rows,all5ownerrows/pushhashesexact; onlytestcaptionrow
+changed. Ownpostlist200/zeroexactold+newcaptionmatches18:10:26.503Z.
+Phoneleftdiscardconfirmation,nokeyboard; WDA/forwardsstopped. NoFeedclaim.
+Evidence740-native-picker-checkpoint.md and evidence/740-native-picker/.
+
+
+## 2 November 2026 — d90d4f01 parity install and local cleanup
+
+Execution imac-mvzn9u91-f1d9e; account28, already-joined AestheticVerse1.
+One ordinary candidate install preserved all9 journalrows. Native Close then
+Discard19:32:19.865336Z removed the old caption-only [sweep-test] draft from#1821
+and old unsubmitted composer-stage2ee830cb recoveryrow. Readonly19:32:21.831Z:
+both absent, other7 rows exact, working=durableffb8532e. Server#1817 already
+proved oldstage absent; no servercleanup. No new draft/image/picker/upload/
+Create/send/post/deletion. No new social content to reverse.
+At19:33:31.581408Z SpringBoard foregroundguard refused ExitVerse input; no input
+afterward, WDA/forwards stopped. LastDOM AestheticFeed, not MainFeed. Fixture
+Photos prerequisite unconfirmed. Evidence client-parity-d90d4f01.md and
+evidence/client-parity-d90d4f01/{receipt,discard-proof}.json.
+
+
+## 2 November 2026 — d90d4f01 native-picker parity retry a2
+
+Account28/persona1, already-joined AestheticVerse1, Only me. Owner confirmed
+fixture saved to Photos. One native picker selection of generated PNG e68c25b7
+(192×192,525bytes), no other photo selected; no Inspector file/change injection.
+Caption `[sweep-test] iPhone 740 native picker d90 20261102`.
+Stage a3a4f6b7-12dd-47c8-8c96-9d0fa5156b60/0: status200 absent, ONE upload201
+stored at19:49:53.315222Z host;958multipart bytes sent;UI stored9.033s from
+Done-script start including guard. Native Post checked same stage stored,
+ONE Create20019:50:44.106107Z host -> post3508. Native Post actions/Remove
+post/Remove -> ONE DELETE20019:55:15.561278Z host. `Post removed`, focus
+closed/cardabsent; ownlist200/zeroID+captionmatches19:55:27.108Z device.
+No retry or second binary upload. No report, mention, message, reaction or
+interaction with another account's content. Ordinary automatic activity may
+occur on viewing; no claim of zero ancillary server activity.
+
+Final19:56:04.997Z device account28/MainFeed,7rows all exact versusbefore,
+working=durableffb8532e,allpushhashesexact. Newtestdraft+stageabsent. Old
+caption-onlydraft/2ee830cbstage cleanup fromattempt1 carries; not repeated.
+No new test content/local cleanup remains. Generated Photos fixture retained;
+no photo-library deletion. Server storage purge completion is separate from
+successful post removal. WDA/runner/forwards stopped. Evidence:
+client-parity-d90d4f01-native.md and evidence/client-parity-d90d4f01-native/.
+
+
+## 3 November 2026 UTC — release2.2.4 live checks (2 November local)
+
+Account28/persona1, already-joined AestheticVerse1. ONLY generated PNG e68c25b7
+(525bytes) from native Photos: one selection per flow, no other photo selected.
+No Inspector file injection, no reply/mention/reaction on another account.
+
+| Action | Identity and response (host UTC) | Reversal |
+|---|---|---|
+| Room-only image, `[sweep-test] iPhone R2.2.4 room 20261103` | Stage286cba80-0255-496a-a6ef-22766524bbd8/0; upload20101:10:38.562195; Send20001:10:59.056095; message09820d59-f3da-4647-922c-63c5cc7593dd,room2/channelNULL | Native DELETE20001:12:27.950316; roomlist200/noID+caption01:12:30.335 phone clock |
+| Only-me post, `[sweep-test] iPhone R2.2.4 post 20261103` | Stage4082cb92-231d-4c34-b800-279959962d0b/0; upload20101:15:14.124038; Create20001:15:35.325163; post3509 | Native DELETE20001:17:52.142554; Post removed notice/focusclosed; ownlist200/noID+caption01:18:04.054 phone clock |
+
+Two uploads total; one Send/Create each; no retry/re-upload. Normal automatic
+viewing activity/heartbeats may occur. Server-room bytes200 and displayedblob
+both1474bytes/SHA31e2a405; complete192x192 image. Postimage inFeed/ownprofile,
+no scanUI. Fresh before-post and final recoveryjournal equal initialffb8532e,
+all7rows+pushhashesexact; no testdraft/stage. MainFeed/account28/no dialogs;
+WDA/forwards stopped. New content reversals complete; actual storage purge is
+server reconciliation. Generated Photos fixture retained. No prior test replay.
+Evidence release224-iphone-receipt.md and evidence/release224/.

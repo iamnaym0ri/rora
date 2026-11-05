@@ -1,0 +1,22 @@
+[
+  {
+    "file": "sweep-test-r223-room.png",
+    "sha256": "5c0d28b572566be721b54d8eff87fcdfc07dfab9e7ba651dba13951eec6c8b56",
+    "bytes": 642,
+    "dimensions": [
+      164,
+      164
+    ],
+    "content": "solid field and circle, generated locally"
+  },
+  {
+    "file": "sweep-test-r223-post.png",
+    "sha256": "d2943a48a1ce46b43a6b8b60188cd9fc1e3636f07989b33b6e33e6e0a1a46096",
+    "bytes": 642,
+    "dimensions": [
+      164,
+      164
+    ],
+    "content": "solid field and circle, generated locally"
+  }
+]

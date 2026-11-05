@@ -1,0 +1,20 @@
+{
+  "originalFiveRowsExact": true,
+  "oneExtraOwnSweepDraft": true,
+  "pushHashesExact": true,
+  "workingAndDurableMatch": true,
+  "installedManifestExact": true,
+  "installedManifestTypes": 15,
+  "installedAssetsMatching": 154,
+  "jsonAndJsonlParse": "pass",
+  "pythonHelpersSyntax": "pass",
+  "findingsUniqueCount": 22,
+  "vercelDeploymentEnabled": [
+    false,
+    false,
+    false
+  ],
+  "newEvidenceCredentialPayloadCheck": "pass; no values printed",
+  "productChanges": 0,
+  "releaseSmoke": "incomplete; one request cancelled, outcome unknown, reversal not proved"
+}

@@ -1,0 +1,142 @@
+{
+  "before": {
+    "text": "[sweep-test] failed room image\n\nCouldn't be sent\n\nRemove",
+    "buttons": [
+      {
+        "text": "Remove",
+        "rect": {
+          "x": 72,
+          "y": 235.953125,
+          "width": 84.046875,
+          "height": 48,
+          "top": 235.953125,
+          "right": 156.046875,
+          "bottom": 283.953125,
+          "left": 72
+        }
+      }
+    ],
+    "account": 0,
+    "storageIsolated": true,
+    "bridge": false,
+    "denied": [],
+    "errors": []
+  },
+  "after": {
+    "remaining": false,
+    "calls": [
+      {
+        "method": "get",
+        "url": "/verses/chat/messages",
+        "params": {
+          "verseType": "aesthetic",
+          "verseId": 9999,
+          "channelKey": "main",
+          "room_id": 992,
+          "limit": 50
+        }
+      },
+      {
+        "method": "post",
+        "url": "/verses/chat/presence/heartbeat",
+        "body": {
+          "verseType": "aesthetic",
+          "verseId": 9999,
+          "channelKey": "main",
+          "room_id": 992
+        }
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/held-text",
+        "params": {
+          "surface": "verse_chat",
+          "verseId": "9999",
+          "verseType": "aesthetic",
+          "channelKey": "main",
+          "roomId": "992",
+          "limit": 50
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/chat/messages",
+        "params": {
+          "verseType": "aesthetic",
+          "verseId": 9999,
+          "channelKey": "main",
+          "room_id": 992,
+          "limit": 50
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/chat/messages",
+        "params": {
+          "verseType": "aesthetic",
+          "verseId": 9999,
+          "channelKey": "main",
+          "room_id": 992,
+          "limit": 50
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/chat/messages",
+        "params": {
+          "verseType": "aesthetic",
+          "verseId": 9999,
+          "channelKey": "main",
+          "room_id": 992,
+          "limit": 50
+        }
+      },
+      {
+        "method": "get",
+        "url": "/rora/main/held-text",
+        "params": {
+          "surface": "verse_chat",
+          "verseId": "9999",
+          "verseType": "aesthetic",
+          "channelKey": "main",
+          "roomId": "992",
+          "limit": 50
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/chat/messages",
+        "params": {
+          "verseType": "aesthetic",
+          "verseId": 9999,
+          "room_id": 992,
+          "channelKey": "main",
+          "limit": 100
+        }
+      },
+      {
+        "method": "delete",
+        "url": "/verses/chat/messages/33333333-3333-4333-8333-333333333333",
+        "body": {
+          "verseType": "aesthetic",
+          "verseId": 9999,
+          "room_id": 992,
+          "channelKey": "main"
+        }
+      },
+      {
+        "method": "get",
+        "url": "/verses/chat/messages",
+        "params": {
+          "verseType": "aesthetic",
+          "verseId": 9999,
+          "channelKey": "main",
+          "room_id": 992,
+          "limit": 50
+        }
+      }
+    ],
+    "denied": [],
+    "errors": []
+  }
+}

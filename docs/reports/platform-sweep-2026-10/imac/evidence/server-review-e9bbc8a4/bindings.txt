@@ -1,0 +1,6 @@
+Candidate e9bbc8a4b23324b2e99797e73ae0e9a48dee99f0; exact client 57bb2008c.
+PASS 351/351 source bindings in virtual combined tree.
+activationAllowed=false
+Binding delta from 79172fd4:
+backend-logic/verseArch/resources/verseResourceService.js
+backend-logic/verseArch/verseService.js

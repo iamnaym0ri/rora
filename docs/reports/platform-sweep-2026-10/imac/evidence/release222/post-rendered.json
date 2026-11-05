@@ -1,0 +1,39 @@
+{
+  "at": "2026-11-02T05:39:54.806Z",
+  "path": "/verse/aesthetics/profile",
+  "images": [
+    {
+      "alt": "[sweep-test] iPhone R2.2.2 post 20261102",
+      "complete": true,
+      "width": 156,
+      "height": 156,
+      "rect": {
+        "x": 16,
+        "y": 515.328125,
+        "width": 125.328125,
+        "height": 125.328125,
+        "top": 515.328125,
+        "right": 141.328125,
+        "bottom": 640.65625,
+        "left": 16
+      }
+    },
+    {
+      "alt": "[sweep-test] iPhone R2.2.2 post 20261102",
+      "complete": true,
+      "width": 156,
+      "height": 156,
+      "rect": {
+        "x": 0,
+        "y": 160,
+        "width": 414,
+        "height": 414,
+        "top": 160,
+        "right": 414,
+        "bottom": 574,
+        "left": 0
+      }
+    }
+  ],
+  "scanNotice": false
+}

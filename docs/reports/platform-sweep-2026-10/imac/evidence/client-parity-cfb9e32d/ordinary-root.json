@@ -1,0 +1,235 @@
+{
+  "origin": "capacitor://app.rorasocial.com",
+  "path": "/verse/quiet-machines-6n89b/feed",
+  "outer": 0,
+  "buttons": [
+    {
+      "label": "Open Verse menu",
+      "text": "",
+      "rect": {
+        "x": 358,
+        "y": 54,
+        "width": 44,
+        "height": 44,
+        "top": 54,
+        "right": 402,
+        "bottom": 98,
+        "left": 358
+      }
+    },
+    {
+      "label": null,
+      "text": "The Scheduler Is Lying to You",
+      "rect": {
+        "x": 20,
+        "y": 396.359375,
+        "width": 340.984375,
+        "height": 44,
+        "top": 396.359375,
+        "right": 360.984375,
+        "bottom": 440.359375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "H. Nakagawa",
+      "rect": {
+        "x": 20,
+        "y": 502.859375,
+        "width": 79.203125,
+        "height": 44,
+        "top": 502.859375,
+        "right": 99.203125,
+        "bottom": 546.859375,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "All works",
+      "rect": {
+        "x": 20,
+        "y": 628.15625,
+        "width": 374,
+        "height": 56,
+        "top": 628.15625,
+        "right": 394,
+        "bottom": 684.15625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "02Saved",
+      "rect": {
+        "x": 20,
+        "y": 684.15625,
+        "width": 374,
+        "height": 56,
+        "top": 684.15625,
+        "right": 394,
+        "bottom": 740.15625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "03References",
+      "rect": {
+        "x": 20,
+        "y": 740.15625,
+        "width": 374,
+        "height": 56,
+        "top": 740.15625,
+        "right": 394,
+        "bottom": 796.15625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "04Curator",
+      "rect": {
+        "x": 20,
+        "y": 796.15625,
+        "width": 374,
+        "height": 56,
+        "top": 796.15625,
+        "right": 394,
+        "bottom": 852.15625,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Papers0 works",
+      "rect": {
+        "x": 20,
+        "y": 915.453125,
+        "width": 374,
+        "height": 84.5,
+        "top": 915.453125,
+        "right": 394,
+        "bottom": 999.953125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Sources0 works",
+      "rect": {
+        "x": 20,
+        "y": 1007.953125,
+        "width": 374,
+        "height": 84.5,
+        "top": 1007.953125,
+        "right": 394,
+        "bottom": 1092.453125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Notes0 works",
+      "rect": {
+        "x": 20,
+        "y": 1100.453125,
+        "width": 374,
+        "height": 84.5,
+        "top": 1100.453125,
+        "right": 394,
+        "bottom": 1184.953125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Literature0 works",
+      "rect": {
+        "x": 20,
+        "y": 1192.953125,
+        "width": 374,
+        "height": 84.5,
+        "top": 1192.953125,
+        "right": 394,
+        "bottom": 1277.453125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Reports0 works",
+      "rect": {
+        "x": 20,
+        "y": 1285.453125,
+        "width": 374,
+        "height": 84.5,
+        "top": 1285.453125,
+        "right": 394,
+        "bottom": 1369.953125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Scheduling1 work",
+      "rect": {
+        "x": 20,
+        "y": 1377.953125,
+        "width": 374,
+        "height": 84.5,
+        "top": 1377.953125,
+        "right": 394,
+        "bottom": 1462.453125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Practice1 work",
+      "rect": {
+        "x": 20,
+        "y": 1470.453125,
+        "width": 374,
+        "height": 84.5,
+        "top": 1470.453125,
+        "right": 394,
+        "bottom": 1554.953125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Storage1 work",
+      "rect": {
+        "x": 20,
+        "y": 1562.953125,
+        "width": 374,
+        "height": 84.5,
+        "top": 1562.953125,
+        "right": 394,
+        "bottom": 1647.453125,
+        "left": 20
+      }
+    },
+    {
+      "label": null,
+      "text": "Queues1 work",
+      "rect": {
+        "x": 20,
+        "y": 1655.453125,
+        "width": 374,
+        "height": 84.5,
+        "top": 1655.453125,
+        "right": 394,
+        "bottom": 1739.953125,
+        "left": 20
+      }
+    }
+  ],
+  "tier": null,
+  "section": null,
+  "dialogs": [],
+  "probe": null
+}

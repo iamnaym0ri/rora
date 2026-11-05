@@ -1,0 +1,7 @@
+{
+  "version": "2.17.2",
+  "source": "node_modules/livekit-client/src/e2ee/utils.ts",
+  "sha256": "f358ad538aa984181da22a67b701f279f69dfd3ed6230aa5d79673cbb6ff4701",
+  "sourcePredicate": "script transform available OR RTCRtpSender.prototype.createEncodedStreams available",
+  "limit": "Feature availability only; no worker, crypto key, connection, call or media created."
+}

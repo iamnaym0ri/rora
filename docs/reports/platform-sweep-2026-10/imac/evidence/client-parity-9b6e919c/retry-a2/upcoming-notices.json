@@ -1,0 +1,138 @@
+{
+  "at": "2026-11-01T05:35:40.962Z",
+  "path": "/legal/upcoming?document=privacy%3A2026-10-31.r9%3A9540fa379d3d13ba",
+  "outer": 0,
+  "headings": [
+    {
+      "text": "Legal",
+      "id": "",
+      "parentId": ""
+    },
+    {
+      "text": "Legal",
+      "id": "settings-legal-title",
+      "parentId": ""
+    },
+    {
+      "text": "Privacy Policy",
+      "id": "",
+      "parentId": ""
+    },
+    {
+      "text": "Recovery copies kept away from our database server",
+      "id": "backups-interim-title",
+      "parentId": "backups-interim"
+    },
+    {
+      "text": "Who operates Rora and what this notice covers",
+      "id": "p1-title",
+      "parentId": "p1"
+    },
+    {
+      "text": "Information you provide",
+      "id": "p2-title",
+      "parentId": "p2"
+    },
+    {
+      "text": "Information observed or derived during use",
+      "id": "p3-title",
+      "parentId": "p3"
+    },
+    {
+      "text": "Information from other people and services",
+      "id": "p4-title",
+      "parentId": "p4"
+    },
+    {
+      "text": "Safety checks on uploads and messages",
+      "id": "p15-title",
+      "parentId": "p15"
+    },
+    {
+      "text": "Child safety: preservation and reports to NCMEC",
+      "id": "p16-title",
+      "parentId": "p16"
+    },
+    {
+      "text": "Direct messages and calls",
+      "id": "p17-title",
+      "parentId": "p17"
+    },
+    {
+      "text": "Purposes and legal grounds",
+      "id": "p5-title",
+      "parentId": "p5"
+    },
+    {
+      "text": "Audiences, identity and access",
+      "id": "p6-title",
+      "parentId": "p6"
+    },
+    {
+      "text": "Recommendations, inferred interests and your controls",
+      "id": "p7-title",
+      "parentId": "p7"
+    },
+    {
+      "text": "Service providers and other recipients",
+      "id": "p8-title",
+      "parentId": "p8"
+    },
+    {
+      "text": "Cookies, browser storage and device choices",
+      "id": "p9-title",
+      "parentId": "p9"
+    },
+    {
+      "text": "Retention, deletion and remaining copies",
+      "id": "p10-title",
+      "parentId": "p10"
+    },
+    {
+      "text": "Controls, requests and your rights",
+      "id": "p11-title",
+      "parentId": "p11"
+    },
+    {
+      "text": "International processing and security",
+      "id": "p12-title",
+      "parentId": "p12"
+    },
+    {
+      "text": "Age eligibility and younger people",
+      "id": "p13-title",
+      "parentId": "p13"
+    },
+    {
+      "text": "Teen accounts: minor mode and parent tools",
+      "id": "p18-title",
+      "parentId": "p18"
+    },
+    {
+      "text": "Where Rora is available",
+      "id": "p19-title",
+      "parentId": "p19"
+    },
+    {
+      "text": "Intimate images: TAKE IT DOWN requests",
+      "id": "p20-title",
+      "parentId": "p20"
+    },
+    {
+      "text": "Changes, versions and contact",
+      "id": "p14-title",
+      "parentId": "p14"
+    }
+  ],
+  "links": [
+    {
+      "text": "Back to the summary",
+      "href": "/legal/upcoming"
+    },
+    {
+      "text": "Child safety standards",
+      "href": "/child-safety"
+    }
+  ],
+  "text": true
+}

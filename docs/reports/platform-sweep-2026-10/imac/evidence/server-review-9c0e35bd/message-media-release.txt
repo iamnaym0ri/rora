@@ -1,0 +1,103 @@
+TAP version 13
+# (node:48873) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/josh/Projects/rora-main-b4/.b6-builds/review-9c0e35bd/shared/auth/birthdayPolicy.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/josh/Projects/rora-main-b4/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: lead addendum: a held message produces no inbox event and no push through the producer, whatever the eligibility says
+ok 1 - lead addendum: a held message produces no inbox event and no push through the producer, whatever the eligibility says
+  ---
+  duration_ms: 2.862626
+  type: 'test'
+  ...
+# Subtest: released: one inbox event per recipient seat, keyed dm:<message>:<seat>, stamped at delivery
+ok 2 - released: one inbox event per recipient seat, keyed dm:<message>:<seat>, stamped at delivery
+  ---
+  duration_ms: 0.689401
+  type: 'test'
+  ...
+# Subtest: push eligibility measures read and expiry from delivery, and denies a held message
+ok 3 - push eligibility measures read and expiry from delivery, and denies a held message
+  ---
+  duration_ms: 0.957864
+  type: 'test'
+  ...
+# Subtest: M05.1 a released Main DM: seats reopen (closedBefore = send time), one delivery, restrictors silent, row finished
+ok 4 - M05.1 a released Main DM: seats reopen (closedBefore = send time), one delivery, restrictors silent, row finished
+  ---
+  duration_ms: 1.593185
+  type: 'test'
+  ...
+# Subtest: M05.1 idempotent per admission: a failed effect leaves the row for the next lease; finished effects are not repeated
+ok 5 - M05.1 idempotent per admission: a failed effect leaves the row for the next lease; finished effects are not repeated
+  ---
+  duration_ms: 1.11997
+  type: 'test'
+  ...
+# Subtest: M05.1 a revision release (an edited, already-delivered message) only rings the thread
+ok 6 - M05.1 a revision release (an edited, already-delivered message) only rings the thread
+  ---
+  duration_ms: 0.360861
+  type: 'test'
+  ...
+# Subtest: M05.1 nothing is announced for a subject that is gone or held again
+ok 7 - M05.1 nothing is announced for a subject that is gone or held again
+  ---
+  duration_ms: 0.590709
+  type: 'test'
+  ...
+# Subtest: M05.1 a released Look Into message: preview moves forward only, activity is keyed, doorbell and signal ring once
+ok 8 - M05.1 a released Look Into message: preview moves forward only, activity is keyed, doorbell and signal ring once
+  ---
+  duration_ms: 3.810961
+  type: 'test'
+  ...
+# Subtest: M05.1 slots and unknown subject types: profile/group doorbells; an unregistered type is retried, not dropped
+ok 9 - M05.1 slots and unknown subject types: profile/group doorbells; an unregistered type is retried, not dropped
+  ---
+  duration_ms: 1.38961
+  type: 'test'
+  ...
+# [22:38:29.627] INFO: Supabase client initialized
+#     service: "rora-backend"
+#     keyType: "service_role"
+#     host: "127.0.0.1:1"
+#     requestTimeoutMs: 10000
+# Subtest: M05.1 the loop: an old schema without the outbox backs off quietly; a wake drains immediately
+ok 10 - M05.1 the loop: an old schema without the outbox backs off quietly; a wake drains immediately
+  ---
+  duration_ms: 34.121388
+  type: 'test'
+  ...
+# Subtest: review: a lost lease (record_release_effect → false) stops the row instead of counting it delivered
+ok 11 - review: a lost lease (record_release_effect → false) stops the row instead of counting it delivered
+  ---
+  duration_ms: 0.478885
+  type: 'test'
+  ...
+# Subtest: MOD review: a released Verse DM writes activity by Verse's rules — notifications.dms, Verse's rollup key, actor and intent
+ok 12 - MOD review: a released Verse DM writes activity by Verse's rules — notifications.dms, Verse's rollup key, actor and intent
+  ---
+  duration_ms: 0.929515
+  type: 'test'
+  ...
+# Subtest: MOD review: the drainer loads the Verse release effects in its own process before draining
+ok 13 - MOD review: the drainer loads the Verse release effects in its own process before draining
+  ---
+  duration_ms: 0.640244
+  type: 'test'
+  ...
+# Subtest: DB round: a profile slot's subject is the user id; the drainer reads the slot from pending_target.column
+ok 14 - DB round: a profile slot's subject is the user id; the drainer reads the slot from pending_target.column
+  ---
+  duration_ms: 0.278738
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 518.670752

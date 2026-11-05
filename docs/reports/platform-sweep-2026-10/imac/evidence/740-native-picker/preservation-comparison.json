@@ -1,0 +1,27 @@
+{
+  "account": 28,
+  "before": "f31e76eb873d4ba47cb5c6996cbbc96bec454c7841859824743c469ed2ce30ca",
+  "afterOldDiscard": "3da1277b308b17c4a7a3c57dee8cb028cafd2a5d95c8ceb57e1b2c91cb06de56",
+  "final": "1c0949a33588b13830893c130fed7a97027bfe14f903f62be02b359f70ae144a",
+  "ownerRowsExact": true,
+  "ownerRowCount": 5,
+  "pushExact": true,
+  "unchangedKeys": [
+    "action:share:verse-post:2937",
+    "action:share:verse-post:1849",
+    "action:share:verse-post:1943",
+    "draft:showcase:1:215:new",
+    "draft:message:main:2",
+    "room-operation:{\"channelKey\":\"main\",\"room_id\":2,\"verseId\":1,\"verseType\":\"aesthetics\"}:original:fb50206e-619a-4715-92de-7c4737334b95",
+    "draft:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+    "composer-stage:aesthetic:1:1:new"
+  ],
+  "changedKeys": [
+    "draft:aesthetic:1:1:new"
+  ],
+  "removedAfterOldDiscard": [
+    "draft:aesthetic:1:1:new"
+  ],
+  "addedFinal": [],
+  "durableEqualsWorking": true
+}

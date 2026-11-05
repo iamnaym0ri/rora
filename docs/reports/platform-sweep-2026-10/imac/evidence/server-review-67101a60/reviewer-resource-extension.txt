@@ -1,0 +1,67 @@
+  // Independent extension: append before the exact candidate proof's outer finally.
+  await db.query(migration); // C8 intentionally ended with the old CHECK restored.
+  await check('I1 public/private modes preserved on repeated scrubs; active/archived and invalid modes still refused',async()=>{
+    for(const mode of ['public','private']) for(const type of ['file','image','pdf','link','text']){
+      const id=await resource({type,status:'deleted'});
+      await db.query('UPDATE verse_resources SET storage_access_mode=$1 WHERE id=$2',[mode,id]);
+      const before=await one('SELECT verse_id,created_by_user_id,visibility,status,moderation_status,deleted_at FROM verse_resources WHERE id=$1',[id]);
+      await scrub(id);await scrub(id);
+      assert.equal((await one('SELECT storage_access_mode FROM verse_resources WHERE id=$1',[id])).storage_access_mode,mode);
+      assert.deepEqual(await one('SELECT verse_id,created_by_user_id,visibility,status,moderation_status,deleted_at FROM verse_resources WHERE id=$1',[id]),before);
+      assert.equal((await errorOf(db.query("UPDATE verse_resources SET storage_access_mode='invalid' WHERE id=$1",[id])))?.code,'23514');
+      for(const status of ['active','archived'])assert.equal((await errorOf(scrub(await resource({type,status}))))?.code,'23514');
+    }
+  });
+  await check('I2 captured AFTER triggers: deleted pointer scrub drops references, invalidates, never finalizes expired stages or repeats deletion',async()=>{
+    // Minimal supporting tables are reviewer fixtures, not a claim of full production catalog parity.
+    const capture=JSON.parse(read('../../docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-4/resource-triggers-30.json'));
+    const cutover=read('../scripts/sql/2026-09-08_media_cache_cutover.sql');
+    const protectedSql=read('../scripts/sql/2026-09-13_protected_conversations.sql');
+    const invalidation=read('../scripts/sql/TRACK_B_2026-10-03_media_invalidation_closure.sql');
+    function functionSql(text,name){
+      const start=text.search(new RegExp('CREATE (?:OR REPLACE )?FUNCTION public\\.'+name+'\\('));
+      assert.ok(start>=0,name);const tail=text.slice(start);
+      const dollar=tail.match(/AS (\$[A-Za-z_]*\$)/);assert.ok(dollar,name);
+      const bodyStart=tail.indexOf(dollar[0])+dollar[0].length;
+      const end=tail.indexOf(dollar[1]+';',bodyStart);assert.ok(end>=0,name);
+      return tail.slice(0,end+dollar[1].length+1).replace(/^CREATE FUNCTION/,'CREATE OR REPLACE FUNCTION');
+    }
+    await db.query(`
+      ALTER TABLE media_storage_fences ADD UNIQUE(bucket,object_key);
+      ALTER TABLE media_storage_fences ALTER COLUMN epoch SET DEFAULT 1;
+      ALTER TABLE media_storage_fences ALTER COLUMN state SET DEFAULT 'live';
+      CREATE TABLE media_storage_references(bucket text,object_key text,source_table text,source_id text,owner_user_id bigint,scope_id text,active boolean);
+      CREATE TABLE media_object_cleanup(object_id uuid PRIMARY KEY,bucket text,object_key text,reason text,requested_at timestamptz,completed_at timestamptz,disposition text,purge_generation bigint,next_attempt_at timestamptz,last_error_code text,claimed_until timestamptz);
+      CREATE TABLE media_upload_stages(id uuid PRIMARY KEY,bucket text,object_key text,status text,expires_at timestamptz,owner_user_id bigint,authority text,size_bytes bigint,published_at timestamptz);
+      CREATE TABLE media_cache_invalidation(scope text PRIMARY KEY,generation bigint NOT NULL,updated_at timestamptz);
+      INSERT INTO media_cache_invalidation VALUES('media',0,now());
+      CREATE TABLE media_invalidation_requests(request_id text PRIMARY KEY,generation bigint,recorded_at timestamptz DEFAULT now());
+    `);
+    for(const name of ['media_reference_keys_v1','media_reference_row_v1','touch_media_fence_v1','guard_media_reference_values_v1','sync_media_reference_v1'])await db.query(functionSql(cutover,name));
+    await db.query(functionSql(protectedSql,'protected_representation_only_v1'));
+    await db.query(functionSql(invalidation,'enqueue_media_invalidation_v1'));
+    for(const name of ['media_cache_invalidation','media_reference_index','media_upload_finalize','queue_deleted_resource_media']){
+      const t=capture.triggers.find(t=>t.n===name);assert.ok(t,name);await db.query(t.d);
+      assert.equal((await one('SELECT md5(pg_get_functiondef($1::regprocedure)) m',[`public.${t.f}()`])).m,t.m,name+' captured function hash');
+      await db.query(`CREATE TRIGGER ${name} AFTER ${t.cols.length?'UPDATE OF status':'UPDATE'} ON verse_resources FOR EACH ROW EXECUTE FUNCTION public.${t.f}()`);
+    }
+    for(const mode of ['public','private']){
+      const id=await resource({status:'deleted'});
+      const r=await one('SELECT * FROM verse_resources WHERE id=$1',[id]);
+      // The object is already erased, the stage expired, and the storage fence removing: none may revive or block this deleted row's scrub.
+      await db.query('INSERT INTO owned_media_objects(id,bucket,object_key,owner_user_id,audience,created_at,deleted_at) VALUES($1,$2,$3,30,\'owner\',now(),now())',[id,r.storage_bucket,r.storage_object_key]);
+      await db.query("INSERT INTO media_upload_stages(id,bucket,object_key,status,expires_at,owner_user_id,authority,size_bytes) VALUES($1,$2,$3,'cleanup',now()-interval '1 day',30,'resource',10)",[id,r.storage_bucket,r.storage_object_key]);
+      await db.query("INSERT INTO media_storage_fences(bucket,object_key,epoch,state) VALUES($1,$2,1,'removing')",[r.storage_bucket,r.storage_object_key]);
+      await db.query("INSERT INTO media_storage_references(bucket,object_key,source_table,source_id,active) VALUES($1,$2,'verse_resources',$3,false)",[r.storage_bucket,r.storage_object_key,id]);
+      // Setting mode fires the exact captured triggers too; it neither adds content nor finalizes the expired stage.
+      await db.query('UPDATE verse_resources SET storage_access_mode=$1 WHERE id=$2',[mode,id]);
+      const before=(await one("SELECT generation FROM media_cache_invalidation WHERE scope='media'")).generation;
+      const c=new pg.Client({connectionString:db.connectionString});await c.connect();
+      try {await c.query('SET ROLE service_role');await scrub(id,c);await scrub(id,c);}finally{await c.end();}
+      assert.equal((await one('SELECT storage_access_mode FROM verse_resources WHERE id=$1',[id])).storage_access_mode,mode);
+      assert.equal((await one("SELECT count(*)::int n FROM media_storage_references WHERE source_table='verse_resources' AND source_id=$1",[id])).n,0);
+      assert.equal((await one('SELECT status FROM media_upload_stages WHERE id=$1',[id])).status,'cleanup');
+      assert.equal((await one('SELECT count(*)::int n FROM media_object_cleanup WHERE object_id=$1',[id])).n,0);
+      assert.equal(BigInt((await one("SELECT generation FROM media_cache_invalidation WHERE scope='media'")).generation),BigInt(before)+1n);
+    }
+  });

@@ -1,0 +1,44 @@
+{
+  "execution": "imac-mvwr5bpv-xea5v",
+  "source": "6b725e84c5d31cb3cd5bdcda0a0b541f72f93339",
+  "base": "53483b81cc657786cc558970771d4d385f39ead1",
+  "priorVerdict": 1563,
+  "verdict": "changes-required",
+  "finding": "PS-UX-IOS-720",
+  "findingState": "open, unchanged",
+  "artifacts": {
+    "docs/reports/platform-sweep-2026-10/android/release2-contract-corrections.md": "a2eeb6b5fc94319958b2da7b82a36daf2d770188be89f43a490109d841e54e59",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release2-contract-corrections/verification.json": "8b15017b405328a69a6378a7d0a0a5507c03472dfaf7b14ac19ec106821ff2ac"
+  },
+  "allInputHashesMatch": true,
+  "unchangedAffectedFiles": {
+    "rora-frontend/src/verseNav.jsx": "6b64024ea37594fcf944c257c3ca5d09c77565dfe4ce88ebd252c89ed33e02bb",
+    "rora-frontend/src/blocks/features/commandPanelBlock.jsx": "cf7554eacbec661386e46351219b3e18ae9e07685efd45941e4fe171c1cbaeb7",
+    "rora-frontend/src/blocks/features/commandPanelAudienceSections.jsx": "380d2f603f5f4475d1c91276a3a9abd9a5812d6b4e72a653f51afccad8b645b5",
+    "rora-frontend/src/verseContext.js": "92e1ffea7187b9a3e2d174e0959847891dec10f4b86fe7945711e57dec4eccba",
+    "rora-frontend/src/commands/pages/CommandMemberSettingsPage.jsx": "d20f901e684c7db7ead8b4dcface17990f8bb09b2beac240d1b441d51cb89c68",
+    "rora-frontend/src/blocks/features/reader/roots/ReaderPhoneLayout.jsx": "799616be6cc1f6ff5c562bc387d34ee1de942b49a0645a82551f8d41912dfbbe"
+  },
+  "deltaFiles": [
+    "docs/reports/platform-sweep-2026-10/android/context.md",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release2-contract-corrections/verification.json",
+    "docs/reports/platform-sweep-2026-10/android/release2-contract-corrections.md",
+    "docs/reports/platform-sweep-2026-10/android/report.md",
+    "rora-frontend/src/blocks/features/exploreBlock.jsx",
+    "rora-frontend/tests/contracts/verseCommandPanel.cp05-recovery.test.mjs"
+  ],
+  "activationAllowed": false,
+  "releaseJsonUnchanged": true,
+  "localDeployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "newBuilds": 0,
+  "newInstalls": 0,
+  "newPhoneActions": 0,
+  "newTestRuns": 0,
+  "carriedPhysicalEvidence": "client-parity-53483b81.md @816676d98cbd961f55011b5074eb42d6fdaa843f",
+  "skills": [],
+  "limits": "Source-identity carry only; R3C-5/R3C-6 independent contract review stays with server; no new phone claim on6b725e84."
+}

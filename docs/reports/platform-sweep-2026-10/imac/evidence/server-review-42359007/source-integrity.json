@@ -1,0 +1,142 @@
+{
+  "source": "42359007926f07ca86b299a140215aa0233d053f",
+  "clientBindingsSource": "fc15e432ef3a4b256c247b278535d107ccebb3ff",
+  "artifacts": {
+    "docs/reports/platform-sweep-2026-10/server/phase3-round3.md": {
+      "sha256": "94503e5884b10da406a054906747834b575f28332885da2513d373805d92e423",
+      "matches": true
+    },
+    "shared/legal/release.json": {
+      "sha256": "0b5d8d7d4cf43a85431048a52ae7e80450e9c60c71158f3f516ae871c72ea6f3",
+      "matches": true
+    },
+    "docs/reports/platform-sweep-2026-10/server/contracts/cs6-send-contract.json": {
+      "sha256": "f410cdff38199e97111e440674218b0d1306158e12cf8f3f603b312de998609c",
+      "matches": true
+    },
+    "docs/reports/platform-sweep-2026-10/server/contracts/report-reasons-contract.json": {
+      "sha256": "804bcfa24f0829cdd7e62797ddad10833b2fe0561e7b2b681ac311ee51c9770a",
+      "matches": true
+    },
+    "docs/reports/platform-sweep-2026-10/server/contracts/minor-mode-contract.json": {
+      "sha256": "72034f954c6113f804457212abbcff6e25c02ab07aaa1669e37a1c75e8af7ded",
+      "matches": true
+    },
+    "docs/reports/platform-sweep-2026-10/server/context.md": {
+      "sha256": "1997262f240f52317633bb3c9ef5569196cc03647eee4cb7e5898cc0c2fcbaf7",
+      "matches": true
+    }
+  },
+  "bindings": {
+    "total": 349,
+    "matching": 349,
+    "mismatches": []
+  },
+  "activationAllowed": false,
+  "migrations": {
+    "PLATFORM_SWEEP_2026-10-30_15_scan_parts.rollback.sql": "40a8ec51c8f1611cb458dae6ef14a1d1eba5fd2562074cb252a37d4ebca63fe2",
+    "PLATFORM_SWEEP_2026-10-30_15_scan_parts.sql": "dab83d6ae995897f7f824764a509274bf33c669bab9e5170f3dd1e8b898fa282",
+    "PLATFORM_SWEEP_2026-10-30_16_known_content_verdicts.rollback.sql": "359a2b3861264f108173f5d87ca45dd9c33dd63de1f578c21d0ac8536eb4c924",
+    "PLATFORM_SWEEP_2026-10-30_16_known_content_verdicts.sql": "da7e64568c773f866573bd0991d5fdac41053a4ad34eeb324389d2e95114d441",
+    "PLATFORM_SWEEP_2026-10-31_17_report_call_context.rollback.sql": "5bbda34f54a9e64039c81cdb8479d60b415fc81c8851cab08db7d595c81d8bdf",
+    "PLATFORM_SWEEP_2026-10-31_17_report_call_context.sql": "f1f6219b1714b2e42cc8a5048b9377dbe2f91b8c55ded438d9041bc7ec581530",
+    "PLATFORM_SWEEP_2026-10-31_18_child_safety_conversations.rollback.sql": "798a11f13e39dab881432eb3ecee9b76905786cddb71ac4364224b619d0ae6a9",
+    "PLATFORM_SWEEP_2026-10-31_18_child_safety_conversations.sql": "9262d23109a63ed8216639027d31c5d1df7f2a34c96bdc0dae61a52a2589d6e5",
+    "PLATFORM_SWEEP_2026-10-31_19_owner_held_media.rollback.sql": "097b72ae0d931284f5c439be3e1f3a7125bc8b2c4632f6c37b28e0f421d701b8",
+    "PLATFORM_SWEEP_2026-10-31_19_owner_held_media.sql": "e8fb44ffa8b4a399a20703e4074d495fbc773a2606e36fd560d04b48daab55e7",
+    "PLATFORM_SWEEP_2026-10-31_20_screening_failed.rollback.sql": "2ed9a181c3da74f7dd61f714c83a09a84fd48c77f55911b34eda1c1d357d93e1",
+    "PLATFORM_SWEEP_2026-10-31_20_screening_failed.sql": "bf025426c15a4f99c51ee669d03ddc147841c6102e67b421ee0c0d842b0cb432"
+  },
+  "backendLockSha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+  "cumulativeBindingRequest": {
+    "source": "fc15e432ef3a4b256c247b278535d107ccebb3ff",
+    "matches": 13,
+    "total": 13,
+    "boundFilesFinal": false,
+    "files": [
+      {
+        "path": "rora-frontend/src/Auth.jsx",
+        "required": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617",
+        "blobMatches": true,
+        "bindingMatches": true
+      },
+      {
+        "path": "rora-frontend/src/blocks/features/settingsBlock.jsx",
+        "required": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39",
+        "blobMatches": true,
+        "bindingMatches": true
+      },
+      {
+        "path": "rora-frontend/src/main/MainShell.jsx",
+        "required": "7d555238b8ba3cea86364162f482342dfed87562589443142b2c67487e966ced",
+        "blobMatches": true,
+        "bindingMatches": true
+      },
+      {
+        "path": "rora-frontend/src/main/settings/SettingsPage.jsx",
+        "required": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b",
+        "blobMatches": true,
+        "bindingMatches": true
+      },
+      {
+        "path": "rora-frontend/src/main/utils/oauthErrorCopy.js",
+        "required": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f",
+        "blobMatches": true,
+        "bindingMatches": true
+      },
+      {
+        "path": "rora-frontend/src/pages/Login.jsx",
+        "required": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d",
+        "blobMatches": true,
+        "bindingMatches": true
+      },
+      {
+        "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "required": "76faafc442f582d8e36c84f9fa2a6774799ec8ea14e07cae2f9c300b0a2582a1",
+        "blobMatches": true,
+        "bindingMatches": true
+      },
+      {
+        "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+        "required": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
+        "blobMatches": true,
+        "bindingMatches": true
+      },
+      {
+        "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+        "required": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd",
+        "blobMatches": true,
+        "bindingMatches": true
+      },
+      {
+        "path": "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+        "required": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
+        "blobMatches": true,
+        "bindingMatches": true
+      },
+      {
+        "path": "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+        "required": "5b069bd082d577c3840f127967bec975e73a05cb6a5d2e133dbebd9662678c92",
+        "blobMatches": true,
+        "bindingMatches": true
+      },
+      {
+        "path": "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+        "required": "cda246af941a612c67dc83a5bbbce9877ce4d515264a021fe09fa90dfadb438a",
+        "blobMatches": true,
+        "bindingMatches": true
+      },
+      {
+        "path": "rora-frontend/src/main/moderation/reportSubmission.js",
+        "required": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157",
+        "blobMatches": true,
+        "bindingMatches": true
+      }
+    ]
+  },
+  "iosBranchDeploymentGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  }
+}

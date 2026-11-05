@@ -1,0 +1,1 @@
+[{"file":"direct-unused.pdf","pageCount":1,"encrypted":false,"rendered":true},{"file":"indirect-unused.pdf","pageCount":1,"encrypted":false,"rendered":true},{"file":"indirect-drawn.pdf","pageCount":1,"encrypted":false,"rendered":true}]

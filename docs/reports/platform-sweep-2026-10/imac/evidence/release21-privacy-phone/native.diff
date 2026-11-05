@@ -1,0 +1,18 @@
+diff --git a/rora-frontend/ios/App/App/PrivacyInfo.xcprivacy b/rora-frontend/ios/App/App/PrivacyInfo.xcprivacy
+index 67d2e5b3e..e169c510b 100644
+--- a/rora-frontend/ios/App/App/PrivacyInfo.xcprivacy
++++ b/rora-frontend/ios/App/App/PrivacyInfo.xcprivacy
+@@ -75,0 +76,13 @@
++		<!-- Optional contact phone supplied with a TAKE IT DOWN request. -->
++		<dict>
++			<key>NSPrivacyCollectedDataType</key>
++			<string>NSPrivacyCollectedDataTypePhoneNumber</string>
++			<key>NSPrivacyCollectedDataTypeLinked</key>
++			<true/>
++			<key>NSPrivacyCollectedDataTypeTracking</key>
++			<false/>
++			<key>NSPrivacyCollectedDataTypePurposes</key>
++			<array>
++				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
++			</array>
++		</dict>

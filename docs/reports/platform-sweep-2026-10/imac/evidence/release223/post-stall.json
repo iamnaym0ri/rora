@@ -1,0 +1,40 @@
+{
+  "at": "2026-11-02T17:28:26.049Z",
+  "path": "/verse/aesthetics/compose",
+  "caption": "[sweep-test] iPhone R2.2.3 post 20261102",
+  "visibility": "Only me",
+  "composerState": "ready",
+  "publish": {
+    "present": true,
+    "disabled": false,
+    "text": "Post"
+  },
+  "stageRows": [
+    {
+      "key": "composer-stage:aesthetic:1:1:new",
+      "value": {
+        "id": "2ee830cb-347d-448c-9e6f-15b0141e2d69",
+        "target": {
+          "kind": "verse_post",
+          "verseType": "aesthetics",
+          "verseId": 1
+        },
+        "slots": [
+          {
+            "slot": 0,
+            "source": {
+              "name": "sweep-test-r223-post.png",
+              "type": "image/png",
+              "size": 642,
+              "sha256": "d2943a48a1ce46b43a6b8b60188cd9fc1e3636f07989b33b6e33e6e0a1a46096"
+            }
+          }
+        ],
+        "at": 1793640198666
+      }
+    }
+  ],
+  "dialogs": [],
+  "resources": [],
+  "meStatus": 200
+}

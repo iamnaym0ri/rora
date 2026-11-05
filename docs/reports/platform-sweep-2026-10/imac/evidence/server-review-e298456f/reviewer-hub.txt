@@ -1,0 +1,20 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/review-e298456f/backend-logic
+
+[15:08:13.359] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+ ✓ tests/reviewer-hub.test.mjs > real read authority persona equals the validated write identity 10ms
+ ✓ tests/reviewer-hub.test.mjs > real read authority accepts its deleted receipt without replay permission 1ms
+ ✓ tests/reviewer-hub.test.mjs > missing or changed persona null refuses both receipt types 2ms
+ ✓ tests/reviewer-hub.test.mjs > missing or changed persona  refuses both receipt types 1ms
+ ✓ tests/reviewer-hub.test.mjs > missing or changed persona 502 refuses both receipt types 1ms
+ ✓ tests/reviewer-hub.test.mjs > lost membership or channel authority refuses before receipt DB access: {"membership":false} 1ms
+ ✓ tests/reviewer-hub.test.mjs > lost membership or channel authority refuses before receipt DB access: {"readPolicy":"owner"} 0ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  15:08:12
+   Duration  568ms (transform 151ms, setup 42ms, import 282ms, tests 17ms, environment 0ms)

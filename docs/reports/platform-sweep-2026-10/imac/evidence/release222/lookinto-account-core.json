@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-02T05:52:28.920Z",
+  "status": 200,
+  "coreKeys": [
+    "userId",
+    "username",
+    "name",
+    "bio",
+    "profilePicture",
+    "profileVisibility",
+    "isBacker",
+    "backerBadgeTier",
+    "backerBadgeGrantedAt",
+    "backerBadgeSource",
+    "showBackerBadge",
+    "shouldShowBackerBadge"
+  ],
+  "username": "mr.jj",
+  "contentKeys": [
+    "mode",
+    "contentModel",
+    "items",
+    "hasMore",
+    "nextCursor"
+  ]
+}

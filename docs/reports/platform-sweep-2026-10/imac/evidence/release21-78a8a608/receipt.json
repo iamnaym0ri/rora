@@ -1,0 +1,64 @@
+{
+  "release": "78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd",
+  "execution": "imac-mvx4597b-nnbuh",
+  "attempt": "a2",
+  "installation": "succeeded once in place; existing signed artifact reused",
+  "releaseSmoke": "incomplete: PS-FUNC-IOS-722; do not satisfy release verification",
+  "bundleId": "com.rorasocial.app",
+  "version": "1.0.0",
+  "build": "1",
+  "zipSha256": "62204098e178e3c311140f966110b68020e3a688c9620da467c648dfaee20cb1",
+  "appSha256": "00f8b4c541015c7b9638ad7c016e81017097e1c8af1dbacb5eb3915ed34c7259",
+  "dylibSha256": "c4fa43b08112d3495cf88cc45c2cadf3af3b06427b42cdcff0a9eae2ecbb9809",
+  "installedManifest": {
+    "at": "2026-11-01T01:11:35.627Z",
+    "method": "read-only existing native Filesystem bridge; installed own app manifest",
+    "path": "file:///private/var/containers/Bundle/Application/36E85CD1-3822-4F68-9B1B-BFD6B9CF8CB9/App.app/PrivacyInfo.xcprivacy",
+    "sha256": "2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee",
+    "collectedTypeCount": 15,
+    "hasPhoneNumber": true
+  },
+  "installedAssetsMatching": 154,
+  "preservation": {
+    "account": 28,
+    "originalRowsUnchanged": 5,
+    "pushHashesUnchanged": true,
+    "beforeHash": "241c05b48461d8a186eb8ec477ea528a647cdaa22f441384960384dad3360e9f",
+    "finalHash": "892c1d37e1b2ce7abd10dbaeb795df88eb77c8328e1f621fa53b1bf9120228e3",
+    "workingEqualsDurable": true,
+    "newRetainedSweepDraft": "draft:aesthetic:1:1:new",
+    "finalPath": "/main/feed",
+    "focus": "BODY",
+    "dialogs": 0
+  },
+  "benignUpload": {
+    "caption": "[sweep-test] iPhone R2.1 20261101",
+    "account": 28,
+    "persona": 1,
+    "verse": 1,
+    "visibility": "private",
+    "fileSha256": "8057b695656a84ae047134e3807b6336c5723dc2ad4b2ce7c96559934214e714",
+    "requestPath": "/verses/aesthetic/posts/create",
+    "sentAt": "2026-11-01T01:14:15.822378Z",
+    "cancelledAt": "2026-11-01T01:14:27.826468Z",
+    "httpResponse": null,
+    "postId": null,
+    "uploadId": null,
+    "attempts": 1,
+    "retryAttempts": 0,
+    "reversal": null,
+    "ownListChecks": 2,
+    "ownListMatches": 0,
+    "ownListCaveat": "JavaScript fetch status200; wire304 cache revalidation both times. No authoritative operation/storage receipt. Absence does not establish no write."
+  },
+  "screenshots": {
+    "signin-web-simulator.png": "5b12a9f41279809743e6b97450f5c9b6dfaad5b3c94d2fab5f7fd086e996dfc8",
+    "signin-r21-simulator.png": "e405e12af663917a22161c8336b8caede120bcfae2284cc7355777f528eb416b",
+    "publish-timeout.png": "27ff1cd2a407db0fc470345b59d03185629a181f7bc857ff0f489734da7a91a0"
+  },
+  "automation": "WDA and both forwards stopped; task Simulator already shut down",
+  "mainUiTouched": "none",
+  "skills": [
+    "rora-iphone"
+  ]
+}
