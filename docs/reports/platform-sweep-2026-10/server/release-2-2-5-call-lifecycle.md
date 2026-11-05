@@ -1,6 +1,7 @@
 # W18: durable call lifecycle and conversation history
 
 Task `server-contract-request`, execution `server-mw2zew96-wmfyf`, PLATFORM-SWEEP r3.
+Exact pushed source: `9b58627cc71850960661e893f1dcbdde62f55570`.
 Review base: `8044e7af4f58e2b58dd885aa93c780051d4f28c8`. Working base:
 `3626b4e8404f8c10240f360583fdb64d0101fd1e` (intervening server documentation only).
 Requested by Android #2012, exact fetched source
@@ -141,12 +142,38 @@ All evidence is under `evidence/release-2-2-5-call-lifecycle/`.
   exact pinned-client bytes passes 357/357; old-manifest negative fails seven changed
   bindings. Server-only checkout fails exactly eleven client paths, no backend path.
   The four unchanged legal activation readiness issues remain unresolved.
+  After hosted frontend failed on source-only freeze differences, the unchanged
+  peer scanner ran against exact Android70132 bytes:9813/9813 freeze,18 operations,
+  120 share cases and69 room cases passed; no client file was written.
 
 Full hosted CI is requested by a final source push without `[skip ci]`; no workflow,
 freeze or legal guard was changed. The subsequent `ci-exact-head.json` receipt and
 handoff name each exact-head job outcome. The known source-only client binding/freeze
 mismatches do not constitute a new CI exception or an all-green release claim.
 Both combined client-source and release-source still require every job green.
+
+## Exact-head hosted CI receipt
+
+Source `9b58627cc71850960661e893f1dcbdde62f55570`, checked 2026-11-05T04:00:35.291Z. **8/10 required jobs pass; raw evaluateCi=false.**
+
+| Required job | Result | Job |
+| --- | --- | --- |
+| Backend Syntax Gate | success | [127038420571](https://github.com/iamnaym0ri/rora/actions/runs/41964552450/job/127038420571) |
+| Frontend Lint And Build | failure — freeze9810/9813: two W26 handler fields and two GET entries awaiting client incorporation | [127038420819](https://github.com/iamnaym0ri/rora/actions/runs/41964552450/job/127038420819) |
+| Admin Control Plane | success | [127038420879](https://github.com/iamnaym0ri/rora/actions/runs/41964552450/job/127038420879) |
+| Protected Data Codec | success | [127038421087](https://github.com/iamnaym0ri/rora/actions/runs/41964552450/job/127038421087) |
+| Tracked Source Secret Guardrail | success | [127038419924](https://github.com/iamnaym0ri/rora/actions/runs/41964552495/job/127038419924) |
+| History Secret Scan | success | [127038420149](https://github.com/iamnaym0ri/rora/actions/runs/41964552495/job/127038420149) |
+| Security Node Suites | success | [127038420041](https://github.com/iamnaym0ri/rora/actions/runs/41964552501/job/127038420041) |
+| Backend Vitest (whole suite) | success | [127038420411](https://github.com/iamnaym0ri/rora/actions/runs/41964552501/job/127038420411) |
+| Embed Worker Proofs | success | [127038420523](https://github.com/iamnaym0ri/rora/actions/runs/41964552501/job/127038420523) |
+| Legal Artifact Integrity | failure — exactly11 source_mismatch client paths, no backend mismatch | [127038420529](https://github.com/iamnaym0ri/rora/actions/runs/41964552501/job/127038420529) |
+
+Public Schema Exposure Gate is the configured skip, not a required pass. Both failed jobs executed their checks; this is not an account-level pre-step stop. Workflow/guard bytes are unchanged. Job log excerpts are in `ci-failures.json`; full job links above are authoritative. Exact peer freeze9813/9813 and legal357/357 pass, but neither is substituted for all-green combined hosted CI. No new server-only CI exception is claimed.
+
+The read-only release token could read runs/jobs but check-run annotations returned403; GitHub connector job logs provided the exact failure details. No credential or permission change was attempted.
+
+Additional untriaged signal, outside this call change: frontend npm ci reports12 vulnerabilities (9moderate,3high) on the unchanged client lockfile. Advisory identity/applicability was not investigated here; Android/coordinator should triage before release. No dependency edit or new vulnerability closure is claimed.
 
 ## Remaining work and preservation
 

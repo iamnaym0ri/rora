@@ -1,0 +1,213 @@
+{
+  "queries": {
+    "columns": "SELECT c.relname table_name,a.attname name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null,pg_get_expr(d.adbin,d.adrelid) default_sql FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE a.attrelid IN ('public.call_webhook_events'::regclass) AND a.attnum>0 AND NOT a.attisdropped ORDER BY 1,2",
+    "constraints": "SELECT conrelid::regclass table_name,conname name,pg_get_constraintdef(oid) definition FROM pg_constraint WHERE conrelid IN ('public.call_webhook_events'::regclass) ORDER BY 1,2",
+    "indexes": "SELECT tablename,indexname,indexdef FROM pg_indexes WHERE schemaname='public' AND tablename IN ('call_webhook_events') ORDER BY 1,2",
+    "grants": "SELECT c.relname table_name,CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END grantee,a.privilege_type FROM pg_class c CROSS JOIN LATERAL aclexplode(coalesce(c.relacl,acldefault('r',c.relowner))) a WHERE c.oid IN ('public.call_webhook_events'::regclass) ORDER BY 1,2,3",
+    "policies": "SELECT tablename,policyname,roles,cmd,qual,with_check FROM pg_policies WHERE schemaname='public' AND tablename IN ('call_webhook_events') ORDER BY 1,2"
+  },
+  "startedAt": "2026-11-05T04:21:25.485Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "columns": {
+      "label": "columns",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "call_webhook_events",
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "not_null": true,
+          "default_sql": "now()"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "name": "event_id",
+          "type": "text",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_webhook_events",
+          "name": "event_type",
+          "type": "text",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_webhook_events",
+          "name": "id",
+          "type": "bigint",
+          "not_null": true,
+          "default_sql": null
+        },
+        {
+          "table_name": "call_webhook_events",
+          "name": "payload",
+          "type": "jsonb",
+          "not_null": false,
+          "default_sql": "'{}'::jsonb"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "name": "processed",
+          "type": "boolean",
+          "not_null": true,
+          "default_sql": "false"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "name": "provider",
+          "type": "text",
+          "not_null": true,
+          "default_sql": null
+        }
+      ],
+      "rowCount": 7
+    },
+    "constraints": {
+      "label": "constraints",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "call_webhook_events",
+          "name": "call_webhook_events_pkey",
+          "definition": "PRIMARY KEY (id)"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "name": "call_webhook_events_provider_event_id_key",
+          "definition": "UNIQUE (provider, event_id)"
+        }
+      ],
+      "rowCount": 2
+    },
+    "indexes": {
+      "label": "indexes",
+      "ok": true,
+      "rows": [
+        {
+          "tablename": "call_webhook_events",
+          "indexname": "call_webhook_events_pkey",
+          "indexdef": "CREATE UNIQUE INDEX call_webhook_events_pkey ON public.call_webhook_events USING btree (id)"
+        },
+        {
+          "tablename": "call_webhook_events",
+          "indexname": "call_webhook_events_provider_event_id_key",
+          "indexdef": "CREATE UNIQUE INDEX call_webhook_events_provider_event_id_key ON public.call_webhook_events USING btree (provider, event_id)"
+        },
+        {
+          "tablename": "call_webhook_events",
+          "indexname": "idx_call_webhook_events_lookup",
+          "indexdef": "CREATE INDEX idx_call_webhook_events_lookup ON public.call_webhook_events USING btree (provider, event_id)"
+        }
+      ],
+      "rowCount": 3
+    },
+    "grants": {
+      "label": "grants",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "anon",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "authenticated",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "postgres",
+          "privilege_type": "DELETE"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "postgres",
+          "privilege_type": "INSERT"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "postgres",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "postgres",
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "postgres",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "postgres",
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "postgres",
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "postgres",
+          "privilege_type": "UPDATE"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "service_role",
+          "privilege_type": "DELETE"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "service_role",
+          "privilege_type": "INSERT"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "service_role",
+          "privilege_type": "MAINTAIN"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "service_role",
+          "privilege_type": "REFERENCES"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "service_role",
+          "privilege_type": "SELECT"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "service_role",
+          "privilege_type": "TRIGGER"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "service_role",
+          "privilege_type": "TRUNCATE"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "grantee": "service_role",
+          "privilege_type": "UPDATE"
+        }
+      ],
+      "rowCount": 18
+    },
+    "policies": {
+      "label": "policies",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "reviewCommit": "a4ac325ff7026fa9f2628fc0e7422983d47b48d3",
+  "source": "9b58627cc71850960661e893f1dcbdde62f55570",
+  "artifacts": {
+    "server-review-9b58627c.md": "515ebd4c61eab787459fa6c5196cf3a7c45b2799a6f4185a981a82765273543f",
+    "context.md": "38f3bc4b81da5ee190527c3fafebc6c19b11c6f6a86976c8ef54bff2de1617f6",
+    "findings.json": "e1dd70f45287bc3abaf38b3157bc19cec5bc4839a3fece0553dcf4ba2bf2b9aa",
+    "evidence/server-review-9b58627c/manifest.json": "67d6ff495f4ca02d7d68e266d91712cda747c016e17914477cc7f4eb23e228b9"
+  },
+  "probeSha256": "70060db1acfe733eb036a19152062d3c595e992cdcae3a639f8935aa88ccc567",
+  "base": "d3def3967b33b15ce314012ef963e33c6fae22fd",
+  "peer": "70132ce91ab4231cf6ec973d8f3f53a9342a52be",
+  "changes": [
+    {
+      "path": "backend-logic/roraArch/services/callService.js",
+      "before": "0d763e464360e5f96a1b3d3cd717210c09c2944024ce7e2c5d658f4c9fde0bf7",
+      "after": "c1407285b2a4b484e79cb94de80e4fd6ed5fe04def8250ada2722d2e105c7703"
+    }
+  ]
+}

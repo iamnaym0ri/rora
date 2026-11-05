@@ -1,0 +1,30 @@
+(node:440218) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ W18 real RPCs and service handlers on disposable PostgreSQL
+  ✔ service-only functions, runtime read, idempotent apply; no new tables (24.324219ms)
+  ✔ 30s ringing then 60s waiting; creator is not answer; Main and Verse group/direct (105.047159ms)
+  ✔ keyed create replays through expiry, conflict does not restart a call (39.401085ms)
+  ✔ failed create rolls back session, host and event; same frozen key recovers once (39.06419ms)
+  ✔ answer latch survives reconnect, suspension and deadline; one participant and answer event (74.075743ms)
+  ✔ expiry wins: late join/token refused, no guest row; one event and deadline timestamp (33.89497ms)
+  ✔ concurrent join/expiry in both lock orderings never resurrects or double-answers (61.773535ms)
+  ✔ concurrent create commits only one conversation call (17.654824ms)
+  ✔ history is durable and paged; no credentials or synthetic messages; authority both ways (49.30063ms)
+  ✔ worker expires without clients; provider retry durable; answered direct/group leave unchanged (95.557807ms)
+  ✔ 744 real handler retries pending receipt after transition failure; no false 401 or success (69.387515ms)
+  ✔ 744 completion-write failure rolls back termination; restart drainer recovers without redelivery (66.033368ms)
+  ✔ 744 concurrent duplicate/different events serialize one terminal timestamp and event (43.963112ms)
+  ✔ 744 pending unanswered/participant/legacy/unknown events retain prior semantics (41.403055ms)
+  ✔ 744 negative control: receipt-existence shortcut falsely completes pending work; restored RPC recovers (45.699188ms)
+  ✔ 39 rollback retains receipts and call data, denies runtime RPC, reapply resumes (30.970217ms)
+  ✔ negative control: removing deadline fence admits expired join; restored fence refuses (49.288232ms)
+  ✔ rollback preserves all session rows and timestamps; runtime function revoked; reapply works (28.485956ms)
+✔ W18 real RPCs and service handlers on disposable PostgreSQL (3534.288689ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3690.15494

@@ -1,0 +1,84 @@
+{
+  "source": "9b58627cc71850960661e893f1dcbdde62f55570",
+  "reviewBase": "8044e7af4f58e2b58dd885aa93c780051d4f28c8",
+  "android": "70132ce91ab4231cf6ec973d8f3f53a9342a52be",
+  "productPaths": [
+    "backend-logic/roraArch/mainController.js",
+    "backend-logic/roraArch/schemas/callReadSchema.js",
+    "backend-logic/roraArch/schemas/createCallSchema.js",
+    "backend-logic/roraArch/services/callLifecycle.js",
+    "backend-logic/roraArch/services/callService.js",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_38_call_lifecycle.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_38_call_lifecycle.sql",
+    "backend-logic/server.js",
+    "backend-logic/tests/callHangup225.test.mjs",
+    "backend-logic/tests/callLifecycle225.pgproof.mjs",
+    "backend-logic/tests/callLifecycle225.test.mjs",
+    "backend-logic/tests/callMinorRule.test.mjs",
+    "backend-logic/tests/helpers/callLegacyCreateFixture.mjs",
+    "backend-logic/tests/helpers/pgRestSubset.mjs",
+    "shared/legal/release.json"
+  ],
+  "migrationHashesExact": true,
+  "noClientNativeWorkflowOrPortalWrites": true,
+  "priorMigrationsUnchanged": true,
+  "mainUiTouched": "none",
+  "socialLedgerDelta": 0,
+  "skillsUsed": [],
+  "deployGuardsFalse": 3,
+  "activationAllowed": false,
+  "freshProof": {
+    "wholeVitest": {
+      "files": 295,
+      "passed": 4621
+    },
+    "finalFocused": {
+      "files": 6,
+      "passed": 90
+    },
+    "disposablePostgres": {
+      "passed": 13
+    },
+    "ciGateTests": {
+      "passed": 11
+    },
+    "legalPinnedClient": {
+      "passed": 357,
+      "serverOnlyMismatches": 11,
+      "oldManifestNegative": 7
+    },
+    "inputHashes": {
+      "suppliedArtifacts": 9,
+      "boundEntries": 24,
+      "inventoryEntries": 163
+    },
+    "peerFreeze": {
+      "passed": 9813,
+      "total": 9813,
+      "operations": 18,
+      "shareCases": 120,
+      "roomCases": 69,
+      "source": "exact Git blobs from pinned Android, in memory only; no client writes"
+    }
+  },
+  "limits": [
+    "No hosted result inferred here; see ci-exact-head.json",
+    "No provider/device/live call proof",
+    "No production migration/write/deploy/environment/user email",
+    "Unkeyed old-client unknown outcome has no safe retry",
+    "722/742 text-only post receipt/reconciliation separately unresolved"
+  ],
+  "hostedCi": {
+    "source": "9b58627cc71850960661e893f1dcbdde62f55570",
+    "requiredPassed": 8,
+    "requiredFailed": 2,
+    "configuredSkipped": 1,
+    "evaluateCi": false,
+    "runs": [
+      41964552450,
+      41964552495,
+      41964552501
+    ],
+    "failures": "Frontend only3 existing freeze differences (two W26 handler fields + two-GET inventory delta), legal only11 client bindings; exact peer freeze/legal pass. No guard/exception change."
+  }
+}
