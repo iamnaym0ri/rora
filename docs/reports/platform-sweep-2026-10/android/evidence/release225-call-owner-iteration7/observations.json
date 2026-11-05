@@ -1,0 +1,30 @@
+{
+  "self-upward-swipe": {
+    "nativeSamples": 12,
+    "maximumGapPx": 0
+  },
+  "menu-upward-swipe": {
+    "nativeSamples": 12,
+    "maximumGapPx": 0
+  },
+  "corrected-upward-swipe": {
+    "nativeSamples": 12,
+    "maximumGapPx": 0
+  },
+  "self-sheet": {
+    "height": 554.7999877929688,
+    "scrollHeight": 505,
+    "clientHeight": 505,
+    "fits": true
+  },
+  "corrected-self-sheet": {
+    "height": 554.7999877929688,
+    "scrollHeight": 505,
+    "clientHeight": 505,
+    "fits": true
+  },
+  "timeoutCard": "@Alex started a callLasted 1m 0s",
+  "answeredThenAloneCalling": null,
+  "finalApk": "043c8bf14cde1925eb71d816c38ceb01862d948d527e82e4301b5595b4948c9e",
+  "testsDeferred": true
+}

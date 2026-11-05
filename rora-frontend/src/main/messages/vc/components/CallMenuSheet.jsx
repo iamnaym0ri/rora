@@ -7,7 +7,7 @@ import CallParticipantStatus, { CallMuteBadge, callAvatarState } from './CallPar
 export default function CallMenuSheet({ people, view, onView, onClose, onProfile, scrollPosition,
   volume = .75, onVolume, inputVolume = .75, onInputVolume, sparkles, onSparkles }) {
   const surface = useRef(null), close = useRef(null), scroll = useRef(null);
-  const sheet = useSheetHandle({ surfaceRef: surface, onDismiss: onClose });
+  const sheet = useSheetHandle({ surfaceRef: surface, onDismiss: onClose, clampToEdge: true });
   useLayoutEffect(() => { if (scroll.current) scroll.current.scrollTop = scrollPosition.current[view] || 0; }, [view, scrollPosition]);
   useEffect(() => {
     const previous = document.activeElement;

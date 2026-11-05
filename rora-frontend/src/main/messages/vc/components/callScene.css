@@ -94,3 +94,12 @@
 .call-person-actions .call-camera-toggle>svg{color:#8e8e98}
 .call-person-actions .call-camera-toggle[aria-pressed=true]>svg{color:#fff}
 .call-mini-person.is-feed-hidden .call-mini-camera{color:#fff}
+
+/* Own controls fit their content; short/large-text viewports retain a safe scroll fallback. */
+.call-profile-peek.is-self{height:auto;min-height:0;max-height:calc(100% - env(safe-area-inset-top,0px) - 16px)}
+.call-profile-peek.is-self>.call-profile-scroll{flex:0 1 auto}
+.call-profile-peek.is-self>header{height:48px;flex-basis:48px}
+.call-calling{position:absolute;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));text-align:center;color:#ddd;font-size:16px;letter-spacing:.3px;pointer-events:none}
+.call-calling-dots{display:inline-flex;margin-left:2px;gap:2px}.call-calling-dots i{font-style:normal;animation:call-dot-wave 1.35s ease-in-out infinite}.call-calling-dots i:nth-child(2){animation-delay:.15s}.call-calling-dots i:nth-child(3){animation-delay:.3s}
+@keyframes call-dot-wave{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.call-calling-dots i{animation:none;opacity:1}}

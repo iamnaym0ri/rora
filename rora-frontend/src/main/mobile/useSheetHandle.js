@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { prefersReducedMotion } from "../../platform/motionPreference.js";
 import { sheetRelease } from "./sheetGesture.js";
 
-export default function useSheetHandle({ surfaceRef, enabled = true, direction = "down", onDismiss, onExpand, resizeDetents, tapToDismiss = false }) {
+export default function useSheetHandle({ surfaceRef, enabled = true, direction = "down", onDismiss, onExpand, resizeDetents, tapToDismiss = false, clampToEdge = false }) {
   const gestureRef = useRef(null);
   const finish = (settle = true) => {
     const gesture = gestureRef.current;
@@ -72,7 +72,11 @@ export default function useSheetHandle({ surfaceRef, enabled = true, direction =
         const requested = gesture.height - dy;
         surface.style.height = `${Math.max(half, Math.min(full, requested))}px`;
         surface.style.transform = `translateY(${prefersReducedMotion() ? 0 : gesture.originY + (requested < half ? half - requested : requested > full ? (full - requested) * .16 : 0)}px)`;
-      } else surface.style.transform = `translateY(${prefersReducedMotion() ? 0 : gesture.originY + (toward > 0 ? dy : dy * 0.16)}px)`;
+      } else {
+        const offset = gesture.originY + (toward > 0 ? dy : clampToEdge ? 0 : dy * 0.16);
+        const translation = clampToEdge ? (direction === 'down' ? Math.max(0, offset) : Math.min(0, offset)) : offset;
+        surface.style.transform = `translateY(${prefersReducedMotion() ? 0 : translation}px)`;
+      }
     },
     onPointerUp(event) {
       const gesture = gestureRef.current;

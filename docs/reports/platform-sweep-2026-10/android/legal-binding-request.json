@@ -277,9 +277,9 @@
     "rora-frontend/src/main/messages/vc/__tests__/callDraft.test.mjs": "bcee1530e8f25683249c30f2b5913713a7eaba4da91dbc074fedd02f5effb35a",
     "rora-frontend/src/main/messages/vc/__tests__/callExit.test.mjs": "8a11a9eb9c1974f36c8168f93a6dad335ebb205a7a713905646def494185b744",
     "rora-frontend/src/main/messages/vc/__tests__/callMinimize.test.mjs": "d80e3bfe059f8904fa6a8be3c0fc3e9c035685f278f9c46a24e3c1d37f21ee30",
-    "rora-frontend/src/main/messages/vc/components/CallScene.jsx": "0cec4b533e88d351ca0e7a0e2271f05d6dbf2220aab03fd6d55fcc8c2ee71b53",
+    "rora-frontend/src/main/messages/vc/components/CallScene.jsx": "6e218d15cd4d145a267ca401aceeda670e1f524f70f97a3ef57d21649d6172e3",
     "rora-frontend/src/main/messages/vc/components/RemoteAudioRenderer.jsx": "c8d5505de9d7da65cabf28660a7d6b73bbf103c8bde5f23164a6a41047f5cf34",
-    "rora-frontend/src/main/messages/vc/components/callScene.css": "77ed3b8b0571fc5b6707e9728ed282e22c9e3362d3d07cc8b9eabba78c67e8c6",
+    "rora-frontend/src/main/messages/vc/components/callScene.css": "b4e57b284e0ce5dc8fdfdee318cbdb81257700700a8c078e44c9756b8f148710",
     "rora-frontend/src/main/messages/vc/hooks/useCallDeafen.js": "fc285004198007fdc31d94896306395cfb595f1296ca41cd85b9b1d4b6605247",
     "rora-frontend/src/main/messages/vc/hooks/useCallMotion.js": "1b1a2b2f8df6b31808dec266754ec8cb9da929bbe7504e0c1de4e2da531d75e9",
     "rora-frontend/src/main/messages/vc/hooks/useLiveKitRoom.js": "91e5e2d7d1ea1621537a8926ca6fec7c425b494aa2616285031b5a90dcbbfa97",
@@ -287,16 +287,21 @@
     "rora-frontend/src/main/messages/vc/lib/callMediaLock.js": "9b4d545c495b134287272ec3147e46da1afb66b28a34202261454b84671e0355",
     "rora-frontend/src/main/messages/vc/lib/callMotion.js": "51eb289266bc1027013aee061693725f683cafe555bb0aaa6f7ae733eb68a1cb",
     "rora-frontend/src/main/messages/vc/lib/callState.js": "474d6afd941f2967ad07f82146c95e4e4f416aa12cb0c5498aa272694c45dba3",
-    "rora-frontend/src/main/messages/vc/components/CallProfilePeek.jsx": "916b851515609eaf39e139179e7a0fa2cf0d14586d86abe55537f5128c3fe1f6",
+    "rora-frontend/src/main/messages/vc/components/CallProfilePeek.jsx": "17e35c64616afd9f100e96419170747d87c235b209791be33df89455538f8508",
     "rora-frontend/src/main/messages/vc/components/CallBubble.jsx": "b946952de804878437762fc89b0685c8550f93333b401f5a5e484a3b71b5a215",
     "rora-frontend/src/main/messages/vc/components/CallParticipantIsland.jsx": "af49eef2050e688d3a2741d2c9d4c70c2d6d4c393226cbcb2c9aa1fbe9965945",
     "rora-frontend/src/main/messages/vc/components/CallPersonMedia.jsx": "46e7f68883333b4d18f3d1ac6aebbce3b422adc4a090e67ccf4094cb2b421354",
     "rora-frontend/src/main/messages/vc/hooks/useCallDock.js": "828e454799a0525e418e989ad41956a8cc12d8307e53ca93f7d7f87aa19e280b",
     "rora-frontend/src/main/messages/vc/hooks/useCallTileMotion.js": "8ce72322fe6e2a9739e4d645b0e5f97df4ab07791dbe1069f8a01d4beb6136f0",
-    "rora-frontend/tests/fixtures/callUiPreview.jsx": "69f543f7ac20a21afd96b7da81b33e471789ca8a39918bb4009fb7132215407f",
-    "rora-frontend/src/main/messages/vc/components/CallMenuSheet.jsx": "52c9303ca9b33a1c99336ba5b7043e5193f45a0979856ad3dc3a710176865e14",
+    "rora-frontend/tests/fixtures/callUiPreview.jsx": "786a32bfb72f69b5bcb41360e3714fbc872740e19ea5f30b096e4fb927d9a60a",
+    "rora-frontend/src/main/messages/vc/components/CallMenuSheet.jsx": "ded971284c26ee0313d48b1148b20eb898d64b80da3003b656ba50c7848e16d0",
     "rora-frontend/src/main/messages/vc/components/CallParticipantStatus.jsx": "b1949deeef4c79b6b3fa9fbc26ccebc635818febf1a081d2c12775a44b6287e5",
-    "rora-frontend/src/main/messages/vc/lib/callTitle.js": "9e4fb363959dbb8850e4c3436968c6c1fa8ab21b5dacad6f346da510db8fc20f"
+    "rora-frontend/src/main/messages/vc/lib/callTitle.js": "9e4fb363959dbb8850e4c3436968c6c1fa8ab21b5dacad6f346da510db8fc20f",
+    "rora-frontend/src/main/mobile/useSheetHandle.js": "f0c13cd797ad1f668df4164b1111ad842cd5a63cc2e860fd954154e72c4195b3",
+    "rora-frontend/tests/fixtures/callUiPreview.css": "1f7b5a24195622e15bf6a6660a70f9679938dd60801131c9d6b244096d597640",
+    "rora-frontend/src/main/messages/vc/components/CallTimelineCard.jsx": "f1865c2826a3d1389524e1d218e1dd25005766a1df9b0e9b23ce273db143e698",
+    "rora-frontend/src/main/messages/vc/components/callTimelineCard.css": "cae618b1260c770095a3ff1b6eec806f0aee83d2a51a48635604ac75f9c4f695",
+    "rora-frontend/src/main/messages/vc/lib/callDuration.js": "7932010272308d0f6ac3daf05e8363c763ea23381d578d5e69d1a10ae5f73092"
   },
   "note": "Direct owner W18 iteration6 icon states: mute/deafen white inactive/red active; camera white on/grey slashed off, consistent island/sheet/list.24bound entries unchanged; unbound hashes updated. Real adapters and fulltests pending; no relayhandoff.",
   "deltaReviewBase": "a0dd0cc8ff4a0adfb28c74e9a9ea418a0715f587",
@@ -351,5 +356,6 @@
       }
     ],
     "mismatches": []
-  }
+  },
+  "ownerIteration7": "Own sheet fits; clamp both call sheets to bottom; Calling wave and shared duration/card UI. Debug fixture demonstrates60s unanswered/answered latch; server expiry and durable chat-call projection pending. No relay or binding fold during owner design."
 }

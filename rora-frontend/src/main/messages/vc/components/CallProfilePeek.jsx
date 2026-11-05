@@ -10,7 +10,7 @@ export default function CallProfilePeek({ person, profile, volume = .75, muted =
   onClose, onGoToProfile, onMessage, messageAllowed = false, messageNotice = '', onReport, children,
   inputVolume = .75, onInputVolume, mediaState = {}, busy = false, onMic, onDeafen, onCamera, onEnd }) {
   const close = useRef(null), surface = useRef(null);
-  const sheet = useSheetHandle({ surfaceRef: surface, onDismiss: onClose });
+  const sheet = useSheetHandle({ surfaceRef: surface, onDismiss: onClose, clampToEdge: true });
   const drag = { ...sheet, onClick: undefined, onPointerDown: event => {
     if (!event.target.closest('button,input,a,select,textarea')) sheet.onPointerDown(event);
   } };
@@ -32,7 +32,7 @@ export default function CallProfilePeek({ person, profile, volume = .75, muted =
   const identity = profile || person;
   const username = String(identity.username || person.username || person.label || 'Participant').replace(/^@+/, '');
   return <div className="call-profile-shade" onPointerDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <section ref={surface} className="call-profile-peek" role="dialog" aria-modal="true" aria-label={`${person.label}'s call profile`}>
+    <section ref={surface} className={`call-profile-peek${person.isLocal ? ' is-self' : ''}`} role="dialog" aria-modal="true" aria-label={`${person.label}'s call profile`}>
       {identity.banner ? <img className="call-profile-banner" src={identity.banner} alt="" referrerPolicy="no-referrer" /> : null}
       <div className="call-profile-tint" />
       <header {...drag}><span className="call-sheet-handle" /><button ref={close} aria-label="Close call profile" onClick={onClose}><X size={20} /></button></header>

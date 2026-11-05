@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, ChevronLeft, Headphones, HeadphoneOff, Mic, MicOff, PhoneOff, Menu, Pencil, Video, VideoOff } from 'lucide-react';
 import { resolveCallProfile } from '../lib/vcProfile.js';
 import { CALL_TITLE_LIMIT, defaultCallTitle } from '../lib/callTitle.js';
+import { callTimestamp, formatCallDuration } from '../lib/callDuration.js';
 import { callReportSubject } from '../lib/callReportSubject.js';
 import useCallMotion from '../hooks/useCallMotion.js';
 import useCallTileMotion from '../hooks/useCallTileMotion.js';
@@ -22,7 +23,7 @@ function shuffled(values) {
 export default function CallScene({ participants = [], profilesByIdentity, mediaState = {}, busy = false,
   title: suppliedTitle, callKind = 'group', groupName, initiatorUsername, status = 'connected', error = '', onMic, onDeafen, onCamera, onEnd, onMinimize,
   onRetry, onReport, reportContext, children, preview = false, onProfile, onRename, startedAt, sparkles: controlledSparkles, onSparkles, active = true,
-  volume, onVolume, inputVolume, onInputVolume, onGoToProfile }) {
+  volume, onVolume, inputVolume, onInputVolume, onGoToProfile, calling = false }) {
   const title = suppliedTitle || defaultCallTitle({ kind: callKind, groupName, initiatorUsername });
   const stage = useRef(null), videoGrid = useRef(null), swipe = useRef(null), tileGesture = useRef(null);
   const [hiddenCameras, setHiddenCameras] = useState([]), [order, setOrder] = useState([]), [tileDrag, setTileDrag] = useState(null);
@@ -37,10 +38,8 @@ export default function CallScene({ participants = [], profilesByIdentity, media
   const [renaming, setRenaming] = useState(false), [titleError, setTitleError] = useState('');
   const [clock, setClock] = useState(Date.now), [openedAt] = useState(Date.now);
   useEffect(() => { const timer = setInterval(() => setClock(Date.now()), 1000); return () => clearInterval(timer); }, []);
-  const start = Number.isFinite(Number(startedAt)) && startedAt != null ? Number(startedAt) : Date.parse(startedAt) || openedAt;
-  const seconds = Math.max(0, Math.floor((clock - start) / 1000));
-  const hours = Math.floor(seconds / 3600), minutes = Math.floor(seconds / 60) % 60;
-  const elapsed = `${hours ? `${hours}hr ` : ''}${hours || minutes ? `${minutes}m ` : ''}${seconds % 60}s`;
+  const start = callTimestamp(startedAt) ?? openedAt;
+  const elapsed = formatCallDuration(clock - start);
   const saveTitle = async event => {
     event.preventDefault();
     const next = draftTitle.trim();
@@ -158,6 +157,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
     </header>
     {videoPeople.length ? <div className="call-scene-island"><CallParticipantIsland people={people} hiddenCameras={hiddenCameras} onPerson={toggleFeed} /></div> : null}
     {error ? <div className="call-error" role="status">{error}{onRetry ? <button onClick={onRetry} disabled={busy}>Try again</button> : null}</div> : null}
+    {calling ? <div className="call-calling" role="status" aria-label="Calling"><span aria-hidden="true">Calling<span className="call-calling-dots"><i>.</i><i>.</i><i>.</i></span></span></div> : null}
     <nav className="call-island" aria-label="Call controls">
       <button className="call-audio-toggle" aria-label={mediaState.micEnabled ? 'Mute microphone' : 'Unmute microphone'} aria-pressed={!mediaState.micEnabled} disabled={busy || mediaState.deafened} onClick={onMic}>{mediaState.micEnabled ? <Mic /> : <MicOff />}</button>
       <button className="call-audio-toggle" aria-label={mediaState.deafened ? 'Undeafen' : 'Deafen'} aria-pressed={!!mediaState.deafened} disabled={busy} onClick={onDeafen}>{mediaState.deafened ? <HeadphoneOff /> : <Headphones />}</button>

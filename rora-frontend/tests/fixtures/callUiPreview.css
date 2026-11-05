@@ -9,3 +9,5 @@ html,body,#call-preview-root,.call-preview{height:100%;width:100%;margin:0;overf
 .call-preview-scene-host{height:100%;width:100%}.call-preview-scene-host[hidden]{display:none}.call-preview-empty-chat{padding:40px 15px;background:#16161c;border-radius:20px;margin-top:30px;font-size:13px;color:#aaa}.call-preview-open{top:calc(94px + env(safe-area-inset-top,0px));left:12px;padding:0 10px;min-height:40px;border-radius:14px;font-size:11px}.call-preview-panel{top:calc(142px + env(safe-area-inset-top,0px));max-height:65%;overflow:auto}
 
 .call-preview,.call-preview *{-webkit-tap-highlight-color:transparent}
+
+.call-preview-workspace .call-timeline-card button,.call-preview-workspace .call-preview-start button{width:auto;height:auto;min-height:48px;padding:0 20px;border:1px solid #ffffff20;border-radius:999px;background:#ffffff0d;display:flex;align-items:center;justify-content:center;font-size:13px}.call-preview-start{display:flex;gap:10px;flex-wrap:wrap}
