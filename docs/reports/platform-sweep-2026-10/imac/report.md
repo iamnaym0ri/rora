@@ -1285,3 +1285,17 @@ Skills: rora-iphone. MAIN UI TOUCHED: none.
 ## Corrected 2.2.5 client parity8c98051d — attempt2
 
 CHANGES REQUIRED: PS-FUNC-IOS-746 (layout slug sent as numeric self-Verse ID) and remaining PS-UX-IOS-742 immediate author profile consumer. One guarded build/install;154assets match;95focused tests pass; exact10hosted required jobs carry green. One new Private text-only request in ownedVerse138 returned400, status404; no retry/postID/deletion. All11original rows unchanged; one new frozen operation preserved for server read-only reconciliation.745 fixed-unverified: fixture acceptance, live200 unproved; C731/swipe not reached. See client-parity-8c98051d.md and evidence/client-parity-8c98051d/attempt2/.
+
+
+## Canonical-author server fold 1d4f0f5a — review-pass
+
+Execution imac-mw3e6y0o-7a8jo. Carries server PASS#2053; exactly one legal binding
+and OPEN_POST_MODAL bodyHash/bodyChars change. Independently verified7 server
+artifacts,8 peer artifacts,25 requested hashes,357 combined bindings;356 other
+bindings/metadata unchanged, activationfalse. Exact unchanged scanner confirms
+127 arm hashes/behavior and b862daa62ba1a054/1479; old baseline rejected only on
+that arm. Backend runtime/migrations unchanged; no hosted CI/build/phone action.
+Corrected final client and release each require all10 hosted jobs green.742/746
+remain open,745 live200/C731/swipe unproved; both account28 unknowns preserved for
+separate read-only reconciliation. No new finding. Report: server-review-1d4f0f5a.md;
+evidence/server-review-1d4f0f5a/. MAIN UI TOUCHED:none. Skills:none applicable.

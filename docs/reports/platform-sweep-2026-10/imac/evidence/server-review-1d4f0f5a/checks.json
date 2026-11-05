@@ -1,0 +1,27 @@
+{
+  "execution": "imac-mw3e6y0o-7a8jo",
+  "source": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+  "whitespace": "PASS",
+  "json": "PASS",
+  "secretScan": {
+    "exit": 0,
+    "paths": 8,
+    "allowlist": false
+  },
+  "verifiedPaths": [
+    "docs/reports/platform-sweep-2026-10/imac/context.md",
+    "docs/reports/platform-sweep-2026-10/imac/report.md",
+    "docs/reports/platform-sweep-2026-10/imac/server-review-1d4f0f5a.md",
+    "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-1d4f0f5a/hash-verification.json",
+    "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-1d4f0f5a/scanner-verification.json",
+    "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-1d4f0f5a/verify-hashes.py",
+    "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-1d4f0f5a/verify-scanner.mjs",
+    "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-1d4f0f5a/checks.json"
+  ],
+  "productEdits": false,
+  "phoneActions": 0,
+  "productionActions": 0,
+  "builds": 0,
+  "installs": 0,
+  "hostedCiRuns": 0
+}

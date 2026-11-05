@@ -1,0 +1,86 @@
+{
+  "source": "1d4f0f5a5901819772188768c8caf825f8f3a996",
+  "base": "f3f5a86179d1d9f9bfdb546a99e2d1d085192c27",
+  "peer": "e47ce6143a91a740a8b28a8b3afe03f43930e111",
+  "oldClient": "8c98051d0a7a0ff542072ba0e45e53c285f914c7",
+  "proofScope": "Exact unchanged scanner executed with Git-only input overlay; no product files copied or edited.",
+  "scannerSha256": "f000e2d14c885609c557ee237f26b3c4901cba70253859e6b2159060045fc07d",
+  "oldArm": {
+    "intents": [
+      "OPEN_POST_MODAL"
+    ],
+    "line": 5091,
+    "sheets": [],
+    "bodyHash": "0b7ec62c0a5074ea",
+    "bodyChars": 1537,
+    "destinationShapes": [
+      "navigate"
+    ],
+    "surfacesOutcome": false,
+    "returnsTypedResult": false,
+    "hasOwnerGate": false,
+    "callsAxios": false
+  },
+  "newArm": {
+    "intents": [
+      "OPEN_POST_MODAL"
+    ],
+    "line": 5091,
+    "sheets": [],
+    "bodyHash": "b862daa62ba1a054",
+    "bodyChars": 1479,
+    "destinationShapes": [
+      "navigate"
+    ],
+    "surfacesOutcome": false,
+    "returnsTypedResult": false,
+    "hasOwnerGate": false,
+    "callsAxios": false
+  },
+  "derivedArmsCompared": 127,
+  "positiveAllArmHashesAndBehaviorMatch": true,
+  "changedArmAllFieldsExceptLineMatch": true,
+  "carriedBodyCharsMetadataDifferences": [
+    {
+      "intents": [
+        "EXIT_VERSE"
+      ],
+      "derived": 849,
+      "frozen": 883
+    },
+    {
+      "intents": [
+        "OPEN_CHATROOM_CREATE_SHEET",
+        "OPEN_ROOM_CREATE_SHEET"
+      ],
+      "derived": 864,
+      "frozen": 526
+    },
+    {
+      "intents": [
+        "OPEN_COMMAND_PANEL"
+      ],
+      "derived": 786,
+      "frozen": 821
+    },
+    {
+      "intents": [
+        "OPEN_COMMAND_HELP"
+      ],
+      "derived": 755,
+      "frozen": 790
+    },
+    {
+      "intents": [
+        "POST_CREATED"
+      ],
+      "derived": 1384,
+      "frozen": 575
+    }
+  ],
+  "oldBaselineNegativeOnlyChangedArm": [
+    "OPEN_POST_MODAL"
+  ],
+  "lineMetadataPreservedInFold": true,
+  "fullFreezeSuiteRerun": false
+}

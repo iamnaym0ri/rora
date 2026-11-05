@@ -2,74 +2,84 @@
 
 ## 1. RESUME HERE
 
-Phase3, imac-parity-client, imac-mw3ahsos-i7uu1.a2 owner retry.
-Client8c98051d0a7a0ff542072ba0e45e53c285f914c7 (#2054), base
-5d5127165aa171777ca312deecc40ab9542c054c (#2046); docs
- eea4c066439fb418719295ebcd19a0776e6f3ff4. Causation
-2242c73a-cdeb-45db-8742-e398695fe3e0. Native remains
-d2c298e715dafa0a30bcee6260f50e8eefd36601. Server f780f221 PASS #2053 carries.
-Last delivered own handoff #2056, attempt1 blocked at b3b043b9f053bc2429c55899595c0dc978fdeaf3.
-That prerequisite is cleared. This attempt owes ONE CHANGES-REQUIRED client-parity
-handoff, dedup imac-parity-8c98051d-mw3ahsos-a2-changes-746-742.
-On retry check delivery before anything else. Context commit is its containing
-commit cited in that handoff. Do not repeat completed work.
+Phase 3, imac-review-server, imac-mw3e6y0o-7a8jo.a1.
+Reviewed source 1d4f0f5a5901819772188768c8caf825f8f3a996 (#2064), causation
+e897844f-7657-46d7-aaf5-7de39223c7b4. Last server pass #2053 is
+f780f221500516b4c7db4c17cddd54571fcb6f88; fold parent/old assembly is
+f3f5a86179d1d9f9bfdb546a99e2d1d085192c27 (#2059). Android request is
+e47ce6143a91a740a8b28a8b3afe03f43930e111 (#2062), based on old client
+8c98051d0a7a0ff542072ba0e45e53c285f914c7. Native remains
+d2c298e715dafa0a30bcee6260f50e8eefd36601. Last delivered own handoff #2060
+is changes-required client-parity at 0560845e874cd55c4b4d6d9ebf5cdb30b11e5068;
+confirmed delivered in this turn's inbox. Do not republish that handoff.
 
-ONE guarded build and ONE in-place install completed. Current installed source
-is8c98051d/native d2,154/154assets match; entry index-CJ_7se_s.js.95focused Node
-tests pass,10exact-head hosted jobs carry independently checked green. All9input
-hashes and357bindings pass; server trees identical f780. Details in
-client-parity-8c98051d.md and evidence/client-parity-8c98051d/attempt2/.
-No native or shared/backend product edits. Documentation only this turn.
+Current review COMPLETE: PASS on the mechanical server fold. Owes ONE
+review-pass satisfies server-review, dedup imac-server-review-1d4f0f5a-mw3e6y0o.
+Context commit is the containing docs commit cited by that handoff. On a fresh
+retry check delivery first; if owed, publish it and stop. No repeat review needed.
 
-CHANGES REQUIRED: new PS-FUNC-IOS-746 P2. Empty self-Verse composer in owned
-GrungeV numeric138 received layout slug grunge-v as verseId; request/meta/frozen
-target used that slug. ONE native text-only Private test POST returned400, status
-GET404; no canonical post ID. The author profile never showed the post after
-composer close, including before ACK: PS-UX-IOS-742 remains OPEN for this return
-consumer. Verse.jsx:675 passes payload.id despite canonicalVerseId being
-available; postCuration forwards it. AestheticProfile.jsx:464-490 never merges
-or subscribes to authoredPosts. Android fixes the shared boundary/consumer.
-745 legacy200 correction independently fixture-passes, fixed-unverified for live:
-this request got400, not200. C731 deletion/internal post swipe not reached.
+Exactly 3 values in 2 server-owned files: verseNav binding and OPEN_POST_MODAL
+bodyHash/bodyChars. 7 server + 8 Android artifact hashes, 25 request hashes,
+357 composite hashes independently pass. 356 bindings/metadata unchanged,
+activationAllowed=false. Exact unchanged scanner independently derives all127
+arm hashes/behavior and new b862daa62ba1a054/1479; old baseline negative fails
+only OPEN_POST_MODAL. Five historical bodyChars metadata differences are
+unchanged (production contract deliberately ignores them); no new defect.
+Backend runtime/migrations unchanged since #2053; earlier passes carry.
+Full9813 freeze/legal guard remain peer proof. No hosted CI/build/phone action
+this turn. See server-review-1d4f0f5a.md and evidence/server-review-1d4f0f5a/.
 
 ## 2. Next step
 
-Publish the owed changes-required if not delivered, then STOP. Android fixes746
-and742, preserves745 bounded legacy200/no-resend handling, publishes corrected
-client-source with required CI. Coordinator routes new-attempt read-only
-reconciliation to server; keep historical #2009 andPS466 separately scheduled.
-No owner phone prerequisite at present; do not mark blocked for agent fixes.
+Publish the owed server-review pass if absent, then STOP. Android incorporates
+1d4f0f5a once, runs intact ordinary build and all10 required hosted jobs, and
+publishes corrected final client-source. Corrected release-source must also be
+all green. Do not use old assembly f3f5a861 (contains old8c) as corrected release.
+Targeted client source review/parity only when scheduled; this hash pass does
+not close phone findings. Historical account28 reconciliation and PS466 remain
+separate. No owner phone prerequisite presently recorded; no phone access here.
 
-Later targeted parity: fresh installed/app data/board checks, only changed flows.
-DO NOT rebuild/reinstall8c98051d or resend either retained operation. The current
-build/install is already complete and both outcomes are recorded:
+Installed source remains8c98051d/native d2 from ONE completed guarded build and
+ONE in-place install in #2060.154assets exact; entry index-CJ_7se_s.js;95focused
+Node tests and ten hosted jobs checked then. DO NOT rebuild/reinstall8c or resend
+either retained operation. Private receipts:
 .b6-builds/platform-sweep-parity225-author-8c98051d/private/attempt2/
-contains stage.started/completed, install-attempt.json, install-receipt.json,
-installed-all-assets.json, new-post-attempt.json and final-preservation.json.
-ZIP: .b6-builds/platform-sweep-parity225-author-8c98051d/Rora-8c98051d.app.zip
+(stage.started/completed, install-attempt.json, install-receipt.json,
+installed-all-assets.json, new-post-attempt.json, final-preservation.json).
+ZIP .b6-builds/platform-sweep-parity225-author-8c98051d/Rora-8c98051d.app.zip
 SHA256 fdd99b7c52ebb6289dd88ff01c267c442e7b88f232b5ac0cdde836d56359305b.
 Xcode26.3/SDK26.2, Debug1.0.0(1), ordinary development signing; no store upload.
 
-Latest phone scope ONLY: new text-only Only-me existing-Verse post from separate
-empty draft scope, immediate normal author display, legacy200 success exactly one
-POST, internal post swipe, cold direct-link deletion closes. Other half sheets,
-Save/zoom, island and calls moved post-release. No valid post exists from this
-attempt to complete the last two. Do not delete an existing owner post as a proxy.
-Production last known R2.2.4 77f4db665eb4de6f95fadad6780ce5315615ce01.
+Later authorized parity: fresh preservation and actual installed/foreground read
+first. Latest targeted scope: NEW text-only Only-me existing-Verse post in an
+empty separate draft scope; immediate normal author display; quiet legacy200
+success exactly one POST; internal post swipe; cold direct-link deletion closes.
+Never delete an existing owner post as a proxy. Other half sheets/Save/zoom/island/
+real calls moved post-release. Last known production R2.2.4
+77f4db665eb4de6f95fadad6780ce5315615ce01; no production reads this turn.
 
 ## 3. Open items, contracts and owner decisions
 
-746 OPEN,742 OPEN;745 fixed-unverified/live incomplete;722 historical unknown
-reconciliation separate. Backend c6294d6f PASS #2036,743/744 PASS #2023 carry.
-Binding aeebc5af PASS #2041 extends by three values to f780f221 PASS #2053.
-Combined357binding hashes match; activationAllowed=false; E2EE OFF. No migration
-change. Migration40 follows39 only under owner release grant, with live catalog,
-grants/runtime D-066. Never revert frozen/keyed creates to blind retries.
-PS-3.11/3.26 stay in_progress; no store/release-ready claim.
+746 OPEN and742 OPEN after #2060; Android468 supersedes746 with proposed canonical
+numeric provider fix, and462 carries742 author-list fix. Those are source/fixture
+claims pending corrected final-source review/parity.745 fixed-unverified: fixture
+legacy200 handling passes, live200 not reached. C731/internal swipe not reached.
+The GrungeV numeric138 attempt sent slug grunge-v/type aesthetic_club and returned
+400 then lookup404; author profile never showed immediate local post. No postID
+or safe reversal confirmed. Retained record must not be resent or discarded.
 
-Unresolved outside this narrow fix: Owned list's ordinary read timed out twice
-while readonly fetch200; warm cross-Verse collector link reused138 then400, cold
-collector showed expected update-needed fallback. No extra product scope assumed.
+722 historical unkeyed unknown and new f7fa063d operation both require separately
+scheduled server READ-ONLY reconciliation at release. Backend c6294d6f PASS#2036,
+743/744 PASS#2023 carry. Binding aeebc5af PASS#2041 extended by f780 PASS#2053;
+current1d4 adds exactly1 binding/2 baseline fields. All357 combined hashes match;
+activationAllowed=false; E2EE OFF. Migration40 follows39 only under owner release
+grant, with live catalog, effective grants/runtime D-066. Never turn frozen/keyed
+creates into blind retries. PS-3.11/3.26 stay in_progress; no release/store-ready
+claim. Full legal readiness's four carried issues remain unresolved.
+
+Other #2060 observations outside the targeted fix: Owned list ordinary read timed
+out twice while readonly fetch200; warm cross-Verse collector link reused138
+then400, cold collector showed update-needed fallback. No extra scope assumed.
 
 Other open/carry items: 703 Apple login/O16 revocation needs owner-present proof;
 never log out or switch accounts 28/30. 031/910 signed bridge, store enforcement
