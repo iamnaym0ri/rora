@@ -850,3 +850,8 @@ android-mw322zsc-e3mvp: a6e9cceba incorporated once at9092a444; client bytes unc
 ## 2.2.5 text receipt consumer / four-hash fold
 
 android-mw33o9k1-5nqnv: c6294d6fa incorporated once at eeebaabe775e0a7ab583efb7eb4f34f003daee19. PS461/722 and PS462/742 fixed-unverified on source: durable same-key text-post status recovery, no duplicate Create, canonical author post and quiet uncertainty. 150 focused Node + 98 adjacent callback/recovery tests and 16 React Chromium checks pass; touched lint0/0. Intact build passes17/18/9813 then fails exactly4client legal hashes,353/357match. One exact binding-fold request; no final client-source/green-CI claim yet. Account28 historical timeout remainsUNKNOWN and preserved; PS466dev-tool advisories carry. No Main delta, phone/social/production action. Skills:Playwright. See release225-text-receipt-client.md, legal-binding-request.json and evidence/release225-text-receipt-client/.
+
+
+## 2.2.5 final binding fold and client candidate
+
+Execution android-mw359o3j-osc2t: exact aeebc5afa merged once at06b109ac54f7dba4abeab3aa659aae722e3ee45d. Four bindings resolved;357/357 and25 cumulative hashes match, activationfalse. Intact ordinary build passes17/18/9813 and private-plane bundle94assets/9661673bytes/0findings. Tracked lint2105files/0errors/344warnings. Client behavior unchanged;248 Node and16 browser proofs carry. Final exact-head hostedCI is required before source-ready; see release225-final-client.md and evidence/release225-final-client/. Review/parity and account28 historical reconciliation remain separate; no phone/production action. MAIN UI delta:none. Skills:none newly applicable.

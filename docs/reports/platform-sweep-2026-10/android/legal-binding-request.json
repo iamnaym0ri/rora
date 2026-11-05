@@ -1,6 +1,6 @@
 {
-  "base": "99c751c4a103304497535f0375abab347ddc1188",
-  "mergedServer": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
+  "base": "add4e8a297130ef42773d9a73fb583143a5055a8",
+  "mergedServer": "aeebc5afa3daec6372aacbb239c42231acce461e",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -72,7 +72,7 @@
       "required": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469"
     },
     "rora-frontend/src/platform/composerStages.js": {
-      "current": "562e41f0b3b7b9217f00478aaa08acc575d22426030d6995ca4adc113fc1cd15",
+      "current": "a9ae4f53f76eb739d0908ad00a625ef17a748dfa4f7af7ec7c26b016d2371c11",
       "required": "a9ae4f53f76eb739d0908ad00a625ef17a748dfa4f7af7ec7c26b016d2371c11"
     },
     "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": {
@@ -80,11 +80,11 @@
       "required": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9"
     },
     "rora-frontend/src/platform/useComposerStages.js": {
-      "current": "96515c95391cfe909c6e5e0031f709e22c479b11544eb253c799b9fe6ec1537c",
+      "current": "cd3b99899fab2c6248b0597c1ce54ecf45603594962ca8ad1103891ebe2dd64d",
       "required": "cd3b99899fab2c6248b0597c1ce54ecf45603594962ca8ad1103891ebe2dd64d"
     },
     "rora-frontend/src/platform/ComposerRecoveryExit.jsx": {
-      "current": "dfc88cd99f2d5c78d99aac533479982fbeb46d00f33a246189065901ee4edc4f",
+      "current": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
       "required": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1"
     },
     "rora-frontend/src/pages/VerseGenerateFlow.jsx": {
@@ -100,15 +100,15 @@
       "required": "9c329966d5265df65b8ec8f3671184d48f8fa92dc003d792ab7d943918fa6c2b"
     },
     "rora-frontend/src/verses/authoredPosts.js": {
-      "current": "44085f1008b306f9798e752aec4f82d479f5fafff2eeb2dd19e7c2a24b2627c0",
+      "current": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73",
       "required": "6c1c17ad3e4a3a3f3ce3c4f7bb9a929610a4d9360a172c1cbe8dd8e66b1aea73"
     }
   },
-  "instruction": "Refresh EXACTLY the four changed sourceBindings listed in textReceipt225Consumer.mismatches to required hashes, from this containing commit. Remaining cumulative entries already match. No backend contract change, product edit, legal activation or production action requested. All earlier checkpoint sections are historical.",
-  "candidate": "containing client-work commit (four-hash fold request; not final client-source)",
+  "instruction": "Fold resolved. All357 source bindings and25 cumulative request hashes match. No further refresh or server behavior requested. Earlier request/checkpoint sections are historical; activationAllowed remains false.",
+  "candidate": "final client-source candidate in this containing commit",
   "reviewBase": "b952e78b985f40959272db6eae002acd9f94ec17",
   "boundFilesFinal": true,
-  "status": "353/357 source bindings match; four client hashes need server fold after text receipt consumption",
+  "status": "357/357 exact; final combined client ordinary build passes; hosted exact-head CI required",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -457,5 +457,15 @@
       "sha256": "58dd52d77be4c3e04e6fc341f8794d3bd0b2d1ce5f0356a00d38dd93f0d11d69"
     },
     "ordinaryBuild": "Failed intact legal guard on precisely these four hashes; isolation17, operations18 and freeze9813 pass. No bypass or artifact."
+  },
+  "finalClient225": {
+    "merge": "06b109ac54f7dba4abeab3aa659aae722e3ee45d",
+    "fold": "aeebc5afa3daec6372aacbb239c42231acce461e",
+    "currentMismatches": [],
+    "refreshRequired": false,
+    "sourceBindingsMatched": 357,
+    "requestEntriesMatched": 25,
+    "ordinaryBuild": "PASS intact npm run build:17 isolation files,18 operations,9813 freeze,357 bindings,94 assets/9661673 bytes/0 forbidden findings",
+    "exactHeadCI": "Pending push; do not publish source-ready until all10 required jobs pass."
   }
 }

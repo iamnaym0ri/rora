@@ -1,0 +1,22 @@
+{
+  "merge": "06b109ac54f7dba4abeab3aa659aae722e3ee45d",
+  "sourceBindingsMatched": 357,
+  "requestHashesMatched": 25,
+  "activationAllowed": false,
+  "sourceChangesFromAdd4": [
+    "shared/legal/release.json"
+  ],
+  "lockSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "carriedProof": {
+    "source": "add4e8a297130ef42773d9a73fb583143a5055a8",
+    "focusedNode": 150,
+    "adjacentNode": 98,
+    "reactChromium": 16,
+    "rerun": false
+  }
+}
