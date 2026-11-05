@@ -1034,3 +1034,8 @@ Migration40 sensitive/preapproved, applied on disposable PostgreSQL17 only;
 13proof checks including D-066.17real-handler fixtures, baseline2-post negative.
 No call/client/native/env/dependency change. Details and exact CI jobs:
 release-2-2-5-text-receipt.md. Account28 reconciliation remains separate.
+
+722 exact-source CI: c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e, all3runs complete; hosted297files/4658tests
+pass,8/10required jobs green. Frontend3inherited freeze fields and legal11client
+hashes only; raw gatefalse, coordinator disposition still required. Report
+release-2-2-5-text-receipt.md lists every job. No production apply/deploy.

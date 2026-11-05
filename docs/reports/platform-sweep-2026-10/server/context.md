@@ -1,6 +1,6 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — 722 generic text-post receipt implemented; source CI next
+## 1. RESUME HERE — 722 generic text-post receipt pushed; CI complete; handoff owed
 
 Current task server-contract-request, execution server-mw32gs5s-3mbbn;
 input Android#2024/56f4f49e-08ef-4faf-a493-40f77fd9a3a8, exact99c751c4a103304497535f0375abab347ddc1188.
@@ -8,7 +8,8 @@ Latest DELIVERED handoff#2020/f2955de2-f5d5-4fb1-af01-87d2d4a4d79d, source
 a6e9cceba7fad9784e489aa97193cf8bfaa54f28 (iMac PASS#2023). Receipt16e93db74
 was docs-only. Do not republish2020 or redo743/744. Managed tree -22-r.
 
-Current delta implements ONLY722 text-only create receipt (server109 supersedes
+Current source c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e is pushed to guarded -22-r.
+This receipt/checkpoint is docs-only. Current delta implements ONLY722 text-only create receipt (server109 supersedes
 722/461). Existing key/header/meta; atomic post+receipt; authorized status; unknown
 never licenses new key/resend; durable refusal/deletion/expiry fence. New40 is
 sensitive/preapproved, disposable-only13checks incl runtime D-066; no new env.
@@ -21,12 +22,17 @@ Contract contracts/text-post-receipt-225.json (.1); real JSON fixture in backend
 
 ## 2. NEXT STEP
 
-Finish exact-source CI then publish ONE server-source for this execution/causation.
-Source commit is the final product commit WITHOUT[skip ci]; receipt/context/docs
-may be a later [skip ci] commit with identical product. Push only guarded branches.
-Use evidence/release-2-2-5-text-receipt/read-ci.mjs read-only; report each job.
-Do not import client files or weaken any guard. Old exact-head exceptions do not
-grant a new one. All-green combined client/release CI remains mandatory.
+Publish ONE source-ready/server-source for execution server-mw32gs5s-3mbbn,
+causation56f4f49e-08ef-4faf-a493-40f77fd9a3a8, source
+c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e. Dedup:
+server-text-receipt-mw32gs5s-c6294d6fa. If already delivered, stop; do not rerun.
+All work/CI is finished. Hosted whole suite297files/4658tests green; 8/10required
+jobs green. Frontend127064080554 fails only the3inherited freeze fields;
+legal127064079949 fails exactly11client-only hashes,0server mismatch. Raw gate
+false. All3runs complete, no new exception; coordinator disposition required.
+Full job table and read-only evidence are in release-2-2-5-text-receipt.md.
+Source push had no[skip ci]; documentation receipt uses[skip ci], same product.
+No client files or guards changed. Combined client/release requires ALLgreen.
 
 Update moved PS-3.11/3.26 in_progress before handoff. iMac reviews only latest
 reviewed a6e9cceba..new source; Android incorporates reviewed receipt once, adds
@@ -39,7 +45,10 @@ No production apply/deploy/env/user email. Current report: release-2-2-5-text-re
 
 ## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
 
-Review corrections107/108 (supersedes743/744) are source fixed-unverified.
+Review corrections107/108 (supersedes743/744) have independent PASS#2023; live remains unverified.
+109 supersedes722/461 for the source duplicate-prevention class; iMac review/
+Android incorporation/owner release remain. Original722 account28 reconciliation
+and742 are not closed by this new ledger.
 Sourceimplemented:073W10providerGIF;074W15Overview;076W04counts;077W05crawler;
 079W07coldrecipeKey;080boundedW09;082W22policy;083W24canShare;084/085W26;
 086/087Versecounttruth;069portal/067privategate;088–094board/Versecounts;
