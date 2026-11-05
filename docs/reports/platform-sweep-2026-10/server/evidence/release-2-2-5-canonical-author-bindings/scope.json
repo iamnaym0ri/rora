@@ -1,0 +1,78 @@
+{
+  "base": "f3f5a86179d1d9f9bfdb546a99e2d1d085192c27",
+  "nonDocumentChangedPaths": [
+    "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+    "shared/legal/release.json"
+  ],
+  "changedValues": 3,
+  "changedProductFiles": 2,
+  "backendRuntimeChanges": false,
+  "clientOrNativeChanges": false,
+  "guardCodeChanges": false,
+  "activationAllowed": false,
+  "whitespace": "PASS",
+  "json": "PASS",
+  "secretScan": {
+    "exit": 0,
+    "paths": 14,
+    "suppressionPolicy": "--no-allowlist"
+  },
+  "files": [
+    {
+      "path": "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+      "sha256": "855dc56240c566e814cbb26bf84f8db6e3facd5906f06e3a246e83f525d4b0c5"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "23490113b5027cb771800d24159004c123acf41942bc3d47dc8ddebc96914964"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-author-bindings/checks.json",
+      "sha256": "b52d8684e04f1004aa7e9cfb72c57b01a81f1ac89b83e8e995baaee2d9729d6b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-author-bindings/fold-proof.json",
+      "sha256": "81e2217a44458b19077908482784773f68b0fc4dd4c872f63c483ee442d837f2"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-author-bindings/fold.mjs",
+      "sha256": "54d499ae0af58922e7ce425ccd3269ffb7a097e32144a30ab97453d5fa499ac3"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-author-bindings/freeze-negative.txt",
+      "sha256": "5cc7bfcfabac7bd99eed96220bc108711ebb088053b6c093890ffa3c500f4ae2"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-author-bindings/freeze.txt",
+      "sha256": "36fda3f5d2a23bc59652da33f3eccffe29298b0fc38bd63f08ee1524745a6291"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-author-bindings/inputs.json",
+      "sha256": "5ccc69ff98567dd1d7bb229a54e289649f1e7441051814ef5d401a7516c18bd1"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-author-bindings/legal-proof.json",
+      "sha256": "22a197b70a8e94b05a67e8c7fd9246fd46205f370af734fe9299b1c71069d35c"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-author-bindings/legal-proof.mjs",
+      "sha256": "52cec9e5cb65f1f3e9e7990828ae5d1aae7bda9555e4bd5345e928b854b56c8d"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-author-bindings/virtual-peer.mjs",
+      "sha256": "36d53ace9316068664482e070db10ded670f460922ef7dd213b12389fa009978"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-canonical-author-bindings.md",
+      "sha256": "83944f4898c6821dcbc28931451c8495805ba3d489438b9625de5c00f9fb3419"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/report.md",
+      "sha256": "d0a2822ced68fa46324fc61f43de7c106f713c626e946cb4892f246d9a8deac6"
+    },
+    {
+      "path": "shared/legal/release.json",
+      "sha256": "0f6de29a8e667b19c2604322ee7d25b7095b3a8ec4f9ab60541499024d3f6e73"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "base": "f3f5a86179d1d9f9bfdb546a99e2d1d085192c27",
+  "peer": "e47ce6143a91a740a8b28a8b3afe03f43930e111",
+  "derivedIntent": {
+    "intents": [
+      "OPEN_POST_MODAL"
+    ],
+    "line": 5091,
+    "sheets": [],
+    "bodyHash": "b862daa62ba1a054",
+    "bodyChars": 1479,
+    "destinationShapes": [
+      "navigate"
+    ],
+    "surfacesOutcome": false,
+    "returnsTypedResult": false,
+    "hasOwnerGate": false,
+    "callsAxios": false
+  },
+  "changes": {
+    "bodyHash": {
+      "from": "0b7ec62c0a5074ea",
+      "to": "b862daa62ba1a054"
+    },
+    "bodyChars": {
+      "from": 1537,
+      "to": 1479
+    }
+  },
+  "bindingChanges": [
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "before": "c6f7ec4f464b5d256a5c45ade58e19bb447346414172c6d4ec176cc0d92668fc",
+      "after": "fbda9a42ed577876a78d163b850afb8361b1f50e9eb7dd3bcfedaf80da7af488"
+    }
+  ],
+  "unchangedBindings": 356,
+  "otherFrozenFieldsAndReleaseMetadataUnchanged": true,
+  "activationAllowed": false,
+  "files": [
+    {
+      "path": "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+      "beforeSha256": "59f2162da8194594bc82d09a59f96d550768382effbc9d0f6f63f6ca3d6f8f31",
+      "afterSha256": "855dc56240c566e814cbb26bf84f8db6e3facd5906f06e3a246e83f525d4b0c5"
+    },
+    {
+      "path": "shared/legal/release.json",
+      "beforeSha256": "910bfa22db1c3da480f24d445189a06f2414ed475a976626a417c17b743df908",
+      "afterSha256": "0f6de29a8e667b19c2604322ee7d25b7095b3a8ec4f9ab60541499024d3f6e73"
+    }
+  ],
+  "scannerSha256": "f000e2d14c885609c557ee237f26b3c4901cba70253859e6b2159060045fc07d",
+  "generatorSha256": "4b64632b4945951269a41572a18055dd7e4b389d5274bfb25f99c3be923b7d49",
+  "clientWrites": false
+}
