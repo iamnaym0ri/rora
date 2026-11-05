@@ -1,8 +1,9 @@
+import { legacyCallCreateFixture } from './helpers/callLegacyCreateFixture.mjs';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { createMemoryTables } from './helpers/memoryTables.mjs';
 
 const state = vi.hoisted(() => ({ db: null, failures: {}, close: vi.fn(), grants: [], tokenHook: null, providerOptions: [] }));
-vi.mock('../shared/db.js', () => ({ supabase: { from: (...args) => state.db.client.from(...args) } }));
+vi.mock('../shared/db.js', () => ({ supabase: { from: (...args) => state.db.client.from(...args), rpc: (name,args) => legacyCallCreateFixture((...a)=>state.db.client.from(...a),name,args) } }));
 vi.mock('../shared/logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 vi.mock('../roraArch/services/contactBoundary.js', () => ({ assertContactUsers: vi.fn(), assertContactPersonas: vi.fn() }));
 vi.mock('../roraArch/services/callMinorRule.js', () => ({ minorCallPeersAllowed: async () => true, CALL_NOT_ALLOWED: { code: 'call_not_allowed' } }));

@@ -998,3 +998,18 @@ before/after SHA256s and the intended change. Latest coordinator decision requir
 this final server-source [skip ci], iMac hash review, then full all-green hosted
 CI on BOTH combined client-source and release-source; no guard change or waiver.
 PS-FUNC-API-084 evidence only; all finding statuses/criteria unchanged.
+
+
+### W18 call lifecycle and history — input Android #2012
+
+PS-FUNC-API-105/106 implemented, proposed fixed-unverified; PS-3.25 stays
+in_progress. Exact request70132ce9; delta from reviewed8044e7af, workingbase3626b4e8.
+Migration38 persists 30s ringing/60s waiting, serialized answer/expiry and keyed
+create receipt; durable authorized call cards remain separate from chat messages.
+E2EE OFF. Four Android binding gaps and three server-bound hashes refreshed;
+activationfalse. PG13/13, focused90/90, wholebackend4621/4621; legal357/357 with
+pinned-client bytes, source-only11client mismatch and oldmanifest7negative.
+No production apply or provider/phone claim. Hosted CI exact source receipt in
+release-2-2-5-call-lifecycle.md and evidence/release-2-2-5-call-lifecycle/.
+722/742 text-only receipt/reconciliation remain separately unresolved. MAIN UI
+TOUCHED:none; SWEEP-SOCIAL0; skills:none. Full current context in context.md.

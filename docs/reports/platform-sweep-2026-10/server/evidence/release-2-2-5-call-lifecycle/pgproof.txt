@@ -1,0 +1,24 @@
+(node:432556) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+▶ W18 real RPCs and service handlers on disposable PostgreSQL
+  ✔ service-only functions, runtime read, idempotent apply; no new tables (18.585994ms)
+  ✔ 30s ringing then 60s waiting; creator is not answer; Main and Verse group/direct (102.173019ms)
+  ✔ keyed create replays through expiry, conflict does not restart a call (35.117688ms)
+  ✔ failed create rolls back session, host and event; same frozen key recovers once (38.177638ms)
+  ✔ answer latch survives reconnect, suspension and deadline; one participant and answer event (74.957446ms)
+  ✔ expiry wins: late join/token refused, no guest row; one event and deadline timestamp (34.25193ms)
+  ✔ concurrent join/expiry in both lock orderings never resurrects or double-answers (63.394109ms)
+  ✔ concurrent create commits only one conversation call (16.642388ms)
+  ✔ history is durable and paged; no credentials or synthetic messages; authority both ways (50.602532ms)
+  ✔ worker expires without clients; provider retry durable; answered direct/group leave unchanged (94.316901ms)
+  ✔ negative control: removing deadline fence admits expired join; restored fence refuses (50.232651ms)
+  ✔ rollback preserves all session rows and timestamps; runtime function revoked; reapply works (29.062683ms)
+✔ W18 real RPCs and service handlers on disposable PostgreSQL (3185.497481ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3337.625761

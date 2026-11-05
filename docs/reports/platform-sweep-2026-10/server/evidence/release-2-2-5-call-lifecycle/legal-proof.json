@@ -1,0 +1,54 @@
+{
+  "base": "3626b4e8404f8c10240f360583fdb64d0101fd1e",
+  "peer": "70132ce91ab4231cf6ec973d8f3f53a9342a52be",
+  "changedBindings": 7,
+  "bindingsVerified": 357,
+  "exactPeerBlobsRead": 77,
+  "serverOnly": {
+    "passed": false,
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:rora-frontend/src/main.jsx",
+      "source_mismatch:rora-frontend/src/main/MainShell.jsx",
+      "source_mismatch:rora-frontend/src/main/sections/FeedSection.jsx",
+      "source_mismatch:rora-frontend/src/main/sections/VersesSection.jsx",
+      "source_mismatch:rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "source_mismatch:rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+      "source_mismatch:rora-frontend/src/verseNav.jsx",
+      "source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "source_mismatch:rora-frontend/src/platform/composerStages.js",
+      "source_mismatch:rora-frontend/src/platform/useComposerStages.js",
+      "source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx"
+    ]
+  },
+  "combined": {
+    "passed": true,
+    "issues": []
+  },
+  "negative": {
+    "passed": false,
+    "code": "legal_artifact_mismatch",
+    "issues": [
+      "source_mismatch:backend-logic/roraArch/mainController.js",
+      "source_mismatch:backend-logic/roraArch/services/callService.js",
+      "source_mismatch:backend-logic/server.js",
+      "source_mismatch:rora-frontend/src/main.jsx",
+      "source_mismatch:rora-frontend/src/platform/composerStages.js",
+      "source_mismatch:rora-frontend/src/platform/useComposerStages.js",
+      "source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx"
+    ]
+  },
+  "readiness": {
+    "passed": false,
+    "code": "legal_release_not_ready",
+    "issues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "activationAllowed": false,
+  "allOtherReleaseMetadataUnchanged": true,
+  "proof": "actual guard with exact Git-backed client bytes; not a build, assembly, activation or CI waiver"
+}

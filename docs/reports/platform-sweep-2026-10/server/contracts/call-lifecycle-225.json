@@ -1,0 +1,73 @@
+{
+  "contract": "call-lifecycle-2026-11-05.1",
+  "extends": "walkthrough-2026-11-04.17 calls .15/.16",
+  "request": "android 70132ce91ab4231cf6ec973d8f3f53a9342a52be / #2012",
+  "status": "source implemented; migration 38 and API not applied or deployed",
+  "ids": ["W-18", "PS-FUNC-API-105", "PS-FUNC-API-106", "PS-3.25"],
+  "scope": "New threaded mode=vc calls: Main DM/group and Verse DM/group. Legacy sessions and open/stage calls retain existing rules; no guessed historical answer timestamp.",
+  "create": {
+    "endpoint": "POST /rora/main/calls/create",
+    "body": {"scope": "main | verse", "threadId": "existing conversation id, string", "verseKey": "required for verse", "mode": "vc", "operationId": "UUID frozen per deliberate call intent before its first transport"},
+    "response": {"session": "existing session fields plus lifecycle", "isExisting": "boolean", "replayed": "boolean"},
+    "idempotency": "Persist operationId and exact scope/verseKey/threadId before send. The same actor and key replay the same session, including its terminal state; changed target is 409 call_operation_conflict. Never rotate a key to recover an unknown outcome. Repeating the same key is an idempotent receipt read/create, not a second call. An explicit subsequent call uses a new key.",
+    "activeConflict": "409 call_already_active includes the authorized existing session. The rejected intent is not recorded as a created call; stop retrying that rejected create. Join the returned session only on the user's Join action.",
+    "oldClients": "operationId remains optional for wire compatibility. Unkeyed create reuses an active call but cannot reconcile an unknown transport after it ends. Old clients must not retry unknown creates. Updated clients MUST supply and preserve operationId. No idempotency assertion for unkeyed calls."
+  },
+  "lifecycle": {
+    "version": 2,
+    "state": "ringing | waiting | answered | ended",
+    "serverNow": "database UTC timestamp after session row lock",
+    "startedAt": "immutable created_at",
+    "ringingUntil": "startedAt + 30 seconds; boundary at which waiting begins",
+    "unansweredUntil": "startedAt + 90 seconds; 60 seconds after ringingUntil",
+    "answeredAt": "first admitted noncreator join, else null; never reset",
+    "endedAt": "terminal timestamp; unanswered expiry uses unansweredUntil, other end reasons use database clock",
+    "endReason": "null | unanswered | hangup | no_participants | provider_finished",
+    "rules": [
+      "Creator autojoin is not an answer. The first permitted counterparty join and expiry share one database lock. At or beyond unansweredUntil, expiry wins and join writes no participant.",
+      "A join before that deadline sets answeredAt atomically with its participant; thereafter the unanswered deadline cannot end the call.",
+      "Repeated join/create, multiple clients, refreshes, reconnects, worker restarts and suspension never extend deadlines or create duplicate expiry/history.",
+      "The API scheduler invokes a database-clock expiry RPC, up to 100 due calls per tick, and retries provider room cleanup from persisted terminal rows. Reads/join/token use the same transition fence.",
+      "Answered direct calls end for both on either participant's explicit leave/end. Group leave affects that participant and ends when nobody remains; host end and provider-finished retain existing rules. A provider-finished notification before any answer does not shorten the unanswered deadline.",
+      "Existing session.status remains waiting until answer, active after answer, ended at termination. Use lifecycle.state to distinguish ringing from waiting. Legacy lifecycle is null, not an invented v2 state."
+    ]
+  },
+  "reads": {
+    "state": "GET /rora/main/calls/state?sessionId=<id>; {call:<card>, replayAllowed:false}",
+    "history": "GET /rora/main/calls/history?scope=main|verse&threadId=<id>[&verseKey=<key>][&limit=1..50][&before=<opaque cursor>]; {calls:[<card>],pagination:{hasMore,nextBefore},available:true}",
+    "active": "Existing GET /rora/main/calls/active retains activeCall shape and adds lifecycle. activeCall:null only means no active call now, never proof that an earlier create was not received.",
+    "paging": "Newest session id first, stable id keyset, default 30/max 50. Cursor advances over examined records even if current authority filters records. Empty page may have hasMore=true. One canonical card keyed by sessionId; do not append duplicates.",
+    "refresh": "Read history on conversation entry/return; refresh its first page quietly while visible (suggested 10 seconds). Refresh a displayed active call state (suggested 3 seconds), on reconnect and at returned deadlines. Local countdown is presentation only; terminal state requires server confirmation. Stop/background/back off on unavailable/429; no client expiry mutation.",
+    "limits": "Per-account state 180/min and history 30/min using existing limiter. Responses private, no-store. Never store call provider credentials in the message history."
+  },
+  "card": {
+    "kind": "call",
+    "sessionId": "string",
+    "scope": "main | verse",
+    "threadId": "original conversation id",
+    "verseKey": "verse key or null",
+    "caller": {"kind": "user | persona", "id": "identity id string, or null if unavailable; resolve display name only through authorized existing identity data"},
+    "status": "active | ended",
+    "lifecycle": "v2 lifecycle object or null for legacy",
+    "startedAt": "known timestamp",
+    "endedAt": "terminal timestamp or null",
+    "durationSeconds": "floor((endedAt-startedAt)/1000) when both known, otherwise null; includes ringing/waiting, not a claim of connected talk time",
+    "canJoin": "current viewer passed conversation/call authority, provider configured, and call not ended; admission must still recheck at POST /calls/join"
+  },
+  "errors": {
+    "400": "invalid_call_query for malformed read queries; late join/token refuses ended call. Old terminal-call error shape remains compatible; query /calls/state for canonical receipt.",
+    "403": "call_not_allowed / existing membership errors. No restricted card, caller identity or age/block reason returned. Do not infer terminal/absence.",
+    "404": "call_unknown + replayAllowed:false on state: missing does not prove not received; preserve identity and draft, no new create",
+    "409": "call_operation_conflict or call_already_active as above; no new call created",
+    "429": "Too many requests; back off without changing operation identity",
+    "503": "call_state_unavailable with replayAllowed:false, call_history_unavailable with available:false, or provider_not_configured. A failed read is not zero history or an ended call. Some authority failures retain generic forbidden fail-closed behavior."
+  },
+  "authority": "Existing conversation membership, bidirectional blocks and minor follow rules. Current conversation and call peers/creator checked; removed members cannot read. Existing restriction semantics stay unchanged (silent message delivery/read markers); this separate read has no delivery, unread, presence, notification or message write. History never manufactures a chat message.",
+  "media": "Calls are encrypted in transit and not recorded. No capture, transcription, compositing or moderation of call media. Existing sole token endpoint and setup envelope preserved; E2EE remains disabled.",
+  "retention": "Existing call_sessions ownership and retention/deletion paths remain; no new table, copy, retention period or message row. New history metadata survives process restart, not a claim that deleted records are recoverable.",
+  "limits": [
+    "Provider cleanup can fail after authoritative terminal state; persisted retry remains pending. Existing issued-token/provider enforcement limitations carry from .15. No provider/device/live-call proof in this source.",
+    "Client lifecycle integration, final binding fold if client bytes change, iMac review/parity and all-green combined release CI remain outstanding.",
+    "The separate #2012 text-only create/receipt and account-28 timeout reconciliation are not included in this coordinator-approved call scope. Preserve the failed draft; do not retry or clean up by inference."
+  ]
+}

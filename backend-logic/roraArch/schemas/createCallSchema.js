@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const createCallSchema = z.object({
+  operationId: z.uuid().optional(),
   scope: z.enum(["main", "verse"]).optional().default("main"),
   threadId: z.union([
     z.number().int().positive(),

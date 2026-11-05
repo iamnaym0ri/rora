@@ -1,3 +1,4 @@
+import { legacyCallCreateFixture } from './helpers/callLegacyCreateFixture.mjs';
 // CS-2 / 16-6b (PS-AGE-API-907) on the PS-SAFE-API-014 v2 follow rule (owner decision 31 Oct 2026): the
 // minor-mode call rule and blocks at create, join and token. The REAL callService handlers and the REAL follow
 // rule (directMessagePolicy.checkMinorFollowRule) run over an in-memory table double; minor mode, Main friends
@@ -31,7 +32,7 @@ function query(name) {
   };
   return api;
 }
-vi.mock("../shared/db.js", () => ({ supabase: { from: (name) => query(name) } }));
+vi.mock("../shared/db.js", () => ({ supabase: { from: (name) => query(name), rpc: (name,args) => legacyCallCreateFixture(query,name,args) } }));
 vi.mock("../roraArch/models/blockModel.js", () => ({ isBlocked: async (a, b) => state.blocked.has(`${a}:${b}`) || state.blocked.has(`${b}:${a}`) }));
 vi.mock("../roraArch/services/minorModeRules.js", () => ({
   minorModeFor: async (id) => {
