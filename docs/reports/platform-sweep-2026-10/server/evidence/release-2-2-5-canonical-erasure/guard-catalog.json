@@ -1,0 +1,115 @@
+{
+  "at": "2026-11-06T10:47:01.544Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "functions": [
+    {
+      "signature": "finalize_deleted_owner_verses(bigint)",
+      "md5": "95f85886d889b0d181a587fd8724d099",
+      "definition": "CREATE OR REPLACE FUNCTION public.finalize_deleted_owner_verses(p_user_id bigint)\n RETURNS integer\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE n integer;\nBEGIN\n IF NOT EXISTS(SELECT 1 FROM account_deletion_requests WHERE cleanup_user_id=p_user_id AND status='purging') THEN\n   RAISE EXCEPTION 'purge_not_claimed';\n END IF;\n PERFORM set_config('rora.lifecycle_transition','yes',true);\n DELETE FROM profile_verse_publications WHERE owner_user_id=p_user_id;\n UPDATE verses SET owner_user_id=NULL,status='archived',builder_config='{}',compiled_payload='{}',governance='{}' WHERE owner_user_id=p_user_id AND NOT is_predefined;\n GET DIAGNOSTICS n=ROW_COUNT;\n UPDATE verse_dormancy_records SET owner_user_id=NULL,resolved_at=clock_timestamp(),resolution='owner_deleted'\n WHERE owner_user_id=p_user_id AND lifecycle_kind='deletion' AND resolved_at IS NULL;\n RETURN n;\nEND;\n$function$\n",
+      "owner": "postgres",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "signature": "purge_account_database_v2(bigint,uuid,jsonb,text)",
+      "md5": "300b6d275b5cc2390ce151137a0119c8",
+      "definition": "CREATE OR REPLACE FUNCTION public.purge_account_database_v2(p_request_id bigint, p_token uuid, p_manifest jsonb, p_subject_email text DEFAULT NULL::text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE r account_deletion_requests; e jsonb; uid bigint; subs bigint[]; posts bigint[]; report jsonb:='[]'; f record; n integer; owned_refs text[]; staff_inventory jsonb;\nBEGIN\n SELECT * INTO r FROM account_deletion_requests WHERE id=p_request_id AND status='purging' AND claim_token=p_token FOR UPDATE;\n IF NOT FOUND THEN RAISE EXCEPTION 'purge_claim_lost'; END IF;\n uid:=r.cleanup_user_id;\n -- Prevent an identifiable record from appearing between the assessment and\n -- account removal. Bounded runner lock timeouts make a conflict retryable.\n LOCK TABLE user_case_notes,privilege_audit_log,platform_audience_daily IN SHARE ROW EXCLUSIVE MODE;\n -- Automatic disposition replaces both pre-purge review gates (owner, 6 Nov).\n IF account_child_safety_hold_v1(uid) IS NOT NULL THEN RAISE EXCEPTION 'child_safety_legal_hold'; END IF;\n staff_inventory:=dispose_account_admin_records_v1(uid,p_subject_email);\n IF (SELECT count(*) FROM account_cleanup_steps WHERE request_id=r.id AND step IN ('media','derived_data','retained_copies') AND status='succeeded')<>3\n THEN RAISE EXCEPTION 'cleanup_prerequisites_incomplete'; END IF;\n -- Detect a newly introduced FK instead of allowing a cascade to choose its\n -- meaning. Verify against the actual schema in the same purge transaction.\n FOR f IN SELECT c.relname AS table_name,a.attname AS column_name FROM pg_constraint k\n JOIN pg_class c ON c.oid=k.conrelid JOIN pg_namespace ns ON ns.oid=c.relnamespace\n JOIN unnest(k.conkey) ck ON true JOIN pg_attribute a ON a.attrelid=k.conrelid AND a.attnum=ck\n WHERE k.contype='f' AND k.confrelid='public.rora'::regclass AND ns.nspname='public'\n LOOP\n  IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(p_manifest) x WHERE x->>'table'=f.table_name AND x->>'column'=f.column_name)\n  THEN RAISE EXCEPTION 'unclassified_account_reference: %.%',f.table_name,f.column_name; END IF;\n END LOOP;\n SELECT coalesce(array_agg(id),'{}') INTO subs FROM verse_sub_accounts WHERE user_id=uid;\n SELECT coalesce(array_agg(id),'{}') INTO posts FROM rora_posts WHERE user_id=uid OR verse_subaccount_id=ANY(subs);\n SELECT coalesce(array_agg(ref),'{}') INTO owned_refs FROM (\n  SELECT id::text ref FROM owned_media_objects WHERE owner_user_id=uid\n  UNION SELECT object_key FROM owned_media_objects WHERE owner_user_id=uid\n  UNION SELECT unnest(legacy_urls) FROM owned_media_objects WHERE owner_user_id=uid\n  UNION SELECT storage_object_key FROM channel_hub_attachment_stages WHERE actor_user_id=uid\n  UNION SELECT storage_object_key FROM verse_resources WHERE created_by_user_id=uid OR created_by_subaccount_id=ANY(subs)\n  UNION SELECT id::text FROM verse_resources WHERE created_by_user_id=uid OR created_by_subaccount_id=ANY(subs)\n ) x WHERE ref IS NOT NULL;\n UPDATE verses SET builder_config=remove_owned_media_references(builder_config,owned_refs),compiled_payload=remove_owned_media_references(compiled_payload,owned_refs)\n WHERE owner_user_id IS DISTINCT FROM uid AND NOT is_predefined;\n -- Orphaned replies retain only their author's content, without a deleted\n -- author's body/identity. Never cascade a whole conversation or reply tree.\n UPDATE rora_comments SET parent_comment_id=NULL WHERE user_id<>uid AND parent_comment_id IN\n  (SELECT id FROM rora_comments WHERE user_id=uid OR verse_subaccount_id=ANY(subs));\n UPDATE rora_comments SET post_id=NULL WHERE user_id<>uid AND post_id=ANY(posts);\n UPDATE verse_sub_accounts SET acc_settings=coalesce(acc_settings,'{}')-'dm_threads'\n WHERE id IN (SELECT subaccount_id FROM dm_members WHERE thread_id IN (SELECT thread_id FROM dm_messages WHERE sender_subaccount_id=ANY(subs))) AND user_id<>uid AND NOT account_is_hidden(user_id);\n UPDATE dm_threads SET created_by_subaccount_id=NULL WHERE created_by_subaccount_id=ANY(subs);\n UPDATE dm_threads SET last_message_text=NULL,last_sender_subaccount_id=NULL WHERE last_sender_subaccount_id=ANY(subs);\n UPDATE dm_messages SET reply_to_message_id=NULL WHERE sender_subaccount_id<>ALL(subs) AND reply_to_message_id IN\n  (SELECT id FROM dm_messages WHERE sender_subaccount_id=ANY(subs));\n UPDATE verse_chat_messages SET reply_to_message_id=NULL WHERE sender_subaccount_id<>ALL(subs) AND reply_to_message_id IN\n  (SELECT id FROM verse_chat_messages WHERE sender_subaccount_id=ANY(subs));\n -- Other members' board notes remain; the removed post link has no body.\n UPDATE verse_board_items SET post_id=NULL WHERE post_id=ANY(posts) AND added_by_subaccount_id<>ALL(subs);\n DELETE FROM verse_resources WHERE created_by_user_id=uid OR created_by_subaccount_id=ANY(subs);\n DELETE FROM verse_seed_asset_events WHERE subaccount_id=ANY(subs);\n DELETE FROM moderation_media_jobs WHERE user_id=uid OR subaccount_id=ANY(subs);\n DELETE FROM verse_hearth_drops WHERE subaccount_id=ANY(subs);\n DELETE FROM verse_open_hours_streaks WHERE subaccount_id=ANY(subs);\n DELETE FROM verse_presence_traces WHERE subaccount_id=ANY(subs);\n DELETE FROM verse_prompt_response_reactions WHERE subaccount_id=ANY(subs);\n DELETE FROM verse_prompt_responses WHERE subaccount_id=ANY(subs);\n DELETE FROM verse_tracker_snapshots WHERE subaccount_id=ANY(subs);\n UPDATE verse_resource_links SET created_by_subaccount_id=NULL WHERE created_by_subaccount_id=ANY(subs);\n\n DELETE FROM verse_embedding_jobs WHERE post_id=ANY(posts);\n DELETE FROM verse_feed_post_features WHERE post_id=ANY(posts);\n DELETE FROM verse_feed_events WHERE subaccount_id=ANY(subs);\n DELETE FROM verse_feed_user_profiles WHERE subaccount_id=ANY(subs);\n DELETE FROM verse_search_history WHERE sub_acc_id=ANY(subs);\n DELETE FROM verse_activity_events WHERE recipient_sub_acc_id=ANY(subs) OR actor_sub_acc_id=ANY(subs);\n -- Keep body-free call topology only where another person's participation\n -- needs it; purge the departing identity from both creator fields.\n UPDATE call_sessions SET creator_user_id=NULL,creator_subaccount_id=NULL\n WHERE creator_user_id=uid OR creator_subaccount_id=ANY(subs);\n DELETE FROM account_lifecycle_notices WHERE recipient_id=uid;\n DELETE FROM session WHERE sess::jsonb->'user'->>'id'=uid::text;\n -- VERSE-B6S2 S2-DEL-01: rows ABOUT the departing member (owner notes, member\n -- moderation) keep the event and lose the member: both ids and any note text.\n UPDATE verse_audit_events\n    SET metadata = (coalesce(metadata, '{}'::jsonb) - ARRAY['target_user_id', 'target_subaccount_id', 'note'])\n                   || jsonb_build_object('target_erased', true)\n  WHERE metadata->>'target_user_id' = uid::text\n     OR metadata->>'target_subaccount_id' = ANY(SELECT s::text FROM unnest(subs) AS s);\n PERFORM finalize_deleted_owner_verses(uid);\n FOR e IN SELECT value FROM jsonb_array_elements(p_manifest)\n  ORDER BY CASE WHEN value->>'disposition'='anonymise' THEN 0 ELSE 1 END\n LOOP\n  -- The existing account trigger gathers persona/post IDs before removing\n  -- them. Removing either early would lose non-FK cleanup paths on retry.\n  IF e->>'table' IN ('account_deletion_requests','account_erasure_ledger','verses','rora_posts','verse_sub_accounts') OR e->>'disposition'='cascade' THEN CONTINUE; END IF;\n  IF e->>'disposition'='anonymise' THEN\n   EXECUTE format('UPDATE public.%I SET %I=NULL WHERE %I=$1',e->>'table',e->>'column',e->>'column') USING uid;\n  ELSIF e->>'disposition'='purge' THEN\n   EXECUTE format('DELETE FROM public.%I WHERE %I=$1',e->>'table',e->>'column') USING uid;\n  ELSE RAISE EXCEPTION 'invalid_manifest_disposition'; END IF;\n  GET DIAGNOSTICS n=ROW_COUNT;\n  report:=report||jsonb_build_array(jsonb_build_object('table',e->>'table','column',e->>'column','rows',n));\n END LOOP;\n -- The reviewed trigger now sees intact ID sets and detached independent\n -- contributions. Any remaining FK or trigger failure rolls back all DB work.\n DELETE FROM rora WHERE id=uid;\n -- Anonymisation changes retained record hashes. Refresh only records this\n -- transaction retained, without extending their original retention clocks.\n UPDATE admin_record_controls c SET content_hash=admin_record_hash_v1(c.record_kind,c.record_key)\n WHERE c.state<>'removed' AND uid=ANY(c.subject_ids) AND c.record_kind IN ('note','audit');\n -- This is evidence in preparation, not a completed verification item yet.\n INSERT INTO account_deletion_verifications(request_id,inventory)\n VALUES(r.id,jsonb_build_object('staff_records',staff_inventory))\n ON CONFLICT(request_id) DO NOTHING;\n RETURN report;\nEND;\n$function$\n",
+      "owner": "postgres",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "signature": "variant_config_guard_builder_config()",
+      "md5": "c789148c1d7ed74eb5d8b787298436b5",
+      "definition": "CREATE OR REPLACE FUNCTION public.variant_config_guard_builder_config()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\nBEGIN\n  -- Only a real change to builder_config on a CANONICAL verse is rejected.\n  IF NEW.builder_config IS DISTINCT FROM OLD.builder_config THEN\n    IF EXISTS (\n      SELECT 1 FROM public.verse_configs\n       WHERE verse_id = NEW.verse_id AND config_authority = 'canonical'\n    ) THEN\n      RAISE EXCEPTION 'builder_config is frozen for canonical verses (config authority = canonical)'\n        USING ERRCODE = 'VL018';\n    END IF;\n  END IF;\n  RETURN NEW;\nEND;\n$function$\n",
+      "owner": "postgres",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=pg_catalog, public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "signature": "variant_config_reject_mutation()",
+      "md5": "c50241768712b1ec935859525b668d60",
+      "definition": "CREATE OR REPLACE FUNCTION public.variant_config_reject_mutation()\n RETURNS trigger\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog'\nAS $function$\nBEGIN\n  RAISE EXCEPTION 'append_only: % is not permitted on % (Config Core history is immutable)',\n    TG_OP, TG_TABLE_NAME\n    USING ERRCODE = 'VL099';\nEND;\n$function$\n",
+      "owner": "postgres",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    }
+  ],
+  "triggers": [
+    {
+      "table_name": "verse_config_revisions",
+      "name": "verse_config_revisions_append_only",
+      "definition": "CREATE TRIGGER verse_config_revisions_append_only BEFORE DELETE OR UPDATE ON public.verse_config_revisions FOR EACH ROW EXECUTE FUNCTION variant_config_reject_mutation()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verse_events",
+      "name": "verse_events_append_only",
+      "definition": "CREATE TRIGGER verse_events_append_only BEFORE DELETE OR UPDATE ON public.verse_events FOR EACH ROW EXECUTE FUNCTION variant_config_reject_mutation()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "guard_lifecycle_verse_change",
+      "definition": "CREATE TRIGGER guard_lifecycle_verse_change BEFORE UPDATE OF status, owner_user_id ON public.verses FOR EACH ROW EXECUTE FUNCTION guard_lifecycle_verse_change()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "media_cache_invalidation",
+      "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "media_reference_fence",
+      "definition": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "media_reference_index",
+      "definition": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "media_upload_finalize",
+      "definition": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "profile_verse_publication_sync",
+      "definition": "CREATE TRIGGER profile_verse_publication_sync AFTER INSERT OR UPDATE OF owner_user_id, visibility, is_predefined ON public.verses FOR EACH ROW EXECUTE FUNCTION sync_profile_verse_publication()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "trg_set_verse_id",
+      "definition": "CREATE TRIGGER trg_set_verse_id BEFORE INSERT ON public.verses FOR EACH ROW EXECUTE FUNCTION set_verse_id_from_id()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "verses_builder_config_freeze",
+      "definition": "CREATE TRIGGER verses_builder_config_freeze BEFORE UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION variant_config_guard_builder_config()",
+      "enabled": "O"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-06T11:03:08.385Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "roles": [
+    {
+      "name": "postgres",
+      "superuser": false,
+      "bypassrls": true
+    },
+    {
+      "name": "service_role",
+      "superuser": false,
+      "bypassrls": true
+    }
+  ]
+}

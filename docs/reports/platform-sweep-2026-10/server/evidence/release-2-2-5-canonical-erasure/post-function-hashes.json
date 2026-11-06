@@ -1,0 +1,9 @@
+{
+  "purge_account_database_v2(bigint,uuid,jsonb,text)": "66b356f6286b4c883f8bfbcc355d9c85",
+  "variant_config_reject_mutation()": "bb32bbc806f4df7045302c45ab73d5f6",
+  "variant_config_guard_builder_config()": "c789148c1d7ed74eb5d8b787298436b5",
+  "finalize_deleted_owner_verses(bigint)": "863bb775bfe50233b68fd40f410dfb08",
+  "canonical_erasure_subject_v1()": "d11a8d29661351ea6afc741790570eca",
+  "canonical_erasure_payload_sensitive_v1(jsonb,bigint,bigint[],text,text,text,text[],text)": "a6077413c7f32ec07ac59dc8b4d6d3fc",
+  "canonical_erasure_guard_config_v1()": "c0abbf9ce84382620a681fe080d25def"
+}

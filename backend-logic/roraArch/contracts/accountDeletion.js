@@ -41,8 +41,11 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "parent_link_controls", columns: ["teen_user_id"], disposition: DISPOSITION.PURGE },
   { table: "account_usage_days", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   { table: "account_usage_sessions", columns: ["user_id"], disposition: DISPOSITION.PURGE },
-  { table: "verse_config_revisions", columns: ["actor_id"], disposition: DISPOSITION.PURGE },
-  { table: "verse_events", columns: ["actor_id"], disposition: DISPOSITION.PURGE },
+  // Migration42: preserve canonical content/history and its revision chain.
+  // Only the claim-bound SQL purge may detach these actor references.
+  { table: "verse_configs", columns: ["updated_by"], disposition: DISPOSITION.ANONYMISE },
+  { table: "verse_config_revisions", columns: ["actor_id"], disposition: DISPOSITION.ANONYMISE },
+  { table: "verse_events", columns: ["actor_id"], disposition: DISPOSITION.ANONYMISE },
   { table: "backer_claim_codes", columns: ["claimed_by_user_id"], disposition: DISPOSITION.ANONYMISE },
   { table: "username_reservations", columns: ["claimed_by_user_id"], disposition: DISPOSITION.ANONYMISE },
   { table: "privileged_accounts", columns: ["linked_user_id"], disposition: DISPOSITION.ANONYMISE },

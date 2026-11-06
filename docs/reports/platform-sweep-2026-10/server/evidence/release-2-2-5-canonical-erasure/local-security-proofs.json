@@ -1,0 +1,152 @@
+{
+  "pass": true,
+  "completed": 29,
+  "required": 29,
+  "results": [
+    {
+      "proof": "tests/childSafetyL1Evidence.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 7.03
+    },
+    {
+      "proof": "tests/heldTexts.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 3.64
+    },
+    {
+      "proof": "tests/accountDeletionReview.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 3.04
+    },
+    {
+      "proof": "tests/takedownRequests.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 7.59
+    },
+    {
+      "proof": "tests/leastPrivilegeGrants.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 3.31
+    },
+    {
+      "proof": "tests/auditReaderRole.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 3.1
+    },
+    {
+      "proof": "tests/parentLinks.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 3.54
+    },
+    {
+      "proof": "tests/parentControls.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 4.24
+    },
+    {
+      "proof": "tests/ageSignalSequences.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 3.35
+    },
+    {
+      "proof": "tests/migration21OauthIdentities.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 8.03
+    },
+    {
+      "proof": "tests/rollbackLockFirst.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 3.07
+    },
+    {
+      "proof": "tests/verseChatOperations.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 2.98
+    },
+    {
+      "proof": "tests/mediaPrescreen.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 2.85
+    },
+    {
+      "proof": "tests/mediaRecheck.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 3.19
+    },
+    {
+      "proof": "tests/hubReceiptTombstones.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 2.75
+    },
+    {
+      "proof": "tests/composerStageConsumers.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 2.98
+    },
+    {
+      "proof": "tests/readerWorkFileStages.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 3.5
+    },
+    {
+      "proof": "tests/roomMediaSeatBinding.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 7.76
+    },
+    {
+      "proof": "tests/roomOnlyMediaBinding.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 17.35
+    },
+    {
+      "proof": "tests/resourceDeletionCompletes.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 3.3
+    },
+    {
+      "proof": "tests/providerGifClearance.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 2.21
+    },
+    {
+      "proof": "tests/providerGifDelivery.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 2.36
+    },
+    {
+      "proof": "tests/providerGifMixed.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 2.54
+    },
+    {
+      "proof": "tests/hubProviderGifStage.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 2.15
+    },
+    {
+      "proof": "tests/hubProviderGifDelivery.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 2.65
+    },
+    {
+      "proof": "tests/postCounts.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 3.07
+    },
+    {
+      "proof": "tests/verseContentPolicy.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 2.26
+    },
+    {
+      "proof": "tests/automaticAccountDeletion.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 2.21
+    },
+    {
+      "proof": "tests/canonicalActorErasure.pgproof.mjs",
+      "exitCode": 0,
+      "seconds": 2.35
+    }
+  ]
+}

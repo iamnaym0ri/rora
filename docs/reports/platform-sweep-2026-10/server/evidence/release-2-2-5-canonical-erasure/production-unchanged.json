@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-06T11:11:18.751Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "catalog": [
+    {
+      "migration42_table_absent": true,
+      "purge_hash": "300b6d275b5cc2390ce151137a0119c8",
+      "history_guard_hash": "c50241768712b1ec935859525b668d60"
+    }
+  ],
+  "api": {
+    "http": 200,
+    "status": "ok",
+    "sha": "de00002de2cf7cd10b653de21d23417a1d5a6f54"
+  },
+  "pass": true
+}
