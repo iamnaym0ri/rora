@@ -1,0 +1,198 @@
+{
+  "at": "2026-11-06T00:05:41.040Z",
+  "queries": {
+    "columns": "SELECT c.relname AS table_name,a.attname AS column_name,format_type(a.atttypid,a.atttypmod) AS type FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' AND c.relname IN ('account_cleanup_steps','account_copy_reviews') AND a.attnum>0 AND NOT a.attisdropped ORDER BY c.relname,a.attnum",
+    "worker": "SELECT name, CASE WHEN token IS NOT NULL AND lease_until>clock_timestamp() THEN 'running' WHEN error_code IS NOT NULL THEN 'failed' WHEN last_succeeded_at IS NOT NULL THEN 'ok' ELSE 'never_succeeded' END AS status,error_code,first_failed_at,last_succeeded_at,last_started_at,runs FROM public.essential_worker_state WHERE name='essential.account_deletion'",
+    "others": "SELECT name,CASE WHEN token IS NOT NULL AND lease_until>clock_timestamp() THEN 'running' WHEN error_code IS NOT NULL THEN 'failed' WHEN last_succeeded_at IS NOT NULL THEN 'ok' ELSE 'never_succeeded' END AS status FROM public.essential_worker_state WHERE name LIKE 'essential.%' AND name<>'essential.account_deletion' ORDER BY name",
+    "statuses": "SELECT status,count(*)::int AS count FROM public.account_deletion_requests GROUP BY status ORDER BY status",
+    "due": "SELECT count(*)::int AS due_not_purged,count(*) FILTER(WHERE status IN ('pending','purging'))::int AS actionable_due,count(*) FILTER(WHERE status='cancelled')::int AS cancelled_due FROM public.account_deletion_requests WHERE purge_after<=clock_timestamp() AND purged_at IS NULL"
+  },
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "facts": {
+    "columns": [
+      {
+        "table_name": "account_cleanup_steps",
+        "column_name": "request_id",
+        "type": "bigint"
+      },
+      {
+        "table_name": "account_cleanup_steps",
+        "column_name": "step",
+        "type": "text"
+      },
+      {
+        "table_name": "account_cleanup_steps",
+        "column_name": "status",
+        "type": "text"
+      },
+      {
+        "table_name": "account_cleanup_steps",
+        "column_name": "attempts",
+        "type": "integer"
+      },
+      {
+        "table_name": "account_cleanup_steps",
+        "column_name": "updated_at",
+        "type": "timestamp with time zone"
+      },
+      {
+        "table_name": "account_cleanup_steps",
+        "column_name": "error_code",
+        "type": "text"
+      },
+      {
+        "table_name": "account_copy_reviews",
+        "column_name": "request_id",
+        "type": "bigint"
+      },
+      {
+        "table_name": "account_copy_reviews",
+        "column_name": "inventory_complete",
+        "type": "boolean"
+      },
+      {
+        "table_name": "account_copy_reviews",
+        "column_name": "copy_actions_complete",
+        "type": "boolean"
+      },
+      {
+        "table_name": "account_copy_reviews",
+        "column_name": "evidence_reference",
+        "type": "text"
+      },
+      {
+        "table_name": "account_copy_reviews",
+        "column_name": "reviewed_at",
+        "type": "timestamp with time zone"
+      },
+      {
+        "table_name": "account_copy_reviews",
+        "column_name": "exceptions",
+        "type": "jsonb"
+      },
+      {
+        "table_name": "account_copy_reviews",
+        "column_name": "next_review_at",
+        "type": "timestamp with time zone"
+      },
+      {
+        "table_name": "account_copy_reviews",
+        "column_name": "reviewed_by_account_id",
+        "type": "uuid"
+      },
+      {
+        "table_name": "account_copy_reviews",
+        "column_name": "review_task_id",
+        "type": "uuid"
+      },
+      {
+        "table_name": "account_copy_reviews",
+        "column_name": "outcome",
+        "type": "text"
+      },
+      {
+        "table_name": "account_copy_reviews",
+        "column_name": "reason",
+        "type": "text"
+      },
+      {
+        "table_name": "account_copy_reviews",
+        "column_name": "policy_sha256",
+        "type": "text"
+      }
+    ],
+    "worker": [
+      {
+        "name": "essential.account_deletion",
+        "status": "ok",
+        "error_code": null,
+        "first_failed_at": null,
+        "last_succeeded_at": "2026-11-06T00:04:28.015Z",
+        "last_started_at": "2026-11-06T00:04:27.892Z",
+        "runs": "36003"
+      }
+    ],
+    "others": [
+      {
+        "name": "essential.action_receipts",
+        "status": "ok"
+      },
+      {
+        "name": "essential.audience_snapshots",
+        "status": "ok"
+      },
+      {
+        "name": "essential.blocked_calls",
+        "status": "ok"
+      },
+      {
+        "name": "essential.closed_rights_records",
+        "status": "ok"
+      },
+      {
+        "name": "essential.held_texts",
+        "status": "ok"
+      },
+      {
+        "name": "essential.known_content_recovery",
+        "status": "ok"
+      },
+      {
+        "name": "essential.learning_cleanup",
+        "status": "ok"
+      },
+      {
+        "name": "essential.legal_expired_records",
+        "status": "ok"
+      },
+      {
+        "name": "essential.media_recheck",
+        "status": "ok"
+      },
+      {
+        "name": "essential.moderation_media",
+        "status": "ok"
+      },
+      {
+        "name": "essential.parent_links",
+        "status": "ok"
+      },
+      {
+        "name": "essential.push_retention",
+        "status": "ok"
+      },
+      {
+        "name": "essential.reviewed_admin_records",
+        "status": "ok"
+      },
+      {
+        "name": "essential.safety_media_holds",
+        "status": "ok"
+      },
+      {
+        "name": "essential.signup_eligibility",
+        "status": "ok"
+      },
+      {
+        "name": "essential.takedown_alerts",
+        "status": "ok"
+      }
+    ],
+    "statuses": [
+      {
+        "status": "purging",
+        "count": 2
+      }
+    ],
+    "due": [
+      {
+        "due_not_purged": 2,
+        "actionable_due": 2,
+        "cancelled_due": 0
+      }
+    ]
+  }
+}

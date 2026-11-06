@@ -1,0 +1,61 @@
+{
+  "at": "2026-11-06T07:39:17.372Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "requests": [
+    {
+      "status": "purging",
+      "last_error_code": "media_purge_pending",
+      "count": 2,
+      "earliest_lease": "2026-11-06T08:08:42.078Z",
+      "latest_lease": "2026-11-06T08:08:42.357Z",
+      "min_attempts": 614,
+      "max_attempts": 614
+    }
+  ],
+  "steps": [
+    {
+      "step": "database",
+      "status": "pending",
+      "error_code": null,
+      "count": 2,
+      "earliest": "2026-09-23T21:27:56.254Z",
+      "latest": "2026-09-23T21:27:57.816Z"
+    },
+    {
+      "step": "derived_data",
+      "status": "pending",
+      "error_code": null,
+      "count": 2,
+      "earliest": "2026-09-23T21:27:56.254Z",
+      "latest": "2026-09-23T21:27:57.816Z"
+    },
+    {
+      "step": "media",
+      "status": "failed",
+      "error_code": "media_purge_pending",
+      "count": 2,
+      "earliest": "2026-11-06T07:38:42.078Z",
+      "latest": "2026-11-06T07:38:42.357Z"
+    },
+    {
+      "step": "retained_copies",
+      "status": "failed",
+      "error_code": "copy_review_required",
+      "count": 2,
+      "earliest": "2026-11-06T07:07:28.712Z",
+      "latest": "2026-11-06T07:07:28.839Z"
+    },
+    {
+      "step": "sessions",
+      "status": "pending",
+      "error_code": null,
+      "count": 2,
+      "earliest": "2026-09-23T21:27:56.254Z",
+      "latest": "2026-09-23T21:27:57.816Z"
+    }
+  ],
+  "verification": []
+}

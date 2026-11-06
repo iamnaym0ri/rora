@@ -1,0 +1,30 @@
+{
+  "at": "2026-11-06T10:32:54.331Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "items": [
+    {
+      "label": "4-Nov cold-focus",
+      "verseId": 1,
+      "at": "2026-11-04T21:11:14Z",
+      "captionIdentityMatches": [],
+      "operationIdentityMatches": [],
+      "timeWindowCount": 0,
+      "retainedIdentityMatchCount": 0,
+      "originalCreateDeleteOutcome": "UNKNOWN: no original authoritative post ID or historical receipt supplied; no resend"
+    },
+    {
+      "label": "5-Nov author-parity",
+      "verseId": 138,
+      "at": "2026-11-05T09:19:03Z",
+      "captionIdentityMatches": [],
+      "operationIdentityMatches": [],
+      "timeWindowCount": 0,
+      "retainedIdentityMatchCount": 0,
+      "originalCreateDeleteOutcome": "UNKNOWN: no original authoritative post ID or historical receipt supplied; no resend"
+    }
+  ],
+  "needsLedgeredRemoval": false
+}

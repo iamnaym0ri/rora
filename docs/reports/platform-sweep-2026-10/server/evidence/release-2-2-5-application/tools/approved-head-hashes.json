@@ -1,0 +1,34 @@
+[
+  {
+    "tool": "transport-check.mjs",
+    "sha256": "c166649aa6b39242797c028ceddb039759cf1cc2f7e13da9340d07c31f219a4a"
+  },
+  {
+    "tool": "p0-providers.mjs",
+    "sha256": "cca4d04f88fb7707c7f96e62aef2c1da739e6efa2c5697f4bad987aab658ae45"
+  },
+  {
+    "tool": "db.mjs",
+    "sha256": "f431310c61f0e5d472a8401df18ef766995400bae4a89f57553b9196a0162a50"
+  },
+  {
+    "tool": "web-read.mjs",
+    "sha256": "e4ede77b603d1f4cfb27cd25da7dde07b9c9202b091d873c0732805eb64b1d99"
+  },
+  {
+    "tool": "diagnose-deletion-logs.mjs",
+    "sha256": "c69db43b75af5f36b9146a9e4934a4810346b404cb92aa525953bdca29847eed"
+  },
+  {
+    "tool": "p0-catalog.mjs",
+    "sha256": "010c64c29e05d44594f381bb8bab61825d4122e3f44e06bbe617ae457beb5e43"
+  },
+  {
+    "tool": "diagnose-deletion.mjs",
+    "sha256": "60c7311e1b1c5cacba5c4578da621cda881b04f5e3aef19f2c2351249d74a4d6"
+  },
+  {
+    "tool": "source-integrity.mjs",
+    "sha256": "f3b6d4dc1853f71bc171d5722ed254275d759d5e4eaa0717fbab1b7120226a74"
+  }
+]

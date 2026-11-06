@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-06T07:35:12.108Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "requests": [
+    {
+      "status": "purging",
+      "last_error_code": "copy_review_required",
+      "count": 2,
+      "claimed": 2,
+      "earliest_lease": "2026-11-06T07:37:28.713Z",
+      "latest_lease": "2026-11-06T07:37:28.839Z",
+      "min_attempts": 613,
+      "max_attempts": 613
+    }
+  ]
+}

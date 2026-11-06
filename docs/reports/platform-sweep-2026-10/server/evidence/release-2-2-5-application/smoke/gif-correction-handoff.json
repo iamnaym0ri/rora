@@ -1,0 +1,42 @@
+{
+  "head": "de00002de2cf7cd10b653de21d23417a1d5a6f54",
+  "parent": "9f9cb21075d0e6c768a476b542d782cb301e5328",
+  "branch": "server/platform-sweep-225-del-r",
+  "changedFiles": [
+    "backend-logic/shared/externalMediaImport.js",
+    "backend-logic/tests/fixtures/giphyTrackingPaths-2026-11-06.json",
+    "backend-logic/tests/walkthrough225GifImport.test.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-gif-prefix-review.md"
+  ],
+  "localTestsPassed": 248,
+  "requiredCiJobsPassed": 10,
+  "ciAt": "2026-11-06T09:56:13.688Z",
+  "ciRuns": {
+    "Rora Baseline Checks": 42198084451,
+    "Secret Scan": 42198084680,
+    "Rora Backend Suites": 42198084427
+  },
+  "componentTrees": {
+    "rora-frontend": {
+      "base": "4e95a4da5a4632ae6f88d60249f8cc7d3b99981e",
+      "head": "4e95a4da5a4632ae6f88d60249f8cc7d3b99981e"
+    },
+    "embed-worker": {
+      "base": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "head": "b1852bec34eb236617230ea63938f622d6f280b6"
+    },
+    "shared/legal": {
+      "base": "531d212ce625287479b4849147440e6d88e72823",
+      "head": "531d212ce625287479b4849147440e6d88e72823"
+    },
+    ".github/workflows": {
+      "base": "da2a4a4a6e400da4354c4f70a6e0fb8fe7277af5",
+      "head": "da2a4a4a6e400da4354c4f70a6e0fb8fe7277af5"
+    }
+  },
+  "applied": false,
+  "prodPinMoved": false,
+  "receiptPublished": false,
+  "migration42Started": false,
+  "reviewReport": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-gif-prefix-review.md"
+}

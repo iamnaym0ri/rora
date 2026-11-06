@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-06T06:16:14.503Z",
+  "completedAt": "2026-11-06T06:16:19.181Z",
+  "number": 41,
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-06_41_automatic_account_deletion.sql",
+  "sha256": "49dc62b64fa67d3699821eb466f6289566598500b8bc5379b69f27751f673cf7",
+  "rollbackSha256": "7c3a5dd167328303084e3df86511dadc7d8b5093a46992a67926c7ba53f0eaaa",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "committed": true
+}

@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-06T06:15:51.378Z",
+  "completedAt": "2026-11-06T06:15:53.672Z",
+  "number": 39,
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_39_call_webhook_recovery.sql",
+  "sha256": "dc9cb1d46ed5d0548f7a71b908b2355f7931f2f8f14e8538854ff6b19fa41f60",
+  "rollbackSha256": "26b9a2aa5b9b1f4f7020b28e3635532ce64d612d01a632a692941d51d3597296",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "committed": true
+}

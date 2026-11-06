@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-06T06:14:02.551Z",
+  "completedAt": "2026-11-06T06:14:06.320Z",
+  "number": 34,
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_34_hub_provider_gif_stage.sql",
+  "sha256": "e0483ef0b42b3fc1a35dba59355b67a0665bd885302fe8602384b3b53625000f",
+  "rollbackSha256": "8ea6153cc1c6c78ced17bb1ec9d2637a7b1d3eb22f5d5b6aad5a2b1b9ed010a8",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "committed": true
+}

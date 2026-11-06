@@ -1,0 +1,20 @@
+[
+  {
+    "source": "transport-check.mjs",
+    "retarget": "transport-gif-fix.mjs",
+    "before": "c166649aa6b39242797c028ceddb039759cf1cc2f7e13da9340d07c31f219a4a",
+    "after": "d2b916bb0f57f13645a541fe831edc73ffac66383239a44171e81951f7afeac0"
+  },
+  {
+    "source": "known-open-deletion.mjs",
+    "retarget": "known-open-deletion-gif-fix.mjs",
+    "before": "9c154fc10019a301c4052ff4245088adb29ed1e5624df713dc1bc3e0ef0a5391",
+    "after": "1bd72b9349d4132e06f7f3aa2c4b9ea358c260bb10c0ec721941401fbe922e4d"
+  },
+  {
+    "source": "completion-gate.mjs",
+    "retarget": "completion-gate-final.mjs",
+    "before": "7af42cdcff8f3d26fe0e52760221af56193e20423efdbf1a3bd94831769279bb",
+    "after": "20980c18b8d870d48bf8cf555131a8770714e6bd0ccdb451fa1fe69cf7a07d2c"
+  }
+]

@@ -1,0 +1,82 @@
+{
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "threads": [],
+  "fixtures": [
+    {
+      "verse_id": 1,
+      "template_key": "aesthetics",
+      "status": "active",
+      "is_predefined": true,
+      "owner_user_id": null,
+      "allow_image_save": true,
+      "content_policy_revision": "0"
+    },
+    {
+      "verse_id": 219,
+      "template_key": "aesthetic_club",
+      "status": "active",
+      "is_predefined": false,
+      "owner_user_id": "50",
+      "allow_image_save": true,
+      "content_policy_revision": "0"
+    },
+    {
+      "verse_id": 229,
+      "template_key": "aesthetic_club",
+      "status": "active",
+      "is_predefined": false,
+      "owner_user_id": "50",
+      "allow_image_save": true,
+      "content_policy_revision": "0"
+    },
+    {
+      "verse_id": 293,
+      "template_key": "aesthetic_club",
+      "status": "active",
+      "is_predefined": false,
+      "owner_user_id": "50",
+      "allow_image_save": true,
+      "content_policy_revision": "0"
+    }
+  ],
+  "publicPosts": [
+    {
+      "id": "2925",
+      "scope": "verse",
+      "verse_type": "self_verse",
+      "verse_id": "220",
+      "visibility": "public"
+    },
+    {
+      "id": "2924",
+      "scope": "verse",
+      "verse_type": "self_verse",
+      "verse_id": "220",
+      "visibility": "public"
+    },
+    {
+      "id": "2923",
+      "scope": "verse",
+      "verse_type": "self_verse",
+      "verse_id": "220",
+      "visibility": "public"
+    },
+    {
+      "id": "2922",
+      "scope": "verse",
+      "verse_type": "self_verse",
+      "verse_id": "219",
+      "visibility": "public"
+    },
+    {
+      "id": "2921",
+      "scope": "verse",
+      "verse_type": "self_verse",
+      "verse_id": "219",
+      "visibility": "public"
+    }
+  ]
+}

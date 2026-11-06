@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-06T07:30:37.491697+00:00",
+  "migration": 33,
+  "postDeployProof": "PASS under explicit owner-approved substitution",
+  "workerDeployment": "577d7bc1-b4c8-4cbf-b1f7-10e4aa77bcfb",
+  "health": "ok",
+  "runtimeDatabaseReads": "PASS",
+  "permissionErrors": 0,
+  "sqlstate42501": 0,
+  "heartbeat": "PENDING until embedding batch next scheduled run; do not trigger",
+  "authority": "Owner approved health plus worker runtime database reads and zero permission/42501 errors in place of heartbeat, and instructed continuation through receipt."
+}

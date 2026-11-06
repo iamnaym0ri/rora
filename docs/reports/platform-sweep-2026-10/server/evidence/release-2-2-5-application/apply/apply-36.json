@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-06T06:14:51.440Z",
+  "completedAt": "2026-11-06T06:14:53.450Z",
+  "number": 36,
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_36_post_counts.sql",
+  "sha256": "25bbd14436e6cba59186ebbeba20d25c5051fbfcd9892334e3fe8bdc0f93d95c",
+  "rollbackSha256": "001c3298832ab2bbb055f7dfa68e7b0df3b38bcc495026af3e696f2ec4b93437",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "committed": true
+}

@@ -1,0 +1,12 @@
+{
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "verseThreads": [],
+  "ownedThreadCounts": [
+    {
+      "count": 1
+    }
+  ]
+}

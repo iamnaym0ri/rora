@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-06T06:54:46.869Z",
+  "http": 200,
+  "ok": true,
+  "workerBootAt": "2026-11-06T06:49:39.469200Z",
+  "policyActive": true,
+  "admissionLedger": true,
+  "screeningResults": true,
+  "dispatch": {
+    "image": {
+      "concurrency": 2,
+      "inflight": 0,
+      "claimed": 0,
+      "finished": 0,
+      "errors": 0,
+      "maxInflight": 0,
+      "nextDueIn": null
+    },
+    "video": {
+      "concurrency": 2,
+      "inflight": 0,
+      "claimed": 0,
+      "finished": 0,
+      "errors": 0,
+      "maxInflight": 0,
+      "nextDueIn": null
+    }
+  }
+}

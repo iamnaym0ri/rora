@@ -1,0 +1,43 @@
+{
+  "at": "2026-11-06T07:40:50.896Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "removal": [
+    {
+      "kind": "account",
+      "last_error_code": null,
+      "purge_generation": "5859",
+      "count": 1,
+      "earliest_next_attempt": "2026-11-06T07:38:41.778Z",
+      "latest_next_attempt": "2026-11-06T07:38:41.778Z",
+      "completed": 0
+    },
+    {
+      "kind": "account",
+      "last_error_code": null,
+      "purge_generation": "5862",
+      "count": 1,
+      "earliest_next_attempt": "2026-11-06T07:38:42.218Z",
+      "latest_next_attempt": "2026-11-06T07:38:42.218Z",
+      "completed": 0
+    }
+  ],
+  "invalidation": [
+    {
+      "scope": "media",
+      "generation": "5863",
+      "processed_generation": "5859",
+      "claim_generation": "5863",
+      "first_pass_at": "2026-11-06T07:40:11.208Z",
+      "next_attempt_at": "2026-11-06T07:41:11.208Z",
+      "last_error_code": null
+    }
+  ],
+  "checkpoint": [
+    {
+      "definition_md5": "15a82e4788cf43341f347d5fbe4c444e"
+    }
+  ]
+}

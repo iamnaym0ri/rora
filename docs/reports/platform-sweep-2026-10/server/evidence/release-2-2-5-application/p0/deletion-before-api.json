@@ -1,0 +1,72 @@
+{
+  "at": "2026-11-06T06:17:10.551Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "requests": [
+    {
+      "status": "purging",
+      "count": 2
+    }
+  ],
+  "due": [
+    {
+      "count": 2
+    }
+  ],
+  "verifications": [],
+  "worker": [],
+  "mailSchema": [
+    {
+      "table_name": "essential_worker_state",
+      "column_name": "name",
+      "data_type": "text"
+    },
+    {
+      "table_name": "essential_worker_state",
+      "column_name": "token",
+      "data_type": "uuid"
+    },
+    {
+      "table_name": "essential_worker_state",
+      "column_name": "lease_until",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "essential_worker_state",
+      "column_name": "last_started_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "essential_worker_state",
+      "column_name": "last_succeeded_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "essential_worker_state",
+      "column_name": "next_due_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "essential_worker_state",
+      "column_name": "first_failed_at",
+      "data_type": "timestamp with time zone"
+    },
+    {
+      "table_name": "essential_worker_state",
+      "column_name": "error_code",
+      "data_type": "text"
+    },
+    {
+      "table_name": "essential_worker_state",
+      "column_name": "runs",
+      "data_type": "bigint"
+    },
+    {
+      "table_name": "essential_worker_state",
+      "column_name": "summary",
+      "data_type": "jsonb"
+    }
+  ]
+}

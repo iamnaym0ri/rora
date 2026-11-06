@@ -1,0 +1,78 @@
+{
+  "at": "2026-11-06T08:58:28.498Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "outreach": [
+    {
+      "status": "discarded",
+      "ended_reason": "operator_discarded",
+      "count": 3,
+      "same_creator_and_owner": 3
+    }
+  ],
+  "references": [
+    {
+      "table_name": "verse_configs",
+      "column_name": "updated_by",
+      "count": 3
+    },
+    {
+      "table_name": "verse_config_revisions",
+      "column_name": "actor_id",
+      "count": 6
+    },
+    {
+      "table_name": "verse_events",
+      "column_name": "actor_id",
+      "count": 6
+    },
+    {
+      "table_name": "verse_outreach_drafts",
+      "column_name": "created_by_user_id",
+      "count": 3
+    }
+  ],
+  "appendOnly": {
+    "name": "variant_config_reject_mutation",
+    "sourceMatchesUnconditionalJulyGuard": true,
+    "sha256": "5f61bfd504504074a28107f45487eccc5395131f178b81f2b2d15adb80fdfaa6"
+  },
+  "triggers": [
+    {
+      "table_name": "verse_config_revisions",
+      "trigger_name": "verse_config_revisions_append_only",
+      "enabled": "O",
+      "function_name": "variant_config_reject_mutation"
+    },
+    {
+      "table_name": "verse_events",
+      "trigger_name": "verse_events_append_only",
+      "enabled": "O",
+      "function_name": "variant_config_reject_mutation"
+    }
+  ],
+  "referenceConstraints": [
+    {
+      "table_name": "verse_config_revisions",
+      "column_name": "actor_id",
+      "foreign_key_target": "none"
+    },
+    {
+      "table_name": "verse_configs",
+      "column_name": "updated_by",
+      "foreign_key_target": "none"
+    },
+    {
+      "table_name": "verse_events",
+      "column_name": "actor_id",
+      "foreign_key_target": "none"
+    },
+    {
+      "table_name": "verse_outreach_drafts",
+      "column_name": "created_by_user_id",
+      "foreign_key_target": "none"
+    }
+  ]
+}

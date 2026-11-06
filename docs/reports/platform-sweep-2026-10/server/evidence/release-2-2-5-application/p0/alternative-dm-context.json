@@ -1,0 +1,16 @@
+{
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "main": [
+    {
+      "thread_id": "2"
+    }
+  ],
+  "verse": [
+    {
+      "thread_id": "50a596f5-9edb-40b9-8550-f450a7908417"
+    }
+  ]
+}

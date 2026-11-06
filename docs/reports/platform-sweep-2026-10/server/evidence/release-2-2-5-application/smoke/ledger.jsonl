@@ -1,0 +1,104 @@
+{"at":"2026-11-06T09:22:32.303Z","step":"session_minted","actor":50,"ttlMinutes":30}
+{"at":"2026-11-06T09:22:32.996Z","step":"session_verified","actor":50,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T09:22:32.998Z","step":"post_create_attempt","actor":50,"verseId":293,"operationId":"0a6a1186-5a38-4a28-84ba-572d41e2fcea"}
+{"at":"2026-11-06T09:22:34.553Z","step":"post_create","http":200,"postId":"3514","committed":true,"state":"committed","code":null}
+{"at":"2026-11-06T09:22:34.553Z","step":"instant_author_post","present":true,"idMatches":true,"moderation":{"state":"visible","visibility":"full"},"postStatus":null}
+{"at":"2026-11-06T09:22:35.469Z","step":"text_receipt","http":200,"state":"committed","postId":"3514","canReplay":false}
+{"at":"2026-11-06T09:22:36.107Z","step":"unknown_receipt","http":200,"state":"unknown","canReplay":false}
+{"at":"2026-11-06T09:22:36.896Z","step":"session_minted","actor":28,"ttlMinutes":30}
+{"at":"2026-11-06T09:22:37.415Z","step":"session_verified","actor":28,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T09:22:37.824Z","step":"other_identity_receipt","http":403,"code":"text_post_operation_denied","postAbsent":true}
+{"at":"2026-11-06T09:22:38.619Z","step":"post_focus","http":200,"keys":["traceId","post","breakdown","related","focus"],"itemId":3514}
+{"at":"2026-11-06T09:22:39.431Z","step":"private_link_card","postId":"3514","cardHttp":200,"imageHttp":200,"imageType":"image/jpeg","genericImage":true,"noCaption":true,"sha256":"85c1a6596b052cb34796f875cbc16acefe79d7be4adcb78d8a00de6b96283461"}
+{"at":"2026-11-06T09:22:40.005Z","step":"private_counts_nonmember","http":200,"unavailable":true}
+{"at":"2026-11-06T09:22:40.854Z","step":"fresh_counts","http":200,"postId":"3514","counts":{"postId":"3514","likeCount":0,"commentCount":0,"shareCount":0,"measuredAt":"2026-11-06T09:22:40.332Z"},"unknownUnavailable":true}
+{"at":"2026-11-06T09:22:41.449Z","step":"session_dropped","actor":50}
+{"at":"2026-11-06T09:22:42.089Z","step":"session_dropped","actor":28}
+{"at":"2026-11-06T09:22:47.518Z","step":"session_minted","actor":50,"ttlMinutes":30}
+{"at":"2026-11-06T09:22:48.173Z","step":"session_verified","actor":50,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T09:22:49.480Z","step":"like","postId":"3514","http":200,"liked":true,"counts":{"postId":"3514","likeCount":1,"commentCount":0,"shareCount":0,"measuredAt":"2026-11-06T09:22:48.948Z"}}
+{"at":"2026-11-06T09:22:50.376Z","step":"fresh_counts","http":200,"postId":"3514","counts":{"postId":"3514","likeCount":1,"commentCount":0,"shareCount":0,"measuredAt":"2026-11-06T09:22:49.850Z"},"unknownUnavailable":true}
+{"at":"2026-11-06T09:22:51.887Z","step":"comment","postId":"3514","http":200,"commentId":160,"counts":{"postId":"3514","likeCount":1,"commentCount":1,"shareCount":0,"measuredAt":"2026-11-06T09:22:51.375Z"}}
+{"at":"2026-11-06T09:22:52.722Z","step":"fresh_counts","http":200,"postId":"3514","counts":{"postId":"3514","likeCount":1,"commentCount":1,"shareCount":0,"measuredAt":"2026-11-06T09:22:52.231Z"},"unknownUnavailable":true}
+{"at":"2026-11-06T09:22:53.348Z","step":"session_dropped","actor":50}
+{"at":"2026-11-06T09:23:01.318Z","step":"session_minted","actor":50,"ttlMinutes":30}
+{"at":"2026-11-06T09:23:02.070Z","step":"session_verified","actor":50,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T09:23:03.352Z","step":"comment_deleted","http":200,"commentId":160,"deleted":true}
+{"at":"2026-11-06T09:23:04.622Z","step":"unlike","http":200,"postId":"3514","liked":false}
+{"at":"2026-11-06T09:23:05.574Z","step":"fresh_counts","http":200,"postId":"3514","counts":{"postId":"3514","likeCount":0,"commentCount":0,"shareCount":0,"measuredAt":"2026-11-06T09:23:05.028Z"},"unknownUnavailable":true}
+{"at":"2026-11-06T09:23:06.274Z","step":"post_deleted","http":200,"postId":"3514","deleted":true}
+{"at":"2026-11-06T09:23:07.992Z","step":"post_reversal_verified","http":200,"state":"committed_unavailable","canReplay":false,"identity":{"role":"service_role","readonly":"on"},"receipts":[{"state":"committed","count":1}],"posts":[{"count":0}]}
+{"at":"2026-11-06T09:23:08.436Z","step":"removed_post_generic_preview","cardHttp":200,"imageHttp":200,"generic":true}
+{"at":"2026-11-06T09:23:09.049Z","step":"session_dropped","actor":50}
+{"at":"2026-11-06T09:23:20.215Z","step":"session_minted","actor":50,"ttlMinutes":30}
+{"at":"2026-11-06T09:23:20.841Z","step":"session_verified","actor":50,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T09:23:21.529Z","step":"session_minted","actor":28,"ttlMinutes":30}
+{"at":"2026-11-06T09:23:21.969Z","step":"session_verified","actor":28,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T09:23:22.397Z","step":"image_save_policy_read","http":200,"allow":true,"revision":0,"owner":true}
+{"at":"2026-11-06T09:23:22.902Z","step":"image_save_policy_toggled","http":200,"allow":false,"revision":1}
+{"at":"2026-11-06T09:23:23.293Z","step":"image_save_policy_persisted","http":200,"allow":false,"revision":1}
+{"at":"2026-11-06T09:23:23.759Z","step":"image_save_nonowner_denied","http":403,"code":"NOT_VERSE_OWNER"}
+{"at":"2026-11-06T09:23:24.955Z","step":"image_save_policy_restored","http":200,"allow":true,"revision":2}
+{"at":"2026-11-06T09:23:26.234Z","step":"share_capability","verseId":293,"http":200}
+{"at":"2026-11-06T09:23:26.235Z","step":"ERROR","code":null,"message":"share capability mismatch"}
+{"at":"2026-11-06T09:23:26.854Z","step":"session_dropped","actor":50}
+{"at":"2026-11-06T09:23:27.465Z","step":"session_dropped","actor":28}
+{"at":"2026-11-06T09:24:37.465Z","step":"session_minted","actor":50,"ttlMinutes":30}
+{"at":"2026-11-06T09:24:38.294Z","step":"session_verified","actor":50,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T09:24:39.022Z","step":"session_minted","actor":28,"ttlMinutes":30}
+{"at":"2026-11-06T09:24:39.458Z","step":"session_verified","actor":28,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T09:24:39.458Z","step":"reuse_completed_policy_proof","restored":true}
+{"at":"2026-11-06T09:24:40.515Z","step":"share_capability","verseId":293,"http":200,"canShare":false,"canCreateRooms":true}
+{"at":"2026-11-06T09:24:41.337Z","step":"share_capability","verseId":1,"http":200,"canShare":true,"canCreateRooms":false}
+{"at":"2026-11-06T09:24:41.690Z","step":"aesthetic_room_refused","http":409,"code":"aesthetic_room_creation_disabled"}
+{"at":"2026-11-06T09:24:43.521Z","step":"call_history_read","http":200,"available":true,"count":2}
+{"at":"2026-11-06T09:24:44.013Z","step":"call_state_read","http":200,"status":"ended","replayAllowed":false}
+{"at":"2026-11-06T09:24:44.588Z","step":"call_state_nonparticipant_denied","http":403,"code":"call_not_allowed"}
+{"at":"2026-11-06T09:24:49.070Z","step":"public_post_real_preview","postId":1417,"cardHttp":200,"imageHttp":200,"type":"image/jpeg","real":true,"sha256":"fad75a7fdc12702d63baf9d93efdd8934a8da3c0ac2fa56fd206b842fd8605b1"}
+{"at":"2026-11-06T09:24:49.977Z","step":"crawler_does_not_share","before":0,"after":0}
+{"at":"2026-11-06T09:24:50.148Z","step":"human_link_destination","http":302,"correct":true}
+{"at":"2026-11-06T09:24:50.149Z","step":"policy_calls_links_PASS"}
+{"at":"2026-11-06T09:24:50.771Z","step":"session_dropped","actor":50}
+{"at":"2026-11-06T09:24:51.355Z","step":"session_dropped","actor":28}
+{"at":"2026-11-06T09:25:03.444Z","step":"session_minted","actor":28,"ttlMinutes":30}
+{"at":"2026-11-06T09:25:04.137Z","step":"session_verified","actor":28,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T09:25:04.627Z","step":"giphy_picker_search","http":200,"provider":"giphy","count":5}
+{"at":"2026-11-06T09:25:05.083Z","step":"giphy_preview_available","option":0,"providerId":"tIeCLkB8geYtW","title":"Shaun The Sheep Movie Ok GIF"}
+{"at":"2026-11-06T09:25:05.301Z","step":"giphy_preview_available","option":1,"providerId":"BYoRqTmcgzHcL9TCy1","title":"Baby Thank You GIF"}
+{"at":"2026-11-06T09:25:05.536Z","step":"giphy_preview_available","option":2,"providerId":"3o7abKhOpu0NwenH3O","title":"Nickelodeon Yes GIF by SpongeBob SquarePants"}
+{"at":"2026-11-06T09:25:05.799Z","step":"giphy_preview_available","option":3,"providerId":"JwjBy94VzDd6","title":"No Problem Yes GIF by Vevo"}
+{"at":"2026-11-06T09:25:05.847Z","step":"giphy_preview_available","option":4,"providerId":"PbgMIxLxvGnoeXAJBZ","title":"Wink Yes GIF by Smiley"}
+{"at":"2026-11-06T09:25:06.452Z","step":"session_dropped","actor":28}
+{"at":"2026-11-06T09:26:04.392Z","step":"giphy_selected","provider":"giphy","providerId":"tIeCLkB8geYtW","visualReview":"benign thumbs-up"}
+{"at":"2026-11-06T09:26:05.197Z","step":"session_minted","actor":28,"ttlMinutes":30}
+{"at":"2026-11-06T09:26:05.943Z","step":"session_verified","actor":28,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T09:26:06.673Z","step":"session_minted","actor":30,"ttlMinutes":30}
+{"at":"2026-11-06T09:26:07.124Z","step":"session_verified","actor":30,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T09:26:07.126Z","step":"gif_send_attempt","actor":28,"recipient":30,"threadId":2,"operationId":"239394f2-bb5c-4598-a909-81173e925ec3"}
+{"at":"2026-11-06T09:26:08.324Z","step":"gif_sent","http":400,"messageId":null,"elapsedMs":1198,"visible":false,"textMatches":false,"attachmentCount":0,"code":"external_media_unverified"}
+{"at":"2026-11-06T09:26:08.325Z","step":"ERROR","code":null,"message":"GIF send not immediately delivered; no resend"}
+{"at":"2026-11-06T09:26:08.933Z","step":"session_dropped","actor":28}
+{"at":"2026-11-06T09:26:09.547Z","step":"session_dropped","actor":30}
+{"at":"2026-11-06T09:28:13.443Z","step":"session_minted","actor":28,"ttlMinutes":30}
+{"at":"2026-11-06T09:28:14.411Z","step":"session_verified","actor":28,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T09:28:14.830Z","step":"gif_read_only_path_diagnosis","http":200,"provider":"giphy","idMatches":true,"selectedHost":"media0.giphy.com","resolvedHost":"media0.giphy.com","exactPathMatches":false,"sameProviderIdResourceSuffix":true,"selectedPathHasTrackingPrefix":true,"resolvedPathHasTrackingPrefix":true,"selectedPathSha256":"a96d90b2804a732cf79597f830effcb1d13c3c4e49f64a3e37a93c76fc378033","resolvedPathSha256":"7a5adca418a6604755912fc0cdcdf722c066825b2bf171f87f39fdc5b335d322"}
+{"at":"2026-11-06T09:28:15.851Z","step":"gif_no_committed_message","count":0}
+{"at":"2026-11-06T09:28:16.494Z","step":"session_dropped","actor":28}
+{"at":"2026-11-06T09:41:03.610Z","step":"session_minted","actor":28,"ttlMinutes":30}
+{"at":"2026-11-06T09:41:04.527Z","step":"session_verified","actor":28,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T09:41:04.995Z","step":"gif_prefix_fixture_capture","http":200,"idMatches":true,"searchTracking":{"segment":"v1.<base64url provider metadata>","fieldNames":["cid","ep","ct"],"endpoint":"v1_gifs_search","contentType":"g"},"byIdTracking":{"segment":"v1.<base64url provider metadata>","fieldNames":["cid","ep","ct"],"endpoint":"v1_gifs_gifId","contentType":"g"},"pathDiffers":true}
+{"at":"2026-11-06T09:41:05.629Z","step":"session_dropped","actor":28}
+{"at":"2026-11-06T10:32:23.418Z","step":"session_minted","actor":28,"ttlMinutes":30}
+{"at":"2026-11-06T10:32:24.043Z","step":"session_verified","actor":28,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T10:32:24.754Z","step":"session_minted","actor":30,"ttlMinutes":30}
+{"at":"2026-11-06T10:32:25.237Z","step":"session_verified","actor":30,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-06T10:32:25.239Z","step":"gif_send_attempt","actor":28,"recipient":30,"threadId":2,"operationId":"255efc9b-d452-41e6-a574-4753e138b7e8"}
+{"at":"2026-11-06T10:32:31.744Z","step":"gif_sent","http":201,"messageId":"355","elapsedMs":6504,"visible":true,"textMatches":true,"attachmentCount":1,"code":null}
+{"at":"2026-11-06T10:32:32.921Z","step":"gif_recipient_confirmed","actor":30,"http":200,"messageId":"355","visible":true,"textMatches":true,"attachmentCount":1}
+{"at":"2026-11-06T10:32:33.994Z","step":"gif_l1_and_release","messageId":"355","identity":{"role":"postgres","readonly":"on"},"admissions":[{"state":"released","assessment_absent":true,"provider_only":true,"object_count":1}],"originalL1":[{"count":1}],"objects":[{"id":"bcb21192-6472-45d3-b977-5a0d35b73343","key_fingerprint":"2d50a9ecf382c9fafe50051110e12ee3"}]}
+{"at":"2026-11-06T10:32:34.752Z","step":"gif_unsent","messageId":"355","http":200,"deleted":true}
+{"at":"2026-11-06T10:32:35.910Z","step":"gif_unsend_recipient_checked","messageId":"355","http":200,"contentAbsent":true}
+{"at":"2026-11-06T10:32:36.258Z","step":"gif_bytes_after_unsend","mediaId":"bcb21192-6472-45d3-b977-5a0d35b73343","http":404}
+{"at":"2026-11-06T10:32:37.432Z","step":"gif_reversal_verified","messageId":"355","identity":{"role":"postgres","readonly":"on"},"messages":[{"count":0}],"storage":[{"count":0}],"registry":[{"retained_metadata":1}]}
+{"at":"2026-11-06T10:32:38.046Z","step":"session_dropped","actor":28}
+{"at":"2026-11-06T10:32:38.650Z","step":"session_dropped","actor":30}

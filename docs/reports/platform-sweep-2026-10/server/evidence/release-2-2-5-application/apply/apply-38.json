@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-06T06:15:45.614Z",
+  "completedAt": "2026-11-06T06:15:48.450Z",
+  "number": 38,
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_38_call_lifecycle.sql",
+  "sha256": "976713650cc912919e1bd2a33b7b55bc69bbce563eb5244586d6b1bc6d80723e",
+  "rollbackSha256": "fcd5052bc47cde9b86902ccc4874911794a0a1b5d57bcd4b012cffb6cdc61dba",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "committed": true
+}

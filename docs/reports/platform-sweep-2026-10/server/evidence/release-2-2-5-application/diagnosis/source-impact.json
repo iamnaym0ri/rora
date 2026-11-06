@@ -1,0 +1,84 @@
+{
+  "base": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "release": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+  "checks": [
+    {
+      "path": "backend-logic/roraArch/services/accountDeletionService.js",
+      "unchanged": true,
+      "liveSha256": "2c3cc977a12a5984511be84520271eee15ffbf7dfa01cf9889b0c28b0653114e",
+      "releaseSha256": "2c3cc977a12a5984511be84520271eee15ffbf7dfa01cf9889b0c28b0653114e"
+    },
+    {
+      "path": "backend-logic/roraArch/models/accountDeletionModel.js",
+      "unchanged": true,
+      "liveSha256": "ea7c4c739557348542672f08c70f59adce1236db2675fe3786740267cd4c32e6",
+      "releaseSha256": "ea7c4c739557348542672f08c70f59adce1236db2675fe3786740267cd4c32e6"
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountCleanupService.js",
+      "unchanged": true,
+      "liveSha256": "927884f35e41db6f2fe5b6ba9711687a9bd997bfb9d7e0b7ffa1f394707c4f5f",
+      "releaseSha256": "927884f35e41db6f2fe5b6ba9711687a9bd997bfb9d7e0b7ffa1f394707c4f5f"
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+      "unchanged": true,
+      "liveSha256": "c51d3f04d961f604b97e398964098f0835025801e6954e1508562d85cd3aa535",
+      "releaseSha256": "c51d3f04d961f604b97e398964098f0835025801e6954e1508562d85cd3aa535"
+    },
+    {
+      "path": "backend-logic/roraArch/services/appleRevocationService.js",
+      "unchanged": true,
+      "liveSha256": "d68abf766207a25db77e6d0daef17fc592c98b844fca35d3a1a65b57ee90d00a",
+      "releaseSha256": "d68abf766207a25db77e6d0daef17fc592c98b844fca35d3a1a65b57ee90d00a"
+    },
+    {
+      "path": "backend-logic/roraArch/services/accountCopyInventoryService.js",
+      "unchanged": true,
+      "liveSha256": "a0b753f9f4d2e4ad2bba339b0701539bc31caef73f02964585d6631ef7cc7cb9",
+      "releaseSha256": "a0b753f9f4d2e4ad2bba339b0701539bc31caef73f02964585d6631ef7cc7cb9"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/accountDeletionReviewService.js",
+      "unchanged": true,
+      "liveSha256": "30d9e5d4c7785f626e520ecb62fe667295c747177927e3eb8e8ed1565c153915",
+      "releaseSha256": "30d9e5d4c7785f626e520ecb62fe667295c747177927e3eb8e8ed1565c153915"
+    },
+    {
+      "path": "backend-logic/moderationArch/privilege/reviewedErasureService.js",
+      "unchanged": true,
+      "liveSha256": "a8b0c2d997b400cf21a40862959c3c62d6ac1271829a77176df344155c959baf",
+      "releaseSha256": "a8b0c2d997b400cf21a40862959c3c62d6ac1271829a77176df344155c959baf"
+    },
+    {
+      "path": "backend-logic/roraArch/services/maintenanceOperatorAlert.js",
+      "unchanged": true,
+      "liveSha256": "4ff1ae08a640696d631a66ce597793fe4f992f901fbbcb119196b01c49e64d3e",
+      "releaseSha256": "4ff1ae08a640696d631a66ce597793fe4f992f901fbbcb119196b01c49e64d3e"
+    },
+    {
+      "path": "backend-logic/verseArch/configCore/workerObservability.js",
+      "unchanged": true,
+      "liveSha256": "031459ae6407ef39ed229351fb0e00b59b11e4b9cfa9ea78c62b2534d4591925",
+      "releaseSha256": "031459ae6407ef39ed229351fb0e00b59b11e4b9cfa9ea78c62b2534d4591925"
+    },
+    {
+      "path": "backend-logic/mediaArch/mediaInvalidation.js",
+      "unchanged": true,
+      "liveSha256": "ee965797323766e2f8364bb8c8f79c7d9907898b1de6d2078bc55007f6bf6bdf",
+      "releaseSha256": "ee965797323766e2f8364bb8c8f79c7d9907898b1de6d2078bc55007f6bf6bdf"
+    },
+    {
+      "path": "rora-admin-portal/src/screens/DeletionRequestsScreen.jsx",
+      "unchanged": true,
+      "liveSha256": "12a1d321bb1a274b7f8b441043542fbf74f1a7e1cf7afe568b7168f75fd9eaac",
+      "releaseSha256": "12a1d321bb1a274b7f8b441043542fbf74f1a7e1cf7afe568b7168f75fd9eaac"
+    }
+  ],
+  "manifestAdditions": [
+    "{ table: \"provider_gif_clearances\", columns: [\"owner_user_id\"], disposition: DISPOSITION.CASCADE },",
+    "{ table: \"verse_text_post_operations\", columns: [\"user_id\"], disposition: DISPOSITION.PURGE },"
+  ],
+  "changedMigrationGateReferences": [],
+  "failureGateUnchanged": true
+}

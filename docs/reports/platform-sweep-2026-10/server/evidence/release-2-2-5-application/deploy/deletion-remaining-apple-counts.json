@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-06T08:15:29.602Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "apple": [
+    {
+      "identities": 0,
+      "sealed_tokens": 0
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "at": "2026-11-06T08:54:54.185Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "ownerCounts": [
+    {
+      "owners_all_statuses": 5,
+      "owners_active_verses": 4,
+      "canonical_verses": 69
+    }
+  ],
+  "ownedReferenceCount": 0,
+  "subjectAddressChecked": true,
+  "verses": [
+    {
+      "label": "A",
+      "name": "A2a check Reader dyx8",
+      "slug": "d-gzkkvnwd",
+      "recipe": {
+        "archetype": "editorial_journal",
+        "recipe": "reader"
+      },
+      "status": "discarded",
+      "created_at": "2026-09-23T21:19:57.227Z",
+      "config_revision": "2",
+      "canonical_updated_by_subject": true,
+      "provenance": [
+        {
+          "mutation_class": "migration",
+          "actor_type": "system",
+          "count": 1,
+          "first_at": "2026-09-23T21:19:57.838Z",
+          "last_at": "2026-09-23T21:19:57.838Z"
+        },
+        {
+          "mutation_class": "previewed",
+          "actor_type": "owner",
+          "count": 1,
+          "first_at": "2026-09-23T21:19:58.619Z",
+          "last_at": "2026-09-23T21:19:58.619Z"
+        }
+      ],
+      "matchingReportPaths": [
+        "docs/reports/main-batch4/server/evidence/catalog-overview-report-inventory.json"
+      ],
+      "findings": [],
+      "stringLeafCount": 648,
+      "urlPaths": [],
+      "freeTextSummary": [
+        {
+          "path": "builderSurface.hero.value",
+          "value": "sunset"
+        },
+        {
+          "path": "builderSurface.name",
+          "value": "A2a check Reader dyx8"
+        },
+        {
+          "path": "builderSurface.tagline",
+          "value": "Seasonal longform, gathered with its sources"
+        },
+        {
+          "path": "builderSurface.showcase.stats.[].value",
+          "value": "Ready"
+        },
+        {
+          "path": "builderSurface.showcase.stats.[].value",
+          "value": "Command Panel"
+        },
+        {
+          "path": "builderSurface.showcase.title",
+          "value": "A2a check Reader dyx8"
+        },
+        {
+          "path": "builderSurface.showcase.description",
+          "value": "An empty home for a writing circle’s long-form pieces, arranged by season, with a reference shelf and space for a curator to open each edition."
+        },
+        {
+          "path": "builderSurface.showcase.heroImageUrl",
+          "value": ""
+        },
+        {
+          "path": "builderSurface.showcase.backgroundImageUrl",
+          "value": ""
+        },
+        {
+          "path": "builderSurface.showcase.browseAnimationUrl",
+          "value": ""
+        },
+        {
+          "path": "builderSurface.description",
+          "value": "An empty home for a writing circle’s long-form pieces, arranged by season, with a reference shelf and space for a curator to open each edition."
+        }
+      ]
+    },
+    {
+      "label": "B",
+      "name": "A2a check Showcase dyx8",
+      "slug": "d-ppqkncbf",
+      "recipe": {
+        "archetype": "gallery_showcase",
+        "recipe": "showcase_wall"
+      },
+      "status": "discarded",
+      "created_at": "2026-09-23T21:20:12.249Z",
+      "config_revision": "2",
+      "canonical_updated_by_subject": true,
+      "provenance": [
+        {
+          "mutation_class": "migration",
+          "actor_type": "system",
+          "count": 1,
+          "first_at": "2026-09-23T21:20:12.832Z",
+          "last_at": "2026-09-23T21:20:12.832Z"
+        },
+        {
+          "mutation_class": "previewed",
+          "actor_type": "owner",
+          "count": 1,
+          "first_at": "2026-09-23T21:20:13.588Z",
+          "last_at": "2026-09-23T21:20:13.588Z"
+        }
+      ],
+      "matchingReportPaths": [
+        "docs/reports/main-batch4/server/evidence/catalog-overview-report-inventory.json"
+      ],
+      "findings": [],
+      "stringLeafCount": 594,
+      "urlPaths": [],
+      "freeTextSummary": [
+        {
+          "path": "builderSurface.hero.value",
+          "value": "ocean"
+        },
+        {
+          "path": "builderSurface.name",
+          "value": "A2a check Showcase dyx8"
+        },
+        {
+          "path": "builderSurface.tagline",
+          "value": "A shared coastal wall, arranged by weekly walks and seasons"
+        },
+        {
+          "path": "builderSurface.showcase.stats.[].value",
+          "value": "Ready"
+        },
+        {
+          "path": "builderSurface.showcase.stats.[].value",
+          "value": "Command Panel"
+        },
+        {
+          "path": "builderSurface.showcase.title",
+          "value": "Weekly Coast Wall"
+        },
+        {
+          "path": "builderSurface.showcase.description",
+          "value": "This gallery is for photographs made along one recurring coastal walk. It holds small selections from each week, grouped by season, with attention to weather, tide, path, and return."
+        },
+        {
+          "path": "builderSurface.showcase.heroImageUrl",
+          "value": ""
+        },
+        {
+          "path": "builderSurface.showcase.backgroundImageUrl",
+          "value": ""
+        },
+        {
+          "path": "builderSurface.showcase.browseAnimationUrl",
+          "value": ""
+        },
+        {
+          "path": "builderSurface.description",
+          "value": "An empty wall for a photography collective walking the same coast each week. It will hold selected frames from each walk, gathered into seasonal series and kept close to that repeated route."
+        }
+      ]
+    },
+    {
+      "label": "C",
+      "name": "A2a check Channel Hub dyx8",
+      "slug": "d-vqwdbqzk",
+      "recipe": {
+        "archetype": "chat_community",
+        "recipe": "channel_hub"
+      },
+      "status": "discarded",
+      "created_at": "2026-09-23T21:20:25.557Z",
+      "config_revision": "2",
+      "canonical_updated_by_subject": true,
+      "provenance": [
+        {
+          "mutation_class": "migration",
+          "actor_type": "system",
+          "count": 1,
+          "first_at": "2026-09-23T21:20:26.393Z",
+          "last_at": "2026-09-23T21:20:26.393Z"
+        },
+        {
+          "mutation_class": "previewed",
+          "actor_type": "owner",
+          "count": 1,
+          "first_at": "2026-09-23T21:20:27.238Z",
+          "last_at": "2026-09-23T21:20:27.238Z"
+        }
+      ],
+      "matchingReportPaths": [
+        "docs/reports/main-batch4/server/evidence/catalog-overview-report-inventory.json"
+      ],
+      "findings": [],
+      "stringLeafCount": 1522,
+      "urlPaths": [],
+      "freeTextSummary": [
+        {
+          "path": "builderSurface.hero.value",
+          "value": "sunset"
+        },
+        {
+          "path": "builderSurface.name",
+          "value": "A2a check Channel Hub dyx8"
+        },
+        {
+          "path": "builderSurface.tagline",
+          "value": "Named rooms for questions, finished projects, and meet planning"
+        },
+        {
+          "path": "builderSurface.showcase.stats.[].value",
+          "value": "Ready"
+        },
+        {
+          "path": "builderSurface.showcase.stats.[].value",
+          "value": "Command Panel"
+        },
+        {
+          "path": "builderSurface.showcase.title",
+          "value": "Hobby Group Rooms"
+        },
+        {
+          "path": "builderSurface.showcase.description",
+          "value": "For hobbyists who want the group split into clear rooms. Questions, completed projects, and meetup planning all belong here."
+        },
+        {
+          "path": "builderSurface.showcase.heroImageUrl",
+          "value": ""
+        },
+        {
+          "path": "builderSurface.showcase.backgroundImageUrl",
+          "value": ""
+        },
+        {
+          "path": "builderSurface.showcase.browseAnimationUrl",
+          "value": ""
+        },
+        {
+          "path": "builderSurface.description",
+          "value": "For a hobby group that needs calmer spaces than a single chat. Use it for questions, sharing completed projects, and planning in-person or online meetups."
+        }
+      ]
+    }
+  ]
+}

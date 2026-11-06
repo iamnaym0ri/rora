@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-06T07:39:34.796Z",
+  "deploymentId": "e6efdd99-d657-484a-927c-5e439236bea9",
+  "lineCount": 124,
+  "complete": true,
+  "counts": {
+    "Essential maintenance needs retry": 3,
+    "Cleanup incomplete": 2
+  },
+  "events": [
+    {
+      "at": "2026-11-06T07:34:45.692664508Z",
+      "labels": [
+        "Essential maintenance needs retry"
+      ],
+      "codes": []
+    },
+    {
+      "at": "2026-11-06T07:36:41.661963580Z",
+      "labels": [
+        "Essential maintenance needs retry"
+      ],
+      "codes": []
+    },
+    {
+      "at": "2026-11-06T07:38:46.225069044Z",
+      "labels": [
+        "Cleanup incomplete"
+      ],
+      "codes": []
+    },
+    {
+      "at": "2026-11-06T07:38:46.225072054Z",
+      "labels": [
+        "Cleanup incomplete"
+      ],
+      "codes": []
+    },
+    {
+      "at": "2026-11-06T07:38:46.225074554Z",
+      "labels": [
+        "Essential maintenance needs retry"
+      ],
+      "codes": []
+    }
+  ]
+}

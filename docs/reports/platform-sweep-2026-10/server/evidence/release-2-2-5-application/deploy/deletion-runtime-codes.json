@@ -1,0 +1,349 @@
+{
+  "at": "2026-11-06T08:38:57.212Z",
+  "window": {
+    "start": "2026-11-06T07:33:28.550Z",
+    "end": "2026-11-06T08:38:56.472Z"
+  },
+  "currentLastSuccess": "2026-11-06T07:33:28.550Z",
+  "linesFetched": 897,
+  "limit": 5000,
+  "truncated": false,
+  "counts": {
+    "purgeAccount": 3,
+    "runDeletionSweep": 0,
+    "essentialRetry": 33
+  },
+  "sinceCurrentLastSuccess": {
+    "purgeAccount": 3,
+    "runDeletionSweep": 0,
+    "essentialRetry": 33
+  },
+  "rows": [
+    {
+      "at": "2026-11-06T07:34:45.692664508Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T07:36:41.661963580Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T07:38:46.225069044Z",
+      "context": "purgeAccount",
+      "line": "Cleanup incomplete",
+      "code": "media_purge_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T07:38:46.225072054Z",
+      "context": "purgeAccount",
+      "line": "Cleanup incomplete",
+      "code": "media_purge_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T07:38:46.225074554Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T07:40:41.678720608Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T07:42:46.251381168Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T07:44:41.718056279Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T07:46:46.147489649Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T07:48:46.316418669Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T07:50:41.788190298Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T07:52:46.456499554Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T07:54:41.793563227Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T07:56:41.683528781Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T07:58:50.968989032Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:00:41.769236997Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:02:41.661774134Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:04:41.679363361Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:06:46.263725922Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:08:46.529351086Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:10:51.306428803Z",
+      "context": "purgeAccount",
+      "line": "Cleanup incomplete",
+      "code": "VL018",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:10:51.591943577Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:12:41.711037239Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:14:41.608323611Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:16:41.620868662Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:18:46.271113466Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:20:41.719438639Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:22:46.260781509Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:24:46.385996082Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:26:41.635923222Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:28:46.376924905Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:30:41.741178156Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:32:46.287713799Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:34:41.822751163Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:36:50.960185532Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    },
+    {
+      "at": "2026-11-06T08:38:46.430517596Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null,
+      "databaseFunctions": []
+    }
+  ],
+  "successes": [],
+  "consecutiveFailuresSinceCurrentLastSuccess": 33
+}

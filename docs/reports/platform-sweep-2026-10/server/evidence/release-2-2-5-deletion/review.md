@@ -1,5 +1,7 @@
 # Release 2.2.5 account-deletion addendum — coordinator review
 
+This is the historical pre-application coordinator review. Production application and subsequent state are recorded in [the application receipt](../release-2-2-5-application.md); the unshipped/approval statements below describe their recorded review time.
+
 Owner grant: 6 November 2026. Branch **server/platform-sweep-225-del-r**, based directly on **ddfbe34e8a03efd6bb8284e139cfc19375f7c678**. This branch name supersedes the original `...-del` name under the owner's supporting-file authorization.
 
 **Implementation prepared; production remains unchanged.** Migration 41 is unapplied. Migrations 31–40, worker/API/web deploys, www change, reconciliation and prod-pin move have not started: the original release stopped during P0. No production deletion or retry was triggered, no deletion request/review was edited, and no user email was sent. The existing scheduler alone continues operating on 2.2.4. The next production write requires the owner's approval after coordinator review.
@@ -107,3 +109,58 @@ These strings, current/upcoming pointers, document dates and `activationAllowed=
 - `rora-admin-portal/src/portal/destinations.js`
 - `rora-admin-portal/src/screens/DeletionRequestsScreen.jsx`
 - `shared/legal/release.json`
+
+
+## Final handoff after the exact-head gate
+
+Head **9f9cb21075d0e6c768a476b542d782cb301e5328**, pushed to `server/platform-sweep-225-del-r` without `[skip ci]`. Remote branch confirmed after the session restart. `rel.mjs ci 9f9cb21075d0e6c768a476b542d782cb301e5328` passed at **2026-11-06T02:20:48.331Z**: **all ten required jobs green**, no exception, missing or skipped required job.
+
+| Workflow | Run ID | Required jobs |
+| --- | --- | --- |
+| Rora Baseline Checks | [42148754694](https://github.com/iamnaym0ri/rora/actions/runs/42148754694) | 4 passed |
+| Secret Scan | [42148754801](https://github.com/iamnaym0ri/rora/actions/runs/42148754801) | 2 passed |
+| Rora Backend Suites | [42148754775](https://github.com/iamnaym0ri/rora/actions/runs/42148754775) | 4 passed |
+
+Remote `prod-pin` remains **77f4db665eb4de6f95fadad6780ce5315615ce01**. No production migration, deploy, domain change, smoke mutation, deletion retry, manual deletion/review edit, legal activation or pin movement occurred. Migration 41 remains unapplied; all original release work remains paused at P0. The owner must approve after coordinator review before production application. Original P0 and backup evidence must be refreshed before resuming the remaining release work.
+
+The implementation and initial review are committed at the head above. This final CI handoff and `ci-final.json` are local receipt additions, intentionally uncommitted; the tested/pushed head is unchanged.
+
+Complete committed change list, including evidence files (rename shown as old and new paths):
+
+```text
+M	.github/workflows/backend-suites.yml
+A	backend-logic/moderationArch/privilege/deletionVerificationService.js
+M	backend-logic/moderationArch/privilege/privPortalMount.js
+M	backend-logic/moderationArch/privilege/privPortalRouteAllowlist.js
+M	backend-logic/moderationArch/privilege/privilegePolicyGate.js
+M	backend-logic/moderationArch/privilege/privilegeRouter.js
+M	backend-logic/moderationArch/privilege/privilegeSafetyGuard.js
+R054	backend-logic/priv-portal-dist/assets/index-ClnFKp6z.js	backend-logic/priv-portal-dist/assets/index-Bz4JvjXm.js
+M	backend-logic/priv-portal-dist/index.html
+M	backend-logic/roraArch/services/accountCleanupService.js
+M	backend-logic/roraArch/services/accountDeletionService.js
+A	backend-logic/roraArch/services/accountDeletionVerification.js
+M	backend-logic/roraArch/services/accountLifecycleScheduler.js
+M	backend-logic/roraArch/services/maintenanceOperatorAlert.js
+A	backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-06_41_automatic_account_deletion.rollback.sql
+A	backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-06_41_automatic_account_deletion.sql
+M	backend-logic/tests/accountCleanupAddress.test.mjs
+M	backend-logic/tests/accountDeletionReview.test.mjs
+A	backend-logic/tests/automaticAccountDeletion.pgproof.mjs
+M	backend-logic/tests/childSafetyL1LegalHoldGate.test.mjs
+A	backend-logic/tests/deletionVerificationAlert.test.mjs
+A	backend-logic/tests/fixtures/automaticDeletionLive-2026-11-06.sql
+M	backend-logic/tests/maintenanceOperatorAlert.test.mjs
+M	backend-logic/tests/privPortalMount.test.mjs
+A	docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deletion/build-migration.py
+A	docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deletion/catalog-before.json
+A	docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deletion/legal-binding-changes.json
+A	docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deletion/portal-read-only.json
+A	docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deletion/review.md
+A	docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deletion/security-proof-results.json
+A	docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deletion/validation.json
+M	rora-admin-portal/src/App.jsx
+M	rora-admin-portal/src/portal/destinations.js
+M	rora-admin-portal/src/screens/DeletionRequestsScreen.jsx
+M	shared/legal/release.json
+```

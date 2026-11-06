@@ -1,0 +1,229 @@
+{
+  "at": "2026-11-06T08:38:56.502Z",
+  "sourceComparison": {
+    "inheritedMediaCleanupUnchanged": true,
+    "oldBlockSha256": "60346c379bfdaa08806781e3d0933ca38be576fed6e5b3c5f056de93b3e8e1d4",
+    "newBlockSha256": "60346c379bfdaa08806781e3d0933ca38be576fed6e5b3c5f056de93b3e8e1d4"
+  },
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "pureHelper": {
+    "name": "remove_owned_media_references",
+    "immutable": true,
+    "sourceMatchesReviewedDefinition": true
+  },
+  "finalizer": {
+    "name": "finalize_deleted_owner_verses",
+    "sourceMatchesSeptemberDefinition": true,
+    "sha256": "991a18df48e08e4b79e04a20e7abee16db8db1b2c2a3cea6493826a5fe4fa522"
+  },
+  "dueTestAccountClassification": [
+    {
+      "ledgeredSweepTestAccount": "no"
+    }
+  ],
+  "guard": [
+    {
+      "name": "verses_builder_config_freeze",
+      "enabled": "O",
+      "function_name": "variant_config_guard_builder_config",
+      "uses_vl018": true
+    }
+  ],
+  "requests": [
+    {
+      "status": "purged",
+      "count": 1,
+      "due": 0
+    },
+    {
+      "status": "purging",
+      "count": 1,
+      "due": 1
+    }
+  ],
+  "dueStates": [
+    {
+      "claim_state": "leased",
+      "overdue_seconds": "1163461",
+      "last_error_code": null
+    }
+  ],
+  "steps": [
+    {
+      "step": "database",
+      "status": "pending",
+      "error_code": null,
+      "attempts": 0,
+      "count": 1
+    },
+    {
+      "step": "derived_data",
+      "status": "succeeded",
+      "error_code": null,
+      "attempts": 1,
+      "count": 1
+    },
+    {
+      "step": "media",
+      "status": "succeeded",
+      "error_code": null,
+      "attempts": 2,
+      "count": 1
+    },
+    {
+      "step": "retained_copies",
+      "status": "succeeded",
+      "error_code": null,
+      "attempts": 614,
+      "count": 1
+    },
+    {
+      "step": "sessions",
+      "status": "pending",
+      "error_code": null,
+      "attempts": 0,
+      "count": 1
+    }
+  ],
+  "worker": [
+    {
+      "name": "essential.account_deletion",
+      "status": "failed",
+      "error_code": "essential_cleanup_pending",
+      "first_failed_at": "2026-11-06T07:34:41.661Z",
+      "last_succeeded_at": "2026-11-06T07:33:28.550Z"
+    }
+  ],
+  "otherEssential": [
+    {
+      "name": "essential.action_receipts",
+      "status": "ok"
+    },
+    {
+      "name": "essential.audience_snapshots",
+      "status": "ok"
+    },
+    {
+      "name": "essential.blocked_calls",
+      "status": "ok"
+    },
+    {
+      "name": "essential.closed_rights_records",
+      "status": "ok"
+    },
+    {
+      "name": "essential.held_texts",
+      "status": "ok"
+    },
+    {
+      "name": "essential.known_content_recovery",
+      "status": "ok"
+    },
+    {
+      "name": "essential.learning_cleanup",
+      "status": "ok"
+    },
+    {
+      "name": "essential.legal_expired_records",
+      "status": "ok"
+    },
+    {
+      "name": "essential.media_recheck",
+      "status": "ok"
+    },
+    {
+      "name": "essential.moderation_media",
+      "status": "ok"
+    },
+    {
+      "name": "essential.parent_links",
+      "status": "ok"
+    },
+    {
+      "name": "essential.push_retention",
+      "status": "ok"
+    },
+    {
+      "name": "essential.reviewed_admin_records",
+      "status": "ok"
+    },
+    {
+      "name": "essential.safety_media_holds",
+      "status": "ok"
+    },
+    {
+      "name": "essential.signup_eligibility",
+      "status": "ok"
+    },
+    {
+      "name": "essential.takedown_alerts",
+      "status": "ok"
+    }
+  ],
+  "verifications": [
+    {
+      "state": "pending",
+      "count": 1,
+      "completed": 1,
+      "alerted": 1
+    }
+  ],
+  "referenceCounts": [
+    {
+      "due_requests": 1,
+      "distinct_references": 0
+    }
+  ],
+  "affectedCounts": [
+    {
+      "authority": "canonical",
+      "candidates": 66,
+      "frozen_builder_would_change": 0,
+      "compiled_payload_would_change": 0,
+      "canonical_document_would_change": 0
+    },
+    {
+      "authority": "legacy",
+      "candidates": 1,
+      "frozen_builder_would_change": 0,
+      "compiled_payload_would_change": 0,
+      "canonical_document_would_change": 0
+    },
+    {
+      "authority": "no_config_row",
+      "candidates": 11,
+      "frozen_builder_would_change": 0,
+      "compiled_payload_would_change": 0,
+      "canonical_document_would_change": 0
+    }
+  ],
+  "ownerFinalizerCounts": [
+    {
+      "authority": "canonical",
+      "status": "discarded",
+      "candidates": 3,
+      "frozen_builder_would_change": 3,
+      "compiled_payload_would_change": 3,
+      "canonical_documents": 3,
+      "revision_rows": 6
+    }
+  ],
+  "configDependencies": [
+    {
+      "table_name": "verse_config_revisions",
+      "references_table": "verse_configs",
+      "deletion_action": "r"
+    }
+  ],
+  "configGuards": [
+    {
+      "table_name": "verse_config_revisions",
+      "trigger_name": "verse_config_revisions_append_only",
+      "enabled": "O",
+      "function_name": "variant_config_reject_mutation"
+    }
+  ]
+}

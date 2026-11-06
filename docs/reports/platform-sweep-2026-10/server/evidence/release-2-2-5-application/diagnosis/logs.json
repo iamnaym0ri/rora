@@ -1,0 +1,170 @@
+{
+  "at": "2026-11-06T00:08:35.974Z",
+  "window": {
+    "start": "2026-11-05T23:44:28.032Z",
+    "end": "2026-11-06T00:08:34.934Z"
+  },
+  "currentLastSuccess": "2026-11-06T00:06:28.048Z",
+  "linesFetched": 336,
+  "limit": 5000,
+  "truncated": false,
+  "counts": {
+    "purgeAccount": 2,
+    "runDeletionSweep": 0,
+    "essentialRetry": 1
+  },
+  "sinceCurrentLastSuccess": {
+    "purgeAccount": 0,
+    "runDeletionSweep": 0,
+    "essentialRetry": 0
+  },
+  "rows": [
+    {
+      "at": "2026-11-05T23:46:32.415686560Z",
+      "context": "purgeAccount",
+      "line": "Cleanup incomplete",
+      "code": "copy_review_required",
+      "step": null,
+      "stepFromPersistedCode": "retained_copies"
+    },
+    {
+      "at": "2026-11-05T23:46:32.415691700Z",
+      "context": "essential.account_deletion",
+      "line": "Essential maintenance needs retry",
+      "code": "essential_cleanup_pending",
+      "step": null,
+      "stepFromPersistedCode": null
+    },
+    {
+      "at": "2026-11-05T23:46:32.415764029Z",
+      "context": "purgeAccount",
+      "line": "Cleanup incomplete",
+      "code": "copy_review_required",
+      "step": null,
+      "stepFromPersistedCode": "retained_copies"
+    }
+  ],
+  "successes": [
+    {
+      "at": "2026-11-05T23:44:32.303348957Z",
+      "summary": {
+        "due": 2,
+        "purged": 0,
+        "inspected": 0,
+        "skipped": 2,
+        "failed": 0
+      }
+    },
+    {
+      "at": "2026-11-05T23:48:28.039576432Z",
+      "summary": {
+        "due": 2,
+        "purged": 0,
+        "inspected": 0,
+        "skipped": 2,
+        "failed": 0
+      }
+    },
+    {
+      "at": "2026-11-05T23:50:28.034646386Z",
+      "summary": {
+        "due": 2,
+        "purged": 0,
+        "inspected": 0,
+        "skipped": 2,
+        "failed": 0
+      }
+    },
+    {
+      "at": "2026-11-05T23:52:28.068768135Z",
+      "summary": {
+        "due": 2,
+        "purged": 0,
+        "inspected": 0,
+        "skipped": 2,
+        "failed": 0
+      }
+    },
+    {
+      "at": "2026-11-05T23:54:32.440124373Z",
+      "summary": {
+        "due": 2,
+        "purged": 0,
+        "inspected": 0,
+        "skipped": 2,
+        "failed": 0
+      }
+    },
+    {
+      "at": "2026-11-05T23:56:28.076225773Z",
+      "summary": {
+        "due": 2,
+        "purged": 0,
+        "inspected": 0,
+        "skipped": 2,
+        "failed": 0
+      }
+    },
+    {
+      "at": "2026-11-05T23:58:32.498017635Z",
+      "summary": {
+        "due": 2,
+        "purged": 0,
+        "inspected": 0,
+        "skipped": 2,
+        "failed": 0
+      }
+    },
+    {
+      "at": "2026-11-06T00:00:32.577390623Z",
+      "summary": {
+        "due": 2,
+        "purged": 0,
+        "inspected": 0,
+        "skipped": 2,
+        "failed": 0
+      }
+    },
+    {
+      "at": "2026-11-06T00:02:32.589961793Z",
+      "summary": {
+        "due": 2,
+        "purged": 0,
+        "inspected": 0,
+        "skipped": 2,
+        "failed": 0
+      }
+    },
+    {
+      "at": "2026-11-06T00:04:32.600718963Z",
+      "summary": {
+        "due": 2,
+        "purged": 0,
+        "inspected": 0,
+        "skipped": 2,
+        "failed": 0
+      }
+    },
+    {
+      "at": "2026-11-06T00:06:32.625954302Z",
+      "summary": {
+        "due": 2,
+        "purged": 0,
+        "inspected": 0,
+        "skipped": 2,
+        "failed": 0
+      }
+    },
+    {
+      "at": "2026-11-06T00:08:28.092155504Z",
+      "summary": {
+        "due": 2,
+        "purged": 0,
+        "inspected": 0,
+        "skipped": 2,
+        "failed": 0
+      }
+    }
+  ],
+  "consecutiveFailuresSinceCurrentLastSuccess": 0
+}

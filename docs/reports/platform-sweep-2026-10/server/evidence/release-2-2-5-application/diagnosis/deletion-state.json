@@ -1,0 +1,157 @@
+{
+  "at": "2026-11-06T00:08:22.400Z",
+  "queries": {
+    "due": "SELECT r.cleanup_user_id AS internal_identity, r.status,\n floor(extract(epoch FROM (clock_timestamp()-r.purge_after)))::bigint AS overdue_seconds,\n CASE WHEN r.claim_token IS NULL THEN 'unclaimed' WHEN r.lease_until>clock_timestamp() THEN 'leased' ELSE 'lease_expired' END AS claim_state,\n greatest(0,ceil(extract(epoch FROM (r.lease_until-clock_timestamp()))))::bigint AS lease_remaining_seconds,\n r.attempts,r.last_error_code,\n coalesce((SELECT jsonb_agg(jsonb_build_object('step',s.step,'status',s.status,'error_code',s.error_code,'attempts',s.attempts,'updated_at',s.updated_at) ORDER BY s.updated_at DESC,s.step) FROM public.account_cleanup_steps s WHERE s.request_id=r.id),'[]'::jsonb) AS steps,\n EXISTS(SELECT 1 FROM public.account_copy_reviews c WHERE c.request_id=r.id) AS copy_review_exists,\n (SELECT c.inventory_complete FROM public.account_copy_reviews c WHERE c.request_id=r.id) AS inventory_complete,\n (SELECT c.copy_actions_complete FROM public.account_copy_reviews c WHERE c.request_id=r.id) AS copy_actions_complete,\n (SELECT c.next_review_at>clock_timestamp() FROM public.account_copy_reviews c WHERE c.request_id=r.id) AS copy_review_current,\n (SELECT c.outcome FROM public.account_copy_reviews c WHERE c.request_id=r.id) AS copy_review_outcome\n FROM public.account_deletion_requests r WHERE r.purge_after<=clock_timestamp() AND r.purged_at IS NULL ORDER BY r.purge_after,r.id",
+    "worker": "SELECT name,CASE WHEN token IS NOT NULL AND lease_until>clock_timestamp() THEN 'running' WHEN error_code IS NOT NULL THEN 'failed' WHEN last_succeeded_at IS NOT NULL THEN 'ok' ELSE 'never_succeeded' END AS status,error_code,first_failed_at,last_succeeded_at,last_started_at,runs FROM public.essential_worker_state WHERE name='essential.account_deletion'",
+    "functions": "SELECT proname,md5(pg_get_functiondef(p.oid)) AS md5,\n CASE WHEN proname='claim_account_purge_v2' THEN position('30 minutes' IN prosrc)>0 ELSE NULL END AS thirty_minute_lease,\n CASE WHEN proname='record_account_cleanup_step_v2' THEN position('30 minutes' IN prosrc)>0 ELSE NULL END AS failure_renews_thirty_minute_lease,\n CASE WHEN proname='essential_worker_v1' THEN position('ELSE NULL END' IN prosrc)>0 ELSE NULL END AS success_clears_failure_fields\n FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND proname IN ('claim_account_purge_v2','record_account_cleanup_step_v2','essential_worker_v1') ORDER BY proname"
+  },
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "due": [
+    {
+      "request_label": "A",
+      "status": "purging",
+      "overdue_seconds": "1132825",
+      "claim_state": "leased",
+      "lease_remaining_seconds": "486",
+      "attempts": 599,
+      "last_error_code": "copy_review_required",
+      "steps": [
+        {
+          "step": "retained_copies",
+          "status": "failed",
+          "attempts": 599,
+          "error_code": "copy_review_required",
+          "updated_at": "2026-11-05T23:46:28.035146+00:00"
+        },
+        {
+          "step": "database",
+          "status": "pending",
+          "attempts": 0,
+          "error_code": null,
+          "updated_at": "2026-09-23T21:27:56.254101+00:00"
+        },
+        {
+          "step": "derived_data",
+          "status": "pending",
+          "attempts": 0,
+          "error_code": null,
+          "updated_at": "2026-09-23T21:27:56.254101+00:00"
+        },
+        {
+          "step": "media",
+          "status": "pending",
+          "attempts": 0,
+          "error_code": null,
+          "updated_at": "2026-09-23T21:27:56.254101+00:00"
+        },
+        {
+          "step": "sessions",
+          "status": "pending",
+          "attempts": 0,
+          "error_code": null,
+          "updated_at": "2026-09-23T21:27:56.254101+00:00"
+        }
+      ],
+      "copy_review_exists": false,
+      "inventory_complete": null,
+      "copy_actions_complete": null,
+      "copy_review_current": null,
+      "copy_review_outcome": null,
+      "ledgered_sweep_test_account": "no",
+      "ledger_evidence": [],
+      "numericLedgerOccurrences": 0
+    },
+    {
+      "request_label": "B",
+      "status": "purging",
+      "overdue_seconds": "1132824",
+      "claim_state": "leased",
+      "lease_remaining_seconds": "487",
+      "attempts": 599,
+      "last_error_code": "copy_review_required",
+      "steps": [
+        {
+          "step": "retained_copies",
+          "status": "failed",
+          "attempts": 599,
+          "error_code": "copy_review_required",
+          "updated_at": "2026-11-05T23:46:28.135857+00:00"
+        },
+        {
+          "step": "database",
+          "status": "pending",
+          "attempts": 0,
+          "error_code": null,
+          "updated_at": "2026-09-23T21:27:57.816775+00:00"
+        },
+        {
+          "step": "derived_data",
+          "status": "pending",
+          "attempts": 0,
+          "error_code": null,
+          "updated_at": "2026-09-23T21:27:57.816775+00:00"
+        },
+        {
+          "step": "media",
+          "status": "pending",
+          "attempts": 0,
+          "error_code": null,
+          "updated_at": "2026-09-23T21:27:57.816775+00:00"
+        },
+        {
+          "step": "sessions",
+          "status": "pending",
+          "attempts": 0,
+          "error_code": null,
+          "updated_at": "2026-09-23T21:27:57.816775+00:00"
+        }
+      ],
+      "copy_review_exists": false,
+      "inventory_complete": null,
+      "copy_actions_complete": null,
+      "copy_review_current": null,
+      "copy_review_outcome": null,
+      "ledgered_sweep_test_account": "no",
+      "ledger_evidence": [],
+      "numericLedgerOccurrences": 0
+    }
+  ],
+  "worker": [
+    {
+      "name": "essential.account_deletion",
+      "status": "ok",
+      "error_code": null,
+      "first_failed_at": null,
+      "last_succeeded_at": "2026-11-06T00:06:28.048Z",
+      "last_started_at": "2026-11-06T00:06:27.914Z",
+      "runs": "36004"
+    }
+  ],
+  "functions": [
+    {
+      "proname": "claim_account_purge_v2",
+      "md5": "8dc16e2862095109a80f6293e3499296",
+      "thirty_minute_lease": true,
+      "failure_renews_thirty_minute_lease": null,
+      "success_clears_failure_fields": null
+    },
+    {
+      "proname": "essential_worker_v1",
+      "md5": "40309088778fc55dd6483915f11fb499",
+      "thirty_minute_lease": null,
+      "failure_renews_thirty_minute_lease": null,
+      "success_clears_failure_fields": true
+    },
+    {
+      "proname": "record_account_cleanup_step_v2",
+      "md5": "2b4745f3edfd385d8288f3e90b0bfeef",
+      "thirty_minute_lease": null,
+      "failure_renews_thirty_minute_lease": true,
+      "success_clears_failure_fields": null
+    }
+  ],
+  "ledgerFilesChecked": 3
+}

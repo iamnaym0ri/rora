@@ -1,0 +1,8 @@
+{
+  "at": "2026-11-06T09:22:30.427004+00:00",
+  "authority": "Coordinator in owner session: finish grant on 9f9cb210; record one stuck test-account deletion as known open item",
+  "release": "9f9cb21075d0e6c768a476b542d782cb301e5328",
+  "openItem": "A3c Test A: canonical finalizer VL018; predicted canonical-history VL099",
+  "permitsRemainingSmokeReconciliationPinAndReceipt": true,
+  "permitsDeletionRetryOrRepairApplication": false
+}

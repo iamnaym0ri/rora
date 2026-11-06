@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-06T08:11:53.819Z",
+  "http": 200,
+  "status": "ok",
+  "sha": "9f9cb21075d0e6c768a476b542d782cb301e5328",
+  "workers": {
+    "poller": "ok",
+    "essential.legal_expired_records": "ok",
+    "essential.signup_eligibility": "ok",
+    "essential.reviewed_admin_records": "ok",
+    "essential.closed_rights_records": "ok",
+    "essential.audience_snapshots": "ok",
+    "essential.safety_media_holds": "ok",
+    "essential.account_deletion": "failed",
+    "essential.blocked_calls": "ok",
+    "essential.learning_cleanup": "ok",
+    "essential.action_receipts": "ok",
+    "essential.push_retention": "ok",
+    "essential.moderation_media": "ok",
+    "essential.takedown_alerts": "ok",
+    "essential.held_texts": "ok",
+    "essential.parent_links": "ok",
+    "essential.known_content_recovery": "ok",
+    "essential.media_recheck": "ok",
+    "drift": "ok"
+  }
+}

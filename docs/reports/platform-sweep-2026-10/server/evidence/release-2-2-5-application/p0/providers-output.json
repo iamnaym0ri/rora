@@ -1,0 +1,96 @@
+{
+  "at": "2026-11-05T23:46:50.590Z",
+  "triggers": {
+    "api": [
+      {
+        "id": "b9342a3f-4b18-4aad-8d55-27aca1568e42",
+        "branch": "prod-pin",
+        "repository": "iamnaym0ri/rora"
+      }
+    ],
+    "worker": []
+  },
+  "jobs": [
+    {
+      "run": 42125297021,
+      "jobs": [
+        {
+          "id": 127587810549,
+          "name": "Frontend Lint And Build",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127587810890,
+          "name": "Protected Data Codec",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127587810923,
+          "name": "Backend Syntax Gate",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127587811173,
+          "name": "Admin Control Plane",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127587812831,
+          "name": "Public Schema Exposure Gate",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    },
+    {
+      "run": 42125296795,
+      "jobs": [
+        {
+          "id": 127587810346,
+          "name": "History Secret Scan",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127587810841,
+          "name": "Tracked Source Secret Guardrail",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "run": 42125296768,
+      "jobs": [
+        {
+          "id": 127587809899,
+          "name": "Security Node Suites",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127587810269,
+          "name": "Legal Artifact Integrity",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127587810278,
+          "name": "Embed Worker Proofs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "id": 127587810384,
+          "name": "Backend Vitest (whole suite)",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}

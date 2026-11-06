@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-06T05:58:53.143990+00:00",
+  "sha": "9f9cb21075d0e6c768a476b542d782cb301e5328",
+  "checks": {
+    "catalog": true,
+    "source-integrity": true,
+    "addendum-catalog": true,
+    "transport-before": true,
+    "restore-point-approved": true,
+    "CI": true,
+    "apiRollback": true,
+    "workerRollback": true,
+    "workerHealth": true,
+    "API": true,
+    "web": true,
+    "SSH and remoteRefs": true
+  },
+  "refsCheckedAt": "2026-11-06T05:58:01Z",
+  "prodPin": "77f4db665eb4de6f95fadad6780ce5315615ce01",
+  "sourceRef": "9f9cb21075d0e6c768a476b542d782cb301e5328",
+  "alertNameConfirmed": "RORA_MEDIA_ALERT_EMAIL",
+  "alertCheckAt": "2026-11-06T05:58:01.017Z",
+  "pass": true
+}

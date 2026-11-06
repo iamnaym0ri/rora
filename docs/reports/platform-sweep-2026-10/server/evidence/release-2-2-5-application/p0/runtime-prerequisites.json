@@ -1,0 +1,38 @@
+{
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "privileges": [
+    {
+      "name": "channel_hub_attachment_stages",
+      "allowed": true
+    },
+    {
+      "name": "channel_hub_send_receipts",
+      "allowed": true
+    },
+    {
+      "name": "verses",
+      "allowed": true
+    },
+    {
+      "name": "call_sessions",
+      "allowed": true
+    },
+    {
+      "name": "call_webhook_events",
+      "allowed": true
+    }
+  ],
+  "absentPost": [
+    {
+      "count": 0
+    }
+  ],
+  "fixtureValid": [
+    {
+      "valid": true
+    }
+  ]
+}

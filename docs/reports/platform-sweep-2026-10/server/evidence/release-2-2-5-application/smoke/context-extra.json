@@ -1,0 +1,26 @@
+{
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "calls": [
+    {
+      "id": "58",
+      "lifecycle_version": null,
+      "status": "ended"
+    },
+    {
+      "id": "4",
+      "lifecycle_version": null,
+      "status": "ended"
+    }
+  ],
+  "publicPosts": [
+    {
+      "id": "1417",
+      "verse_id": "1",
+      "user_id": 28
+    }
+  ],
+  "aestheticColumns": []
+}

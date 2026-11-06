@@ -1,0 +1,114 @@
+{
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "verse": [
+    {
+      "verse_id": 1,
+      "owner_user_id": null,
+      "template_key": "aesthetics",
+      "visibility": "public",
+      "is_predefined": true,
+      "status": "active"
+    },
+    {
+      "verse_id": 219,
+      "owner_user_id": "50",
+      "template_key": "aesthetic_club",
+      "visibility": "unlisted",
+      "is_predefined": false,
+      "status": "active"
+    },
+    {
+      "verse_id": 220,
+      "owner_user_id": "50",
+      "template_key": "aesthetic_club",
+      "visibility": "invite_only",
+      "is_predefined": false,
+      "status": "active"
+    },
+    {
+      "verse_id": 229,
+      "owner_user_id": "50",
+      "template_key": "aesthetic_club",
+      "visibility": "invite_only",
+      "is_predefined": false,
+      "status": "active"
+    },
+    {
+      "verse_id": 293,
+      "owner_user_id": "50",
+      "template_key": "aesthetic_club",
+      "visibility": "invite_only",
+      "is_predefined": false,
+      "status": "active"
+    }
+  ],
+  "callsColumns": [
+    {
+      "column_name": "id"
+    },
+    {
+      "column_name": "creator_user_id"
+    },
+    {
+      "column_name": "scope"
+    },
+    {
+      "column_name": "verse_key"
+    },
+    {
+      "column_name": "thread_id"
+    },
+    {
+      "column_name": "mode"
+    },
+    {
+      "column_name": "status"
+    },
+    {
+      "column_name": "provider"
+    },
+    {
+      "column_name": "provider_room_id"
+    },
+    {
+      "column_name": "max_participants"
+    },
+    {
+      "column_name": "created_at"
+    },
+    {
+      "column_name": "ended_at"
+    },
+    {
+      "column_name": "creator_subaccount_id"
+    },
+    {
+      "column_name": "lifecycle_version"
+    },
+    {
+      "column_name": "ringing_until"
+    },
+    {
+      "column_name": "unanswered_until"
+    },
+    {
+      "column_name": "answered_at"
+    },
+    {
+      "column_name": "end_reason"
+    },
+    {
+      "column_name": "create_operation_id"
+    },
+    {
+      "column_name": "provider_closed_at"
+    },
+    {
+      "column_name": "provider_cleanup_attempted_at"
+    }
+  ],
+  "publicPosts": []
+}

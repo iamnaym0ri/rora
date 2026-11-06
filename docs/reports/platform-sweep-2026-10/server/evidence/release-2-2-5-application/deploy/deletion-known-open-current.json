@@ -1,0 +1,63 @@
+{
+  "at": "2026-11-06T10:32:05.271Z",
+  "health": {
+    "http": 200,
+    "status": "ok",
+    "sha": "de00002de2cf7cd10b653de21d23417a1d5a6f54",
+    "workers": {
+      "essential.legal_expired_records": "ok",
+      "essential.signup_eligibility": "ok",
+      "essential.reviewed_admin_records": "ok",
+      "essential.closed_rights_records": "ok",
+      "essential.audience_snapshots": "ok",
+      "essential.safety_media_holds": "ok",
+      "essential.account_deletion": "failed",
+      "essential.blocked_calls": "ok",
+      "essential.learning_cleanup": "ok",
+      "essential.action_receipts": "ok",
+      "essential.push_retention": "ok",
+      "essential.moderation_media": "ok",
+      "essential.takedown_alerts": "ok",
+      "essential.held_texts": "ok",
+      "essential.parent_links": "ok",
+      "essential.known_content_recovery": "ok",
+      "essential.media_recheck": "ok"
+    }
+  },
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "requests": [
+    {
+      "status": "purged",
+      "count": 1
+    },
+    {
+      "status": "purging",
+      "count": 1
+    }
+  ],
+  "due": [
+    {
+      "count": 1
+    }
+  ],
+  "worker": [
+    {
+      "name": "essential.account_deletion",
+      "error_code": "essential_cleanup_pending",
+      "first_failed_at": "2026-11-06T07:34:41.661Z",
+      "last_succeeded_at": "2026-11-06T07:33:28.550Z"
+    }
+  ],
+  "verifications": [
+    {
+      "total": 1,
+      "completed": 1,
+      "alerted": 1
+    }
+  ],
+  "matchesAuthorizedOpenItem": true,
+  "disposition": "Known open item explicitly accepted by coordinator; not a deletion smoke pass"
+}

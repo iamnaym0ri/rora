@@ -1,0 +1,14 @@
+{
+  "at": "2026-11-06T09:28:14.830Z",
+  "http": 200,
+  "provider": "giphy",
+  "idMatches": true,
+  "selectedHost": "media0.giphy.com",
+  "resolvedHost": "media0.giphy.com",
+  "exactPathMatches": false,
+  "sameProviderIdResourceSuffix": true,
+  "selectedPathHasTrackingPrefix": true,
+  "resolvedPathHasTrackingPrefix": true,
+  "selectedPathSha256": "a96d90b2804a732cf79597f830effcb1d13c3c4e49f64a3e37a93c76fc378033",
+  "resolvedPathSha256": "7a5adca418a6604755912fc0cdcdf722c066825b2bf171f87f39fdc5b335d322"
+}

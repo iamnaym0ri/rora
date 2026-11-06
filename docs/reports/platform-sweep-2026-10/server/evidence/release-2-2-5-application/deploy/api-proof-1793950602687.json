@@ -1,0 +1,79 @@
+{
+  "at": "2026-11-06T07:36:40.868Z",
+  "kind": "api",
+  "deploymentId": "e6efdd99-d657-484a-927c-5e439236bea9",
+  "since": "2026-11-06T07:30:42.826Z",
+  "logs": {
+    "count": 58,
+    "complete": true,
+    "first": "2026-11-06T07:33:40.242994938Z",
+    "last": "2026-11-06T07:36:31.219891392Z",
+    "codes": {
+      "sqlstate42501": 0,
+      "permission_denied": 0,
+      "heartbeat_failed": 0,
+      "deletion_alert_failed": 0,
+      "deletion_pending": 0
+    }
+  },
+  "health": {
+    "http": 200,
+    "status": "ok",
+    "sha": "9f9cb21075d0e6c768a476b542d782cb301e5328",
+    "workerStates": {
+      "poller": "ok",
+      "essential.legal_expired_records": "ok",
+      "essential.signup_eligibility": "ok",
+      "essential.reviewed_admin_records": "ok",
+      "essential.closed_rights_records": "ok",
+      "essential.audience_snapshots": "ok",
+      "essential.safety_media_holds": "ok",
+      "essential.account_deletion": "failed",
+      "essential.blocked_calls": "ok",
+      "essential.learning_cleanup": "ok",
+      "essential.action_receipts": "ok",
+      "essential.push_retention": "ok",
+      "essential.moderation_media": "ok",
+      "essential.takedown_alerts": "ok",
+      "essential.held_texts": "ok",
+      "essential.parent_links": "ok",
+      "essential.known_content_recovery": "ok",
+      "essential.media_recheck": "ok"
+    }
+  },
+  "database": {
+    "identity": {
+      "role": "postgres",
+      "readonly": "on"
+    },
+    "requests": [
+      {
+        "status": "purging",
+        "count": 2
+      }
+    ],
+    "due": [
+      {
+        "count": 2
+      }
+    ],
+    "verifications": [],
+    "worker": [
+      {
+        "name": "essential.account_deletion",
+        "error_code": "essential_cleanup_pending",
+        "last_started_at": "2026-11-06T07:36:41.438Z",
+        "last_succeeded_at": "2026-11-06T07:33:28.550Z",
+        "next_due_at": "2026-11-06T07:37:41.638Z",
+        "first_failed_at": "2026-11-06T07:34:41.661Z",
+        "due": null,
+        "purged": null,
+        "failed": null,
+        "skipped": null,
+        "pending": null,
+        "verification_alerts_pending": null
+      }
+    ]
+  },
+  "pass": false
+}

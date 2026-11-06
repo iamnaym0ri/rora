@@ -1,0 +1,10 @@
+{
+  "original": "54b0b5ac24d7937175742c0d2113acaf2cd914f397329e4fd5328ed878da6ef1",
+  "retargeted": "8b4f8a4b66ae800eb949ff9eadeba84a0e2fdc52069cd6241e4a1efb903247c0",
+  "changes": [
+    "source",
+    "ref",
+    "rollback",
+    "log path"
+  ]
+}

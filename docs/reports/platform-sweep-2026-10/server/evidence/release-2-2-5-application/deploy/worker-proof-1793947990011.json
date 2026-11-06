@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-06T06:53:08.471Z",
+  "kind": "worker",
+  "deploymentId": "577d7bc1-b4c8-4cbf-b1f7-10e4aa77bcfb",
+  "since": "2026-11-06T06:46:23.394Z",
+  "logs": {
+    "count": 6,
+    "complete": true,
+    "first": "2026-11-06T06:49:39.870181356Z",
+    "last": "2026-11-06T06:50:00.105250117Z",
+    "codes": {
+      "sqlstate42501": 0,
+      "permission_denied": 0,
+      "heartbeat_failed": 0,
+      "deletion_alert_failed": 0,
+      "deletion_pending": 0
+    }
+  },
+  "health": {
+    "http": 200,
+    "status": "ok",
+    "has_db": true
+  },
+  "database": {
+    "identity": {
+      "role": "postgres",
+      "readonly": "on"
+    },
+    "heartbeat": []
+  },
+  "pass": false
+}

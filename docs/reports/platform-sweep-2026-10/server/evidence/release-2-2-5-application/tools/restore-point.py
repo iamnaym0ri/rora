@@ -1,0 +1,23 @@
+from pathlib import Path
+import subprocess,json
+remote=r'''
+import json,pathlib,subprocess,datetime
+c=json.loads(pathlib.Path('/etc/rora-recovery/config.json').read_text())
+s=json.loads(pathlib.Path(c.get('statusFile','/var/lib/rora-recovery/status.json')).read_text())
+point=s.get('point');f=pathlib.Path(c['destination'])/point
+o=c['offhost']
+r=subprocess.run(['rclone','--config',o.get('rcloneConfig','/etc/rora-recovery/rclone.conf'),'lsjson',o['rcloneRemote'],'--files-only'],text=True,capture_output=True)
+if r.returncode: print(json.dumps({'pass':False,'error':'offsite_listing_failed'}));raise SystemExit(1)
+rows=[{'name':x['Name'],'bytes':x['Size'],'modifiedAt':x['ModTime']} for x in json.loads(r.stdout) if x['Name'].endswith('.cms')]
+status={k:s.get(k) for k in ['state','completedAt','bytes','objects','point','destinationMode','offhost','review','retention']}
+local={'name':point,'exists':f.is_file(),'bytes':f.stat().st_size if f.is_file() else None}
+passed=s['state']=='succeeded' and not s.get('review',{}).get('required') and local['bytes']==s['bytes'] and s.get('offhost',{}).get('verified')=='download' and any(x['name']==point and x['bytes']==s['bytes'] for x in rows)
+print(json.dumps({'at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'status':status,'local':local,'offsite':{'count':len(rows),'points':rows},'pass':passed}))
+'''
+r=subprocess.run(['ssh','-o','BatchMode=yes','-o','ConnectTimeout=15','-o','IdentitiesOnly=yes','-i','/home/iamnaym0ri/.ssh/rora_vps_migration','ubuntu@100.115.119.16','sudo -n python3 -'],input=remote,capture_output=True,text=True)
+if r.returncode: print('Restore-point read failed; no backup was changed');raise SystemExit(r.returncode)
+d=json.loads(r.stdout)
+base=Path('/home/iamnaym0ri/rora-ps-release22/wt/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application')
+(base/'p0/restore-point-approved.json').write_text(json.dumps(d,indent=2)+'\n')
+print(json.dumps({'pass':d['pass'],'point':d['local']['name'],'localBytes':d['local']['bytes'],'offsitePoints':d['offsite']['count'],'verified':d['status']['offhost']['verified']}))
+if not d['pass']:raise SystemExit(1)

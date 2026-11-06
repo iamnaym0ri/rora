@@ -1,0 +1,72 @@
+{
+  "at": "2026-11-05T23:47:21.039654+00:00",
+  "status": {
+    "state": "succeeded",
+    "completedAt": "2026-11-05T04:18:26.516178+00:00",
+    "bytes": 274584551,
+    "objects": 523,
+    "point": "rora-recovery-20261105T041800Z.cms",
+    "destinationMode": "same_host",
+    "error": null,
+    "offhost": {
+      "state": "copied",
+      "point": "rora-recovery-20261105T041800Z.cms",
+      "copiedAt": "2026-11-05T04:18:51.631463+00:00",
+      "bytes": 274584551,
+      "verified": "download",
+      "lastCopiedAt": "2026-11-05T04:18:51.631463+00:00",
+      "lastCopiedPoint": "rora-recovery-20261105T041800Z.cms"
+    },
+    "review": {
+      "required": false,
+      "escalated": false,
+      "reasons": []
+    },
+    "retention": {
+      "keepDaily": 7,
+      "windowStartsAt": "2026-10-30T00:00:00+00:00",
+      "points": 7,
+      "removed": 1,
+      "unrecognized": 0,
+      "newestPointAt": "2026-11-05T04:18:00+00:00",
+      "oldestPointAt": "2026-10-30T04:16:58+00:00",
+      "lastUsablePointPastWindow": false
+    }
+  },
+  "local": {
+    "name": "rora-recovery-20261105T041800Z.cms",
+    "exists": true,
+    "bytes": 274584551
+  },
+  "offsite": {
+    "count": 5,
+    "points": [
+      {
+        "name": "rora-recovery-20261101T184951Z.cms",
+        "bytes": 262188557,
+        "modifiedAt": "2026-11-01T18:50:14.998164295Z"
+      },
+      {
+        "name": "rora-recovery-20261102T041828Z.cms",
+        "bytes": 261965852,
+        "modifiedAt": "2026-11-02T04:18:51.745337754Z"
+      },
+      {
+        "name": "rora-recovery-20261103T041546Z.cms",
+        "bytes": 271239821,
+        "modifiedAt": "2026-11-03T04:16:12.938045135Z"
+      },
+      {
+        "name": "rora-recovery-20261104T041613Z.cms",
+        "bytes": 274420643,
+        "modifiedAt": "2026-11-04T04:16:38.301016068Z"
+      },
+      {
+        "name": "rora-recovery-20261105T041800Z.cms",
+        "bytes": 274584551,
+        "modifiedAt": "2026-11-05T04:18:26.511700226Z"
+      }
+    ]
+  },
+  "pass": true
+}

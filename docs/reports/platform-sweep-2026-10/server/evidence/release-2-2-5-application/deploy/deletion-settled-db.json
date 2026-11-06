@@ -1,0 +1,43 @@
+{
+  "at": "2026-11-06T08:11:51.920Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "requests": [
+    {
+      "status": "purging",
+      "count": 1
+    },
+    {
+      "status": "purged",
+      "count": 1
+    }
+  ],
+  "due": [
+    {
+      "count": 1
+    }
+  ],
+  "verifications": [
+    {
+      "state": "pending",
+      "count": 1,
+      "completed": 1,
+      "alerted": 1
+    }
+  ],
+  "worker": [
+    {
+      "name": "essential.account_deletion",
+      "error_code": "essential_cleanup_pending",
+      "last_started_at": "2026-11-06T08:10:41.515Z",
+      "last_succeeded_at": "2026-11-06T07:33:28.550Z",
+      "next_due_at": "2026-11-06T08:11:51.576Z",
+      "due": null,
+      "purged": null,
+      "pending": null,
+      "verification_alerts_pending": null
+    }
+  ]
+}

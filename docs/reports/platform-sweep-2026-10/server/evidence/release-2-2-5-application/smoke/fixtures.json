@@ -1,0 +1,71 @@
+{
+  "post": {
+    "operationId": "0a6a1186-5a38-4a28-84ba-572d41e2fcea",
+    "caption": "[sweep-test] release 2.2.5 text receipt",
+    "attemptedAt": "2026-11-06T09:22:32.998Z",
+    "id": "3514",
+    "genericPreviewHash": "85c1a6596b052cb34796f875cbc16acefe79d7be4adcb78d8a00de6b96283461",
+    "checked": true,
+    "interactionsAttempted": true,
+    "liked": false,
+    "commentAttempted": true,
+    "commentId": 160,
+    "interactionsChecked": true,
+    "commentDeleted": true,
+    "deleted": true,
+    "reversalVerified": true
+  },
+  "policy": {
+    "before": {
+      "verseId": 293,
+      "allowImageSave": true,
+      "revision": 0,
+      "capabilities": {
+        "canManageContentPolicy": true
+      }
+    },
+    "attemptedAt": "2026-11-06T09:23:22.398Z",
+    "changed": true,
+    "restored": true,
+    "finalRevision": 2
+  },
+  "policyCallsLinksPassed": true,
+  "gif": {
+    "provider": "giphy",
+    "providerId": "tIeCLkB8geYtW",
+    "url": "https://media0.giphy.com/media/v1.Y2lkPTM0ZTJjNzE1enVlb2duanJ1ZHY1aHY4Mm0zdnU1eGJmcWszMGV1dHk5YXZoN2ZyMiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/tIeCLkB8geYtW/giphy.gif",
+    "width": 400,
+    "height": 315,
+    "visuallyReviewed": true,
+    "approval": "Owner approved new smoke after de00002d API deployment; new key; prior failed key is not replayed",
+    "operationId": "255efc9b-d452-41e6-a574-4753e138b7e8",
+    "sendAttempted": true,
+    "sentAt": "2026-11-06T10:32:25.239Z",
+    "id": "355",
+    "confirmedAt": "2026-11-06T10:32:32.921Z",
+    "mediaIds": [
+      "bcb21192-6472-45d3-b977-5a0d35b73343"
+    ],
+    "keyFingerprints": [
+      "2d50a9ecf382c9fafe50051110e12ee3"
+    ],
+    "proofPassed": true,
+    "unsent": true,
+    "unsentAt": "2026-11-06T10:32:34.753Z",
+    "reversalVerified": true
+  },
+  "gifPriorAttempts": [
+    {
+      "provider": "giphy",
+      "providerId": "tIeCLkB8geYtW",
+      "url": "https://media0.giphy.com/media/v1.Y2lkPTM0ZTJjNzE1enVlb2duanJ1ZHY1aHY4Mm0zdnU1eGJmcWszMGV1dHk5YXZoN2ZyMiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/tIeCLkB8geYtW/giphy.gif",
+      "width": 400,
+      "height": 315,
+      "visuallyReviewed": true,
+      "operationId": "239394f2-bb5c-4598-a909-81173e925ec3",
+      "sendAttempted": true,
+      "sentAt": "2026-11-06T09:26:07.125Z",
+      "outcome": "HTTP400 external_media_unverified; zero committed messages; superseded by owner-approved fresh smoke after reviewed API fix"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-06T09:29:28.052Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "gifMessages": [
+    {
+      "count": 0
+    }
+  ],
+  "gifReceipts": [
+    {
+      "count": 0
+    }
+  ],
+  "textReceipts": [
+    {
+      "state": "committed",
+      "count": 1
+    }
+  ],
+  "callLifecycle": [],
+  "providerCleanup": [
+    {
+      "count": 0
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-06T05:58:59.393Z",
+  "completedAt": "2026-11-06T05:59:03.014Z",
+  "number": 31,
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_31_provider_gif_clearances.sql",
+  "sha256": "31a47a1c6456b7fae561825eeef04036bf0407245a537d63a2d523bdad323d43",
+  "rollbackSha256": "110d4b8e271ab7d4d2d04a75073fb6bad4b69b90e29b66b30de59be8f6e9be0b",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "committed": true
+}
