@@ -1126,3 +1126,21 @@ phone-unverified. Confirmed Private3511 cleanup due through corrected iMac UI;
 both older unknowns remain separate/no resend or cleanup. No new finding closure.
 Push[skip ci], hash review then Android intact build/all10CI and targeted parity.
 No production/phone/build/install/CI/env/email action in this fold.
+
+
+## Release2.2.5 deployment verification — 6 November
+
+Deploy-verified bound to release-sourceddfbe34e8 with owner-granted API868614a3
+and worker/web9f9cb210. Fresh health19workers/knownContent/G0/version/refusal,
+six association URL hashes, three privacy pages,29 reconciled catalog checks,
+357 bindings/activationfalse,24 migration/rollback hashes31–42 PASS.52 older
+05–30 SQL files unchanged. PS-FUNC-WEB-078 website delivery verified; phone and
+Play registration remain separate.073/109 carry explicit operator smoke proof.
+
+Provider metadata/D-066/re-check ON carried from exact operator receipts213f9013
+andc9f16887: Railway Not Authorized, Vercel403, audit re-check42501; no fallback.
+Fresh purged2 and healthy account_deletion corroborate the automatic purge;
+operator deletion verification and worker natural-batch heartbeat remain pending.
+No production/phone/social/email action. Details, limitations, SQL, corrected
+harness checks and source hashes: release-2-2-5-deploy-verification.md and
+evidence/release-2-2-5-deploy-verification/.

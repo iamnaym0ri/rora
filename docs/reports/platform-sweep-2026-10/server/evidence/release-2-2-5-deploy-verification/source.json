@@ -1,0 +1,702 @@
+{
+  "at": "2026-11-06T18:31:39.501958+00:00",
+  "releaseSource": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+  "apiSource": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+  "workerWebSource": "9f9cb21075d0e6c768a476b542d782cb301e5328",
+  "suppliedArtifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "expected": "6ed96805e74d4be0a2faad302c603d54e6a403b12ca7b5f9512dee532e4c7c57",
+      "sha256": "6ed96805e74d4be0a2faad302c603d54e6a403b12ca7b5f9512dee532e4c7c57",
+      "pass": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/assembly-inputs.json",
+      "expected": "6bc13121311cc76b0b23de4ab2c79f994e3cb412e0589bbb0a8dd24c2fb0a6bf",
+      "sha256": "6bc13121311cc76b0b23de4ab2c79f994e3cb412e0589bbb0a8dd24c2fb0a6bf",
+      "pass": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/local-checks.json",
+      "expected": "463210ad55db48df8bd20fdf721de74501a106cd0341cf3a69b3e4bef5044502",
+      "sha256": "463210ad55db48df8bd20fdf721de74501a106cd0341cf3a69b3e4bef5044502",
+      "pass": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/read-ci.mjs",
+      "expected": "13439111d251a1529994c17d26a8e90674ebdc5b8caedc682c90a948385d0880",
+      "sha256": "13439111d251a1529994c17d26a8e90674ebdc5b8caedc682c90a948385d0880",
+      "pass": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/reconciliation-carry.json",
+      "expected": "8bfb048cfe16129be6719f4a71752acb0dd628de08643decb6895e25255560b3",
+      "sha256": "8bfb048cfe16129be6719f4a71752acb0dd628de08643decb6895e25255560b3",
+      "pass": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/source-scan.json",
+      "expected": "9475800b67cf5962acfd787f3082faa465b7afbc3d7ef491d1b7c42fee9f297f",
+      "sha256": "9475800b67cf5962acfd787f3082faa465b7afbc3d7ef491d1b7c42fee9f297f",
+      "pass": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-release-assembly.md",
+      "expected": "f8cf3f34b2645ca0f40c7e6516ef6293da4d8f78893917325dcf04e4db72516e",
+      "sha256": "f8cf3f34b2645ca0f40c7e6516ef6293da4d8f78893917325dcf04e4db72516e",
+      "pass": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-proposal-2-2-5.md",
+      "expected": "ec287168dd975bd05924e0ea9d79698afe3b58cb6730cb136b584d70025eee60",
+      "sha256": "ec287168dd975bd05924e0ea9d79698afe3b58cb6730cb136b584d70025eee60",
+      "pass": true
+    }
+  ],
+  "legal": {
+    "count": 357,
+    "activationAllowed": false,
+    "mismatches": [],
+    "changedBindingsSinceAssembly": [
+      "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+      "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "backend-logic/roraArch/contracts/accountDeletion.js",
+      "backend-logic/roraArch/services/accountCleanupService.js",
+      "backend-logic/roraArch/services/accountDeletionService.js",
+      "backend-logic/roraArch/services/accountLifecycleScheduler.js"
+    ],
+    "nonBindingMetadataUnchanged": true,
+    "catalogUnchanged": true
+  },
+  "migrations": [
+    {
+      "number": 31,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_31_provider_gif_clearances.rollback.sql",
+      "sha256": "110d4b8e271ab7d4d2d04a75073fb6bad4b69b90e29b66b30de59be8f6e9be0b",
+      "expected": "110d4b8e271ab7d4d2d04a75073fb6bad4b69b90e29b66b30de59be8f6e9be0b",
+      "pass": true
+    },
+    {
+      "number": 31,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_31_provider_gif_clearances.sql",
+      "sha256": "31a47a1c6456b7fae561825eeef04036bf0407245a537d63a2d523bdad323d43",
+      "expected": "31a47a1c6456b7fae561825eeef04036bf0407245a537d63a2d523bdad323d43",
+      "pass": true
+    },
+    {
+      "number": 32,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_32_provider_gif_dm_delivery.rollback.sql",
+      "sha256": "d8daa7a463ed7d9c03dc02ffb3fd592fb35bce0f9da6d80ba2d2d51ffa11fe07",
+      "expected": "d8daa7a463ed7d9c03dc02ffb3fd592fb35bce0f9da6d80ba2d2d51ffa11fe07",
+      "pass": true
+    },
+    {
+      "number": 32,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_32_provider_gif_dm_delivery.sql",
+      "sha256": "77a19af8d68f4eaf6d3a43a60311b8d298dc3e60dcc1947597be94f067466996",
+      "expected": "77a19af8d68f4eaf6d3a43a60311b8d298dc3e60dcc1947597be94f067466996",
+      "pass": true
+    },
+    {
+      "number": 33,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_33_provider_gif_mixed.rollback.sql",
+      "sha256": "fa6415372a7f8433823b3f0dc2169b751504ecb9e2cffbced81639cb08fa0c5a",
+      "expected": "fa6415372a7f8433823b3f0dc2169b751504ecb9e2cffbced81639cb08fa0c5a",
+      "pass": true
+    },
+    {
+      "number": 33,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_33_provider_gif_mixed.sql",
+      "sha256": "62fb4a8e1cd4981063b2023ba83a922bf76e862c9a8c40621650619fab06f864",
+      "expected": "62fb4a8e1cd4981063b2023ba83a922bf76e862c9a8c40621650619fab06f864",
+      "pass": true
+    },
+    {
+      "number": 34,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_34_hub_provider_gif_stage.rollback.sql",
+      "sha256": "8ea6153cc1c6c78ced17bb1ec9d2637a7b1d3eb22f5d5b6aad5a2b1b9ed010a8",
+      "expected": "8ea6153cc1c6c78ced17bb1ec9d2637a7b1d3eb22f5d5b6aad5a2b1b9ed010a8",
+      "pass": true
+    },
+    {
+      "number": 34,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_34_hub_provider_gif_stage.sql",
+      "sha256": "e0483ef0b42b3fc1a35dba59355b67a0665bd885302fe8602384b3b53625000f",
+      "expected": "e0483ef0b42b3fc1a35dba59355b67a0665bd885302fe8602384b3b53625000f",
+      "pass": true
+    },
+    {
+      "number": 35,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_35_hub_provider_gif_delivery.rollback.sql",
+      "sha256": "52f8613345d473f3e35adb84e3811156a205fde2b2cccc29f9ad99de40b85724",
+      "expected": "52f8613345d473f3e35adb84e3811156a205fde2b2cccc29f9ad99de40b85724",
+      "pass": true
+    },
+    {
+      "number": 35,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_35_hub_provider_gif_delivery.sql",
+      "sha256": "f35439fccdaa066378354b5adc8ae59b213b46a12336a4d77027468a536caf4b",
+      "expected": "f35439fccdaa066378354b5adc8ae59b213b46a12336a4d77027468a536caf4b",
+      "pass": true
+    },
+    {
+      "number": 36,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_36_post_counts.rollback.sql",
+      "sha256": "001c3298832ab2bbb055f7dfa68e7b0df3b38bcc495026af3e696f2ec4b93437",
+      "expected": "001c3298832ab2bbb055f7dfa68e7b0df3b38bcc495026af3e696f2ec4b93437",
+      "pass": true
+    },
+    {
+      "number": 36,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_36_post_counts.sql",
+      "sha256": "25bbd14436e6cba59186ebbeba20d25c5051fbfcd9892334e3fe8bdc0f93d95c",
+      "expected": "25bbd14436e6cba59186ebbeba20d25c5051fbfcd9892334e3fe8bdc0f93d95c",
+      "pass": true
+    },
+    {
+      "number": 37,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_37_verse_content_policy.rollback.sql",
+      "sha256": "a08b18234f10994bd24f4ec9039466a2e7c82f8d34cb787f57385a835ad6d15e",
+      "expected": "a08b18234f10994bd24f4ec9039466a2e7c82f8d34cb787f57385a835ad6d15e",
+      "pass": true
+    },
+    {
+      "number": 37,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_37_verse_content_policy.sql",
+      "sha256": "2b5e5a7b16ff645e9aa269210316b41bf32caf4fdd5ae63e007cac160c3c5356",
+      "expected": "2b5e5a7b16ff645e9aa269210316b41bf32caf4fdd5ae63e007cac160c3c5356",
+      "pass": true
+    },
+    {
+      "number": 38,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_38_call_lifecycle.rollback.sql",
+      "sha256": "fcd5052bc47cde9b86902ccc4874911794a0a1b5d57bcd4b012cffb6cdc61dba",
+      "expected": "fcd5052bc47cde9b86902ccc4874911794a0a1b5d57bcd4b012cffb6cdc61dba",
+      "pass": true
+    },
+    {
+      "number": 38,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_38_call_lifecycle.sql",
+      "sha256": "976713650cc912919e1bd2a33b7b55bc69bbce563eb5244586d6b1bc6d80723e",
+      "expected": "976713650cc912919e1bd2a33b7b55bc69bbce563eb5244586d6b1bc6d80723e",
+      "pass": true
+    },
+    {
+      "number": 39,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_39_call_webhook_recovery.rollback.sql",
+      "sha256": "26b9a2aa5b9b1f4f7020b28e3635532ce64d612d01a632a692941d51d3597296",
+      "expected": "26b9a2aa5b9b1f4f7020b28e3635532ce64d612d01a632a692941d51d3597296",
+      "pass": true
+    },
+    {
+      "number": 39,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_39_call_webhook_recovery.sql",
+      "sha256": "dc9cb1d46ed5d0548f7a71b908b2355f7931f2f8f14e8538854ff6b19fa41f60",
+      "expected": "dc9cb1d46ed5d0548f7a71b908b2355f7931f2f8f14e8538854ff6b19fa41f60",
+      "pass": true
+    },
+    {
+      "number": 40,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_40_text_post_receipt.rollback.sql",
+      "sha256": "8a724aa4c01bfce29ac42d52be5af24d2a0233981ff6e638febbb3c81df70bc5",
+      "expected": "8a724aa4c01bfce29ac42d52be5af24d2a0233981ff6e638febbb3c81df70bc5",
+      "pass": true
+    },
+    {
+      "number": 40,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-05_40_text_post_receipt.sql",
+      "sha256": "f1c4f64045bd7f180a686431b792e7e0ab92e92700c705e50490ea98152b37bd",
+      "expected": "f1c4f64045bd7f180a686431b792e7e0ab92e92700c705e50490ea98152b37bd",
+      "pass": true
+    },
+    {
+      "number": 41,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-06_41_automatic_account_deletion.rollback.sql",
+      "sha256": "7c3a5dd167328303084e3df86511dadc7d8b5093a46992a67926c7ba53f0eaaa",
+      "expected": "7c3a5dd167328303084e3df86511dadc7d8b5093a46992a67926c7ba53f0eaaa",
+      "pass": true
+    },
+    {
+      "number": 41,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-06_41_automatic_account_deletion.sql",
+      "sha256": "49dc62b64fa67d3699821eb466f6289566598500b8bc5379b69f27751f673cf7",
+      "expected": "49dc62b64fa67d3699821eb466f6289566598500b8bc5379b69f27751f673cf7",
+      "pass": true
+    },
+    {
+      "number": 42,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-06_42_canonical_actor_erasure.rollback.sql",
+      "sha256": "8ed93aa84640d1d5c2f724d61ee4f9b1c961d070693f133c8fb7d0fe1bcd4633",
+      "expected": "8ed93aa84640d1d5c2f724d61ee4f9b1c961d070693f133c8fb7d0fe1bcd4633",
+      "pass": true
+    },
+    {
+      "number": 42,
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-06_42_canonical_actor_erasure.sql",
+      "sha256": "51fe31f5e9650c7a833bdabedd65b5d6d4ce4e50f93822ec2272b2f3be7b2269",
+      "expected": "51fe31f5e9650c7a833bdabedd65b5d6d4ce4e50f93822ec2272b2f3be7b2269",
+      "pass": true
+    }
+  ],
+  "prior05Through30SourceFiles": [
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_05_account_deletion_review.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_05_account_deletion_review.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_06_takedown_requests.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_07_age_signals_time_zone.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_07_age_signals_time_zone.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_08_missing_media_jobs.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_08_missing_media_jobs.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_09_store_age_hold_reasons.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-29_09_store_age_hold_reasons.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_10_least_privilege_grants.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_10_least_privilege_grants.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_11_held_texts.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_11_held_texts.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_12_parent_links.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_12_parent_links.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_13_parent_controls.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_13_parent_controls.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_14_audit_reader_role.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_14_audit_reader_role.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_15_scan_parts.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_15_scan_parts.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_16_known_content_verdicts.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-30_16_known_content_verdicts.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_17_report_call_context.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_17_report_call_context.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_18_child_safety_conversations.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_18_child_safety_conversations.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_19_owner_held_media.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_19_owner_held_media.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_20_screening_failed.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_20_screening_failed.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_21_oauth_identities_apple_column.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-10-31_21_oauth_identities_apple_column.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_22_verse_chat_operations.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_23_media_prescreen.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_23_media_prescreen.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_24_media_recheck.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_24_media_recheck.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_25_hub_receipt_tombstones.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_26_composer_stage_consumers.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_26_composer_stage_consumers.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_28_room_media_seat_binding.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_28_room_media_seat_binding.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_29_resource_deletion_completes.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_29_resource_deletion_completes.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_30_room_only_media_binding.rollback.sql",
+      "pass": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-02_30_room_only_media_binding.sql",
+      "pass": true
+    }
+  ],
+  "components": [
+    {
+      "path": "rora-frontend",
+      "assembly": "4e95a4da5a4632ae6f88d60249f8cc7d3b99981e",
+      "web": "4e95a4da5a4632ae6f88d60249f8cc7d3b99981e",
+      "api": "4e95a4da5a4632ae6f88d60249f8cc7d3b99981e",
+      "pass": true
+    },
+    {
+      "path": "embed-worker",
+      "assembly": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "web": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "api": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "pass": true
+    },
+    {
+      "path": "shared/legal/catalog.json",
+      "assembly": "bd2363c85127aa4a1c03ab5e0303dfa7a5c26cff",
+      "web": "bd2363c85127aa4a1c03ab5e0303dfa7a5c26cff",
+      "api": "bd2363c85127aa4a1c03ab5e0303dfa7a5c26cff",
+      "pass": true
+    }
+  ],
+  "ancestry": [
+    {
+      "ancestor": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+      "descendant": "9f9cb21075d0e6c768a476b542d782cb301e5328",
+      "pass": true
+    },
+    {
+      "ancestor": "9f9cb21075d0e6c768a476b542d782cb301e5328",
+      "descendant": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+      "pass": true
+    },
+    {
+      "ancestor": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+      "descendant": "c9f168872788876c62354c691bb503ab2969e988",
+      "pass": true
+    }
+  ],
+  "receiptManifest": [
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application.md",
+      "sha256": "de361c5c5ab0c94ef344545bb43a186af92ff9d961b6eb62271cf2152555f071"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application/apply/summary.json",
+      "sha256": "2a430b3d0740b64e9c4d760d13b170bc28a13828d9359acd7bb5a40a0d04c7e4"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application/apply/verify-31.json",
+      "sha256": "00869f31b2f5024045e22d9777175973702e003eeba3376b2ed79a898a15ecb9"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application/apply/verify-40.json",
+      "sha256": "fd1a8c0aa6d54be69365c50ce2f10576730bda468989e03d485ccd9c573b4fff"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application/apply/verify-41.json",
+      "sha256": "a79585423d3aefa2ca41afae74f67c7ec168839c8973d3d73d6a487c13916ab5"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application/deploy/worker-capabilities.json",
+      "sha256": "9d4b5d81d96fbd8b956a0b30eeecafc4d41dadc4c13ab958a3ebb5cc0c0ccf31"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application/p0/schema-before.json",
+      "sha256": "932e5759d1959ec9ace611d6f6a0aab6271789a4cde10a48eaf928dc8e9344eb"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application/smoke/common.mjs",
+      "sha256": "37c17768b380c4961a75762495f64ee9dd51a1f942e6c160c8a8fe9f8c89ebd6"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application/smoke/completion-gate.json",
+      "sha256": "473f18e4f91eb458d1146e073447ad8e499fa3c6db31acca552c40ba373714e0"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application/smoke/ledger.jsonl",
+      "sha256": "626118a27a0f15740ae0586c61ac565c456f8c8e64318b1930a4878d085ffc94"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application/tools/migration-common.mjs",
+      "sha256": "7f9d83f760ec3da98682f982983eaace442ce2f3e51bb4b7b26871cd9b73acc3"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application/web/identity.json",
+      "sha256": "e6091c0721cebccc59c263da948e41115a11f274f12e5b6fb50455af2996b18d"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application/web/verification.json",
+      "sha256": "8141b89b87f472c7ee64d962271151e129081c28c279106669a540fdb12851ec"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application.md",
+      "sha256": "0384d56f371f76571ef1187a048d0a664178ff57c7a016d8ecfde40302f62fdf"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/catalog-after.json",
+      "sha256": "5acbdce5fc8b5a92e4045db1bc8cd9cf428fa76c245eb073152742740bdd7035"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/completion-gate.json",
+      "sha256": "d70a4cad3b20bbc16f5b6ab3f801fb582d68737d1dc0ee8afa3043ba730d3447"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/d066-after-sweep.json",
+      "sha256": "204a96097fd7c00945a857fe5cd4a7d52931d8017fc2c836c8d817f4ac0242c5"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/health-final.json",
+      "sha256": "e53d4cee4181e3eae728a3bbd9d7c937469e19c0c3f417ee57e48bd31dc2f8c0"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/pin-trigger-observations.jsonl",
+      "sha256": "71a3562a9669d73ce2eed60cfc406990d4cb73011224e8449a314487c024c070"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/rail-final.json",
+      "sha256": "bf0f9b7b647d392e91bc757d3741a02f60a4b7090c3c81ba6e8c71a15bfc91aa"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/rollback-after-deploy.json",
+      "sha256": "7d152a439de582b8193fbe81b5c78f916bad86c1a0420dbea373e46c23070b41"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/sweep-pass.json",
+      "sha256": "b6d7b1f45cbda2e7eb41a16efc7d6985527a8c0adf1622292425bba4e1d7c210"
+    },
+    {
+      "source": "c9f168872788876c62354c691bb503ab2969e988",
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/transport-after.json",
+      "sha256": "cdb6d64d58a684751c39ef7ee5a53f847cb9908d1b6ad906d9270c65415a7f72"
+    }
+  ],
+  "runtimeD066": [
+    {
+      "number": 31,
+      "proof": "CARRIED operator runtime read",
+      "runtime": [
+        {
+          "identity": {
+            "role": "service_role",
+            "readonly": "on"
+          },
+          "reads": [
+            {
+              "name": "provider proof absent",
+              "sql": "SELECT public.provider_gif_clearance_v1($1,50,$2,$3) allowed",
+              "rows": [
+                {
+                  "allowed": false
+                }
+              ],
+              "pass": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 40,
+      "proof": "CARRIED operator runtime read",
+      "runtime": [
+        {
+          "identity": {
+            "role": "service_role",
+            "readonly": "on"
+          },
+          "reads": [
+            {
+              "name": "D-066 text receipts",
+              "sql": "SELECT count(*)::int count FROM public.verse_text_post_operations",
+              "rows": [
+                {
+                  "count": 0
+                }
+              ],
+              "pass": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 41,
+      "proof": "CARRIED operator runtime read",
+      "runtime": [
+        {
+          "identity": {
+            "role": "service_role",
+            "readonly": "on"
+          },
+          "reads": [
+            {
+              "name": "D-066 deletion verifications",
+              "sql": "SELECT count(*)::int count FROM public.account_deletion_verifications",
+              "rows": [
+                {
+                  "count": 0
+                }
+              ],
+              "pass": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "number": 42,
+      "proof": "CARRIED operator runtime read",
+      "runtime": {
+        "at": "2026-11-06T17:13:46.381Z",
+        "identity": {
+          "role": "service_role",
+          "readonly": "on"
+        },
+        "context_rows": 0,
+        "pass": true
+      }
+    }
+  ],
+  "remoteRefs": {
+    "refs/heads/main": "b4642c052118e47f296f9373b494e0deb673d1ae",
+    "refs/heads/prod-pin": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+    "refs/heads/server/platform-sweep-22-r": "cb3caad18cd79070c5ab77e4ac64f9ed82ef2b1c",
+    "refs/heads/server/platform-sweep-225-del-r": "c9f168872788876c62354c691bb503ab2969e988"
+  },
+  "pass": true
+}

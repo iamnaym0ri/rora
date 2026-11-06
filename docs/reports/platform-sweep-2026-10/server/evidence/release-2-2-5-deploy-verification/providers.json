@@ -1,0 +1,12 @@
+{
+  "at": "2026-11-06T18:29:58.900Z",
+  "railway": {
+    "pass": false,
+    "error": "Not Authorized"
+  },
+  "web": {
+    "pass": false,
+    "error": "Vercel HTTP 403"
+  },
+  "pass": false
+}

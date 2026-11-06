@@ -1,0 +1,657 @@
+{
+  "at": "2026-11-06T18:25:52.814Z",
+  "source": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+  "receipt": "c9f168872788876c62354c691bb503ab2969e988",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "readOnly": "on",
+  "transaction": "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL statement_timeout=30s; per-query savepoints; ROLLBACK",
+  "queries": [
+    {
+      "label": "31-41 relations",
+      "sql": "SELECT c.relname name,pg_get_userbyid(c.relowner) owner,c.relrowsecurity rls,c.relforcerowsecurity force_rls,c.relacl::text acl FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1) ORDER BY 1",
+      "params": [
+        [
+          "account_cleanup_steps",
+          "account_deletion_requests",
+          "account_deletion_verifications",
+          "admin_record_controls",
+          "admin_retention_rules",
+          "call_sessions",
+          "call_webhook_events",
+          "channel_hub_attachment_stages",
+          "channel_hub_message_attachments",
+          "channel_hub_send_receipts",
+          "dm_messages",
+          "main_messages",
+          "media_admissions",
+          "media_upload_stages",
+          "moderation_media_jobs",
+          "privilege_audit_log",
+          "provider_gif_clearances",
+          "rora",
+          "rora_posts",
+          "user_case_notes",
+          "verse_chat_messages",
+          "verse_text_post_operations",
+          "verses"
+        ]
+      ]
+    },
+    {
+      "label": "31-41 columns",
+      "sql": "SELECT c.relname table_name,a.attname name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null,pg_get_expr(d.adbin,d.adrelid) default_sql FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE n.nspname='public' AND c.relname=ANY($1) AND a.attnum>0 AND NOT a.attisdropped ORDER BY 1,a.attnum",
+      "params": [
+        [
+          "account_cleanup_steps",
+          "account_deletion_requests",
+          "account_deletion_verifications",
+          "admin_record_controls",
+          "admin_retention_rules",
+          "call_sessions",
+          "call_webhook_events",
+          "channel_hub_attachment_stages",
+          "channel_hub_message_attachments",
+          "channel_hub_send_receipts",
+          "dm_messages",
+          "main_messages",
+          "media_admissions",
+          "media_upload_stages",
+          "moderation_media_jobs",
+          "privilege_audit_log",
+          "provider_gif_clearances",
+          "rora",
+          "rora_posts",
+          "user_case_notes",
+          "verse_chat_messages",
+          "verse_text_post_operations",
+          "verses"
+        ]
+      ]
+    },
+    {
+      "label": "31-41 constraints",
+      "sql": "SELECT c.relname table_name,k.conname name,k.contype type,pg_get_constraintdef(k.oid) definition,k.convalidated validated FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1) ORDER BY 1,2",
+      "params": [
+        [
+          "account_cleanup_steps",
+          "account_deletion_requests",
+          "account_deletion_verifications",
+          "admin_record_controls",
+          "admin_retention_rules",
+          "call_sessions",
+          "call_webhook_events",
+          "channel_hub_attachment_stages",
+          "channel_hub_message_attachments",
+          "channel_hub_send_receipts",
+          "dm_messages",
+          "main_messages",
+          "media_admissions",
+          "media_upload_stages",
+          "moderation_media_jobs",
+          "privilege_audit_log",
+          "provider_gif_clearances",
+          "rora",
+          "rora_posts",
+          "user_case_notes",
+          "verse_chat_messages",
+          "verse_text_post_operations",
+          "verses"
+        ]
+      ]
+    },
+    {
+      "label": "31-41 indexes",
+      "sql": "SELECT tablename table_name,indexname name,indexdef definition FROM pg_indexes WHERE schemaname='public' AND tablename=ANY($1) ORDER BY 1,2",
+      "params": [
+        [
+          "account_cleanup_steps",
+          "account_deletion_requests",
+          "account_deletion_verifications",
+          "admin_record_controls",
+          "admin_retention_rules",
+          "call_sessions",
+          "call_webhook_events",
+          "channel_hub_attachment_stages",
+          "channel_hub_message_attachments",
+          "channel_hub_send_receipts",
+          "dm_messages",
+          "main_messages",
+          "media_admissions",
+          "media_upload_stages",
+          "moderation_media_jobs",
+          "privilege_audit_log",
+          "provider_gif_clearances",
+          "rora",
+          "rora_posts",
+          "user_case_notes",
+          "verse_chat_messages",
+          "verse_text_post_operations",
+          "verses"
+        ]
+      ]
+    },
+    {
+      "label": "31-41 policies",
+      "sql": "SELECT tablename table_name,policyname name,roles,cmd,qual,with_check FROM pg_policies WHERE schemaname='public' AND tablename=ANY($1) ORDER BY 1,2",
+      "params": [
+        [
+          "account_cleanup_steps",
+          "account_deletion_requests",
+          "account_deletion_verifications",
+          "admin_record_controls",
+          "admin_retention_rules",
+          "call_sessions",
+          "call_webhook_events",
+          "channel_hub_attachment_stages",
+          "channel_hub_message_attachments",
+          "channel_hub_send_receipts",
+          "dm_messages",
+          "main_messages",
+          "media_admissions",
+          "media_upload_stages",
+          "moderation_media_jobs",
+          "privilege_audit_log",
+          "provider_gif_clearances",
+          "rora",
+          "rora_posts",
+          "user_case_notes",
+          "verse_chat_messages",
+          "verse_text_post_operations",
+          "verses"
+        ]
+      ]
+    },
+    {
+      "label": "31-41 triggers",
+      "sql": "SELECT c.relname table_name,t.tgname name,t.tgenabled enabled,pg_get_triggerdef(t.oid) definition FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1) AND NOT t.tgisinternal ORDER BY 1,2",
+      "params": [
+        [
+          "account_cleanup_steps",
+          "account_deletion_requests",
+          "account_deletion_verifications",
+          "admin_record_controls",
+          "admin_retention_rules",
+          "call_sessions",
+          "call_webhook_events",
+          "channel_hub_attachment_stages",
+          "channel_hub_message_attachments",
+          "channel_hub_send_receipts",
+          "dm_messages",
+          "main_messages",
+          "media_admissions",
+          "media_upload_stages",
+          "moderation_media_jobs",
+          "privilege_audit_log",
+          "provider_gif_clearances",
+          "rora",
+          "rora_posts",
+          "user_case_notes",
+          "verse_chat_messages",
+          "verse_text_post_operations",
+          "verses"
+        ]
+      ]
+    },
+    {
+      "label": "31-41 functions",
+      "sql": "SELECT p.oid::regprocedure::text signature,p.proname name,pg_get_userbyid(p.proowner) owner,p.prosecdef definer,p.provolatile volatility,p.proconfig config,p.proacl::text acl,md5(pg_get_functiondef(p.oid)) md5,has_function_privilege('anon',p.oid,'EXECUTE') anon,has_function_privilege('authenticated',p.oid,'EXECUTE') authenticated,has_function_privilege('service_role',p.oid,'EXECUTE') service_role,has_function_privilege('rora_media_worker',p.oid,'EXECUTE') rora_media_worker FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname=ANY($1) ORDER BY 1",
+      "params": [
+        [
+          "allocate_hub_provider_gif_stage_v1",
+          "apply_channel_hub_message_send_v2",
+          "apply_channel_hub_message_send",
+          "commit_staged_verse_dm_v1",
+          "commit_verse_text_post_v1",
+          "create_call_v2",
+          "deletion_json_names_subject_v1",
+          "deletion_text_names_subject_v1",
+          "dispose_account_admin_records_v1",
+          "drain_call_webhooks_v2",
+          "expire_unanswered_calls_v2",
+          "finish_account_purge_v2",
+          "hub_provider_gif_proof_valid_v1",
+          "hub_provider_gif_stage_valid_v1",
+          "media_safety_admission_record_v1",
+          "media_safety_apply_automated_decision_v1",
+          "media_safety_assessment_releasable_v1",
+          "media_safety_hub_provider_only_v1",
+          "media_safety_object_identity_v1",
+          "media_safety_provider_gif_only_v1",
+          "media_safety_provider_object_v1",
+          "media_safety_provider_objects_v1",
+          "media_safety_provider_required_v1",
+          "media_safety_provider_result_valid_v1",
+          "media_safety_release_hub_provider_v1",
+          "media_safety_release_v1",
+          "post_counts_for_reader_v1",
+          "process_call_webhook_v2",
+          "provider_gif_clearance_v1",
+          "prune_provider_gif_clearances_v1",
+          "purge_account_database_v2",
+          "read_hub_provider_gif_stage_v1",
+          "record_deletion_verification_v1",
+          "record_provider_gif_clearance_v1",
+          "set_verse_content_policy_v1",
+          "transition_call_v2"
+        ]
+      ]
+    },
+    {
+      "label": "42 functions",
+      "sql": "SELECT p.oid::regprocedure::text signature,md5(pg_get_functiondef(p.oid)) md5,pg_get_userbyid(p.proowner) owner,p.prosecdef,p.proconfig,p.proacl::text acl FROM pg_proc p WHERE p.oid=ANY($1::regprocedure[]) ORDER BY p.proname",
+      "params": [
+        [
+          "canonical_erasure_guard_config_v1()",
+          "canonical_erasure_payload_sensitive_v1(jsonb,bigint,bigint[],text,text,text,text[],text)",
+          "canonical_erasure_subject_v1()",
+          "finalize_deleted_owner_verses(bigint)",
+          "purge_account_database_v2(bigint,uuid,jsonb,text)",
+          "variant_config_guard_builder_config()",
+          "variant_config_reject_mutation()"
+        ]
+      ]
+    },
+    {
+      "label": "42 triggers",
+      "sql": "SELECT c.relname table_name,t.tgname name,pg_get_triggerdef(t.oid) definition,t.tgenabled enabled FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid WHERE NOT t.tgisinternal AND c.relnamespace='public'::regnamespace AND c.relname=ANY($1::text[]) ORDER BY 1,2",
+      "params": [
+        [
+          "verses",
+          "verse_configs",
+          "verse_config_revisions",
+          "verse_events"
+        ]
+      ]
+    },
+    {
+      "label": "42 context",
+      "sql": "SELECT pg_get_userbyid(relowner) owner,relrowsecurity rls,relforcerowsecurity forced,relacl::text acl FROM pg_class WHERE oid='public.canonical_erasure_context'::regclass",
+      "params": []
+    },
+    {
+      "label": "42 columns",
+      "sql": "SELECT attname name,format_type(atttypid,atttypmod) type,attnotnull required FROM pg_attribute WHERE attrelid='public.canonical_erasure_context'::regclass AND attnum>0 AND NOT attisdropped ORDER BY attnum",
+      "params": []
+    },
+    {
+      "label": "42 constraints",
+      "sql": "SELECT conname name,contype type,convalidated valid,pg_get_constraintdef(oid) definition FROM pg_constraint WHERE conrelid='public.canonical_erasure_context'::regclass ORDER BY conname",
+      "params": []
+    },
+    {
+      "label": "42 indexes",
+      "sql": "SELECT c.relname name,i.indisvalid valid,i.indisready ready,i.indisunique is_unique FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid WHERE i.indrelid='public.canonical_erasure_context'::regclass ORDER BY c.relname",
+      "params": []
+    },
+    {
+      "label": "42 policies",
+      "sql": "SELECT count(*)::int count FROM pg_policy WHERE polrelid='public.canonical_erasure_context'::regclass",
+      "params": []
+    },
+    {
+      "label": "provider_gif_clearances privileges",
+      "sql": "SELECT role,privilege,has_table_privilege(role,$1,privilege) allowed FROM unnest(ARRAY['anon','authenticated','service_role']) role CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) privilege ORDER BY 1,2",
+      "params": [
+        "public.provider_gif_clearances"
+      ]
+    },
+    {
+      "label": "verse_text_post_operations privileges",
+      "sql": "SELECT role,privilege,has_table_privilege(role,$1,privilege) allowed FROM unnest(ARRAY['anon','authenticated','service_role']) role CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) privilege ORDER BY 1,2",
+      "params": [
+        "public.verse_text_post_operations"
+      ]
+    },
+    {
+      "label": "account_deletion_verifications privileges",
+      "sql": "SELECT role,privilege,has_table_privilege(role,$1,privilege) allowed FROM unnest(ARRAY['anon','authenticated','service_role']) role CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) privilege ORDER BY 1,2",
+      "params": [
+        "public.account_deletion_verifications"
+      ]
+    },
+    {
+      "label": "canonical_erasure_context privileges",
+      "sql": "SELECT role,privilege,has_table_privilege(role,$1,privilege) allowed FROM unnest(ARRAY['anon','authenticated','service_role']) role CROSS JOIN unnest(ARRAY['SELECT','INSERT','UPDATE','DELETE','TRUNCATE','REFERENCES','TRIGGER']) privilege ORDER BY 1,2",
+      "params": [
+        "public.canonical_erasure_context"
+      ]
+    },
+    {
+      "label": "42 private helper execute",
+      "sql": "SELECT signature,role,has_function_privilege(role,'public.'||signature,'EXECUTE') allowed FROM unnest($1::text[]) signature CROSS JOIN unnest(ARRAY['anon','authenticated','service_role']) role ORDER BY 1,2",
+      "params": [
+        [
+          "canonical_erasure_subject_v1()",
+          "canonical_erasure_payload_sensitive_v1(jsonb,bigint,bigint[],text,text,text,text[],text)",
+          "canonical_erasure_guard_config_v1()"
+        ]
+      ]
+    },
+    {
+      "label": "224 unchanged function",
+      "sql": "SELECT md5(pg_get_functiondef(p.oid)) md5, pg_get_userbyid(p.proowner) owner, p.prosecdef definer, p.proconfig config, p.proacl::text acl,\n (length(p.prosrc)-length(replace(p.prosrc,'/* PS-SWEEP 30 732 */','')))/length('/* PS-SWEEP 30 732 */') marker30,\n (length(p.prosrc)-length(replace(p.prosrc,'/* PS-SWEEP 28 732 */','')))/length('/* PS-SWEEP 28 732 */') marker28\n FROM pg_proc p WHERE p.oid='public.authorize_owned_media_v4(uuid,bigint)'::regprocedure",
+      "params": []
+    },
+    {
+      "label": "224 unchanged wrapper",
+      "sql": "SELECT p.oid::regprocedure::text signature,md5(pg_get_functiondef(p.oid)) md5,pg_get_userbyid(p.proowner) owner,p.proacl::text acl,p.proconfig config,p.prosecdef definer, position('authorize_owned_media_v4(' IN p.prosrc)>0 calls_v4,position('authorize_owned_media_v2(' IN p.prosrc)>0 OR position('authorize_owned_media_v3(' IN p.prosrc)>0 calls_old FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='authorize_owned_media' ORDER BY signature",
+      "params": []
+    },
+    {
+      "label": "224 unchanged resolver",
+      "sql": "SELECT count(*)::int n FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='media_resolve_verse_v1'",
+      "params": []
+    },
+    {
+      "label": "224 unchanged execute",
+      "sql": "SELECT coalesce(g.rolname::text,'PUBLIC') grantee,a.privilege_type privilege FROM pg_proc p CROSS JOIN LATERAL aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a LEFT JOIN pg_roles g ON g.oid=a.grantee WHERE p.oid='public.authorize_owned_media_v4(uuid,bigint)'::regprocedure ORDER BY 1,2",
+      "params": []
+    },
+    {
+      "label": "224 unchanged tables",
+      "sql": "SELECT n.nspname schema,c.relname name,c.relkind kind,pg_get_userbyid(c.relowner) owner,c.relrowsecurity rls,c.relforcerowsecurity force_rls,c.relacl::text acl FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','storage') AND c.relkind IN ('r','p','v','m','S') ORDER BY 1,2",
+      "params": []
+    },
+    {
+      "label": "224 unchanged columns",
+      "sql": "SELECT n.nspname schema,c.relname name,a.attname column_name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null,a.attidentity identity,a.attgenerated generated,md5(pg_get_expr(d.adbin,d.adrelid)) default_md5,a.attacl::text acl FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE n.nspname IN ('public','storage') AND c.relkind IN ('r','p','v','m','S') AND a.attnum>0 AND NOT a.attisdropped ORDER BY n.nspname,c.relname,a.attnum",
+      "params": []
+    },
+    {
+      "label": "224 unchanged constraints",
+      "sql": "SELECT n.nspname schema,c.relname table_name,k.conname name,k.contype type,k.convalidated validated,md5(pg_get_constraintdef(k.oid)) md5 FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','storage') ORDER BY 1,2,3",
+      "params": []
+    },
+    {
+      "label": "224 unchanged indexes",
+      "sql": "SELECT schemaname,tablename,indexname,md5(indexdef) md5 FROM pg_indexes WHERE schemaname IN ('public','storage') ORDER BY 1,2,3",
+      "params": []
+    },
+    {
+      "label": "224 unchanged policies",
+      "sql": "SELECT n.nspname schema,c.relname table_name,p.polname name,p.polcmd command,p.polpermissive permissive,p.polroles::text roles,md5(pg_get_expr(p.polqual,p.polrelid)) using_md5,md5(pg_get_expr(p.polwithcheck,p.polrelid)) check_md5 FROM pg_policy p JOIN pg_class c ON c.oid=p.polrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','storage') ORDER BY 1,2,3",
+      "params": []
+    },
+    {
+      "label": "224 unchanged triggers",
+      "sql": "SELECT n.nspname schema,c.relname table_name,t.tgname name,t.tgenabled enabled,md5(pg_get_triggerdef(t.oid)) md5 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','storage') AND NOT t.tgisinternal ORDER BY 1,2,3",
+      "params": []
+    },
+    {
+      "label": "withholds_total",
+      "sql": "SELECT sweep_audit.row_count('public.media_object_withholds') AS n",
+      "params": []
+    },
+    {
+      "label": "withholds_released",
+      "sql": "SELECT sweep_audit.row_count('public.media_object_withholds','released_at','-infinity') AS n",
+      "params": []
+    },
+    {
+      "label": "recheck_control_count",
+      "sql": "SELECT sweep_audit.row_count('public.media_recheck_control') AS n",
+      "params": []
+    },
+    {
+      "label": "essential_errors",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts('public.essential_worker_state','error_code')",
+      "params": []
+    },
+    {
+      "label": "deletion_statuses",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts('public.account_deletion_requests','status')",
+      "params": []
+    },
+    {
+      "label": "recheck_mode",
+      "sql": "SELECT mode FROM public.media_recheck_control",
+      "params": []
+    }
+  ],
+  "checks": [
+    {
+      "label": "31-41 relations (42 hash overrides)",
+      "count": 23,
+      "sha256": "2728eb8f51dcf909c4a0e00189aac4bd565dc92e5a7addab95b214ac46009aab",
+      "expectedSha256": "2728eb8f51dcf909c4a0e00189aac4bd565dc92e5a7addab95b214ac46009aab",
+      "pass": true
+    },
+    {
+      "label": "31-41 columns (42 hash overrides)",
+      "count": 352,
+      "sha256": "728170a4c57143204c1d4b3e1b01b4e37278a0b449b662be53195c86b3f6e2a3",
+      "expectedSha256": "728170a4c57143204c1d4b3e1b01b4e37278a0b449b662be53195c86b3f6e2a3",
+      "pass": true
+    },
+    {
+      "label": "31-41 constraints (42 hash overrides)",
+      "count": 161,
+      "sha256": "9cac9c8b6b206ef072fd7ae8368aa0cd27d829398ee47ec6198267da6c147fd1",
+      "expectedSha256": "9cac9c8b6b206ef072fd7ae8368aa0cd27d829398ee47ec6198267da6c147fd1",
+      "pass": true
+    },
+    {
+      "label": "31-41 indexes (42 hash overrides)",
+      "count": 100,
+      "sha256": "9e70747a0b7ae5417ba58c3ec8e27d38ddc8a71ec189dfbc31d037dd713a18d6",
+      "expectedSha256": "9e70747a0b7ae5417ba58c3ec8e27d38ddc8a71ec189dfbc31d037dd713a18d6",
+      "pass": true
+    },
+    {
+      "label": "31-41 policies (42 hash overrides)",
+      "count": 25,
+      "sha256": "09af26ec39bc22a7ef721d8193c8eb9ea4b34c2e7b68104d4f3f88f8f6fb57a1",
+      "expectedSha256": "09af26ec39bc22a7ef721d8193c8eb9ea4b34c2e7b68104d4f3f88f8f6fb57a1",
+      "pass": true
+    },
+    {
+      "label": "31-41 triggers (42 hash overrides)",
+      "count": 82,
+      "sha256": "33b61520c1a1900a0978977fb41f4bbe15e8a7ab069dd235d956718a2e61c338",
+      "expectedSha256": "33b61520c1a1900a0978977fb41f4bbe15e8a7ab069dd235d956718a2e61c338",
+      "pass": true
+    },
+    {
+      "label": "31-41 functions (42 hash overrides)",
+      "count": 36,
+      "sha256": "7311909ec06972fe9ee2712e454c23ffeae5b8a30ef088f72d320e6989acbe19",
+      "expectedSha256": "7311909ec06972fe9ee2712e454c23ffeae5b8a30ef088f72d320e6989acbe19",
+      "pass": true
+    },
+    {
+      "label": "42 functions",
+      "count": 7,
+      "sha256": "3e5749661a5440df599f165f217959a7c50e5c2df8ce9657c32098fca5887230",
+      "expectedSha256": "3e5749661a5440df599f165f217959a7c50e5c2df8ce9657c32098fca5887230",
+      "pass": true
+    },
+    {
+      "label": "42 triggers",
+      "count": 11,
+      "sha256": "2796fa24e96ad84e00adac6932f9f755a05941c06ddc5d7bd12dabccdf280bc9",
+      "expectedSha256": "2796fa24e96ad84e00adac6932f9f755a05941c06ddc5d7bd12dabccdf280bc9",
+      "pass": true
+    },
+    {
+      "label": "42 context",
+      "count": 1,
+      "sha256": "788c04bc639f47c4744ac702c4eb46e135b45f0d6398cbf1406f1c52aad53b22",
+      "expectedSha256": "788c04bc639f47c4744ac702c4eb46e135b45f0d6398cbf1406f1c52aad53b22",
+      "pass": true
+    },
+    {
+      "label": "42 columns",
+      "count": 6,
+      "sha256": "050d45199d3f0a41f5c8df42d98cc57529a16edddd5b159d8265940a9471f8f2",
+      "expectedSha256": "050d45199d3f0a41f5c8df42d98cc57529a16edddd5b159d8265940a9471f8f2",
+      "pass": true
+    },
+    {
+      "label": "42 constraints",
+      "count": 4,
+      "sha256": "00ecfa91d3e3e052e63dbe5bfd0d5c5822ad6cbfcf3c971574e3cffcfc67585b",
+      "expectedSha256": "00ecfa91d3e3e052e63dbe5bfd0d5c5822ad6cbfcf3c971574e3cffcfc67585b",
+      "pass": true
+    },
+    {
+      "label": "42 indexes",
+      "count": 2,
+      "sha256": "dae1a1d091a0094847dcfb639f1e78eb9c68edcbd346d6eb011c85bfc4a6d997",
+      "expectedSha256": "dae1a1d091a0094847dcfb639f1e78eb9c68edcbd346d6eb011c85bfc4a6d997",
+      "pass": true
+    },
+    {
+      "label": "42 policies",
+      "count": 1,
+      "sha256": "831fd6181808cdbd39d2e91a92418809d34d80f8bbc8ab49373a5eabe92f6b51",
+      "expectedSha256": "831fd6181808cdbd39d2e91a92418809d34d80f8bbc8ab49373a5eabe92f6b51",
+      "pass": true
+    },
+    {
+      "label": "provider_gif_clearances exact role privileges",
+      "count": 21,
+      "pass": true
+    },
+    {
+      "label": "verse_text_post_operations exact role privileges",
+      "count": 21,
+      "pass": true
+    },
+    {
+      "label": "account_deletion_verifications exact role privileges",
+      "count": 21,
+      "pass": true
+    },
+    {
+      "label": "canonical_erasure_context exact role privileges",
+      "count": 21,
+      "pass": true
+    },
+    {
+      "label": "42 private helpers denied to clients and API",
+      "count": 9,
+      "pass": true
+    },
+    {
+      "label": "224 unchanged function",
+      "count": 1,
+      "sha256": "c17da0ac05f4fc7ed012479a5560b787433f7834a7b649825430f973fb63cd93",
+      "expectedSha256": "c17da0ac05f4fc7ed012479a5560b787433f7834a7b649825430f973fb63cd93",
+      "pass": true
+    },
+    {
+      "label": "224 unchanged wrapper",
+      "count": 1,
+      "sha256": "a592997f2b04560089fae2bee9d10f8babfd30f73ff6280fad4ac61d5bb5c2c8",
+      "expectedSha256": "a592997f2b04560089fae2bee9d10f8babfd30f73ff6280fad4ac61d5bb5c2c8",
+      "pass": true
+    },
+    {
+      "label": "224 unchanged resolver",
+      "count": 1,
+      "sha256": "8cd664de3db2ebc3a68f6507c3d786addcdaffc9393fea9ce94364129ba27a98",
+      "expectedSha256": "8cd664de3db2ebc3a68f6507c3d786addcdaffc9393fea9ce94364129ba27a98",
+      "pass": true
+    },
+    {
+      "label": "224 unchanged execute",
+      "count": 2,
+      "sha256": "3f79447e818713485a1ae91186d238c3e715a480b2c01e303737e307de739449",
+      "expectedSha256": "3f79447e818713485a1ae91186d238c3e715a480b2c01e303737e307de739449",
+      "pass": true
+    },
+    {
+      "label": "224 unchanged tables",
+      "count": 386,
+      "sha256": "deb1ec165755e80e42d0ccf6d118b8e0e83f513669ffda30f5fddbb23e7c0503",
+      "expectedSha256": "1fbe4ecc0d710b4bf82611be74e83d73fc8abaea6dda460364d88c9b3bcc729a",
+      "pass": false
+    },
+    {
+      "label": "224 unchanged columns",
+      "count": 3591,
+      "sha256": "28333a173f2076ae994da2ae2c0fdc6fba7db93bcebb2f8e63af45e7f1e5bd38",
+      "expectedSha256": "b7ec4d4c988d99679bfa288c032d41ba05a4c1ad67f2aeded1d4f2ae4b9e724e",
+      "pass": false
+    },
+    {
+      "label": "224 unchanged constraints",
+      "count": 1501,
+      "sha256": "7e68ba2e87b2256381795f84562f28792d1624509579a28dbad03a27c7ba4325",
+      "expectedSha256": "720f67684d24e0e15a48ca11ee91eb8ef8a5feca9f1457230740c96921a42eb0",
+      "pass": false
+    },
+    {
+      "label": "224 unchanged indexes",
+      "count": 932,
+      "sha256": "027c3ac3cf84e4d5775fa1db56e82dda4f19ef16912dc509758220e1359999ab",
+      "expectedSha256": "cbf047a3c3933b7e457a5f7fcfcdd0e9253b8c55b1faf6154e737a370ea28bb0",
+      "pass": false
+    },
+    {
+      "label": "224 unchanged policies",
+      "count": 164,
+      "sha256": "d10211e65bc78188f822cde6ed1888ea74e19e97d4e1ed298b15905474579a2e",
+      "expectedSha256": "d10211e65bc78188f822cde6ed1888ea74e19e97d4e1ed298b15905474579a2e",
+      "pass": true
+    },
+    {
+      "label": "224 unchanged triggers",
+      "count": 209,
+      "sha256": "ae7708db64f1eecfe8125f71f7343dcfd79ef7f318f01be01b8df02d46c086dc",
+      "expectedSha256": "519e759cb096d153b64f23b5554a62dd0591d4083b95837ed7a43073b6b1fe69",
+      "pass": false
+    }
+  ],
+  "counts": {
+    "withholds_total": {
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ]
+    },
+    "withholds_released": {
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ]
+    },
+    "recheck_control_count": {
+      "ok": true,
+      "rows": [
+        {
+          "n": "1"
+        }
+      ]
+    },
+    "essential_errors": {
+      "ok": true,
+      "rows": [
+        {
+          "value": null,
+          "row_count": "17"
+        }
+      ]
+    },
+    "deletion_statuses": {
+      "ok": true,
+      "rows": [
+        {
+          "value": "purged",
+          "row_count": "2"
+        }
+      ]
+    },
+    "recheck_mode": {
+      "ok": false,
+      "code": "42501"
+    }
+  },
+  "pass": false,
+  "runtime": "D-066 service_role reads carried explicitly from numbered operator receipts; no privileged fallback or role switching."
+}

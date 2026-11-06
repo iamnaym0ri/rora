@@ -1403,7 +1403,8 @@
       "release-2-2-5-gif-mixed.md: migration33 and worker isolate provider GIFs within mixed Main/Look Into admissions; 15 disposable PG checks,10 new worker checks within7 CI proof files,5 released-job controls. Ordinary assessment, expiry retry and lock-first rollback proven; source/fixture only.",
       "release-2-2-5-hub-gif-stage.md: Hub JSON provider staging, receipt-first read and migration34 immutable original/stored L1 proof.21 Vitest,15 ordinary lifecycle and16 disposable PostgreSQL checks; runtime service_role, actual authority/allocator/mark writers and lock-first nonempty rollback. Staging only; Hub send consumer/comments remain. No live or installed claim.",
       "release-2-2-5-hub-gif-delivery.md: migration35 releases provider-only Hub sends after every binding/stage commit through existing release/outbox.18 disposable PG checks,26 Vitest,14 reliable-service and6 worker checks; actual runtime writers, mixed/ordinary negatives, human/restricted rails, concurrency and nonempty lock-first rollback. Mixed Hub provider isolation/comments remain; no live/installed claim.",
-      "release-2-2-5-gif-wording.md: coordinator PASS on ea4014ff carries; revised W-10 server scope complete in source (Main DM/Look Into/provider-only Hub). Two scoped legal correction notices, 9 actual-reader/immutability checks, 5 notice-integrity and 6 existing-reader tests; 12 contract probes/44 examples. Android summary-copy request remains; mixed Hub separately deferred as PS-FUNC-API-075, comments excluded. No independent verdict on this new delta or live/installed claim."
+      "release-2-2-5-gif-wording.md: coordinator PASS on ea4014ff carries; revised W-10 server scope complete in source (Main DM/Look Into/provider-only Hub). Two scoped legal correction notices, 9 actual-reader/immutability checks, 5 notice-integrity and 6 existing-reader tests; 12 contract probes/44 examples. Android summary-copy request remains; mixed Hub separately deferred as PS-FUNC-API-075, comments excluded. No independent verdict on this new delta or live/installed claim.",
+      "6 Nov deploy verification: migrations31-35 live catalog/hash PASS, knownContent ready; operator receipt213f9013 carries GIF+text delivery and reversal (message355, rows0/objects0). Fresh removed-object404. All-surface installed closure remains separate; see release-2-2-5-deploy-verification.md."
     ],
     "status": "fixed-unverified",
     "supersedes": [
@@ -1499,14 +1500,16 @@
     "severity": "P2",
     "evidence": [
       "evidence/release-2-2-5-links/live-associations.json: six passive GETs, bare/app200 JSON but www307 for both documents; dev/legacy certificates present, upload certificate absent. Hosting configuration cause UNKNOWN.",
-      "release-2-2-5-links.md and contracts/website-association-request.json: exact payloads with Android1898/iMac1869 attestations;5 offline checks and4 existing header tests pass. No website edit, hosting change or phone proof."
+      "release-2-2-5-links.md and contracts/website-association-request.json: exact payloads with Android1898/iMac1869 attestations;5 offline checks and4 existing header tests pass. No website edit, hosting change or phone proof.",
+      "6 Nov release-2-2-5-deploy-verification.md: all six bare/app/www association URLs HTTP200 application/json without redirect; exact proposal AASA/assetlinks hashes including the reviewed Android upload certificate. No installed/store closure."
     ],
-    "status": "open",
+    "status": "verified",
     "supersedes": [
       "W-06 website delivery"
     ],
-    "proposed_fix": "Payload prepared: Android applies assetlinks to its website-owned tree, retains AASA browser escape/JSON headers. Combined owner grant corrects www hosting redirect, verifies six direct200 JSON responses and reviewed hashes; final phone parity. Play signing key remains UNKNOWN for later console step.",
-    "owner_decision_needed": false
+    "proposed_fix": "Website delivery verified. Preserve exact association payloads; Play signing key/console registration and installed link behavior remain separate owner/phone steps.",
+    "owner_decision_needed": false,
+    "proof": "live (read-only): website delivery facet; installed/store proof separate"
   },
   {
     "id": "PS-FUNC-API-079",
@@ -2138,7 +2141,8 @@
       "Source c6294d6fa: exact hosted297files/4658tests green;8/10required CI jobs green, frontend3inherited freeze fields and legal11client hashes only. iMac#2029 source/fixture/DB facets accepted; exact-source CI disposition, combined all-green CI and live release pending.",
       "iMac review4c5bacd2 fetched and7/7dispatch hashes verified; no product defect. Independent42/42fixtures and13/13PG18.4 carried with cache/fixture limits. See release-2-2-5-text-receipt-review.md.",
       "Backend c6294d6fa REVIEW-PASS#2036 under exact CI disposition. Android#2035 add4e8a29 receipt consumer final four bindings folded:6/6artifacts,25/25requested hashes,357/357pinned-client actual artifact guard; oldmanifest negative exactly4. See release-2-2-5-text-receipt-bindings.md; no live/phone claim.",
-      "Four-binding fold aeebc5afa accepted by iMac#2041. Android#2048 c1fcfd075 author-parity correction needs3 new binding values only;8/8 artifacts and25/25requested hashes verified, actual legal guard357/357, oldmanifest negativeexact3. See release-2-2-5-author-parity-bindings.md. No server behavior or installed/live closure."
+      "Four-binding fold aeebc5afa accepted by iMac#2041. Android#2048 c1fcfd075 author-parity correction needs3 new binding values only;8/8 artifacts and25/25requested hashes verified, actual legal guard357/357, oldmanifest negativeexact3. See release-2-2-5-author-parity-bindings.md. No server behavior or installed/live closure.",
+      "6 Nov deploy verification: migration40 live catalog/hash PASS; D-066 service_role read and owner-granted3514 receipt/deletion proof CARRIED from213f9013. Original account28 outcomes UNKNOWN despite identity-bound retained0; installed proof separate. See release-2-2-5-deploy-verification.md."
     ],
     "proposed_fix": "Source duplicate-prevention facet for722/461 accepted by iMac#2036. Android implemented its receipt consumer at add4e8a29; final binding fold awaits hash review and all-green combined client CI. Owner-granted migration40/API release and installed proof remain; original account28 reconciliation is separate."
   }

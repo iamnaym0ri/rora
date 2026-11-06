@@ -1,0 +1,170 @@
+{
+  "at": "2026-11-06T18:30:27.981Z",
+  "associations": [
+    {
+      "url": "https://rorasocial.com/.well-known/assetlinks.json",
+      "http": 200,
+      "type": "application/json; charset=utf-8",
+      "location": null,
+      "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "expectedSha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "pass": true
+    },
+    {
+      "url": "https://rorasocial.com/.well-known/apple-app-site-association",
+      "http": 200,
+      "type": "application/json",
+      "location": null,
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "expectedSha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "pass": true
+    },
+    {
+      "url": "https://app.rorasocial.com/.well-known/assetlinks.json",
+      "http": 200,
+      "type": "application/json; charset=utf-8",
+      "location": null,
+      "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "expectedSha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "pass": true
+    },
+    {
+      "url": "https://app.rorasocial.com/.well-known/apple-app-site-association",
+      "http": 200,
+      "type": "application/json",
+      "location": null,
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "expectedSha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "pass": true
+    },
+    {
+      "url": "https://www.rorasocial.com/.well-known/assetlinks.json",
+      "http": 200,
+      "type": "application/json; charset=utf-8",
+      "location": null,
+      "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "expectedSha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "pass": true
+    },
+    {
+      "url": "https://www.rorasocial.com/.well-known/apple-app-site-association",
+      "http": 200,
+      "type": "application/json",
+      "location": null,
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "expectedSha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "pass": true
+    }
+  ],
+  "privacy": [
+    {
+      "url": "https://rorasocial.com/privacy",
+      "http": 200,
+      "blockedRequests": [],
+      "failures": [
+        {
+          "path": "/rora/main/me",
+          "status": 401
+        }
+      ],
+      "overlaysDismissed": [],
+      "notices": {
+        "backups-interim": {
+          "visible": true,
+          "paragraphs": 3,
+          "sha256": "4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7",
+          "pass": true
+        },
+        "safety-checks-interim": {
+          "visible": true,
+          "paragraphs": 1,
+          "sha256": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170",
+          "pass": true
+        },
+        "provider-gifs-privacy": {
+          "visible": true,
+          "paragraphs": 4,
+          "sha256": "99748377b4dd74c0f971f2c79e133c1b0bdb77bad743eaed79a02bd02ee493a3",
+          "pass": true
+        }
+      },
+      "scripts": [
+        "/assets/index-CB_1FGJJ.js"
+      ],
+      "pass": true
+    },
+    {
+      "url": "https://app.rorasocial.com/privacy",
+      "http": 200,
+      "blockedRequests": [],
+      "failures": [
+        {
+          "path": "/rora/main/me",
+          "status": 401
+        }
+      ],
+      "overlaysDismissed": [],
+      "notices": {
+        "backups-interim": {
+          "visible": true,
+          "paragraphs": 3,
+          "sha256": "4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7",
+          "pass": true
+        },
+        "safety-checks-interim": {
+          "visible": true,
+          "paragraphs": 1,
+          "sha256": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170",
+          "pass": true
+        },
+        "provider-gifs-privacy": {
+          "visible": true,
+          "paragraphs": 4,
+          "sha256": "99748377b4dd74c0f971f2c79e133c1b0bdb77bad743eaed79a02bd02ee493a3",
+          "pass": true
+        }
+      },
+      "scripts": [
+        "/assets/index-CB_1FGJJ.js"
+      ],
+      "pass": true
+    },
+    {
+      "url": "https://www.rorasocial.com/privacy",
+      "http": 200,
+      "blockedRequests": [],
+      "failures": [],
+      "overlaysDismissed": [
+        "uncertain"
+      ],
+      "notices": {
+        "backups-interim": {
+          "visible": true,
+          "paragraphs": 3,
+          "sha256": "4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7",
+          "pass": true
+        },
+        "safety-checks-interim": {
+          "visible": true,
+          "paragraphs": 1,
+          "sha256": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170",
+          "pass": true
+        },
+        "provider-gifs-privacy": {
+          "visible": true,
+          "paragraphs": 4,
+          "sha256": "99748377b4dd74c0f971f2c79e133c1b0bdb77bad743eaed79a02bd02ee493a3",
+          "pass": true
+        }
+      },
+      "scripts": [
+        "/assets/index-CB_1FGJJ.js"
+      ],
+      "pass": true
+    }
+  ],
+  "notes": [
+    "Signed-out ephemeral browser; hashes/counts only; no screenshots or content storage."
+  ],
+  "pass": true
+}

@@ -1,0 +1,48 @@
+{
+  "releaseSource": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+  "deployedApiSource": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+  "workerWebSource": "9f9cb21075d0e6c768a476b542d782cb301e5328",
+  "verdict": "deploy-verified",
+  "proofClasses": {
+    "fresh": [
+      "http.json",
+      "web.json",
+      "catalog.json (24 non-superseded checks)",
+      "baseline.json (5 additive baseline checks)",
+      "source.json (Git/source/remote verification)"
+    ],
+    "carried": [
+      "Railway deployment IDs, only-active status, pin SKIPPED and rollback availability",
+      "Vercel deployment identity for all three hosts",
+      "D-066 service_role reads for 31,40,41,42 and other runtime migration reads",
+      "re-check ON",
+      "automatic deletion completion, due0, two completed verification items and accepted alerts",
+      "operator write-smoke and reversals; worker boot/capability/database checks"
+    ]
+  },
+  "checks": {
+    "healthOriginVersionRefusal": true,
+    "sixAssociationsAndThreePrivacyPages": true,
+    "catalog": true,
+    "additiveBaseline": true,
+    "sourceIntegrity": true
+  },
+  "queryCount": 40,
+  "queryTransactions": 2,
+  "knownAccessLimits": {
+    "railway": "Not Authorized",
+    "vercel": "Vercel HTTP 403",
+    "recheckMode": "42501"
+  },
+  "pending": [
+    "Natural embedding-batch heartbeat for worker577d7bc1; no work triggered",
+    "Operator review of two completed deletion verification items",
+    "Authorized post-release phone750 proof;473/PS466 separate",
+    "Original historical creation outcomes remain UNKNOWN despite identity-bound retained count0"
+  ],
+  "harnessCorrections": [
+    "Initial full-catalog equality included approved additions; 5 baseline follow-ups preserve every old row and allow only independently verified additions. Raw failures retained.",
+    "Initial browser probe waited on an inactive section. Normal contents controls used; final waits allow React visibility to settle. CORS OPTIONS allowed as read-only. One www transport notice dismissed through Close; no API/account action."
+  ],
+  "pass": true
+}

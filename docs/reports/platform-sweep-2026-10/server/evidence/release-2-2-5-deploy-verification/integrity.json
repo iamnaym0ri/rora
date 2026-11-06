@@ -1,0 +1,95 @@
+{
+  "at": "2026-11-06T18:36:11.801779+00:00",
+  "files": 19,
+  "secretScan": {
+    "exit": 0,
+    "output": "Secret scan passed: 19 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.",
+    "suppressions": 0
+  },
+  "jsonAndSyntax": "PASS",
+  "scope": "server documentation only",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/baseline.json",
+      "sha256": "d6911697dad444a7087ca5fd791960b21bd07ce2f12198c814125ac2212670df"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/baseline.mjs",
+      "sha256": "31a5bc3d9279ccd3f0e9219d57eb51e821786ac6b724860ab1a0982ca85dc364"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/catalog-initial.json",
+      "sha256": "1d3c853999efe816e6471ebfdef20206f3a9402c809703fc6cff032e48ccb841"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/catalog.json",
+      "sha256": "1d3c853999efe816e6471ebfdef20206f3a9402c809703fc6cff032e48ccb841"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/catalog.mjs",
+      "sha256": "a007be97d8680b47327fbac2b009aed9345d2ffa206db3f80dd29df6c34acda8"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/http.json",
+      "sha256": "1a33d9837d4fa39607ba9a3fec69657dac888cb1ffc90e0cc40a99306ec9ab16"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/http.mjs",
+      "sha256": "f4c6ce4be82f84bcc6ac07d8f4393ba2b1ad11e8ca69b4b123d4eb56c5df31a7"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/providers.json",
+      "sha256": "59815e0e13f73354dbd46fe4f4e6df61dfda238d0dcde2c6e8131ba4a8c8834e"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/providers.mjs",
+      "sha256": "eafd918b79bdfc11cc4aedaf68f56175c5ff75946ed8e2e5aed45f32b36dbe7b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/source.json",
+      "sha256": "54516c06fbe31f0963b1ad09645fa56f748a9c0c1c70a5c9cf5cf50e6d0792c2"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/source.py",
+      "sha256": "f8ba3180885698be51966027347e90d2b9b52b5c799eb1ebb9190dd9a3218313"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/verification.json",
+      "sha256": "ad532dfaee1562467a05c1f08cd2f4158d7f9d17bec48a153ca636568566e700"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/web-initial.json",
+      "sha256": "c3d431d395b844bafdd7cca4b6de7161fd604c039b2c1c222d3b996690d3ad8c"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/web.json",
+      "sha256": "5f1201dd9056398d545c818143e4106037f153f64af76cf71ab1b1eb647072f7"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/web.mjs",
+      "sha256": "b61209fd60ab39088125d5d4e8737295bc2b44ee2a395dbd2050361b8ec3603d"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-deploy-verification.md",
+      "sha256": "8a253df0d79c09ceb7190ce251d268f82c7b447ef14ba1cfc2e4cb22dd743a86"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "d07b679e91148ec30eb3c3c88efa0fbcbf66e7c296e39435face500f70af0fc6"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "sha256": "ba1e6300acbed891f23edbf4254d43f5607a5522153a1552ccfe3877ffefe985"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/report.md",
+      "sha256": "b3c9cce489f3e9053c774c4c6ff562c2095a9298b334d4139345ec77bc1b4c3e"
+    }
+  ],
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "whitespace": "PASS"
+}
