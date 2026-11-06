@@ -1,0 +1,71 @@
+{
+  "execution": "android-mw5bhyok-tgdm5",
+  "release": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+  "head": "a4a74987a0bc819047770db1c444809ec0d29c61",
+  "proof": "remote-source-artifact and local Git-object comparison only; no device evidence",
+  "artifact": {
+    "url": "https://raw.githubusercontent.com/iamnaym0ri/rora/ddfbe34e8a03efd6bb8284e139cfc19375f7c678/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/assembly-inputs.json",
+    "expectedSha256": "6bc13121311cc76b0b23de4ab2c79f994e3cb412e0589bbb0a8dd24c2fb0a6bf",
+    "actualSha256": "6bc13121311cc76b0b23de4ab2c79f994e3cb412e0589bbb0a8dd24c2fb0a6bf",
+    "match": true
+  },
+  "clientTrees": [
+    {
+      "path": "rora-frontend/src",
+      "remoteObject": "29b34302e95b445e5728add3a808a4050263e404",
+      "localObject": "29b34302e95b445e5728add3a808a4050263e404",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/public",
+      "remoteObject": "14a57fad66c36b05a57a0dc5234150797910e648",
+      "localObject": "14a57fad66c36b05a57a0dc5234150797910e648",
+      "match": true
+    },
+    {
+      "path": "rora-frontend/android",
+      "remoteObject": "6276ae1625ea7466e99add930e57cc82fadd4458",
+      "localObject": "6276ae1625ea7466e99add930e57cc82fadd4458",
+      "match": true
+    }
+  ],
+  "lock": {
+    "path": "rora-frontend/package-lock.json",
+    "sha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "match": true
+  },
+  "inbox": {
+    "attempted": true,
+    "error": "MCP tool call requires approval, but approval policy is never"
+  },
+  "buildGate": {
+    "action": "android-build",
+    "attempted": true,
+    "go": null,
+    "error": "MCP tool call requires approval, but approval policy is never"
+  },
+  "phoneStatus": {
+    "attempted": true,
+    "observationAvailable": false,
+    "error": "adb_utils.cpp:315 Cannot mkdir '\\.android': Permission denied"
+  },
+  "buildStarted": false,
+  "installStarted": false,
+  "phoneLockAcquired": false,
+  "phoneInputActions": 0,
+  "socialActions": 0,
+  "reversalsOwed": 0,
+  "releaseGitObjectPresent": false,
+  "gitFetchAttempted": false,
+  "gitWriteRestriction": "workspace .git is explicitly read-only in current permission profile",
+  "skills": [
+    "rora-android-phone"
+  ],
+  "pinboard": {
+    "attempted": true,
+    "item": "PS-3.11",
+    "state": "in_progress",
+    "updated": false,
+    "error": "MCP tool call requires approval, but approval policy is never"
+  }
+}

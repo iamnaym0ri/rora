@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-06T19:28:11.333Z",
+  "release": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+  "apkSha256": "da584c737ec685d0896845d6412e9801ad76a245fff3b259924936e9707311bd",
+  "action": "adb install -r",
+  "status": "intent recorded",
+  "exitCode": 0,
+  "stdout": "Performing Streamed Install\r\nSuccess\r\n",
+  "stderr": "",
+  "finishedAt": "2026-11-06T19:28:15.562Z"
+}

@@ -1,0 +1,729 @@
+{
+  "at": "2026-11-06T20:19:57.629Z",
+  "evidence": "read-only DOM + passive network + native answer",
+  "samples": [
+    {
+      "at": 1793996397891,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996398410,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996398935,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996399453,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996399976,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996400494,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996401018,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996401536,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996402059,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996402588,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996403118,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996403638,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996404167,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996404683,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996405200,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996405720,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996406251,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996406767,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996407298,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996407813,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996408330,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996408859,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996409380,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996409899,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996410419,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996410932,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996411459,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996411987,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996412515,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996413025,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996413566,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996414089,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996414620,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996415147,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996415678,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996416209,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996416727,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996417256,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996417786,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996418304,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996418837,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996419379,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996419894,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996420420,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996420952,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996421469,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996421986,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996422502,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996423021,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996423551,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996424093,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996424617,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996425132,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996425652,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996426167,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996426683,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996427203,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996427731,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996428251,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996428778,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996429295,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996429817,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996430334,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996430873,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996431403,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996431933,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996432451,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996432967,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996433482,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996434000,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996434520,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996435037,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996435553,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996436083,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996436613,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996437135,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996437665,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996438183,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996438702,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996439230,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996439746,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996440260,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996440788,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996441318,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996441849,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996442373,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    },
+    {
+      "at": 1793996442890,
+      "island": null,
+      "route": "/main/overview",
+      "cards": [],
+      "target": null,
+      "callControls": []
+    }
+  ],
+  "requests": [
+    {
+      "at": 1793996399556,
+      "method": "GET",
+      "path": "/rora/main/calls/active",
+      "httpStatus": 200,
+      "responseAt": 1793996400108,
+      "response": {}
+    },
+    {
+      "at": 1793996414541,
+      "method": "GET",
+      "path": "/rora/main/calls/active",
+      "httpStatus": 200,
+      "responseAt": 1793996415144,
+      "response": {}
+    },
+    {
+      "at": 1793996429540,
+      "method": "GET",
+      "path": "/rora/main/calls/active",
+      "httpStatus": 200,
+      "responseAt": 1793996430209,
+      "response": {}
+    }
+  ],
+  "finishedAt": "2026-11-06T20:20:43.433Z"
+}

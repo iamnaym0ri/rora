@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-06T20:29:53.308Z",
+  "head": "a4a74987a0bc819047770db1c444809ec0d29c61",
+  "branch": "android/platform-sweep",
+  "releaseProductDelta": [],
+  "sourceBindings": 357,
+  "bindingMismatches": [],
+  "activationAllowed": false,
+  "guards": [
+    {
+      "file": "rora-frontend/vercel.json",
+      "enabled": false
+    },
+    {
+      "file": "rora-landing/vercel.json",
+      "enabled": false
+    },
+    {
+      "file": "rora-waitlist/vercel.json",
+      "enabled": false
+    }
+  ],
+  "frontendLock": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+  "backendLock": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+  "earlierCheckHarnessError": "Incorrect root vercel.json path; corrected to the three existing project configurations, no mutation."
+}

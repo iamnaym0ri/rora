@@ -1,0 +1,1315 @@
+{
+  "at": "2026-11-06T19:39:46.442Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "tap",
+  "target": "[...[...document.querySelectorAll('.av-phone-card')].find(e=>e.textContent.includes('[sweep-test] R225 Android private text')).querySelectorAll('button')].find(e=>e.getAttribute('aria-label')==='Like post')",
+  "requests": [
+    {
+      "at": 1793993987349,
+      "monotonic": 386141.366399,
+      "method": "POST",
+      "path": "/verses/posts/3516/like",
+      "payload": {
+        "verseId": 1
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793993988427,
+      "response": {
+        "payload": {},
+        "counts": {
+          "postId": "3516"
+        }
+      },
+      "completedAt": 1793993988444
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793993987356,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993987623,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993987887,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993988161,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993988436,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993988712,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993988983,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993989262,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993989538,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993989812,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993990089,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993990370,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993990639,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993990910,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993991181,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993991458,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993991741,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993992015,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993992296,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993992574,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993992839,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993993114,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993993393,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993993661,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993993943,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993994227,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993994503,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993994778,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993995064,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993995341,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993995613,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993995885,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993996165,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993996448,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993996726,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993997007,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993997288,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993997566,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993997850,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993998133,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993998410,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993998686,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993998970,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993999251,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993999524,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793993999797,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793994000074,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793994000340,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793994000624,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793994000905,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793994001181,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793994001461,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793994001732,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793994002017,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    },
+    {
+      "at": 1793994002296,
+      "route": "/verse/aesthetics/feed",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": false,
+              "local": false
+            }
+          ]
+        }
+      ],
+      "inputs": [],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "targetCheck": {
+    "guard": true,
+    "disabled": false,
+    "onTop": true,
+    "x": 311,
+    "y": 751
+  },
+  "intentAt": 1793993986716,
+  "native": {
+    "evidence": "native",
+    "at": [
+      311,
+      751
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793993987346,
+  "finishedAt": 1793994002577
+}

@@ -1,0 +1,1139 @@
+{
+  "at": "2026-11-06T19:37:20.917Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "tap",
+  "target": "[...document.querySelectorAll('[data-message-id]')].find(e=>e.dataset.messageId==='358').querySelector('button[aria-label]')",
+  "requests": [
+    {
+      "at": 1793993841800,
+      "monotonic": 385995.85323,
+      "method": "DELETE",
+      "path": "/rora/main/messages/358",
+      "payload": {
+        "threadId": 2
+      },
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793993842400,
+      "response": {
+        "messageId": 358
+      },
+      "completedAt": 1793993842422
+    },
+    {
+      "at": 1793993842403,
+      "monotonic": 385996.817314,
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "httpStatus": 200,
+      "responseAt": 1793993843632,
+      "completedAt": 1793993843683
+    },
+    {
+      "at": 1793993842403,
+      "monotonic": 385996.820154,
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "httpStatus": 200,
+      "responseAt": 1793993843117,
+      "completedAt": 1793993843203
+    },
+    {
+      "at": 1793993842506,
+      "monotonic": 385996.936969,
+      "method": "GET",
+      "path": "/rora/main/messages/threads/2",
+      "httpStatus": 200,
+      "responseAt": 1793993843681,
+      "completedAt": 1793993843789
+    },
+    {
+      "at": 1793993843237,
+      "monotonic": 385997.669815,
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "httpStatus": 200,
+      "responseAt": 1793993844027,
+      "completedAt": 1793993844028
+    },
+    {
+      "at": 1793993844196,
+      "monotonic": 385998.62448,
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "httpStatus": 200,
+      "responseAt": 1793993845065,
+      "completedAt": 1793993845068
+    },
+    {
+      "at": 1793993844197,
+      "monotonic": 385998.626427,
+      "method": "GET",
+      "path": "/rora/main/messages/look-into",
+      "httpStatus": 200,
+      "responseAt": 1793993845460,
+      "completedAt": 1793993845465
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793993841804,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "id": "358",
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": true,
+              "local": false
+            },
+            {
+              "loaded": true,
+              "local": true
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993842076,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "id": "358",
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": true,
+              "local": false
+            },
+            {
+              "loaded": true,
+              "local": true
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993842340,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [
+        {
+          "id": "358",
+          "scanLabel": false,
+          "failed": false,
+          "images": [
+            {
+              "loaded": true,
+              "local": false
+            },
+            {
+              "loaded": true,
+              "local": true
+            }
+          ]
+        }
+      ],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993842603,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993842877,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993843152,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": true,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993843430,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993843696,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993843971,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993844241,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993844506,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993844785,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993845063,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993845332,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993845610,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993845876,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993846170,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993846446,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993846723,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993846997,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993847283,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993847563,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993847839,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993848108,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993848381,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993848651,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993848928,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993849191,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993849468,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993849745,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993850021,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993850296,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993850568,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993850844,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993851116,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993851402,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993851687,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993851960,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993852233,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993852512,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993852782,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993853061,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993853338,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993853612,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993853897,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993854173,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993854435,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993854714,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993854988,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993855270,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993855547,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993855824,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993856101,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993856379,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793993856651,
+      "route": "/main/messages",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": "Message",
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "targetCheck": {
+    "guard": true,
+    "disabled": false,
+    "onTop": true,
+    "x": 743,
+    "y": 1607
+  },
+  "intentAt": 1793993841161,
+  "native": {
+    "evidence": "native",
+    "at": [
+      743,
+      1607
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793993841798,
+  "finishedAt": 1793993856944
+}

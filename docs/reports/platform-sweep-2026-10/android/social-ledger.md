@@ -345,3 +345,21 @@ android-mw2mgggv-j77e4 — parity/call adapters: zero social actions, zero rever
 
 
 2026-11-05 android-mw322zsc-e3mvp: zero social actions and no reversals owed. Source merge, local fixtures/build and read-only public npm/advisory queries only. No phone access, real calls, capture, account operations, uploads, user email or production writes. Account28 unknown-create evidence preserved.
+
+
+2026-11-06 android-mw5bhyok-tgdm5: zero social actions, zero reversals owed. Standard read-only phone status failed before usable observation (ADB filesystem permission denial); no device input/lock/install/call. All approved R2.2.5 live proofs pending. See release225-install-permission-stop.md.
+
+
+2026-11-06 android-mw5bhyok-tgdm5.a2 R225 live-proof intent: account30, existing Main DM thread2 participants30/28 verified by read-only React data. Two generated shapes files pushed/hashverified to Download; cleanup pending. Picking generated single-frame GIF (not provider GIF), then one tagged message; native receipt will record stage/send IDs. No send yet.
+
+2026-11-06 a2 DM proof: generated GIF upload stage2d6a44a8-f457-49ad-beac-2123b95f653b; one send-staged201 message358/thread2/sender30 at19:32:44.802Z, caption [sweep-test] R225 Android GIF plus text 20261106. Stored upload reused. One native-confirm DELETE /rora/main/messages/358 returned20019:37:22.400Z; DOM absent. Receiver delivery unverified. Five unrelated saved rows exact; main2 empty envelope restored, metadata changed;6drafts/0actions/0mutations. Generated files cleanup remains.
+
+R225 a2 Aesthetic private3516/persona12/Verse1: one create20019:39:11Z, operationd032ca98-bf54-454a-bab5-b77cde6b2e55. Like POST20019:39:48Z, comment161 POST20019:40:34Z; visible totals1/1; commentDELETE20019:41:17Z, unlikePOST20019:41:35Z; visible0/0. Warm/cold/nested native links exact3516/top0. One postDELETE20019:43:23Z, DOM absent. No3516 cleanup owed. New empty comment-draft metadata retained; unrelated5 rows exact.
+R225 a2 Reader313/account30 owned/member-only self Verse: generated PNG stage17ce3661-fd8d-4891-b941-6b9ce6371040/resourcecf471a4a-4b69-5aff-b6b2-79b2583bd3e2 picked19:46:49Z; one private work3517 create20019:47:20Z. Title [sweep-test] R225 Android Reader file. Cleanup3517/resource pending. Server GET resource200 active owner_only19:49:52Z; current Reader resources list empty. No policy mutation yet; no real call.
+
+
+R225 a2 FINAL REVERSALS / owner-assisted call (6 Nov): Reader3517 DELETE20019:53:20Z then404; resourcecf471a4a-4b69-5aff-b6b2-79b2583bd3e2 DELETE20019:55:34Z and access40419:56:54Z. Both original generated Download files removed19:57:29Z. Fresh owner-only placed resource20d00f94-b860-4545-92d6-4f09df4cad62 / placement18de3ce2-cdd7-467d-b7b8-2898e5f04524, title[sweep-test] R225 viewer image, created20020:00:31Z, released20:02:30Z. Native viewer Save opened Android chooser; cancelled without destination. Download policy false20:05:11Z then restoredtrue20:09:42Z; finalGET200/revision2. ResourceDELETE20020:22:58Z, access40420:24:23Z; exact generatedsweep-r225-viewer.png removed20:23:18Z; nativeexportcacheempty. All Android-owned content/settings/phone-file reversals complete.
+
+Owner explicitly coordinated incoming iPhone call. Account28 createdsession60/thread2 at20:13:30.470Z; Android nativeJoin20:13:43Z/join200 answered. User30/28 connected; mic/deafen toggled and restored, output75->50->75; no camera/mediarecording. Owner hungupiPhone20:17:08.952Z, Android endedcard218s/nooverlay/audio. Terminalcalls retained as serverhistory; no Androidcreate/end. Prior iPhone session59 is ended90s, recipient start not observed while installing. No pendingactivecall.
+
+Owner accepted messageisland and explicitly directed complete: "i checked the island , mark it complete and move on, it works". PS427/W08verifiedOWNER/LIVE; no Android islandmessage or independent observer claim. Owner/iMac owns any message used for that check; no deletion or absence inferred. Finalaccount30,7drafts/0actions/0mutations;5unrelated rows exact, emptyMain2 envelope, oneextraemptycommentdraft3516 retained. HOME/lockreleased/no forward20:24:33Z. Reportrelease225-installed.md and evidence/release225-installed/.

@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-06T19:39:39.540Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "tap",
+  "target": "[...document.querySelectorAll('.av-phone-card')].find(e=>e.textContent.includes('[sweep-test] R225 Android private text')).querySelector('button[aria-label=\\",
+  "requests": [],
+  "samples": [],
+  "recipientObserved": false,
+  "finishedAt": 1793993979819
+}

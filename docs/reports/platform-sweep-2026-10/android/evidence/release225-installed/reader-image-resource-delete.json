@@ -1,0 +1,1071 @@
+{
+  "at": "2026-11-06T19:55:32.806Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "tap",
+  "target": "[...document.querySelectorAll('button')].find(e=>e.textContent==='Yes, do it')",
+  "requests": [
+    {
+      "at": 1793994933727,
+      "monotonic": 387087.774281,
+      "method": "DELETE",
+      "path": "/verses/313/resources/cf471a4a-4b69-5aff-b6b2-79b2583bd3e2",
+      "httpStatus": 200,
+      "responseAt": 1793994934793,
+      "response": {
+        "ok": true,
+        "resource": {
+          "id": "cf471a4a-4b69-5aff-b6b2-79b2583bd3e2",
+          "verseId": 313,
+          "visibility": "owner_only",
+          "status": "deleted",
+          "metadata": {
+            "stage": {
+              "operationId": "17ce3661-fd8d-4891-b941-6b9ce6371040"
+            },
+            "mediaAdmission": {
+              "state": "released",
+              "releasedAt": "2026-11-06T19:47:21.747Z"
+            }
+          },
+          "createdAt": "2026-11-06T19:46:51.004246+00:00",
+          "storage": {}
+        },
+        "removal": {
+          "state": "removed_from_library"
+        }
+      },
+      "completedAt": 1793994934815
+    },
+    {
+      "at": 1793994934808,
+      "monotonic": 387089.26174,
+      "method": "GET",
+      "path": "/verses/313/resources",
+      "httpStatus": 200,
+      "responseAt": 1793994935400,
+      "completedAt": 1793994935409
+    },
+    {
+      "at": 1793994935408,
+      "monotonic": 387089.861881,
+      "method": "GET",
+      "path": "/verses/313/resources",
+      "httpStatus": 200,
+      "responseAt": 1793994935885,
+      "completedAt": 1793994935888
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793994933734,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994934010,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994934281,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994934549,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994934815,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994935094,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994935362,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994935627,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994935894,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994936162,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994936432,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994936713,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994936983,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994937267,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994937547,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994937815,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994938093,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994938375,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994938652,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994938926,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994939206,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994939483,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994939756,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994940025,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994940301,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994940576,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994940857,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994941128,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994941394,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994941672,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994941953,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994942226,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994942502,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994942777,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994943059,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994943331,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994943605,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994943883,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994944151,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994944433,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994944702,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994944977,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994945247,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994945522,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994945795,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994946080,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994946359,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994946641,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994946922,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994947193,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994947470,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994947750,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994948027,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994948315,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994948592,
+      "route": "/verse/broadr/feed",
+      "query": "?section=archive",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "targetCheck": {
+    "guard": true,
+    "disabled": false,
+    "onTop": true,
+    "x": 540,
+    "y": 1296
+  },
+  "intentAt": 1793994933084,
+  "native": {
+    "evidence": "native",
+    "at": [
+      540,
+      1296
+    ],
+    "ok": true,
+    "action": "tap",
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793994933725,
+  "finishedAt": 1793994948893
+}

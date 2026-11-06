@@ -1,0 +1,241 @@
+{
+  "ownerPresent": "Owner requested incoming iPhone call; confirmed Calling now, then iPhone checks finished; hanging up.",
+  "observations": [
+    {
+      "at": "2026-11-06T20:14:02.797Z",
+      "evidence": "js-inspection",
+      "value": {
+        "call": [
+          {
+            "text": "hack3r\nmissMakim4\niamnaym0ri call\n30s\nEncrypted in transit · not recorded\nConnected to voice room.",
+            "hidden": false
+          }
+        ],
+        "media": [
+          {
+            "paused": false,
+            "muted": true,
+            "volume": 0,
+            "ready": 4
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-11-06T20:14:22.500Z",
+      "evidence": "js-inspection",
+      "value": {
+        "controls": [
+          {
+            "label": "hack3r",
+            "pressed": null
+          },
+          {
+            "label": "missMakim4",
+            "pressed": null
+          },
+          {
+            "label": "Back, keep call open",
+            "pressed": null
+          },
+          {
+            "label": "Edit call title",
+            "pressed": null
+          },
+          {
+            "label": "Unmute microphone",
+            "pressed": "true"
+          },
+          {
+            "label": "Deafen",
+            "pressed": "false"
+          },
+          {
+            "label": "Turn on camera",
+            "pressed": "false"
+          },
+          {
+            "label": "Call menu",
+            "pressed": null
+          },
+          {
+            "label": "End call",
+            "pressed": null
+          }
+        ],
+        "audio": [
+          {
+            "paused": false,
+            "muted": true,
+            "volume": 0
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-11-06T20:14:38.582Z",
+      "evidence": "js-inspection",
+      "value": {
+        "controls": [
+          {
+            "label": "hack3r",
+            "pressed": null
+          },
+          {
+            "label": "missMakim4",
+            "pressed": null
+          },
+          {
+            "label": "Back, keep call open",
+            "pressed": null
+          },
+          {
+            "label": "Edit call title",
+            "pressed": null
+          },
+          {
+            "label": "Unmute microphone",
+            "pressed": "true"
+          },
+          {
+            "label": "Undeafen",
+            "pressed": "true"
+          },
+          {
+            "label": "Turn on camera",
+            "pressed": "false"
+          },
+          {
+            "label": "Call menu",
+            "pressed": null
+          },
+          {
+            "label": "End call",
+            "pressed": null
+          }
+        ],
+        "audio": [
+          {
+            "paused": false,
+            "muted": true,
+            "volume": 0
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-11-06T20:15:00.164Z",
+      "evidence": "js-inspection",
+      "value": {
+        "sliders": [
+          {
+            "label": "Call output volume",
+            "value": "75",
+            "rect": {
+              "x": 22.711111068725586,
+              "y": 530.2111206054688,
+              "w": 338.5777893066406,
+              "h": 36
+            }
+          },
+          {
+            "label": "Microphone sensitivity",
+            "value": "75",
+            "rect": {
+              "x": 22.711111068725586,
+              "y": 600.2888793945312,
+              "w": 338.5777893066406,
+              "h": 36
+            }
+          }
+        ],
+        "audio": [
+          {
+            "muted": true,
+            "volume": 0
+          }
+        ],
+        "mic": [
+          "Unmute microphone"
+        ]
+      }
+    },
+    {
+      "at": "2026-11-06T20:15:19.409Z",
+      "evidence": "js-inspection",
+      "value": {
+        "volume": "50",
+        "rect": {
+          "x": 22.711111068725586,
+          "y": 530.2111206054688,
+          "w": 338.5777893066406,
+          "h": 36,
+          "dpr": 2.8125
+        },
+        "audio": [
+          {
+            "muted": true,
+            "volume": 0
+          }
+        ]
+      }
+    },
+    {
+      "at": "2026-11-06T20:15:28.976Z",
+      "evidence": "js-inspection",
+      "value": {
+        "volume": "75"
+      }
+    },
+    {
+      "at": "2026-11-06T20:15:49.471Z",
+      "evidence": "js-inspection",
+      "value": [
+        {
+          "roomStatus": "connected",
+          "mediaState": {
+            "micEnabled": true,
+            "camEnabled": false
+          },
+          "participants": [
+            {
+              "identity": "user:30",
+              "isLocal": true
+            },
+            {
+              "identity": "user:28",
+              "isLocal": false
+            }
+          ],
+          "localMic": true
+        },
+        {
+          "outputVolume": 0.75,
+          "deafened": false,
+          "people": {},
+          "muted": {}
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T20:16:44.006Z",
+      "evidence": "js-inspection",
+      "value": {
+        "callVisible": true,
+        "callText": [
+          "hack3r\nmissMakim4\niamnaym0ri call\n3m 11s\nEncrypted in transit · not recorded\nConnected to voice room."
+        ],
+        "latestCard": "@iamnaym0ri started a call\n\nIn call · 3m 12s\n\nJoin call"
+      }
+    },
+    {
+      "at": "2026-11-06T20:17:33.265Z",
+      "evidence": "js-inspection",
+      "value": {
+        "callVisible": false,
+        "latestCard": "@iamnaym0ri started a call\n\nLasted 3m 38s",
+        "audioCount": 0
+      }
+    }
+  ]
+}

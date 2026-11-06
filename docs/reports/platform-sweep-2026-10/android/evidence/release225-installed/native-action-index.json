@@ -1,0 +1,2872 @@
+{
+  "rawPrivateSha256": "07a2f6b5735c3d11d5b908b12ce8bdff62427fd8afe314b68c2491139bffdb6e",
+  "rawNotPublished": true,
+  "actions": [
+    {
+      "at": "2026-11-06T19:27:37.939Z",
+      "command": "shot",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:27:50.525Z",
+      "command": "status",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:28:28.099Z",
+      "command": "status",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:28:30.320Z",
+      "command": "launch",
+      "ok": true,
+      "evidence": "native",
+      "action": "launch"
+    },
+    {
+      "at": "2026-11-06T19:28:39.540Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:28:40.532Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 344,
+        "y": 2107
+      }
+    },
+    {
+      "at": "2026-11-06T19:28:52.162Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:29:05.747Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:29:07.137Z",
+      "command": "shot",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:29:17.076Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:29:38.331Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 362,
+        "y": 792
+      }
+    },
+    {
+      "at": "2026-11-06T19:29:39.613Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:29:47.907Z",
+      "command": "web tap",
+      "ok": false,
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T19:29:48.295Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:29:57.565Z",
+      "command": "web tap",
+      "ok": false,
+      "point": {
+        "x": 0,
+        "y": 0
+      },
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T19:29:57.749Z",
+      "command": "web eval",
+      "ok": false,
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T19:30:25.012Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:30:36.452Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 489,
+        "y": 595
+      }
+    },
+    {
+      "at": "2026-11-06T19:30:36.909Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:30:45.615Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:30:58.122Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:30:59.093Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 96,
+        "y": 2130
+      }
+    },
+    {
+      "at": "2026-11-06T19:31:02.313Z",
+      "command": "ui",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:31:09.286Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:31:16.527Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1907
+      }
+    },
+    {
+      "at": "2026-11-06T19:31:19.685Z",
+      "command": "ui",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:31:29.397Z",
+      "command": "tapnode",
+      "ok": true,
+      "evidence": "native",
+      "action": "tapnode"
+    },
+    {
+      "at": "2026-11-06T19:31:32.222Z",
+      "command": "ui",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:31:39.957Z",
+      "command": "tapnode",
+      "ok": true,
+      "evidence": "native",
+      "action": "tapnode"
+    },
+    {
+      "at": "2026-11-06T19:31:43.173Z",
+      "command": "ui",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:32:29.239Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 602,
+        "y": 2130
+      }
+    },
+    {
+      "at": "2026-11-06T19:32:34.925Z",
+      "command": "text",
+      "ok": true,
+      "evidence": "native",
+      "action": "text"
+    },
+    {
+      "at": "2026-11-06T19:32:35.323Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:33:18.534Z",
+      "command": "key",
+      "ok": true,
+      "evidence": "native",
+      "action": "key"
+    },
+    {
+      "at": "2026-11-06T19:33:18.922Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:33:20.332Z",
+      "command": "shot",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:33:28.763Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:33:38.719Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 858
+      }
+    },
+    {
+      "at": "2026-11-06T19:33:39.082Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:36:18.550Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:36:25.508Z",
+      "command": "web tap",
+      "ok": false,
+      "point": {
+        "x": 985,
+        "y": 1041
+      },
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T19:36:25.672Z",
+      "command": "web eval",
+      "ok": false,
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T19:36:34.578Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:36:41.093Z",
+      "command": "longpress",
+      "ok": true,
+      "evidence": "native",
+      "action": "longpress",
+      "point": [
+        605,
+        1929
+      ]
+    },
+    {
+      "at": "2026-11-06T19:36:41.543Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:37:02.673Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:37:10.147Z",
+      "command": "ui",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:37:16.392Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:37:48.285Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 107,
+        "y": 190
+      }
+    },
+    {
+      "at": "2026-11-06T19:37:48.702Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:37:56.488Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 736,
+        "y": 2107
+      }
+    },
+    {
+      "at": "2026-11-06T19:37:56.928Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:38:02.963Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:38:08.660Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:38:17.082Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 666,
+        "y": 1896
+      }
+    },
+    {
+      "at": "2026-11-06T19:38:17.462Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:38:35.009Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:38:43.918Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 2125
+      }
+    },
+    {
+      "at": "2026-11-06T19:38:44.325Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:38:51.885Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 666,
+        "y": 2099
+      }
+    },
+    {
+      "at": "2026-11-06T19:38:52.300Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:39:01.033Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 2077
+      }
+    },
+    {
+      "at": "2026-11-06T19:39:02.000Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1270
+      }
+    },
+    {
+      "at": "2026-11-06T19:39:04.673Z",
+      "command": "text",
+      "ok": true,
+      "evidence": "native",
+      "action": "text"
+    },
+    {
+      "at": "2026-11-06T19:39:05.098Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:39:32.423Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:40:07.093Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 285,
+        "y": 989
+      }
+    },
+    {
+      "at": "2026-11-06T19:40:07.583Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:40:16.213Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 414,
+        "y": 1845
+      }
+    },
+    {
+      "at": "2026-11-06T19:40:16.605Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:40:25.570Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 470,
+        "y": 2101
+      }
+    },
+    {
+      "at": "2026-11-06T19:40:28.055Z",
+      "command": "text",
+      "ok": true,
+      "evidence": "native",
+      "action": "text"
+    },
+    {
+      "at": "2026-11-06T19:40:28.450Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:40:48.924Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:40:59.982Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 956,
+        "y": 1219
+      }
+    },
+    {
+      "at": "2026-11-06T19:41:00.384Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:41:08.076Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 414,
+        "y": 1845
+      }
+    },
+    {
+      "at": "2026-11-06T19:41:08.995Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 431,
+        "y": 1490
+      }
+    },
+    {
+      "at": "2026-11-06T19:41:09.395Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:41:33.603Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 956,
+        "y": 1219
+      }
+    },
+    {
+      "at": "2026-11-06T19:41:52.962Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:42:26.975Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 101,
+        "y": 203
+      }
+    },
+    {
+      "at": "2026-11-06T19:42:38.752Z",
+      "command": "shot",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:42:55.202Z",
+      "command": "shot",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:42:56.197Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 101,
+        "y": 203
+      }
+    },
+    {
+      "at": "2026-11-06T19:43:07.704Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 979,
+        "y": 203
+      }
+    },
+    {
+      "at": "2026-11-06T19:43:08.073Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:43:16.132Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 2093
+      }
+    },
+    {
+      "at": "2026-11-06T19:43:16.518Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:43:41.619Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 979,
+        "y": 171
+      }
+    },
+    {
+      "at": "2026-11-06T19:43:42.029Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:43:50.865Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 665,
+        "y": 354
+      }
+    },
+    {
+      "at": "2026-11-06T19:43:51.304Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:44:00.225Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 763
+      }
+    },
+    {
+      "at": "2026-11-06T19:44:00.652Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:44:19.863Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 982,
+        "y": 953
+      }
+    },
+    {
+      "at": "2026-11-06T19:44:20.793Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 736,
+        "y": 2107
+      }
+    },
+    {
+      "at": "2026-11-06T19:44:29.872Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:44:30.941Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T19:44:31.401Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:44:32.452Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T19:44:32.865Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:44:33.912Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T19:44:34.474Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:44:35.563Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T19:44:35.949Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:44:37.005Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T19:44:37.402Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:44:44.452Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 848
+      }
+    },
+    {
+      "at": "2026-11-06T19:44:44.844Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:44:52.405Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 666,
+        "y": 1896
+      }
+    },
+    {
+      "at": "2026-11-06T19:44:59.962Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:45:10.812Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 984,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T19:45:11.215Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:45:17.867Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:45:26.217Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1079
+      }
+    },
+    {
+      "at": "2026-11-06T19:45:26.605Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:45:36.714Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 846
+      }
+    },
+    {
+      "at": "2026-11-06T19:45:37.115Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:45:43.125Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:45:52.542Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 725
+      }
+    },
+    {
+      "at": "2026-11-06T19:45:54.745Z",
+      "command": "text",
+      "ok": true,
+      "evidence": "native",
+      "action": "text"
+    },
+    {
+      "at": "2026-11-06T19:45:55.750Z",
+      "command": "key",
+      "ok": true,
+      "evidence": "native",
+      "action": "key"
+    },
+    {
+      "at": "2026-11-06T19:45:56.139Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:46:03.841Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T19:46:04.235Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:46:12.482Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 576,
+        "y": 1423
+      }
+    },
+    {
+      "at": "2026-11-06T19:46:12.880Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:46:13.973Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T19:46:14.873Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1400
+      }
+    },
+    {
+      "at": "2026-11-06T19:46:27.938Z",
+      "command": "ui",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:46:37.962Z",
+      "command": "tapnode",
+      "ok": true,
+      "evidence": "native",
+      "action": "tapnode"
+    },
+    {
+      "at": "2026-11-06T19:46:41.462Z",
+      "command": "ui",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:47:05.812Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:47:12.979Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T19:47:13.342Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:47:35.017Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:47:43.112Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:48:07.419Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 68,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T19:48:07.810Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:48:15.265Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 701
+      }
+    },
+    {
+      "at": "2026-11-06T19:48:15.664Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:48:39.092Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:48:56.402Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:49:45.093Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 844,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T19:49:45.528Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:49:52.110Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:50:04.151Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:50:13.177Z",
+      "command": "key",
+      "ok": true,
+      "evidence": "native",
+      "action": "key"
+    },
+    {
+      "at": "2026-11-06T19:50:14.102Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 984,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T19:50:14.494Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:50:21.466Z",
+      "command": "web tap",
+      "ok": false,
+      "point": {
+        "x": 540,
+        "y": 2248
+      },
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T19:50:21.632Z",
+      "command": "web eval",
+      "ok": false,
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T19:50:21.794Z",
+      "command": "web tap",
+      "ok": false,
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T19:50:31.472Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T19:50:31.862Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 540,
+        "y": 2104
+      }
+    },
+    {
+      "at": "2026-11-06T19:50:38.662Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 2104
+      }
+    },
+    {
+      "at": "2026-11-06T19:50:39.654Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 736,
+        "y": 2107
+      }
+    },
+    {
+      "at": "2026-11-06T19:50:40.075Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:50:44.542Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 666,
+        "y": 1896
+      }
+    },
+    {
+      "at": "2026-11-06T19:50:58.264Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 701
+      }
+    },
+    {
+      "at": "2026-11-06T19:50:58.678Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:51:06.446Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:51:14.942Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:51:22.209Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:52:10.569Z",
+      "command": "shot",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:52:11.016Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:52:18.695Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 68,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T19:52:36.672Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 68,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T19:52:52.644Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:53:03.110Z",
+      "command": "shot",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:53:04.040Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 701
+      }
+    },
+    {
+      "at": "2026-11-06T19:53:04.972Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 844,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T19:53:05.878Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1946
+      }
+    },
+    {
+      "at": "2026-11-06T19:53:06.302Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:53:14.032Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:53:41.545Z",
+      "command": "web eval",
+      "ok": false,
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T19:53:47.516Z",
+      "command": "status",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:53:56.858Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:54:06.912Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 984,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T19:54:07.847Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 937
+      }
+    },
+    {
+      "at": "2026-11-06T19:54:08.245Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:54:17.819Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1267
+      }
+    },
+    {
+      "at": "2026-11-06T19:54:18.180Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:54:23.830Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:54:38.293Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 113,
+        "y": 1792
+      }
+    },
+    {
+      "at": "2026-11-06T19:54:38.642Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:54:45.558Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:55:17.323Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 2098
+      }
+    },
+    {
+      "at": "2026-11-06T19:55:17.696Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:55:18.822Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T19:55:19.222Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 316,
+        "y": 1663
+      }
+    },
+    {
+      "at": "2026-11-06T19:55:28.345Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 316,
+        "y": 1663
+      }
+    },
+    {
+      "at": "2026-11-06T19:55:28.771Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:56:09.742Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:56:20.918Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:56:35.912Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:56:47.434Z",
+      "command": "web eval",
+      "ok": false,
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T19:56:54.389Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:58:20.385Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:58:29.963Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 750,
+        "y": 611
+      }
+    },
+    {
+      "at": "2026-11-06T19:58:30.374Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:58:39.702Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1391
+      }
+    },
+    {
+      "at": "2026-11-06T19:58:40.096Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:58:47.169Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:58:55.257Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1205
+      }
+    },
+    {
+      "at": "2026-11-06T19:58:57.258Z",
+      "command": "text",
+      "ok": true,
+      "evidence": "native",
+      "action": "text"
+    },
+    {
+      "at": "2026-11-06T19:58:58.462Z",
+      "command": "key",
+      "ok": true,
+      "evidence": "native",
+      "action": "key"
+    },
+    {
+      "at": "2026-11-06T19:58:59.492Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1553
+      }
+    },
+    {
+      "at": "2026-11-06T19:58:59.885Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:59:15.548Z",
+      "command": "web tap",
+      "ok": false,
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T19:59:16.059Z",
+      "command": "web eval",
+      "ok": false,
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T19:59:25.049Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T19:59:30.856Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1981
+      }
+    },
+    {
+      "at": "2026-11-06T19:59:31.240Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 540,
+        "y": 1902
+      }
+    },
+    {
+      "at": "2026-11-06T19:59:36.752Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1902
+      }
+    },
+    {
+      "at": "2026-11-06T19:59:38.523Z",
+      "command": "ui",
+      "ok": false,
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T19:59:46.448Z",
+      "command": "ui",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T19:59:57.241Z",
+      "command": "tapnode",
+      "ok": true,
+      "evidence": "native",
+      "action": "tapnode"
+    },
+    {
+      "at": "2026-11-06T20:00:00.765Z",
+      "command": "tapnode",
+      "ok": true,
+      "evidence": "native",
+      "action": "tapnode"
+    },
+    {
+      "at": "2026-11-06T20:00:01.192Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:00:07.978Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:00:08.478Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 540,
+        "y": 1675
+      }
+    },
+    {
+      "at": "2026-11-06T20:00:17.502Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1675
+      }
+    },
+    {
+      "at": "2026-11-06T20:00:17.909Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:00:28.002Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1832
+      }
+    },
+    {
+      "at": "2026-11-06T20:00:28.382Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:00:48.802Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 984,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T20:00:49.749Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 648,
+        "y": 338
+      }
+    },
+    {
+      "at": "2026-11-06T20:00:50.164Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:01:02.192Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 984,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T20:01:02.622Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 540,
+        "y": 2248
+      }
+    },
+    {
+      "at": "2026-11-06T20:01:10.227Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:01:11.119Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 2104
+      }
+    },
+    {
+      "at": "2026-11-06T20:01:12.140Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 736,
+        "y": 2107
+      }
+    },
+    {
+      "at": "2026-11-06T20:01:12.633Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:01:23.916Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:01:25.011Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:01:25.369Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:01:26.424Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:01:26.885Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:01:27.935Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:01:28.333Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:01:29.382Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:01:29.799Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:01:30.866Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:01:31.264Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:01:32.154Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 848
+      }
+    },
+    {
+      "at": "2026-11-06T20:01:33.122Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 666,
+        "y": 1896
+      }
+    },
+    {
+      "at": "2026-11-06T20:01:41.762Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 648,
+        "y": 338
+      }
+    },
+    {
+      "at": "2026-11-06T20:01:42.174Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:02:14.799Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:02:15.772Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 984,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T20:02:16.732Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 937
+      }
+    },
+    {
+      "at": "2026-11-06T20:02:52.269Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:03:11.626Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 984,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T20:03:12.554Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 984,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T20:03:12.932Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 540,
+        "y": 2248
+      }
+    },
+    {
+      "at": "2026-11-06T20:03:20.234Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:03:21.154Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 2104
+      }
+    },
+    {
+      "at": "2026-11-06T20:03:22.164Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 736,
+        "y": 2107
+      }
+    },
+    {
+      "at": "2026-11-06T20:03:22.529Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:03:28.129Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 666,
+        "y": 1896
+      }
+    },
+    {
+      "at": "2026-11-06T20:03:36.882Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 648,
+        "y": 338
+      }
+    },
+    {
+      "at": "2026-11-06T20:03:37.264Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:03:46.956Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1187
+      }
+    },
+    {
+      "at": "2026-11-06T20:03:47.352Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:03:55.004Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:04:03.213Z",
+      "command": "shot",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T20:04:04.193Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 2104
+      }
+    },
+    {
+      "at": "2026-11-06T20:04:04.640Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:04:16.692Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:04:26.544Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1927
+      }
+    },
+    {
+      "at": "2026-11-06T20:04:30.472Z",
+      "command": "ui",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T20:04:37.318Z",
+      "command": "ui",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T20:04:50.742Z",
+      "command": "key",
+      "ok": true,
+      "evidence": "native",
+      "action": "key"
+    },
+    {
+      "at": "2026-11-06T20:04:51.132Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:04:52.092Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 984,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T20:04:52.492Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 540,
+        "y": 2071
+      }
+    },
+    {
+      "at": "2026-11-06T20:05:02.512Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 2071
+      }
+    },
+    {
+      "at": "2026-11-06T20:05:03.172Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:05:10.603Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:08:13.500Z",
+      "command": "ui",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T20:08:21.071Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:08:35.194Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:08:42.584Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 984,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T20:08:49.537Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1187
+      }
+    },
+    {
+      "at": "2026-11-06T20:08:55.582Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:09:07.182Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:09:08.233Z",
+      "command": "shot",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T20:09:19.907Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 979,
+        "y": 203
+      }
+    },
+    {
+      "at": "2026-11-06T20:09:26.566Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 984,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T20:09:35.652Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 2071
+      }
+    },
+    {
+      "at": "2026-11-06T20:09:58.845Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 96,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T20:10:03.022Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 540,
+        "y": 2248
+      }
+    },
+    {
+      "at": "2026-11-06T20:10:07.539Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:10:12.418Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 2104
+      }
+    },
+    {
+      "at": "2026-11-06T20:10:19.654Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:10:26.178Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 344,
+        "y": 2107
+      }
+    },
+    {
+      "at": "2026-11-06T20:10:32.659Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:10:37.372Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 858
+      }
+    },
+    {
+      "at": "2026-11-06T20:10:44.629Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:10:52.137Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:13:55.089Z",
+      "command": "ui",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T20:14:02.797Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:14:04.428Z",
+      "command": "shot",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T20:14:13.873Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 208,
+        "y": 2105
+      }
+    },
+    {
+      "at": "2026-11-06T20:14:22.500Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:14:23.439Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 208,
+        "y": 2105
+      }
+    },
+    {
+      "at": "2026-11-06T20:14:32.614Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 374,
+        "y": 2105
+      }
+    },
+    {
+      "at": "2026-11-06T20:14:38.582Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:14:46.872Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 374,
+        "y": 2105
+      }
+    },
+    {
+      "at": "2026-11-06T20:14:53.072Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 706,
+        "y": 2105
+      }
+    },
+    {
+      "at": "2026-11-06T20:15:00.164Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:15:13.402Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1542
+      }
+    },
+    {
+      "at": "2026-11-06T20:15:19.409Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:15:24.094Z",
+      "command": "tap",
+      "ok": true,
+      "evidence": "native",
+      "action": "tap",
+      "point": [
+        767,
+        1542
+      ]
+    },
+    {
+      "at": "2026-11-06T20:15:28.976Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:15:29.906Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 988,
+        "y": 1313
+      }
+    },
+    {
+      "at": "2026-11-06T20:15:40.560Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 208,
+        "y": 2105
+      }
+    },
+    {
+      "at": "2026-11-06T20:15:49.471Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:16:44.006Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:17:14.743Z",
+      "command": "web tap",
+      "ok": false,
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T20:17:33.265Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:17:34.592Z",
+      "command": "shot",
+      "ok": true,
+      "evidence": "observation"
+    },
+    {
+      "at": "2026-11-06T20:17:46.743Z",
+      "command": "web tap",
+      "ok": false,
+      "point": {
+        "x": 736,
+        "y": 2337
+      },
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T20:17:53.843Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 107,
+        "y": 190
+      }
+    },
+    {
+      "at": "2026-11-06T20:17:58.648Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 736,
+        "y": 2107
+      }
+    },
+    {
+      "at": "2026-11-06T20:18:04.244Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 736,
+        "y": 2107
+      }
+    },
+    {
+      "at": "2026-11-06T20:19:21.490Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:19:29.955Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 107,
+        "y": 190
+      }
+    },
+    {
+      "at": "2026-11-06T20:19:51.068Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:21:03.812Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:21:13.117Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:21:25.528Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:21:39.994Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 5273,
+        "y": 848
+      }
+    },
+    {
+      "at": "2026-11-06T20:21:41.081Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:21:41.523Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 4326,
+        "y": 848
+      }
+    },
+    {
+      "at": "2026-11-06T20:21:42.579Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:21:43.019Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 3380,
+        "y": 848
+      }
+    },
+    {
+      "at": "2026-11-06T20:21:44.065Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:21:44.465Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 2433,
+        "y": 848
+      }
+    },
+    {
+      "at": "2026-11-06T20:21:45.514Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:21:45.909Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 1486,
+        "y": 848
+      }
+    },
+    {
+      "at": "2026-11-06T20:21:46.929Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:21:47.378Z",
+      "command": "web locate",
+      "ok": true,
+      "evidence": "js-inspection",
+      "point": {
+        "x": 540,
+        "y": 848
+      }
+    },
+    {
+      "at": "2026-11-06T20:21:52.265Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 848
+      }
+    },
+    {
+      "at": "2026-11-06T20:21:57.668Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 666,
+        "y": 1896
+      }
+    },
+    {
+      "at": "2026-11-06T20:22:04.232Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 984,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T20:22:09.049Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 937
+      }
+    },
+    {
+      "at": "2026-11-06T20:22:13.648Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:22:18.779Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 540,
+        "y": 1267
+      }
+    },
+    {
+      "at": "2026-11-06T20:22:23.879Z",
+      "command": "web locate",
+      "ok": false,
+      "evidence": "js-inspection",
+      "error": "No input: target unavailable or command refused"
+    },
+    {
+      "at": "2026-11-06T20:22:29.072Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:22:35.309Z",
+      "command": "swipe",
+      "ok": true,
+      "evidence": "native",
+      "action": "swipe"
+    },
+    {
+      "at": "2026-11-06T20:22:43.036Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 316,
+        "y": 1663
+      }
+    },
+    {
+      "at": "2026-11-06T20:22:47.432Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:22:52.700Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:23:50.747Z",
+      "command": "web tap",
+      "ok": true,
+      "evidence": "native-js-located",
+      "action": "tap",
+      "point": {
+        "x": 984,
+        "y": 180
+      }
+    },
+    {
+      "at": "2026-11-06T20:24:23.479Z",
+      "command": "web eval",
+      "ok": true,
+      "evidence": "js-inspection"
+    },
+    {
+      "at": "2026-11-06T20:24:31.004Z",
+      "command": "key",
+      "ok": true,
+      "evidence": "native",
+      "action": "key"
+    },
+    {
+      "at": "2026-11-06T20:24:33.279Z",
+      "command": "status",
+      "ok": true,
+      "evidence": "observation"
+    }
+  ]
+}

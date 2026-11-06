@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-06T20:21Z",
+  "evidence": "owner-confirmed live check; not independent Android observer proof",
+  "ownerStatement": "i checked the island , mark it complete and move on, it works",
+  "finding": "PS-UX-WEB-427",
+  "supersedes": [
+    "W-08"
+  ],
+  "disposition": "verified under explicit owner acceptance",
+  "automatedObservation": "No island seen in bounded watcher; exact suggested tagged text not found in read-only thread2 check. No Android message created for this step."
+}

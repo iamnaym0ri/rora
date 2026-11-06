@@ -1,0 +1,2213 @@
+{
+  "at": "2026-11-06T20:11:35.952Z",
+  "evidence": "read-only DOM + passive network + native answer",
+  "samples": [
+    {
+      "at": 1793995896235,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995896754,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995897277,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995897793,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995898317,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995898868,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995899392,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995899908,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995900433,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995900961,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995901479,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995901993,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995902502,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995903013,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995903525,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995904042,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995904558,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995905074,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995905591,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995906109,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995906619,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995907138,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995907660,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995908183,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995908705,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995909225,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995909742,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995910258,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995910773,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995911291,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995911812,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995912326,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995912846,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995913367,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995913889,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995914408,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995914929,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995915447,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995915980,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995916512,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995917038,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995917565,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995918087,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995918602,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995919122,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995919643,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995920165,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995920690,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995921206,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995921724,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995922245,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995922756,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995923273,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995923796,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995924310,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995924827,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995925354,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995925870,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995926390,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995926915,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995927437,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995927959,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995928479,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995929014,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995929536,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995930056,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995930573,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995931089,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995931601,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995932128,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995932649,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995933173,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995933701,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995934218,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995934762,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995935292,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995935819,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995936337,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995936868,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995937390,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995937905,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995938423,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995938945,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995939458,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995940018,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995940530,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    },
+    {
+      "at": 1793995941050,
+      "route": "/main/messages",
+      "cards": [
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 14s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 2m 48s",
+          "active": false
+        },
+        {
+          "text": "@iamnaym0ri started a call\n\nLasted 1m 30s",
+          "active": false
+        }
+      ],
+      "target": null,
+      "callControls": [
+        "Start voice call",
+        "Start video call"
+      ]
+    }
+  ],
+  "requests": [
+    {
+      "at": 1793995901776,
+      "method": "GET",
+      "path": "/rora/main/calls/active",
+      "httpStatus": 200,
+      "responseAt": 1793995902230,
+      "response": {}
+    },
+    {
+      "at": 1793995906413,
+      "method": "GET",
+      "path": "/rora/main/calls/history",
+      "httpStatus": 200,
+      "responseAt": 1793995907971,
+      "response": {
+        "calls": [
+          {
+            "sessionId": "59",
+            "scope": "main",
+            "threadId": "2",
+            "caller": {
+              "id": "28"
+            },
+            "status": "ended",
+            "lifecycle": {
+              "state": "ended",
+              "startedAt": "2026-11-06T19:27:59.548762+00:00",
+              "ringingUntil": "2026-11-06T19:28:29.548762+00:00",
+              "unansweredUntil": "2026-11-06T19:29:29.548762+00:00",
+              "endedAt": "2026-11-06T19:29:29.548762+00:00"
+            },
+            "startedAt": "2026-11-06T19:27:59.548762+00:00",
+            "endedAt": "2026-11-06T19:29:29.548762+00:00",
+            "durationSeconds": 90,
+            "canJoin": false
+          },
+          {
+            "sessionId": "58",
+            "scope": "main",
+            "threadId": "2",
+            "caller": {
+              "id": "28"
+            },
+            "status": "ended",
+            "startedAt": "2026-11-03T03:57:44.065416+00:00",
+            "endedAt": "2026-11-03T04:00:32.104+00:00",
+            "durationSeconds": 168,
+            "canJoin": false
+          },
+          {
+            "sessionId": "4",
+            "scope": "main",
+            "threadId": "2",
+            "caller": {
+              "id": "28"
+            },
+            "status": "ended",
+            "startedAt": "2026-06-09T18:54:11.46094+00:00",
+            "endedAt": "2026-06-09T18:54:26.065+00:00",
+            "durationSeconds": 14,
+            "canJoin": false
+          }
+        ],
+        "pagination": {}
+      }
+    },
+    {
+      "at": 1793995916759,
+      "method": "GET",
+      "path": "/rora/main/calls/active",
+      "httpStatus": 200,
+      "responseAt": 1793995917327,
+      "response": {}
+    },
+    {
+      "at": 1793995917980,
+      "method": "GET",
+      "path": "/rora/main/calls/history",
+      "httpStatus": 200,
+      "responseAt": 1793995919442,
+      "response": {
+        "calls": [
+          {
+            "sessionId": "59",
+            "scope": "main",
+            "threadId": "2",
+            "caller": {
+              "id": "28"
+            },
+            "status": "ended",
+            "lifecycle": {
+              "state": "ended",
+              "startedAt": "2026-11-06T19:27:59.548762+00:00",
+              "ringingUntil": "2026-11-06T19:28:29.548762+00:00",
+              "unansweredUntil": "2026-11-06T19:29:29.548762+00:00",
+              "endedAt": "2026-11-06T19:29:29.548762+00:00"
+            },
+            "startedAt": "2026-11-06T19:27:59.548762+00:00",
+            "endedAt": "2026-11-06T19:29:29.548762+00:00",
+            "durationSeconds": 90,
+            "canJoin": false
+          },
+          {
+            "sessionId": "58",
+            "scope": "main",
+            "threadId": "2",
+            "caller": {
+              "id": "28"
+            },
+            "status": "ended",
+            "startedAt": "2026-11-03T03:57:44.065416+00:00",
+            "endedAt": "2026-11-03T04:00:32.104+00:00",
+            "durationSeconds": 168,
+            "canJoin": false
+          },
+          {
+            "sessionId": "4",
+            "scope": "main",
+            "threadId": "2",
+            "caller": {
+              "id": "28"
+            },
+            "status": "ended",
+            "startedAt": "2026-06-09T18:54:11.46094+00:00",
+            "endedAt": "2026-06-09T18:54:26.065+00:00",
+            "durationSeconds": 14,
+            "canJoin": false
+          }
+        ],
+        "pagination": {}
+      }
+    },
+    {
+      "at": 1793995929451,
+      "method": "GET",
+      "path": "/rora/main/calls/history",
+      "httpStatus": 200,
+      "responseAt": 1793995930911,
+      "response": {
+        "calls": [
+          {
+            "sessionId": "59",
+            "scope": "main",
+            "threadId": "2",
+            "caller": {
+              "id": "28"
+            },
+            "status": "ended",
+            "lifecycle": {
+              "state": "ended",
+              "startedAt": "2026-11-06T19:27:59.548762+00:00",
+              "ringingUntil": "2026-11-06T19:28:29.548762+00:00",
+              "unansweredUntil": "2026-11-06T19:29:29.548762+00:00",
+              "endedAt": "2026-11-06T19:29:29.548762+00:00"
+            },
+            "startedAt": "2026-11-06T19:27:59.548762+00:00",
+            "endedAt": "2026-11-06T19:29:29.548762+00:00",
+            "durationSeconds": 90,
+            "canJoin": false
+          },
+          {
+            "sessionId": "58",
+            "scope": "main",
+            "threadId": "2",
+            "caller": {
+              "id": "28"
+            },
+            "status": "ended",
+            "startedAt": "2026-11-03T03:57:44.065416+00:00",
+            "endedAt": "2026-11-03T04:00:32.104+00:00",
+            "durationSeconds": 168,
+            "canJoin": false
+          },
+          {
+            "sessionId": "4",
+            "scope": "main",
+            "threadId": "2",
+            "caller": {
+              "id": "28"
+            },
+            "status": "ended",
+            "startedAt": "2026-06-09T18:54:11.46094+00:00",
+            "endedAt": "2026-06-09T18:54:26.065+00:00",
+            "durationSeconds": 14,
+            "canJoin": false
+          }
+        ],
+        "pagination": {}
+      }
+    },
+    {
+      "at": 1793995931765,
+      "method": "GET",
+      "path": "/rora/main/calls/active",
+      "httpStatus": 200,
+      "responseAt": 1793995932340,
+      "response": {}
+    },
+    {
+      "at": 1793995940913,
+      "method": "GET",
+      "path": "/rora/main/calls/history"
+    }
+  ],
+  "finishedAt": "2026-11-06T20:12:21.592Z"
+}

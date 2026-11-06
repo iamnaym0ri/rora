@@ -1,0 +1,146 @@
+{
+  "at": "2026-11-06T19:18:26.373Z",
+  "release": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+  "deploy": "1c7d9f3f5ce67424ec503a8bea5afa9e6af83b33",
+  "head": "a4a74987a0bc819047770db1c444809ec0d29c61",
+  "artifacts": [
+    {
+      "commit": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+      "file": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "expected": "6ed96805e74d4be0a2faad302c603d54e6a403b12ca7b5f9512dee532e4c7c57",
+      "sha256": "6ed96805e74d4be0a2faad302c603d54e6a403b12ca7b5f9512dee532e4c7c57",
+      "match": true
+    },
+    {
+      "commit": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+      "file": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/assembly-inputs.json",
+      "expected": "6bc13121311cc76b0b23de4ab2c79f994e3cb412e0589bbb0a8dd24c2fb0a6bf",
+      "sha256": "6bc13121311cc76b0b23de4ab2c79f994e3cb412e0589bbb0a8dd24c2fb0a6bf",
+      "match": true
+    },
+    {
+      "commit": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+      "file": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/local-checks.json",
+      "expected": "463210ad55db48df8bd20fdf721de74501a106cd0341cf3a69b3e4bef5044502",
+      "sha256": "463210ad55db48df8bd20fdf721de74501a106cd0341cf3a69b3e4bef5044502",
+      "match": true
+    },
+    {
+      "commit": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+      "file": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/read-ci.mjs",
+      "expected": "13439111d251a1529994c17d26a8e90674ebdc5b8caedc682c90a948385d0880",
+      "sha256": "13439111d251a1529994c17d26a8e90674ebdc5b8caedc682c90a948385d0880",
+      "match": true
+    },
+    {
+      "commit": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+      "file": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/reconciliation-carry.json",
+      "expected": "8bfb048cfe16129be6719f4a71752acb0dd628de08643decb6895e25255560b3",
+      "sha256": "8bfb048cfe16129be6719f4a71752acb0dd628de08643decb6895e25255560b3",
+      "match": true
+    },
+    {
+      "commit": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+      "file": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-assembly/source-scan.json",
+      "expected": "9475800b67cf5962acfd787f3082faa465b7afbc3d7ef491d1b7c42fee9f297f",
+      "sha256": "9475800b67cf5962acfd787f3082faa465b7afbc3d7ef491d1b7c42fee9f297f",
+      "match": true
+    },
+    {
+      "commit": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+      "file": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-release-assembly.md",
+      "expected": "f8cf3f34b2645ca0f40c7e6516ef6293da4d8f78893917325dcf04e4db72516e",
+      "sha256": "f8cf3f34b2645ca0f40c7e6516ef6293da4d8f78893917325dcf04e4db72516e",
+      "match": true
+    },
+    {
+      "commit": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+      "file": "docs/reports/platform-sweep-2026-10/server/release-proposal-2-2-5.md",
+      "expected": "ec287168dd975bd05924e0ea9d79698afe3b58cb6730cb136b584d70025eee60",
+      "sha256": "ec287168dd975bd05924e0ea9d79698afe3b58cb6730cb136b584d70025eee60",
+      "match": true
+    },
+    {
+      "commit": "1c7d9f3f5ce67424ec503a8bea5afa9e6af83b33",
+      "file": "docs/reports/platform-sweep-2026-10/server/release-2-2-5-deploy-verification.md",
+      "expected": "8a253df0d79c09ceb7190ce251d268f82c7b447ef14ba1cfc2e4cb22dd743a86",
+      "sha256": "8a253df0d79c09ceb7190ce251d268f82c7b447ef14ba1cfc2e4cb22dd743a86",
+      "match": true
+    },
+    {
+      "commit": "1c7d9f3f5ce67424ec503a8bea5afa9e6af83b33",
+      "file": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "expected": "d07b679e91148ec30eb3c3c88efa0fbcbf66e7c296e39435face500f70af0fc6",
+      "sha256": "d07b679e91148ec30eb3c3c88efa0fbcbf66e7c296e39435face500f70af0fc6",
+      "match": true
+    },
+    {
+      "commit": "1c7d9f3f5ce67424ec503a8bea5afa9e6af83b33",
+      "file": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/verification.json",
+      "expected": "ad532dfaee1562467a05c1f08cd2f4158d7f9d17bec48a153ca636568566e700",
+      "sha256": "ad532dfaee1562467a05c1f08cd2f4158d7f9d17bec48a153ca636568566e700",
+      "match": true
+    },
+    {
+      "commit": "1c7d9f3f5ce67424ec503a8bea5afa9e6af83b33",
+      "file": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/source.json",
+      "expected": "54516c06fbe31f0963b1ad09645fa56f748a9c0c1c70a5c9cf5cf50e6d0792c2",
+      "sha256": "54516c06fbe31f0963b1ad09645fa56f748a9c0c1c70a5c9cf5cf50e6d0792c2",
+      "match": true
+    },
+    {
+      "commit": "1c7d9f3f5ce67424ec503a8bea5afa9e6af83b33",
+      "file": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/web.json",
+      "expected": "5f1201dd9056398d545c818143e4106037f153f64af76cf71ab1b1eb647072f7",
+      "sha256": "5f1201dd9056398d545c818143e4106037f153f64af76cf71ab1b1eb647072f7",
+      "match": true
+    },
+    {
+      "commit": "1c7d9f3f5ce67424ec503a8bea5afa9e6af83b33",
+      "file": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/catalog.json",
+      "expected": "1d3c853999efe816e6471ebfdef20206f3a9402c809703fc6cff032e48ccb841",
+      "sha256": "1d3c853999efe816e6471ebfdef20206f3a9402c809703fc6cff032e48ccb841",
+      "match": true
+    },
+    {
+      "commit": "1c7d9f3f5ce67424ec503a8bea5afa9e6af83b33",
+      "file": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-deploy-verification/baseline.json",
+      "expected": "d6911697dad444a7087ca5fd791960b21bd07ce2f12198c814125ac2212670df",
+      "sha256": "d6911697dad444a7087ca5fd791960b21bd07ce2f12198c814125ac2212670df",
+      "match": true
+    }
+  ],
+  "productDiff": "",
+  "workingProductDiff": "",
+  "locks": [
+    {
+      "path": "rora-frontend/package-lock.json",
+      "sha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+      "gitSha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e"
+    },
+    {
+      "path": "backend-logic/package-lock.json",
+      "sha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+      "gitSha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+    }
+  ],
+  "guards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "guard": false
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "guard": false
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "guard": false
+    }
+  ],
+  "priorInstalledApk": "e438cbbbb15c808f6f02ee26cf8632bebcf12ac7ab28e7c11fb5193727f225bb",
+  "priorInstalledAt": "2026-11-04 20:31:21",
+  "board": "Read #2103..2115; this execution has start notifications only, no installed or blocked handoff. a1 post was denied before publication.",
+  "preservation": "account30,6drafts,0actions,0mutations,750f9411 hash matches historical preview;see preservation-before.json",
+  "priorAttempt": "no build/install/social writes"
+}

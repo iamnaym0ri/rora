@@ -1,0 +1,270 @@
+{
+  "at": "2026-11-06T19:42:38.814Z",
+  "mode": "cold",
+  "url": "https://rorasocial.com/verse/aesthetics/feed?focusPostId=3516",
+  "status": {
+    "evidence": "observation",
+    "at": "2026-11-06T19:42:40.059Z",
+    "ok": true,
+    "host": "JOSH-LAPTOP",
+    "adb": "C:/Users/Joshua/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+    "adbVersion": "Version 37.0.1-15733141",
+    "serial": "R5GL54K932P",
+    "device": "R5GL54K932P device product:a16xsq model:SM_A166U device:a16x transport_id:1",
+    "model": "SM-A166U",
+    "android": "17",
+    "size": "Physical size: 1080x2340",
+    "density": "Physical density: 450",
+    "screen": {
+      "awake": true,
+      "keyguard": false,
+      "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+      "keyboardShown": false,
+      "ime": null
+    },
+    "rora": {
+      "pid": "6908",
+      "foreground": true,
+      "versionName": "1.0.0",
+      "versionCode": "2",
+      "lastUpdateTime": "2026-11-06 13:28:13"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "forwards": null,
+    "lock": {
+      "holder": "android-managed MAIN-B4 android-mw5bhyok-tgdm5",
+      "purpose": "R2.2.5 authorized in-place install and scoped live proofs",
+      "host": "JOSH-LAPTOP",
+      "pid": 19228,
+      "acquired_at": "2026-11-06T19:17:05.808Z",
+      "expires_at": "2026-11-06T21:17:05.809Z"
+    }
+  },
+  "samples": [
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:42:42.692Z",
+      "ok": true,
+      "pid": "10189",
+      "value": {
+        "route": "blank",
+        "query": "",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": false
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:42:43.530Z",
+      "ok": true,
+      "pid": "10189",
+      "value": {
+        "route": "/app",
+        "query": "",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": false
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:42:44.230Z",
+      "ok": true,
+      "pid": "10189",
+      "value": {
+        "route": "/verse/aesthetics/feed",
+        "query": "?focusPostId=3516",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": false
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:42:44.950Z",
+      "ok": true,
+      "pid": "10189",
+      "value": {
+        "route": "/verse/aesthetics/feed",
+        "query": "?focusPostId=3516",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": false
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:42:45.725Z",
+      "ok": true,
+      "pid": "10189",
+      "value": {
+        "route": "/verse/aesthetics/feed",
+        "query": "?focusPostId=3516",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": false
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:42:46.512Z",
+      "ok": true,
+      "pid": "10189",
+      "value": {
+        "route": "/verse/aesthetics/feed",
+        "query": "?focusPostId=3516",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": false
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:42:47.295Z",
+      "ok": true,
+      "pid": "10189",
+      "value": {
+        "route": "/verse/aesthetics/feed/item",
+        "query": "?postId=3516",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [
+          {
+            "role": "phone-post-focus",
+            "id": "3516",
+            "rect": {
+              "x": 2.879991292953491,
+              "y": 24.239974975585938,
+              "width": 378.2400207519531,
+              "height": 819.5201416015625,
+              "top": 24.239974975585938,
+              "right": 381.1200120449066,
+              "bottom": 843.7601165771484,
+              "left": 2.879991292953491
+            },
+            "tagged": false
+          }
+        ],
+        "tagged": false
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:42:48.059Z",
+      "ok": true,
+      "pid": "10189",
+      "value": {
+        "route": "/verse/aesthetics/feed/item",
+        "query": "?postId=3516",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [
+          {
+            "role": "phone-post-focus",
+            "id": "3516",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 384,
+              "height": 832,
+              "top": 0,
+              "right": 384,
+              "bottom": 832,
+              "left": 0
+            },
+            "tagged": true
+          }
+        ],
+        "tagged": true
+      }
+    }
+  ],
+  "before": {
+    "evidence": "js-inspection",
+    "at": "2026-11-06T19:42:40.360Z",
+    "ok": true,
+    "pid": "6908",
+    "value": "{\"route\":\"/verse/aesthetics/feed/item\",\"dialogs\":0,\"call\":false}"
+  },
+  "intentAt": 1793994160400,
+  "forceStop": "",
+  "launch": "Starting: Intent { act=android.intent.action.VIEW dat=https://rorasocial.com/... }\r\nStatus: ok\r\nLaunchState: COLD\r\nActivity: com.rorasocial.app/com.rorasocial.trial.MainActivity\r\nTotalTime: 1504\r\nWaitTime: 1528\r\nComplete",
+  "finalStatus": {
+    "evidence": "observation",
+    "at": "2026-11-06T19:42:49.515Z",
+    "ok": true,
+    "host": "JOSH-LAPTOP",
+    "adb": "C:/Users/Joshua/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+    "adbVersion": "Version 37.0.1-15733141",
+    "serial": "R5GL54K932P",
+    "device": "R5GL54K932P device product:a16xsq model:SM_A166U device:a16x transport_id:1",
+    "model": "SM-A166U",
+    "android": "17",
+    "size": "Physical size: 1080x2340",
+    "density": "Physical density: 450",
+    "screen": {
+      "awake": true,
+      "keyguard": false,
+      "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+      "keyboardShown": false,
+      "ime": null
+    },
+    "rora": {
+      "pid": "10189",
+      "foreground": true,
+      "versionName": "1.0.0",
+      "versionCode": "2",
+      "lastUpdateTime": "2026-11-06 13:28:13"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "forwards": null,
+    "lock": {
+      "holder": "android-managed MAIN-B4 android-mw5bhyok-tgdm5",
+      "purpose": "R2.2.5 authorized in-place install and scoped live proofs",
+      "host": "JOSH-LAPTOP",
+      "pid": 19228,
+      "acquired_at": "2026-11-06T19:17:05.808Z",
+      "expires_at": "2026-11-06T21:17:05.809Z"
+    }
+  },
+  "finishedAt": "2026-11-06T19:42:49.522Z"
+}

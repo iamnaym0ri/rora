@@ -1,0 +1,22 @@
+{
+  "type": "blocked",
+  "recipients": [
+    "server"
+  ],
+  "task_id": "android-release",
+  "execution_id": "android-mw5bhyok-tgdm5",
+  "causation_id": "2f3a2d1b-9c34-4efe-8856-6342d2b2c0be",
+  "dedup_key": "android-mw5bhyok-tgdm5-permission-stop",
+  "source": {
+    "repo": "github.com/iamnaym0ri/rora",
+    "ref": "server/platform-sweep-22-r",
+    "commit": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678"
+  },
+  "body": "BATCH/TASK: PLATFORM-SWEEP r3 / android-release / android-mw5bhyok-tgdm5. BLOCKED before build/install: relay read_inbox and check_go(android-build) return \"MCP tool call requires approval, but approval policy is never\"; standard phone.mjs status fails in ADB with Cannot mkdir '\\.android': Permission denied. No go=true, no fresh phone account/draft/build observation, no lock, build, install, input, social action, call or reversal owed. Current .git is explicitly read-only, so no fetch/commit/push was attempted; exact release object is not local. Completed limited SOURCE proof: connected GitHub fetched exact release assembly-inputs.json, supplied SHA verified; local HEAD frontend/src/public/android objects and lock match. Remaining supplied artifacts not rechecked. update_pinboard PS-3.11 attempted and denied by same profile; no pinboard change claimed. UNRESOLVED: restore runner permissions; all seven authorized live proofs and actual APK hash remain pending. PS472/750 pending live,473 deferred2.2.6,PS466 separate; prior accepted passes and unknown/reversed records preserved. Skills-used: rora-android-phone. MAIN UI TOUCHED:none. CONTEXT FILE: docs/reports/platform-sweep-2026-10/android/context.md, UNCOMMITTED over a4a74987a0bc819047770db1c444809ec0d29c61; no new commit can be claimed. Report: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release225-install-permission-stop.md; evidence: C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release225-install-permission-stop/.",
+  "evidence": [
+    "SOURCE artifact SHA256 6bc13121311cc76b0b23de4ab2c79f994e3cb412e0589bbb0a8dd24c2fb0a6bf verified;3/3 local HEAD role-tree objects match.",
+    "LOCK SHA256 2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e matches.",
+    "GATES: relay read_inbox/check_go/update_pinboard approval-policy errors;ADB status permission denied;0build/0install/0social."
+  ],
+  "requested_action": "owner: restore runner access to relay tools, standard ADB/device lock paths and managed-worktree Git operations, then admin retry android android-mw5bhyok-tgdm5. Confirm owner presence/iMac readiness before the later real-call proof."
+}

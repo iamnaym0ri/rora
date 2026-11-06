@@ -1,0 +1,2032 @@
+{
+  "at": "2026-11-06T19:46:46.258Z",
+  "evidence": "native + passive CDP network + read-only DOM",
+  "mode": "pick",
+  "target": "sweep-r225-post.png",
+  "requests": [
+    {
+      "at": 1793994409730,
+      "monotonic": 386563.862872,
+      "method": "GET",
+      "path": "/rora/main/messages/threads"
+    },
+    {
+      "at": 1793994409750,
+      "monotonic": 386564.196069,
+      "method": "GET",
+      "path": "/verses/313/reader/work-files/17ce3661-fd8d-4891-b941-6b9ce6371040",
+      "httpStatus": 200,
+      "responseAt": 1793994410439,
+      "response": {
+        "ok": true,
+        "contract": "reader-work-file-stage-2026-11-01.2",
+        "state": "absent",
+        "operationId": "17ce3661-fd8d-4891-b941-6b9ce6371040"
+      },
+      "completedAt": 1793994410449
+    },
+    {
+      "at": 1793994410215,
+      "monotonic": 386564.655418,
+      "method": "POST",
+      "path": "/verses/enter/313",
+      "payload": {},
+      "tagged": false,
+      "httpStatus": 200,
+      "responseAt": 1793994411231,
+      "response": {
+        "compatibility": {
+          "state": "supported"
+        },
+        "subAcc": {
+          "id": 414,
+          "profiledata": {},
+          "acc_settings": {},
+          "membership": {
+            "id": 565,
+            "status": "active",
+            "metadata": {}
+          }
+        },
+        "verse": {
+          "id": 313,
+          "routes": {
+            "feed": {
+              "id": "broadr",
+              "layout": {
+                "type": "stack"
+              },
+              "regions": {
+                "center": {}
+              },
+              "features": [
+                {
+                  "type": "readerArchive",
+                  "props": {
+                    "ui": {},
+                    "data": {
+                      "topicPresets": [
+                        null,
+                        null,
+                        null,
+                        null,
+                        null
+                      ],
+                      "resourceScope": {},
+                      "suggestedObjects": {
+                        "workIdeas": [
+                          {},
+                          {},
+                          {},
+                          {}
+                        ],
+                        "topicPresets": {
+                          "project_archive": [
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                          ],
+                          "research_archive": [
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                          ],
+                          "independent_journal": [
+                            null,
+                            null,
+                            null,
+                            null,
+                            null
+                          ]
+                        },
+                        "referenceIdeas": [
+                          {},
+                          {},
+                          {},
+                          {}
+                        ]
+                      }
+                    },
+                    "behavior": {}
+                  }
+                }
+              ]
+            },
+            "profile": {
+              "id": "broadr",
+              "layout": {
+                "type": "stack"
+              },
+              "regions": {
+                "center": {}
+              },
+              "features": [
+                {
+                  "type": "aestheticProfile",
+                  "props": {
+                    "ui": {},
+                    "data": {}
+                  }
+                }
+              ]
+            },
+            "settings": {
+              "id": "broadr",
+              "layout": {
+                "type": "stack"
+              },
+              "regions": {
+                "center": {}
+              },
+              "features": [
+                {
+                  "type": "verseSettings",
+                  "props": {
+                    "ui": {}
+                  }
+                }
+              ]
+            }
+          },
+          "manifest": {
+            "recipe": {
+              "mode": {},
+              "variant": {
+                "modes": [
+                  null
+                ],
+                "readerTopics": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "sectionPresets": [],
+                "showcaseTopics": [],
+                "suggestedCluster": []
+              },
+              "designTokens": {},
+              "designProfile": {},
+              "firstRunTasks": [
+                {},
+                {},
+                {},
+                {},
+                {},
+                {}
+              ],
+              "setupChecklist": [
+                {},
+                {},
+                {},
+                {},
+                {},
+                {}
+              ],
+              "starterStructure": {
+                "chatrooms": [],
+                "readerTopics": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "sectionPresets": [],
+                "showcaseTopics": [],
+                "suggestedChannels": []
+              },
+              "suggestedObjects": {
+                "workIdeas": [
+                  {},
+                  {},
+                  {},
+                  {}
+                ],
+                "topicPresets": {
+                  "project_archive": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  "research_archive": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ],
+                  "independent_journal": [
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                  ]
+                },
+                "referenceIdeas": [
+                  {},
+                  {},
+                  {},
+                  {}
+                ]
+              },
+              "primitiveBindings": {
+                "readerArchive": {
+                  "features": {},
+                  "resourceScope": {}
+                }
+              },
+              "allowedDesignControls": {
+                "accent": {
+                  "type": "hex"
+                },
+                "banner": {
+                  "type": "url"
+                },
+                "density": [
+                  null,
+                  null
+                ],
+                "palette": [
+                  null,
+                  null,
+                  null
+                ],
+                "surface": [
+                  null,
+                  null,
+                  null
+                ],
+                "emptyState": [
+                  null
+                ],
+                "typography": [
+                  null,
+                  null,
+                  null
+                ],
+                "navigationSkin": [
+                  null
+                ]
+              },
+              "suggestedChannelsResolved": []
+            },
+            "runtime": {
+              "themeTokens": {},
+              "commandPanel": {
+                "groups": [
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {},
+                  {}
+                ],
+                "capabilities": {
+                  "sections": [
+                    {
+                      "groups": [
+                        null,
+                        null,
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null,
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "not_applicable"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "available"
+                    },
+                    {
+                      "groups": [
+                        null
+                      ],
+                      "status": "available"
+                    }
+                  ],
+                  "healthSignals": [
+                    {},
+                    {},
+                    {}
+                  ],
+                  "memberAccount": {
+                    "state": "unavailable",
+                    "reason": "This recipe has no member account surface yet."
+                  },
+                  "optionSources": [
+                    {
+                      "query": []
+                    }
+                  ],
+                  "memberMessaging": {
+                    "state": "deferred",
+                    "reason": "Direct member messaging is reserved for a later version."
+                  },
+                  "attachmentScopes": [
+                    {
+                      "target": {}
+                    }
+                  ],
+                  "metricDimensions": [],
+                  "countableEntities": [
+                    {},
+                    {}
+                  ],
+                  "operationalControls": [
+                    {
+                      "surfaces": [],
+                      "commandIds": [
+                        null
+                      ]
+                    },
+                    {
+                      "surfaces": [],
+                      "commandIds": [
+                        null,
+                        null
+                      ]
+                    },
+                    {
+                      "surfaces": [
+                        {
+                          "fields": [
+                            {
+                              "type": "number"
+                            }
+                          ],
+                          "submit": {
+                            "body": {
+                              "expires_in_days": {}
+                            },
+                            "pathParams": {},
+                            "errorMessages": {},
+                            "enabledWhenAnyPresent": []
+                          },
+                          "actions": [],
+                          "onSuccess": {
+                            "show": [
+                              {}
+                            ]
+                          },
+                          "rowActions": []
+                        },
+                        {
+                          "rows": {
+                            "query": {},
+                            "summaryPaths": [
+                              {},
+                              {},
+                              {},
+                              {},
+                              {},
+                              {}
+                            ]
+                          },
+                          "fields": [],
+                          "actions": [],
+                          "rowActions": [
+                            {
+                              "submit": {
+                                "body": {},
+                                "pathParams": {},
+                                "errorMessages": {},
+                                "enabledWhenAnyPresent": []
+                              },
+                              "visibleWhen": {}
+                            }
+                          ]
+                        }
+                      ],
+                      "commandIds": [
+                        null,
+                        null
+                      ]
+                    },
+                    {
+                      "surfaces": [
+                        {
+                          "fields": [
+                            {
+                              "type": "choice",
+                              "options": [
+                                {},
+                                {},
+                                {},
+                                {},
+                                {},
+                                {},
+                                {},
+                                {}
+                              ]
+                            },
+                            {
+                              "type": "longtext"
+                            }
+                          ],
+                          "submit": {
+                            "body": {
+                              "reason": {},
+                              "details": {},
+                              "target_type": {}
+                            },
+                            "pathParams": {},
+                            "errorMessages": {},
+                            "enabledWhenAnyPresent": []
+                          },
+                          "actions": [],
+                          "onSuccess": {
+                            "show": []
+                          },
+                          "rowActions": []
+                        }
+                      ],
+                      "commandIds": [
+                        null
+                      ]
+                    }
+                  ]
+                }
+              },
+              "designTokens": {},
+              "regionPolicy": {
+                "regions": [
+                  {
+                    "id": "center"
+                  }
+                ],
+                "sharedDataHints": [
+                  null,
+                  null,
+                  null
+                ],
+                "acceptedBlockRoles": [
+                  null,
+                  null,
+                  null
+                ]
+              },
+              "supportState": {},
+              "designPresets": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "recipeStateSeed": {
+                "suggestedChannels": []
+              }
+            },
+            "identity": {},
+            "surfaces": [
+              null,
+              null,
+              null
+            ],
+            "behaviors": [
+              {
+                "id": "feed.sort",
+                "policy": {
+                  "allowedSorts": [
+                    null
+                  ]
+                }
+              },
+              {
+                "id": "navigation.drawer",
+                "policy": {
+                  "promoteTypes": [
+                    null,
+                    null,
+                    null
+                  ]
+                }
+              },
+              {
+                "id": "feed.contentEmphasis",
+                "policy": {}
+              },
+              {
+                "id": "feed.discoveryPosture",
+                "policy": {}
+              },
+              {
+                "id": "member.onboardingPosture",
+                "policy": {}
+              },
+              {
+                "id": "verse.healthPosture",
+                "policy": {}
+              },
+              {
+                "id": "verse.maintenancePosture",
+                "policy": {}
+              },
+              {
+                "id": "verse.errorRecovery",
+                "policy": {}
+              },
+              {
+                "id": "verse.ownerGuidance",
+                "policy": {}
+              },
+              {
+                "id": "verse.growthPosture",
+                "policy": {}
+              },
+              {
+                "id": "verse.integrityPosture",
+                "policy": {}
+              }
+            ],
+            "capabilities": {},
+            "builderSurface": {
+              "hero": {
+                "type": "palette"
+              },
+              "navbar": {
+                "slots": {
+                  "left": [
+                    {
+                      "type": "title"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "type": "profile"
+                    }
+                  ],
+                  "center": []
+                }
+              },
+              "features": {},
+              "showcase": {
+                "stats": [
+                  {},
+                  {}
+                ]
+              },
+              "chatRooms": []
+            }
+          },
+          "chatRooms": [
+            {}
+          ],
+          "capabilities": {},
+          "governance": {
+            "moderation": {},
+            "roles": []
+          },
+          "rooms": [
+            {
+              "id": 200,
+              "status": "active",
+              "channels": []
+            }
+          ],
+          "members": [
+            {
+              "id": 30,
+              "status": "active",
+              "links": [],
+              "metadata": {}
+            }
+          ]
+        }
+      },
+      "completedAt": 1793994411250
+    },
+    {
+      "at": 1793994410465,
+      "monotonic": 386564.909693,
+      "method": "POST",
+      "path": "/verses/313/reader/work-files/17ce3661-fd8d-4891-b941-6b9ce6371040",
+      "httpStatus": 201,
+      "responseAt": 1793994412449,
+      "response": {
+        "ok": true,
+        "contract": "reader-work-file-stage-2026-11-01.2",
+        "operationId": "17ce3661-fd8d-4891-b941-6b9ce6371040",
+        "state": "staged",
+        "review": "pending",
+        "file": {
+          "resourceId": "cf471a4a-4b69-5aff-b6b2-79b2583bd3e2"
+        }
+      },
+      "completedAt": 1793994412458
+    },
+    {
+      "at": 1793994410512,
+      "monotonic": 386564.953862,
+      "method": "GET",
+      "path": "/rora/main/messages/threads",
+      "httpStatus": 200,
+      "responseAt": 1793994411236,
+      "completedAt": 1793994411237
+    },
+    {
+      "at": 1793994411233,
+      "monotonic": 386565.673646,
+      "method": "GET",
+      "path": "/verses/313/config-core/invalidation-capability",
+      "httpStatus": 200,
+      "responseAt": 1793994411843,
+      "completedAt": 1793994411845
+    },
+    {
+      "at": 1793994411250,
+      "monotonic": 386565.687136,
+      "method": "GET",
+      "path": "/verses/settings",
+      "httpStatus": 200,
+      "responseAt": 1793994411834,
+      "completedAt": 1793994411835
+    }
+  ],
+  "samples": [
+    {
+      "at": 1793994409736,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994410009,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994410275,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994410535,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994410803,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994411076,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994411341,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994411618,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994411891,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994412159,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994412437,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994412712,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994412980,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994413253,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994413532,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994413806,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994414087,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994414353,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994414621,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994414895,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994415175,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994415449,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994415730,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994416011,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994416280,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994416562,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994416843,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994417114,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994417383,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994417652,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994417914,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994418184,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994418455,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994418719,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994418992,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994419267,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994419542,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994419812,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994420087,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994420359,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994420636,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994420899,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994421171,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994421438,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994421722,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994421988,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994422254,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994422535,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994422813,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994423090,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994423372,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994423639,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994423907,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994424181,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994424451,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "at": 1793994424717,
+      "route": "/verse/broadr/feed",
+      "query": "",
+      "tagPresent": false,
+      "removalNotice": false,
+      "scanNotice": false,
+      "done": false,
+      "rows": [],
+      "inputs": [
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        },
+        {
+          "label": null,
+          "tag": false,
+          "empty": true
+        }
+      ],
+      "alerts": []
+    }
+  ],
+  "recipientObserved": false,
+  "intentAt": 1793994406507,
+  "native": {
+    "evidence": "native",
+    "at": "2026-11-06T19:46:49.713Z",
+    "ok": true,
+    "action": "tapnode",
+    "node": {
+      "text": "sweep-r225-post.png",
+      "desc": "",
+      "id": "title",
+      "cls": "TextView",
+      "pkg": "com.google.android.documentsui",
+      "at": [
+        836,
+        1197
+      ],
+      "size": [
+        287,
+        53
+      ]
+    },
+    "alternatives": 0,
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity"
+  },
+  "actionFinishedAt": 1793994409726,
+  "finishedAt": 1793994425011
+}

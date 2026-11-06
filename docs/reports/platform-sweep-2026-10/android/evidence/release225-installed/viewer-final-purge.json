@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-06T20:24:23.479Z",
+  "evidence": "js-inspection",
+  "result": {
+    "http": 404,
+    "code": "FILE_UNAVAILABLE",
+    "hasUrl": false
+  }
+}

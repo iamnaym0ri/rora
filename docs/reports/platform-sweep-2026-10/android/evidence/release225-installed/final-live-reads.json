@@ -1,0 +1,53 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-06T20:23:37.256Z",
+  "ok": true,
+  "pid": "12471",
+  "value": {
+    "at": "2026-11-06T20:23:32.920Z",
+    "policy": {
+      "http": 200,
+      "allowImageSave": true,
+      "revision": 2
+    },
+    "resources": [
+      {
+        "id": "cf471a4a-4b69-5aff-b6b2-79b2583bd3e2",
+        "http": 404,
+        "code": "FILE_UNAVAILABLE",
+        "error": "this file has no stored object",
+        "hasUrl": false
+      },
+      {
+        "id": "20d00f94-b860-4545-92d6-4f09df4cad62",
+        "http": 200,
+        "hasUrl": true
+      }
+    ],
+    "calls": {
+      "http": 200,
+      "calls": [
+        {
+          "id": "60",
+          "threadId": "2",
+          "callerId": "28",
+          "status": "ended",
+          "startedAt": "2026-11-06T20:13:30.470248+00:00",
+          "endedAt": "2026-11-06T20:17:08.952069+00:00",
+          "durationSeconds": 218,
+          "canJoin": false
+        },
+        {
+          "id": "59",
+          "threadId": "2",
+          "callerId": "28",
+          "status": "ended",
+          "startedAt": "2026-11-06T19:27:59.548762+00:00",
+          "endedAt": "2026-11-06T19:29:29.548762+00:00",
+          "durationSeconds": 90,
+          "canJoin": false
+        }
+      ]
+    }
+  }
+}

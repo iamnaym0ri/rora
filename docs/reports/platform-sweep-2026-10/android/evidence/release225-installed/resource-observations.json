@@ -1,0 +1,256 @@
+[
+  {
+    "at": "2026-11-06T19:48:39.092Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": {
+      "http": 200,
+      "ok": true,
+      "state": "consumed",
+      "operationId": "17ce3661-fd8d-4891-b941-6b9ce6371040",
+      "file": {
+        "resourceId": "cf471a4a-4b69-5aff-b6b2-79b2583bd3e2"
+      }
+    }
+  },
+  {
+    "at": "2026-11-06T19:48:56.402Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": [
+      {
+        "workId": "3517",
+        "resourceIds": [
+          "cf471a4a-4b69-5aff-b6b2-79b2583bd3e2"
+        ],
+        "resourcesLoading": false,
+        "resources": []
+      },
+      {
+        "workId": "3517",
+        "resourceIds": [
+          "cf471a4a-4b69-5aff-b6b2-79b2583bd3e2"
+        ]
+      }
+    ]
+  },
+  {
+    "at": "2026-11-06T19:49:52.110Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": {
+      "http": 200,
+      "ok": true,
+      "resource": {
+        "id": "cf471a4a-4b69-5aff-b6b2-79b2583bd3e2",
+        "status": "active",
+        "visibility": "owner_only"
+      }
+    }
+  },
+  {
+    "at": "2026-11-06T19:50:58.678Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": {
+      "view": "Unfiled[sweep-test] R225 Android Reader fileReader Verse DeskNov 6, 20261 min read PrivateThis work is a reference entry. Its sources and files are listed below.",
+      "refs": []
+    }
+  },
+  {
+    "at": "2026-11-06T19:51:06.446Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": {
+      "http": 200,
+      "ok": true,
+      "ids": [],
+      "test": []
+    }
+  },
+  {
+    "at": "2026-11-06T19:51:14.942Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": {
+      "http": 200,
+      "keys": [
+        "id",
+        "verseId",
+        "recipeInstanceId",
+        "resourceType",
+        "title",
+        "description",
+        "url",
+        "visibility",
+        "status",
+        "moderationStatus",
+        "metadata",
+        "createdByUserId",
+        "createdBySubaccountId",
+        "createdAt",
+        "updatedAt",
+        "archivedAt",
+        "deletedAt",
+        "managedBy",
+        "storage",
+        "effectiveVisibility",
+        "viewerCanManage"
+      ],
+      "id": "cf471a4a-4b69-5aff-b6b2-79b2583bd3e2",
+      "status": "active",
+      "visibility": "owner_only",
+      "placementScopes": []
+    }
+  },
+  {
+    "at": "2026-11-06T19:51:22.209Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": {
+      "http": 200,
+      "ok": true,
+      "mode": "private",
+      "mimeType": "image/png",
+      "hasAccessUrl": true
+    }
+  },
+  {
+    "at": "2026-11-06T19:53:56.858Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": [
+      {
+        "path": "/verses/313/reader/works/3517",
+        "http": 404,
+        "code": "READER_WORK_NOT_FOUND",
+        "error": "Work not found."
+      },
+      {
+        "path": "/verses/313/resources/cf471a4a-4b69-5aff-b6b2-79b2583bd3e2",
+        "http": 200,
+        "status": "active"
+      }
+    ]
+  },
+  {
+    "at": "2026-11-06T19:56:09.742Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": {
+      "http": 200,
+      "ok": true,
+      "hasAccessUrl": true
+    }
+  },
+  {
+    "at": "2026-11-06T19:56:20.918Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": [
+      {
+        "suffix": "",
+        "http": 200,
+        "ok": true,
+        "status": "deleted",
+        "hasAccessUrl": false
+      },
+      {
+        "suffix": "/access",
+        "http": 200,
+        "ok": true,
+        "hasAccessUrl": true
+      }
+    ]
+  },
+  {
+    "at": "2026-11-06T19:56:35.912Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": {
+      "accessHttp": 200,
+      "mode": "private",
+      "mediaHttp": 401,
+      "mediaType": "application/json; charset=utf-8",
+      "noUrlRecorded": true
+    }
+  },
+  {
+    "at": "2026-11-06T19:56:54.389Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": {
+      "http": 404,
+      "code": "FILE_UNAVAILABLE",
+      "error": "this file has no stored object",
+      "hasUrl": false
+    }
+  },
+  {
+    "at": "2026-11-06T20:02:14.799Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": {
+      "listHttp": 200,
+      "listIds": [],
+      "detailHttp": 200,
+      "testResource": {
+        "id": "20d00f94-b860-4545-92d6-4f09df4cad62",
+        "status": "active",
+        "moderationStatus": "pending",
+        "visibility": "owner_only",
+        "resourceType": "image"
+      }
+    }
+  },
+  {
+    "at": "2026-11-06T20:02:52.269Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": {
+      "at": 1793995371038,
+      "http": 200,
+      "resource": {
+        "id": "20d00f94-b860-4545-92d6-4f09df4cad62",
+        "status": "active",
+        "moderationStatus": "clean",
+        "visibility": "owner_only",
+        "mediaAdmission": {
+          "since": "2026-11-06T20:00:29.403Z",
+          "state": "released",
+          "releasedAt": "2026-11-06T20:02:30.253Z"
+        }
+      }
+    }
+  },
+  {
+    "at": "2026-11-06T20:05:10.603Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": {
+      "http": 200,
+      "data": {
+        "verseId": 313,
+        "allowImageSave": true,
+        "revision": 0,
+        "capabilities": {
+          "canManageContentPolicy": true
+        }
+      }
+    }
+  },
+  {
+    "at": "2026-11-06T20:08:35.194Z",
+    "evidence": "js-inspection",
+    "ok": true,
+    "value": {
+      "callText": null,
+      "policy": [
+        {
+          "checked": false,
+          "label": "Allow image downloads"
+        }
+      ]
+    }
+  }
+]

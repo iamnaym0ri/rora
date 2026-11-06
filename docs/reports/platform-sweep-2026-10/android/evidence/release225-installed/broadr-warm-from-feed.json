@@ -1,0 +1,309 @@
+{
+  "at": "2026-11-06T19:52:36.732Z",
+  "mode": "warm",
+  "url": "https://rorasocial.com/verse/broadr/feed?focusPostId=3517",
+  "status": {
+    "evidence": "observation",
+    "at": "2026-11-06T19:52:37.939Z",
+    "ok": true,
+    "host": "JOSH-LAPTOP",
+    "adb": "C:/Users/Joshua/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+    "adbVersion": "Version 37.0.1-15733141",
+    "serial": "R5GL54K932P",
+    "device": "R5GL54K932P device product:a16xsq model:SM_A166U device:a16x transport_id:1",
+    "model": "SM-A166U",
+    "android": "17",
+    "size": "Physical size: 1080x2340",
+    "density": "Physical density: 450",
+    "screen": {
+      "awake": true,
+      "keyguard": false,
+      "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+      "keyboardShown": false,
+      "ime": null
+    },
+    "rora": {
+      "pid": "12471",
+      "foreground": true,
+      "versionName": "1.0.0",
+      "versionCode": "2",
+      "lastUpdateTime": "2026-11-06 13:28:13"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "forwards": null,
+    "lock": {
+      "holder": "android-managed MAIN-B4 android-mw5bhyok-tgdm5",
+      "purpose": "R2.2.5 authorized in-place install and scoped live proofs",
+      "host": "JOSH-LAPTOP",
+      "pid": 19228,
+      "acquired_at": "2026-11-06T19:17:05.808Z",
+      "expires_at": "2026-11-06T21:17:05.809Z"
+    }
+  },
+  "samples": [
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:52:38.671Z",
+      "ok": true,
+      "pid": "12471",
+      "value": {
+        "route": "/verse/broadr/feed",
+        "query": "?focusPostId=3517",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": true
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:52:39.391Z",
+      "ok": true,
+      "pid": "12471",
+      "value": {
+        "route": "/verse/broadr/feed",
+        "query": "?focusPostId=3517",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": true
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:52:40.085Z",
+      "ok": true,
+      "pid": "12471",
+      "value": {
+        "route": "/verse/broadr/feed",
+        "query": "?focusPostId=3517",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": true
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:52:40.836Z",
+      "ok": true,
+      "pid": "12471",
+      "value": {
+        "route": "/verse/broadr/feed",
+        "query": "?focusPostId=3517",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": true
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:52:41.569Z",
+      "ok": true,
+      "pid": "12471",
+      "value": {
+        "route": "/verse/broadr/feed",
+        "query": "?focusPostId=3517",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": true
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:52:42.336Z",
+      "ok": true,
+      "pid": "12471",
+      "value": {
+        "route": "/verse/broadr/feed",
+        "query": "?focusPostId=3517",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": true
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:52:43.084Z",
+      "ok": true,
+      "pid": "12471",
+      "value": {
+        "route": "/verse/broadr/feed",
+        "query": "?focusPostId=3517",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": true
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:52:43.813Z",
+      "ok": true,
+      "pid": "12471",
+      "value": {
+        "route": "/verse/broadr/feed",
+        "query": "?focusPostId=3517",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": true
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:52:44.580Z",
+      "ok": true,
+      "pid": "12471",
+      "value": {
+        "route": "/verse/broadr/feed",
+        "query": "?focusPostId=3517",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": true
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:52:45.321Z",
+      "ok": true,
+      "pid": "12471",
+      "value": {
+        "route": "/verse/broadr/feed",
+        "query": "?focusPostId=3517",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": true
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:52:46.058Z",
+      "ok": true,
+      "pid": "12471",
+      "value": {
+        "route": "/verse/broadr/feed",
+        "query": "?focusPostId=3517",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": true
+      }
+    },
+    {
+      "evidence": "js-inspection",
+      "at": "2026-11-06T19:52:46.784Z",
+      "ok": true,
+      "pid": "12471",
+      "value": {
+        "route": "/verse/broadr/feed",
+        "query": "?focusPostId=3517",
+        "viewport": {
+          "width": 384,
+          "height": 832,
+          "top": 0,
+          "heightVisible": 832
+        },
+        "focus": [],
+        "tagged": true
+      }
+    }
+  ],
+  "before": {
+    "evidence": "js-inspection",
+    "at": "2026-11-06T19:52:38.241Z",
+    "ok": true,
+    "pid": "12471",
+    "value": "{\"route\":\"/verse/broadr/feed\",\"dialogs\":0,\"call\":false}"
+  },
+  "intentAt": 1793994758284,
+  "launch": "Starting: Intent { act=android.intent.action.VIEW dat=https://rorasocial.com/... }\r\nWarning: Activity not started, intent has been delivered to currently running top-most instance.\r\nStatus: ok\r\nLaunchState: UNKNOWN (0)\r\nActivity: com.rorasocial.app/com.rorasocial.trial.MainActivity\r\nTotalTime: 0\r\nWaitTime: 18\r\nComplete",
+  "finalStatus": {
+    "evidence": "observation",
+    "at": "2026-11-06T19:52:48.528Z",
+    "ok": true,
+    "host": "JOSH-LAPTOP",
+    "adb": "C:/Users/Joshua/AppData/Local/Android/Sdk/platform-tools/adb.exe",
+    "adbVersion": "Version 37.0.1-15733141",
+    "serial": "R5GL54K932P",
+    "device": "R5GL54K932P device product:a16xsq model:SM_A166U device:a16x transport_id:1",
+    "model": "SM-A166U",
+    "android": "17",
+    "size": "Physical size: 1080x2340",
+    "density": "Physical density: 450",
+    "screen": {
+      "awake": true,
+      "keyguard": false,
+      "focus": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+      "keyboardShown": false,
+      "ime": null
+    },
+    "rora": {
+      "pid": "12471",
+      "foreground": true,
+      "versionName": "1.0.0",
+      "versionCode": "2",
+      "lastUpdateTime": "2026-11-06 13:28:13"
+    },
+    "topActivity": "com.rorasocial.app/com.rorasocial.trial.MainActivity",
+    "forwards": null,
+    "lock": {
+      "holder": "android-managed MAIN-B4 android-mw5bhyok-tgdm5",
+      "purpose": "R2.2.5 authorized in-place install and scoped live proofs",
+      "host": "JOSH-LAPTOP",
+      "pid": 19228,
+      "acquired_at": "2026-11-06T19:17:05.808Z",
+      "expires_at": "2026-11-06T21:17:05.809Z"
+    }
+  },
+  "finishedAt": "2026-11-06T19:52:48.534Z"
+}

@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-06T20:30:09.556Z",
+  "sourceProductUnchanged": true,
+  "sourceBindings": 357,
+  "explicitTextFiles": 89,
+  "jsonParsed": 71,
+  "secretScan": "Secret scan passed: 89 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.",
+  "suppressions": 0,
+  "rawPhoneTraceExcluded": true,
+  "privateScreenshotsExcluded": true,
+  "gitWhitespace": "PASS",
+  "helperSyntax": "PASS",
+  "productTests": "No product changes; guarded build verification and installed/live receipts apply.",
+  "logNormalization": [
+    {
+      "file": "docs/reports/platform-sweep-2026-10/android/evidence/release225-installed/mobile-build.log",
+      "rawRetainedAt": "output/release225-installed/mobile-build.log",
+      "rawSha256": "f8f20f0302a374b7cb86f640173bceea4d6442c8d20845047dbc71d0d5e4799b",
+      "normalization": "trailing whitespace only"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "account30": true,
+  "preserved": [
+    {
+      "key": "draft:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+      "unchanged": true
+    },
+    {
+      "key": "room-operation:{\"channelKey\":\"main\",\"room_id\":2,\"verseId\":1,\"verseType\":\"aesthetics\"}:original:236decfd-e8a3-43b3-8f0c-ddb68e3749cd",
+      "unchanged": true
+    },
+    {
+      "key": "draft:message:main:209",
+      "unchanged": true
+    },
+    {
+      "key": "draft:comment:profile-verse:313",
+      "unchanged": true
+    },
+    {
+      "key": "draft:comment:profile-verse:313:reply",
+      "unchanged": true
+    }
+  ],
+  "baselineDrafts": 6,
+  "finalDrafts": 7,
+  "actions": 0,
+  "mutations": 0,
+  "emptyDm": {
+    "textEmpty": true,
+    "replyEmpty": true,
+    "files": 0,
+    "selection": 0,
+    "gifHint": false
+  },
+  "newRows": [
+    {
+      "account": 30,
+      "key": "draft:legacy-comments:{\"surface\":\"verse_comment\",\"target\":{\"type\":\"verse_post\",\"id\":\"3516\"},\"context\":{\"verseType\":\"aesthetics\",\"verseId\":\"1\",\"postId\":\"3516\"}}",
+      "type": "draft",
+      "valueHash": "4b3ac0b833c24eaac39d24f3eb2fcfea1ed7ddab0fb14d36c177b5e3af642f1a"
+    }
+  ],
+  "note": "Only an empty comment draft for reversed3516 is new; existing empty main2 envelope metadata changed. Legitimate five unrelated saved rows exact; no direct storage clearing."
+}

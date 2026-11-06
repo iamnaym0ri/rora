@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-06T19:57:29.592Z",
+  "files": [
+    {
+      "path": "/sdcard/Download/sweep-r225-post.png",
+      "sha256": "a47a530a2c5011d532187ec2eba1a2946c53b145fa28a849d42c886406ceb988",
+      "removed": true,
+      "absent": true
+    },
+    {
+      "path": "/sdcard/Download/sweep-r225-gif.gif",
+      "sha256": "a4069b4f7c03415ba4b8242a5d5d3bf20f8d5a1580b5854bc78f79a0a947d1d0",
+      "removed": true,
+      "absent": true
+    }
+  ]
+}

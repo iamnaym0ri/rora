@@ -1,0 +1,47 @@
+[
+  {
+    "file": "output/release225-installed/aesthetic-cold.png",
+    "sha256": "7f5b4dabeae414732ec2e7fa76e7f394adcd1a11a7264c124cbf0567503ecbb0",
+    "private": true
+  },
+  {
+    "file": "output/release225-installed/aesthetic-warm.png",
+    "sha256": "2f504482c234942dc19a961e2ff3992381dbeffd006ac9a137c0e4895c361645",
+    "private": true
+  },
+  {
+    "file": "output/release225-installed/broadr-cold.png",
+    "sha256": "eacc75b739760a13935ccedb9ac172f3f96578e5589cb35a122bff61a1f19bf4",
+    "private": true
+  },
+  {
+    "file": "output/release225-installed/broadr-warm-repeat.png",
+    "sha256": "6661eff3bc0755e145aaa6cd623a501ec0b8ca5773095f600a33df41dd80a5b8",
+    "private": true
+  },
+  {
+    "file": "output/release225-installed/viewer-policy-on.png",
+    "sha256": "c6aab092526ddb2223932ca8d9f1e5ae5779a15b4f5b044630e0d5e709c2c1ef",
+    "private": true
+  },
+  {
+    "file": "output/release225-installed/viewer-policy-off.png",
+    "sha256": "b621c56c3d2e7ed234420e25c5c7c0ae4280a8619f095d1f3a6b211a604fa72c",
+    "private": true
+  },
+  {
+    "file": "output/release225-installed/call60-answered.png",
+    "sha256": "350ecd6873a9a711bfc0136b5e8f5e18ea9aba7092ef40083ec7a7c5225a04d7",
+    "private": true
+  },
+  {
+    "file": "output/release225-installed/call60-ended.png",
+    "sha256": "16930b60196af659147707d17c78585bec04b6cf158740a7504e977bbe5d6509",
+    "private": true
+  },
+  {
+    "file": "output/release225-installed/dm-gif-visible.png",
+    "sha256": "b7d4dbd782ce129aa1012f35dc0fa04fab737141226549566adb9742590eda7e",
+    "private": true
+  }
+]
