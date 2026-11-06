@@ -1,0 +1,81 @@
+{
+  "execution": "imac-mw44smyv-i6noe",
+  "source": "a3fd4f77098a7b9865c4294d12def5a1f222f693",
+  "receipt": "a4a74987a0bc819047770db1c444809ec0d29c61",
+  "receiptArtifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-landing-final.md",
+      "sha256": "8d32d42cd609bab84625898d48d32913b8e726f6808c9d8549b69636cb601b95",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "b19fe206dd5a39af492f829988b623bd0a620fdb3a04cba22eeba870940cb701",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/findings.json",
+      "sha256": "efcada53db73b14bfbd4b9239f2b1541ade14571935fe9e5e30fbea4def7652e",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json",
+      "sha256": "ac97fde4208f7ef4e4cde05c09d8fdf713f497ab1c2162c03fec0f66cff6b9cf",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-landing-final/inputs.json",
+      "sha256": "e93a7d8e32f15f27ef540e5c9aa51c50b748b43e7664e01ebdb416ff5865ddf4",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-landing-final/merge-scope.json",
+      "sha256": "61bbad77369d7f1139aacc8249464fa7a9ec7d77b3c7ae0aaed44cb4e4268e34",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-landing-final/build-summary.json",
+      "sha256": "5e5b3fee9f7d01627d6f7886f6681cccbac8917767bff8ac5a41da786302e11d",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-landing-final/ci-summary.json",
+      "sha256": "2ffbe5eff865f311cfd5e1f9149a74c247e4e7006fa037204ed1c696ed341cc3",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-landing-final/ci-exact-head.json",
+      "sha256": "e83ef1ababe4848a07fdd8d719265f0625eeacb6ff4f77cf0f5bbe1210107e68",
+      "matches": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-landing-final/receipt-checks.json",
+      "sha256": "18a2578446cd1c5496d6186315c182fa82596ecb6aa3aa32d98ec9bd3c7dbcf8",
+      "matches": true
+    }
+  ],
+  "sourceFetchedAndAncestorOfRemote": true,
+  "remoteAndroid": "a4a74987a0bc819047770db1c444809ec0d29c61",
+  "remoteServer": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+  "initialHead": "90a0896ec662812bb5dd945be4083458a4de20fd",
+  "inheritedStatus": [
+    "?? .b6-builds/",
+    "?? docs/reports/main-batch5/ios/device-readiness-20261020.md",
+    "?? docs/reports/verse-batch6/imac/device-reconnect-20261021T050619Z.md",
+    "?? docs/reports/verse-batch6/imac/device-reconnect-20261022T013205Z.md",
+    "?? docs/reports/verse-batch6/imac/device-reconnect-20261022T031549Z.md"
+  ],
+  "deployGuardsFalse": [
+    "rora-frontend/vercel.json",
+    "rora-landing/vercel.json",
+    "rora-waitlist/vercel.json"
+  ],
+  "disposition": "HELD: exact coordinator note absent; no client-parity verdict",
+  "builds": 0,
+  "installs": 0,
+  "phoneAccess": 0,
+  "socialActions": 0,
+  "productionActions": 0,
+  "hostedCiRuns": 0,
+  "skillsUsed": []
+}

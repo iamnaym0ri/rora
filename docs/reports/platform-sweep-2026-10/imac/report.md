@@ -1,5 +1,12 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest dispatch: client parity a3fd4f77 HELD.**
+[client-parity-a3fd4f77-held.md](client-parity-a3fd4f77-held.md) records the exact
+coordinator hold; no build/install/phone action or new parity verdict. Ten supplied
+receipt hashes match. Prior accepted passes carry; 750 remains post-release proof,
+473 separate. Coordinator task disposition is required, not an owner phone step.
+Server #2103 binding pass remains delivered. Earlier summaries below are historical.
+
 **Latest server review: REVIEW-PASS on e2341e24, hash-only.**
 [server-review-e2341e24.md](server-review-e2341e24.md) verifies the sole verseNav
 binding against Android627:5server/8Android artifacts,25request/357combined hashes,

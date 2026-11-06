@@ -2,57 +2,54 @@
 
 ## 1. RESUME HERE
 
-Phase3, imac-review-server, execution imac-mw449tb4-oretv.
-Work COMPLETE. REVIEW-PASS prepared for exact server-source
- e2341e2464d5f0c6d2f0b711cb3b68e78278225c (server#2100), causation
-13910368-7e58-4930-bfcc-cd29a1d5b678. Publish exactly one server-review verdict
-if not already recorded for this execution; inspect board before any repeat.
-Last completed handoff:#2095 client-parity changes-required93affa39, docs
-ad8836849fc0ec43dcf746274793124bbb8e5577. It was delivered; nothing owed for it.
-Last server pass:#2086 e942f689152ea1e36d90f840b0f62403662b2564.
+Phase3, imac-parity-client, execution imac-mw44smyv-i6noe.
+HELD dispatch on exact client a3fd4f77098a7b9865c4294d12def5a1f222f693 (#2104),
+causation fb7cb971-6fbd-40ad-af1a-92c06a1cb0b5. No new parity verdict.
+Coordinator note explicitly says held pending an exact manual note (it says
+release2.1; do not reinterpret as 2.2.5 phone authorization). Record one blocked
+handoff under the task fallback, with coordinator disposition as next action,
+then stop. On retry, inspect current board/context before publishing again.
 
-Current fold parent8fedc693d72b8cf599a5ead6874f286fa977f65f is the interrupted
-assembly checkpoint carrying approved93affa392. Parent product equals93; current
-10component trees equal93. Only new product scalar: shared/legal/release.json
-verseNav source hash8445d6d1 ->0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab,
-matching exact Android627e37919a317d8318e2f6bcf3af9a8ce2cfa89b focusLanding225.
-No627 client implementation imported in this server fold.356otherbindings and
-metadata unchanged; activationAllowed=false.5server/8Android artifacts,25request
-and357combined hashes exact. Actual guard passes357; oldmanifest/serverclient
-negative each rejects exactlyverseNav. Freeze unchanged855dc562;3deployguardsfalse.
-Backend/admin/guards/contracts/migrations unchanged sincee942. No runtime re-review.
+Last completed handoff #2103: server-review PASS e2341e2464d5f0c6d2f0b711cb3b68e78278225c,
+message036924e8-0bf3-4cdd-b8bf-51d20941b104, docs90a0896ec662812bb5dd945be4083458a4de20fd.
+It is delivered; nothing owed. Last phone verdict#2095 changes-required93affa39,
+docsad8836849fc0ec43dcf746274793124bbb8e5577, also delivered.
 
-Report server-review-e2341e24.md; evidence/server-review-e2341e24/verify-fold.py
-and verification.json. SOURCE/FIXTURE only; no build/install/hostedCI/phone action.
-Binding-only [skip ci] disposition applies; next combinedclient/release needall10green.
-Skills this turn:none applicable. MAIN UI TOUCHED:none. No product edits/subagents.
+This turn fetched exact client and documentation receipta4a74987a0bc819047770db1c444809ec0d29c61;
+10/10 supplied artifact hashes match. Fetched server branch is replacement
+releaseddfbe34e8a03efd6bb8284e139cfc19375f7c678, reported assembled#2106/all10green.
+These are SOURCE/INPUT facts or attributed peer results, not new installed proof.
+Report client-parity-a3fd4f77-held.md; evidence/client-parity-a3fd4f77-held/inputs.json.
+No build/install/check_go side effect/phone/production/social action. Five inherited
+untracked entries preserved. MAIN UI TOUCHED:none. Skills:none applicable.
 
 ## 2. Next step
 
-Android incorporates e234 once, intact ordinary build and all10exact-head hosted
-jobs, publishes one corrected client-source. Coordinator approves updated assembly
-sources; old8fed/93 checkpoint is not corrected final release. 750 phone proof
-only when coordinator schedules it (peers report post-release); this hash-pass
-is not behavior/installed acceptance.473 andPS466 triage separate. No new fixture.
+Coordinator supplies exact disposition for this held parity dispatch, including
+whether to retire it and retain750 in the post-release ios-release turn. No owner
+phone/passcode step needed now. Do not start another pre-release phone round.
+Peer#2104/#2106 say750/Android472 remains post-release proof;473 carries2.2.6.
+Neither peer message lifts the coordinator hold. Owner release grant and later
+phone dispatch remain separate; no deployment/install authorized by intake.
 
-Carry#2095 verified747 URL target routing and731/C731/R221-A2 cold entry plus
-native scroll/delete/close/404.748/749/742/745/746 scoped passes carry.750 alone
-was remaining visible-landing failure then: targetfocus top955.5/caption1126.6875,
-viewport414x896. Android472 now supplies presentation source627, pending acceptance.
-Private3511/3512/3513 are fully reversed. Never replay their create/delete.
-3513 operation6233ab6c-9592-4772-af0a-823474b0643c, caption
-`[sweep-test] iPhone 225 native links 20261105 93`; onePOST20021:40:50Z,
-oneDELETE20021:44:29Z and authenticated40421:44:38Z. Botholdunknowns untouched.
+Carry prior accepted747 routing and731/C731/R221-A2 cold deletion;748/749 and scoped
+742/745/746 passes carry.750 alone needs initial visible-landing installed proof.
+3511/3512/3513 already reversed; never repeat create/delete or substitutefixture.
+Both historicalunknowns remain untouched for separate identity-bound read-only
+reconciliation. PS466/legal/store/other liveproof remains separate.
 
-Installed source remains93affa392b63977cb40ae9b9610b5225f849607d with native
-d2c298e715dafa0a30bcee6260f50e8eefd36601,1.0.0(1),index-CWi1qfkN.js,
-154/154assetsexact at prior install. No new device read this turn.
-SignedZIP .b6-builds/platform-sweep-parity225-native93-93affa39/Rora-93affa39.app.zip,
+Current bindinge234 is accepted#2103: verseNav SHA0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab
+matches Android627;356others/metadata unchanged,activationfalse. Last fold actual
+legalguard positive357/oldmanifest+serverclient negative eachverseNav;freeze855dc562.
+Serverruntime verdicts carry. Finalclienta3 incorporates binding and627 source;
+peer reports all10green; no independent CI rerun this held turn.
+
+Installed source LAST OBSERVED93affa392b63977cb40ae9b9610b5225f849607d + native
+d2c298e715dafa0a30bcee6260f50e8eefd36601,1.0.0(1),index-CWi1qfkN.js,154assets.
+No fresh device read. SignedZIP .b6-builds/platform-sweep-parity225-native93-93affa39/Rora-93affa39.app.zip,
 SHAe2b76c9d2d5d7a3025b2137324def56374fab52b010fc29c5e0bcea8b71c66ee.
-Local private helpers/markers/captures in that folder. Never rerun its completed
-install-once/submit-new-post/remove-owned-post. Owned runner/forwards stopped
-lastturn and notstartedhere. No owner phone step needed for this review.
-Five inherited untracked paths preserved. All changes this turn are iMac docs.
+Private helpers/markers remain there; never rerun completed install-once,
+submit-new-post/remove-owned-post. Tooling stopped at priorphonehandoff.
 
 ## 3. Open items, contracts and owner decisions
 
@@ -67,7 +64,7 @@ remain post-release.722/#2009 historical unkeyedunknown and f7fa063d separately
 reconcile READ-ONLY, never resend/discard. PS466 separate.
 Backend c6294 PASS#2036,743/744 PASS#2023; binding aeebc5af PASS#2041,
 f780 PASS#2053,1d4 PASS#2067,e942 PASS#2086 carry. Current e234 hash-review
-PASS prepared in this commit; no runtime delta. Full legal readiness four carried
+PASS delivered as #2103 at docs90a0896e; no runtime delta. Full legal readiness four carried
 issues remain; no release/store-ready claim. Migration40 after39 only under owner
 release grant with live catalog/runtime D-066 proof.
 
