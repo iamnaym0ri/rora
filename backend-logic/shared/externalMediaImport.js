@@ -83,13 +83,23 @@ async function resolveProvider(descriptor) {
   return (await import('../roraArch/services/gifProxyService.js')).resolveConfiguredGif(descriptor);
 }
 
+// GIPHY may put one v1.<base64url metadata> segment immediately after /media/.
+// Its search/by-ID tracking differs. Remove ONLY that segment for comparison;
+// the item ID and the entire remaining rendition/file path must still agree.
+// This is never a fetch URL: downloads keep the untouched by-ID URL and guard.
+function giphyResourcePath(url, providerId) {
+  const path = url.pathname.replace(/^\/media\/v1\.[A-Za-z0-9_-]+\//, '/media/');
+  const prefix = `/media/${providerId}/`;
+  return path.startsWith(prefix) && path.length > prefix.length ? path : null;
+}
+
 /**
  * W-10 prerequisite: server-verified provider identity, then bounded private
  * import. Query parameters supplied by the client are never fetched; provider
  * tracking parameters may differ between search and by-ID responses. The
- * original resource path must agree on allowlisted provider origins. A
- * same-host redirect to
- * another resource is refused too. Provenance grants no screening exemption:
+ * item/rendition/file path must agree after removing only GIPHY's tracking
+ * prefix on allowlisted provider origins. A same-host redirect to another
+ * resource is refused too. Provenance grants no screening exemption:
  * stageUpload still runs L1, then records a durable binding to the stored bytes.
  */
 export async function fetchVerifiedProviderGif({ url, provider, providerId }, { resolveGif = resolveProvider, ...fetchOptions } = {}) {
@@ -99,7 +109,8 @@ export async function fetchVerifiedProviderGif({ url, provider, providerId }, { 
   }
   const item = await resolveGif({ provider, providerId });
   const canonical = allowlistedGifUrl(item?.url, provider);
-  if (!canonical || item?.id !== providerId || canonical.pathname !== requested.pathname) {
+  const canonicalPath = canonical && giphyResourcePath(canonical, providerId);
+  if (!canonicalPath || item?.id !== providerId || canonicalPath !== giphyResourcePath(requested, providerId)) {
     throw mediaError('external_media_unverified');
   }
   const file = await fetchAllowlistedGif({ url: canonical.href, provider }, { ...fetchOptions, verifiedPath: canonical.pathname });

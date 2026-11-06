@@ -1,0 +1,29 @@
+{
+  "provider": "giphy",
+  "providerId": "tIeCLkB8geYtW",
+  "searchCapturedAt": "2026-11-06T09:25:04.627Z",
+  "byIdCapturedAt": "2026-11-06T09:41:04.994Z",
+  "searchUrl": "https://media0.giphy.com/media/v1.Y2lkPTM0ZTJjNzE1enVlb2duanJ1ZHY1aHY4Mm0zdnU1eGJmcWszMGV1dHk5YXZoN2ZyMiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/tIeCLkB8geYtW/giphy.gif",
+  "byIdUrl": "https://media0.giphy.com/media/v1.Y2lkPTM0ZTJjNzE1a2FvNGlkcjRnangwdnBpemFpcW83M2IwMHhrcTBhYXJnZHZpZGwzcCZlcD12MV9naWZzX2dpZklkJmN0PWc/tIeCLkB8geYtW/giphy.gif",
+  "searchTracking": {
+    "segment": "v1.<base64url provider metadata>",
+    "fieldNames": [
+      "cid",
+      "ep",
+      "ct"
+    ],
+    "endpoint": "v1_gifs_search",
+    "contentType": "g"
+  },
+  "byIdTracking": {
+    "segment": "v1.<base64url provider metadata>",
+    "fieldNames": [
+      "cid",
+      "ep",
+      "ct"
+    ],
+    "endpoint": "v1_gifs_gifId",
+    "contentType": "g"
+  },
+  "note": "Public provider URLs only. No Rora user data, session, API key or request headers. Requests were read-only; no GIF send."
+}
