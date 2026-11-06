@@ -1,16 +1,23 @@
 # Server context — PLATFORM-SWEEP r3
 
-## 1. RESUME HERE — final release 2.2.5 assembly
+## 1. RESUME HERE — release source published; client review deferred
 
-Current task server-assemble / server-mw44hdgl-s4j8n.a1; causation
-036924e8-0bf3-4cdd-b8bf-51d20941b104 (iMac#2103). This containing commit is the
-release candidate R on managedserver/platform-sweep-22-r. Publish ONE release-source
-ONLY after all10 required hosted jobs on exact R and rel.mjs ci PASS. The structured
-handoff records the final run IDs/verdict; on retry inspect remote R and that
-execution's handoff first, and publish only what is owed. No repeat build/merge/CI
-if current evidence already proves completion. No production application/deploy.
-Last completed server handoff#2100 /13910368-7e58-4930-bfcc-cd29a1d5b678 published
-e2341e2464d5f0c6d2f0b711cb3b68e78278225c, independently accepted#2103.
+Current task: server-review-client / server-mw44smr5-0nsun.a1; causation
+fb7cb971-6fbd-40ad-af1a-92c06a1cb0b5 (Android #2104). The coordinator's explicit
+note assigns client delta reviews to the coordinator and says "Nothing to do."
+No server client-contract verdict is issued, no repeated review or test is run,
+and no finding or pinboard state changes in this turn. #2107 is only the iMac's
+start notification; it does not grant or require any new server action.
+
+Last completed handoff: #2106 / f8f531bc-9861-4f64-a9d4-508b7d0355f7,
+release-source **ddfbe34e8a03efd6bb8284e139cfc19375f7c678**. All ten required
+hosted jobs passed on that exact R: Baseline 42125297021, Secret Scan 42125296795,
+Backend Suites 42125296768, all attempt 1. rel.mjs ci passed at
+2026-11-05T23:00:26.811Z. This turn carries those receipts; it does not rerun CI.
+The optional Public Schema Exposure Gate was configured skipped, not a required
+pass. This containing commit is a context-only checkpoint with [skip ci], NOT a
+replacement release-source. R and its exact-head CI remain pinned to ddfbe34e8.
+No production deployment, migration application, environment, email or phone action.
 
 Approved inputs fetched exactly:
 - live/base77f4db665eb4de6f95fadad6780ce5315615ce01
@@ -32,8 +39,8 @@ bundle uses explicitCI VITEfixtures and isNEVERdeploymentinput. BackendVitest
 297files/4658testsPASS;releaseCIgateunit11PASS. Actuallegalguard357PASS;
 checkLegalRelease only4knownpreactivationissues. No build bypass or rerun.
 UnchangeddisposableDBproofs carrybyhash:31–37historical110,38+39=19,40=13+D066.
-HostedSecurityNodeSuites stillmustpassitsconfiguredproofs onR. FinalreleaseCI
-requiresall10;optionalPublicSchemaExposureGate isconfiguredskip,notrequiredPASS.
+Hosted Security Node Suites and all other required jobs passed on R, as recorded
+in #2106. Optional Public Schema Exposure Gate was skipped as configured.
 
 Report release-2-2-5-release-assembly.md; proposal release-proposal-2-2-5.md;
 evidence/release-2-2-5-release-assembly/. Local logs andfinalCI JSON stayinown
@@ -43,11 +50,16 @@ No tokens inlogs/evidence. Use env-unsetRailcredentials for rel.mjs ci.
 
 ## 2. NEXT STEP
 
-Finish docs-only finalcommit WITHOUT[skip ci], pushonlyserver/platform-sweep-22-r,
-observeall10exactheadjobs readonly then run rel.mjs ci R. No rerun/guardchange or
-exception. Publishsource-readyrelease-source withproposal,CIverdict andlimits;
-updatepinboardbeforeonehandoff. Do notcommitanotherdocshead afterCI. If already
-published, stop. Owner next grants theproposal'sdirectsession; no grant inferred.
+Assembly is complete and published in #2106. Do not repeat the merge, build,
+backend tests, hosted CI or release-source handoff. The coordinator owns the
+client-contract review of exact a3fd4f77098a7b9865c4294d12def5a1f222f693.
+This deferred server dispatch ends with one informational routing acknowledgment,
+without satisfying client-contract or claiming a review pass. No new product work.
+
+Owner next grants the direct session described by release-proposal-2-2-5.md at
+exact R ddfbe34e8a03efd6bb8284e139cfc19375f7c678; no grant is inferred here.
+A later context-only branch head is not the deployment target. Preserve all scope
+and unknowns below; no pre-release phone round is authorized by this dispatch.
 
 P0 re-readactualactiveAPIprior/rollback expected8876b7ef-3b43-4f0b-811d-3d58c1846bdd,
 prodpinR22477f4db66;workerprior8cba9d56-433e-4431-b69b-ceab29cd781c,
@@ -86,7 +98,7 @@ those, accepted by f780/#2053. Android8c was then all-green; iMac#2060
 requires746/742 corrections now supplied at e47ce614. Prior fold handled its
 one binding plus OPEN_POST_MODAL fields, accepted#2067; Android0d and assembly5f9
 passed CI. iMac#2079 accepted scoped742/745/746 and requested747/748/749; Android
-b65 supplies focus fixes, with this new verseNav-only binding. Client93 native747/C731 accepted#2095;750 correction627 and bindinge234 are included in approved finalclienta3, all10clientCIgreen. Currenttask assembles exacta3, with750postreleaseproof and473carriedto2.2.6. Original722 account28 reconciliation and742
+b65 supplies focus fixes, with this new verseNav-only binding. Client93 native747/C731 accepted#2095;750 correction627 and bindinge234 are included in approved finalclienta3, all10clientCIgreen. Assembly #2106 includes exact a3; 750 proof stays post-release and 473 carries to 2.2.6. Original722 account28 reconciliation and742
 are not closed by this new ledger.
 Sourceimplemented:073W10providerGIF;074W15Overview;076W04counts;077W05crawler;
 079W07coldrecipeKey;080boundedW09;082W22policy;083W24canShare;084/085W26;
