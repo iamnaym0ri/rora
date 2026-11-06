@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-06T20:02:56.700575+00:00",
+  "priorHandoff": 2116,
+  "docsCommit": "a500d0852f4985bfd092204514c174ffa684ea25",
+  "remoteRefsUnchanged": true,
+  "exactReleaseFetched": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+  "freshOriginalAndTerminalRowsExact": 13,
+  "journalHash": "df8dad58bd861a605d206ad0cfc8a751dd86e93f8de8a1891bbfb5d4740cc9f4",
+  "installedAssets": {
+    "matching": 154,
+    "count": 154
+  },
+  "account": 28,
+  "counterpartThread": {
+    "id": 2,
+    "participants": [
+      30,
+      28
+    ],
+    "activeCallAt200031Z": null,
+    "sweepMessagesAt200049Z": []
+  },
+  "productBuilds": 0,
+  "installs": 0,
+  "newSocialActions": 0
+}

@@ -1081,5 +1081,28 @@
     ],
     "proposed_fix": "Android: finish the existing750 landing correction so the entire focus header and Close controls start below the native iOS safe area across cold, profile-to-feed warm and nested links. Preserve target/query identity, nested scrolling, internal Back and deletion. Add a real iOS viewport/geometry regression. Caption visibility is fixed; full safe-area behavior is not. Fixture3515 is reversed; do not recreate it or repeat its DELETE.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-IOS-751",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Background call teardown leaves a stale connected notice and nonterminal local intent after server hangup",
+    "criterion": "PLATFORM-SWEEP r3 release2.2.5 coordinator note (6 November2026): real paired call, background behavior and end card; existing receipt-first/no-blind-replay call contract; Apple HIG pinned2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "I/installed release ddfbe34e/product a3fd4f77/native d2c298e7;154/154 assets exact. One call60, main thread2, account28 to30; peer answered, owner confirmed two-way audio. Native output gain changed and restored75%.",
+      "I/native Home followed by activate: local room/overlay/audio absent in background20:17:03.162Z and after resume20:17:07.339Z. No second join/create/end gesture.",
+      "I/live authenticated state GET20020:18:03.604Z: session60 ended, reason hangup, endedAt20:17:08.952069Z, duration218s, canJoinfalse. Native card Lasted3m38s while Connected to voice room notice persists.",
+      "I/read-only local recovery20:19:31.401Z: same session60 intent terminalfalse/rejectedfalse. Preserved, not discarded.",
+      "C/source inference: useCallController.js50-65 clearVcRoomState nulls callSession on inactive-media; terminal poll at212-249 depends on callSession; no notice clear/reconciliation in inactive callback. useLiveKitRoom.js336 disconnects too. Background media teardown itself is not labeled a defect.",
+      "docs/reports/platform-sweep-2026-10/imac/ios-release-ddfbe34e.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release225-ddfbe34e/retry2/call60-terminal.json",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release225-ddfbe34e/retry2/call-intent-terminal.json",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release225-ddfbe34e/retry2/background-call.json"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Android: clear stale connected notice when local media stops; on resume reconcile the exact retained session through authorized status and complete its intent only on a terminal receipt. Preserve no-background-media policy, account boundary and receipt-first/no-blind-replay guarantees. Do not resend, rejoin or discard call60; no further phone fixture authorized by this closeout.",
+    "owner_decision_needed": false
   }
 ]

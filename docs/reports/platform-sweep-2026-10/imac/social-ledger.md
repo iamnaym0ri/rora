@@ -854,3 +854,27 @@ ordinary read shows Can't reach Rora, /me200. No Retry pressed. Owned tooling
 local saved photo and terminal call history retained. Remaining island and paired
 audio/volume/background need account30 readiness; no redial performed.
 Public receipts: evidence/release225-ddfbe34e/; report ios-release-ddfbe34e.md.
+
+
+2026-11-06 retry2 / imac-mw5bhxrw-66g2o.a2: prior #2116 verified before action;
+no build/install/earlier fixture repeat. Owner cleared automation, confirmed pair
+ready, then directed “just start the call please”; incoming-island fixture skipped.
+20:13:29.722163Z ONE native create, account28->30 Main thread2, session60.
+Create20020:13:30.888562Z, join20020:13:31.656194Z, setup20020:13:32.762404Z.
+AnsweredAt20:13:42.707395Z. Owner confirmed “Audio works both ways”. No camera,
+recording or agent text/media send. Output75->26->75 via native controls; actual
+WebAudio gain0.5625->0.19501898->0.5625, restored20:16:14.769Z; input75 unchanged.
+Authorized Home/activate: local call media stopped in background; no continuous
+background-audio claim. Call60 server ended20:17:08.952069Z, hangup,218s;
+authenticated GET20020:18:03.604Z/canJoinfalse. No agent termination request or
+redial. Native end card3m38s. Server-side call reversal COMPLETE; retain history.
+Local intent60 terminal=false at20:19:31.401Z and stale connected notice remain751;
+no manual clear/replay. No new unknown server write is inferred. Tagged sweep
+messages[] in thread2 at20:18:28.690Z; prior3515/356/357 reversals carry.
+Owner-present untagged message appeared; agent did not send or remove it.
+Final20:18:57.653Z account28/me200/MainFeed/0dialogs;13rows,11exact; original12
+values exact, only empty thread2 draft timestamp and terminal59->60 intent slot
+changed. Both historical unknowns unchanged. Working=durable
+6cd05c41b54cdc8153864ce55d36d16527175f67ab458134b00e904e848d3468.
+Owner “mark checks complete”; no new fixture. WDA39154/forwards39152/39153 stopped.
+Evidence: evidence/release225-ddfbe34e/retry2/; report ios-release-ddfbe34e.md.

@@ -1,0 +1,16 @@
+{
+  "at": "2026-11-06T19:59:07.838953+00:00",
+  "execution": "imac-mw5bhxrw-66g2o.a2",
+  "initialStart": "2026-11-06T19:56:14Z",
+  "error": "The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.)",
+  "initialToolingStopped": {
+    "start": 39022,
+    "forward8100": 39023,
+    "forward9100": 39024,
+    "runner": 39025
+  },
+  "ownerResponse": "pass entered",
+  "next": "single fresh WDA start after explicit owner response; no product build or install",
+  "installedVersionRead": "1.0.0(1)",
+  "priorHandoff": 2116
+}

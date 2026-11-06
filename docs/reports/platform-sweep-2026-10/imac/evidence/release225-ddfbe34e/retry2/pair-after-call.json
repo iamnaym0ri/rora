@@ -1,0 +1,15 @@
+{
+  "at": "2026-11-06T20:18:28.690Z",
+  "status": 200,
+  "keys": [
+    "message",
+    "thread",
+    "messages",
+    "pagination"
+  ],
+  "participants": [
+    30,
+    28
+  ],
+  "sweepMessages": []
+}

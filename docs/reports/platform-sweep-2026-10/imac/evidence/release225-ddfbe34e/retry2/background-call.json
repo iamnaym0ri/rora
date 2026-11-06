@@ -1,0 +1,132 @@
+{
+  "startedAt": "2026-11-06T20:16:52.139313+00:00",
+  "before": {
+    "at": "2026-11-06T20:16:56.413Z",
+    "method": "Web Inspector read-only React props and SDK scalar state; no setter invocation",
+    "path": "/main/messages",
+    "visibility": "visible",
+    "found": true,
+    "overlay": {
+      "hidden": false,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 414,
+        "height": 896,
+        "top": 0,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      }
+    },
+    "room": {
+      "state": "connected",
+      "webAudioMix": true,
+      "canPlaybackAudio": true,
+      "local": {
+        "mic": true,
+        "camera": false,
+        "tracks": [
+          {
+            "kind": "audio",
+            "source": "microphone",
+            "muted": false,
+            "subscribed": true,
+            "track": {
+              "kind": "audio",
+              "enabled": true,
+              "readyState": "live",
+              "audioContext": "running",
+              "processorName": "rora-input-gain",
+              "processedTrack": "live"
+            }
+          }
+        ]
+      },
+      "remote": [
+        {
+          "identity": "user:30",
+          "tracks": [
+            {
+              "kind": "audio",
+              "source": "microphone",
+              "muted": false,
+              "subscribed": true,
+              "track": {
+                "kind": "audio",
+                "enabled": true,
+                "readyState": "live",
+                "volume": 0.5625,
+                "gain": 0.5625,
+                "audioContext": "running"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "ranges": [],
+    "audio": [
+      {
+        "paused": false,
+        "muted": true,
+        "volume": 1,
+        "readyState": 4,
+        "tracks": [
+          {
+            "kind": "audio",
+            "enabled": true,
+            "readyState": "live"
+          }
+        ]
+      },
+      {
+        "paused": false,
+        "muted": false,
+        "volume": 1,
+        "readyState": 4,
+        "tracks": [
+          {
+            "kind": "audio",
+            "enabled": true,
+            "readyState": "live"
+          }
+        ]
+      }
+    ]
+  },
+  "home": {
+    "ok": true
+  },
+  "backgroundAppState": {
+    "ok": true,
+    "state": 3
+  },
+  "nativeForeground": "com.apple.springboard",
+  "whileBackground": {
+    "at": "2026-11-06T20:17:03.162Z",
+    "method": "Web Inspector read-only React props and SDK scalar state; no setter invocation",
+    "path": "/main/messages",
+    "visibility": "hidden",
+    "found": false,
+    "overlay": null,
+    "room": null,
+    "ranges": [],
+    "audio": []
+  },
+  "activate": {
+    "ok": true,
+    "activated": "com.rorasocial.app"
+  },
+  "after": {
+    "at": "2026-11-06T20:17:07.339Z",
+    "method": "Web Inspector read-only React props and SDK scalar state; no setter invocation",
+    "path": "/main/messages",
+    "visibility": "visible",
+    "found": false,
+    "overlay": null,
+    "room": null,
+    "ranges": [],
+    "audio": []
+  }
+}

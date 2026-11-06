@@ -1,0 +1,49 @@
+{
+  "execution": "imac-mw5bhxrw-66g2o.a2",
+  "release": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+  "priorHandoff": 2116,
+  "productBuilds": 0,
+  "installs": 0,
+  "ownerStatements": [
+    "pass entered",
+    "Ready now",
+    "just start the call please",
+    "Audio works both ways",
+    "mark checks complete"
+  ],
+  "pairedVoice": {
+    "session": 60,
+    "initiator": 28,
+    "counterpart": 30,
+    "thread": 2,
+    "createCount": 1,
+    "joined": true,
+    "audioAudibleBothWays": "OWNER CONFIRMED, not agent audio measurement",
+    "outputBefore": 75,
+    "outputLow": 26,
+    "outputRestored": 75,
+    "gainBefore": 0.5625,
+    "gainLow": 0.1950189769268036,
+    "gainRestored": 0.5625,
+    "camera": false,
+    "recordedCallMedia": false,
+    "serverEnded": true,
+    "durationSeconds": 218,
+    "localIntentTerminal": false
+  },
+  "background": "Native Home then activate; local room and audio detached on background. Source media observer clears session. Continuous background audio NOT claimed. Stale notice/nonterminal intent registered751.",
+  "toolingStopped": {
+    "wdaRunner": 39154,
+    "forward8100": 39152,
+    "forward9100": 39153
+  },
+  "final": "MainFeed foreground, loaded cards, account28/me200, 0dialogs; no settings/network/account changes",
+  "carries": [
+    "750 open P2",
+    "island not verified",
+    "Forward variant incomplete",
+    "473/PS466 separate",
+    "both historical unknowns unchanged"
+  ],
+  "mainUiTouched": "No source change; authorized call flow only"
+}

@@ -2,82 +2,66 @@
 
 ## 1. RESUME HERE
 
-Phase 3, release 2.2.5, execution `imac-mw5bhxrw-66g2o.a1`, task `ios-release`.
-The install is complete. The requested paired live checks are incomplete because
-account 30 did not answer the test call. This turn owes ONE blocked handoff with
-the completed install and evidence attached. Check the execution's durable
-handoff receipt before publishing again after a fresh session.
+Phase 3, release 2.2.5, task ios-release, execution imac-mw5bhxrw-66g2o.a2.
+Owner said “mark checks complete” after confirming “Audio works both ways”.
+Phone run finished; ONE ios-installed handoff owed with scoped results, not a
+blanket feature pass. Before reposting after interruption, inspect durable relay
+receipt for this execution. Last delivered #2116 blocked attempt1 at
+`a500d0852f4985bfd092204514c174ffa684ea25`; readiness is now cleared.
+Current docs base a500d0852; branch ios/platform-sweep. No product changes.
 
-- Release: `ddfbe34e8a03efd6bb8284e139cfc19375f7c678`.
-- Product: `a3fd4f77098a7b9865c4294d12def5a1f222f693`.
-- Native: `d2c298e715dafa0a30bcee6260f50e8eefd36601`.
-- Docs turn base: `87241f19b537027b7e6e39a60386823d5d8363eb`, `ios/platform-sweep`.
-- Last delivered handoff before this turn: #2103, server binding PASS e234,
-  docs `90a0896e`. The earlier held turn committed87241f19b but was interrupted
-  before handoff. Its hold was superseded; do not publish that obsolete stop.
-- Current causation: `2f3a2d1b-9c34-4efe-8856-6342d2b2c0be` (#2112), owner live #2110.
-- Approved live addenda carried from #2112: API/prod-pin
-  `868614a3c9e0fd38f6a840324501eeb134aa8393`, worker/web
-  `9f9cb21075d0e6c768a476b542d782cb301e5328`.
+Release `ddfbe34e8a03efd6bb8284e139cfc19375f7c678`, product
+`a3fd4f77098a7b9865c4294d12def5a1f222f693`, native
+`d2c298e715dafa0a30bcee6260f50e8eefd36601`. Causation
+`2f3a2d1b-9c34-4efe-8856-6342d2b2c0be` #2112; owner live #2110.
+Approved live API 868614a3c9e0fd38f6a840324501eeb134aa8393 and
+worker/web 9f9cb21075d0e6c768a476b542d782cb301e5328 carry from #2112.
+Report ios-release-ddfbe34e.md, public evidence evidence/release225-ddfbe34e/
+and retry2/. Private .b6-builds/platform-sweep-release225-ddfbe34e/retry2/private/.
 
-Report: `ios-release-ddfbe34e.md`. Public evidence: `evidence/release225-ddfbe34e/`.
-Private captures, helpers and build: `.b6-builds/platform-sweep-release225-ddfbe34e/`.
-15/15 input hashes verified; native tree exact. ONE completed Xcode signed build
-and ONE in-place install under allowed check_go. Initial staging omitted31 bound
-reports; the mobile build stopped before module transformation. Exact blobs were
-restored under an allowed resume; no guard changed. Final357 legal /17 isolation /
-18 operation /9813 freeze checks pass;69 text assets,9158220 bytes,zero forbidden.
-Xcode26.3 /SDK26.2, deep/strict signature PASS. Installed `com.rorasocial.app`
-1.0.0(1), entry `index-pygzh_Mj.js`;154/154 installed assets exact.
-
-ZIP `Rora-ddfbe34e.app.zip`, SHA256:
+ONE build/install already completed in attempt1. **Never rebuild/reinstall** for
+this receipt. Ordinary signed development app com.rorasocial.app 1.0.0(1),
+Xcode26.3/SDK26.2; SIWA/DeclaredAge/3AssociatedDomains/PhoneNumber carry.
+15 input hashes,357 legal/17 isolation/18 operation/9813 freeze passed attempt1.
+154/154 installed assets exact again19:59:57.321976Z; entry index-pygzh_Mj.js.
+ZIP Rora-ddfbe34e.app.zip SHA256
 `7158e3e8c56e7c22b4d2ab625a262b0629a6744bf19665888d276619d5e5702f`.
-Receipt URI:
-`receipt://imac/ddfbe34e8a03efd6bb8284e139cfc19375f7c678/Rora-ddfbe34e.app.zip`.
-Development signed, not an App Store archive. No product edits this turn.
+URI receipt://imac/ddfbe34e8a03efd6bb8284e139cfc19375f7c678/Rora-ddfbe34e.app.zip.
+No archive/upload. Five inherited untracked entries preserved.
 
 ## 2. Next step
 
-The owner/counterpart must be ready on A16 account30 for the incoming-message
-island and paired voice audio, WebAudio volume and background checks. Call59
-already connected locally and ended unanswered. The owner was asked to answer;
-no answer arrived before it ended. No unattended redial. Requested owner step:
-ready account30 and iPhone28, then admin retry imac `imac-mw5bhxrw-66g2o`.
-Coordinator can arrange the paired turn with Android. **No rebuild, reinstall,
-post or media replay is needed.** Fresh preservation and foreground read first.
+Publish the scoped installed receipt, update PS-3.11 and PS-3.25 in_progress,
+then stop. Coordinator routes shared defects 750/751 to Android. The owner
+requested completion: do not ask for another message, redial or infer another
+phone round.
 
-Completed live checks:
+Completed: Private post 3515 appeared normally before ACK with one receipt
+(742/745). All three hosts, cold/warm and nested routes reached it. Internal
+edge Back stayed inside the Verse; C-731 cold deletion closed focus. DELETE200
+and GET404 reversed it. GIF356 and generated PNG357 to account30 passed staged
+transport/viewer/Save Image and were unsent with absence proof. GIF sheet stayed
+424pt with keyboard; search48pt. Empty Search users keyboard pass is scoped.
+Forward friends read failed; no forward was sent.750 remains PARTIAL: caption
+visible, but Close controls y-16.5..31.5 overlap the status bar for app warm from
+profile and app/bare/www/nested cold links. Android safe-area fix pending.
 
-- Private text3515 appears normally before ACK, one committed receipt (742/745).
-- Bare/app/www cold and warm links, plus nested cold, reach the correct post.
-- Internal edge Back closes focus within the Verse; C-731 cold-link deletion
-  closes focus; one DELETE and authenticated404 reverse3515.
-- GIF+text356 and generatedPNG357 to30 in Main thread2 each sent once, then
-  native Unsend and authenticated absence. Viewer and Save Image pass without
-  OS consent prompt. Saved generated copy visible in Photos picker; picker canceled.
-- GIF sheet remains424pt above keyboard; search48pt. Empty Search users input
-  remains visible, Done/Close work, no history change. Forward friends read failed;
-  no recipient or forward selected. Not every sheet variant is proven.
-
-750 is PARTIAL: caption now visible, but app warm from profile, app/bare/www cold
-and nested cold settle at focus y-26.5, Close controls y-16.5..31.5 under statusbar.
-Thirty settled samples and native frames. Warm bare/www from feed place focus47.5.
-Existing750 P2 remains open; Android owns shared `useFocusLinkLanding.js` safe-area
-and nested-scroll correction. No native fix made. No cleanup fixture remains.
-Peer473 carries2.2.6; PS466/ordinary-read failures remain separate. Final MainFeed
-also shows “Can't reach Rora” while /me200; no Retry pressed.
-
-Call59: create20019:27:59.611485Z, join20019:28:00.411963Z,
-setup20019:28:01.426346Z. iPhone connected/calling screen and menu observed, one
-local participant. Server ended19:29:29.548762Z, unanswered, answeredAt null,
-canJoin false, duration90s; GET20019:31:49.666Z. Native end card1m30s agrees.
-Volume helper stopped before input because call was already gone; no volume or
-background proof. No camera/media recording. Local call intent is terminal=true;
-retain it as a receipt. Incoming island is unverified. No full call/store/seal pass.
+Retry2 call60: ONE create20:13:29.722163Z; answered20:13:42.707395Z.
+Two live microphone tracks, camera off; owner explicitly confirmed two-way audio.
+Native output75->26->75 changed gain0.5625->0.195->0.5625; input75 unchanged.
+Home/activate showed local media/overlay teardown. Continuous background audio
+is not claimed. Server ended20:17:08.952069Z, hangup,218s; GET20020:18:03.604Z,
+canJoin=false; native card3m38s. No agent end write or redial. **751 P2**: connected
+notice persists and local intent60 terminal=false at20:19:31.401Z. Source inactive
+observer clears callSession and thus its terminal poll. Android must review
+notice clearing and receipt reconciliation on resume. Retain exact60; no blind
+create/join/end/discard. Background teardown itself is not labeled a defect.
+Incoming island NOT VERIFIED: owner redirected “just start the call please”;
+no controlled tagged incoming fixture. Owner “mark checks complete” ended run.
 
 ## 3. Open items, binding state and decisions
 
-750 shared fix above.747 route identity/loop,748 actions,749 internal Back,
+750 shared fix above;751 stale call notice/intent after background. 747 route identity/loop,748 actions,749 internal Back,
 731/R221-A2 cold deletion and742/745/746 Private owner-case passes carry at scope.
 W25/W27 pass only for internal self-Verse focus Back.722/#2009 historical unkeyed
 unknown and f7fa063d wrong-slug operation require separate READ-ONLY reconciliation;
@@ -108,38 +92,39 @@ significant-change notice; later notices require a newer toolchain/cloud.
 
 ## 4. Phone / preservation
 
-Final2026-11-06T19:38:50.619Z: account28, /me200, MainFeed foreground,0dialogs,
-keyboard closed, active BUTTON, viewport414x896. Feed read-error card visible;
-no Retry. Owned WDA34337 and forwards34335/34336 stopped. No lock or OS prompt
-at final capture. No account/network/VoiceOver/text-size change.
+Final2026-11-06T20:18:57.653Z: account28, /me200, Main Feed foreground,
+zero dialogs, keyboard closed, loaded feed cards. Earlier read timeouts remain
+PS466 observations. Owned WDA39154 and forwards39152/39153 stopped. First WDA
+automation timeout cleared after owner “pass entered”; no passcode value logged.
+No account/network/VoiceOver/text-size change.
 
-Original12 value hashes all unchanged;11 full rows byte-identical. Only original
-row change: timestamp on already-empty `draft:message:main:2`, still text0/files0,
-valueHash `5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c`.
-One terminal call59 receipt added:13 total =7 drafts/5 actions/1 mutation.
-Final working=durable SHA:
-`df8dad58bd861a605d206ad0cfc8a751dd86e93f8de8a1891bbfb5d4740cc9f4`.
-Before/after install all12 rows were byte-identical, journal SHA:
-`61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6`.
+Before retry: all13 rows exact against attempt1. After:13 rows,11 full rows exact.
+All12 original pre-install value hashes exact; empty Main DM2 draft timestamp
+changed; the existing call-intent slot changed from terminal59 to nonterminal60.
+No added/removed row; push hashes exact. Working=durable SHA:
+`6cd05c41b54cdc8153864ce55d36d16527175f67ab458134b00e904e848d3468`.
+Known-ended call60 local receipt preserved for751, no manual clear. Owner-present
+untagged message appeared in thread; agent neither sent nor removed it. No new
+agent text/image/GIF in retry2.
 
-Both UNKNOWN attempts remain untouched:
+Both historical UNKNOWN attempts untouched:
 
-1. `[sweep-test] iPhone 225 cold-focus deletion 20261104`, account28/persona1/Verse1,
-   POST2026-11-04T21:11:14.350054Z487bytes, `draft:aesthetic:1:1:new`, row SHA
+1. `[sweep-test] iPhone 225 cold-focus deletion 20261104`, account28/persona1/
+   Verse1, POST21:11:14.350054Z487bytes; key `draft:aesthetic:1:1:new`, row SHA
    `b5a5fb885d2aa15cff1382c27a4430d5cfc8c3c257d4714e7a6bd74c6187f87b`.
-2. `[sweep-test] iPhone 225 author parity 20261105`, owned GrungeV138, Private,
-   operation `f7fa063d-9353-47aa-8acf-6a7507b1667e`, wrong-slug POST400 and status404
-   on5Nov09:19Z. Key `composer-stage:rora:aesthetics:postDraft:grunge-v`, row SHA
+2. `[sweep-test] iPhone 225 author parity 20261105`, owned Grunge V138, Private,
+   operation `f7fa063d-9353-47aa-8acf-6a7507b1667e`, wrong-slug POST400/status404;
+   key `composer-stage:rora:aesthetics:postDraft:grunge-v`, row SHA
    `33b10c7ceb9d8edbbd14af0f2a3dea10e359179e2cc20e7a780883f9c5f39065`.
-   No confirmedID;400/missing receipt/empty profile do not prove noncommit.
 
-New3515 Private GrungeV138/persona227, op `dd852c43-8775-4d0f-b697-e3a15c659729`,
-REVERSED once: DELETE20018:57:52.356106Z,40418:58:01.208Z. DM356GIF and357PNG to30
-REVERSED, zero IDs/captions19:09:02.404Z and19:24:21.341Z. Call59 terminal above.
-3511/3512/3513 and LookInto `aaa2dc87-9bca-437c-affa-ad7e962a472d` were already
-reversed; never repeat cleanup. Failed shares2937/1849/1943,717 Showcase mutation,
-room operationfb50206e and legitimate drafts preserved. Original and saved generated
-purple/teal Photos assets retained; no library deletion. No other counterparty.
+No resend/discard/noncommit claim. Failed shares2937/1849/1943,717 Showcase,
+roomfb50206e, Photo312/event1917, Video323/event1928 and closed proof unchanged.
+Post3515 Private GrungeV138/persona227, operation
+`dd852c43-8775-4d0f-b697-e3a15c659729`, is reversed.356GIF/357PNG to30 reversed;
+3511/3512/3513 and LookIntoaaa2dc87 already reversed. No repeat cleanup.
+Original/saved generated Photos copies retained. Call59 ended unanswered90s;
+call60 ended218s. Retain call history. Tagged sweep messages[] in thread2 GET200
+20:18:28.690Z. No server-side test-fixture reversal remains due.
 
 ## 5. What not to redo
 

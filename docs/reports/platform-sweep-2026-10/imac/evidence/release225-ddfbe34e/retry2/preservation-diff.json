@@ -1,0 +1,20 @@
+{
+  "beforeRows": 13,
+  "afterRows": 13,
+  "unchangedFullRows": 11,
+  "changedRows": [
+    {
+      "key": "draft:message:main:2",
+      "beforeValueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c",
+      "afterValueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+    },
+    {
+      "key": "call-intent:{\"scope\":\"main\",\"threadId\":\"2\",\"mode\":\"vc\"}",
+      "beforeValueHash": "646d90ae1cce2e34f56ae9dedf2d00c025df7f1717851452ab9489899d672720",
+      "afterValueHash": "46db33d38db3e039e279d2bc189897a588c9be9614eaf8bfb443c93ea4f6f62a"
+    }
+  ],
+  "added": [],
+  "removed": [],
+  "pushUnchanged": true
+}

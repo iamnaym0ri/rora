@@ -7,13 +7,17 @@ Release `ddfbe34e8a03efd6bb8284e139cfc19375f7c678`; product
 Authority: owner live confirmation #2110 and deploy verification #2112, plus
 this dispatch's explicit post-release phone, Main DM and account-28/30 voice-call scope.
 
-The release is installed in place. Post, GIF, generated-image, Save to Photos,
-Universal Link routing, cold-link deletion and internal Back checks produced live
-evidence. All three new posts/messages were reversed. **The requested live pass
-is incomplete:** account 30 did not answer call 59, so paired audio, WebAudio
-volume, background behavior and the incoming-message island remain unverified.
-PS-UX-IOS-750 is partially corrected: the target now appears, but some landings
-put its Close controls under the status bar. No product code changed this turn.
+The release is installed in place. The owner ended the retry with “mark checks
+complete” after confirming two-way voice audio. This report records the completed
+checks and the limits below; it is an installation receipt, not a blanket feature
+or store pass. Retry2 reused the exact installed artifact, with zero build/install.
+Post, GIF, generated-image, Save to Photos, Universal Link routing, cold-link
+deletion, internal Back and the paired voice/output-volume/end-card checks have
+live evidence. Test post3515 and messages356/357 were reversed; calls59/60 are
+ended on the server.750 remains partially corrected. Incoming-message island and
+uninterrupted background audio are not verified.751 records a stale connected
+notice and nonterminal local intent after the background transition. No product
+code changed in either attempt.
 
 ## Build and install
 
@@ -68,7 +72,7 @@ receipts; unrelated phone content is not published in this report.
 | Search users sheet | Empty query, no history change. Input stays visible at y130, height31.984 pt; top sheet height464 with keyboard /472 after Done. No claim that every sheet variant passed. |
 | Forward sheet | Friends read failed; generic timeout closed, no recipient or forward selected. Variant could not be completed. |
 | Call UI / end card | Session59 created, local join/setup succeeded, iPhone showed connected voice room and Calling. Ended unanswered with no account30 answer; terminal end card matched server. |
-| Incoming island / paired call | Not verified. Requires ready account30 counterpart; no second call started. |
+| Incoming island / paired call | Attempt1 lacked counterpart. Retry2 below proves paired voice, owner-confirmed two-way audio and native output gain. Island remains unverified after owner redirected to the call. |
 
 All timestamps below are UTC. Passive network events use the host capture clock;
 DOM observations use the device clock. Their recorded ordering is evidence, not
@@ -114,7 +118,7 @@ rectangles were relative to the extension; an initial inert header tap did
 nothing, then a fresh visual target selected Save Image. No external recipient
 was selected. These exploratory inputs are retained, not counted as passes.
 
-### Call 59 and owner prerequisite
+### Attempt1: call 59 and owner prerequisite
 
 One voice-call create to account30 at19:27:58.830391; create200 at19:27:59.611485,
 join200 at19:28:00.411963 (participant60), setup200 at19:28:01.426346.
@@ -159,7 +163,7 @@ pressed and no root cause is asserted. Carry this observation with the existing
 read-timeout/PS466 work; do not fold it into a new claim that750 caused it. Peer473
 remains separately carried to2.2.6.
 
-## Preservation and final state
+## Attempt1 preservation and final state
 
 Fresh account28 preservation was read before build, immediately before install,
 after install and before the live flows. Before/after install the original12
@@ -187,9 +191,96 @@ change, email, App Store record or upload. MAIN UI TOUCHED: none in source; only
 the specifically authorized Main DM/call/sheet test flows were exercised.
 
 Skills used: [rora-iphone](/Users/josh/.codex/skills/rora-iphone/SKILL.md), under
-the current dispatch's explicit social/call authorization. The stop is for an
-unavailable paired-phone prerequisite, not an additional skill approval rule.
+the current dispatch's explicit social/call authorization. Attempt1 stopped for the paired-phone prerequisite; retry2 cleared it. The current
+dispatch and owner instructions authorize these social/call actions.
 
 Evidence: `evidence/release225-ddfbe34e/`; social actions: `social-ledger.md`;
 continuation state: `context.md`. Source/fixture claims from earlier verdicts
 carry at their stated scope; this report does not claim store or seal readiness.
+
+## Retry2: completed paired call and scoped closeout
+
+Prior blocked handoff #2116 is delivered at docs a500d0852. Before any mutation,
+read the actual execution messages, fetched remote refs, installed identity and
+account28 recovery state. All13 prior rows matched, and154/154 installed assets
+matched again at19:59:57.321976Z. No rebuild, reinstall or earlier fixture replay.
+WDA first timed out enabling automation; only the owned failed tooling stopped.
+After the owner's “pass entered”, one fresh WDA start worked. No passcode value
+was requested or recorded.
+
+The owner said “Ready now”, then “just start the call please” instead of sending
+the requested tagged incoming message. The bounded island observer saw no island;
+this is **not a product-failure verdict**, since no controlled incoming fixture
+was established. No incoming-island pass is claimed. A later untagged message was
+visible in the conversation during owner-present use; the agent sent no text in
+retry2 and did not remove that owner content.
+
+### Call60: installed/live and owner evidence
+
+ONE native start, Main thread2, account28 to30. Create POST20:13:29.722163Z,
+HTTP20020:13:30.888562Z; join20020:13:31.656194Z; setup20020:13:32.762404Z.
+Server started20:13:30.470248Z and answered20:13:42.707395Z. At20:13:54.002Z,
+read-only SDK state showed connected, remote identity user:30, live subscribed
+microphone tracks, local camera off, WebAudio mixing enabled and running.
+The owner explicitly confirmed **“Audio works both ways”**. That is owner
+listening evidence; no audio recording or agent audibility measurement occurred.
+
+Native Call menu exposed output75% and input75%. A native drag moved output to26%
+at20:15:00.239Z. Remote track gain moved from0.5625 to0.1950189769268036, agreeing
+with the output multiplier and unchanged participant multiplier. Native fine
+adjustment restored exactly75%, track volume/gain0.5625 at20:16:14.769Z; input
+remained75%. Intermediate74%/76% values and the pre-input helper syntax failure
+are retained privately; the latter caused no gesture. The peer briefly muted its
+microphone during these observations; final remote track was unmuted/live.
+The muted HTML audio element is not evidence of silence: this path routes remote
+audio through the running WebAudio gain node.
+
+Native Home at the20:16:56Z sequence placed Rora in background (app-state3,
+SpringBoard foreground). At20:17:03.162Z the document was hidden and local room,
+overlay and audio elements were gone. Native activate returned Rora; at
+20:17:07.339Z the local room was still absent. **Continuous background audio is
+not proven.** Source inspection explains deliberate local teardown:
+useCallController.js50–65 clears the room/session on inactive media, and
+useLiveKitRoom.js336 also disconnects. No background capability was added.
+
+Authenticated GET at20:18:03.604Z confirms call60 ended, reason hangup,
+endedAt20:17:08.952069Z, duration218s, canJoin=false. No termination request was
+sent by this retry's native automation; no attribution of the remote hangup is
+inferred. Native end card shows **Lasted3m38s**, matching the receipt. It remains
+as call history. No replay, second call, camera or call-media recording.
+
+### PS-FUNC-IOS-751: stale call state after background
+
+The same final conversation frame still says “Connected to voice room” above the
+ended218-second card. At20:19:31.401Z the recovery intent for session60 still has
+terminal=false/rejected=false despite the independently read server terminal
+receipt. Register751 P2 for Android/shared-client review. Source inference:
+clearVcRoomState clears callSession, which tears down its terminal poll; the
+inactive-media callback does not clear the connection notice or reconcile the
+persisted intent on resume. Keep media-off behavior and receipt-first safety;
+reconcile exact60 read-only before completing its local receipt. Never blindly
+create, rejoin, terminate again, or discard the row. This known-ended session is
+not either of the two older unknown post operations.
+
+### Retry2 preservation and disposition
+
+Final20:18:57.653Z: account28/me200, MainFeed foreground,0dialogs, keyboard closed,
+loaded feed cards. Earlier ordinary read timeouts remain recorded, not declared
+fixed by that successful load.13 rows remain;11 full rows exact. Empty thread2
+draft retains its value hash with only timestamp changed; the existing terminal59
+call-intent slot now records60/nonterminal. All12 pre-install value hashes remain
+exact, both historical unknown rows unchanged, push hashes unchanged, no added or
+removed row. Working=durable SHA
+`6cd05c41b54cdc8153864ce55d36d16527175f67ab458134b00e904e848d3468`.
+Final local60 discrepancy is preserved, not cleared by audit code. No new post,
+image, GIF or message was sent by this agent in retry2. Thread2 GET200 at
+20:18:28.690Z contains zero tagged sweep messages; prior reversals carry.
+Owned WDA39154 and forwards39152/39153 stopped. Account, network, VoiceOver and
+text size unchanged. Five inherited untracked entries preserved.
+
+Owner “mark checks complete” ends this phone run. Publish ios-installed with the
+existing app receipt and these scoped results;750/751 go to Android through the
+coordinator. Island, other untested sheet variants and uninterrupted background
+audio retain their explicit limits. Keep473/PS466 and store/seal work separate.
+No new prerequisite or unattended call is requested. Skills: rora-iphone under
+current explicit authorization. Evidence: `evidence/release225-ddfbe34e/retry2/`.

@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-06T20:18:03.604Z",
+  "status": 200,
+  "call": {
+    "kind": "call",
+    "sessionId": "60",
+    "scope": "main",
+    "threadId": "2",
+    "verseKey": null,
+    "caller": {
+      "kind": "user",
+      "id": "28"
+    },
+    "status": "ended",
+    "lifecycle": {
+      "version": 2,
+      "state": "ended",
+      "serverNow": "2026-11-06T20:18:03.235878+00:00",
+      "startedAt": "2026-11-06T20:13:30.470248+00:00",
+      "ringingUntil": "2026-11-06T20:14:00.470248+00:00",
+      "unansweredUntil": "2026-11-06T20:15:00.470248+00:00",
+      "answeredAt": "2026-11-06T20:13:42.707395+00:00",
+      "endedAt": "2026-11-06T20:17:08.952069+00:00",
+      "endReason": "hangup"
+    },
+    "startedAt": "2026-11-06T20:13:30.470248+00:00",
+    "endedAt": "2026-11-06T20:17:08.952069+00:00",
+    "durationSeconds": 218,
+    "canJoin": false
+  }
+}

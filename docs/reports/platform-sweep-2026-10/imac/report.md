@@ -1423,3 +1423,18 @@ only changed; one terminal59receipt added. Both historical unknowns untouched.
 MainFeed foreground with readerror,0dialogs/keyboardclosed; owned tools stopped.
 No product edits. MAIN UI TOUCHED:none in source. Skills:rora-iphone. Full report
 [ios-release-ddfbe34e.md](ios-release-ddfbe34e.md), evidence/release225-ddfbe34e/.
+
+
+## 6 November 2026 — release2.2.5 retry2 closeout
+
+Existing ddfbe34e app reused,154/154 installed assets exact, no build/install.
+Paired call60 answered by account30; owner confirmed two-way audio. Native output
+75->26->75 changed/restored WebAudio gain0.5625->0.195->0.5625; input unchanged.
+Server terminal218s and native3m38s card agree. Owner ended run with “mark checks
+complete”. Publish scoped ios-installed; no blanket feature/store pass.
+New751 P2: after background teardown/resume, ended call60 keeps stale connected
+notice and nonterminal local intent. Android owns shared reconciliation fix;
+no product change here.750 remains open. Incoming island skipped at owner direction;
+background media stopped, continuous audio not verified. Both old unknowns and
+all original12 recovery values preserved. MainFeed returned; owned tooling stopped.
+Report: ios-release-ddfbe34e.md; evidence: evidence/release225-ddfbe34e/retry2/.
