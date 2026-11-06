@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-06T20:35:58.838Z",
+  "deployment": "e0edeccd-8900-422e-9cb6-0977bb8891ad",
+  "window": [
+    "2026-11-06T19:20:00Z",
+    "2026-11-06T20:25:00Z"
+  ],
+  "available": false,
+  "error": "Not Authorized"
+}

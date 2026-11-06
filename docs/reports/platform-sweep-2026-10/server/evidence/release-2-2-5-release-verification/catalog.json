@@ -1,0 +1,1421 @@
+{
+  "at": "2026-11-06T20:36:08.827Z",
+  "identity": "rora_audit_ro",
+  "readOnly": "on",
+  "transaction": "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; per-query savepoints; ROLLBACK",
+  "queries": [
+    {
+      "label": "columns",
+      "sql": "SELECT c.relname table_name,a.attname column_name,format_type(a.atttypid,a.atttypmod) type FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid WHERE c.relnamespace='public'::regnamespace AND c.relname=ANY($1) AND a.attnum>0 AND NOT a.attisdropped ORDER BY 1,a.attnum",
+      "params": [
+        [
+          "call_sessions",
+          "call_webhook_events",
+          "provider_gif_clearances",
+          "media_admissions",
+          "media_upload_stages",
+          "moderation_media_jobs",
+          "media_object_withholds",
+          "verse_text_post_operations",
+          "account_deletion_requests",
+          "account_deletion_verifications",
+          "verses",
+          "essential_worker_state"
+        ]
+      ]
+    },
+    {
+      "label": "audit direct read privileges",
+      "sql": "SELECT name,has_table_privilege(current_user,'public.'||name,'SELECT') allowed FROM unnest($1::text[]) name ORDER BY 1",
+      "params": [
+        [
+          "call_sessions",
+          "call_webhook_events",
+          "provider_gif_clearances",
+          "media_admissions",
+          "media_upload_stages",
+          "moderation_media_jobs",
+          "media_object_withholds",
+          "verse_text_post_operations",
+          "account_deletion_requests",
+          "account_deletion_verifications",
+          "verses",
+          "essential_worker_state"
+        ]
+      ]
+    },
+    {
+      "label": "calls59-60 terminal",
+      "sql": "SELECT id,status,end_reason, count(*)::int rows, bool_and(ended_at IS NOT NULL) ended, bool_and(provider_closed_at IS NOT NULL) provider_closed, floor(extract(epoch FROM max(ended_at)-min(started_at)))::int duration_seconds FROM public.call_sessions WHERE id=ANY($1::bigint[]) GROUP BY id,status,end_reason ORDER BY id",
+      "params": [
+        [
+          59,
+          60
+        ]
+      ]
+    },
+    {
+      "label": "webhook retries",
+      "sql": "SELECT count(*) FILTER(WHERE NOT processed)::int pending,count(*) FILTER(WHERE NOT processed AND claimed_at IS NOT NULL)::int claimed FROM public.call_webhook_events",
+      "params": []
+    },
+    {
+      "label": "provider_gif_clearances since cleared_at",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) count",
+      "params": [
+        "public.provider_gif_clearances",
+        "cleared_at",
+        "2026-11-06T16:56:22Z"
+      ]
+    },
+    {
+      "label": "media_admissions since released_at",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) count",
+      "params": [
+        "public.media_admissions",
+        "released_at",
+        "2026-11-06T16:56:22Z"
+      ]
+    },
+    {
+      "label": "media_upload_stages since created_at",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) count",
+      "params": [
+        "public.media_upload_stages",
+        "created_at",
+        "2026-11-06T16:56:22Z"
+      ]
+    },
+    {
+      "label": "verse_text_post_operations since created_at",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) count",
+      "params": [
+        "public.verse_text_post_operations",
+        "created_at",
+        "2026-11-06T16:56:22Z"
+      ]
+    },
+    {
+      "label": "call_sessions since started_at",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) count",
+      "params": [
+        "public.call_sessions",
+        "started_at",
+        "2026-11-06T19:27:00Z"
+      ]
+    },
+    {
+      "label": "call_sessions since ended_at",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) count",
+      "params": [
+        "public.call_sessions",
+        "ended_at",
+        "2026-11-06T19:27:00Z"
+      ]
+    },
+    {
+      "label": "call_sessions since answered_at",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) count",
+      "params": [
+        "public.call_sessions",
+        "answered_at",
+        "2026-11-06T19:27:00Z"
+      ]
+    },
+    {
+      "label": "call_sessions since provider_closed_at",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) count",
+      "params": [
+        "public.call_sessions",
+        "provider_closed_at",
+        "2026-11-06T19:27:00Z"
+      ]
+    },
+    {
+      "label": "account_deletion_verifications since completed_at",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) count",
+      "params": [
+        "public.account_deletion_verifications",
+        "completed_at",
+        "-infinity"
+      ]
+    },
+    {
+      "label": "account_deletion_verifications since alerted_at",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) count",
+      "params": [
+        "public.account_deletion_verifications",
+        "alerted_at",
+        "-infinity"
+      ]
+    },
+    {
+      "label": "call_webhook_events processed",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name)",
+      "params": [
+        "public.call_webhook_events",
+        "processed"
+      ]
+    },
+    {
+      "label": "media_admissions state",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name)",
+      "params": [
+        "public.media_admissions",
+        "state"
+      ]
+    },
+    {
+      "label": "media_admissions hold_reason",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name)",
+      "params": [
+        "public.media_admissions",
+        "hold_reason"
+      ]
+    },
+    {
+      "label": "media_upload_stages status",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name)",
+      "params": [
+        "public.media_upload_stages",
+        "status"
+      ]
+    },
+    {
+      "label": "moderation_media_jobs status",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name)",
+      "params": [
+        "public.moderation_media_jobs",
+        "status"
+      ]
+    },
+    {
+      "label": "account_deletion_requests status",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name)",
+      "params": [
+        "public.account_deletion_requests",
+        "status"
+      ]
+    },
+    {
+      "label": "essential_worker_state error_code",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name)",
+      "params": [
+        "public.essential_worker_state",
+        "error_code"
+      ]
+    },
+    {
+      "label": "verses allow_image_save",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name)",
+      "params": [
+        "public.verses",
+        "allow_image_save"
+      ]
+    },
+    {
+      "label": "media_object_withholds total",
+      "sql": "SELECT sweep_audit.row_count($1::regclass) count",
+      "params": [
+        "public.media_object_withholds"
+      ]
+    },
+    {
+      "label": "provider_gif_clearances total",
+      "sql": "SELECT sweep_audit.row_count($1::regclass) count",
+      "params": [
+        "public.provider_gif_clearances"
+      ]
+    },
+    {
+      "label": "verse_text_post_operations total",
+      "sql": "SELECT sweep_audit.row_count($1::regclass) count",
+      "params": [
+        "public.verse_text_post_operations"
+      ]
+    },
+    {
+      "label": "account_deletion_verifications total",
+      "sql": "SELECT sweep_audit.row_count($1::regclass) count",
+      "params": [
+        "public.account_deletion_verifications"
+      ]
+    },
+    {
+      "label": "media_recheck_control total",
+      "sql": "SELECT sweep_audit.row_count($1::regclass) count",
+      "params": [
+        "public.media_recheck_control"
+      ]
+    },
+    {
+      "label": "text receipt duplicate keys",
+      "sql": "SELECT count(*)::int duplicate_groups FROM (SELECT user_id,operation_id FROM public.verse_text_post_operations GROUP BY user_id,operation_id HAVING count(*)>1) x",
+      "params": []
+    },
+    {
+      "label": "phone posts removed",
+      "sql": "SELECT count(*)::int retained FROM public.rora_posts WHERE id IN (3515,3516,3517)",
+      "params": []
+    },
+    {
+      "label": "phone messages removed",
+      "sql": "SELECT count(*)::int retained FROM public.main_messages WHERE id IN (356,357,358)",
+      "params": []
+    }
+  ],
+  "results": [
+    {
+      "label": "columns",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "user_id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "status",
+          "type": "text"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "requested_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "purge_after",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "cancelled_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "purged_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "plan_snapshot",
+          "type": "jsonb"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "requested_from",
+          "type": "text"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "reason_code",
+          "type": "text"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "additional_info",
+          "type": "text"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "forced",
+          "type": "boolean"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "cleanup_user_id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "claim_token",
+          "type": "uuid"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "lease_until",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "attempts",
+          "type": "integer"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "last_error_code",
+          "type": "text"
+        },
+        {
+          "table_name": "account_deletion_verifications",
+          "column_name": "request_id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "account_deletion_verifications",
+          "column_name": "completed_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "account_deletion_verifications",
+          "column_name": "inventory",
+          "type": "jsonb"
+        },
+        {
+          "table_name": "account_deletion_verifications",
+          "column_name": "state",
+          "type": "text"
+        },
+        {
+          "table_name": "account_deletion_verifications",
+          "column_name": "copy_findings",
+          "type": "jsonb"
+        },
+        {
+          "table_name": "account_deletion_verifications",
+          "column_name": "revision",
+          "type": "bigint"
+        },
+        {
+          "table_name": "account_deletion_verifications",
+          "column_name": "verified_by",
+          "type": "uuid"
+        },
+        {
+          "table_name": "account_deletion_verifications",
+          "column_name": "verified_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "account_deletion_verifications",
+          "column_name": "alerted_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "creator_user_id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "scope",
+          "type": "text"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "verse_key",
+          "type": "text"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "thread_id",
+          "type": "text"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "mode",
+          "type": "text"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "status",
+          "type": "text"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "provider",
+          "type": "text"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "provider_room_id",
+          "type": "text"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "max_participants",
+          "type": "integer"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "ended_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "creator_subaccount_id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "lifecycle_version",
+          "type": "smallint"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "ringing_until",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "unanswered_until",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "answered_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "end_reason",
+          "type": "text"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "create_operation_id",
+          "type": "uuid"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "provider_closed_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "call_sessions",
+          "column_name": "provider_cleanup_attempted_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "column_name": "id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "column_name": "provider",
+          "type": "text"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "column_name": "event_id",
+          "type": "text"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "column_name": "event_type",
+          "type": "text"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "column_name": "payload",
+          "type": "jsonb"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "column_name": "processed",
+          "type": "boolean"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "column_name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "call_webhook_events",
+          "column_name": "next_attempt_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "essential_worker_state",
+          "column_name": "name",
+          "type": "text"
+        },
+        {
+          "table_name": "essential_worker_state",
+          "column_name": "token",
+          "type": "uuid"
+        },
+        {
+          "table_name": "essential_worker_state",
+          "column_name": "lease_until",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "essential_worker_state",
+          "column_name": "last_started_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "essential_worker_state",
+          "column_name": "last_succeeded_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "essential_worker_state",
+          "column_name": "next_due_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "essential_worker_state",
+          "column_name": "first_failed_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "essential_worker_state",
+          "column_name": "error_code",
+          "type": "text"
+        },
+        {
+          "table_name": "essential_worker_state",
+          "column_name": "runs",
+          "type": "bigint"
+        },
+        {
+          "table_name": "essential_worker_state",
+          "column_name": "summary",
+          "type": "jsonb"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "id",
+          "type": "uuid"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "subject_type",
+          "type": "text"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "subject_id",
+          "type": "text"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "revision",
+          "type": "text"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "owner_user_id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "state",
+          "type": "text"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "origin",
+          "type": "text"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "required_capabilities",
+          "type": "text[]"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "objects",
+          "type": "jsonb"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "policy_version_id",
+          "type": "uuid"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "mapping_version",
+          "type": "text"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "assessment",
+          "type": "jsonb"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "hold_reason",
+          "type": "text"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "human_decision",
+          "type": "jsonb"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "pending_target",
+          "type": "jsonb"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "admitted_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "decided_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "released_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "media_object_withholds",
+          "column_name": "bucket",
+          "type": "text"
+        },
+        {
+          "table_name": "media_object_withholds",
+          "column_name": "object_key",
+          "type": "text"
+        },
+        {
+          "table_name": "media_object_withholds",
+          "column_name": "reason",
+          "type": "text"
+        },
+        {
+          "table_name": "media_object_withholds",
+          "column_name": "content_sha256",
+          "type": "text"
+        },
+        {
+          "table_name": "media_object_withholds",
+          "column_name": "withheld_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "media_object_withholds",
+          "column_name": "released_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "media_object_withholds",
+          "column_name": "released_by",
+          "type": "text"
+        },
+        {
+          "table_name": "media_object_withholds",
+          "column_name": "release_note",
+          "type": "text"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "id",
+          "type": "uuid"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "request_key",
+          "type": "text"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "object_id",
+          "type": "uuid"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "bucket",
+          "type": "text"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "object_key",
+          "type": "text"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "owner_user_id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "authority",
+          "type": "text"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "intended_use",
+          "type": "text"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "intended_audience",
+          "type": "text"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "rights_status",
+          "type": "text"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "sha256",
+          "type": "text"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "size_bytes",
+          "type": "bigint"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "mime_type",
+          "type": "text"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "status",
+          "type": "text"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "expires_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "published_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "subject_type",
+          "type": "text"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "subject_id",
+          "type": "text"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "media_url",
+          "type": "text"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "media_type",
+          "type": "text"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "verse_type",
+          "type": "text"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "channel_key",
+          "type": "text"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "user_id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "subaccount_id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "status",
+          "type": "text"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "attempts",
+          "type": "integer"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "claimed_by",
+          "type": "text"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "claimed_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "available_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "last_error",
+          "type": "text"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "result",
+          "type": "jsonb"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "updated_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "moderation_media_jobs",
+          "column_name": "admission_id",
+          "type": "uuid"
+        },
+        {
+          "table_name": "provider_gif_clearances",
+          "column_name": "stage_id",
+          "type": "uuid"
+        },
+        {
+          "table_name": "provider_gif_clearances",
+          "column_name": "owner_user_id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "provider_gif_clearances",
+          "column_name": "provider",
+          "type": "text"
+        },
+        {
+          "table_name": "provider_gif_clearances",
+          "column_name": "provider_id",
+          "type": "text"
+        },
+        {
+          "table_name": "provider_gif_clearances",
+          "column_name": "source_sha256",
+          "type": "text"
+        },
+        {
+          "table_name": "provider_gif_clearances",
+          "column_name": "sha256",
+          "type": "text"
+        },
+        {
+          "table_name": "provider_gif_clearances",
+          "column_name": "mime_type",
+          "type": "text"
+        },
+        {
+          "table_name": "provider_gif_clearances",
+          "column_name": "size_bytes",
+          "type": "bigint"
+        },
+        {
+          "table_name": "provider_gif_clearances",
+          "column_name": "matchers",
+          "type": "text"
+        },
+        {
+          "table_name": "provider_gif_clearances",
+          "column_name": "cleared_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "provider_gif_clearances",
+          "column_name": "expires_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "provider_gif_clearances",
+          "column_name": "recorded_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "verse_text_post_operations",
+          "column_name": "user_id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "verse_text_post_operations",
+          "column_name": "operation_id",
+          "type": "uuid"
+        },
+        {
+          "table_name": "verse_text_post_operations",
+          "column_name": "persona_id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "verse_text_post_operations",
+          "column_name": "verse_type",
+          "type": "text"
+        },
+        {
+          "table_name": "verse_text_post_operations",
+          "column_name": "verse_id",
+          "type": "text"
+        },
+        {
+          "table_name": "verse_text_post_operations",
+          "column_name": "request_hash",
+          "type": "text"
+        },
+        {
+          "table_name": "verse_text_post_operations",
+          "column_name": "state",
+          "type": "text"
+        },
+        {
+          "table_name": "verse_text_post_operations",
+          "column_name": "post_id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "verse_text_post_operations",
+          "column_name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "id",
+          "type": "integer"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "verse_id",
+          "type": "integer"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "compiled_payload",
+          "type": "jsonb"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "owner_user_id",
+          "type": "bigint"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "slug",
+          "type": "text"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "template_key",
+          "type": "text"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "visibility",
+          "type": "text"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "status",
+          "type": "text"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "builder_config",
+          "type": "jsonb"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "payload_version",
+          "type": "integer"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "governance",
+          "type": "jsonb"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "is_predefined",
+          "type": "boolean"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "founding_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "allow_image_save",
+          "type": "boolean"
+        },
+        {
+          "table_name": "verses",
+          "column_name": "content_policy_revision",
+          "type": "bigint"
+        }
+      ]
+    },
+    {
+      "label": "audit direct read privileges",
+      "ok": true,
+      "rows": [
+        {
+          "name": "account_deletion_requests",
+          "allowed": false
+        },
+        {
+          "name": "account_deletion_verifications",
+          "allowed": false
+        },
+        {
+          "name": "call_sessions",
+          "allowed": false
+        },
+        {
+          "name": "call_webhook_events",
+          "allowed": false
+        },
+        {
+          "name": "essential_worker_state",
+          "allowed": false
+        },
+        {
+          "name": "media_admissions",
+          "allowed": false
+        },
+        {
+          "name": "media_object_withholds",
+          "allowed": false
+        },
+        {
+          "name": "media_upload_stages",
+          "allowed": false
+        },
+        {
+          "name": "moderation_media_jobs",
+          "allowed": false
+        },
+        {
+          "name": "provider_gif_clearances",
+          "allowed": false
+        },
+        {
+          "name": "verse_text_post_operations",
+          "allowed": false
+        },
+        {
+          "name": "verses",
+          "allowed": false
+        }
+      ]
+    },
+    {
+      "label": "calls59-60 terminal",
+      "ok": false,
+      "code": "42703"
+    },
+    {
+      "label": "webhook retries",
+      "ok": false,
+      "code": "42703"
+    },
+    {
+      "label": "provider_gif_clearances since cleared_at",
+      "ok": true,
+      "rows": [
+        {
+          "count": "1"
+        }
+      ]
+    },
+    {
+      "label": "media_admissions since released_at",
+      "ok": true,
+      "rows": [
+        {
+          "count": "5"
+        }
+      ]
+    },
+    {
+      "label": "media_upload_stages since created_at",
+      "ok": true,
+      "rows": [
+        {
+          "count": "5"
+        }
+      ]
+    },
+    {
+      "label": "verse_text_post_operations since created_at",
+      "ok": true,
+      "rows": [
+        {
+          "count": "2"
+        }
+      ]
+    },
+    {
+      "label": "call_sessions since started_at",
+      "ok": false,
+      "code": "42804"
+    },
+    {
+      "label": "call_sessions since ended_at",
+      "ok": true,
+      "rows": [
+        {
+          "count": "2"
+        }
+      ]
+    },
+    {
+      "label": "call_sessions since answered_at",
+      "ok": true,
+      "rows": [
+        {
+          "count": "1"
+        }
+      ]
+    },
+    {
+      "label": "call_sessions since provider_closed_at",
+      "ok": true,
+      "rows": [
+        {
+          "count": "2"
+        }
+      ]
+    },
+    {
+      "label": "account_deletion_verifications since completed_at",
+      "ok": true,
+      "rows": [
+        {
+          "count": "2"
+        }
+      ]
+    },
+    {
+      "label": "account_deletion_verifications since alerted_at",
+      "ok": true,
+      "rows": [
+        {
+          "count": "2"
+        }
+      ]
+    },
+    {
+      "label": "call_webhook_events processed",
+      "ok": true,
+      "rows": []
+    },
+    {
+      "label": "media_admissions state",
+      "ok": true,
+      "rows": [
+        {
+          "value": "awaiting_review",
+          "row_count": "4"
+        },
+        {
+          "value": "cancelled",
+          "row_count": "1"
+        },
+        {
+          "value": "refused",
+          "row_count": "1"
+        },
+        {
+          "value": "released",
+          "row_count": "70"
+        }
+      ]
+    },
+    {
+      "label": "media_admissions hold_reason",
+      "ok": true,
+      "rows": [
+        {
+          "value": "adult_policy_violation",
+          "row_count": "5"
+        },
+        {
+          "value": "coverage_incomplete",
+          "row_count": "1"
+        },
+        {
+          "value": "screening_unavailable",
+          "row_count": "1"
+        },
+        {
+          "value": "violent_imagery",
+          "row_count": "2"
+        },
+        {
+          "value": null,
+          "row_count": "67"
+        }
+      ]
+    },
+    {
+      "label": "media_upload_stages status",
+      "ok": true,
+      "rows": [
+        {
+          "value": "cleaned",
+          "row_count": "7"
+        },
+        {
+          "value": "published",
+          "row_count": "96"
+        }
+      ]
+    },
+    {
+      "label": "moderation_media_jobs status",
+      "ok": true,
+      "rows": [
+        {
+          "value": "done",
+          "row_count": "105"
+        },
+        {
+          "value": "skipped",
+          "row_count": "75"
+        }
+      ]
+    },
+    {
+      "label": "account_deletion_requests status",
+      "ok": true,
+      "rows": [
+        {
+          "value": "purged",
+          "row_count": "2"
+        }
+      ]
+    },
+    {
+      "label": "essential_worker_state error_code",
+      "ok": true,
+      "rows": [
+        {
+          "value": null,
+          "row_count": "17"
+        }
+      ]
+    },
+    {
+      "label": "verses allow_image_save",
+      "ok": true,
+      "rows": [
+        {
+          "value": "true",
+          "row_count": "85"
+        }
+      ]
+    },
+    {
+      "label": "media_object_withholds total",
+      "ok": true,
+      "rows": [
+        {
+          "count": "0"
+        }
+      ]
+    },
+    {
+      "label": "provider_gif_clearances total",
+      "ok": true,
+      "rows": [
+        {
+          "count": "2"
+        }
+      ]
+    },
+    {
+      "label": "verse_text_post_operations total",
+      "ok": true,
+      "rows": [
+        {
+          "count": "3"
+        }
+      ]
+    },
+    {
+      "label": "account_deletion_verifications total",
+      "ok": true,
+      "rows": [
+        {
+          "count": "2"
+        }
+      ]
+    },
+    {
+      "label": "media_recheck_control total",
+      "ok": true,
+      "rows": [
+        {
+          "count": "1"
+        }
+      ]
+    },
+    {
+      "label": "text receipt duplicate keys",
+      "ok": false,
+      "code": "42501"
+    },
+    {
+      "label": "phone posts removed",
+      "ok": false,
+      "code": "42501"
+    },
+    {
+      "label": "phone messages removed",
+      "ok": false,
+      "code": "42501"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "release": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+  "apiSource": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+  "files": [
+    {
+      "path": "rora-frontend/src/axios.jsx",
+      "lines": [
+        26
+      ],
+      "sha256": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
+      "releaseEqualsLiveSource": true,
+      "worktreeEqualsRelease": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/vc/hooks/useCallController.js",
+      "lines": [
+        50,
+        66,
+        212
+      ],
+      "sha256": "a4056c2b9eb5662c8a7b29d22aa1abc3218c5218ba2d2665998a50d380928e4b",
+      "releaseEqualsLiveSource": true,
+      "worktreeEqualsRelease": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/readerArchiveBlock.jsx",
+      "lines": [
+        89
+      ],
+      "sha256": "22f5653308280b02c41f3d13f014cb208bcb9c449291237c26e5017a38b797f1",
+      "releaseEqualsLiveSource": true,
+      "worktreeEqualsRelease": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/useReaderRuntime.js",
+      "lines": [
+        327
+      ],
+      "sha256": "2e9d7ce81aae91ab8491a5743923b1650b4bbe513e88352c11ebd4ad4ad9a774",
+      "releaseEqualsLiveSource": true,
+      "worktreeEqualsRelease": true
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "lines": [
+        935
+      ],
+      "sha256": "2f0968c187960acb606cb362827c7510a8725d37ed9070dc763f8564897d0189",
+      "releaseEqualsLiveSource": true,
+      "worktreeEqualsRelease": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-03_32_provider_gif_dm_delivery.sql",
+      "lines": [
+        26,
+        67,
+        83
+      ],
+      "sha256": "77a19af8d68f4eaf6d3a43a60311b8d298dc3e60dcc1947597be94f067466996",
+      "releaseEqualsLiveSource": true,
+      "worktreeEqualsRelease": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-04_33_provider_gif_mixed.sql",
+      "lines": [
+        42,
+        67
+      ],
+      "sha256": "62fb4a8e1cd4981063b2023ba83a922bf76e862c9a8c40621650619fab06f864",
+      "releaseEqualsLiveSource": true,
+      "worktreeEqualsRelease": true
+    }
+  ],
+  "proof": "source inspection; not live behavior",
+  "scope": "751 lifecycle,474 Reader resource assembly,475 empty-media rendering,timeout deadline and provider-GIF canonical L1-only rule"
+}

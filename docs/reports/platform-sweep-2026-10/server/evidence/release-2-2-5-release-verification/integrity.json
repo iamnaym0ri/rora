@@ -1,0 +1,111 @@
+{
+  "files": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "2ca39dc987844ac4f57e4f5b2f28667c1a09b906f5039abf5a0c36fffc345049"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/report.md",
+      "sha256": "1257c6ffb7b54a0643a4411404c4ca50c9e9bfe2ad0fc8aeafa07271560a6055"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/findings.json",
+      "sha256": "9ffef0dcb96a105c802860e64324fa831b387f1a08699eec5842a43177a61f59"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-receipt-2-2-5.md",
+      "sha256": "17b018dc52fb9e808b0e1226831961a1eb7f08ab3e91e8e771900a90ab252291"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-verification/catalog.json",
+      "sha256": "2668f169a9bf174c79ead40d428a620e7af1a099325a70adb4ce83edfe96b7c9"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-verification/catalog.mjs",
+      "sha256": "af911b0151836194d6718d9e18c0c7d73449ef545b914454259a6f0199300534"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-verification/followup.json",
+      "sha256": "4baffdeb1e856cc1db4163d4ff7d088b0b68d35a9254acab379289977e19e310"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-verification/followup.mjs",
+      "sha256": "177b10fba6fe6b5b312445d41dd0dfd5bf3e9b0882862fe4da4c3f23f40b4c08"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-verification/http.json",
+      "sha256": "ddfdbeddc7a21b34a18988f6c555c5b6a5886becc0d49e6c2521eb4d264c2979"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-verification/http.mjs",
+      "sha256": "b36bbc22b5daeb551d71e4f7bfd3073848122ffe38c25f1c1707770226bf753e"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-verification/inputs.json",
+      "sha256": "51406f9996bcf5f2e54d91ef48d07c84a11c974886d95e4529d7f7e234667b47"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-verification/logs.json",
+      "sha256": "255f80fd345e7e10db1c410c8b2fc46f67ab9959768c67a2c9ec17d0efd5c1e2"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-verification/logs.mjs",
+      "sha256": "af00c2ae028033e9cc39501c1fee2a300ec229ba5b8652f04aa76ccdfc4dad66"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-verification/quiescence.json",
+      "sha256": "4e81fb28533410ee650b0864197889fadcd51f56b52c274831a7917b413da32b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-verification/quiescence.mjs",
+      "sha256": "babae3c5ea68425408a4258d731376c5e6fb8bab17f5f13faf2c8cec5b7d68eb"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-verification/source-inspection.json",
+      "sha256": "d733fc8fa512675c32c352320d25ecc4e9641972568a5583dcaeb0eab894c4bf"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-verification/verification.json",
+      "sha256": "b89b104cb37d30b064000832b03d19ea51749942e0f01c6fa0cbf546cf37e055"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-release-verification/verify-inputs.py",
+      "sha256": "a228ec8500abcffa12f2b56ed577c16deebf37e3cbd777f1dcf6741f041a8908"
+    }
+  ],
+  "secretScan": {
+    "explicitFiles": 18,
+    "command": "node scripts/security/scan-secrets.mjs --no-allowlist --path <each explicit file>",
+    "result": "Secret scan passed: 18 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped."
+  },
+  "syntax": "all JSON and new .mjs/.py parse PASS",
+  "deployGuards": {
+    "rora-frontend/vercel.json": false,
+    "rora-landing/vercel.json": false,
+    "rora-waitlist/vercel.json": false
+  },
+  "registerObjectCount": 102,
+  "changedExistingIds": [
+    "PS-FUNC-API-073",
+    "PS-FUNC-API-076",
+    "PS-SEC-API-077",
+    "PS-FUNC-WEB-078",
+    "PS-FUNC-API-082",
+    "PS-FUNC-API-095",
+    "PS-FUNC-API-109"
+  ],
+  "statusTransitions": [
+    {
+      "id": "PS-FUNC-API-082",
+      "before": "fixed-unverified",
+      "after": "verified"
+    },
+    {
+      "id": "PS-FUNC-API-109",
+      "before": "fixed-unverified",
+      "after": "verified"
+    }
+  ],
+  "productEdits": 0,
+  "note": "Integrity metadata excluded from its own hashes and scanned separately before commit; no build/test/production replay."
+}

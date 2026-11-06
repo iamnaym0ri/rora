@@ -1144,3 +1144,26 @@ operator deletion verification and worker natural-batch heartbeat remain pending
 No production/phone/social/email action. Details, limitations, SQL, corrected
 harness checks and source hashes: release-2-2-5-deploy-verification.md and
 evidence/release-2-2-5-deploy-verification/.
+
+## Release 2.2.5 installed verification — 6 November
+
+Scoped release-verified bound to ddfbe34e8, live API868614a3, under the owner's
+6 November UI-round disposition. Both installed reports bind to R;16 supplied
+artifact hashes match. Binary/device readbacks are carried from the exact peer
+receipts. Fresh19-worker health/knownContent,39 read-only diagnostic SELECTs,
+three generic share cards and peer cleanup reconciliation are recorded in
+release-receipt-2-2-5.md and evidence/release-2-2-5-release-verification/.
+
+082 policy and109 keyed text-create duplicate prevention are newly verified;
+historical account28 outcomes remain UNKNOWN.073/076/077/095 gain only partial
+proof. Calls59/60 are terminal in authenticated peer receipts; window aggregates
+corroborate2 endings/2 provider closures and webhook storage is empty. Exact
+row reads and Railway logs are denied: Feed/Forward timeout cause, counts-route
+error frequency and per-admission no-L2 correlation remain explicit limitations.
+Two deletion requests purged, two verification items completed/alerted but not
+operator-reviewed. Worker577 natural-batch heartbeat remains pending.
+
+Owner small UI fix round:750/751/474 P2 and475 P3, all Android shared-client
+ownership, coordinator-checked outside relay.473 stays2.2.6; PS466 separate.
+No phone replay, product change, production write, deployment, variable change
+or user email. No new P1 or server defect established by this bounded verification.

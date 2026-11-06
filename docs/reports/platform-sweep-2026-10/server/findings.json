@@ -1404,7 +1404,8 @@
       "release-2-2-5-hub-gif-stage.md: Hub JSON provider staging, receipt-first read and migration34 immutable original/stored L1 proof.21 Vitest,15 ordinary lifecycle and16 disposable PostgreSQL checks; runtime service_role, actual authority/allocator/mark writers and lock-first nonempty rollback. Staging only; Hub send consumer/comments remain. No live or installed claim.",
       "release-2-2-5-hub-gif-delivery.md: migration35 releases provider-only Hub sends after every binding/stage commit through existing release/outbox.18 disposable PG checks,26 Vitest,14 reliable-service and6 worker checks; actual runtime writers, mixed/ordinary negatives, human/restricted rails, concurrency and nonempty lock-first rollback. Mixed Hub provider isolation/comments remain; no live/installed claim.",
       "release-2-2-5-gif-wording.md: coordinator PASS on ea4014ff carries; revised W-10 server scope complete in source (Main DM/Look Into/provider-only Hub). Two scoped legal correction notices, 9 actual-reader/immutability checks, 5 notice-integrity and 6 existing-reader tests; 12 contract probes/44 examples. Android summary-copy request remains; mixed Hub separately deferred as PS-FUNC-API-075, comments excluded. No independent verdict on this new delta or live/installed claim.",
-      "6 Nov deploy verification: migrations31-35 live catalog/hash PASS, knownContent ready; operator receipt213f9013 carries GIF+text delivery and reversal (message355, rows0/objects0). Fresh removed-object404. All-surface installed closure remains separate; see release-2-2-5-deploy-verification.md."
+      "6 Nov deploy verification: migrations31-35 live catalog/hash PASS, knownContent ready; operator receipt213f9013 carries GIF+text delivery and reversal (message355, rows0/objects0). Fresh removed-object404. All-surface installed closure remains separate; see release-2-2-5-deploy-verification.md.",
+      "6 Nov release-receipt-2-2-5.md: installed iPhone verified-picker GIF356 released immediately and reversed; operator GIF+text355 proof carries. Fresh one clearance since16:56:22Z/two retained, knownContent ready. Source32/33 and live catalog carry the L1-only rule; fresh per-admission no-L2 correlation unavailable. Ordinary upload358 is not picker proof. All-surface closure remains unverified; mixed Hub075 deferred."
     ],
     "status": "fixed-unverified",
     "supersedes": [
@@ -1463,7 +1464,8 @@
       "release-2-2-5-counts.md: batch count route implemented with existing Main/Verse authority before/after read, access-only projection and strict failure handling. 38 Vitest checks pass; no live/installed claim.",
       "evidence/release-2-2-5-counts/postgres.txt:16/16 disposable PG17 checks using actual migration36 + six captured dependencies; service_role read, privacy negatives, stale-cache controls, concurrent commit, nonempty rollback/reapply. Live catalog read only; migration not applied live.",
       "release-2-2-5-count-outcomes.md: actual successful/replayed Main, V2, Verse and native discussion handlers return current reader-scoped counts; optional read/cache failures preserve successful commits. 223/223 focused Vitest (38 new),12/12 contract probes/47 examples. Source/fixture only; no live or installed claim.",
-      "release-2-2-5-privacy-counts.md: separate086/087 cover Verse-like ACK truthfulness; post-count behavior and migration36 unchanged."
+      "release-2-2-5-privacy-counts.md: separate086/087 cover Verse-like ACK truthfulness; post-count behavior and migration36 unchanged.",
+      "6 Nov release-receipt-2-2-5.md: Android installed post3516/comment161 actor counters1/1 then0/0, reversed. Wider surfaces/realtime and counts-endpoint error frequency are not established; Railway log query Not Authorized. Status remains fixed-unverified."
     ],
     "status": "fixed-unverified",
     "supersedes": [
@@ -1482,7 +1484,8 @@
     "evidence": [
       "Source at499aa21: unreadable-post G1 Verse fallback, private Verse catalog preview, public900s JPEG caching and process item cache; Main resolver builds older raw snapshot after anonymous reread. No production reproduction claimed.",
       "release-2-2-5-share-cards.md: public-preview checks, opaque failure HTML/JPEG, fresh anonymous media fetches and approved Main snapshot implemented. JSON errors/navigation retained; legacy board/tracker crawler models fail closed to brand card.",
-      "evidence/release-2-2-5-share-cards/vitest.txt:122/122 isolated tests,30 new cases; actual routes/authority/moderation/rendering with public controls, refusal equality, object revocation, query failure/recovery and no GET share-count writes.12/12 contract probes,47 examples."
+      "evidence/release-2-2-5-share-cards/vitest.txt:122/122 isolated tests,30 new cases; actual routes/authority/moderation/rendering with public controls, refusal equality, object revocation, query failure/recovery and no GET share-count writes.12/12 contract probes,47 examples.",
+      "6 Nov release-receipt-2-2-5.md: fresh anonymous crawler GETs3515/3516/3517 return generic Rora cards, no sweep caption, same description hash. No absence inference or full public-positive/cache closure. Status remains fixed-unverified."
     ],
     "status": "fixed-unverified",
     "supersedes": [
@@ -1501,7 +1504,8 @@
     "evidence": [
       "evidence/release-2-2-5-links/live-associations.json: six passive GETs, bare/app200 JSON but www307 for both documents; dev/legacy certificates present, upload certificate absent. Hosting configuration cause UNKNOWN.",
       "release-2-2-5-links.md and contracts/website-association-request.json: exact payloads with Android1898/iMac1869 attestations;5 offline checks and4 existing header tests pass. No website edit, hosting change or phone proof.",
-      "6 Nov release-2-2-5-deploy-verification.md: all six bare/app/www association URLs HTTP200 application/json without redirect; exact proposal AASA/assetlinks hashes including the reviewed Android upload certificate. No installed/store closure."
+      "6 Nov release-2-2-5-deploy-verification.md: all six bare/app/www association URLs HTTP200 application/json without redirect; exact proposal AASA/assetlinks hashes including the reviewed Android upload certificate. No installed/store closure.",
+      "6 Nov release-receipt-2-2-5.md: hash-verified installed iOS/Android reports carry scoped cold/warm bare/app/www link handling. Website delivery verdict carries; iOS header/landing750 is separate and open, as are store signing/console steps."
     ],
     "status": "verified",
     "supersedes": [
@@ -1588,14 +1592,16 @@
       "release-2-2-5-image-save.md: migration37 additive defaults/revision CHECK and service-only locked actual-owner CAS; authenticated GET/PATCH and Reader/Showcase/recipe-state policy projection implemented. Public Showcase management remainsfalse; missing schema failsclosed.",
       "138/138 isolated Vitest across6files (30new W22 cases) plus25/25 public-wall rerun;9/9 disposablePG including runtime role, concurrency, ownership change and data-preserving rollback;12/12 contract probes53desired examples. Not applied live or installed.",
       "Android1954/972bd13f exact content-policy freeze request folded: one GET /verses/:x/content-policy entry, existing guards/inventory preserved. Derived from94 exact peer blobs without client writes; release-2-2-5-call-setup.md. Criterion .9 implementation unchanged; .16 calls-only addition.",
-      "Cumulative source: Android1958/69e83457 adds exactly the existing public Showcase wall GET to the content-policy freeze. Real scanner on exact peer blobs confirms both cumulative entries; no client files or guards changed."
+      "Cumulative source: Android1958/69e83457 adds exactly the existing public Showcase wall GET to the content-policy freeze. Real scanner on exact peer blobs confirms both cumulative entries; no client files or guards changed.",
+      "6 Nov release-receipt-2-2-5.md: installed Android owner policy off disables viewer Save, then authenticated restoretrue revision2; fresh aggregate85 true values. Migration37/catalog authority proof carries from deploy-verified#2112. Policy persistence/read/enforcement verified; Android chooser cancelled, no claim of actual device save."
     ],
-    "status": "fixed-unverified",
+    "status": "verified",
     "supersedes": [
       "W-22"
     ],
-    "proposed_fix": "Source/disposable-proven; Android consumes saved policy and owner revision contract. Independent review, combined owner-grant migration37 before API and client release, live catalog/runtime-read receipt and installed Save behavior remain. No new env or production action in relay.",
-    "owner_decision_needed": false
+    "proposed_fix": "Verified W-22 policy persistence, authorized owner write/read and installed Save restriction at release2.2.5. Android chooser was cancelled; no actual device-save claim. Preserve owner authorization and restoredtrue revision2.",
+    "owner_decision_needed": false,
+    "proof": "installed + live read-only aggregate/catalog, with carried fixture/disposable authorization controls; policy facet"
   },
   {
     "id": "PS-FUNC-API-083",
@@ -1872,7 +1878,8 @@
     "evidence": [
       "Base /leave marks only the caller left and /end rejects a direct guest. Terminal repeats skip failed provider cleanup; participant-update errors are ignored.",
       "Existing routes now classify explicit direct conversations, end both, fence terminal writes, preserve ended_at and expose participantsClosed/providerRoomClosed. Group/stage host/leave semantics retained. Exit after block and disconnect-webhook-first controls pass.",
-      "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new)."
+      "release-2-2-5-calls.md; exact-base baseline-final27fail/10pass; vitest51/51 in4files (37new).",
+      "6 Nov release-receipt-2-2-5.md: peer authenticated calls59/60 ended/canJoinfalse at90/218seconds; owner two-way audio60; fresh window2created/2ended/1answered/2provider closures; webhook table0. Exact SQL rows denied and hang-up actor not established, so guest-specific closure remains fixed-unverified. Client stale notice/intent751 is a separate accepted P2."
     ]
   },
   {
@@ -2127,8 +2134,8 @@
     "title": "Generic Verse text create ignored the frozen operation key, permitting duplicate posts after an unknown outcome",
     "criterion": "PLATFORM-SWEEP r3 Part4 reliable actions; owner post rule286 (1Nov2026); coordinator722 correction; Android text-post-receipt-contract-request.json@99c751c4 (5Nov2026)",
     "severity": "P1",
-    "proof": "source + fixture + disposable-DB; not installed/live",
-    "status": "fixed-unverified",
+    "proof": "installed + live read-only receipt uniqueness/catalog; accepted fixture/disposable retry and concurrency controls carried; historical unknown outcomes separate",
+    "status": "verified",
     "supersedes": [
       "PS-FUNC-IOS-722",
       "PS-FUNC-WEB-461"
@@ -2142,8 +2149,9 @@
       "iMac review4c5bacd2 fetched and7/7dispatch hashes verified; no product defect. Independent42/42fixtures and13/13PG18.4 carried with cache/fixture limits. See release-2-2-5-text-receipt-review.md.",
       "Backend c6294d6fa REVIEW-PASS#2036 under exact CI disposition. Android#2035 add4e8a29 receipt consumer final four bindings folded:6/6artifacts,25/25requested hashes,357/357pinned-client actual artifact guard; oldmanifest negative exactly4. See release-2-2-5-text-receipt-bindings.md; no live/phone claim.",
       "Four-binding fold aeebc5afa accepted by iMac#2041. Android#2048 c1fcfd075 author-parity correction needs3 new binding values only;8/8 artifacts and25/25requested hashes verified, actual legal guard357/357, oldmanifest negativeexact3. See release-2-2-5-author-parity-bindings.md. No server behavior or installed/live closure.",
-      "6 Nov deploy verification: migration40 live catalog/hash PASS; D-066 service_role read and owner-granted3514 receipt/deletion proof CARRIED from213f9013. Original account28 outcomes UNKNOWN despite identity-bound retained0; installed proof separate. See release-2-2-5-deploy-verification.md."
+      "6 Nov deploy verification: migration40 live catalog/hash PASS; D-066 service_role read and owner-granted3514 receipt/deletion proof CARRIED from213f9013. Original account28 outcomes UNKNOWN despite identity-bound retained0; installed proof separate. See release-2-2-5-deploy-verification.md.",
+      "6 Nov release-receipt-2-2-5.md: both installed text creates3515/3516 each use one frozen key/one successful create and are reversed. Fresh receipts2since16:56:22Z/3total, validated primary key(user_id,operation_id); applied migration40/D-066 and concurrency/receipt-negative fixtures carry. Duplicate-prevention facet verified; historical account28 outcomes stay UNKNOWN, retained0 does not establish original outcome; no production retry."
     ],
-    "proposed_fix": "Source duplicate-prevention facet for722/461 accepted by iMac#2036. Android implemented its receipt consumer at add4e8a29; final binding fold awaits hash review and all-green combined client CI. Owner-granted migration40/API release and installed proof remain; original account28 reconciliation is separate."
+    "proposed_fix": "Keyed-create duplicate-prevention facet for722/461 verified in release2.2.5: migration40 applied and runtime-readable, both installed keyed text creates complete once, live receipt PK intact. Keep historical account28 outcomes UNKNOWN and no replay/discard;750 remains separate."
   }
 ]

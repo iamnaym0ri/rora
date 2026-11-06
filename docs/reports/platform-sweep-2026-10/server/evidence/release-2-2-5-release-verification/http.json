@@ -1,0 +1,94 @@
+{
+  "at": "2026-11-06T20:37:08.160Z",
+  "health": {
+    "http": 200,
+    "sha": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+    "status": "ok",
+    "checks": {
+      "supabase": "healthy",
+      "sessionStore": "healthy",
+      "redis": "healthy"
+    },
+    "workers": {
+      "essential.legal_expired_records": "ok",
+      "essential.signup_eligibility": "ok",
+      "essential.reviewed_admin_records": "ok",
+      "essential.closed_rights_records": "ok",
+      "essential.audience_snapshots": "ok",
+      "essential.safety_media_holds": "ok",
+      "essential.account_deletion": "ok",
+      "essential.blocked_calls": "ok",
+      "essential.learning_cleanup": "ok",
+      "essential.action_receipts": "ok",
+      "essential.push_retention": "ok",
+      "essential.moderation_media": "ok",
+      "essential.takedown_alerts": "ok",
+      "essential.held_texts": "ok",
+      "essential.parent_links": "ok",
+      "essential.known_content_recovery": "ok",
+      "essential.media_recheck": "ok",
+      "poller": "ok",
+      "drift": "ok"
+    },
+    "knownContent": {
+      "state": "ready",
+      "matchers": [
+        {
+          "provider": "arachnid_shield",
+          "enabled": true
+        },
+        {
+          "provider": "photodna",
+          "enabled": false,
+          "slot": "not_configured"
+        }
+      ],
+      "window": {
+        "scans": 9,
+        "successRate": 1,
+        "p50Ms": 342,
+        "p95Ms": 816
+      },
+      "holds": {
+        "not_ready": 0,
+        "matcher_error": 0
+      },
+      "lastSuccessAt": "2026-11-06T20:02:28.550Z",
+      "lastErrorAt": null,
+      "lastErrorReason": null,
+      "configuration": {
+        "enabledMatchers": 1,
+        "evidenceKey": "present",
+        "evidenceStore": "ready",
+        "alertRoute": "present"
+      }
+    }
+  },
+  "share": [
+    {
+      "id": 3515,
+      "http": 200,
+      "sha256": "f4235f676da871a2397bfc294c2478959fb2eb1616d0b537308d9826f4e9d2af",
+      "genericTitle": true,
+      "noFixtureCaption": true,
+      "descriptionHash": "12da089a5c6f4cf5e3a3f8a0211a7b945a9ee9a6f150af5e15bd1d8ea68bc2fe"
+    },
+    {
+      "id": 3516,
+      "http": 200,
+      "sha256": "d58a8d933d439beb837a4327df1d2c5bb9a5f2fdff391948f50b22c8e82d170f",
+      "genericTitle": true,
+      "noFixtureCaption": true,
+      "descriptionHash": "12da089a5c6f4cf5e3a3f8a0211a7b945a9ee9a6f150af5e15bd1d8ea68bc2fe"
+    },
+    {
+      "id": 3517,
+      "http": 200,
+      "sha256": "e9c77cc5052bbc1ed234da9974db602d5524c95a1b80acbb012456f5d0a9cef1",
+      "genericTitle": true,
+      "noFixtureCaption": true,
+      "descriptionHash": "12da089a5c6f4cf5e3a3f8a0211a7b945a9ee9a6f150af5e15bd1d8ea68bc2fe"
+    }
+  ],
+  "pass": true
+}

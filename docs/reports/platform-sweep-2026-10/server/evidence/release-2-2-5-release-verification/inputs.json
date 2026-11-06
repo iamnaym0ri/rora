@@ -1,0 +1,119 @@
+{
+  "release": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+  "artifacts": [
+    {
+      "source": "cac35b01d2b852e0c767edd398c483c0693be8d3",
+      "path": "docs/reports/platform-sweep-2026-10/android/release225-installed.md",
+      "sha256": "40dfcb85d3bf7b8d40858349d9343d2f41cd3f021d07b64f3750b8118174451e",
+      "expected": "40dfcb85d3bf7b8d40858349d9343d2f41cd3f021d07b64f3750b8118174451e",
+      "pass": true
+    },
+    {
+      "source": "cac35b01d2b852e0c767edd398c483c0693be8d3",
+      "path": "docs/reports/platform-sweep-2026-10/android/context.md",
+      "sha256": "f7016ef2c1611a73023af566bce9a70463bf97d92ecf4f2ceb91e156c8150f20",
+      "expected": "f7016ef2c1611a73023af566bce9a70463bf97d92ecf4f2ceb91e156c8150f20",
+      "pass": true
+    },
+    {
+      "source": "cac35b01d2b852e0c767edd398c483c0693be8d3",
+      "path": "docs/reports/platform-sweep-2026-10/android/findings.json",
+      "sha256": "bc7946e228f27d410207dade57b98a3460307bdc003d74bea3a62f1203149740",
+      "expected": "bc7946e228f27d410207dade57b98a3460307bdc003d74bea3a62f1203149740",
+      "pass": true
+    },
+    {
+      "source": "cac35b01d2b852e0c767edd398c483c0693be8d3",
+      "path": "docs/reports/platform-sweep-2026-10/android/social-ledger.md",
+      "sha256": "fbaea2d0acb05de38bc1beec74c9d21e489987470c723c296c25621a80fbf2b2",
+      "expected": "fbaea2d0acb05de38bc1beec74c9d21e489987470c723c296c25621a80fbf2b2",
+      "pass": true
+    },
+    {
+      "source": "cac35b01d2b852e0c767edd398c483c0693be8d3",
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-installed/artifact.json",
+      "sha256": "7207a8e7a610e451ebe1eee9b82cb08b1029544e8e06725622db255c9273ee99",
+      "expected": "7207a8e7a610e451ebe1eee9b82cb08b1029544e8e06725622db255c9273ee99",
+      "pass": true
+    },
+    {
+      "source": "cac35b01d2b852e0c767edd398c483c0693be8d3",
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-installed/preservation-comparison.json",
+      "sha256": "5ffdd7155f6fc62a296daa32bc6ad7cf322569a78446d86bdb755c9f13f8bc67",
+      "expected": "5ffdd7155f6fc62a296daa32bc6ad7cf322569a78446d86bdb755c9f13f8bc67",
+      "pass": true
+    },
+    {
+      "source": "cac35b01d2b852e0c767edd398c483c0693be8d3",
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-installed/call-controls.json",
+      "sha256": "7bbe40fa2ac9f71074a1d77d736ee00c82a4e4bdc7acce6f196129bed2fa33d7",
+      "expected": "7bbe40fa2ac9f71074a1d77d736ee00c82a4e4bdc7acce6f196129bed2fa33d7",
+      "pass": true
+    },
+    {
+      "source": "cac35b01d2b852e0c767edd398c483c0693be8d3",
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-installed/owner-island-confirmation.json",
+      "sha256": "b5921d0322417682505d0240b129f7faf36250f3218ea568a4973e492f34f2c0",
+      "expected": "b5921d0322417682505d0240b129f7faf36250f3218ea568a4973e492f34f2c0",
+      "pass": true
+    },
+    {
+      "source": "cac35b01d2b852e0c767edd398c483c0693be8d3",
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-installed/final-live-reads.json",
+      "sha256": "fab8110224e81da4d630d675842b2929b89ecf53f3827c5530e80ad062ab4653",
+      "expected": "fab8110224e81da4d630d675842b2929b89ecf53f3827c5530e80ad062ab4653",
+      "pass": true
+    },
+    {
+      "source": "cac35b01d2b852e0c767edd398c483c0693be8d3",
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-installed/viewer-final-purge.json",
+      "sha256": "b519c0af3d137e348d4404a510272f8446cf9b1db79e4a4f37dda93284a96a82",
+      "expected": "b519c0af3d137e348d4404a510272f8446cf9b1db79e4a4f37dda93284a96a82",
+      "pass": true
+    },
+    {
+      "source": "cac35b01d2b852e0c767edd398c483c0693be8d3",
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release225-installed/integrity.json",
+      "sha256": "e81312211f9c14ff2b5412469404f6cd4281c588825d0a6079d3f3d8ddb2c8a8",
+      "expected": "e81312211f9c14ff2b5412469404f6cd4281c588825d0a6079d3f3d8ddb2c8a8",
+      "pass": true
+    },
+    {
+      "source": "1a915ab00027f2b984bfc2ece8bda0117ff5a873",
+      "path": "docs/reports/platform-sweep-2026-10/imac/context.md",
+      "sha256": "dd48ade9bb5263f03aa68b32ab71370b4bca4769dde258863c7bc6c3e600a093",
+      "expected": "dd48ade9bb5263f03aa68b32ab71370b4bca4769dde258863c7bc6c3e600a093",
+      "pass": true
+    },
+    {
+      "source": "1a915ab00027f2b984bfc2ece8bda0117ff5a873",
+      "path": "docs/reports/platform-sweep-2026-10/imac/ios-release-ddfbe34e.md",
+      "sha256": "add27a0046a7551aced9f50418b15d957c21914b7e01b7301941567afa12df2b",
+      "expected": "add27a0046a7551aced9f50418b15d957c21914b7e01b7301941567afa12df2b",
+      "pass": true
+    },
+    {
+      "source": "1a915ab00027f2b984bfc2ece8bda0117ff5a873",
+      "path": "docs/reports/platform-sweep-2026-10/imac/findings.json",
+      "sha256": "18d6794cb8fb8228671316d2e078c73e95e061fe1c63f360454c681c485f35b0",
+      "expected": "18d6794cb8fb8228671316d2e078c73e95e061fe1c63f360454c681c485f35b0",
+      "pass": true
+    },
+    {
+      "source": "1a915ab00027f2b984bfc2ece8bda0117ff5a873",
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/release225-ddfbe34e/retry2/completion.json",
+      "sha256": "fe27e185ff5644d5fabd7e867f04a4f9f61cbb1786bf2311f3dbc9bbf90276e6",
+      "expected": "fe27e185ff5644d5fabd7e867f04a4f9f61cbb1786bf2311f3dbc9bbf90276e6",
+      "pass": true
+    },
+    {
+      "source": "1a915ab00027f2b984bfc2ece8bda0117ff5a873",
+      "path": "docs/reports/platform-sweep-2026-10/imac/evidence/release225-ddfbe34e/retry2/final-after-call.json",
+      "sha256": "8bb0c807f1ccfba52f6b1efd4cdcc368e70a46141a6835357ea80b125f7f870b",
+      "expected": "8bb0c807f1ccfba52f6b1efd4cdcc368e70a46141a6835357ea80b125f7f870b",
+      "pass": true
+    }
+  ],
+  "pass": true,
+  "binaryLimitation": "APK/app ZIP receipt URIs are not accessible by this server toolset. Binary hashes and installed readback proofs carry from hash-verified peer reports, not an independent binary download."
+}

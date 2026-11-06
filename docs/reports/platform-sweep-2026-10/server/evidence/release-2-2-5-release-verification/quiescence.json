@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-06T20:40:46.601Z",
+  "identity": "rora_audit_ro",
+  "readOnly": "on",
+  "transaction": "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; ROLLBACK",
+  "queries": [
+    {
+      "label": "all retained call states",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts('public.call_sessions','status')",
+      "params": []
+    }
+  ],
+  "results": [
+    {
+      "label": "all retained call states",
+      "ok": false,
+      "code": "42501"
+    }
+  ]
+}

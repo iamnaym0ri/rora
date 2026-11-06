@@ -1,0 +1,68 @@
+{
+  "execution": "server-mw5fkst1-ysz1g",
+  "verdict": "scoped release-verified",
+  "release": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+  "liveApi": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+  "androidReceipt": "cac35b01d2b852e0c767edd398c483c0693be8d3",
+  "iosReceipt": "1a915ab00027f2b984bfc2ece8bda0117ff5a873",
+  "inputArtifactHashes": {
+    "passed": 16,
+    "failed": 0
+  },
+  "readOnlyTransactions": 3,
+  "diagnosticSelects": 39,
+  "health": "19 workers ok; knownContent ready",
+  "newlyVerified": [
+    "PS-FUNC-API-082",
+    "PS-FUNC-API-109"
+  ],
+  "partialProofOnly": [
+    "PS-FUNC-API-073",
+    "PS-FUNC-API-076",
+    "PS-SEC-API-077",
+    "PS-FUNC-API-095"
+  ],
+  "uiRound": [
+    {
+      "id": "PS-UX-IOS-750",
+      "severity": "P2",
+      "owner": "android/shared client",
+      "disposition": "owner small UI fix round, coordinator-checked outside relay"
+    },
+    {
+      "id": "PS-FUNC-IOS-751",
+      "severity": "P2",
+      "owner": "android/shared client",
+      "disposition": "owner small UI fix round, coordinator-checked outside relay"
+    },
+    {
+      "id": "PS-FUNC-ANDROID-474",
+      "severity": "P2",
+      "owner": "android/shared client",
+      "disposition": "owner small UI fix round, coordinator-checked outside relay"
+    },
+    {
+      "id": "PS-UX-ANDROID-475",
+      "severity": "P3",
+      "owner": "android/shared client",
+      "disposition": "owner small UI fix round, coordinator-checked outside relay"
+    }
+  ],
+  "separate": [
+    "PS-FUNC-WEB-473:2.2.6",
+    "PS466:dev tooling"
+  ],
+  "limitations": [
+    "No independent APK/app ZIP download; peer installed readbacks carried",
+    "Railway logs Not Authorized: Feed/Forward timeout cause and counts-route error frequency UNKNOWN",
+    "Direct call/admission/recheck/deletion rows denied: authenticated peer proofs and exact grant receipts carried",
+    "Provider no-L2 source/catalog and operator proof carried; fresh per-admission assessment correlation unavailable",
+    "Webhook table empty proves no retained retry backlog, not webhook delivery",
+    "Worker embedding heartbeat awaits natural batch; two completed deletion verification items await operator review",
+    "Both historical iPhone outcomes UNKNOWN; identity-bound retained0 does not prove original outcome"
+  ],
+  "productionWrites": 0,
+  "phoneActions": 0,
+  "productEdits": 0,
+  "skillsUsed": []
+}

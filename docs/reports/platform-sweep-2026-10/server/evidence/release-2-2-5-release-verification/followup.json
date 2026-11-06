@@ -1,0 +1,116 @@
+{
+  "at": "2026-11-06T20:37:11.092Z",
+  "identity": "rora_audit_ro",
+  "readOnly": "on",
+  "queries": [
+    {
+      "label": "calls59-60 corrected column",
+      "sql": "SELECT id,status,end_reason,count(*)::int rows,bool_and(ended_at IS NOT NULL) ended,bool_and(provider_closed_at IS NOT NULL) provider_closed,floor(extract(epoch FROM max(ended_at)-min(created_at)))::int duration_seconds FROM public.call_sessions WHERE id=ANY($1::bigint[]) GROUP BY id,status,end_reason ORDER BY id",
+      "params": [
+        [
+          59,
+          60
+        ]
+      ]
+    },
+    {
+      "label": "call test window created",
+      "sql": "SELECT sweep_audit.row_count('public.call_sessions','created_at','2026-11-06T19:27:00Z') count",
+      "params": []
+    },
+    {
+      "label": "webhook total",
+      "sql": "SELECT sweep_audit.row_count('public.call_webhook_events') count",
+      "params": []
+    },
+    {
+      "label": "text receipt uniqueness",
+      "sql": "SELECT conname,contype,convalidated,pg_get_constraintdef(oid) definition FROM pg_constraint WHERE conrelid='public.verse_text_post_operations'::regclass AND contype='p'",
+      "params": []
+    },
+    {
+      "label": "verification completed reviewed",
+      "sql": "SELECT sweep_audit.row_count('public.account_deletion_verifications','verified_at','-infinity') count",
+      "params": []
+    },
+    {
+      "label": "provider GIF no slower assessment",
+      "sql": "SELECT count(*)::int released_provider_only,count(*) FILTER (WHERE required_context ? 'suitability.image')::int requiring_l2 FROM public.media_admissions WHERE created_at>='2026-11-06T16:56:22Z' AND required_context ? 'known_content.provider_gif'",
+      "params": []
+    },
+    {
+      "label": "deletion due",
+      "sql": "SELECT count(*)::int due FROM public.account_deletion_requests WHERE status <> 'purged' AND purge_after<=now()",
+      "params": []
+    },
+    {
+      "label": "recheck mode",
+      "sql": "SELECT mode FROM public.media_recheck_control",
+      "params": []
+    }
+  ],
+  "results": [
+    {
+      "label": "calls59-60 corrected column",
+      "ok": false,
+      "code": "42501"
+    },
+    {
+      "label": "call test window created",
+      "ok": true,
+      "rows": [
+        {
+          "count": "2"
+        }
+      ]
+    },
+    {
+      "label": "webhook total",
+      "ok": true,
+      "rows": [
+        {
+          "count": "0"
+        }
+      ]
+    },
+    {
+      "label": "text receipt uniqueness",
+      "ok": true,
+      "rows": [
+        {
+          "conname": "verse_text_post_operations_pkey",
+          "contype": "p",
+          "convalidated": true,
+          "definition": "PRIMARY KEY (user_id, operation_id)"
+        }
+      ]
+    },
+    {
+      "label": "verification completed reviewed",
+      "ok": true,
+      "rows": [
+        {
+          "count": "0"
+        }
+      ]
+    },
+    {
+      "label": "provider GIF no slower assessment",
+      "ok": false,
+      "code": "42703"
+    },
+    {
+      "label": "deletion due",
+      "ok": false,
+      "code": "42501"
+    },
+    {
+      "label": "recheck mode",
+      "ok": false,
+      "code": "42501"
+    }
+  ],
+  "notes": [
+    "Initial call started_at and webhook claimed_at names were incorrect in the read harness; no such schema change was inferred. Corrected call query uses created_at. Direct table reads remain refused; no fallback."
+  ]
+}
