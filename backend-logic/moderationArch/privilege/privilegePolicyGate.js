@@ -72,9 +72,10 @@ const ACTION_TIERS = {
   lift_own_ban: "mod",
   lift_any_ban: "admin",
   erase_user: "root",
-  // PS-DEL-API-008: the deletion review the purge requires (the privacy_request
-  // task, the staff-record review and the copy-review attestation).
+  // Legacy root review tooling remains restricted. Automatic erasure is
+  // followed by verification, available to admin and root.
   review_account_deletion: "root",
+  verify_account_deletion: "admin",
   // PS-AGE-API-031: apply the store's revoked-approval list (holds accounts).
   apply_store_age_revocations: "root",
   // PS-SAFE-API-012: TAKE IT DOWN notices (requester contact is personal data).
@@ -292,6 +293,7 @@ const STEP_UP_REQUIRED = new Set([
   "export_audit",
   "erase_user",
   "review_account_deletion",
+  "verify_account_deletion",
   "apply_store_age_revocations",
   // Platform-wide runtime mode switches — global blast radius.
   "configure_signup_mode",

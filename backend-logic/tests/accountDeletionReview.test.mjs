@@ -33,6 +33,7 @@ const mocks = vi.hoisted(() => {
     eq(c, v) { this.filters.push((r) => String(r[c]) === String(v)); return this; }
     neq(c, v) { this.filters.push((r) => String(r[c]) !== String(v)); return this; }
     gt(c, v) { this.filters.push((r) => String(r[c]) > String(v)); return this; }
+    not(c, op, v) { this.filters.push((r) => (r[c] ?? null) !== v); return this; }
     is(c, v) { this.filters.push((r) => (r[c] ?? null) === v); return this; }
     in(c, vs) { const set = new Set(vs.map(String)); this.filters.push((r) => set.has(String(r[c]))); return this; }
     order() { return this; }
@@ -295,5 +296,31 @@ describe("the copy-review attestation", () => {
     const ok = await send({ outcome: "copies_cleared", reason: "legacy resource copies are removed by the cleanup itself", nextReviewAt: future(10) });
     expect(ok.status).toBe(200);
     expect(mocks.state.rpc.find((c) => c.name === "record_account_copy_review_v1").params.p_decision.reason).toBe("legacy resource copies are removed by the cleanup itself");
+  });
+});
+
+
+describe("post-purge verification routes", () => {
+  test.each(["admin", "root"])("%s can see completed verifications and the People destination", async tier => {
+    mocks.state.actor.tier = tier;
+    mocks.state.tables.account_deletion_verifications = [{ request_id: 9, completed_at: "2026-11-05T00:00:00Z", state: "pending", inventory: { backups: "unknown" }, revision: 1 }];
+    const res = await get("/deletion-requests/verifications");
+    expect(res.status).toBe(200); expect(res.body.items).toHaveLength(1);
+    const { canDo } = await import("../moderationArch/privilege/privilegePolicyGate.js");
+    const { visibleNavigation } = await import("../../rora-admin-portal/src/portal/destinations.js");
+    const nav = visibleNavigation(actions => actions.some(a => canDo(mocks.state.actor, a)));
+    expect(nav.find(w => w.id === "people").destinations.some(d => d.id === "deletion-requests")).toBe(true);
+    expect(isPrivPortalApiPath("/deletion-requests/verifications/9")).toBe(true);
+  });
+  test("mod is refused; mutations bind the session actor, revision and exact decision", async () => {
+    mocks.state.actor.tier = "mod";
+    expect((await get("/deletion-requests/verifications")).status).toBe(403);
+    mocks.state.actor.tier = "admin";
+    const decision = { revision: 1, action: "verified", category: null, count: null };
+    expect((await post("/deletion-requests/verifications/9", decision)).status).toBe(403);
+    const res = await post("/deletion-requests/verifications/9", { ...decision, actor: "untrusted", intentToken: "intent-ok" });
+    expect(res.status).toBe(200);
+    expect(mocks.state.intents.at(-1)).toMatchObject({action: "verify_account_deletion", targetId: "deletion-verification:9", scope: {requestId: 9, ...decision}});
+    expect(mocks.state.rpc.at(-1)).toEqual({name: "record_deletion_verification_v1", params: {p_actor: mocks.ROOT.id,p_request:9,p_revision:1,p_action:"verified",p_category:null,p_count:null}});
   });
 });

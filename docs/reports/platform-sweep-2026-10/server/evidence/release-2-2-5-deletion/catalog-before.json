@@ -1,0 +1,630 @@
+{
+  "at": "2026-11-06T01:29:10.497Z",
+  "queries": {
+    "functions": "SELECT p.oid::regprocedure::text signature,pg_get_userbyid(p.proowner) owner,p.prosecdef definer,p.proconfig config,p.proacl::text acl,md5(pg_get_functiondef(p.oid)) md5,pg_get_functiondef(p.oid) definition FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname=ANY($1) ORDER BY 1",
+    "columns": "SELECT c.relname table_name,a.attname name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null,pg_get_expr(d.adbin,d.adrelid) default_sql FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE n.nspname='public' AND c.relkind='r' AND c.relname=ANY($1) AND a.attnum>0 AND NOT a.attisdropped ORDER BY 1,a.attnum",
+    "rules": "SELECT purpose,enabled,retention_days,review_days FROM public.admin_retention_rules ORDER BY purpose"
+  },
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "functions": [
+    {
+      "signature": "account_child_safety_hold_v1(bigint)",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=pg_catalog, public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "md5": "027fc3674abe7261131ba06d757349bb",
+      "definition": "CREATE OR REPLACE FUNCTION public.account_child_safety_hold_v1(p_user_id bigint)\n RETURNS timestamp with time zone\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog', 'public'\nAS $function$\n  SELECT max(h.until) FROM (\n    SELECT e.preserve_until AS until FROM public.child_safety_known_content_evidence e\n     WHERE e.uploader_user_id = p_user_id AND NOT e.vendor_test AND e.preserve_until > clock_timestamp()\n    UNION ALL\n    SELECT p.preserve_until FROM public.child_safety_known_content_pending p\n     WHERE p.uploader_user_id = p_user_id AND NOT p.vendor_test AND p.preserve_until > clock_timestamp()\n  ) h;\n$function$\n"
+    },
+    {
+      "signature": "admin_privacy_candidates_internal_v1(bigint,text)",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=public, extensions"
+      ],
+      "acl": "{postgres=X/postgres}",
+      "md5": "32fc4733ed039733a84a4cbe219353a4",
+      "definition": "CREATE OR REPLACE FUNCTION public.admin_privacy_candidates_internal_v1(p_user bigint, p_email text DEFAULT NULL::text)\n RETURNS SETOF jsonb\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'public', 'extensions'\nAS $function$\nDECLARE handle text; address text; full_name text;\nBEGIN\n -- A sealed account keeps no readable address: the service-role caller that\n -- opened it passes it in. It is used only for this matching and never stored.\n SELECT username,coalesce(nullif(btrim(p_email),''),email),name INTO handle,address,full_name FROM rora WHERE id=p_user;\n -- These are INTERNAL review candidates, never a user-delivery payload.\n -- Include unlinked notes/text matches and account-linked audit metadata.\n RETURN QUERY SELECT jsonb_build_object('kind','note','key',n.id::text,'record',to_jsonb(n),'hash',encode(extensions.digest(to_jsonb(n)::text,'sha256'),'hex'))\n FROM user_case_notes n WHERE n.user_id=p_user\n  OR (length(handle)>=3 AND strpos(lower(n.body),lower(handle))>0)\n  OR (address IS NOT NULL AND strpos(lower(n.body),lower(address))>0)\n  OR (length(full_name)>=4 AND strpos(lower(n.body),lower(full_name))>0)\n  OR n.author_account_id IN (SELECT id FROM privileged_accounts WHERE linked_user_id=p_user)\n  OR EXISTS(SELECT 1 FROM admin_record_controls c WHERE c.record_kind='note' AND c.record_key=n.id::text AND p_user=ANY(c.subject_ids));\n RETURN QUERY SELECT jsonb_build_object('kind','audit','key',a.id::text,'record',to_jsonb(a),'hash',encode(extensions.digest(to_jsonb(a)::text,'sha256'),'hex'))\n FROM privilege_audit_log a WHERE (a.target_type='user' AND a.target_id=p_user::text)\n  OR admin_json_mentions_subject_v1(a.payload,p_user,handle,address,full_name)\n  OR admin_json_mentions_subject_v1(a.control_plane_actor,p_user,handle,address,full_name)\n  OR a.actor_account_id IN (SELECT id FROM privileged_accounts WHERE linked_user_id=p_user)\n  OR a.payload @> jsonb_build_object('userId',p_user) OR a.payload @> jsonb_build_object('user_id',p_user)\n  OR a.payload @> jsonb_build_object('userId',p_user::text) OR a.payload @> jsonb_build_object('user_id',p_user::text)\n  OR (length(handle)>=3 AND strpos(lower(coalesce(a.payload::text,'')||coalesce(a.scope_ref,'')||coalesce(a.control_plane_actor::text,'')),lower(handle))>0)\n  OR (address IS NOT NULL AND strpos(lower(coalesce(a.payload::text,'')||coalesce(a.scope_ref,'')||coalesce(a.control_plane_actor::text,'')),lower(address))>0)\n  OR EXISTS(SELECT 1 FROM admin_record_controls c WHERE c.record_kind='audit' AND c.record_key=a.id::text AND p_user=ANY(c.subject_ids));\n -- Exact historical aggregate contributions cannot be singled out. The review\n -- receives their scope and retention state, without disclosing other people.\n RETURN QUERY SELECT jsonb_build_object('kind','audience','key',d.day::text,'record',jsonb_build_object('day',d.day,'activity_recorded',d.activity_recorded,'review','restricted historical aggregate; individual contribution not recoverable'),\n 'hash',encode(extensions.digest(to_jsonb(d)::text,'sha256'),'hex')) FROM platform_audience_daily d;\nEND $function$\n"
+    },
+    {
+      "signature": "admin_record_hash_v1(text,text)",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=public, extensions"
+      ],
+      "acl": "{postgres=X/postgres}",
+      "md5": "f6cabebb939d961bf4d4774b09bf9a52",
+      "definition": "CREATE OR REPLACE FUNCTION public.admin_record_hash_v1(p_kind text, p_key text)\n RETURNS text\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'public', 'extensions'\nAS $function$\nDECLARE value jsonb;\nBEGIN\n IF p_kind='note' THEN SELECT to_jsonb(n) INTO value FROM user_case_notes n WHERE id::text=p_key;\n ELSIF p_kind='audit' THEN SELECT to_jsonb(a) INTO value FROM privilege_audit_log a WHERE id::text=p_key;\n ELSIF p_kind='audience' THEN SELECT to_jsonb(d) INTO value FROM platform_audience_daily d WHERE day::text=p_key;\n ELSE RAISE EXCEPTION 'unknown_admin_record_kind'; END IF;\n RETURN CASE WHEN value IS NULL THEN NULL ELSE encode(extensions.digest(value::text,'sha256'),'hex') END;\nEND $function$\n"
+    },
+    {
+      "signature": "assert_admin_erasure_ready_v1(bigint,uuid,text)",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "md5": "8b8c172188188b51e1e28c325fb6fc2a",
+      "definition": "CREATE OR REPLACE FUNCTION public.assert_admin_erasure_ready_v1(p_request bigint, p_token uuid, p_subject_email text DEFAULT NULL::text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE request account_deletion_requests; candidate jsonb; c admin_record_controls; exceptions jsonb;\nBEGIN\n SELECT * INTO request FROM account_deletion_requests WHERE id=p_request AND claim_token=p_token AND status='purging' FOR UPDATE;\n IF NOT FOUND THEN RAISE EXCEPTION 'purge_claim_lost'; END IF;\n SELECT r.exceptions INTO exceptions FROM account_copy_reviews r WHERE request_id=p_request AND inventory_complete AND copy_actions_complete AND next_review_at>clock_timestamp();\n -- The caller's purge transaction locks these tables against concurrent new\n -- identifiable writes. This check is also available before external cleanup.\n FOR candidate IN SELECT * FROM admin_privacy_candidates_internal_v1(request.cleanup_user_id,p_subject_email) LOOP\n  SELECT * INTO c FROM admin_record_controls WHERE record_kind=candidate->>'kind' AND record_key=candidate->>'key';\n  IF NOT FOUND OR c.content_hash IS DISTINCT FROM candidate->>'hash' OR c.review_due_at<=clock_timestamp() THEN RAISE EXCEPTION 'admin_records_review_required'; END IF;\n  IF c.state NOT IN ('held','removed') AND c.erasure_clearances->request.cleanup_user_id::text->>'hash'=candidate->>'hash' THEN CONTINUE; END IF;\n  -- Continued aggregate retention and narrow necessary evidence holds are\n  -- exceptions, NOT an assertion that identifiable text was erased.\n  IF ((c.state='held' AND c.hold_until>clock_timestamp() AND c.hold_review_at>clock_timestamp())\n      OR (c.record_kind='audience' AND c.state='reviewed' AND c.expires_at>clock_timestamp()))\n   AND EXISTS(SELECT 1 FROM jsonb_array_elements(coalesce(exceptions,'[]')) x\n      WHERE x->>'kind'=c.record_kind AND x->>'key'=c.record_key AND x->>'hash'=c.content_hash\n       AND x->>'assessmentReference'=c.assessment_reference AND length(btrim(x->>'reason'))>0)\n  THEN CONTINUE; END IF;\n  RAISE EXCEPTION 'admin_records_erasure_or_hold_required';\n END LOOP;\nEND $function$\n"
+    },
+    {
+      "signature": "claim_account_purge_v2(bigint)",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "md5": "8dc16e2862095109a80f6293e3499296",
+      "definition": "CREATE OR REPLACE FUNCTION public.claim_account_purge_v2(p_request_id bigint)\n RETURNS SETOF account_deletion_requests\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nBEGIN\n RETURN QUERY UPDATE account_deletion_requests\n SET status='purging',claim_token=gen_random_uuid(),lease_until=clock_timestamp()+interval '30 minutes',attempts=attempts+1\n WHERE id=p_request_id AND cleanup_user_id IS NOT NULL AND purge_after<=clock_timestamp()\n   AND (status='pending' OR (status='purging' AND lease_until<clock_timestamp())) RETURNING *;\nEND;\n$function$\n"
+    },
+    {
+      "signature": "finish_account_purge_v2(bigint,uuid)",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "md5": "3d6a6253f67e3e88d34ce72c25a8d81c",
+      "definition": "CREATE OR REPLACE FUNCTION public.finish_account_purge_v2(p_request_id bigint, p_token uuid)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE r account_deletion_requests;\nBEGIN\n SELECT * INTO r FROM account_deletion_requests WHERE id=p_request_id AND status='purging' AND claim_token=p_token FOR UPDATE;\n IF NOT FOUND THEN RAISE EXCEPTION 'purge_claim_lost'; END IF;\n IF (SELECT count(*) FROM account_cleanup_steps WHERE request_id=r.id AND status='succeeded')<>5\n THEN RAISE EXCEPTION 'cleanup_incomplete'; END IF;\n IF EXISTS(SELECT 1 FROM rora WHERE id=r.cleanup_user_id) THEN RAISE EXCEPTION 'account_not_erased'; END IF;\n INSERT INTO account_erasure_ledger(user_id,request_id) VALUES(r.cleanup_user_id,r.id) ON CONFLICT DO NOTHING;\n UPDATE account_deletion_requests SET status='purged',purged_at=clock_timestamp(),user_id=NULL,\n cleanup_user_id=NULL,requested_from=NULL,reason_code=NULL,additional_info=NULL,plan_snapshot='{}',\n claim_token=NULL,lease_until=NULL,last_error_code=NULL WHERE id=r.id;\nEND;\n$function$\n"
+    },
+    {
+      "signature": "prune_reviewed_admin_records_v1(integer)",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "md5": "5ba4ea9a60acac5fc47c80115d6ebb4a",
+      "definition": "CREATE OR REPLACE FUNCTION public.prune_reviewed_admin_records_v1(p_limit integer DEFAULT 100)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE r admin_record_controls; n integer:=0; changed integer:=0; held integer:=0;\nBEGIN\n IF p_limit<1 OR p_limit>500 THEN RAISE EXCEPTION 'invalid_batch_limit'; END IF;\n IF NOT pg_try_advisory_xact_lock(hashtextextended('admin-retention-v1',0)) THEN RETURN '{\"skipped\":true}'; END IF;\n FOR r IN SELECT * FROM admin_record_controls WHERE state<>'removed' AND expires_at<=clock_timestamp() ORDER BY expires_at LIMIT p_limit LOOP\n  -- Same lock order as review: per-record advisory, record, then control.\n  -- Do not wait behind a reviewer or renew a stale assessment.\n  IF NOT pg_try_advisory_xact_lock(hashtextextended('admin-record:'||r.record_kind||':'||r.record_key,0)) THEN CONTINUE; END IF;\n  SELECT * INTO r FROM admin_record_controls WHERE record_kind=r.record_kind AND record_key=r.record_key;\n  IF r.state='removed' OR r.expires_at>clock_timestamp() THEN CONTINUE; END IF;\n  -- Expired review/hold does not silently renew. Keep restricted and raise a\n  -- named review item; active justified holds prevent scheduled deletion.\n  IF r.state='held' THEN held:=held+1;CONTINUE; END IF;\n  IF r.record_kind='note' THEN PERFORM 1 FROM user_case_notes WHERE id::text=r.record_key FOR UPDATE;\n  ELSIF r.record_kind='audit' THEN PERFORM 1 FROM privilege_audit_log WHERE id::text=r.record_key FOR UPDATE;\n  ELSE PERFORM 1 FROM platform_audience_daily WHERE day::text=r.record_key FOR UPDATE; END IF;\n  IF admin_record_hash_v1(r.record_kind,r.record_key) IS DISTINCT FROM r.content_hash THEN changed:=changed+1;CONTINUE; END IF;\n  IF r.record_kind='note' THEN DELETE FROM user_case_notes WHERE id::text=r.record_key;\n  ELSIF r.record_kind='audit' THEN DELETE FROM privilege_audit_log WHERE id::text=r.record_key;\n  ELSE DELETE FROM platform_audience_daily WHERE day::text=r.record_key; END IF;\n  UPDATE admin_record_controls SET state='removed',subject_ids='{}',content_hash=NULL,erasure_clearances='{}' WHERE record_kind=r.record_kind AND record_key=r.record_key;\n  n:=n+1;\n END LOOP;\n RETURN jsonb_build_object('removed',n,'changedRequireReview',changed,'holdsRequireReview',held,\n  'overdueReviews',(SELECT count(*) FROM admin_record_controls WHERE state<>'removed' AND review_due_at<=clock_timestamp() AND (state='restricted' OR reviewed_at<review_due_at)));\nEND $function$\n"
+    },
+    {
+      "signature": "purge_account_database_v2(bigint,uuid,jsonb,text)",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "md5": "23e9e5ff551b241c79fca871ba4a4d31",
+      "definition": "CREATE OR REPLACE FUNCTION public.purge_account_database_v2(p_request_id bigint, p_token uuid, p_manifest jsonb, p_subject_email text DEFAULT NULL::text)\n RETURNS jsonb\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nDECLARE r account_deletion_requests; e jsonb; uid bigint; subs bigint[]; posts bigint[]; report jsonb:='[]'; f record; n integer; owned_refs text[];\nBEGIN\n SELECT * INTO r FROM account_deletion_requests WHERE id=p_request_id AND status='purging' AND claim_token=p_token FOR UPDATE;\n IF NOT FOUND THEN RAISE EXCEPTION 'purge_claim_lost'; END IF;\n uid:=r.cleanup_user_id;\n -- Prevent an identifiable record from appearing between the assessment and\n -- account removal. Bounded runner lock timeouts make a conflict retryable.\n LOCK TABLE user_case_notes,privilege_audit_log,platform_audience_daily IN SHARE ROW EXCLUSIVE MODE;\n PERFORM assert_admin_erasure_ready_v1(p_request_id,p_token,p_subject_email);\n IF NOT EXISTS(SELECT 1 FROM account_copy_reviews WHERE request_id=r.id AND inventory_complete AND copy_actions_complete AND next_review_at>clock_timestamp())\n THEN RAISE EXCEPTION 'copy_review_required'; END IF;\n IF (SELECT count(*) FROM account_cleanup_steps WHERE request_id=r.id AND step IN ('media','derived_data','retained_copies') AND status='succeeded')<>3\n THEN RAISE EXCEPTION 'cleanup_prerequisites_incomplete'; END IF;\n -- Detect a newly introduced FK instead of allowing a cascade to choose its\n -- meaning. Verify against the actual schema in the same purge transaction.\n FOR f IN SELECT c.relname AS table_name,a.attname AS column_name FROM pg_constraint k\n JOIN pg_class c ON c.oid=k.conrelid JOIN pg_namespace ns ON ns.oid=c.relnamespace\n JOIN unnest(k.conkey) ck ON true JOIN pg_attribute a ON a.attrelid=k.conrelid AND a.attnum=ck\n WHERE k.contype='f' AND k.confrelid='public.rora'::regclass AND ns.nspname='public'\n LOOP\n  IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(p_manifest) x WHERE x->>'table'=f.table_name AND x->>'column'=f.column_name)\n  THEN RAISE EXCEPTION 'unclassified_account_reference: %.%',f.table_name,f.column_name; END IF;\n END LOOP;\n SELECT coalesce(array_agg(id),'{}') INTO subs FROM verse_sub_accounts WHERE user_id=uid;\n SELECT coalesce(array_agg(id),'{}') INTO posts FROM rora_posts WHERE user_id=uid OR verse_subaccount_id=ANY(subs);\n SELECT coalesce(array_agg(ref),'{}') INTO owned_refs FROM (\n  SELECT id::text ref FROM owned_media_objects WHERE owner_user_id=uid\n  UNION SELECT object_key FROM owned_media_objects WHERE owner_user_id=uid\n  UNION SELECT unnest(legacy_urls) FROM owned_media_objects WHERE owner_user_id=uid\n  UNION SELECT storage_object_key FROM channel_hub_attachment_stages WHERE actor_user_id=uid\n  UNION SELECT storage_object_key FROM verse_resources WHERE created_by_user_id=uid OR created_by_subaccount_id=ANY(subs)\n  UNION SELECT id::text FROM verse_resources WHERE created_by_user_id=uid OR created_by_subaccount_id=ANY(subs)\n ) x WHERE ref IS NOT NULL;\n UPDATE verses SET builder_config=remove_owned_media_references(builder_config,owned_refs),compiled_payload=remove_owned_media_references(compiled_payload,owned_refs)\n WHERE owner_user_id IS DISTINCT FROM uid AND NOT is_predefined;\n -- Orphaned replies retain only their author's content, without a deleted\n -- author's body/identity. Never cascade a whole conversation or reply tree.\n UPDATE rora_comments SET parent_comment_id=NULL WHERE user_id<>uid AND parent_comment_id IN\n  (SELECT id FROM rora_comments WHERE user_id=uid OR verse_subaccount_id=ANY(subs));\n UPDATE rora_comments SET post_id=NULL WHERE user_id<>uid AND post_id=ANY(posts);\n UPDATE verse_sub_accounts SET acc_settings=coalesce(acc_settings,'{}')-'dm_threads'\n WHERE id IN (SELECT subaccount_id FROM dm_members WHERE thread_id IN (SELECT thread_id FROM dm_messages WHERE sender_subaccount_id=ANY(subs))) AND user_id<>uid AND NOT account_is_hidden(user_id);\n UPDATE dm_threads SET created_by_subaccount_id=NULL WHERE created_by_subaccount_id=ANY(subs);\n UPDATE dm_threads SET last_message_text=NULL,last_sender_subaccount_id=NULL WHERE last_sender_subaccount_id=ANY(subs);\n UPDATE dm_messages SET reply_to_message_id=NULL WHERE sender_subaccount_id<>ALL(subs) AND reply_to_message_id IN\n  (SELECT id FROM dm_messages WHERE sender_subaccount_id=ANY(subs));\n UPDATE verse_chat_messages SET reply_to_message_id=NULL WHERE sender_subaccount_id<>ALL(subs) AND reply_to_message_id IN\n  (SELECT id FROM verse_chat_messages WHERE sender_subaccount_id=ANY(subs));\n -- Other members' board notes remain; the removed post link has no body.\n UPDATE verse_board_items SET post_id=NULL WHERE post_id=ANY(posts) AND added_by_subaccount_id<>ALL(subs);\n DELETE FROM verse_resources WHERE created_by_user_id=uid OR created_by_subaccount_id=ANY(subs);\n DELETE FROM verse_seed_asset_events WHERE subaccount_id=ANY(subs);\n DELETE FROM moderation_media_jobs WHERE user_id=uid OR subaccount_id=ANY(subs);\n DELETE FROM verse_hearth_drops WHERE subaccount_id=ANY(subs);\n DELETE FROM verse_open_hours_streaks WHERE subaccount_id=ANY(subs);\n DELETE FROM verse_presence_traces WHERE subaccount_id=ANY(subs);\n DELETE FROM verse_prompt_response_reactions WHERE subaccount_id=ANY(subs);\n DELETE FROM verse_prompt_responses WHERE subaccount_id=ANY(subs);\n DELETE FROM verse_tracker_snapshots WHERE subaccount_id=ANY(subs);\n UPDATE verse_resource_links SET created_by_subaccount_id=NULL WHERE created_by_subaccount_id=ANY(subs);\n\n DELETE FROM verse_embedding_jobs WHERE post_id=ANY(posts);\n DELETE FROM verse_feed_post_features WHERE post_id=ANY(posts);\n DELETE FROM verse_feed_events WHERE subaccount_id=ANY(subs);\n DELETE FROM verse_feed_user_profiles WHERE subaccount_id=ANY(subs);\n DELETE FROM verse_search_history WHERE sub_acc_id=ANY(subs);\n DELETE FROM verse_activity_events WHERE recipient_sub_acc_id=ANY(subs) OR actor_sub_acc_id=ANY(subs);\n -- Keep body-free call topology only where another person's participation\n -- needs it; purge the departing identity from both creator fields.\n UPDATE call_sessions SET creator_user_id=NULL,creator_subaccount_id=NULL\n WHERE creator_user_id=uid OR creator_subaccount_id=ANY(subs);\n DELETE FROM account_lifecycle_notices WHERE recipient_id=uid;\n DELETE FROM session WHERE sess::jsonb->'user'->>'id'=uid::text;\n -- VERSE-B6S2 S2-DEL-01: rows ABOUT the departing member (owner notes, member\n -- moderation) keep the event and lose the member: both ids and any note text.\n UPDATE verse_audit_events\n    SET metadata = (coalesce(metadata, '{}'::jsonb) - ARRAY['target_user_id', 'target_subaccount_id', 'note'])\n                   || jsonb_build_object('target_erased', true)\n  WHERE metadata->>'target_user_id' = uid::text\n     OR metadata->>'target_subaccount_id' = ANY(SELECT s::text FROM unnest(subs) AS s);\n PERFORM finalize_deleted_owner_verses(uid);\n FOR e IN SELECT value FROM jsonb_array_elements(p_manifest)\n  ORDER BY CASE WHEN value->>'disposition'='anonymise' THEN 0 ELSE 1 END\n LOOP\n  -- The existing account trigger gathers persona/post IDs before removing\n  -- them. Removing either early would lose non-FK cleanup paths on retry.\n  IF e->>'table' IN ('account_deletion_requests','account_erasure_ledger','verses','rora_posts','verse_sub_accounts') OR e->>'disposition'='cascade' THEN CONTINUE; END IF;\n  IF e->>'disposition'='anonymise' THEN\n   EXECUTE format('UPDATE public.%I SET %I=NULL WHERE %I=$1',e->>'table',e->>'column',e->>'column') USING uid;\n  ELSIF e->>'disposition'='purge' THEN\n   EXECUTE format('DELETE FROM public.%I WHERE %I=$1',e->>'table',e->>'column') USING uid;\n  ELSE RAISE EXCEPTION 'invalid_manifest_disposition'; END IF;\n  GET DIAGNOSTICS n=ROW_COUNT;\n  report:=report||jsonb_build_array(jsonb_build_object('table',e->>'table','column',e->>'column','rows',n));\n END LOOP;\n -- The reviewed trigger now sees intact ID sets and detached independent\n -- contributions. Any remaining FK or trigger failure rolls back all DB work.\n DELETE FROM rora WHERE id=uid;\n RETURN report;\nEND;\n$function$\n"
+    },
+    {
+      "signature": "record_account_cleanup_step_v2(bigint,uuid,text,text)",
+      "owner": "postgres",
+      "definer": true,
+      "config": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "md5": "2b4745f3edfd385d8288f3e90b0bfeef",
+      "definition": "CREATE OR REPLACE FUNCTION public.record_account_cleanup_step_v2(p_request_id bigint, p_token uuid, p_step text, p_error_code text DEFAULT NULL::text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nBEGIN\n PERFORM 1 FROM account_deletion_requests WHERE id=p_request_id AND status='purging' AND claim_token=p_token FOR UPDATE;\n IF NOT FOUND THEN RAISE EXCEPTION 'purge_claim_lost'; END IF;\n UPDATE account_cleanup_steps SET status=CASE WHEN p_error_code IS NULL THEN 'succeeded' ELSE 'failed' END,\n attempts=attempts+1,updated_at=clock_timestamp(),error_code=left(p_error_code,80)\n WHERE request_id=p_request_id AND step=p_step;\n IF NOT FOUND THEN RAISE EXCEPTION 'unknown_cleanup_step'; END IF;\n UPDATE account_deletion_requests SET last_error_code=left(p_error_code,80),lease_until=clock_timestamp()+interval '30 minutes' WHERE id=p_request_id;\nEND;\n$function$\n"
+    }
+  ],
+  "columns": [
+    {
+      "table_name": "account_cleanup_steps",
+      "name": "request_id",
+      "type": "bigint",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_cleanup_steps",
+      "name": "step",
+      "type": "text",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_cleanup_steps",
+      "name": "status",
+      "type": "text",
+      "not_null": true,
+      "default_sql": "'pending'::text"
+    },
+    {
+      "table_name": "account_cleanup_steps",
+      "name": "attempts",
+      "type": "integer",
+      "not_null": true,
+      "default_sql": "0"
+    },
+    {
+      "table_name": "account_cleanup_steps",
+      "name": "updated_at",
+      "type": "timestamp with time zone",
+      "not_null": true,
+      "default_sql": "now()"
+    },
+    {
+      "table_name": "account_cleanup_steps",
+      "name": "error_code",
+      "type": "text",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_copy_reviews",
+      "name": "request_id",
+      "type": "bigint",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_copy_reviews",
+      "name": "inventory_complete",
+      "type": "boolean",
+      "not_null": true,
+      "default_sql": "false"
+    },
+    {
+      "table_name": "account_copy_reviews",
+      "name": "copy_actions_complete",
+      "type": "boolean",
+      "not_null": true,
+      "default_sql": "false"
+    },
+    {
+      "table_name": "account_copy_reviews",
+      "name": "evidence_reference",
+      "type": "text",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_copy_reviews",
+      "name": "reviewed_at",
+      "type": "timestamp with time zone",
+      "not_null": true,
+      "default_sql": "now()"
+    },
+    {
+      "table_name": "account_copy_reviews",
+      "name": "exceptions",
+      "type": "jsonb",
+      "not_null": true,
+      "default_sql": "'[]'::jsonb"
+    },
+    {
+      "table_name": "account_copy_reviews",
+      "name": "next_review_at",
+      "type": "timestamp with time zone",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_copy_reviews",
+      "name": "reviewed_by_account_id",
+      "type": "uuid",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_copy_reviews",
+      "name": "review_task_id",
+      "type": "uuid",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_copy_reviews",
+      "name": "outcome",
+      "type": "text",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_copy_reviews",
+      "name": "reason",
+      "type": "text",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_copy_reviews",
+      "name": "policy_sha256",
+      "type": "text",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "id",
+      "type": "bigint",
+      "not_null": true,
+      "default_sql": "nextval('account_deletion_requests_id_seq'::regclass)"
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "user_id",
+      "type": "bigint",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "status",
+      "type": "text",
+      "not_null": true,
+      "default_sql": "'pending'::text"
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "requested_at",
+      "type": "timestamp with time zone",
+      "not_null": true,
+      "default_sql": "now()"
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "purge_after",
+      "type": "timestamp with time zone",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "cancelled_at",
+      "type": "timestamp with time zone",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "purged_at",
+      "type": "timestamp with time zone",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "plan_snapshot",
+      "type": "jsonb",
+      "not_null": true,
+      "default_sql": "'{}'::jsonb"
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "requested_from",
+      "type": "text",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "reason_code",
+      "type": "text",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "additional_info",
+      "type": "text",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "forced",
+      "type": "boolean",
+      "not_null": true,
+      "default_sql": "false"
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "cleanup_user_id",
+      "type": "bigint",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "claim_token",
+      "type": "uuid",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "lease_until",
+      "type": "timestamp with time zone",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "attempts",
+      "type": "integer",
+      "not_null": true,
+      "default_sql": "0"
+    },
+    {
+      "table_name": "account_deletion_requests",
+      "name": "last_error_code",
+      "type": "text",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "record_kind",
+      "type": "text",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "record_key",
+      "type": "text",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "subject_ids",
+      "type": "bigint[]",
+      "not_null": true,
+      "default_sql": "'{}'::bigint[]"
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "state",
+      "type": "text",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "purpose",
+      "type": "text",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "assessment_reference",
+      "type": "text",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "content_hash",
+      "type": "text",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "erasure_clearances",
+      "type": "jsonb",
+      "not_null": true,
+      "default_sql": "'{}'::jsonb"
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "reviewed_at",
+      "type": "timestamp with time zone",
+      "not_null": true,
+      "default_sql": "clock_timestamp()"
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "review_due_at",
+      "type": "timestamp with time zone",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "expires_at",
+      "type": "timestamp with time zone",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "hold_reference",
+      "type": "text",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "hold_until",
+      "type": "timestamp with time zone",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "hold_review_at",
+      "type": "timestamp with time zone",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_record_controls",
+      "name": "retention_origin_at",
+      "type": "timestamp with time zone",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_retention_rules",
+      "name": "purpose",
+      "type": "text",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_retention_rules",
+      "name": "enabled",
+      "type": "boolean",
+      "not_null": true,
+      "default_sql": "false"
+    },
+    {
+      "table_name": "admin_retention_rules",
+      "name": "retention_days",
+      "type": "integer",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_retention_rules",
+      "name": "review_days",
+      "type": "integer",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_retention_rules",
+      "name": "approval_reference",
+      "type": "text",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "admin_retention_rules",
+      "name": "approved_by",
+      "type": "text",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "privileged_accounts",
+      "name": "id",
+      "type": "uuid",
+      "not_null": true,
+      "default_sql": "gen_random_uuid()"
+    },
+    {
+      "table_name": "privileged_accounts",
+      "name": "username",
+      "type": "text",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "privileged_accounts",
+      "name": "password_hash",
+      "type": "text",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "privileged_accounts",
+      "name": "totp_secret",
+      "type": "text",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "privileged_accounts",
+      "name": "tier",
+      "type": "text",
+      "not_null": true,
+      "default_sql": null
+    },
+    {
+      "table_name": "privileged_accounts",
+      "name": "status",
+      "type": "text",
+      "not_null": true,
+      "default_sql": "'active'::text"
+    },
+    {
+      "table_name": "privileged_accounts",
+      "name": "linked_user_id",
+      "type": "bigint",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "privileged_accounts",
+      "name": "ip_allowlist",
+      "type": "jsonb",
+      "not_null": false,
+      "default_sql": "'[]'::jsonb"
+    },
+    {
+      "table_name": "privileged_accounts",
+      "name": "promoted_by",
+      "type": "uuid",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "privileged_accounts",
+      "name": "created_at",
+      "type": "timestamp with time zone",
+      "not_null": true,
+      "default_sql": "now()"
+    },
+    {
+      "table_name": "privileged_accounts",
+      "name": "last_login_at",
+      "type": "timestamp with time zone",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "privileged_accounts",
+      "name": "revoked_at",
+      "type": "timestamp with time zone",
+      "not_null": false,
+      "default_sql": null
+    },
+    {
+      "table_name": "privileged_accounts",
+      "name": "revoked_by",
+      "type": "uuid",
+      "not_null": false,
+      "default_sql": null
+    }
+  ],
+  "rules": [
+    {
+      "purpose": "legal_claim",
+      "enabled": false,
+      "retention_days": null,
+      "review_days": null
+    },
+    {
+      "purpose": "product_measurement",
+      "enabled": false,
+      "retention_days": null,
+      "review_days": null
+    },
+    {
+      "purpose": "rights_compliance",
+      "enabled": true,
+      "retention_days": 90,
+      "review_days": 30
+    },
+    {
+      "purpose": "safety_case",
+      "enabled": false,
+      "retention_days": null,
+      "review_days": null
+    },
+    {
+      "purpose": "security_accountability",
+      "enabled": true,
+      "retention_days": 30,
+      "review_days": 14
+    }
+  ]
+}

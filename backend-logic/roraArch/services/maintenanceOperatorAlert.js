@@ -1,8 +1,8 @@
 // PS-LEGAL-API-041 `deployed_scheduling` (PLATFORM-SWEEP): an essential
 // maintenance job that keeps failing reaches the operator by email, not only
 // the logs. The account-deletion purge is one of these jobs: a request that
-// stalls (a failing cleanup step, or a deletion waiting for the root review in
-// the portal) must be noticed, because a saved request is not a deletion.
+// stalls on a cleanup step, a lease or a legal hold must be noticed, because
+// a saved request is not a deletion.
 //
 // The same shape as the media cleanup alert (mediaArch/mediaOperatorAlert.js):
 // the existing transactional sender and the operator inbox; the message names
@@ -17,7 +17,7 @@ export const SUSTAINED_MS = 10 * 60 * 1000;
 export const REPEAT_MS = 6 * 60 * 60 * 1000;
 
 const JOB_HINT = {
-  "essential.account_deletion": "A deletion request may be waiting for the root review in the admin portal (deletion review), or one of its cleanup steps is failing. A saved request is not a completed deletion; the stores require it to complete.",
+  "essential.account_deletion": "A due deletion has not completed. Inspect its cleanup steps or legal hold. Completed deletions await verification in the admin portal.",
   "essential.takedown_alerts": "A TAKE IT DOWN notice alert could not be delivered; the 48-hour clock is running in the admin portal.",
   "essential.known_content_recovery": "A child-safety match record or conversation preservation could not be completed; open the case queue in the admin portal.",
   "essential.media_recheck": "The re-check of stored media against the known-content lists keeps failing; read media_recheck_status_v1 and the case queue in the admin portal.",
@@ -67,4 +67,19 @@ export function createMaintenanceOperatorAlert({ env = process.env, send = defau
       }
     },
   };
+}
+
+
+/** Post-purge notice through the same configured operator route. No subject data. */
+export async function sendDeletionVerificationAlert({ count, env = process.env, send = defaultSend, log = logger } = {}) {
+  if (!Number.isSafeInteger(count) || count < 1) return { sent: false };
+  const to = String(env.RORA_MAINTENANCE_ALERT_EMAIL || env.RORA_MEDIA_ALERT_EMAIL || "").trim();
+  if (!to) { log.error({ context: "deletion.verification" }, "Operator notification route not configured"); return { sent: false }; }
+  try {
+    const result = await send({ to, purpose: "maintenance_attention",
+      subject: "Rora deletion verification awaits attention",
+      text: `${count} completed deletion(s) await verification. Open Deletion requests in the admin portal to inspect the automated copy inventory and record verification. This notice contains no account details.` });
+    if (result?.sent !== true) throw new Error("not accepted");
+    return { sent: true };
+  } catch { log.error({ context: "deletion.verification" }, "Operator notification delivery failed"); return { sent: false }; }
 }

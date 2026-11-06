@@ -1,244 +1,88 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import InlineStepUpPanel from "../components/InlineStepUpPanel.jsx";
-import JsonBlock from "../components/JsonBlock.jsx";
 import PageHeading from "../components/PageHeading.jsx";
 import StatusBadge from "../components/StatusBadge.jsx";
 import { api } from "../lib/api.js";
 import { formatDateTime } from "../lib/format.js";
 import { obtainExecutionIntent } from "../lib/stepUp.js";
-import {
-  COPY_REVIEW_OUTCOMES, DELETION_REVIEW_DECISIONS, MAX_REVIEWS_PER_SUBMIT,
-  decisionsFor, pendingItems, reasonDigest, reviewsDigest, summarizeRecords,
-} from "../lib/deletionReview.js";
 
-// PS-DEL-API-008: the two reviews every account purge needs, for the root
-// account. The purge itself still runs through the scheduler, or Erase on the
-// account's page, once the review says the gate will pass.
-const ACTION = "review_account_deletion";
-const VERDICT_TONE = { cleared: "success", exception: "info", review_required: "warning", erasure_or_hold_required: "danger" };
-
-function intentFor(credentials, requestId, scope) {
-  return obtainExecutionIntent({
-    password: credentials.password, totpCode: credentials.totpCode, action: ACTION,
-    targetType: "platform", targetId: `deletion-request:${requestId}`, scope,
-  });
-}
-
+const CATEGORIES = { managed_media: "Managed media", staff_records: "Staff records", backups: "Backups", provider_derivatives: "Provider copies", historical_copies: "Historical copies" };
 export default function DeletionRequestsScreen() {
-  const [requests, setRequests] = useState([]);
+  const [items, setItems] = useState([]);
   const [selected, setSelected] = useState(null);
+  const [reference, setReference] = useState("");
+  const [all, setAll] = useState(false);
+  const [after, setAfter] = useState(null);
+  const [next, setNext] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
   const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
+    setLoading(true); setError("");
     try {
-      const payload = await api.get("/deletion-requests");
-      setRequests(Array.isArray(payload?.requests) ? payload.requests : []);
-    } catch (loadError) {
-      setError(loadError?.message || "Unable to load deletion requests.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      const result = await api.get("/deletion-requests/verifications", { query: { state: all ? "all" : "open", ...(after ? { after } : {}) } });
+      setItems(result.items || []); setNext(result.next);
+    } catch (e) { setError(e.message || "Unable to load deletion verifications."); }
+    finally { setLoading(false); }
+  }, [all, after]);
   useEffect(() => { load(); }, [load]);
-
-  return (
-    <section className="screen-panel">
-      <PageHeading />
-      <p className="muted">
-        Open deletion requests and the reviews their purge waits for: the staff records that name the person, and the
-        copy-review attestation you sign. Nothing here runs the purge.
-      </p>
-      {error ? <div className="inline-error" role="alert">{error}</div> : null}
-      {loading ? <p className="muted">Loading…</p> : null}
-      {!loading && !requests.length ? <div className="empty-state">No open deletion requests.</div> : null}
-      {requests.length ? (
-        <table className="data-table">
-          <thead>
-            <tr><th>Request</th><th>Account</th><th>Status</th><th>Due</th><th>Attempts</th><th>Last stop</th><th>Copy review</th><th /></tr>
-          </thead>
-          <tbody>
-            {requests.map((r) => (
-              <tr key={r.requestId}>
-                <td className="mono">{r.requestId}</td>
-                <td>{r.userId ? <Link to={`/users/${r.userId}`}>{r.userId}</Link> : "—"}</td>
-                <td><StatusBadge tone={r.status === "purging" ? "warning" : "neutral"}>{r.status}</StatusBadge></td>
-                <td>{r.due ? "due" : formatDateTime(r.purgeAfter)}</td>
-                <td>{r.attempts}</td>
-                <td className="mono">{r.lastErrorCode || "—"}</td>
-                <td>{r.copyReview ? `${r.copyReview.outcome || "recorded"}${r.copyReview.current ? "" : " (lapsed)"}` : "none"}</td>
-                <td><button type="button" className="button button--ghost" onClick={() => setSelected(r)}>Review</button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      ) : null}
-      {selected ? <DeletionReview key={selected.requestId} request={selected} onChanged={load} onClose={() => setSelected(null)} /> : null}
-    </section>
-  );
+  return <section className="screen-panel">
+    <PageHeading />
+    <p className="muted">Accounts purge automatically after the recovery period, subject to legal holds. Review completed deletions here and record any copies found later.</p>
+    <label className="field field--inline"><input type="checkbox" checked={all} onChange={(e) => { setAll(e.target.checked); setAfter(null); setSelected(null); }} /> Include verified deletions</label>
+    <button type="button" className="button button--ghost" onClick={load} disabled={loading}>Refresh</button>
+    {error ? <div className="inline-error" role="alert">{error}</div> : null}
+    {loading ? <p className="muted">Loading…</p> : !items.length ? <div className="empty-state">No completed deletions awaiting verification.</div> : null}
+    {items.length ? <table className="data-table"><thead><tr><th>Verification</th><th>Completed</th><th>Status</th><th /></tr></thead><tbody>
+      {items.map((item) => <tr key={item.request_id}>
+        <td>{item.request_id}</td><td>{formatDateTime(item.completed_at)}</td>
+        <td><StatusBadge tone={item.state === "verified" ? "success" : "warning"}>{item.state.replaceAll("_", " ")}</StatusBadge></td>
+        <td><button type="button" className="button button--ghost" onClick={() => setSelected(item)}>Open</button></td>
+      </tr>)}
+    </tbody></table> : null}
+    <div className="inline-actions">
+      {after ? <button type="button" className="button button--ghost" onClick={() => { setAfter(null); setSelected(null); }}>First page</button> : null}
+      {next ? <button type="button" className="button button--ghost" onClick={() => { setAfter(next); setSelected(null); }}>Next page</button> : null}
+    </div>
+    <details><summary>Report copies after a verification record has expired</summary>
+      <p className="muted">Use the completed deletion reference from the restricted case record. This opens a new copy investigation without recreating the account.</p>
+      <label className="field"><span>Completed deletion reference</span><input inputMode="numeric" value={reference} onChange={e => setReference(e.target.value)} /></label>
+      <button type="button" className="button button--ghost" disabled={!/^[1-9][0-9]{0,11}$/.test(reference)} onClick={() => setSelected({request_id: reference, revision: 0, state: "pending", inventory: {}})}>Report copies</button>
+    </details>
+    {selected ? <Verification key={`${selected.request_id}:${selected.revision}`} item={selected} onClose={() => setSelected(null)} onChanged={async () => { setSelected(null); await load(); }} /> : null}
+  </section>;
 }
 
-function DeletionReview({ request, onChanged, onClose }) {
-  const requestId = request.requestId;
-  const [taskId, setTaskId] = useState("");
-  const [review, setReview] = useState(null);
-  const [step, setStep] = useState("");
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [decisions, setDecisions] = useState({});
-  const [outcome, setOutcome] = useState(COPY_REVIEW_OUTCOMES.CLEARED);
-  const [reason, setReason] = useState("");
-  const [nextReviewDate, setNextReviewDate] = useState("");
-
-  const reload = useCallback(async (task = taskId) => {
-    if (!task) return;
-    setError("");
-    try {
-      setReview(await api.get(`/deletion-requests/${requestId}/review`, { query: { taskId: task } }));
-    } catch (loadError) {
-      setError(loadError?.message || "Unable to load the review.");
-    }
-  }, [requestId, taskId]);
-
-  async function openTask(credentials) {
-    const intentToken = await intentFor(credentials, requestId, { requestId, step: "open" });
-    const opened = await api.post(`/deletion-requests/${requestId}/review`, { intentToken });
-    setTaskId(opened.taskId);
-    setStep("");
-    setNotice(opened.reused ? "Your open review task was reused." : "Review task opened for 72 hours.");
-    await reload(opened.taskId);
+function Verification({ item, onClose, onChanged }) {
+  const [step, setStep] = useState(null);
+  const [category, setCategory] = useState("managed_media");
+  const [count, setCount] = useState(1);
+  const inventory = item.inventory || {};
+  async function submit(credentials) {
+    const decision = { revision: Number(item.revision), action: step, category: step === "copies_found" ? category : null, count: step === "copies_found" ? Number(count) : null };
+    const requestId = Number(item.request_id);
+    const intentToken = await obtainExecutionIntent({ password: credentials.password, totpCode: credentials.totpCode,
+      action: "verify_account_deletion", targetType: "platform", targetId: `deletion-verification:${requestId}`, scope: { requestId, ...decision } });
+    await api.post(`/deletion-requests/verifications/${requestId}`, { ...decision, intentToken });
+    await onChanged();
   }
-
-  const items = review?.records?.items || [];
-  const pendingRecords = pendingItems(items).filter((item) => item.kind !== "audience");
-  const pendingAudience = pendingItems(items, "audience");
-
-  function chosenReviews() {
-    const chosen = pendingRecords.filter((item) => decisions[`${item.kind}:${item.key}`])
-      .map((item) => ({ kind: item.kind, key: item.key, hash: item.hash, decision: decisions[`${item.kind}:${item.key}`] }));
-    if (decisions.audience) chosen.push(...decisionsFor(pendingAudience, DELETION_REVIEW_DECISIONS.RETAIN_CLEARED));
-    return chosen.slice(0, MAX_REVIEWS_PER_SUBMIT);
-  }
-
-  async function applyRecords(credentials) {
-    const reviews = chosenReviews();
-    if (!reviews.length) throw new Error("Choose a decision for at least one record.");
-    const intentToken = await intentFor(credentials, requestId, { requestId, taskId, step: "records", reviewsSha256: await reviewsDigest(reviews) });
-    try {
-      const result = await api.post(`/deletion-requests/${requestId}/records`, { taskId, reviews, intentToken });
-      setNotice(`${result.applied} record decision(s) recorded.`);
-    } finally {
-      setDecisions({});
-      setStep("");
-      await reload();
-    }
-  }
-
-  async function recordCopyReview(credentials) {
-    const nextReviewAt = nextReviewDate ? `${nextReviewDate}T12:00:00.000Z` : null;
-    const text = reason.trim();
-    const intentToken = await intentFor(credentials, requestId,
-      { requestId, taskId, step: "copy_review", outcome, nextReviewAt, reasonSha256: await reasonDigest(text) });
-    await api.post(`/deletion-requests/${requestId}/copy-review`, { taskId, outcome, reason: text, nextReviewAt, intentToken });
-    setStep("");
-    setNotice(outcome === COPY_REVIEW_OUTCOMES.CLEARED ? "Copy review recorded: copies cleared." : "Copy review recorded as outstanding; the purge stays blocked.");
-    await reload();
-    onChanged();
-  }
-
-  return (
-    <div className="detail-card">
-      <div className="inline-actions">
-        <h3>Deletion request {requestId}</h3>
-        <button type="button" className="button button--ghost" onClick={onClose}>Close</button>
-      </div>
-      {error ? <div className="inline-error" role="alert">{error}</div> : null}
-      {notice ? <div className="inline-notice" role="status">{notice}</div> : null}
-
-      {!taskId ? (
-        <>
-          <p className="muted">Opening the review creates a 72-hour privacy-request task for this request's account, held by you. It shows the staff records that name the person.</p>
-          {step === "open" ? (
-            <InlineStepUpPanel title="Open the deletion review" confirmLabel="Verify and open" onSubmit={openTask} onCancel={() => setStep("")} />
-          ) : <button type="button" className="button" onClick={() => setStep("open")}>Open review</button>}
-        </>
-      ) : null}
-
-      {review ? (
-        <>
-          <p>
-            <StatusBadge tone={review.ready ? "success" : "warning"}>{review.ready ? "Ready: the purge gate will pass" : "Not ready"}</StatusBadge>{" "}
-            <span className="muted">Request {review.request.status}{review.request.due ? ", due" : ""}; {review.request.attempts} attempt(s); last stop {review.request.lastErrorCode || "none"}.</span>
-          </p>
-          {review.ready && request.userId ? (
-            <p className="muted">Run cleanup with Erase on <Link to={`/users/${request.userId}`}>the account's page</Link>, or let the scheduler claim it. Review again if anything changes first: a later edit to a reviewed record needs a new review.</p>
-          ) : null}
-
-          <h4>Copy inventory (automated, evidence only)</h4>
-          <table className="data-table">
-            <tbody>
-              {Object.entries(review.inventory.categories).map(([name, category]) => (
-                <tr key={name}><td>{name}</td><td><StatusBadge tone={category.state === "empty" ? "success" : category.state === "unknown" ? "danger" : "warning"}>{category.state}</StatusBadge></td><td>{category.count ?? "—"}</td><td className="muted">{category.covers}</td></tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="muted">{review.inventory.clean ? "Clean." : `Not clean: ${review.inventory.blockingReason}. A cleared attestation then needs your own reason.`}</p>
-
-          <h4>Staff records that name the person ({review.records.pending} of {review.records.total} still need a decision)</h4>
-          <ul>{summarizeRecords(items).map((g) => <li key={g.kind}>{g.kind}: {g.total} found, {g.pending} pending</li>)}</ul>
-          {pendingAudience.length ? (
-            <label className="field field--inline">
-              <input type="checkbox" checked={Boolean(decisions.audience)} onChange={(e) => setDecisions((d) => ({ ...d, audience: e.target.checked }))} />
-              <span>Retain the {pendingAudience.length} pending audience day(s), cleared for this erasure (daily aggregates; no individual contribution is recoverable)</span>
-            </label>
-          ) : null}
-          {pendingRecords.map((item) => (
-            <div key={`${item.kind}:${item.key}`} className="inline-confirm">
-              <p><StatusBadge tone={VERDICT_TONE[item.verdict] || "neutral"}>{item.verdict}</StatusBadge> <span className="mono">{item.kind} {item.key}</span></p>
-              <JsonBlock value={item.record} />
-              <label className="field">
-                <span>Decision</span>
-                <select value={decisions[`${item.kind}:${item.key}`] || ""} onChange={(e) => setDecisions((d) => ({ ...d, [`${item.kind}:${item.key}`]: e.target.value }))}>
-                  <option value="">No decision yet</option>
-                  <option value={DELETION_REVIEW_DECISIONS.REMOVE}>Erase this record</option>
-                  <option value={DELETION_REVIEW_DECISIONS.RETAIN_CLEARED}>Keep it, cleared for this erasure</option>
-                </select>
-              </label>
-            </div>
-          ))}
-          {pendingRecords.length || pendingAudience.length ? (
-            step === "records" ? (
-              <InlineStepUpPanel title="Record these decisions" description={`${chosenReviews().length} decision(s). Erased records cannot be restored.`} confirmLabel="Verify and record" onSubmit={applyRecords} onCancel={() => setStep("")} />
-            ) : <button type="button" className="button" disabled={!chosenReviews().length} onClick={() => setStep("records")}>Record decisions</button>
-          ) : null}
-
-          <h4>Copy-review attestation</h4>
-          {review.copyReview ? <p className="muted">Recorded: {review.copyReview.outcome} on {formatDateTime(review.copyReview.reviewedAt)}; next review {formatDateTime(review.copyReview.nextReviewAt)}{review.copyReview.current ? "" : " (lapsed)"}.</p> : null}
-          <details>
-            <summary>Standing position you sign (sha256 <span className="mono">{review.policy.sha256.slice(0, 16)}…</span>)</summary>
-            <JsonBlock value={review.policy.text} />
-          </details>
-          <fieldset className="field">
-            <legend>Outcome</legend>
-            <label><input type="radio" checked={outcome === COPY_REVIEW_OUTCOMES.CLEARED} onChange={() => setOutcome(COPY_REVIEW_OUTCOMES.CLEARED)} /> Copies cleared: the purge may proceed</label>
-            <label><input type="radio" checked={outcome === COPY_REVIEW_OUTCOMES.OUTSTANDING} onChange={() => setOutcome(COPY_REVIEW_OUTCOMES.OUTSTANDING)} /> Copies outstanding: record it, the purge stays blocked</label>
-          </fieldset>
-          <label className="field">
-            <span>Reason (stores, actions and references only; never the person's name, address or handle). Empty uses the standing position{review.inventory.clean ? "" : ", which is not allowed while the inventory is not clean"}.</span>
-            <textarea value={reason} maxLength={2000} rows={3} onChange={(e) => setReason(e.target.value)} placeholder={review.policy.composedReason} />
-          </label>
-          <label className="field">
-            <span>Next review date{review.policy.verifiedRetentionDays === null ? " (required: no verified backup retention window)" : ""}</span>
-            <input type="date" value={nextReviewDate} onChange={(e) => setNextReviewDate(e.target.value)} />
-          </label>
-          {step === "copy" ? (
-            <InlineStepUpPanel title="Sign the copy review" confirmLabel="Verify and sign" onSubmit={recordCopyReview} onCancel={() => setStep("")} />
-          ) : <button type="button" className="button" onClick={() => setStep("copy")}>Sign copy review</button>}
-        </>
-      ) : null}
-    </div>
-  );
+  return <div className="detail-card">
+    <div className="inline-actions"><h3>Deletion verification {item.request_id}</h3><button type="button" className="button button--ghost" onClick={onClose}>Close</button></div>
+    <h4>Automated copy inventory</h4>
+    <p className="muted">Cleanup results are evidence of the managed purge. Unknown external copies still need investigation. Policy retention and legal holds remain restricted; historical audience totals contain no recoverable individual contribution.</p>
+    <table className="data-table"><tbody>
+      {Object.entries(inventory.cleanup_steps || {}).map(([name, status]) => <tr key={name}><td>{name.replaceAll("_", " ")}</td><td>{status}</td></tr>)}
+      {Object.entries(inventory.staff_records || {}).map(([name, value]) => <tr key={name}><td>Staff records: {name.replaceAll("_", " ")}</td><td>{value}</td></tr>)}
+      {["backups", "provider_derivatives", "historical_copies"].map((name) => <tr key={name}><td>{CATEGORIES[name]}</td><td>{inventory[name] || "unknown"}</td></tr>)}
+    </tbody></table>
+    {item.verified_at ? <p>Last verified by <span className="mono">{item.verified_by || "former operator"}</span> on {formatDateTime(item.verified_at)}.</p> : null}
+    {Object.keys(item.copy_findings || {}).length ? <><h4>Copies reported</h4><ul>{Object.entries(item.copy_findings).map(([name, value]) => <li key={name}>{CATEGORIES[name] || name}: {value}</li>)}</ul></> : null}
+    <label className="field"><span>Where copies were found</span><select value={category} onChange={(e) => setCategory(e.target.value)}>{Object.entries(CATEGORIES).map(([key, label]) => <option value={key} key={key}>{label}</option>)}</select></label>
+    <label className="field"><span>Number of copies</span><input type="number" min="1" max="1000000" value={count} onChange={(e) => setCount(e.target.value)} /></label>
+    {step ? <InlineStepUpPanel title={step === "verified" ? "Mark deletion verified" : "Record copies found"}
+      description={step === "verified" ? "Confirm you investigated unknown and reported copies, removed what must be erased, and checked the permitted retention or legal holds for anything kept." : "This reopens verification and alerts the operator. It never delays the completed account purge."}
+      confirmLabel={step === "verified" ? "Verified" : "Record copies"} onSubmit={submit} onCancel={() => setStep(null)} /> : <div className="inline-actions">
+      <button type="button" className="button" onClick={() => setStep("copies_found")} disabled={!Number.isInteger(Number(count)) || Number(count) < 1 || Number(count) > 1000000}>Record copies found</button>
+      {item.state !== "verified" && Number(item.revision) > 0 ? <button type="button" className="button" onClick={() => setStep("verified")}>Verified</button> : null}
+    </div>}
+  </div>;
 }

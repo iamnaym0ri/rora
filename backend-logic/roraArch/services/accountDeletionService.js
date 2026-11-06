@@ -268,7 +268,8 @@ export async function purgeAccount(request, { dryRun = false } = {}) {
   const userId = Number(claim.cleanup_user_id);
   const { runCleanupPrerequisites } = await import("./accountCleanupService.js");
   try {
-    // Every external copy is dealt with before database pointers disappear.
+    // Managed media is removed before database pointers disappear. External
+    // copy verification follows completion and cannot block the purge.
     const { subjectEmail } = await runCleanupPrerequisites(claim);
     // Tell Apple before the identity row that holds the token is deleted. This
     // is the last moment it exists. An unreachable provider throws, so the
@@ -310,6 +311,15 @@ export async function runDeletionSweep({ dryRun = false } = {}) {
       summary.failed += 1;
       logger.error({ err: error, requestId: request.id, context: "runDeletionSweep" }, "Purge failed");
     }
+  }
+  // Due work remains pending even while another attempt owns its lease.
+  // Skips must not clear durable worker failure or reset the operator alert.
+  summary.pending = Math.max(0, summary.due - summary.purged);
+  if (!dryRun) {
+    const { maintainDeletionVerifications } = await import('./accountDeletionVerification.js');
+    const verification = await maintainDeletionVerifications();
+    summary.verificationAlertsPending = verification.alertsPending;
+    summary.pending += verification.alertsPending;
   }
   return summary;
 }

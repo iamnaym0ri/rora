@@ -66,7 +66,7 @@ const XHR_HEADERS = { accept: "application/json", "x-requested-with": "XMLHttpRe
 
 async function get(pathname, headers = NAV_HEADERS) {
   const res = await fetch(`${origin}${pathname}`, { headers, redirect: "manual" });
-  return { status: res.status, type: res.headers.get("content-type") || "", body: await res.text() };
+  return { status: res.status, type: res.headers.get("content-type") || "", cacheControl: res.headers.get("cache-control"), body: await res.text() };
 }
 
 describe("dotted system ids reach their handlers over real HTTP (F-02)", () => {
@@ -77,6 +77,7 @@ describe("dotted system ids reach their handlers over real HTTP (F-02)", () => {
       const res = await get(`${BASE}/control-plane/systems/${id}`);
       assert.equal(res.status, 200, `${id}: expected the shell, got ${res.status}`);
       assert.match(res.type, /text\/html/);
+      assert.equal(res.cacheControl, "private, no-store");
       assert.match(res.body, /<div id="root">/);
       // The base href must be rewritten to the concealed portal path.
       assert.match(res.body, new RegExp(`href="${BASE}/"`));

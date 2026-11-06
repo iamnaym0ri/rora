@@ -3,11 +3,11 @@ import { supabase } from '../../shared/db.js';
 import { recordStep } from '../models/accountDeletionModel.js';
 import { resolveEmail } from '../contracts/protectedFields.js';
 
-// The staff-record erasure review matches notes and audit rows by address as
+// The staff-record erasure disposition matches notes and audit rows by address as
 // well as id, handle and name. A sealed account has no readable address, so the
 // worker opens it here and passes it into the claim-fenced database calls; it is
 // never stored or logged. An address that cannot be opened stops the run rather
-// than silently narrowing the review.
+// than silently narrowing the disposition.
 export async function openCleanupSubjectAddress(userId, db = supabase) {
   const { data, error } = await db.from('rora').select('id,email,email_enc').eq('id', userId).maybeSingle();
   if (error) throw Object.assign(new Error('The account could not be read for cleanup'), { code: 'subject_account_unavailable' });
@@ -30,41 +30,12 @@ export async function runCleanupPrerequisites(claim) {
     await recordStep(claim.id, claim.claim_token, 'retained_copies', code);
     throw Object.assign(new Error('Account records are under a legal hold'), { code });
   }
-  // The copy-review gate is UNCHANGED and deliberately so. Track A / A4R owns
-  // the supported way to write `account_copy_reviews` — a named reviewer, an
-  // authorising task and an explicit outcome — and the 2026-09-06 release plan
-  // it is built from says in terms: "do not populate these booleans
-  // mechanically to unblock the scheduler". An automated clearance is written
-  // and tested in accountCopyInventoryService.js as READ-ONLY evidence for the
-  // person making that decision; nothing here writes the attestation.
-  const { data: review, error: reviewError } = await supabase.from('account_copy_reviews').select('*')
-    .eq('request_id', claim.id).maybeSingle();
-  // Includes historical Storage/local objects, provider/cached derivative and
-  // migration copies, narrow evidence holds and backup restoration controls.
-  // A missing review is a named operator action, never inferred as no copies.
-  if (reviewError || !review?.inventory_complete || !review?.copy_actions_complete
-      || !Number.isFinite(Date.parse(review.next_review_at)) || Date.parse(review.next_review_at) <= Date.now()) {
-    await recordStep(claim.id, claim.claim_token, 'retained_copies', 'copy_review_required');
-    throw Object.assign(new Error('Copy inventory/action review is required'), { code: 'copy_review_required' });
-  }
+  // Owner 6 Nov 2026: copy/staff verification follows erasure. The database
+  // automatically disposes of identifying staff records under the existing
+  // purpose-specific retention and legal holds, in the purge transaction.
   let subjectEmail;
   try { subjectEmail = await openCleanupSubjectAddress(userId); }
   catch (error) { await recordStep(claim.id, claim.claim_token, 'retained_copies', error.code); throw error; }
-  const adminReview = await supabase.rpc('assert_admin_erasure_ready_v1', { p_request: claim.id, p_token: claim.claim_token, p_subject_email: subjectEmail });
-  if (adminReview.error) {
-    // The RPC raises three different things and they need different people:
-    // `purge_claim_lost` is another worker holding the claim and resolves
-    // itself, `admin_records_review_required` is a record nobody has looked at
-    // yet, and `admin_records_erasure_or_hold_required` is a record somebody
-    // looked at and neither cleared nor held. Flattening all three into one
-    // code left `last_error_code` saying "review required" for a lost claim,
-    // which sends an operator looking for work that does not exist.
-    const raised = String(adminReview.error.message || '');
-    const code = ['purge_claim_lost', 'admin_records_erasure_or_hold_required', 'admin_records_review_required']
-      .find((known) => raised.includes(known)) || 'admin_records_review_required';
-    await recordStep(claim.id, claim.claim_token, 'retained_copies', code);
-    throw Object.assign(new Error('Staff records require erasure or a reviewed retention exception'), { code });
-  }
   await mediaRpc('request_media_removal_v1', { p_kind: 'account', p_id: String(claim.id) });
   let ownedCursor = null;
   while (true) {
@@ -115,8 +86,8 @@ export async function runCleanupPrerequisites(claim) {
     throw error;
   }
   await recordStep(claim.id, claim.claim_token, 'media');
-  // External derived copies were reviewed above; transactional SQL clears the
-  // corresponding source jobs, search history and personal profiles next.
+  // Transactional SQL clears source jobs, search history and profiles next.
+  // External copies are inventoried after completion, never a pre-purge gate.
   await recordStep(claim.id, claim.claim_token, 'derived_data');
   await recordStep(claim.id, claim.claim_token, 'retained_copies');
   return { subjectEmail };

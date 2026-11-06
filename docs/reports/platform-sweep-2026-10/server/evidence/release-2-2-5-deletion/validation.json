@@ -1,0 +1,74 @@
+{
+  "node": "22.23.4",
+  "backendVitest": {
+    "files": 298,
+    "tests": 4665,
+    "passed": true
+  },
+  "targetedVitest": {
+    "files": 5,
+    "tests": 32,
+    "passed": true
+  },
+  "securityProofs": {
+    "files": 28,
+    "passed": true
+  },
+  "migration41": {
+    "scenarios": 8,
+    "passed": true
+  },
+  "nodeContracts": {
+    "tests": 21,
+    "passed": true
+  },
+  "workerProofs": {
+    "files": 7,
+    "passed": true
+  },
+  "portalBuild": {
+    "passed": true
+  },
+  "legalIntegrity": {
+    "passed": true,
+    "bindings": 357,
+    "activationAllowed": false
+  },
+  "logSha256": {
+    "mediaPrescreen.pgproof.log": "a18b4ff71863d0e87887b3d5eea4c8143d90a3b3824d63f1b2cb942f525a7dde",
+    "targeted-tests.log": "d17710f6f79f3aad4aca2ada27accd7e046bc44703a51a3ff4b6eb26e6120799",
+    "hubReceiptTombstones.pgproof.log": "8b6b6c5b0ad086cdff2416f90f1d6de5173b8b83d052c1fcf27214914fd154b5",
+    "node-contracts.log": "94d74d60d7265c5298e78002c5704ab6bab06162cb29141d564af886b41948c3",
+    "composerStageConsumers.pgproof.log": "5ddc7b906bba420a4620e0981d070efac5c065d1629b621e17354cff2b56cb8c",
+    "client-install.log": "5cff275b8eda0fd98949d5d21968544a82f5f5de833efaf86bd841627297c2dc",
+    "mediaRecheck.pgproof.log": "7c9da25c39c0fa16f74c95ea94eb18b1ddc8d628b47a2870edbe03fb525be456",
+    "worker-proofs.log": "71bd3252ed0b5a13247fad54bb8e7da3272400b31d1cd77628941fc45c3444a3",
+    "rollbackLockFirst.pgproof.log": "0c054bad1c948890541e2ecd495340c51a2a69456fa36f043801880cfd480938",
+    "roomMediaSeatBinding.pgproof.log": "7cd670231010c3b520a1f368fea304cd514accef5743ae3a3868c8f9ef7a9629",
+    "automaticAccountDeletion.pgproof.log": "c2cac68b72aa61ddeb9815adb95d7321159f9735be3061568625cb3044eea5ec",
+    "roomOnlyMediaBinding.pgproof.log": "35b5e00337806e6a44efa055ccf1f78cbb6c8fa5b524359c4528aa2b42626df8",
+    "heldTexts.pgproof.log": "c04b9f5f2c086a2446438143578a961c89c40ad76d1fe2214654f86a40b8a2c0",
+    "readerWorkFileStages.pgproof.log": "6e39cb589ee62d1b3d5964324160120c2868017e3151b4e6c7caa9d1250835fa",
+    "providerGifClearance.pgproof.log": "1a631fbb902075aec8d3a2fe590c92d24386b48bda63075426e294904c76b7cf",
+    "accountDeletionReview.pgproof.log": "3b05c5fb83215e89eee36f45b0e9903efade04b67e1a8340ed9979ef155a4355",
+    "parentLinks.pgproof.log": "ddef6634bdbf3aca36316b48f540db444293e1ab18e8a87426c4fd699d7f9ee8",
+    "leastPrivilegeGrants.pgproof.log": "0b21a15139f133a093ec24d4653b8d83ecb9112752cb08f2caf36f03ed22f1fc",
+    "portal-install.log": "49345668e0db67e1f08a421ff52f4ff1beff6e6fad5224b95e607304c18a8bfa",
+    "resourceDeletionCompletes.pgproof.log": "881a96b9a73d5fa3cc7b87b87b7cccf8155e5e550983544e32d9a579943a24e1",
+    "hubProviderGifStage.pgproof.log": "cb554ce7e0e71202d5781f3b2beeaf6468fc62c424076b9ec53853f2527b9d53",
+    "parentControls.pgproof.log": "ff368f8c25df14b809bcd39ce22d80bf3f66ed8eef94eb44e7e40f0f07c0ec7a",
+    "providerGifDelivery.pgproof.log": "679e55dd02ab97303d0ac126000974a2a116c8594cbbb023eb1274b8df2ca156",
+    "takedownRequests.pgproof.log": "320296fcaef0cfce17fd8c0564f0a4dccc7342a6523a2df26ad26cf2df8a9951",
+    "auditReaderRole.pgproof.log": "8a0af8370e8c40729a023c4ea3764f3decc066ef9fe15f5a852cd1d66bf91fb7",
+    "portal-build.log": "4683af8a3372bb00892aa6aba32a573dc271f54e7582b41c6b7e34360f2b0b03",
+    "verseChatOperations.pgproof.log": "9adcff83d8c07c5e7ad09e7878f6aee28b263b45a3ec7dad4478f82fb946ac09",
+    "childSafetyL1Evidence.pgproof.log": "ec4ac360d0e1c931090c3e6826d79b23f49674b1b8bb7eaab2b65e25d92d3668",
+    "migration21OauthIdentities.pgproof.log": "a50a51ba8bcaff1f599589088c9b47d0ee8baa73bd9168449329123d7b1e4f7e",
+    "providerGifMixed.pgproof.log": "1a9be022c102d840a5b28aba9f9d520b0fd10be933f80b9e4852307111e6347b",
+    "hubProviderGifDelivery.pgproof.log": "e8500ba5d1846273b73078a91f7325fbb66988a182c6a5bae3f2baa61a7b7b2b",
+    "backend-vitest.log": "e585e295a42bc81ae2764ead354120275378ecf1f9e8b48762a8cbe1d357b8a2",
+    "postCounts.pgproof.log": "794f7d40b93140b655692e040783ef92f81832a19008ee27d2bfd0e126a1538b",
+    "verseContentPolicy.pgproof.log": "61bdc2a46973f00a0bbe91eabadd4754b8a9ec00dda4165452ccb553623f4328",
+    "ageSignalSequences.pgproof.log": "a2cc64e52c5913f80ef2ecd4c9a42b707b1ffdf3f8350df5974b570827dd2d4d"
+  }
+}

@@ -1,3 +1,4 @@
+import * as deletionVerification from "./deletionVerificationService.js";
 import { getPostReviewSnapshot, decideReviewedPost } from "./reviewedPostService.js";
 import { executeReviewedErasure } from "./reviewedErasureService.js";
 import * as deletionReview from "./accountDeletionReviewService.js";
@@ -2348,9 +2349,36 @@ router.post("/users/:userId/purge-records", (req,res) => {
   } catch(error){return res.status(error.status||403).json({error:error.message});}
 });
 
+// Admin/root: post-purge verification. Existing root review APIs remain for
+// historical records, but neither review is a prerequisite for erasure.
+router.get("/deletion-requests/verifications", async (req, res) => {
+  try {
+    assertCan(req.privilegedActor, "verify_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const after = req.query.after == null ? null : deletionReview.parseRequestId(req.query.after);
+    if (req.query.after != null && !after) return res.status(400).json({ code: "invalid_cursor" });
+    return res.json(await deletionVerification.listDeletionVerifications({ after, state: req.query.state }));
+  } catch (err) { return deletionReviewError(res, err); }
+});
+router.post("/deletion-requests/verifications/:requestId", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    assertCan(actor, "verify_account_deletion", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const requestId = deletionReview.parseRequestId(req.params.requestId);
+    if (!requestId) return res.status(400).json({ code: "invalid_request_id" });
+    const decision = deletionVerification.verificationDecision(req.body);
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action: "verify_account_deletion", targetType: "platform", targetId: `deletion-verification:${requestId}`,
+      scope: { requestId, ...decision },
+    });
+    if (!gate) return;
+    return res.json(await deletionVerification.recordDeletionVerification({ actor, requestId, decision }));
+  } catch (err) { return deletionReviewError(res, err); }
+});
+
 // ─── Root-only: deletion review (PS-DEL-API-008) ─────────────────────
 //
-// The two reviews every purge requires, recorded from the portal by the root
+// Legacy review endpoints, retained for existing records and root tooling.
+// These are no longer purge gates. Previously recorded by the root
 // account: open the request's privacy_request task, decide each staff record
 // that names the person, and sign the copy-review attestation. Each mutation
 // needs a fresh action-bound intent whose scope binds the exact decisions. The

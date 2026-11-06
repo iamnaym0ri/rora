@@ -38,7 +38,7 @@ describe("the alert rule", () => {
     expect(m.purpose).toBe("maintenance_attention");
     expect(m.subject).toBe("Rora maintenance needs attention: essential.account_deletion");
     expect(m.text).toContain("failed 4 times in a row since 2026-10-30T10:00:00.000Z (code copy_review_required)");
-    expect(m.text).toContain("root review in the admin portal");
+    expect(m.text).toContain("verification in the admin portal");
     expect(m.text).not.toMatch(/user_id|request id|@example/);
   });
 
@@ -94,4 +94,22 @@ describe("the scheduler calls it", () => {
       expect(attention.succeeded).toHaveBeenCalledWith("essential.account_deletion");
     } finally { s.stop(); }
   });
+});
+
+
+test("leased/skipped due deletions keep failure and alert continuity across ticks", async () => {
+  const h = harness();
+  const lease = vi.fn(async (_n, p) => p.p_action === "claim" ? { token: "lease" } : {});
+  let result = { due: 2, purged: 0, skipped: 2, failed: 0 };
+  const scheduler = startAccountLifecycleScheduler({ enabled: true, intervalMs: 3600000, lease,
+    jobs: [{ name: "account_deletion", run: async () => result }], attention: h.alert, log: {info(){},error(){}} });
+  try {
+    await vi.waitFor(() => expect(lease.mock.calls.some(([,p]) => p.p_action === "failed")).toBe(true));
+    h.advance(6 * MIN); await scheduler.tick();
+    h.advance(6 * MIN); await scheduler.tick();
+    expect(h.sent).toHaveLength(1);
+    expect(lease.mock.calls.some(([,p]) => p.p_action === "succeeded")).toBe(false);
+    result = { due: 2, purged: 2, skipped: 0, failed: 0 }; await scheduler.tick();
+    expect(lease.mock.calls.some(([,p]) => p.p_action === "succeeded")).toBe(true);
+  } finally { scheduler.stop(); }
 });

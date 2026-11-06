@@ -47,6 +47,7 @@ export function sendPortalIndex(res, portalBasePath, distDir) {
     .readFileSync(indexPath, "utf8")
     .replace('<base data-portal-base="true" href="/" />', `<base data-portal-base="true" href="${baseHref}" />`);
 
+  res.set("Cache-Control", "private, no-store");
   return res.type("html").send(indexHtml);
 }
 

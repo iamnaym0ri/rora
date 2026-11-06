@@ -32,9 +32,9 @@ test("an unreadable hold is a hold (fail closed): legal_hold_unverified", async 
   expect(state.steps).toEqual([[41, "token", "retained_copies", "legal_hold_unverified"]]);
 });
 
-test("no hold: the existing gates run unchanged (the copy-review gate is next)", async () => {
+test("no hold: cleanup proceeds to managed media without a copy-review gate", async () => {
   state.hold = { data: null, error: null };
-  await expect(runCleanupPrerequisites(claim)).rejects.toMatchObject({ code: "copy_review_required" });
-  expect(state.reads).toEqual(["account_copy_reviews"]);
-  expect(state.steps).toEqual([[41, "token", "retained_copies", "copy_review_required"]]);
+  await expect(runCleanupPrerequisites(claim)).rejects.toMatchObject({ code: "media_cleanup_failed" });
+  expect(state.reads).toEqual(["rora"]);
+  expect(state.steps).toEqual([]);
 });

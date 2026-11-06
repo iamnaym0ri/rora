@@ -125,7 +125,8 @@ jobs:
             tests/hubProviderGifStage.pgproof.mjs \
             tests/hubProviderGifDelivery.pgproof.mjs \
             tests/postCounts.pgproof.mjs \
-            tests/verseContentPolicy.pgproof.mjs; do
+            tests/verseContentPolicy.pgproof.mjs \
+            tests/automaticAccountDeletion.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"

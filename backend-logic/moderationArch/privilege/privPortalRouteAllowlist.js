@@ -30,6 +30,7 @@ export const PRIV_PORTAL_API_PATTERNS = [
   /^\/safety\/cases\/RORA-[0-9a-f-]{36}\/(?:assign|record-report|acknowledge|resolve|preserve)$/,
   /^\/safety\/operators$/,
   /^\/audit$/,
+  /^\/deletion-requests\/verifications(?:\/[0-9]{1,12})?$/,
   // PS-DEL-API-008: the root-only deletion review. Request ids are numeric.
   /^\/deletion-requests(?:\/[0-9]{1,12}\/(?:review|records|copy-review))?$/,
   // PS-AGE-API-031: the store's revoked-approval list (root only).

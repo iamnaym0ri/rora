@@ -1,0 +1,31 @@
+{
+  "bound": 357,
+  "activationAllowed": false,
+  "changes": [
+    {
+      "file": "backend-logic/moderationArch/privilege/privilegePolicyGate.js",
+      "old": "9248b4629a0e06b3992b2cdd433a188c54d342099d97b4cb424eec5ec3a382aa",
+      "new": "4bb975f85a0d56be71ab83536cf4d36d0d841a1e7a61fef90b91271129d3312d"
+    },
+    {
+      "file": "backend-logic/moderationArch/privilege/privilegeRouter.js",
+      "old": "f27c8a19e61887359a9ae28158104c6037dae2a17962a3946f28501a4a9c8532",
+      "new": "c4f64fa54e45147e1475567a412dc30c73ab7856ac1802dfc6d8cac00dbfe250"
+    },
+    {
+      "file": "backend-logic/roraArch/services/accountCleanupService.js",
+      "old": "927884f35e41db6f2fe5b6ba9711687a9bd997bfb9d7e0b7ffa1f394707c4f5f",
+      "new": "fffe931a49f4acd5c4444a4e7135337758ec69f53e2ad2aa5e8822ce24630690"
+    },
+    {
+      "file": "backend-logic/roraArch/services/accountDeletionService.js",
+      "old": "2c3cc977a12a5984511be84520271eee15ffbf7dfa01cf9889b0c28b0653114e",
+      "new": "e7ca48c7b28e4a4eabea7332801f5182024ae896233bf4e4ed863d402cc80fcd"
+    },
+    {
+      "file": "backend-logic/roraArch/services/accountLifecycleScheduler.js",
+      "old": "c51d3f04d961f604b97e398964098f0835025801e6954e1508562d85cd3aa535",
+      "new": "43e4a9a0d599afb4de6780cd402b4c1f0ac9294ef75364b20e0ea95508562db7"
+    }
+  ]
+}

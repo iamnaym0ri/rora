@@ -68,7 +68,7 @@ export function startAccountLifecycleScheduler({enabled=process.env.RORA_ACCOUNT
     recordWorkerStarted(name);
     renewal=setInterval(()=>{void lease('essential_worker_v1',{p_name:name,p_action:'renew',p_token:claim.token}).catch(()=>{lost=true;});},30_000);renewal.unref?.();
     const result=await job.run();
-    if(lost||result?.failed>0||result?.pending>0) throw Object.assign(new Error('Cleanup remains pending'),{code:'essential_cleanup_pending'});
+    if(lost||result?.failed>0||result?.pending>0||(job.name==='account_deletion'&&Number(result?.due||0)>Number(result?.purged||0))) throw Object.assign(new Error('Cleanup remains pending'),{code:'essential_cleanup_pending'});
     const summary=Object.fromEntries(Object.entries(result||{}).filter(([key,value])=>/^[a-zA-Z]+$/.test(key)&&typeof value==='number'));
     await lease('essential_worker_v1',{p_name:name,p_action:'succeeded',p_token:claim.token,p_summary:summary});
     recordWorkerSucceeded(name,{processed:summary.purged??summary.completed??0});

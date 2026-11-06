@@ -1,0 +1,114 @@
+[
+  {
+    "proof": "tests/childSafetyL1Evidence.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/heldTexts.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/accountDeletionReview.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/takedownRequests.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/leastPrivilegeGrants.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/auditReaderRole.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/parentLinks.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/parentControls.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/ageSignalSequences.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/migration21OauthIdentities.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/rollbackLockFirst.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/verseChatOperations.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/mediaPrescreen.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/mediaRecheck.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/hubReceiptTombstones.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/composerStageConsumers.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/readerWorkFileStages.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/roomMediaSeatBinding.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/roomOnlyMediaBinding.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/resourceDeletionCompletes.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/providerGifClearance.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/providerGifDelivery.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/providerGifMixed.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/hubProviderGifStage.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/hubProviderGifDelivery.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/postCounts.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/verseContentPolicy.pgproof.mjs",
+    "exitCode": 0
+  },
+  {
+    "proof": "tests/automaticAccountDeletion.pgproof.mjs",
+    "exitCode": 0
+  }
+]

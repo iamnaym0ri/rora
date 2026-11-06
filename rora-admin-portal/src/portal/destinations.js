@@ -151,8 +151,8 @@ export const DESTINATIONS = [
     label: "Deletion requests",
     path: "/deletion-requests",
     title: "Deletion requests",
-    description: "Open account deletion requests and the reviews their purge waits for. Root only.",
-    actions: ["review_account_deletion"],
+    description: "Completed deletions awaiting verification, and copies found later. Admin and root.",
+    actions: ["verify_account_deletion"],
   },
   {
     id: "store-revocations",
