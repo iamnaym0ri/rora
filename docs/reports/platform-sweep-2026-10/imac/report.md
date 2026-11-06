@@ -1397,3 +1397,29 @@ all10green. No new finding/closure;747/748/749/C731 and exactPrivate3511 cleanup
 remain pending scheduled corrected phone proof. Both historical unknowns remain
 untouched. No phone/build/install/production action. Skills:none applicable.
 MAIN UI TOUCHED:none. Report server-review-e942f689.md; evidence/server-review-e942f689/.
+
+
+## 2026-11-06 — release2.2.5 installed; paired proof incomplete
+
+Release ddfbe34e with native d2c298e7 installed once under allowed build/install
+gates; ordinary signed1.0.0(1),154/154 installed assets exact.15input hashes,
+357legal/17isolation/18operations/9813freeze and native signature checks pass.
+Text-only Private3515 immediately appears normally with one committed receipt;
+threehosts cold/warm+nested reach target; internalBack and C731 deletion close
+focus.3515/DM356GIF/DM357generatedPNG reversed, authenticated absence receipts.
+Viewer/SavePhotos succeeds without permission prompt; GIF keyboard sheet passes.
+
+750 remains P2/open, partially corrected: caption visible, but cold and first
+profile-to-feed warm focus Close controls y-16.5..31.5 under statusbar. Shared
+Android correction needed. Ordinary Forward/MainFeed reads timed out; root cause
+not established, carried with PS466 separately. No broad feed/sheets pass.
+Voice59 joins locally but ends unanswered; terminal server/local receipts and
+endcard agree. Incoming island, paired audio/WebAudio volume/background UNKNOWN:
+owner/counterpart readiness needed before another coordinated attempt. No second
+call. Install is complete; requested live pass is incomplete.
+
+All12 original recovery values unchanged,11rows byteexact; emptyDMdraft timestamp
+only changed; one terminal59receipt added. Both historical unknowns untouched.
+MainFeed foreground with readerror,0dialogs/keyboardclosed; owned tools stopped.
+No product edits. MAIN UI TOUCHED:none in source. Skills:rora-iphone. Full report
+[ios-release-ddfbe34e.md](ios-release-ddfbe34e.md), evidence/release225-ddfbe34e/.

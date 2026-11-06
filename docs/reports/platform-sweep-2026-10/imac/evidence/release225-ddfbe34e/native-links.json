@@ -1,0 +1,6594 @@
+{
+  "method": "Native OS URL open with native frames; geometry read via Web Inspector without navigation or CSS mutation",
+  "postId": 3515,
+  "flows": [
+    {
+      "name": "app-warm",
+      "attempt": {
+        "at": "2026-11-06T18:51:13.083049+00:00",
+        "url": "https://app.rorasocial.com/verse/grunge-v/feed?focusPostId=3515",
+        "cold": false
+      },
+      "frames": 102,
+      "observations": [
+        {
+          "at": "2026-11-06T18:51:26.734Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:26.987Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:27.238Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:27.490Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:27.742Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:27.993Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:28.245Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:28.497Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:28.748Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:28.999Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:29.251Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:29.505Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:29.757Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:30.009Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:30.261Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:30.513Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:30.765Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:31.017Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:31.269Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:31.521Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:31.773Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:32.025Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:32.277Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:32.529Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:32.781Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:33.033Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:33.285Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:33.537Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:33.793Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:51:34.045Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        }
+      ]
+    },
+    {
+      "name": "app-cold",
+      "attempt": {
+        "at": "2026-11-06T18:51:51.808277+00:00",
+        "url": "https://app.rorasocial.com/verse/grunge-v/feed?focusPostId=3515",
+        "cold": true
+      },
+      "frames": 111,
+      "observations": [
+        {
+          "at": "2026-11-06T18:52:02.279Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:02.531Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:02.782Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:03.034Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:03.285Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:03.537Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:03.789Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:04.040Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:04.291Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:04.543Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:04.794Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:05.049Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:05.301Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:05.553Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:05.805Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:06.057Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:06.309Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:06.561Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:06.813Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:07.065Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:07.317Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:07.569Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:07.821Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:08.073Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:08.329Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:08.581Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:08.837Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:09.089Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:09.345Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:52:09.601Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        }
+      ]
+    },
+    {
+      "name": "bare-warm",
+      "attempt": {
+        "at": "2026-11-06T18:53:47.203145+00:00",
+        "url": "https://rorasocial.com/verse/grunge-v/feed?focusPostId=3515",
+        "cold": false
+      },
+      "frames": 114,
+      "observations": [
+        {
+          "at": "2026-11-06T18:53:59.988Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:00.239Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:00.491Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:00.743Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:00.994Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:01.247Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:01.498Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:01.750Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:02.002Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:02.254Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:02.506Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:02.759Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:03.015Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:03.266Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:03.519Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:03.771Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:04.027Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:04.279Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:04.531Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:04.783Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:05.035Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:05.287Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:05.539Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:05.791Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:06.043Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:06.295Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:06.547Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:06.799Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:07.051Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:07.303Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        }
+      ]
+    },
+    {
+      "name": "bare-cold",
+      "attempt": {
+        "at": "2026-11-06T18:54:32.795917+00:00",
+        "url": "https://rorasocial.com/verse/grunge-v/feed?focusPostId=3515",
+        "cold": true
+      },
+      "frames": 113,
+      "observations": [
+        {
+          "at": "2026-11-06T18:54:43.279Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:43.530Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:43.782Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:44.033Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:44.286Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:44.538Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:44.790Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:45.042Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:45.293Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:45.545Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:45.797Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:46.048Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:46.301Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:46.557Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:46.809Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:47.061Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:47.313Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:47.569Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:47.821Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:48.073Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:48.325Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:48.581Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:48.837Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:49.089Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:49.341Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:49.593Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:49.845Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:50.101Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:50.357Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:54:50.609Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        }
+      ]
+    },
+    {
+      "name": "www-cold",
+      "attempt": {
+        "at": "2026-11-06T18:55:14.495040+00:00",
+        "url": "https://www.rorasocial.com/verse/grunge-v/feed?focusPostId=3515",
+        "cold": true
+      },
+      "frames": 114,
+      "observations": [
+        {
+          "at": "2026-11-06T18:55:24.951Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:25.204Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:25.456Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:25.707Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:25.959Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:26.211Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:26.463Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:26.716Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:26.968Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:27.219Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:27.471Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:27.726Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:27.982Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:28.234Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:28.486Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:28.738Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:28.990Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:29.241Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:29.493Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:29.746Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:29.997Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:30.250Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:30.502Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:30.754Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:31.006Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:31.258Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:31.510Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:31.762Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:32.018Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:55:32.274Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        }
+      ]
+    },
+    {
+      "name": "www-warm",
+      "attempt": {
+        "at": "2026-11-06T18:56:10.417314+00:00",
+        "url": "https://www.rorasocial.com/verse/grunge-v/feed?focusPostId=3515",
+        "cold": false
+      },
+      "frames": 114,
+      "observations": [
+        {
+          "at": "2026-11-06T18:56:23.239Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:23.490Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:23.742Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:23.994Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:24.245Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:24.497Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:24.749Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:25.001Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:25.253Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:25.505Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:25.757Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:26.011Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:26.267Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:26.519Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:26.771Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:27.023Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:27.275Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:27.527Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:27.779Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:28.031Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:28.283Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:28.535Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:28.787Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:29.039Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:29.291Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:29.543Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:29.795Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:30.051Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:30.303Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:56:30.555Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": 47.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": 47.5,
+            "right": 401,
+            "bottom": 1717.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 218.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 218.6875,
+            "right": 378,
+            "bottom": 283.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        }
+      ]
+    },
+    {
+      "name": "nested-cold",
+      "attempt": {
+        "at": "2026-11-06T18:56:53.154481+00:00",
+        "url": "https://app.rorasocial.com/verse/grunge-v/feed/item?postId=3515",
+        "cold": true
+      },
+      "frames": 115,
+      "observations": [
+        {
+          "at": "2026-11-06T18:57:02.916Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:03.168Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:03.420Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:03.672Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:03.924Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:04.176Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:04.427Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:04.679Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:04.931Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:05.182Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:05.434Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:05.689Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:05.944Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:06.197Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:06.453Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:06.705Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:06.957Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:07.209Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:07.461Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:07.713Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:07.965Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:08.217Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:08.468Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:08.721Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:08.973Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:09.225Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:09.477Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:09.729Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:09.980Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        },
+        {
+          "at": "2026-11-06T18:57:10.233Z",
+          "path": "/verse/grunge-v/feed",
+          "focus": true,
+          "focusRect": {
+            "x": 13,
+            "y": -26.5,
+            "width": 388,
+            "height": 1669.609375,
+            "top": -26.5,
+            "right": 401,
+            "bottom": 1643.109375,
+            "left": 13
+          },
+          "textRect": {
+            "x": 170.796875,
+            "y": 144.6875,
+            "width": 207.203125,
+            "height": 64.78125,
+            "top": 144.6875,
+            "right": 378,
+            "bottom": 209.46875,
+            "left": 170.796875
+          },
+          "scrollY": 0,
+          "viewport": {
+            "width": 414,
+            "height": 896
+          },
+          "dialogs": 0
+        }
+      ]
+    }
+  ],
+  "result": "All route to target; cold and initial profile-to-feed warm landing clips focus Close controls. Remaining PS-UX-IOS-750."
+}

@@ -1,0 +1,16 @@
+{
+  "savedCopyVisible": true,
+  "photos": [
+    {
+      "label": "Photo, November 06, 1:17\u202fPM",
+      "rect": {
+        "y": 292,
+        "x": 0,
+        "width": 137,
+        "height": 138
+      }
+    }
+  ],
+  "permissionPrompt": false,
+  "method": "native OS Save Image; subsequent native Photos picker visual and accessibility proof; no selection of saved copy"
+}

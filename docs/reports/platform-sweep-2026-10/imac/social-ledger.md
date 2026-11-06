@@ -785,3 +785,72 @@ REVERSED: one native DELETE at21:44:28.419312Z returned200 at21:44:29.370302Z;
 cold-linked focus closed and authenticated GET returned404 at21:44:38.446Z.
 No further create/delete is authorized or needed for3513. Both older unknowns,3511/3512 absence and all12 original journal
 rows preserved. Evidence: evidence/client-parity-93affa39/; raw native capture local.
+
+## Release 2.2.5 — imac-mw5bhxrw-66g2o (writes complete; paired proof pending)
+
+2026-11-06T18:50:31.811964Z: account28 created ONE text-only Private post3515
+in owned Grunge V138, persona227. Caption `[sweep-test] iPhone release225 links 20261106 ddf`.
+Operation dd852c43-8775-4d0f-b697-e3a15c659729; one native Post tap, one POST
+/verses/aesthetic/posts/create, HTTP200 at18:50:33.705340Z, committed receipt.
+Author profile shows the ordinary post at18:50:32.091Z, before response; no scan
+or progress notice. New canonical draft/action reconciles away. Reversal due:
+use the same fixture for authorized cold/warm/nested links then one real Remove
+and authenticated absence proof. Never resend. Both older unknowns untouched.
+Private evidence: .b6-builds/platform-sweep-release225-ddfbe34e/private/new-post-receipt.json.
+
+2026-11-06T18:58:01.208Z: post3515 reversal COMPLETE. Native real Remove from
+the nested cold direct-link focus, then native Remove confirmation; one DELETE.
+Focus and confirmation closed by18:58:00.278Z, remaining in Grunge V feed.
+Authenticated GET returned404 Post not found at18:58:01.208Z. Never repeat.
+Evidence: delete-3515-attempt.json, delete-3515-observations.json,
+delete-3515-absence.json in the private evidence directory above.
+
+2026-11-06T19:05:35.036Z: account28 sent ONE tagged GIF+text message356 in
+Main DM thread2 to account30. Text `[sweep-test] iPhone R225 GIF plus text 20261106`.
+Native picker selected generated geometric cube/pyramid/spheres GIF only,
+Giphy3o751WKykUFxUtrIiY,540x540,2637153bytes. GET200 at19:05:41.092Z confirms
+one message, full/released. Native half-sheet424pt stays424pt above keyboard,
+search48pt; native Done restores keyboard. Reversal due: native Unsend356 once.
+2026-11-06T19:09:02.404Z: message356 reversal COMPLETE. Native own-row selection,
+Message actions, Unsend for everyone, then one native Confirm. Authenticated
+thread2 GET200: zero356 IDs, zero exact captions; DOMzero. Never repeat356 send/delete.
+Evidence: unsend-356-attempt.json, unsend-356-absence.json, network.jsonl.
+
+2026-11-06T19:14:16.766Z: account28 sent ONE generated PNG as message357 in
+Main DM thread2 to account30. Caption `[sweep-test] iPhone R225 generated image 20261106`.
+Native Photos selection of existing owner-generated purple/teal192x192 PNG
+`sweep-test-740-native.png`, original525bytes; one native picker Done, pick-time
+stage upload then one Send. GET200 at19:14:26.917Z confirms full/released image/png,
+1474stored bytes. Reversal DUE after viewer/SavePhotos: native Unsend357 once.
+2026-11-06T19:24:21.341Z: message357 reversal COMPLETE. Native own-row selection,
+Message actions, Unsend, one native Confirm; thread2 GET200 zero357 IDs and zero
+exact captions, DOMzero. Viewer opened; Save Image completed without permission
+prompt. New generated copy visible as Photo November06 1:17PM in native picker;
+picker canceled without selecting it. Original and saved generated Photos assets
+retained; no library deletion. Forward sheet opened only; failed friends read,
+closed generic timeout without retry/recipient selection/forward. No social residue.
+
+2026-11-06T19:27:58.830391Z: ONE explicitly authorized native voice-call start,
+Main thread2, account28 to account30. Create200 at19:27:59.611485Z -> session59;
+join200 at19:28:00.411963Z, participant60; token/setup200 ready19:28:01.426346Z.
+iPhone live voice room connected, calling counterpart. No camera, no call-media
+recording, no system permission prompt. Reversal DUE: native End once and terminal
+state proof. Two-phone participation/audio not yet established; do not claim it.
+2026-11-06T19:31:49.666Z: call59 terminal GET200, status ended, canJoin=false;
+answeredAt=null, endReason=unanswered, endedAt19:29:29.548762Z, duration90s.
+Overlay closed automatically. No second call/join/end attempt. Local connection
+and call UI observed; counterpart participation, audible WebAudio/volume and
+background behavior NOT proven. No media recording; call history retained as receipt.
+
+Final preservation19:38:50.619Z: all12 original value hashes unchanged;11original
+row hashes exact. Empty MainDM thread2 draft has only updated timestamp, text0 /
+files0 unchanged. One added call-intent receipt for59 is terminal=true, independently
+read19:39:27.036Z; server ended/canJoinfalse, not a pending call. Working=durable
+SHA df8dad58bd861a605d206ad0cfc8a751dd86e93f8de8a1891bbfb5d4740cc9f4.
+Both old unknowns unchanged. Empty Search users sheet opened/closed with noquery
+or history change. Final MainFeed foreground,0dialogs, keyboardclosed; feed's
+ordinary read shows Can't reach Rora, /me200. No Retry pressed. Owned tooling
+34337/34335/34336 stopped. All new social writes terminal/reversed; generated
+local saved photo and terminal call history retained. Remaining island and paired
+audio/volume/background need account30 readiness; no redial performed.
+Public receipts: evidence/release225-ddfbe34e/; report ios-release-ddfbe34e.md.

@@ -1,0 +1,14 @@
+{
+  "at": "2026-11-06T19:39:27.036Z",
+  "method": "Web Inspector read-only; not touch proof",
+  "key": "call-intent:{\"scope\":\"main\",\"threadId\":\"2\",\"mode\":\"vc\"}",
+  "keys": [
+    "operationId",
+    "target",
+    "sessionId",
+    "terminal",
+    "rejected"
+  ],
+  "sessionId": "59",
+  "terminal": true
+}

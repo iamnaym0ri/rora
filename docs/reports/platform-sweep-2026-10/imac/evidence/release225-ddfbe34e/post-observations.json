@@ -1,0 +1,2680 @@
+{
+  "method": "Web Inspector read-only observations alongside native input and frames",
+  "author": [
+    {
+      "at": "2026-11-06T18:50:31.206Z",
+      "ms": 2,
+      "path": "/verse/grunge-v/profile",
+      "composer": true,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:31.275Z",
+      "ms": 69,
+      "path": "/verse/grunge-v/profile",
+      "composer": true,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:31.343Z",
+      "ms": 137,
+      "path": "/verse/grunge-v/profile",
+      "composer": true,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:31.409Z",
+      "ms": 203,
+      "path": "/verse/grunge-v/profile",
+      "composer": true,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:31.476Z",
+      "ms": 270,
+      "path": "/verse/grunge-v/profile",
+      "composer": true,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:31.543Z",
+      "ms": 337,
+      "path": "/verse/grunge-v/profile",
+      "composer": true,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:31.609Z",
+      "ms": 403,
+      "path": "/verse/grunge-v/profile",
+      "composer": true,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:31.675Z",
+      "ms": 469,
+      "path": "/verse/grunge-v/profile",
+      "composer": true,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:31.742Z",
+      "ms": 536,
+      "path": "/verse/grunge-v/profile",
+      "composer": true,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:31.808Z",
+      "ms": 602,
+      "path": "/verse/grunge-v/profile",
+      "composer": true,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:31.888Z",
+      "ms": 682,
+      "path": "/verse/grunge-v/profile",
+      "composer": true,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:31.956Z",
+      "ms": 750,
+      "path": "/verse/grunge-v/profile",
+      "composer": true,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.023Z",
+      "ms": 818,
+      "path": "/verse/grunge-v/profile",
+      "composer": true,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.091Z",
+      "ms": 886,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.160Z",
+      "ms": 954,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.227Z",
+      "ms": 1022,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.296Z",
+      "ms": 1091,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.364Z",
+      "ms": 1158,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.433Z",
+      "ms": 1227,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.501Z",
+      "ms": 1295,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.569Z",
+      "ms": 1363,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.636Z",
+      "ms": 1430,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.705Z",
+      "ms": 1499,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.773Z",
+      "ms": 1567,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.841Z",
+      "ms": 1635,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.909Z",
+      "ms": 1703,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:32.976Z",
+      "ms": 1770,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:33.045Z",
+      "ms": 1839,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:33.113Z",
+      "ms": 1907,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:33.181Z",
+      "ms": 1975,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:33.249Z",
+      "ms": 2043,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:33.317Z",
+      "ms": 2111,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:33.385Z",
+      "ms": 2179,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:33.453Z",
+      "ms": 2247,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:33.520Z",
+      "ms": 2314,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:33.588Z",
+      "ms": 2382,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:33.657Z",
+      "ms": 2451,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:33.725Z",
+      "ms": 2519,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": [
+        {
+          "key": "composer-stage:rora:aesthetics:postDraft:138",
+          "type": "action",
+          "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "target": {
+            "kind": "verse_post",
+            "verseType": "aesthetic_club",
+            "verseId": 138
+          }
+        }
+      ]
+    },
+    {
+      "at": "2026-11-06T18:50:33.791Z",
+      "ms": 2585,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:33.860Z",
+      "ms": 2655,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:33.928Z",
+      "ms": 2722,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:33.997Z",
+      "ms": 2791,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:34.065Z",
+      "ms": 2860,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:34.133Z",
+      "ms": 2927,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:34.201Z",
+      "ms": 2995,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:34.269Z",
+      "ms": 3063,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:34.337Z",
+      "ms": 3131,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:34.405Z",
+      "ms": 3199,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:34.473Z",
+      "ms": 3267,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:34.541Z",
+      "ms": 3335,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:34.608Z",
+      "ms": 3402,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:34.677Z",
+      "ms": 3471,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:34.745Z",
+      "ms": 3539,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:34.812Z",
+      "ms": 3606,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:34.881Z",
+      "ms": 3675,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:34.949Z",
+      "ms": 3743,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.016Z",
+      "ms": 3810,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.085Z",
+      "ms": 3879,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.153Z",
+      "ms": 3947,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.221Z",
+      "ms": 4015,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.289Z",
+      "ms": 4083,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.357Z",
+      "ms": 4151,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.425Z",
+      "ms": 4219,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.493Z",
+      "ms": 4287,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.561Z",
+      "ms": 4355,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.629Z",
+      "ms": 4423,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.697Z",
+      "ms": 4491,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.765Z",
+      "ms": 4559,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.833Z",
+      "ms": 4627,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.901Z",
+      "ms": 4695,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:35.969Z",
+      "ms": 4763,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.037Z",
+      "ms": 4831,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.105Z",
+      "ms": 4899,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.173Z",
+      "ms": 4967,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.241Z",
+      "ms": 5035,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.308Z",
+      "ms": 5102,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.377Z",
+      "ms": 5171,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.445Z",
+      "ms": 5239,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.513Z",
+      "ms": 5307,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.581Z",
+      "ms": 5375,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.649Z",
+      "ms": 5443,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.717Z",
+      "ms": 5511,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.785Z",
+      "ms": 5579,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.853Z",
+      "ms": 5647,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.921Z",
+      "ms": 5715,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:36.989Z",
+      "ms": 5783,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:37.057Z",
+      "ms": 5851,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:37.125Z",
+      "ms": 5919,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:37.193Z",
+      "ms": 5987,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:37.261Z",
+      "ms": 6055,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:37.329Z",
+      "ms": 6123,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:37.397Z",
+      "ms": 6191,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:37.464Z",
+      "ms": 6258,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:37.533Z",
+      "ms": 6327,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:37.601Z",
+      "ms": 6395,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:37.669Z",
+      "ms": 6463,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:37.737Z",
+      "ms": 6531,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:37.805Z",
+      "ms": 6599,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:37.873Z",
+      "ms": 6667,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:37.941Z",
+      "ms": 6735,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.009Z",
+      "ms": 6803,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.077Z",
+      "ms": 6871,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.145Z",
+      "ms": 6939,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.213Z",
+      "ms": 7007,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.281Z",
+      "ms": 7075,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.349Z",
+      "ms": 7143,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.416Z",
+      "ms": 7210,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.485Z",
+      "ms": 7279,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.552Z",
+      "ms": 7346,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.621Z",
+      "ms": 7415,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.689Z",
+      "ms": 7483,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.757Z",
+      "ms": 7551,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.825Z",
+      "ms": 7619,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.893Z",
+      "ms": 7687,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:38.961Z",
+      "ms": 7755,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.029Z",
+      "ms": 7823,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.097Z",
+      "ms": 7891,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.165Z",
+      "ms": 7959,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.233Z",
+      "ms": 8027,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.301Z",
+      "ms": 8095,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.369Z",
+      "ms": 8163,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.437Z",
+      "ms": 8231,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.504Z",
+      "ms": 8298,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.573Z",
+      "ms": 8367,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.640Z",
+      "ms": 8434,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.709Z",
+      "ms": 8503,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.777Z",
+      "ms": 8571,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.845Z",
+      "ms": 8639,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.913Z",
+      "ms": 8707,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:39.981Z",
+      "ms": 8775,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:40.049Z",
+      "ms": 8843,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:40.117Z",
+      "ms": 8911,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:40.184Z",
+      "ms": 8978,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:40.253Z",
+      "ms": 9047,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:40.321Z",
+      "ms": 9115,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:40.389Z",
+      "ms": 9183,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:40.457Z",
+      "ms": 9251,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:40.525Z",
+      "ms": 9319,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:40.592Z",
+      "ms": 9386,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:40.661Z",
+      "ms": 9455,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:40.728Z",
+      "ms": 9522,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:40.797Z",
+      "ms": 9591,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:40.865Z",
+      "ms": 9659,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:40.932Z",
+      "ms": 9726,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.001Z",
+      "ms": 9795,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.069Z",
+      "ms": 9863,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.136Z",
+      "ms": 9930,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.205Z",
+      "ms": 9999,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.273Z",
+      "ms": 10067,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.340Z",
+      "ms": 10134,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.409Z",
+      "ms": 10203,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.477Z",
+      "ms": 10271,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.545Z",
+      "ms": 10339,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.613Z",
+      "ms": 10407,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.681Z",
+      "ms": 10475,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.749Z",
+      "ms": 10543,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.816Z",
+      "ms": 10610,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.884Z",
+      "ms": 10678,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:41.953Z",
+      "ms": 10747,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.021Z",
+      "ms": 10815,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.089Z",
+      "ms": 10883,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.157Z",
+      "ms": 10951,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.225Z",
+      "ms": 11019,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.293Z",
+      "ms": 11087,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.361Z",
+      "ms": 11155,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.429Z",
+      "ms": 11223,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.496Z",
+      "ms": 11290,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.564Z",
+      "ms": 11358,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.633Z",
+      "ms": 11427,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.700Z",
+      "ms": 11494,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.769Z",
+      "ms": 11563,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.837Z",
+      "ms": 11631,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.905Z",
+      "ms": 11699,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:42.973Z",
+      "ms": 11767,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.040Z",
+      "ms": 11834,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.108Z",
+      "ms": 11902,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.177Z",
+      "ms": 11971,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.245Z",
+      "ms": 12039,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.313Z",
+      "ms": 12107,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.381Z",
+      "ms": 12175,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.449Z",
+      "ms": 12243,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.517Z",
+      "ms": 12311,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.584Z",
+      "ms": 12378,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.653Z",
+      "ms": 12447,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.721Z",
+      "ms": 12515,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.790Z",
+      "ms": 12584,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.857Z",
+      "ms": 12651,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.925Z",
+      "ms": 12719,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:43.993Z",
+      "ms": 12787,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:44.061Z",
+      "ms": 12855,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:44.129Z",
+      "ms": 12923,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:44.197Z",
+      "ms": 12991,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:44.265Z",
+      "ms": 13059,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:44.333Z",
+      "ms": 13127,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:44.401Z",
+      "ms": 13195,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:44.469Z",
+      "ms": 13263,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:44.537Z",
+      "ms": 13331,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:44.605Z",
+      "ms": 13399,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:44.672Z",
+      "ms": 13466,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:44.740Z",
+      "ms": 13534,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:44.809Z",
+      "ms": 13603,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:44.877Z",
+      "ms": 13671,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:44.945Z",
+      "ms": 13739,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.013Z",
+      "ms": 13807,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.081Z",
+      "ms": 13875,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.149Z",
+      "ms": 13943,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.217Z",
+      "ms": 14011,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.285Z",
+      "ms": 14079,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.353Z",
+      "ms": 14147,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.421Z",
+      "ms": 14215,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.489Z",
+      "ms": 14283,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.557Z",
+      "ms": 14350,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.625Z",
+      "ms": 14419,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.692Z",
+      "ms": 14486,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.761Z",
+      "ms": 14555,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.829Z",
+      "ms": 14623,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.897Z",
+      "ms": 14691,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:45.965Z",
+      "ms": 14759,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.033Z",
+      "ms": 14827,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.101Z",
+      "ms": 14895,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.169Z",
+      "ms": 14963,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.236Z",
+      "ms": 15030,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.305Z",
+      "ms": 15099,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.373Z",
+      "ms": 15167,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.440Z",
+      "ms": 15234,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.509Z",
+      "ms": 15303,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.577Z",
+      "ms": 15371,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.645Z",
+      "ms": 15439,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.713Z",
+      "ms": 15507,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.781Z",
+      "ms": 15575,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.849Z",
+      "ms": 15643,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.917Z",
+      "ms": 15711,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:46.985Z",
+      "ms": 15779,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:47.053Z",
+      "ms": 15847,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:47.121Z",
+      "ms": 15915,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    },
+    {
+      "at": "2026-11-06T18:50:47.189Z",
+      "ms": 15983,
+      "path": "/verse/grunge-v/profile",
+      "composer": false,
+      "testCaptionPresent": true,
+      "progress": false,
+      "newRows": []
+    }
+  ],
+  "delete": [
+    {
+      "at": "2026-11-06T18:57:51.462Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": true,
+      "remove": true
+    },
+    {
+      "at": "2026-11-06T18:57:51.714Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": true,
+      "remove": true
+    },
+    {
+      "at": "2026-11-06T18:57:51.966Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": true,
+      "remove": true
+    },
+    {
+      "at": "2026-11-06T18:57:52.217Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": true,
+      "remove": true
+    },
+    {
+      "at": "2026-11-06T18:57:52.468Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:52.720Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:52.971Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:53.222Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:53.473Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:53.723Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:53.974Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:54.225Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:54.477Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:54.729Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:54.981Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:55.233Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:55.486Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:55.738Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:55.989Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:56.241Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:56.494Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:56.750Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:57.002Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:57.254Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:57.506Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:57.758Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:58.009Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:58.262Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:58.514Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:58.765Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:59.018Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:59.270Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:59.522Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:57:59.774Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:58:00.026Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    },
+    {
+      "at": "2026-11-06T18:58:00.278Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false
+    }
+  ],
+  "internalBack": {
+    "before": {
+      "at": "2026-11-06T18:53:24.135Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": true,
+      "remove": true,
+      "caption": true,
+      "dialogs": 0
+    },
+    "after": {
+      "at": "2026-11-06T18:53:29.144Z",
+      "path": "/verse/grunge-v/feed",
+      "focus": false,
+      "remove": false,
+      "caption": true,
+      "dialogs": 0
+    },
+    "frameReceipt": {
+      "ok": true,
+      "frames": 38,
+      "dir": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release225-ddfbe34e/private/focus-swipe-frames",
+      "first": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release225-ddfbe34e/private/focus-swipe-frames/frame-0000-1793991205.094.jpg",
+      "last": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release225-ddfbe34e/private/focus-swipe-frames/frame-0037-1793991208.948.jpg"
+    }
+  }
+}

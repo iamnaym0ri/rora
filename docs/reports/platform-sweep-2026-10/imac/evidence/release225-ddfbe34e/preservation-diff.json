@@ -1,0 +1,57 @@
+{
+  "method": "Comparison of read-only recovery hashes before build and after live checks",
+  "baselineAt": "2026-11-06T18:41:01.372Z",
+  "finalAt": "2026-11-06T19:38:50.619Z",
+  "originalRows": 12,
+  "originalValueHashesUnchanged": 12,
+  "originalRowHashesUnchanged": 11,
+  "changedOriginalRows": [
+    {
+      "key": "draft:message:main:2",
+      "before": {
+        "account": 28,
+        "key": "draft:message:main:2",
+        "type": "draft",
+        "at": 1793732184457,
+        "state": null,
+        "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c",
+        "rowHash": "45345ebed8e21a87abe771b28b7eb1927de016b3208175b92f131cde2094df1d",
+        "textChars": 0,
+        "files": 0
+      },
+      "after": {
+        "account": 28,
+        "key": "draft:message:main:2",
+        "type": "draft",
+        "at": 1793993056953,
+        "state": null,
+        "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c",
+        "rowHash": "c977121e68a724d28fba73457c4ce6eaf5c0705866c21392f74cc427df31223e",
+        "textChars": 0,
+        "files": 0
+      },
+      "disposition": "Timestamp changed on already-empty DM draft; value and zero text/files unchanged"
+    }
+  ],
+  "addedRows": [
+    {
+      "account": 28,
+      "key": "call-intent:{\"scope\":\"main\",\"threadId\":\"2\",\"mode\":\"vc\"}",
+      "type": "action",
+      "at": 1793993370257,
+      "state": null,
+      "valueHash": "646d90ae1cce2e34f56ae9dedf2d00c025df7f1717851452ab9489899d672720",
+      "rowHash": "720b669d24b87bdd07b5f8fcc4c2fb2aff99120bb7e338519607473e8b68b7ea",
+      "textChars": null,
+      "files": 0
+    }
+  ],
+  "addedDisposition": "Terminal call59 receipt; terminal=true independently read, server ended/canJoin=false. Retained, not pending replay.",
+  "workingEqualsDurable": true,
+  "finalJournalHash": "df8dad58bd861a605d206ad0cfc8a751dd86e93f8de8a1891bbfb5d4740cc9f4",
+  "unknownRowsUnchanged": [
+    "b5a5fb885d2aa15cff1382c27a4430d5cfc8c3c257d4714e7a6bd74c6187f87b",
+    "33b10c7ceb9d8edbbd14af0f2a3dea10e359179e2cc20e7a780883f9c5f39065"
+  ],
+  "settingsChanged": false
+}

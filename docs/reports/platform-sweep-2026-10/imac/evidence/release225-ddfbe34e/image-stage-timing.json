@@ -1,0 +1,128 @@
+{
+  "method": "Passive Web Inspector network metadata; no headers, bodies or credentials",
+  "messageId": 357,
+  "uploadOperation": "d7f08e93-78e9-4369-a9de-fa7d5c9d531c",
+  "events": [
+    {
+      "at": "2026-11-06T19:12:59.038299+00:00",
+      "path": "/rora/main/messages/threads/2/uploads/d7f08e93-78e9-4369-a9de-fa7d5c9d531c/0/status",
+      "method": "POST",
+      "phase": "requestWillBeSent",
+      "requestId": "0.47571",
+      "postDataByteLength": 153
+    },
+    {
+      "at": "2026-11-06T19:13:00.077554+00:00",
+      "path": "/rora/main/messages/threads/2/uploads/d7f08e93-78e9-4369-a9de-fa7d5c9d531c/0/status",
+      "method": "POST",
+      "phase": "response",
+      "status": 200,
+      "requestId": "0.47571"
+    },
+    {
+      "at": "2026-11-06T19:13:00.091419+00:00",
+      "path": "/rora/main/messages/threads/2/uploads/d7f08e93-78e9-4369-a9de-fa7d5c9d531c/0/status",
+      "method": "POST",
+      "phase": "finished",
+      "requestId": "0.47571"
+    },
+    {
+      "at": "2026-11-06T19:13:00.094561+00:00",
+      "path": "/rora/main/messages/threads/2/uploads/d7f08e93-78e9-4369-a9de-fa7d5c9d531c/0/status",
+      "nestedIds": {}
+    },
+    {
+      "at": "2026-11-06T19:13:00.100998+00:00",
+      "path": "/rora/main/messages/threads/2/uploads/d7f08e93-78e9-4369-a9de-fa7d5c9d531c/0",
+      "method": "POST",
+      "phase": "requestWillBeSent",
+      "requestId": "0.47608",
+      "postDataByteLength": 439
+    },
+    {
+      "at": "2026-11-06T19:13:02.126369+00:00",
+      "path": "/rora/main/messages/threads/2/uploads/d7f08e93-78e9-4369-a9de-fa7d5c9d531c/0",
+      "method": "POST",
+      "phase": "response",
+      "status": 201,
+      "requestId": "0.47608"
+    },
+    {
+      "at": "2026-11-06T19:13:02.129367+00:00",
+      "path": "/rora/main/messages/threads/2/uploads/d7f08e93-78e9-4369-a9de-fa7d5c9d531c/0",
+      "method": "POST",
+      "phase": "finished",
+      "requestId": "0.47608"
+    },
+    {
+      "at": "2026-11-06T19:13:02.133776+00:00",
+      "path": "/rora/main/messages/threads/2/uploads/d7f08e93-78e9-4369-a9de-fa7d5c9d531c/0",
+      "nestedIds": {
+        "attachment": {}
+      }
+    },
+    {
+      "at": "2026-11-06T19:14:14.635643+00:00",
+      "path": "/rora/main/messages/threads/2/uploads/d7f08e93-78e9-4369-a9de-fa7d5c9d531c/0/status",
+      "method": "POST",
+      "phase": "requestWillBeSent",
+      "requestId": "0.53625",
+      "postDataByteLength": 153
+    },
+    {
+      "at": "2026-11-06T19:14:15.437716+00:00",
+      "path": "/rora/main/messages/threads/2/uploads/d7f08e93-78e9-4369-a9de-fa7d5c9d531c/0/status",
+      "method": "POST",
+      "phase": "response",
+      "status": 200,
+      "requestId": "0.53625"
+    },
+    {
+      "at": "2026-11-06T19:14:15.442234+00:00",
+      "path": "/rora/main/messages/send-staged",
+      "method": "POST",
+      "phase": "requestWillBeSent",
+      "requestId": "0.53659",
+      "postDataByteLength": 260
+    },
+    {
+      "at": "2026-11-06T19:14:15.770714+00:00",
+      "path": "/rora/main/messages/threads/2/uploads/d7f08e93-78e9-4369-a9de-fa7d5c9d531c/0/status",
+      "method": "POST",
+      "phase": "finished",
+      "requestId": "0.53625"
+    },
+    {
+      "at": "2026-11-06T19:14:15.774971+00:00",
+      "path": "/rora/main/messages/threads/2/uploads/d7f08e93-78e9-4369-a9de-fa7d5c9d531c/0/status",
+      "nestedIds": {
+        "attachment": {}
+      }
+    },
+    {
+      "at": "2026-11-06T19:14:17.134058+00:00",
+      "path": "/rora/main/messages/send-staged",
+      "method": "POST",
+      "phase": "response",
+      "status": 201,
+      "requestId": "0.53659"
+    },
+    {
+      "at": "2026-11-06T19:14:17.135555+00:00",
+      "path": "/rora/main/messages/send-staged",
+      "method": "POST",
+      "phase": "finished",
+      "requestId": "0.53659"
+    },
+    {
+      "at": "2026-11-06T19:14:17.166019+00:00",
+      "path": "/rora/main/messages/send-staged",
+      "nestedIds": {
+        "payload": {
+          "id": 357
+        }
+      }
+    }
+  ],
+  "claim": "One pick-time upload201 followed by status200 and send-staged201; no second upload request in this captured interval. This does not independently expose a vendor scan or prescreen cache decision."
+}

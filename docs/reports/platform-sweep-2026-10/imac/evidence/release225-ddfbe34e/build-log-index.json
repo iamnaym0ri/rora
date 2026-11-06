@@ -1,0 +1,31 @@
+{
+  "files": [
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release225-ddfbe34e/source/npm-ci.log",
+      "sha256": "971001444994272dac262c5d923436405f02a4e67635575f0ecd778698b1f497",
+      "bytes": 243
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release225-ddfbe34e/source/mobile-build-staging-incomplete.log",
+      "sha256": "6945430583fc304bf82661f1e3c4f54a9ecf0256cd30703e0b353d6d0631e290",
+      "bytes": 3935
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release225-ddfbe34e/source/mobile-build.log",
+      "sha256": "3feeade2fa7a8ce48ba6146fd22b9d8ea015c08e95b7fe20a2c91169bf2f6c3b",
+      "bytes": 10834
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release225-ddfbe34e/source/cap-sync.log",
+      "sha256": "da2384c1d1953771c02dae15de6e2e4143d478b6f0a8421ea643e56da57b8283",
+      "bytes": 616
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release225-ddfbe34e/source/xcode-build.log",
+      "sha256": "2e41dd189abddb8df8f3a50986fccf0554e939fe1d66fdaaf6d464bf2ee26094",
+      "bytes": 519799
+    }
+  ],
+  "stagingFailureRetained": true,
+  "changedGuard": false
+}

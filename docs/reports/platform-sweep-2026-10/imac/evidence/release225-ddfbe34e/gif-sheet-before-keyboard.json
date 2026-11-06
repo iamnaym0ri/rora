@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-06T19:03:31.802Z",
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "offsetTop": 0
+  },
+  "keyboard": "",
+  "dialogs": [
+    {
+      "label": null,
+      "class": "main-mobile-sheet main-gif-sheet is-bottom is-swipeable is-expandable",
+      "rect": {
+        "x": 0,
+        "y": 472,
+        "width": 414,
+        "height": 424,
+        "top": 472,
+        "right": 414,
+        "bottom": 896,
+        "left": 0
+      }
+    }
+  ],
+  "search": {
+    "x": 13,
+    "y": 582,
+    "width": 388,
+    "height": 48,
+    "top": 582,
+    "right": 401,
+    "bottom": 630,
+    "left": 13
+  }
+}

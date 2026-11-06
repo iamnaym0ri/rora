@@ -1,0 +1,55 @@
+{
+  "scope": "Explicit coordinator-authorized real voice call account28 to30, Main thread2",
+  "sessionId": 59,
+  "createRequest": "2026-11-06T19:27:58.830391Z",
+  "create200": "2026-11-06T19:27:59.611485Z",
+  "join200": "2026-11-06T19:28:00.411963Z",
+  "setup200": "2026-11-06T19:28:01.426346Z",
+  "observedAt": "2026-11-06T19:28:12.400Z",
+  "observed": [
+    "Connected to voice room",
+    "Calling",
+    "Encrypted in transit \u00b7 not recorded",
+    "one local participant",
+    "call menu and volume control present"
+  ],
+  "terminal": {
+    "at": "2026-11-06T19:31:49.666Z",
+    "status": 200,
+    "call": {
+      "sessionId": "59",
+      "status": "ended",
+      "lifecycle": {
+        "version": 2,
+        "state": "ended",
+        "serverNow": "2026-11-06T19:31:49.445059+00:00",
+        "startedAt": "2026-11-06T19:27:59.548762+00:00",
+        "ringingUntil": "2026-11-06T19:28:29.548762+00:00",
+        "unansweredUntil": "2026-11-06T19:29:29.548762+00:00",
+        "answeredAt": null,
+        "endedAt": "2026-11-06T19:29:29.548762+00:00",
+        "endReason": "unanswered"
+      },
+      "startedAt": "2026-11-06T19:27:59.548762+00:00",
+      "endedAt": "2026-11-06T19:29:29.548762+00:00",
+      "durationSeconds": 90,
+      "canJoin": false
+    },
+    "overlay": false,
+    "callCards": []
+  },
+  "endCard": "Lasted 1m 30s; Call ended",
+  "attempts": 1,
+  "counterpartAnswered": false,
+  "notVerified": [
+    "two-phone audio",
+    "WebAudio output volume/input gain effect",
+    "background behavior",
+    "incoming-message island from30"
+  ],
+  "volumeInputSent": false,
+  "cameraEnabled": false,
+  "callMediaRecorded": false,
+  "ownerPromptEncountered": false,
+  "request": "Owner/counterpart ready on A16 account30 before another paired test; no automatic redial."
+}

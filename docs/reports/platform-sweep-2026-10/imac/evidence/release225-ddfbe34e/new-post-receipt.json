@@ -1,0 +1,77 @@
+{
+  "postId": 3515,
+  "operationId": "dd852c43-8775-4d0f-b697-e3a15c659729",
+  "createEvents": [
+    {
+      "at": "2026-11-06T18:50:31.811964+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "method": "POST",
+      "phase": "requestWillBeSent",
+      "requestId": "0.3534",
+      "timestamp": 0,
+      "walltime": 1793991031.886162,
+      "postDataByteLength": 572
+    },
+    {
+      "at": "2026-11-06T18:50:33.705340+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "method": "POST",
+      "phase": "response",
+      "requestId": "0.3534",
+      "status": 200,
+      "timing": {
+        "startTime": 0,
+        "redirectStart": 0,
+        "redirectEnd": 0,
+        "fetchStart": 0,
+        "domainLookupStart": 0,
+        "domainLookupEnd": 0,
+        "connectStart": 0,
+        "connectEnd": 0,
+        "secureConnectionStart": -2208381302.71261,
+        "requestStart": 4.8026274889707565,
+        "responseStart": 1650.5306903272867,
+        "responseEnd": 0
+      }
+    },
+    {
+      "at": "2026-11-06T18:50:33.707146+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "method": "POST",
+      "phase": "finished",
+      "requestId": "0.3534",
+      "metrics": {
+        "protocol": "h3",
+        "requestHeaderBytesSent": 734,
+        "requestBodyBytesSent": 572,
+        "responseHeaderBytesReceived": 1336,
+        "responseBodyBytesReceived": 733,
+        "responseBodyDecodedSize": 1427
+      }
+    },
+    {
+      "at": "2026-11-06T18:50:33.712474+00:00",
+      "path": "/verses/aesthetic/posts/create",
+      "receipt": {
+        "postId": "3515",
+        "ok": true
+      },
+      "nestedIds": {
+        "post": {
+          "id": 3515
+        },
+        "operation": {
+          "id": "dd852c43-8775-4d0f-b697-e3a15c659729",
+          "state": "committed"
+        }
+      },
+      "responseKeys": [
+        "ok",
+        "committed",
+        "postId",
+        "post",
+        "operation"
+      ]
+    }
+  ]
+}

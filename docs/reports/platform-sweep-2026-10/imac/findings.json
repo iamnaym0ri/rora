@@ -1057,8 +1057,8 @@
     "id": "PS-UX-IOS-750",
     "workstream": "B",
     "surface": "ios",
-    "title": "Self-Verse native post links open the target below the visible screen",
-    "criterion": "PLATFORM-SWEEP r3 final93affa39 targeted parity coordinator note (5 November 2026): cold/warm/nested links land ON the post; W-06; Apple HIG pinned2026-10-28; WCAG2.2 AA where applicable",
+    "title": "Self-Verse native post-link landing clips focus controls under the iPhone status bar",
+    "criterion": "PLATFORM-SWEEP r3 post-release 2.2.5 coordinator note (6 November 2026): native cold/warm/nested links visibly land on the post; W-06; Apple HIG pinned2026-10-28; WCAG2.2 AA where applicable",
     "severity": "P2",
     "evidence": [
       "I/native: one ordinary signed93affa39 install,154/154 assets exact. Account28, ownedGrungeV138, newPrivate text post3513. Warm focusPostId, nested postId and cold focusPostId load the correct focus while native initial screenshots show Verse header/member/search panels; target is not visible.",
@@ -1066,13 +1066,20 @@
       "C/source inference: verseNav.jsx:616 restricts AestheticPhone to normalized slug aesthetics; Grunge V takes the generic OPEN_POST_FOCUS center override at4809, with no viewport alignment in that branch. Correct query consumed and postFocus/center state persist; urlPolicy identity repair is sound.",
       "docs/reports/platform-sweep-2026-10/imac/client-parity-93affa39.md",
       "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-93affa39/native-links.json",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-93affa39/private-capture-index.json"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/client-parity-93affa39/private-capture-index.json",
+      "I/live 2026-11-06, release ddfbe34e/product a3fd4f77/native d2c298e7, ordinary signed install,154/154 assets exact: fresh Private post3515, account28/persona227/ownedGrungeV138. Correct post caption now visible on all three host cold/warm paths and nested cold item path. Prior below-viewport target is partially corrected.",
+      "I/native frames + read-only Inspector: app warm from profile, app cold, bare cold, www cold and nested cold settle at focus y-26.5, caption y144.6875, both Close controls y-16.5..31.5 beneath status bar. Thirty settled observations each. Warm bare/www from feed have focus47.5/caption218.6875. No CSS or DOM navigation mutation.",
+      "C/source inference: shared useFocusLinkLanding.js43-48 uses temporary scrollMarginTop and scrollIntoView. Read geometry shows verse-surface scrollTop982, layout-grid top-982, root --verse-safe-top empty. Android must resolve nested-scroll/iOS-safe-area landing. No native code defect inferred.",
+      "I/live: post3515 reversed once from nested cold focus, DELETE20018:57:52.356106Z, focus closed18:57:52.468Z, authenticated40418:58:01.208Z. Internal edge Back closes focus within same Verse. No residue or replay.",
+      "docs/reports/platform-sweep-2026-10/imac/ios-release-ddfbe34e.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release225-ddfbe34e/native-links.json",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/release225-ddfbe34e/focus-safe-area.json"
     ],
     "status": "open",
     "supersedes": [
       "W-06-visible-landing"
     ],
-    "proposed_fix": "Android: make a phone self-Verse direct post link present its focused post within the initial visible viewport using the existing focus/scroll lifecycle. Preserve the self-Verse layout, Back/close/delete and validated query handling; no redesign or broad Main change. Add a real layout/viewport assertion, not just DOM presence, then publish the minimal corrected source. Fixture3513 is reversed; any later fixture requires coordinator scope.",
+    "proposed_fix": "Android: finish the existing750 landing correction so the entire focus header and Close controls start below the native iOS safe area across cold, profile-to-feed warm and nested links. Preserve target/query identity, nested scrolling, internal Back and deletion. Add a real iOS viewport/geometry regression. Caption visibility is fixed; full safe-area behavior is not. Fixture3515 is reversed; do not recreate it or repeat its DELETE.",
     "owner_decision_needed": false
   }
 ]

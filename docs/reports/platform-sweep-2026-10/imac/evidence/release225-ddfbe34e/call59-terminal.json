@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-06T19:31:49.666Z",
+  "status": 200,
+  "call": {
+    "sessionId": "59",
+    "status": "ended",
+    "lifecycle": {
+      "version": 2,
+      "state": "ended",
+      "serverNow": "2026-11-06T19:31:49.445059+00:00",
+      "startedAt": "2026-11-06T19:27:59.548762+00:00",
+      "ringingUntil": "2026-11-06T19:28:29.548762+00:00",
+      "unansweredUntil": "2026-11-06T19:29:29.548762+00:00",
+      "answeredAt": null,
+      "endedAt": "2026-11-06T19:29:29.548762+00:00",
+      "endReason": "unanswered"
+    },
+    "startedAt": "2026-11-06T19:27:59.548762+00:00",
+    "endedAt": "2026-11-06T19:29:29.548762+00:00",
+    "durationSeconds": 90,
+    "canJoin": false
+  },
+  "overlay": false,
+  "callCards": []
+}

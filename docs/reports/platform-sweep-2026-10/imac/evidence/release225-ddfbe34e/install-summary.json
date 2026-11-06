@@ -1,0 +1,68 @@
+{
+  "release": "ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+  "product": "a3fd4f77098a7b9865c4294d12def5a1f222f693",
+  "native": "d2c298e715dafa0a30bcee6260f50e8eefd36601",
+  "buildsCompleted": 1,
+  "inPlaceInstalls": 1,
+  "checkGo": {
+    "ios-build": "allowed; initial staging repair separately allowed before resume",
+    "ios-install": "allowed"
+  },
+  "commands": [
+    {
+      "command": "npm ci --no-audit --no-fund",
+      "result": "PASS exact lockfile"
+    },
+    {
+      "command": "npm run build:mobile",
+      "result": "PASS 17 isolation / 18 operation / 9813 freeze / 357 legal / 69 text assets / 9158220 bytes / zero forbidden"
+    },
+    {
+      "command": "Capacitor sync ios",
+      "result": "PASS"
+    },
+    {
+      "command": "xcodebuild build -configuration Debug -destination generic/platform=iOS -allowProvisioningUpdates",
+      "result": "PASS Xcode26.3 SDK26.2 development signed"
+    },
+    {
+      "command": "codesign --verify --deep --strict",
+      "result": "PASS"
+    },
+    {
+      "command": "devicectl device install app",
+      "result": "success"
+    }
+  ],
+  "artifactUri": "receipt://imac/ddfbe34e8a03efd6bb8284e139cfc19375f7c678/Rora-ddfbe34e.app.zip",
+  "artifactSha256": "7158e3e8c56e7c22b4d2ab625a262b0629a6744bf19665888d276619d5e5702f",
+  "installedEntry": "index-pygzh_Mj.js",
+  "installedAssets": {
+    "matching": 154,
+    "count": 154
+  },
+  "toolingStopped": {
+    "wdaRunner": 34337,
+    "forward8100": 34335,
+    "forward9100": 34336
+  },
+  "phoneFinal": {
+    "path": "/main/feed",
+    "account": 28,
+    "meStatus": 200,
+    "focus": "BUTTON",
+    "dialogs": 0,
+    "viewport": {
+      "width": 414,
+      "height": 896,
+      "scale": 1,
+      "vvHeight": 896,
+      "offsetTop": 0
+    },
+    "feedLoad": "Read-error card visible; no Retry; /me200. Not a successful feed-load claim."
+  },
+  "storeBuild": false,
+  "productionAction": false,
+  "mainProductEdits": false,
+  "disposition": "Installed artifact complete; live pass incomplete on paired phone prerequisites;750 partial correction remains."
+}

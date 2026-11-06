@@ -1,0 +1,78 @@
+{
+  "keyboard": {
+    "at": "2026-11-06T19:35:27.412Z",
+    "viewport": {
+      "height": 508,
+      "offsetTop": 0
+    },
+    "dialogs": [
+      {
+        "class": "main-mobile-sheet main-mobile-search-sheet is-users-search has-history is-top is-swipeable",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 464,
+          "top": 0,
+          "right": 414,
+          "bottom": 464,
+          "left": 0
+        }
+      }
+    ],
+    "input": [
+      {
+        "value": "",
+        "rect": {
+          "x": 54,
+          "y": 130,
+          "width": 334,
+          "height": 31.984375,
+          "top": 130,
+          "right": 388,
+          "bottom": 161.984375,
+          "left": 54
+        }
+      }
+    ]
+  },
+  "restored": {
+    "at": "2026-11-06T19:35:32.861Z",
+    "viewport": {
+      "height": 896,
+      "offsetTop": 0
+    },
+    "dialogs": [
+      {
+        "class": "main-mobile-sheet main-mobile-search-sheet is-users-search has-history is-top is-swipeable",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 414,
+          "height": 472,
+          "top": 0,
+          "right": 414,
+          "bottom": 472,
+          "left": 0
+        }
+      }
+    ],
+    "input": [
+      {
+        "value": "",
+        "rect": {
+          "x": 54,
+          "y": 130,
+          "width": 334,
+          "height": 31.984375,
+          "top": 130,
+          "right": 388,
+          "bottom": 161.984375,
+          "left": 54
+        }
+      }
+    ]
+  },
+  "noQueryTyped": true,
+  "noSearchHistoryChanged": true
+}
