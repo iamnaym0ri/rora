@@ -1,0 +1,13 @@
+{
+  "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-application/tools/db.mjs": "36a643149c825ae4fb6f038384d9f25fc375ad850a1b70019280391d8faef22b",
+  "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/apply42.mjs": "cf2f4c01d52164971a030fd68f94df53cc1f72efaa00143683a844cd103f59b3",
+  "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/catalog-audit.mjs": "5b6b75adfb35d11eb64de6de9940471e87f7ce7fe5b8481545a3c45c78c31580",
+  "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/deletion-logs.mjs": "9e2693a8b05fdd32ce3ad1bcbb3ad1a67f4c69f3051fc2428b5d12f953965756",
+  "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/observe-sweep.mjs": "3647c4585297c0da52df882578cf683791ded2a6a4803fb1d7058ab84e318ce5",
+  "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/pin-approved.sh": "c81b0d2dca89aab025ed92e689a7b8edc0e5c534f7ba1cff517c1743e5ca1167",
+  "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/pin-deployments-read.mjs": "58835db03bd764a748f1da173d5922245026dfc78ad3efc4ec1569bd0bbd0399",
+  "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/post-deploy-read.mjs": "5bad0d5ad098b42776e988938ee146a3df2cd49bd6de8283621444b1146f8c66",
+  "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/scan-publication.mjs": "57600ac26afa2f676781338d449dadd4006f349b33414663ea0e7e864a6231f4",
+  "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/transport.mjs": "845c9c3e77f2ef1abf471c58ba5af6be6149563174bab9a8b4aea89b559e1878",
+  "infra/release/rel.mjs": "83ab9619739f1b2fda407d0d4a08cce08b6b7f0606b8b5861fedd7393bbb51be"
+}

@@ -1,0 +1,162 @@
+{
+  "at": "2026-11-06T16:53:30.306Z",
+  "mode": "before",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "functions": [
+    {
+      "signature": "finalize_deleted_owner_verses(bigint)",
+      "md5": "95f85886d889b0d181a587fd8724d099",
+      "owner": "postgres",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "signature": "purge_account_database_v2(bigint,uuid,jsonb,text)",
+      "md5": "300b6d275b5cc2390ce151137a0119c8",
+      "owner": "postgres",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "signature": "variant_config_guard_builder_config()",
+      "md5": "c789148c1d7ed74eb5d8b787298436b5",
+      "owner": "postgres",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=pg_catalog, public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "signature": "variant_config_reject_mutation()",
+      "md5": "c50241768712b1ec935859525b668d60",
+      "owner": "postgres",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    }
+  ],
+  "triggers": [
+    {
+      "table_name": "verse_config_revisions",
+      "name": "verse_config_revisions_append_only",
+      "definition": "CREATE TRIGGER verse_config_revisions_append_only BEFORE DELETE OR UPDATE ON public.verse_config_revisions FOR EACH ROW EXECUTE FUNCTION variant_config_reject_mutation()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verse_events",
+      "name": "verse_events_append_only",
+      "definition": "CREATE TRIGGER verse_events_append_only BEFORE DELETE OR UPDATE ON public.verse_events FOR EACH ROW EXECUTE FUNCTION variant_config_reject_mutation()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "guard_lifecycle_verse_change",
+      "definition": "CREATE TRIGGER guard_lifecycle_verse_change BEFORE UPDATE OF status, owner_user_id ON public.verses FOR EACH ROW EXECUTE FUNCTION guard_lifecycle_verse_change()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "media_cache_invalidation",
+      "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "media_reference_fence",
+      "definition": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "media_reference_index",
+      "definition": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "media_upload_finalize",
+      "definition": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "profile_verse_publication_sync",
+      "definition": "CREATE TRIGGER profile_verse_publication_sync AFTER INSERT OR UPDATE OF owner_user_id, visibility, is_predefined ON public.verses FOR EACH ROW EXECUTE FUNCTION sync_profile_verse_publication()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "trg_set_verse_id",
+      "definition": "CREATE TRIGGER trg_set_verse_id BEFORE INSERT ON public.verses FOR EACH ROW EXECUTE FUNCTION set_verse_id_from_id()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "verses_builder_config_freeze",
+      "definition": "CREATE TRIGGER verses_builder_config_freeze BEFORE UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION variant_config_guard_builder_config()",
+      "enabled": "O"
+    }
+  ],
+  "existingTables": [
+    {
+      "name": "account_deletion_requests",
+      "owner": "postgres",
+      "rls": true,
+      "forced": true,
+      "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+    },
+    {
+      "name": "verse_config_revisions",
+      "owner": "postgres",
+      "rls": true,
+      "forced": true,
+      "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+    },
+    {
+      "name": "verse_configs",
+      "owner": "postgres",
+      "rls": true,
+      "forced": true,
+      "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+    },
+    {
+      "name": "verse_events",
+      "owner": "postgres",
+      "rls": true,
+      "forced": true,
+      "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+    },
+    {
+      "name": "verses",
+      "owner": "postgres",
+      "rls": true,
+      "forced": false,
+      "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=arwm/postgres,service_role=arwdDxtm/postgres}"
+    }
+  ],
+  "roles": [
+    {
+      "name": "postgres",
+      "superuser": false,
+      "bypass_rls": true
+    },
+    {
+      "name": "service_role",
+      "superuser": false,
+      "bypass_rls": true
+    }
+  ],
+  "pass": true
+}

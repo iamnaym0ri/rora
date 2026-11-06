@@ -1,0 +1,38 @@
+{
+  "at": "2026-11-06T17:19:07.247Z",
+  "pass": true,
+  "prod_pin": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+  "api_deployment": "e0edeccd-8900-422e-9cb6-0977bb8891ad",
+  "pin_trigger": {
+    "id": "08d0d3e9-cf5e-4e79-9308-aa05c964d85c",
+    "status": "SKIPPED",
+    "sha": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+    "repo": "iamnaym0ri/rora",
+    "branch": "prod-pin",
+    "createdAt": "2026-11-06T17:13:58.919Z",
+    "canRollback": false
+  },
+  "worker_states": {
+    "essential.legal_expired_records": "ok",
+    "essential.signup_eligibility": "ok",
+    "essential.reviewed_admin_records": "ok",
+    "essential.closed_rights_records": "ok",
+    "essential.audience_snapshots": "ok",
+    "essential.safety_media_holds": "ok",
+    "essential.account_deletion": "ok",
+    "essential.blocked_calls": "ok",
+    "essential.learning_cleanup": "ok",
+    "essential.action_receipts": "ok",
+    "essential.push_retention": "ok",
+    "essential.moderation_media": "ok",
+    "essential.takedown_alerts": "ok",
+    "essential.held_texts": "ok",
+    "essential.parent_links": "ok",
+    "essential.known_content_recovery": "ok",
+    "essential.media_recheck": "ok",
+    "poller": "ok",
+    "drift": "ok"
+  },
+  "unrelated_services_unchanged": true,
+  "variable_fingerprint_unchanged": true
+}

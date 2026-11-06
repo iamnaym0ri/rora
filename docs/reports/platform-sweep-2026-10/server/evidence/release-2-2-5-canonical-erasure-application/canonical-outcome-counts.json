@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-06T17:14:46.319Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "counts": {
+    "canonical_verses": 3,
+    "detached_archived": 3,
+    "anonymised_config_actors": 3,
+    "revisions_retained": 6,
+    "anonymised_revision_actors": 6,
+    "events_retained": 6,
+    "anonymised_event_actors": 6
+  },
+  "pass": true
+}

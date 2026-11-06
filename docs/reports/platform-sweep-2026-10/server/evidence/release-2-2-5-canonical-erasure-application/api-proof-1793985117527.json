@@ -1,0 +1,92 @@
+{
+  "at": "2026-11-06T17:11:55.844Z",
+  "kind": "api",
+  "deploymentId": "e0edeccd-8900-422e-9cb6-0977bb8891ad",
+  "since": "2026-11-06T16:56:22.979Z",
+  "logs": {
+    "count": 180,
+    "complete": true,
+    "first": "2026-11-06T17:00:22.560033080Z",
+    "last": "2026-11-06T17:11:43.608178698Z",
+    "codes": {
+      "sqlstate42501": 0,
+      "permission_denied": 0,
+      "heartbeat_failed": 0,
+      "deletion_alert_failed": 0,
+      "deletion_pending": 0
+    }
+  },
+  "health": {
+    "http": 200,
+    "status": "ok",
+    "sha": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+    "workerStates": {
+      "essential.legal_expired_records": "ok",
+      "essential.signup_eligibility": "ok",
+      "essential.reviewed_admin_records": "ok",
+      "essential.closed_rights_records": "ok",
+      "essential.audience_snapshots": "ok",
+      "essential.safety_media_holds": "ok",
+      "essential.account_deletion": "failed",
+      "essential.blocked_calls": "ok",
+      "essential.learning_cleanup": "ok",
+      "essential.action_receipts": "ok",
+      "essential.push_retention": "ok",
+      "essential.moderation_media": "ok",
+      "essential.takedown_alerts": "ok",
+      "essential.held_texts": "ok",
+      "essential.parent_links": "ok",
+      "essential.known_content_recovery": "ok",
+      "essential.media_recheck": "ok",
+      "poller": "ok"
+    }
+  },
+  "database": {
+    "identity": {
+      "role": "postgres",
+      "readonly": "on"
+    },
+    "requests": [
+      {
+        "status": "purged",
+        "count": 1
+      },
+      {
+        "status": "purging",
+        "count": 1
+      }
+    ],
+    "due": [
+      {
+        "count": 1
+      }
+    ],
+    "verifications": [
+      {
+        "state": "pending",
+        "count": 1,
+        "completed": 1,
+        "alerted": 1,
+        "completed_since_deploy": 0,
+        "alerted_since_deploy": 0
+      }
+    ],
+    "worker": [
+      {
+        "name": "essential.account_deletion",
+        "error_code": "essential_cleanup_pending",
+        "last_started_at": "2026-11-06T17:10:24.250Z",
+        "last_succeeded_at": "2026-11-06T07:33:28.550Z",
+        "next_due_at": "2026-11-06T17:11:24.445Z",
+        "first_failed_at": "2026-11-06T07:34:41.661Z",
+        "due": null,
+        "purged": null,
+        "failed": null,
+        "skipped": null,
+        "pending": null,
+        "verification_alerts_pending": null
+      }
+    ]
+  },
+  "pass": false
+}

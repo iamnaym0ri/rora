@@ -1,0 +1,70 @@
+{
+  "step": "after",
+  "pass": false,
+  "code": "ERR_ASSERTION",
+  "location": "at file:///home/iamnaym0ri/rora-ps-release22/wt/docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-5-canonical-erasure-application/catalog-audit.mjs:36:11",
+  "actual": [
+    {
+      "name": "nonce",
+      "type": "uuid",
+      "?column?": true
+    },
+    {
+      "name": "backend_pid",
+      "type": "integer",
+      "?column?": true
+    },
+    {
+      "name": "transaction_id",
+      "type": "bigint",
+      "?column?": true
+    },
+    {
+      "name": "request_id",
+      "type": "bigint",
+      "?column?": true
+    },
+    {
+      "name": "subject_id",
+      "type": "bigint",
+      "?column?": true
+    },
+    {
+      "name": "claim_hash",
+      "type": "bytea",
+      "?column?": true
+    }
+  ],
+  "expected": [
+    {
+      "name": "nonce",
+      "type": "uuid",
+      "notnull": true
+    },
+    {
+      "name": "backend_pid",
+      "type": "integer",
+      "notnull": true
+    },
+    {
+      "name": "transaction_id",
+      "type": "bigint",
+      "notnull": true
+    },
+    {
+      "name": "request_id",
+      "type": "bigint",
+      "notnull": true
+    },
+    {
+      "name": "subject_id",
+      "type": "bigint",
+      "notnull": true
+    },
+    {
+      "name": "claim_hash",
+      "type": "bytea",
+      "notnull": true
+    }
+  ]
+}

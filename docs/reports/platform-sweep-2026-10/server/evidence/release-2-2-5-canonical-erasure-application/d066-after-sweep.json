@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-06T17:13:46.381Z",
+  "identity": {
+    "role": "service_role",
+    "readonly": "on"
+  },
+  "context_rows": 0,
+  "pass": true
+}

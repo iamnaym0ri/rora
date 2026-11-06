@@ -1,0 +1,25 @@
+{
+  "pass": true,
+  "sha": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+  "file_hashes": {
+    "backend-logic/roraArch/contracts/accountDeletion.js": "065f614a36649bce26881843ea45a53d0ae4c5a16660513c441ba410e17de7fd",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-06_42_canonical_actor_erasure.sql": "51fe31f5e9650c7a833bdabedd65b5d6d4ce4e50f93822ec2272b2f3be7b2269",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-06_42_canonical_actor_erasure.rollback.sql": "8ed93aa84640d1d5c2f724d61ee4f9b1c961d070693f133c8fb7d0fe1bcd4633",
+    "backend-logic/tests/canonicalActorErasure.pgproof.mjs": "7b6ce8fed8033e2abc8040f63ad4c28069dabafa97da9beb71f2996403e92829",
+    "backend-logic/tests/helpers/canonicalErasureFixture.mjs": "9d85e2d3f663eaef18a466f30fd8a97ae7829bed000c5e2297db387c5730f528",
+    "backend-logic/tests/fixtures/canonicalErasureLive-2026-11-06.sql": "aada3085c7024b3253be97822f961c44d63cf23fc773a2db893d5febf4508fdf",
+    ".github/workflows/backend-suites.yml": "38f4fc502a2808cf1b5b95b5a02e1dce05e2a578db0ab8f1f52b2ca86c001761",
+    "shared/legal/release.json": "2c517d8b4ce7996cfb7d0208240082b8b7bc66fbb1d696ec2aef61d177aff9f3"
+  },
+  "required_jobs": 10,
+  "prior": {
+    "id": "24e6cfaa-e143-467f-8f03-fbc8590a59ad",
+    "status": "SUCCESS",
+    "sha": "de00002de2cf7cd10b653de21d23417a1d5a6f54",
+    "repo": "iamnaym0ri/rora",
+    "branch": "prod-pin",
+    "createdAt": "2026-11-06T10:27:53.486Z",
+    "canRollback": true
+  },
+  "apiVariablesFingerprint": "9606481ce9f8bc4e"
+}

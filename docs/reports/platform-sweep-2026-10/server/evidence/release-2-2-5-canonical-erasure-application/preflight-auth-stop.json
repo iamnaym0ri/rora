@@ -1,0 +1,123 @@
+{
+  "checkedAt": "2026-11-06T16:48:38Z",
+  "candidate": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+  "railwayRead": [
+    {
+      "at": "2026-11-06T16:48:38.522Z",
+      "step": "FAIL",
+      "error": "Railway request failed: Not Authorized"
+    },
+    {
+      "at": "2026-11-06T16:48:38.827Z",
+      "step": "FAIL",
+      "error": "Railway request failed: Not Authorized"
+    },
+    {
+      "at": "2026-11-06T16:48:39.183Z",
+      "step": "FAIL",
+      "error": "Railway request failed: Not Authorized"
+    }
+  ],
+  "ciHealthAndAgent": [
+    {
+      "at": "2026-11-06T16:48:40.224Z",
+      "ci": {
+        "ok": true,
+        "sha": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+        "workflows": [
+          {
+            "workflow": "Rora Baseline Checks",
+            "run": 42208487367,
+            "status": "completed",
+            "conclusion": "success",
+            "jobs": {
+              "Frontend Lint And Build": "success",
+              "Backend Syntax Gate": "success",
+              "Protected Data Codec": "success",
+              "Admin Control Plane": "success"
+            }
+          },
+          {
+            "workflow": "Secret Scan",
+            "run": 42208487551,
+            "status": "completed",
+            "conclusion": "success",
+            "jobs": {
+              "Tracked Source Secret Guardrail": "success",
+              "History Secret Scan": "success"
+            }
+          },
+          {
+            "workflow": "Rora Backend Suites",
+            "run": 42208487440,
+            "status": "completed",
+            "conclusion": "success",
+            "jobs": {
+              "Backend Vitest (whole suite)": "success",
+              "Security Node Suites": "success",
+              "Embed Worker Proofs": "success",
+              "Legal Artifact Integrity": "success"
+            }
+          }
+        ],
+        "reasons": []
+      }
+    },
+    {
+      "at": "2026-11-06T16:48:41.001Z",
+      "health": {
+        "httpStatus": 200,
+        "status": "ok",
+        "deployedSha": "de00002de2cf7cd10b653de21d23417a1d5a6f54",
+        "version": "de00002de2cf",
+        "checks": {
+          "supabase": "healthy",
+          "sessionStore": "healthy",
+          "redis": "healthy"
+        },
+        "workersAllOk": false,
+        "workers": {
+          "essential.legal_expired_records": "ok",
+          "essential.signup_eligibility": "ok",
+          "essential.reviewed_admin_records": "ok",
+          "essential.closed_rights_records": "ok",
+          "essential.audience_snapshots": "ok",
+          "essential.safety_media_holds": "ok",
+          "essential.account_deletion": "failed",
+          "essential.blocked_calls": "ok",
+          "essential.learning_cleanup": "ok",
+          "essential.action_receipts": "ok",
+          "essential.push_retention": "ok",
+          "essential.moderation_media": "ok",
+          "essential.takedown_alerts": "ok",
+          "essential.held_texts": "ok",
+          "essential.parent_links": "ok",
+          "essential.known_content_recovery": "ok",
+          "essential.media_recheck": "ok",
+          "poller": "ok",
+          "drift": "ok"
+        },
+        "action_receipts": {
+          "status": "ok",
+          "lastStartedAt": "2026-11-06T16:46:45.129Z",
+          "lastSucceededAt": "2026-11-06T16:46:45.266Z",
+          "scanned": null,
+          "alertCount": null,
+          "processed": 0,
+          "halted": false,
+          "totalRuns": 189,
+          "successRuns": 189
+        }
+      }
+    },
+    {
+      "ssh_agent_ed25519": true
+    }
+  ],
+  "productionWrites": false,
+  "migration42Attempted": false,
+  "deployAttempted": false,
+  "pinPushAttempted": false,
+  "subjectAuditRechecked": false,
+  "preimagesRechecked": false
+}

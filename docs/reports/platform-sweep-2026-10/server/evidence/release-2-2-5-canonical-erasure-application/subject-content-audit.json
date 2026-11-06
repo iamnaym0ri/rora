@@ -1,0 +1,54 @@
+{
+  "at": "2026-11-06T16:53:31.828Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "subjectsChecked": 1,
+  "subjectAddressChecked": true,
+  "counts": {
+    "verses": {
+      "rows": 3,
+      "identifier_findings": 0,
+      "media_findings": 0,
+      "text_findings": 0
+    },
+    "verse_configs": {
+      "rows": 3,
+      "identifier_findings": 0,
+      "media_findings": 0,
+      "text_findings": 0
+    },
+    "verse_config_revisions": {
+      "rows": 6,
+      "identifier_findings": 0,
+      "media_findings": 0,
+      "text_findings": 0
+    },
+    "verse_events": {
+      "rows": 6,
+      "identifier_findings": 0,
+      "media_findings": 0,
+      "text_findings": 0
+    }
+  },
+  "baseline": {
+    "requests": [
+      {
+        "status": "purged",
+        "count": 1
+      },
+      {
+        "status": "purging",
+        "count": 1
+      }
+    ],
+    "due": 1,
+    "verifications": {
+      "total": 1,
+      "completed": 1,
+      "alerted": 1
+    }
+  },
+  "pass": true
+}

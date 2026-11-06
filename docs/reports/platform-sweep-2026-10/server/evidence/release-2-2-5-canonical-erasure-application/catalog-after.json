@@ -1,0 +1,432 @@
+{
+  "at": "2026-11-06T16:55:50.658Z",
+  "mode": "after",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "functions": [
+    {
+      "signature": "canonical_erasure_guard_config_v1()",
+      "md5": "c0abbf9ce84382620a681fe080d25def",
+      "owner": "postgres",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{postgres=X/postgres}"
+    },
+    {
+      "signature": "canonical_erasure_payload_sensitive_v1(jsonb,bigint,bigint[],text,text,text,text[],text)",
+      "md5": "a6077413c7f32ec07ac59dc8b4d6d3fc",
+      "owner": "postgres",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=pg_catalog, public"
+      ],
+      "acl": "{postgres=X/postgres}"
+    },
+    {
+      "signature": "canonical_erasure_subject_v1()",
+      "md5": "d11a8d29661351ea6afc741790570eca",
+      "owner": "postgres",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=pg_catalog, public"
+      ],
+      "acl": "{postgres=X/postgres}"
+    },
+    {
+      "signature": "finalize_deleted_owner_verses(bigint)",
+      "md5": "863bb775bfe50233b68fd40f410dfb08",
+      "owner": "postgres",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "signature": "purge_account_database_v2(bigint,uuid,jsonb,text)",
+      "md5": "66b356f6286b4c883f8bfbcc355d9c85",
+      "owner": "postgres",
+      "prosecdef": true,
+      "proconfig": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "signature": "variant_config_guard_builder_config()",
+      "md5": "c789148c1d7ed74eb5d8b787298436b5",
+      "owner": "postgres",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=pg_catalog, public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "signature": "variant_config_reject_mutation()",
+      "md5": "bb32bbc806f4df7045302c45ab73d5f6",
+      "owner": "postgres",
+      "prosecdef": false,
+      "proconfig": [
+        "search_path=pg_catalog"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    }
+  ],
+  "triggers": [
+    {
+      "table_name": "verse_config_revisions",
+      "name": "verse_config_revisions_append_only",
+      "definition": "CREATE TRIGGER verse_config_revisions_append_only BEFORE DELETE OR UPDATE ON public.verse_config_revisions FOR EACH ROW EXECUTE FUNCTION variant_config_reject_mutation()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verse_configs",
+      "name": "verse_configs_erasure_actor_only",
+      "definition": "CREATE TRIGGER verse_configs_erasure_actor_only BEFORE UPDATE ON public.verse_configs FOR EACH ROW EXECUTE FUNCTION canonical_erasure_guard_config_v1()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verse_events",
+      "name": "verse_events_append_only",
+      "definition": "CREATE TRIGGER verse_events_append_only BEFORE DELETE OR UPDATE ON public.verse_events FOR EACH ROW EXECUTE FUNCTION variant_config_reject_mutation()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "guard_lifecycle_verse_change",
+      "definition": "CREATE TRIGGER guard_lifecycle_verse_change BEFORE UPDATE OF status, owner_user_id ON public.verses FOR EACH ROW EXECUTE FUNCTION guard_lifecycle_verse_change()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "media_cache_invalidation",
+      "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "media_reference_fence",
+      "definition": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "media_reference_index",
+      "definition": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "media_upload_finalize",
+      "definition": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "profile_verse_publication_sync",
+      "definition": "CREATE TRIGGER profile_verse_publication_sync AFTER INSERT OR UPDATE OF owner_user_id, visibility, is_predefined ON public.verses FOR EACH ROW EXECUTE FUNCTION sync_profile_verse_publication()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "trg_set_verse_id",
+      "definition": "CREATE TRIGGER trg_set_verse_id BEFORE INSERT ON public.verses FOR EACH ROW EXECUTE FUNCTION set_verse_id_from_id()",
+      "enabled": "O"
+    },
+    {
+      "table_name": "verses",
+      "name": "verses_builder_config_freeze",
+      "definition": "CREATE TRIGGER verses_builder_config_freeze BEFORE UPDATE ON public.verses FOR EACH ROW EXECUTE FUNCTION variant_config_guard_builder_config()",
+      "enabled": "O"
+    }
+  ],
+  "existingTables": [
+    {
+      "name": "account_deletion_requests",
+      "owner": "postgres",
+      "rls": true,
+      "forced": true,
+      "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+    },
+    {
+      "name": "verse_config_revisions",
+      "owner": "postgres",
+      "rls": true,
+      "forced": true,
+      "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+    },
+    {
+      "name": "verse_configs",
+      "owner": "postgres",
+      "rls": true,
+      "forced": true,
+      "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+    },
+    {
+      "name": "verse_events",
+      "owner": "postgres",
+      "rls": true,
+      "forced": true,
+      "acl": "{postgres=arwdDxtm/postgres,anon=m/postgres,authenticated=m/postgres,service_role=arwdDxtm/postgres}"
+    },
+    {
+      "name": "verses",
+      "owner": "postgres",
+      "rls": true,
+      "forced": false,
+      "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=arwm/postgres,service_role=arwdDxtm/postgres}"
+    }
+  ],
+  "roles": [
+    {
+      "name": "postgres",
+      "superuser": false,
+      "bypass_rls": true
+    },
+    {
+      "name": "service_role",
+      "superuser": false,
+      "bypass_rls": true
+    }
+  ],
+  "context": {
+    "owner": "postgres",
+    "rls": true,
+    "forced": true,
+    "acl": "{postgres=arwdDxtm/postgres,service_role=r/postgres}"
+  },
+  "columns": [
+    {
+      "name": "nonce",
+      "type": "uuid",
+      "required": true
+    },
+    {
+      "name": "backend_pid",
+      "type": "integer",
+      "required": true
+    },
+    {
+      "name": "transaction_id",
+      "type": "bigint",
+      "required": true
+    },
+    {
+      "name": "request_id",
+      "type": "bigint",
+      "required": true
+    },
+    {
+      "name": "subject_id",
+      "type": "bigint",
+      "required": true
+    },
+    {
+      "name": "claim_hash",
+      "type": "bytea",
+      "required": true
+    }
+  ],
+  "constraints": [
+    {
+      "name": "canonical_erasure_context_backend_pid_transaction_id_key",
+      "type": "u",
+      "valid": true,
+      "definition": "UNIQUE (backend_pid, transaction_id)"
+    },
+    {
+      "name": "canonical_erasure_context_claim_hash_check",
+      "type": "c",
+      "valid": true,
+      "definition": "CHECK ((octet_length(claim_hash) = 32))"
+    },
+    {
+      "name": "canonical_erasure_context_pkey",
+      "type": "p",
+      "valid": true,
+      "definition": "PRIMARY KEY (nonce)"
+    },
+    {
+      "name": "canonical_erasure_context_request_id_fkey",
+      "type": "f",
+      "valid": true,
+      "definition": "FOREIGN KEY (request_id) REFERENCES account_deletion_requests(id)"
+    }
+  ],
+  "indexes": [
+    {
+      "name": "canonical_erasure_context_backend_pid_transaction_id_key",
+      "valid": true,
+      "ready": true,
+      "is_unique": true
+    },
+    {
+      "name": "canonical_erasure_context_pkey",
+      "valid": true,
+      "ready": true,
+      "is_unique": true
+    }
+  ],
+  "policies": 0,
+  "privileges": [
+    {
+      "role": "anon",
+      "privilege": "SELECT",
+      "allowed": false
+    },
+    {
+      "role": "anon",
+      "privilege": "INSERT",
+      "allowed": false
+    },
+    {
+      "role": "anon",
+      "privilege": "UPDATE",
+      "allowed": false
+    },
+    {
+      "role": "anon",
+      "privilege": "DELETE",
+      "allowed": false
+    },
+    {
+      "role": "anon",
+      "privilege": "TRUNCATE",
+      "allowed": false
+    },
+    {
+      "role": "anon",
+      "privilege": "REFERENCES",
+      "allowed": false
+    },
+    {
+      "role": "anon",
+      "privilege": "TRIGGER",
+      "allowed": false
+    },
+    {
+      "role": "authenticated",
+      "privilege": "SELECT",
+      "allowed": false
+    },
+    {
+      "role": "authenticated",
+      "privilege": "INSERT",
+      "allowed": false
+    },
+    {
+      "role": "authenticated",
+      "privilege": "UPDATE",
+      "allowed": false
+    },
+    {
+      "role": "authenticated",
+      "privilege": "DELETE",
+      "allowed": false
+    },
+    {
+      "role": "authenticated",
+      "privilege": "TRUNCATE",
+      "allowed": false
+    },
+    {
+      "role": "authenticated",
+      "privilege": "REFERENCES",
+      "allowed": false
+    },
+    {
+      "role": "authenticated",
+      "privilege": "TRIGGER",
+      "allowed": false
+    },
+    {
+      "role": "service_role",
+      "privilege": "SELECT",
+      "allowed": true
+    },
+    {
+      "role": "service_role",
+      "privilege": "INSERT",
+      "allowed": false
+    },
+    {
+      "role": "service_role",
+      "privilege": "UPDATE",
+      "allowed": false
+    },
+    {
+      "role": "service_role",
+      "privilege": "DELETE",
+      "allowed": false
+    },
+    {
+      "role": "service_role",
+      "privilege": "TRUNCATE",
+      "allowed": false
+    },
+    {
+      "role": "service_role",
+      "privilege": "REFERENCES",
+      "allowed": false
+    },
+    {
+      "role": "service_role",
+      "privilege": "TRIGGER",
+      "allowed": false
+    }
+  ],
+  "publicAcl": 0,
+  "helperPrivileges": [
+    {
+      "signature": "canonical_erasure_subject_v1()",
+      "role": "anon",
+      "allowed": false
+    },
+    {
+      "signature": "canonical_erasure_subject_v1()",
+      "role": "authenticated",
+      "allowed": false
+    },
+    {
+      "signature": "canonical_erasure_subject_v1()",
+      "role": "service_role",
+      "allowed": false
+    },
+    {
+      "signature": "canonical_erasure_payload_sensitive_v1(jsonb,bigint,bigint[],text,text,text,text[],text)",
+      "role": "anon",
+      "allowed": false
+    },
+    {
+      "signature": "canonical_erasure_payload_sensitive_v1(jsonb,bigint,bigint[],text,text,text,text[],text)",
+      "role": "authenticated",
+      "allowed": false
+    },
+    {
+      "signature": "canonical_erasure_payload_sensitive_v1(jsonb,bigint,bigint[],text,text,text,text[],text)",
+      "role": "service_role",
+      "allowed": false
+    },
+    {
+      "signature": "canonical_erasure_guard_config_v1()",
+      "role": "anon",
+      "allowed": false
+    },
+    {
+      "signature": "canonical_erasure_guard_config_v1()",
+      "role": "authenticated",
+      "allowed": false
+    },
+    {
+      "signature": "canonical_erasure_guard_config_v1()",
+      "role": "service_role",
+      "allowed": false
+    }
+  ],
+  "pass": true
+}

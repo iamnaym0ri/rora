@@ -1,0 +1,17 @@
+{
+  "at": "2026-11-06T17:02:39.966Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "activity": [],
+  "worker": [
+    {
+      "name": "essential.account_deletion",
+      "error_code": "essential_cleanup_pending",
+      "last_started_at": "2026-11-06T17:02:23.946Z",
+      "last_succeeded_at": "2026-11-06T07:33:28.550Z",
+      "next_due_at": "2026-11-06T17:03:24.131Z"
+    }
+  ]
+}

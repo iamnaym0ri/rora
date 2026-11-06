@@ -1,0 +1,42 @@
+{
+  "at": "2026-11-06T17:01:56.793Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "due": [
+    {
+      "last_error_code": null,
+      "count": 1,
+      "leased": 1,
+      "maximum_lease_seconds_remaining": 528
+    }
+  ],
+  "steps": [
+    {
+      "step": "database",
+      "status": "pending",
+      "count": 1
+    },
+    {
+      "step": "derived_data",
+      "status": "succeeded",
+      "count": 1
+    },
+    {
+      "step": "media",
+      "status": "succeeded",
+      "count": 1
+    },
+    {
+      "step": "retained_copies",
+      "status": "succeeded",
+      "count": 1
+    },
+    {
+      "step": "sessions",
+      "status": "pending",
+      "count": 1
+    }
+  ]
+}

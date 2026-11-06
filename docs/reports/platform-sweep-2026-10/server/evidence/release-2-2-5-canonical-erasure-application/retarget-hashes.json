@@ -1,0 +1,22 @@
+{
+  "post-deploy-read.mjs": {
+    "source_sha256": "edbd9ce1ee21f8038feeb4b4e4ece9b17cacea8836e2876f270ce6823b794736",
+    "retarget_sha256": "5bad0d5ad098b42776e988938ee146a3df2cd49bd6de8283621444b1146f8c66",
+    "changes": "new evidence directory, target API SHA, one new completion/alert instead of two"
+  },
+  "transport-gif-fix.mjs": {
+    "source_sha256": "d2b916bb0f57f13645a541fe831edc73ffac66383239a44171e81951f7afeac0",
+    "retarget_sha256": "845c9c3e77f2ef1abf471c58ba5af6be6149563174bab9a8b4aea89b559e1878",
+    "changes": "new evidence directory and prior/target API SHAs only"
+  },
+  "pin-deployments-read.mjs": {
+    "source_sha256": "d0392de97310b30055786965535edeb4333b343818bea324d0e3736c2cefeb39",
+    "retarget_sha256": "58835db03bd764a748f1da173d5922245026dfc78ad3efc4ec1569bd0bbd0399",
+    "changes": "evidence directory only"
+  },
+  "scan-publication.mjs": {
+    "source_sha256": "100841e80ef9ac2db59e033046bb9ce0100bb6fa904ccce935f5caa980c5ff96",
+    "retarget_sha256": "57600ac26afa2f676781338d449dadd4006f349b33414663ea0e7e864a6231f4",
+    "changes": "only evidence and exact publication target paths"
+  }
+}
