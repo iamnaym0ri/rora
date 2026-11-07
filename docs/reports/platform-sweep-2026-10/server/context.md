@@ -17,10 +17,9 @@
   - #2132 `blocked` (a3; SSH)
   - #2134 `blocked` for the ios review (`server-mw69h0k0-z2bv2`, ios-source `2578550d`)
   - this turn: `server-work`
-- **The ios review is still owed:** its retry runs as its own task. Scope: the native delta
-  `1a915ab0..2578550d`. Check bridge-name parity with android `992c462c` (`setIncomingRing({active,maxMs})`,
-  `setCallAudio`); system permission first; WKWebView capture granted only for Rora's origin; usage strings;
-  no new background mode or entitlement; iPhone only; the privacy manifest.
+- **The ios review of 2578550d is DONE: PASS** (`server-mw69h0k0-z2bv2.a2`; report `ios-review-2578550d.md`). The
+  bridge parity with android f5ab69d9 is exact; capture is gated to Rora's bundled origin after the system
+  permission; no background mode, entitlement or device-family change.
 
 ## 2. NEXT STEP
 
