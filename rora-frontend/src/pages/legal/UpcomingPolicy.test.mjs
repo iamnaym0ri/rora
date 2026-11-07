@@ -47,3 +47,10 @@ test('wrong kind and wrong version notices do not enter the upcoming reader', ()
   const ignored = { other: { id: 'other', kind: 'privacy', appliesTo: ['retired'], title: 'Ignored', paragraphs: ['Not here'] } };
   assert.ok(harness('privacy', ignored).sections.every(section => section.id !== 'other'));
 });
+
+test('round 2.2.6 upcoming reader shows the edge notice and retires the old deletion correction', () => {
+  const { sections } = harness('privacy');
+  assert.match(original.upcoming.privacy, /2026-11-07\.r10/);
+  assert.equal(sections.filter(section => section.id === 'cloudflare-edge-check').length, 1);
+  assert.equal(sections.filter(section => section.id === 'deletion-interim').length, 0);
+});

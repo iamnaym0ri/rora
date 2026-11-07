@@ -7,6 +7,17 @@ import { LEGACY_DERIVED_LABEL, isLegacyDerivedCase } from "../lib/mediaSafety.js
 import { caseAge, caseSubjectLabel, isReportPending, ownerAlertLabel } from "../lib/caseClock.js";
 import { usePortal } from "../portal/PortalContext.jsx";
 
+// Round 2.2.6 S-03: the automated CyberTipline report on a case (migration 44). While it is in progress the owner
+// does not file by hand; "manual" means it did not complete and the owner files it.
+const NCMEC_REPORT_LABEL = {
+  claimed: "In progress (do not file by hand)",
+  opened: "In progress (do not file by hand)",
+  uploaded: "In progress (do not file by hand)",
+  described: "In progress (do not file by hand)",
+  finished: "Filed with NCMEC",
+  manual: "Not completed: file it by hand, then record the report ID",
+};
+
 /**
  * Child-safety cases.
  *
@@ -271,6 +282,16 @@ export default function SafetyScreen() {
               <>
                 <dt>Referral recorded</dt>
                 <dd>{formatDateTime(selected.external_reported_at)} · <span className="mono">{selected.external_report_reference}</span></dd>
+              </>
+            )}
+            {selected.ncmec_report_state && (
+              <>
+                <dt>Automated report</dt>
+                <dd data-ncmec-state={selected.ncmec_report_state}>
+                  {NCMEC_REPORT_LABEL[selected.ncmec_report_state] || selected.ncmec_report_state}
+                  {selected.ncmec_environment === "test" ? " (NCMEC test environment: a real report is still required)" : ""}
+                  {selected.ncmec_report_id ? <> · <span className="mono">{selected.ncmec_report_id}</span></> : null}
+                </dd>
               </>
             )}
             {selected.resolved_at && (

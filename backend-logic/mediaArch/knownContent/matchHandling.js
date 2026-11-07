@@ -57,6 +57,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { logger as defaultLogger } from "../../shared/logger.js";
+import { reporterMode } from "./reporters/index.js";
 import { supabaseAdmin } from "../../shared/supabaseAdmin.js";
 import { minimizeStoredAddress } from "../../shared/ipMinimization.js";
 import { sendTransactionalEmail } from "../../roraArch/services/emailSender.js";
@@ -219,13 +220,16 @@ function pendingAlertText({ evidenceId, occurredAt, provider, vendorTest, steps 
   ].join("\n");
 }
 
-function outboxAlertText(row) {
+function outboxAlertText(row, env = process.env) {
   const test = row.kind === "vendor_test";
+  const automated = reporterMode(env);
   return [
     test
       ? "A known-content matcher returned its vendor TEST classification for an upload. The upload was blocked. No account was suspended and no report is required."
       : "A known-content matcher reported a match for an upload. The upload was blocked.",
-    test ? "" : "A CyberTipline report is required. File it, then record the NCMEC report ID on the case in the portal.",
+    test ? "" : automated.mode === "automated"
+      ? `An automated CyberTipline report is being filed (${automated.environment === "production" ? "NCMEC production" : "NCMEC TEST environment: a real report is still required"}). Check the case in the portal before filing by hand: it shows the NCMEC report ID once finished, or "manual" if you must file it yourself.`
+      : "A CyberTipline report is required. File it, then record the NCMEC report ID on the case in the portal.",
     "",
     `Case: ${row.case_reference || "not applicable"}`,
     `Evidence id: ${row.evidence_id}`,
@@ -255,7 +259,7 @@ export async function deliverKnownContentAlerts({ db = supabaseAdmin, env = proc
         to,
         purpose: "child_safety_known_content_match",
         subject: row.kind === "vendor_test" ? "Child-safety TEST match — no report required" : "Child-safety match — report required",
-        text: outboxAlertText(row),
+        text: outboxAlertText(row, env),
       }));
       ok = result?.sent === true;
     }
@@ -307,6 +311,14 @@ export function createMatchHandler({
               originalName: context.originalName ?? null,
               folder: context.folder ?? null,
               receivedAt: context.uploadContext?.receivedAt ?? null,
+              // Round 2.2.6 S-02: each matcher's own answer, sealed with the bytes (a PhotoDNA match keeps its
+              // Source, Violations, MatchDistance, MatchId and TrackingId here; Arachnid's are in the record too).
+              matchDetails: matches.slice(0, 10).map((m) => ({
+                provider: m?.provider ?? null,
+                classification: m?.matchRef?.classification ?? null,
+                ...(Array.isArray(m?.matchRef?.matches) ? { matches: m.matchRef.matches } : {}),
+                ...(m?.matchRef?.trackingId ? { trackingId: m.matchRef.trackingId } : {}),
+              })),
             },
           });
           steps.sealed = true;
@@ -424,7 +436,11 @@ export function createMatchHandler({
     // 6. Report: only a recorded case can be reported.
     if (!vendorTest && reporter && caseReference) {
       try {
-        const filed = await reporter.file({ caseReference, evidenceId });
+        // Round 2.2.6 S-03: the automated reporter attaches the ORIGINAL bytes from memory (the sealed copy is
+        // unreadable to the API by design); the manual reporter ignores everything but the case.
+        const filed = await reporter.file({ caseReference, evidenceId, bytes, mime, uploaderUserId, occurredAt, matches,
+          uploadContext: context.uploadContext || null, originalName: context.originalName ?? null,
+          publiclyAvailable: context.publiclyAvailable === true });
         steps.reported = filed?.state ?? null;
       } catch {
         steps.reported = "reporter_failed";

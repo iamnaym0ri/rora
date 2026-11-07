@@ -1,0 +1,8 @@
+PASS negative control: without migration 24's tables the migration refuses
+PASS applies; a notice withholds the object, records the event and enqueues the CDN invalidation
+PASS a re-paste is idempotent: already_withheld, no second event, no second invalidation
+PASS an object the operator released can be withheld again (a new notice), with the digest kept
+PASS refusals: the evidence bucket, an empty key, a bad digest, a malformed actor; nothing written
+PASS D-066-style runtime: service_role executes and the write lands; anon and authenticated cannot execute
+PASS rollback drops the function only; every withhold stays in force and every event stays
+{"pass":true,"checks":7}

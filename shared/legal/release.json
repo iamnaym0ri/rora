@@ -1,11 +1,11 @@
 {
   "intendedSelection": {
-    "terms": "terms:2026-10-31.r9:55c1b023719c72cc",
-    "privacy": "privacy:2026-10-31.r9:9540fa379d3d13ba"
+    "terms": "terms:2026-11-07.r10:061447ce159b0e4f",
+    "privacy": "privacy:2026-11-07.r10:d9d31006a4682a3d"
   },
   "documentHashes": {
-    "privacy": "9540fa379d3d13ba430544e5d46c7b8a8b9435596ae044f4b81399cf160b7991",
-    "terms": "55c1b023719c72cc48b66c4f732b8864122568460f85055a71325142a0ad8ab5"
+    "privacy": "d9d31006a4682a3df91cfb4901c726cbd1bb7f00582099f0becc8829cfe4b222",
+    "terms": "061447ce159b0e4f5a47c23876edc10a6cf1085d37b66e9baa44ff405d5d2302"
   },
   "effectiveDate": "2026-12-02",
   "activationAllowed": false,
@@ -23,7 +23,7 @@
     "age_and_regions": false,
     "advance_notice": false,
     "admin_data_handling": false,
-    "reviewedFinalDocuments": true
+    "reviewedFinalDocuments": false
   },
   "featureProfile": "rora-mvp-16-final-repair",
   "sourceBindings": {
@@ -51,15 +51,15 @@
     "backend-logic/moderationArch/privilege/caseNoteService.js": "a5046f07b3b33f34e642f11ddb325896d45a640a611edd635fb916bc0ac73e46",
     "backend-logic/moderationArch/privilege/contactAccessService.js": "6eed30c59bd7b41bd347cd10800a034ed786a842630493af5555c185cea2e5e1",
     "backend-logic/moderationArch/privilege/privilegeAuditService.js": "e8db99fae05e87da0760a15f7c8485ec67a93901dff62cd6aa226f5861193293",
-    "backend-logic/moderationArch/privilege/privilegePolicyGate.js": "4bb975f85a0d56be71ab83536cf4d36d0d841a1e7a61fef90b91271129d3312d",
-    "backend-logic/moderationArch/privilege/privilegeRouter.js": "c4f64fa54e45147e1475567a412dc30c73ab7856ac1802dfc6d8cac00dbfe250",
+    "backend-logic/moderationArch/privilege/privilegePolicyGate.js": "c190378f5f3c99a340d792f0ac011e00347001a88a3eee03ffeb3be9a540a9ab",
+    "backend-logic/moderationArch/privilege/privilegeRouter.js": "ca74078b698dbb4d1fcb776a82829b9975dc9274f2569e37d1071b18825a76ba",
     "backend-logic/moderationArch/privilege/reviewedErasureService.js": "a8b0c2d997b400cf21a40862959c3c62d6ac1271829a77176df344155c959baf",
     "backend-logic/observerArch/contextBuilder.js": "4491aa171191f2d428a6fceabdc0be0bca1bcc1057ee300dd40b9f1ff2773235",
     "backend-logic/package-lock.json": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
     "backend-logic/package.json": "ebaf2b8f15fb0cfc932378ded5a1e7026e122b277503311af4bf89983f5bfc6a",
     "backend-logic/realtimeArch/realtimeEmit.js": "c632d4745118730126d72a5ee15de24f2dd99696feec898462268b3b991d2518",
     "backend-logic/realtimeArch/realtimeRoutes.js": "4a2a9dcf57193ef4eabb428c66a0b8b979c4da2a989e259c57246e0f85fb07d2",
-    "backend-logic/roraArch/contracts/accountDeletion.js": "065f614a36649bce26881843ea45a53d0ae4c5a16660513c441ba410e17de7fd",
+    "backend-logic/roraArch/contracts/accountDeletion.js": "70d448a364abc7e86455da3d4c8f5d7ae87e4db665a69e9174ead8699d84f584",
     "backend-logic/roraArch/contracts/agePrivacyDefaults.js": "5c142551a5af95c4f7b6c339b13e1440299459ba0b4afe9bcb598f6c1d67aee3",
     "backend-logic/roraArch/contracts/audienceMetrics.js": "1edfd2023d88722c01011d6ec25df8190df821de55e584e3733dee806528e893",
     "backend-logic/roraArch/contracts/audiencePrivacy.js": "2ecc83ee451d7024410981fdf2784c00aac0618e57ba91e3468917dca863764c",
@@ -90,8 +90,8 @@
     "backend-logic/roraArch/schemas/loginSchema.js": "dd726f029e20fcd6d54fcce504d1342132f211b67171bc32f04c7598cadacee6",
     "backend-logic/roraArch/schemas/signupCompleteProfileSchema.js": "4eda7c44900aa175f4e3d503b6a0335cda3adc3c10e8eada1eddfcf04b9a497d",
     "backend-logic/roraArch/services/accountCleanupService.js": "fffe931a49f4acd5c4444a4e7135337758ec69f53e2ad2aa5e8822ce24630690",
-    "backend-logic/roraArch/services/accountDeletionService.js": "e7ca48c7b28e4a4eabea7332801f5182024ae896233bf4e4ed863d402cc80fcd",
-    "backend-logic/roraArch/services/accountLifecycleScheduler.js": "43e4a9a0d599afb4de6780cd402b4c1f0ac9294ef75364b20e0ea95508562db7",
+    "backend-logic/roraArch/services/accountDeletionService.js": "5eb4ca63aeceac099ba3ae64c7b0dd9905e26ddcdfeb1b236c2d9a0435b9d5b8",
+    "backend-logic/roraArch/services/accountLifecycleScheduler.js": "1d3477305b686ebacf2404d2db006c28c61463eeb3872c83c506e16560c08774",
     "backend-logic/roraArch/services/accountSecurityService.js": "fc24323f7543b67e630787e61d1cc4c5a848c99fdcdbb265c493d2e4440bf10a",
     "backend-logic/roraArch/services/audienceMetricsService.js": "5ce7a5f4655259b8971fc819c5579145cefa6ec968715f31de147bf0f5f2124e",
     "backend-logic/roraArch/services/authOnboardingService.js": "6e5fa34400fc2e8d25a24dcfabad830006aacfa8664bdf8c45722ea1f58e60a9",
@@ -101,7 +101,7 @@
     "backend-logic/roraArch/services/callService.js": "44b196ba7ca229f867806d7d69b928651668de9ac9d4bdc762c3710890e9a4c0",
     "backend-logic/roraArch/services/contactBoundary.js": "92e80d3000f593e3993b8ae46d2875d59fe8d192220b006ecb30a891aff620d6",
     "backend-logic/roraArch/services/emailSender.js": "1b19f8b328bbf1c6f361875c0ab4a7857eddba4d31b6607eb1810e2f6f7f0f37",
-    "backend-logic/roraArch/services/identityService.js": "da13fe0bec3a02e8fe7a2ff5f49e278ab672c91b28d37385153944a7b2bd9fb0",
+    "backend-logic/roraArch/services/identityService.js": "c3da07b19910b2b29abfb5c8974c8c577a3ab9cc31f2be892c9635851d60ac0e",
     "backend-logic/roraArch/services/learningCleanupService.js": "07a16a1ec0ddbad3b2e3eab96e98994f9d686a1a59a2f1117f61d0de04e90454",
     "backend-logic/roraArch/services/legalConsentService.js": "94892aebbf4200d93bf625e87c0888a6ffeaea9e49e7e9c5a890649c013a1eb1",
     "backend-logic/roraArch/services/lookIntoService.js": "68248cc6acc6bbf8c2e22b6da1a50070eaebbcf54894b8c760b9f48a2dc27db3",

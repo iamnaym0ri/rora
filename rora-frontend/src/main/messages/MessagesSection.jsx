@@ -2169,6 +2169,8 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           verseKey,
           surface: "messages",
           context: {
+            verseId,
+            slug: sharedContent?.verse?.slug || sharedContent?.verseSlug,
             source: "dm_shared_post",
             postId: targetPostId,
           },
@@ -2703,6 +2705,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           verseKey: row.verseKey,
           surface: enterSurface,
           context: {
+            verseId: row?.verseId,
+            slug: row?.slug,
+            isPredefined: row?.isPredefined,
             threadId: row?.threadId ? String(row.threadId) : undefined,
             roomId: nativeChannel ? Number(row.roomId) : undefined,
             channelId: nativeChannel ? Number(row.channelId) : undefined,

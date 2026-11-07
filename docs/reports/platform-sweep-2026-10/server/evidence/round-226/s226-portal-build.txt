@@ -1,0 +1,1 @@
+admin portal: npx vite build --outDir /tmp/s226/portal-dist (check_go admin-portal-build go=true, exec server-mw6bkono-foxxx): built in 3.56s, chunk-size warning only

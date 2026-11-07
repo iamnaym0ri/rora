@@ -1,0 +1,23 @@
+✔ 115 sender: search carries the same instance as its navigation (129.2399ms)
+✔ 115 sender: Overview carries the same instance as its navigation (71.299ms)
+✔ 115 sender: Feed carries the same instance as its navigation (31.2918ms)
+✔ 115 sender: shared DM post carries the same instance as its navigation (66.7989ms)
+✔ 115 sender: Look Into carries the same instance as its navigation (48.9321ms)
+✔ 115 sender: incomplete self-Verse telemetry never sends or invents an instance (41.045ms)
+✔ 115 sender: predefined, known-ID and known-slug events remain accepted (31.7353ms)
+✔ 115 sender: a rejected event returns false without retrying (8.1974ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts voice (10.8453ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts video (8.0211ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts unavailable (11.7725ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts waiting (10.5124ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts unreadable (8.5725ms)
+✔ S10 Feed read reaches the adapter, exits a timeout and accepts an explicit retry (12.9699ms)
+✔ S10 Forward targets fall back after a timeout and settle on a failed fallback (27.3394ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 815.7475

@@ -1443,5 +1443,24 @@
     ],
     "proposed_fix": "Preflight native microphone/camera before create/join; discard late permission responses and stop temporary tracks; serialize media toggles; plain denial messages. Exact-base negative control publishes once after departure; corrected code publishes zero.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-480",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Main-to-Verse telemetry omits the available instance identity",
+    "criterion": "PLATFORM-SWEEP r4 Part6 A06 / confirmed-bug rule (7 Nov 2026); existing event instance identity contract at server 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+    "severity": "P3",
+    "evidence": [
+      "SOURCE: release226-incorporation.md; MainShell search, Overview entry, Feed packet entry and two Messages entry paths omit identity at f5ab69d96b0363e3883dd2671e4173d704b094bf. Fix is the containing commit.",
+      "FIXTURE: sweep226Incorporation.test.mjs evaluates actual caller event arguments and actual emitter; all five paths carry the instance, incomplete self events never POST, predefined and known-ID/slug positives preserved, no retry on rejection. Exact f5ab negative control: 6 expected failures / 9 positive controls.",
+      "FIXTURE: 33 total targeted checks pass; no production send or physical check. This closes only the sender facet of PS-FUNC-API-115; its server 500/400 mapping remains open. Logs do not identify which of these five surfaces emitted the observed request."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "PS-FUNC-API-115"
+    ],
+    "proposed_fix": "Pass known instance ID/slug and explicit classification through existing context fields; skip optional self-Verse telemetry if no resolvable identity exists. No navigation, presentation or server authority change.",
+    "owner_decision_needed": false
   }
 ]

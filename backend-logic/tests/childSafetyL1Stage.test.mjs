@@ -68,14 +68,18 @@ test("contract: both matchers and the reporter conform; aggregation is fail-clos
   assert.equal(aggregateMatchResults([{ status: "weird" }]).status, MATCH_STATUS.ERROR, "a malformed answer holds");
 });
 
-test("PhotoDNA slot: never enabled, no endpoint code, reports configuration presence only", async () => {
-  const slot = createPhotoDnaMatcher({ env: { PHOTODNA_SUBSCRIPTION_KEY: "x", PHOTODNA_ENDPOINT: "https://example.invalid" } });
-  assert.equal(slot.enabled, false); assert.equal(slot.slotState, "configured_not_implemented");
-  assert.equal((await slot.match(png, { mime: "image/png" })).status, MATCH_STATUS.ERROR);
-  const source = readFileSync(path.join(BACKEND, "mediaArch/knownContent/matchers/photoDna.js"), "utf8");
-  assert.equal(/fetch\(|https?:\/\/|axios|\.request\(/.test(source.replace(/^\s*\/\/.*$/gm, "")), false, "no endpoint code in the slot");
-  const registry = createMatcherRegistry({ env: { PHOTODNA_SUBSCRIPTION_KEY: "x" } });
-  assert.deepEqual(registry.enabled, [], "an unimplemented slot never counts as an enabled matcher");
+test("PhotoDNA (round 2.2.6 S-02): OFF without its variables (not a matcher); partly set is a holding matcher", async () => {
+  const off = createPhotoDnaMatcher({ env: {} });
+  assert.equal(off.enabled, false); assert.equal(off.state, "off");
+  assert.deepEqual(createMatcherRegistry({ env: {} }).describe().find((m) => m.provider === "photodna"), { provider: "photodna", enabled: false, state: "off" });
+  assert.deepEqual(createMatcherRegistry({ env: ENV }).enabled.map((m) => m.id), ["arachnid_shield"], "OFF: Arachnid works alone");
+  const alarms = [];
+  const partial = createPhotoDnaMatcher({ env: { PHOTODNA_SUBSCRIPTION_KEY: "x", PHOTODNA_ENDPOINT: "https://example.invalid" }, alarm: async (a) => { alarms.push(a); }, autoStart: false });
+  assert.equal(partial.enabled, true);
+  const r = await partial.match(png, { mime: "image/png", mediaClass: "image" });
+  assert.equal(r.status, MATCH_STATUS.ERROR); assert.equal(r.reason, "photodna_partial_configuration");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(alarms.map((a) => a.reason), ["photodna_partial_configuration"]);
 });
 
 test("Shield request: POST raw bytes to https://shield.projectarachnid.com/v1/media/, Basic auth, the media MIME", async () => {

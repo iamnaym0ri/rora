@@ -29,6 +29,8 @@ export const PRIV_PORTAL_API_PATTERNS = [
   /^\/safety\/cases\/RORA-[0-9a-f-]{36}$/,
   /^\/safety\/cases\/RORA-[0-9a-f-]{36}\/(?:assign|record-report|acknowledge|resolve|preserve)$/,
   /^\/safety\/operators$/,
+  // Round 2.2.6 S-04: the owner's Cloudflare CSAM Scanning Tool notice (root, step-up).
+  /^\/safety\/cloudflare-notices$/,
   /^\/audit$/,
   /^\/deletion-requests\/verifications(?:\/[0-9]{1,12})?$/,
   // PS-DEL-API-008: the root-only deletion review. Request ids are numeric.

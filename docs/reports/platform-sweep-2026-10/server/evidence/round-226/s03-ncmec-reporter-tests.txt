@@ -1,0 +1,14 @@
+ ✓ tests/ncmecReporter.test.mjs > configuration: OFF and partial use the manual reporter unchanged; all three set use the automated one 3ms
+ ✓ tests/ncmecReporter.test.mjs > XML: documented element order, escaping, a past ISO time with Z, nobody viewed the file 1ms
+ ✓ tests/ncmecReporter.test.mjs > happy path: submit, upload (MD5 checked), fileinfo, finish, in order, with Basic auth to the TEST base 3ms
+ ✓ tests/ncmecReporter.test.mjs > production: a finished report records the NCMEC report id on the case 1ms
+ ✓ tests/ncmecReporter.test.mjs > exactly one report per case: a second match on the same case starts nothing 1ms
+ ✓ tests/ncmecReporter.test.mjs > failures fall back to manual (the owner files by hand) and retract an opened report 2ms
+ ✓ tests/ncmecReporter.test.mjs > a finish whose outcome is unknown is never handed over as unreported; recovery finishes it (5102 = finished) 1ms
+ ✓ tests/ncmecReporter.test.mjs > recovery: claimed (submit unknown) → manual; opened (no bytes after a crash) → retract and manual; uploaded → fileinfo and finish 0ms
+ ✓ tests/ncmecReporter.test.mjs > not eligible, no bytes or a state write failure: nothing is filed twice, the manual path stands 0ms
+ ✓ tests/ncmecReporter.test.mjs > credentials and the evidence never appear in a log, an alert or a returned value 1ms
+ ✓ tests/ncmecReporter.test.mjs > the owner alert says an automated report is in progress (check the portal before filing by hand) 1ms
+ ✓ tests/ncmecReporter.test.mjs > match handling hands the automated reporter the in-memory bytes and facts (source) 0ms
+ Test Files  1 passed (1)
+      Tests  12 passed (12)

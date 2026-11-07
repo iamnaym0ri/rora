@@ -924,3 +924,8 @@ A-01/A-02 implemented on owner UI base4f7304b8. New476-479 fixed-unverified; 82N
 ## Round 2.2.6 navigation checkpoint
 
 A03/472/750 and A04/473 source fixes complete; A05 evidence updated. See release226-navigation.md and evidence/release226-navigation/. 45 Node tests,48 new Chromium checks,17 loader scenarios pass;59 landing cases covered with one restart interruption passing on rerun. 754/755 carry corrected992c source with explicit callback tests. All remain fixed-unverified; no phone access. One legal binding mismatch awaits cumulative candidate fold; no guard bypass.
+
+
+## 7 Nov 2026 — round2.2.6 server incorporation
+
+Merged server5b48bc48 once into clientf5ab69d9; A06 source complete. PS-FUNC-WEB-480 (PS-FUNC-API-115 client facet) fixed-unverified: five event senders retain existing instance identity and incomplete self events skip POST.33 targeted checks pass; six exact-base negative failures reproduced; scoped lint clean. Guarded CP9813/9813 passed, then legal guard stopped at MainShell/FeedSection/verseNav. One cumulative contract-request; full A07/CI pending. S10 remains unexplained; no speculative change. No phone/social/production action. Details: release226-incorporation.md and evidence/release226-incorporation/.

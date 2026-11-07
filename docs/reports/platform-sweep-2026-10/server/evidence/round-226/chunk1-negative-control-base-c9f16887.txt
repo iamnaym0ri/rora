@@ -1,0 +1,25 @@
+ × tests/deletionVerificationAlert.test.mjs > completed inventory sends a count-only operator alert and durable acknowledgement prevents a repeat 12ms
+ × tests/deletionVerificationAlert.test.mjs > an alerted item and a new completion: only the new one is announced; both keep the review pending 2ms
+ × tests/deletionVerificationAlert.test.mjs > failed delivery remains pending across worker instances; concurrent copy reports keep their own alert 1ms
+ ✓ tests/deletionVerificationAlert.test.mjs > closed evidence expires at 90 days; reopened and incomplete records survive 1ms
+ ✓ tests/maintenanceOperatorAlert.test.mjs > the alert rule > transient failures send nothing; three in a row over ten minutes send one message with the job and code only 4ms
+ ✓ tests/maintenanceOperatorAlert.test.mjs > the alert rule > one reminder every six hours while failing; a success resets the count 1ms
+ ✓ tests/maintenanceOperatorAlert.test.mjs > the alert rule > the media alert route is the fallback; with no route nothing throws and one error is logged 1ms
+ ✓ tests/maintenanceOperatorAlert.test.mjs > the alert rule > a failing or unaccepting provider never throws; an unsafe code is replaced 1ms
+ ✓ tests/maintenanceOperatorAlert.test.mjs > the scheduler calls it > a failed job reports its name and code; a succeeded job resets 52ms
+ ✓ tests/maintenanceOperatorAlert.test.mjs > leased/skipped due deletions keep failure and alert continuity across ticks 52ms
+ × tests/maintenanceOperatorAlert.test.mjs > review-waiting deletions keep the job failed (deletion_review_pending) without a repeat mail; verification clears it 1006ms
+ × tests/maintenanceOperatorAlert.test.mjs > the sweep reports completed deletions awaiting verification to the scheduler (source) 1ms
+ ✓ tests/deletionHoldVisibility.test.mjs > the hold read > pending and purging are held; cancelled and no request are not; an unreadable read throws 5ms
+ × tests/deletionHoldVisibility.test.mjs > profile authority (every profile route asks canViewUserProfile) > another viewer gets unavailable for a held account, whatever its visibility; the person themself still sees it 8ms
+ × tests/deletionHoldVisibility.test.mjs > profile authority (every profile route asks canViewUserProfile) > an unreadable hold denies (strict callers get the error) 1ms
+ × tests/deletionHoldVisibility.test.mjs > people search and lookup > search drops held accounts and keeps open and restored ones; unreadable holds answer an empty list 28ms
+ ✓ tests/deletionHoldVisibility.test.mjs > people search and lookup > the held person's own search still finds themself (their own view is unchanged) 4ms
+ × tests/deletionHoldVisibility.test.mjs > people search and lookup > /pullUser answers a held account like an unknown one (no counts, no profile) 11ms
+ × tests/deletionHoldVisibility.test.mjs > friend requests > a request to a held account answers like an unknown receiver and writes nothing 4ms
+ × tests/deletionHoldVisibility.test.mjs > friend requests > an unreadable hold refuses the request with the existing permission answer 4ms
+ × tests/deletionHoldVisibility.test.mjs > friend requests > a held account's earlier request cannot be accepted; the stored request is kept for a restore 3ms
+ × tests/deletionHoldVisibility.test.mjs > the consumers are wired (source) 1ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  3 failed (3)
+      Tests  13 failed | 9 passed (22)

@@ -1,0 +1,127 @@
+✖ 115 sender: search carries the same instance as its navigation (304.9331ms)
+✖ 115 sender: Overview carries the same instance as its navigation (211.4036ms)
+✖ 115 sender: Feed carries the same instance as its navigation (177.942ms)
+✖ 115 sender: shared DM post carries the same instance as its navigation (294.795ms)
+✖ 115 sender: Look Into carries the same instance as its navigation (223.5491ms)
+✖ 115 sender: incomplete self-Verse telemetry never sends or invents an instance (128.5518ms)
+✔ 115 sender: predefined, known-ID and known-slug events remain accepted (517.5514ms)
+✔ 115 sender: a rejected event returns false without retrying (128.5345ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts voice (94.3967ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts video (81.276ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts unavailable (77.8979ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts waiting (78.1143ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts unreadable (75.8572ms)
+✔ S10 Feed read reaches the adapter, exits a timeout and accepts an explicit retry (48.5739ms)
+✔ S10 Forward targets fall back after a timeout and settle on a failed fallback (181.6216ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 9
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2939.0978
+
+✖ failing tests:
+
+test at rora-frontend\tests\contracts\sweep226Incorporation.test.mjs:48:3
+✖ 115 sender: search carries the same instance as its navigation (304.9331ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 321
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep226Incorporation.test.mjs:54:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 321,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep226Incorporation.test.mjs:48:3
+✖ 115 sender: Overview carries the same instance as its navigation (211.4036ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 321
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep226Incorporation.test.mjs:54:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 321,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep226Incorporation.test.mjs:48:3
+✖ 115 sender: Feed carries the same instance as its navigation (177.942ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 321
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep226Incorporation.test.mjs:54:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 321,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep226Incorporation.test.mjs:48:3
+✖ 115 sender: shared DM post carries the same instance as its navigation (294.795ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 321
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep226Incorporation.test.mjs:54:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 321,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep226Incorporation.test.mjs:48:3
+✖ 115 sender: Look Into carries the same instance as its navigation (223.5491ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 321
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep226Incorporation.test.mjs:54:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 321,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at rora-frontend\tests\contracts\sweep226Incorporation.test.mjs:60:1
+✖ 115 sender: incomplete self-Verse telemetry never sends or invents an instance (128.5518ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/sweep226Incorporation.test.mjs:63:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

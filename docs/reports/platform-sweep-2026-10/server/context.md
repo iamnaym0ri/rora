@@ -1,164 +1,91 @@
-# Server context — PLATFORM-SWEEP r3
+# Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — final release 2.2.5 assembly
+## 1. RESUME HERE — round 2.2.6 server part complete on source; server-source published
 
-Current task server-assemble / server-mw44hdgl-s4j8n.a1; causation
-036924e8-0bf3-4cdd-b8bf-51d20941b104 (iMac#2103). This containing commit is the
-release candidate R on managedserver/platform-sweep-22-r. Publish ONE release-source
-ONLY after all10 required hosted jobs on exact R and rel.mjs ci PASS. The structured
-handoff records the final run IDs/verdict; on retry inspect remote R and that
-execution's handoff first, and publish only what is owed. No repeat build/merge/CI
-if current evidence already proves completion. No production application/deploy.
-Last completed server handoff#2100 /13910368-7e58-4930-bfcc-cd29a1d5b678 published
-e2341e2464d5f0c6d2f0b711cb3b68e78278225c, independently accepted#2103.
-
-Approved inputs fetched exactly:
-- live/base77f4db665eb4de6f95fadad6780ce5315615ce01
-- servere2341e2464d5f0c6d2f0b711cb3b68e78278225c
-- finalclienta3fd4f77098a7b9865c4294d12def5a1f222f693 (#2104,all10green)
-- iOSd2c298e715dafa0a30bcee6260f50e8eefd36601
-All are ancestors ofa3. Fast-forward fromclean e234 completed; every materialized
-changed file compared toGit andfsynced. Producttreec7fdb3bb6df14d69b749ebd50306d9fc9c8c33b4;
-onlyserverdocs abovea3.11rolecomponentIDs equalinputs;4suppliediMacartifacthashes
-and34migration/proofhashes verified.357bindingsPASS;activationfalse;3guardsfalse.
-No authoredproduct/lock/workflow/freeze change. SSH1identity/fetch/dry-runPASS;
-disk800Gfree. Keyfiles notread/changed. Historical8fed checkpoint preserved.
-
-Fresh verified43851-file export tmp/r225-assembly-mw44hdgl/src excludes .env* and
-fourprohibitedparkingpaths. Node22.23.4,exact-lock npmci backend/frontendPASS.
-check_go(client-build-check)GO. Intact ordinarybuildPASS17isolation/18operations/
-9813freeze;94textassets9673120bytes,0forbidden,entryindex-BmMGnKt2.js. Validation
-bundle uses explicitCI VITEfixtures and isNEVERdeploymentinput. BackendVitest
-297files/4658testsPASS;releaseCIgateunit11PASS. Actuallegalguard357PASS;
-checkLegalRelease only4knownpreactivationissues. No build bypass or rerun.
-UnchangeddisposableDBproofs carrybyhash:31–37historical110,38+39=19,40=13+D066.
-HostedSecurityNodeSuites stillmustpassitsconfiguredproofs onR. FinalreleaseCI
-requiresall10;optionalPublicSchemaExposureGate isconfiguredskip,notrequiredPASS.
-
-Report release-2-2-5-release-assembly.md; proposal release-proposal-2-2-5.md;
-evidence/release-2-2-5-release-assembly/. Local logs andfinalCI JSON stayinown
-ignoredtmp/r225-assembly-mw44hdgl/. No secrets or grantbackend.env are read.
-Read-only CI helper uses existingprivate ~/.config/rora-release/github-token.
-No tokens inlogs/evidence. Use env-unsetRailcredentials for rel.mjs ci.
+- **Task:** `server-fix-continue` / exec `server-mw6bkono-foxxx`, causation `46649413-ec42-4fdc-b5bd-c86fc6e157d6`.
+  Brief Part 6 governs (`~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r4.md`).
+- **Branch:** `server/platform-sweep-226`, from `4f7304b8` (base `c9f16887` = live `868614a3` + receipt).
+- **Commits:**
+  - `442a255d` S-05/06/08
+  - `bb148f0e` S-02
+  - `5b140fbb` S-01
+  - `f36ba717` S-03
+  - `bd9fce1f` m43 verify + S-04 research
+  - `fcfb90b8` S-04
+  - `6c7de194` ios review
+  - then the S-07/S-09/S-10 commit = **the round's server-source** (full CI; the handoff names the sha)
+- **The ios review of 2578550d is DONE: PASS** (#2145).
 
 ## 2. NEXT STEP
 
-Finish docs-only finalcommit WITHOUT[skip ci], pushonlyserver/platform-sweep-22-r,
-observeall10exactheadjobs readonly then run rel.mjs ci R. No rerun/guardchange or
-exception. Publishsource-readyrelease-source withproposal,CIverdict andlimits;
-updatepinboardbeforeonehandoff. Do notcommitanotherdocshead afterCI. If already
-published, stop. Owner next grants theproposal'sdirectsession; no grant inferred.
+1. Wait for the iMac's review of this server-source and for android's final 2.2.6 client-source.
+2. **S-11 assembly** (`server-assemble`):
+   - merge android's client-source + this server-source + the iMac's ios-source;
+   - fold android's cumulative `docs/reports/platform-sweep-2026-10/android/legal-binding-request.json`, verifying
+     the hashes against the merged tree;
+   - `checkLegalRelease`;
+   - the release proposal.
+3. **Release proposal entries:**
+   - migrations 43 (+ `.verify.sql`), 44, 45, then the priv-portal-dist rebuild, then the API;
+   - the web deploy, then owner step **L10** (`release-2-2-6/legal-r10-notice.sql` `1315ee24…`, after the web);
+   - NO variables now;
+   - switch-on runbooks: PhotoDNA (uploads, pins script, 3 variables, self-check, its staged notice) and NCMEC (test
+     credentials first; publish the staged PS-LEGAL-WEB-114 correction notice before production credentials);
+   - grant preconditions: the owner confirms Cloudflare's CSAM tool is ON (otherwise drop `cloudflare-edge-check`);
+     the owner confirms the r10 diff (`reviewedFinalDocuments` → true) and may drop `deletion-interim`;
+   - live state: health shows `account_deletion` failed until the owner verifies the 2 completed items.
 
-P0 re-readactualactiveAPIprior/rollback expected8876b7ef-3b43-4f0b-811d-3d58c1846bdd,
-prodpinR22477f4db66;workerprior8cba9d56-433e-4431-b69b-ceab29cd781c,
-webprior dpl_DVK1MgocjdsdkcXA2nmEwQeMa67j. Thesearecarriedreceiptfacts,notfreshreads.
-SQL31→40inorder BEFOREAPI,eachsha/catalog/ACL/runtimechecked;D066NEWtables31+40;
-workerafter33. Then guardedAPI+web,wwwbothassociationpaths200JSON/noredirect,
-boundedGIF/count/card/policy/canShare/callstate-history(NOrealcall)/textreceipt
-smoke,explicitrollback: keyedcreatefence,newruntime/drainersstop,oldweb/API/worker,
-thenSQL40→31data-preserving. NeverdashboardDeploy/forbiddenpriorIDs.
-No newenv/dependency/email/activation step. Legalactivationfalse untilseparateDec2grant.
+## 3. OPEN ITEMS / REGISTER / DECISIONS
 
-Bothhistoricalunknowns remainUNKNOWN. Prior22-queryauditreadonlysnapshot at5f9
-iscarried withoutrepeating; see reconciliation-carry.json. Zeroretainedrows areNOT
-identity-boundproof. Missingoperator-authorizedrequest/statuslogs orauthoritative
-post/admissioncorrelation remainsP0step. No privilegefallback,grantwidening,
-resend,discard,inferredcleanup ornewkey. No freshproductionread/write thisturn.
+Done on source this turn (all fixed-unverified):
 
-Grouped#2101–2104handled. Finalclienta3 incorporates e234once,ordinarybuild andall10
-CI PASS;docsreceipta4a74987 hasidenticalproduct. Allacceptedphonepassescarry;
-750/Android472physicalvisiblelanding proof POSTRELEASE,NOpre-releasephoneround.
-473remainsopenSOURCE/FIXTURE,nativereachabilityUNKNOWN,carried2.2.6per#2104.
-PS466devtooling/deferredP3/stores/C-PRIVlive/legalreadiness remainseparate.
+| Item | Register | What |
+|---|---|---|
+| S-05 | PS-LEGAL-API-110 (supersedes PS-LEGAL-API-DEL-ALERT) | review-waiting deletion keeps `essential.account_deletion` failed (`deletion_review_pending`); no repeat mail; warning log |
+| S-06 | PS-DEL-API-112 | outreach draft creator classified as anonymise |
+| S-08 | PS-LEGAL-API-111 | a held account is hidden from search, profile, `/pullUser` and friend requests |
+| S-02 | (feature) | PhotoDNA matcher OFF by default; migration 43 bucket (sensitive, pre-approved, PG17 7/7) |
+| S-04 | (feature) | Cloudflare CSAM notice: withhold first (migration 45), then the normal match handling, root portal action |
+| S-03 | PS-3.23 (implemented, OFF, unverified against NCMEC) | automated CyberTipline reporter: one report per case (migration 44), in-memory bytes, manual fallback, portal state |
+| S-01 | (accepted as owner) | `GET /calls/incoming`, `createCall` `video` (`call_media`) and the `verseName` card; contract `call-incoming-226.json` + 6 route tests |
 
-## 3. OPEN ITEMS / REGISTER AND RELEASE DECISIONS
+- **S-07 (PS-LEGAL-WEB-113), S-09 (PS-LEGAL-WEB-114 deferred to the NCMEC switch-on) and S-10 (no server cause;
+  PS-FUNC-API-115 P3 open):** `round-226.md` 5f–5h; texts in `legal-226.md`.
+- **Whole vitest:** 4754/4754. **Legal:** 357 bindings, `activationAllowed=false`, the r10 selection, 7 interim
+  notices.
+- **Release note for S-11:** live has completed 2 / alerted 2 / verified 0, so after deploy health shows
+  `account_deletion` failed until the owner verifies both. Expected.
+- **S-01 catalog:** `call_events.event_type` is text with no CHECK, enum or trigger, so `'call_media'` needs no
+  migration.
 
+Next items:
+- **S-03 (done on source):** a new per-case state on `child_safety_cases` (migration 44), not the human-review
+  outbox `child_safety_report_submissions` (left unchanged). The upload uses the in-memory original (the API can't
+  open the sealed copy). S-04 passes `publiclyAvailable: true` in the match context for Cloudflare-found public
+  items.
+- **S-04 (done on source):** the owner portal action; Cloudflare has no detection API (cited in `round-226.md` 5d).
+- **S-07/S-09:** done on source: r10 + `deletion-interim` + `cloudflare-edge-check`, grant step L10 (PG17 10/10).
 
-
-
-Review corrections107/108 (supersedes743/744) have independent PASS#2023; live remains unverified.
-109 supersedes722/461 for the source duplicate-prevention class; iMac #2036
-REVIEW-PASS accepts exact c6294d6fa after #2029 source/fixture/DB proof and the
-granted source-specific CI exception. Android implemented the receipt at add4e8a29;
-four bindings were accepted by iMac#2041 at aeebc5afa. Android5d512716 passed
-client CI, then iMac#2046 requested742/745 corrections; Androidc1fcfd075 supplies
-those, accepted by f780/#2053. Android8c was then all-green; iMac#2060
-requires746/742 corrections now supplied at e47ce614. Prior fold handled its
-one binding plus OPEN_POST_MODAL fields, accepted#2067; Android0d and assembly5f9
-passed CI. iMac#2079 accepted scoped742/745/746 and requested747/748/749; Android
-b65 supplies focus fixes, with this new verseNav-only binding. Client93 native747/C731 accepted#2095;750 correction627 and bindinge234 are included in approved finalclienta3, all10clientCIgreen. Currenttask assembles exacta3, with750postreleaseproof and473carriedto2.2.6. Original722 account28 reconciliation and742
-are not closed by this new ledger.
-Sourceimplemented:073W10providerGIF;074W15Overview;076W04counts;077W05crawler;
-079W07coldrecipeKey;080boundedW09;082W22policy;083W24canShare;084/085W26;
-086/087Versecounttruth;069portal/067privategate;088–094board/Versecounts;
-061safepatternlogs;095–100calls;101disabledsetup;102–104reconciliation.
-All retainfixed-unverified; live/provider/original owner incident proofs are
-not inferred from source. Full details/paths in cumulative report and findings.json.
-
-Deferred:075mixedHubGIF+ordinary keeps ordinary assessment; no commentGIF routes
-(no UI picker).081/080b no new native/all-thread discovery, Reader/Showcase or
-discussion markers, no extra count SQL. Existing authorized LISTED Hub target
-counts ARE restored/included; temporary DM-only narrowing is superseded.
-
-Open:078W06 www still had307in prior read; Android website association payloads,
-owner hosting exceptions for BOTHwell-knownJSONpaths andPlaykeyUNKNOWN. iOS
-team9W8CN9V8NR/bundlecom.rorasocial.app; no Apple portalstep needed. Preserve
-rora_web escape. C-PRIV071/737/734/735/736 signed-in/moderation LIVE matrixUNKNOWN,
-finalphoneparitypending. Source matrix inrelease-2-2-5-privacy-counts.md.
-
-31–40 are disposable-only prepared migrations. Migration40 (text create receipt) follows39 before API; see release-2-2-5-text-receipt.md and its migration.json for sensitive retention/erasure, SHA, rollback and runtime D-066.39 follows38 before API; see release-2-2-5-call-review.md and its migration.json for SHA, lock-first data-preserving rollback and runtime grant verification. Migration38 is specified in release-2-2-5-call-lifecycle.md and evidence/release-2-2-5-call-lifecycle/migration.json; apply after31–37 beforeAPI. Ordered SQL/rollback/source/log
-hashes in evidence/release-2-2-5-source/migration-manifest.json;110/110carriedproofs.
-Allproductionapplication only under combinedownergrant; apply31→40 before new
-API; worker after33. Verifycatalog+grantsand31/40D-066reads underbackendruntimeidentity. Sensitive
-moderation/read/owner capabilities explicitly listed. Reverse runtime first,
-then40→31 with keyed-create fence and33newworkerstop/drain condition. No destructive/data-lossstep.
-No newenvironmentvariables/dependencies introduced by2.2.5.
-
-Portal069 build alreadyDONE atf5685dfc8 withcheck_go GO=true; its source/lock/output
-manifest stillmatches. Historical instruction expectingdenial does not mean an
-outstanding refusal. Verify servedindex/JS andavailableownerqueue/detail atgrant;
-no rebuildunlessreviewedsourcechanges, no heldreleasewithoutownerword.
-
-Legal: providerGIFcatalognotices plusAndroidUpcomingPolicysummaryship together;
-immutable r9docs/ownerreview/noticeclockcarry; activationAllowedfalseuntilseparate
-December2grant. No useremail. Reviewed artifact integrity357/357 for e47 plusfold carries; combineda3 contains the requested627verseNav and e234manifest;actualartifactguard passes357 with no binding exception; fulllegalreadiness
-stillfalse for same4prerequisite/selection/evidenceissues. No claim ofactivation.
-
-Calls: .15/.16 setup/leave/end guarantees carry. New W18 lifecycle is in
-contracts/call-lifecycle-225.json (call-lifecycle-2026-11-05.1): 30s ringing,
-60s waiting, atomic answer/expiry, durable keyed create, state/history reads,
-DB-clock scheduler and cleanup retry. Migration38, no new table/env/dependency;
-E2EE OFF. Unkeyed legacy create has no safe unknown-outcome retry after expiry.
-History is separate from messages and retains existing authority/restrictions.
-105/106 fixed-unverified; reviewed client integration included, phone/live proof pending.
-PS-3.01/3.11/3.25remainin_progress; not releaseverified orowneraccepted.
-
+Standing rules:
+- No production write, deploy, variable or user email. Read-only catalog reads use the audit role
+  (`docs/reports/platform-sweep-2026-10/server/evidence/catalog/ro-client.mjs`, `RORA_SWEEP_REQUIRE_AUDIT_ROLE=1`).
+- PhotoDNA licence rules (Part 6 S-02) are binding.
+- `[skip ci]` on intermediate pushes; full CI only on source and release heads.
 
 ## 4. PHONE / PRESERVATION STATE
 
-No fresh serverphoneobservation/action. Peer#2095 installed93+d2once,154/154assets:
-747warm/cold/nestedidentityPASS;C731/IOS731/R221-A2coldentry,nativescroll,Remove/
-confirmation,DELETE200,focusclose,authenticated404PASS.748/749 andscoped742/745/746
-carry. Manualscroll isnot750initialvisiblelandingacceptance; a3's750proof remains
-post-release. A16untouched; no phonefixture/install grantedbyassembly.
-
-Private3511/3512/3513 allalreadyremoved andauthenticated404.3513removedonce
-21:44:28Z,DELETE20021:44:29Z,40421:44:38Z. Noconfirmedresidue; NEVERrepeatcleanup
-orcreatesubstitutes. Lastpeer21:45:51Z account28/me200/MainFeed/BODY/0dialogs;
-all12originalrows/durablejournal exact
-61db9bf80c57fd9c85e8ed44a25a4afc66237b7a9884852fefa90e5e531f24f6.
-Settingsunchanged,peerownedtoolingstopped. Botholdunknownsunmodified:
-#2009 account28Verse1/persona1 2026-11-04T21:11:14.350054Z;
-#2060 intendedVerse138Private 2026-11-05T09:19:03.066777Z,
-operationf7fa063d-9353-47aa-8acf-6a7507b1667e,onePOST400/status404,noauthoritativeID.
-Photo312/event1917,Video323/event1928 andclosedrecoverypreserved.
-MAIN UI TOUCHED:noneauthored;includedreviewedclientexacta3. SWEEP-SOCIALdelta0.
+- No server phone action. The phones are as at #2118/#2119: release 2.2.5 is installed in place; A16 account 30,
+  iPhone account 28.
+- No install before android-release / ios-release; the owner tests the phones.
+- Historical unknowns stay UNKNOWN, with no replay.
+- Photo312/event1917, Video323/event1928 and the closed recovery proof are untouched.
+- MAIN UI TOUCHED: none. Server social delta: 0.
 
 ## 5. WHAT NOT TO REDO
 
-No oldfold/freeze/client/native/runtimeedit,reset/clean/discard,oldassembly or
-repeatedcompletedchecks. Oldpartialexports tmp/r225-assembly-mw3zs6ah/ remain
-uncertified anduntouched;currentverifiedexportisnewmw44hdgl. No sharedrestart,
-othercheckoutedit,backend.env/parking/keyread,keychmod. No main/prodpinpush,
-productiondeploy/env/migration/email,phone/callaction oroldunknownreplay.
-No subagents/timeestimates. Skills:noneapplicable. Endafteronehandoff;no boardpoll.
+- The S-01 catalog read is done (`evidence/round-226/catalog-prereq*.json`).
+- Do not rewrite S-05, S-06, S-08 or S-02: cherry-pick them.
+- No reset, clean or discard of the worktree. No other checkout. No daemon restart. Never use the parking files
+  or `.env` secrets.
+- No subagents. No time estimates.
+- Report: `docs/reports/platform-sweep-2026-10/server/round-226.md`.

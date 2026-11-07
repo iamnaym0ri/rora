@@ -1,0 +1,65 @@
+{
+  "query": "railway logs --http --since 2026-11-06T19:00:00Z --until 2026-11-06T19:45:00Z --json -n 5000 (API service, live deployment; run from the Railway-linked checkout; read-only)",
+  "fetchedAt": "2026-11-07",
+  "rows": 1992,
+  "window": [
+    "2026-11-06T19:00:11Z",
+    "2026-11-06T19:44:59Z"
+  ],
+  "byPlatform": {
+    "ios": 1034,
+    "other": 4,
+    "android": 954
+  },
+  "downstreamProto": {
+    "HTTP/2.0": 1992
+  },
+  "status5xx": 1,
+  "status5xxPaths": {
+    "/rora/main/verses/event": 1
+  },
+  "status499": {
+    "('android', '/rora/main/inbox/v2/unread-count')": 1,
+    "('android', '/rora/main/messages/threads')": 2,
+    "('android', '/verses/feed')": 3
+  },
+  "iosNonStreamMaxMs": 5902,
+  "iosNon200NonOptions": {
+    "GET /media/* 206": 22,
+    "GET /rora/main/calls/active 400": 1
+  },
+  "iosMainFeedReads_GET_/verses/feed": 0,
+  "iosMainFeedPreflights_OPTIONS_/verses/feed": 0,
+  "androidMainFeedReads_GET_/verses/feed": 8,
+  "iosFriendsReads": [
+    {
+      "at": "19:28:00Z",
+      "status": 200,
+      "ms": 204
+    },
+    {
+      "at": "19:28:03Z",
+      "status": 200,
+      "ms": 238
+    },
+    {
+      "at": "19:28:33Z",
+      "status": 200,
+      "ms": 241
+    },
+    {
+      "at": "19:29:03Z",
+      "status": 200,
+      "ms": 237
+    }
+  ],
+  "iosPollCounts45min": {
+    "/rora/main/calls/active": 174,
+    "/rora/main/calls/history": 163,
+    "/rora/main/calls/state": 29,
+    "/rora/main/held-text": 61,
+    "/rora/main/messages/threads": 71
+  },
+  "iosRequestsPerMinute": 23.0,
+  "note": "aggregates only: no IP, user agent string, query string, id or body is recorded; paths are normalised (digits -> :n, uuids -> :uuid, media references -> /media/*)"
+}

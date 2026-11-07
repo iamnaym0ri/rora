@@ -95,6 +95,15 @@ export const DESTINATIONS = [
     // assume: an internal case is not a report to an authority.
     description: "Internal cases. Resolving one is not a referral to an authority.",
     actions: ["view_child_safety_cases"],
+  },
+  {
+    id: "cloudflare-notice",
+    workspace: "today",
+    label: "Cloudflare CSAM notice",
+    path: "/cloudflare-notice",
+    title: "Cloudflare CSAM notice",
+    description: "A file Cloudflare's CSAM Scanning Tool matched: withhold, seal and handle it. Root only.",
+    actions: ["record_cloudflare_csam_notice"],
   },  {
     id: "takedown-requests",
     workspace: "moderation",

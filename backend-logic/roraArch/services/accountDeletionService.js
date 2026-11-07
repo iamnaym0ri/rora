@@ -320,6 +320,8 @@ export async function runDeletionSweep({ dryRun = false } = {}) {
     const verification = await maintainDeletionVerifications();
     summary.verificationAlertsPending = verification.alertsPending;
     summary.pending += verification.alertsPending;
+    // PS-LEGAL-API-DEL-ALERT: a completed deletion still awaiting verification keeps the job non-ok.
+    summary.awaitingReview = Number(verification.awaitingReview || 0);
   }
   return summary;
 }

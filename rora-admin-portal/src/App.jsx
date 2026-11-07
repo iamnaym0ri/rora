@@ -32,6 +32,7 @@ import QueueScreen from "./screens/QueueScreen.jsx";
 import ReadinessScreen from "./screens/ReadinessScreen.jsx";
 import ReportsScreen from "./screens/ReportsScreen.jsx";
 import SafetyScreen from "./screens/SafetyScreen.jsx";
+import CloudflareNoticeScreen from "./screens/CloudflareNoticeScreen.jsx";
 import ReservationsScreen from "./screens/ReservationsScreen.jsx";
 import SettingsScreen from "./screens/SettingsScreen.jsx";
 import SupportServicesScreen from "./screens/SupportServicesScreen.jsx";
@@ -80,6 +81,7 @@ export default function App() {
         <Route path="/queue/item/:subjectType/:subjectId" element={<AccessGate anyOf={["review_queue"]}><ContentDetailScreen /></AccessGate>} />
         <Route path="/reports" element={<AccessGate anyOf={["handle_reports"]}><ReportsScreen /></AccessGate>} />
         <Route path="/safety" element={<AccessGate anyOf={["view_child_safety_cases"]}><SafetyScreen /></AccessGate>} />
+        <Route path="/cloudflare-notice" element={<AccessGate anyOf={["record_cloudflare_csam_notice"]}><CloudflareNoticeScreen /></AccessGate>} />
         <Route path="/takedown-requests" element={<AccessGate anyOf={["view_takedown_requests"]}><TakedownRequestsScreen /></AccessGate>} />
         <Route path="/held-texts" element={<AccessGate anyOf={["view_held_texts"]}><HeldTextsScreen /></AccessGate>} />
         <Route path="/appeals" element={<AccessGate anyOf={["review_appeals"]}><AppealsScreen /></AccessGate>} />

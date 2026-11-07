@@ -2613,6 +2613,9 @@ function AccountOverview({ versePriorityContext = null, refreshVersePriorityCont
     if (!path) return;
     // Enter is the user's choice. Analytics must never delay the transition.
     void emitVerseEnter({ verseKey: target.verseKey, surface: "overview", context: {
+      verseId: target.verseId,
+      slug: target.slug,
+      isPredefined: row?.isPredefined ?? row?.is_predefined,
       sourcePanel: selectedPanelKey || "activity",
       surfaceHint: nextDeepLink?.surface || "activity",
       subaccountId: row?.id || selectedSubId || undefined,

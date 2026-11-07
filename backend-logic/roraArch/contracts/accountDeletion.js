@@ -41,6 +41,11 @@ export const DELETION_MANIFEST = Object.freeze([
   { table: "parent_link_controls", columns: ["teen_user_id"], disposition: DISPOSITION.PURGE },
   { table: "account_usage_days", columns: ["user_id"], disposition: DISPOSITION.PURGE },
   { table: "account_usage_sessions", columns: ["user_id"], disposition: DISPOSITION.PURGE },
+  // Round 2.2.6 S-06 (follow-up from migration 42): the operator who built an outreach draft. A LOGICAL reference
+  // (no FK by design: TRACK_A_2026-09-21). The draft describes a community, not its builder, and closes with the
+  // builder's Verse (finalize_deleted_owner_verses archives it, so its preview dies at read time). The draft stays;
+  // the builder's identity goes. A NULL creator fails every owner check in outreachDraftService, so nothing reopens.
+  { table: "verse_outreach_drafts", columns: ["created_by_user_id"], disposition: DISPOSITION.ANONYMISE },
   // Migration42: preserve canonical content/history and its revision chain.
   // Only the claim-bound SQL purge may detach these actor references.
   { table: "verse_configs", columns: ["updated_by"], disposition: DISPOSITION.ANONYMISE },

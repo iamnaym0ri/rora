@@ -1,0 +1,54 @@
+ ✓ tests/photoDnaMatcher.test.mjs > configuration: OFF, partial (each reason) and configured; pins and endpoint are validated 3ms
+ ✓ tests/photoDnaMatcher.test.mjs > ON: the bundle is downloaded by pin, checked, written privately and imported; the self-check makes it ready 19ms
+ ✓ tests/photoDnaMatcher.test.mjs > bundle refusals: a wrong pin, a missing file, a hasher without the contract; each holds and alarms 11ms
+ ✓ tests/photoDnaMatcher.test.mjs > the private temp directory is 0700 and every file 0600 11ms
+ ✓ tests/photoDnaMatcher.test.mjs > a failed self-check (no Test match) is not ready: images hold and the alarm fires 10ms
+ ✓ tests/photoDnaMatcher.test.mjs > classification: 3000 + IsMatch true is a match with Source, Violations, MatchDistance, MatchId and TrackingId; false is no_match; other codes and shapes are errors 14ms
+ ✓ tests/photoDnaMatcher.test.mjs > batching: one upload's images go up to 5 per request, by position; a short answer fails the whole request closed 40ms
+ ✓ tests/photoDnaMatcher.test.mjs > throttle: at most 5 requests start in any rolling second 18ms
+ ✓ tests/photoDnaMatcher.test.mjs > errors: 429 Retry-After within budget retries; a long one holds now; 5xx retries then errors; timeouts and network errors hold 54ms
+ ✓ tests/photoDnaMatcher.test.mjs > stage: a still image goes to Arachnid AND PhotoDNA; a PhotoDNA match blocks with its details; health shows its state 21ms
+ ✓ tests/childSafetyCs6VerdictCache.test.mjs > same owner, same bytes, same matchers: the clearance is reused > a repeat upload asks no matcher; another owner, another matcher set or an old clearance is scanned 15ms
+ ✓ tests/photoDnaMatcher.test.mjs > stage: a video stays on Arachnid only; its cover image goes to both 14ms
+ ✓ tests/photoDnaMatcher.test.mjs > stage: PhotoDNA not ready holds an image but not a cover-less video (fail closed for images) 14ms
+ ✓ tests/photoDnaMatcher.test.mjs > the subscription key never appears in a log, an answer, an alarm or the matcher's description 11ms
+ ✓ tests/photoDnaMatcher.test.mjs > pins tool: prints one name=sha256 line for the files in a folder (benign generated files) 55ms
+ ✓ tests/cs6ObjectFence.test.mjs > withheldObjects (the fence's answer) > reads the active withholds once per refresh window and answers per object 3ms
+ ✓ tests/cs6ObjectFence.test.mjs > withheldObjects (the fence's answer) > fail-closed: never loaded and unreadable = unknown (throws); a failed refresh keeps the last set only up to the stale limit 2ms
+ ✓ tests/cs6ObjectFence.test.mjs > withheldObjects (the fence's answer) > review R1: only a complete, consistent envelope is trusted; truncated, partial, malformed or foreign answers are unknown 3ms
+ ✓ tests/cs6ObjectFence.test.mjs > withheldObjects (the fence's answer) > review R1: a missing function is unknown, at start AND after a known withhold (no compatibility path); the known set is kept only to the stale limit 1ms
+ ✓ tests/cs6ObjectFence.test.mjs > withheldObjects (the fence's answer) > review R1, real Supabase JS over mocked HTTP: the scalar envelope is read whole; a capped row-set response (206, Content-Range) is unknown 11ms
+ ✓ tests/cs6ObjectFence.test.mjs > withheldObjects (the fence's answer) > the process that recorded a withhold applies it at once 1ms
+ ✓ tests/childSafetyL1Stage.test.mjs > contract: both matchers and the reporter conform; aggregation is fail-closed 2ms
+ ✓ tests/childSafetyL1Stage.test.mjs > PhotoDNA (round 2.2.6 S-02): OFF without its variables (not a matcher); partly set is a holding matcher 2ms
+ ✓ tests/childSafetyL1Stage.test.mjs > Shield request: POST raw bytes to https://shield.projectarachnid.com/v1/media/, Basic auth, the media MIME 1ms
+ ✓ tests/childSafetyL1Stage.test.mjs > Shield credentials are trimmed before the Basic header is built 0ms
+ ✓ tests/childSafetyL1Stage.test.mjs > Shield answers: every documented classification, a future one, and malformed bodies 2ms
+ ✓ tests/childSafetyL1Stage.test.mjs > Shield fail-closed: 4xx is final, 5xx/timeout/network retry boundedly, 429 honours a short Retry-After and holds on a long one 1ms
+ ✓ tests/childSafetyL1Stage.test.mjs > Shield configuration: credentials required, https only, no credentials in the URL 0ms
+ ✓ tests/childSafetyL1Stage.test.mjs > stage readiness fails closed: zero matchers, no evidence key, a weak key, a public or missing evidence bucket all HOLD without scanning 31ms
+ ✓ tests/childSafetyL1Stage.test.mjs > stage outcomes: no_match continues, error holds, match runs match handling once then refuses generically 4ms
+ ✓ tests/cs6ObjectFence.test.mjs > withheldObjects (the fence's answer) > the test seam refuses in production, and no backend source outside tests/ calls it 86ms
+ ✓ tests/cs6ObjectFence.test.mjs > every byte path, both ways > the streamer: a withheld object is NOT_FOUND with no storage request; an unmatched object goes to storage 2ms
+ ✓ tests/cs6ObjectFence.test.mjs > every byte path, both ways > the streamer fails closed: when the fence cannot answer, nothing is fetched (unavailable) 7ms
+ ✓ tests/cs6ObjectFence.test.mjs > every byte path, both ways > the Verse resource link: no signed URL for a withheld object (answered like a missing file); unmatched objects are signed 2ms
+ ✓ tests/cs6ObjectFence.test.mjs > every byte path, both ways > Channel Hub access: a withheld attachment is NOT_FOUND and nothing is signed; an unknown answer is a retryable 503; unmatched ones are signed 2ms
+ ✓ tests/cs6ObjectFence.test.mjs > every byte path, both ways > every browser byte path goes through the fenced streamer or a fenced signing point (no other storage read for a browser) 61ms
+ ✓ tests/cs6ObjectFence.test.mjs > every byte path, both ways > review R2: every direct storage download is classified; each one that returns or republishes bytes checks the fence first 61ms
+ ✓ tests/cs6ObjectFence.test.mjs > the re-check runner records the withhold > a match: the digest of the re-checked bytes goes with the outcome, the object is withheld here at once, and the CDN purge is dispatched 2ms
+ ✓ tests/cs6ObjectFence.test.mjs > the re-check runner records the withhold > a clear outcome withholds nothing and purges nothing; an unrecorded match fails the job (retried, then the operator is alerted) 2ms
+ ✓ tests/childSafetyL1Stage.test.mjs > stage scope: images and animated images as uploaded; a video as uploaded plus its covers; text is not sent (CS-1: PDF and audio are scanned as parts, tests/childSafetyCs1Parts.test.mjs) 108ms
+ ✓ tests/childSafetyL1Stage.test.mjs > user-facing answers leak no layer: a block is the ordinary byte refusal, a hold the ordinary retryable 503 0ms
+ ✓ tests/childSafetyCs6VerdictCache.test.mjs > same owner, same bytes, same matchers: the clearance is reused > a PDF upload again: no matcher call, and its parts still go back for L2 537ms
+ ✓ tests/childSafetyCs6VerdictCache.test.mjs > a known match is blocked at once and still handled > bytes already sealed as a match: no matcher is asked, match handling runs for this upload, the generic refusal 4ms
+ ✓ tests/childSafetyCs6VerdictCache.test.mjs > a known match is blocked at once and still handled > a clearance never outlives a match: the same bytes matched since are refused, and a match records no clearance 5ms
+ ✓ tests/childSafetyCs6VerdictCache.test.mjs > the cache can only skip work, never a check that has not passed > an error or hold records no clearance; the next upload is scanned again 5ms
+ ✓ tests/childSafetyCs6VerdictCache.test.mjs > the cache can only skip work, never a check that has not passed > failing cache calls mean scan: prior-match, clearance and record failures change nothing but the work done 2ms
+ ✓ tests/childSafetyCs6VerdictCache.test.mjs > the cache can only skip work, never a check that has not passed > a cached clearance never bypasses readiness: with the alert route unset, the upload is held and nothing is read 2ms
+ ✓ tests/childSafetyL1Stage.test.mjs > L1 runs before storage: on a match or a hold the staging path makes NO storage or registry call (so nothing reaches Vision, thumbnails or the gateway) 137ms
+ ✓ tests/childSafetyL1Stage.test.mjs > health: success rate and latency, no match counts; sustained failure alerts the owner once per throttle window 1ms
+ ✓ tests/childSafetyL1Stage.test.mjs > /health wiring: the server includes the knownContent block next to workers 0ms
+ ✓ tests/childSafetyL1Stage.test.mjs > entry points: every storage write of request bytes is behind the stage; the test seam is unused outside tests 244ms
+ ✓ tests/childSafetyL1Stage.test.mjs > credentials never appear in results, errors or logs 9ms
+ Test Files  4 passed (4)
+      Tests  52 passed (52)

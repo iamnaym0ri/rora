@@ -1669,6 +1669,37 @@ router.get("/safety/cases/:caseReference", async (req, res) => {
 
 // Who a case may be assigned to. Only operators the database would accept, so
 // the panel cannot offer an assignee the function will refuse.
+// Round 2.2.6 S-04: Cloudflare's CSAM Scanning Tool has no detection API; it emails the matched paths. Root pastes
+// one here: the object is withheld at once on every byte path, then the normal known-content match handling runs
+// (seal, case and hold, suspension, report, alert). The location is bound by digest; ids and states come back.
+const CLOUDFLARE_NOTICE_TARGET = "cloudflare-csam-notice";
+router.post("/safety/cloudflare-notices", async (req, res) => {
+  try {
+    const actor = req.privilegedActor;
+    assertCan(actor, "record_cloudflare_csam_notice", { ipAddress: req.ip, sessionId: req.privilegedSession.id });
+    const location = typeof req.body?.location === "string" ? req.body.location.trim() : "";
+    const { resolveNoticeLocation, processCloudflareCsamNotice } = await import("../../mediaArch/knownContent/cloudflareNotice.js");
+    if (!location || !resolveNoticeLocation(location)) {
+      return res.status(400).json({ code: "notice_location_unknown", error: "Paste a Rora media URL or path from the Cloudflare email" });
+    }
+    const locationSha256 = crypto.createHash("sha256").update(location).digest("hex");
+    const gate = await requireExecutionIntentOrStepUp(req, res, {
+      action: "record_cloudflare_csam_notice", targetType: "platform", targetId: CLOUDFLARE_NOTICE_TARGET,
+      scope: { step: "notice", locationSha256 },
+    });
+    if (!gate) return;
+    // Recorded before the change: a withhold never exists without its audit row. The location itself is not stored.
+    await auditService.recordAuditEventRequired({
+      actorAccountId: actor.id, actorTier: actor.tier, actionType: "cloudflare_csam_notice_recorded",
+      targetType: "platform", targetId: CLOUDFLARE_NOTICE_TARGET, payload: { locationSha256 },
+      ipAddress: req.ip, sessionId: req.privilegedSession.id,
+    });
+    return res.json({ ok: true, ...(await processCloudflareCsamNotice({ location, actorId: actor.id })) });
+  } catch (err) {
+    return res.status(err.status || 500).json({ code: err.code || "notice_failed", error: err.status ? err.message : "The notice could not be processed" });
+  }
+});
+
 router.get("/safety/operators", async (req, res) => {
   try {
     applyNoStoreHeaders(res);

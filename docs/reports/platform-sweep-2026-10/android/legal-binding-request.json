@@ -1,6 +1,6 @@
 {
   "base": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
-  "mergedServer": null,
+  "mergedServer": "5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -25,7 +25,7 @@
     },
     "rora-frontend/src/main/MainShell.jsx": {
       "current": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44",
-      "required": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44"
+      "required": "02d3295d3ecd50b132fcbf252ec43f79c8ac22d2b8a8b2a78192c0830be23d34"
     },
     "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": {
       "current": "1c6bdaf3778d601725d225d9c52d9cd4cf53e2e8842c3f82bc5489f2d0d2d78a",
@@ -41,7 +41,7 @@
     },
     "rora-frontend/src/main/sections/FeedSection.jsx": {
       "current": "ae74ab044328d66789dcb0a2435de1407cf146dd42a4aa7ffeb98f2f7de90f75",
-      "required": "ae74ab044328d66789dcb0a2435de1407cf146dd42a4aa7ffeb98f2f7de90f75"
+      "required": "966162c7967e37cfaa4a5478c7ff45c4a91bbfd548047b9cfca84cb884418264"
     },
     "rora-frontend/src/main/sections/VersesSection.jsx": {
       "current": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762",
@@ -104,11 +104,11 @@
       "required": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65"
     }
   },
-  "instruction": "Use current files/base for round 2.2.6. Earlier named checkpoint sections are historical evidence, not pending requests or current build receipts.",
+  "instruction": "Apply only the current files entries where current differs from required. Exact source is the containing merge commit. Do not use historical 2.2.5 checkpoint sections as current requests. Preserve all server 2.2.6 bindings, legal selections, activationAllowed=false and release prerequisites.",
   "candidate": null,
   "reviewBase": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
   "boundFilesFinal": true,
-  "status": "2.2.6 client-work A01-A05 complete; cumulative request held for reviewed server incorporation/candidate",
+  "status": "2.2.6 A06 incorporated; final cumulative binding request; full candidate gates follow server fold",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -159,6 +159,11 @@
       "source": "c6294d6fa6cbcc7a521a6ee39af845fe4b9f746e",
       "sha256": "eb4f186b7d500cd4445f61495fd0ae272cf0928c16cd0616ad41a05253ad7284",
       "usage": "Incorporated source/fixture only; not deployed."
+    },
+    "call-incoming-226": {
+      "version": "call-incoming-2026-11-07.1",
+      "source": "5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+      "sha256": "23ee2a4bfd5389a85fba0451f7a9afdd200347c2368ae08bb67571361e5e46d2"
     }
   },
   "newFiles": {
@@ -329,7 +334,7 @@
     "rora-frontend/src/main/messages/vc/lib/callIntent.js": "7bbaf634bc848ae0a23ce23e3467bee150160571193a89fc05495a344d00276a",
     "rora-frontend/src/main/messages/vc/lib/callLifecycle.js": "79d170b8c8cb3b3e1f06c83749a758f1e7507933bf82247b48388014762f88bc"
   },
-  "note": "Cumulative request held until the final client candidate; no intermediate refresh requested. Rebuilt against the owner UI base; required values are published LF Git bytes. Server owns shared/legal/release.json.",
+  "note": "A01-A06 client product complete on source. Required hashes are LF Git bytes. Server owns shared/legal/release.json. Request only three changed bindings; unbound telemetry consumers remain unbound.",
   "deltaReviewBase": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
   "finalFold": {
     "execution": "android-mw1ubwv5-5ua7w",
@@ -688,5 +693,35 @@
       "sha256": "f1b89e3c37bcd531fcd34bea3f2795601701bb0dfc788196aa0fbebbcd21bb15"
     },
     "note": "Bound files final for A01-A05; reviewed server contract/legal integration may require a narrow follow-up. No intermediate fold requested."
+  },
+  "incorporation226": {
+    "base": "f5ab69d96b0363e3883dd2671e4173d704b094bf",
+    "server": "5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+    "changedBindings": {
+      "rora-frontend/src/main/MainShell.jsx": {
+        "current": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44",
+        "required": "02d3295d3ecd50b132fcbf252ec43f79c8ac22d2b8a8b2a78192c0830be23d34"
+      },
+      "rora-frontend/src/main/sections/FeedSection.jsx": {
+        "current": "ae74ab044328d66789dcb0a2435de1407cf146dd42a4aa7ffeb98f2f7de90f75",
+        "required": "966162c7967e37cfaa4a5478c7ff45c4a91bbfd548047b9cfca84cb884418264"
+      },
+      "rora-frontend/src/verseNav.jsx": {
+        "current": "2a47e387d863fed9d3df2493f6088a04c64e9dd197a8610dbd98c7565ef2133d",
+        "required": "ec89ba4916350be4d180a2a99eac422c4c855029547017ed5a3e8afcae4d0d5c"
+      }
+    },
+    "boundFilesFinal": true,
+    "refreshRequired": true,
+    "sourceBindingsTotal": 357,
+    "matchingBindings": 354,
+    "unboundTelemetryConsumers": {
+      "rora-frontend/src/main/messages/MessagesSection.jsx": "ef44b2cfa102557bf2665cb08158231ee3dd8dd9adaeaf342405c43d35465c13",
+      "rora-frontend/src/main/sections/OverviewSection.jsx": "589beff16c97232661dc202dea656c15824a569cb66dcbd1373d73b6293599ef",
+      "rora-frontend/src/main/verses/verseEvents.js": "258835c5fa8cf1baaa329681b4fbe1df2b46e419c8c25695c94671cafc5fc476"
+    },
+    "newFinding": "PS-FUNC-WEB-480 (PS-FUNC-API-115 sender only)",
+    "ordinaryBuild": "check_go allowed; release-profile build:mobile Command Panel isolation17/17 operations18/18 freeze9813/9813 pass; Vite legal integrity stops at exactly three bindings; no modules transformed/no APK. Initial attempt omitted the explicit local profile and stopped at origin configuration; corrected attempt above did not bypass guards.",
+    "followUp": "Server: fold these three hashes; correct PS-FUNC-API-115 HTTP status mapping under Part6 bug rule. Android: incorporate the corrected source once, then full A07 suites and exact-head hosted CI. No phone install."
   }
 }

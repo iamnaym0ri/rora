@@ -1,0 +1,10 @@
+ ✓ tests/cloudflareNotice.test.mjs > service > location: a gateway URL and a bare gateway path resolve; anything else is refused 4ms
+ ✓ tests/cloudflareNotice.test.mjs > service > withholds FIRST, then reads the bytes with service authority, then runs the normal match handling 4ms
+ ✓ tests/cloudflareNotice.test.mjs > service > a re-paste of a withheld object runs nothing again (one notice never opens two cases or reports) 1ms
+ ✓ tests/cloudflareNotice.test.mjs > service > unreadable bytes: still withheld, no match handling, the owner is told to file by hand 1ms
+ ✓ tests/cloudflareNotice.test.mjs > service > an object with no owner (seed or shared media) is still handled; refusals write nothing 6ms
+ ✓ tests/cloudflareNotice.test.mjs > route > one allowlisted shape; root only, with an action-bound step-up intent 5ms
+ ✓ tests/cloudflareNotice.test.mjs > route > an admin is refused before anything; a bad location before the intent; the intent binds the location digest 52ms
+ ✓ tests/cloudflareNotice.test.mjs > route > with the intent: the audit row (digest only) precedes the withhold; the service answer comes back 7ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)

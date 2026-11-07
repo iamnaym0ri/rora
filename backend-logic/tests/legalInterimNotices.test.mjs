@@ -40,7 +40,9 @@ describe("legal interim notices", () => {
 
   test("LEGAL-SLIP-1: the backups notice lists the current policy AND the 2 December policy, so it corrects v2 without a new version", () => {
     const notice = catalog.interimNotices["backups-interim"];
-    expect(notice.appliesTo).toEqual([catalog.current.privacy, catalog.upcoming.privacy]);
+    // Round 2.2.6 S-07: r10 (the 2 December policy now) is listed, and r9 stays listed: the served notice row points at
+    // r9 until the owner's grant repoints it to r10 (both are the same policy apart from the deletion correction).
+    expect(notice.appliesTo).toEqual([catalog.current.privacy, "privacy:2026-10-31.r9:9540fa379d3d13ba", catalog.upcoming.privacy]);
     expect(notice.paragraphs.at(-1)).toMatch(/corrects the updated Privacy Policy that takes effect on 2 December 2026/);
     // The v2 sentences it corrects are still the noticed text (unchanged document and hash).
     const v2 = JSON.stringify(catalog.documents[catalog.upcoming.privacy]);
@@ -64,5 +66,37 @@ describe("legal interim notices", () => {
     expect(text).not.toMatch(/30 days/);
     // The off-site retention the grant sets (lifecycle) is the one the runbook states.
     expect(runbook).toMatch(/lifecycle rule: delete objects 7 days after upload/);
+  });
+
+  test("round 2.2.6 S-07: the deletion notice corrects only the current policy (r10 carries the correction) and states what the code does", () => {
+    const notice = catalog.interimNotices["deletion-interim"];
+    expect(notice.appliesTo).toEqual([catalog.current.privacy]);
+    // The sentence it corrects is in the current document, whose bytes stay as served.
+    expect(catalog.documents[catalog.current.privacy].contentText).toContain("You can request account deletion by contacting us (beta: manual processing).");
+    const text = notice.paragraphs.join(" ");
+    expect(text).toMatch(/erased automatically, within 30 days, and the operator is alerted to verify the completed erasure/);
+    expect(text).toMatch(/corrects the statement in this policy that deletion is processed manually/);
+    const scheduler = read("backend-logic/roraArch/services/accountLifecycleScheduler.js");
+    const verification = read("backend-logic/roraArch/services/accountDeletionVerification.js");
+    expect(scheduler).toMatch(/export const REVIEW_PENDING = "deletion_review_pending"|export const REVIEW_PENDING = 'deletion_review_pending'/);
+    expect(verification).toMatch(/alerted_at/);
+  });
+
+  test("round 2.2.6 S-09: the Cloudflare notice lists the current and 2 December policies and states what the notice intake does", () => {
+    const notice = catalog.interimNotices["cloudflare-edge-check"];
+    expect(notice.appliesTo).toEqual([catalog.current.privacy, "privacy:2026-10-31.r9:9540fa379d3d13ba", catalog.upcoming.privacy]);
+    const text = notice.paragraphs.join(" ");
+    const intake = read("backend-logic/mediaArch/knownContent/cloudflareNotice.js");
+    // "we stop serving the file and ask Cloudflare to remove its copies": the withhold, then the CDN purge.
+    expect(text).toMatch(/we stop serving the file and ask Cloudflare to remove its copies/);
+    expect(intake.indexOf('db.rpc("withhold_media_object_v1"')).toBeGreaterThan(0);
+    expect(intake.indexOf("dispatchInvalidation()")).toBeGreaterThan(intake.indexOf('db.rpc("withhold_media_object_v1"'));
+    // "in the same way as a match found at upload": the same match handler; the file was public.
+    expect(text).toMatch(/in the same way as a match found at upload/);
+    expect(intake).toMatch(/createMatchHandler\(/);
+    expect(intake).toMatch(/publiclyAvailable: true/);
+    expect(text).toMatch(/a file found this way was already public before Cloudflare's report/);
+    // No PhotoDNA wording is active: it is staged for the switch-on runbook only.
+    expect(JSON.stringify(catalog.interimNotices)).not.toMatch(/PhotoDNA/);
   });
 });

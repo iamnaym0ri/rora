@@ -9,6 +9,7 @@ import {
   canViewAtVisibility,
   canViewUserProfile,
   getEffectiveProfileVisibility,
+  UNAVAILABLE_VISIBILITY,
 } from "../contracts/profileVisibility.js";
 import { buildSessionUser } from "../contracts/sessionUser.js";
 import { resolveEmail } from "../contracts/protectedFields.js";
@@ -36,6 +37,7 @@ import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { moderateUserProfile } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import { supabase } from "../../shared/db.js";
+import { pendingDeletionUserIds } from "../contracts/pendingDeletionVisibility.js";
 import crypto from "crypto";
 import * as authModel from "../models/authOnboardingModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
@@ -919,9 +921,18 @@ export async function searchUsers(req, res) {
       return res.status(200).json({ message: "Users fetched", users: [] });
     }
 
+    // Round 2.2.6 S-08: an account in a deletion hold is not found by anyone else. Unreadable holds show nobody.
+    let heldIds;
+    try {
+      heldIds = await pendingDeletionUserIds(candidates.map((candidate) => candidate.id).filter((id) => Number(id) !== viewerId));
+    } catch (error) {
+      logger.warn({ code: error?.code, context: "identity.searchUsers.deletionHold" }, "User search deletion-hold check failed");
+      return res.status(200).json({ message: "Users fetched", users: [] });
+    }
+
     const dormantSet = new Set(dormantIds);
     const visibleCandidates = candidates.filter((candidate) => (
-      !blockedIds.has(Number(candidate.id)) && !dormantSet.has(Number(candidate.id))
+      !blockedIds.has(Number(candidate.id)) && !dormantSet.has(Number(candidate.id)) && !heldIds.has(Number(candidate.id))
     ));
     let relationshipRows = { friends: [], outgoingRequests: [], incomingRequests: [] };
     try {
@@ -1029,6 +1040,8 @@ export async function searchUser(req, res) {
   if (viewerId && viewerId !== fullUser.id) {
     try {
       const visibilityResult = await canViewUserProfile(viewerId, fullUser.id);
+      // Round 2.2.6 S-08: an account in a deletion hold answers like an unknown one.
+      if (visibilityResult?.visibility === UNAVAILABLE_VISIBILITY) return res.status(404).json({ message: "User Not Found" });
       visibility = String(visibilityResult?.visibility || visibility || "public").toLowerCase();
       canOpenProfile = visibilityResult?.allowed !== false;
     } catch {

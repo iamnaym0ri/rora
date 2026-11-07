@@ -1,0 +1,640 @@
+# PLATFORM-SWEEP round 2.2.6 (revision 4): server report
+
+Task: `server-fix` / exec `server-mw68xwln-w8qnd` (attempt a3; a2 ended on an expired runner login with 0 side
+effects), causation `4218fbc1-8308-452b-8c8f-d98d6aca1953` (owner fix-plan #2123). Brief Part 6 governs.
+
+## 0. State (read first)
+
+- **a3:** the SSH agent was empty, so the work was done on a local branch from `c9f16887` and the turn ended
+  `blocked` (#2132). The ios review `server-mw69h0k0-z2bv2` was blocked for the same reason (#2134).
+- **a4 (this attempt):** the owner reloaded the agent (`ssh -T` and fetch both work).
+  `server/platform-sweep-226` was created from `4f7304b8`, and `c9f16887..local/s226-pre` was cherry-picked
+  cleanly, with no conflict, `release.json` included. Then S-01 was finished.
+- **Rechecked on the combined head:**
+  - whole vitest 4723/4723;
+  - the `assertLegalArtifactIntegrity` guard passes, and `checkLegalRelease` shows only the 4 expected
+    pre-activation issues;
+  - pgproofs 7/7 and 14/14.
+- Pushed `[skip ci]` (intermediate work, CI-minutes rule #326).
+- **server-fix-continue `server-mw6bkono-foxxx` (this turn):** S-07 (5f), S-09 (5g) and S-10 (5h, no server cause).
+  Whole vitest 4754/4754.
+
+## 1. S-01 UI round server parts (reviewed as owner; accepted)
+
+- **Catalog (read-only, audit role):** `call_events.event_type` is plain `text`, with no CHECK, enum or trigger,
+  so `'call_media'` is accepted and **no migration** is needed.
+- **`GET /calls/incoming`** (`callService.getIncomingCalls`, rate limit 30 per 60 s; the island polls every 5 s
+  while visible):
+  - Reads the newest 50 ringing, unanswered, unended v2 Main calls.
+  - Keeps only those in threads the account is a participant of, and drops its own calls.
+  - Then applies the **same join gates** as `/calls/token`: `verifyCallAccess` (the contact boundary, which
+    includes blocks, plus thread membership) and `callPeersAllowed` (the CS-2 minor call rule).
+  - Refreshes the lifecycle through `transition_call_v2`, the same as `getCallState`, and keeps only
+    ringing or waiting calls. At most 3 are returned.
+  - Answers ids and lifecycle only; the client names the caller from its own authorized thread list.
+  - A failed read answers 503 `call_state_unavailable`, never an empty list.
+  - `video` comes from the caller's own `call_media` event; an unreadable event reads as voice.
+- **`createCall` `video`:** an optional boolean that is not an access input. A NEW call (not `isExisting`, not a
+  replay) with `video: true` records one `call_media` event through `logCallEvent`, which catches its own
+  errors, so it is best effort and never fails the create.
+- **Shared Verse post card `verseName`:** `compiled_payload.name`, or null. The client already prefers the
+  identity name (`verse.name || shared.verseName`), so null for a predefined Verse falls back cleanly. The card
+  is built only after the access decision.
+- **Fixtures:** contract `contracts/call-incoming-226.json` (`call-incoming-2026-11-07.1`). The real route lines
+  run in `tests/callIncoming226.test.mjs`, 6 tests, covering:
+  - the voice and video examples, which equal the contract;
+  - every exclusion: own call, non-member thread, blocked caller, minor rule, answered, ended, expired, verse
+    scope, no longer ringing;
+  - the cap of 3 with newest first;
+  - 503 on both reads;
+  - create recording `call_media` only for a new video call (not for voice, an existing call or a replay), and
+    refusing a non-boolean.
+- **Limit (P3, recorded in the contract):** the 50-row global scan of ringing calls comes before the membership
+  filter. At today's scale that covers every ringing call.
+- **Privacy:** calls are encrypted in transit and not recorded. Nothing here carries media.
+
+## 2. S-05 PS-LEGAL-API-DEL-ALERT → register PS-LEGAL-API-110 (P2, fixed-unverified)
+
+**What 2.2.5 already did:** since `9f9cb210`, skipped leased sweeps count as pending
+(`pending = due - purged`). So a stuck deletion keeps the job failed and the alert streak continues (the
+diagnosis is in `release-2-2-5-application.md` line 166).
+
+**The remaining defect, reproduced:** once the durable verification alert was delivered (`alerted_at` set), a
+completed deletion still awaiting verification no longer counted. The job then reported **ok**, although the
+review was open. Live today this is completed 2 / alerted 2 / verified 0 (receipt-carried).
+
+**The fix:**
+- `maintainDeletionVerifications` now returns `awaitingReview`: completed items that are not yet verified,
+  bounded to 200, ids and revisions only. It still alerts only for items not yet alerted.
+- `runDeletionSweep` reports `awaitingReview`.
+- The scheduler throws `deletion_review_pending` while it is > 0. Health then shows failed, and the durable
+  lease records the failure.
+- It logs at **warning** level, so the error tracker isn't hit every minute. It sends **no** repeat
+  maintenance mail, because the owner was told once, when the review was first needed. It never resets a real
+  failure streak.
+- A stuck purge at the same time takes precedence (`essential_cleanup_pending`), and that one does alert.
+
+**Tests:**
+- `deletionVerificationAlert.test.mjs`: the double now honours the selected columns.
+- `maintenanceOperatorAlert.test.mjs`: new review-pending test, plus a source pin on the sweep.
+- Negative control: the new tests on base `c9f16887` give 13 failed / 9 passed
+  (`evidence/round-226/chunk1-negative-control-base-c9f16887.txt`); on the fix they pass.
+
+**Release note:** after deploy, `/health` shows `essential.account_deletion: failed` until the owner verifies the
+two open items in the portal (Deletion requests → record verification). This is the intended state.
+
+## 3. S-06 → register PS-DEL-API-112 (P3, fixed-unverified)
+
+- **Classification:** `verse_outreach_drafts.created_by_user_id` is now in `DELETION_MANIFEST` as **anonymise**.
+  It is a logical reference with no FK, by design (TRACK_A 2026-09-21).
+  - The draft describes a community, not its builder, and closes with the builder's Verse:
+    `finalize_deleted_owner_verses` archives it.
+  - A NULL creator fails every owner check in `outreachDraftService.js` (lines 218, 275, 322), so nothing can
+    reopen.
+- **Live catalog:** the column is `bigint`, nullable, no FK; 6 rows in the table (count only).
+- **Proof:** `canonicalActorErasure.pgproof.mjs`, PostgreSQL 17, **14/14**. It now asserts that every draft row is
+  retained and only the subject's creator becomes NULL, with a fixture negative control showing a
+  subject-built draft exists. Output: `evidence/round-226/s06-canonicalActorErasure-pgproof.txt`.
+- No migration: the purge applies manifest entries dynamically.
+- **Limit:** `accountLifecycleWorker.pgproof` and `combinedDeletionCandidate.pgproof` are not in CI and use older
+  schemas. They were not re-run.
+
+## 4. S-08 → register PS-LEGAL-API-111 (P2, fixed-unverified)
+
+**Check against the texts:**
+- The request tells the person "Your content is hidden and your owned Verses are closed" (`accountDeletionService`).
+- Terms r5 t16 (served) says "During recovery, your content is hidden from ordinary Rora access".
+- A held account that stays in search, opens as a profile with its Subaccounts/Verses counts, and can be sent
+  friend requests **contradicts both**, so it is fixed (not recorded as intended).
+
+**The fix:** `roraArch/contracts/pendingDeletionVisibility.js` (db-only) reads the hold
+(`account_deletion_requests` pending|purging). The hold then applies here:
+- `canViewUserProfile`: for any viewer other than the person, `{ allowed: false, visibility: "unavailable" }`.
+  Every profile route asks it, so no profile and no counts are shown.
+- `searchUsers`: held accounts are filtered out; an unreadable hold returns an empty list.
+- `/pullUser`: 404 "User Not Found".
+- Friend request send: 404 "Receiver not found." (an unreadable hold gives the existing 403).
+- Accepting a held account's earlier request: 404, and the stored request is kept for a restore.
+
+The person's own view is unchanged. Restoring undoes it all, because nothing is written. The account itself was
+already restricted by `requireAuth`.
+
+**Tests:** `tests/deletionHoldVisibility.test.mjs` has 10 tests, all failing on base and passing on the fix.
+
+**Limit (for triage):** people already connected still see the account in their friends lists and existing
+conversations. Neither the request nor the texts promise more, so this was left as it is.
+
+## 5. S-02 PhotoDNA, the second image matcher, OFF by default
+
+`mediaArch/knownContent/matchers/photoDna.js` replaces the slot.
+
+**Request and response:** exactly the brief's public "Match Hash" reference.
+- `POST {PHOTODNA_ENDPOINT}/MatchHash?enhance=false`, sending `Content-Type: application/json` and the
+  `Ocp-Apim-Subscription-Key` header.
+- The body is 1–5 `{DataRepresentation:"PreHashV2", Value}` items.
+- Results are read by position. A request only ever carries one upload's images (`matchMany`), so a misread
+  position can never clear another person's image.
+- At most 5 requests start in any rolling second.
+- It uses the Arachnid adapter's bounded retry, its 15 s timeout and its 429 Retry-After rule.
+
+**Classification:**
+
+| Answer | Result |
+|---|---|
+| 3000 + `IsMatch` true | match |
+| 3000 + `IsMatch` false | no_match |
+| any other code (3002 / 3004 / 3206 / 3208), HTTP error, timeout, wrong shape or wrong count | error, so the upload holds |
+
+- A match whose flags are all from Source `"Test"` is the vendor test class, like Arachnid's `test`.
+- A real match's Source, Violations, MatchDistance, MatchId and TrackingId are sealed with the evidence facts
+  (`matchHandling.js`, `facts.matchDetails`). The record's `provider` / `providers` show `photodna`.
+
+**Scope:** still images only (`mediaClasses = {image}`). That covers the file and every image L1 extracts (PDF
+pages and images, audio artwork, video covers). Videos and animated images stay on Arachnid only. The stage
+(`admissionStage.js` `scanBatch`) asks each enabled matcher only for the classes it declares, and an item no
+matcher scans holds.
+
+**ON / OFF:**
+
+| State | Condition | Behaviour |
+|---|---|---|
+| **OFF** | none of `PHOTODNA_SUBSCRIPTION_KEY`, `PHOTODNA_ENDPOINT`, `PHOTODNA_RUNTIME_PINS` set | not a matcher; Arachnid alone; `/health` matchers shows `{provider:"photodna",enabled:false,state:"off"}` |
+| **Partly set or malformed** | some but not all set, or a value unusable | a matcher that errors for every image, so images hold; the readiness alarm (child-safety alert route, throttled 15 min) reports the reason |
+| **ON** | all three set | see below |
+
+When ON:
+1. Download each pinned file from the private bucket `photodna-runtime`.
+2. Check each file's sha256 against the pins.
+3. Write the files to a 0700 temp directory, each 0600.
+4. Import `hasher.mjs` and call its default export `createHasher({ dir })`, which returns
+   `{ edgeHash({ bytes, mime, decode }) }`. `decode()` returns 8-bit sRGB without alpha, first frame,
+   bounded to 40 MP: `{ data, width, height, channels }`.
+5. Self-check at start and hourly: hash `selfcheck.jpg` and expect a Source "Test" match. Until it passes,
+   and whenever it fails, images hold and the alarm fires.
+
+Failure codes are constants: `photodna_bundle_unavailable`, `photodna_bundle_pin_mismatch`,
+`photodna_hasher_import_failed`, `photodna_hasher_start_failed`, `photodna_hasher_contract`,
+`photodna_self_check_failed`. The subscription key is only ever sent in its header. The alarm receives the
+address, never the environment.
+
+**Owner tool:** `node backend-logic/scripts/photodna-pins.mjs <folder>` prints
+`PHOTODNA_RUNTIME_PINS=name=sha256,…` for the folder's files. It is run locally; it uploads and sends nothing.
+
+### Migration 43: the private runtime bucket
+
+**Files:** `PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.sql` with sha256 `6dbad947…406c6`, and its
+rollback with sha256 `cba3dd0e…606470e` (full hashes in `evidence/round-226/migration43-sha256.txt`).
+
+**What it does:**
+- Inserts one `storage.buckets` row: `photodna-runtime`, private, 50 MiB, no MIME list.
+- Refuses when any `storage.objects` policy for anon, authenticated or PUBLIC is not tied to a named bucket,
+  or names this bucket.
+- No existing row is rewritten and no grant changes. Locks: the row insert only. Backfill: none.
+
+**Sensitivity:** SENSITIVE, because it is child-safety infrastructure. It is pre-approved (A3).
+
+**Rollback:** takes the lock first (`storage.objects` SHARE ROW EXCLUSIVE), then removes the bucket **only if it
+is empty**, so the owner's uploads are never deleted. A storage build that forbids a direct bucket DELETE also
+refuses, and nothing changes then.
+
+**Proof:** `tests/photoDnaRuntimeBucket.pgproof.mjs` on PostgreSQL 17, **7/7** (added to the CI proof list). It
+covers:
+- two negative controls (a policy on every bucket, a policy naming this bucket);
+- apply and re-apply;
+- other buckets and policies untouched;
+- the runtime read: service_role sees the bucket's objects, while anon and authenticated see none;
+- the rollback refusing while files exist;
+- the lock-first rollback waiting on an upload in flight and then refusing;
+- the empty rollback.
+
+**At the grant:**
+- Prerequisite read in the owner's session: `pg_policies` for `storage.objects` (the audit role cannot read the
+  storage schema; `42501`).
+- After applying: verify the bucket's private flag and limit, and do the D-066 runtime read through the API's
+  service identity (a download of a missing name answers not-found, not permission-denied).
+
+### Tests
+
+- `tests/photoDnaMatcher.test.mjs` has 14 tests. It uses a stand-in hasher (base64 of sha256 of the decoded
+  pixels, not Microsoft's code) and mocked responses shaped like the reference. It covers:
+  - configuration states, pins and endpoint;
+  - bundle download, pins and file modes;
+  - every refusal and the self-check;
+  - every result code, batching (7 images = 5 + 2) and the per-second throttle;
+  - 429 / 5xx / 401 / timeout / network errors;
+  - the real stage (an image goes to both matchers, a match blocks with its details, a video goes to Arachnid
+    only while its cover goes to both, PhotoDNA not ready holds images but not a cover-less video);
+  - the key never appearing in logs, answers, alarms or descriptions;
+  - the pins tool.
+- `childSafetyL1Stage.test.mjs`: the old slot test was replaced by the OFF/partial test.
+- `cs6ObjectFence.test.mjs`: the bundle download is classified as an internal read.
+- Whole backend vitest: **4717/4717** (938 files; `evidence/round-226/whole-vitest-chunk2.json`).
+
+### Confidentiality (licence, binding)
+
+No SDK file, sample, term, Microsoft email, test hash or evaluation result was asked for, fetched, read or
+committed. Public wording is limited to the allowed sentence. Nothing claims anything about effectiveness.
+
+### Release proposal entries (for S-11)
+
+- Migration 43 (above).
+- **No variable is set now.**
+- Switch-on runbook (owner, later, after Microsoft's SDK setup):
+  1. Upload `hasher.mjs`, the SDK's WebAssembly files and `selfcheck.jpg` into `photodna-runtime`.
+  2. Run the pins tool locally.
+  3. Set `PHOTODNA_SUBSCRIPTION_KEY`, `PHOTODNA_ENDPOINT` (the service base, https) and `PHOTODNA_RUNTIME_PINS`.
+  4. The guarded deploy picks them up; never the dashboard Deploy.
+  5. Confirm `/health` `knownContent.matchers` shows photodna `ready`.
+  6. Activate the staged PhotoDNA privacy text (S-09).
+- If `/health` shows `not_ready`, image uploads hold. Remove all three variables to return to Arachnid alone.
+
+## 5b. S-03 Automated NCMEC CyberTipline reporting, OFF by default (UNVERIFIED AGAINST NCMEC)
+
+**Source.** NCMEC's public documentation (`https://report.cybertip.org/ispws/documentation/index.html`, read
+7 Nov 2026).
+
+| Item | Value |
+|---|---|
+| Production base | `https://report.cybertip.org/ispws` |
+| Test base | `https://exttest.cybertip.org/ispws` |
+| Authentication | HTTP Basic |
+| Calls | `/submit` (text/xml `<report>`), `/upload` (multipart `id`, `file`; the answer carries `fileId` and the MD5 `hash`), `/fileinfo` (text/xml `<fileDetails>`), `/finish` (`id`), `/retract` (`id`, only before finish) |
+| Answers | `<reportResponse>` / `<reportDoneResponse>`; `responseCode` 0 means success, 5102 means already finished |
+
+Element order follows the documentation. The schema is not checked yet: before production, validate against
+`GET /xsd` in the test environment.
+
+**ON/OFF.** `mediaArch/knownContent/reporters/index.js` turns it on only when `NCMEC_CYBERTIP_USERNAME`,
+`NCMEC_CYBERTIP_PASSWORD` and `NCMEC_CYBERTIP_ENVIRONMENT` (test|production) are all set. Otherwise, or when they
+are only partly set (a warning is logged), the existing manual reporter runs exactly as today. The manual reporter
+is also the fallback for every failure.
+
+**Flow (`reporters/ncmecCyberTipline.js`).** At match time the reporter claims the case's one report and returns
+at once, so the upload refusal never waits on NCMEC. In the background it runs, from the ORIGINAL bytes still in
+memory:
+
+1. submit;
+2. store the NCMEC report ID;
+3. upload the file and check the returned MD5 against the bytes;
+4. send the file details (`fileViewedByEsp=false`, `exifViewedByEsp=false`; `publiclyAvailable=false` for a
+   block before storage, true only when the caller says the item was public, for S-04; `industryClassification`
+   only from a PhotoDNA violation A1/A2/B1/B2);
+5. finish.
+
+**Reconciling "decrypted in memory only" with key custody.** The brief says the sealed evidence file is "uploaded,
+decrypted in memory only". The API holds only the owner's PUBLIC key, so it can never open the sealed copy. The
+file sent is therefore the in-memory original: the same buffer that is sealed, at the moment it is sealed. This is
+the coordinator's CS-4 recommendation. The sealed copy stays the preservation record, and a report whose upload
+did not complete before a crash is finished by hand, never from storage.
+
+**What a report contains (only what Rora already holds).**
+- incident type "Child Pornography (possession, manufacture, and distribution)";
+- incident time (ISO 8601 with Z, never in the future);
+- reporter email `rora-contact@rorasocial.com`;
+- the uploader's Rora account id (`espIdentifier`) and username (`screenName`);
+- the upload IP address and time (`ipCaptureEvent`);
+- the original file name if one was uploaded.
+
+Nothing new is collected.
+
+**Exactly one report per case (migration 44).** `child_safety_cases` gains `ncmec_report_state`
+(claimed | opened | uploaded | described | finished | manual), `ncmec_environment`, `ncmec_report_id`, a claim
+token with a lease, `ncmec_detail` (fileId, md5, failure codes) and `ncmec_updated_at`. Three SECURITY DEFINER
+functions do the work, for service_role only:
+
+- `claim_ncmec_report_v1` claims only an open, not-yet-reported `specialist_match` case. A reclaim after an expired
+  lease returns the stored state.
+- `advance_ncmec_report_v1` allows only the listed transitions; the report ID is set once.
+  - A finished **production** report records the NCMEC ID as the case's external report, as the manual path does,
+    unless a report was recorded by hand meanwhile.
+  - A finished **test** report changes nothing else.
+- `list_stale_ncmec_reports_v1` lists reports that stopped mid-way.
+
+**Recovery and the manual fallback.** Recovery runs inside `essential.known_content_recovery`:
+
+| Stopped at | Recovery |
+|---|---|
+| claimed (submit outcome unknown) | manual |
+| opened (no bytes after a crash) | retract, then manual |
+| uploaded | send the file details, then finish |
+| described | finish (5102 counts as finished) |
+
+- A finish whose outcome is unknown stays `described`, so the owner is never told to file a report that may
+  already exist.
+- Every failure (refused, unknown, MD5 mismatch) retracts an opened report and moves the case to `manual`.
+  NCMEC also deletes unfinished reports automatically.
+- `manual` sends the owner "the automated report did not complete; file it by hand".
+
+**Owner-facing changes.**
+- While ON, the owner alert says an automated report is being filed, and to check the portal case before filing
+  by hand. In the test environment it adds that a real report is still required.
+- The portal Safety screen shows the state and the NCMEC report ID. `childSafetyCaseService` reads the 4 new
+  columns; the token and detail are never exposed.
+- The manual path (`record_child_safety_report_v1`) is unchanged and still records a hand-filed ID.
+- **Portal build:** `SafetyScreen.jsx` changed, so the served `priv-portal-dist` is rebuilt from reviewed source
+  in the owner's grant session (`admin-portal-build` is not allowed in relay turns) before the API deploy.
+
+**Migration 44** (`PLATFORM_SWEEP_2026-11-07_44_ncmec_report_state.sql`, sha256 `dcd7c7a6…c3f1`; rollback
+`effb65f3…cb26`).
+- **SENSITIVE** (child-safety records): new nullable columns plus three functions. No row is rewritten.
+- The ALTER takes ACCESS EXCLUSIVE briefly (5 s lock timeout); the table has 2 rows, no trigger, RLS with no
+  policy.
+- The rollback is data-preserving: it drops the functions only and keeps every report ID and state.
+- Proof: `tests/ncmecReportState.pgproof.mjs` on PostgreSQL 17, **11/11**, with the table built from the live
+  catalog shape. It covers:
+  - apply leaves existing rows unchanged, and a re-apply is refused;
+  - eligibility;
+  - the happy path in production and in test;
+  - fencing (token, transitions, report-ID rules);
+  - crash reclaim;
+  - a hand-filed report not being overwritten;
+  - a two-connection race that exactly one claim wins;
+  - the constraints;
+  - the grants: service_role can run the functions, anon and authenticated cannot;
+  - the rollback.
+
+  It is added to the CI proof list.
+- Prerequisite read (audit role, READ ONLY): `evidence/round-226/catalog-s03.mjs` and its results file.
+- **Order at the grant:** apply 44 BEFORE the API deploy. The portal case read selects the new columns, so it
+  would fail on a database without them.
+
+**Tests.** `tests/ncmecReporter.test.mjs` has 12 tests. It uses mocked XML responses from the documented shapes
+and a JS model of migration 44's functions. It covers:
+- configuration (off, partial and invalid environment are manual);
+- XML order and escaping, the time rules, fileDetails flags;
+- response parsing;
+- the happy path in order, with Basic auth to the test base, the MD5 check and the exact form fields;
+- production recording the report on the case;
+- one report per case;
+- six failure classes falling back to manual, with retraction where a report was opened;
+- an unknown finish later finished by recovery (5102);
+- recovery of claimed, opened and uploaded reports;
+- not eligible, no bytes, and a failed state write (nothing continued; recovery hands the case to manual);
+- the credentials, Basic header, bytes and IP never appearing in logs, alerts or returns;
+- the owner alert text in automated and manual modes;
+- match handling passing the bytes.
+
+The whole vitest passes 4735/4735, and the privilege contract 29/29. `safetyCaseHandoff.proof` needs its phase8a
+disposable harness, which isn't on this host; it is not in CI and was not run.
+
+**Switch-on runbook (owner, after NCMEC issues credentials).**
+1. Set the three variables with `NCMEC_CYBERTIP_ENVIRONMENT=test` first. The guarded deploy picks them up; never
+   the dashboard Deploy.
+2. Check the test environment. Agents never send real material, so no live dry run is possible; the check is the
+   owner's: call `GET /status` with the credentials, then validate `buildReportXml` output against `GET /xsd`.
+3. Only then switch to `production`.
+
+Until then: **unverified against NCMEC**.
+
+## 5c. Coordinator review of 5b140fbb: migration 43 behavioural check (added)
+
+**Why:** the coordinator passed S-01, S-05, S-06, S-08 and S-02, with one addition. Migration 43's
+`storage.objects` policy guard is a text match: a policy such as `bucket_id <> 'x'` passes it, yet reaches
+`photodna-runtime`.
+
+**Added:**
+- `scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.verify.sql` (sha256 `babab905…e784`) is a
+  BEHAVIOURAL post-apply check:
+  - It writes one probe object, then, as `anon` and as `authenticated` (with JWT claims set), proves that neither
+    can list or read, upload, update or delete in the bucket.
+  - It proves `service_role` reads the probe.
+  - It then rolls everything back, so nothing persists.
+  - Any exposure raises `migration_43_verify_<role>_can_<action>`; success raises the notice
+    `migration_43_verify_passed`.
+- **Release step:** the owner's grant session runs this verify right after migration 43. A failure means remove the
+  offending policy, or roll back 43, before the API deploy.
+
+**Proof:** `tests/photoDnaRuntimeBucket.pgproof.mjs` is now **9/9** on PostgreSQL 17. The fixture now carries
+Supabase's default storage grants (`GRANT ALL` to the API roles, so RLS decides).
+- The verify passes on the clean apply, and the probe is rolled back.
+- **Negative control:** a `bucket_id <> 'avatars'` SELECT policy for `anon` passes the migration's text guard, and
+  the verify catches it (`anon_can_list`). An INSERT policy for `authenticated` is caught too
+  (`authenticated_can_upload`). Dropping both makes the verify pass again.
+
+## 5d. S-04 Cloudflare CSAM Scanning Tool: research, cited (build follows)
+
+**Answer: Cloudflare exposes NO programmatic detection feed.**
+- **Tool documentation** (`https://developers.cloudflare.com/cache/reference/csam-scanning/`, last updated
+  1 May 2026):
+  - A match is notified by email to the configured address, batched as one email per day covering the previous
+    24 hours. The email lists the file paths of matched content.
+  - Cloudflare blocks the matched content where it can, and the email says if it could not.
+  - The customer must report to NCMEC, preserve a secure copy and related data, keep the report information for
+    one year, and remove the content, then notify Cloudflare.
+  - It scans only content served through the Cloudflare cache.
+- **Notifications** (`https://developers.cloudflare.com/notifications/notification-available/`, updated
+  21 Oct 2026): no notification type covers the CSAM Scanning Tool. The Trust & Safety types (Abuse report; New,
+  Removed and Rejected Blocks) do not name it, and the page gives them no delivery details.
+- **API** (`https://developers.cloudflare.com/api/resources/csam_scanner/`): only
+  `GET/PATCH /zones/{zone_id}/settings/csam_scanner_third_party`, which carries the settings: enabled, the
+  notification email and its state, sources, plan. **No endpoint or field returns detections.**
+
+**So: the brief's "If no" path.** An owner portal action, **"Cloudflare CSAM notice"**: the owner pastes a URL or
+file path from Cloudflare's email, and the same match flow runs. Design (next chunk):
+1. **Resolve the object:**
+   - `resolveOwnMediaUrl` for a gateway URL (`/media/v1/o/<reference>`), with the origin prepended for a bare
+     path, and `resolveTrustedStorageUrl` for a storage URL;
+   - media buckets only, never the evidence bucket;
+   - the owner comes from `owned_media_objects`, and may be none for seed or shared media.
+2. **Withhold at once on every byte path:** a new service_role function (migration 45) inserts into
+   `media_object_withholds` and its append-only events, enqueues the existing durable CDN invalidation
+   (`enqueue_media_invalidation_v1`), and reports "already withheld" for an idempotent re-paste. The process set is
+   updated too (`noteMediaObjectWithheld`), and the invalidation is dispatched. This is how the cache is purged.
+3. **Read the bytes from storage with service authority, never through the public edge.** Then run the NORMAL
+   `handleKnownContentMatch` with provider `cloudflare_csam_scanning` and `publiclyAvailable: true`. That covers:
+   sealing, the case and 1-year hold, suspending the owner, revoking sessions, the reporter (S-03 automated with
+   `publiclyAvailable=true`, or manual) and the owner alert.
+4. **Answer ids only:** case reference, evidence id, withheld, suspended, reporter state.
+
+The route is root only, a privileged session with step-up, and audited (the `auditedChange` pattern), with the
+portal form on the Safety screen.
+
+## 5e. S-04 built: the owner portal action "Cloudflare CSAM notice"
+
+(Research and sources: section 5d. Cloudflare exposes no detection API; it emails the matched file paths.)
+
+**Portal.** A new screen `CloudflareNoticeScreen.jsx` with route `/cloudflare-notice`, destination "Cloudflare CSAM
+notice" in the Today workspace, root only. The owner pastes one path or URL from Cloudflare's email and confirms
+with password and TOTP step-up. The portal binds the SHA-256 of the location into the execution intent and shows
+ids and states only.
+
+**Route.** `POST /priv/safety/cloudflare-notices`:
+- New capability `record_cloudflare_csam_notice`, root only, in the execution-intent-required and safety-guard
+  lists. The route is in the portal allowlist.
+- Order of checks: an admin or mod is refused before anything else; an unresolvable location gets 400 before the
+  intent; the intent is bound to `{ step: "notice", locationSha256 }`.
+- The audit row (`cloudflare_csam_notice_recorded`, the digest only, never the location) is written BEFORE the
+  change.
+
+**Service** (`mediaArch/knownContent/cloudflareNotice.js`):
+1. Resolve the location: a gateway URL `/media/v1/o/<reference>` (signed reference checked), a bare path with the
+   public media origin prepended, or a trusted storage URL. Media buckets only; the evidence bucket is refused.
+2. **Withhold first** (migration 45) and in-process (`noteMediaObjectWithheld`), then dispatch the CDN
+   invalidation. A re-paste answers `already_withheld` and runs nothing again, so one notice never opens two cases
+   or two reports.
+3. Look up the owner (`owned_media_objects`; it may be none for seed or shared media) and read the bytes from
+   storage with service authority.
+4. Run the NORMAL `createMatchHandler` with provider `cloudflare_csam_scanning`, context `surface:
+   cloudflare_notice` and `publiclyAvailable: true`. That covers the seal, the case and 1-year hold, the
+   suspension, session revocation, the S-03 reporter (automated with `publiclyAvailable=true`, or manual) and the
+   owner alert.
+5. If the stored bytes can't be read: the object stays withheld and the answer says `bytes: unavailable`, so the
+   owner files by hand.
+
+**Migration 45** (`PLATFORM_SWEEP_2026-11-07_45_cloudflare_notice_withhold.sql`, sha256 `891c9bcd…6564`; rollback
+`037d3a38…2f6e`).
+- **SENSITIVE** (child-safety, byte authority): one SECURITY DEFINER function `withhold_media_object_v1`, for
+  service_role only. It writes migration 24's object fence (`media_object_withholds` and its append-only events)
+  and calls `enqueue_media_invalidation_v1()`.
+- No table or grant changes. Withhold-only: no byte is deleted, and only the operator releases a withhold
+  (`release_media_withhold_v1`, unchanged).
+- The rollback drops the function only; every withhold stays in force.
+- Proof: `tests/cloudflareNoticeWithhold.pgproof.mjs` on PostgreSQL 17, **7/7**, added to CI. It covers:
+  - the negative control (refused without migration 24's tables);
+  - withhold, event and invalidation;
+  - an idempotent re-paste (no second event or invalidation);
+  - a re-withhold after an operator release;
+  - refusals (evidence bucket, empty key, bad digest, malformed actor; nothing written);
+  - service_role executes and the write lands, while anon and authenticated cannot;
+  - the data-preserving rollback.
+- **Order at the grant:** migrations 43 → 44 → 45, then the API. Migration 45 needs 24, which is live.
+
+**Tests.** `tests/cloudflareNotice.test.mjs` has 8 tests:
+- **Service:** location resolution and refusals; withhold FIRST, then the owner read, the download and the match
+  handling, with the exact arguments (provider, `publiclyAvailable`, folder, owner, mime); the idempotent re-paste;
+  unreadable bytes; no owner; refusals writing nothing; a withhold failure gives 503.
+- **The real privilege route:** the allowlisted shape; root only; an admin refused before anything; a bad location
+  refused before the intent; the intent bound to the location digest; with a valid intent, the audit row (digest
+  only) before the withhold.
+
+`cs6ObjectFence.test.mjs` classifies the notice's storage read as internal: it reads an object it has already
+withheld, only to seal and report it. The privilege contract passes 29/29.
+
+**Portal build:** the screen, route, destination and AccessGate tier changed, so `priv-portal-dist` is rebuilt in
+the grant session (as for S-03).
+
+## 5f. S-07 deletion wording → register PS-LEGAL-WEB-113 (P2, fixed-unverified)
+
+Full texts, diffs and the grant step: `legal-226.md`.
+
+**Coordinator route decision (7 Nov), recorded; the owner may overrule it before the grant:**
+- never edit the bytes of the noticed v2 r9 texts;
+- r10 = r9 plus ONLY the factual deletion correction, with a visible changelog line;
+- r10 is the revision that activates, and it does not restart the 30-day notice;
+- non-noticed copy is corrected now.
+
+**Where the inaccurate wording actually is** (the brief said "r9 p10/t16"):
+- the literal "beta: manual processing" is in the CURRENT policy `privacy:2026-09-05` ("Your choices and rights" ¶2);
+- r9 p10 ¶5 and t16 ¶2 say the operator checks records and copies **before** erasure.
+
+Since 2.2.5, erasure is automatic, and verification and the operator alert come after the purge.
+
+**Built on source:**
+- **r10** `privacy:2026-11-07.r10:d9d31006a4682a3d` and `terms:2026-11-07.r10:061447ce159b0e4f`:
+  - effective date 2026-12-02;
+  - each is r9 with one paragraph corrected plus a "Changes in this version" section;
+  - catalog `upcoming` = r10, and the r9 documents stay;
+  - `release.json` selects r10 with `activationAllowed=false`;
+  - `reviewedFinalDocuments=false` until the owner confirms the r10 diff.
+- **The three r9 correction notices** (backups, two GIF notices) also list r10. Their hashes are unchanged.
+- **`deletion-interim`** (interim notice on the current policy only) corrects "manual processing" until r10 takes
+  effect.
+- **Grant step L10** (`release-2-2-6/legal-r10-notice.sql` `1315ee24…`, rollback `bfd6e6bc…`, generator
+  `860d11b1…`): repoints the live notice record from r9 to r10, keeping both events, the 31-day interval and the
+  2026-12-02 date. Its disposable PG17 proof passes 10/10, from the real release-2 step L state.
+- **Live precondition** (passive public read, 7 Nov 11:43Z): the notice record is exactly the step-L state.
+- **Non-noticed copy:** nothing to change. The server's deletion responses and the client's deletion screens have no
+  manual wording, and the client legal archive stays as published.
+
+**Tests:**
+- `tests/legalR10Correction.test.mjs` 9/9;
+- `tests/legalInterimNotices.test.mjs` 7/7 (+2);
+- client `UpcomingPolicy.test.mjs` + `CurrentPolicy.test.mjs` 6/6.
+
+## 5g. S-09 Privacy Policy: automated detection → PS-LEGAL-WEB-114 (P2, deferred to the NCMEC switch-on)
+
+**Checked:**
+- the current policy carries `safety-checks-interim` (Arachnid Shield, Cloud Vision, block, seal, suspend, NCMEC);
+- r9/r10 p16 describe the same.
+
+**Added now:** `cloudflare-edge-check` (interim notice on the current policy, r9 and r10; sha256 `3913849c…`). It is
+minimal, and states that a file Cloudflare finds was already public. Its claims are pinned to the S-04 intake code.
+
+- **Grant precondition:** the owner confirms the tool is ON for Rora's zone, otherwise the notice is dropped.
+- **Placement:** a notice, not r10, because r10 is deletion-only.
+
+**Finding against the brief's assumption:** automated reporting DOES change what users are told once it is switched
+on. p16 says the operator files each report and the file is not sent with the report, but the S-03 reporter files
+automatically and uploads the original. Both sentences are true while it is OFF. The correction notice is staged for
+the NCMEC switch-on runbook.
+
+**PhotoDNA:** the licence-bound text is staged in `legal-226.md` only. The test asserts no active PhotoDNA wording.
+
+## 5h. S-10 Feed and Forward read timeouts (iPhone, 6 Nov, #2116): no server cause → no server fix
+
+**Read-only:** Railway HTTP logs for the API, 6 Nov 19:00–19:45Z. That is 1992 requests, all HTTP/2, reduced to
+counts in `evidence/round-226/s10-http-window.json`. No IP, user agent, query string, id or body was recorded, and the
+raw log was deleted.
+
+**What the logs show:**
+- Every iPhone request that reached the API was answered: 200, 201, 204, 304 or 206 media, plus one 400 on
+  `calls/active`. No iPhone request returned 5xx, and the slowest iPhone non-stream request was a 5.9 s message send.
+- **The Main Feed read never reached the API.** There were 0 iPhone `GET /verses/feed` and 0 preflights in the
+  window, while Android made 8.
+- **The friends reads were answered.** `GET /rora/main/friends` arrived 4 times (19:28:00Z, :03, :33, 19:29:03),
+  each 200 in about 0.2 s. The 30-second spacing looks like client retries after a client-side timeout, but the
+  server answered each one at once.
+- **Polling while the app is open:** about 23 requests per minute from the iPhone. In 45 minutes:
+  - `calls/active` ×174 and `calls/history` ×163 (about every 11 s, about 0.8 s each);
+  - `held-text` ×61.
+
+  This is not a timeout cause on the server side, but it is load worth trimming.
+
+**Verdict:** the failure is upstream of the API: the WebView/client request path, or the Cloudflare edge in front of
+Railway, which these logs can't see. That is for android (the shared client's read path and timeout/abort handling)
+and the iMac. The owner could also check the Cloudflare zone's security events for 6 Nov 19:25–19:40Z, which is an
+owner console read.
+
+**Found in passing:** PS-FUNC-API-115 (P3, open). `POST /verses/event` answers 500 for a client-side validation
+rejection (Android, 19:44:51Z). Not fixed this round.
+
+## 6. Legal bindings
+
+- Four bound files changed in `49fabda6`: `accountDeletion.js`, `accountDeletionService.js`,
+  `accountLifecycleScheduler.js` and `identityService.js`. Only those four sha256 entries were refreshed.
+- The release still has 357 bindings and `activationAllowed=false`.
+- `checkLegalRelease` shows only the four expected pre-activation issues, and `assertLegalArtifactIntegrity`
+  passes.
+- No android binding request was folded this turn: android's 2.2.6 client work had not landed.
+
+## 7. Production reads (§1.3)
+
+One session, audit role `rora_audit_ro`, `BEGIN … READ ONLY`, savepoint per query. Every query is in
+`evidence/round-226/catalog-prereq.mjs`, with results beside it: column shapes and constraint text, two counts
+(`verse_outreach_drafts` 6, `child_safety_report_submissions` 0), and child-safety function md5s for S-03. The
+`storage` schema answered `42501`. No row values were read.
+
+**This turn (no database read):**
+- one passive public `GET https://api.rorasocial.com/rora/main/legal/catalog` (the served notice record; public
+  values);
+- Railway HTTP and deploy logs for 6 Nov 19:00–19:45Z, read-only, aggregated to counts (5h).
+
+## 8. Open, in order
+
+1. **S-03:** done on source (section 5b).
+2. **S-04:** done on source (sections 5d and 5e).
+3. **S-07/S-09:** done on source (5f, 5g). The route decision is kept below for the record.
+   - **Coordinator route decision, recorded here (the owner may overrule it before the grant):**
+     - Never edit the noticed v2 r9 bytes.
+     - Create a new revision **r10** = r9 plus ONLY the factual deletion correction: deletion runs
+       automatically at `purge_after`, with post-purge verification and an operator alert. No right is reduced.
+       Add a visible changelog line naming the change and why.
+     - r10 is the revision that activates. Being only more accurate and more protective, it does not restart
+       the 30-day notice.
+     - Correct non-noticed copy now: the in-app deletion screens, help and request messages. Client copy is
+       android's.
+   - Also: the Cloudflare edge-check line now, and the PhotoDNA text staged, not active.
+4. **S-10:** no server cause (5h).
+5. **S-11:** at assembly.
+
+MAIN UI TOUCHED: none. SWEEP-SOCIAL ledger delta: none (no social action). Skills used: none applicable.

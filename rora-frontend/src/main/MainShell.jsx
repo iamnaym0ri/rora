@@ -2172,6 +2172,10 @@ function MainShellInner({ customStageContent = null }) {
           verseKey,
           surface: mobile ? "mobile_search" : "search",
           context: {
+            verseId: row?.verseId ?? row?.verse_id,
+            slug: row?.slug,
+            templateKey: row?.templateKey ?? row?.template_key,
+            isPredefined: row?.isPredefined ?? row?.is_predefined,
             source: mobile ? "mobile_search" : "search",
             query: topChromeTrimmedSearch,
             rank: index + 1,

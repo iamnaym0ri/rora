@@ -1,0 +1,15 @@
+PASS real pre-42 finalizer reproduces VL018 on the discarded canonical fixtures
+PASS preserving only the frozen builder still reproduces the real VL099 history blocker
+PASS guarded migration preserves existing function ACLs, security settings and VL018 exactly
+PASS D-066: backend runtime SELECT succeeds; context RLS enabled/forced; nobody can mint context through API roles
+PASS outside purge, valid claims and forged SET LOCAL markers still cannot change or delete history
+PASS wrong, expired, not-yet-due or rotated claims are refused without a context or erasure
+PASS child-safety legal hold still defers the purge
+PASS unapproved canonical manifest writes are refused before any row changes
+PASS subject text, typed IDs, persona references and owned media in retained content stop without rewriting it
+PASS an error during the scoped changes rolls back actors, content, ownership and the private context
+PASS stuck case completes through backend runtime; only subject actor columns change; full content and chain retained
+PASS marker is cleared and cannot be reused after return, including while another valid claim remains
+PASS ordinary Verse finalization remains byte-for-byte equivalent to pre-42 behavior
+PASS rollback restores exact function bodies and guards without resurrecting actor IDs or deleting history
+{"pass":true,"checks":14}

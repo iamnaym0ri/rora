@@ -1,0 +1,41 @@
+✔ native voice requests only microphone; video requests both and releases every temporary track (1.5533ms)
+✔ denied, missing and busy capture fail closed with plain copy, never raw provider text (0.6288ms)
+✔ Android and iOS get identical ring/audio signatures; web and older shells are no-ops (0.6094ms)
+✔ ring is bounded once per session; poll gaps, background and resume never restart it (0.3534ms)
+✔ actual camera callback cannot publish after a late permission grant (72.3183ms)
+✔ 754: actual unmute callback maps denied/restricted provider errors to plain copy (47.7156ms)
+✔ 755: actual teardown releases native audio even without a connected room (12.0789ms)
+✔ 754: initial SDK microphone denial uses the same plain message (13.526ms)
+✔ round 2.2.6 catalog shows the current deletion and public-edge notices without activation (92.8797ms)
+✔ applicable notice follows Overview as one normal section for contents and anchor rendering (14.7883ms)
+✔ absent notices and the Terms reader retain their original sections (11.9316ms)
+✔ switching current privacy retires the interim notice without editing or activating a document (7.2051ms)
+✔ multiple applicable notices preserve order; missing applicability is excluded (7.4843ms)
+✔ upcoming privacy carries applicable interim corrections after Overview without changing its document (124.0291ms)
+✔ wrong kind and wrong version notices do not enter the upcoming reader (34.3591ms)
+✔ round 2.2.6 upcoming reader shows the edge notice and retires the old deletion correction (16.8215ms)
+✔ 115 sender: search carries the same instance as its navigation (158.825ms)
+✔ 115 sender: Overview carries the same instance as its navigation (74.318ms)
+✔ 115 sender: Feed carries the same instance as its navigation (29.5592ms)
+✔ 115 sender: shared DM post carries the same instance as its navigation (64.684ms)
+✔ 115 sender: Look Into carries the same instance as its navigation (55.6959ms)
+✔ 115 sender: incomplete self-Verse telemetry never sends or invents an instance (45.5779ms)
+✔ 115 sender: predefined, known-ID and known-slug events remain accepted (34.2983ms)
+✔ 115 sender: a rejected event returns false without retrying (8.8911ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts voice (10.8466ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts video (7.7841ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts unavailable (8.8285ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts waiting (9.6515ms)
+✔ S01 call-incoming-2026-11-07.1: actual island reader accepts unreadable (8.3932ms)
+✔ S10 Feed read reaches the adapter, exits a timeout and accepts an explicit retry (13.5075ms)
+✔ S10 Forward targets fall back after a timeout and settle on a failed fallback (27.7569ms)
+✔ S08 friend-request refusal 404 never presents a sent request (54.6609ms)
+✔ S08 friend-request refusal 403 never presents a sent request (48.0764ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1124.8759

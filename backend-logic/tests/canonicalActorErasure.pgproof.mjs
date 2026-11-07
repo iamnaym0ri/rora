@@ -178,7 +178,12 @@ try{
   }
   assert.deepEqual((await db.query('SELECT verse_id,builder_config FROM verses WHERE verse_id IN(501,502,503) ORDER BY verse_id')).rows,builders);
   assert.equal((await one("SELECT count(*)::int n FROM verses WHERE verse_id IN(501,502,503) AND owner_user_id IS NULL AND status='archived'")).n,3);
-  assert.deepEqual((await db.query('SELECT * FROM verse_outreach_drafts ORDER BY verse_id')).rows,drafts,'no extra discarded-draft deletion');
+  // Round 2.2.6 S-06: the outreach-draft creator is now classified (anonymise). Every draft row stays (no deletion);
+  // only the subject's creator reference is detached, and other creators are untouched.
+  const draftsAfter=(await db.query('SELECT * FROM verse_outreach_drafts ORDER BY verse_id')).rows;
+  assert.equal(draftsAfter.length,drafts.length,'no extra discarded-draft deletion');
+  assert.ok(drafts.some(r=>String(r.created_by_user_id)===String(owner)),'fixture has a subject-built draft (negative control)');
+  assert.deepEqual(draftsAfter,drafts.map(r=>({...r,created_by_user_id:String(r.created_by_user_id)===String(owner)?null:r.created_by_user_id})),'only the subject creator is detached');
   assert.equal((await one('SELECT count(*)::int n FROM erasure_guard_proof')).n,7);
   assert.equal((await one('SELECT count(*)::int n FROM account_deletion_verifications WHERE completed_at IS NOT NULL')).n,1);
  });

@@ -1,0 +1,42 @@
+{
+  "contract": "call-incoming-2026-11-07.1",
+  "owner": "server (round 2.2.6 S-01; built by android in the UI round 4f7304b8, reviewed and accepted by the server as owner)",
+  "request": {
+    "route": "GET /rora/main/calls/incoming",
+    "auth": "requireAuth (session); rate limit call-incoming 30 per 60 s per account (the island polls every 5 s while visible)",
+    "query": "none"
+  },
+  "response": {
+    "shape": "{ available: true, calls: [ { sessionId, threadId, callerUserId, startedAt, lifecycle: { version: 2, state, serverNow, ringingUntil, unansweredUntil }, video } ] }",
+    "ids": "strings; the client names the caller from its own authorized thread list (no names, pictures or text here)",
+    "state": "ringing | waiting only",
+    "order": "newest first, at most 3",
+    "video": "true only when the caller's own create recorded call_events 'call_media'; missing or unreadable reads as false (voice)"
+  },
+  "listedOnlyWhen": [
+    "scope main, lifecycle_version 2, not answered, not ended, unanswered_until in the future, and the lifecycle refresh still says ringing or waiting",
+    "the account is a participant of the call's thread and is not the caller",
+    "the join gates pass: the contact boundary (blocks) for every participant, and the minor-mode call rule (CS-2 / 16-6b)"
+  ],
+  "create": {
+    "route": "POST /rora/main/calls/create",
+    "field": "video",
+    "type": "boolean, optional; not an access or admission input",
+    "effect": "a NEW call (not isExisting, not a replay) with video true records one call_events row { event_type: 'call_media', payload: { video: true } }; best effort, a failed write reads as voice",
+    "catalog": "call_events.event_type is text with no CHECK, enum or trigger (live, read-only, 7 Nov 2026), so no migration"
+  },
+  "errors": {
+    "unavailable": { "code": "call_state_unavailable", "available": false }
+  },
+  "examples": {
+    "ringingVoice": { "available": true, "calls": [ { "sessionId": "10", "threadId": "42", "callerUserId": "1", "startedAt": "2026-11-07T11:59:10.000Z",
+      "lifecycle": { "version": 2, "state": "ringing", "serverNow": "2026-11-07T12:00:00.000Z", "ringingUntil": "2099-01-01T00:00:00.000Z", "unansweredUntil": "2099-01-01T00:00:00.000Z" }, "video": false } ] },
+    "ringingVideo": { "available": true, "calls": [ { "sessionId": "10", "threadId": "42", "callerUserId": "1", "startedAt": "2026-11-07T11:59:10.000Z",
+      "lifecycle": { "version": 2, "state": "ringing", "serverNow": "2026-11-07T12:00:00.000Z", "ringingUntil": "2099-01-01T00:00:00.000Z", "unansweredUntil": "2099-01-01T00:00:00.000Z" }, "video": true } ] }
+  },
+  "privacy": "calls are encrypted in transit and not recorded; this route and the event carry no audio, video or content",
+  "limits": [
+    "the ringing-call read scans the newest 50 ringing Main calls platform-wide before the membership filter; at today's scale that is every ringing call (P3 if Rora grows)"
+  ],
+  "tests": "backend-logic/tests/callIncoming226.test.mjs"
+}

@@ -129,6 +129,15 @@ export async function emitVerseEvent({ verseKey, eventType, surface, context } =
 
   const nextSurface = normalizeSurface(surface);
   const nextContext = sanitizeContext(context);
+  // Self-Verse templates are shared by many instances. Do not emit an event
+  // without an instance lookup; the server cannot safely resolve it. This is
+  // optional telemetry, never a reason to interrupt or retry navigation.
+  const selfVerse = nextContext?.isPredefined !== true
+    && (nextContext?.isPredefined === false || key === "aesthetic_club"
+      || String(nextContext?.templateKey || "").toLowerCase() === "aesthetic_club");
+  const instanceId = Number(nextContext?.verseId ?? nextContext?.verse_id);
+  const slug = String(nextContext?.slug || nextContext?.verseSlug || nextContext?.verse_slug || "").trim();
+  if (selfVerse && !(Number.isFinite(instanceId) && instanceId > 0) && !slug) return false;
   if (nextSurface) payload.surface = nextSurface;
   if (nextContext) payload.context = nextContext;
 

@@ -1,0 +1,78 @@
+{
+  "execution": "android-mw6cji90-e8zpj",
+  "task": "android-incorporate-server",
+  "base": "f5ab69d96b0363e3883dd2671e4173d704b094bf",
+  "mergedServer": "5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+  "mergeCount": 1,
+  "contract": {
+    "version": "call-incoming-2026-11-07.1",
+    "source": "5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+    "sha256": "23ee2a4bfd5389a85fba0451f7a9afdd200347c2368ae08bb67571361e5e46d2"
+  },
+  "node": {
+    "pass": 33,
+    "fail": 0,
+    "command": "node --test tests/contracts/sweep226Incorporation.test.mjs src/pages/legal/CurrentPolicy.test.mjs src/pages/legal/UpcomingPolicy.test.mjs src/main/messages/vc/__tests__/callDevice.test.mjs (rora-frontend)"
+  },
+  "negativeControl": {
+    "source": "f5ab69d96b0363e3883dd2671e4173d704b094bf",
+    "tested": 15,
+    "expectedFailures": 6,
+    "positiveControls": 9
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0,
+    "scope": "five changed product files and incorporation test; final lint log includes both legal test files"
+  },
+  "build": {
+    "checkGo": true,
+    "profile": "approved release profile; com.rorasocial.app 1.0.0(2), API api.rorasocial.com, site app.rorasocial.com, link rorasocial.com; local build process only",
+    "isolationPass": 17,
+    "operationsPass": 18,
+    "freezePass": 9813,
+    "exit": 1,
+    "reason": "legal_artifact_mismatch",
+    "mismatches": [
+      "rora-frontend/src/main/MainShell.jsx",
+      "rora-frontend/src/main/sections/FeedSection.jsx",
+      "rora-frontend/src/verseNav.jsx"
+    ],
+    "modulesTransformed": 0,
+    "apk": false,
+    "initialAttempt": "missing explicit local profile; origin validation stopped, then retried with approved profile"
+  },
+  "bindings": {
+    "total": 357,
+    "matching": 354,
+    "requestedChanges": {
+      "rora-frontend/src/main/MainShell.jsx": {
+        "current": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44",
+        "required": "02d3295d3ecd50b132fcbf252ec43f79c8ac22d2b8a8b2a78192c0830be23d34"
+      },
+      "rora-frontend/src/main/sections/FeedSection.jsx": {
+        "current": "ae74ab044328d66789dcb0a2435de1407cf146dd42a4aa7ffeb98f2f7de90f75",
+        "required": "966162c7967e37cfaa4a5478c7ff45c4a91bbfd548047b9cfca84cb884418264"
+      },
+      "rora-frontend/src/verseNav.jsx": {
+        "current": "2a47e387d863fed9d3df2493f6088a04c64e9dd197a8610dbd98c7565ef2133d",
+        "required": "ec89ba4916350be4d180a2a99eac422c4c855029547017ed5a3e8afcae4d0d5c"
+      }
+    },
+    "activationAllowed": false
+  },
+  "phoneTouched": false,
+  "socialActions": 0,
+  "productionActions": 0,
+  "ownerTests": "pending installed release",
+  "fullA07": "pending server binding fold; no full client-source or hosted CI claim",
+  "repository": {
+    "exactServerPaths": 89,
+    "ownStagedTextPathsScanned": 21,
+    "vercelDeployGuardsFalse": 3,
+    "requestHashesMatchIndex": 25,
+    "inheritedTestsNotStaged": true,
+    "scanResult": "Secret scan passed: 21 text file(s) checked; 0 local suppression(s) applied; 0 tracked worktree deletion(s) skipped.",
+    "evidenceWhitespace": "negative-control stdout trailing spaces trimmed only"
+  }
+}

@@ -1254,6 +1254,9 @@ export default function FeedSection({ versePriorityContext = null }) {
             verseKey,
             surface: "feed",
             context: {
+              verseId: getPacketVerseIdentity(packet).verseId,
+              slug: packet?.verse?.slug || packet?.nav?.params?.slug,
+              isPredefined: packet?.verse?.isPredefined,
               source: "feed",
               ui: "packetCard",
               packetId: packet?.packetId || undefined,

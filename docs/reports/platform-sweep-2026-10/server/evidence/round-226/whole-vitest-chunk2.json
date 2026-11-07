@@ -1,0 +1,9 @@
+{
+  "run": "whole backend vitest, placeholder env (SUPABASE_URL=http://127.0.0.1:9)",
+  "tree": "local/s226-pre working tree after chunk 2 (base c9f16887)",
+  "files": 938,
+  "tests": 4717,
+  "passed": 4717,
+  "failed": 0,
+  "failedSuites": 0
+}

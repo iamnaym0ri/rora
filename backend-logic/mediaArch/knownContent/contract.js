@@ -37,10 +37,10 @@ export const KNOWN_CONTENT_ENV = Object.freeze({
   SHIELD_PASSWORD: "ARACHNID_SHIELD_PASSWORD",
   SHIELD_URL: "ARACHNID_SHIELD_URL",
   SHIELD_TIMEOUT_MS: "ARACHNID_SHIELD_TIMEOUT_MS",
-  // PhotoDNA slot: configuration names only; there is no endpoint code until
-  // the owner's application is approved and the official documentation exists.
+  // PhotoDNA (round 2.2.6 S-02): OFF unless all three are set (matchers/photoDna.js).
   PHOTODNA_SUBSCRIPTION_KEY: "PHOTODNA_SUBSCRIPTION_KEY",
   PHOTODNA_ENDPOINT: "PHOTODNA_ENDPOINT",
+  PHOTODNA_RUNTIME_PINS: "PHOTODNA_RUNTIME_PINS",
   // The owner's RSA public key (PEM). Evidence is sealed to it, so the API can
   // write evidence it can never read back.
   EVIDENCE_PUBLIC_KEY: "RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY",
@@ -68,6 +68,9 @@ export function assertMatcher(matcher) {
   if (typeof matcher.id !== "string" || !/^[a-z0-9_.-]{2,40}$/.test(matcher.id)) throw new KnownContentContractError("matcher.id invalid");
   if (typeof matcher.enabled !== "boolean") throw new KnownContentContractError("matcher.enabled must be boolean");
   if (typeof matcher.match !== "function") throw new KnownContentContractError("matcher.match must be a function");
+  // Optional (round 2.2.6): the media classes it scans (absent = every class) and a batch form for one upload.
+  if (matcher.mediaClasses !== undefined && !(matcher.mediaClasses instanceof Set)) throw new KnownContentContractError("matcher.mediaClasses must be a Set");
+  if (matcher.matchMany !== undefined && typeof matcher.matchMany !== "function") throw new KnownContentContractError("matcher.matchMany must be a function");
   return matcher;
 }
 
@@ -95,6 +98,11 @@ export function assertReporter(reporter) {
  * any error holds, and only an all-`no_match` answer from at least one enabled
  * matcher continues. A malformed answer counts as an error.
  */
+/** Whether `matcher` scans an item of `mediaClass` (round 2.2.6: PhotoDNA scans still images only). */
+export function matcherScans(matcher, mediaClass) {
+  return !(matcher?.mediaClasses instanceof Set) || matcher.mediaClasses.has(String(mediaClass || ""));
+}
+
 export function aggregateMatchResults(results) {
   const list = Array.isArray(results) ? results : [];
   const matches = list.filter((r) => r?.status === MATCH_STATUS.MATCH);

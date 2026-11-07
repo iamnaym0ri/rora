@@ -41,6 +41,14 @@ function fixture() {
   };
   return catalog;
 }
+
+test('round 2.2.6 catalog shows the current deletion and public-edge notices without activation', () => {
+  const { sections } = harness(original);
+  for (const id of ['deletion-interim', 'cloudflare-edge-check']) {
+    assert.equal(sections.filter(section => section.id === id).length, 1);
+    assert.equal(sections.find(section => section.id === id).title, original.interimNotices[id].title);
+  }
+});
 test('applicable notice follows Overview as one normal section for contents and anchor rendering', () => {
   const catalog=fixture(), before=JSON.stringify(catalog), {sections,html}=harness(catalog);
   assert.deepEqual(sections.slice(0,3).map(s=>s.id),['overview','safety-checks-interim','information-we-collect']);
