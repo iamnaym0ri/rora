@@ -1,0 +1,32 @@
+{
+  "proof": "C/source + Mac build; no physical phone proof",
+  "client": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
+  "nativeBase": "1a915ab00027f2b984bfc2ece8bda0117ff5a873",
+  "nativeOverlayFileCount": 46,
+  "allNativeOverlayHashesMatch": true,
+  "configuration": "unsigned Debug generic iOS",
+  "xcode": "26.3 (17C529)",
+  "sdk": "iPhoneOS26.2",
+  "bundleIdentifier": "com.rorasocial.app",
+  "deviceFamily": [
+    1
+  ],
+  "cameraUsage": "Use your camera when you take a photo to share, join a video call, or turn on your camera in a call.",
+  "microphoneUsage": "Use your microphone so others can hear you when you join a voice or video call or unmute.",
+  "backgroundModes": [],
+  "artifactHashes": {
+    "App": "1d057e7bc8d9e2d1ee1d99f90ea02ece30d1c7edcf0342e2d7c9ed8b848c39d2",
+    "App.debug.dylib": "9d5c934ecb12e414a58ca564a24d5fcae237e5f0aad348e5515eda3b71558304",
+    "Info.plist": "987faa34223d7e700751d0f6c7f6e10cfaa5f67b89ac20a36c74c8be43da7dbe",
+    "PrivacyInfo.xcprivacy": "2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee",
+    "public/index.html": "ce8709e5dd8cd474e3f6d79f702f2f1ac8ae4f63c1a27f496cfd306124c21b20",
+    "PlugIns/RoraNotificationService.appex/RoraNotificationService": "5ba24ae57d91025ca26f1c49b82bc8feb9e77f799c3327b954873b52fbda8ff3"
+  },
+  "buildLogSha256": "fccb5fe587675838dc0ae690803d9e33875493ca7e88b87412789e042dc9794f",
+  "hostFixtureAssertions": 45,
+  "mobilePassed": true,
+  "capSyncPassed": true,
+  "xcodePassed": true,
+  "installed": false,
+  "uploaded": false
+}

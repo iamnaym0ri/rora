@@ -1438,3 +1438,21 @@ no product change here.750 remains open. Incoming island skipped at owner direct
 background media stopped, continuous audio not verified. Both old unknowns and
 all original12 recovery values preserved. MainFeed returned; owned tooling stopped.
 Report: ios-release-ddfbe34e.md; evidence: evidence/release225-ddfbe34e/retry2/.
+
+
+## 7 November 2026 — round2.2.6 native device source
+
+Implemented I-01/I-02: RoraDevice incoming foreground haptics (35s finite pattern,
+explicit stop), accessory-respecting AVAudioSession speaker default, and a bundled
+main-frame/system-permission gate for WebView media capture. Accurate usage strings;
+no added background modes, capability, dependency or Main UI edit.752/753 new and
+fixed-unverified on source;754 raw microphone denial and755 provider unmount cleanup
+are shared findings for Android. Silent/Focus suppression has no claimed parity.
+
+Mac only:45 host fixtures;17isolation/18operations/9813freeze; ordinary mobile build
+and bundle guard; Capacitor sync; unsigned Debug Xcode26.3/SDK26.2 PASS against
+client4f7304b8 plus native overlay.46 native hashes match. No phone/install/social
+action or independent/owner acceptance. PS-3.01/3.11/3.25 remain in_progress.
+No native file is bound by legal sourceBindings; activationfalse unchanged.
+Skills:none applicable. Full table, limitations and shared findings:
+[native-device-226.md](native-device-226.md); evidence/native226/.

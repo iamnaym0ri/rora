@@ -1104,5 +1104,69 @@
     "supersedes": [],
     "proposed_fix": "Android: clear stale connected notice when local media stops; on resume reconcile the exact retained session through authorized status and complete its intent only on a terminal receipt. Preserve no-background-media policy, account boundary and receipt-first/no-blind-replay guarantees. Do not resend, rejoin or discard call60; no further phone fixture authorized by this closeout.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-IOS-752",
+    "workstream": "A",
+    "surface": "ios",
+    "title": "WebView media permission grants lack a Rora-origin and main-frame boundary",
+    "criterion": "MASVS v2.1.0 MASVS-PLATFORM-2; PLATFORM-SWEEP r4 Part 6 I-01 (2026-11-07)",
+    "severity": "P1",
+    "evidence": [
+      "Capacitor 8.5.2 WebViewDelegationHandler.swift:44-52 grants every media-capture request; native d2c298e7 / working base1a915ab0 installs that handler unchanged. Source finding, no malicious phone input.",
+      "native-device-226.md: RoraMediaCaptureDelegate and RoraCallPolicy limit capture to the configured bundled main frame, system authorization, foreground scene and the current document generation; 45 host boundary assertions."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Implemented native capture gate; independent review and owner release test remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-IOS-753",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "iOS has no incoming vibration or call-audio bridge methods",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 I-01/I-02 (2026-11-07); Apple platform conventions pinned2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "SceneDelegate.swift @ d2c298e7 has neither setIncomingRing nor setCallAudio, while client4f7304b8 defines Android-only callers.",
+      "native-device-226.md: matching native methods, bounded stoppable foreground haptics, accessory-preserving speaker default and background/interruption/document teardown."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Native implemented; Android A-02 must route its shared calls to iOS; actual ring, Silent/Focus and route behavior are owner-release checks. No background capability added.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-IOS-754",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Call microphone denial can show raw WebKit or SDK error text",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 I-01/I-05 (2026-11-07); Apple platform conventions pinned2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "rora-frontend/src/main/messages/vc/hooks/useLiveKitRoom.js:220,276 @ 4f7304b8084ba61b65ca4c234a328036cd9e31c6 forwards error.message for microphone start/toggle; camera has CAMERA_OFF_MESSAGE, microphone does not.",
+      "native-device-226.md: shared-client finding for Android; no shared edit by iMac."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Android: normalize denied/restricted microphone failures into plain permission copy for initial voice/video and unmute; retain native/browser prompting and stale-room guards.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-IOS-755",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "Call-audio effect has no unmount cleanup",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 I-01/I-05 (2026-11-07); Apple platform conventions pinned2026-10-28",
+    "severity": "P2",
+    "evidence": [
+      "rora-frontend/src/main/messages/CallProvider.jsx:32-34 @ 4f7304b8084ba61b65ca4c234a328036cd9e31c6 sets call audio on connected changes but returns no effect cleanup.",
+      "native-device-226.md: native background/destruction cleanup implemented; shared provider unmount while app remains foreground needs Android cleanup."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Android: call setCallAudioActive(false) when the connected effect is cleaned up/unmounted; prove lifecycle with existing fixtures. No server action or call recreation.",
+    "owner_decision_needed": false
   }
 ]

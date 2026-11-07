@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C22600000000000000000103 /* RoraCallDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = C22600000000000000000203 /* RoraCallDevice.swift */; };
+		C22600000000000000000102 /* RoraMediaCaptureDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C22600000000000000000202 /* RoraMediaCaptureDelegate.swift */; };
+		C22600000000000000000101 /* RoraCallPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = C22600000000000000000201 /* RoraCallPolicy.swift */; };
 		B6A300000000000000000202 /* RoraAgeSignalsPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6A300000000000000000102 /* RoraAgeSignalsPlugin.swift */; };
 		B6A300000000000000000201 /* RoraAgeSignalPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6A300000000000000000101 /* RoraAgeSignalPolicy.swift */; };
 		B50000000000000000000203 /* RoraMainScrollPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B50000000000000000000103 /* RoraMainScrollPolicy.swift */; };
@@ -58,6 +61,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		C22600000000000000000203 /* RoraCallDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraCallDevice.swift; sourceTree = "<group>"; };
+		C22600000000000000000202 /* RoraMediaCaptureDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraMediaCaptureDelegate.swift; sourceTree = "<group>"; };
+		C22600000000000000000201 /* RoraCallPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraCallPolicy.swift; sourceTree = "<group>"; };
 		B6A300000000000000000102 /* RoraAgeSignalsPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraAgeSignalsPlugin.swift; sourceTree = "<group>"; };
 		B6A300000000000000000101 /* RoraAgeSignalPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraAgeSignalPolicy.swift; sourceTree = "<group>"; };
 		B50000000000000000000103 /* RoraMainScrollPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoraMainScrollPolicy.swift; sourceTree = "<group>"; };
@@ -128,6 +134,9 @@
 		504EC3061FED79650016851F /* App */ = {
 			isa = PBXGroup;
 			children = (
+				C22600000000000000000201 /* RoraCallPolicy.swift */,
+				C22600000000000000000202 /* RoraMediaCaptureDelegate.swift */,
+				C22600000000000000000203 /* RoraCallDevice.swift */,
 				9582B6822FE993A50072D4E8 /* SceneDelegate.swift */,
 				B50000000000000000000103 /* RoraMainScrollPolicy.swift */,
 				B50000000000000000000102 /* RoraSharePlugin.swift */,
@@ -292,6 +301,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
+				C22600000000000000000101 /* RoraCallPolicy.swift in Sources */,
+				C22600000000000000000102 /* RoraMediaCaptureDelegate.swift in Sources */,
+				C22600000000000000000103 /* RoraCallDevice.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				B50000000000000000000203 /* RoraMainScrollPolicy.swift in Sources */,
 				B50000000000000000000202 /* RoraSharePlugin.swift in Sources */,

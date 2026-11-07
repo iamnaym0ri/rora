@@ -2,62 +2,45 @@
 
 ## 1. RESUME HERE
 
-Phase 3, release 2.2.5, task ios-release, execution imac-mw5bhxrw-66g2o.a2.
-Owner said “mark checks complete” after confirming “Audio works both ways”.
-Phone run finished; ONE ios-installed handoff owed with scoped results, not a
-blanket feature pass. Before reposting after interruption, inspect durable relay
-receipt for this execution. Last delivered #2116 blocked attempt1 at
-`a500d0852f4985bfd092204514c174ffa684ea25`; readiness is now cleared.
-Current docs base a500d0852; branch ios/platform-sweep. No product changes.
+Phase 3, revision4 / round2.2.6, task imac-fix, execution imac-mw68xwcs-vl77s.
+Current branch ios/platform-sweep; working base1a915ab00027f2b984bfc2ece8bda0117ff5a873,
+last native d2c298e715dafa0a30bcee6260f50e8eefd36601. Prior delivery is COMPLETE:
+#2118 ios-installed for ddfbe34e; #2121 server scoped release-verified. Never resend
+that receipt or repeat its phone work. New owner fix-plan #2123,
+4218fbc1-8308-452b-8c8f-d98d6aca1953, governs this turn; Part6/directive342 wins.
 
-Release `ddfbe34e8a03efd6bb8284e139cfc19375f7c678`, product
-`a3fd4f77098a7b9865c4294d12def5a1f222f693`, native
-`d2c298e715dafa0a30bcee6260f50e8eefd36601`. Causation
-`2f3a2d1b-9c34-4efe-8856-6342d2b2c0be` #2112; owner live #2110.
-Approved live API 868614a3c9e0fd38f6a840324501eeb134aa8393 and
-worker/web 9f9cb21075d0e6c768a476b542d782cb301e5328 carry from #2112.
-Report ios-release-ddfbe34e.md, public evidence evidence/release225-ddfbe34e/
-and retry2/. Private .b6-builds/platform-sweep-release225-ddfbe34e/retry2/private/.
-
-ONE build/install already completed in attempt1. **Never rebuild/reinstall** for
-this receipt. Ordinary signed development app com.rorasocial.app 1.0.0(1),
-Xcode26.3/SDK26.2; SIWA/DeclaredAge/3AssociatedDomains/PhoneNumber carry.
-15 input hashes,357 legal/17 isolation/18 operation/9813 freeze passed attempt1.
-154/154 installed assets exact again19:59:57.321976Z; entry index-pygzh_Mj.js.
-ZIP Rora-ddfbe34e.app.zip SHA256
-`7158e3e8c56e7c22b4d2ab625a262b0629a6744bf19665888d276619d5e5702f`.
-URI receipt://imac/ddfbe34e8a03efd6bb8284e139cfc19375f7c678/Rora-ddfbe34e.app.zip.
-No archive/upload. Five inherited untracked entries preserved.
+Native226 implements setIncomingRing({active,maxMs}) and setCallAudio({active}),
+plus an origin/system-permission gate for WKWebView capture and accurate camera/
+microphone usage strings. New files RoraCallDevice.swift, RoraCallPolicy.swift,
+RoraMediaCaptureDelegate.swift; minimal SceneDelegate integration, Xcode refs,
+host fixtures. Outer-scroll hold, signing, capabilities, privacy and native
+notification/age/share contracts carry unchanged. No background modes added.
+Source/build evidence is in native-device-226.md and evidence/native226/.
+The new source handoff has not yet been posted while this checkpoint is written;
+consult the durable relay execution receipt before repeating a post.
 
 ## 2. Next step
 
-Publish the scoped installed receipt, update PS-3.11 and PS-3.25 in_progress,
-then stop. Coordinator routes shared defects 750/751 to Android. The owner
-requested completion: do not ask for another message, redial or infer another
-phone round.
+Guarded Mac unsigned Debug validation PASSED against exact newest fetched client
+4f7304b8084ba61b65ca4c234a328036cd9e31c6 (android/platform-sweep-225-ui).
+Android's platform-sweep-226 branch was not yet pushed when staging was pinned.
+This worktree NEVER imports shared client changes. Build-only composition is
+.b6-builds/platform-sweep-native226/source; no install/signing/archive/upload.
+45 host fixtures,17 isolation/18 operation/9813 freeze, exposure guard, sync and
+Xcode26.3/SDK26.2 build PASS;46 native overlay file hashes exact; iPhone family1;
+no UIBackgroundModes. Publish ONE ios-source (new source commit, no skip-ci);
+coordinator/server review native delta,
+Android consumes the same two native names/arguments under A-02 and addresses
+shared findings754/755. 752 capture and753 native devices = fixed-unverified;
+754 microphone raw denial and755 missing provider-unmount audio cleanup = open.
+750 shared safe-area fix remains Android A-03;751 owner UI source correction
+carries, not a new iPhone proof. Silent/Focus suppression has no claimed native
+parity: no new Focus entitlement or private API; owner checks release behavior.
 
-Completed: Private post 3515 appeared normally before ACK with one receipt
-(742/745). All three hosts, cold/warm and nested routes reached it. Internal
-edge Back stayed inside the Verse; C-731 cold deletion closed focus. DELETE200
-and GET404 reversed it. GIF356 and generated PNG357 to account30 passed staged
-transport/viewer/Save Image and were unsent with absence proof. GIF sheet stayed
-424pt with keyboard; search48pt. Empty Search users keyboard pass is scoped.
-Forward friends read failed; no forward was sent.750 remains PARTIAL: caption
-visible, but Close controls y-16.5..31.5 overlap the status bar for app warm from
-profile and app/bare/www/nested cold links. Android safe-area fix pending.
-
-Retry2 call60: ONE create20:13:29.722163Z; answered20:13:42.707395Z.
-Two live microphone tracks, camera off; owner explicitly confirmed two-way audio.
-Native output75->26->75 changed gain0.5625->0.195->0.5625; input75 unchanged.
-Home/activate showed local media/overlay teardown. Continuous background audio
-is not claimed. Server ended20:17:08.952069Z, hangup,218s; GET20020:18:03.604Z,
-canJoin=false; native card3m38s. No agent end write or redial. **751 P2**: connected
-notice persists and local intent60 terminal=false at20:19:31.401Z. Source inactive
-observer clears callSession and thus its terminal poll. Android must review
-notice clearing and receipt reconciliation on resume. Retain exact60; no blind
-create/join/end/discard. Background teardown itself is not labeled a defect.
-Incoming island NOT VERIFIED: owner redirected “just start the call please”;
-no controlled tagged incoming fixture. Owner “mark checks complete” ended run.
+OWNER RULE r4: agents check device features by code. NO phone interaction or
+install now; one in-place install at ios-release, owner tests afterwards. No
+rora-iphone skill/tooling needed this turn. Ledger delta zero. Preserve all five
+inherited untracked paths. Never wait/poll board after the one handoff.
 
 ## 3. Open items, binding state and decisions
 

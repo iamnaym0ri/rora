@@ -48,8 +48,20 @@ class TrialBridgeViewController: CAPBridgeViewController {
     }
 
     override func capacitorDidLoad() {
+        if let webView, let original = webView.uiDelegate, let local = bridge?.config.localURL {
+            let capture = RoraMediaCaptureDelegate(original: original, localURL: local)
+            mediaCaptureDelegate = capture
+            webView.uiDelegate = capture
+        }
         bridge?.registerPluginInstance(TrialAuthPlugin())
-        bridge?.registerPluginInstance(RoraDevicePlugin())
+        let device = RoraDevicePlugin()
+        bridge?.registerPluginInstance(device)
+        callPageObservation = webView?.observe(\.isLoading, options: [.new]) { [weak self, weak device] webView, _ in
+            if webView.isLoading {
+                self?.mediaCaptureDelegate?.invalidate()
+                device?.callDevice.stop()
+            }
+        }
         bridge?.registerPluginInstance(RoraSharePlugin())
         bridge?.registerPluginInstance(RoraAgeSignalsPlugin())
         // Observe the actual main-frame URL, including same-document router
@@ -66,6 +78,8 @@ class TrialBridgeViewController: CAPBridgeViewController {
     }
 
     private var mainScrollObservation: NSKeyValueObservation?
+    private var mediaCaptureDelegate: RoraMediaCaptureDelegate?
+    private var callPageObservation: NSKeyValueObservation?
     private var scrollEnabledBeforeMain: Bool?
     private var mainOriginObservation: NSKeyValueObservation?
 
@@ -251,6 +265,7 @@ public class TrialAuthPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenticationPr
 // Fixed operations only; no caller-supplied filesystem path or destination.
 @objc(RoraDevicePlugin)
 public class RoraDevicePlugin: CAPPlugin, CAPBridgedPlugin {
+    let callDevice = RoraCallDevice()
     public let identifier = "RoraDevicePlugin"
     public let jsName = "RoraDevice"
     public let pluginMethods: [CAPPluginMethod] = [
@@ -258,6 +273,8 @@ public class RoraDevicePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "cleanupCaptures", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "startScreenShown", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "networkPathStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setIncomingRing", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setCallAudio", returnType: CAPPluginReturnPromise),
         // Conversation notifications (RoraNotifications.swift).
         CAPPluginMethod(name: "notificationCapabilities", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setNotificationCredential", returnType: CAPPluginReturnPromise),

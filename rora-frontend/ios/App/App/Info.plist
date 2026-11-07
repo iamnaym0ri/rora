@@ -12,8 +12,8 @@
         <string>twitter</string>
         <string>discord</string>
     </array>
-    <key>NSCameraUsageDescription</key><string>Use your camera when you choose to share a photo or join a video call.</string>
-    <key>NSMicrophoneUsageDescription</key><string>Use your microphone when you join a call.</string>
+    <key>NSCameraUsageDescription</key><string>Use your camera when you take a photo to share, join a video call, or turn on your camera in a call.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Use your microphone so others can hear you when you join a voice or video call or unmute.</string>
     <key>NSPhotoLibraryAddUsageDescription</key><string>Save a photo only when you choose to export it.</string>
     <key>NSPhotoLibraryUsageDescription</key><string>Select a photo to share in Rora.</string>
     <!--

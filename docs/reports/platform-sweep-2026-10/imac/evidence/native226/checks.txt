@@ -1,0 +1,7 @@
+mobile: Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+mobile: Command Panel operations contract — 18/18 checks passed
+mobile: Command Panel freeze (Phase 0a) — 9813/9813 passed
+mobile: Private-data-plane bundle assertion passed: 69 text assets, 9183086 bytes, 0 forbidden findings.
+debug: 2026-11-07 04:26:00.362 appintentsmetadataprocessor[74200:2823382] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+debug: ** BUILD SUCCEEDED **
+Host fixtures: PASS45; plutil Info/project: OK; git diff --check: PASS
