@@ -1,0 +1,9 @@
+{
+  "run": "whole backend vitest, placeholder env (SUPABASE_URL=http://127.0.0.1:9)",
+  "tree": "server/platform-sweep-226 (4f7304b8 + S-05/S-06/S-08 + S-02 + S-01 tests)",
+  "files": 939,
+  "tests": 4723,
+  "passed": 4723,
+  "failed": 0,
+  "failedSuites": 0
+}

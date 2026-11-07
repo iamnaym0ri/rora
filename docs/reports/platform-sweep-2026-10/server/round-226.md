@@ -3,34 +3,53 @@
 Task: `server-fix` / exec `server-mw68xwln-w8qnd` (attempt a3; a2 ended on an expired runner login with 0 side
 effects), causation `4218fbc1-8308-452b-8c8f-d98d6aca1953` (owner fix-plan #2123). Brief Part 6 governs.
 
-## 0. State at this attempt (read first)
+## 0. State (read first)
 
-- **GitHub access was refused all turn.** `~/.ssh/rora-agent.sock` answers but holds no identity
-  (`ssh-add -l`: no identities); every `git fetch` failed with `Permission denied (publickey)`.
-- So the coordinator's base **`4f7304b8` (origin/android/platform-sweep-225-ui) could not be fetched**, and
-  `server/platform-sweep-226` does not exist yet. Nothing was pushed.
-- The work is committed locally on **`local/s226-pre`, branched from `c9f16887`** (live `868614a3` + the migration 42
-  receipt; the coordinator states `4f7304b8` is based on it):
-  - `49fabda6` S-05, S-06, S-08 (+ the 4 legal binding refreshes)
-  - `d296c69e` S-02 PhotoDNA + migration 43
-  - the docs commit that carries this report, the register and the context file
-- **Retry plan (push-only plus a rebase):**
-  1. `git fetch origin`; `git switch -c server/platform-sweep-226 4f7304b8`.
-  2. `git cherry-pick c9f16887..local/s226-pre`. Android's UI round touched other server files (calls, the shared
-     post card), so no conflict is expected. If `shared/legal/release.json` conflicts, recompute the four sha256
-     bindings from the files on the new head.
-  3. Re-run on the new head: the whole vitest (placeholder env), `node scripts/checkLegalRelease.mjs`, the
-     `assertLegalArtifactIntegrity` guard, and the two pgproofs.
-  4. Push `[skip ci]` (guarded branch) and publish `server-work`.
-  5. Then continue with S-01 (review the UI round's server parts on `4f7304b8`), S-03, S-04, S-07/S-09 and S-10.
+- **a3:** the SSH agent was empty, so the work was done on a local branch from `c9f16887` and the turn ended
+  `blocked` (#2132). The ios review `server-mw69h0k0-z2bv2` was blocked for the same reason (#2134).
+- **a4 (this attempt):** the owner reloaded the agent (`ssh -T` and fetch both work).
+  `server/platform-sweep-226` was created from `4f7304b8`, and `c9f16887..local/s226-pre` was cherry-picked
+  cleanly, with no conflict, `release.json` included. Then S-01 was finished.
+- **Rechecked on the combined head:**
+  - whole vitest 4723/4723;
+  - the `assertLegalArtifactIntegrity` guard passes, and `checkLegalRelease` shows only the 4 expected
+    pre-activation issues;
+  - pgproofs 7/7 and 14/14.
+- Pushed `[skip ci]` (intermediate work, CI-minutes rule #326).
 
-## 1. S-01 UI round server parts
+## 1. S-01 UI round server parts (reviewed as owner; accepted)
 
-- **Catalog (read-only, audit role):** `call_events.event_type` is plain `text` with no CHECK, enum or trigger. The
-  only constraints are the PK and the `session_id` FK. So `'call_media'` is accepted and **no migration is needed**.
-  Query and results: `evidence/round-226/catalog-prereq.mjs` and `-results.json`.
-- **Not yet done:** the owner's review of `GET /calls/incoming`, `createCall` with `video` and the `verseName` card
-  field, plus the contract fixtures. These need the `4f7304b8` source, which could not be fetched.
+- **Catalog (read-only, audit role):** `call_events.event_type` is plain `text`, with no CHECK, enum or trigger,
+  so `'call_media'` is accepted and **no migration** is needed.
+- **`GET /calls/incoming`** (`callService.getIncomingCalls`, rate limit 30 per 60 s; the island polls every 5 s
+  while visible):
+  - Reads the newest 50 ringing, unanswered, unended v2 Main calls.
+  - Keeps only those in threads the account is a participant of, and drops its own calls.
+  - Then applies the **same join gates** as `/calls/token`: `verifyCallAccess` (the contact boundary, which
+    includes blocks, plus thread membership) and `callPeersAllowed` (the CS-2 minor call rule).
+  - Refreshes the lifecycle through `transition_call_v2`, the same as `getCallState`, and keeps only
+    ringing or waiting calls. At most 3 are returned.
+  - Answers ids and lifecycle only; the client names the caller from its own authorized thread list.
+  - A failed read answers 503 `call_state_unavailable`, never an empty list.
+  - `video` comes from the caller's own `call_media` event; an unreadable event reads as voice.
+- **`createCall` `video`:** an optional boolean that is not an access input. A NEW call (not `isExisting`, not a
+  replay) with `video: true` records one `call_media` event through `logCallEvent`, which catches its own
+  errors, so it is best effort and never fails the create.
+- **Shared Verse post card `verseName`:** `compiled_payload.name`, or null. The client already prefers the
+  identity name (`verse.name || shared.verseName`), so null for a predefined Verse falls back cleanly. The card
+  is built only after the access decision.
+- **Fixtures:** contract `contracts/call-incoming-226.json` (`call-incoming-2026-11-07.1`). The real route lines
+  run in `tests/callIncoming226.test.mjs`, 6 tests, covering:
+  - the voice and video examples, which equal the contract;
+  - every exclusion: own call, non-member thread, blocked caller, minor rule, answered, ended, expired, verse
+    scope, no longer ringing;
+  - the cap of 3 with newest first;
+  - 503 on both reads;
+  - create recording `call_media` only for a new video call (not for voice, an existing call or a replay), and
+    refusing a non-boolean.
+- **Limit (P3, recorded in the contract):** the 50-row global scan of ringing calls comes before the membership
+  filter. At today's scale that covers every ringing call.
+- **Privacy:** calls are encrypted in transit and not recorded. Nothing here carries media.
 
 ## 2. S-05 PS-LEGAL-API-DEL-ALERT → register PS-LEGAL-API-110 (P2, fixed-unverified)
 
@@ -245,18 +264,22 @@ One session, audit role `rora_audit_ro`, `BEGIN … READ ONLY`, savepoint per qu
 
 ## 8. Open, in order
 
-1. **S-01:** review the UI-round server parts on `4f7304b8` and add contract fixtures.
-2. **S-03 (NCMEC, OFF):** reuse `child_safety_report_submissions` (live: state machine submitted / finished /
-   retracted / unknown, 0 rows) and `childSafetyReportingService.js`. Then the per-case state machine, the
-   public-docs XML, mocks, and the manual fallback.
-3. **S-04:** research Cloudflare's CSAM-tool detections (cite the docs), then build the intake or the portal
-   action.
-4. **S-07/S-09:** the deletion wording and the Cloudflare line (legal release process). Also the staged PhotoDNA
-   text.
-   - Note for the coordinator: the noticed v2 r9 texts also carry "beta: manual processing" (p10/t16). Changing
-     r9 changes its hashes after the 31 Oct notice, so the route (an r10 with its own notice, or an interim
-     notice) is a coordinator/owner decision. It is named here, not decided.
-5. **S-10:** only if the code shows a cause.
-6. **S-11:** at assembly.
+1. **S-03 (NCMEC reporter, OFF):** reuse `child_safety_report_submissions` (live: states submitted / finished /
+   retracted / unknown, 0 rows) and `childSafetyReportingService.js`. Build the per-case state machine, the
+   public-docs XML and mocks, and keep the manual fallback.
+2. **S-04:** research Cloudflare's CSAM-tool detections (cite the docs), then build the intake or a portal action.
+3. **S-07/S-09:** the legal texts.
+   - **Coordinator route decision, recorded here (the owner may overrule it before the grant):**
+     - Never edit the noticed v2 r9 bytes.
+     - Create a new revision **r10** = r9 plus ONLY the factual deletion correction: deletion runs
+       automatically at `purge_after`, with post-purge verification and an operator alert. No right is reduced.
+       Add a visible changelog line naming the change and why.
+     - r10 is the revision that activates. Being only more accurate and more protective, it does not restart
+       the 30-day notice.
+     - Correct non-noticed copy now: the in-app deletion screens, help and request messages. Client copy is
+       android's.
+   - Also: the Cloudflare edge-check line now, and the PhotoDNA text staged, not active.
+4. **S-10:** only if the code shows a cause.
+5. **S-11:** at assembly.
 
 MAIN UI TOUCHED: none. SWEEP-SOCIAL ledger delta: none (no social action). Skills used: none applicable.

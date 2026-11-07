@@ -1,0 +1,8 @@
+ ✓ tests/callIncoming226.test.mjs > a ringing call in a thread the account is in is listed with ids and lifecycle only (contract example) 89ms
+ ✓ tests/callIncoming226.test.mjs > video: the caller's own call_media start event marks it; no event (or an unreadable one) reads as voice 17ms
+ ✓ tests/callIncoming226.test.mjs > not listed: the caller's own call, a thread the account is not in, a blocked caller, the minor rule, answered, ended, past or no longer ringing 65ms
+ ✓ tests/callIncoming226.test.mjs > at most 3 calls, newest first; a failed read answers 503 call_state_unavailable, never an empty list 19ms
+ ✓ tests/callIncoming226.test.mjs > createCall: video:true on a NEW call records exactly one call_media event; voice, an existing call and a replay record none 42ms
+ ✓ tests/callIncoming226.test.mjs > the client contract names the route, the shape and the rules this test proves 0ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
