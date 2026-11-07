@@ -1577,3 +1577,22 @@ Previous passes and preservation carry. MAIN UI TOUCHED: none. Skills: none.
 
 Detailed report: [server-review-1526317c.md](server-review-1526317c.md).
 Evidence: `evidence/server-review-1526317c/`.
+
+
+## Round 2.2.6 role-enumeration correction — 1d81fa09
+
+REVIEW PASS on exact server-source `1d81fa09a21466b5e567ed527c35292757ef7f04`,
+delta from #2192/1526317c. PS-SEC-DB-763 is accepted as fixed-unverified at
+source/fixture scope: complete SET-enabled membership walk, operator SET check,
+truthful privilege-denial handling. Independent nine-assertion WASM fixture
+passes; server PG17 proof21/21 and the full32-proof chain reconcile. The refreshed
+read-only audit catalog establishes targets anon/authenticated/authenticator.
+Forward and rollback, product, workflows and357 bound files unchanged.
+
+Exact CI terminal: five applicable jobs green; frontend red only on the standing
+three-binding exception. No remaining review defect. New combinedR/all-green
+release CI and fresh owner grant/P0 remain;72e9a814 is superseded for43. No
+production, phone, build or install. MAIN UI TOUCHED:none. Skills:none.
+
+Detailed report: [server-review-1d81fa09.md](server-review-1d81fa09.md).
+Evidence: `evidence/server-review-1d81fa09/`.

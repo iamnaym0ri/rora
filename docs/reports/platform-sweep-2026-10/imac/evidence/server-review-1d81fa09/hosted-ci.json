@@ -1,0 +1,81 @@
+{
+  "source": "1d81fa09a21466b5e567ed527c35292757ef7f04",
+  "runs": [
+    {
+      "id": 42422587230,
+      "name": "Rora Baseline Checks",
+      "sha": "1d81fa09a21466b5e567ed527c35292757ef7f04",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42422587230"
+    },
+    {
+      "id": 42422587597,
+      "name": "Secret Scan",
+      "sha": "1d81fa09a21466b5e567ed527c35292757ef7f04",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42422587597"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 128554000630,
+      "name": "Admin Control Plane",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 42422587230
+    },
+    {
+      "id": 128554000811,
+      "name": "Protected Data Codec",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 42422587230
+    },
+    {
+      "id": 128554000863,
+      "name": "Backend Syntax Gate",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 42422587230
+    },
+    {
+      "id": 128554000960,
+      "name": "Frontend Lint And Build",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_id": 42422587230
+    },
+    {
+      "id": 128554001694,
+      "name": "Public Schema Exposure Gate",
+      "status": "completed",
+      "conclusion": "skipped",
+      "run_id": 42422587230
+    },
+    {
+      "id": 128554001612,
+      "name": "Tracked Source Secret Guardrail",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 42422587597
+    },
+    {
+      "id": 128554001831,
+      "name": "History Secret Scan",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 42422587597
+    }
+  ],
+  "frontendErrorLines": [
+    "2026-11-07T22:53:24.0419100Z \u001b[31merror during build:",
+    "2026-11-07T22:53:24.0420321Z \u001b[31m[coordinated-legal-release-check] Legal artifact integrity failed:",
+    "2026-11-07T22:53:24.0421605Z - source_mismatch:rora-frontend/src/main/MainShell.jsx",
+    "2026-11-07T22:53:24.0422743Z - source_mismatch:rora-frontend/src/main/sections/FeedSection.jsx",
+    "2026-11-07T22:53:24.0424453Z - source_mismatch:rora-frontend/src/verseNav.jsx\u001b[31m",
+    "2026-11-07T22:53:24.0662285Z ##[error]Process completed with exit code 1."
+  ],
+  "disposition": "Five applicable jobs green. Sole frontend failure matches the three folded Android bindings; accepted standing server-only exception. Public Schema skipped by configuration. Backend Suites not triggered on role branch; combined release needs every required hosted job green."
+}

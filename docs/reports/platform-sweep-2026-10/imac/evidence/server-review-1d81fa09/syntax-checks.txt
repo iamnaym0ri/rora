@@ -1,0 +1,4 @@
+backend-logic/tests/photoDnaRuntimeBucket.pgproof.mjs syntax PASS
+docs/reports/platform-sweep-2026-10/server/evidence/round-226/m43-replica-proof.mjs syntax PASS
+docs/reports/platform-sweep-2026-10/server/evidence/round-226/m43-role-closure-catalog.mjs syntax PASS
+docs/reports/platform-sweep-2026-10/server/evidence/round-226/m43-storage-catalog.mjs syntax PASS

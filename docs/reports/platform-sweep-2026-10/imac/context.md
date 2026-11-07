@@ -2,64 +2,65 @@
 
 ## 1. RESUME HERE
 
-Phase 3, manifest r4, round 2.2.6. Task imac-review-server, execution
-imac-mw6zc1vl-3sprj, input #2190 / 12aecb14-7145-448a-b510-600b413f8cd1.
+Phase3, manifestr4, round2.2.6. Task imac-review-server, execution
+imac-mw700smk-pcapg, input#2194 /59ea7ab0-e206-4fe4-959f-ff0559c6b977.
 Fetched exact server/platform-sweep-226 source
-1526317c680143f927ac4eec884809cb4b3575bc; reviewed delta from last PASS #2184
-on 42eb6073803435c399c5a82dd0dc7f47a39cb5ec. CHANGES REQUIRED: one new P2
-PS-SEC-DB-763, indirect role closure missing in migration43 verify and its
-read-only catalog receipt. Report server-review-1526317c.md; evidence in
-evidence/server-review-1526317c/. Original116 trigger correction accepted on
-source and peer proofs; no new forward or product change. All prior passes carry.
-Last delivered own handoff #2184, documentation d8adbaf24384c54fed2bd777c0abce0874c722f1.
-This checkpoint's parent is that documentation commit. One changes-required
-prepared with this checkpoint; check durable execution receipt before retrying
-any post. Native2578550d/#2129 passed server#2145; no redo.
+1d81fa09a21466b5e567ed527c35292757ef7f04, reviewed delta from1526317c/#2192.
+REVIEW PASS under standing server-only CI disposition. PS-SEC-DB-763 accepted,
+fixed-unverified (source/fixtures and peer disposablePG17; live apply unclaimed).
+Original116 trigger/rollback checks and full product PASS#2184/42eb6073 carry.
+Report server-review-1d81fa09.md; evidence/server-review-1d81fa09/.
+Last delivered own handoff#2192, docs c99400b5023411e593d47f0699311da6ae4e9293.
+This checkpoint's parent is that docscommit. One review-pass prepared with this
+checkpoint; check durable execution receipt before retrying any post.
+Native2578550d/#2129 passed server#2145; no redo.
 
 ## 2. Next step
 
-Server corrects full SET-enabled role enumeration in verify/catalog; checks
-operator SET permission; adds indirect/non-inheriting and SET-disabled controls
-to disposable PG17 proof; refreshes read-only catalog closure; publishes ONE
-new server-source. Delta review then starts at1526317c, carrying accepted
-trigger/rollback checks and all prior product passes. No owner step needed for
-this correction. No product or forwardSQL change requested.
+Coordinator/server: reassemble a new exact combined R consuming1d81fa09 and the
+previously accepted client/native contributions; obtain EVERY required hosted
+job green, publish fresh release proposal and owner grant/P0.72e9a814 remains
+superseded for43. Owner RailwayCLI login refresh is required before that grant.
+No further source correction requested. Future server review delta starts1d81fa09.
+No phone install before ios-release; phones remainR225 and owner tests them.
 
-763 reproduction: exact verify passes baseline and nested-role fixture. A
-BYPASSRLS role granted to anon WITH INHERIT FALSE, SET TRUE remains assumable
-from authenticator and reads one benign private row; verifier still passes.
-Directly granting same role to authenticator makes verifier reject it. Five
-assertions on PGlite0.5.11/PostgreSQL18.6 WASM, sequential only; PG17 semantics
-confirmed in official documentation. No live exposure claim; full live role
-closure UNKNOWN because supplied catalog only queries direct memberships.
+763 fix: recursive SET-enabled membership walk from authenticator and
+supabase_storage_admin; service_role/backend-only paths excluded; operator SET
+permission required. Missing grants/schema USAGE accepted as genuine refusal;
+unexpected42501 despite privileges fails. All original trigger-active/bypassed
+controls retained. Independent nine-assertion sequential PostgreSQL18.6 WASM/
+PGlite0.5.11 fixture: old misses nested role, corrected rejects; SET-disabled
+excluded; storage seed and cannot-assume handled. Four JS syntax checks pass.
 
-Accepted116 portions: unchanged forward6dbad947; verifyf2050d4a, rollbackfe5c5d52.
-Peer PG17 proof18/18, old verify/rollback red on matching protect_delete triggers,
-new green; grants/RLS in both trigger modes for enumerated roles; empty-only
-rollback with object table/bucket row locks, unfinished upload check and local
-flag; runtime read. Full peer Security Node32/32 ordered proofs plus DONE, first
-28 and final18/11/15. Native PG17 not rerun on Mac. Independent syntax checks
-and CI gate11/11. No changed bound files,357 bindings,activationAllowed=false.
+Peer PG17 proof21/21; native old-red/new-green, inherited-policy and seed controls.
+Full Security Node32/32 unique ordered entries plusDONE, first28/final21,11,15;
+server CIgate11/11, unchanged wholeVitest4793 carries. Native PG17 not rerun onMac.
+Live audit receipts22:45:46Z/22:48:55Z 7Nov (server read-only): recursivewalk and
+pg_has_role SET agree; nonbackendtargets anon/authenticated/authenticator, none
+BYPASSRLS, postgres canSET each. Live roleclosure UNKNOWN from#2192 is resolved
+by peer catalog evidence, not a live migration/behavior pass.
 
-Hosted CI152: Baseline42421052037 and Secret42421052046 terminal; five applicable
-jobs green, sole frontend red exactly MainShell/FeedSection/verseNav folded
-bindings accepted under standing server-only exception. Public Schema configured
-skipped; Backend Suites does not trigger role branch. CI is not the blocker.
-Combined client/release must still have EVERY required hosted job green.
+Forward43 unchanged6dbad947f60b8a40620af5e7cf33c54728221e3c614b2d26ba2320654e2406c6;
+rollback unchangedfe5c5d52d92f6395cbaf37006204d02797ab20ef8333d9e2ef58e32031b40826;
+verify fbeb077794dcad68ea3889b4b9c31d974d036cd50029ff1122f79b816c379d65.
+No product/workflow/boundfiles changed;357 bindings,activationAllowed=false.
 
-Android finalclient6e479c01b10db7c0daae4db4b29c202fe7481ef8/#2185 carried42 and
-reported all10 required hosted green. Its browser limitations/482/483 remain
-peer scope. PS-FUNC-INFRA-484 accepted. Server release72e9a814/#2187 is SUPERSEDED
-for43 after ownergrantP0 stopped; nothing applied (#2188). After763 corrected
-and reviewed, coordinator routes new combinedR/releaseproposal and freshowner
-grant/P0. Owner RailwayCLI login refresh is a later grant prerequisite. No
-new install; phones stillR225. Native/source contributions unchanged.
+Exact CI1d81: Baseline42422587230 and Secret42422587597 terminal; five applicable
+jobs green; sole frontend red exactly MainShell/FeedSection/verseNav folded
+bindings accepted standingserver-only. PublicSchema configured skipped;
+BackendSuites do not trigger rolebranch. Combined release needs every required
+hosted job green. No CI guard changes.
 
-Owner r10 final-doc approval is recorded in peer assembly16d75ba3; do not
-reclassify that as missing. Cloudflare console ON/provider credentials remain
-external facts; automatedPhotoDNA/NCMEC stayOFF. Release application/livecatalog/
-D-066, activation, real NCMEC test and owner phone acceptance unclaimed.
-S03 original-memory-buffer/offline-key custody and S10 cause uncertainty carry.
+Android finalclient6e479c01b10db7c0daae4db4b29c202fe7481ef8/#2185 carried42,
+reported all10required hostedgreen. Browser limits/482/483 stay peer scope.
+PS-FUNC-INFRA-484 accepted. Native/source contributions unchanged. Ownergrant
+P0 stopped before any apply#2188. No production or phone action in this review.
+
+Owner r10 final-doc approval recorded in peer assembly16d75ba3; do not call it
+missing. Cloudflare console ON/provider credentials remain external facts;
+PhotoDNA/automatedNCMEC stayOFF. Liveapplication/catalog/D-066, activation, real
+NCMEC test and ownerphone acceptance unclaimed. S03 original-buffer/offline-key
+custody and S10 cause uncertainty carry.
 
 ## 3. Other source, open items, binding state and decisions
 

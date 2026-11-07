@@ -1,0 +1,28 @@
+{
+  "source": "1d81fa09a21466b5e567ed527c35292757ef7f04",
+  "attribution": "server read-only audit receipts; no Mac production access",
+  "closureAt": "2026-11-07T22:45:46.814Z",
+  "storageCatalogAt": "2026-11-07T22:48:55.994Z",
+  "twoDerivationsAgree": true,
+  "targets": [
+    {
+      "rolname": "anon",
+      "rolbypassrls": false,
+      "postgres_can_set": true,
+      "storage_usage": true
+    },
+    {
+      "rolname": "authenticated",
+      "rolbypassrls": false,
+      "postgres_can_set": true,
+      "storage_usage": true
+    },
+    {
+      "rolname": "authenticator",
+      "rolbypassrls": false,
+      "postgres_can_set": true,
+      "storage_usage": false
+    }
+  ],
+  "apiRoleMemberships": []
+}

@@ -1,0 +1,36 @@
+{
+  "source": "1d81fa09a21466b5e567ed527c35292757ef7f04",
+  "deltaBase": "1526317c680143f927ac4eec884809cb4b3575bc",
+  "filesChanged": [
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.verify.sql",
+    "backend-logic/tests/fixtures/migration43-superseded/verify-f2050d4a.sql",
+    "backend-logic/tests/photoDnaRuntimeBucket.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/m43-replica-proof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/m43-replica-proof.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/m43-role-closure-catalog-results.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/m43-role-closure-catalog.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/m43-storage-catalog-results.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/m43-storage-catalog.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/migration43-sha256.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/ps763-migration43-pgproof.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/security-node-chain-ps763.txt",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/release-proposal-2-2-6.md",
+    "docs/reports/platform-sweep-2026-10/server/round-226.md"
+  ],
+  "forwardUnchanged": true,
+  "rollbackUnchanged": true,
+  "oldVerifierFixtureExact": true,
+  "bindings": 357,
+  "boundFilesUnchanged": true,
+  "activationAllowed": false,
+  "workflowAndCiGateUnchanged": true,
+  "fileSha256": {
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.sql": "6dbad947f60b8a40620af5e7cf33c54728221e3c614b2d26ba2320654e2406c6",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.rollback.sql": "fe5c5d52d92f6395cbaf37006204d02797ab20ef8333d9e2ef58e32031b40826",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.verify.sql": "fbeb077794dcad68ea3889b4b9c31d974d036cd50029ff1122f79b816c379d65",
+    "backend-logic/tests/fixtures/migration43-superseded/verify-f2050d4a.sql": "f2050d4a58aa22fa0dc32175ef1d59f9b188885258596459741b69774a4220a1",
+    "backend-logic/tests/photoDnaRuntimeBucket.pgproof.mjs": "f396f62c7284ada09cf04ab0f5e2d75825e6c20c32c3584b326372c9d0b1601f"
+  }
+}

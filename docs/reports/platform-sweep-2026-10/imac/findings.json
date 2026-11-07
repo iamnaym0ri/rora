@@ -1325,9 +1325,10 @@
       "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.verify.sql:23 @ 1526317c680143f927ac4eec884809cb4b3575bc",
       "C/source + independent isolated PostgreSQL WASM fixture: server-review-1526317c.md R1; evidence/server-review-1526317c/role-closure.probe.mjs and role-closure-result.json, five assertions; no production exposure claimed",
       "The direct-only authenticatorRoles catalog query has the same coverage gap. Live transitive role closure UNKNOWN; PostgreSQL17 native reproduction requested from server.",
-      "PostgreSQL17 SET-enabled indirect membership documented at https://www.postgresql.org/docs/17/role-membership.html"
+      "PostgreSQL17 SET-enabled indirect membership documented at https://www.postgresql.org/docs/17/role-membership.html",
+      "Accepted correction @ 1d81fa09a21466b5e567ed527c35292757ef7f04: full SET-enabled role walk and operator SET check; independent nine-assertion PostgreSQL WASM fixture passes; peer PG17 proof21/21 and full32-proof chain reconciled. Refreshed live audit catalog resolves role closure; migration not applied/live-verified. See server-review-1d81fa09.md and evidence/server-review-1d81fa09/."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Enumerate the full SET-enabled role closure in verify and read-only catalog; check operator SET permission; prove indirect non-inheriting and SET-disabled cases on disposable PG17 while preserving both trigger modes. Related original PS-SAFE-DB-116 trigger correction accepted separately.",
     "owner_decision_needed": false
