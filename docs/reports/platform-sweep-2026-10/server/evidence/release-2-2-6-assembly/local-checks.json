@@ -1,0 +1,42 @@
+{
+  "tree": "18b689d18c79d1d21af2b5160ede53ffaac6a532",
+  "node": "v24.14.1",
+  "backend_vitest": {
+    "files": 947,
+    "tests": 4793,
+    "passed": 4793,
+    "failed": 0,
+    "tree": "final product tree (18b689d1), git archive, CI placeholder env"
+  },
+  "security_node": {
+    "ciGate_test": "11/11",
+    "pgproofs": "32/32 PASS on postgres:17 (tree 16d75ba3 = final minus the portal dist, which no proof reads)",
+    "file": "security-node-chain-R.txt"
+  },
+  "web_build": "vite build rora-frontend PASS (check_go client-build-check go; output in /tmp, nothing committed)",
+  "portal_build": "vite build rora-admin-portal PASS twice, byte-identical (check_go admin-portal-build go)",
+  "legal": {
+    "checkLegalRelease": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ],
+    "source_mismatch": 0,
+    "integrity": "pass",
+    "bindings": 357,
+    "activationAllowed": false,
+    "reviewedFinalDocuments": true
+  },
+  "l10_regenerated": {
+    "legal-r10-notice.sql": "1315ee2434df655fc42c72593917791313e549bb102b8f4ce98bb49529e94f25",
+    "legal-r10-notice.rollback.sql": "bfd6e6bc19ee794cb17060521a89ecbe353cb166f35e1cf4ec791655bb3ca7f3"
+  },
+  "live_health_read": {
+    "at": "2026-11-07T21:33:45Z",
+    "deployedSha": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+    "status": "ok",
+    "workers": 19
+  },
+  "hosted_ci": "starts on the push of R; P0 requires every required job green on exactly R (rel.mjs ci R)"
+}
