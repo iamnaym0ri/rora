@@ -3,64 +3,63 @@
 ## 1. RESUME HERE
 
 Phase 3, manifest r4, round 2.2.6. Task imac-review-server, execution
-imac-mw6wjb7k-yt40i, input #2181 / c7dbd557-a681-4232-97c4-bbc83b30d721.
-Fetched exact 42eb6073803435c399c5a82dd0dc7f47a39cb5ec on server/platform-sweep-226;
-reviewed delta from accepted b6efd66366ff46a530fce2b16cbb3d2073958bab (#2171).
-REVIEW PASS: one strict sealed-facts proof expectation plus docs only. All
-applicable hosted jobs terminal: five green and the sole three-binding frontend
-failure accepted under the current standing server-only disposition. No remaining
-correction requested. Report server-review-42eb6073.md; evidence/server-review-42eb6073/.
-Last delivered own handoff #2171 (PASS b6), docs f0848b42e0311fb2a0c40c33ac22a85fe5bd670c.
-This documentation commit's parent is f0848b42e. One review-pass prepared with
-this checkpoint; check durable execution receipt before retrying any post.
-Native 2578550d/#2129 passed server #2145; no redo.
+imac-mw6zc1vl-3sprj, input #2190 / 12aecb14-7145-448a-b510-600b413f8cd1.
+Fetched exact server/platform-sweep-226 source
+1526317c680143f927ac4eec884809cb4b3575bc; reviewed delta from last PASS #2184
+on 42eb6073803435c399c5a82dd0dc7f47a39cb5ec. CHANGES REQUIRED: one new P2
+PS-SEC-DB-763, indirect role closure missing in migration43 verify and its
+read-only catalog receipt. Report server-review-1526317c.md; evidence in
+evidence/server-review-1526317c/. Original116 trigger correction accepted on
+source and peer proofs; no new forward or product change. All prior passes carry.
+Last delivered own handoff #2184, documentation d8adbaf24384c54fed2bd777c0abce0874c722f1.
+This checkpoint's parent is that documentation commit. One changes-required
+prepared with this checkpoint; check durable execution receipt before retrying
+any post. Native2578550d/#2129 passed server#2145; no redo.
 
 ## 2. Next step
 
-Android incorporates 42eb6073 ONCE, carries unchanged local/browser evidence with
-its disclosed limitations, and runs EVERY required hosted job on the final combined
-client-source. No new client or binding change required. Server assembly follows
-remaining source/review gates. Batch open; no phone install until ios-release.
-Future server delta starts at 42eb6073 after this verdict is published.
+Server corrects full SET-enabled role enumeration in verify/catalog; checks
+operator SET permission; adds indirect/non-inheriting and SET-disabled controls
+to disposable PG17 proof; refreshes read-only catalog closure; publishes ONE
+new server-source. Delta review then starts at1526317c, carrying accepted
+trigger/rollback checks and all prior product passes. No owner step needed for
+this correction. No product or forwardSQL change requested.
 
-PS-FUNC-INFRA-484 (Android-owned): strict evidence facts expectation now includes
-matchDetails emitted by already-reviewed matchHandling.js. Product bytes unchanged;
-no migration, workflow or bound-file change. 28 check blocks / 222 assertion calls
-preserved; wrong-key, ciphertext, exact bytes and facts-only assertions unchanged.
-Proposed fixed-unverified on source plus peer disposable proof; combined hosted
-Security Node must pass. No duplicate iMac finding. 756–762 accepted states carry.
+763 reproduction: exact verify passes baseline and nested-role fixture. A
+BYPASSRLS role granted to anon WITH INHERIT FALSE, SET TRUE remains assumable
+from authenticator and reads one benign private row; verifier still passes.
+Directly granting same role to authenticator makes verifier reject it. Five
+assertions on PGlite0.5.11/PostgreSQL18.6 WASM, sequential only; PG17 semantics
+confirmed in official documentation. No live exposure claim; full live role
+closure UNKNOWN because supplied catalog only queries direct memberships.
 
-Independent: modified proof node --check PASS; CI gate 11/11; exact workflow's 32
-PG proof names match all 32 PASS records in peer receipt, unique, ordered, DONE.
-First proof 28 checks; final three PhotoDNA 9 / NCMEC 11 / Cloudflare 15. 24 proofs
-have numeric counts; eight report all checks passed without a number. No invented
-total. PG17 execution attributed to server, not rerun on Mac (no Docker, Podman,
-psql or initdb). Previous whole Vitest 4793 carries unchanged.
-release.json and all 357 bound files identical to b6; composite with Android7cff
-carries; activationAllowed=false. Migration45 unchanged SHA:
-ea0750fee13516aacbc6763962fc672ed22a5ca912f9fae60c10584ab33404c1;
-rollback 8c35c5d0338bb2e44b34c044824ffdf3785d59725e6283af776a4349190fb63d.
-43/44/L10 carry; live application/catalog/D-066 remain owner-granted release steps.
+Accepted116 portions: unchanged forward6dbad947; verifyf2050d4a, rollbackfe5c5d52.
+Peer PG17 proof18/18, old verify/rollback red on matching protect_delete triggers,
+new green; grants/RLS in both trigger modes for enumerated roles; empty-only
+rollback with object table/bucket row locks, unfinished upload check and local
+flag; runtime read. Full peer Security Node32/32 ordered proofs plus DONE, first
+28 and final18/11/15. Native PG17 not rerun on Mac. Independent syntax checks
+and CI gate11/11. No changed bound files,357 bindings,activationAllowed=false.
 
-Exact-head CI complete: Baseline42414909339, Secret42414909378. Three baseline
-and both secret jobs green. Sole Frontend Lint And Build failure is the folded
-MainShell/FeedSection/verseNav bindings; current standing server-only exception
-applies. Public Schema configured skipped; four Backend Suites jobs do not trigger
-on this role branch. Combined client and release need EVERY required hosted job
-green. No guard changes. Full snapshot in evidence/hosted-ci.json.
+Hosted CI152: Baseline42421052037 and Secret42421052046 terminal; five applicable
+jobs green, sole frontend red exactly MainShell/FeedSection/verseNav folded
+bindings accepted under standing server-only exception. Public Schema configured
+skipped; Backend Suites does not trigger role branch. CI is not the blocker.
+Combined client/release must still have EVERY required hosted job green.
 
-Android #2173 ab7d8c46 incorporated b6; 481 polling cleanup / 482 fixture work are
-peer-reported. #2179 request040594142 (product candidatef1243f8e) had9/10 hosted
-green; Security Node stopped on its first PG proof—the current484 correction.
-Android's browser3245 attempted /3261 records disclosed897 red and owner-a5
-reconciliation; this server review does NOT independently accept shared browser
-or UI evidence. Final client-source remains needed.
+Android finalclient6e479c01b10db7c0daae4db4b29c202fe7481ef8/#2185 carried42 and
+reported all10 required hosted green. Its browser limitations/482/483 remain
+peer scope. PS-FUNC-INFRA-484 accepted. Server release72e9a814/#2187 is SUPERSEDED
+for43 after ownergrantP0 stopped; nothing applied (#2188). After763 corrected
+and reviewed, coordinator routes new combinedR/releaseproposal and freshowner
+grant/P0. Owner RailwayCLI login refresh is a later grant prerequisite. No
+new install; phones stillR225. Native/source contributions unchanged.
 
-Other external conditions carry: PhotoDNA/automated NCMEC OFF; real NCMEC test
-credentials owner-gated; owner r10 approval / Cloudflare console ON confirmation
-UNKNOWN (owner supplies); historical S10 iPhone cause unestablished. No activation
-or user email. S03 original-memory-buffer disposition in server report5j and
-separate offline key custody carry.
+Owner r10 final-doc approval is recorded in peer assembly16d75ba3; do not
+reclassify that as missing. Cloudflare console ON/provider credentials remain
+external facts; automatedPhotoDNA/NCMEC stayOFF. Release application/livecatalog/
+D-066, activation, real NCMEC test and owner phone acceptance unclaimed.
+S03 original-memory-buffer/offline-key custody and S10 cause uncertainty carry.
 
 ## 3. Other source, open items, binding state and decisions
 

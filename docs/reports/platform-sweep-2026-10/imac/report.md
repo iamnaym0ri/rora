@@ -1554,3 +1554,26 @@ accepted under standing server-only disposition; schema configuredskip.
 Details: [server-review-42eb6073.md](server-review-42eb6073.md).
 Evidence: evidence/server-review-42eb6073/. MAIN UI TOUCHED:none; ledger delta0;
 skills:none. No product, build/install, phone, provider, production or email action.
+
+
+## Round 2.2.6 migration 43 review — 1526317c
+
+CHANGES REQUIRED on exact server-source `1526317c680143f927ac4eec884809cb4b3575bc`,
+delta from PASS #2184 / 42eb6073. One new finding PS-SEC-DB-763 (P2): the
+verifier and catalog receipt enumerate direct authenticator membership only.
+An independently reproduced indirectly assumable BYPASSRLS role passes the
+verifier while reading a benign private-bucket fixture. Five WASM assertions;
+engine PostgreSQL18.6/PGlite0.5.11, not native PG17 or production evidence.
+PostgreSQL17 documentation confirms these membership semantics. Server must
+correct role closure and add PG17 sensitivity before a new review.
+
+Accepted: forward unchanged, old-script red/new-script green trigger proof,
+empty-only rollback with locks and transaction-local trigger opt-in, peer
+18/18 migration checks, full 32/32 peer PG17 chain, independent CI gate11/11,
+and exact-head hosted CI under the standing three-binding exception. Original
+PS-SAFE-DB-116 trigger mismatch is addressed on source; 763 blocks full approval.
+No product edits, build/install, phone, production or environment change.
+Previous passes and preservation carry. MAIN UI TOUCHED: none. Skills: none.
+
+Detailed report: [server-review-1526317c.md](server-review-1526317c.md).
+Evidence: `evidence/server-review-1526317c/`.
