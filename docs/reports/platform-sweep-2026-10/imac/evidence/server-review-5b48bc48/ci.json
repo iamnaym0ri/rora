@@ -1,0 +1,60 @@
+{
+  "source": "5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+  "evidenceKind": "hosted exact-head read",
+  "runs": [
+    {
+      "id": 42370118689,
+      "name": "Rora Baseline Checks",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42370118689"
+    },
+    {
+      "id": 42370118718,
+      "name": "Secret Scan",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42370118718"
+    }
+  ],
+  "jobs": [
+    {
+      "name": "Frontend Lint And Build",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Protected Data Codec",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Admin Control Plane",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Backend Syntax Gate",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Public Schema Exposure Gate",
+      "status": "completed",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "History Secret Scan",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Tracked Source Secret Guardrail",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "note": "Six role-branch jobs succeeded; Public Schema Exposure Gate skipped by existing configuration. Four Rora Backend Suites release jobs do not run on this role branch. No claim of the full 10-job release gate passing."
+}

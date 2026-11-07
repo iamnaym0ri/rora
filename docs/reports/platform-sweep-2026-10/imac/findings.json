@@ -1168,5 +1168,124 @@
     "supersedes": [],
     "proposed_fix": "Android: call setCallAudioActive(false) when the connected effect is cleaned up/unmounted; prove lifecycle with existing fixtures. No server action or call recreation.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SAFE-API-756",
+    "workstream": "D",
+    "surface": "api",
+    "title": "Cloudflare intake cannot resume preservation and reporting after its first byte fence",
+    "criterion": "PLATFORM-SWEEP r4 (2026-11-07) Part 6 S-04; child-safety preservation/reporting criterion pinned 2026-10-28",
+    "severity": "P0",
+    "evidence": [
+      "backend-logic/mediaArch/knownContent/cloudflareNotice.js:69 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+      "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R1",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Persist one resumable intake/case identity; retry unavailable storage/owner reads; serialize first requests; keep byte fencing and truthful manual fallback.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SAFE-API-757",
+    "workstream": "D",
+    "surface": "api",
+    "title": "NCMEC parser can interpret missing response code and failed HTTP response as success",
+    "criterion": "PLATFORM-SWEEP r4 (2026-11-07) Part 6 S-03; NCMEC public API documentation checked 2026-11-07",
+    "severity": "P1",
+    "evidence": [
+      "backend-logic/mediaArch/knownContent/reporters/ncmecCyberTipline.js:103 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+      "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R2",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Validate response XML, explicit response code, HTTP status and operation/report identity before a finished state; preserve unknown-outcome recovery.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SAFE-API-758",
+    "workstream": "D",
+    "surface": "api",
+    "title": "Failed initial NCMEC claim leaves no recoverable work and no manual alert",
+    "criterion": "PLATFORM-SWEEP r4 (2026-11-07) Part 6 S-03; child-safety manual fallback criterion pinned 2026-10-28",
+    "severity": "P1",
+    "evidence": [
+      "backend-logic/mediaArch/knownContent/reporters/ncmecCyberTipline.js:278 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+      "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R3",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Separate unavailable claim from ineligible claim; durable retry/manual handoff and truthful case-based alert; cover cases first created by match recovery.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SAFE-API-759",
+    "workstream": "D",
+    "surface": "api",
+    "title": "Cached media clearance bypasses configured PhotoDNA readiness",
+    "criterion": "PLATFORM-SWEEP r4 (2026-11-07) Part 6 S-02 fail-closed readiness; CS-6 verdict-version requirement (2026-10-30)",
+    "severity": "P1",
+    "evidence": [
+      "backend-logic/mediaArch/knownContent/admissionStage.js:159 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+      "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R4",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Check applicable matcher readiness before all cached/forward reuse; bind clearances to runtime generation and prove transitions with stand-ins.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-760",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Global incoming-call candidate limit hides a recipient call behind unrelated traffic",
+    "criterion": "PLATFORM-SWEEP r4 (2026-11-07) Part 6 S-01 incoming-call contract",
+    "severity": "P2",
+    "evidence": [
+      "backend-logic/roraArch/services/callService.js:1000 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+      "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R5",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Filter recipient membership before limiting candidates; retain contact, block, minor and lifecycle gates.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-LEGAL-API-761",
+    "workstream": "D",
+    "surface": "api",
+    "title": "Older alerted deletion reviews suppress first alert for later completions",
+    "criterion": "PLATFORM-SWEEP r4 (2026-11-07) Part 6 S-05 first-needed deletion alert",
+    "severity": "P2",
+    "evidence": [
+      "backend-logic/roraArch/services/accountDeletionVerification.js:15 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+      "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R6",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Separate pending-health count/read from bounded unalerted query or use nonstarving pagination; realistic limit fixture.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-API-762",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Exact lookup returns held account data when deletion-hold read fails",
+    "criterion": "ASVS 5.0.0 Level 2 fail-closed authorization; PLATFORM-SWEEP r4 (2026-11-07) Part 6 S-08",
+    "severity": "P1",
+    "evidence": [
+      "backend-logic/roraArch/services/identityService.js:1043 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+      "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R7",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Refuse other-user lookup when deletion hold cannot be checked; preserve self and restored-account paths.",
+    "owner_decision_needed": false
   }
 ]

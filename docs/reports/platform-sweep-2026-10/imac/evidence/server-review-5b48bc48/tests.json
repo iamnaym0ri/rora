@@ -1,0 +1,564 @@
+{
+  "source": "5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+  "kind": "independent isolated fixtures; no provider calls",
+  "originalSuiteResults": [
+    {
+      "file": "callIncoming226.test.mjs",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "a ringing call in a thread the account is in is listed with ids and lifecycle only (contract example)",
+          "status": "passed"
+        },
+        {
+          "name": "video: the caller's own call_media start event marks it; no event (or an unreadable one) reads as voice",
+          "status": "passed"
+        },
+        {
+          "name": "not listed: the caller's own call, a thread the account is not in, a blocked caller, the minor rule, answered, ended, past or no longer ringing",
+          "status": "passed"
+        },
+        {
+          "name": "at most 3 calls, newest first; a failed read answers 503 call_state_unavailable, never an empty list",
+          "status": "passed"
+        },
+        {
+          "name": "createCall: video:true on a NEW call records exactly one call_media event; voice, an existing call and a replay record none",
+          "status": "passed"
+        },
+        {
+          "name": "the client contract names the route, the shape and the rules this test proves",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "childSafetyL1Stage.test.mjs",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "contract: both matchers and the reporter conform; aggregation is fail-closed",
+          "status": "passed"
+        },
+        {
+          "name": "PhotoDNA (round 2.2.6 S-02): OFF without its variables (not a matcher); partly set is a holding matcher",
+          "status": "passed"
+        },
+        {
+          "name": "Shield request: POST raw bytes to https://shield.projectarachnid.com/v1/media/, Basic auth, the media MIME",
+          "status": "passed"
+        },
+        {
+          "name": "Shield credentials are trimmed before the Basic header is built",
+          "status": "passed"
+        },
+        {
+          "name": "Shield answers: every documented classification, a future one, and malformed bodies",
+          "status": "passed"
+        },
+        {
+          "name": "Shield fail-closed: 4xx is final, 5xx/timeout/network retry boundedly, 429 honours a short Retry-After and holds on a long one",
+          "status": "passed"
+        },
+        {
+          "name": "Shield configuration: credentials required, https only, no credentials in the URL",
+          "status": "passed"
+        },
+        {
+          "name": "stage readiness fails closed: zero matchers, no evidence key, a weak key, a public or missing evidence bucket all HOLD without scanning",
+          "status": "passed"
+        },
+        {
+          "name": "stage outcomes: no_match continues, error holds, match runs match handling once then refuses generically",
+          "status": "passed"
+        },
+        {
+          "name": "stage scope: images and animated images as uploaded; a video as uploaded plus its covers; text is not sent (CS-1: PDF and audio are scanned as parts, tests/childSafetyCs1Parts.test.mjs)",
+          "status": "passed"
+        },
+        {
+          "name": "user-facing answers leak no layer: a block is the ordinary byte refusal, a hold the ordinary retryable 503",
+          "status": "passed"
+        },
+        {
+          "name": "L1 runs before storage: on a match or a hold the staging path makes NO storage or registry call (so nothing reaches Vision, thumbnails or the gateway)",
+          "status": "passed"
+        },
+        {
+          "name": "health: success rate and latency, no match counts; sustained failure alerts the owner once per throttle window",
+          "status": "passed"
+        },
+        {
+          "name": "/health wiring: the server includes the knownContent block next to workers",
+          "status": "passed"
+        },
+        {
+          "name": "entry points: every storage write of request bytes is behind the stage; the test seam is unused outside tests",
+          "status": "passed"
+        },
+        {
+          "name": "credentials never appear in results, errors or logs",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "cloudflareNotice.test.mjs",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "service location: a gateway URL and a bare gateway path resolve; anything else is refused",
+          "status": "passed"
+        },
+        {
+          "name": "service withholds FIRST, then reads the bytes with service authority, then runs the normal match handling",
+          "status": "passed"
+        },
+        {
+          "name": "service a re-paste of a withheld object runs nothing again (one notice never opens two cases or reports)",
+          "status": "passed"
+        },
+        {
+          "name": "service unreadable bytes: still withheld, no match handling, the owner is told to file by hand",
+          "status": "passed"
+        },
+        {
+          "name": "service an object with no owner (seed or shared media) is still handled; refusals write nothing",
+          "status": "passed"
+        },
+        {
+          "name": "route one allowlisted shape; root only, with an action-bound step-up intent",
+          "status": "passed"
+        },
+        {
+          "name": "route an admin is refused before anything; a bad location before the intent; the intent binds the location digest",
+          "status": "passed"
+        },
+        {
+          "name": "route with the intent: the audit row (digest only) precedes the withhold; the service answer comes back",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "deletionHoldVisibility.test.mjs",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "the hold read pending and purging are held; cancelled and no request are not; an unreadable read throws",
+          "status": "passed"
+        },
+        {
+          "name": "profile authority (every profile route asks canViewUserProfile) another viewer gets unavailable for a held account, whatever its visibility; the person themself still sees it",
+          "status": "passed"
+        },
+        {
+          "name": "profile authority (every profile route asks canViewUserProfile) an unreadable hold denies (strict callers get the error)",
+          "status": "passed"
+        },
+        {
+          "name": "people search and lookup search drops held accounts and keeps open and restored ones; unreadable holds answer an empty list",
+          "status": "passed"
+        },
+        {
+          "name": "people search and lookup the held person's own search still finds themself (their own view is unchanged)",
+          "status": "passed"
+        },
+        {
+          "name": "people search and lookup /pullUser answers a held account like an unknown one (no counts, no profile)",
+          "status": "passed"
+        },
+        {
+          "name": "friend requests a request to a held account answers like an unknown receiver and writes nothing",
+          "status": "passed"
+        },
+        {
+          "name": "friend requests an unreadable hold refuses the request with the existing permission answer",
+          "status": "passed"
+        },
+        {
+          "name": "friend requests a held account's earlier request cannot be accepted; the stored request is kept for a restore",
+          "status": "passed"
+        },
+        {
+          "name": "the consumers are wired (source)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "deletionVerificationAlert.test.mjs",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "completed inventory sends a count-only operator alert and durable acknowledgement prevents a repeat",
+          "status": "passed"
+        },
+        {
+          "name": "an alerted item and a new completion: only the new one is announced; both keep the review pending",
+          "status": "passed"
+        },
+        {
+          "name": "failed delivery remains pending across worker instances; concurrent copy reports keep their own alert",
+          "status": "passed"
+        },
+        {
+          "name": "closed evidence expires at 90 days; reopened and incomplete records survive",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "legalInterimNotices.test.mjs",
+      "status": "failed",
+      "assertions": [
+        {
+          "name": "legal interim notices each notice: key = id, a privacy or terms kind, listed documents that exist and are of that kind, no acceptance, a matching hash",
+          "status": "passed"
+        },
+        {
+          "name": "legal interim notices a changed paragraph no longer matches its hash (the check works both ways)",
+          "status": "passed"
+        },
+        {
+          "name": "legal interim notices the earlier notices still retire when the 2 December policy takes effect (they list only the current policy)",
+          "status": "passed"
+        },
+        {
+          "name": "legal interim notices LEGAL-SLIP-1: the backups notice lists the current policy AND the 2 December policy, so it corrects v2 without a new version",
+          "status": "passed"
+        },
+        {
+          "name": "legal interim notices the backups notice states what the recovery job does: sealed on the server to a key it does not hold, copied off-host, 7 days local",
+          "status": "failed"
+        },
+        {
+          "name": "legal interim notices round 2.2.6 S-07: the deletion notice corrects only the current policy (r10 carries the correction) and states what the code does",
+          "status": "passed"
+        },
+        {
+          "name": "legal interim notices round 2.2.6 S-09: the Cloudflare notice lists the current and 2 December policies and states what the notice intake does",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "legalR10Correction.test.mjs",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "legal r10: r9 plus only the deletion correction privacy: the noticed r9 bytes are unchanged (the hash noticed on 31 October)",
+          "status": "passed"
+        },
+        {
+          "name": "legal r10: r9 plus only the deletion correction privacy: r10 is intact, has r9's effective date and its text equals its structured content",
+          "status": "passed"
+        },
+        {
+          "name": "legal r10: r9 plus only the deletion correction privacy: every section and paragraph equals r9 except the corrected paragraph and the appended changelog",
+          "status": "passed"
+        },
+        {
+          "name": "legal r10: r9 plus only the deletion correction privacy: the corrected paragraph states automatic erasure and the operator alert, not a manual check first",
+          "status": "passed"
+        },
+        {
+          "name": "legal r10: r9 plus only the deletion correction terms: the noticed r9 bytes are unchanged (the hash noticed on 31 October)",
+          "status": "passed"
+        },
+        {
+          "name": "legal r10: r9 plus only the deletion correction terms: r10 is intact, has r9's effective date and its text equals its structured content",
+          "status": "passed"
+        },
+        {
+          "name": "legal r10: r9 plus only the deletion correction terms: every section and paragraph equals r9 except the corrected paragraph and the appended changelog",
+          "status": "passed"
+        },
+        {
+          "name": "legal r10: r9 plus only the deletion correction terms: the corrected paragraph states automatic erasure and the operator alert, not a manual check first",
+          "status": "passed"
+        },
+        {
+          "name": "legal r10: r9 plus only the deletion correction the release selects r10 (not activated), and the catalog announces r10 as upcoming",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "maintenanceOperatorAlert.test.mjs",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "the alert rule transient failures send nothing; three in a row over ten minutes send one message with the job and code only",
+          "status": "passed"
+        },
+        {
+          "name": "the alert rule one reminder every six hours while failing; a success resets the count",
+          "status": "passed"
+        },
+        {
+          "name": "the alert rule the media alert route is the fallback; with no route nothing throws and one error is logged",
+          "status": "passed"
+        },
+        {
+          "name": "the alert rule a failing or unaccepting provider never throws; an unsafe code is replaced",
+          "status": "passed"
+        },
+        {
+          "name": "the scheduler calls it a failed job reports its name and code; a succeeded job resets",
+          "status": "passed"
+        },
+        {
+          "name": "leased/skipped due deletions keep failure and alert continuity across ticks",
+          "status": "passed"
+        },
+        {
+          "name": "review-waiting deletions keep the job failed (deletion_review_pending) without a repeat mail; verification clears it",
+          "status": "passed"
+        },
+        {
+          "name": "the sweep reports completed deletions awaiting verification to the scheduler (source)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "ncmecReporter.test.mjs",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "configuration: OFF and partial use the manual reporter unchanged; all three set use the automated one",
+          "status": "passed"
+        },
+        {
+          "name": "XML: documented element order, escaping, a past ISO time with Z, nobody viewed the file",
+          "status": "passed"
+        },
+        {
+          "name": "happy path: submit, upload (MD5 checked), fileinfo, finish, in order, with Basic auth to the TEST base",
+          "status": "passed"
+        },
+        {
+          "name": "production: a finished report records the NCMEC report id on the case",
+          "status": "passed"
+        },
+        {
+          "name": "exactly one report per case: a second match on the same case starts nothing",
+          "status": "passed"
+        },
+        {
+          "name": "failures fall back to manual (the owner files by hand) and retract an opened report",
+          "status": "passed"
+        },
+        {
+          "name": "a finish whose outcome is unknown is never handed over as unreported; recovery finishes it (5102 = finished)",
+          "status": "passed"
+        },
+        {
+          "name": "recovery: claimed (submit unknown) \u2192 manual; opened (no bytes after a crash) \u2192 retract and manual; uploaded \u2192 fileinfo and finish",
+          "status": "passed"
+        },
+        {
+          "name": "not eligible, no bytes or a state write failure: nothing is filed twice, the manual path stands",
+          "status": "passed"
+        },
+        {
+          "name": "credentials and the evidence never appear in a log, an alert or a returned value",
+          "status": "passed"
+        },
+        {
+          "name": "the owner alert says an automated report is in progress (check the portal before filing by hand)",
+          "status": "passed"
+        },
+        {
+          "name": "match handling hands the automated reporter the in-memory bytes and facts (source)",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "photoDnaMatcher.test.mjs",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "configuration: OFF, partial (each reason) and configured; pins and endpoint are validated",
+          "status": "passed"
+        },
+        {
+          "name": "ON: the bundle is downloaded by pin, checked, written privately and imported; the self-check makes it ready",
+          "status": "passed"
+        },
+        {
+          "name": "bundle refusals: a wrong pin, a missing file, a hasher without the contract; each holds and alarms",
+          "status": "passed"
+        },
+        {
+          "name": "the private temp directory is 0700 and every file 0600",
+          "status": "passed"
+        },
+        {
+          "name": "a failed self-check (no Test match) is not ready: images hold and the alarm fires",
+          "status": "passed"
+        },
+        {
+          "name": "classification: 3000 + IsMatch true is a match with Source, Violations, MatchDistance, MatchId and TrackingId; false is no_match; other codes and shapes are errors",
+          "status": "passed"
+        },
+        {
+          "name": "batching: one upload's images go up to 5 per request, by position; a short answer fails the whole request closed",
+          "status": "passed"
+        },
+        {
+          "name": "throttle: at most 5 requests start in any rolling second",
+          "status": "passed"
+        },
+        {
+          "name": "errors: 429 Retry-After within budget retries; a long one holds now; 5xx retries then errors; timeouts and network errors hold",
+          "status": "passed"
+        },
+        {
+          "name": "stage: a still image goes to Arachnid AND PhotoDNA; a PhotoDNA match blocks with its details; health shows its state",
+          "status": "passed"
+        },
+        {
+          "name": "stage: a video stays on Arachnid only; its cover image goes to both",
+          "status": "passed"
+        },
+        {
+          "name": "stage: PhotoDNA not ready holds an image but not a cover-less video (fail closed for images)",
+          "status": "passed"
+        },
+        {
+          "name": "the subscription key never appears in a log, an answer, an alarm or the matcher's description",
+          "status": "passed"
+        },
+        {
+          "name": "pins tool: prints one name=sha256 line for the files in a folder (benign generated files)",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "boundaryResults": [
+    {
+      "file": "callIncoming226.test.mjs",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "a ringing call in a thread the account is in is listed with ids and lifecycle only (contract example)",
+          "status": "passed"
+        },
+        {
+          "name": "video: the caller's own call_media start event marks it; no event (or an unreadable one) reads as voice",
+          "status": "passed"
+        },
+        {
+          "name": "not listed: the caller's own call, a thread the account is not in, a blocked caller, the minor rule, answered, ended, past or no longer ringing",
+          "status": "passed"
+        },
+        {
+          "name": "at most 3 calls, newest first; a failed read answers 503 call_state_unavailable, never an empty list",
+          "status": "passed"
+        },
+        {
+          "name": "createCall: video:true on a NEW call records exactly one call_media event; voice, an existing call and a replay record none",
+          "status": "passed"
+        },
+        {
+          "name": "the client contract names the route, the shape and the rules this test proves",
+          "status": "passed"
+        },
+        {
+          "name": "R5 reproduced: fifty newer unrelated calls hide this account own incoming call",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "deletionHoldVisibility.test.mjs",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "the hold read pending and purging are held; cancelled and no request are not; an unreadable read throws",
+          "status": "passed"
+        },
+        {
+          "name": "profile authority (every profile route asks canViewUserProfile) another viewer gets unavailable for a held account, whatever its visibility; the person themself still sees it",
+          "status": "passed"
+        },
+        {
+          "name": "profile authority (every profile route asks canViewUserProfile) an unreadable hold denies (strict callers get the error)",
+          "status": "passed"
+        },
+        {
+          "name": "people search and lookup search drops held accounts and keeps open and restored ones; unreadable holds answer an empty list",
+          "status": "passed"
+        },
+        {
+          "name": "people search and lookup the held person's own search still finds themself (their own view is unchanged)",
+          "status": "passed"
+        },
+        {
+          "name": "people search and lookup /pullUser answers a held account like an unknown one (no counts, no profile)",
+          "status": "passed"
+        },
+        {
+          "name": "friend requests a request to a held account answers like an unknown receiver and writes nothing",
+          "status": "passed"
+        },
+        {
+          "name": "friend requests an unreadable hold refuses the request with the existing permission answer",
+          "status": "passed"
+        },
+        {
+          "name": "friend requests a held account's earlier request cannot be accepted; the stored request is kept for a restore",
+          "status": "passed"
+        },
+        {
+          "name": "the consumers are wired (source)",
+          "status": "passed"
+        },
+        {
+          "name": "R7 reproduced: failed hold read still exposes the held account in exact lookup",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "review-boundaries.test.mjs",
+      "status": "passed",
+      "assertions": [
+        {
+          "name": "R1 reproduced: retry after temporary storage failure never reaches preservation or reporting",
+          "status": "passed"
+        },
+        {
+          "name": "R1 reproduced: failed owner lookup becomes completed handling with a null uploader",
+          "status": "passed"
+        },
+        {
+          "name": "R2 reproduced: absent/empty responseCode and HTTP failure are interpreted as success",
+          "status": "passed"
+        },
+        {
+          "name": "R3 reproduced: failed initial state claim has no manual alert and is invisible to stale recovery",
+          "status": "passed"
+        },
+        {
+          "name": "R4 reproduced: cached clearance bypasses a configured-but-not-ready image matcher",
+          "status": "passed"
+        },
+        {
+          "name": "R6 reproduced: first 200 alerted reviews permanently suppress the next new review alert",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "legalRerun": {
+    "reason": "review copy initially omitted exact infra/vps fixture inputs; fixed staging only",
+    "passed": 7,
+    "failed": 0
+  },
+  "interpretation": "94 original assertions pass when the omitted pinned legal inputs are present; eight added reproduction assertions demonstrate seven defects, not a corrected product. Boundary run 24/24 includes 16 original call/visibility assertions."
+}

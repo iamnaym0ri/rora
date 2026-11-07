@@ -1456,3 +1456,19 @@ action or independent/owner acceptance. PS-3.01/3.11/3.25 remain in_progress.
 No native file is bound by legal sourceBindings; activationfalse unchanged.
 Skills:none applicable. Full table, limitations and shared findings:
 [native-device-226.md](native-device-226.md); evidence/native226/.
+
+
+## 7 November 2026 — server 2.2.6 delta review
+
+CHANGES REQUIRED on exact server-source5b48bc484d0644c63a2a53b7c316cbc02fcc6a15
+(input#2147). Seven new open findings756–762: oneP0, fourP1, twoP2. Cloudflare
+resume/owner read; NCMEC response parsing and initial claim fallback; PhotoDNA
+readiness/cache; recipient call limit; deletion-alert starvation; held-profile
+lookup failure. Eight isolated reproduction assertions.94 supplied focused tests
+pass after correcting missing pinned review-copy inputs. Six exact-head role CI
+jobs pass; the four release-only jobs have not run on this role head.357 bindings
+match; activationfalse; migrations43–45/L10 peer PG proofs reviewed, live proof
+reserved for the owner grant. Native2578550d was independently passed#2145.
+No product edit, build, install, phone, social or production action. Skills:none.
+Full verdict, remediation and boundaries: [server-review-5b48bc48.md](server-review-5b48bc48.md).
+Evidence: evidence/server-review-5b48bc48/.

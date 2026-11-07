@@ -1,0 +1,20 @@
+{
+  "source": "5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+  "bindings": 357,
+  "mismatches": [],
+  "activationAllowed": false,
+  "reviewedFinalDocuments": false,
+  "effectiveDate": "2026-12-02",
+  "migrationHashes": {
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.rollback.sql": "cba3dd0e091955228e07c012c38af498c0d0bd9627053e3111592f9df606470e",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.sql": "6dbad947f60b8a40620af5e7cf33c54728221e3c614b2d26ba2320654e2406c6",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.verify.sql": "babab905d24cd7188155d6cb449707447fee6220ed92e55baa4d4c55823be784",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_44_ncmec_report_state.rollback.sql": "effb65f3fa17f13bec4193bacfaa6de2d00dfbc27654ad746f31e358fccdcb26",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_44_ncmec_report_state.sql": "dcd7c7a6ea8b9731712189aa14ff3f31777bbb5df869797c4ff43156c3efc3f1",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_45_cloudflare_notice_withhold.rollback.sql": "037d3a3898c9082943fa811e7bca97ec1fe6122ebeeac4a3ffc9c409dbfe2f6e",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_45_cloudflare_notice_withhold.sql": "891c9bcdbdda7c0a8bf77553fd225fb0c48ec29ca81f3e1a59ee807c7f2f6564",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-6/legal-r10-notice.rollback.sql": "bfd6e6bc19ee794cb17060521a89ecbe353cb166f35e1cf4ec791655bb3ca7f3",
+    "docs/reports/platform-sweep-2026-10/server/release-2-2-6/legal-r10-notice.sql": "1315ee2434df655fc42c72593917791313e549bb102b8f4ce98bb49529e94f25"
+  },
+  "databaseVerification": "Peer PG17 receipts and proof code reviewed; no local Postgres binary/container available; no production access. Live apply, catalog and runtime verification remain owner-granted release steps."
+}

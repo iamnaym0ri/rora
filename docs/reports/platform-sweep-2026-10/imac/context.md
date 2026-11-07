@@ -1,65 +1,62 @@
-# PLATFORM-SWEEP — iMac context
+# iMac PLATFORM-SWEEP context
 
 ## 1. RESUME HERE
 
-Phase 3, revision4 / round2.2.6, task imac-fix, execution imac-mw68xwcs-vl77s.
-Current branch ios/platform-sweep; working base1a915ab00027f2b984bfc2ece8bda0117ff5a873,
-last native d2c298e715dafa0a30bcee6260f50e8eefd36601. Prior delivery is COMPLETE:
-#2118 ios-installed for ddfbe34e; #2121 server scoped release-verified. Never resend
-that receipt or repeat its phone work. New owner fix-plan #2123,
-4218fbc1-8308-452b-8c8f-d98d6aca1953, governs this turn; Part6/directive342 wins.
-
-Native226 implements setIncomingRing({active,maxMs}) and setCallAudio({active}),
-plus an origin/system-permission gate for WKWebView capture and accurate camera/
-microphone usage strings. New files RoraCallDevice.swift, RoraCallPolicy.swift,
-RoraMediaCaptureDelegate.swift; minimal SceneDelegate integration, Xcode refs,
-host fixtures. Outer-scroll hold, signing, capabilities, privacy and native
-notification/age/share contracts carry unchanged. No background modes added.
-Source/build evidence is in native-device-226.md and evidence/native226/.
-The new source handoff has not yet been posted while this checkpoint is written;
-consult the durable relay execution receipt before repeating a post.
+Phase3, manifestr4, round2.2.6. This turn: imac-review-server, execution
+imac-mw6cjiz5-3e230, input#2147/message459f3b61-f8d7-4bf5-a7c3-8c10484e56c1.
+Reviewed exact fetched server/platform-sweep-226
+5b48bc484d0644c63a2a53b7c316cbc02fcc6a15, round base4f7304b8084ba61b65ca4c234a328036cd9e31c6,
+including the UI-round S-01 server changes preceding that base. Verdict CHANGES
+REQUIRED; report server-review-5b48bc48.md and evidence/server-review-5b48bc48/.
+Current working branch ios/platform-sweep; docs parent2578550de1b7d0d23561d3fc1eb63a6fcbf629f6.
+Last own delivered handoff#2129 was ios-source2578550d; server PASS#2145. This
+review's one final post is prepared with these docs; inspect its durable execution
+receipt before reposting after a retry. Do not repeat native implementation.
 
 ## 2. Next step
 
-Guarded Mac unsigned Debug validation PASSED against exact newest fetched client
-4f7304b8084ba61b65ca4c234a328036cd9e31c6 (android/platform-sweep-225-ui).
-Android's platform-sweep-226 branch was not yet pushed when staging was pinned.
-This worktree NEVER imports shared client changes. Build-only composition is
-.b6-builds/platform-sweep-native226/source; no install/signing/archive/upload.
-45 host fixtures,17 isolation/18 operation/9813 freeze, exposure guard, sync and
-Xcode26.3/SDK26.2 build PASS;46 native overlay file hashes exact; iPhone family1;
-no UIBackgroundModes. Publish ONE ios-source (new source commit, no skip-ci);
-coordinator/server review native delta,
-Android consumes the same two native names/arguments under A-02 and addresses
-shared findings754/755. 752 capture and753 native devices = fixed-unverified;
-754 microphone raw denial and755 missing provider-unmount audio cleanup = open.
-750 shared safe-area fix remains Android A-03;751 owner UI source correction
-carries, not a new iPhone proof. Silent/Focus suppression has no claimed native
-parity: no new Focus entitlement or private API; owner checks release behavior.
+Server fixes reviewR1–R7 / findings756–762 in one delta, with the exact boundary
+fixtures. These are new OPEN findings (1P0,4P1,2P2), not owner-step blockers.
+-756 Cloudflare withhold-before-handler prevents retries and drops failed owner lookup.
+-757 NCMEC missing/empty response code becomes success, even HTTP503.
+-758 NCMEC initial claim failure gets no recovery/manual alert.
+-759 cached clearance bypasses PhotoDNA not-ready state/runtime generation.
+-760 global50 call query hides eligible older incoming calls.
+-761 first200 alerted deletion reviews starve later alerts.
+-762 exact lookup returns unredacted held account when hold read fails.
+Eight independent reproductions confirmed,94 supplied focused tests pass with
+complete pinned inputs,6 applicable hosted role jobs green. Full release ten-job
+gate remains for assembly. Peer whole4754 and PG17 proofs attributed, not rerun.
+357 bindings verified by git-object hashes, activationAllowedfalse, reviewedFinalDocumentsfalse.
+Migrations43/44/45 and L10 need live grant/catalog/runtime proof, no apply here.
 
-OWNER RULE r4: agents check device features by code. NO phone interaction or
-install now; one in-place install at ios-release, owner tests afterwards. No
-rora-iphone skill/tooling needed this turn. Ledger delta zero. Preserve all five
-inherited untracked paths. Never wait/poll board after the one handoff.
+Coordinator unresolved: S03 uses original in-memory bytes then manual fallback
+after pre-upload crash, not sealed-file decryption/recovery in Part6; record
+disposition before switch-on, never move owner's private key. Cloudflare enabled
+UNKNOWN(owner supplies); confirmation precedes active disclosure. NCMEC credentials/
+XSD verification, PhotoDNA licensed runtime and staged policy stay switch-on gates.
+Server115 validation500 left open; Part6 says fix development bugs this round.
+S10 logs do not distinguish client failure from edge failure; Android owns read path.
 
-## 3. Open items, binding state and decisions
+## 3. Other source, open items, binding state and decisions
 
-750 shared fix above;751 stale call notice/intent after background. 747 route identity/loop,748 actions,749 internal Back,
-731/R221-A2 cold deletion and742/745/746 Private owner-case passes carry at scope.
-W25/W27 pass only for internal self-Verse focus Back.722/#2009 historical unkeyed
-unknown and f7fa063d wrong-slug operation require separate READ-ONLY reconciliation;
-never resend/discard. Missing proof alone is not a bug. Ordinary-read failures /
-PS466 and473 are not resolved by the new successful fixtures. Broader media,
-refusal and accessibility claims remain at recorded scope; no new VoiceOver or
-largest-text pass was run.
+Native2578550d I01/I02 complete on source and independently passed#2145:
+RoraCallDevice/RoraCallPolicy/RoraMediaCaptureDelegate, foreground incoming haptics,
+accessory-aware audio, own-origin/mainframe/system capture permissions, usage strings.
+No background capability. Source752/753 fixed-unverified.45 host fixtures and
+guarded unsigned Xcode26.3/SDK26.2 Debug passed with client4f7304b8; no install.
+Native report native-device-226.md/evidence/native226/. Original main outer-scroll,
+signing, age/share/quiet-hours behavior carries. Owner tests release devices.
 
-Backend c6294 PASS#2036,743/744 PASS#2023; bindings aeebc5af PASS#2041,
-f780 PASS#2053,1d4 PASS#2067,e942 PASS#2086 carry. Current e234 binding hash review
-PASS#2103/docs90a0896e; no runtime delta.357 bindings and activationAllowed=false.
-Four carried legal readiness issues remain. Migration40 after39 only under the
-owner release grant; live catalog/D066/provider facts carry from exact receipts,
-no privileged action here.
+Android#2130 source992c462c260bd11be6af0f95eaddaef9e974eea8 addresses shared754/755
+(their478/479; own IDs PS-UX-IOS-754 and PS-FUNC-IOS-755).#2136 client-work
+f5ab69d96b0363e3883dd2671e4173d704b094bf adds A03 safe area750, A04 focus473,
+A05 glyph check and fixtures. Peer evidence only this turn; final incorporation,
+legal binding request, client-source CI and owner physical test remain. No shared
+client imported into this managed branch. Build-only composition stays scratch.
 
+Older accepted server passes e234#2103/e942#2086/1d4#2067 and release#2121 carry
+at their stated scope. Older unresolved unknown drafts are below.
 Other carries:703 Apple login/O16 revocation needs owner-present proof; never
 logout/switch28/30.031/910 bridge and store enforcement separate.903/904 source
 and shared proof carry;904 optionA mutual consent with exact legal wording.
@@ -73,7 +70,8 @@ live gaps carry at recorded scope. R2.2.4 closures#1844/#1853 stay closed.
 Sequoia15.7.9 /Xcode26.3 /SDK26.2; no SDK26.4. First store version needs no
 significant-change notice; later notices require a newer toolchain/cloud.
 
-## 4. Phone / preservation
+## 4. Phone / preservation (historical receipt; no access this turn)
+
 
 Final2026-11-06T20:18:57.653Z: account28, /me200, Main Feed foreground,
 zero dialogs, keyboard closed, loaded feed cards. Earlier read timeouts remain
@@ -111,16 +109,14 @@ call60 ended218s. Retain call history. Tagged sweep messages[] in thread2 GET200
 
 ## 5. What not to redo
 
-No repeated build/install/create/delete. Never blindly rerun `install-once.py`,
-`submit-new-post.py`, `send-gif.py`, `send-image.py`, `remove-owned-post.py`,
-`unsend-fixture.py` or `start-voice-call.py`; completed markers and receipts exist.
-No old unknown replay,0947aa67 or20dcb1ce. Preserve Photo312/event1917,
-Video323/event1928 and closed recovery proof. Never redeploy Railway79b56524/4d2327da.
-No main/deploy-branch push, SQL/env/deploy, user email, logout/switch/wipe/network
-change, AppleID/consent/store upload, parking-file content reads or foreign product
-edits. Calls only the explicitly authorized28/30 paired test; no video or recording.
-Native input is distinct from Inspector reads; no DOM/CSS bypass. Stop on lock,
-unhandled prompt, call screen or another app; unlocked Home may launch Rora.
-Skills: `/Users/josh/.codex/skills/rora-iphone/SKILL.md` under current authorization.
-Docs/evidence pushes use `[skip ci]`; source heads alone carry full CI. One handoff
-then stop; no board polling or subagents. Five inherited untracked entries untouched.
+Part6/directive342 governs: CODE checks only; no phone interaction or install
+until ios-release, then one in-place install and OWNER testing. Never treat old
+call/social permits as an instruction to test now. No rora-iphone skill needed.
+No repeated build/install/create/delete, unknown-operation resend or draft clear.
+Never replay0947aa67/20dcb1ce; preserve Photo312/event1917,Video323/event1928 and
+closed recovery proof. No main/deploy-branch push, production SQL/env/deploy,
+user email, logout/switch/wipe/network change, AppleID/consent/store upload,
+parking-content reads, licensed PhotoDNA files/material, or foreign product edits.
+No [skip ci] exception for product source heads; review docs use [skip ci].
+Skills this turn:none. Ledger delta:none. Five inherited untracked paths preserved.
+One handoff then stop; no board polling or subagents.
