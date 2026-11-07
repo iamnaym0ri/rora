@@ -8,7 +8,6 @@ import { CallContext } from './CallContext.js';
 import useCallController from './vc/hooks/useCallController.js';
 import VcRoomOverlay from './vc/VcRoomOverlay.jsx';
 import { defaultCallTitle } from './vc/lib/callTitle.js';
-import { setCallAudioActive } from './vc/lib/callDevice.js';
 import { useUserModeration } from '../moderation/userModerationContext.js';
 
 // Call outcomes are passing news, shown once as the app's own notice and gone
@@ -28,10 +27,6 @@ export default function CallProvider({ children }) {
   const excursion = useRef(null), current = useRef(call); current.current = call;
   const returnedReceipt = useRef(null);
   const { setVcOverlayOpen } = call;
-  const callConnected = call.roomStatus === 'connected';
-  useEffect(() => {
-    void setCallAudioActive(callConnected);
-  }, [callConnected]);
   useEffect(() => {
     const text = call.callNotice;
     if (!text || CALL_QUIET.has(text)) return;

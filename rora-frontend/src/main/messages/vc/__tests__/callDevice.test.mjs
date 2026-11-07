@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { callCaptureMessage, ensureCallPermissions, setCallAudioActive, setIncomingRing } from '../lib/callDevice.js';
+import { createIncomingRing } from '../lib/incomingRing.js';
+import { sourceFunction } from '../../../../../tests/contracts/cpSourceHarness.mjs';
+import { takeCallMediaLock } from '../lib/callMediaLock.js';
+
+test('native voice requests only microphone; video requests both and releases every temporary track', async () => {
+  const calls = [], stopped = [];
+  const mediaDevices = { getUserMedia: async args => { calls.push(args); return { getTracks: () => [1, 2].map(id => ({ stop: () => stopped.push(id) })) }; } };
+  assert.deepEqual(await ensureCallPermissions({ native: true, mediaDevices }), { ok: true });
+  assert.deepEqual(await ensureCallPermissions({ native: true, video: true, mediaDevices }), { ok: true });
+  assert.deepEqual(calls, [{ audio: true, video: false }, { audio: true, video: true }]);
+  assert.deepEqual(stopped, [1, 2, 1, 2]);
+});
+test('denied, missing and busy capture fail closed with plain copy, never raw provider text', async () => {
+  for (const name of ['NotAllowedError', 'NotReadableError', 'SecurityError']) {
+    const result = await ensureCallPermissions({ native: true, mediaDevices: { getUserMedia: async () => { throw Object.assign(Error('private detail'), { name }); } } });
+    assert.equal(result.ok, false); assert.doesNotMatch(result.message, /private detail/); assert.match(result.message, /[Mm]icrophone/);
+  }
+  assert.equal((await ensureCallPermissions({ native: true, mediaDevices: null })).ok, false);
+  assert.match(callCaptureMessage({ name: 'NotAllowedError' }, { video: true }), /Camera or microphone/);
+  assert.match(callCaptureMessage({ name: 'NotAllowedError' }, { video: true, audio: false }), /Camera access/);
+  assert.deepEqual(await ensureCallPermissions({ native: false, mediaDevices: null }), { ok: true });
+});
+test('Android and iOS get identical ring/audio signatures; web and older shells are no-ops', async () => {
+  for (const platform of ['android', 'ios']) {
+    const calls = [], device = { setCallAudio: async args => { calls.push(['audio', args]); return { route: 'speaker' }; }, setIncomingRing: async args => { calls.push(['ring', args]); } };
+    await setCallAudioActive(true, { platform, device }); await setCallAudioActive(false, { platform, device });
+    await setIncomingRing(true, { platform, device, maxMs: 60000 }); await setIncomingRing(false, { platform, device });
+    assert.deepEqual(calls, [['audio', { active: true }], ['audio', { active: false }], ['ring', { active: true, maxMs: 35000 }], ['ring', { active: false, maxMs: 35000 }]]);
+  }
+  assert.equal(await setIncomingRing(true, { platform: 'web', device: { setIncomingRing() { throw Error('must not call'); } } }), null);
+  assert.equal(await setCallAudioActive(true, { platform: 'ios', device: {} }), null);
+  assert.equal(await setCallAudioActive(true, { platform: 'ios', device: { setCallAudio() { throw { code: 'UNIMPLEMENTED' }; } } }), null);
+  assert.deepEqual(await setCallAudioActive(true, { platform: 'android', device: { setCallAudio() { throw Error('unavailable'); } } }), { active: false });
+});
+test('ring is bounded once per session; poll gaps, background and resume never restart it', () => {
+  const calls = [], ring = createIncomingRing({ ring: (...args) => calls.push(args), now: () => 1000 });
+  const a = { sessionId: 'a', foreground: true, ringUntil: 90000 };
+  ring.update(a); ring.update(a); ring.update({ ...a, sessionId: null }); ring.update(a);
+  assert.deepEqual(calls, [[true, { maxMs: 35000 }], [false]]);
+  ring.update({ ...a, sessionId: 'b', ringUntil: 5000 }); ring.update({ ...a, foreground: false }); ring.update({ ...a, sessionId: 'b' });
+  assert.deepEqual(calls.slice(2), [[true, { maxMs: 4000 }], [false]]);
+  ring.update({ ...a, sessionId: 'expired', ringUntil: 999 }); assert.equal(calls.length, 4);
+  ring.reset(); ring.update(a); ring.stop(); assert.equal(calls.length, 6);
+});
+
+test('actual camera callback cannot publish after a late permission grant', async () => {
+  let finish, current = true, publications = 0;
+  const permission = new Promise(resolve => { finish = resolve; });
+  const room = { localParticipant: { isCameraEnabled: false, setCameraEnabled: async () => { publications++; return {}; } } };
+  const toggle = sourceFunction('main/messages/vc/hooks/useLiveKitRoom.js', 'toggleCamera', {
+    roomRef: { current: room }, lifetimeRef: { current: { capture: () => 1, valid: () => current } },
+    mediaState: { camEnabled: false }, takeCallMediaLock,
+    ensureCallPermissions: () => permission, ensureCallCamera: async () => { await permission; return 'granted'; },
+    setLastError() {}, setMediaState() {}, refreshParticipants() {}, callCaptureMessage,
+  });
+  const pending = toggle(); current = false; finish({ ok: true }); await pending;
+  assert.equal(publications, 0);
+  assert.equal(typeof takeCallMediaLock(room), 'function', 'camera operation released its lock');
+});

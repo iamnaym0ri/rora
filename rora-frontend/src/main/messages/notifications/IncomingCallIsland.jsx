@@ -9,7 +9,8 @@ import { DEFAULT_PFP_URL } from '../../utils/profileDefaults.js';
 import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import { useCall } from '../CallContext.js';
 import { callTimestamp } from '../vc/lib/callDuration.js';
-import { setIncomingRing } from '../vc/lib/callDevice.js';
+import { createIncomingRing } from '../vc/lib/incomingRing.js';
+import { isMediaActive, observeMediaActivity } from '../../../platform/mediaLifecycle.js';
 import './incoming-call-island.css';
 
 // Incoming call island (owner, 6 Nov): wherever the person is in the app, a
@@ -38,6 +39,17 @@ export default function IncomingCallIsland() {
   const [incoming, setIncoming] = useState(null);
   const [shown, setShown] = useState(null), [leaving, setLeaving] = useState(false), [drag, setDrag] = useState(0);
   const dismissed = useRef(new Set()), profiles = useRef(new Map()), dragStart = useRef(null);
+  const ring = useRef(null);
+  if (!ring.current) ring.current = createIncomingRing();
+  const [foreground, setForeground] = useState(() => isMediaActive() && document.visibilityState === 'visible');
+  useEffect(() => {
+    const controller = ring.current;
+    const visible = () => setForeground(isMediaActive() && document.visibilityState === 'visible');
+    const stop = observeMediaActivity(visible);
+    const reset = nativeSessionBoundary.onReset(() => controller.reset());
+    document.addEventListener('visibilitychange', visible);
+    return () => { stop(); reset(); controller.stop(); document.removeEventListener('visibilitychange', visible); };
+  }, []);
   const enabled = Boolean(user?.id) && accountState?.status === 'active'
     && /^\/(?:main(?:\/|$)|verse\/|profile(?:\/|$)|settings(?:\/|$)|verse-settings(?:\/|$)|app$)/.test(location.pathname);
 
@@ -110,15 +122,14 @@ export default function IncomingCallIsland() {
   // The phone vibrates while the island asks (owner, 6 Nov). Swiping it away,
   // picking up, or the ring ending stops it; the caller still hears it ring.
   // Never over a call this phone is already in.
-  const inAnyCall = ['connected', 'connecting'].includes(call?.roomStatus);
+  const inAnyCall = call?.callBusy || ['connected', 'connecting'].includes(call?.roomStatus);
   const ringSession = wanted && !inAnyCall ? wanted.sessionId : null;
+  const ringUntil = wanted?.ringUntil;
   useEffect(() => {
-    if (!ringSession) return undefined;
-    void setIncomingRing(true);
-    return () => { void setIncomingRing(false); };
-  }, [ringSession]);
+    ring.current.update({ sessionId: ringSession, foreground, ringUntil });
+  }, [ringSession, foreground, ringUntil]);
   if (!shown) return null;
-  const hide = () => { dismissed.current.add(shown.sessionId); setIncoming(null); };
+  const hide = () => { ring.current.stop(); dismissed.current.add(shown.sessionId); setIncoming(null); };
   const join = () => {
     const target = shown;
     hide();

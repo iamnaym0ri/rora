@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { useEffect } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter, Routes, Route, useLocation, useNavigate } from 'react-router';
 import { AuthContext } from '../../src/authContext.js';
@@ -15,6 +16,16 @@ nativeSessionBoundary.reset(999);
 const session = { id: 901, creator_user_id: 999, status: 'active', created_at: new Date(Date.now() - 70000).toISOString() };
 window.fixture = { calls: [], packets: [], rooms: [], disconnects: 0, active: null, denyDm: false,
   reset: () => nativeSessionBoundary.reset(997), background: () => setMediaActive(false) };
+if (new URLSearchParams(location.search).has('nativePermissions')) {
+  Capacitor.isNativePlatform = () => true;
+  window.fixture.captureRequests = []; window.fixture.stoppedTracks = 0;
+  navigator.mediaDevices.getUserMedia = async args => {
+    window.fixture.captureRequests.push(args);
+    if (window.fixture.denyCapture) throw new DOMException('fixture-only', 'NotAllowedError');
+    if (window.fixture.deferCapture) await new Promise(resolve => { window.fixture.finishCapture = resolve; });
+    return { getTracks: () => [{ stop() { window.fixture.stoppedTracks++; } }] };
+  };
+}
 axios.defaults.baseURL = location.origin;
 axios.defaults.adapter = async config => {
   window.fixture.calls.push({ url: config.url, method: config.method, body: typeof config.data === 'string' ? JSON.parse(config.data) : config.data, params: config.params });
@@ -34,9 +45,11 @@ axios.defaults.adapter = async config => {
 };
 function Messages() {
   const call = useCall();
-  useEffect(() => { call.configure({ key: '999:main:991', account: 999, threadId: '991', scope: { scope: 'main' },
-    title: 'Fixture group', kind: 'group', returnTo: { path: '/main/messages', state: { thread: '991' } } }); }, [call.configure]);
-  return <button onClick={call.handleVoiceCallClick}>Start fixture call</button>;
+  const { configure } = call;
+  useEffect(() => { configure({ key: '999:main:991', account: 999, threadId: '991', scope: { scope: 'main' },
+    title: 'Fixture group', kind: 'group', returnTo: { path: '/main/messages', state: { thread: '991' } } }); }, [configure]);
+  return <><button onClick={call.handleVoiceCallClick}>Start fixture call</button>
+    <button onClick={call.handleVideoCallClick}>Start fixture video</button><output data-testid="call-notice">{call.callNotice}</output></>;
 }
 function Page() {
   const nav = useNavigate(), loc = useLocation(); const call = useCall();

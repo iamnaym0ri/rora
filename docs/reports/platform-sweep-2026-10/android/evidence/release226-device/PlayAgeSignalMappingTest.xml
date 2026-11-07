@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.rorasocial.trial.PlayAgeSignalMappingTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-11-07T10:23:38.718Z" hostname="JOSH-LAPTOP" time="0.015">
+  <properties/>
+  <testcase name="accessDoesNotInferAnAdultOrConsent" classname="com.rorasocial.trial.PlayAgeSignalMappingTest" time="0.01"/>
+  <testcase name="rangesAndTiersRetainTheirMeaning" classname="com.rorasocial.trial.PlayAgeSignalMappingTest" time="0.003"/>
+  <testcase name="unavailableInstallAndRetryableFailureStayDistinct" classname="com.rorasocial.trial.PlayAgeSignalMappingTest" time="0.001"/>
+  <testcase name="significantChangeIsNotAppConsent" classname="com.rorasocial.trial.PlayAgeSignalMappingTest" time="0.001"/>
+  <testcase name="unknownAndBottomRangeAreNotAdults" classname="com.rorasocial.trial.PlayAgeSignalMappingTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

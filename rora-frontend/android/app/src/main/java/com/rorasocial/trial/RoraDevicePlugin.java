@@ -7,7 +7,6 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.media.AudioAttributes;
-import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.net.ConnectivityManager;
@@ -70,48 +69,25 @@ public class RoraDevicePlugin extends Plugin {
             } catch (Exception error) { call.reject("Settings unavailable"); }
         });
     }
-    /**
-     * Call audio (owner, 6 Nov): while a call is connected the other person is
-     * heard on the loudspeaker, not the earpiece the WebView's call mode picks,
-     * unless a headset or Bluetooth device is connected. Inactive gives the
-     * route back to the system.
-     */
+    private boolean foreground;
+    private CallAudioRouter callAudio;
+
     @PluginMethod public void setCallAudio(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             if (!trusted(call)) return;
+            boolean active = Boolean.TRUE.equals(call.getBoolean("active", false));
+            if (active && !foreground) { call.reject("Call audio requires the foreground"); return; }
+            if (callAudio == null) callAudio = new CallAudioRouter(getContext(), ringHandler,
+                () -> bridge.triggerWindowJSEvent("rora:call-audio-interrupted"));
             try {
-                AudioManager audio = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
-                if (audio == null) { call.reject("Audio unavailable"); return; }
-                boolean active = Boolean.TRUE.equals(call.getBoolean("active", false));
                 String route = "system";
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    List<AudioDeviceInfo> devices = audio.getAvailableCommunicationDevices();
-                    if (!active) audio.clearCommunicationDevice();
-                    else if (!hasPersonalAudio(devices.toArray(new AudioDeviceInfo[0]))) {
-                        for (AudioDeviceInfo device : devices) {
-                            if (device.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER && audio.setCommunicationDevice(device)) { route = "speaker"; break; }
-                        }
-                    }
-                } else {
-                    boolean speaker = active && !hasPersonalAudio(audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS));
-                    audio.setSpeakerphoneOn(speaker);
-                    if (speaker) route = "speaker";
-                }
+                if (active) route = callAudio.start(); else callAudio.stop();
                 JSObject result = new JSObject();
                 result.put("route", route);
+                result.put("active", active);
                 call.resolve(result);
-            } catch (Exception error) { call.reject("Audio route unavailable"); }
+            } catch (Exception error) { call.reject("Call audio unavailable"); }
         });
-    }
-    private static boolean hasPersonalAudio(AudioDeviceInfo[] devices) {
-        for (AudioDeviceInfo device : devices) {
-            int type = device.getType();
-            if (type == AudioDeviceInfo.TYPE_WIRED_HEADSET || type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES
-                || type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
-                || type == AudioDeviceInfo.TYPE_USB_HEADSET
-                || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && type == AudioDeviceInfo.TYPE_BLE_HEADSET)) return true;
-        }
-        return false;
     }
     /**
      * Incoming call (owner, 6 Nov): while the incoming-call island is up the
@@ -124,28 +100,37 @@ public class RoraDevicePlugin extends Plugin {
     private final Handler ringHandler = new Handler(Looper.getMainLooper());
     private Vibrator ringVibrator;
     private final Runnable ringTimeout = this::stopIncomingRing;
+    private final Runnable ringPolicyCheck = new Runnable() {
+        @Override public void run() {
+            if (!ringAllowed()) { stopIncomingRing(); return; }
+            if (ringVibrator != null) ringHandler.postDelayed(this, 500);
+        }
+    };
     @PluginMethod public void setIncomingRing(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             if (!trusted(call)) return;
-            stopIncomingRing();
-            if (Boolean.TRUE.equals(call.getBoolean("active", false))) {
+            if (!Boolean.TRUE.equals(call.getBoolean("active", false))) stopIncomingRing();
+            else if (ringVibrator == null && ringAllowed()) {
                 Integer maxMs = call.getInt("maxMs", 35000);
-                startIncomingRing(Math.max(1000, Math.min(60000, maxMs == null ? 35000 : maxMs)));
+                startIncomingRing(Math.max(1000, Math.min(35000, maxMs == null ? 35000 : maxMs)));
             }
             JSObject result = new JSObject();
             result.put("ringing", ringVibrator != null);
             call.resolve(result);
         });
     }
-    private void startIncomingRing(int maxMs) {
+    private boolean ringAllowed() {
+        if (!foreground) return false;
         Context context = getContext();
         NotificationManager notifications = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (notifications != null) {
-            int filter = notifications.getCurrentInterruptionFilter();
-            if (filter != NotificationManager.INTERRUPTION_FILTER_ALL && filter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN) return;
-        }
         AudioManager audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-        if (audio != null && audio.getRingerMode() == AudioManager.RINGER_MODE_SILENT) return;
+        // Unknown interruption policy fails quiet; no DND access or bypass is requested.
+        return notifications != null && notifications.getCurrentInterruptionFilter() == NotificationManager.INTERRUPTION_FILTER_ALL
+            && audio != null && audio.getRingerMode() != AudioManager.RINGER_MODE_SILENT;
+    }
+    private void startIncomingRing(int maxMs) {
+        if (!ringAllowed()) return;
+        Context context = getContext();
         AudioAttributes attributes = new AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
@@ -160,10 +145,14 @@ public class RoraDevicePlugin extends Plugin {
                 ringVibrator = vibrator;
             }
         } catch (Exception error) { ringVibrator = null; }
-        if (ringVibrator != null) ringHandler.postDelayed(ringTimeout, maxMs);
+        if (ringVibrator != null) {
+            ringHandler.postDelayed(ringTimeout, maxMs);
+            ringHandler.postDelayed(ringPolicyCheck, 500);
+        }
     }
     private void stopIncomingRing() {
         ringHandler.removeCallbacks(ringTimeout);
+        ringHandler.removeCallbacks(ringPolicyCheck);
         if (ringVibrator != null) { try { ringVibrator.cancel(); } catch (Exception ignored) { } ringVibrator = null; }
     }
     /** The app's start screen (scripts/mobile/startScreen.mjs) has been drawn: the launch screen may give way (MainActivity). */
@@ -332,15 +321,20 @@ public class RoraDevicePlugin extends Plugin {
     }
 
     @Override protected void handleOnResume() {
+        foreground = true;
         ConversationNotifications.setForeground(true);
     }
 
     @Override protected void handleOnPause() {
+        foreground = false;
+        if (callAudio != null) callAudio.stop();
         ConversationNotifications.setForeground(false);
         stopIncomingRing();
     }
 
     @Override protected void handleOnDestroy() {
+        foreground = false;
+        if (callAudio != null) callAudio.stop();
         stopIncomingRing();
     }
 

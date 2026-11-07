@@ -41,11 +41,12 @@ test('timeline merges canonical cards without modifying messages or duplicate me
   const merged = mergeCallTimeline(messages, calls);
   assert.equal(merged[0].call, calls[0]); assert.equal(merged[1].message, messages[0]); assert.equal(messages[0].kind, undefined);
 });
-function startHarness(f, http) {
+function startHarness(f, http, { permission = async () => ({ ok: true }), current = () => true } = {}) {
   const notices = [], active = [], exited = [], intents = f.create();
   const callback = sourceFunction('main/messages/vc/hooks/useCallController.js', 'startCall', {
     activeCallThreadId: '991', buildCallScopeParams: () => ({ scope: 'main' }),
-    beginCallAttempt: () => ({ current: () => true, finish() {} }), nativeSessionBoundary: f.boundary,
+    beginCallAttempt: () => ({ current, finish() {} }), nativeSessionBoundary: f.boundary,
+    ensureCallPermissions: permission,
     intents, axios: http, callCard, sessionFromCard, setCallSession() {}, setHistoryRevision() {},
     setCallNotice: value => notices.push(value), setExitReceipt: value => exited.push(value),
     selectionRef: { current: { returnTo: { path: '/main/messages' } } },
@@ -55,6 +56,25 @@ function startHarness(f, http) {
   });
   return { callback, notices, active, exited };
 }
+
+test('native permission refusal prevents create and durable intent allocation; video asks for both', async () => {
+  const f = fixture(), sent = [], requested = [];
+  const harness = startHarness(f, { post: (...args) => sent.push(args) }, {
+    permission: async args => { requested.push(args); return { ok: false, message: 'Camera or microphone access is off.' }; },
+  });
+  await harness.callback({ camEnabled: true });
+  assert.deepEqual(requested, [{ video: true }]); assert.equal(sent.length, 0);
+  assert.equal(f.store.entries(999, 'call-intent:').length, 0); assert.match(harness.notices.at(-1), /access is off/);
+});
+
+test('permission answer after background/account departure cannot create or join', async () => {
+  const f = fixture(), sent = []; let finish, current = true;
+  const harness = startHarness(f, { post: (...args) => sent.push(args) }, {
+    permission: () => new Promise(resolve => { finish = resolve; }), current: () => current,
+  });
+  const pending = harness.callback(); current = false; finish({ ok: true }); await pending;
+  assert.equal(sent.length, 0); assert.equal(f.store.entries(999, 'call-intent:').length, 0);
+});
 test('actual start: lost create response replays same durable intent; ended receipt never joins', async () => {
   const f = fixture(), sent = []; let fail = true;
   const http = { post: async (url, body) => { sent.push({ url, body }); if (fail) throw Error('lost'); return { data: { session: { id: 901, status: 'ended' } } }; } };

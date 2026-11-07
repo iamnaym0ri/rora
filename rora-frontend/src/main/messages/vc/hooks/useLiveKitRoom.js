@@ -4,7 +4,7 @@ import { observeMediaActivity, isMediaActive } from '../../../../platform/mediaL
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataPacket_Kind, Room, RoomEvent, Track } from "livekit-client";
 import { takeCallMediaLock } from '../lib/callMediaLock.js';
-import { CAMERA_OFF_MESSAGE, ensureCallCamera } from '../lib/callDevice.js';
+import { CALL_AUDIO_MESSAGE, callCaptureMessage, ensureCallPermissions, setCallAudioActive } from '../lib/callDevice.js';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -88,6 +88,7 @@ export default function useLiveKitRoom() {
     unbindRef.current = () => {};
     roomRef.current = null;
     lifetimeRef.current.release();
+    void setCallAudioActive(false);
     setRoomInstance(null);
     setParticipants([]);
     setChatMessages([]);
@@ -218,24 +219,31 @@ export default function useLiveKitRoom() {
           nextMediaState.micEnabled = !!publication && !publication.isMuted;
           if (!nextMediaState.micEnabled) mediaErrors.push("Microphone did not start.");
         } catch (error) {
-          mediaErrors.push(String(error?.message || "Microphone permission was denied."));
+          mediaErrors.push(callCaptureMessage(error));
         }
       }
 
-      if (camEnabled && await ensureCallCamera() === 'denied') {
-        mediaErrors.push(CAMERA_OFF_MESSAGE);
-      } else if (camEnabled) {
+      if (!valid()) return { ok: false, reason: "interrupted" };
+      if (camEnabled) {
         try {
           const publication = await room.localParticipant.setCameraEnabled(true);
           if (!valid(publication)) return { ok: false, reason: "interrupted" };
           nextMediaState.camEnabled = !!publication && !publication.isMuted;
           if (!nextMediaState.camEnabled) mediaErrors.push("Camera did not start.");
         } catch (error) {
-          mediaErrors.push(String(error?.message || "Camera permission was denied."));
+          mediaErrors.push(callCaptureMessage(error, { video: true, audio: false }));
         }
       }
 
       if (!valid()) return { ok: false, reason: "interrupted" };
+      // Capture can reset the WebView's communication route: apply the native
+      // preference after SDK capture has started, with no second focus owner.
+      const audio = await setCallAudioActive(true);
+      if (!valid()) return { ok: false, reason: "interrupted" };
+      if (audio?.active === false) {
+        disconnectRoom(); setLastError(CALL_AUDIO_MESSAGE); setRoomStatus('error');
+        return { ok: false, reason: 'audio_unavailable' };
+      }
       setMediaState(nextMediaState);
       if (mediaErrors.length > 0) setLastError(mediaErrors.join(" "));
       setRoomStatus("connected");
@@ -265,6 +273,11 @@ export default function useLiveKitRoom() {
     const ticket = lifetimeRef.current.capture();
     const next = !room.localParticipant.isMicrophoneEnabled;
     try {
+      if (next) {
+        const permission = await ensureCallPermissions();
+        if (!lifetimeRef.current.valid(room, ticket)) return { ok: false, reason: 'interrupted' };
+        if (!permission.ok) { setLastError(permission.message); return { ok: false, reason: 'microphone_denied' }; }
+      }
       const publication = await room.localParticipant.setMicrophoneEnabled(next);
       if (!lifetimeRef.current.valid(room, ticket, publication)) return { ok: false, reason: "interrupted" };
       const actual = next ? !!publication && !publication.isMuted : false;
@@ -274,7 +287,7 @@ export default function useLiveKitRoom() {
       return { ok: actual === next, value: actual };
     } catch (error) {
       if (!lifetimeRef.current.valid(room, ticket)) return { ok: false, reason: "interrupted" };
-      setLastError(String(error?.message || "Could not toggle microphone."));
+      setLastError(callCaptureMessage(error));
       return { ok: false, error };
     } finally { release(); }
   }, [refreshParticipants]);
@@ -282,13 +295,16 @@ export default function useLiveKitRoom() {
   const toggleCamera = useCallback(async () => {
     const room = roomRef.current;
     if (!room?.localParticipant) return { ok: false };
+    const release = takeCallMediaLock(room);
+    if (!release) return { ok: false, reason: 'media_busy' };
     const ticket = lifetimeRef.current.capture();
-    const next = !mediaState.camEnabled;
-    if (next && await ensureCallCamera() === 'denied') {
-      if (lifetimeRef.current.valid(room, ticket)) setLastError(CAMERA_OFF_MESSAGE);
-      return { ok: false, reason: 'camera_denied' };
-    }
+    const next = !room.localParticipant.isCameraEnabled;
     try {
+      if (next) {
+        const permission = await ensureCallPermissions({ video: true, audio: false });
+        if (!lifetimeRef.current.valid(room, ticket)) return { ok: false, reason: 'interrupted' };
+        if (!permission.ok) { setLastError(permission.message); return { ok: false, reason: 'camera_denied' }; }
+      }
       const publication = await room.localParticipant.setCameraEnabled(next);
       if (!lifetimeRef.current.valid(room, ticket, publication)) return { ok: false, reason: "interrupted" };
       const actual = next ? !!publication && !publication.isMuted : false;
@@ -298,10 +314,10 @@ export default function useLiveKitRoom() {
       return { ok: actual === next, value: actual };
     } catch (error) {
       if (!lifetimeRef.current.valid(room, ticket)) return { ok: false, reason: "interrupted" };
-      setLastError(String(error?.message || "Could not toggle camera."));
+      setLastError(callCaptureMessage(error, { video: true, audio: false }));
       return { ok: false, error };
-    }
-  }, [mediaState.camEnabled, refreshParticipants]);
+    } finally { release(); }
+  }, [refreshParticipants]);
 
   const sendChat = useCallback(async (text) => {
     const room = roomRef.current;
@@ -342,7 +358,9 @@ export default function useLiveKitRoom() {
   useEffect(() => {
     const stopMedia = observeMediaActivity(active => { if (!active) disconnectRoom(); });
     const stopAccount = nativeSessionBoundary.onReset(disconnectRoom);
-    return () => { stopMedia(); stopAccount(); disconnectRoom(); };
+    const interrupted = () => { disconnectRoom(); setLastError(CALL_AUDIO_MESSAGE); };
+    window.addEventListener('rora:call-audio-interrupted', interrupted);
+    return () => { window.removeEventListener('rora:call-audio-interrupted', interrupted); stopMedia(); stopAccount(); disconnectRoom(); };
   }, [disconnectRoom]);
 
   return useMemo(() => ({

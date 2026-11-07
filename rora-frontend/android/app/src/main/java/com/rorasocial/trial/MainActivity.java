@@ -17,6 +17,7 @@ import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.Logger;
 
 public class MainActivity extends BridgeActivity {
+    private RoraWebChromeClient capturePermissions;
     /**
      * The launch screen stays over the app until the web start screen is drawn
      * beneath it. Left to itself, Android removes it at the WebView's first
@@ -60,6 +61,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RoraAgeSignalsPlugin.class);
         registerPlugin(RoraSharePlugin.class);
         super.onCreate(savedInstanceState);
+        capturePermissions = new RoraWebChromeClient(getBridge());
+        getBridge().getWebView().setWebChromeClient(capturePermissions);
         keepKeyboardOverTheApp();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Android adds the launch screen to the window before drawing it there,
@@ -185,7 +188,13 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
+    @Override public void onStop() {
+        if (capturePermissions != null) capturePermissions.stop();
+        super.onStop();
+    }
+
     @Override public void onDestroy() {
+        if (capturePermissions != null) capturePermissions.stop();
         handler.removeCallbacks(giveWayRegardless);
         super.onDestroy();
     }

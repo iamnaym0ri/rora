@@ -1,47 +1,31 @@
 {
-  "base": "627e37919a317d8318e2f6bcf3af9a8ce2cfa89b",
-  "mergedServer": "e2341e2464d5f0c6d2f0b711cb3b68e78278225c",
+  "base": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
+  "mergedServer": null,
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
       "current": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617",
       "required": "a96ed64691cc33ed0b1080efe10cf6383ff7ee391bf594ecc1770e03345a4617"
     },
+    "rora-frontend/src/axios.jsx": {
+      "current": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
+      "required": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9"
+    },
+    "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": {
+      "current": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9",
+      "required": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9"
+    },
     "rora-frontend/src/blocks/features/settingsBlock.jsx": {
       "current": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39",
       "required": "cde713af30428bb07a6a68435a947a5efc6d8f900eb61ce22544f07aeb34da39"
     },
+    "rora-frontend/src/main.jsx": {
+      "current": "e7cc7a7a88f57c78dad47d7b3a777c87f63a116867bc19caf876457c73bf5245",
+      "required": "e7cc7a7a88f57c78dad47d7b3a777c87f63a116867bc19caf876457c73bf5245"
+    },
     "rora-frontend/src/main/MainShell.jsx": {
       "current": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44",
       "required": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44"
-    },
-    "rora-frontend/src/main/settings/SettingsPage.jsx": {
-      "current": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b",
-      "required": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b"
-    },
-    "rora-frontend/src/main/utils/oauthErrorCopy.js": {
-      "current": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f",
-      "required": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f"
-    },
-    "rora-frontend/src/pages/Login.jsx": {
-      "current": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d",
-      "required": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d"
-    },
-    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
-      "current": "2f0968c187960acb606cb362827c7510a8725d37ed9070dc763f8564897d0189",
-      "required": "2f0968c187960acb606cb362827c7510a8725d37ed9070dc763f8564897d0189"
-    },
-    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
-      "current": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
-      "required": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539"
-    },
-    "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx": {
-      "current": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd",
-      "required": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd"
-    },
-    "rora-frontend/src/pages/legal/CurrentPolicy.jsx": {
-      "current": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
-      "required": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9"
     },
     "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": {
       "current": "1c6bdaf3778d601725d225d9c52d9cd4cf53e2e8842c3f82bc5489f2d0d2d78a",
@@ -56,59 +40,75 @@
       "required": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157"
     },
     "rora-frontend/src/main/sections/FeedSection.jsx": {
-      "current": "721cfddb00884d4b9ceed34c62749469026a731a1b291f248894fe03b8a5ff17",
-      "required": "721cfddb00884d4b9ceed34c62749469026a731a1b291f248894fe03b8a5ff17"
-    },
-    "rora-frontend/src/verseNav.jsx": {
-      "current": "0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab",
-      "required": "0f3acf0d44c8b8ce188bdf310a22dae6621be234756ace1f3fed714b2f850dab"
-    },
-    "rora-frontend/src/axios.jsx": {
-      "current": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
-      "required": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9"
-    },
-    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx": {
-      "current": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469",
-      "required": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469"
-    },
-    "rora-frontend/src/platform/composerStages.js": {
-      "current": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae",
-      "required": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae"
-    },
-    "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js": {
-      "current": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9",
-      "required": "26e0a9146a091ed406f5b0e74e403e0659f7136d8c7cf2f7a004a5bf03df4cc9"
-    },
-    "rora-frontend/src/platform/useComposerStages.js": {
-      "current": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a",
-      "required": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a"
-    },
-    "rora-frontend/src/platform/ComposerRecoveryExit.jsx": {
-      "current": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
-      "required": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1"
-    },
-    "rora-frontend/src/pages/VerseGenerateFlow.jsx": {
-      "current": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba",
-      "required": "6f53bc029e88283213b908480103f48635908412b4d1614b3c9f660c085990ba"
+      "current": "ae74ab044328d66789dcb0a2435de1407cf146dd42a4aa7ffeb98f2f7de90f75",
+      "required": "ae74ab044328d66789dcb0a2435de1407cf146dd42a4aa7ffeb98f2f7de90f75"
     },
     "rora-frontend/src/main/sections/VersesSection.jsx": {
       "current": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762",
       "required": "4a43aed095c7bf25060fb86d1a4a6b21110c446686a1607b36f4d68622532762"
     },
-    "rora-frontend/src/main.jsx": {
-      "current": "9c329966d5265df65b8ec8f3671184d48f8fa92dc003d792ab7d943918fa6c2b",
-      "required": "9c329966d5265df65b8ec8f3671184d48f8fa92dc003d792ab7d943918fa6c2b"
+    "rora-frontend/src/main/settings/SettingsPage.jsx": {
+      "current": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b",
+      "required": "4d8262cf9bde6eae568829a6db7d5358b23bbe0bf1b0096960fb7622c9c29d4b"
+    },
+    "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx": {
+      "current": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd",
+      "required": "14a3781e2e8dfa89aa7873625b4683adb338aa36a35b4b5b48d338b82df671dd"
+    },
+    "rora-frontend/src/main/utils/oauthErrorCopy.js": {
+      "current": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f",
+      "required": "4c50eff6d85fff36d9ab50bd255b530e4baa833e0bb9f58f213de900e884f53f"
+    },
+    "rora-frontend/src/pages/Login.jsx": {
+      "current": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d",
+      "required": "1106d845e269db4d59822bea4baf2e3ca64949b1c1f9ba50a029a02d8a4a531d"
+    },
+    "rora-frontend/src/pages/VerseGenerateFlow.jsx": {
+      "current": "424ae9d18447f3fadc466399ce275b25be9cc9328fe8d65ab313f5c76cecedd6",
+      "required": "424ae9d18447f3fadc466399ce275b25be9cc9328fe8d65ab313f5c76cecedd6"
+    },
+    "rora-frontend/src/pages/legal/CurrentPolicy.jsx": {
+      "current": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9",
+      "required": "ef4d35b232a5ea112e3c34479b835c6869e0621b82cd9e628bce56c5978bb8b9"
+    },
+    "rora-frontend/src/pages/legal/UpcomingPolicy.jsx": {
+      "current": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469",
+      "required": "1a1849daaf668c11f42e021415ef54a5d137f0dc56562c74893cea47e4d7e469"
+    },
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx": {
+      "current": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
+      "required": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1"
+    },
+    "rora-frontend/src/platform/composerStages.js": {
+      "current": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae",
+      "required": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae"
+    },
+    "rora-frontend/src/platform/useComposerStages.js": {
+      "current": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a",
+      "required": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a"
+    },
+    "rora-frontend/src/verseNav.jsx": {
+      "current": "2a47e387d863fed9d3df2493f6088a04c64e9dd197a8610dbd98c7565ef2133d",
+      "required": "2a47e387d863fed9d3df2493f6088a04c64e9dd197a8610dbd98c7565ef2133d"
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
+      "current": "fd1559a20325402b04b09541b42b0397fc11b5b708561daa69d619e748d49ab2",
+      "required": "fd1559a20325402b04b09541b42b0397fc11b5b708561daa69d619e748d49ab2"
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx": {
+      "current": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539",
+      "required": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539"
     },
     "rora-frontend/src/verses/authoredPosts.js": {
       "current": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65",
       "required": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65"
     }
   },
-  "instruction": "CURRENT: focusLanding225; fold ONLY the verseNav.jsx source binding from the current 25-entry cumulative request. All other 356 bindings, metadata, freeze inventory and activationAllowed=false unchanged. Prior requests below are historical.",
-  "candidate": "containing commit; exact source in handoff",
-  "reviewBase": "93affa392b63977cb40ae9b9610b5225f849607d",
-  "boundFilesFinal": true,
-  "status": "requested",
+  "instruction": "Use current files/base for round 2.2.6. Earlier named checkpoint sections are historical evidence, not pending requests or current build receipts.",
+  "candidate": null,
+  "reviewBase": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
+  "boundFilesFinal": false,
+  "status": "2.2.6 intermediate client-work; no binding refresh requested",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -329,8 +329,8 @@
     "rora-frontend/src/main/messages/vc/lib/callIntent.js": "7bbaf634bc848ae0a23ce23e3467bee150160571193a89fc05495a344d00276a",
     "rora-frontend/src/main/messages/vc/lib/callLifecycle.js": "79d170b8c8cb3b3e1f06c83749a758f1e7507933bf82247b48388014762f88bc"
   },
-  "note": "PS-UX-IOS-750 shared focus-link viewport alignment; only bound edit is one import plus one hook call in verseNav.jsx. No routing or URL boundary change.",
-  "deltaReviewBase": "5d5127165aa171777ca312deecc40ab9542c054c",
+  "note": "Cumulative request held until the final client candidate; no intermediate refresh requested. Rebuilt against the owner UI base; required values are published LF Git bytes. Server owns shared/legal/release.json.",
+  "deltaReviewBase": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
   "finalFold": {
     "execution": "android-mw1ubwv5-5ua7w",
     "clientSource": "containing commit; exact handoff source",
@@ -675,5 +675,7 @@
       "requiredJobs": 10,
       "exceptions": 0
     }
-  }
+  },
+  "round": "2.2.6",
+  "refreshRequired": false
 }

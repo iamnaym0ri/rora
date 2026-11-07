@@ -139,6 +139,8 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Legacy (API 24-30) call headset routing; no Bluetooth discovery. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
     <!-- The incoming-call ring vibrates (RoraDevicePlugin.setIncomingRing). -->
     <uses-permission android:name="android.permission.VIBRATE" />
 

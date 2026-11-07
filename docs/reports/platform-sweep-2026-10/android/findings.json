@@ -1336,5 +1336,104 @@
     ],
     "proposed_fix": "Carried to2.2.6 by the coordinator. Keep the existing reproduction and status open; no routing change in2.2.5.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-ANDROID-474",
+    "workstream": "B",
+    "surface": "Reader work staged attachment on A16/shared client",
+    "title": "Reader work attachment is absent from its focused view after successful release",
+    "criterion": "PLATFORM-SWEEP r3; R2.2.5 android-release authorized generated-image end-to-end and W22 viewer; deployed ddfbe34e8a03efd6bb8284e139cfc19375f7c678; composer-stage-2026-11-01.2",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "INSTALLED/NATIVE/LIVE: one private Reader313 work3517 created200 from quiet staged PNG17ce3661-fd8d-4891-b941-6b9ce6371040. Work metadata names resourcecf471a4a-4b69-5aff-b6b2-79b2583bd3e2, but actual ReaderView props resources[] and no file row after refresh/cold entry.",
+      "LIVE READ-ONLY: resource active/owner_only and authorized access200 image/png; Verse-scoped resources[] and no placement. SOURCE: useReaderRuntime.js327/360 lists only scope_type verse; readerArchiveBlock.jsx89 derives attachedResources from the loaded Verse resources; ReaderPhoneLayout passes that result into ReaderView. Source explanation is an inference consistent with live proof, not a standalone runtime pass.",
+      "REVERSAL: work DELETE200 then404; resource DELETE200 then access404FILE_UNAVAILABLE. See resource-observations.json, reader-image-*.json and release225-installed.md.",
+      "CARRIED SOURCE: owner-ui-round-226.md @4f7304b8084ba61b65ca4c234a328036cd9e31c6 documents the ResourceCore attachment and text-only hero fixes. No new phone observation; preserve prior install evidence at cac35b01."
+    ],
+    "proposed_fix": "Schedule a narrow Reader correction that resolves work-attached resource IDs under existing Resource Core authorization even without Verse-library placement. Preserve privacy; no product edit in the authorized release installation turn.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-475",
+    "workstream": "B",
+    "surface": "Aesthetic text-only focused post on A16",
+    "title": "Text-only post focus displays a Media unavailable hero",
+    "criterion": "PLATFORM-SWEEP r3; R2.2.5 Only-me text post and W25/W27 focus proof; release ddfbe34e8a03efd6bb8284e139cfc19375f7c678",
+    "severity": "P3",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "INSTALLED/NATIVE: Only-me text-only Aesthetic3516 has no attached media, one committed create, and renders its caption with a Media unavailable hero. Private screenshot aesthetic-cold.png records this; links select3516 at top0. No data loss or failed publication inferred.",
+      "REVERSAL: own like/comment161 reversed, then one DELETE3516/200. No replay or product change.",
+      "CARRIED SOURCE: owner-ui-round-226.md @4f7304b8084ba61b65ca4c234a328036cd9e31c6 documents the ResourceCore attachment and text-only hero fixes. No new phone observation; preserve prior install evidence at cac35b01."
+    ],
+    "proposed_fix": "Triage for the next client correction: omit the unavailable-media fallback when the canonical post is text-only; retain it for genuinely unavailable attached media.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-ANDROID-476",
+    "workstream": "A",
+    "surface": "android",
+    "title": "WebView capture grants lacked an origin and resource allowlist",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 A-01 (7 Nov 2026); OWASP MASVS v2.1.0 PLATFORM-1/PLATFORM-3; WCAG 2.2 AA error identification where applicable",
+    "severity": "P1",
+    "evidence": [
+      "SOURCE: release226-device-code.md; base 4f7304b8084ba61b65ca4c234a328036cd9e31c6; exact implementation is the commit containing this entry.",
+      "FIXTURE: evidence/release226-device/; 82 Node tests, 8 native JVM tests, 8 new Chromium checks and 13 existing call adapter checks. No physical validation."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "RoraWebChromeClient + CallCapturePolicy restrict capture to https://localhost and explicit audio/video, with OS permission, cancellation and stop guards.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-ANDROID-477",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Incoming vibration could restart in background or extend beyond 35 seconds",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 A-01 (7 Nov 2026); OWASP MASVS v2.1.0 PLATFORM-1/PLATFORM-3; WCAG 2.2 AA error identification where applicable",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE: release226-device-code.md; base 4f7304b8084ba61b65ca4c234a328036cd9e31c6; exact implementation is the commit containing this entry.",
+      "FIXTURE: evidence/release226-device/; 82 Node tests, 8 native JVM tests, 8 new Chromium checks and 13 existing call adapter checks. No physical validation."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Foreground gate, hard 35 s cap, silent/DND recheck, and one ring per session across poll gaps/resumes.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-ANDROID-478",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Call speaker routing did not track headset changes or release on teardown",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 A-01 (7 Nov 2026); OWASP MASVS v2.1.0 PLATFORM-1/PLATFORM-3; WCAG 2.2 AA error identification where applicable",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE: release226-device-code.md; base 4f7304b8084ba61b65ca4c234a328036cd9e31c6; exact implementation is the commit containing this entry.",
+      "FIXTURE: evidence/release226-device/; 82 Node tests, 8 native JVM tests, 8 new Chromium checks and 13 existing call adapter checks. No physical validation."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "CallAudioRouter selects personal communication devices, clears stale speaker preferences, handles hotplug and teardown; route applies after SDK capture. Chromium retains audio focus ownership.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-ANDROID-479",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Call capture permission completion could activate a departed camera session",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 A-01 (7 Nov 2026); OWASP MASVS v2.1.0 PLATFORM-1/PLATFORM-3; WCAG 2.2 AA error identification where applicable",
+    "severity": "P1",
+    "evidence": [
+      "SOURCE: release226-device-code.md; base 4f7304b8084ba61b65ca4c234a328036cd9e31c6; exact implementation is the commit containing this entry.",
+      "FIXTURE: evidence/release226-device/; 82 Node tests, 8 native JVM tests, 8 new Chromium checks and 13 existing call adapter checks. No physical validation."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Preflight native microphone/camera before create/join; discard late permission responses and stop temporary tracks; serialize media toggles; plain denial messages. Exact-base negative control publishes once after departure; corrected code publishes zero.",
+    "owner_decision_needed": false
   }
 ]

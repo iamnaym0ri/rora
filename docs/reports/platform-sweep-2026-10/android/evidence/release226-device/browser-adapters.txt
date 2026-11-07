@@ -1,0 +1,64 @@
+npm notice run rora-frontend@0.0.0 npx
+npm notice run playwright-cli -s=ps226-device run-code --filename tests/fixtures/callAdapters.browser.mjs
+### Result
+{"checks":[{"name":"default group title","pass":true},{"name":"rename publishes reliable room-only title","pass":true},{"name":"authorized friendship only","pass":true},{"name":"profile navigation preserves media and minimized island","pass":true},{"name":"back restores exact call list overlay","pass":true},{"name":"Main route unmount keeps one room and no disconnect","pass":true},{"name":"server denial stays in card and does not navigate","pass":true},{"name":"server-approved DM selects canonical thread and keeps call","pass":true},{"name":"end uses captured original conversation and one leave","pass":true},{"name":"return to original conversation","pass":true},{"name":"background releases media and scene","pass":true},{"name":"no page errors","pass":true},{"name":"no external requests","pass":true}],"errors":[],"external":[],"proof":"actual CallProvider/controller/overlay + mock HTTP/provider, synthetic routes; no real call/capture"}
+### Ran Playwright code
+```js
+await (async page => {
+  const checks = [], errors = [], external = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/*', route => { const url = route.request().url(); if (url.startsWith('http://127.0.0.1:5246') || url.startsWith('data:') || url.startsWith('blob:')) return route.continue(); external.push(url); return route.abort(); });
+  const check = (name, value) => { checks.push({ name, pass: !!value }); if (!value) throw Error(name); };
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('http://127.0.0.1:5246/tests/fixtures/call-adapters.html');
+  await page.getByRole('button', { name: 'Start fixture call' }).click();
+  await page.getByRole('button', { name: 'David, speaking' }).waitFor();
+  check('default group title', await page.getByRole('button', { name: 'Edit call title' }).innerText() === 'Fixture group call');
+  await page.getByRole('button', { name: 'Edit call title' }).click();
+  await page.getByRole('textbox', { name: 'Call title' }).fill('Shared title');
+  await page.getByRole('button', { name: 'Save call title for everyone' }).click();
+  check('rename publishes reliable room-only title', await page.evaluate(() => window.fixture.packets.some(packet => packet.options.topic === 'rora.call.title.v1' && packet.options.reliable && packet.data.value?.title === 'Shared title')));
+  await page.getByRole('button', { name: 'Call menu', exact: true }).click();
+  await page.getByRole('button', { name: 'Call list', exact: true }).click();
+  check('authorized friendship only', await page.getByLabel('Friends', { exact: true }).count() === 1);
+  await page.getByRole('button', { name: '@david', exact: true }).click();
+  await page.getByTestId('route').filter({ hasText: '/profile/david' }).waitFor();
+  check('profile navigation preserves media and minimized island', await page.evaluate(() => window.fixture.rooms.length === 1 && window.fixture.disconnects === 0 && !!document.querySelector('.call-floating')));
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Call list', exact: true }).waitFor();
+  check('back restores exact call list overlay', await page.getByRole('button', { name: '@david', exact: true }).isVisible());
+  await page.getByRole('button', { name: 'Close call menu', exact: true }).click();
+  await page.getByRole('button', { name: 'Back, keep call open' }).click();
+  await page.getByRole('button', { name: 'Feed', exact: true }).click();
+  check('Main route unmount keeps one room and no disconnect', await page.evaluate(() => window.fixture.rooms.length === 1 && window.fixture.disconnects === 0 && window.fixture.state.session === 901));
+  await page.getByRole('button', { name: 'Return to call', exact: true }).click();
+  await page.getByRole('button', { name: 'David, speaking' }).press('Enter');
+  await page.getByRole('button', { name: 'Message @david' }).waitFor();
+  await page.evaluate(() => { window.fixture.denyDm = true; });
+  await page.getByRole('button', { name: 'Message @david' }).click();
+  await page.getByText('Messaging is not available for this account. You can view their profile.').waitFor();
+  check('server denial stays in card and does not navigate', await page.getByTestId('route').innerText() === '/main/feed');
+  await page.evaluate(() => { window.fixture.denyDm = false; });
+  await page.getByRole('button', { name: 'Message @david' }).click();
+  await page.getByTestId('route').filter({ hasText: '/main/messages' }).waitFor();
+  check('server-approved DM selects canonical thread and keeps call', await page.evaluate(() => sessionStorage.getItem('main.messages.openThreadId') === '992' && window.fixture.disconnects === 0));
+  await page.getByRole('button', { name: 'Return to call', exact: true }).click();
+  await page.getByRole('button', { name: 'Close call profile' }).click();
+  await page.getByRole('button', { name: 'End call', exact: true }).click();
+  await page.waitForFunction(() => !window.fixture.state.session);
+  check('end uses captured original conversation and one leave', await page.evaluate(() => window.fixture.calls.filter(call => call.url.endsWith('/calls/leave')).length === 1 && window.fixture.calls.filter(call => call.url.endsWith('/calls/leave'))[0].body.sessionId === 901));
+  check('return to original conversation', await page.getByTestId('route').innerText() === '/main/messages');
+  await page.getByRole('button', { name: 'Start fixture call' }).click();
+  await page.getByRole('button', { name: 'Call menu', exact: true }).waitFor();
+  await page.evaluate(() => window.fixture.background());
+  await page.waitForFunction(() => !window.fixture.state.session);
+  check('background releases media and scene', await page.locator('.call-scene').count() === 0);
+  check('no page errors', errors.length === 0); check('no external requests', external.length === 0);
+  return { checks, errors, external, proof: 'actual CallProvider/controller/overlay + mock HTTP/provider, synthetic routes; no real call/capture' };
+}
+)(page);
+```
+### Page
+- Page URL: http://127.0.0.1:5246/tests/fixtures/call-adapters.html
+### Events
+- New console entries: .playwright-cli\console-2026-11-07T10-25-48-395Z.log#L3-L4

@@ -1,0 +1,38 @@
+{
+  "base": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
+  "execution": "android-mw68xvue-kblz9",
+  "scope": [
+    "A-01",
+    "A-02"
+  ],
+  "node": {
+    "pass": 82,
+    "fail": 0
+  },
+  "native": {
+    "task": ":app:testDebugUnitTest",
+    "pass": 8,
+    "fail": 0,
+    "tasks": 134,
+    "installed": false
+  },
+  "browser": {
+    "device": 8,
+    "adapters": 13,
+    "externalRequests": 0,
+    "realCapture": false
+  },
+  "negativeControl": {
+    "source": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
+    "expectedFailure": true,
+    "baselineLateCameraPublications": 1,
+    "fixedLateCameraPublications": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "phoneTouched": false,
+  "boundFileMismatches": 0,
+  "candidateSuites": "pending A-07"
+}

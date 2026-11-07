@@ -914,3 +914,8 @@ Release225 focus landing: PS-UX-WEB-472 supersedes PS-UX-IOS-750, fixed-unverifi
 2026-11-05 focus-landing verification:54/54 matrix plus5/5 final lifecycle controls on unchanged product;6 regressions and50 native-boundary tests PASS. Ordinary17/18/9813 passes then legal verseNav only; one-binding fold required. PS-FUNC-WEB-473 P2/open: repeated same-post router navigation loses existing focus on exact93, SOURCE/FIXTURE only, native reachability UNKNOWN. Current750 note prohibits routing changes; coordinator triage requested. Details: release225-focus-landing.md and evidence/release225-focus-landing/verification.json.
 
 Release225 final landing incorporation: exact servere2341e2464d5f0c6d2f0b711cb3b68e78278225c merged oncebe917a0f254f3cc8fbc9d7796dc569947c2bd500 onto627e37919. Only product delta is verseNav legal binding; all357 actual guard/25 request hashes and ordinary17/18/9813 build PASS. Bundle94assets/9673283bytes/0forbidden.472/750 source unchanged and post-release native proof pending;473 carried to2.2.6 by coordinator, no fix. Hosted exact-source CI follows. Report release225-landing-final.md; evidence evidence/release225-landing-final/. No phone/social/production action.
+
+
+## 7 Nov 2026 - round 2.2.6 device code
+
+A-01/A-02 implemented on owner UI base4f7304b8. New476-479 fixed-unverified; 82Node/8JVM/21Chromium pass; exact-base late-camera negative reproduced. No phone test/install. Feature table and remainingA03-A07: release226-device-code.md. MAIN UI TOUCHED: approved call permission/error/ring lifecycle. Skills: Playwright. Resume context.md.

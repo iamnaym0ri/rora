@@ -9,6 +9,7 @@ import { recoveryStore, recoveryReady } from '../../../../platform/browserRecove
 import { createCallIntents } from '../lib/callIntent.js';
 import { callCard, sessionFromCard } from '../lib/callLifecycle.js';
 import { isCallAdmissionRefused, normalizeCallFailure, noticeFromTokenStatus } from '../lib/vcFormat.js';
+import { ensureCallPermissions } from '../lib/callDevice.js';
 
 const intents = createCallIntents({ store: recoveryStore, boundary: nativeSessionBoundary, ready: recoveryReady });
 
@@ -276,6 +277,9 @@ export default function useCallController() {
     const account = nativeSessionBoundary.account();
     let intent;
     try {
+      const permission = await ensureCallPermissions({ video: camEnabled });
+      if (!attempt.current()) return;
+      if (!permission.ok) { setCallNotice(permission.message); return; }
       intent = await intents.freeze(account, target);
       if (!attempt.current()) return;
       let session;
@@ -349,6 +353,9 @@ export default function useCallController() {
     const attempt = beginCallAttempt();
     if (!attempt) return;
     try {
+      const permission = await ensureCallPermissions({ video: camEnabled });
+      if (!attempt.current()) return;
+      if (!permission.ok) { setCallNotice(permission.message); return; }
       await axios.post("/rora/main/calls/join", {
         sessionId: joining.id,
         ...scopeParams,
