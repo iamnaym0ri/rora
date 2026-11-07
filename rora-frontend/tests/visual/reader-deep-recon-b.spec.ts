@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 // READER DEEP RECON (part B) — targeted structural probes.
 // Temporary recon harness; fixture-only; measures, does not gate.
 
@@ -10,7 +11,7 @@ import { mockAuthenticatedApi, waitForAppReady } from "./helpers";
 const require = createRequire(import.meta.url);
 const compiler = require("../../../backend-logic/verseArch/templateCompiler/index.cjs");
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const EVIDENCE_DIR = path.resolve(HERE, "../../test-results/recipe-era/self-verse-variant-layer/reader/reader-deep-recon-evidence");
 const VERSE_ID = 990_778;
 const SLUG = "reader-deep-recon-b";

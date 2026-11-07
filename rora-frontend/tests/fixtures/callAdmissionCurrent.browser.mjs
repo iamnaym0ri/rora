@@ -9,6 +9,7 @@ async page => {
     return route.continue();
   });
   await page.addInitScript(() => {
+    localStorage.removeItem("rora.recovery.v1");
     navigator.mediaDevices.getUserMedia = async () => { throw Error('No real capture'); };
     window.RTCPeerConnection = class { constructor() { throw Error('No RTC'); } };
   });
@@ -24,7 +25,7 @@ async page => {
     await page.getByRole('textbox', { name: 'Message', exact: true }).fill('[sweep-test] fixture draft');
     await voice().click();
     if (scenario === 'retry') await page.getByRole('button', { name: 'Try again', exact: true }).click();
-    await page.locator('.main-chat-banner').getByText("This call isn't available.", { exact: true }).waitFor();
+    await page.getByText("This call isn't available.", { exact: true }).first().waitFor();
     check(`${scenario}: terminal refusal disables admission`, await voice().isDisabled());
     check(`${scenario}: no room/media/extra request`, await page.evaluate(() => window.fixtureConnects <= 1 && window.fixtureMedia === 0 && window.fixtureUnexpected.length === 0 && window.fixtureRooms.every(room => room.disconnected)));
     check(`${scenario}: draft preserved`, await page.getByRole('textbox', { name: 'Message', exact: true }).inputValue() === '[sweep-test] fixture draft');

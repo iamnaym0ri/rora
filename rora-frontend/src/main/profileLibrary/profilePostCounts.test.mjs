@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { postImageVerseId } from '../../components/media/postImageScope.js';
 import assert from 'node:assert/strict';
 import { createProfilePostCounts, mainPostCountId } from './profilePostCounts.js';
 import { sourceFunction, stateStore } from '../../../tests/contracts/cpSourceHarness.mjs';
@@ -92,7 +93,7 @@ test('actual stale interaction response cannot undo a newer read',async()=>{
 import { packetCountPostId } from '../feed/postCounts.js';
 import { packetFromSaved } from './savedContentPresentation.js';
 test('actual saved normalization uses canonical action ID, never a native content ID for count reads', () => {
- const normalize=source('normalizeSavedTimelineItems',{packetFromSaved,packetCountPostId,getSavedMediaItems:()=>[],getSavedTitle:()=>'',normalizeVerseKey:()=>null,firstFiniteNumber:(...v)=>v.find(Number.isFinite)||0,formatShortDate:String,normalizeVideoMeta:()=>null});
+ const normalize=source('normalizeSavedTimelineItems',{postImageVerseId,packetFromSaved,packetCountPostId,getSavedMediaItems:()=>[],getSavedTitle:()=>'',normalizeVerseKey:()=>null,firstFiniteNumber:(...v)=>v.find(Number.isFinite)||0,formatShortDate:String,normalizeVideoMeta:()=>null});
  const row={id:10,contentId:'999',contentType:'reader_work',mediaSnapshot:{packet:{content:{contentId:'999'},payload:{actions:[{endpoint:'/rora/main/feed/posts/42/like'}]}}}};
  assert.equal(normalize([row])[0].countPostId,'42');assert.equal(normalize([row])[0].rawPostId,'42');
  row.mediaSnapshot.packet.payload.actions=[{endpoint:'/verses/8/reader/works/999/like'}];assert.equal(normalize([row])[0].countPostId,null);assert.equal(normalize([row])[0].rawPostId,'999');

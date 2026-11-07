@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { test, expect, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs";
@@ -36,7 +37,7 @@ import {
   CHANNEL_HUB_FONT_STACKS,
 } from "../../src/designStudio/core/recipes/channelHub/channelHubTokenProjection.mjs";
 
-const SPEC_DIR = path.dirname(new URL(import.meta.url).pathname);
+const SPEC_DIR = path.dirname(fileURLToPath(import.meta.url));
 const EVIDENCE_DIR = path.resolve(
   SPEC_DIR,
   "../../test-results/recipe-era/self-verse-variant-layer/design-studio/ds-r5-closure-evidence",

@@ -57,7 +57,8 @@ check(!session.includes("randomUUID") && !hook.includes("randomUUID") && !adapte
 check(
   messageList.includes("onLoadAttachmentPreview")
     && messageList.includes("preview.objectUrl")
-    && messageList.includes("onOpenAttachment?."),
+    && messageList.includes('typeof onOpenAttachment === "function"')
+    && messageList.includes("onOpenAttachment(messageId, attachment.attachmentId)"),
   "files use deliberate Open while image attachments render from authorized local previews",
 );
 check(

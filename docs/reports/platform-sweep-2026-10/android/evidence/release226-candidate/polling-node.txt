@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: completed history has a sixty-second cadence, with no immediate duplicate
+ok 1 - completed history has a sixty-second cadence, with no immediate duplicate
+  ---
+  duration_ms: 144.3536
+  type: 'test'
+  ...
+# Subtest: active history refreshes more often without changing server join authority
+ok 2 - active history refreshes more often without changing server join authority
+  ---
+  duration_ms: 34.3644
+  type: 'test'
+  ...
+# Subtest: closed or hidden consumers issue no history requests
+ok 3 - closed or hidden consumers issue no history requests
+  ---
+  duration_ms: 37.9951
+  type: 'test'
+  ...
+# Subtest: unmount aborts the transport; late data cannot update or schedule
+ok 4 - unmount aborts the transport; late data cannot update or schedule
+  ---
+  duration_ms: 19.6142
+  type: 'test'
+  ...
+# Subtest: fast foreground return waits for cancellation, then revalidates immediately
+ok 5 - fast foreground return waits for cancellation, then revalidates immediately
+  ---
+  duration_ms: 22.9134
+  type: 'test'
+  ...
+# Subtest: account generation loss cannot publish an earlier history response
+ok 6 - account generation loss cannot publish an earlier history response
+  ---
+  duration_ms: 15.3098
+  type: 'test'
+  ...
+# Subtest: history failure backs off and never grants a join
+ok 7 - history failure backs off and never grants a join
+  ---
+  duration_ms: 22.8144
+  type: 'test'
+  ...
+# Subtest: native background stops reads even when the document stays visible
+ok 8 - native background stops reads even when the document stays visible
+  ---
+  duration_ms: 28.1385
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 784.159

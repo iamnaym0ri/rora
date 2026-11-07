@@ -1,0 +1,9 @@
+Initial broad run; compact failure transcript. Superseded by node-final-* and repaired-tests.txt.
+ℹ tests 926
+ℹ pass 925
+ℹ fail 1
+ℹ skipped 0
+
+rora-frontend\tests\postImageGestures.test.mjs:20:1
+✖ double-tap zoom then right pan cannot close or advance (23.6901ms)
+  TypeError: media?.getBoundingClientRect is not a function

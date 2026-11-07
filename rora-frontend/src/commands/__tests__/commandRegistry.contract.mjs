@@ -67,7 +67,7 @@ function manifestFor(recipeKey, archetype, capabilities = ALL_CAPS) {
 function commandsFor(recipeKey, archetype, role, { capabilities, recipeLiveContext } = {}) {
   return getVerseCommands({
     manifest: manifestFor(recipeKey, archetype, capabilities || ALL_CAPS),
-    rawPayload: { verse: {} },
+    rawPayload: { verse: { capabilities: { canCreateRooms: true } } },
     routeState: {},
     recipeState: {},
     recipeLiveContext: recipeLiveContext || null,
@@ -449,7 +449,7 @@ ok("registry: label never returns aesthetic_club", recipeUserFacingLabel("aesthe
   // A non-self, recipe-less Verse must NOT get a member directory.
   const predefined = getVerseCommands({
     manifest: { runtime: { commandPanel: { enabled: true } } },
-    rawPayload: { verse: {} },
+    rawPayload: { verse: { capabilities: { canCreateRooms: true } } },
     routeState: {},
     recipeState: {},
     verseRooms: [],

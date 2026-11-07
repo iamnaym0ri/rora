@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 // Reader alternative layouts — certification for the three presentation roots.
 //
 // Fixture-only. It drives the REAL Reader host (readerArchiveBlock →
@@ -19,9 +20,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { horizontalOverflow, openReader } from "./reader-stabilization.fixture";
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const EVIDENCE_DIR = path.resolve(
-  HERE, "../../../docs/reports/self-verse-variant-layer/layouts/reader-alternative-layouts-implementation-evidence/reader-layouts",
+  HERE, "../../test-results/recipe-era/self-verse-variant-layer/layouts/reader-alternative-layouts-implementation-evidence/reader-layouts",
 );
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });
 const EVIDENCE_FILE = path.join(EVIDENCE_DIR, "measurements.ndjson");

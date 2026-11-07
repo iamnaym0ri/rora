@@ -1,0 +1,8 @@
+   × R2 remaining: malformed XML and conflicting success fields finish a production-mode fixture case 15ms
+   × R1 remaining: actual non-durable handler failure is terminally handled 83ms
+   × R1 remaining: delayed first handler survives lease expiry and creates a second case 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { status: 'incomplete', …(5) } to match object { status: 'handled', …(1) }
+AssertionError: expected 'manual' to be 'handled' // Object.is equality
+AssertionError: Expected values to be strictly equal:
+      Tests  3 failed | 40 skipped (43)

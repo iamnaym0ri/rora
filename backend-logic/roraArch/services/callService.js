@@ -995,25 +995,50 @@ function historyCard(session) {
 // the client names the caller from its own authorized thread list.
 const CALL_MEDIA_EVENT = "call_media";
 
+// PS-FUNC-API-760 (iMac #2152): the recipient's own threads are read FIRST and only their ringing calls are
+// candidates, so unrelated traffic can never push an eligible call out of the bounded candidate list. Memberships are
+// paged (bounded); calls are read per chunk of threads, each chunk newest first, then merged.
+const INCOMING_MEMBER_PAGE = 1000, INCOMING_MEMBER_PAGES = 20, INCOMING_THREAD_CHUNK = 150, INCOMING_CANDIDATES = 50;
+
+async function recipientThreadIds(userId) {
+  const ids = new Set();
+  for (let page = 0; page < INCOMING_MEMBER_PAGES; page += 1) {
+    const from = page * INCOMING_MEMBER_PAGE;
+    const { data, error } = await supabase.from("main_message_participants").select("thread_id").eq("user_id", userId)
+      .order("thread_id").range(from, from + INCOMING_MEMBER_PAGE - 1);
+    if (error || !Array.isArray(data)) throw callStateUnavailable();
+    for (const row of data) if (row.thread_id != null) ids.add(String(row.thread_id));
+    if (data.length < INCOMING_MEMBER_PAGE) return [...ids];
+  }
+  // More threads than the bound: answer unavailable rather than silently omitting calls.
+  throw callStateUnavailable();
+}
+
 export async function getIncomingCalls(req, res) {
   try {
     const userId = req.session.user.id;
-    const { data: rows, error } = await supabase.from("call_sessions")
-      .select("id, scope, thread_id, verse_key, creator_user_id, creator_subaccount_id, status, created_at, lifecycle_version")
-      .eq("scope", "main").eq("lifecycle_version", 2).is("answered_at", null).neq("status", "ended")
-      .gt("unanswered_until", new Date().toISOString())
-      .order("created_at", { ascending: false }).limit(50);
-    if (error || !Array.isArray(rows)) throw callStateUnavailable();
-    const candidates = rows.filter((row) => row.thread_id && row.creator_user_id != null && String(row.creator_user_id) !== String(userId));
+    const threadIds = await recipientThreadIds(userId);
+    if (!threadIds.length) return res.json({ available: true, calls: [] });
+    const nowIso = new Date().toISOString();
+    let rows = [];
+    for (let i = 0; i < threadIds.length; i += INCOMING_THREAD_CHUNK) {
+      const { data, error } = await supabase.from("call_sessions")
+        .select("id, scope, thread_id, verse_key, creator_user_id, creator_subaccount_id, status, created_at, lifecycle_version")
+        .eq("scope", "main").eq("lifecycle_version", 2).is("answered_at", null).neq("status", "ended")
+        .gt("unanswered_until", nowIso).neq("creator_user_id", userId).in("thread_id", threadIds.slice(i, i + INCOMING_THREAD_CHUNK))
+        .order("created_at", { ascending: false }).limit(INCOMING_CANDIDATES);
+      if (error || !Array.isArray(data)) throw callStateUnavailable();
+      rows = rows.concat(data);
+    }
+    rows.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)) || Number(b.id) - Number(a.id));
+    const mine = new Set(threadIds);
+    const candidates = rows
+      .filter((row) => row.thread_id && mine.has(String(row.thread_id)) && row.creator_user_id != null && String(row.creator_user_id) !== String(userId))
+      .slice(0, INCOMING_CANDIDATES);
     if (!candidates.length) return res.json({ available: true, calls: [] });
-    const { data: memberships, error: memberError } = await supabase.from("main_message_participants")
-      .select("thread_id").eq("user_id", userId).in("thread_id", [...new Set(candidates.map((row) => row.thread_id))]);
-    if (memberError || !Array.isArray(memberships)) throw callStateUnavailable();
-    const mine = new Set(memberships.map((row) => String(row.thread_id)));
     const calls = [];
     for (const raw of candidates) {
       if (calls.length >= 3) break;
-      if (!mine.has(String(raw.thread_id))) continue;
       if (!(await verifyCallAccess(userId, raw)) || !(await callPeersAllowed(userId, raw))) continue;
       const session = (await transitionCall(raw.id)).session;
       const lifecycle = session?.lifecycle;

@@ -1,0 +1,100 @@
+{
+  "checks": [
+    {
+      "name": "visible conversation reads active and history",
+      "pass": true
+    },
+    {
+      "name": "no repeated idle reads before thirty seconds",
+      "pass": true
+    },
+    {
+      "name": "serial active refresh and slower settled history",
+      "pass": true
+    },
+    {
+      "name": "hidden document issues no call reads",
+      "pass": true
+    },
+    {
+      "name": "foreground revalidates both readers immediately",
+      "pass": true
+    },
+    {
+      "name": "native background pauses reads with visible document",
+      "pass": true
+    },
+    {
+      "name": "native foreground immediately resumes both readers",
+      "pass": true
+    },
+    {
+      "name": "slow reads cannot overlap another poll",
+      "pass": true
+    },
+    {
+      "name": "unmount aborts active and history transports",
+      "pass": true
+    },
+    {
+      "name": "no polling after Messages unmount",
+      "pass": true
+    },
+    {
+      "name": "pinned call survives route unmount",
+      "pass": true
+    },
+    {
+      "name": "only session-state reads remain while call is elsewhere",
+      "pass": true
+    },
+    {
+      "name": "background still releases media",
+      "pass": true
+    },
+    {
+      "name": "no page errors, external requests or real capture",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "counts": {
+    "initial": {
+      "active": 2,
+      "history": 1,
+      "state": 0
+    },
+    "quiet": {
+      "active": 2,
+      "history": 1,
+      "state": 0
+    },
+    "minute": {
+      "active": 4,
+      "history": 2,
+      "state": 0
+    },
+    "resumed": {
+      "active": 5,
+      "history": 3,
+      "state": 0
+    },
+    "delayed": {
+      "active": 7,
+      "history": 5,
+      "state": 0
+    },
+    "admitted": {
+      "active": 3,
+      "history": 2,
+      "state": 3
+    },
+    "away": {
+      "active": 3,
+      "history": 2,
+      "state": 14
+    }
+  },
+  "proof": "Actual MessagesSection/provider/history in Chromium; fake clock, HTTP adapter and SDK only"
+}

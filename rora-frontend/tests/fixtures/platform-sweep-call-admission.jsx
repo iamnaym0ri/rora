@@ -1,12 +1,12 @@
 // Actual MessagesSection and LiveKit hook over isolated HTTP/SDK seams.
 import React from 'react';
+import { Toaster } from 'react-hot-toast';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter } from 'react-router';
+import { BrowserRouter, useNavigate } from 'react-router';
 import axios from '../../src/axios.jsx';
 import { AuthContext } from '../../src/authContext.js';
 import { MainContext } from '../../src/main/MainContext.jsx';
 import UserModerationProvider from '../../src/main/moderation/UserModerationProvider.jsx';
-import AppNoticeHost from '../../src/platform/AppNoticeHost.jsx';
 import CallProvider from '../../src/main/messages/CallProvider.jsx';
 import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
 import { recoveryStore } from '../../src/platform/browserRecovery.js';
@@ -26,7 +26,9 @@ window.fixtureMedia = 0; window.fixtureStops = 0; window.fixtureUnexpected = [];
 window.fixtureConnectFailure = scenario === 'retry';
 window.fixtureResetAccount = () => nativeSessionBoundary.reset(997);
 window.fixtureBackground = () => setMediaActive(false);
+window.fixtureForeground = () => setMediaActive(true);
 window.fixturePoll = [];
+window.fixtureReadSignals = [];
 const lifecycleFixture = scenario.startsWith('lifecycle');
 const reporting = scenario.startsWith('report-');
 window.fixtureRemoteParticipants = reporting ? [
@@ -56,6 +58,7 @@ axios.defaults.adapter = async config => {
     { status, data: { code, error: 'UNTRUSTED POLICY DETAILS', ...(config.url.endsWith('/token') ? { status: 'not_allowed' } : {}) }, config, headers: {} }));
   const delayed = fn => new Promise((resolve, reject) => { window.fixtureFinish = () => Promise.resolve().then(fn).then(resolve, reject); });
   if (config.method === 'get') {
+    if (/\/calls\/(active|history)$/.test(config.url)) window.fixtureReadSignals.push({ url: config.url, signal: config.signal });
     if (config.url === '/rora/main/messages/unread-summary') return answer({ totalUnread: 0, threads: [] });
     if (config.url === '/rora/main/friends') return answer({ friends: [] });
     if (/^\/rora\/main\/profile\/\d+$/.test(config.url)) return fail(403, 'profile_unavailable');
@@ -128,8 +131,14 @@ axios.defaults.adapter = async config => {
   throw Error('Unexpected fixture endpoint');
 };
 const self = { id: 999, username: 'fixture', name: 'Fixture' }, noop = () => {};
+function ConversationFixture() {
+  const [mounted, setMounted] = React.useState(true);
+  const navigate = useNavigate();
+  window.fixtureConversation = { setMounted, navigate };
+  return mounted ? <MessagesSection /> : <p>Fixture destination</p>;
+}
 createRoot(document.getElementById('root')).render(<BrowserRouter><AuthContext.Provider value={{ user: self }}>
   <MainContext.Provider value={{ user: self, clearInboxFocusIntent: noop, setVerseSettingsOpen: noop, openProfileForUser: noop,
     openProfileByUsername: noop, pushInboxFocusIntent: noop, returnToPreviousMainPage: noop }}>
-    <UserModerationProvider><CallOwner><div className={`main-shell-root${innerWidth < 600 ? ' is-phone' : ''}`} style={{ height: '100dvh' }}><MessagesSection /></div><AppNoticeHost /></CallOwner></UserModerationProvider>
+    <UserModerationProvider><CallOwner><div className={`main-shell-root${innerWidth < 600 ? ' is-phone' : ''}`} style={{ height: '100dvh' }}><ConversationFixture /></div><Toaster /></CallOwner></UserModerationProvider>
   </MainContext.Provider></AuthContext.Provider></BrowserRouter>);

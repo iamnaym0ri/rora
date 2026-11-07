@@ -273,7 +273,7 @@ const settleSource = between("const settleSentMessage = useCallback(", "}, []);"
 
 test("the conversation renders without send copies; its count and newest row are what it shows", () => {
   assert.match(section, /const shownMessages = useMemo\(\(\) => withoutSendCopies\(messages, user\?\.id, \{ settled: settledSendIdsRef\.current \}\), \[messages, user\?\.id\]\);/);
-  assert.match(section, /return shownMessages\.map\(\(message\) => \{/);
+  assert.match(section, /return mergeCallTimeline\(shownMessages, callHistory\.cards\)\.map\(\(\{ message, call: card \}\) => \{/);
   assert.doesNotMatch(section, /return messages\.map\(\(message\) => \{/);
   assert.match(section, /const activeMessageCount = activeMode === "main" \? shownMessages\.length/);
   assert.match(section, /const lastActiveMessage = activeMode === "main" \? shownMessages\[shownMessages\.length - 1\]/);

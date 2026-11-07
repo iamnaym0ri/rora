@@ -168,12 +168,12 @@ export default function useCallController() {
     return connectToTokenRoom(tokenRes.data || {}, fallbackSession, { camEnabled, attempt });
   }, [connectToTokenRoom]);
 
-  const refreshActiveCall = useCallback(async (threadId = activeCallThreadId, { silent = false } = {}) => {
+  const refreshActiveCall = useCallback(async (threadId = activeCallThreadId, { silent = false, signal } = {}) => {
     if (callRefusedRef.current || !isMediaActive() || document.visibilityState === 'hidden') return null;
     const context = callContextRef.current, ticket = callAttemptRef.current;
     const generation = nativeSessionBoundary.capture();
     const current = () => context === callContextRef.current && ticket === callAttemptRef.current
-      && nativeSessionBoundary.current(generation) && !callRefusedRef.current;
+      && nativeSessionBoundary.current(generation) && !callRefusedRef.current && !signal?.aborted;
     if (!threadId) {
       setActiveCall(null);
       return null;
@@ -185,6 +185,7 @@ export default function useCallController() {
     }
     try {
       const res = await axios.get("/rora/main/calls/active", {
+        signal,
         params: {
           threadId: String(threadId),
           ...scopeParams,
@@ -256,12 +257,30 @@ export default function useCallController() {
       clearVcRoomState(false);
       return undefined;
     }
-    refreshActiveCall(activeCallThreadId, { silent: true });
-    const timer = setInterval(() => {
-      refreshActiveCall(activeCallThreadId, { silent: true });
-    }, 15000);
-    return () => clearInterval(timer);
-  }, [activeCallThreadId, clearVcRoomState, refreshActiveCall]);
+    // An admitted session already has the authoritative /state reader. Idle
+    // conversation reads are serial and stop when their consumer goes away.
+    if (callSession?.id || callBusy || callRefused) return;
+    let live = true, running = false, resume = false, timer, controller;
+    const read = async () => {
+      clearTimeout(timer);
+      if (!live || running || document.visibilityState === 'hidden' || !isMediaActive()) return;
+      running = true; controller = new AbortController();
+      try { await refreshActiveCall(activeCallThreadId, { silent: true, signal: controller.signal }); }
+      finally {
+        running = false;
+        if (live && isMediaActive() && document.visibilityState !== 'hidden') timer = setTimeout(read, resume ? 0 : 30000);
+        resume = false;
+      }
+    };
+    const visibility = () => {
+      if (document.visibilityState === 'hidden' || !isMediaActive()) { clearTimeout(timer); controller?.abort(); }
+      else if (running) resume = true;
+      else void read();
+    };
+    const stopActivity = observeMediaActivity(visibility);
+    document.addEventListener('visibilitychange', visibility);
+    return () => { live = false; stopActivity(); clearTimeout(timer); controller?.abort(); document.removeEventListener('visibilitychange', visibility); };
+  }, [activeCallThreadId, callSession?.id, callBusy, callRefused, clearVcRoomState, refreshActiveCall]);
 
   const startCall = useCallback(async ({ camEnabled = false } = {}) => {
     if (!activeCallThreadId) return;

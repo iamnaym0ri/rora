@@ -1,0 +1,46 @@
+[
+  {
+    "file": "rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerBundleIsolation.contract.mjs:1:1",
+    "name": "rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerBundleIsolation.contract.mjs"
+  },
+  {
+    "file": "rora-frontend\\src\\commands\\__tests__\\commandRegistry.contract.mjs:1:1",
+    "name": "rora-frontend\\src\\commands\\__tests__\\commandRegistry.contract.mjs"
+  },
+  {
+    "file": "rora-frontend\\src\\main\\profileLibrary\\profilePostCounts.test.mjs:94:1",
+    "name": "actual saved normalization uses canonical action ID, never a native content ID for count reads"
+  },
+  {
+    "file": "rora-frontend\\src\\platform\\fullscreenBack.test.mjs:45:1",
+    "name": "rapid Back stays consumed through asynchronous exit, including early element clearing"
+  },
+  {
+    "file": "rora-frontend\\src\\platform\\fullscreenBack.test.mjs:71:1",
+    "name": "ordinary layers, modal escape, history and root minimize retain their priorities"
+  },
+  {
+    "file": "rora-frontend\\tests\\postImageGestures.test.mjs:20:1",
+    "name": "double-tap zoom then right pan cannot close or advance"
+  },
+  {
+    "file": "rora-frontend\\src\\main\\contracts\\c6MessagesPolish.test.mjs:36:1",
+    "name": "the Messages badge re-reads when this device reads a conversation"
+  },
+  {
+    "file": "rora-frontend\\src\\main\\contracts\\c6MessagesPolish.test.mjs:70:1",
+    "name": "the down button: one smooth scroll all the way down, centred"
+  },
+  {
+    "file": "rora-frontend\\src\\main\\contracts\\c6MessagesPolish.test.mjs:93:1",
+    "name": "DM pictures, their viewer and Look Into pictures go through ProtectedImage"
+  },
+  {
+    "file": "rora-frontend\\src\\main\\contracts\\conversationReturn.test.mjs:318:1",
+    "name": "the scroll restores by the anchor, holds it while settling, and only a new newest message of ours pulls down"
+  },
+  {
+    "file": "rora-frontend\\src\\main\\contracts\\sendCopies.test.mjs:274:1",
+    "name": "the conversation renders without send copies; its count and newest row are what it shows"
+  }
+]

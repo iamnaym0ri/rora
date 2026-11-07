@@ -89,6 +89,19 @@ describe("people search and lookup", () => {
     const open = await request(app(identity.searchUser, "post")).post("/x").send({ identifier: `fixture_hold_${OPEN}` });
     expect(open.status).toBe(200);
   });
+  test("PS-SEC-API-762: an unreadable hold refuses /pullUser (503, no account fields); the owner's own lookup and a restored account are unchanged", async () => {
+    // The iMac's #2152 fixture, now asserting the corrected outcome.
+    seed({ account_deletion_requests: down });
+    for (const target of [HELD, OPEN]) {
+      const res = await request(app(identity.searchUser, "post")).post("/x").send({ identifier: `fixture_hold_${target}` });
+      expect([res.status, res.body]).toEqual([503, { message: "Unable to look up this user right now." }]);
+    }
+    const self = await request(app(identity.searchUser, "post", HELD)).post("/x").send({ identifier: `fixture_hold_${HELD}` });
+    expect(self.status).toBe(200); expect(self.body.fUser.id).toBe(HELD);
+    seed();
+    const restored = await request(app(identity.searchUser, "post")).post("/x").send({ identifier: `fixture_hold_${RESTORED}` });
+    expect(restored.status).toBe(200); expect(restored.body.fUser.redacted).toBe(false);
+  });
 });
 
 describe("friend requests", () => {

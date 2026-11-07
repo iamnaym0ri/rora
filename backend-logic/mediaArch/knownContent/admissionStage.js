@@ -89,7 +89,20 @@ export function createKnownContentStage({
   // exact bytes. A known match is blocked without asking any matcher, and still goes through match handling. A
   // clearance is reused only for the same owner, the same matcher set and at most CLEARANCE_MAX_AGE_SECONDS. Every
   // cache call that fails means "scan": the cache can only skip work, never a check that has not passed.
-  const matcherSet = () => `v1:${registry.enabled.map((m) => String(m.id)).sort().join(",")}`;
+  // PS-SAFE-API-759 (iMac #2152): a matcher with a runtime generation (PhotoDNA: its pinned hasher bundle) is named
+  // with it, so a clearance recorded under one generation is never reused under another. Arachnid has none: its
+  // matcher set, and so every existing clearance, is unchanged.
+  const matcherName = (m) => {
+    const generation = typeof m.generation === "function" ? m.generation() : null;
+    return generation ? `${String(m.id)}@${String(generation)}` : String(m.id);
+  };
+  const matcherSet = () => `v1:${registry.enabled.map(matcherName).sort().join(",")}`;
+  // ...and a remembered clearance (the owner's own, or a forward's source) is reused only while EVERY enabled matcher
+  // that scans these items reports ready. A matcher that is loading, failed its self-check or is partially
+  // configured means "scan" (and its error then holds the upload). Matchers that do not scan the items' classes
+  // (an image-only matcher for a video's own bytes is still asked for its frames) do not decide it.
+  const reuseReady = (list) => registry.enabled.every((m) => !list.some((item) => matcherScans(m, item.mediaClass))
+    || typeof m.status !== "function" || m.status()?.state === "ready");
   const digestOf = (b) => crypto.createHash("sha256").update(b).digest("hex");
   // True, false, or null when the database could not answer.
   async function priorMatch(digest) {
@@ -266,14 +279,16 @@ export function createKnownContentStage({
     // window as any clearance, never past a prior match (checked above); images only (a file with parts needs
     // its own registered part set). No clearance is recorded for the forwarder, so a forward of a forward is
     // checked again. A miss, or any failure, means the ordinary check below.
-    if (reuse && reuseFrom && plan === "direct" && items.length === 1 && lookup !== null) {
+    const mayReuse = reuse && reuseReady(items);
+    if (reuse && !mayReuse) log.info({ context: "knownContent.admission", reason: "matcher_not_ready" }, "Known-content clearance not reused: a matcher is not ready");
+    if (mayReuse && reuseFrom && plan === "direct" && items.length === 1 && lookup !== null) {
       const source = Number(reuseFrom.ownerId);
       if ((await clearedDigests(source, [items[0].sha256])).has(items[0].sha256) && (await reuseConfirmed())) {
         log.info({ context: "knownContent.admission", reusedFrom: "released_source" }, "Known-content verdict reused for a forward");
         return { scanned: true, providers: registry.enabled.map((m) => m.id), parts: 0, latencyMs: 0, reused: 1, reusedFrom: "released_source" };
       }
     }
-    const cleared = !reuse || lookup === null ? new Set() : await clearedDigests(uploaderUserId, items.map((item) => item.sha256));
+    const cleared = !mayReuse || lookup === null ? new Set() : await clearedDigests(uploaderUserId, items.map((item) => item.sha256));
     if (cleared.size && !(await reuseConfirmed())) cleared.clear();
     const toScan = items.filter((item) => !cleared.has(item.sha256));
     const scanPartsOf = () => items.filter((i) => i.part).map((i) => Object.freeze({ bytes: i.bytes, mime: i.mime, kind: i.part.kind, index: i.part.index }));

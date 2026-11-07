@@ -121,3 +121,34 @@ test('the client contract names the route, the shape and the rules this test pro
   expect(contract.request.route).toBe('GET /rora/main/calls/incoming');
   expect(contract.create.field).toBe('video');
 });
+
+test('PS-FUNC-API-760: fifty newer calls in threads the account is not in never hide its own incoming call', async () => {
+  // The iMac's #2152 fixture, now asserting the corrected outcome.
+  const own = call(10, { created_at: '2026-11-07T11:58:00.000Z' });
+  const unrelated = Array.from({ length: 50 }, (_, i) => call(100 + i, { thread_id: '77', created_at: new Date(Date.parse('2026-11-07T11:59:00Z') + i).toISOString() }));
+  seed({ sessions: [own, ...unrelated] });
+  const res = await request(await app()).get('/calls/incoming');
+  expect(res.status).toBe(200); expect(res.body.calls.map((c) => c.sessionId)).toEqual(['10']);
+  // Own outgoing calls do not crowd it out either (they are excluded before the bound).
+  const mine = Array.from({ length: 60 }, (_, i) => call(200 + i, { creator_user_id: 2, created_at: new Date(Date.parse('2026-11-07T11:59:30Z') + i).toISOString() }));
+  seed({ sessions: [own, ...mine] });
+  expect((await request(await app()).get('/calls/incoming')).body.calls.map((c) => c.sessionId)).toEqual(['10']);
+});
+
+test('PS-FUNC-API-760: memberships are read first and paged; calls are read per chunk of the account\'s threads', async () => {
+  // 400 threads for the recipient (3 chunks of at most 150); the eligible call sits in the last chunk.
+  const threads = Array.from({ length: 400 }, (_, i) => ({ user_id: 2, thread_id: String(1000 + i) }));
+  seed({ sessions: [call(10, { thread_id: '1399' })] });
+  h.store.tables.main_message_participants.push(...threads);
+  const reads = [];
+  const from = h.store.client.from.bind(h.store.client);
+  h.store.client.from = (table) => { reads.push(table); return from(table); };
+  const res = await request(await app()).get('/calls/incoming');
+  expect(res.body.calls.map((c) => c.sessionId)).toEqual(['10']);
+  expect(reads[0]).toBe('main_message_participants');
+  expect(reads.filter((t) => t === 'call_sessions').length).toBeGreaterThanOrEqual(3);
+  // No thread for the account: an empty list without reading calls.
+  seed(); h.store.tables.main_message_participants = h.store.tables.main_message_participants.filter((m) => m.user_id !== 2);
+  const none = await request(await app()).get('/calls/incoming');
+  expect(none.body).toEqual({ available: true, calls: [] });
+});

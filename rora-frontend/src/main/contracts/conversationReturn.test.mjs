@@ -315,11 +315,11 @@ test("the way to a profile carries the reading anchor, and the way back hands it
   assert.match(section, /lastMessageKey: lastActiveMessage \?/);
 });
 
-test("the scroll restores by the anchor, holds it while settling, and only a new newest message of ours pulls down", () => {
+test("the scroll restores by the anchor, holds it while settling, and incoming arrivals respect the current reading position", () => {
   assert.match(hook, /holdAnchorRef\.current = restoreReadingAnchor\(scroller, restore\.anchor\) \? restore\.anchor : null;/);
   assert.match(hook, /previousCountRef\.current = messageCount;\s*const distance/);
   assert.match(hook, /if \(!restoreReadingAnchor\(scroller, holdAnchorRef\.current\)\) settleUntilRef\.current = 0;/);
-  assert.match(hook, /\(lastMessageMine && newestChanged\)/);
+  assert.match(hook, /\(incoming \|\| \(!arrivalRows && grew && newestChanged && lastMessageMine\)\) && \(atBottomRef\.current \|\| \(!arrivalRows && lastMessageMine\)\)/);
   assert.doesNotMatch(hook, /atBottomRef\.current \|\| lastMessageMine \|\|/);
 });
 

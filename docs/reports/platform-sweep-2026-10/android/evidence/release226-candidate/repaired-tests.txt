@@ -1,0 +1,534 @@
+TAP version 13
+# 27 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerBundleIsolation.contract.mjs
+ok 1 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerBundleIsolation.contract.mjs
+  ---
+  duration_ms: 240.5291
+  type: 'test'
+  ...
+# Command provider architecture contract: 158 passed, 0 failed
+# Subtest: rora-frontend\\src\\commands\\__tests__\\commandRegistry.contract.mjs
+ok 2 - rora-frontend\\src\\commands\\__tests__\\commandRegistry.contract.mjs
+  ---
+  duration_ms: 164.0568
+  type: 'test'
+  ...
+# Subtest: the Messages badge re-reads when this device reads a conversation
+ok 3 - the Messages badge re-reads when this device reads a conversation
+  ---
+  duration_ms: 1.79
+  type: 'test'
+  ...
+# Subtest: (edited) ends the message's words, never a line of its own above them
+ok 4 - (edited) ends the message's words, never a line of its own above them
+  ---
+  duration_ms: 1.0997
+  type: 'test'
+  ...
+# Subtest: the edit is black; Save a subtle green, Cancel a subtle red
+ok 5 - the edit is black; Save a subtle green, Cancel a subtle red
+  ---
+  duration_ms: 1.7961
+  type: 'test'
+  ...
+# Subtest: the down button: one smooth scroll all the way down, centred
+ok 6 - the down button: one smooth scroll all the way down, centred
+  ---
+  duration_ms: 2.3274
+  type: 'test'
+  ...
+# Subtest: inbox: a section's scroll place waits for its own rows
+ok 7 - inbox: a section's scroll place waits for its own rows
+  ---
+  duration_ms: 0.4212
+  type: 'test'
+  ...
+# Subtest: DM pictures, their viewer and Look Into pictures go through ProtectedImage
+ok 8 - DM pictures, their viewer and Look Into pictures go through ProtectedImage
+  ---
+  duration_ms: 2.0793
+  type: 'test'
+  ...
+# Subtest: DM videos play in the conversation through ProtectedVideo, not as a file link
+ok 9 - DM videos play in the conversation through ProtectedVideo, not as a file link
+  ---
+  duration_ms: 1.1201
+  type: 'test'
+  ...
+# Subtest: the conversation open last comes back with every loaded page, its paging and its since cursor
+ok 10 - the conversation open last comes back with every loaded page, its paging and its since cursor
+  ---
+  duration_ms: 4.0336
+  type: 'test'
+  ...
+# Subtest: a legacy timestamp cursor is kept as it came (cursors are opaque here)
+ok 11 - a legacy timestamp cursor is kept as it came (cursors are opaque here)
+  ---
+  duration_ms: 0.4812
+  type: 'test'
+  ...
+# Subtest: opening another conversation leaves the previous one its newest page and no paging
+ok 12 - opening another conversation leaves the previous one its newest page and no paging
+  ---
+  duration_ms: 1.7999
+  type: 'test'
+  ...
+# Subtest: only the server's rows are remembered; two identical messages stay two
+ok 13 - only the server's rows are remembered; two identical messages stay two
+  ---
+  duration_ms: 1.7683
+  type: 'test'
+  ...
+# Subtest: another account never reads it, and remembering for another account forgets the first
+ok 14 - another account never reads it, and remembering for another account forgets the first
+  ---
+  duration_ms: 0.552
+  type: 'test'
+  ...
+# Subtest: a session reset (logout, account change, session end) forgets everything
+ok 15 - a session reset (logout, account change, session end) forgets everything
+  ---
+  duration_ms: 0.9166
+  type: 'test'
+  ...
+# Subtest: memory is bounded: twelve conversations, the least recent out first
+ok 16 - memory is bounded: twelve conversations, the least recent out first
+  ---
+  duration_ms: 1.0913
+  type: 'test'
+  ...
+# Subtest: the reread after coming back covers what is shown and keeps every page
+ok 17 - the reread after coming back covers what is shown and keeps every page
+  ---
+  duration_ms: 0.7469
+  type: 'test'
+  ...
+# Subtest: the anchor is the first message at least partly in view, with its offset
+ok 18 - the anchor is the first message at least partly in view, with its offset
+  ---
+  duration_ms: 0.468
+  type: 'test'
+  ...
+# Subtest: the scroll offset that puts the anchor back
+ok 19 - the scroll offset that puts the anchor back
+  ---
+  duration_ms: 0.4214
+  type: 'test'
+  ...
+# Subtest: the device defect: 80 loaded, parked at 500, back on the newest 40 lands at the top
+ok 20 - the device defect: 80 loaded, parked at 500, back on the newest 40 lands at the top
+  ---
+  duration_ms: 1.4768
+  type: 'test'
+  ...
+# Subtest: back whole: the anchor puts the message being read exactly where it was
+ok 21 - back whole: the anchor puts the message being read exactly where it was
+  ---
+  duration_ms: 0.4443
+  type: 'test'
+  ...
+# Subtest: back whole with messages that arrived meanwhile: the anchor holds, a distance alone does not
+ok 22 - back whole with messages that arrived meanwhile: the anchor holds, a distance alone does not
+  ---
+  duration_ms: 0.5559
+  type: 'test'
+  ...
+# Subtest: an anchor message that left the list (unsent meanwhile) restores nothing
+ok 23 - an anchor message that left the list (unsent meanwhile) restores nothing
+  ---
+  duration_ms: 0.482
+  type: 'test'
+  ...
+# Subtest: Messages keeps its memory in conversationMemory.js and no copy of its own
+ok 24 - Messages keeps its memory in conversationMemory.js and no copy of its own
+  ---
+  duration_ms: 0.7244
+  type: 'test'
+  ...
+# Subtest: a conversation back whole holds its rows, its older cursor and its since cursor, and its load rereads them
+ok 25 - a conversation back whole holds its rows, its older cursor and its since cursor, and its load rereads them
+  ---
+  duration_ms: 0.6015
+  type: 'test'
+  ...
+# Subtest: the way to a profile carries the reading anchor, and the way back hands it to the scroll
+ok 26 - the way to a profile carries the reading anchor, and the way back hands it to the scroll
+  ---
+  duration_ms: 0.6202
+  type: 'test'
+  ...
+# Subtest: the scroll restores by the anchor, holds it while settling, and incoming arrivals respect the current reading position
+ok 27 - the scroll restores by the anchor, holds it while settling, and incoming arrivals respect the current reading position
+  ---
+  duration_ms: 0.3296
+  type: 'test'
+  ...
+# Subtest: Look Into detours retain only the exact account/token and forget on session reset
+ok 28 - Look Into detours retain only the exact account/token and forget on session reset
+  ---
+  duration_ms: 0.711
+  type: 'test'
+  ...
+# Subtest: a lost answer: the reread's copy is not shown beside the pending row, which keeps its place and state
+ok 29 - a lost answer: the reread's copy is not shown beside the pending row, which keeps its place and state
+  ---
+  duration_ms: 7.5852
+  type: 'test'
+  ...
+# Subtest: a late answer: one row while it is held, after the check settles it, and after the answer lands
+ok 30 - a late answer: one row while it is held, after the check settles it, and after the answer lands
+  ---
+  duration_ms: 0.7131
+  type: 'test'
+  ...
+# Subtest: since loads and the stream add the copy after the pending row: still one row, in the pending row's place
+ok 31 - since loads and the stream add the copy after the pending row: still one row, in the pending row's place
+  ---
+  duration_ms: 0.6152
+  type: 'test'
+  ...
+# Subtest: twins (two operations, both answered) stay two at every step
+ok 32 - twins (two operations, both answered) stay two at every step
+  ---
+  duration_ms: 0.8345
+  type: 'test'
+  ...
+# Subtest: twins with the first answer lost: the queued twin stands for nothing, and never hides the first
+ok 33 - twins with the first answer lost: the queued twin stands for nothing, and never hides the first
+  ---
+  duration_ms: 0.6338
+  type: 'test'
+  ...
+# Subtest: an attachment message: one row, and the row shown keeps its own attachment until the send settles
+ok 34 - an attachment message: one row, and the row shown keeps its own attachment until the send settles
+  ---
+  duration_ms: 0.5824
+  type: 'test'
+  ...
+# Subtest: only a message of ours with the same words and reply, newer than the posting, stands in
+ok 35 - only a message of ours with the same words and reply, newer than the posting, stands in
+  ---
+  duration_ms: 0.592
+  type: 'test'
+  ...
+# Subtest: nothing is dropped: a send refused outright stands for nothing, and one settled as another message shows both
+ok 36 - nothing is dropped: a send refused outright stands for nothing, and one settled as another message shows both
+  ---
+  duration_ms: 0.745
+  type: 'test'
+  ...
+# Subtest: a row stands in for one copy at most, oldest first; without a posting the list is as it is
+ok 37 - a row stands in for one copy at most, oldest first; without a posting the list is as it is
+  ---
+  duration_ms: 0.4292
+  type: 'test'
+  ...
+# Subtest: what a send is posted after: the newest server row of its conversation, in the server's order
+ok 38 - what a send is posted after: the newest server row of its conversation, in the server's order
+  ---
+  duration_ms: 1.1636
+  type: 'test'
+  ...
+# Subtest: twins on their way at once (a text goes on while the first waits out a retry): a copy settled to its own send is never taken by the other
+ok 39 - twins on their way at once (a text goes on while the first waits out a retry): a copy settled to its own send is never taken by the other
+  ---
+  duration_ms: 0.78
+  type: 'test'
+  ...
+# Subtest: the conversation renders without send copies; its count and newest row are what it shows
+ok 40 - the conversation renders without send copies; its count and newest row are what it shows
+  ---
+  duration_ms: 1.0386
+  type: 'test'
+  ...
+# Subtest: a new submission is marked as it is posted, a retry of it keeps the mark, and a released stop clears it
+ok 41 - a new submission is marked as it is posted, a retry of it keeps the mark, and a released stop clears it
+  ---
+  duration_ms: 0.9857
+  type: 'test'
+  ...
+# Subtest: settleSentMessage records the copy it settled, so no other send stands for it
+ok 42 - settleSentMessage records the copy it settled, so no other send stands for it
+  ---
+  duration_ms: 0.4628
+  type: 'test'
+  ...
+# Subtest: settleSentMessage and the full reread are the state changes these cases replay
+ok 43 - settleSentMessage and the full reread are the state changes these cases replay
+  ---
+  duration_ms: 0.5144
+  type: 'test'
+  ...
+# Subtest: Main count IDs are strict positive safe integers
+ok 44 - Main count IDs are strict positive safe integers
+  ---
+  duration_ms: 1.1791
+  type: 'test'
+  ...
+# Subtest: likeCount: canonical zero wins; null/wrong/malformed metadata retains known total
+ok 45 - likeCount: canonical zero wins; null/wrong/malformed metadata retains known total
+  ---
+  duration_ms: 0.4511
+  type: 'test'
+  ...
+# Subtest: commentCount: canonical zero wins; null/wrong/malformed metadata retains known total
+ok 46 - commentCount: canonical zero wins; null/wrong/malformed metadata retains known total
+  ---
+  duration_ms: 0.1247
+  type: 'test'
+  ...
+# Subtest: legacy null never becomes zero; legacy numeric zero remains valid
+ok 47 - legacy null never becomes zero; legacy numeric zero remains valid
+  ---
+  duration_ms: 0.3018
+  type: 'test'
+  ...
+# Subtest: before/during writes reject stale field totals; independent fields still refresh
+ok 48 - before/during writes reject stale field totals; independent fields still refresh
+  ---
+  duration_ms: 0.9111
+  type: 'test'
+  ...
+# Subtest: counts snapshots cannot cross model/account/profile/unmount boundaries
+ok 49 - counts snapshots cannot cross model/account/profile/unmount boundaries
+  ---
+  duration_ms: 0.1669
+  type: 'test'
+  ...
+# Subtest: duplicate batches and null rows preserve known state; subscriptions detach
+ok 50 - duplicate batches and null rows preserve known state; subscriptions detach
+  ---
+  duration_ms: 0.2618
+  type: 'test'
+  ...
+# Subtest: actor read ownership rejects older reads and intervening writes, not quiet totals
+ok 51 - actor read ownership rejects older reads and intervening writes, not quiet totals
+  ---
+  duration_ms: 0.2255
+  type: 'test'
+  ...
+# Subtest: actual formatLikeSentence: canonical zero overrides stale actors; absent metadata preserves legacy names
+ok 52 - actual formatLikeSentence: canonical zero overrides stale actors; absent metadata preserves legacy names
+  ---
+  duration_ms: 235.6561
+  type: 'test'
+  ...
+# Subtest: actual formatTweetReplySentence: canonical zero overrides stale actors; absent metadata preserves legacy names
+ok 53 - actual formatTweetReplySentence: canonical zero overrides stale actors; absent metadata preserves legacy names
+  ---
+  duration_ms: 137.4085
+  type: 'test'
+  ...
+# Subtest: actual like canonical: counts settle once with actor flag independent
+ok 54 - actual like canonical: counts settle once with actor flag independent
+  ---
+  duration_ms: 71.4383
+  type: 'test'
+  ...
+# Subtest: actual like unavailable: counts settle once with actor flag independent
+ok 55 - actual like unavailable: counts settle once with actor flag independent
+  ---
+  duration_ms: 62.7485
+  type: 'test'
+  ...
+# Subtest: actual submitCommentDraft/root consumes canonical root total once
+ok 56 - actual submitCommentDraft/root consumes canonical root total once
+  ---
+  duration_ms: 51.2104
+  type: 'test'
+  ...
+# Subtest: actual submitCommentDraft/reply consumes canonical root total once
+ok 57 - actual submitCommentDraft/reply consumes canonical root total once
+  ---
+  duration_ms: 51.303
+  type: 'test'
+  ...
+# Subtest: actual saveOwnedComment/root consumes canonical root total once
+ok 58 - actual saveOwnedComment/root consumes canonical root total once
+  ---
+  duration_ms: 63.1944
+  type: 'test'
+  ...
+# Subtest: actual deleteOwnedComment/root consumes canonical root total once
+ok 59 - actual deleteOwnedComment/root consumes canonical root total once
+  ---
+  duration_ms: 45.6598
+  type: 'test'
+  ...
+# Subtest: actual old-profile like ACK cannot set state or start a refresh
+ok 60 - actual old-profile like ACK cannot set state or start a refresh
+  ---
+  duration_ms: 45.0489
+  type: 'test'
+  ...
+# Subtest: actual failed interaction refresh preserves last-known actors/comments
+ok 61 - actual failed interaction refresh preserves last-known actors/comments
+  ---
+  duration_ms: 45.0159
+  type: 'test'
+  ...
+# Subtest: actual stale interaction response cannot undo a newer read
+ok 62 - actual stale interaction response cannot undo a newer read
+  ---
+  duration_ms: 47.4548
+  type: 'test'
+  ...
+# Subtest: actual saved normalization uses canonical action ID, never a native content ID for count reads
+ok 63 - actual saved normalization uses canonical action ID, never a native content ID for count reads
+  ---
+  duration_ms: 43.94
+  type: 'test'
+  ...
+# Subtest: actual legacy numeric like response still settles actor and existing count
+ok 64 - actual legacy numeric like response still settles actor and existing count
+  ---
+  duration_ms: 46.5726
+  type: 'test'
+  ...
+# Subtest: actual policy refusal never posts and leaves count/model untouched
+ok 65 - actual policy refusal never posts and leaves count/model untouched
+  ---
+  duration_ms: 36.8526
+  type: 'test'
+  ...
+# Subtest: actual successful interaction read still renders normalized rows
+ok 66 - actual successful interaction read still renders normalized rows
+  ---
+  duration_ms: 36.4178
+  type: 'test'
+  ...
+# Subtest: actual carousel Next scrolls visible phone node despite hidden desktop sibling; detach is surface-owned
+ok 67 - actual carousel Next scrolls visible phone node despite hidden desktop sibling; detach is surface-owned
+  ---
+  duration_ms: 69.8064
+  type: 'test'
+  ...
+# Subtest: actual denied interaction read 401 still clears protected rows
+ok 68 - actual denied interaction read 401 still clears protected rows
+  ---
+  duration_ms: 34.775
+  type: 'test'
+  ...
+# Subtest: actual denied interaction read 403 still clears protected rows
+ok 69 - actual denied interaction read 403 still clears protected rows
+  ---
+  duration_ms: 39.9045
+  type: 'test'
+  ...
+# Subtest: actual denied interaction read 404 still clears protected rows
+ok 70 - actual denied interaction read 404 still clears protected rows
+  ---
+  duration_ms: 42.507
+  type: 'test'
+  ...
+# Subtest: a required update consumes Back before fullscreen or navigation
+ok 71 - a required update consumes Back before fullscreen or navigation
+  ---
+  duration_ms: 5.6543
+  type: 'test'
+  ...
+# Subtest: actual bridge consumes fullscreen before its conversation/layer and history
+ok 72 - actual bridge consumes fullscreen before its conversation/layer and history
+  ---
+  duration_ms: 6.1689
+  type: 'test'
+  ...
+# Subtest: rapid Back stays consumed through asynchronous exit, including early element clearing
+ok 73 - rapid Back stays consumed through asynchronous exit, including early element clearing
+  ---
+  duration_ms: 1.7244
+  type: 'test'
+  ...
+# Subtest: rejection is handled, reports failure, retains the layer and allows another exit attempt
+ok 74 - rejection is handled, reports failure, retains the layer and allows another exit attempt
+  ---
+  duration_ms: 1.7029
+  type: 'test'
+  ...
+# Subtest: synchronous failure or missing API does not navigate underneath fullscreen
+ok 75 - synchronous failure or missing API does not navigate underneath fullscreen
+  ---
+  duration_ms: 1.295
+  type: 'test'
+  ...
+# Subtest: ordinary layers, modal escape, history and root minimize retain their priorities
+ok 76 - ordinary layers, modal escape, history and root minimize retain their priorities
+  ---
+  duration_ms: 1.5777
+  type: 'test'
+  ...
+# Subtest: on-screen/browser fullscreen exit leaves a later Back available and remount state is independent
+ok 77 - on-screen/browser fullscreen exit leaves a later Back available and remount state is independent
+  ---
+  duration_ms: 1.5258
+  type: 'test'
+  ...
+# Subtest: the screen a Verse was left to steps back past the Verse, after every layer
+ok 78 - the screen a Verse was left to steps back past the Verse, after every layer
+  ---
+  duration_ms: 1.6275
+  type: 'test'
+  ...
+# Subtest: actual image gesture right
+ok 79 - actual image gesture right
+  ---
+  duration_ms: 120.2747
+  type: 'test'
+  ...
+# Subtest: actual image gesture left
+ok 80 - actual image gesture left
+  ---
+  duration_ms: 36.7514
+  type: 'test'
+  ...
+# Subtest: actual image gesture short
+ok 81 - actual image gesture short
+  ---
+  duration_ms: 30.3182
+  type: 'test'
+  ...
+# Subtest: actual image gesture vertical
+ok 82 - actual image gesture vertical
+  ---
+  duration_ms: 22.5996
+  type: 'test'
+  ...
+# Subtest: actual image gesture cancelled
+ok 83 - actual image gesture cancelled
+  ---
+  duration_ms: 22.5876
+  type: 'test'
+  ...
+# Subtest: single-image viewer retains left swipe no-op
+ok 84 - single-image viewer retains left swipe no-op
+  ---
+  duration_ms: 18.8418
+  type: 'test'
+  ...
+# Subtest: double-tap zoom then right pan cannot close or advance
+ok 85 - double-tap zoom then right pan cannot close or advance
+  ---
+  duration_ms: 22.8789
+  type: 'test'
+  ...
+# Subtest: two-finger pinch cannot dismiss or advance
+ok 86 - two-finger pinch cannot dismiss or advance
+  ---
+  duration_ms: 16.1002
+  type: 'test'
+  ...
+# Subtest: unmount removes pointer and window listeners
+ok 87 - unmount removes pointer and window listeners
+  ---
+  duration_ms: 13.3207
+  type: 'test'
+  ...
+1..87
+# tests 87
+# suites 0
+# pass 87
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1688.4902

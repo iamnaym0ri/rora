@@ -37,7 +37,7 @@ import { rateLimitKeyed } from "../../shared/rateLimit.js";
 import { moderateUserProfile } from "../../moderationArch/moderationHooks.js";
 import { logger } from "../../shared/logger.js";
 import { supabase } from "../../shared/db.js";
-import { pendingDeletionUserIds } from "../contracts/pendingDeletionVisibility.js";
+import { isPendingDeletion, pendingDeletionUserIds } from "../contracts/pendingDeletionVisibility.js";
 import crypto from "crypto";
 import * as authModel from "../models/authOnboardingModel.js";
 import { sendVerificationEmail } from "./emailSender.js";
@@ -1030,6 +1030,16 @@ export async function searchUser(req, res) {
       // Fail-closed: if block check fails, hide the user
       return res.status(404).json({ message: "User Not Found" });
     }
+  }
+
+  // PS-SEC-API-762 (iMac #2152): the deletion hold is established before anything about another person's account is
+  // answered. A held account answers like an unknown one; a hold that cannot be read refuses the lookup (never the
+  // payload with only a navigation flag). The owner's own lookup is unchanged.
+  if (!viewerId || Number(viewerId) !== Number(fullUser.id)) {
+    let held = null;
+    try { held = await isPendingDeletion(fullUser.id); } catch { held = null; }
+    if (held === null) return res.status(503).json({ message: "Unable to look up this user right now." });
+    if (held) return res.status(404).json({ message: "User Not Found" });
   }
 
   const relationship = await getRelationshipContext(viewerId, fullUser.id);

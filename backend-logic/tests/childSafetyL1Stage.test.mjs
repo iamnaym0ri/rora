@@ -316,7 +316,9 @@ test("entry points: every storage write of request bytes is behind the stage; th
   assert.ok(hub.indexOf("known = await admitKnownContent(") < hub.indexOf("await scanParts("));
   // matchHandling writes only to the private evidence bucket, through putExactlyOnce.
   const handling = readFileSync(path.join(BACKEND, "mediaArch/knownContent/matchHandling.js"), "utf8");
-  assert.deepEqual([...handling.matchAll(/storage\.from\(([^)]*)\)/g)].map((m) => m[1]), ["EVIDENCE_BUCKET", "EVIDENCE_BUCKET"]);
+  assert.deepEqual([...handling.matchAll(/storage\.from\(([^)]*)\)/g)].map((m) => m[1]), ["EVIDENCE_BUCKET", "EVIDENCE_BUCKET", "EVIDENCE_BUCKET"]);
+  // Round 2.2.6 PS-SAFE-API-756: the third is the notice intake's attempt check, a READ of one pending record.
+  assert.match(handling, /await settle\(db\.storage\.from\(EVIDENCE_BUCKET\)\.download\(recordKey\(evidenceId\)\)\)/);
   const order = (rel, before, after) => {
     const s = readFileSync(path.join(BACKEND, rel), "utf8");
     const a = s.indexOf(before), b = s.indexOf(after);

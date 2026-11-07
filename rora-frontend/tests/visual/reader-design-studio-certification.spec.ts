@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { test, expect, Locator, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs";
@@ -9,7 +10,7 @@ import path from "node:path";
 // paired Node ingestion suite.
 
 const HARNESS = "/designStudioHarness.html";
-const SPEC_DIR = path.dirname(new URL(import.meta.url).pathname);
+const SPEC_DIR = path.dirname(fileURLToPath(import.meta.url));
 const EVIDENCE_DIR = path.resolve(
   SPEC_DIR,
   "../../test-results/recipe-era/self-verse-variant-layer/reader/reader-design-studio-certification-evidence",

@@ -1,0 +1,3 @@
+√ Copying web assets from dist-mobile to android\app\src\main\assets\public in 687.10ms
+√ Creating capacitor.config.json in android\app\src\main\assets in 1.66ms
+√ copy android in 750.46ms

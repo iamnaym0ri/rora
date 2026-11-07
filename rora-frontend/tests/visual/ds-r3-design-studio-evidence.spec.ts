@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { test, expect, Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import fs from "node:fs";
@@ -11,7 +12,7 @@ import path from "node:path";
 // see. Everything is fixture-only.
 
 const HARNESS = "/designStudioHarness.html";
-const SPEC_DIR = path.dirname(new URL(import.meta.url).pathname);
+const SPEC_DIR = path.dirname(fileURLToPath(import.meta.url));
 // The realignment replaced the presentation these boards captured, so it writes
 // its own catalogue rather than overwriting the accepted DS-R3 set. The old
 // directory stays on disk as the historical record of the design this replaced.

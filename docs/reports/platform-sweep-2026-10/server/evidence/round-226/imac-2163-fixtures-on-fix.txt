@@ -1,0 +1,7 @@
+   × R2 unresolved: already-finished response without report identity marks a case reported 14ms
+   × R1 unresolved: committed match with lost replies is reopened under a new evidence ID 50ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { status: 'incomplete', …(5) } to match object { status: 'incomplete', …(1) }
+AssertionError: Expected values to be strictly deep-equal:
+      Tests  2 failed | 6 passed | 37 skipped (45)
+R1 detail: first expectation now fails: status incomplete, reason match_outcome_unknown (not match_not_durable), intake unresolved with the same evidence id (not reopened); the reconcile then finds the record (cloudflareNotice.test.mjs 'readable status reconciles').

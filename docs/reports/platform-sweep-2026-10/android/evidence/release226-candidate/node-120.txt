@@ -1,0 +1,9 @@
+Initial broad run; compact failure transcript. Superseded by node-final-* and repaired-tests.txt.
+ℹ tests 476
+ℹ pass 475
+ℹ fail 1
+ℹ skipped 0
+
+rora-frontend\src\main\profileLibrary\profilePostCounts.test.mjs:94:1
+✖ actual saved normalization uses canonical action ID, never a native content ID for count reads (95.1429ms)
+  ReferenceError: postImageVerseId is not defined

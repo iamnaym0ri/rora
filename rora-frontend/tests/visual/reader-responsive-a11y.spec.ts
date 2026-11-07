@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 // Reader frontend stabilization — responsive, contrast, focus, touch and
 // automated accessibility certification (Checkpoint B).
 //
@@ -12,7 +13,7 @@ import {
   CONTRAST_HELPERS, LONG_RESOURCE_TITLE, horizontalOverflow, openReader,
 } from "./reader-stabilization.fixture";
 
-const HERE = path.dirname(new URL(import.meta.url).pathname);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 const EVIDENCE_DIR = path.resolve(
   HERE, "../../test-results/recipe-era/self-verse-variant-layer/reader/reader-stabilization-evidence",
 );

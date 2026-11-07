@@ -929,3 +929,8 @@ A03/472/750 and A04/473 source fixes complete; A05 evidence updated. See release
 ## 7 Nov 2026 — round2.2.6 server incorporation
 
 Merged server5b48bc48 once into clientf5ab69d9; A06 source complete. PS-FUNC-WEB-480 (PS-FUNC-API-115 client facet) fixed-unverified: five event senders retain existing instance identity and incomplete self events skip POST.33 targeted checks pass; six exact-base negative failures reproduced; scoped lint clean. Guarded CP9813/9813 passed, then legal guard stopped at MainShell/FeedSection/verseNav. One cumulative contract-request; full A07/CI pending. S10 remains unexplained; no speculative change. No phone/social/production action. Details: release226-incorporation.md and evidence/release226-incorporation/.
+
+
+## Round 2.2.6 reviewed correction and call reads
+
+Execution android-mw6g4b2n-io4ai: incorporated reviewed b6efd663 once; PS-FUNC-WEB-481 polling and PS-FUNC-WEB-482 test compatibility proposed fixed-unverified. PS-FUNC-WEB-480/115 server correction consumed. Full Node and tracked lint, guarded mobile/Android builds pass; full browser execution and final exact-head CI remain. No phone access. Details: [release226-candidate-progress.md](release226-candidate-progress.md).

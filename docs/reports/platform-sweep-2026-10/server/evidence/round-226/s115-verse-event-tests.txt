@@ -1,0 +1,7 @@
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+--- negative control: RORA_TEST_MAIN_CONTROLLER = HEAD 5b48bc48 controller
+   × a self-Verse event with no verse id or slug is rejected as the caller's input: 400 { message }, no server-error log 1932ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 500 to be 400 // Object.is equality
+      Tests  1 failed | 3 passed (4)

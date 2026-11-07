@@ -1,0 +1,74 @@
+{
+  "execution": "android-mw6g4b2n-io4ai",
+  "base": "7cffda6c75c3792acab3eeb616260405a31e0e91",
+  "server": "b6efd66366ff46a530fce2b16cbb3d2073958bab",
+  "review": "imac #2171",
+  "source": "containing merge commit",
+  "kind": "client-work, not final client-source",
+  "fullNode": {
+    "files": 307,
+    "tests": 2766,
+    "pass": 2762,
+    "fail": 0,
+    "skipped": 4
+  },
+  "finalDeltaNode": {
+    "tests": 105,
+    "pass": 105,
+    "fail": 0,
+    "note": "includes8 new polling tests and changed call consumers; overlap with full run, do not add105 to total"
+  },
+  "negativePolling": {
+    "source": "7cffda6c75c3792acab3eeb616260405a31e0e91",
+    "expectedFailures": 6,
+    "positiveControls": 2
+  },
+  "browser": {
+    "polling": 14,
+    "admission": 24,
+    "errors": 0,
+    "externalRequests": 0,
+    "fullCollection": {
+      "tests": 3261,
+      "files": 190,
+      "executed": false
+    }
+  },
+  "lint": {
+    "trackedFiles": 1918,
+    "errors": 0,
+    "warnings": 137,
+    "finalDeltaFiles": 4,
+    "finalDeltaErrors": 0,
+    "finalDeltaWarnings": 1,
+    "workspaceOnlyFailure": "ignored old .cache/output artifacts; preserved; initial lint summary saved"
+  },
+  "native": {
+    "jvmTests": 8,
+    "gradleTasks": 298,
+    "apk": "rora-frontend/android/app/build/outputs/apk/debug/app-debug.apk",
+    "sha256": "8403e03e64d0c914676455f5b402957526eb984ed27cd47b7c09ab40de32e309",
+    "bytes": 25117029,
+    "webFilesByteIdentical": 152,
+    "installed": false
+  },
+  "legal": {
+    "bindings": 357,
+    "mismatches": 0,
+    "activationAllowed": false
+  },
+  "hostedCI": "not requested for intermediate skip-ci checkpoint",
+  "phoneAccess": false,
+  "liveProof": false,
+  "socialActions": 0,
+  "secretScan": {
+    "files": 62,
+    "findings": 0,
+    "suppressions": 0
+  },
+  "deployGuards": {
+    "rora-frontend": false,
+    "rora-landing": false,
+    "rora-waitlist": false
+  }
+}

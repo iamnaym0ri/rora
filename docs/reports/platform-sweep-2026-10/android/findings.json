@@ -1454,13 +1454,46 @@
     "evidence": [
       "SOURCE: release226-incorporation.md; MainShell search, Overview entry, Feed packet entry and two Messages entry paths omit identity at f5ab69d96b0363e3883dd2671e4173d704b094bf. Fix is the containing commit.",
       "FIXTURE: sweep226Incorporation.test.mjs evaluates actual caller event arguments and actual emitter; all five paths carry the instance, incomplete self events never POST, predefined and known-ID/slug positives preserved, no retry on rejection. Exact f5ab negative control: 6 expected failures / 9 positive controls.",
-      "FIXTURE: 33 total targeted checks pass; no production send or physical check. This closes only the sender facet of PS-FUNC-API-115; its server 500/400 mapping remains open. Logs do not identify which of these five surfaces emitted the observed request."
+      "FIXTURE: 33 total targeted checks pass; no production send or physical check. This closes only the sender facet of PS-FUNC-API-115; its server 500/400 mapping remains open. Logs do not identify which of these five surfaces emitted the observed request.",
+      "SOURCE/PEER: server115 typed400 correction now incorporated via reviewed b6efd663 (#2171); prior client sender proof carries. See release226-candidate-progress.md. No live claim."
     ],
     "status": "fixed-unverified",
     "supersedes": [
       "PS-FUNC-API-115"
     ],
     "proposed_fix": "Pass known instance ID/slug and explicit classification through existing context fields; skip optional self-Verse telemetry if no resolvable identity exists. No navigation, presentation or server authority change.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-481",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Idle call reads continue after Messages leaves and reread settled history too often",
+    "criterion": "PLATFORM-SWEEP r4 Part6 A06/A07 and confirmed-bug rule (7 Nov 2026); existing call lifecycle v2 and WCAG 2.2 AA where applicable",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE: MessagesSection.jsx, useCallController.js and useCallHistory.js; exact prior 7cffda6c. No proven causal link to S10 historical iPhone timeout.",
+      "FIXTURE: callPolling226.test.mjs 8/8; exact prior source six expected failures/two positive controls. Real React Chromium polling14/14 and admission24/24; mocked HTTP/SDK/clock, no capture or external requests."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Clear idle selection when Messages unmounts or closes the phone conversation; serial cancellable thirty-second idle reads; authoritative session polling remains; history sixty seconds when settled/fifteen when active, foreground refresh and OS lifecycle pause.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-482",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Archived frontend test fixtures no longer match current contracts or Windows paths",
+    "criterion": "PLATFORM-SWEEP r4 Part6 A06/A07 and confirmed-bug rule (7 Nov 2026); existing call lifecycle v2 and WCAG 2.2 AA where applicable",
+    "severity": "P3",
+    "evidence": [
+      "FIXTURE: initial broad307-file run11 failures across8 files; repaired87/87, full rerun2762pass/4platformskips/0fail. No product changes for these mismatches.",
+      "FIXTURE: full visual collection previously failed with C:/C:/ paths; corrected3261 tests/190 files collect. Collection is not execution. Browser outputs moved from historical reports into test-results."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Repair missing closure/geometry inputs, current room capability and renderer assertions, nine Windows fileURLToPath uses, and stale admission fixture/notice assumptions; preserve assertions and known skips.",
     "owner_decision_needed": false
   }
 ]

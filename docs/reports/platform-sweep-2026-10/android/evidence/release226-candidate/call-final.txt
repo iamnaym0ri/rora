@@ -1,0 +1,640 @@
+TAP version 13
+# Subtest: shared title edits, reliable peer hydration, stale/wrong sender rejection
+ok 1 - shared title edits, reliable peer hydration, stale/wrong sender rejection
+  ---
+  duration_ms: 6.8933
+  type: 'test'
+  ...
+# Subtest: concurrent edits converge by version then provider SID; invalid and oversized packets do nothing
+ok 2 - concurrent edits converge by version then provider SID; invalid and oversized packets do nothing
+  ---
+  duration_ms: 1.2009
+  type: 'test'
+  ...
+# Subtest: input gain processes existing audio, smooths gain, restarts and cleans only owned nodes
+ok 3 - input gain processes existing audio, smooths gain, restarts and cleans only owned nodes
+  ---
+  duration_ms: 1.0678
+  type: 'test'
+  ...
+# Subtest: participant volume changes only their playback; master scales every participant
+ok 4 - participant volume changes only their playback; master scales every participant
+  ---
+  duration_ms: 4.9836
+  type: 'test'
+  ...
+# Subtest: mute/deafen silence both playback paths; SDK WebAudio muting is preserved (false)
+ok 5 - mute/deafen silence both playback paths; SDK WebAudio muting is preserved (false)
+  ---
+  duration_ms: 0.7018
+  type: 'test'
+  ...
+# Subtest: mute/deafen silence both playback paths; SDK WebAudio muting is preserved (true)
+ok 6 - mute/deafen silence both playback paths; SDK WebAudio muting is preserved (true)
+  ---
+  duration_ms: 0.3653
+  type: 'test'
+  ...
+# Subtest: new subscription and reconnected identity inherit gain; local/unknown owners are ignored
+ok 7 - new subscription and reconnected identity inherit gain; local/unknown owners are ignored
+  ---
+  duration_ms: 1.0465
+  type: 'test'
+  ...
+# Subtest: departure disposes playback; late play rejection after cleanup cannot affect new UI
+ok 8 - departure disposes playback; late play rejection after cleanup cannot affect new UI
+  ---
+  duration_ms: 0.8024
+  type: 'test'
+  ...
+# Subtest: failed gain update detaches audio rather than leaving it loud
+ok 9 - failed gain update detaches audio rather than leaving it loud
+  ---
+  duration_ms: 0.5069
+  type: 'test'
+  ...
+# Subtest: a suspended WebAudio context stays blocked despite HTML play success and recovers on provider status
+ok 10 - a suspended WebAudio context stays blocked despite HTML play success and recovers on provider status
+  ---
+  duration_ms: 6.4122
+  type: 'test'
+  ...
+# Subtest: values clamp and zero does not become a default
+ok 11 - values clamp and zero does not become a default
+  ---
+  duration_ms: 0.364
+  type: 'test'
+  ...
+# Subtest: unanswered phase at 0ms is ringing
+ok 12 - unanswered phase at 0ms is ringing
+  ---
+  duration_ms: 0.677
+  type: 'test'
+  ...
+# Subtest: unanswered phase at 29999ms is ringing
+ok 13 - unanswered phase at 29999ms is ringing
+  ---
+  duration_ms: 0.7594
+  type: 'test'
+  ...
+# Subtest: unanswered phase at 30000ms is waiting
+ok 14 - unanswered phase at 30000ms is waiting
+  ---
+  duration_ms: 0.2186
+  type: 'test'
+  ...
+# Subtest: unanswered phase at 89999ms is waiting
+ok 15 - unanswered phase at 89999ms is waiting
+  ---
+  duration_ms: 0.1683
+  type: 'test'
+  ...
+# Subtest: unanswered phase at 90000ms is expired
+ok 16 - unanswered phase at 90000ms is expired
+  ---
+  duration_ms: 0.1109
+  type: 'test'
+  ...
+# Subtest: answered call cannot expire by occupancy; ended/unknown clocks and long duration are explicit
+ok 17 - answered call cannot expire by occupancy; ended/unknown clocks and long duration are explicit
+  ---
+  duration_ms: 0.3457
+  type: 'test'
+  ...
+# Subtest: deafen confirms microphone disabled before publishing; undeafen stays muted
+ok 18 - deafen confirms microphone disabled before publishing; undeafen stays muted
+  ---
+  duration_ms: 6.1241
+  type: 'test'
+  ...
+# Subtest: provider refusal never declares deafen success
+ok 19 - provider refusal never declares deafen success
+  ---
+  duration_ms: 3.046
+  type: 'test'
+  ...
+# Subtest: late mute after departure cannot publish or update a new lifetime
+ok 20 - late mute after departure cannot publish or update a new lifetime
+  ---
+  duration_ms: 1.0045
+  type: 'test'
+  ...
+# Subtest: overlapping mic operation refuses deafen and releases ownership for retry
+ok 21 - overlapping mic operation refuses deafen and releases ownership for retry
+  ---
+  duration_ms: 0.9851
+  type: 'test'
+  ...
+# Subtest: peer reconnect reconciles state; disconnected/replaced SID loses its old self-report
+ok 22 - peer reconnect reconciles state; disconnected/replaced SID loses its old self-report
+  ---
+  duration_ms: 1.2689
+  type: 'test'
+  ...
+# Subtest: data publish failure retains effective local deafen and reports uncertainty in place
+ok 23 - data publish failure retains effective local deafen and reports uncertainty in place
+  ---
+  duration_ms: 0.8618
+  type: 'test'
+  ...
+# Subtest: native voice requests only microphone; video requests both and releases every temporary track
+ok 24 - native voice requests only microphone; video requests both and releases every temporary track
+  ---
+  duration_ms: 5.1549
+  type: 'test'
+  ...
+# Subtest: denied, missing and busy capture fail closed with plain copy, never raw provider text
+ok 25 - denied, missing and busy capture fail closed with plain copy, never raw provider text
+  ---
+  duration_ms: 3.7887
+  type: 'test'
+  ...
+# Subtest: Android and iOS get identical ring/audio signatures; web and older shells are no-ops
+ok 26 - Android and iOS get identical ring/audio signatures; web and older shells are no-ops
+  ---
+  duration_ms: 2.457
+  type: 'test'
+  ...
+# Subtest: ring is bounded once per session; poll gaps, background and resume never restart it
+ok 27 - ring is bounded once per session; poll gaps, background and resume never restart it
+  ---
+  duration_ms: 0.7111
+  type: 'test'
+  ...
+# Subtest: actual camera callback cannot publish after a late permission grant
+ok 28 - actual camera callback cannot publish after a late permission grant
+  ---
+  duration_ms: 188.0055
+  type: 'test'
+  ...
+# Subtest: 754: actual unmute callback maps denied/restricted provider errors to plain copy
+ok 29 - 754: actual unmute callback maps denied/restricted provider errors to plain copy
+  ---
+  duration_ms: 127.4861
+  type: 'test'
+  ...
+# Subtest: 755: actual teardown releases native audio even without a connected room
+ok 30 - 755: actual teardown releases native audio even without a connected room
+  ---
+  duration_ms: 44.8422
+  type: 'test'
+  ...
+# Subtest: 754: initial SDK microphone denial uses the same plain message
+ok 31 - 754: initial SDK microphone denial uses the same plain message
+  ---
+  duration_ms: 50.9778
+  type: 'test'
+  ...
+# Subtest: 1 callers fit a centred nonoverlapping well
+ok 32 - 1 callers fit a centred nonoverlapping well
+  ---
+  duration_ms: 2.7872
+  type: 'test'
+  ...
+# Subtest: 2 callers fit a centred nonoverlapping well
+ok 33 - 2 callers fit a centred nonoverlapping well
+  ---
+  duration_ms: 0.3298
+  type: 'test'
+  ...
+# Subtest: 3 callers fit a centred nonoverlapping well
+ok 34 - 3 callers fit a centred nonoverlapping well
+  ---
+  duration_ms: 0.361
+  type: 'test'
+  ...
+# Subtest: 4 callers fit a centred nonoverlapping well
+ok 35 - 4 callers fit a centred nonoverlapping well
+  ---
+  duration_ms: 0.3864
+  type: 'test'
+  ...
+# Subtest: 5 callers fit a centred nonoverlapping well
+ok 36 - 5 callers fit a centred nonoverlapping well
+  ---
+  duration_ms: 0.3651
+  type: 'test'
+  ...
+# Subtest: 8 callers fit a centred nonoverlapping well
+ok 37 - 8 callers fit a centred nonoverlapping well
+  ---
+  duration_ms: 0.2603
+  type: 'test'
+  ...
+# Subtest: 16 callers fit a centred nonoverlapping well
+ok 38 - 16 callers fit a centred nonoverlapping well
+  ---
+  duration_ms: 0.3029
+  type: 'test'
+  ...
+# Subtest: 32 callers fit a centred nonoverlapping well
+ok 39 - 32 callers fit a centred nonoverlapping well
+  ---
+  duration_ms: 0.6098
+  type: 'test'
+  ...
+# Subtest: dragged body displaces its neighbour, then both spring home
+ok 40 - dragged body displaces its neighbour, then both spring home
+  ---
+  duration_ms: 5.3135
+  type: 'test'
+  ...
+# Subtest: reduced motion returns immediately; long frames stay finite
+ok 41 - reduced motion returns immediately; long frames stay finite
+  ---
+  duration_ms: 2.2966
+  type: 'test'
+  ...
+# Subtest: corner snaps 0,0
+ok 42 - corner snaps 0,0
+  ---
+  duration_ms: 0.3283
+  type: 'test'
+  ...
+# Subtest: corner snaps 360,0
+ok 43 - corner snaps 360,0
+  ---
+  duration_ms: 0.1303
+  type: 'test'
+  ...
+# Subtest: corner snaps 0,500
+ok 44 - corner snaps 0,500
+  ---
+  duration_ms: 0.1732
+  type: 'test'
+  ...
+# Subtest: corner snaps 360,500
+ok 45 - corner snaps 360,500
+  ---
+  duration_ms: 0.1102
+  type: 'test'
+  ...
+# Subtest: one camera becomes the background regardless of who is local; two callers split; groups grid
+ok 46 - one camera becomes the background regardless of who is local; two callers split; groups grid
+  ---
+  duration_ms: 0.3987
+  type: 'test'
+  ...
+# Subtest: deafen accepts only current provider sender, topic and increasing sequence
+ok 47 - deafen accepts only current provider sender, topic and increasing sequence
+  ---
+  duration_ms: 0.5293
+  type: 'test'
+  ...
+# Subtest: rejects malformed state {"seq":-1}
+ok 48 - rejects malformed state {"seq":-1}
+  ---
+  duration_ms: 0.2868
+  type: 'test'
+  ...
+# Subtest: rejects malformed state {"seq":1.5}
+ok 49 - rejects malformed state {"seq":1.5}
+  ---
+  duration_ms: 0.2149
+  type: 'test'
+  ...
+# Subtest: rejects malformed state {"seq":9007199254740992}
+ok 50 - rejects malformed state {"seq":9007199254740992}
+  ---
+  duration_ms: 0.1724
+  type: 'test'
+  ...
+# Subtest: rejects malformed state {"version":2}
+ok 51 - rejects malformed state {"version":2}
+  ---
+  duration_ms: 0.136
+  type: 'test'
+  ...
+# Subtest: rejects malformed state {"type":"chat"}
+ok 52 - rejects malformed state {"type":"chat"}
+  ---
+  duration_ms: 0.1419
+  type: 'test'
+  ...
+# Subtest: rejects malformed state {"deafened":1}
+ok 53 - rejects malformed state {"deafened":1}
+  ---
+  duration_ms: 0.1439
+  type: 'test'
+  ...
+# Subtest: oversized and invalid packets fail closed; claimed identity is ignored
+ok 54 - oversized and invalid packets fail closed; claimed identity is ignored
+  ---
+  duration_ms: 0.3907
+  type: 'test'
+  ...
+# Subtest: crossing a neighbour reassigns stable well slots instead of trapping two springs
+ok 55 - crossing a neighbour reassigns stable well slots instead of trapping two springs
+  ---
+  duration_ms: 1.9148
+  type: 'test'
+  ...
+# Subtest: direct exit uses server-classified leave, not connected participant count
+ok 56 - direct exit uses server-classified leave, not connected participant count
+  ---
+  duration_ms: 6.0685
+  type: 'test'
+  ...
+# Subtest: group departure can complete without ending the group
+ok 57 - group departure can complete without ending the group
+  ---
+  duration_ms: 0.644
+  type: 'test'
+  ...
+# Subtest: uncertain exit retains exact session {}
+ok 58 - uncertain exit retains exact session {}
+  ---
+  duration_ms: 0.3549
+  type: 'test'
+  ...
+# Subtest: uncertain exit retains exact session {"ok":true,"callEnded":null}
+ok 59 - uncertain exit retains exact session {"ok":true,"callEnded":null}
+  ---
+  duration_ms: 0.2699
+  type: 'test'
+  ...
+# Subtest: uncertain exit retains exact session {"ok":true,"callEnded":true,"session":{"id":51,"status":"ended"},"participantsClosed":true,"providerRoomClosed":false}
+ok 60 - uncertain exit retains exact session {"ok":true,"callEnded":true,"session":{"id":51,"status":"ended"},"participantsClosed":true,"providerRoomClosed":false}
+  ---
+  duration_ms: 0.2632
+  type: 'test'
+  ...
+# Subtest: uncertain exit retains exact session {"ok":true,"callEnded":true,"session":{"id":51,"status":"ended"},"participantsClosed":false,"providerRoomClosed":true}
+ok 61 - uncertain exit retains exact session {"ok":true,"callEnded":true,"session":{"id":51,"status":"ended"},"participantsClosed":false,"providerRoomClosed":true}
+  ---
+  duration_ms: 0.2327
+  type: 'test'
+  ...
+# Subtest: retry reads status first; a 503/unknown never repeats termination
+ok 62 - retry reads status first; a 503/unknown never repeats termination
+  ---
+  duration_ms: 1.7878
+  type: 'test'
+  ...
+# Subtest: different current call never receives an old termination; terminal cleanup stays exact and bounded
+ok 63 - different current call never receives an old termination; terminal cleanup stays exact and bounded
+  ---
+  duration_ms: 0.8408
+  type: 'test'
+  ...
+# Subtest: actual callback disconnects before HTTP, holds uncertainty, no toast, late account ignored
+ok 64 - actual callback disconnects before HTTP, holds uncertainty, no toast, late account ignored
+  ---
+  duration_ms: 219.3243
+  type: 'test'
+  ...
+# Subtest: actual exit targets the joined session even if active lookup names a newer call
+ok 65 - actual exit targets the joined session even if active lookup names a newer call
+  ---
+  duration_ms: 54.6126
+  type: 'test'
+  ...
+# Subtest: durable unknown intent survives re-instantiation with exact key/target; no TTL eviction
+ok 66 - durable unknown intent survives re-instantiation with exact key/target; no TTL eviction
+  ---
+  duration_ms: 10.1878
+  type: 'test'
+  ...
+# Subtest: new identity only follows a known terminal/rejected intent and deliberate freeze
+ok 67 - new identity only follows a known terminal/rejected intent and deliberate freeze
+  ---
+  duration_ms: 2.6736
+  type: 'test'
+  ...
+# Subtest: failed checkpoint/account departure prevents dispatch authorization
+ok 68 - failed checkpoint/account departure prevents dispatch authorization
+  ---
+  duration_ms: 1.0723
+  type: 'test'
+  ...
+# Subtest: card validator rejects different scope/session, malformed lifecycle and terminal join
+ok 69 - card validator rejects different scope/session, malformed lifecycle and terminal join
+  ---
+  duration_ms: 1.1297
+  type: 'test'
+  ...
+# Subtest: timeline merges canonical cards without modifying messages or duplicate message ids
+ok 70 - timeline merges canonical cards without modifying messages or duplicate message ids
+  ---
+  duration_ms: 0.6397
+  type: 'test'
+  ...
+# Subtest: native permission refusal prevents create and durable intent allocation; video asks for both
+ok 71 - native permission refusal prevents create and durable intent allocation; video asks for both
+  ---
+  duration_ms: 273.3298
+  type: 'test'
+  ...
+# Subtest: permission answer after background/account departure cannot create or join
+ok 72 - permission answer after background/account departure cannot create or join
+  ---
+  duration_ms: 54.2255
+  type: 'test'
+  ...
+# Subtest: actual start: lost create response replays same durable intent; ended receipt never joins
+ok 73 - actual start: lost create response replays same durable intent; ended receipt never joins
+  ---
+  duration_ms: 61.9249
+  type: 'test'
+  ...
+# Subtest: actual start: a known session reads canonical status first; 404/503 never creates
+ok 74 - actual start: a known session reads canonical status first; 404/503 never creates
+  ---
+  duration_ms: 61.0228
+  type: 'test'
+  ...
+# Subtest: actual competing intent conflict offers explicit Join without joining or connecting
+ok 75 - actual competing intent conflict offers explicit Join without joining or connecting
+  ---
+  duration_ms: 23.7152
+  type: 'test'
+  ...
+# Subtest: confirmed session ending retires only its own intent, never a newer session
+ok 76 - confirmed session ending retires only its own intent, never a newer session
+  ---
+  duration_ms: 0.894
+  type: 'test'
+  ...
+# Subtest: minimized actual call overlay retains remote audio and its deafen flag
+ok 77 - minimized actual call overlay retains remote audio and its deafen flag
+  ---
+  duration_ms: 349.514
+  type: 'test'
+  ...
+# Subtest: subscribed LiveKit audio tracks are recognized by the renderer
+ok 78 - subscribed LiveKit audio tracks are recognized by the renderer
+  ---
+  duration_ms: 1.8803
+  type: 'test'
+  ...
+# Subtest: participant snapshots drive speaking state and prefer the camera track
+ok 79 - participant snapshots drive speaking state and prefer the camera track
+  ---
+  duration_ms: 0.6625
+  type: 'test'
+  ...
+# Subtest: call profiles resolve full LiveKit identities and banner/avatar aliases
+ok 80 - call profiles resolve full LiveKit identities and banner/avatar aliases
+  ---
+  duration_ms: 1.979
+  type: 'test'
+  ...
+# Subtest: completed history has a sixty-second cadence, with no immediate duplicate
+ok 81 - completed history has a sixty-second cadence, with no immediate duplicate
+  ---
+  duration_ms: 279.7052
+  type: 'test'
+  ...
+# Subtest: active history refreshes more often without changing server join authority
+ok 82 - active history refreshes more often without changing server join authority
+  ---
+  duration_ms: 35.2024
+  type: 'test'
+  ...
+# Subtest: closed or hidden consumers issue no history requests
+ok 83 - closed or hidden consumers issue no history requests
+  ---
+  duration_ms: 46.7201
+  type: 'test'
+  ...
+# Subtest: unmount aborts the transport; late data cannot update or schedule
+ok 84 - unmount aborts the transport; late data cannot update or schedule
+  ---
+  duration_ms: 19.1386
+  type: 'test'
+  ...
+# Subtest: fast foreground return waits for cancellation, then revalidates immediately
+ok 85 - fast foreground return waits for cancellation, then revalidates immediately
+  ---
+  duration_ms: 26.7234
+  type: 'test'
+  ...
+# Subtest: account generation loss cannot publish an earlier history response
+ok 86 - account generation loss cannot publish an earlier history response
+  ---
+  duration_ms: 17.0355
+  type: 'test'
+  ...
+# Subtest: history failure backs off and never grants a join
+ok 87 - history failure backs off and never grants a join
+  ---
+  duration_ms: 16.4643
+  type: 'test'
+  ...
+# Subtest: native background stops reads even when the document stays visible
+ok 88 - native background stops reads even when the document stays visible
+  ---
+  duration_ms: 30.5517
+  type: 'test'
+  ...
+# Subtest: 115 sender: search carries the same instance as its navigation
+ok 89 - 115 sender: search carries the same instance as its navigation
+  ---
+  duration_ms: 349.1478
+  type: 'test'
+  ...
+# Subtest: 115 sender: Overview carries the same instance as its navigation
+ok 90 - 115 sender: Overview carries the same instance as its navigation
+  ---
+  duration_ms: 176.2522
+  type: 'test'
+  ...
+# Subtest: 115 sender: Feed carries the same instance as its navigation
+ok 91 - 115 sender: Feed carries the same instance as its navigation
+  ---
+  duration_ms: 64.0123
+  type: 'test'
+  ...
+# Subtest: 115 sender: shared DM post carries the same instance as its navigation
+ok 92 - 115 sender: shared DM post carries the same instance as its navigation
+  ---
+  duration_ms: 149.3895
+  type: 'test'
+  ...
+# Subtest: 115 sender: Look Into carries the same instance as its navigation
+ok 93 - 115 sender: Look Into carries the same instance as its navigation
+  ---
+  duration_ms: 105.5726
+  type: 'test'
+  ...
+# Subtest: 115 sender: incomplete self-Verse telemetry never sends or invents an instance
+ok 94 - 115 sender: incomplete self-Verse telemetry never sends or invents an instance
+  ---
+  duration_ms: 79.1943
+  type: 'test'
+  ...
+# Subtest: 115 sender: predefined, known-ID and known-slug events remain accepted
+ok 95 - 115 sender: predefined, known-ID and known-slug events remain accepted
+  ---
+  duration_ms: 56.3324
+  type: 'test'
+  ...
+# Subtest: 115 sender: a rejected event returns false without retrying
+ok 96 - 115 sender: a rejected event returns false without retrying
+  ---
+  duration_ms: 16.5915
+  type: 'test'
+  ...
+# Subtest: S01 call-incoming-2026-11-07.1: actual island reader accepts voice
+ok 97 - S01 call-incoming-2026-11-07.1: actual island reader accepts voice
+  ---
+  duration_ms: 18.9577
+  type: 'test'
+  ...
+# Subtest: S01 call-incoming-2026-11-07.1: actual island reader accepts video
+ok 98 - S01 call-incoming-2026-11-07.1: actual island reader accepts video
+  ---
+  duration_ms: 16.1653
+  type: 'test'
+  ...
+# Subtest: S01 call-incoming-2026-11-07.1: actual island reader accepts unavailable
+ok 99 - S01 call-incoming-2026-11-07.1: actual island reader accepts unavailable
+  ---
+  duration_ms: 15.8074
+  type: 'test'
+  ...
+# Subtest: S01 call-incoming-2026-11-07.1: actual island reader accepts waiting
+ok 100 - S01 call-incoming-2026-11-07.1: actual island reader accepts waiting
+  ---
+  duration_ms: 21.7268
+  type: 'test'
+  ...
+# Subtest: S01 call-incoming-2026-11-07.1: actual island reader accepts unreadable
+ok 101 - S01 call-incoming-2026-11-07.1: actual island reader accepts unreadable
+  ---
+  duration_ms: 12.9319
+  type: 'test'
+  ...
+# Subtest: S10 Feed read reaches the adapter, exits a timeout and accepts an explicit retry
+ok 102 - S10 Feed read reaches the adapter, exits a timeout and accepts an explicit retry
+  ---
+  duration_ms: 25.6454
+  type: 'test'
+  ...
+# Subtest: S10 Forward targets fall back after a timeout and settle on a failed fallback
+ok 103 - S10 Forward targets fall back after a timeout and settle on a failed fallback
+  ---
+  duration_ms: 60.9969
+  type: 'test'
+  ...
+# Subtest: S08 friend-request refusal 404 never presents a sent request
+ok 104 - S08 friend-request refusal 404 never presents a sent request
+  ---
+  duration_ms: 98.8131
+  type: 'test'
+  ...
+# Subtest: S08 friend-request refusal 403 never presents a sent request
+ok 105 - S08 friend-request refusal 403 never presents a sent request
+  ---
+  duration_ms: 76.6521
+  type: 'test'
+  ...
+1..105
+# tests 105
+# suites 0
+# pass 105
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2439.1722

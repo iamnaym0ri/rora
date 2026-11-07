@@ -18,6 +18,16 @@ effects), causation `4218fbc1-8308-452b-8c8f-d98d6aca1953` (owner fix-plan #2123
 - Pushed `[skip ci]` (intermediate work, CI-minutes rule #326).
 - **server-fix-continue `server-mw6bkono-foxxx` (this turn):** S-07 (5f), S-09 (5g) and S-10 (5h, no server cause).
   Whole vitest 4754/4754.
+- **server-contract-request `server-mw6d3j5g-s13aj`:** android's binding fold (3 hashes) + PS-FUNC-API-115 (5i).
+  Whole vitest 4758/4758.
+- **server-address-review `server-mw6dgzla-qu10t`:** iMac #2152 R1–R7 (756–762) fixed together (5j). Migration 45
+  corrected before any apply. Whole vitest 4782/4782.
+- **server-address-review `server-mw6epyod-86370`:** iMac #2159 remaining 756 (R1a durable completion, R1b fenced
+  single writer) and 757 (strict XML) (5k). Whole vitest 4788/4788.
+- **server-address-review `server-mw6fcilb-fzhkq`:** iMac #2163 last edges: 756 unresolved and reconcile by the same
+  id; 757 identity before completion (5l). Whole vitest 4791/4791.
+- **server-address-review `server-mw6fz594-3kcam`:** iMac #2167: unresolved read failures counted toward the
+  hand-off (5m). Whole vitest 4793/4793.
 
 ## 1. S-01 UI round server parts (reviewed as owner; accepted)
 
@@ -597,6 +607,379 @@ owner console read.
 
 **Found in passing:** PS-FUNC-API-115 (P3, open). `POST /verses/event` answers 500 for a client-side validation
 rejection (Android, 19:44:51Z). Not fixed this round.
+
+## 5i. Android's 2.2.6 binding fold and PS-FUNC-API-115 (task `server-contract-request` / `server-mw6d3j5g-s13aj`)
+
+**Fold (android contract-request #2150, commit `7cffda6c`).**
+- The artifacts' sha256 match the dispatch: `185cc781…`, `227e6fa1…`, `04fbc223…`.
+- The request has 25 entries, and exactly 3 have current ≠ required. Each required hash equals the bytes at
+  `7cffda6c`, and our bindings held the old values:
+
+  | File | Old binding | New binding |
+  |---|---|---|
+  | `rora-frontend/src/main/MainShell.jsx` | `96d33572…` | `02d3295d…` |
+  | `rora-frontend/src/main/sections/FeedSection.jsx` | `ae74ab04…` | `966162c7…` |
+  | `rora-frontend/src/verseNav.jsx` | `2a47e387…` | `ec89ba49…` |
+
+- The other 22 entries already equal our bindings.
+- No client file is carried on this branch (single writer).
+- The 2.2.6 legal selections, prerequisites and `activationAllowed=false` are unchanged.
+
+**PS-FUNC-API-115 fixed (P3 → fixed-unverified).** The `/verses/event` catch maps
+`err.code === "SELF_VERSE_EVENT_IDENTITY_INCOMPLETE"` to 400 `{ message }`, the existing rejection shape. Real
+failures stay a logged 500. `mainController.js` is bound, so its binding was refreshed (`868d074e…` → `3d53fcf4…`).
+
+`tests/verseEventRejection115.test.mjs` passes 4/4. It runs the exact route block, the real schema and validate, and
+the REAL `recordEvent` rejection, and covers:
+- the 400 for the coded rejection;
+- the four word-matched rejections unchanged;
+- a coded database failure still a logged 500;
+- success 200, a schema refusal 400 and no session 401, all unchanged.
+
+The negative control on the `5b48bc48` controller fails with "expected 500 to be 400".
+
+**Checks:**
+- Whole vitest 4758/4758.
+- **On this server-only head,** `checkLegalRelease` shows the 4 expected issues plus `source_mismatch` for exactly
+  the 3 folded android files, because the bindings already point at android's bytes (the #282/#283 pattern).
+- **On the combined tree** (an archive of `7cffda6c` plus this head's two changed files; android's server
+  directories equal `5b48bc48`): only the 4 expected issues, and `assertLegalArtifactIntegrity` passes.
+
+## 5j. iMac #2152 R1–R7 (PS-SAFE-API-756 … PS-SEC-API-762): fixed together (task `server-address-review` / `server-mw6dgzla-qu10t`)
+
+Review: `docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md` @ `4223b0c7` (#2152), carried by #2155 on
+`d1fb0eb1`, which accepted the binding fold and the 115 fix.
+
+**Coordinator disposition, recorded:** S-03 uploads the ORIGINAL in-memory bytes. The sealed copy stays unreadable to
+the API, private-key custody is unchanged, and a crash without the bytes goes to manual. This supersedes Part 6's
+"sealed evidence decrypted in memory" wording.
+
+**R1 — PS-SAFE-API-756 (P0): the Cloudflare notice is a resumable intake.**
+- `cloudflareNotice.js` was rewritten around migration 45.
+- **One serialized step: `begin_cloudflare_notice_v1`.**
+  - It takes an advisory lock on the object, so two FIRST callers are serialized (FOR UPDATE cannot lock an absent row).
+  - It withholds the object.
+  - It creates or resumes the ONE intake for this withhold episode, with a 120 s claim.
+  - A completed intake answers its outcome. A live claim answers in_progress.
+- **Owner lookup.** A failed lookup is NOT ownerless: the intake stays `open` and the answer is `incomplete` (paste it
+  again). Only an empty answer is `absent`.
+- **Bytes.**
+  - Missing bytes (Storage 404) go to `manual`, with the owner alert.
+  - A failed read is `incomplete`; on the 3rd attempt it goes to `manual`.
+  - The alert is retried and names the intake and the reason only.
+- **Handling.**
+  - The evidence id is recorded (`handling`) BEFORE the normal match handler runs; the handler now accepts a fixed
+    `evidenceId`.
+  - On resume, `knownContentAttemptState` decides:
+    - the attempt left a record (a recorded match, the 04 fallback, the bucket pending record or the local spool):
+      `handled`, with no second case;
+    - it left nothing and is older than 15 min: run again with a NEW evidence id;
+    - it is newer than that: `in_progress`;
+    - the state cannot be established: `incomplete`, and nothing runs.
+- **Portal.** `CloudflareNoticeScreen.jsx` reports `handled`, `already_handled` (handled or manual), `in_progress`,
+  `incomplete` and `manual` truthfully. It no longer says "handled before".
+- **Migration 45 was corrected before any apply** (it was never applied):
+  - **Adds:** table `cloudflare_notice_intakes` (RLS on, no policy, service_role SELECT only, writes through the
+    functions only; unique per withhold episode) and the functions `begin_`, `advance_cloudflare_notice_v1` and
+    `known_content_attempt_recorded_v1`.
+  - **Keeps:** `withhold_media_object_v1` unchanged.
+  - **Rollback:** drops the functions, and drops the table only when empty (locked first). Withholds and events stay.
+  - **sha256:** `f06f5b3c34cdad41caec0a8e2a1e695aca06929554f9bbd1be7ce17acd722d24`; rollback
+    `8c35c5d0338bb2e44b34c044824ffdf3785d59725e6283af776a4349190fb63d`.
+  - **Sensitivity:** SENSITIVE (child-safety, byte authority; pre-approved).
+- **PG17 proof `cloudflareNoticeWithhold.pgproof.mjs` 12/12:**
+  - negative controls;
+  - the first notice;
+  - **two connections submitting first concurrently: one intake, one withhold event, one claim, the other busy;**
+  - resume after a failure note;
+  - the claim fence and lease;
+  - every transition;
+  - a new episode after release;
+  - the attempt check;
+  - refusals that write nothing;
+  - service_role runs and reads (D-066-style), anon and authenticated get neither, and service_role cannot write the
+    table directly;
+  - both rollback branches.
+- **Tests:** `tests/cloudflareNotice.test.mjs` 14 (the service plus the route):
+  - the iMac's two fixtures;
+  - each interruption point (before the evidence record, after it, after the handler);
+  - concurrent first submissions;
+  - bytes gone;
+  - repeated failures;
+  - the alert carries no path.
+
+**R2 — PS-SAFE-API-757 (P1): NCMEC answers are strict.**
+- `parseNcmecResponse` takes only a whole, well-formed `<reportResponse>` or `<reportDoneResponse>` with an explicit
+  numeric `responseCode`. An empty or missing code, a truncated document or another root gives null.
+- `interpretNcmecAnswer` counts success only for HTTP 2xx, plus the operation's own root (docs §6.1–6.5: `/finish` →
+  `reportDoneResponse`, the others `reportResponse`), plus code 0, plus the same report id (for `/submit`, a
+  well-formed new id; for `/upload`, a fileId and an MD5 too).
+- A definite refusal is a non-zero code in a 2xx/4xx answer, or a 4xx with no body. Everything else is `unknown`.
+- An unknown `/finish` stays `described`, and recovery finishes it.
+- Tests (`ncmecReporter.test.mjs`):
+  - the iMac's 503 fixtures;
+  - the full state transition (a malformed finish leaves `described` with no alert, then a valid one finishes);
+  - a production finish carrying another report's id is not recorded as the external report;
+  - a submit with no id or an upload for another report hands over and retracts.
+
+**R3 — PS-SAFE-API-758 (P1): a failed initial claim is handed to the owner, truthfully.**
+- A database error is told apart from an ineligible case. Claims are retried (250 ms, then 1 s) while the bytes are in
+  memory; then the case is handed to the owner with the alert retried. The case's report state stays NULL, so
+  recovery never starts it later, which avoids a duplicate behind the owner's back.
+- The outbox alert now reads the CASE's `ncmec_report_state` (`reportStatusLine`), not the configuration:
+  - NULL gives "No automated report was started … file it";
+  - claimed through described gives "being filed";
+  - `finished` and `manual` each say so;
+  - an unreadable state gives "check the portal".
+  This covers a case recorded by match recovery after the bytes were gone.
+- Tests: the iMac's fixture, retry-then-success, an ineligible case versus a database error, and the alert texts.
+- 20/20.
+
+**R4 — PS-SAFE-API-759 (P1): clearance and forward reuse respect matcher readiness and generation.**
+- `admissionStage.js` reuses a remembered clearance (the owner's own, or a forward's source) only while every enabled
+  matcher that scans the items reports `ready`.
+- The clearance matcher set names a matcher with its runtime generation. PhotoDNA's is `photoDnaGeneration(pins)`, a
+  digest of `PHOTODNA_RUNTIME_PINS`, so replaced pins never reuse an old verdict.
+- Arachnid's matcher set (`v1:arachnid_shield`) is unchanged, so live clearances are unaffected. Video and class
+  routing are unchanged.
+- `tests/knownContentReuseReadiness.test.mjs` 5:
+  - ready → not ready → ready;
+  - the iMac's partial-restart fixture with the real adapter;
+  - stale pins;
+  - forward reuse;
+  - class routing.
+- The neighbouring admission suites stay green: 73 tests in 7 files.
+
+**R5 — PS-FUNC-API-760 (P2): incoming calls.**
+- `getIncomingCalls` reads the recipient's own thread memberships first (paged, bounded; beyond the bound it answers
+  unavailable, never a silent omission).
+- It then reads ringing calls only in those threads, per chunk of 150, excluding the account's own calls, newest
+  first, merged, and only then applies the 50 bound.
+- Every gate (access, contact, minor rule, lifecycle) is unchanged.
+- `callIncoming226.test.mjs` 8, including the iMac's fixture and own-calls / 400-thread chunking.
+
+**R6 — PS-LEGAL-API-761 (P2): deletion alerts.**
+- An exact count of ALL awaiting reviews (the health signal) is separate from a bounded read (200, oldest first) of the
+  UNALERTED ones. Older alerted reviews can no longer starve a new first alert.
+- `deletionVerificationAlert.test.mjs` is rewritten on the realistic `memoryTables` stand-in, which honours `limit`
+  and exact counts. 6 tests: the iMac's 200 + 1 fixture, 450 alerted 200/200/50 over three runs, and an unreadable read
+  failing closed.
+
+**R7 — PS-SEC-API-762 (P1): a held account on lookup failure.**
+- `/pullUser` (`identityService.searchUser`) establishes the hold for any non-self viewer before answering. Held gives
+  404. Unreadable gives **503 with no account fields**.
+- Self-view and restored accounts are unchanged.
+- `deletionHoldVisibility.test.mjs` 11.
+
+**The iMac's own fixtures run on this tree** (`evidence/round-226/imac-2152-fixtures-on-fix.txt`): all 8 reproductions
+now FAIL (none of the defects reproduces):
+- R2: the parser returns null;
+- R3: `claim_unavailable`;
+- R4: held;
+- R5: the call is listed;
+- R6: the alert is sent;
+- R7: 503;
+- the two R1 stubs: they model the old single withhold call, which no longer exists; the corrected behaviour for the
+  same scenarios is asserted in `cloudflareNotice.test.mjs`.
+
+**Bindings:** `callService.js` and `identityService.js` were refreshed (357 bindings, `activationAllowed=false`). The
+other changed files are not bound. `checkLegalRelease` shows the 4 expected issues plus `source_mismatch` for exactly
+the 3 folded android files (the #283 pattern, as at `d1fb0eb1`).
+
+**Other checks:**
+- Whole vitest **4782/4782** (`evidence/round-226/whole-vitest-226-r2152.json`).
+- Admin portal build ok (check_go go).
+- Migrations 43 and 44 unchanged.
+- `legalInterimNotices` pins the withhold inside `begin` (the notice's claim stands).
+- `childSafetyL1Stage`'s bucket pin now lists the attempt check's one READ of the evidence bucket. The handler still
+  writes only through `putExactlyOnce`.
+
+## 5k. iMac #2159 on 270b7815: the remaining 756 and 757 boundaries (task `server-address-review` / `server-mw6epyod-86370`)
+
+Review: `docs/reports/platform-sweep-2026-10/imac/server-review-270b7815.md` @ `2274c144`.
+- **Accepted on source** (fixed-unverified, carried unchanged): R3–R7 (758–762), the binding fold and 115.
+- **Corrected here:** the remaining R1a, R1b and R2 boundaries.
+
+**R1a (756): completion only on the handler's ACTUAL outcome.** `cloudflareNotice.js` step 7 now marks the intake
+`handled` only when the handler recorded the case, or left a durable record recovery replays (the evidence bucket or
+the database fallback):
+- **A record only in this host's spool:** `pending_recovery`. The intake stays `handling`; a later re-paste finishes
+  it once recovery moved the record.
+- **Nothing durable** (`memory_only`/`none`): the worker that observed it (holding the claim) puts the intake back
+  to `open` (`match_not_durable`). The next paste runs a NEW attempt with a NEW evidence id. That is safe because this
+  worker has finished, so no other attempt can be writing. After 3 attempts it goes to `manual` with the owner alert.
+- **Proven with the REAL `createMatchHandler`** (the iMac's fixture): every durable path fails (the store, the
+  database fallback, an unwritable spool), and the intake goes incomplete → incomplete → manual with 3 distinct
+  evidence ids. It is never `handled`.
+
+**R1b (756): one writer per intake; a delayed worker is fenced at the side-effect boundary.**
+- **The guard.** The match handler takes an optional `guard`. The intake passes a heartbeat (migration 45's new
+  `heartbeat` transition, under the live claim, which also extends it). The handler asks the guard immediately before
+  each durable side effect (storage writes, the record, the report). A lost claim stops it there, returning
+  `aborted`, with nothing further written. Admission passes no guard, so it is unchanged.
+- **No replacement.** A handling attempt is never replaced: `handling → handling` is now refused, and a new attempt
+  starts only from `open`. A re-paste of an attempt whose worker never reported back takes the claim, so that worker's
+  next heartbeat fails. Then:
+  - durable record: `handled`, with no second case;
+  - spool only: `in_progress`;
+  - nothing, within 15 min of the last activity: `in_progress`;
+  - nothing, after that: `manual` (the owner checks Safety cases first, then finishes by hand);
+  - the state cannot be established: `incomplete`, with nothing decided.
+
+  A second handler is never started.
+- **Proven:**
+  - **the iMac's delayed-worker fixture:** the second paste answers manual with no handler; the first resumes, its
+    guard fails and it returns `stopped`; 0 cases;
+  - **the real handler with a lost guard:** zero storage writes, records or reports;
+  - **the real handler with a held guard:** heartbeats at `durable` and `record`.
+- **Residual:** a worker that passed a heartbeat and then stalls past its claim before the next write is the narrow
+  window left. The 600 s claim, the heartbeat at each stage, and a hand-off only after 15 min of inactivity bound it.
+
+**R2 (757): a strict XML reader.** `parseStrictXml` is in-house: no XML dependency exists, and a dependency update is
+not a relay action. It is bounded (64 KB, depth 16, 512 nodes) and requires well-formedness:
+- one root and matched tags;
+- quoted, unique attributes;
+- only the 5 predefined and numeric character references;
+- nothing after the root except whitespace or comments.
+
+A DTD, an entity declaration, CDATA or any processing instruction other than the declaration refuses the document, so
+no external entity can ever be resolved. Comments are skipped, never read as fields. `parseNcmecResponse` takes only
+UNIQUE DIRECT-CHILD, text-only fields, with an explicit numeric code; anything else is null and stays recoverable.
+
+**Tests (`ncmecReporter.test.mjs` 23, +3):**
+- the iMac's three bodies (unclosed child, duplicate codes, commented-out success then a refusal for another report)
+  through the full production-mode reporter: `described`, `not_reported`, no hand-off;
+- 15 refusal shapes and the documented shapes;
+- a 5102 for another report stays recoverable, while the same report's 5102 finishes.
+
+**Migration 45 (still never applied):**
+- `heartbeat` and `handling → open` (claim holder only) are added; `handling → handling` is refused; `begin` returns
+  `lastActivityAt`.
+- sha256 `8eab2c997e9328acf42b4231ed0edd0be8930a8e468630455c1aa4d1f3381576`; the rollback is unchanged
+  (`8c35c5d0…`). SENSITIVE.
+- **PG17 13/13,** with two new checks:
+  - **resumed handling on two connections:** the later claim fences the delayed worker; its heartbeat, completion and
+    reopen are refused; a replacement attempt is refused; manual;
+  - **the worker's own non-durable result:** reopened, then a new evidence id only.
+
+**The iMac's fixtures on this tree** (`evidence/round-226/imac-2159-fixtures-on-fix.txt`): all 3 new defect
+assertions FAIL:
+- R1a: incomplete, not handled;
+- R1b: the second paste is manual, not handled;
+- R2: never finished.
+
+**Bindings:** no bound file changed in this delta. `checkLegalRelease` shows the 4 expected issues plus the 3 folded
+android files (#283 pattern).
+
+**Other checks:**
+- Whole vitest **4788/4788** (`evidence/round-226/whole-vitest-226-r2159.json`).
+- `cloudflareNotice.test.mjs` 17.
+- Admin portal build ok (check_go go).
+
+**CI (the iMac's note):** at `270b7815`, Baseline run 42373765807's Frontend Lint And Build failed only on the 3
+folded client bindings, the same root cause as #282/#283. This is a server-only head: the coordinator decides the
+disposition, and the combined release head must be green on every job.
+
+## 5l. iMac #2163 on e3a7c0f6: the last 756 and 757 edges (task `server-address-review` / `server-mw6fcilb-fzhkq`)
+
+Review: `docs/reports/platform-sweep-2026-10/imac/server-review-e3a7c0f6.md` @ `d74730f0`. The coordinator's rule
+(directive) is applied exactly. Accepted facets carry: 758–762, the fold, 115, R1b's guard, the first-intake
+serialization, the strict XML reader and same-id 5102.
+
+**756: an ambiguous outcome is never "no write".**
+- **The worker marks the attempt unresolved.** A handler result that is not proven durable (no recorded case; no
+  bucket or database record) can hide a committed record behind a lost reply. The worker marks the attempt
+  **unresolved** (new state) and **keeps its evidence id**. It no longer reopens the intake with a new id.
+- **The next paste reconciles by that SAME id** (`knownContentAttemptState`):
+  - recorded or durable: `handled`, with no second case;
+  - unreadable: `manual`, with the text "a case MAY already exist: check Safety cases first", never "no case";
+  - only in the spool: wait;
+  - positively proven absent (database none, bucket 404, spool absent): a new attempt with a new evidence id, at most
+    3 attempts.
+- **Migration 45 fences the replacement in the same transaction.** `unresolved → handling` is refused when a recorded
+  OR fallback row exists for the old id (`cloudflare_notice_attempt_recorded`), and within 120 s of the unresolved
+  moment (`cloudflare_notice_attempt_settling`).
+- **Two bugs the new proofs found, both fixed:**
+  - `begin` bumped `updated_at` when issuing a claim. The settle check would always refuse, and re-pastes would keep
+    restarting the 15-min orphan window. Issuing a claim is now not activity.
+  - A constraint forbade an unresolved intake from holding the claim it needs to reconcile.
+- **ONE claim duration.** `NOTICE_CLAIM_SECONDS = 600` in the service for begin, handling and every heartbeat. Both
+  SQL functions default to 600. The report says 600. The heartbeat used to pass 120; this is fixed and pinned by a
+  test that reads the calls and the SQL text.
+- **Migration 45 (still never applied):**
+  - sha256 `18573d0e34767abfbc856f13bc55001876d468cc5c1c092846b38acdb6307747`; the rollback is unchanged
+    (`8c35c5d0…`). SENSITIVE.
+  - **PG17 13/13 → 14/14,** with these checks added:
+    - **committed write, lost reply:** a fallback row, then an evidence row, refuse any replacement, then reconcile
+      to handled; ONE case;
+    - **proven-absent replacement only after the settle,** measured from the unresolved moment (a claim doesn't move
+      it), with the 600 s defaults.
+- **Tests (`cloudflareNotice.test.mjs` 19):**
+  - **the iMac's committed-write / lost-reply / unreadable-status fixture,** with the real handler: incomplete
+    (unresolved, same id), then manual "may exist"; one handler call; ONE case;
+  - **readable status:** handled with no second case; proven absent: in_progress inside the settle, then a new id;
+    a database row refuses it;
+  - **the one-constant pin.**
+
+**757: identity before completion.**
+- `interpretNcmecAnswer` requires the expected report id for EVERY completion code: 0, 5102 (already finished) and
+  5101 (already retracted). A missing or different id is `unknown` and stays recoverable, never finished.
+- Other codes are refusals, unchanged.
+- Test (`ncmecReporter.test.mjs` 24):
+  - the iMac's fixture (production `described`, 5102 with no reportId) and a 0 with no reportId: `described`,
+    `not_reported`, no hand-off;
+  - a 5101 retract without an id is not taken as retracted;
+  - a refusal without an id stays a refusal.
+
+**The iMac's fixtures on this tree** (`evidence/round-226/imac-2163-fixtures-on-fix.txt`): both new defect assertions
+FAIL.
+- R1 now answers `match_outcome_unknown` with the intake unresolved and the same id. It is no longer reopened, and
+  the next paste reconciles it.
+- R2 is not finished.
+
+**Bindings:** no bound file changed. 357 bindings; `activationAllowed=false`.
+
+**Whole vitest:** 4791/4791 (`evidence/round-226/whole-vitest-226-r2163.json`).
+
+**CI:** the coordinator's disposition for e3a7c0f6 is recorded: Frontend Lint And Build red solely on the 3 folded
+android bindings is accepted for the server-only head. Every other required job must be green, and so must the
+combined head.
+
+## 5m. iMac #2167 on 68448e90: unresolved read failures count toward the hand-off (task `server-address-review` / `server-mw6fz594-3kcam`)
+
+Review: `docs/reports/platform-sweep-2026-10/imac/server-review-68448e90.md` @ `58348271`.
+- **Accepted on source:** 757 (identity before completion).
+- **Carried:** 758–762, the fold, 115, and the 756 reconcile, one-case and one-claim corrections.
+
+**What was left (756):** while reconciling an UNRESOLVED attempt, a failed owner or media read called
+`incomplete()`, which wrote an `open` failure note. Migration 45 refuses `unresolved → open`, the service swallowed
+the error, and the answer said attempt 2 while the stored count stayed 1. So repeated pastes never reached the
+3-attempt manual hand-off.
+
+**Fixed:**
+- **Migration 45 (never applied):** the failure note is allowed IN the unresolved state (`unresolved → unresolved`).
+  It counts the attempt, records the failure and releases the claim. The evidence id and every safeguard stay: the
+  database row check, the settle window (the note is activity, so the window restarts), and the 600 s claim.
+- **Service:** `incomplete()` writes the note for the state the intake is in (open stays open, unresolved stays
+  unresolved) and answers only a count that was actually saved. The old ambiguous-result reopen is NOT restored.
+- **Migration 45:** sha256 `ea0750fee13516aacbc6763962fc672ed22a5ca912f9fae60c10584ab33404c1`; the rollback is
+  unchanged (`8c35c5d0…`). SENSITIVE.
+
+**Proof:**
+- **Service (`cloudflareNotice.test.mjs` 21, +2):**
+  - the owner-read and media-read variants: an unresolved attempt with 1 attempt, then a read failure gives
+    `incomplete`, attempts 2 (saved, same evidence id, claim released), then `manual` with the owner alert; one
+    handler call, one alert;
+  - the open-state retry unchanged: open, open, manual.
+- **PG17 `cloudflareNoticeWithhold.pgproof.mjs` 15/15 (+1):**
+  - the note keeps `unresolved` and the evidence id, counts, and releases the claim;
+  - it requires a failure, and `unresolved → open` is refused;
+  - the replacement then waits for the settle again;
+  - manual is still reachable, with attempts 3.
+- **The iMac's fixtures on this tree** (`evidence/round-226/imac-2167-fixtures-on-fix.txt`): both new defect
+  assertions FAIL. Their two corrected-case checks and the supplied suites pass.
+- **Whole vitest:** 4793/4793 (`evidence/round-226/whole-vitest-226-r2167.json`).
+- **Bindings:** no bound file changed.
 
 ## 6. Legal bindings
 

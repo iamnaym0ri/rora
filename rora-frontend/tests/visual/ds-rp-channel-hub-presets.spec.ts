@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 import { test, expect, Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
@@ -28,7 +29,7 @@ import {
 
 // Paths are derived from this file, not the working directory, so the suite
 // behaves identically however Playwright is invoked.
-const SPEC_DIR = path.dirname(new URL(import.meta.url).pathname);
+const SPEC_DIR = path.dirname(fileURLToPath(import.meta.url));
 const EVIDENCE_DIR = path.resolve(
   SPEC_DIR,
   "../../test-results/recipe-era/self-verse-variant-layer/design-studio/ds-rp-channel-hub-preset-evidence",

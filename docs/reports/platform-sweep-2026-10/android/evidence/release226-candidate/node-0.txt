@@ -1,0 +1,13 @@
+Initial broad run; compact failure transcript. Superseded by node-final-* and repaired-tests.txt.
+ℹ tests 293
+ℹ pass 287
+ℹ fail 2
+ℹ skipped 4
+
+rora-frontend\src\blocks\features\channel-hub\runtime\send\__tests__\composerBundleIsolation.contract.mjs:1:1
+✖ rora-frontend\src\blocks\features\channel-hub\runtime\send\__tests__\composerBundleIsolation.contract.mjs (208.9217ms)
+  'test failed'
+
+rora-frontend\src\commands\__tests__\commandRegistry.contract.mjs:1:1
+✖ rora-frontend\src\commands\__tests__\commandRegistry.contract.mjs (118.2621ms)
+  'test failed'

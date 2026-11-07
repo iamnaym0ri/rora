@@ -137,6 +137,40 @@ export async function putExactlyOnce(bucket, key, bytes, contentType = "applicat
   return { state: "unknown" };
 }
 
+const EVIDENCE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** A Storage answer that proves the object is absent (not merely unreadable). */
+export function storageObjectMissing(error) {
+  const status = String(error?.statusCode ?? error?.status ?? "");
+  return status === "404" || /not[\s_-]*found/i.test(String(error?.message || error?.error || ""));
+}
+
+/**
+ * Whether a match-handling attempt with this evidence id left a durable record anywhere: the database (a recorded
+ * match, with its case, or the migration 04 fallback), the evidence bucket's pending record, or this host's spool.
+ * { known: false } when that cannot be established (then nothing may be started again); otherwise { known: true,
+ * exists, durable, spoolOnly, caseReference }. Used by the Cloudflare notice intake so a resumed notice never opens a
+ * second case.
+ */
+export async function knownContentAttemptState(db, evidenceId, { env = process.env, spoolDir = null } = {}) {
+  if (!EVIDENCE_ID.test(String(evidenceId || ""))) return { known: false };
+  const { data, error } = await settle(db.rpc("known_content_attempt_recorded_v1", { p_evidence_id: evidenceId }));
+  const row = Array.isArray(data) ? data[0] : data;
+  if (error || !row || !["recorded", "pending", "none"].includes(row.state)) return { known: false };
+  // `durable`: a record recovery replays from anywhere (the database, the evidence bucket). A record only in this
+  // host's spool is NOT durable (a redeploy loses it): it means "wait", never "done" and never "run again".
+  if (row.state !== "none") return { known: true, exists: true, durable: true, caseReference: row.caseReference ?? null };
+  const read = await settle(db.storage.from(EVIDENCE_BUCKET).download(recordKey(evidenceId)));
+  if (!read.error && read.data) return { known: true, exists: true, durable: true, caseReference: null };
+  if (!storageObjectMissing(read.error)) return { known: false };
+  try {
+    await fs.access(path.join(spoolDir || spoolDirectory(env), `${evidenceId}${RECORD_SUFFIX}`));
+    return { known: true, exists: true, durable: false, spoolOnly: true, caseReference: null };
+  } catch (spoolError) {
+    return spoolError?.code === "ENOENT" ? { known: true, exists: false, durable: false } : { known: false };
+  }
+}
+
 async function readObject(bucket, key) {
   const read = await settle(bucket.download(key));
   if (read.error || !read.data) return null;
@@ -220,16 +254,49 @@ function pendingAlertText({ evidenceId, occurredAt, provider, vendorTest, steps 
   ].join("\n");
 }
 
-function outboxAlertText(row, env = process.env) {
+// PS-SAFE-API-758 (iMac #2152): what the owner is told about the report follows the CASE's automated report state
+// (migration 44), never the configuration alone: a case whose report was never started (a failed claim, or a case
+// recovery recorded after the in-memory bytes were gone) is the owner's to file.
+const MANUAL_REPORT_LINE = "A CyberTipline report is required. File it, then record the NCMEC report ID on the case in the portal.";
+export function reportStatusLine(mode, report = {}) {
+  if (report?.unreadable) {
+    return mode?.mode === "automated"
+      ? "The automated report state could not be read. Check the case in the portal before filing: it shows the NCMEC report ID once an automated report finished, or \"manual\" if you must file it yourself."
+      : MANUAL_REPORT_LINE;
+  }
+  const where = report?.environment === "production" ? "NCMEC production" : "NCMEC TEST environment: a real report is still required";
+  switch (report?.state) {
+    case "claimed": case "opened": case "uploaded": case "described":
+      return `An automated CyberTipline report is being filed (${where}). Check the case in the portal before filing by hand: it shows the NCMEC report ID once finished, or "manual" if you must file it yourself.`;
+    case "finished":
+      return report.environment === "production"
+        ? "An automated CyberTipline report was filed (NCMEC production). Its NCMEC report ID is on the case in the portal."
+        : `An automated report was filed in the NCMEC TEST environment only. ${MANUAL_REPORT_LINE}`;
+    case "manual":
+      return "The automated CyberTipline report did not complete. File it by hand, then record the NCMEC report ID on the case in the portal.";
+    default:
+      return mode?.mode === "automated" ? `No automated report was started for this case. ${MANUAL_REPORT_LINE}` : MANUAL_REPORT_LINE;
+  }
+}
+
+async function caseReportState(db, caseReference) {
+  if (!caseReference) return { state: null };
+  try {
+    const { data, error } = await db.from("child_safety_cases").select("ncmec_report_state,ncmec_environment").eq("case_reference", caseReference).maybeSingle();
+    if (error) return { unreadable: true };
+    return { state: data?.ncmec_report_state ?? null, environment: data?.ncmec_environment ?? null };
+  } catch {
+    return { unreadable: true };
+  }
+}
+
+function outboxAlertText(row, env = process.env, report = {}) {
   const test = row.kind === "vendor_test";
-  const automated = reporterMode(env);
   return [
     test
       ? "A known-content matcher returned its vendor TEST classification for an upload. The upload was blocked. No account was suspended and no report is required."
       : "A known-content matcher reported a match for an upload. The upload was blocked.",
-    test ? "" : automated.mode === "automated"
-      ? `An automated CyberTipline report is being filed (${automated.environment === "production" ? "NCMEC production" : "NCMEC TEST environment: a real report is still required"}). Check the case in the portal before filing by hand: it shows the NCMEC report ID once finished, or "manual" if you must file it yourself.`
-      : "A CyberTipline report is required. File it, then record the NCMEC report ID on the case in the portal.",
+    test ? "" : reportStatusLine(reporterMode(env), report),
     "",
     `Case: ${row.case_reference || "not applicable"}`,
     `Evidence id: ${row.evidence_id}`,
@@ -255,11 +322,12 @@ export async function deliverKnownContentAlerts({ db = supabaseAdmin, env = proc
   for (const row of Array.isArray(data) ? data : []) {
     let ok = false, failure = to ? "send_failed" : "alert_route_absent";
     if (to) {
+      const report = row.kind === "vendor_test" ? {} : await caseReportState(db, row.case_reference);
       const result = await settle(send({
         to,
         purpose: "child_safety_known_content_match",
         subject: row.kind === "vendor_test" ? "Child-safety TEST match — no report required" : "Child-safety match — report required",
-        text: outboxAlertText(row, env),
+        text: outboxAlertText(row, env, report),
       }));
       ok = result?.sent === true;
     }
@@ -287,8 +355,10 @@ export function createMatchHandler({
     } catch { /* sessions are already revoked in the database */ }
   }
 
-  return async function handleKnownContentMatch({ bytes, mime, mediaClass, uploaderUserId, context = {}, matches = [], matchedSha256s = [] }) {
-    const evidenceId = crypto.randomUUID();
+  return async function handleKnownContentMatch({ bytes, mime, mediaClass, uploaderUserId, context = {}, matches = [], matchedSha256s = [], evidenceId: givenEvidenceId = null, guard = null }) {
+    // A caller that must recognise its own attempt later (the Cloudflare notice intake, PS-SAFE-API-756) records the
+    // evidence id BEFORE calling and passes it; everyone else gets a fresh one.
+    const evidenceId = EVIDENCE_ID.test(String(givenEvidenceId || "")) ? String(givenEvidenceId).toLowerCase() : crypto.randomUUID();
     const occurredAt = now().toISOString();
     const primary = matches.find((m) => !m?.matchRef?.test) || matches[0];
     const vendorTest = matches.length > 0 && matches.every((m) => m?.matchRef?.test === true);
@@ -330,6 +400,18 @@ export function createMatchHandler({
       }
     }
 
+    // iMac #2156 R1b: a caller that owns a claim (the Cloudflare notice intake) passes `guard`; it is asked right
+    // before each durable side effect (storage, the record, the report) and a lost claim stops the attempt there,
+    // with nothing further written. Admission passes no guard: unchanged.
+    const stopped = async (stage) => {
+      if (typeof guard !== "function") return false;
+      let held = false;
+      try { held = (await guard(stage)) === true; } catch { held = false; }
+      if (!held) log.warn({ context: "knownContent.match", evidenceId, stage, failure: "claim_lost" }, "Known-content match attempt stopped: its claim was lost");
+      return !held;
+    };
+    const abort = () => ({ evidenceId, caseReference, vendorTest, steps, aborted: true });
+
     // The one operation every later step (and recovery) replays unchanged.
     const payload = {
       p_evidence_id: evidenceId,
@@ -366,6 +448,7 @@ export function createMatchHandler({
     };
 
     // 3. Durable before any database step.
+    if (await stopped("durable")) return abort();
     let sealState = sealed ? (await putExactlyOnce(bucket, sealKey(evidenceId), sealed.contentCiphertext)).state : "none";
     steps.bytesPreserved = sealState === "stored";
     payload.p_evidence.bytesPreserved = steps.bytesPreserved;
@@ -392,6 +475,7 @@ export function createMatchHandler({
     }
 
     // 4. Record (status-first, idempotent on the evidence id).
+    if (await stopped("record")) return abort();
     const recordedResult = await recordStatusFirst(db, payload);
     steps.recorded = recordedResult.recorded;
     steps.suspended = recordedResult.suspended;
@@ -434,6 +518,7 @@ export function createMatchHandler({
     }
 
     // 6. Report: only a recorded case can be reported.
+    if (!vendorTest && reporter && caseReference && (await stopped("report"))) return abort();
     if (!vendorTest && reporter && caseReference) {
       try {
         // Round 2.2.6 S-03: the automated reporter attaches the ORIGINAL bytes from memory (the sealed copy is

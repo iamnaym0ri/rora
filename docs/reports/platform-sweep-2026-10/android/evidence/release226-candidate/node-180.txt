@@ -1,0 +1,13 @@
+Initial broad run; compact failure transcript. Superseded by node-final-* and repaired-tests.txt.
+ℹ tests 551
+ℹ pass 549
+ℹ fail 2
+ℹ skipped 0
+
+rora-frontend\src\platform\fullscreenBack.test.mjs:45:1
+✖ rapid Back stays consumed through asynchronous exit, including early element clearing (3.5191ms)
+  ReferenceError: backWouldLeaveVerse is not defined
+
+rora-frontend\src\platform\fullscreenBack.test.mjs:71:1
+✖ ordinary layers, modal escape, history and root minimize retain their priorities (1.7547ms)
+  ReferenceError: backWouldLeaveVerse is not defined

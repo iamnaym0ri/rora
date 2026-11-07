@@ -1726,7 +1726,10 @@ router.post("/verses/event", requireAuth, rateLimit("vevt-main", 60, 120), valid
     return res.status(200).json({ message: "Event recorded", ...result });
   } catch (error) {
     const msg = String(error?.message || "").toLowerCase();
-    if (msg.includes("invalid") || msg.includes("unknown") || msg.includes("disabled") || msg.includes("required")) {
+    // A rejected event is the caller's input, never a server failure. The self-Verse identity rejection carries none
+    // of the words below, so it is matched by its code (PS-FUNC-API-115; it answered 500 before).
+    if (error?.code === "SELF_VERSE_EVENT_IDENTITY_INCOMPLETE"
+      || msg.includes("invalid") || msg.includes("unknown") || msg.includes("disabled") || msg.includes("required")) {
       return res.status(400).json({ message: error.message });
     }
     logger.error({ err: error, context: "verses.event" }, "Failed to record verse event");

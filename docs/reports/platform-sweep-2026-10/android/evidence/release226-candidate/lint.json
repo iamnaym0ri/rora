@@ -1,0 +1,310 @@
+{
+  "initialWorkspaceLint": {
+    "files": 2231,
+    "errors": 2619,
+    "warnings": 154
+  },
+  "trackedErrors": [],
+  "ignoredGeneratedErrors": [
+    {
+      "file": "rora-frontend/.cache/call-preview/public/assets/call-ui-preview-62b51NMm.js",
+      "errors": 180,
+      "rules": [
+        "no-undef",
+        "no-empty",
+        "react-hooks/rules-of-hooks",
+        "no-unreachable",
+        "no-cond-assign",
+        "no-misleading-character-class",
+        "no-prototype-builtins",
+        "no-control-regex",
+        "getter-return",
+        "valid-typeof",
+        "no-fallthrough",
+        "no-constant-condition",
+        "no-useless-escape",
+        "no-unused-vars",
+        "constructor-super"
+      ]
+    },
+    {
+      "file": "rora-frontend/android/app/build/intermediates/assets/debug/mergeDebugAssets/native-bridge.js",
+      "errors": 8,
+      "rules": [
+        "no-unused-vars",
+        "getter-return",
+        "@typescript-eslint/no-unused-vars",
+        "no-undef"
+      ]
+    },
+    {
+      "file": "rora-frontend/android/app/build/intermediates/assets/debug/mergeDebugAssets/public/assets/DesignStudioRuntime-CFaGmCRb.js",
+      "errors": 2,
+      "rules": [
+        "no-unused-vars"
+      ]
+    },
+    {
+      "file": "rora-frontend/android/app/build/intermediates/assets/debug/mergeDebugAssets/public/assets/call-ui-preview-62b51NMm.js",
+      "errors": 180,
+      "rules": [
+        "no-undef",
+        "no-empty",
+        "react-hooks/rules-of-hooks",
+        "no-unreachable",
+        "no-cond-assign",
+        "no-misleading-character-class",
+        "no-prototype-builtins",
+        "no-control-regex",
+        "getter-return",
+        "valid-typeof",
+        "no-fallthrough",
+        "no-constant-condition",
+        "no-useless-escape",
+        "no-unused-vars",
+        "constructor-super"
+      ]
+    },
+    {
+      "file": "rora-frontend/android/app/build/intermediates/assets/debug/mergeDebugAssets/public/assets/index-CPfo5kJ3.js",
+      "errors": 245,
+      "rules": [
+        "no-unreachable",
+        "no-empty",
+        "no-control-regex",
+        "no-unused-vars",
+        "no-extra-boolean-cast",
+        "no-cond-assign"
+      ]
+    },
+    {
+      "file": "rora-frontend/android/app/build/intermediates/assets/debug/mergeDebugAssets/public/assets/vendor-DHoOW232.js",
+      "errors": 312,
+      "rules": [
+        "no-undef",
+        "no-empty",
+        "no-unused-vars",
+        "no-prototype-builtins",
+        "no-cond-assign",
+        "no-case-declarations",
+        "no-control-regex",
+        "no-unreachable",
+        "no-misleading-character-class",
+        "getter-return",
+        "valid-typeof",
+        "no-fallthrough",
+        "no-constant-condition",
+        "no-useless-escape",
+        "preserve-caught-error",
+        "no-redeclare",
+        "require-yield",
+        "no-class-assign",
+        "no-unsafe-finally",
+        "no-constant-binary-expression",
+        "no-self-assign",
+        "no-useless-catch",
+        "constructor-super",
+        "no-async-promise-executor"
+      ]
+    },
+    {
+      "file": "rora-frontend/android/app/build/intermediates/assets/release/mergeReleaseAssets/native-bridge.js",
+      "errors": 8,
+      "rules": [
+        "no-unused-vars",
+        "getter-return",
+        "@typescript-eslint/no-unused-vars",
+        "no-undef"
+      ]
+    },
+    {
+      "file": "rora-frontend/android/app/build/intermediates/assets/release/mergeReleaseAssets/public/assets/DesignStudioRuntime-CFaGmCRb.js",
+      "errors": 2,
+      "rules": [
+        "no-unused-vars"
+      ]
+    },
+    {
+      "file": "rora-frontend/android/app/build/intermediates/assets/release/mergeReleaseAssets/public/assets/index-CPfo5kJ3.js",
+      "errors": 245,
+      "rules": [
+        "no-unreachable",
+        "no-empty",
+        "no-control-regex",
+        "no-unused-vars",
+        "no-extra-boolean-cast",
+        "no-cond-assign"
+      ]
+    },
+    {
+      "file": "rora-frontend/android/app/build/intermediates/assets/release/mergeReleaseAssets/public/assets/vendor-DHoOW232.js",
+      "errors": 312,
+      "rules": [
+        "no-undef",
+        "no-empty",
+        "no-unused-vars",
+        "no-prototype-builtins",
+        "no-cond-assign",
+        "no-case-declarations",
+        "no-control-regex",
+        "no-unreachable",
+        "no-misleading-character-class",
+        "getter-return",
+        "valid-typeof",
+        "no-fallthrough",
+        "no-constant-condition",
+        "no-useless-escape",
+        "preserve-caught-error",
+        "no-redeclare",
+        "require-yield",
+        "no-class-assign",
+        "no-unsafe-finally",
+        "no-constant-binary-expression",
+        "no-self-assign",
+        "no-useless-catch",
+        "constructor-super",
+        "no-async-promise-executor"
+      ]
+    },
+    {
+      "file": "rora-frontend/android/app/src/main/assets/public/assets/DesignStudioRuntime-CFaGmCRb.js",
+      "errors": 2,
+      "rules": [
+        "no-unused-vars"
+      ]
+    },
+    {
+      "file": "rora-frontend/android/app/src/main/assets/public/assets/index-CPfo5kJ3.js",
+      "errors": 245,
+      "rules": [
+        "no-unreachable",
+        "no-empty",
+        "no-control-regex",
+        "no-unused-vars",
+        "no-extra-boolean-cast",
+        "no-cond-assign"
+      ]
+    },
+    {
+      "file": "rora-frontend/android/app/src/main/assets/public/assets/vendor-DHoOW232.js",
+      "errors": 312,
+      "rules": [
+        "no-undef",
+        "no-empty",
+        "no-unused-vars",
+        "no-prototype-builtins",
+        "no-cond-assign",
+        "no-case-declarations",
+        "no-control-regex",
+        "no-unreachable",
+        "no-misleading-character-class",
+        "getter-return",
+        "valid-typeof",
+        "no-fallthrough",
+        "no-constant-condition",
+        "no-useless-escape",
+        "preserve-caught-error",
+        "no-redeclare",
+        "require-yield",
+        "no-class-assign",
+        "no-unsafe-finally",
+        "no-constant-binary-expression",
+        "no-self-assign",
+        "no-useless-catch",
+        "constructor-super",
+        "no-async-promise-executor"
+      ]
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/DesignStudioRuntime-CFaGmCRb.js",
+      "errors": 2,
+      "rules": [
+        "no-unused-vars"
+      ]
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/index-CPfo5kJ3.js",
+      "errors": 245,
+      "rules": [
+        "no-unreachable",
+        "no-empty",
+        "no-control-regex",
+        "no-unused-vars",
+        "no-extra-boolean-cast",
+        "no-cond-assign"
+      ]
+    },
+    {
+      "file": "rora-frontend/dist-mobile/assets/vendor-DHoOW232.js",
+      "errors": 312,
+      "rules": [
+        "no-undef",
+        "no-empty",
+        "no-unused-vars",
+        "no-prototype-builtins",
+        "no-cond-assign",
+        "no-case-declarations",
+        "no-control-regex",
+        "no-unreachable",
+        "no-misleading-character-class",
+        "getter-return",
+        "valid-typeof",
+        "no-fallthrough",
+        "no-constant-condition",
+        "no-useless-escape",
+        "preserve-caught-error",
+        "no-redeclare",
+        "require-yield",
+        "no-class-assign",
+        "no-unsafe-finally",
+        "no-constant-binary-expression",
+        "no-self-assign",
+        "no-useless-catch",
+        "constructor-super",
+        "no-async-promise-executor"
+      ]
+    },
+    {
+      "file": "rora-frontend/output/playwright/main-batch4-comments/profile-fixture.jsx",
+      "errors": 1,
+      "rules": [
+        "no-unused-vars"
+      ]
+    },
+    {
+      "file": "rora-frontend/output/playwright/main-batch4-ios7/exact/docs/reports/main-batch4/ios/unit-1-native/preservation.js",
+      "errors": 1,
+      "rules": [
+        "parse"
+      ]
+    },
+    {
+      "file": "rora-frontend/output/playwright/main-batch4-ios7/exact/docs/reports/main-batch4/ios/unit-5-attachments/settled-cleanup.js",
+      "errors": 1,
+      "rules": [
+        "parse"
+      ]
+    },
+    {
+      "file": "rora-frontend/output/playwright/main-batch4-ios7/exact/docs/reports/main-batch4/ios/unit-9-selection-isolation-resume/state.js",
+      "errors": 1,
+      "rules": [
+        "parse"
+      ]
+    },
+    {
+      "file": "rora-frontend/output/playwright/main-batch4-ios7/exact/docs/reports/main-batch4/ios/unit-9-selection-isolation/modal-state.js",
+      "errors": 1,
+      "rules": [
+        "parse"
+      ]
+    },
+    {
+      "file": "rora-frontend/output/playwright/main-batch4-replies/feed.jsx",
+      "errors": 2,
+      "rules": [
+        "no-unused-vars"
+      ]
+    }
+  ]
+}

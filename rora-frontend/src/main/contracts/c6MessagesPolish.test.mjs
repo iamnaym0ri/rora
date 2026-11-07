@@ -35,8 +35,8 @@ const rule = (selector) => {
 
 test("the Messages badge re-reads when this device reads a conversation", () => {
   assert.match(unread, /export const MESSAGES_READ_EVENT = "rora:messages-read";/);
-  assert.match(unread, /window\.addEventListener\(MESSAGES_READ_EVENT, onRead\);/);
-  assert.match(unread, /window\.removeEventListener\(MESSAGES_READ_EVENT, onRead\);/);
+  assert.match(unread, /window\.addEventListener\(MESSAGES_READ_EVENT, refresh\);/);
+  assert.match(unread, /window\.removeEventListener\(MESSAGES_READ_EVENT, refresh\);/);
   const dmRead = section.slice(section.indexOf("axios.post(`/rora/main/messages/threads/${threadKey}/read`)"));
   assert.match(dmRead.slice(0, 900), /void conversationRead\(threadKey\);\s*announceMessagesRead\(\);/);
   const lookIntoRead = section.slice(section.indexOf("const markLookIntoRead"), section.indexOf("setLookInto((prev) => prev.map((summary) => {", section.indexOf("const markLookIntoRead")));
@@ -77,11 +77,11 @@ test("the down button: one smooth scroll all the way down, centred", () => {
   assert.match(scroll, /setAwayFromBottom\(!jumping && distance >/);
   assert.match(scroll, /if \(!jumping && shouldLoadOlder\(\{/);
   const button = rule(".main-chat-jump");
-  assert.match(button, /left: calc\(50% - 20px\);/, "centred by half its 40 px");
-  assert.match(button, /width: 40px;/);
+  assert.match(button, /left: calc\(50% - 24px\);/, "centred by half its 48 px");
+  assert.match(button, /width: 48px;/);
   assert.doesNotMatch(button, /right: \d/, "one edge only: a left + right pair stretches it under `.main-shell-root button`");
   // Outside the list, centred on the conversation; C7 hides it while editing so it cannot cover the edit field.
-  assert.match(section, /<div ref=\{bottomRef\} \/>\s*<\/div>\s*\{\/\*[^]*?\*\/\}\s*\{awayFromBottom && !editingMessageId \? \(\s*<div className="main-chat-jump-dock">/);
+  assert.match(section, /<div ref=\{bottomRef\} \/>\s*<\/div>\s*\{\/\*[^]*?\*\/\}\s*\{awayFromBottom && !editingMessageId \? \(\s*<ChatJump main awayFromBottom=\{awayFromBottom\}/);
   assert.match(rule(".main-chat-jump-dock"), /position: relative;/);
 });
 
@@ -98,7 +98,8 @@ test("DM pictures, their viewer and Look Into pictures go through ProtectedImage
   // CS-6 adds keyed loadingOnError props; those must not invalidate the
   // original protected-media assertion just because prop order changed.
   assert.equal((section.match(/<ProtectedImage\b[^>]*\bsrc=\{item\.url\}/g) || []).length, 2, "DM and Look Into media");
-  assert.match(section, /<ProtectedImage\b[^>]*\bsrc=\{imageViewer\.url\}/, "the full-screen viewer");
+  assert.match(section, /<ImageViewer\b[^>]*\bsrc=\{imageViewer\.url\}/, "the full-screen viewer receives the protected source");
+  assert.match(read("../../components/media/ImageViewer.jsx"), /<ProtectedImage\b[^>]*\bsrc=\{src\}/, "the shared viewer uses the credentialed media renderer");
   assert.match(native, /<ProtectedImage\b[^>]*\bsrc=\{item\.url\}/);
 });
 

@@ -4,7 +4,7 @@ import { sourceFunction } from './contracts/cpSourceHarness.mjs';
 import { clampFullZoom, zoomAbout, isFullViewExitSwipe, FULL_ZOOM } from '../src/blocks/features/showcase/useShowcaseFullZoom.js';
 function fixture(withNext=true){
  const events=new Map(),windowEvents=new Map();let cleanup,closed=0,advanced=0,time=0;
- const image={offsetWidth:390,offsetHeight:293,style:{}};
+ const image={offsetWidth:390,offsetHeight:293,getBoundingClientRect:()=>({left:0,top:203,width:390,height:293}),style:{}};
  const stage={clientWidth:390,clientHeight:700,dataset:{},querySelector:()=>image,getBoundingClientRect:()=>({left:0,top:0,width:390,height:700}),setPointerCapture:()=>{},addEventListener:(k,fn)=>events.set(k,fn),removeEventListener:k=>events.delete(k)};
  const hook=sourceFunction('blocks/features/showcase/useShowcaseFullZoom.js','useShowcaseFullZoom',{useRef:value=>({current:value}),useEffect:fn=>{cleanup=fn();},window:{addEventListener:(k,fn)=>windowEvents.set(k,fn),removeEventListener:k=>windowEvents.delete(k)},clampFullZoom,zoomAbout,isFullViewExitSwipe,FULL_ZOOM,prefersReducedMotion:()=>true});
  hook({current:stage},()=>closed++,withNext?()=>advanced++:undefined);

@@ -1,0 +1,162 @@
+TAP version 13
+# Subtest: completed history has a sixty-second cadence, with no immediate duplicate
+not ok 1 - completed history has a sixty-second cadence, with no immediate duplicate
+  ---
+  duration_ms: 556.1856
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\callPolling226.test.mjs:26:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+
+      [
+    +   10000
+    -   60000
+      ]
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 60000
+  actual:
+    0: 10000
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/callPolling226.test.mjs:28:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: active history refreshes more often without changing server join authority
+not ok 2 - active history refreshes more often without changing server join authority
+  ---
+  duration_ms: 80.4937
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\callPolling226.test.mjs:30:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    10000 !== 15000
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 15000
+  actual: 10000
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/callPolling226.test.mjs:32:24)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: closed or hidden consumers issue no history requests
+ok 3 - closed or hidden consumers issue no history requests
+  ---
+  duration_ms: 132.289
+  type: 'test'
+  ...
+# Subtest: unmount aborts the transport; late data cannot update or schedule
+not ok 4 - unmount aborts the transport; late data cannot update or schedule
+  ---
+  duration_ms: 60.1943
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\callPolling226.test.mjs:37:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + undefined
+    - true
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/callPolling226.test.mjs:39:34)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: fast foreground return waits for cancellation, then revalidates immediately
+not ok 5 - fast foreground return waits for cancellation, then revalidates immediately
+  ---
+  duration_ms: 61.3187
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\callPolling226.test.mjs:42:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+
+    + undefined
+    - true
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/callPolling226.test.mjs:45:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: account generation loss cannot publish an earlier history response
+ok 6 - account generation loss cannot publish an earlier history response
+  ---
+  duration_ms: 67.2734
+  type: 'test'
+  ...
+# Subtest: history failure backs off and never grants a join
+not ok 7 - history failure backs off and never grants a join
+  ---
+  duration_ms: 67.2459
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\callPolling226.test.mjs:54:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    30000 !== 60000
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 60000
+  actual: 30000
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/callPolling226.test.mjs:56:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: native background stops reads even when the document stays visible
+not ok 8 - native background stops reads even when the document stays visible
+  ---
+  duration_ms: 58.4161
+  type: 'test'
+  location: 'C:\\rw\\main-b4\\rora-frontend\\tests\\contracts\\callPolling226.test.mjs:59:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    1 !== 0
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/callPolling226.test.mjs:60:65)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 2
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1607.2458

@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url";
 // Showcase alternative layouts — real-host certification over the canonical
 // mocked Showcase endpoints. The roots may rearrange presentation only.
 
@@ -10,8 +11,8 @@ import {
 } from "./showcase-polish.fixture";
 
 const EVIDENCE_DIR = path.resolve(
-  path.dirname(new URL(import.meta.url).pathname),
-  "../../../docs/reports/self-verse-variant-layer/layouts/showcase-alternative-layouts-implementation-evidence",
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../test-results/recipe-era/self-verse-variant-layer/layouts/showcase-alternative-layouts-implementation-evidence",
 );
 const MEASUREMENTS = path.join(EVIDENCE_DIR, "measurements.ndjson");
 fs.mkdirSync(EVIDENCE_DIR, { recursive: true });

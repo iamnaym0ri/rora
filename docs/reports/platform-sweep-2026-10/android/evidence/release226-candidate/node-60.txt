@@ -1,0 +1,25 @@
+Initial broad run; compact failure transcript. Superseded by node-final-* and repaired-tests.txt.
+ℹ tests 408
+ℹ pass 403
+ℹ fail 5
+ℹ skipped 0
+
+rora-frontend\src\main\contracts\c6MessagesPolish.test.mjs:36:1
+✖ the Messages badge re-reads when this device reads a conversation (3.417ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /window\.addEventListener\(MESSAGES_READ_EVENT, onRead\);/. Input:
+
+rora-frontend\src\main\contracts\c6MessagesPolish.test.mjs:70:1
+✖ the down button: one smooth scroll all the way down, centred (0.9615ms)
+  AssertionError [ERR_ASSERTION]: centred by half its 40 px
+
+rora-frontend\src\main\contracts\c6MessagesPolish.test.mjs:93:1
+✖ DM pictures, their viewer and Look Into pictures go through ProtectedImage (1.2376ms)
+  AssertionError [ERR_ASSERTION]: the full-screen viewer
+
+rora-frontend\src\main\contracts\conversationReturn.test.mjs:318:1
+✖ the scroll restores by the anchor, holds it while settling, and only a new newest message of ours pulls down (2.3784ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\(lastMessageMine && newestChanged\)/. Input:
+
+rora-frontend\src\main\contracts\sendCopies.test.mjs:274:1
+✖ the conversation renders without send copies; its count and newest row are what it shows (2.3247ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /return shownMessages\.map\(\(message\) => \{/. Input:

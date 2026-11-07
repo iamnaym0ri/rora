@@ -4486,6 +4486,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     viewerDisplayName,
   ]);
   useEffect(() => {
+    if (isPhone && !phoneThreadOpen) { configureCall(null); return; }
     const scope = activeMode === 'main' ? { scope: 'main' } : lookIntoThread?.verseKey ? { scope: 'verse', verseKey: lookIntoThread.verseKey } : null;
     configureCall({ key: JSON.stringify([user?.id, scope, activeCallThreadId]), threadId: activeCallThreadId, scope,
       account: user?.id, selfSubaccountId: lookIntoSelfSubaccountId, profiles: vcProfilesByIdentity,
@@ -4493,7 +4494,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
       username: user?.username, captureReturn: rememberConversationReturn, returnTo: { path: location.pathname + location.search + location.hash, state: location.state } });
   }, [configureCall, activeMode, activeCallThreadId, lookIntoThread?.verseKey, lookIntoThread?.title,
     user?.id, user?.username, lookIntoSelfSubaccountId, vcProfilesByIdentity, selectedMainThreadName, selectedThread?.kind,
-    location.pathname, location.search, location.hash, location.state, rememberConversationReturn]);
+    location.pathname, location.search, location.hash, location.state, rememberConversationReturn, isPhone, phoneThreadOpen]);
+  // The provider outlives this route; an unmounted conversation has no idle
+  // call UI to refresh. configure preserves any admitted/in-flight session.
+  useEffect(() => () => configureCall(null), [configureCall]);
 
   const historyTarget = activeCallThreadId ? { scope: activeMode === 'main' ? 'main' : 'verse', threadId: activeCallThreadId,
     ...(activeMode === 'main' ? {} : { verseKey: lookIntoThread?.verseKey }) } : null;

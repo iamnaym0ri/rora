@@ -1,0 +1,5 @@
+Initial broad run; compact failure transcript. Superseded by node-final-* and repaired-tests.txt.
+ℹ tests 112
+ℹ pass 112
+ℹ fail 0
+ℹ skipped 0

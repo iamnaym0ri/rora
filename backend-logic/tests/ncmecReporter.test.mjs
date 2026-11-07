@@ -106,7 +106,7 @@ test("XML: documented element order, escaping, a past ISO time with Z, nobody vi
   assert.match(details, /<reportId>4242<\/reportId><fileId>f-77<\/fileId><fileViewedByEsp>false<\/fileViewedByEsp><exifViewedByEsp>false<\/exifViewedByEsp><publiclyAvailable>false<\/publiclyAvailable><industryClassification>B1<\/industryClassification><\/fileDetails>$/);
   assert.doesNotMatch(n.buildFileDetailsXml({ reportId: "1", fileId: "2", industryClassification: "Z9" }), /industryClassification/);
   assert.match(n.buildFileDetailsXml({ reportId: "1", fileId: "2", publiclyAvailable: true }), /<publiclyAvailable>true<\/publiclyAvailable>/);
-  assert.deepEqual(n.parseNcmecResponse(xml("reportResponse", { responseCode: 0, reportId: 9, fileId: "x", hash: "AB" })), { responseCode: 0, reportId: "9", fileId: "x", hash: "AB" });
+  assert.deepEqual(n.parseNcmecResponse(xml("reportResponse", { responseCode: 0, reportId: 9, fileId: "x", hash: "AB" })), { root: "reportResponse", responseCode: 0, reportId: "9", fileId: "x", hash: "AB" });
   assert.equal(n.parseNcmecResponse("<html>gateway</html>"), null);
 });
 
@@ -173,7 +173,8 @@ test("recovery: claimed (submit unknown) → manual; opened (no bytes after a cr
   const st = stateDb({ cases: { [CASE]: { ncmec_report_state: "claimed", ncmec_environment: "test", token: "t", lease: -1 },
     [C2]: { ncmec_report_state: "opened", ncmec_environment: "test", ncmec_report_id: "5", token: "t", lease: -1 },
     [C3]: { ncmec_report_state: "uploaded", ncmec_environment: "test", ncmec_report_id: "6", ncmec_detail: { fileId: "f-6", publiclyAvailable: false }, token: "t", lease: -1 } } });
-  const { r, calls, alerts } = reporter({ state: st, answers: { "/retract": ok({ reportId: "5" }), "/fileinfo": ok({ reportId: "6" }), "/finish": done(0) } });
+  const { r, calls, alerts } = reporter({ state: st, answers: { "/retract": ok({ reportId: "5" }), "/fileinfo": ok({ reportId: "6" }),
+    "/finish": { status: 200, text: async () => xml("reportDoneResponse", { responseCode: 0, reportId: "6" }) } } });
   assert.deepEqual(await r.recover(), { finished: 1, manual: 2, pending: 0 });
   assert.equal(st.rows[CASE].ncmec_detail.failure, "recovered_submit_unknown");
   assert.equal(st.rows[C2].ncmec_detail.failure, "recovered_without_bytes"); assert.equal(st.rows[C2].ncmec_detail.retract, "retracted");
@@ -200,14 +201,17 @@ test("credentials and the evidence never appear in a log, an alert or a returned
   for (const secret of [PASS, BASIC, BYTES.toString("base64"), "203.0.113.9"]) assert.equal(text.includes(secret), false, secret.slice(0, 12));
 });
 
-test("the owner alert says an automated report is in progress (check the portal before filing by hand)", async () => {
+test("the owner alert says an automated report is in progress when the case's report is claimed (check the portal before filing by hand)", async () => {
   const sent = [];
+  const caseState = { ncmec_report_state: "claimed", ncmec_environment: "production" };
   const db = { rpc: async (name) => (name === "claim_known_content_alerts_v1"
     ? { data: [{ alert_id: 1, kind: "match", case_reference: CASE, evidence_id: "e-1", detected_at: "t", provider: "photodna", suspended: true, bytes_preserved: true }], error: null }
-    : { data: null, error: null }) };
+    : { data: null, error: null }),
+  from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: caseState, error: null }) }) }) }) };
   await deliverKnownContentAlerts({ db, env: { ...ENV, NCMEC_CYBERTIP_ENVIRONMENT: "production" }, send: async (m) => { sent.push(m); return { sent: true }; }, log: { warn() {}, error() {} } });
   assert.match(sent[0].text, /An automated CyberTipline report is being filed \(NCMEC production\)\. Check the case in the portal before filing by hand/);
   sent.length = 0;
+  caseState.ncmec_report_state = null; caseState.ncmec_environment = null;
   await deliverKnownContentAlerts({ db, env: { RORA_CHILD_SAFETY_ALERT_EMAIL: "owner@example.invalid" }, send: async (m) => { sent.push(m); return { sent: true }; }, log: { warn() {}, error() {} } });
   assert.match(sent[0].text, /A CyberTipline report is required\. File it, then record the NCMEC report ID/);
 });
@@ -217,4 +221,190 @@ test("match handling hands the automated reporter the in-memory bytes and facts 
   assert.match(src, /reporter\.file\(\{ caseReference, evidenceId, bytes, mime, uploaderUserId, occurredAt, matches,/);
   const portal = fs.readFileSync(new URL("../../rora-admin-portal/src/screens/SafetyScreen.jsx", import.meta.url), "utf8");
   assert.match(portal, /selected\.ncmec_report_state/);
+});
+
+// ── iMac #2152 R2 (PS-SAFE-API-757): a malformed or failed answer is never success ───────────────────────────────
+test("R2: an absent or empty responseCode, a truncated document or another root is not a response", () => {
+  for (const body of ["<reportDoneResponse></reportDoneResponse>", "<reportDoneResponse><responseCode></responseCode></reportDoneResponse>",
+    "<reportResponse><responseCode>0</responseCode>", "<reportResponse><responseCode> 0x1 </responseCode></reportResponse>", "<html><reportResponse><responseCode>0</responseCode></reportResponse></html>"]) {
+    assert.equal(n.parseNcmecResponse(body), null, body);
+  }
+  assert.equal(n.parseNcmecResponse(xml("reportDoneResponse", { responseCode: 0, reportId: 4242 })).root, "reportDoneResponse");
+});
+
+test("R2: the real client answers success only for HTTP 2xx + the operation's root + code 0 + the same report id", async () => {
+  const client = (answer) => n.createNcmecClient({ base: "https://fixture.invalid", authorization: "fixture", fetchImpl: async () => answer });
+  const txt = (status, body) => ({ status, text: async () => body });
+  // The iMac's fixtures: HTTP 503 with an empty or absent code used to read as finished.
+  for (const body of ["<reportDoneResponse></reportDoneResponse>", "<reportDoneResponse><responseCode></responseCode></reportDoneResponse>"]) {
+    const r = await client(txt(503, body)).finish("4242"); assert.equal(r.ok, undefined); assert.equal(r.unknown, true);
+  }
+  assert.equal((await client(txt(503, xml("reportDoneResponse", { responseCode: 0, reportId: 4242 }))).finish("4242")).unknown, true, "code 0 on a 5xx is ambiguous");
+  assert.equal((await client(txt(200, xml("reportResponse", { responseCode: 0, reportId: 4242 }))).finish("4242")).reason, "response_root_mismatch");
+  assert.equal((await client(txt(200, xml("reportDoneResponse", { responseCode: 0, reportId: 9999 }))).finish("4242")).reason, "report_identity_mismatch");
+  assert.equal((await client(txt(200, xml("reportDoneResponse", { responseCode: 0 }))).finish("4242")).reason, "report_identity_missing");
+  assert.equal((await client(txt(200, "<reportResponse><responseCode>0</responseCode>")).submit("<report/>")).reason, "response_malformed");
+  assert.equal((await client(txt(200, xml("reportResponse", { responseCode: 0 }))).submit("<report/>")).reason, "report_identity_missing");
+  assert.equal((await client(txt(200, xml("reportResponse", { responseCode: 0, reportId: 4242, fileId: "f-77" }))).upload("4242", BYTES)).reason, "upload_answer_incomplete");
+  assert.equal((await client(txt(200, xml("reportResponse", { responseCode: 0, reportId: 4242 }))).fileinfo("<fileDetails/>", "4242")).ok, true);
+  assert.deepEqual([(await client(txt(400, xml("reportResponse", { responseCode: 4100 }))).submit("<report/>")).ok, (await client(txt(400, "")).submit("<report/>")).ok], [false, false], "a 4xx is a definite refusal");
+  const done5102 = await client(txt(200, xml("reportDoneResponse", { responseCode: 5102, reportId: 4242 }))).finish("4242");
+  assert.deepEqual([done5102.ok, done5102.code], [false, 5102]);
+  assert.deepEqual((await client(txt(200, xml("reportDoneResponse", { responseCode: 0, reportId: 4242 }))).finish("4242")).ok, true);
+});
+
+test("R2: a malformed finish keeps the case recoverable (described, no alert); recovery finishes it on a valid answer", async () => {
+  const bad = { status: 503, text: async () => "<reportDoneResponse></reportDoneResponse>" };
+  const st = stateDb();
+  const first = reporter({ answers: { ...happy(), "/finish": [bad, bad] }, state: st });
+  await first.r.file(record());
+  assert.equal(st.rows[CASE].ncmec_report_state, "described", "never recorded as finished");
+  assert.equal(st.rows[CASE].external_report_status, "not_reported"); assert.deepEqual(first.alerts, []);
+  st.expire();
+  const later = reporter({ answers: { "/finish": done(0) }, state: st });
+  assert.deepEqual(await later.r.recover(), { finished: 1, manual: 0, pending: 0 });
+  assert.equal(st.rows[CASE].ncmec_report_state, "finished");
+});
+
+test("R2: production finish with another report's id is not recorded as the case's external report", async () => {
+  const st = stateDb();
+  const other = { status: 200, text: async () => xml("reportDoneResponse", { responseCode: 0, reportId: "9999" }) };
+  const { r } = reporter({ env: { ...ENV, NCMEC_CYBERTIP_ENVIRONMENT: "production" }, answers: { ...happy(), "/finish": [other, other] }, state: st });
+  await r.file(record());
+  assert.equal(st.rows[CASE].ncmec_report_state, "described"); assert.equal(st.rows[CASE].external_report_status, "not_reported");
+});
+
+test("R2: a submit answer without a report id, or an upload answer for another report, hands over (retracting what was opened)", async () => {
+  const noId = reporter({ answers: { ...happy(), "/submit": { status: 200, text: async () => xml("reportResponse", { responseCode: 0 }) } } });
+  await noId.r.file(record());
+  assert.equal(noId.state.rows[CASE].ncmec_report_state, "manual"); assert.equal(noId.state.rows[CASE].ncmec_detail.failure, "submit_unknown");
+  const wrong = reporter({ answers: { ...happy(), "/upload": ok({ reportId: "9999", fileId: "f-77", hash: MD5 }) } });
+  await wrong.r.file(record());
+  assert.equal(wrong.state.rows[CASE].ncmec_detail.failure, "upload_unknown");
+  assert.deepEqual(wrong.calls.map((c) => c.path), ["/submit", "/upload", "/retract"]);
+});
+
+// ── iMac #2152 R3 (PS-SAFE-API-758): a failed initial claim is retried, then handed to the owner, truthfully ──────
+test("R3: a claim the database cannot answer is retried; a later answer continues the report", async () => {
+  const st = stateDb(); let fails = 2;
+  const flaky = { ...st, db: { ...st.db, rpc: async (name, a) => (name === "claim_ncmec_report_v1" && fails-- > 0 ? { data: null, error: { code: "08006" } } : st.db.rpc(name, a)) } };
+  const { r, calls, alerts } = reporter({ state: flaky });
+  assert.equal((await r.file(record())).state, "reporting");
+  assert.deepEqual(calls.map((c) => c.path), ["/submit", "/upload", "/fileinfo", "/finish"]);
+  assert.equal(st.rows[CASE].ncmec_report_state, "finished"); assert.deepEqual(alerts, []);
+});
+
+test("R3: a claim that stays unavailable is handed to the owner (alert, retried) and never started later", async () => {
+  // The iMac's fixture: claim RPC unavailable, then a healthy empty stale recovery.
+  const st = stateDb();
+  const down = { ...st, db: { ...st.db, rpc: async (name, a) => (name === "claim_ncmec_report_v1" ? { data: null, error: { code: "08006" } } : st.db.rpc(name, a)) } };
+  const alerts = []; let tries = 0;
+  const f = npcFetch(happy());
+  const r = n.createNcmecReporter({ env: ENV, db: down.db, fetchImpl: f.fetchImpl, background: false, sleepImpl: async () => {},
+    manualAlert: async (a) => { tries += 1; if (tries === 1) throw new Error("smtp down"); alerts.push(a); return { sent: true }; }, log: { warn() {}, error() {}, info() {} } });
+  assert.deepEqual(await r.file(record()), { state: "report_pending", provider: "ncmec-cybertipline", automated: "claim_unavailable", handedOff: true });
+  assert.deepEqual(alerts.map((a) => [a.caseReference, a.reason]), [[CASE, "claim_unavailable"]]); assert.equal(tries, 2, "the hand-off alert is retried");
+  assert.equal(f.calls.length, 0, "nothing reaches NCMEC");
+  assert.equal(st.rows[CASE].ncmec_report_state, null, "the case stays unstarted: the owner's to file");
+  assert.deepEqual(await r.recover(), { finished: 0, manual: 0, pending: 0 }); assert.equal(f.calls.length, 0, "recovery never starts it behind the owner's back");
+  // An ineligible case is told apart from a database error: no hand-off, no alert.
+  const ineligible = reporter({ state: stateDb({ cases: { [CASE]: { external_report_status: "reported" } } }) });
+  assert.equal((await ineligible.r.file(record())).automated, "not_claimed"); assert.deepEqual(ineligible.alerts, []);
+});
+
+test("R3: the owner alert follows the CASE's report state, not the configuration (incl. a case recorded by recovery later)", async () => {
+  const { reportStatusLine } = await import("../mediaArch/knownContent/matchHandling.js");
+  const auto = { mode: "automated", environment: "production" }, manual = { mode: "manual" };
+  assert.match(reportStatusLine(auto, { state: null }), /^No automated report was started for this case\. A CyberTipline report is required\. File it/);
+  assert.match(reportStatusLine(auto, { state: "claimed", environment: "production" }), /being filed \(NCMEC production\)/);
+  assert.match(reportStatusLine(auto, { state: "manual", environment: "production" }), /did not complete\. File it by hand/);
+  assert.match(reportStatusLine(auto, { state: "finished", environment: "production" }), /was filed \(NCMEC production\)\. Its NCMEC report ID is on the case/);
+  assert.match(reportStatusLine(auto, { state: "finished", environment: "test" }), /TEST environment only\. A CyberTipline report is required/);
+  assert.match(reportStatusLine(auto, { unreadable: true }), /could not be read\. Check the case in the portal before filing/);
+  assert.equal(reportStatusLine(manual, { unreadable: true }), "A CyberTipline report is required. File it, then record the NCMEC report ID on the case in the portal.");
+  // Delivered alert for a case recovery recorded after the bytes were gone (state NULL) under an automated configuration.
+  const sent = [];
+  const db = { rpc: async (name) => (name === "claim_known_content_alerts_v1"
+    ? { data: [{ alert_id: 2, kind: "match", case_reference: CASE, evidence_id: "e-2", detected_at: "t", provider: "arachnid_shield", suspended: true, bytes_preserved: true }], error: null }
+    : { data: null, error: null }),
+  from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: { ncmec_report_state: null, ncmec_environment: null }, error: null }) }) }) }) };
+  await deliverKnownContentAlerts({ db, env: ENV, send: async (m) => { sent.push(m); return { sent: true }; }, log: { warn() {}, error() {} } });
+  assert.match(sent[0].text, /No automated report was started for this case\. A CyberTipline report is required/);
+  assert.doesNotMatch(sent[0].text, /being filed/);
+});
+
+// ── iMac #2156 R2 (PS-SAFE-API-757): a strict XML reader, not a regular-expression search ──────────────────────
+test("R2 (iMac #2156): malformed XML, conflicting codes and commented-out success never finish a production case", async () => {
+  // The iMac's three bodies, through the complete reporter.
+  const bodies = [
+    "<reportDoneResponse><unclosed><responseCode>0</responseCode><reportId>4242</reportId></reportDoneResponse>",
+    "<reportDoneResponse><responseCode>0</responseCode><responseCode>1300</responseCode><reportId>4242</reportId></reportDoneResponse>",
+    "<reportDoneResponse><!--<responseCode>0</responseCode><reportId>4242</reportId>--><responseCode>1300</responseCode><reportId>different</reportId></reportDoneResponse>",
+  ];
+  for (const body of bodies) {
+    const answer = { status: 200, text: async () => body };
+    const { r, state, alerts } = reporter({ env: { ...ENV, NCMEC_CYBERTIP_ENVIRONMENT: "production" }, answers: { ...happy(), "/finish": [answer, answer] } });
+    await r.file(record());
+    assert.equal(state.rows[CASE].ncmec_report_state, "described", body.slice(0, 60));
+    assert.equal(state.rows[CASE].external_report_status, "not_reported");
+    assert.deepEqual(alerts, [], "ambiguous: kept recoverable, never handed over as unreported");
+  }
+});
+
+test("R2: the strict reader refuses DTDs, entities, CDATA, PIs, trailing content, duplicates, nesting and mixed text; it accepts the documented shapes", () => {
+  const refused = {
+    doctype: '<?xml version="1.0"?><!DOCTYPE r [<!ENTITY x SYSTEM "file:///etc/passwd">]><reportResponse><responseCode>&x;</responseCode></reportResponse>',
+    unknownEntity: "<reportResponse><responseCode>0</responseCode><reportId>&x;</reportId></reportResponse>",
+    bareAmpersand: "<reportResponse><responseCode>0</responseCode><reportId>4 & 2</reportId></reportResponse>",
+    cdata: "<reportResponse><responseCode><![CDATA[0]]></responseCode></reportResponse>",
+    pi: "<reportResponse><?php x ?><responseCode>0</responseCode></reportResponse>",
+    trailing: "<reportResponse><responseCode>0</responseCode></reportResponse><x/>",
+    nested: "<reportResponse><responseCode><b>0</b></responseCode></reportResponse>",
+    mixed: "<reportResponse>junk<responseCode>0</responseCode></reportResponse>",
+    duplicateId: "<reportResponse><responseCode>0</responseCode><reportId>1</reportId><reportId>2</reportId></reportResponse>",
+    duplicateAttr: '<reportResponse a="1" a="2"><responseCode>0</responseCode></reportResponse>',
+    badComment: "<reportResponse><!-- a -- b --><responseCode>0</responseCode></reportResponse>",
+    mismatched: "<reportResponse><responseCode>0</responsecode></reportResponse>",
+    tooDeep: `<reportResponse>${"<a>".repeat(20)}x${"</a>".repeat(20)}<responseCode>0</responseCode></reportResponse>`,
+    tooLarge: `<reportResponse><responseCode>0</responseCode><responseDescription>${"x".repeat(70_000)}</responseDescription></reportResponse>`,
+    badDeclaration: '<?xml version="2.0" foo="bar"?><reportResponse><responseCode>0</responseCode></reportResponse>',
+  };
+  for (const [name, body] of Object.entries(refused)) assert.equal(n.parseNcmecResponse(body), null, name);
+  assert.deepEqual(n.parseNcmecResponse('﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<!-- answer -->\n<reportResponse xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n  <responseCode>0</responseCode>\n  <responseDescription>Success &amp; done &#x2713;</responseDescription>\n  <reportId>4564654</reportId>\n  <fileId>b0754af766b426f2928a02c651ed4b99</fileId>\n  <hash>fafa5efeaf3cbe3b23b2748d13e629a1</hash>\n</reportResponse>\n'),
+    { root: "reportResponse", responseCode: 0, reportId: "4564654", fileId: "b0754af766b426f2928a02c651ed4b99", hash: "fafa5efeaf3cbe3b23b2748d13e629a1" });
+  // /finish's documented answer nests fileId under <files>: it is not read as a direct field.
+  assert.deepEqual(n.parseNcmecResponse("<reportDoneResponse><responseCode>0</responseCode><reportId>4564654</reportId><files><fileId>b07</fileId></files></reportDoneResponse>"),
+    { root: "reportDoneResponse", responseCode: 0, reportId: "4564654", fileId: null, hash: null });
+  // A comment never supplies a field: only the real (refusing) code is read.
+  assert.equal(n.parseNcmecResponse("<reportDoneResponse><!--<responseCode>0</responseCode>--><responseCode>5102</responseCode><reportId>4242</reportId></reportDoneResponse>").responseCode, 5102);
+});
+
+test("R2: already-finished (5102) still completes only for the SAME report; another report's 5102 stays recoverable", async () => {
+  const st = stateDb({ cases: { [CASE]: { ncmec_report_state: "described", ncmec_environment: "production", ncmec_report_id: "4242", token: "t", lease: -1 } } });
+  const other = reporter({ env: { ...ENV, NCMEC_CYBERTIP_ENVIRONMENT: "production" }, state: st, answers: { "/finish": [done(5102), done(5102)].map(() => ({ status: 200, text: async () => xml("reportDoneResponse", { responseCode: 5102, reportId: "9999" }) })) } });
+  assert.deepEqual(await other.r.recover(), { finished: 0, manual: 0, pending: 1 });
+  assert.equal(st.rows[CASE].ncmec_report_state, "described");
+  st.expire();
+  const same = reporter({ env: { ...ENV, NCMEC_CYBERTIP_ENVIRONMENT: "production" }, state: st, answers: { "/finish": done(5102) } });
+  assert.deepEqual(await same.r.recover(), { finished: 1, manual: 0, pending: 0 });
+  assert.equal(st.rows[CASE].external_report_status, "reported");
+});
+
+test("R2 (iMac #2163): 5102 (or 0) WITHOUT the report id is not completion: the described case stays recoverable and never 'reported'", async () => {
+  // The iMac's fixture: production-mode case in `described` (report 4242), a well-formed 5102 with no reportId.
+  for (const body of ["<reportDoneResponse><responseCode>5102</responseCode><files/></reportDoneResponse>",
+    "<reportDoneResponse><responseCode>0</responseCode><files><fileId>b07</fileId></files></reportDoneResponse>"]) {
+    const st = stateDb({ cases: { [CASE]: { ncmec_report_state: "described", ncmec_environment: "production", ncmec_report_id: "4242", token: "t", lease: -1 } } });
+    const answer = { status: 200, text: async () => body };
+    const { r, alerts } = reporter({ env: { ...ENV, NCMEC_CYBERTIP_ENVIRONMENT: "production" }, state: st, answers: { "/finish": [answer, answer] } });
+    assert.deepEqual(await r.recover(), { finished: 0, manual: 0, pending: 1 }, body);
+    assert.equal(st.rows[CASE].ncmec_report_state, "described"); assert.equal(st.rows[CASE].external_report_status, "not_reported");
+    assert.deepEqual(alerts, []);
+  }
+  // A retract's 5101 (already retracted) without the id is not taken as retracted either.
+  const client = n.createNcmecClient({ base: "https://fixture.invalid", authorization: "fixture", fetchImpl: async () => ({ status: 200, text: async () => "<reportResponse><responseCode>5101</responseCode></reportResponse>" }) });
+  assert.equal((await client.retract("4242")).reason, "report_identity_missing");
+  // A refusal (not a completion code) without an id stays a definite refusal.
+  const refusal = n.createNcmecClient({ base: "https://fixture.invalid", authorization: "fixture", fetchImpl: async () => ({ status: 200, text: async () => "<reportResponse><responseCode>4100</responseCode></reportResponse>" }) });
+  assert.deepEqual([(await refusal.fileinfo("<fileDetails/>", "4242")).ok, (await refusal.fileinfo("<fileDetails/>", "4242")).code], [false, 4100]);
 });

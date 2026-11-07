@@ -1,0 +1,20 @@
+   × R1 reproduced: retry after temporary storage failure never reaches preservation or reporting 7ms
+   × R1 reproduced: failed owner lookup becomes completed handling with a null uploader 1ms
+   × R2 reproduced: absent/empty responseCode and HTTP failure are interpreted as success 1ms
+   × R3 reproduced: failed initial state claim has no manual alert and is invisible to stale recovery 1276ms
+   × R4 reproduced: cached clearance bypasses a configured-but-not-ready image matcher 112ms
+   × R6 reproduced: first 200 alerted reviews permanently suppress the next new review alert 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+CloudflareNoticeError: notice_withhold_unavailable
+CloudflareNoticeError: notice_withhold_unavailable
+TypeError: Cannot read properties of null (reading 'responseCode')
+AssertionError: expected 'claim_unavailable' to be 'not_claimed' // Object.is equality
+Error: The upload could not be completed right now. Please retry.
+AssertionError: expected { alertsPending: +0, …(1) } to deeply equal { alertsPending: +0, …(1) }
+      Tests  6 failed (6)
+   × R5 reproduced: fifty newer unrelated calls hide this account own incoming call 113ms
+   × R7 reproduced: failed hold read still exposes the held account in exact lookup 33ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { Object (available, calls) } to deeply equal { available: true, calls: [] }
+AssertionError: expected 503 to be 200 // Object.is equality
+      Tests  2 failed | 19 skipped (21)

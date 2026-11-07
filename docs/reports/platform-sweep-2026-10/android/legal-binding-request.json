@@ -1,6 +1,6 @@
 {
   "base": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
-  "mergedServer": "5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+  "mergedServer": "b6efd66366ff46a530fce2b16cbb3d2073958bab",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -24,7 +24,7 @@
       "required": "e7cc7a7a88f57c78dad47d7b3a777c87f63a116867bc19caf876457c73bf5245"
     },
     "rora-frontend/src/main/MainShell.jsx": {
-      "current": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44",
+      "current": "02d3295d3ecd50b132fcbf252ec43f79c8ac22d2b8a8b2a78192c0830be23d34",
       "required": "02d3295d3ecd50b132fcbf252ec43f79c8ac22d2b8a8b2a78192c0830be23d34"
     },
     "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js": {
@@ -40,7 +40,7 @@
       "required": "d2cb55e1f4c49c9e48e6da79cb623f951bb091be06b4a3022993e6c8072c6157"
     },
     "rora-frontend/src/main/sections/FeedSection.jsx": {
-      "current": "ae74ab044328d66789dcb0a2435de1407cf146dd42a4aa7ffeb98f2f7de90f75",
+      "current": "966162c7967e37cfaa4a5478c7ff45c4a91bbfd548047b9cfca84cb884418264",
       "required": "966162c7967e37cfaa4a5478c7ff45c4a91bbfd548047b9cfca84cb884418264"
     },
     "rora-frontend/src/main/sections/VersesSection.jsx": {
@@ -88,7 +88,7 @@
       "required": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a"
     },
     "rora-frontend/src/verseNav.jsx": {
-      "current": "2a47e387d863fed9d3df2493f6088a04c64e9dd197a8610dbd98c7565ef2133d",
+      "current": "ec89ba4916350be4d180a2a99eac422c4c855029547017ed5a3e8afcae4d0d5c",
       "required": "ec89ba4916350be4d180a2a99eac422c4c855029547017ed5a3e8afcae4d0d5c"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
@@ -104,11 +104,11 @@
       "required": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65"
     }
   },
-  "instruction": "Apply only the current files entries where current differs from required. Exact source is the containing merge commit. Do not use historical 2.2.5 checkpoint sections as current requests. Preserve all server 2.2.6 bindings, legal selections, activationAllowed=false and release prerequisites.",
-  "candidate": null,
+  "instruction": "No new legal fold requested; current product delta is unbound. Preserve activationAllowed=false.",
+  "candidate": "containing progress merge commit",
   "reviewBase": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
   "boundFilesFinal": true,
-  "status": "2.2.6 A06 incorporated; final cumulative binding request; full candidate gates follow server fold",
+  "status": "Current fold resolved; 357/357 match. A07 browser execution and final hosted CI pending.",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -682,7 +682,7 @@
     }
   },
   "round": "2.2.6",
-  "refreshRequired": true,
+  "refreshRequired": false,
   "navigation226": {
     "base": "992c462c260bd11be6af0f95eaddaef9e974eea8",
     "changedBindings": [
@@ -714,14 +714,15 @@
     "boundFilesFinal": true,
     "refreshRequired": true,
     "sourceBindingsTotal": 357,
-    "matchingBindings": 354,
+    "matchingBindings": 357,
     "unboundTelemetryConsumers": {
-      "rora-frontend/src/main/messages/MessagesSection.jsx": "ef44b2cfa102557bf2665cb08158231ee3dd8dd9adaeaf342405c43d35465c13",
+      "rora-frontend/src/main/messages/MessagesSection.jsx": "34128bace5cb521088b1ed9fefd5a56fd87f951213ea0a9a1e7b92d233a73998",
       "rora-frontend/src/main/sections/OverviewSection.jsx": "589beff16c97232661dc202dea656c15824a569cb66dcbd1373d73b6293599ef",
       "rora-frontend/src/main/verses/verseEvents.js": "258835c5fa8cf1baaa329681b4fbe1df2b46e419c8c25695c94671cafc5fc476"
     },
     "newFinding": "PS-FUNC-WEB-480 (PS-FUNC-API-115 sender only)",
-    "ordinaryBuild": "check_go allowed; release-profile build:mobile Command Panel isolation17/17 operations18/18 freeze9813/9813 pass; Vite legal integrity stops at exactly three bindings; no modules transformed/no APK. Initial attempt omitted the explicit local profile and stopped at origin configuration; corrected attempt above did not bypass guards.",
-    "followUp": "Server: fold these three hashes; correct PS-FUNC-API-115 HTTP status mapping under Part6 bug rule. Android: incorporate the corrected source once, then full A07 suites and exact-head hosted CI. No phone install."
+    "ordinaryBuild": "Guarded build:mobile including CP and bundle gate passes; guarded assembleDebug/testDebugUnitTest passes, APK not installed.",
+    "followUp": "Android: complete full browser gate and exact-head hosted CI; publish final client-source without skip ci. No phone install.",
+    "correctedServer": "b6efd66366ff46a530fce2b16cbb3d2073958bab"
   }
 }

@@ -12,7 +12,7 @@ function bridgeHandler(dismissFullscreen, calls, { layer = false, modal = false,
   assert.ok(begin >= marker.length);
   const body = source.slice(begin, source.indexOf('\n    }));', begin));
   // Execute the actual registered callback, not a second implementation of its order.
-  return () => Function('dismissFullscreen', 'dismissNativeTop', 'escapeTopModal', 'historyBackAction', 'backPastLeftVerse', 'current', 'window', 'App', 'verseKeyboard', 'appVersionPolicy', body)(
+  return () => Function('dismissFullscreen', 'dismissNativeTop', 'escapeTopModal', 'historyBackAction', 'backPastLeftVerse', 'current', 'window', 'App', 'verseKeyboard', 'appVersionPolicy', 'backWouldLeaveVerse', body)(
     dismissFullscreen,
     () => { calls.push('layer'); return layer; },
     () => { calls.push('modal'); return modal; },
@@ -23,6 +23,7 @@ function bridgeHandler(dismissFullscreen, calls, { layer = false, modal = false,
     { minimizeApp: () => calls.push('minimize') },
     { dismiss: () => false },
     { isRequired: () => updateRequired },
+    () => false,
   );
 }
 
