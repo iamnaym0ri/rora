@@ -28427,8 +28427,8 @@ body.main-shell-viewport-lock {
     box-shadow: none;
   }
 
-  /* Voice and video share one pill: a faint white edge (10%), fully rounded,
-     and each button inside carries the same edge (owner, 6 Nov). The info
+  /* Voice and video share one pill: a white edge at 30%, fully rounded, and
+     each button inside a fainter one at 10% (owner, 6 Nov). The info
      button is exactly the pill's height. */
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head {
     --chat-head-control: 38px;
@@ -28441,7 +28441,7 @@ body.main-shell-viewport-lock {
     height: var(--chat-head-control);
     gap: 4px;
     padding: 0 3px;
-    border: 1px solid rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, .3);
     border-radius: 999px;
     background: transparent;
   }

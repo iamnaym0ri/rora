@@ -22,15 +22,15 @@ export default function CallTimelineCard({ callerUsername, startedAt, endedAt, a
     : start != null && end != null ? formatCallDuration(end - start) : null;
   const name = callerUsername ? `@${String(callerUsername).replace(/^@+/, '')}` : 'A participant';
   const join = label => (canJoin && onJoin ? <> <button type="button" className="call-timeline-link" onClick={onJoin}>{label}</button></> : null);
-  let title, detail = null;
+  let title, detail = null, action = null;
   if (view === 'ringing' && !viewerIsCaller) title = <>{name} is calling{join('join')}</>;
   else if (view === 'waiting' && !viewerIsCaller) title = <>{name} is in a call{join('join now')}</>;
   else if (view === 'missed') {
-    // Owner, 6 Nov: "Missed call from @x call now", with "Missed call" kept
-    // below. The caller's own unanswered call reads as theirs, not as missed.
-    const callNow = onCallBack ? <> <button type="button" className="call-timeline-link" disabled={callBackDisabled} onClick={onCallBack}>call now</button></> : null;
-    title = viewerIsCaller ? <>{name} started a call{callNow}</> : <>Missed call from {name}{callNow}</>;
-    detail = viewerIsCaller ? 'No answer' : 'Missed call';
+    // Owner, 6 Nov: "Missed call from @x", and "call now" on the line below
+    // (no underline) where the grey detail was. The caller's own unanswered
+    // call reads as theirs, not as missed.
+    title = viewerIsCaller ? <>{name} started a call</> : <>Missed call from {name}</>;
+    action = onCallBack ? <button type="button" className="call-timeline-link is-below" disabled={callBackDisabled} onClick={onCallBack}>call now</button> : null;
   } else if (view === 'ringing' || view === 'waiting') {
     title = <>{name} started a call</>;
     detail = view === 'ringing' ? 'Calling…' : 'Waiting for an answer…';
@@ -46,6 +46,7 @@ export default function CallTimelineCard({ callerUsername, startedAt, endedAt, a
     <div>
       <strong>{title}</strong>
       {detail ? <p>{detail}</p> : null}
+      {action}
     </div>
   </article>;
 }
