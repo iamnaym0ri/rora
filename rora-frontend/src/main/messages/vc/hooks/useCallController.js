@@ -296,7 +296,8 @@ export default function useCallController() {
         } else session = sessionFromCard(card);
       }
       if (!session) {
-        const created = await axios.post('/rora/main/calls/create', { ...intent.target, operationId: intent.operationId });
+        // `video` is outside the frozen intent: it only labels the ring.
+        const created = await axios.post('/rora/main/calls/create', { ...intent.target, operationId: intent.operationId, video: camEnabled === true });
         if (!attempt.current()) return;
         session = created.data?.session;
       }

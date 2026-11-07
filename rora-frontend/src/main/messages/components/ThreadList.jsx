@@ -1,5 +1,6 @@
 import { unreadNumber } from '../lib/unreadCounts.js';
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
+import { DEFAULT_PFP_URL } from "../../utils/profileDefaults.js";
 import { Plus, ShieldOff } from "lucide-react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
 import { isImageMime, isImageUrl, messageMedia, threadAvatar, userLabel } from "../lib/messageNormalize.js";
@@ -115,11 +116,8 @@ export default function ThreadList({
               >
                 <div className="main-thread-row-body">
                   {/* The name is right beside it: VoiceOver read it twice. */}
-                  {avatar ? (
-                    <ProtectedImage src={avatar} alt="" className="main-thread-avatar" />
-                  ) : (
-                    <span className="main-thread-avatar is-fallback" aria-hidden="true">{String(name || "U").charAt(0).toUpperCase()}</span>
-                  )}
+                  {/* No picture (a group without one): Rora's default picture (owner, 6 Nov). */}
+                  <ProtectedImage src={avatar || DEFAULT_PFP_URL} alt="" className="main-thread-avatar" />
                   <div className="main-thread-row-copy">
                     <div className="main-thread-row-top">
                       {thread.kind !== "group" && thread?.counterpart ? (

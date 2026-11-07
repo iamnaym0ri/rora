@@ -120,6 +120,9 @@ export default function MessageComposer({
           <ImagePlay size={15} />
         </button>
 
+        {/* The send button sits inside the field, which takes the row's
+            remaining width (owner, 6 Nov). */}
+        <div className="main-chat-compose-field">
         <textarea
           ref={composerInputRef}
           aria-label="Message"
@@ -143,6 +146,7 @@ export default function MessageComposer({
         >
           <ArrowUp size={15} />
         </button>
+        </div>
       </div>
 
     </footer>

@@ -5,6 +5,7 @@ import { Phone } from 'lucide-react';
 import { useAuth } from '../../../useAuth.js';
 import axios from '../../../axios.jsx';
 import ProtectedImage from '../../../components/media/ProtectedImage.jsx';
+import { DEFAULT_PFP_URL } from '../../utils/profileDefaults.js';
 import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import { useCall } from '../CallContext.js';
 import { callTimestamp } from '../vc/lib/callDuration.js';
@@ -13,7 +14,8 @@ import './incoming-call-island.css';
 
 // Incoming call island (owner, 6 Nov): wherever the person is in the app, a
 // ringing call drops in from the top like the message island: picture,
-// "{username} is calling" and a green phone that joins. Swiping it up hides it;
+// "{username} is calling" ("is video calling") and a green pick-up button with a
+// shaking phone. Swiping it up hides it and stops the vibration;
 // the call keeps ringing as usual. It leaves on its own once ringing is over
 // (the caller's last unanswered minute is shown in the conversation instead).
 // The server lists only calls this account may join (/calls/incoming); the
@@ -65,7 +67,7 @@ export default function IncomingCallIsland() {
         if (!profile) { setIncoming(null); return; }
         // The local clock only ends ringing early between two reads.
         const offset = (callTimestamp(ringing.lifecycle.serverNow) ?? Date.now()) - Date.now();
-        setIncoming({ sessionId: key(ringing.sessionId), threadId: key(ringing.threadId), ...profile,
+        setIncoming({ sessionId: key(ringing.sessionId), threadId: key(ringing.threadId), ...profile, video: ringing.video === true,
           ringUntil: (callTimestamp(ringing.lifecycle.ringingUntil) ?? Date.now()) - offset });
       } catch {
         if (current()) setIncoming(null);
@@ -93,7 +95,7 @@ export default function IncomingCallIsland() {
   // while it leaves cancels the leave.
   useEffect(() => {
     if (wanted) {
-      if (leaving || !shown || shown.sessionId !== wanted.sessionId || shown.name !== wanted.name || shown.avatar !== wanted.avatar) { setShown(wanted); setLeaving(false); setDrag(0); }
+      if (leaving || !shown || shown.sessionId !== wanted.sessionId || shown.name !== wanted.name || shown.avatar !== wanted.avatar || shown.video !== wanted.video) { setShown(wanted); setLeaving(false); setDrag(0); }
       return;
     }
     if (shown && !leaving) { setLeaving(true); setDrag(0); }
@@ -104,8 +106,8 @@ export default function IncomingCallIsland() {
     return () => clearTimeout(timer);
   }, [leaving]);
 
-  // The phone rings while the island asks (owner, 6 Nov). Swiping it away,
-  // joining, or the ring ending silences it; the caller still hears it ring.
+  // The phone vibrates while the island asks (owner, 6 Nov). Swiping it away,
+  // picking up, or the ring ending stops it; the caller still hears it ring.
   // Never over a call this phone is already in.
   const inAnyCall = ['connected', 'connecting'].includes(call?.roomStatus);
   const ringSession = wanted && !inAnyCall ? wanted.sessionId : null;
@@ -119,7 +121,9 @@ export default function IncomingCallIsland() {
   const join = () => {
     const target = shown;
     hide();
-    navigate(`/main/messages?threadId=${encodeURIComponent(target.threadId)}`, { state: { joinCallSession: target.sessionId, joinCallAt: Date.now() } });
+    // Picking up joins at once: the conversation opens and the call screen
+    // loads over it, with the camera on for a video call.
+    navigate(`/main/messages?threadId=${encodeURIComponent(target.threadId)}`, { state: { joinCallSession: target.sessionId, joinCallVideo: target.video === true, joinCallAt: Date.now() } });
   };
   const onPointerDown = event => { if (event.button === 0 || event.pointerType !== 'mouse') dragStart.current = { y: event.clientY, id: event.pointerId }; };
   const onPointerMove = event => {
@@ -135,14 +139,13 @@ export default function IncomingCallIsland() {
   const style = drag ? { transform: `translate3d(-50%, ${drag}px, 0)`, transition: 'none', opacity: Math.max(0.2, 1 + drag / 140) } : undefined;
   return createPortal(<aside className={`incoming-call-island${leaving ? ' is-leaving' : ''}`} style={style}
     aria-label="Incoming call" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
-    {shown.avatar ? <ProtectedImage className="incoming-call-island-avatar" src={shown.avatar} alt="" />
-      : <span className="incoming-call-island-avatar" aria-hidden="true">{shown.name[0]?.toUpperCase()}</span>}
+    <ProtectedImage className="incoming-call-island-avatar" src={shown.avatar || DEFAULT_PFP_URL} alt="" />
     <span className="incoming-call-island-copy" role="status" aria-live="assertive" aria-atomic="true">
-      <strong>{shown.name}</strong><span> is calling</span>
+      <strong>{shown.name}</strong><span>{shown.video ? ' is video calling' : ' is calling'}</span>
     </span>
-    <button className="incoming-call-island-join" type="button" aria-label={`Join the call from ${shown.name}`} onClick={join}
+    <button className="incoming-call-island-join" type="button" aria-label={`Pick up the ${shown.video ? 'video call' : 'call'} from ${shown.name}`} onClick={join}
       onPointerDown={event => event.stopPropagation()}>
-      <Phone size={22} aria-hidden="true" />
+      <Phone size={24} aria-hidden="true" />
     </button>
   </aside>, document.body);
 }

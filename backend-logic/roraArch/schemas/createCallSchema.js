@@ -9,4 +9,7 @@ export const createCallSchema = z.object({
   ]).optional().nullable(),
   verseKey: z.string().min(1).max(50).optional().nullable(),
   mode: z.enum(["vc", "stage"]).optional().default("vc"),
+  // The caller started with the camera on: the incoming-call island says
+  // "is video calling" (owner, 6 Nov). Not an access or admission input.
+  video: z.boolean().optional(),
 });

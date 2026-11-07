@@ -167,7 +167,7 @@ function traceLog(action, details) {
 export async function createCall(req, res) {
   try {
     const userId = req.session.user.id;
-    const { scope = "main", threadId, verseKey, mode = "vc", operationId } = req.body;
+    const { scope = "main", threadId, verseKey, mode = "vc", operationId, video = false } = req.body;
     const safeThreadId = threadId ? String(threadId) : null;
 
     if (!["main", "verse"].includes(scope)) {
@@ -218,6 +218,11 @@ export async function createCall(req, res) {
         return res.status(403).json(CALL_NOT_ALLOWED);
       }
       if (result.activeConflict) return res.status(409).json({ session: result.session, code: "call_already_active", isExisting: true });
+      // A new call started with the camera on is a video call for the people
+      // it rings (getIncomingCalls). Best effort: a missing event reads as voice.
+      if (video === true && !result.isExisting && result.replayed !== true && result.session?.id) {
+        await logCallEvent(result.session.id, CALL_MEDIA_EVENT, { video: true });
+      }
       return res.json({ session: result.session, isExisting: result.isExisting, replayed: result.replayed === true });
     }
 
@@ -988,6 +993,8 @@ function historyCard(session) {
 // island. Same gates as joining: thread membership, contact boundary and the
 // minor rule; the caller's own calls are not listed. IDs and lifecycle only:
 // the client names the caller from its own authorized thread list.
+const CALL_MEDIA_EVENT = "call_media";
+
 export async function getIncomingCalls(req, res) {
   try {
     const userId = req.session.user.id;
@@ -1015,7 +1022,14 @@ export async function getIncomingCalls(req, res) {
         startedAt: session.created_at, lifecycle: { version: 2, state: lifecycle.state, serverNow: lifecycle.serverNow,
           ringingUntil: lifecycle.ringingUntil, unansweredUntil: lifecycle.unansweredUntil } });
     }
-    return res.json({ available: true, calls });
+    // "is video calling": the caller's own start event. Unreadable reads as voice.
+    let video = new Set();
+    if (calls.length) {
+      const { data: media, error: mediaError } = await supabase.from("call_events").select("session_id")
+        .eq("event_type", CALL_MEDIA_EVENT).in("session_id", calls.map((row) => row.sessionId));
+      if (!mediaError && Array.isArray(media)) video = new Set(media.map((row) => String(row.session_id)));
+    }
+    return res.json({ available: true, calls: calls.map((row) => ({ ...row, video: video.has(row.sessionId) })) });
   } catch (err) {
     logger.warn({ context: "getIncomingCalls", code: err.code }, "Incoming calls unavailable");
     return res.status(503).json({ code: "call_state_unavailable", available: false });

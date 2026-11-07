@@ -1,16 +1,16 @@
 /* A call in the conversation (owner, 6 Nov): no card, just the phone and the
    words. Green phone for a call that happened or is on, red slashed phone for
-   a missed call. "join", "join now" and "call now" are green underlined
-   actions inside the sentence; a missed call's "call now" sits on the line
-   below, not underlined (6 Nov). */
+   a missed call. "join" and "join now" are green actions inside the
+   sentence and a missed call's "call now" sits on the line below; none is
+   underlined (6 Nov). */
 .call-timeline-card{display:flex;align-items:flex-start;gap:12px;padding:6px 4px;border:0;border-radius:0;background:none;color:#fff;margin:16px 0;font-family:inherit}
 .call-timeline-icon{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;background:none;color:#39d879}
 .call-timeline-card.is-missed .call-timeline-icon{color:#ff4d5e}
 .call-timeline-card>div{min-width:0}
 .call-timeline-card strong{display:block;font-size:14px;line-height:1.5;font-weight:500;overflow-wrap:anywhere}
 .call-timeline-card p{font-size:13px;color:#aaa;margin:4px 0 0;font-variant-numeric:tabular-nums}
-.call-timeline-card .call-timeline-link{display:inline;width:auto;height:auto;min-height:0;margin:-6px -2px;padding:6px 2px;border:0;border-radius:0;background:none;color:#39d879;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none}
-.call-timeline-card .call-timeline-link.is-below{display:inline-block;margin:2px 0 -4px;padding:4px 0;font-size:13px;line-height:1.4;text-decoration:none}
+.call-timeline-card .call-timeline-link{display:inline;width:auto;height:auto;min-height:0;margin:-6px -2px;padding:6px 2px;border:0;border-radius:0;background:none;color:#39d879;font:inherit;font-weight:600;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none}
+.call-timeline-card .call-timeline-link.is-below{display:inline-block;margin:2px 0 -4px;padding:4px 0;font-size:13px;line-height:1.4}
 .call-timeline-card .call-timeline-link:disabled{opacity:.5;cursor:default}
 .call-timeline-card .call-timeline-link:focus-visible{outline:2px solid #fff;outline-offset:2px}
 /* Ringing: the phone rings continuously. Waiting: it shakes once every few seconds. */

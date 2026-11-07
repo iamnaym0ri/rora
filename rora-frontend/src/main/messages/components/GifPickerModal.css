@@ -17,6 +17,15 @@
   border-radius: 22px 22px 0 0;
 }
 .main-mobile-sheet.main-gif-sheet.is-expanded { height: 80%; }
+/* Opens at 60% of the screen (owner, 6 Nov), which still fits above the
+   keyboard, so typing a search squeezes nothing. With the keyboard up the
+   GIFs run right down to it: no home-indicator band, no footer row. */
+.main-mobile-sheet.main-gif-sheet,
+.main-shell-root.is-phone .main-mobile-sheet.main-gif-sheet { height: calc(var(--sheet-layout-height, 100svh) * .6); max-height: 100%; }
+.main-mobile-sheet.main-gif-sheet.is-expanded,
+.main-shell-root.is-phone .main-mobile-sheet.main-gif-sheet.is-expanded { height: calc(var(--sheet-layout-height, 100svh) * .85); }
+.main-mobile-sheet.main-gif-sheet.is-keyboard-anchored,
+.main-shell-root.is-phone .main-mobile-sheet.main-gif-sheet.is-keyboard-anchored { padding-bottom: 0; }
 .main-gif-sheet .main-mobile-sheet-header,
 .main-gif-sheet .main-gif-modal-foot { flex: none; }
 .main-gif-sheet .main-mobile-sheet-body {
@@ -27,7 +36,16 @@
   gap: 10px;
   overflow: hidden;
 }
-.main-gif-sheet .main-mobile-sheet-body > input {
+.main-gif-sheet .main-gif-search { position: relative; flex: none; }
+.main-gif-sheet .main-gif-search small {
+  position: absolute; top: 50%; right: 16px; transform: translateY(-50%);
+  font-size: .6rem; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--main-muted, #8a8a8a); pointer-events: none;
+}
+.main-gif-sheet .main-gif-more { grid-column: 1 / -1; min-height: 1px; text-align: center; font-size: .75rem; color: var(--main-muted, #8a8a8a); }
+.main-gif-sheet .main-gif-more:not(:empty) { padding: 8px 0; }
+.main-gif-sheet .main-mobile-sheet-body > input,
+.main-gif-sheet .main-gif-search input {
   flex: none;
   width: 100%;
   min-height: 48px;
@@ -40,6 +58,7 @@
   font-size: 16px;
   padding: 0 16px;
 }
+.main-gif-sheet .main-gif-search input { padding-right: 132px; }
 .main-gif-sheet .main-gif-grid {
   flex: 1 1 auto;
   min-height: 0;

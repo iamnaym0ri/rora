@@ -10328,6 +10328,41 @@ body.main-shell-viewport-lock {
   cursor: not-allowed;
 }
 
+/* The send button inside the message field, a subtle green (owner, 6 Nov). */
+.main-chat-compose-field {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.main-chat-compose-field .main-chat-compose-textarea {
+  padding-right: 48px;
+}
+
+.main-chat-compose-field .main-chat-send-btn {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid rgba(57, 216, 121, .28);
+  background: rgba(57, 216, 121, .14);
+  color: #5fe398;
+}
+
+.main-chat-compose-field .main-chat-send-btn:hover:not(:disabled) {
+  border-color: rgba(57, 216, 121, .45);
+  background: rgba(57, 216, 121, .22);
+  transform: none;
+}
+
+.main-chat-compose-field .main-chat-send-btn:disabled {
+  opacity: .45;
+}
+
 .main-chat-head-avatar {
   width: 50px;
   height: 50px;
@@ -28428,7 +28463,7 @@ body.main-shell-viewport-lock {
   }
 
   /* Voice and video share one pill: a white edge at 30%, fully rounded, and
-     each button inside a fainter one at 10% (owner, 6 Nov). The info
+     each button inside a fainter one at 20% (owner, 6 Nov). The info
      button is exactly the pill's height. */
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head {
     --chat-head-control: 38px;
@@ -28451,7 +28486,7 @@ body.main-shell-viewport-lock {
     width: 34px;
     height: calc(var(--chat-head-control) - 8px);
     min-width: 34px;
-    border: 1px solid rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, .2);
     background: transparent;
   }
 

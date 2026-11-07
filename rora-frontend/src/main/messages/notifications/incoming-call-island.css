@@ -1,16 +1,17 @@
-/* Same island as the message island (main-dm-island.css), above it in the
-   stack. It drops in from the top and leaves upwards, on compositor-only
+/* Same width as the message island (main-dm-island.css), a little taller,
+   above it in the stack. It drops in from the top and leaves upwards, on compositor-only
    properties (transform, opacity) so the motion stays smooth. */
-.incoming-call-island { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translate3d(-50%, 0, 0); z-index: 2147482100; width: min(420px, calc(100vw - 24px)); box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 10px; border: 1px solid #3b3b3b; border-radius: 26px; background: #000; color: #fff; box-shadow: 0 10px 30px #0008; font-family: Inter, system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform, opacity; transition: transform .26s cubic-bezier(.32,.72,0,1), opacity .26s ease; animation: incoming-call-island-enter .42s cubic-bezier(.32,.72,0,1) backwards; }
+.incoming-call-island { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translate3d(-50%, 0, 0); z-index: 2147482100; width: min(420px, calc(100vw - 24px)); box-sizing: border-box; display: flex; align-items: center; min-height: 80px; gap: 12px; padding: 10px 10px 10px 12px; border: 1px solid #3b3b3b; border-radius: 28px; background: #000; color: #fff; box-shadow: 0 10px 30px #0008; font-family: Inter, system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform, opacity; transition: transform .26s cubic-bezier(.32,.72,0,1), opacity .26s ease; animation: incoming-call-island-enter .42s cubic-bezier(.32,.72,0,1) backwards; }
 .incoming-call-island.is-leaving { transform: translate3d(-50%, calc(-100% - 24px), 0); opacity: 0; pointer-events: none; }
-.incoming-call-island-avatar { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #252525; color: #ddd; font-size: 1.1rem; pointer-events: none; }
+.incoming-call-island-avatar { display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #252525; color: #ddd; font-size: 1.1rem; pointer-events: none; }
 .incoming-call-island-copy { flex: 1; min-width: 0; font-size: .92rem; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .incoming-call-island-copy strong { font-weight: 600; }
 .incoming-call-island-copy > span { color: #d6d6d6; }
-.incoming-call-island .incoming-call-island-join { appearance: none; display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #39d879; color: #04110a; cursor: pointer; box-shadow: none; -webkit-tap-highlight-color: transparent; }
-.incoming-call-island .incoming-call-island-join svg { animation: incoming-call-island-ring 1.1s ease-in-out infinite; transform-origin: 50% 60%; }
+.incoming-call-island .incoming-call-island-join { appearance: none; display: grid; place-items: center; flex: 0 0 52px; width: 52px; height: 52px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #39d879; color: #04110a; cursor: pointer; box-shadow: none; -webkit-tap-highlight-color: transparent; }
+.incoming-call-island .incoming-call-island-join svg { animation: incoming-call-island-shake 1.2s ease-in-out infinite; transform-origin: 50% 60%; }
 .incoming-call-island .incoming-call-island-join:active { transform: scale(.95); }
 .incoming-call-island .incoming-call-island-join:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @keyframes incoming-call-island-enter { from { transform: translate3d(-50%, calc(-100% - 24px), 0); opacity: 0; } to { transform: translate3d(-50%, 0, 0); opacity: 1; } }
-@keyframes incoming-call-island-ring { 0%, 50%, 100% { transform: rotate(0); } 5%, 15%, 25%, 35% { transform: rotate(-14deg); } 10%, 20%, 30%, 40% { transform: rotate(14deg); } }
+/* The phone on the pick-up button shakes the whole time it rings. */
+@keyframes incoming-call-island-shake { 0%, 60%, 100% { transform: rotate(0); } 6%, 18%, 30%, 42% { transform: rotate(-16deg); } 12%, 24%, 36%, 48% { transform: rotate(16deg); } }
 @media (prefers-reduced-motion: reduce) { .incoming-call-island, .incoming-call-island .incoming-call-island-join svg { animation: none; transition: none; } }

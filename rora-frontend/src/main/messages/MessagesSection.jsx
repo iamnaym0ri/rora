@@ -128,6 +128,7 @@ import { announceMessagesRead } from "./useMessagesUnread.js";
 // media answer `Cross-Origin-Resource-Policy: same-site`, so a plain <img> was refused there ("Image
 // unavailable", W-A on the A16). ProtectedImage is the same <img> on the web and the credentialed fetch in the app.
 import ProtectedImage from "../../components/media/ProtectedImage.jsx";
+import { DEFAULT_PFP_URL } from "../utils/profileDefaults.js";
 import ProtectedVideo from "../../components/media/ProtectedVideo.jsx";
 
 const COMPOSER_MIN_HEIGHT = 40;
@@ -4510,7 +4511,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     if (!sessionId || handledCallJoinKeyRef.current === location.key) return;
     handledCallJoinKeyRef.current = location.key;
     if (!Number.isFinite(at) || Date.now() - at > 20000) return;
-    pendingCallJoinRef.current = { sessionId: String(sessionId), until: at + 20000 };
+    pendingCallJoinRef.current = { sessionId: String(sessionId), video: location.state?.joinCallVideo === true, until: at + 20000 };
   }, [location.key, location.state]);
   useEffect(() => {
     const pending = pendingCallJoinRef.current;
@@ -4519,7 +4520,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     const card = callHistory.cards.find(row => String(row.sessionId) === pending.sessionId);
     if (!card || callBusy) return;
     pendingCallJoinRef.current = null;
-    if (card.canJoin) void call.joinCall({ card, camEnabled: false });
+    if (card.canJoin) void call.joinCall({ card, camEnabled: pending.video });
   }, [callHistory.cards, callBusy, call]);
 
   const tabletCollapsedRailTitle = tabletCollapsedRailMode === "lookInto" ? "LI" : "DM's";
@@ -4775,10 +4776,9 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   <div className="main-chat-head-main">
                     {activeMode === "main" ? (
                       <>
-                        {/* A group (or anyone) without a picture gets the same
-                            letter avatar the conversation list shows (owner, 6 Nov). */}
-                        {selectedMainThreadAvatar ? <ProtectedImage src={selectedMainThreadAvatar} alt="" className="main-thread-avatar main-chat-head-avatar" referrerPolicy="no-referrer" />
-                          : <span className="main-thread-avatar main-chat-head-avatar is-fallback" aria-hidden="true">{String(selectedMainThreadName || "U").charAt(0).toUpperCase()}</span>}
+                        {/* A group (or anyone) without a picture shows Rora's
+                            default picture, as the conversation list does (owner, 6 Nov). */}
+                        <ProtectedImage src={selectedMainThreadAvatar || DEFAULT_PFP_URL} alt="" className="main-thread-avatar main-chat-head-avatar" referrerPolicy="no-referrer" />
                         {selectedMainThreadUserId ? (
                           <button
                             type="button"

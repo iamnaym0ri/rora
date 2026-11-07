@@ -36,6 +36,7 @@ export default function GifPickerModal({
 
   const abortRef = useRef(null);
   const requestIdRef = useRef(0);
+  const moreRef = useRef(null);
 
   const cancelInFlight = useCallback(() => {
     requestIdRef.current += 1;
@@ -160,6 +161,19 @@ export default function GifPickerModal({
     return () => clearInterval(timer);
   }, [cooldownUntil, open]);
 
+  // A phone sheet has no Load more row: the next page loads as the grid
+  // nears its end, so every bit of the sheet above the keyboard shows GIFs
+  // (owner, 6 Nov).
+  useEffect(() => {
+    const marker = moreRef.current;
+    if (!asSheet || !open || !enabled || !nextPos || loading || loadingMore || !marker) return undefined;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) void loadResults({ append: true, pos: nextPos });
+    }, { root: marker.parentElement, rootMargin: '0px 0px 240px 0px' });
+    observer.observe(marker);
+    return () => observer.disconnect();
+  }, [asSheet, open, enabled, nextPos, loading, loadingMore, loadResults, results.length]);
+
   if (!open && !asSheet) return null;
 
   const now = clockTick;
@@ -174,12 +188,25 @@ export default function GifPickerModal({
           </div>
         ) : (
           <>
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search GIFs"
-              aria-label="Search GIFs"
-            />
+            {asSheet ? (
+              <div className="main-gif-search">
+                <input
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search GIFs"
+                  aria-label="Search GIFs"
+                  enterKeyHint="search"
+                />
+                <small>Powered by GIPHY</small>
+              </div>
+            ) : (
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search GIFs"
+                aria-label="Search GIFs"
+              />
+            )}
             {loading ? (
               <div className="main-empty-state">
                 <LoadingState />
@@ -204,13 +231,14 @@ export default function GifPickerModal({
                     <img src={gif.previewUrl || gif.url} alt={gif.title || "GIF"} loading="lazy" />
                   </button>
                 ))}
+                {asSheet ? <span ref={moreRef} className="main-gif-more" aria-live="polite">{loadingMore ? "Loading more GIFs" : ""}</span> : null}
               </div>
             ) : (
               <div className="main-empty-state">
                 <p>{String(query || "").trim() ? "No GIFs found." : "No GIFs right now."}</p>
               </div>
             )}
-            <footer className="main-gif-modal-foot">
+            {asSheet ? null : <footer className="main-gif-modal-foot">
               <button
                 type="button"
                 className="main-inline-btn"
@@ -221,7 +249,7 @@ export default function GifPickerModal({
                 {iconUtilities ? <ChevronDown size={20} aria-hidden="true" /> : loadingMore ? "Loading..." : "Load more"}
               </button>
               <small>Powered by GIPHY</small>
-            </footer>
+            </footer>}
           </>
         );
 
