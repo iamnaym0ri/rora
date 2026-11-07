@@ -1,0 +1,75 @@
+{
+  "source": "68448e90d8b025b2363a3c0d180c401d5f429b9b",
+  "runs": [
+    {
+      "id": 42376609152,
+      "name": "Secret Scan",
+      "head_sha": "68448e90d8b025b2363a3c0d180c401d5f429b9b",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42376609152"
+    },
+    {
+      "id": 42376609025,
+      "name": "Rora Baseline Checks",
+      "head_sha": "68448e90d8b025b2363a3c0d180c401d5f429b9b",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42376609025"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 128415371257,
+      "name": "Tracked Source Secret Guardrail",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 128415371472,
+      "name": "History Secret Scan",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 128415371006,
+      "name": "Frontend Lint And Build",
+      "conclusion": "failure",
+      "failedSteps": [
+        "Build frontend"
+      ]
+    },
+    {
+      "id": 128415371219,
+      "name": "Protected Data Codec",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 128415371259,
+      "name": "Admin Control Plane",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 128415371294,
+      "name": "Backend Syntax Gate",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 128415372339,
+      "name": "Public Schema Exposure Gate",
+      "conclusion": "skipped",
+      "failedSteps": []
+    }
+  ],
+  "failureLines": [
+    "2026-11-07T13:23:21.6872929Z error during build:",
+    "2026-11-07T13:23:21.6885291Z [coordinated-legal-release-check] Legal artifact integrity failed:",
+    "2026-11-07T13:23:21.6902894Z - source_mismatch:rora-frontend/src/main/MainShell.jsx",
+    "2026-11-07T13:23:21.6903514Z - source_mismatch:rora-frontend/src/main/sections/FeedSection.jsx",
+    "2026-11-07T13:23:21.6904208Z - source_mismatch:rora-frontend/src/verseNav.jsx"
+  ],
+  "disposition": "The supplied coordinator exception is exact e3a7c0f61930af0d06fa622273402f420fb426d8 only. It is not extended to 68448e90. Combined client and release require all required hosted jobs green."
+}

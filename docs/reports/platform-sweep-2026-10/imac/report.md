@@ -1509,3 +1509,18 @@ Exact-head CI remains five pass / one folded-client-binding failure.
 Details: [server-review-e3a7c0f6.md](server-review-e3a7c0f6.md).
 Evidence: evidence/server-review-e3a7c0f6/. MAIN UI TOUCHED: none; ledger delta: none;
 skills: none. No product, phone, provider, production, environment or email action.
+
+
+## Round 2.2.6 recovery delta review — 68448e90
+
+CHANGES REQUIRED, delta from e3a7c0f6. 757 accepted on source, fixed-unverified.
+756's duplicate-case/unknown-outcome correction is accepted, but its new
+unresolved-state owner/media read failures never increment the persistent retry
+counter or reach the manual handoff. Two independent defect assertions reproduce
+that gap. Supplied focused59/59 and two independent corrected-case checks pass.
+Earlier accepted758–762, fold/115 and unrelated facets carry. Migration45 peer
+PG17 14/14 attributed; live steps remain at release. Current CI exception names
+e3 only; exact684 still has the three folded-client-binding build errors.
+Details: [server-review-68448e90.md](server-review-68448e90.md).
+Evidence: evidence/server-review-68448e90/. MAIN UI TOUCHED: none; ledger delta0;
+skills:none. No product, phone, provider, production, environment or email action.

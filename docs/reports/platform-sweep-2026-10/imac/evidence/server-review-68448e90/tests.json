@@ -1,0 +1,293 @@
+{
+  "source": "68448e90d8b025b2363a3c0d180c401d5f429b9b",
+  "base": "e3a7c0f61930af0d06fa622273402f420fb426d8",
+  "proof": "C / source and isolated mocked fixtures; no provider, phone, production, email or live SQL",
+  "runs": {
+    "focused": {
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        {
+          "name": "contract: both matchers and the reporter conform; aggregation is fail-closed",
+          "status": "passed"
+        },
+        {
+          "name": "PhotoDNA (round 2.2.6 S-02): OFF without its variables (not a matcher); partly set is a holding matcher",
+          "status": "passed"
+        },
+        {
+          "name": "Shield request: POST raw bytes to https://shield.projectarachnid.com/v1/media/, Basic auth, the media MIME",
+          "status": "passed"
+        },
+        {
+          "name": "Shield credentials are trimmed before the Basic header is built",
+          "status": "passed"
+        },
+        {
+          "name": "Shield answers: every documented classification, a future one, and malformed bodies",
+          "status": "passed"
+        },
+        {
+          "name": "Shield fail-closed: 4xx is final, 5xx/timeout/network retry boundedly, 429 honours a short Retry-After and holds on a long one",
+          "status": "passed"
+        },
+        {
+          "name": "Shield configuration: credentials required, https only, no credentials in the URL",
+          "status": "passed"
+        },
+        {
+          "name": "stage readiness fails closed: zero matchers, no evidence key, a weak key, a public or missing evidence bucket all HOLD without scanning",
+          "status": "passed"
+        },
+        {
+          "name": "stage outcomes: no_match continues, error holds, match runs match handling once then refuses generically",
+          "status": "passed"
+        },
+        {
+          "name": "stage scope: images and animated images as uploaded; a video as uploaded plus its covers; text is not sent (CS-1: PDF and audio are scanned as parts, tests/childSafetyCs1Parts.test.mjs)",
+          "status": "passed"
+        },
+        {
+          "name": "user-facing answers leak no layer: a block is the ordinary byte refusal, a hold the ordinary retryable 503",
+          "status": "passed"
+        },
+        {
+          "name": "L1 runs before storage: on a match or a hold the staging path makes NO storage or registry call (so nothing reaches Vision, thumbnails or the gateway)",
+          "status": "passed"
+        },
+        {
+          "name": "health: success rate and latency, no match counts; sustained failure alerts the owner once per throttle window",
+          "status": "passed"
+        },
+        {
+          "name": "/health wiring: the server includes the knownContent block next to workers",
+          "status": "passed"
+        },
+        {
+          "name": "entry points: every storage write of request bytes is behind the stage; the test seam is unused outside tests",
+          "status": "passed"
+        },
+        {
+          "name": "credentials never appear in results, errors or logs",
+          "status": "passed"
+        },
+        {
+          "name": "service location: a gateway URL and a bare gateway path resolve; anything else is refused",
+          "status": "passed"
+        },
+        {
+          "name": "service withhold and the intake first (one step), then the owner and bytes with service authority; the evidence id is recorded before the normal match handling",
+          "status": "passed"
+        },
+        {
+          "name": "service R1 (iMac fixture): a temporary storage failure is NOT completion; the re-paste reads the bytes and runs the handling once",
+          "status": "passed"
+        },
+        {
+          "name": "service R1 (iMac fixture): a failed owner lookup is not an ownerless object; the re-paste finds the owner and suspends",
+          "status": "passed"
+        },
+        {
+          "name": "service a proven ownerless object (seed or shared media) is still handled, with no uploader",
+          "status": "passed"
+        },
+        {
+          "name": "service bytes gone, or still unreadable after the bounded attempts: manual (recorded) and the owner alert, retried; never 'handled'",
+          "status": "passed"
+        },
+        {
+          "name": "service interrupted after the evidence id was recorded: a durable attempt finishes with no second case; an empty one is waited for, then handed over (never a second handler)",
+          "status": "passed"
+        },
+        {
+          "name": "service R1b (iMac #2156): a delayed first handler cannot write after a later paste took its claim; no second handler runs",
+          "status": "passed"
+        },
+        {
+          "name": "service R1 (iMac #2163): a committed write whose reply AND status reads are lost is never 'no write': same id kept, then a 'may already exist' hand-off; ONE case, never two",
+          "status": "passed"
+        },
+        {
+          "name": "service R1 (iMac #2163): a readable status reconciles by the SAME id: recorded -> handled (no second case); proven absent -> a new id only after the settle window, and the database refuses it if a row exists",
+          "status": "passed"
+        },
+        {
+          "name": "service ONE claim duration (600 s) for begin, handling and every heartbeat, in the service and both SQL functions' defaults",
+          "status": "passed"
+        },
+        {
+          "name": "service the real handler with a lost claim writes nothing (no storage write, no record, no report); a held claim heartbeats at each durable stage",
+          "status": "passed"
+        },
+        {
+          "name": "service interrupted after the handler, before the intake was marked handled: the re-paste finds the match record (no second case)",
+          "status": "passed"
+        },
+        {
+          "name": "service two concurrent first submissions: one runs the handling, the other answers in_progress",
+          "status": "passed"
+        },
+        {
+          "name": "service refusals write nothing; an unavailable intake step answers 503 before anything else",
+          "status": "passed"
+        },
+        {
+          "name": "service the portal reports each outcome truthfully (never 'handled before' for an unfinished notice)",
+          "status": "passed"
+        },
+        {
+          "name": "route one allowlisted shape; root only, with an action-bound step-up intent",
+          "status": "passed"
+        },
+        {
+          "name": "route an admin is refused before anything; a bad location before the intent; the intent binds the location digest",
+          "status": "passed"
+        },
+        {
+          "name": "route with the intent: the audit row (digest only) precedes the withhold; the service answer comes back",
+          "status": "passed"
+        },
+        {
+          "name": "configuration: OFF and partial use the manual reporter unchanged; all three set use the automated one",
+          "status": "passed"
+        },
+        {
+          "name": "XML: documented element order, escaping, a past ISO time with Z, nobody viewed the file",
+          "status": "passed"
+        },
+        {
+          "name": "happy path: submit, upload (MD5 checked), fileinfo, finish, in order, with Basic auth to the TEST base",
+          "status": "passed"
+        },
+        {
+          "name": "production: a finished report records the NCMEC report id on the case",
+          "status": "passed"
+        },
+        {
+          "name": "exactly one report per case: a second match on the same case starts nothing",
+          "status": "passed"
+        },
+        {
+          "name": "failures fall back to manual (the owner files by hand) and retract an opened report",
+          "status": "passed"
+        },
+        {
+          "name": "a finish whose outcome is unknown is never handed over as unreported; recovery finishes it (5102 = finished)",
+          "status": "passed"
+        },
+        {
+          "name": "recovery: claimed (submit unknown) \u2192 manual; opened (no bytes after a crash) \u2192 retract and manual; uploaded \u2192 fileinfo and finish",
+          "status": "passed"
+        },
+        {
+          "name": "not eligible, no bytes or a state write failure: nothing is filed twice, the manual path stands",
+          "status": "passed"
+        },
+        {
+          "name": "credentials and the evidence never appear in a log, an alert or a returned value",
+          "status": "passed"
+        },
+        {
+          "name": "the owner alert says an automated report is in progress when the case's report is claimed (check the portal before filing by hand)",
+          "status": "passed"
+        },
+        {
+          "name": "match handling hands the automated reporter the in-memory bytes and facts (source)",
+          "status": "passed"
+        },
+        {
+          "name": "R2: an absent or empty responseCode, a truncated document or another root is not a response",
+          "status": "passed"
+        },
+        {
+          "name": "R2: the real client answers success only for HTTP 2xx + the operation's root + code 0 + the same report id",
+          "status": "passed"
+        },
+        {
+          "name": "R2: a malformed finish keeps the case recoverable (described, no alert); recovery finishes it on a valid answer",
+          "status": "passed"
+        },
+        {
+          "name": "R2: production finish with another report's id is not recorded as the case's external report",
+          "status": "passed"
+        },
+        {
+          "name": "R2: a submit answer without a report id, or an upload answer for another report, hands over (retracting what was opened)",
+          "status": "passed"
+        },
+        {
+          "name": "R3: a claim the database cannot answer is retried; a later answer continues the report",
+          "status": "passed"
+        },
+        {
+          "name": "R3: a claim that stays unavailable is handed to the owner (alert, retried) and never started later",
+          "status": "passed"
+        },
+        {
+          "name": "R3: the owner alert follows the CASE's report state, not the configuration (incl. a case recorded by recovery later)",
+          "status": "passed"
+        },
+        {
+          "name": "R2 (iMac #2156): malformed XML, conflicting codes and commented-out success never finish a production case",
+          "status": "passed"
+        },
+        {
+          "name": "R2: the strict reader refuses DTDs, entities, CDATA, PIs, trailing content, duplicates, nesting and mixed text; it accepts the documented shapes",
+          "status": "passed"
+        },
+        {
+          "name": "R2: already-finished (5102) still completes only for the SAME report; another report's 5102 stays recoverable",
+          "status": "passed"
+        },
+        {
+          "name": "R2 (iMac #2163): 5102 (or 0) WITHOUT the report id is not completion: the described case stays recoverable and never 'reported'",
+          "status": "passed"
+        }
+      ]
+    },
+    "prior-boundaries": {
+      "passed": 0,
+      "failed": 2,
+      "skipped": 43,
+      "tests": [
+        {
+          "name": "R1 unresolved: committed match with lost replies is reopened under a new evidence ID",
+          "status": "failed"
+        },
+        {
+          "name": "R2 unresolved: already-finished response without report identity marks a case reported",
+          "status": "failed"
+        }
+      ]
+    },
+    "additional-boundaries": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 45,
+      "tests": [
+        {
+          "name": "R1 corrected: committed match with lost replies reconciles ONE evidence ID",
+          "status": "passed"
+        },
+        {
+          "name": "R1 new retry boundary: unresolved owner read failure never consumes retry budget",
+          "status": "passed"
+        },
+        {
+          "name": "R1 new retry boundary: unresolved bytes read failure never consumes retry budget",
+          "status": "passed"
+        },
+        {
+          "name": "R2 corrected: already-finished response without identity stays recoverable",
+          "status": "passed"
+        }
+      ]
+    }
+  },
+  "interpretation": {
+    "focused": "59/59 supplied tests pass",
+    "prior-boundaries": "Two old defect assertions fail because the old outcomes changed; supplemented by independent positive corrected-case checks",
+    "additional-boundaries": "Two corrected-case checks pass; two DEFECT assertions pass, confirming unresolved owner/bytes read retries never consume the persistent retry budget"
+  }
+}

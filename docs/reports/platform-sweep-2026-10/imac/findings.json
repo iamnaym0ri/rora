@@ -1183,11 +1183,12 @@
       "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim.",
       "C/source and isolated fixtures @ 270b7815e23c7125e90206f611da86ee125e73cb: server-review-270b7815.md; evidence/server-review-270b7815/tests.json (91 supplied checks pass, three remaining-defect assertions pass).",
       "Partial correction only: R1 durable completion/delayed-handler fencing, or R2 malformed/duplicate/comment XML fields, still reproduce; see report and additional-boundaries.py.",
-      "C/source and isolated fixtures @ e3a7c0f61930af0d06fa622273402f420fb426d8: server-review-e3a7c0f6.md and evidence/server-review-e3a7c0f6/tests.json. Prior three defects no longer reproduce; 56 supplied checks pass; two remaining-defect assertions confirm unknown-commit replay and missing reportId on 5102."
+      "C/source and isolated fixtures @ e3a7c0f61930af0d06fa622273402f420fb426d8: server-review-e3a7c0f6.md and evidence/server-review-e3a7c0f6/tests.json. Prior three defects no longer reproduce; 56 supplied checks pass; two remaining-defect assertions confirm unknown-commit replay and missing reportId on 5102.",
+      "C/source and independent fixtures @ 68448e90d8b025b2363a3c0d180c401d5f429b9b: server-review-68448e90.md; 59/59 supplied checks; corrected same-ID reconciliation passes. Two new defect assertions prove unresolved owner/media read failures attempt forbidden unresolved -> open, keeping attempts=1 indefinitely and never invoking bounded manual handoff."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Preserve logical evidence/case identity when a write may have committed but replies/status reads failed. Do not reopen under a new ID on recorded:false; reconcile the old identity or give truthful manual handoff. Retain completion and claim-guard corrections; reconcile heartbeat lease parameter/evidence.",
+    "proposed_fix": "Count owner/media read failures durably while retaining unresolved evidence identity and reconciliation safeguards; reach the bounded manual handoff. Cover both read-failure variants and the corresponding SQL transition. Preserve accepted unknown-write reconciliation and 600-second claim corrections.",
     "owner_decision_needed": false
   },
   {
@@ -1204,11 +1205,12 @@
       "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim.",
       "C/source and isolated fixtures @ 270b7815e23c7125e90206f611da86ee125e73cb: server-review-270b7815.md; evidence/server-review-270b7815/tests.json (91 supplied checks pass, three remaining-defect assertions pass).",
       "Partial correction only: R1 durable completion/delayed-handler fencing, or R2 malformed/duplicate/comment XML fields, still reproduce; see report and additional-boundaries.py.",
-      "C/source and isolated fixtures @ e3a7c0f61930af0d06fa622273402f420fb426d8: server-review-e3a7c0f6.md and evidence/server-review-e3a7c0f6/tests.json. Prior three defects no longer reproduce; 56 supplied checks pass; two remaining-defect assertions confirm unknown-commit replay and missing reportId on 5102."
+      "C/source and isolated fixtures @ e3a7c0f61930af0d06fa622273402f420fb426d8: server-review-e3a7c0f6.md and evidence/server-review-e3a7c0f6/tests.json. Prior three defects no longer reproduce; 56 supplied checks pass; two remaining-defect assertions confirm unknown-commit replay and missing reportId on 5102.",
+      "C/source and independent fixtures @ 68448e90d8b025b2363a3c0d180c401d5f429b9b: server-review-68448e90.md; completion codes require expected report identity. Mock 5102 without reportId stays described/not_reported; independent corrected-case assertion and supplied NCMEC24 pass. Real NCMEC verification pending owner test credentials; reporting OFF."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Retain corrected bounded XML parsing and require the expected reportId before code-0 success or code-5102 already-finished completion; missing identity must remain recoverable, not reported.",
+    "proposed_fix": "Implemented and independently accepted on source/isolated fixtures. Preserve strict XML, HTTP and report-identity checks; real-provider verification remains pending the owner test credentials.",
     "owner_decision_needed": false
   },
   {
