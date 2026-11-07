@@ -1,0 +1,142 @@
+{
+  "source": "b6efd66366ff46a530fce2b16cbb3d2073958bab",
+  "base": "68448e90d8b025b2363a3c0d180c401d5f429b9b",
+  "proof": "C / source and isolated mocked fixtures, no live SQL/provider/mail/phone",
+  "runs": {
+    "focused": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 3,
+      "tests": [
+        {
+          "name": "service location: a gateway URL and a bare gateway path resolve; anything else is refused",
+          "status": "passed"
+        },
+        {
+          "name": "service withhold and the intake first (one step), then the owner and bytes with service authority; the evidence id is recorded before the normal match handling",
+          "status": "passed"
+        },
+        {
+          "name": "service R1 (iMac fixture): a temporary storage failure is NOT completion; the re-paste reads the bytes and runs the handling once",
+          "status": "passed"
+        },
+        {
+          "name": "service R1 (iMac fixture): a failed owner lookup is not an ownerless object; the re-paste finds the owner and suspends",
+          "status": "passed"
+        },
+        {
+          "name": "service a proven ownerless object (seed or shared media) is still handled, with no uploader",
+          "status": "passed"
+        },
+        {
+          "name": "service bytes gone, or still unreadable after the bounded attempts: manual (recorded) and the owner alert, retried; never 'handled'",
+          "status": "passed"
+        },
+        {
+          "name": "service interrupted after the evidence id was recorded: a durable attempt finishes with no second case; an empty one is waited for, then handed over (never a second handler)",
+          "status": "passed"
+        },
+        {
+          "name": "service R1b (iMac #2156): a delayed first handler cannot write after a later paste took its claim; no second handler runs",
+          "status": "passed"
+        },
+        {
+          "name": "service R1 (iMac #2163): a committed write whose reply AND status reads are lost is never 'no write': same id kept, then a 'may already exist' hand-off; ONE case, never two",
+          "status": "passed"
+        },
+        {
+          "name": "service R1 (iMac #2163): a readable status reconciles by the SAME id: recorded -> handled (no second case); proven absent -> a new id only after the settle window, and the database refuses it if a row exists",
+          "status": "passed"
+        },
+        {
+          "name": "service R1 (iMac #2167): failed owner or media reads while reconciling an UNRESOLVED attempt are counted durably (same evidence id) and reach the bounded manual hand-off",
+          "status": "passed"
+        },
+        {
+          "name": "service the open-state retry is unchanged: failed reads on an OPEN intake stay open and count to manual",
+          "status": "passed"
+        },
+        {
+          "name": "service ONE claim duration (600 s) for begin, handling and every heartbeat, in the service and both SQL functions' defaults",
+          "status": "passed"
+        },
+        {
+          "name": "service the real handler with a lost claim writes nothing (no storage write, no record, no report); a held claim heartbeats at each durable stage",
+          "status": "passed"
+        },
+        {
+          "name": "service interrupted after the handler, before the intake was marked handled: the re-paste finds the match record (no second case)",
+          "status": "passed"
+        },
+        {
+          "name": "service two concurrent first submissions: one runs the handling, the other answers in_progress",
+          "status": "passed"
+        },
+        {
+          "name": "service refusals write nothing; an unavailable intake step answers 503 before anything else",
+          "status": "passed"
+        },
+        {
+          "name": "service the portal reports each outcome truthfully (never 'handled before' for an unfinished notice)",
+          "status": "passed"
+        },
+        {
+          "name": "route one allowlisted shape; root only, with an action-bound step-up intent",
+          "status": "passed"
+        },
+        {
+          "name": "route an admin is refused before anything; a bad location before the intent; the intent binds the location digest",
+          "status": "passed"
+        },
+        {
+          "name": "route with the intent: the audit row (digest only) precedes the withhold; the service answer comes back",
+          "status": "passed"
+        }
+      ]
+    },
+    "prior-boundaries": {
+      "passed": 2,
+      "failed": 2,
+      "skipped": 45,
+      "tests": [
+        {
+          "name": "R1 corrected: committed match with lost replies reconciles ONE evidence ID",
+          "status": "passed"
+        },
+        {
+          "name": "R1 new retry boundary: unresolved owner read failure never consumes retry budget",
+          "status": "failed"
+        },
+        {
+          "name": "R1 new retry boundary: unresolved bytes read failure never consumes retry budget",
+          "status": "failed"
+        },
+        {
+          "name": "R2 corrected: already-finished response without identity stays recoverable",
+          "status": "passed"
+        }
+      ]
+    },
+    "corrected-retry": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 24,
+      "tests": [
+        {
+          "name": "R1 corrected retry: unresolved owner read failures count to one manual handoff",
+          "status": "passed"
+        },
+        {
+          "name": "R1 corrected retry: unresolved bytes read failures count to one manual handoff",
+          "status": "passed"
+        }
+      ]
+    }
+  },
+  "interpretation": {
+    "focused": "21/21 supplied Cloudflare service/route checks pass; 3 appended independent cases skipped by name filter",
+    "prior-boundaries": "#2167 rerun: 2 corrected-case assertions pass, 2 defect assertions FAIL because repeated incomplete/attempt2 is replaced by manual/terminal handling",
+    "corrected-retry": "2/2 independent updated retry checks pass: preserved identity; attempts1->2->manual3; terminal replay; one handler, one alert",
+    "setupCorrection": "Initial focused run omitted portal files from archive (20 pass, 1 ENOENT); exact source portal extracted and affected suite rerun successfully. Not a product failure."
+  }
+}

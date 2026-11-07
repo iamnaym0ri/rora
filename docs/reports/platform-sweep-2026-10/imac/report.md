@@ -1524,3 +1524,17 @@ e3 only; exact684 still has the three folded-client-binding build errors.
 Details: [server-review-68448e90.md](server-review-68448e90.md).
 Evidence: evidence/server-review-68448e90/. MAIN UI TOUCHED: none; ledger delta0;
 skills:none. No product, phone, provider, production, environment or email action.
+
+
+## Round 2.2.6 unresolved-retry review — b6efd663
+
+REVIEW PASS for exactb6efd663, delta from68448e90, at source/fixture scope.
+756 -> fixed-unverified; accepted757–762, fold/115 and unaffected facets carry.
+Cloudflare21/21; prior corrected-case2/2; independent corrected retry2/2 pass.
+Both prior retry-defect assertions reject the old outcomes. Peer4793/4793 and
+PG17 15/15 attributed. Current standing server-only CI disposition applies:
+five applicable jobs green; sole frontend build failure is the three folded
+Android bindings. Combined client/release still need every required hosted job.
+Details: [server-review-b6efd663.md](server-review-b6efd663.md).
+Evidence: evidence/server-review-b6efd663/. MAIN UI TOUCHED:none; ledger delta0;
+skills:none. No product, phone, provider, production, environment or email action.

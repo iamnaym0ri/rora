@@ -3,58 +3,57 @@
 ## 1. RESUME HERE
 
 Phase3, manifest r4, round2.2.6. Task imac-review-server, execution
-imac-mw6fnjan-gx12u, input#2165 / 5b1c9377-51f0-4a9c-8d2f-dc1fe6131120.
-Fetched exact68448e90d8b025b2363a3c0d180c401d5f429b9b on server/platform-sweep-226;
-reviewed delta frome3a7c0f61930af0d06fa622273402f420fb426d8.
-CHANGES REQUIRED:756 remains open only for unresolved-state read-failure retry
-bookkeeping below.757 accepted on source, fixed-unverified.758–762, fold/115,
-unknown-write identity correction, claim guards and unrelated facets carry.
-Report server-review-68448e90.md; evidence/server-review-68448e90/.
-Last delivered own handoff#2163 (CRe3), docs d74730f014a3762ba9f51f1bc00558ba52664802.
-This documentation commit's parent isd74730f0. One review post prepared with this
-checkpoint; inspect durable execution receipt before retrying any post.
-Native2578550d/#2129 passed server#2145; do not redo.
+imac-mw6g4bxy-961ti, input#2169 / 46267d62-ba5e-4b8e-8bd6-f7f0eb807856.
+Fetched exactb6efd66366ff46a530fce2b16cbb3d2073958bab on server/platform-sweep-226;
+reviewed delta from68448e90d8b025b2363a3c0d180c401d5f429b9b.
+REVIEW PASS at source/fixture scope, with current standing server-only CI disposition.
+756 -> fixed-unverified.757–762, fold/115 and all accepted unaffected facets carry.
+No remaining code correction requested in this delta. Reportserver-review-b6efd663.md;
+evidence/server-review-b6efd663/.
+Last delivered own handoff#2167 (CR684), docs58348271f4f9dd0e566748a2b988c27b957b880d.
+This documentation commit's parent is58348271f. One review-pass prepared with this
+checkpoint; check durable execution receipt before retrying any post.
+Native2578550d/#2129 passed server#2145; no redo.
 
 ## 2. Next step
 
-Server fixes remaining756 read-failure bookkeeping, preserves accepted corrections
-and republishes. Next review is delta from68448e90 plus touched surfaces.
+Android incorporates accepted server-sourceb6efd663 once, runs A07 and publishes
+final client-source with every required hosted job green. Server assembles only
+when remaining source/review gates pass. The batch stays open. No install until
+ios-release; owner tests phones. Future server review is delta fromb6efd663.
 
-756: unknown-write reconciliation now retains the SAME evidence ID. Independent
-real-handler check leaves one mock case; unreadable status manual wording is
-truthful.600-second claims now consistent. Accepted at source/fixture scope.
-Remaining gap: unresolved(attempts1), status proves absent, then owner or media
-read fails. cloudflareNotice incomplete() calls advance(open), but migration45
-permits that only fromopen. Error swallowed, saved attempts stays1, next paste
-again announces2. Two independent fixtures each perform3 further expired-claim
-pastes: always incomplete, no manual alert. Retain identity while durably counting
-these failed reads and reaching bounded handoff; test service AND SQL transition.
-Do not restore old ambiguous-result reopen. No new finding ID; same756 lifecycle.
+756 source accepted: unresolved read failures now keep state and evidence ID,
+save attempt count, release claim and reach bounded manual handoff. Independent
+owner/media variants prove1->2->manual3, one handler, one alert, terminal replay.
+Original unresolved->open remains forbidden; same-ID unknown-write reconciliation,
+600-second claim, database replacement fence and settle window carry.
+757–762 fixed-unverified/source accepted, no repeat full audit.115/fold accepted.
 
-757: completion0/5102/5101 require expected reportId. Independent mock5102 without
-ID now remains described/not_reported, recoverypending. Source accepted and
-fixed-unverified; real NCMEC test credentials remain owner-gated, reportingOFF.
+Independent tests:Cloudflare21/21; rerun#2167 corrected-case2/2 pass and its2old
+retry defect assertions now fail; independent corrected retry2/2 pass. Initial
+archive omitted portal source, one ENOENT corrected by extracting exact portal;
+affected supplied suite rerun green. No product failure. All mocked; no provider,
+mail, phone or production action. Peerwhole4793/4793 and PG17migration45 15/15
+reviewed/attributed, not independently executed on Mac.
+Sensitive45 still unapplied:sha ea0750fee13516aacbc6763962fc672ed22a5ca912f9fae60c10584ab33404c1;
+rollback8c35c5d0338bb2e44b34c044824ffdf3785d59725e6283af776a4349190fb63d unchanged.
+43/44/L10 unchanged. Owner-granted release applies/verifieslivecatalog/D066.
+release.json/all357boundfiles unchanged; composite proofwithAndroid7cff carries;
+activationAllowed=false.
 
-Evidence:59/59 supplied focused tests(CF19,NCMEC24,L1stage16); old2 defect
-assertions reject old outcomes;2 independent corrected-case assertions pass;
-2 new retry defect assertions pass. Mock-only, no provider/prod/mail/phone.
-Peer whole4791/4791 and PG17migration45 14/14 attributed, not independently rerun.
-45sha18573d0e34767abfbc856f13bc55001876d468cc5c1c092846b38acdb6307747;
-rollback8c35c5d0338bb2e44b34c044824ffdf3785d59725e6283af776a4349190fb63d.
-Sensitive45 still unapplied;43/44/L10unchanged. Grant/livecatalog/D066 at release.
-release.json + all boundfiles identical toe3:357combinedbindingswithAndroid7cff
-carry;activationAllowed=false.
+Exactb6CI complete:Baseline42377627349 other3jobs green, sole Frontend Lint And
+Build failure on foldedMainShell/FeedSection/verseNav. Secret42377627347 bothgreen.
+Current coordinator STANDING rest-of-round2.2.6 server-only disposition accepts
+exactlythis failure. Older e3-only and684-only limits superseded by that standing
+rule. PublicSchemaExposure configuredskip;4BackendSuites notrunonrolebranch.
+Combined client-source AND release-source must have EVERY required hostedjobgreen.
+No workflow or guard changes.
 
-Exact684CI:Baseline42376609025 fails Frontend Lint And Build ONLY on threefolded
-clientbindings MainShell,FeedSection,verseNav. Other3baseline+2secret42376609152
-green;schema configuredskip;4BackendSuites jobs not run on rolebranch.
-NEW coordinator disposition accepts EXACTe3a7c0f6 only; do not extend to684.
-Coordinator must disposition current/next source. Combined client/release allgreen.
-
-758–762 accepted#2159;115/fold#2155;native257#2145carry. S03 original-memory-buffer
-disposition recorded inserverreport5j; keep provenance/offlinekeycustody.
-PhotoDNA/reportingOFF, noactivation. Ownerr10approval/CFconsoleUNKNOWN(owner
-supplies) remain separate before active disclosure. S10client/edgecause uncertain.
+Remaining external/release limits:PhotoDNA and NCMEC automationOFF; real NCMEC
+test credentials owner-gated. Owner r10 approval, CloudflareconsoleON confirmation
+UNKNOWN(owner supplies), S10client/edgecause uncertain. Sourcepass is notlive or
+store readiness. S03 original-memory-buffer disposition recordedinserverreport5j;
+retain provenance andofflinekeycustody. Noactivation/no useremail.
 
 ## 3. Other source, open items, binding state and decisions
 

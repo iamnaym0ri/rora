@@ -1,0 +1,35 @@
+{
+  "source": "b6efd66366ff46a530fce2b16cbb3d2073958bab",
+  "base": "68448e90d8b025b2363a3c0d180c401d5f429b9b",
+  "deltaFiles": [
+    "backend-logic/mediaArch/knownContent/cloudflareNotice.js",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_45_cloudflare_notice_withhold.sql",
+    "backend-logic/tests/cloudflareNotice.test.mjs",
+    "backend-logic/tests/cloudflareNoticeWithhold.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/imac-2167-fixtures-on-fix.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/migration45-sha256.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/s04-migration45-pgproof.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/whole-vitest-226-r2167.json",
+    "docs/reports/platform-sweep-2026-10/server/round-226.md"
+  ],
+  "migration45": {
+    "sha256": "ea0750fee13516aacbc6763962fc672ed22a5ca912f9fae60c10584ab33404c1",
+    "rollbackSha256": "8c35c5d0338bb2e44b34c044824ffdf3785d59725e6283af776a4349190fb63d",
+    "sensitivity": "child-safety state and restricted authority; unapplied, no local/live application",
+    "proof": "Peer PG17 15/15 reviewed; not independently run on iMac. Includes new unresolved failure note, same evidence ID, counter, released claim, settle window, manual outcome; disposable runtime identity read/RPC and denied API roles; live catalog/D-066 remain release steps"
+  },
+  "bindings": {
+    "count": 357,
+    "releaseJsonUnchanged": true,
+    "changedBoundFiles": [],
+    "activationAllowed": false,
+    "carry": "357 composite binding proof from Android7cffda6c frontend + server remainder"
+  },
+  "peerWholeVitest": {
+    "passed": 4793,
+    "failed": 0,
+    "independentRerun": false
+  },
+  "backendLockSha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5"
+}
