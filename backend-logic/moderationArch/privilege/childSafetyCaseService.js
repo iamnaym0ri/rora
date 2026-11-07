@@ -42,6 +42,8 @@ const CASE_COLUMNS = [
   "external_report_status", "external_report_reference", "external_reported_at",
   "acknowledgment_reference", "acknowledged_at",
   "resolution", "resolved_at", "updated_at", "origin",
+  // Round 2.2.6 S-03 (migration 44): the automated CyberTipline report's state and NCMEC report id (no token, no detail).
+  "ncmec_report_state", "ncmec_environment", "ncmec_report_id", "ncmec_updated_at",
 ].join(", ");
 
 /**

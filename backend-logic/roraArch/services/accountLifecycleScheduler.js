@@ -45,6 +45,11 @@ export function essentialJobs(sweep=runDeletionSweep) {
     let failure=null;
     try{await recoverKnownContentMatches();}catch(error){failure=error;}
     try{await retryConversationPreservations();}catch(error){failure=failure||error;}
+    // Round 2.2.6 S-03: an automated CyberTipline report stopped mid-way is finished or handed to the owner
+    // (only while the NCMEC reporter is configured; it never sends from storage).
+    try{const {activeReporter}=await import('../../mediaArch/knownContent/reporters/index.js');const reporter=activeReporter();
+      if(typeof reporter.recover==='function'){const r=await reporter.recover();if(r?.unavailable)throw Object.assign(new Error('NCMEC report state unavailable'),{code:'ncmec_state_unavailable'});}}
+    catch(error){failure=failure||error;}
     if(failure)throw failure;
     return {};}},
   // CS-6 item 5 (PS-SAFE-API-912; migration PLATFORM_SWEEP 24): the rolling re-check of stored media against the

@@ -1,0 +1,8 @@
+{
+  "run": "whole backend vitest, placeholder env",
+  "tree": "server/platform-sweep-226 after S-03 (working tree)",
+  "files": 940,
+  "tests": 4735,
+  "passed": 4735,
+  "failed": 0
+}

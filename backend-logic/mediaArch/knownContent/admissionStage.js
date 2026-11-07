@@ -69,7 +69,7 @@ const PART_REFUSALS = Object.freeze({
 export function createKnownContentStage({
   env = process.env,
   registry = createMatcherRegistry({ env }),
-  reporter = activeReporter(),
+  reporter = activeReporter({ env }),
   db = supabaseAdmin,
   handleMatch = null,
   health = createKnownContentHealth({ env }),

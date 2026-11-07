@@ -24,7 +24,7 @@
 
 ## 2. NEXT STEP
 
-1. **S-03** NCMEC reporter OFF.
+1. **S-03** is done on source (`round-226.md` section 5b; migration 44, PG17 11/11; 12 reporter tests).
 2. **S-04** Cloudflare intake: research and cite first.
 3. **S-07/S-09** legal (route decided: an r10 correction revision, see `round-226.md` section 8).
 4. **S-10** only if found.
@@ -41,24 +41,25 @@ Done on source this turn (all fixed-unverified):
 | S-06 | PS-DEL-API-112 | outreach draft creator classified as anonymise |
 | S-08 | PS-LEGAL-API-111 | a held account is hidden from search, profile, `/pullUser` and friend requests |
 | S-02 | (feature) | PhotoDNA matcher OFF by default; migration 43 bucket (sensitive, pre-approved, PG17 7/7) |
+| S-03 | PS-3.23 (implemented, OFF, unverified against NCMEC) | automated CyberTipline reporter: one report per case (migration 44), in-memory bytes, manual fallback, portal state |
 | S-01 | (accepted as owner) | `GET /calls/incoming`, `createCall` `video` (`call_media`) and the `verseName` card; contract `call-incoming-226.json` + 6 route tests |
 
-- **Whole vitest:** 4723/4723 on the combined head. **Legal:** 357 bindings, `activationAllowed=false`.
+- **Whole vitest:** 4735/4735 (after S-03). **Legal:** 357 bindings, `activationAllowed=false`.
 - **Release note for S-11:** live has completed 2 / alerted 2 / verified 0, so after deploy health shows
   `account_deletion` failed until the owner verifies both. Expected.
 - **S-01 catalog:** `call_events.event_type` is text with no CHECK, enum or trigger, so `'call_media'` needs no
   migration.
 
 Next items:
-- **S-03:** reuse `child_safety_report_submissions` (live: 0 rows; states submitted / finished / retracted /
-  unknown) and `moderationArch/childSafety/childSafetyReportingService.js`. The variables are
-  `NCMEC_CYBERTIP_USERNAME`, `NCMEC_CYBERTIP_PASSWORD`, `NCMEC_CYBERTIP_ENVIRONMENT`. It is OFF when unset, and the
-  manual reporter stays as today. Mark it "unverified against NCMEC". Evidence is sealed to the owner's offline
-  key; the brief says to decrypt in memory for upload.
+- **S-03 (done on source):** a new per-case state on `child_safety_cases` (migration 44), not the human-review
+  outbox `child_safety_report_submissions` (left unchanged). The upload uses the in-memory original (the API can't
+  open the sealed copy). S-04 passes `publiclyAvailable: true` in the match context for Cloudflare-found public
+  items.
 - **S-04:** confirm from Cloudflare docs whether the CSAM-tool detections are exposed by webhook or API. If not,
   build a portal action, "Cloudflare CSAM notice".
-- **S-07/S-09:** the deletion wording ("beta: manual processing", r9 p10/t16) and the Cloudflare line. The
-  PhotoDNA text is staged, not active. Changing noticed r9 changes its hashes; ask the coordinator for the route.
+- **S-07/S-09:** route decided: never edit the noticed r9 bytes; a new r10 = r9 plus only the deletion
+  correction, with a changelog line; correct non-noticed copy now. Also the Cloudflare line now, and the PhotoDNA
+  text staged, not active.
 
 Standing rules:
 - No production write, deploy, variable or user email. Read-only catalog reads use the audit role

@@ -1,0 +1,224 @@
+{
+  "startedAt": "2026-11-07T11:02:36.314Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "casesCols": {
+      "label": "child_safety_cases columns (not null, default)",
+      "ok": true,
+      "rows": [
+        {
+          "col": "case_reference",
+          "type": "text",
+          "is_not_null": true,
+          "dflt": null
+        },
+        {
+          "col": "subject_type",
+          "type": "text",
+          "is_not_null": true,
+          "dflt": null
+        },
+        {
+          "col": "subject_id",
+          "type": "text",
+          "is_not_null": true,
+          "dflt": null
+        },
+        {
+          "col": "state",
+          "type": "text",
+          "is_not_null": true,
+          "dflt": "'open'::text"
+        },
+        {
+          "col": "opened_at",
+          "type": "timestamp with time zone",
+          "is_not_null": true,
+          "dflt": "now()"
+        },
+        {
+          "col": "opened_by",
+          "type": "uuid",
+          "is_not_null": false,
+          "dflt": null
+        },
+        {
+          "col": "assigned_to",
+          "type": "uuid",
+          "is_not_null": false,
+          "dflt": null
+        },
+        {
+          "col": "assessment_ref",
+          "type": "text",
+          "is_not_null": false,
+          "dflt": null
+        },
+        {
+          "col": "external_report_status",
+          "type": "text",
+          "is_not_null": true,
+          "dflt": "'not_reported'::text"
+        },
+        {
+          "col": "external_report_reference",
+          "type": "text",
+          "is_not_null": false,
+          "dflt": null
+        },
+        {
+          "col": "external_reported_at",
+          "type": "timestamp with time zone",
+          "is_not_null": false,
+          "dflt": null
+        },
+        {
+          "col": "acknowledgment_reference",
+          "type": "text",
+          "is_not_null": false,
+          "dflt": null
+        },
+        {
+          "col": "acknowledged_at",
+          "type": "timestamp with time zone",
+          "is_not_null": false,
+          "dflt": null
+        },
+        {
+          "col": "reported_by",
+          "type": "uuid",
+          "is_not_null": false,
+          "dflt": null
+        },
+        {
+          "col": "resolved_at",
+          "type": "timestamp with time zone",
+          "is_not_null": false,
+          "dflt": null
+        },
+        {
+          "col": "resolution",
+          "type": "text",
+          "is_not_null": false,
+          "dflt": null
+        },
+        {
+          "col": "updated_at",
+          "type": "timestamp with time zone",
+          "is_not_null": true,
+          "dflt": "now()"
+        },
+        {
+          "col": "origin",
+          "type": "text",
+          "is_not_null": false,
+          "dflt": null
+        },
+        {
+          "col": "resolved_by",
+          "type": "uuid",
+          "is_not_null": false,
+          "dflt": null
+        },
+        {
+          "col": "acknowledged_by",
+          "type": "uuid",
+          "is_not_null": false,
+          "dflt": null
+        }
+      ],
+      "rowCount": 20
+    },
+    "casesTriggers": {
+      "label": "child_safety_cases triggers",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "casesRls": {
+      "label": "child_safety_cases rls and grants",
+      "ok": true,
+      "rows": [
+        {
+          "relrowsecurity": true,
+          "relforcerowsecurity": false,
+          "grants": null
+        }
+      ],
+      "rowCount": 1
+    },
+    "casesPolicies": {
+      "label": "child_safety_cases policies (count)",
+      "ok": true,
+      "rows": [
+        {
+          "n": 0
+        }
+      ],
+      "rowCount": 1
+    },
+    "casesIndexes": {
+      "label": "child_safety_cases indexes",
+      "ok": true,
+      "rows": [
+        {
+          "indexname": "child_safety_cases_one_open_per_subject",
+          "indexdef": "CREATE UNIQUE INDEX child_safety_cases_one_open_per_subject ON public.child_safety_cases USING btree (subject_type, subject_id) WHERE (state <> ALL (ARRAY['resolved'::text, 'closed_no_escalation'::text]))"
+        },
+        {
+          "indexname": "child_safety_cases_pkey",
+          "indexdef": "CREATE UNIQUE INDEX child_safety_cases_pkey ON public.child_safety_cases USING btree (case_reference)"
+        },
+        {
+          "indexname": "idx_child_safety_cases_open",
+          "indexdef": "CREATE INDEX idx_child_safety_cases_open ON public.child_safety_cases USING btree (opened_at) WHERE ((state <> 'resolved'::text) AND (state <> 'closed_no_escalation'::text))"
+        },
+        {
+          "indexname": "idx_child_safety_cases_subject",
+          "indexdef": "CREATE INDEX idx_child_safety_cases_subject ON public.child_safety_cases USING btree (subject_type, subject_id)"
+        }
+      ],
+      "rowCount": 4
+    },
+    "caseCount": {
+      "label": "cases (count by origin)",
+      "ok": true,
+      "rows": [
+        {
+          "n": "2"
+        }
+      ],
+      "rowCount": 1
+    },
+    "fnMd5": {
+      "label": "functions touching cases",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "open_child_safety_case_v1",
+          "args": "p_actor uuid, p_subject_type text, p_subject_id text, p_assessment text",
+          "md5": "9573e2074bdc55f085cc6c47b3c88f1a"
+        },
+        {
+          "proname": "record_child_safety_report_v1",
+          "args": "p_case text, p_actor uuid, p_reference text, p_reported timestamp with time zone",
+          "md5": "b630f7c52c18c2abff3d24146e9075f5"
+        },
+        {
+          "proname": "record_known_content_match_v1",
+          "args": "p_evidence_id uuid, p_uploader bigint, p_match jsonb, p_evidence jsonb",
+          "md5": "9ba14a1d5a422390d1ddc197957c8a96"
+        }
+      ],
+      "rowCount": 3
+    },
+    "triggerFns": {
+      "label": "trigger function bodies md5",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    }
+  }
+}

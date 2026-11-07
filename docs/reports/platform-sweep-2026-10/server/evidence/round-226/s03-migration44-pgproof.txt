@@ -1,0 +1,12 @@
+PASS applies: columns NULL/'{}', every existing row unchanged; re-applying is refused
+PASS claim: only an open, unreported known-content case; a second claim during the lease gets nothing
+PASS advance: the happy path to a finished PRODUCTION report records the NCMEC report id on the case
+PASS a finished TEST-environment report changes nothing about the case's real reporting
+PASS fencing: a wrong token, an invalid transition, a skipped step, a changed or missing report id are refused
+PASS crash recovery: an expired lease is listed and reclaimed ONCE with the stored state, report id and detail
+PASS a report recorded by hand meanwhile is never overwritten by an automated finish
+PASS two claims at the same moment from two connections: exactly one wins
+PASS constraints: a state without an environment, an unknown state, a detail that is not an object are refused
+PASS D-066-style runtime: service_role executes the functions; anon and authenticated cannot
+PASS rollback drops the functions only; every column, state and report id stays
+{"pass":true,"checks":11}

@@ -246,6 +246,144 @@ committed. Public wording is limited to the allowed sentence. Nothing claims any
   6. Activate the staged PhotoDNA privacy text (S-09).
 - If `/health` shows `not_ready`, image uploads hold. Remove all three variables to return to Arachnid alone.
 
+## 5b. S-03 Automated NCMEC CyberTipline reporting, OFF by default (UNVERIFIED AGAINST NCMEC)
+
+**Source.** NCMEC's public documentation (`https://report.cybertip.org/ispws/documentation/index.html`, read
+7 Nov 2026).
+
+| Item | Value |
+|---|---|
+| Production base | `https://report.cybertip.org/ispws` |
+| Test base | `https://exttest.cybertip.org/ispws` |
+| Authentication | HTTP Basic |
+| Calls | `/submit` (text/xml `<report>`), `/upload` (multipart `id`, `file`; the answer carries `fileId` and the MD5 `hash`), `/fileinfo` (text/xml `<fileDetails>`), `/finish` (`id`), `/retract` (`id`, only before finish) |
+| Answers | `<reportResponse>` / `<reportDoneResponse>`; `responseCode` 0 means success, 5102 means already finished |
+
+Element order follows the documentation. The schema is not checked yet: before production, validate against
+`GET /xsd` in the test environment.
+
+**ON/OFF.** `mediaArch/knownContent/reporters/index.js` turns it on only when `NCMEC_CYBERTIP_USERNAME`,
+`NCMEC_CYBERTIP_PASSWORD` and `NCMEC_CYBERTIP_ENVIRONMENT` (test|production) are all set. Otherwise, or when they
+are only partly set (a warning is logged), the existing manual reporter runs exactly as today. The manual reporter
+is also the fallback for every failure.
+
+**Flow (`reporters/ncmecCyberTipline.js`).** At match time the reporter claims the case's one report and returns
+at once, so the upload refusal never waits on NCMEC. In the background it runs, from the ORIGINAL bytes still in
+memory:
+
+1. submit;
+2. store the NCMEC report ID;
+3. upload the file and check the returned MD5 against the bytes;
+4. send the file details (`fileViewedByEsp=false`, `exifViewedByEsp=false`; `publiclyAvailable=false` for a
+   block before storage, true only when the caller says the item was public, for S-04; `industryClassification`
+   only from a PhotoDNA violation A1/A2/B1/B2);
+5. finish.
+
+**Reconciling "decrypted in memory only" with key custody.** The brief says the sealed evidence file is "uploaded,
+decrypted in memory only". The API holds only the owner's PUBLIC key, so it can never open the sealed copy. The
+file sent is therefore the in-memory original: the same buffer that is sealed, at the moment it is sealed. This is
+the coordinator's CS-4 recommendation. The sealed copy stays the preservation record, and a report whose upload
+did not complete before a crash is finished by hand, never from storage.
+
+**What a report contains (only what Rora already holds).**
+- incident type "Child Pornography (possession, manufacture, and distribution)";
+- incident time (ISO 8601 with Z, never in the future);
+- reporter email `rora-contact@rorasocial.com`;
+- the uploader's Rora account id (`espIdentifier`) and username (`screenName`);
+- the upload IP address and time (`ipCaptureEvent`);
+- the original file name if one was uploaded.
+
+Nothing new is collected.
+
+**Exactly one report per case (migration 44).** `child_safety_cases` gains `ncmec_report_state`
+(claimed | opened | uploaded | described | finished | manual), `ncmec_environment`, `ncmec_report_id`, a claim
+token with a lease, `ncmec_detail` (fileId, md5, failure codes) and `ncmec_updated_at`. Three SECURITY DEFINER
+functions do the work, for service_role only:
+
+- `claim_ncmec_report_v1` claims only an open, not-yet-reported `specialist_match` case. A reclaim after an expired
+  lease returns the stored state.
+- `advance_ncmec_report_v1` allows only the listed transitions; the report ID is set once.
+  - A finished **production** report records the NCMEC ID as the case's external report, as the manual path does,
+    unless a report was recorded by hand meanwhile.
+  - A finished **test** report changes nothing else.
+- `list_stale_ncmec_reports_v1` lists reports that stopped mid-way.
+
+**Recovery and the manual fallback.** Recovery runs inside `essential.known_content_recovery`:
+
+| Stopped at | Recovery |
+|---|---|
+| claimed (submit outcome unknown) | manual |
+| opened (no bytes after a crash) | retract, then manual |
+| uploaded | send the file details, then finish |
+| described | finish (5102 counts as finished) |
+
+- A finish whose outcome is unknown stays `described`, so the owner is never told to file a report that may
+  already exist.
+- Every failure (refused, unknown, MD5 mismatch) retracts an opened report and moves the case to `manual`.
+  NCMEC also deletes unfinished reports automatically.
+- `manual` sends the owner "the automated report did not complete; file it by hand".
+
+**Owner-facing changes.**
+- While ON, the owner alert says an automated report is being filed, and to check the portal case before filing
+  by hand. In the test environment it adds that a real report is still required.
+- The portal Safety screen shows the state and the NCMEC report ID. `childSafetyCaseService` reads the 4 new
+  columns; the token and detail are never exposed.
+- The manual path (`record_child_safety_report_v1`) is unchanged and still records a hand-filed ID.
+- **Portal build:** `SafetyScreen.jsx` changed, so the served `priv-portal-dist` is rebuilt from reviewed source
+  in the owner's grant session (`admin-portal-build` is not allowed in relay turns) before the API deploy.
+
+**Migration 44** (`PLATFORM_SWEEP_2026-11-07_44_ncmec_report_state.sql`, sha256 `dcd7c7a6…c3f1`; rollback
+`effb65f3…cb26`).
+- **SENSITIVE** (child-safety records): new nullable columns plus three functions. No row is rewritten.
+- The ALTER takes ACCESS EXCLUSIVE briefly (5 s lock timeout); the table has 2 rows, no trigger, RLS with no
+  policy.
+- The rollback is data-preserving: it drops the functions only and keeps every report ID and state.
+- Proof: `tests/ncmecReportState.pgproof.mjs` on PostgreSQL 17, **11/11**, with the table built from the live
+  catalog shape. It covers:
+  - apply leaves existing rows unchanged, and a re-apply is refused;
+  - eligibility;
+  - the happy path in production and in test;
+  - fencing (token, transitions, report-ID rules);
+  - crash reclaim;
+  - a hand-filed report not being overwritten;
+  - a two-connection race that exactly one claim wins;
+  - the constraints;
+  - the grants: service_role can run the functions, anon and authenticated cannot;
+  - the rollback.
+
+  It is added to the CI proof list.
+- Prerequisite read (audit role, READ ONLY): `evidence/round-226/catalog-s03.mjs` and its results file.
+- **Order at the grant:** apply 44 BEFORE the API deploy. The portal case read selects the new columns, so it
+  would fail on a database without them.
+
+**Tests.** `tests/ncmecReporter.test.mjs` has 12 tests. It uses mocked XML responses from the documented shapes
+and a JS model of migration 44's functions. It covers:
+- configuration (off, partial and invalid environment are manual);
+- XML order and escaping, the time rules, fileDetails flags;
+- response parsing;
+- the happy path in order, with Basic auth to the test base, the MD5 check and the exact form fields;
+- production recording the report on the case;
+- one report per case;
+- six failure classes falling back to manual, with retraction where a report was opened;
+- an unknown finish later finished by recovery (5102);
+- recovery of claimed, opened and uploaded reports;
+- not eligible, no bytes, and a failed state write (nothing continued; recovery hands the case to manual);
+- the credentials, Basic header, bytes and IP never appearing in logs, alerts or returns;
+- the owner alert text in automated and manual modes;
+- match handling passing the bytes.
+
+The whole vitest passes 4735/4735, and the privilege contract 29/29. `safetyCaseHandoff.proof` needs its phase8a
+disposable harness, which isn't on this host; it is not in CI and was not run.
+
+**Switch-on runbook (owner, after NCMEC issues credentials).**
+1. Set the three variables with `NCMEC_CYBERTIP_ENVIRONMENT=test` first. The guarded deploy picks them up; never
+   the dashboard Deploy.
+2. Check the test environment. Agents never send real material, so no live dry run is possible; the check is the
+   owner's: call `GET /status` with the credentials, then validate `buildReportXml` output against `GET /xsd`.
+3. Only then switch to `production`.
+
+Until then: **unverified against NCMEC**.
+
 ## 6. Legal bindings
 
 - Four bound files changed in `49fabda6`: `accountDeletion.js`, `accountDeletionService.js`,
@@ -264,9 +402,7 @@ One session, audit role `rora_audit_ro`, `BEGIN … READ ONLY`, savepoint per qu
 
 ## 8. Open, in order
 
-1. **S-03 (NCMEC reporter, OFF):** reuse `child_safety_report_submissions` (live: states submitted / finished /
-   retracted / unknown, 0 rows) and `childSafetyReportingService.js`. Build the per-case state machine, the
-   public-docs XML and mocks, and keep the manual fallback.
+1. **S-03:** done on source (section 5b).
 2. **S-04:** research Cloudflare's CSAM-tool detections (cite the docs), then build the intake or a portal action.
 3. **S-07/S-09:** the legal texts.
    - **Coordinator route decision, recorded here (the owner may overrule it before the grant):**
