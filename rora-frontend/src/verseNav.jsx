@@ -707,6 +707,8 @@ export default function VerseNav() {
   const enterEntryRequestRef = useRef(0);
   const loadedVerseIdentityRef = useRef("");
   const resolvedEntryTargetRef = useRef(null);
+  const entryHintRef = useRef(null);
+  entryHintRef.current = state?.verseEntry || null;
 
   useEffect(() => {
     if (verseRouteUnauthorized) return;
@@ -729,6 +731,20 @@ export default function VerseNav() {
       resolvedEntryTargetRef.current = { slug: verseName, id: verseIdFromState };
       setResolvedVerseId(verseIdFromState);
       setEntryState({ phase: "entering", message: "" });
+      // An entry that already knows the Verse's id (a feed post, a message)
+      // skipped the resolver, so its loading screen had no name and showed
+      // "Verse" (owner, 7 Nov). Without a named hint, read the same
+      // authorized identity alongside the entry; it never gates entering.
+      const hint = entryHintRef.current;
+      if (!(hint?.name && hint?.nativeFontFamily && String(hint.slug || "").toLowerCase() === String(verseName || "").toLowerCase())) {
+        axios.get(`/verses/resolve/${verseName}`, { signal: controller.signal, timeout: 15000 })
+          .then((res) => {
+            if (requestId !== resolveEntryRequestRef.current || controller.signal.aborted) return;
+            if (String(res?.data?.verseId) !== String(verseIdFromState)) return;
+            setResolvedEntryIdentity({ slug: verseName, identity: res?.data?.identity || null });
+          })
+          .catch(() => {});
+      }
       return () => controller.abort();
     }
 

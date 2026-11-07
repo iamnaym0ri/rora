@@ -8,7 +8,7 @@ for (const recipeKey of ['reader', 'channel_hub', 'showcase_wall']) test(`${reci
   assert.deepEqual(Object.keys(hint).sort(), ['accountId', 'name', 'nativeFontFamily', 'recipeKey', 'slug']);
 });
 test('cold unknown remains neutral and never prints a slug', () => {
-  assert.deepEqual(verseEntryPresentation({ slug: 'secret-route', accountId: 30 }), { kind: 'neutral', name: 'Verse', nativeFontFamily: null });
+  assert.deepEqual(verseEntryPresentation({ slug: 'secret-route', accountId: 30 }), { kind: 'neutral', name: '', nativeFontFamily: null });
 });
 test('resolver name/font replaces warm identity and absent canonical recipe is neutral', () => {
   const hint = verseEntryIdentity({ slug: 'quiet', name: 'Old name', recipeKey: 'reader' }, 30);
@@ -21,13 +21,13 @@ test('cold resolver has no recipe; no inference from font or names', () => {
 });
 for (const accountId of [28, null]) test(`history hint from another account is ignored (${accountId})`, () => {
   const hint = verseEntryIdentity({ slug: 'quiet', name: 'Prior account title', recipeKey: 'reader' }, 30);
-  assert.equal(verseEntryPresentation({ slug: 'quiet', hint, accountId }).name, 'Verse');
+  assert.equal(verseEntryPresentation({ slug: 'quiet', hint, accountId }).name, '');
 });
 test('different target, old resolver and legacy unscoped hint cannot name the next destination', () => {
   const hint = verseEntryIdentity({ slug: 'quiet', name: 'Prior destination', recipeKey: 'reader' }, 30);
   const resolved = { slug: 'quiet', identity: { name: 'Old resolver' } };
-  assert.equal(verseEntryPresentation({ slug: 'other', hint, resolved, accountId: 30 }).name, 'Verse');
-  assert.equal(verseEntryPresentation({ slug: 'other', hint: { name: 'Legacy name' }, accountId: 30 }).name, 'Verse');
+  assert.equal(verseEntryPresentation({ slug: 'other', hint, resolved, accountId: 30 }).name, '');
+  assert.equal(verseEntryPresentation({ slug: 'other', hint: { name: 'Legacy name' }, accountId: 30 }).name, '');
 });
 test('unknown recipe remains neutral, predefined name never comes from shared template', () => {
   const hint = verseEntryIdentity({ slug: 'self', name: 'Self title', template_key: 'aesthetic_club', recipeKey: 'future_recipe' }, 30);

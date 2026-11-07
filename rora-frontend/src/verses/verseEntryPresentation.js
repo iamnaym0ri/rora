@@ -32,7 +32,9 @@ export function verseEntryPresentation({ slug, hint, resolved, accountId = nativ
   const recipe = RECIPES.has(identity?.recipeKey) ? identity.recipeKey : 'neutral';
   return {
     kind: key === 'aesthetics' ? 'aesthetic' : recipe,
-    name: PREDEFINED[key] || String(identity?.name || '').trim() || 'Verse',
+    // No name yet: the screen leaves the line empty and fades the name in
+    // when the identity arrives, never a generic "Verse" (owner, 7 Nov).
+    name: PREDEFINED[key] || String(identity?.name || '').trim() || '',
     nativeFontFamily: PREDEFINED[key] ? null : identity?.nativeFontFamily || null,
   };
 }

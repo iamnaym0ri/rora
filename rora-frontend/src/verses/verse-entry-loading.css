@@ -141,3 +141,6 @@
   .vej-art { margin-bottom: 16px; }
   .vej-arrival { margin-top: 18px; }
 }
+
+/* The name is not known yet: its line holds the space, invisible. */
+.verse-entry-journey .vej-title[data-pending] { opacity: 0; animation: none; }

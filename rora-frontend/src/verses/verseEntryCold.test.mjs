@@ -17,12 +17,12 @@ for (const recipeKey of [null, undefined, 'future_recipe', 'Reader', '', {}, ['r
     { kind: 'neutral', name: 'Canonical title', nativeFontFamily: 'Georgia, serif' });
 });
 test('W07 omitted identity cannot revive an old warm recipe', () => {
-  assert.deepEqual(render(null), { kind: 'neutral', name: 'Verse', nativeFontFamily: null });
+  assert.deepEqual(render(null), { kind: 'neutral', name: '', nativeFontFamily: null });
 });
 test('W07 stale resolver cannot supply presentation to a different route', () => {
   assert.deepEqual(verseEntryPresentation({ slug: 'other', hint, accountId: 30,
     resolved: { slug: 'quiet', identity: { name: 'Old canonical', recipeKey: 'showcase_wall' } } }),
-  { kind: 'neutral', name: 'Verse', nativeFontFamily: null });
+  { kind: 'neutral', name: '', nativeFontFamily: null });
 });
 test('W07 predefined omission keeps its declared identity; metadata remains presentation only', () => {
   assert.deepEqual(verseEntryPresentation({ slug: 'aesthetics', accountId: 30, resolved: { slug: 'aesthetics', identity: null } }),

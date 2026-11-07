@@ -39,7 +39,10 @@ export default function VerseEntryLoading({ presentation }) {
     <div className="vej-content">
       <div className="vej-art" aria-hidden="true"><EntryMark kind={kind} /></div>
       <p className="vej-caption">{kind === 'aesthetic' ? 'Travelling to' : 'Entering'}</p>
-      <p className="vej-title" style={nativeFontFamily ? { fontFamily: nativeFontFamily } : undefined}>{name}</p>
+      {/* Until the name is known the line keeps its place, empty; it then
+          enters like the rest of the screen, in the Verse's own font. */}
+      <p key={name || 'pending'} className="vej-title" data-pending={name ? undefined : 'true'}
+        style={nativeFontFamily ? { fontFamily: nativeFontFamily } : undefined}>{name || ' '}</p>
       <div className="vej-arrival" aria-hidden="true"><i /></div>
     </div>
   </div>;
