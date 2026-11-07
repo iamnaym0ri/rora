@@ -748,7 +748,19 @@ function AISetupInfo() {
       onClick={() => setOpen(true)}><Info size={18} aria-hidden="true" /></button>
     {open && host ? createPortal(<MainSurfaceModal open title="About AI setup"
       onClose={() => setOpen(false)} overlayClassName="vg-ai-setup-overlay">
-      <p>Assemble sends your description and generated setup drafts to OpenAI to plan your Verse. Include only details you want processed for this setup.</p>
+      {/* Owner, 7 Nov: say why and how, plainly. The facts stay the Privacy
+          Policy's (shared/legal/catalog.json, "AI-assisted Verse setup"). */}
+      <div className="vg-ai-setup-copy">
+        <p>Rora is still small, so instead of running its own AI it uses OpenAI to plan your Verse. OpenAI reads the description you write and helps choose the kind of Verse and the building blocks that fit it.</p>
+        <p className="vg-ai-setup-heading">How Assemble works</p>
+        <ol>
+          <li>It reads what your Verse is for.</li>
+          <li>It picks the kind of Verse that suits it, like a reading archive, a gallery wall or a community with channels.</li>
+          <li>It chooses the blocks and fits them together, then Rora applies the layout and builds your Verse. You can keep shaping it afterwards.</li>
+        </ol>
+        <p className="vg-ai-setup-heading">What OpenAI receives</p>
+        <p>Your description and the setup drafts made from it. Your Verse&apos;s name, your account details, your private messages and any images you add are not sent. By default OpenAI doesn&apos;t use this to train its models, and it may keep it for up to 30 days to check for abuse. So write only what you&apos;re happy to have used for this setup.</p>
+      </div>
       <InfoLink to="/privacy">Privacy Policy</InfoLink>
     </MainSurfaceModal>, host) : null}
   </>;
