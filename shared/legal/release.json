@@ -23,7 +23,7 @@
     "age_and_regions": false,
     "advance_notice": false,
     "admin_data_handling": false,
-    "reviewedFinalDocuments": false
+    "reviewedFinalDocuments": true
   },
   "featureProfile": "rora-mvp-16-final-repair",
   "sourceBindings": {
