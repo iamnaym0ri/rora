@@ -73,12 +73,13 @@ const GATEWAY_URL = `https://media.fixture.invalid/media/v1/o/${reference}`;
 // A JS model of migration 45's intake (begin / advance; the SQL itself is proven in cloudflareNoticeWithhold.pgproof.mjs):
 // one intake per object and withhold episode, a claim lease, the documented transitions.
 function intakeDb({ owner = 77, ownerErrors = 0, downloads = ["ok"], beginError = null } = {}) {
-  const calls = [], intakes = new Map();
+  // `recorded`: evidence ids the (modelled) database holds a recorded or fallback row for.
+  const calls = [], intakes = new Map(), recorded = new Set();
   let withheld = false, clock = 0, ownerFails = ownerErrors;
   const queue = [...downloads];
   const view = (i) => ({ ...i });
   const stamp = () => new Date(Date.parse("2026-11-07T12:00:00Z") + clock).toISOString();
-  const d = { calls, intakes, tick: (ms) => { clock += ms; },
+  const d = { calls, intakes, recorded, tick: (ms) => { clock += ms; },
     rpc: async (name, a) => {
       calls.push(["rpc", name, a]);
       if (name === "begin_cloudflare_notice_v1") {
@@ -90,20 +91,27 @@ function intakeDb({ owner = 77, ownerErrors = 0, downloads = ["ok"], beginError 
         if (["handled", "manual"].includes(i.state)) return { data: { intakeId: i.intakeId, state: i.state, created: false, withhold, busy: false, caseReference: i.caseReference, evidenceId: i.evidenceId }, error: null };
         if (i.token && i.lease > clock) return { data: { intakeId: i.intakeId, state: i.state, created: false, withhold, busy: true }, error: null };
         const lastActivityAt = i.updatedAt ?? null;
-        i.token = crypto.randomUUID(); i.lease = clock + a.p_lease_seconds * 1000; i.updatedAt = stamp();
+        i.token = crypto.randomUUID(); i.lease = clock + a.p_lease_seconds * 1000; // a claim is not activity (updatedAt unchanged)
         return { data: { intakeId: i.intakeId, state: i.state, created, withhold, busy: false, token: i.token, evidenceId: i.evidenceId, attempts: i.attempts, handlingStartedAt: i.handlingStartedAt, lastActivityAt }, error: null };
       }
       if (name === "advance_cloudflare_notice_v1") {
         const i = [...intakes.values()].find((x) => x.intakeId === a.p_intake);
         if (!i || i.token !== a.p_token || i.lease <= clock) return { data: null, error: { message: "cloudflare_notice_claim_lost" } };
-        // Migration 45 after iMac #2156: handling only from open; heartbeat and handling → open only for the claim holder.
-        const ok = (a.p_state === "open" && ["open", "handling"].includes(i.state) && a.p_failure) || (a.p_state === "handling" && i.state === "open" && a.p_evidence && a.p_evidence !== i.evidenceId)
-          || (a.p_state === "heartbeat" && i.state === "handling")
-          || (a.p_state === "handled" && i.state === "handling") || (a.p_state === "manual" && ["open", "handling"].includes(i.state) && a.p_failure);
+        // Migration 45 after iMac #2163: unresolved keeps the evidence id; a replacement only when the database holds no
+        // row for the old id and the attempt has settled for 120 s.
+        const ok = (a.p_state === "open" && i.state === "open" && a.p_failure)
+          || (a.p_state === "handling" && ["open", "unresolved"].includes(i.state) && a.p_evidence && a.p_evidence !== i.evidenceId)
+          || (a.p_state === "heartbeat" && i.state === "handling") || (a.p_state === "unresolved" && i.state === "handling" && a.p_failure)
+          || (a.p_state === "handled" && ["handling", "unresolved"].includes(i.state)) || (a.p_state === "manual" && ["open", "handling", "unresolved"].includes(i.state) && a.p_failure);
         if (!ok) return { data: null, error: { message: "cloudflare_notice_transition_invalid" } };
+        if (a.p_state === "handling" && i.state === "unresolved") {
+          if (recorded.has(i.evidenceId)) return { data: null, error: { message: "cloudflare_notice_attempt_recorded" } };
+          if (Date.parse(i.updatedAt) > Date.parse(stamp()) - 120_000) return { data: null, error: { message: "cloudflare_notice_attempt_settling" } };
+        }
         i.updatedAt = stamp();
         if (a.p_state === "heartbeat") { i.lease = clock + a.p_lease_seconds * 1000; i.heartbeats = (i.heartbeats || 0) + 1; return { data: "handling", error: null }; }
-        if (a.p_state === "open") Object.assign(i, { state: "open", attempts: i.attempts + 1, lastFailure: a.p_failure, token: null, lease: -1 });
+        if (a.p_state === "open") Object.assign(i, { attempts: i.attempts + 1, lastFailure: a.p_failure, token: null, lease: -1 });
+        if (a.p_state === "unresolved") Object.assign(i, { state: "unresolved", attempts: i.attempts + 1, lastFailure: a.p_failure, token: null, lease: -1 });
         if (a.p_state === "handling") Object.assign(i, { state: "handling", evidenceId: a.p_evidence, ownerState: a.p_owner_state, handlingStartedAt: new Date(Date.parse("2026-11-07T12:00:00Z") + clock).toISOString(), lease: clock + a.p_lease_seconds * 1000 });
         if (a.p_state === "handled") Object.assign(i, { state: "handled", caseReference: a.p_case, token: null, lease: -1 });
         if (a.p_state === "manual") Object.assign(i, { state: "manual", lastFailure: a.p_failure, attempts: i.attempts + 1, token: null, lease: -1 });
@@ -146,7 +154,7 @@ describe("service", () => {
     const out = await run(d, { handleMatch, dispatchInvalidation: dispatch, newEvidenceId: () => "00000000-0000-4000-8000-0000000000e1" });
     expect(d.calls.map((c) => (c[0] === "rpc" ? `rpc:${c[1]}${c[1] === "advance_cloudflare_notice_v1" ? `:${c[2].p_state}` : ""}` : `${c[0]}:${c[1]}`)))
       .toEqual(["rpc:begin_cloudflare_notice_v1", "read:owned_media_objects", "download:rora-media", "rpc:advance_cloudflare_notice_v1:handling", "rpc:advance_cloudflare_notice_v1:handled"]);
-    expect(d.calls[0][2]).toEqual({ p_bucket: "rora-media", p_key: KEY, p_actor: `cloudflare_notice:${ACTOR}`, p_lease_seconds: 120 });
+    expect(d.calls[0][2]).toEqual({ p_bucket: "rora-media", p_key: KEY, p_actor: `cloudflare_notice:${ACTOR}`, p_lease_seconds: 600 });
     expect(d.calls[3][2]).toMatchObject({ p_evidence: "00000000-0000-4000-8000-0000000000e1", p_owner_state: "known", p_lease_seconds: 600 });
     expect(dispatch).toHaveBeenCalledTimes(1);
     expect(handleMatch.seen).toHaveLength(1);
@@ -269,33 +277,102 @@ describe("service", () => {
     expect(cases).toEqual([]); expect(d.view().state).toBe("manual");
   });
 
-  test("R1a (iMac #2156): the REAL handler with every durable path failing is never 'handled'; it is retried with a new evidence id, then handed over", async () => {
-    const { createMatchHandler } = await import("../mediaArch/knownContent/matchHandling.js");
+  // A real match handler whose durable paths all fail (evidence store, spool), on a modelled database whose match
+  // record COMMITS once per evidence id but whose replies (and, optionally, status reads) are lost (iMac #2163).
+  async function failingHandlerSetup({ commitsButLosesReply = false, statusReadable = false } = {}) {
+    const { createMatchHandler, knownContentAttemptState } = await import("../mediaArch/knownContent/matchHandling.js");
     const os = await import("node:os"); const path = await import("node:path");
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rora-r1a-"));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rora-r1-"));
     const blocker = path.join(tmp, "not-a-directory"); fs.writeFileSync(blocker, "fixture");
+    const d = intakeDb(); const cases = new Map();
+    const intakeRpc = d.rpc;
+    d.rpc = async (name, a) => {
+      if (name === "record_known_content_match_v1") {
+        if (commitsButLosesReply && !cases.has(a.p_evidence_id)) { cases.set(a.p_evidence_id, `RORA-CASE-${cases.size + 1}`); d.recorded.add(a.p_evidence_id); }
+        return { data: null, error: { message: "fixture reply lost" } };
+      }
+      if (name === "known_content_match_status_v1") return { data: null, error: { message: "fixture status unavailable" } };
+      if (name === "known_content_attempt_recorded_v1") {
+        if (!statusReadable) return { data: null, error: { message: "fixture status unavailable" } };
+        return { data: cases.has(a.p_evidence_id) ? { state: "recorded", caseReference: cases.get(a.p_evidence_id) } : { state: "none", caseReference: null }, error: null };
+      }
+      return intakeRpc(name, a);
+    };
+    const storageFrom = d.storage.from;
+    d.storage.from = (bucket) => (bucket === "rora-media" ? storageFrom(bucket) : {
+      upload: async () => ({ error: { code: "fixture_store_unavailable" } }), download: async () => ({ error: { statusCode: "404", message: "Object not found" } }) });
+    const { publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 3072 });
+    const spoolDir = path.join(blocker, "spool");
+    const handler = createMatchHandler({ db: d, env: { ...ENV, RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY: publicKey.export({ type: "spki", format: "pem" }) },
+      reporter: null, send: async () => ({ sent: false }), log: quietLog, spoolDir, endStreams: () => {} });
+    const ids = [];
+    const handleMatch = vi.fn(async (args) => { ids.push(args.evidenceId); return handler(args); });
+    const attemptState = (db, id) => knownContentAttemptState(db, id, { spoolDir: path.join(tmp, "empty-spool") });
+    return { d, cases, ids, handleMatch, attemptState, cleanup: () => fs.rmSync(tmp, { recursive: true, force: true }) };
+  }
+
+  test("R1 (iMac #2163): a committed write whose reply AND status reads are lost is never 'no write': same id kept, then a 'may already exist' hand-off; ONE case, never two", async () => {
+    const f = await failingHandlerSetup({ commitsButLosesReply: true, statusReadable: false });
     try {
-      const d = intakeDb();
-      const storageFrom = d.storage.from;
-      d.storage.from = (bucket) => (bucket === "rora-media" ? storageFrom(bucket) : {
-        upload: async () => ({ error: { code: "fixture_store_unavailable" } }), download: async () => ({ error: { statusCode: "503" } }) });
-      const { publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 3072 });
-      const handler = createMatchHandler({ db: d, env: { ...ENV, RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY: publicKey.export({ type: "spki", format: "pem" }) },
-        reporter: null, send: async () => ({ sent: false }), log: quietLog, spoolDir: path.join(blocker, "spool"), endStreams: () => {} });
-      const outcomes = []; const ids = [];
-      const handleMatch = vi.fn(async (a) => { ids.push(a.evidenceId); const out = await handler(a); outcomes.push(out.steps); return out; });
       let n = 0; const newEvidenceId = () => `00000000-0000-4000-8000-0000000000f${++n}`;
-      const first = await run(d, { handleMatch, newEvidenceId });
-      expect(outcomes[0]).toMatchObject({ durable: "memory_only", recorded: false, bytesPreserved: false, suspended: false, alerted: false });
-      expect(first).toMatchObject({ status: "incomplete", step: "handling", reason: "match_not_durable", retry: true, attempts: 1 });
-      expect(d.view()).toMatchObject({ state: "open", attempts: 1 });
-      expect((await run(d, { handleMatch, newEvidenceId })).status).toBe("incomplete");
-      const third = await run(d, { handleMatch, newEvidenceId });
-      expect(third).toMatchObject({ status: "manual", reason: "match_not_durable" });
-      expect(handleMatch).toHaveBeenCalledTimes(3); expect(new Set(ids).size).toBe(3);
-      expect(d.view().state).toBe("manual");
-      expect(await run(d, { handleMatch, newEvidenceId })).toMatchObject({ status: "already_handled", outcome: "manual" });
-    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+      const alerts = []; const manualAlert = async (m) => { alerts.push(m); return { sent: true }; };
+      const first = await run(f.d, { handleMatch: f.handleMatch, newEvidenceId, attemptState: f.attemptState, manualAlert });
+      expect(first).toMatchObject({ status: "incomplete", reason: "match_outcome_unknown", evidenceId: "00000000-0000-4000-8000-0000000000f1" });
+      expect(f.d.view()).toMatchObject({ state: "unresolved", evidenceId: "00000000-0000-4000-8000-0000000000f1" });
+      expect(f.cases.size).toBe(1);
+      f.d.tick(10 * 60_000);
+      const second = await run(f.d, { handleMatch: f.handleMatch, newEvidenceId, attemptState: f.attemptState, manualAlert });
+      expect(second).toMatchObject({ status: "manual", reason: "attempt_outcome_unknown" });
+      expect(f.handleMatch).toHaveBeenCalledTimes(1); expect(f.cases.size).toBe(1);
+      const sent = [];
+      await notice.sendNoticeManualAlert({ to: "owner@example.invalid", intakeId: "i", failure: "attempt_outcome_unknown", send: async (m) => { sent.push(m); return { sent: true }; } });
+      expect(sent[0].text).toMatch(/a case MAY already exist\. Check Safety cases in the portal first/);
+      expect(sent[0].text).not.toMatch(/no case was opened/);
+    } finally { f.cleanup(); }
+  });
+
+  test("R1 (iMac #2163): a readable status reconciles by the SAME id: recorded -> handled (no second case); proven absent -> a new id only after the settle window, and the database refuses it if a row exists", async () => {
+    // (a) the write committed (reply lost) and the status is readable: the re-paste finds it.
+    const f = await failingHandlerSetup({ commitsButLosesReply: true, statusReadable: true });
+    try {
+      let n = 0; const newEvidenceId = () => `00000000-0000-4000-8000-0000000000f${++n}`;
+      expect((await run(f.d, { handleMatch: f.handleMatch, newEvidenceId, attemptState: f.attemptState })).status).toBe("incomplete");
+      f.d.tick(10 * 60_000);
+      expect(await run(f.d, { handleMatch: f.handleMatch, newEvidenceId, attemptState: f.attemptState }))
+        .toMatchObject({ status: "handled", resumed: true, caseReference: "RORA-CASE-1", evidenceId: "00000000-0000-4000-8000-0000000000f1" });
+      expect(f.handleMatch).toHaveBeenCalledTimes(1); expect(f.cases.size).toBe(1);
+    } finally { f.cleanup(); }
+    // (b) nothing committed and the status proves it absent: wait out the settle window, then a NEW attempt with a NEW id.
+    const g = await failingHandlerSetup({ commitsButLosesReply: false, statusReadable: true });
+    try {
+      let n = 0; const newEvidenceId = () => `00000000-0000-4000-8000-0000000000e${++n}`;
+      expect((await run(g.d, { handleMatch: g.handleMatch, newEvidenceId, attemptState: g.attemptState })).status).toBe("incomplete");
+      // Inside the settle window (measured from the unresolved transition; re-pastes never restart it): wait.
+      g.d.tick(30_000);
+      expect((await run(g.d, { handleMatch: g.handleMatch, newEvidenceId, attemptState: g.attemptState, now: () => Date.parse("2026-11-07T12:00:00Z") + 30_000 })).status).toBe("in_progress");
+      g.d.tick(601_000);
+      const again = await run(g.d, { handleMatch: g.handleMatch, newEvidenceId, attemptState: g.attemptState, now: () => Date.parse("2026-11-07T12:00:00Z") + 631_000 });
+      expect(again).toMatchObject({ status: "incomplete", reason: "match_outcome_unknown" });
+      expect(g.ids).toEqual(["00000000-0000-4000-8000-0000000000e1", "00000000-0000-4000-8000-0000000000e2"]);
+      // The database fences the replacement itself: a row for the old id refuses a new attempt.
+      g.d.recorded.add("00000000-0000-4000-8000-0000000000e2");
+      g.d.tick(601_000);
+      const refused = await run(g.d, { handleMatch: g.handleMatch, newEvidenceId, attemptState: async () => ({ known: true, exists: false, durable: false }), now: () => Date.parse("2026-11-07T12:00:00Z") + 4_000_000 });
+      expect(refused).toMatchObject({ status: "incomplete", reason: "attempt_reconcile_refused" });
+      expect(g.handleMatch).toHaveBeenCalledTimes(2);
+    } finally { g.cleanup(); }
+  });
+
+  test("ONE claim duration (600 s) for begin, handling and every heartbeat, in the service and both SQL functions' defaults", async () => {
+    expect(notice.NOTICE_CLAIM_SECONDS).toBe(600);
+    const d = intakeDb();
+    await run(d, { handleMatch: async (a) => { await a.guard("durable"); return { evidenceId: a.evidenceId, caseReference: "C", steps: { recorded: true } }; } });
+    const leases = d.calls.filter((c) => c[0] === "rpc").map((c) => [c[1] === "advance_cloudflare_notice_v1" ? c[2].p_state : "begin", c[2].p_lease_seconds]);
+    expect(leases).toEqual([["begin", 600], ["handling", 600], ["heartbeat", 600], ["handled", 600]]);
+    const sql = fs.readFileSync(new URL("../scripts/sql/PLATFORM_SWEEP_2026-11-07_45_cloudflare_notice_withhold.sql", import.meta.url), "utf8");
+    expect(sql).toMatch(/begin_cloudflare_notice_v1\(p_bucket text, p_key text, p_actor text, p_lease_seconds integer DEFAULT 600\)/);
+    expect(sql).toMatch(/p_failure text DEFAULT NULL, p_lease_seconds integer DEFAULT 600\)/);
+    expect(sql).toMatch(/interval '120 seconds'/); expect(notice.NOTICE_RECONCILE_SETTLE_MS).toBe(120_000);
   });
 
   test("the real handler with a lost claim writes nothing (no storage write, no record, no report); a held claim heartbeats at each durable stage", async () => {

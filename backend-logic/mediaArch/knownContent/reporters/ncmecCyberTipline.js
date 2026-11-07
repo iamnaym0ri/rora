@@ -236,11 +236,17 @@ export function interpretNcmecAnswer({ operation, httpStatus, parsed, reportId =
   if (parsed.root !== expected) return { unknown: true, reason: "response_root_mismatch", httpStatus };
   const otherReport = reportId != null && parsed.reportId != null && parsed.reportId !== String(reportId);
   if (otherReport) return { unknown: true, reason: "report_identity_mismatch", httpStatus };
+  // iMac #2163: every answer a caller may treat as COMPLETION (0 success, 5102 already finished, 5101 already
+  // retracted) must name the report it was asked about (docs D.1/D.2: reportId occurs exactly once). Without it the
+  // outcome stays unknown and recoverable, never finished. Other codes are refusals: they never complete anything.
+  const completes = [NCMEC_CODES.SUCCESS, NCMEC_CODES.ALREADY_FINISHED, NCMEC_CODES.ALREADY_RETRACTED].includes(parsed.responseCode);
+  if (completes && (reportId != null ? parsed.reportId !== String(reportId) : !NCMEC_ID.test(String(parsed.reportId || "")))) {
+    return { unknown: true, reason: "report_identity_missing", httpStatus };
+  }
   if (parsed.responseCode !== NCMEC_CODES.SUCCESS) {
     return twoXX || fourXX ? { ok: false, code: parsed.responseCode, ...parsed, httpStatus } : { unknown: true, reason: `http_${httpStatus}`, httpStatus };
   }
   if (!twoXX) return { unknown: true, reason: `http_${httpStatus}`, httpStatus };
-  if (reportId != null ? parsed.reportId !== String(reportId) : !NCMEC_ID.test(String(parsed.reportId || ""))) return { unknown: true, reason: "report_identity_missing", httpStatus };
   if (operation === "upload" && (!NCMEC_ID.test(String(parsed.fileId || "")) || !/^[a-f0-9]{32}$/i.test(String(parsed.hash || "")))) {
     return { unknown: true, reason: "upload_answer_incomplete", httpStatus };
   }

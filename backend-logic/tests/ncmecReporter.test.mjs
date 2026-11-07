@@ -389,3 +389,22 @@ test("R2: already-finished (5102) still completes only for the SAME report; anot
   assert.deepEqual(await same.r.recover(), { finished: 1, manual: 0, pending: 0 });
   assert.equal(st.rows[CASE].external_report_status, "reported");
 });
+
+test("R2 (iMac #2163): 5102 (or 0) WITHOUT the report id is not completion: the described case stays recoverable and never 'reported'", async () => {
+  // The iMac's fixture: production-mode case in `described` (report 4242), a well-formed 5102 with no reportId.
+  for (const body of ["<reportDoneResponse><responseCode>5102</responseCode><files/></reportDoneResponse>",
+    "<reportDoneResponse><responseCode>0</responseCode><files><fileId>b07</fileId></files></reportDoneResponse>"]) {
+    const st = stateDb({ cases: { [CASE]: { ncmec_report_state: "described", ncmec_environment: "production", ncmec_report_id: "4242", token: "t", lease: -1 } } });
+    const answer = { status: 200, text: async () => body };
+    const { r, alerts } = reporter({ env: { ...ENV, NCMEC_CYBERTIP_ENVIRONMENT: "production" }, state: st, answers: { "/finish": [answer, answer] } });
+    assert.deepEqual(await r.recover(), { finished: 0, manual: 0, pending: 1 }, body);
+    assert.equal(st.rows[CASE].ncmec_report_state, "described"); assert.equal(st.rows[CASE].external_report_status, "not_reported");
+    assert.deepEqual(alerts, []);
+  }
+  // A retract's 5101 (already retracted) without the id is not taken as retracted either.
+  const client = n.createNcmecClient({ base: "https://fixture.invalid", authorization: "fixture", fetchImpl: async () => ({ status: 200, text: async () => "<reportResponse><responseCode>5101</responseCode></reportResponse>" }) });
+  assert.equal((await client.retract("4242")).reason, "report_identity_missing");
+  // A refusal (not a completion code) without an id stays a definite refusal.
+  const refusal = n.createNcmecClient({ base: "https://fixture.invalid", authorization: "fixture", fetchImpl: async () => ({ status: 200, text: async () => "<reportResponse><responseCode>4100</responseCode></reportResponse>" }) });
+  assert.deepEqual([(await refusal.fileinfo("<fileDetails/>", "4242")).ok, (await refusal.fileinfo("<fileDetails/>", "4242")).code], [false, 4100]);
+});

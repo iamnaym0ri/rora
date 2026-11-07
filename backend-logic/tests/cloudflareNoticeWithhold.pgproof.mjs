@@ -130,17 +130,51 @@ try {
       assert.deepEqual(await one(db, "SELECT state, evidence_id, claim_token FROM cloudflare_notice_intakes WHERE intake_id=$1", [r.intakeId]), { state: "manual", evidence_id: E1, claim_token: null });
     } finally { await worker.end(); await later.end(); }
   });
-  await check("the worker's OWN non-durable result puts the intake back to open; only then a new attempt starts, with a NEW evidence id", async () => {
+  await check("an UNRESOLVED attempt keeps its evidence id; a committed write whose reply was lost refuses any replacement (evidence or fallback row), then reconciles to handled", async () => {
+    const E5 = "00000000-0000-4000-8000-0000000000e5";
     const r = await begin(db, "posts/83/f.png");
-    await advance(db, r.intakeId, r.token, "handling", { evidence: E1, owner: "known" });
-    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'open',NULL,NULL,NULL,NULL,600)", [r.intakeId, r.token], /cloudflare_notice_failure_required/);
-    assert.equal(await advance(db, r.intakeId, r.token, "open", { failure: "match_not_durable" }), "open");
+    await advance(db, r.intakeId, r.token, "handling", { evidence: E5, owner: "known" });
+    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'unresolved',NULL,NULL,NULL,NULL,600)", [r.intakeId, r.token], /cloudflare_notice_failure_required/);
+    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'open',NULL,NULL,NULL,'x_y',600)", [r.intakeId, r.token], /cloudflare_notice_transition_invalid/);
+    assert.equal(await advance(db, r.intakeId, r.token, "unresolved", { failure: "match_outcome_unknown" }), "unresolved");
+    assert.deepEqual(await one(db, "SELECT state, evidence_id, claim_token, attempts FROM cloudflare_notice_intakes WHERE intake_id=$1", [r.intakeId]),
+      { state: "unresolved", evidence_id: E5, claim_token: null, attempts: 1 });
+    // The write the worker could not confirm DID commit (a lost reply): the fallback row, then the recorded row.
+    await db.query("INSERT INTO child_safety_known_content_pending (evidence_id) VALUES ($1) ON CONFLICT DO NOTHING", [E5]);
+    await db.query("UPDATE cloudflare_notice_intakes SET updated_at = clock_timestamp() - interval '10 minutes' WHERE intake_id=$1", [r.intakeId]);
     const again = await begin(db, "posts/83/f.png");
-    assert.deepEqual([again.state, again.attempts, again.evidenceId], ["open", 1, E1]);
-    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'handling',$3,'known',NULL,NULL,600)", [r.intakeId, again.token, E1], /cloudflare_notice_handling_invalid/);
-    assert.equal(await advance(db, r.intakeId, again.token, "handling", { evidence: E2, owner: "known" }), "handling");
-    assert.equal(await advance(db, r.intakeId, again.token, "handled", {}), "handled");
-    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'heartbeat',NULL,NULL,NULL,NULL,600)", [r.intakeId, again.token], /cloudflare_notice_claim_lost/);
+    assert.deepEqual([again.state, again.evidenceId], ["unresolved", E5]);
+    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'handling',$3,'known',NULL,NULL,600)", [r.intakeId, again.token, E2], /cloudflare_notice_attempt_recorded/);
+    await db.query("DELETE FROM child_safety_known_content_pending WHERE evidence_id=$1", [E5]);
+    await db.query("INSERT INTO child_safety_known_content_evidence (evidence_id, case_reference) VALUES ($1,'RORA-CASE-83') ON CONFLICT DO NOTHING", [E5]);
+    assert.equal((await begin(db, "posts/83/f.png")).busy, true, "the reconciling paste's claim (600 s) is still live");
+    await expire(db, r.intakeId);
+    const third = await begin(db, "posts/83/f.png");
+    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'handling',$3,'known',NULL,NULL,600)", [r.intakeId, third.token, E2], /cloudflare_notice_attempt_recorded/);
+    assert.equal(await advance(db, r.intakeId, third.token, "handled", { caseRef: "RORA-CASE-83" }), "handled");
+    assert.equal((await one(db, "SELECT count(*)::int n FROM child_safety_known_content_evidence WHERE evidence_id IN ($1,$2)", [E5, E2])).n, 1, "one case, never two");
+  });
+  await check("a PROVEN-absent unresolved attempt is replaced (new id only) after the 120 s settle, measured from the unresolved moment; re-pastes never restart it; claims default to 600 s", async () => {
+    const E3 = "00000000-0000-4000-8000-0000000000e3", E4 = "00000000-0000-4000-8000-0000000000e4";
+    const r = (await one(db, "SELECT begin_cloudflare_notice_v1('rora-media','posts/84/g.png',$1) v", [ACTOR])).v;
+    const lease = (await one(db, "SELECT extract(epoch FROM lease_until - clock_timestamp())::int s FROM cloudflare_notice_intakes WHERE intake_id=$1", [r.intakeId])).s;
+    assert.ok(lease > 590 && lease <= 600, `default begin claim ${lease}`);
+    await db.query("SELECT advance_cloudflare_notice_v1($1,$2,'handling',$3,'known')", [r.intakeId, r.token, E3]);
+    const hb = (await one(db, "SELECT extract(epoch FROM lease_until - clock_timestamp())::int s FROM cloudflare_notice_intakes WHERE intake_id=$1", [r.intakeId])).s;
+    assert.ok(hb > 590 && hb <= 600, `default handling claim ${hb}`);
+    await advance(db, r.intakeId, r.token, "unresolved", { failure: "match_outcome_unknown" });
+    const at = (await one(db, "SELECT updated_at FROM cloudflare_notice_intakes WHERE intake_id=$1", [r.intakeId])).updated_at;
+    const again = await begin(db, "posts/84/g.png");
+    assert.equal((await one(db, "SELECT updated_at FROM cloudflare_notice_intakes WHERE intake_id=$1", [r.intakeId])).updated_at.getTime(), at.getTime(), "issuing a claim is not activity");
+    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'handling',$3,'known',NULL,NULL,600)", [r.intakeId, again.token, E4], /cloudflare_notice_attempt_settling/);
+    await db.query("UPDATE cloudflare_notice_intakes SET updated_at = clock_timestamp() - interval '121 seconds' WHERE intake_id=$1", [r.intakeId]);
+    const later = await begin(db, "posts/84/g.png");
+    assert.equal(later.busy, true, "the earlier claim (600 s) is still live");
+    await db.query("UPDATE cloudflare_notice_intakes SET lease_until = clock_timestamp() - interval '1 second' WHERE intake_id=$1", [r.intakeId]);
+    const fresh = await begin(db, "posts/84/g.png");
+    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'handling',$3,'known',NULL,NULL,600)", [r.intakeId, fresh.token, E3], /cloudflare_notice_handling_invalid/);
+    assert.equal(await advance(db, r.intakeId, fresh.token, "handling", { evidence: E4, owner: "known" }), "handling");
+    assert.equal(await advance(db, r.intakeId, fresh.token, "handled", {}), "handled");
   });
   await check("transitions: manual needs a failure and ends the intake; nothing leaves a terminal state; no skip from open to handled", async () => {
     const r = await begin(db, "posts/81/d.png");

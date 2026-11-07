@@ -24,6 +24,8 @@ effects), causation `4218fbc1-8308-452b-8c8f-d98d6aca1953` (owner fix-plan #2123
   corrected before any apply. Whole vitest 4782/4782.
 - **server-address-review `server-mw6epyod-86370`:** iMac #2159 remaining 756 (R1a durable completion, R1b fenced
   single writer) and 757 (strict XML) (5k). Whole vitest 4788/4788.
+- **server-address-review `server-mw6fcilb-fzhkq`:** iMac #2163 last edges: 756 unresolved and reconcile by the same
+  id; 757 identity before completion (5l). Whole vitest 4791/4791.
 
 ## 1. S-01 UI round server parts (reviewed as owner; accepted)
 
@@ -875,6 +877,71 @@ android files (#283 pattern).
 **CI (the iMac's note):** at `270b7815`, Baseline run 42373765807's Frontend Lint And Build failed only on the 3
 folded client bindings, the same root cause as #282/#283. This is a server-only head: the coordinator decides the
 disposition, and the combined release head must be green on every job.
+
+## 5l. iMac #2163 on e3a7c0f6: the last 756 and 757 edges (task `server-address-review` / `server-mw6fcilb-fzhkq`)
+
+Review: `docs/reports/platform-sweep-2026-10/imac/server-review-e3a7c0f6.md` @ `d74730f0`. The coordinator's rule
+(directive) is applied exactly. Accepted facets carry: 758–762, the fold, 115, R1b's guard, the first-intake
+serialization, the strict XML reader and same-id 5102.
+
+**756: an ambiguous outcome is never "no write".**
+- **The worker marks the attempt unresolved.** A handler result that is not proven durable (no recorded case; no
+  bucket or database record) can hide a committed record behind a lost reply. The worker marks the attempt
+  **unresolved** (new state) and **keeps its evidence id**. It no longer reopens the intake with a new id.
+- **The next paste reconciles by that SAME id** (`knownContentAttemptState`):
+  - recorded or durable: `handled`, with no second case;
+  - unreadable: `manual`, with the text "a case MAY already exist: check Safety cases first", never "no case";
+  - only in the spool: wait;
+  - positively proven absent (database none, bucket 404, spool absent): a new attempt with a new evidence id, at most
+    3 attempts.
+- **Migration 45 fences the replacement in the same transaction.** `unresolved → handling` is refused when a recorded
+  OR fallback row exists for the old id (`cloudflare_notice_attempt_recorded`), and within 120 s of the unresolved
+  moment (`cloudflare_notice_attempt_settling`).
+- **Two bugs the new proofs found, both fixed:**
+  - `begin` bumped `updated_at` when issuing a claim. The settle check would always refuse, and re-pastes would keep
+    restarting the 15-min orphan window. Issuing a claim is now not activity.
+  - A constraint forbade an unresolved intake from holding the claim it needs to reconcile.
+- **ONE claim duration.** `NOTICE_CLAIM_SECONDS = 600` in the service for begin, handling and every heartbeat. Both
+  SQL functions default to 600. The report says 600. The heartbeat used to pass 120; this is fixed and pinned by a
+  test that reads the calls and the SQL text.
+- **Migration 45 (still never applied):**
+  - sha256 `18573d0e34767abfbc856f13bc55001876d468cc5c1c092846b38acdb6307747`; the rollback is unchanged
+    (`8c35c5d0…`). SENSITIVE.
+  - **PG17 13/13 → 14/14,** with these checks added:
+    - **committed write, lost reply:** a fallback row, then an evidence row, refuse any replacement, then reconcile
+      to handled; ONE case;
+    - **proven-absent replacement only after the settle,** measured from the unresolved moment (a claim doesn't move
+      it), with the 600 s defaults.
+- **Tests (`cloudflareNotice.test.mjs` 19):**
+  - **the iMac's committed-write / lost-reply / unreadable-status fixture,** with the real handler: incomplete
+    (unresolved, same id), then manual "may exist"; one handler call; ONE case;
+  - **readable status:** handled with no second case; proven absent: in_progress inside the settle, then a new id;
+    a database row refuses it;
+  - **the one-constant pin.**
+
+**757: identity before completion.**
+- `interpretNcmecAnswer` requires the expected report id for EVERY completion code: 0, 5102 (already finished) and
+  5101 (already retracted). A missing or different id is `unknown` and stays recoverable, never finished.
+- Other codes are refusals, unchanged.
+- Test (`ncmecReporter.test.mjs` 24):
+  - the iMac's fixture (production `described`, 5102 with no reportId) and a 0 with no reportId: `described`,
+    `not_reported`, no hand-off;
+  - a 5101 retract without an id is not taken as retracted;
+  - a refusal without an id stays a refusal.
+
+**The iMac's fixtures on this tree** (`evidence/round-226/imac-2163-fixtures-on-fix.txt`): both new defect assertions
+FAIL.
+- R1 now answers `match_outcome_unknown` with the intake unresolved and the same id. It is no longer reopened, and
+  the next paste reconciles it.
+- R2 is not finished.
+
+**Bindings:** no bound file changed. 357 bindings; `activationAllowed=false`.
+
+**Whole vitest:** 4791/4791 (`evidence/round-226/whole-vitest-226-r2163.json`).
+
+**CI:** the coordinator's disposition for e3a7c0f6 is recorded: Frontend Lint And Build red solely on the 3 folded
+android bindings is accepted for the server-only head. Every other required job must be green, and so must the
+combined head.
 
 ## 6. Legal bindings
 
