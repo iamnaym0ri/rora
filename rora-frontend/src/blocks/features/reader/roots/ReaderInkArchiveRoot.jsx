@@ -79,11 +79,18 @@ export default function ReaderInkArchiveRoot({
   const isFirstRun = !preview && nav.section === "archive" && nav.topic === "all"
     && worksState === "empty" && works.length === 0;
   const suggestedTopics = topicPresets.slice(0, 3);
-  // On a phone, Back steps one page toward the archive home through Reader's
-  // own history and stops there: Exit Verse in the Command Panel is the only
-  // way out (owner, 23 Oct). The editor and modals keep their own Back.
+  // On a phone, Back steps one page toward the archive home and stops there:
+  // Exit Verse in the Command Panel is the only way out (owner, 23 Oct). Each
+  // step goes to the page itself, like Showcase's Back to its wall, not
+  // through history: a work or shelf opened from Main (the feed) has no
+  // Reader page under it, and a history Back there was absorbed by the
+  // Verse's Back seal (owner, 7 Nov). The editor and modals keep their own Back.
   const atHome = nav.section === "archive" && nav.topic === "all" && !activeWork;
-  useDismissLayer(isPhone && !compose, atHome && !presentation.panelOrigin ? null : () => { if (presentation.panelOrigin && !activeWork) actions.returnToPanel(); else window.history.back(); }, atHome && !presentation.panelOrigin);
+  useDismissLayer(isPhone && !compose, atHome && !presentation.panelOrigin ? null : () => {
+    if (activeWork) actions.closeWork();
+    else if (presentation.panelOrigin) actions.returnToPanel();
+    else actions.setTopic("all");
+  }, atHome && !presentation.panelOrigin);
 
   const focusMain = () => {
     const node = focusRefs.mainRef.current;
@@ -96,7 +103,7 @@ export default function ReaderInkArchiveRoot({
   const renderChrome = () => (
     <div className="rd-chrome">
       {/* Every page but the home has a < before the title (owner, 25 Oct). */}
-      {isPhone && !compose && (!atHome || presentation.panelOrigin) && <ReaderPhoneBack label={!activeWork && presentation.panelOrigin ? 'Back to Command Panel' : 'Back'} onBack={activeWork ? actions.closeWork : presentation.panelOrigin ? actions.returnToPanel : () => window.history.back()} />}
+      {isPhone && !compose && (!atHome || presentation.panelOrigin) && <ReaderPhoneBack label={!activeWork && presentation.panelOrigin ? 'Back to Command Panel' : 'Back'} onBack={activeWork ? actions.closeWork : presentation.panelOrigin ? actions.returnToPanel : () => actions.setTopic("all")} />}
       <span className="nm" title={verseTitle}>{verseTitle}</span>
       {isPhone && activeWork && !compose && <ReaderPaperSwitch paperMode={paperMode} onChange={setPaperMode} />}
       {isPhone && activeWork && !compose && capabilities.canManageWorks && <ReaderWorkOptions work={activeWork} onEdit={actions.beginCompose}

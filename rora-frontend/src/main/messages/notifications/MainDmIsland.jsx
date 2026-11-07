@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../../../useAuth.js';
 import axios from '../../../axios.jsx';
 import ProtectedImage from '../../../components/media/ProtectedImage.jsx';
+import { DEFAULT_PFP_URL } from '../../utils/profileDefaults.js';
 import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import { subscribeToMessageSignals } from '../../lib/roraRealtimeAdapter.js';
 import { activeMainConversation } from './activeMainConversation.js';
@@ -135,10 +136,16 @@ export default function MainDmIsland() {
     <button className="main-dm-island-open" type="button" disabled={leaving} onClick={() => {
       if (dragged.current) { dragged.current = false; return; }
       if (hasModal()) { dismiss(); return; }
-      controllerRef.current?.dismiss(); navigate(`/main/messages?threadId=${encodeURIComponent(shown.threadId)}`);
-    }} aria-label={`Open message from ${shown.name}. Swipe up to dismiss.`}>
-      {shown.avatar ? <ProtectedImage className="main-dm-island-avatar" src={shown.avatar} alt="" />
-        : <span className="main-dm-island-avatar" aria-hidden="true">{shown.name[0]}</span>}
+      // One person in one conversation opens it; a grouped island opens the
+      // conversation list (owner, 7 Nov).
+      controllerRef.current?.dismiss();
+      navigate(shown.multi ? '/main/messages' : `/main/messages?threadId=${encodeURIComponent(shown.threadId)}`);
+    }} aria-label={shown.multi ? `${shown.name}, ${shown.preview}. Open messages. Swipe up to dismiss.` : `Open message from ${shown.name}. Swipe up to dismiss.`}>
+      {shown.multi && shown.senders.length > 1 ? <span className={`main-dm-island-stack is-${Math.min(3, shown.senders.length)}`} aria-hidden="true">
+        {shown.senders.slice(0, 3).map(person => <ProtectedImage key={person.id} className="main-dm-island-avatar" src={person.avatar || DEFAULT_PFP_URL} alt="" />)}
+        {shown.extra > 0 ? <span className="main-dm-island-avatar main-dm-island-more">+{shown.extra}</span> : null}
+      </span>
+        : <ProtectedImage className="main-dm-island-avatar" src={(shown.multi ? shown.senders[0]?.avatar : shown.avatar) || DEFAULT_PFP_URL} alt="" />}
       <span className="main-dm-island-copy" role="status" aria-live="polite" aria-atomic="true">
         <strong>{shown.name}</strong><span>{shown.preview}</span>
       </span>

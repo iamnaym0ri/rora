@@ -417,7 +417,7 @@ function resolveSharedPostKind(sharedContent = {}) {
 // never runs into the call buttons (owner, 6 Nov).
 function chatHeadNameSize(name) {
   const length = [...String(name || "")].length;
-  return length > 22 ? " is-name-xlong" : length > 16 ? " is-name-long" : "";
+  return length > 19 ? " is-name-xlong" : length > 14 ? " is-name-long" : "";
 }
 
 export default function MessagesSection({ versePriorityContext = null, refreshVersePriorityContext = null }) {
@@ -4697,11 +4697,11 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                     type="button"
                     className={leftRailTab === "dms" ? "is-active" : ""}
                     onClick={switchToDmRail}
-                    aria-label={`Direct messages, ${threads.length} open`}
                     aria-pressed={leftRailTab === "dms"}
                   >
-                    <span>Direct messages</span>
-                    <span className="main-message-rail-count" aria-hidden="true">{threads.length}</span>
+                    {/* New messages across all DMs, in red, and nothing when
+                        there are none (owner, 7 Nov; was the number of rows). */}
+                    <span>Direct messages</span><UnreadBadge count={unreadCounts.direct} />
                   </button>
                   <button
                     type="button"

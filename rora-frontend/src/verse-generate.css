@@ -788,6 +788,15 @@
   cursor: pointer;
 }
 .vg-ai-setup-info:focus-visible { outline: 2px solid var(--vs-text-primary); outline-offset: 2px; }
+/* In the header, at the far right of the title (left of Close on a window). */
+.vg-panel .vs-topbar .vg-ai-setup-info {
+  position: absolute; top: 22px; right: 68px; width: 36px; height: 36px; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-radius: 50%; background: transparent; color: var(--vs-text-muted); cursor: pointer;
+}
+@media (max-width: 640px) {
+  .vg-panel .vs-topbar .vg-ai-setup-info { top: 50%; right: 12px; width: 44px; height: 44px; transform: translateY(-50%); }
+}
 .vg-ai-setup-overlay.main-surface-modal-overlay,
 .main-shell-root.is-phone .vg-ai-setup-overlay.main-surface-modal-overlay {
   z-index: calc(var(--mobile-overlay-z, 2147483000) + 40);

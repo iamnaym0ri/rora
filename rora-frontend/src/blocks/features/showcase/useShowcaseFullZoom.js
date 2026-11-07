@@ -126,6 +126,13 @@ export default function useShowcaseFullZoom(stageRef, onClose, onNext) {
         else { const point = local(at); apply(zoomAbout(view, FULL_ZOOM.DOUBLE_TAP, point, point), true); }
         return;
       }
+      // A tap outside the picture closes the view, as the close button does
+      // (owner, 7 Nov). Only at rest size: zoomed in, a tap is just a tap.
+      const media = stage.querySelector("img, video, canvas");
+      const box = view.scale === 1 ? media?.getBoundingClientRect() : null;
+      if (box && box.width && (at.x < box.left || at.x > box.right || at.y < box.top || at.y > box.bottom)) {
+        lastTap = null; close.current?.(); return;
+      }
       lastTap = { ...at, at: event.timeStamp };
     };
     const fit = () => apply(view);

@@ -27,7 +27,8 @@ function callerProfile(thread, callerId) {
   const person = (thread?.participantProfiles || []).find(row => key(row.id) === key(callerId))
     || (key(thread?.counterpart?.id) === key(callerId) ? thread.counterpart : null);
   if (!person) return null;
-  return { name: String(person.username || person.name || '').replace(/^@+/, '') || 'Someone', avatar: person.pfp || person.profilePicture || null };
+  const username = String(person.username || '').replace(/^@+/, '').trim();
+  return { name: username ? `@${username}` : String(person.name || '').trim() || 'Someone', avatar: person.pfp || person.profilePicture || null };
 }
 
 export default function IncomingCallIsland() {
@@ -142,10 +143,12 @@ export default function IncomingCallIsland() {
     <ProtectedImage className="incoming-call-island-avatar" src={shown.avatar || DEFAULT_PFP_URL} alt="" />
     <span className="incoming-call-island-copy" role="status" aria-live="assertive" aria-atomic="true">
       <strong>{shown.name}</strong><span>{shown.video ? ' is video calling' : ' is calling'}</span>
+      {/* A live call: three dots wave after the words (owner, 7 Nov). */}
+      <span className="incoming-call-island-dots" aria-hidden="true"><i /><i /><i /></span>
     </span>
     <button className="incoming-call-island-join" type="button" aria-label={`Pick up the ${shown.video ? 'video call' : 'call'} from ${shown.name}`} onClick={join}
       onPointerDown={event => event.stopPropagation()}>
-      <Phone size={24} aria-hidden="true" />
+      <Phone size={21} aria-hidden="true" />
     </button>
   </aside>, document.body);
 }

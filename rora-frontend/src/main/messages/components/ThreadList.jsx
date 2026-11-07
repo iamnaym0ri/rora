@@ -1,7 +1,7 @@
 import { unreadNumber } from '../lib/unreadCounts.js';
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { DEFAULT_PFP_URL } from "../../utils/profileDefaults.js";
-import { Plus, ShieldOff } from "lucide-react";
+import { Plus, ShieldOff, Users } from "lucide-react";
 import { formatShortDate } from "../../utils/verseVisuals.js";
 import { isImageMime, isImageUrl, messageMedia, threadAvatar, userLabel } from "../lib/messageNormalize.js";
 import LoadingState from "../../../components/LoadingState.jsx";
@@ -14,16 +14,29 @@ function threadPreviewText(thread = {}) {
   if (unreadCount === 1) return "1 new message";
 
   const lastMessage = thread?.lastMessage || {};
+  // In a group, who wrote it comes first: "@mr.jj yooo wasup!" (owner, 7 Nov).
+  const sender = thread?.kind === "group"
+    ? (thread.participantProfiles || []).find((person) => String(person?.id) === String(lastMessage?.senderId))
+    : null;
+  const by = sender?.username ? `@${String(sender.username).replace(/^@+/, "")} ` : "";
   const body = String(lastMessage?.body || "").trim();
-  if (body && body !== "[attachment]") return body;
+  if (body && body !== "[attachment]") return `${by}${body}`;
 
   const media = messageMedia(lastMessage);
   const hasImage = media.some((item) => isImageMime(item?.type) || isImageUrl(item?.url));
   if (body === "[attachment]" || media.length > 0) {
-    return hasImage || media.length === 0 ? "sent a pic" : "sent a file";
+    return `${by}${hasImage || media.length === 0 ? "sent a pic" : "sent a file"}`;
   }
 
   return "No messages yet";
+}
+
+// A group's size after its name (owner, 7 Nov). Participants include the viewer.
+function groupMemberCount(thread = {}) {
+  if (thread?.kind !== "group") return null;
+  const count = Array.isArray(thread.participants) ? thread.participants.length
+    : Array.isArray(thread.participantProfiles) ? thread.participantProfiles.length : 0;
+  return count > 0 ? count : null;
 }
 
 export default function ThreadList({
@@ -135,6 +148,11 @@ export default function ThreadList({
                       ) : (
                         <span>{name}</span>
                       )}
+                      {groupMemberCount(thread) ? (
+                        <small className="main-thread-member-count" aria-label={`${groupMemberCount(thread)} members`}>
+                          <Users size={11} aria-hidden="true" />{groupMemberCount(thread)}
+                        </small>
+                      ) : null}
                       {thread.restricted ? (
                         <small className="main-thread-restricted" title="You restricted this person. Their messages arrive silently.">
                           <ShieldOff size={11} aria-hidden="true" /> Restricted

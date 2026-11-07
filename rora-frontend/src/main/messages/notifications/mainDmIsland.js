@@ -51,8 +51,32 @@ export function mainDmNotice(thread, accountId) {
   const at = Date.parse(message.visibleAt || message.createdAt || '');
   if (!Number.isFinite(at)) return null;
   return { threadId: key(thread.id), messageId: key(message.id), senderId: key(message.senderId), at,
-    name: text(sender.name || sender.username) || 'Someone', avatar: sender.pfp || sender.profilePicture || null,
-    preview: mainDmPreview(message), accountId: key(accountId) };
+    // @username, as everywhere else people are named (owner, 7 Nov).
+    name: (text(sender.username).replace(/^@+/, '') ? `@${text(sender.username).replace(/^@+/, '')}` : text(sender.name)) || 'Someone',
+    avatar: sender.pfp || sender.profilePicture || null,
+    preview: mainDmPreview(message), accountId: key(accountId), unread: Math.max(1, Number(thread.unreadCount) || 1) };
+}
+
+const sameEntry = (a, b) => a.messageId === b.messageId && a.preview === b.preview && a.name === b.name && a.avatar === b.avatar;
+
+// One island for everything that arrived while it is up (owner, 7 Nov): one
+// person in one conversation shows their message; more than that becomes
+// "A and B messaged" / "A, B and others messaged" over "N new messages",
+// with up to three pictures stacked and "+N" for the rest.
+export function mainDmIslandView(entries, accountId) {
+  const rows = [...entries].sort((a, b) => b.at - a.at);
+  if (!rows.length) return null;
+  const senders = [];
+  for (const row of rows) if (!senders.some(person => person.id === row.senderId)) senders.push({ id: row.senderId, name: row.name, avatar: row.avatar });
+  const total = rows.reduce((sum, row) => sum + row.unread, 0);
+  const latest = rows[0];
+  const base = { accountId: key(accountId), entries: rows, senders, total, messageId: latest.messageId, at: latest.at };
+  if (rows.length === 1) return { ...latest, ...base, multi: false };
+  const [first, second] = senders;
+  const name = senders.length === 1 ? first.name
+    : senders.length === 2 ? `${first.name} and ${second.name} messaged` : `${first.name}, ${second.name} and others messaged`;
+  return { ...base, multi: true, threadId: null, senderId: senders.length === 1 ? first.id : null, name, avatar: null,
+    preview: `${total} new message${total === 1 ? '' : 's'}`, extra: Math.max(0, senders.length - 3) };
 }
 
 // A doorbell is only a reason to read. Baseline/resume never announces history;
@@ -78,29 +102,43 @@ export function createMainDmIslandController({ accountId, boundary, load, checkS
         if (!valid()) return;
         if (!Array.isArray(snapshot?.threads)) throw Error('Invalid thread snapshot');
         const notices = snapshot.threads.map(row => mainDmNotice(row, accountId)).filter(Boolean);
-        if (current) {
-          const still = notices.find(x => x.messageId === current.messageId && x.threadId === current.threadId);
-          if (!snapshot.enabled || !still || key(activeThread()) === current.threadId
-            || still.preview !== current.preview || still.name !== current.name || still.avatar !== current.avatar) dismiss();
-        }
+        const byThread = new Map(notices.map(x => [x.threadId, x]));
+        // What is already showing stays only while it is still unread, unchanged
+        // and not the open conversation; an edit or removal takes it away.
+        const shown = current;
+        let kept = (shown?.entries || []).filter(entry => {
+          const still = byThread.get(entry.threadId);
+          return still && sameEntry(still, entry) && key(activeThread()) !== entry.threadId;
+        }).map(entry => ({ ...entry, unread: byThread.get(entry.threadId).unread }));
         const fresh = notices.filter(x => !seen.has(x.messageId) && baseline !== null && x.at >= baseline && x.at <= now() + 60000);
         for (const thread of snapshot.threads) if (thread?.lastMessage?.id) seen.add(key(thread.lastMessage.id));
         // IDs only, never persistent text, pictures or credential storage.
         if (seen.size > 512) seen = new Set([...seen].slice(-512));
         if (baseline === null) { baseline = now(); return; }
         if (!snapshot.enabled) { dismiss(); return; }
-        const candidate = fresh.filter(x => x.threadId !== key(activeThread())).sort((a,b) => b.at-a.at)[0];
-        if (!candidate) {
-          const prior = current;
-          if (prior) {
-            const allowed = await checkSender(prior.senderId, job.controller.signal);
-            if (valid() && !allowed && current === prior) dismiss();
-          }
-          return;
+        const candidates = fresh.filter(x => x.threadId !== key(activeThread())).sort((a,b) => b.at-a.at).slice(0, 8);
+        // Every sender shown is checked again on each read, so a block or
+        // restriction made meanwhile takes them off the island.
+        const senderIds = [...new Set([...candidates, ...kept].map(x => x.senderId))].slice(0, 8);
+        const allowed = new Map();
+        for (const id of senderIds) {
+          allowed.set(id, await checkSender(id, job.controller.signal));
+          if (!valid()) return;
         }
-        const allowed = await checkSender(candidate.senderId, job.controller.signal);
-        if (!valid() || !allowed || candidate.threadId === key(activeThread())) return;
-        publish(candidate);
+        // Swiped away (or changed) while this read waited: nothing it held
+        // comes back.
+        if (current !== shown) kept = kept.filter(entry => current?.entries?.some(row => row.threadId === entry.threadId && sameEntry(row, entry)));
+        kept = kept.filter(entry => allowed.get(entry.senderId) === true);
+        const added = candidates.filter(x => allowed.get(x.senderId) === true && x.threadId !== key(activeThread()));
+        const entries = new Map(kept.map(entry => [entry.threadId, entry]));
+        for (const x of added) entries.set(x.threadId, x);
+        const unchanged = current && entries.size === current.entries.length
+          && current.entries.every(entry => entries.get(entry.threadId) && sameEntry(entries.get(entry.threadId), entry)
+            && entries.get(entry.threadId).unread === entry.unread);
+        if (unchanged) return;
+        if (!entries.size) { if (current) publish(null); return; }
+        if (!current && !added.length) return;
+        publish(mainDmIslandView([...entries.values()], accountId));
       } catch {
         if (valid()) { baseline = null; seen.clear(); dismiss(); }
       } finally {
@@ -113,7 +151,11 @@ export function createMainDmIslandController({ accountId, boundary, load, checkS
     return job.promise;
   }
   return { refresh, suspend, dismiss,
-    activeChanged() { if (current?.threadId === key(activeThread())) dismiss(); },
+    activeChanged() {
+      if (!current) return;
+      const rest = current.entries.filter(entry => entry.threadId !== key(activeThread()));
+      if (rest.length !== current.entries.length) publish(rest.length ? mainDmIslandView(rest, accountId) : null);
+    },
     stop() { suspend(); stopped = true; },
   };
 }

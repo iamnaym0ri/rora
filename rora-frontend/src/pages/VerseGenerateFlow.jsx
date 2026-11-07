@@ -494,6 +494,9 @@ export default function VerseGenerateFlow({ onClose, onOpenOutreachDrafts = null
             </button>
           ) : null}
           <h1 id="vg-overlay-title" className="vg-title">{overlayTitle}</h1>
+          {/* About AI setup sits at the far right of the title while the form
+              shows (owner, 7 Nov; it was beside Assemble at the bottom). */}
+          {!draftResult && !(draftMode && !generating) && !result && !recovered && !generating ? <AISetupInfo /> : null}
           {isPhone ? null : (
             <button type="button" className="vs-close" onClick={onClose} aria-label="Close">
               <X size={18} />
@@ -728,7 +731,6 @@ function Form({
         <button type="button" className="vg-primary vg-assemble" onClick={onGenerate} disabled={!canGenerate}>
           <Blocks size={17} /> Assemble my Verse
         </button>
-        <AISetupInfo />
       </div>
     </div>
   );

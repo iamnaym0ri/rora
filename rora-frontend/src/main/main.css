@@ -8548,6 +8548,21 @@ body.main-shell-viewport-lock {
   background: var(--rora-ink-a07);
 }
 
+/* A group's member count sits right after its name, quiet (owner, 7 Nov). */
+.main-thread-row-top small.main-thread-member-count {
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  gap: 3px;
+  margin-right: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--rora-type-a58, #8f8f8f);
+  font-size: .74rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .main-thread-row-copy p {
   margin-top: 4px;
   color: var(--main-muted);
@@ -28466,7 +28481,7 @@ body.main-shell-viewport-lock {
      each button inside a fainter one at 20% (owner, 6 Nov). The info
      button is exactly the pill's height. */
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head {
-    --chat-head-control: 38px;
+    --chat-head-control: 44px;
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-call-pill {
@@ -28474,8 +28489,8 @@ body.main-shell-viewport-lock {
     align-items: center;
     box-sizing: border-box;
     height: var(--chat-head-control);
-    gap: 4px;
-    padding: 0 3px;
+    gap: 5px;
+    padding: 0 5px;
     border: 1px solid rgba(255, 255, 255, .3);
     border-radius: 999px;
     background: transparent;
@@ -28483,9 +28498,9 @@ body.main-shell-viewport-lock {
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-call-pill .main-vc-icon-btn {
     box-sizing: border-box;
-    width: 34px;
-    height: calc(var(--chat-head-control) - 8px);
-    min-width: 34px;
+    width: 36px;
+    height: calc(var(--chat-head-control) - 10px);
+    min-width: 36px;
     border: 1px solid rgba(255, 255, 255, .2);
     background: transparent;
   }
@@ -28913,9 +28928,13 @@ body.main-shell-viewport-lock {
     max-height: min(70dvh, calc(100dvh - var(--mobile-safe-top) - 14px));
   }
 
+  /* Sized from the layout height, not dvh, so the keyboard squeezes nothing,
+     and with the keyboard up it rests on it with no home-indicator band; the
+     GIF sheet's fix (owner, 7 Nov). */
   .main-shell-root.is-phone .main-group-create-sheet {
-    height: min(56dvh, 470px);
-    max-height: min(56dvh, 470px);
+    --sheet-keyboard-max: .9;
+    height: calc(var(--sheet-layout-height, 100svh) * .6);
+    max-height: calc(var(--sheet-layout-height, 100svh) * .6);
     background: var(--rora-page-base);
     transition:
       transform .28s cubic-bezier(.32, .72, 0, 1),
@@ -28924,8 +28943,12 @@ body.main-shell-viewport-lock {
   }
 
   .main-shell-root.is-phone .main-group-create-sheet.is-expanded {
-    height: calc(100dvh - var(--mobile-safe-top) - 8px);
-    max-height: calc(100dvh - var(--mobile-safe-top) - 8px);
+    height: calc(var(--sheet-layout-height, 100svh) * .9);
+    max-height: calc(var(--sheet-layout-height, 100svh) * .9);
+  }
+
+  .main-shell-root.is-phone .main-mobile-sheet.main-group-create-sheet.is-keyboard-anchored {
+    padding-bottom: 8px;
   }
 
   /* One scrollable form region, with the action row always in reach. */

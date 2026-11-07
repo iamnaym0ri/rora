@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mainDmPreview, mainDmNotice, createMainDmIslandController } from '../../src/main/messages/notifications/mainDmIsland.js';
+import { mainDmPreview, mainDmNotice, mainDmIslandView, createMainDmIslandController } from '../../src/main/messages/notifications/mainDmIsland.js';
 import { createSessionBoundary, nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
 import { activeMainConversation } from '../../src/main/messages/notifications/activeMainConversation.js';
 
@@ -23,7 +23,15 @@ function harness(options = {}) {
 test('authorized incoming text and sender profile; shared snapshots never supply preview text/images', () => {
   assert.equal(mainDmNotice(row(),900001).name,'Fixture Sender');
   assert.equal(mainDmNotice(row(),900001).preview,'Hello');
-  assert.equal(mainDmPreview({ body: 'private snapshot', meta:{sharedContent:{contentType:'verse_post',text:'secret'}} }), 'Shared a post');
+  // Owner, 7 Nov: people are named by @username when they have one.
+  assert.equal(mainDmNotice(row('m1',{participantProfiles:[{id:900002,name:'Fixture Sender',username:'@fixture.one'}]}),900001).name,'@fixture.one');
+  // Owner, 6 Nov: what was shared and from which Verse, never the post's text.
+  assert.equal(mainDmPreview({ body: 'private snapshot', meta:{sharedContent:{contentType:'verse_post',text:'secret'}} }), 'Sent a post from a Verse');
+  assert.equal(mainDmPreview({ meta:{sharedContent:{contentType:'verse_post',source:'verse',verseType:'aesthetics',text:'secret'}} }), 'Sent a post from Aesthetic Verse');
+  assert.equal(mainDmPreview({ meta:{sharedContent:{contentType:'verse_post',source:'verse',recipeKey:'reader',verseSlug:'broadr',verseName:'Broad Reader'}} }), 'Sent a work from Broad Reader');
+  assert.equal(mainDmPreview({ meta:{sharedContent:{contentType:'verse_post',source:'verse',verseSlug:'clips',media:[{type:'video'}]}} }), 'Sent a video from clips');
+  assert.equal(mainDmPreview({ meta:{sharedContent:{contentType:'post',source:'main',text:'secret'}} }), 'Sent a post');
+  assert.equal(mainDmPreview({ meta:{sharedContent:{contentType:'verse_post',access:'locked'}} }), 'Shared a post');
   assert.equal(mainDmPreview({meta:{sharedContent:{contentType:'profile'}}}), 'Shared a profile');
   assert.equal(mainDmPreview({meta:{sharedContent:{contentType:'verse'}}}), 'Shared a Verse');
 });
@@ -117,4 +125,24 @@ test('a later sender restriction clears an already visible preview', async () =>
 test('old expiry cannot dismiss a replacement notice', async () => {
  const h=harness(); await h.prime(); h.state.rows=[row()]; await h.controller.refresh(); const old=h.events.at(-1);
  h.state.rows=[row('m2')]; await h.controller.refresh(); h.controller.dismiss(old); assert.equal(h.events.at(-1).messageId,'m2');
+});
+
+// Owner, 7 Nov: messages that arrive together share one island.
+const person = (thread, sender, name, at, unread = 1) => row(`m-${thread}`, { id: thread, unreadCount: unread,
+  participantProfiles: [{ id: sender, name, pfp: `/p${sender}.png` }],
+  lastMessage: { id: `m-${thread}`, senderId: sender, body: `from ${name}`, visibleAt: new Date(start + at).toISOString(), _moderation: { viewerVisibility: 'full' } } });
+test('one island: one person shows their message, two or more read as one grouped island', async () => {
+  const one = mainDmIslandView([mainDmNotice(person('t1', 7, 'Ana', 1000, 3), 900001)], 900001);
+  assert.equal(one.multi, false); assert.equal(one.name, 'Ana'); assert.equal(one.preview, 'from Ana'); assert.equal(one.threadId, 't1');
+  const two = mainDmIslandView([person('t1', 7, 'Ana', 1000, 2), person('t2', 8, 'Bo', 1500, 1)].map(x => mainDmNotice(x, 900001)), 900001);
+  assert.equal(two.multi, true); assert.equal(two.name, 'Bo and Ana messaged'); assert.equal(two.preview, '3 new messages');
+  assert.equal(two.threadId, null); assert.deepEqual(two.senders.map(x => x.name), ['Bo', 'Ana']); assert.equal(two.extra, 0);
+  const five = mainDmIslandView([1, 2, 3, 4, 5].map(n => mainDmNotice(person(`t${n}`, n, `P${n}`, 1000 + n), 900001)), 900001);
+  assert.equal(five.name, 'P5, P4 and others messaged'); assert.equal(five.preview, '5 new messages'); assert.equal(five.extra, 2);
+  const h = harness(); await h.prime(); h.state.rows = [person('t1', 7, 'Ana', 1000)]; await h.controller.refresh();
+  assert.equal(h.events.at(-1).name, 'Ana');
+  h.state.rows = [person('t1', 7, 'Ana', 1000), person('t2', 8, 'Bo', 1500)]; await h.controller.refresh();
+  assert.equal(h.events.filter(Boolean).length, 2); assert.equal(h.events.at(-1).name, 'Bo and Ana messaged');
+  h.state.active = 't2'; h.controller.activeChanged(); assert.equal(h.events.at(-1).name, 'Ana');
+  h.controller.dismiss(); await h.controller.refresh(); assert.equal(h.events.at(-1), null);
 });

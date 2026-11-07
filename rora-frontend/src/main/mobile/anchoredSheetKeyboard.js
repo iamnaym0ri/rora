@@ -68,7 +68,11 @@ export function anchorSheetToKeyboard(surface, { nativeCover = () => 0, subscrib
     if (restingHeight === null) restingHeight = surface.getBoundingClientRect().height;
     // Half sheets keep their height. An expanded sheet that cannot physically
     // fit retains a visible header/composer and scrolls within the available area.
-    const available = Math.max(0, view.bottom - view.top - 8);
+    // A sheet may cap how much of the space above the keyboard it takes
+    // (--sheet-keyboard-max, a fraction), so its handle stays reachable for
+    // a swipe down instead of sitting under the status bar.
+    const cap = parseFloat(getComputedStyle(surface).getPropertyValue('--sheet-keyboard-max')) || 1;
+    const available = Math.max(0, Math.min(view.bottom - view.top - 8, (view.bottom - view.top) * Math.min(1, Math.max(.3, cap))));
     const height = Math.min(restingHeight, available);
     surface.style.animation = 'none';
     surface.style.setProperty('--anchored-sheet-height', `${height}px`);

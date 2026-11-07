@@ -20,10 +20,12 @@
 /* Opens at 60% of the screen (owner, 6 Nov), which still fits above the
    keyboard, so typing a search squeezes nothing. With the keyboard up the
    GIFs run right down to it: no home-indicator band, no footer row. */
+/* Expanded it takes 90% of the screen, and at most 90% of the space above the
+   keyboard, so there is always room to swipe it down (owner, 7 Nov). */
 .main-mobile-sheet.main-gif-sheet,
-.main-shell-root.is-phone .main-mobile-sheet.main-gif-sheet { height: calc(var(--sheet-layout-height, 100svh) * .6); max-height: 100%; }
+.main-shell-root.is-phone .main-mobile-sheet.main-gif-sheet { --sheet-keyboard-max: .9; height: calc(var(--sheet-layout-height, 100svh) * .6); max-height: 100%; }
 .main-mobile-sheet.main-gif-sheet.is-expanded,
-.main-shell-root.is-phone .main-mobile-sheet.main-gif-sheet.is-expanded { height: calc(var(--sheet-layout-height, 100svh) * .85); }
+.main-shell-root.is-phone .main-mobile-sheet.main-gif-sheet.is-expanded { height: calc(var(--sheet-layout-height, 100svh) * .9); }
 .main-mobile-sheet.main-gif-sheet.is-keyboard-anchored,
 .main-shell-root.is-phone .main-mobile-sheet.main-gif-sheet.is-keyboard-anchored { padding-bottom: 0; }
 .main-gif-sheet .main-mobile-sheet-header,

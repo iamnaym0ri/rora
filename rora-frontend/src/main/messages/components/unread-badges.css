@@ -1,4 +1,6 @@
-.main-shell .main-unread-count {
+/* Every unread count is red (owner, 7 Nov). It was scoped to a .main-shell
+   class no element carries, so counts showed as plain white text. */
+.main-unread-count {
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -43,10 +43,13 @@ export default function ReaderPhoneLayout({
   const openShelf = (topic) => { setAllWorksOpen(topic === 'all'); actions.setTopic(topic); };
   // A shelf is a page inside Reading Room, not a second global navigation stack.
   // Back steps one page toward the home and stops there: Exit Verse in the
-  // Command Panel is the only way out (owner, 23 Oct). A work keeps history
-  // Back, so a work opened from Main still returns to Main. The editor and
-  // modals keep their own Back above this layer.
-  useDismissLayer(!compose, activeWork ? () => window.history.back() : atRoot && !presentation.panelOrigin ? null : goHome, atRoot && !presentation.panelOrigin);
+  // Command Panel is the only way out (owner, 23 Oct). A work steps back to
+  // the shelf it was opened on, like Showcase's work does to its wall: a work
+  // opened from Main (the feed) has no Reader page under it, and a history
+  // Back there was absorbed by the Verse's Back seal, leaving the reader on
+  // the same work (owner, 7 Nov). The editor and modals keep their own Back
+  // above this layer.
+  useDismissLayer(!compose, activeWork ? actions.closeWork : atRoot && !presentation.panelOrigin ? null : goHome, atRoot && !presentation.panelOrigin);
   useReaderPosition({ mainRef: focusRefs.mainRef, enabled: true,
     scope: `${verse.verseId}:${server.runtime?.viewer?.subaccountId || ''}:${layout}`,
     route: compose ? `compose:${compose.work?.id || 'new'}` : activeWork ? `work:${activeWork.id}`
