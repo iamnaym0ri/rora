@@ -15,6 +15,15 @@
   - `d296c69e` S-02 PhotoDNA + migration 43
   - the docs commit with `round-226.md`, `findings.json` (+110, +111, +112) and this file
 
+- **Also blocked (same cause): `server-review-ios` / exec `server-mw69h0k0-z2bv2`** for the iMac ios-source
+  `2578550de1b7d0d23561d3fc1eb63a6fcbf629f6` (#2129, base `1a915ab0`, native baseline `d2c298e7`). The commit is not
+  local and the raw URL is 404 (private). Review scope on retry (coordinator note): a native delta from `1a915ab0`
+  (the last pass). Check that the bridge names and arguments match Android (`setIncomingRing({active,maxMs})`,
+  `setCallAudio`); system camera/mic permission first, with WKWebView media capture granted only for Rora's own
+  origin; accurate `NSCameraUsageDescription`/`NSMicrophoneUsageDescription`; no new background mode or
+  entitlement; iPhone-only family; privacy manifest against actual use. Android A-02 is in `992c462c`
+  (android/platform-sweep-226, #2130): compare the method names.
+
 ## 2. NEXT STEP (the retry)
 
 1. **Verify access:** run `git fetch origin`; `ssh-add -l` is not the test.
