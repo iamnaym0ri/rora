@@ -83,6 +83,17 @@ export function parsePhotoDnaPins(raw) {
   return pins;
 }
 
+/**
+ * PS-SAFE-API-759 (iMac #2152): the runtime generation, a digest of the pinned hasher bundle (PHOTODNA_RUNTIME_PINS).
+ * Admission binds every remembered clearance to it, so replacing the pinned files can never reuse an older verdict.
+ * Lowercase hex only (it is part of the clearance's matcher set, migration 16's ^[a-z0-9_.:@,-]{1,200}$).
+ */
+export function photoDnaGeneration(pins) {
+  if (!(pins instanceof Map) || !pins.size) return null;
+  const canonical = [...pins.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([name, digest]) => `${name}=${digest}`).join("\n");
+  return crypto.createHash("sha256").update(canonical, "utf8").digest("hex").slice(0, 16);
+}
+
 /** PHOTODNA_ENDPOINT: the service base (https, no credentials, no query). Null when unusable. */
 export function photoDnaMatchUrl(raw) {
   if (!set(raw)) return null;
@@ -255,7 +266,7 @@ export function createPhotoDnaMatcher({
   if (config.state === "off") {
     return Object.freeze({
       id: PHOTODNA_ID, enabled: false, state: "off", mediaClasses: PHOTODNA_MEDIA_CLASSES,
-      status: () => ({ state: "off" }), describe: describeOff, start: async () => ({ state: "off" }), stop() {},
+      status: () => ({ state: "off" }), generation: () => null, describe: describeOff, start: async () => ({ state: "off" }), stop() {},
       async match() { return { status: MATCH_STATUS.ERROR, provider: PHOTODNA_ID, reason: "not_configured", matchRef: null, attempts: 0, latencyMs: 0 }; },
       async matchMany(items) { return (items || []).map(() => ({ status: MATCH_STATUS.ERROR, provider: PHOTODNA_ID, reason: "not_configured", matchRef: null, attempts: 0, latencyMs: 0 })); },
     });
@@ -406,6 +417,8 @@ export function createPhotoDnaMatcher({
     enabled: true,
     mediaClasses: PHOTODNA_MEDIA_CLASSES,
     status: () => ({ state, ...(reason ? { reason } : {}) }),
+    // The pinned bundle's identity; "unpinned" for a partial configuration (never ready, so never reused anyway).
+    generation: () => photoDnaGeneration(config.pins) || "unpinned",
     describe: () => ({ provider: PHOTODNA_ID, enabled: true, state, ...(reason ? { reason } : {}) }),
     start,
     stop() { if (timer) clearInterval(timer); timer = null; },

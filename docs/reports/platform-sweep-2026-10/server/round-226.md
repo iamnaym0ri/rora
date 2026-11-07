@@ -20,6 +20,8 @@ effects), causation `4218fbc1-8308-452b-8c8f-d98d6aca1953` (owner fix-plan #2123
   Whole vitest 4754/4754.
 - **server-contract-request `server-mw6d3j5g-s13aj`:** android's binding fold (3 hashes) + PS-FUNC-API-115 (5i).
   Whole vitest 4758/4758.
+- **server-address-review `server-mw6dgzla-qu10t`:** iMac #2152 R1–R7 (756–762) fixed together (5j). Migration 45
+  corrected before any apply. Whole vitest 4782/4782.
 
 ## 1. S-01 UI round server parts (reviewed as owner; accepted)
 
@@ -636,6 +638,155 @@ The negative control on the `5b48bc48` controller fails with "expected 500 to be
   the 3 folded android files, because the bindings already point at android's bytes (the #282/#283 pattern).
 - **On the combined tree** (an archive of `7cffda6c` plus this head's two changed files; android's server
   directories equal `5b48bc48`): only the 4 expected issues, and `assertLegalArtifactIntegrity` passes.
+
+## 5j. iMac #2152 R1–R7 (PS-SAFE-API-756 … PS-SEC-API-762): fixed together (task `server-address-review` / `server-mw6dgzla-qu10t`)
+
+Review: `docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md` @ `4223b0c7` (#2152), carried by #2155 on
+`d1fb0eb1`, which accepted the binding fold and the 115 fix.
+
+**Coordinator disposition, recorded:** S-03 uploads the ORIGINAL in-memory bytes. The sealed copy stays unreadable to
+the API, private-key custody is unchanged, and a crash without the bytes goes to manual. This supersedes Part 6's
+"sealed evidence decrypted in memory" wording.
+
+**R1 — PS-SAFE-API-756 (P0): the Cloudflare notice is a resumable intake.**
+- `cloudflareNotice.js` was rewritten around migration 45.
+- **One serialized step: `begin_cloudflare_notice_v1`.**
+  - It takes an advisory lock on the object, so two FIRST callers are serialized (FOR UPDATE cannot lock an absent row).
+  - It withholds the object.
+  - It creates or resumes the ONE intake for this withhold episode, with a 120 s claim.
+  - A completed intake answers its outcome. A live claim answers in_progress.
+- **Owner lookup.** A failed lookup is NOT ownerless: the intake stays `open` and the answer is `incomplete` (paste it
+  again). Only an empty answer is `absent`.
+- **Bytes.**
+  - Missing bytes (Storage 404) go to `manual`, with the owner alert.
+  - A failed read is `incomplete`; on the 3rd attempt it goes to `manual`.
+  - The alert is retried and names the intake and the reason only.
+- **Handling.**
+  - The evidence id is recorded (`handling`) BEFORE the normal match handler runs; the handler now accepts a fixed
+    `evidenceId`.
+  - On resume, `knownContentAttemptState` decides:
+    - the attempt left a record (a recorded match, the 04 fallback, the bucket pending record or the local spool):
+      `handled`, with no second case;
+    - it left nothing and is older than 15 min: run again with a NEW evidence id;
+    - it is newer than that: `in_progress`;
+    - the state cannot be established: `incomplete`, and nothing runs.
+- **Portal.** `CloudflareNoticeScreen.jsx` reports `handled`, `already_handled` (handled or manual), `in_progress`,
+  `incomplete` and `manual` truthfully. It no longer says "handled before".
+- **Migration 45 was corrected before any apply** (it was never applied):
+  - **Adds:** table `cloudflare_notice_intakes` (RLS on, no policy, service_role SELECT only, writes through the
+    functions only; unique per withhold episode) and the functions `begin_`, `advance_cloudflare_notice_v1` and
+    `known_content_attempt_recorded_v1`.
+  - **Keeps:** `withhold_media_object_v1` unchanged.
+  - **Rollback:** drops the functions, and drops the table only when empty (locked first). Withholds and events stay.
+  - **sha256:** `f06f5b3c34cdad41caec0a8e2a1e695aca06929554f9bbd1be7ce17acd722d24`; rollback
+    `8c35c5d0338bb2e44b34c044824ffdf3785d59725e6283af776a4349190fb63d`.
+  - **Sensitivity:** SENSITIVE (child-safety, byte authority; pre-approved).
+- **PG17 proof `cloudflareNoticeWithhold.pgproof.mjs` 12/12:**
+  - negative controls;
+  - the first notice;
+  - **two connections submitting first concurrently: one intake, one withhold event, one claim, the other busy;**
+  - resume after a failure note;
+  - the claim fence and lease;
+  - every transition;
+  - a new episode after release;
+  - the attempt check;
+  - refusals that write nothing;
+  - service_role runs and reads (D-066-style), anon and authenticated get neither, and service_role cannot write the
+    table directly;
+  - both rollback branches.
+- **Tests:** `tests/cloudflareNotice.test.mjs` 14 (the service plus the route):
+  - the iMac's two fixtures;
+  - each interruption point (before the evidence record, after it, after the handler);
+  - concurrent first submissions;
+  - bytes gone;
+  - repeated failures;
+  - the alert carries no path.
+
+**R2 — PS-SAFE-API-757 (P1): NCMEC answers are strict.**
+- `parseNcmecResponse` takes only a whole, well-formed `<reportResponse>` or `<reportDoneResponse>` with an explicit
+  numeric `responseCode`. An empty or missing code, a truncated document or another root gives null.
+- `interpretNcmecAnswer` counts success only for HTTP 2xx, plus the operation's own root (docs §6.1–6.5: `/finish` →
+  `reportDoneResponse`, the others `reportResponse`), plus code 0, plus the same report id (for `/submit`, a
+  well-formed new id; for `/upload`, a fileId and an MD5 too).
+- A definite refusal is a non-zero code in a 2xx/4xx answer, or a 4xx with no body. Everything else is `unknown`.
+- An unknown `/finish` stays `described`, and recovery finishes it.
+- Tests (`ncmecReporter.test.mjs`):
+  - the iMac's 503 fixtures;
+  - the full state transition (a malformed finish leaves `described` with no alert, then a valid one finishes);
+  - a production finish carrying another report's id is not recorded as the external report;
+  - a submit with no id or an upload for another report hands over and retracts.
+
+**R3 — PS-SAFE-API-758 (P1): a failed initial claim is handed to the owner, truthfully.**
+- A database error is told apart from an ineligible case. Claims are retried (250 ms, then 1 s) while the bytes are in
+  memory; then the case is handed to the owner with the alert retried. The case's report state stays NULL, so
+  recovery never starts it later, which avoids a duplicate behind the owner's back.
+- The outbox alert now reads the CASE's `ncmec_report_state` (`reportStatusLine`), not the configuration:
+  - NULL gives "No automated report was started … file it";
+  - claimed through described gives "being filed";
+  - `finished` and `manual` each say so;
+  - an unreadable state gives "check the portal".
+  This covers a case recorded by match recovery after the bytes were gone.
+- Tests: the iMac's fixture, retry-then-success, an ineligible case versus a database error, and the alert texts.
+- 20/20.
+
+**R4 — PS-SAFE-API-759 (P1): clearance and forward reuse respect matcher readiness and generation.**
+- `admissionStage.js` reuses a remembered clearance (the owner's own, or a forward's source) only while every enabled
+  matcher that scans the items reports `ready`.
+- The clearance matcher set names a matcher with its runtime generation. PhotoDNA's is `photoDnaGeneration(pins)`, a
+  digest of `PHOTODNA_RUNTIME_PINS`, so replaced pins never reuse an old verdict.
+- Arachnid's matcher set (`v1:arachnid_shield`) is unchanged, so live clearances are unaffected. Video and class
+  routing are unchanged.
+- `tests/knownContentReuseReadiness.test.mjs` 5:
+  - ready → not ready → ready;
+  - the iMac's partial-restart fixture with the real adapter;
+  - stale pins;
+  - forward reuse;
+  - class routing.
+- The neighbouring admission suites stay green: 73 tests in 7 files.
+
+**R5 — PS-FUNC-API-760 (P2): incoming calls.**
+- `getIncomingCalls` reads the recipient's own thread memberships first (paged, bounded; beyond the bound it answers
+  unavailable, never a silent omission).
+- It then reads ringing calls only in those threads, per chunk of 150, excluding the account's own calls, newest
+  first, merged, and only then applies the 50 bound.
+- Every gate (access, contact, minor rule, lifecycle) is unchanged.
+- `callIncoming226.test.mjs` 8, including the iMac's fixture and own-calls / 400-thread chunking.
+
+**R6 — PS-LEGAL-API-761 (P2): deletion alerts.**
+- An exact count of ALL awaiting reviews (the health signal) is separate from a bounded read (200, oldest first) of the
+  UNALERTED ones. Older alerted reviews can no longer starve a new first alert.
+- `deletionVerificationAlert.test.mjs` is rewritten on the realistic `memoryTables` stand-in, which honours `limit`
+  and exact counts. 6 tests: the iMac's 200 + 1 fixture, 450 alerted 200/200/50 over three runs, and an unreadable read
+  failing closed.
+
+**R7 — PS-SEC-API-762 (P1): a held account on lookup failure.**
+- `/pullUser` (`identityService.searchUser`) establishes the hold for any non-self viewer before answering. Held gives
+  404. Unreadable gives **503 with no account fields**.
+- Self-view and restored accounts are unchanged.
+- `deletionHoldVisibility.test.mjs` 11.
+
+**The iMac's own fixtures run on this tree** (`evidence/round-226/imac-2152-fixtures-on-fix.txt`): all 8 reproductions
+now FAIL (none of the defects reproduces):
+- R2: the parser returns null;
+- R3: `claim_unavailable`;
+- R4: held;
+- R5: the call is listed;
+- R6: the alert is sent;
+- R7: 503;
+- the two R1 stubs: they model the old single withhold call, which no longer exists; the corrected behaviour for the
+  same scenarios is asserted in `cloudflareNotice.test.mjs`.
+
+**Bindings:** `callService.js` and `identityService.js` were refreshed (357 bindings, `activationAllowed=false`). The
+other changed files are not bound. `checkLegalRelease` shows the 4 expected issues plus `source_mismatch` for exactly
+the 3 folded android files (the #283 pattern, as at `d1fb0eb1`).
+
+**Other checks:**
+- Whole vitest **4782/4782** (`evidence/round-226/whole-vitest-226-r2152.json`).
+- Admin portal build ok (check_go go).
+- Migrations 43 and 44 unchanged.
+- `legalInterimNotices` pins the withhold inside `begin` (the notice's claim stands).
+- `childSafetyL1Stage`'s bucket pin now lists the attempt check's one READ of the evidence bucket. The handler still
+  writes only through `putExactlyOnce`.
 
 ## 6. Legal bindings
 

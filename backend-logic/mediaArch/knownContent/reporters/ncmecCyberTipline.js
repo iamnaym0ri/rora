@@ -48,6 +48,14 @@ export const NCMEC_REPORTER_EMAIL = "rora-contact@rorasocial.com";
 export const NCMEC_CODES = Object.freeze({ SUCCESS: 0, ALREADY_FINISHED: 5102, ALREADY_RETRACTED: 5101 });
 const PHOTODNA_CLASSES = new Set(["A1", "A2", "B1", "B2"]);
 const LEASE_SECONDS = 600;
+// PS-SAFE-API-758 (iMac #2152): a claim the database could not answer is retried (the bytes are still in memory),
+// then handed to the owner to file by hand; an owner hand-off alert is retried before it is given up.
+const CLAIM_BACKOFF_MS = Object.freeze([250, 1000]);
+const ALERT_BACKOFF_MS = Object.freeze([1000, 2000]);
+// PS-SAFE-API-757: each operation's documented answer (documentation §6.1-6.5): /finish answers <reportDoneResponse>,
+// every other call <reportResponse>; each echoes the report id.
+export const NCMEC_RESPONSE_ROOTS = Object.freeze({ submit: "reportResponse", upload: "reportResponse", fileinfo: "reportResponse", finish: "reportDoneResponse", retract: "reportResponse" });
+const NCMEC_ID = /^[A-Za-z0-9-]{1,100}$/;
 const set = (v) => typeof v === "string" && v.trim().length > 0;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -99,18 +107,49 @@ export function buildFileDetailsXml({ reportId, fileId, originalFileName = null,
 const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 const tag = (xml, name) => { const m = new RegExp(`<${name}>([^<]{0,300})</${name}>`).exec(xml); return m ? unescape(m[1]).trim() : null; };
 
-/** <reportResponse> / <reportDoneResponse> → { responseCode, reportId, fileId, hash }; null when it is neither. */
+/**
+ * A whole, well-formed <reportResponse> or <reportDoneResponse> document (optionally after the XML declaration) with
+ * an explicit numeric responseCode → { root, responseCode, reportId, fileId, hash }. Anything else is null: a missing
+ * or empty responseCode, a truncated document, another root (PS-SAFE-API-757: Number('') used to read as 0).
+ */
 export function parseNcmecResponse(text) {
-  const xml = String(text || "");
-  if (!/<(reportResponse|reportDoneResponse)[\s>]/.test(xml)) return null;
-  const code = Number(tag(xml, "responseCode"));
-  if (!Number.isInteger(code)) return null;
-  return { responseCode: code, reportId: tag(xml, "reportId"), fileId: tag(xml, "fileId"), hash: tag(xml, "hash") };
+  const xml = String(text || "").trim();
+  const doc = /^(?:<\?xml[^>]*\?>\s*)?<(reportResponse|reportDoneResponse)(?:\s[^>]*)?>([\s\S]*)<\/\1>$/.exec(xml);
+  if (!doc) return null;
+  const body = doc[2];
+  const rawCode = tag(body, "responseCode");
+  if (rawCode == null || !/^\d{1,6}$/.test(rawCode)) return null;
+  return { root: doc[1], responseCode: Number(rawCode), reportId: tag(body, "reportId"), fileId: tag(body, "fileId"), hash: tag(body, "hash") };
+}
+
+/**
+ * One HTTP answer for one operation → { ok, code, ... } (a definite answer) or { unknown, reason } (it may have been
+ * processed). Success needs ALL of: HTTP 2xx, the operation's own root element, responseCode 0, the report id it was
+ * asked about (submit: a well-formed new id) and, for /upload, a file id and an MD5. A definite refusal is a non-zero
+ * code in a 2xx or 4xx answer, or a 4xx without a body; everything else (5xx, malformed, wrong root, another report's
+ * id) is unknown, so the caller keeps the report recoverable instead of recording it.
+ */
+export function interpretNcmecAnswer({ operation, httpStatus, parsed, reportId = null }) {
+  const twoXX = httpStatus >= 200 && httpStatus < 300, fourXX = httpStatus >= 400 && httpStatus < 500;
+  const expected = NCMEC_RESPONSE_ROOTS[operation];
+  if (!parsed) return fourXX ? { ok: false, code: null, httpStatus } : { unknown: true, reason: twoXX ? "response_malformed" : `http_${httpStatus}`, httpStatus };
+  if (parsed.root !== expected) return { unknown: true, reason: "response_root_mismatch", httpStatus };
+  const otherReport = reportId != null && parsed.reportId != null && parsed.reportId !== String(reportId);
+  if (otherReport) return { unknown: true, reason: "report_identity_mismatch", httpStatus };
+  if (parsed.responseCode !== NCMEC_CODES.SUCCESS) {
+    return twoXX || fourXX ? { ok: false, code: parsed.responseCode, ...parsed, httpStatus } : { unknown: true, reason: `http_${httpStatus}`, httpStatus };
+  }
+  if (!twoXX) return { unknown: true, reason: `http_${httpStatus}`, httpStatus };
+  if (reportId != null ? parsed.reportId !== String(reportId) : !NCMEC_ID.test(String(parsed.reportId || ""))) return { unknown: true, reason: "report_identity_missing", httpStatus };
+  if (operation === "upload" && (!NCMEC_ID.test(String(parsed.fileId || "")) || !/^[a-f0-9]{32}$/i.test(String(parsed.hash || "")))) {
+    return { unknown: true, reason: "upload_answer_incomplete", httpStatus };
+  }
+  return { ok: true, code: NCMEC_CODES.SUCCESS, ...parsed, httpStatus };
 }
 
 /** The HTTP client. Every call answers { ok, code, ... } (a definite answer) or { unknown: true, reason }. */
 export function createNcmecClient({ base, authorization, fetchImpl = globalThis.fetch, timeoutMs = 30_000 }) {
-  async function call(path, { body, contentType = null }) {
+  async function call(path, { body, contentType = null, operation, reportId = null }) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -119,10 +158,7 @@ export function createNcmecClient({ base, authorization, fetchImpl = globalThis.
       const response = await fetchImpl(`${base}${path}`, { method: "POST", headers, body, signal: controller.signal, redirect: "error" });
       let parsed = null;
       try { parsed = parseNcmecResponse(await response.text()); } catch { parsed = null; }
-      if (parsed) return { ok: parsed.responseCode === NCMEC_CODES.SUCCESS, code: parsed.responseCode, ...parsed, httpStatus: response.status };
-      // No parseable answer: a 4xx is a definite refusal; a 5xx or anything else might have been processed.
-      if (response.status >= 400 && response.status < 500) return { ok: false, code: null, httpStatus: response.status };
-      return { unknown: true, reason: `http_${response.status}` };
+      return interpretNcmecAnswer({ operation, httpStatus: Number(response.status), parsed, reportId });
     } catch (error) {
       return { unknown: true, reason: error?.name === "AbortError" ? "timeout" : "network_error" };
     } finally {
@@ -131,16 +167,16 @@ export function createNcmecClient({ base, authorization, fetchImpl = globalThis.
   }
   const form = (fields) => new URLSearchParams(fields).toString();
   return Object.freeze({
-    submit: (xml) => call("/submit", { body: xml, contentType: "text/xml; charset=utf-8" }),
+    submit: (xml) => call("/submit", { body: xml, contentType: "text/xml; charset=utf-8", operation: "submit" }),
     upload(reportId, bytes, { fileName = "evidence.bin", mime = "application/octet-stream" } = {}) {
       const data = new FormData();
       data.append("id", String(reportId));
       data.append("file", new Blob([bytes], { type: mime }), fileName);
-      return call("/upload", { body: data });
+      return call("/upload", { body: data, operation: "upload", reportId });
     },
-    fileinfo: (xml) => call("/fileinfo", { body: xml, contentType: "text/xml; charset=utf-8" }),
-    finish: (reportId) => call("/finish", { body: form({ id: String(reportId) }), contentType: "application/x-www-form-urlencoded" }),
-    retract: (reportId) => call("/retract", { body: form({ id: String(reportId) }), contentType: "application/x-www-form-urlencoded" }),
+    fileinfo: (xml, reportId) => call("/fileinfo", { body: xml, contentType: "text/xml; charset=utf-8", operation: "fileinfo", reportId }),
+    finish: (reportId) => call("/finish", { body: form({ id: String(reportId) }), contentType: "application/x-www-form-urlencoded", operation: "finish", reportId }),
+    retract: (reportId) => call("/retract", { body: form({ id: String(reportId) }), contentType: "application/x-www-form-urlencoded", operation: "retract", reportId }),
   });
 }
 
@@ -157,7 +193,7 @@ function industryClassificationOf(matches) {
 async function defaultManualAlert({ to, caseReference, reason, send }) {
   if (!to) return;
   const deliver = send || (await import("../../../roraArch/services/emailSender.js")).sendTransactionalEmail;
-  await deliver({
+  return deliver({
     to,
     purpose: "child_safety_known_content_match",
     subject: "Child-safety match — the automated report did not complete; file it by hand",
@@ -203,6 +239,21 @@ export function createNcmecReporter({
   const advance = (caseReference, token, state, { reportId = null, detail = {} } = {}) =>
     rpc("advance_ncmec_report_v1", { p_case: caseReference, p_token: token, p_state: state, p_report_id: reportId, p_detail: detail, p_lease_seconds: LEASE_SECONDS });
 
+  // The owner hand-off alert, retried; a missing route or a final failure is logged (the case's outbox alert, which
+  // reads the case's report state, still tells the owner to file by hand).
+  async function deliverManual(caseReference, reason) {
+    for (let attempt = 0; attempt <= ALERT_BACKOFF_MS.length; attempt += 1) {
+      try {
+        const result = await manualAlert({ to: alertTo, caseReference, reason, send });
+        if (alertTo && result?.sent !== false) return true;
+        if (!alertTo) break;
+      } catch { /* retried below */ }
+      if (attempt < ALERT_BACKOFF_MS.length) await sleepImpl(ALERT_BACKOFF_MS[attempt]);
+    }
+    log.error({ context: "knownContent.ncmec", caseReference, failure: alertTo ? "manual_alert_undelivered" : "alert_route_absent" }, "Manual CyberTipline hand-off alert not delivered");
+    return false;
+  }
+
   async function toManual(caseReference, token, reason, reportId = null) {
     let retracted = null;
     if (reportId) {
@@ -215,7 +266,7 @@ export function createNcmecReporter({
       log.error({ context: "knownContent.ncmec", caseReference, failure: "manual_state_unrecorded" }, "Automated report fell back to manual; state write failed");
     }
     log.warn({ context: "knownContent.ncmec", caseReference, reason }, "Automated CyberTipline report fell back to manual");
-    await Promise.resolve(manualAlert({ to: alertTo, caseReference, reason, send })).catch(() => {});
+    await deliverManual(caseReference, reason);
     return "manual";
   }
 
@@ -238,7 +289,7 @@ export function createNcmecReporter({
 
   async function describe(caseReference, token, reportId, fileId, facts) {
     const r = await api.fileinfo(buildFileDetailsXml({ reportId, fileId, originalFileName: facts.originalName || null,
-      uploadedToEspTimestamp: facts.uploadedAt || null, publiclyAvailable: facts.publiclyAvailable === true, industryClassification: facts.industryClassification || null }));
+      uploadedToEspTimestamp: facts.uploadedAt || null, publiclyAvailable: facts.publiclyAvailable === true, industryClassification: facts.industryClassification || null }), reportId);
     if (!r.ok) return toManual(caseReference, token, r.unknown ? "fileinfo_unknown" : `fileinfo_refused_${r.code ?? r.httpStatus}`, reportId);
     await advance(caseReference, token, "described", { reportId });
     return finish(caseReference, token, reportId);
@@ -281,8 +332,20 @@ export function createNcmecReporter({
     async file(caseRecord = {}) {
       const { caseReference, bytes } = caseRecord;
       if (!caseReference || !Buffer.isBuffer(bytes) || !bytes.length) return { state: "report_pending", provider: NCMEC_REPORTER_ID, automated: "not_started" };
-      let claim;
-      try { claim = await rpc("claim_ncmec_report_v1", { p_case: caseReference, p_environment: config.environment, p_lease_seconds: LEASE_SECONDS }); } catch { claim = null; }
+      // PS-SAFE-API-758: an ineligible case (already reported, closed, owned by another claim) answers NULL; a
+      // database that cannot answer is retried, then the case is handed to the owner. Its report state then stays
+      // NULL, which every owner-facing text reads as "file it by hand", and nothing ever claims it later (recovery
+      // lists only started reports), so the owner's report is never duplicated.
+      let claim = null, answered = false;
+      for (let attempt = 0; attempt <= CLAIM_BACKOFF_MS.length && !answered; attempt += 1) {
+        try { claim = await rpc("claim_ncmec_report_v1", { p_case: caseReference, p_environment: config.environment, p_lease_seconds: LEASE_SECONDS }); answered = true; }
+        catch { if (attempt < CLAIM_BACKOFF_MS.length) await sleepImpl(CLAIM_BACKOFF_MS[attempt]); }
+      }
+      if (!answered) {
+        log.error({ context: "knownContent.ncmec", caseReference, failure: "claim_unavailable" }, "Automated CyberTipline report not started; handed to the owner to file by hand");
+        await deliverManual(caseReference, "claim_unavailable");
+        return { state: "report_pending", provider: NCMEC_REPORTER_ID, automated: "claim_unavailable", handedOff: true };
+      }
       if (!claim?.token || claim.state !== "claimed" || claim.reclaimed) return { state: "report_pending", provider: NCMEC_REPORTER_ID, automated: "not_claimed" };
       const { screenName } = await reportedFacts(caseRecord.uploaderUserId);
       const facts = {

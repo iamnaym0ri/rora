@@ -89,8 +89,12 @@ describe("legal interim notices", () => {
     const intake = read("backend-logic/mediaArch/knownContent/cloudflareNotice.js");
     // "we stop serving the file and ask Cloudflare to remove its copies": the withhold, then the CDN purge.
     expect(text).toMatch(/we stop serving the file and ask Cloudflare to remove its copies/);
-    expect(intake.indexOf('db.rpc("withhold_media_object_v1"')).toBeGreaterThan(0);
-    expect(intake.indexOf("dispatchInvalidation()")).toBeGreaterThan(intake.indexOf('db.rpc("withhold_media_object_v1"'));
+    // PS-SAFE-API-756: the withhold happens inside the intake's one serialized step (migration 45 begin calls
+    // withhold_media_object_v1), still before the CDN purge and everything else.
+    const sql = read("backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_45_cloudflare_notice_withhold.sql");
+    expect(sql).toMatch(/v_withhold := public\.withhold_media_object_v1\(p_bucket, p_key, NULL, p_actor\);/);
+    expect(intake.indexOf('db.rpc("begin_cloudflare_notice_v1"')).toBeGreaterThan(0);
+    expect(intake.indexOf("dispatchInvalidation()")).toBeGreaterThan(intake.indexOf('db.rpc("begin_cloudflare_notice_v1"'));
     // "in the same way as a match found at upload": the same match handler; the file was public.
     expect(text).toMatch(/in the same way as a match found at upload/);
     expect(intake).toMatch(/createMatchHandler\(/);

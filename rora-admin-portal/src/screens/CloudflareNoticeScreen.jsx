@@ -7,7 +7,8 @@ import { obtainExecutionIntent } from "../lib/stepUp.js";
 // Round 2.2.6 S-04: Cloudflare's CSAM Scanning Tool emails the file paths it matched (it has no API). Root pastes
 // one path or URL here. The object is withheld at once on every byte path, sealed as evidence without anyone
 // viewing it, a case is opened, the owner account is suspended, the report is filed (automated or by hand) and the
-// alert goes out. Ids and states only come back; the location is never stored.
+// alert goes out. Ids and states only come back; the location is never stored. PS-SAFE-API-756: each notice is a
+// resumable intake, so an unfinished one says so (paste it again, or finish it by hand), never "handled".
 const ACTION = "record_cloudflare_csam_notice";
 
 async function sha256Hex(text) {
@@ -43,11 +44,19 @@ export default function CloudflareNoticeScreen() {
       </p>
       {result ? (
         <div className="inline-notice" role="status" data-notice-status={result.status}>
-          {result.status === "already_withheld" ? "Already withheld: this file was handled before." : null}
-          {result.status === "withheld" && result.bytes === "unavailable" ? "Withheld. The stored file could not be read, so file the report by hand." : null}
-          {result.status === "withheld" && result.bytes !== "unavailable" ? (
+          {result.status === "handled" ? (
             <>Withheld and handled. Case <span className="mono">{result.caseReference || "pending recovery"}</span>
-              {result.steps?.reported ? ` · report: ${result.steps.reported}` : ""}.</>
+              {result.steps?.reported ? ` · report: ${result.steps.reported}` : ""}{result.resumed ? " · finished from an earlier attempt" : ""}.</>
+          ) : null}
+          {result.status === "already_handled" && result.outcome === "handled" ? (
+            <>This notice was already handled. Case <span className="mono">{result.caseReference || "pending recovery"}</span>.</>
+          ) : null}
+          {result.status === "already_handled" && result.outcome === "manual" ? "This notice was already handed to you: the file is withheld, and its evidence and report must be finished by hand." : null}
+          {result.status === "in_progress" ? "This notice is being handled right now. The file is withheld. Check again in a few minutes." : null}
+          {result.status === "incomplete" ? "Withheld, but not finished: Rora could not read what it needs yet. Paste the same notice again to retry." : null}
+          {result.status === "manual" ? (
+            <>Withheld, but Rora could not finish it: finish the evidence and the report by hand.
+              {result.alerted ? " The owner alert was sent." : " The owner alert could NOT be sent."}</>
           ) : null}
         </div>
       ) : null}

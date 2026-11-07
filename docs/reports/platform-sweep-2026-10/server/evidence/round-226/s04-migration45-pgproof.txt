@@ -1,8 +1,13 @@
-PASS negative control: without migration 24's tables the migration refuses
-PASS applies; a notice withholds the object, records the event and enqueues the CDN invalidation
-PASS a re-paste is idempotent: already_withheld, no second event, no second invalidation
-PASS an object the operator released can be withheld again (a new notice), with the digest kept
-PASS refusals: the evidence bucket, an empty key, a bad digest, a malformed actor; nothing written
-PASS D-066-style runtime: service_role executes and the write lands; anon and authenticated cannot execute
-PASS rollback drops the function only; every withhold stays in force and every event stays
-{"pass":true,"checks":7}
+PASS negative controls: without migration 24's events or migrations 01/04's tables the migration refuses
+PASS applies; a first notice withholds the object, records its event and invalidation, and opens ONE intake with a claim
+PASS two concurrent FIRST submissions on a new object (two connections): one intake, one withhold event, one claim; the other answers busy
+PASS a failed read is noted and released: a re-paste resumes the SAME intake (attempts counted), never a second one
+PASS a stopped handling attempt is resumed under a new claim with a NEW evidence id only; the claim is fenced and lease-bound
+PASS transitions: manual needs a failure and ends the intake; nothing leaves a terminal state; no skip from open to handled
+PASS a new notice after the operator released the object is a NEW intake (a new withhold episode)
+PASS the attempt check: none, the migration 04 fallback, a recorded match with its case
+PASS refusals: the evidence bucket, an empty key, a malformed actor, a bad lease; nothing written
+PASS D-066-style runtime: service_role runs the intake and reads the table; anon and authenticated can do neither
+PASS rollback with intakes: the functions go, the intake table stays (data-preserving), every withhold and event stays
+PASS rollback with no intake drops the empty table too
+{"pass":true,"checks":12}
