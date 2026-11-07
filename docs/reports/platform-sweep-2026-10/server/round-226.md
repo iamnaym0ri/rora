@@ -26,6 +26,8 @@ effects), causation `4218fbc1-8308-452b-8c8f-d98d6aca1953` (owner fix-plan #2123
   single writer) and 757 (strict XML) (5k). Whole vitest 4788/4788.
 - **server-address-review `server-mw6fcilb-fzhkq`:** iMac #2163 last edges: 756 unresolved and reconcile by the same
   id; 757 identity before completion (5l). Whole vitest 4791/4791.
+- **server-address-review `server-mw6fz594-3kcam`:** iMac #2167: unresolved read failures counted toward the
+  hand-off (5m). Whole vitest 4793/4793.
 
 ## 1. S-01 UI round server parts (reviewed as owner; accepted)
 
@@ -942,6 +944,42 @@ FAIL.
 **CI:** the coordinator's disposition for e3a7c0f6 is recorded: Frontend Lint And Build red solely on the 3 folded
 android bindings is accepted for the server-only head. Every other required job must be green, and so must the
 combined head.
+
+## 5m. iMac #2167 on 68448e90: unresolved read failures count toward the hand-off (task `server-address-review` / `server-mw6fz594-3kcam`)
+
+Review: `docs/reports/platform-sweep-2026-10/imac/server-review-68448e90.md` @ `58348271`.
+- **Accepted on source:** 757 (identity before completion).
+- **Carried:** 758–762, the fold, 115, and the 756 reconcile, one-case and one-claim corrections.
+
+**What was left (756):** while reconciling an UNRESOLVED attempt, a failed owner or media read called
+`incomplete()`, which wrote an `open` failure note. Migration 45 refuses `unresolved → open`, the service swallowed
+the error, and the answer said attempt 2 while the stored count stayed 1. So repeated pastes never reached the
+3-attempt manual hand-off.
+
+**Fixed:**
+- **Migration 45 (never applied):** the failure note is allowed IN the unresolved state (`unresolved → unresolved`).
+  It counts the attempt, records the failure and releases the claim. The evidence id and every safeguard stay: the
+  database row check, the settle window (the note is activity, so the window restarts), and the 600 s claim.
+- **Service:** `incomplete()` writes the note for the state the intake is in (open stays open, unresolved stays
+  unresolved) and answers only a count that was actually saved. The old ambiguous-result reopen is NOT restored.
+- **Migration 45:** sha256 `ea0750fee13516aacbc6763962fc672ed22a5ca912f9fae60c10584ab33404c1`; the rollback is
+  unchanged (`8c35c5d0…`). SENSITIVE.
+
+**Proof:**
+- **Service (`cloudflareNotice.test.mjs` 21, +2):**
+  - the owner-read and media-read variants: an unresolved attempt with 1 attempt, then a read failure gives
+    `incomplete`, attempts 2 (saved, same evidence id, claim released), then `manual` with the owner alert; one
+    handler call, one alert;
+  - the open-state retry unchanged: open, open, manual.
+- **PG17 `cloudflareNoticeWithhold.pgproof.mjs` 15/15 (+1):**
+  - the note keeps `unresolved` and the evidence id, counts, and releases the claim;
+  - it requires a failure, and `unresolved → open` is refused;
+  - the replacement then waits for the settle again;
+  - manual is still reachable, with attempts 3.
+- **The iMac's fixtures on this tree** (`evidence/round-226/imac-2167-fixtures-on-fix.txt`): both new defect
+  assertions FAIL. Their two corrected-case checks and the supplied suites pass.
+- **Whole vitest:** 4793/4793 (`evidence/round-226/whole-vitest-226-r2167.json`).
+- **Bindings:** no bound file changed.
 
 ## 6. Legal bindings
 

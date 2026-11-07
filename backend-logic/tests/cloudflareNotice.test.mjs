@@ -101,7 +101,7 @@ function intakeDb({ owner = 77, ownerErrors = 0, downloads = ["ok"], beginError 
         // row for the old id and the attempt has settled for 120 s.
         const ok = (a.p_state === "open" && i.state === "open" && a.p_failure)
           || (a.p_state === "handling" && ["open", "unresolved"].includes(i.state) && a.p_evidence && a.p_evidence !== i.evidenceId)
-          || (a.p_state === "heartbeat" && i.state === "handling") || (a.p_state === "unresolved" && i.state === "handling" && a.p_failure)
+          || (a.p_state === "heartbeat" && i.state === "handling") || (a.p_state === "unresolved" && ["handling", "unresolved"].includes(i.state) && a.p_failure)
           || (a.p_state === "handled" && ["handling", "unresolved"].includes(i.state)) || (a.p_state === "manual" && ["open", "handling", "unresolved"].includes(i.state) && a.p_failure);
         if (!ok) return { data: null, error: { message: "cloudflare_notice_transition_invalid" } };
         if (a.p_state === "handling" && i.state === "unresolved") {
@@ -361,6 +361,43 @@ describe("service", () => {
       expect(refused).toMatchObject({ status: "incomplete", reason: "attempt_reconcile_refused" });
       expect(g.handleMatch).toHaveBeenCalledTimes(2);
     } finally { g.cleanup(); }
+  });
+
+  test("R1 (iMac #2167): failed owner or media reads while reconciling an UNRESOLVED attempt are counted durably (same evidence id) and reach the bounded manual hand-off", async () => {
+    const T0 = Date.parse("2026-11-07T12:00:00Z");
+    for (const variant of ["owner", "media"]) {
+      const d = intakeDb({ downloads: variant === "media" ? ["ok", "transient"] : ["ok"] });
+      if (variant === "owner") {
+        let reads = 0;
+        d.from = () => ({ select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => (++reads === 1 ? { data: { owner_user_id: 77 }, error: null } : { data: null, error: { code: "08006" } }) }) }) }) });
+      }
+      const handleMatch = vi.fn(async (a) => ({ evidenceId: a.evidenceId, caseReference: null, steps: { recorded: false, durable: "memory_only" } }));
+      const alerts = []; const manualAlert = async (m) => { alerts.push(m); return { sent: true }; };
+      const proven = async () => ({ known: true, exists: false, durable: false });
+      const E1 = "00000000-0000-4000-8000-0000000000c1";
+      let n = 0; const newEvidenceId = () => (++n === 1 ? E1 : `00000000-0000-4000-8000-0000000000c${n}`);
+      const paste = (at) => run(d, { handleMatch, manualAlert, attemptState: proven, newEvidenceId, now: () => T0 + at });
+      expect(await paste(0)).toMatchObject({ status: "incomplete", reason: "match_outcome_unknown" });
+      expect(d.view()).toMatchObject({ state: "unresolved", attempts: 1, evidenceId: E1 });
+      d.tick(601_000);
+      const second = await paste(601_000);
+      expect(second).toMatchObject({ status: "incomplete", step: variant === "owner" ? "owner" : "bytes", attempts: 2 });
+      expect(d.view()).toMatchObject({ state: "unresolved", attempts: 2, evidenceId: E1, token: null }, variant);
+      d.tick(601_000);
+      const third = await paste(1_202_000);
+      expect(third).toMatchObject({ status: "manual", reason: variant === "owner" ? "owner_unavailable" : "bytes_unavailable", alerted: true, recorded: true }, variant);
+      expect(d.view()).toMatchObject({ state: "manual", evidenceId: E1 });
+      expect(handleMatch).toHaveBeenCalledTimes(1); expect(alerts).toHaveLength(1);
+    }
+  });
+
+  test("the open-state retry is unchanged: failed reads on an OPEN intake stay open and count to manual", async () => {
+    const d = intakeDb({ downloads: ["transient"] }); const handleMatch = recorder();
+    expect(await run(d, { handleMatch })).toMatchObject({ status: "incomplete", attempts: 1 });
+    expect(d.view()).toMatchObject({ state: "open", attempts: 1 });
+    expect(await run(d, { handleMatch })).toMatchObject({ status: "incomplete", attempts: 2 });
+    expect(await run(d, { handleMatch })).toMatchObject({ status: "manual", reason: "bytes_unavailable" });
+    expect(handleMatch.seen).toHaveLength(0);
   });
 
   test("ONE claim duration (600 s) for begin, handling and every heartbeat, in the service and both SQL functions' defaults", async () => {

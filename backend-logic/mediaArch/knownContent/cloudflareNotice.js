@@ -166,12 +166,16 @@ export async function processCloudflareCsamNotice({
     try { await advance("handled", { caseReference: prior.caseReference ?? null }); } catch { log.error({ context, intakeId, failure: "intake_state_unrecorded" }, "Notice handled; its intake state write failed"); }
     return { status: "handled", intakeId, resumed: true, caseReference: prior.caseReference ?? null, evidenceId: begun.evidenceId };
   }
+  // A failed owner or byte read is counted DURABLY, in the state the intake is in (iMac #2167): an open intake stays
+  // open; an UNRESOLVED one (reconciling a replacement) stays unresolved with its evidence id and every safeguard.
+  // The bounded attempts therefore always reach the manual hand-off. The answer reports only a count that was saved.
   async function incomplete(failure, step) {
     const attempts = Number(begun.attempts || 0) + 1;
     if (attempts >= NOTICE_MAX_ATTEMPTS) return toManual(failure);
-    try { await advance("open", { failure }); } catch { /* the claim expires; a re-paste resumes */ }
-    log.error({ context, intakeId, failure, attempts }, "Cloudflare notice not finished yet; the file stays withheld and a re-paste resumes it");
-    return { status: "incomplete", intakeId, step, reason: failure, retry: true, attempts };
+    let recorded = true;
+    try { await advance(begun.state === "unresolved" ? "unresolved" : "open", { failure }); } catch { recorded = false; }
+    log.error({ context, intakeId, failure, attempts, recorded }, "Cloudflare notice not finished yet; the file stays withheld and a re-paste resumes it");
+    return { status: "incomplete", intakeId, step, reason: failure, retry: true, attempts: recorded ? attempts : Number(begun.attempts || 0) };
   }
 
   // 3a. A handling attempt whose worker never reported back: finish it from its durable record, wait, or hand it

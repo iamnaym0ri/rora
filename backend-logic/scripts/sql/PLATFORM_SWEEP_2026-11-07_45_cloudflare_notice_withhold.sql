@@ -142,6 +142,8 @@ END $$;
 --   open -> handling    a new evidence id, recorded BEFORE the match handler runs
 --   handling heartbeat  the handling worker, before each durable side effect: extends the claim
 --   handling -> unresolved   the worker's own result was not proven durable: the SAME evidence id is kept
+--   unresolved -> unresolved a failure note while reconciling (owner or byte read for the replacement failed): the
+--                            attempt is counted and the claim released; the evidence id and every safeguard stay
 --   unresolved -> handling   a NEW evidence id, only if no recorded or fallback row exists for the old one and the
 --                            attempt has been unresolved for at least 120 s (a lost reply may hide a slow commit)
 --   handling | unresolved -> handled;  open | handling | unresolved -> manual
@@ -178,7 +180,7 @@ BEGIN
     UPDATE public.cloudflare_notice_intakes SET lease_until = clock_timestamp() + make_interval(secs => p_lease_seconds), updated_at = clock_timestamp()
      WHERE intake_id = p_intake;
     RETURN 'handling';
-  ELSIF p_state = 'unresolved' AND i.state = 'handling' THEN
+  ELSIF p_state = 'unresolved' AND i.state IN ('handling','unresolved') THEN
     UPDATE public.cloudflare_notice_intakes SET state = 'unresolved', attempts = least(i.attempts + 1, 1000), last_failure = p_failure, claim_token = NULL,
       lease_until = NULL, updated_at = clock_timestamp() WHERE intake_id = p_intake;
   ELSIF p_state = 'handled' AND i.state IN ('handling','unresolved') THEN

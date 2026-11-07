@@ -176,6 +176,25 @@ try {
     assert.equal(await advance(db, r.intakeId, fresh.token, "handling", { evidence: E4, owner: "known" }), "handling");
     assert.equal(await advance(db, r.intakeId, fresh.token, "handled", {}), "handled");
   });
+  await check("reconciling an unresolved attempt: a failed owner/byte read is a failure note that KEEPS the state and evidence id, counts the attempt and releases the claim; manual still reachable", async () => {
+    const E6 = "00000000-0000-4000-8000-0000000000e6", E7 = "00000000-0000-4000-8000-0000000000e7";
+    const r = await begin(db, "posts/85/h.png");
+    await advance(db, r.intakeId, r.token, "handling", { evidence: E6, owner: "known" });
+    await advance(db, r.intakeId, r.token, "unresolved", { failure: "match_outcome_unknown" });
+    await db.query("UPDATE cloudflare_notice_intakes SET updated_at = clock_timestamp() - interval '10 minutes' WHERE intake_id=$1", [r.intakeId]);
+    const again = await begin(db, "posts/85/h.png");
+    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'unresolved',NULL,NULL,NULL,NULL,600)", [r.intakeId, again.token], /cloudflare_notice_failure_required/);
+    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'open',NULL,NULL,NULL,'owner_unavailable',600)", [r.intakeId, again.token], /cloudflare_notice_transition_invalid/);
+    assert.equal(await advance(db, r.intakeId, again.token, "unresolved", { failure: "owner_unavailable" }), "unresolved");
+    assert.deepEqual(await one(db, "SELECT state, evidence_id, attempts, last_failure, claim_token FROM cloudflare_notice_intakes WHERE intake_id=$1", [r.intakeId]),
+      { state: "unresolved", evidence_id: E6, attempts: 2, last_failure: "owner_unavailable", claim_token: null });
+    // The note is activity: the replacement waits for the settle window again; every other safeguard stays.
+    const third = await begin(db, "posts/85/h.png");
+    assert.equal(third.attempts, 2);
+    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'handling',$3,'known',NULL,NULL,600)", [r.intakeId, third.token, E7], /cloudflare_notice_attempt_settling/);
+    assert.equal(await advance(db, r.intakeId, third.token, "manual", { failure: "bytes_unavailable" }), "manual");
+    assert.deepEqual(await one(db, "SELECT state, evidence_id, attempts FROM cloudflare_notice_intakes WHERE intake_id=$1", [r.intakeId]), { state: "manual", evidence_id: E6, attempts: 3 });
+  });
   await check("transitions: manual needs a failure and ends the intake; nothing leaves a terminal state; no skip from open to handled", async () => {
     const r = await begin(db, "posts/81/d.png");
     await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'handled',NULL,NULL,NULL,NULL,600)", [r.intakeId, r.token], /cloudflare_notice_transition_invalid/);

@@ -5,6 +5,7 @@ PASS a failed read is noted and released: a re-paste resumes the SAME intake (at
 PASS resumed handling (two connections): a later paste's claim fences the delayed worker; its heartbeat and completion are refused; no attempt replacement
 PASS an UNRESOLVED attempt keeps its evidence id; a committed write whose reply was lost refuses any replacement (evidence or fallback row), then reconciles to handled
 PASS a PROVEN-absent unresolved attempt is replaced (new id only) after the 120 s settle, measured from the unresolved moment; re-pastes never restart it; claims default to 600 s
+PASS reconciling an unresolved attempt: a failed owner/byte read is a failure note that KEEPS the state and evidence id, counts the attempt and releases the claim; manual still reachable
 PASS transitions: manual needs a failure and ends the intake; nothing leaves a terminal state; no skip from open to handled
 PASS a new notice after the operator released the object is a NEW intake (a new withhold episode)
 PASS the attempt check: none, the migration 04 fallback, a recorded match with its case
@@ -12,4 +13,4 @@ PASS refusals: the evidence bucket, an empty key, a malformed actor, a bad lease
 PASS D-066-style runtime: service_role runs the intake and reads the table; anon and authenticated can do neither
 PASS rollback with intakes: the functions go, the intake table stays (data-preserving), every withhold and event stays
 PASS rollback with no intake drops the empty table too
-{"pass":true,"checks":14}
+{"pass":true,"checks":15}

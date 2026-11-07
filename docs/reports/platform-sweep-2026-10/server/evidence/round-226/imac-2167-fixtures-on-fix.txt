@@ -1,0 +1,7 @@
+   × R1 new retry boundary: unresolved owner read failure never consumes retry budget 13ms
+   × R1 new retry boundary: unresolved bytes read failure never consumes retry budget 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ [ 'incomplete', 2, …(1) ], …(2) ] to deeply equal [ [ 'incomplete', 2, …(1) ], …(2) ]
+AssertionError: expected [ [ 'incomplete', 2, …(1) ], …(2) ] to deeply equal [ [ 'incomplete', 2, …(1) ], …(2) ]
+      Tests  2 failed | 47 passed (49)
+The 2 new defect assertions (unresolved owner/bytes read failure never consumes the retry budget) FAIL on this tree; the iMac's 2 corrected-case checks (R1 one evidence id, R2 unidentified 5102 recoverable) and all supplied suites pass (47).
