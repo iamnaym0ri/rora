@@ -28,6 +28,8 @@ effects), causation `4218fbc1-8308-452b-8c8f-d98d6aca1953` (owner fix-plan #2123
   id; 757 identity before completion (5l). Whole vitest 4791/4791.
 - **server-address-review `server-mw6fz594-3kcam`:** iMac #2167: unresolved read failures counted toward the
   hand-off (5m). Whole vitest 4793/4793.
+- **server-contract-request `server-mw6wedc5-jc63w`:** android #2179, the L1 evidence proof's sealed-facts expectation
+  (5n). The full Security Node chain was run locally.
 
 ## 1. S-01 UI round server parts (reviewed as owner; accepted)
 
@@ -980,6 +982,31 @@ the error, and the answer said attempt 2 while the stored count stayed 1. So rep
   assertions FAIL. Their two corrected-case checks and the supplied suites pass.
 - **Whole vitest:** 4793/4793 (`evidence/round-226/whole-vitest-226-r2167.json`).
 - **Bindings:** no bound file changed.
+
+## 5n. Android contract-request #2179: the sealed-facts proof expectation (task `server-contract-request` / `server-mw6wedc5-jc63w`)
+
+**Context:**
+- The iMac passed `b6efd663` (#2171).
+- Android incorporated it (#2173) and ran every required hosted job on its candidate `f1243f8e`: 9/10 green.
+- Security Node Suites (run 42413999925, job 128528026958) stopped at its first proof:
+  `childSafetyL1Evidence.pgproof.mjs:189` deep-equals the sealed request facts and did not expect `matchDetails`.
+- That field is round 2.2.6 S-02's intended change: `matchHandling.js` seals each matcher's own answer with the bytes.
+  The CI job stopped at the first proof, so the rest of the chain had not run.
+
+**Fixed (PS-FUNC-INFRA-484, android's register id):**
+- The proof's exact expectation now includes `matchDetails: [{ provider: "arachnid_shield", classification: "csam" }]`.
+- It is still a strict deep-equal.
+- Every metadata, encryption and privacy assertion is unchanged: the facts open only with the private key, without
+  decrypting the image, and a different key is refused.
+- No product code changed.
+
+**The complete Security Node Suites chain, run locally exactly as CI runs it:**
+- `node --test infra/release/ciGate.test.mjs` 11/11;
+- **all 32 proofs PASS** on disposable `postgres:17`. `childSafetyL1Evidence` is 28 checks; the others carry their own
+  counts, among them `cloudflareNoticeWithhold` 15, `ncmecReportState` 11 and `photoDnaRuntimeBucket` 9. No further
+  stale assertion exists. Results in `evidence/round-226/security-node-chain.txt`.
+- Whole vitest carries from `b6efd663` (4793/4793): only this proof file changed, and it is not a vitest file.
+- No bound file changed.
 
 ## 6. Legal bindings
 

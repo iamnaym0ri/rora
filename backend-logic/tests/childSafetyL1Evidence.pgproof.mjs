@@ -186,7 +186,10 @@ try {
     assert.equal(crypto.createHash("sha256").update(object.body).digest("hex"), e.seal.contentCiphertextSha256);
     const opened = openEvidence({ envelope: e.seal, contentCiphertext: object.body, privateKey });
     assert.ok(opened.content.equals(bytes));
-    assert.deepEqual(opened.facts, { clientAddress: "203.0.113.45", userAgent: "fixture-agent/1.0", originalName: "colour.png", folder: "verse/215/posts/70", receivedAt: "2026-10-28T00:00:00Z" });
+    // Round 2.2.6 S-02 (matchHandling.js sealEvidence facts): each matcher's own answer is sealed with the bytes
+    // (provider + classification; PhotoDNA's flags and tracking id when present), never stored in the clear.
+    assert.deepEqual(opened.facts, { clientAddress: "203.0.113.45", userAgent: "fixture-agent/1.0", originalName: "colour.png", folder: "verse/215/posts/70", receivedAt: "2026-10-28T00:00:00Z",
+      matchDetails: [{ provider: "arachnid_shield", classification: "csam" }] });
     assert.deepEqual(openEvidenceFacts({ envelope: e.seal, privateKey }), opened.facts, "the facts open without decrypting the image");
     const { privateKey: otherKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 3072 });
     assert.throws(() => openEvidence({ envelope: e.seal, contentCiphertext: object.body, privateKey: otherKey }));

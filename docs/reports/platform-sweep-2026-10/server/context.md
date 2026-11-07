@@ -21,13 +21,16 @@
     coordinator accepted the CI disposition for e3a7c0f6.
   - `68448e90` the last 756 (unresolved, reconcile by the same id) + 757 (identity before completion) correction
     (#2165). The iMac (#2167) accepted 757; one 756 read-failure bookkeeping edge remained.
-  - then that edge's correction = the corrected server-source (task `server-address-review` /
-    `server-mw6fz594-3kcam`; `round-226.md` 5m; the handoff names the sha)
+  - `b6efd663` that edge's correction (#2169); the iMac REVIEW-PASS #2171. Android incorporated it (#2173); its
+    candidate f1243f8e failed only Security Node Suites (the L1 evidence proof's sealed-facts expectation).
+  - then the proof-expectation correction = the corrected server-source (task `server-contract-request` /
+    `server-mw6wedc5-jc63w`; `round-226.md` 5n; the handoff names the sha)
 - **The ios review of 2578550d is DONE: PASS** (#2145).
 
 ## 2. NEXT STEP
 
-1. Wait for the iMac's review of the 756 read-failure correction (delta from `68448e90`), android's narrow incorporation
+1. Wait for android's narrow incorporation of the proof correction (delta from `b6efd663`, test-only) and its all-green
+   combined client-source; the iMac's delta review if routed;
    and android's final 2.2.6 client-source. The server-only head shows `source_mismatch` for the 3 folded android files by design
    (#283 pattern). The combined tree is clean.
 2. **S-11 assembly** (`server-assemble`):
