@@ -8,6 +8,7 @@ import ProtectedImage from '../../../components/media/ProtectedImage.jsx';
 import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import { useCall } from '../CallContext.js';
 import { callTimestamp } from '../vc/lib/callDuration.js';
+import { setIncomingRing } from '../vc/lib/callDevice.js';
 import './incoming-call-island.css';
 
 // Incoming call island (owner, 6 Nov): wherever the person is in the app, a
@@ -88,17 +89,31 @@ export default function IncomingCallIsland() {
 
   const inThisCall = Boolean(incoming && call?.callSession?.id && key(call.callSession.id) === incoming.sessionId);
   const wanted = incoming && !inThisCall ? incoming : null;
-  // Keep the island on screen while it animates out.
+  // Keep the island on screen while it animates out; a notice that comes back
+  // while it leaves cancels the leave.
   useEffect(() => {
-    if (wanted && (!shown || shown.sessionId !== wanted.sessionId || shown.name !== wanted.name)) { setShown(wanted); setLeaving(false); setDrag(0); return undefined; }
-    if (!wanted && shown && !leaving) {
-      setLeaving(true); setDrag(0);
-      const timer = setTimeout(() => { setShown(null); setLeaving(false); setDrag(0); }, LEAVE_MS);
-      return () => clearTimeout(timer);
+    if (wanted) {
+      if (leaving || !shown || shown.sessionId !== wanted.sessionId || shown.name !== wanted.name || shown.avatar !== wanted.avatar) { setShown(wanted); setLeaving(false); setDrag(0); }
+      return;
     }
-    return undefined;
+    if (shown && !leaving) { setLeaving(true); setDrag(0); }
   }, [wanted, shown, leaving]);
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const timer = setTimeout(() => { setShown(null); setLeaving(false); setDrag(0); }, LEAVE_MS);
+    return () => clearTimeout(timer);
+  }, [leaving]);
 
+  // The phone rings while the island asks (owner, 6 Nov). Swiping it away,
+  // joining, or the ring ending silences it; the caller still hears it ring.
+  // Never over a call this phone is already in.
+  const inAnyCall = ['connected', 'connecting'].includes(call?.roomStatus);
+  const ringSession = wanted && !inAnyCall ? wanted.sessionId : null;
+  useEffect(() => {
+    if (!ringSession) return undefined;
+    void setIncomingRing(true);
+    return () => { void setIncomingRing(false); };
+  }, [ringSession]);
   if (!shown) return null;
   const hide = () => { dismissed.current.add(shown.sessionId); setIncoming(null); };
   const join = () => {

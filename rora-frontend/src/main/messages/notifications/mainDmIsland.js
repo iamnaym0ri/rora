@@ -1,14 +1,33 @@
+import { verseDisplayName } from '../../utils/verseDisplay.js';
 const key = value => String(value ?? '').trim();
 const text = value => [...String(value || '')].map(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127 ? ' ' : c).join('').trim();
+const WORK_RECIPES = new Set(['reader', 'showcase_wall']);
+const WORK_TYPES = new Set(['reader_work', 'showcase_work']);
+// What was shared, and from which Verse (owner, 6 Nov): "Sent a work from
+// Broadr", "Sent a post from Aesthetic Verse", "Sent a video from …". The
+// thread list rebuilds every shared card for its reader on each read, so
+// these are the reader's current view, never the stored snapshot.
+export function sharedContentPreview(shared = {}) {
+  const kind = String(shared.contentType || '');
+  if (kind === 'profile') return 'Shared a profile';
+  if (kind === 'verse') return 'Shared a Verse';
+  if (shared.unavailable || shared.access === 'unavailable' || shared.access === 'locked') return 'Shared a post';
+  const recipe = String(shared.recipeKey || shared.navTarget?.params?.recipeKey || '').toLowerCase();
+  const media = Array.isArray(shared.media) ? shared.media : [];
+  const what = WORK_TYPES.has(kind) || WORK_RECIPES.has(recipe) ? 'work'
+    : media.some(item => /^video/i.test(String(item?.type || item?.mimeType || ''))) ? 'video' : 'post';
+  const fromVerse = shared.source === 'verse' || kind === 'verse_post' || WORK_TYPES.has(kind);
+  if (!fromVerse) return `Sent a ${what}`;
+  const verse = shared.verse && typeof shared.verse === 'object' ? shared.verse : {};
+  const name = verseDisplayName({ slug: verse.slug || shared.verseSlug || null, verseType: shared.verseType || null,
+    verseName: verse.name || shared.verseName || null, isPredefined: verse.isPredefined, identity: verse.identity }, '');
+  return name ? `Sent a ${what} from ${text(name)}` : `Sent a ${what} from a Verse`;
+}
+
 export function mainDmPreview(message) {
   const meta = message?.meta || {};
   // Shared post snapshots are not notification text or image authority.
-  if (meta.sharedContent) {
-    const kind = String(meta.sharedContent.contentType || '');
-    if (kind === 'profile') return 'Shared a profile';
-    if (kind === 'verse') return 'Shared a Verse';
-    return 'Shared a post';
-  }
+  if (meta.sharedContent) return sharedContentPreview(meta.sharedContent);
   const body = text(message?.body);
   if (body && body !== '[attachment]') return body.slice(0, 240);
   const media = message?.attachments || meta.attachments || meta.media || [];

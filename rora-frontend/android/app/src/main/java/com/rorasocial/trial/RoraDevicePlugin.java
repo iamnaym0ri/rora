@@ -6,12 +6,20 @@ import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.media.AudioAttributes;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
 import android.net.Uri;
 import android.net.ConnectivityManager;
 import android.os.Build;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.provider.Settings;
 import androidx.core.app.NotificationManagerCompat;
 import com.getcapacitor.JSObject;
@@ -106,6 +114,74 @@ public class RoraDevicePlugin extends Plugin {
                 || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && type == AudioDeviceInfo.TYPE_BLE_HEADSET)) return true;
         }
         return false;
+    }
+    /**
+     * Incoming call (owner, 6 Nov): while the incoming-call island is up the
+     * phone rings and vibrates as it does for a call, by its own ringtone and
+     * ringer mode (silent: nothing; vibrate: vibration only; Do Not Disturb:
+     * nothing). Swiping the island away silences it; the call itself keeps
+     * ringing for the caller. It also stops on its own after maxMs and when
+     * Rora leaves the screen.
+     */
+    private final Handler ringHandler = new Handler(Looper.getMainLooper());
+    private Ringtone ringTone;
+    private Vibrator ringVibrator;
+    private final Runnable ringTimeout = this::stopIncomingRing;
+    @PluginMethod public void setIncomingRing(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (!trusted(call)) return;
+            stopIncomingRing();
+            if (Boolean.TRUE.equals(call.getBoolean("active", false))) {
+                Integer maxMs = call.getInt("maxMs", 35000);
+                startIncomingRing(Math.max(1000, Math.min(60000, maxMs == null ? 35000 : maxMs)));
+            }
+            JSObject result = new JSObject();
+            result.put("ringing", ringTone != null || ringVibrator != null);
+            call.resolve(result);
+        });
+    }
+    private void startIncomingRing(int maxMs) {
+        Context context = getContext();
+        NotificationManager notifications = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (notifications != null) {
+            int filter = notifications.getCurrentInterruptionFilter();
+            if (filter != NotificationManager.INTERRUPTION_FILTER_ALL && filter != NotificationManager.INTERRUPTION_FILTER_UNKNOWN) return;
+        }
+        AudioManager audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+        int mode = audio == null ? AudioManager.RINGER_MODE_NORMAL : audio.getRingerMode();
+        if (mode == AudioManager.RINGER_MODE_SILENT) return;
+        AudioAttributes attributes = new AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build();
+        if (mode == AudioManager.RINGER_MODE_NORMAL) {
+            try {
+                Uri uri = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_RINGTONE);
+                Ringtone tone = RingtoneManager.getRingtone(context, uri != null ? uri : Settings.System.DEFAULT_RINGTONE_URI);
+                if (tone != null) {
+                    tone.setAudioAttributes(attributes);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) tone.setLooping(true);
+                    tone.play();
+                    ringTone = tone;
+                }
+            } catch (Exception error) { ringTone = null; }
+        }
+        try {
+            Vibrator vibrator = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                ? ((VibratorManager) context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE)).getDefaultVibrator()
+                : (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+            if (vibrator != null && vibrator.hasVibrator()) {
+                long[] pattern = {0, 900, 1100};
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0), attributes);
+                else vibrator.vibrate(pattern, 0, attributes);
+                ringVibrator = vibrator;
+            }
+        } catch (Exception error) { ringVibrator = null; }
+        if (ringTone != null || ringVibrator != null) ringHandler.postDelayed(ringTimeout, maxMs);
+    }
+    private void stopIncomingRing() {
+        ringHandler.removeCallbacks(ringTimeout);
+        if (ringTone != null) { try { ringTone.stop(); } catch (Exception ignored) { } ringTone = null; }
+        if (ringVibrator != null) { try { ringVibrator.cancel(); } catch (Exception ignored) { } ringVibrator = null; }
     }
     /** The app's start screen (scripts/mobile/startScreen.mjs) has been drawn: the launch screen may give way (MainActivity). */
     @PluginMethod public void startScreenShown(PluginCall call) {
@@ -278,6 +354,11 @@ public class RoraDevicePlugin extends Plugin {
 
     @Override protected void handleOnPause() {
         ConversationNotifications.setForeground(false);
+        stopIncomingRing();
+    }
+
+    @Override protected void handleOnDestroy() {
+        stopIncomingRing();
     }
 
     /**

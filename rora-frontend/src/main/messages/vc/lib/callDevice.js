@@ -27,3 +27,11 @@ export function setCallAudioActive(active, { platform = Capacitor.getPlatform(),
   if (platform !== 'android') return Promise.resolve(null);
   return Promise.resolve().then(() => device.setCallAudio({ active: Boolean(active) })).catch(() => null);
 }
+
+// Android: the phone rings and vibrates for an incoming call while its island
+// is up (RoraDevicePlugin.setIncomingRing, by the phone's own ringer mode).
+// Swiping the island away or joining silences it.
+export function setIncomingRing(active, { platform = Capacitor.getPlatform(), device = RoraDevice, maxMs = 35000 } = {}) {
+  if (platform !== 'android') return Promise.resolve(null);
+  return Promise.resolve().then(() => device.setIncomingRing({ active: Boolean(active), maxMs })).catch(() => null);
+}

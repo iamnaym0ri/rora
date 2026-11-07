@@ -562,7 +562,8 @@ function versePostCard(row, verse) {
     verseType: row.verse_type, verseId: row.verse_id, authorUserId: row.user_id,
     authorSubaccountId: row.verse_subaccount_id, text: row.text_content || row.media?.caption || null,
     media, likeCount: row.like_count || 0, commentCount: row.comment_count || 0,
-    recipeKey, recipeContent, verseSlug: verse?.slug || null, defaultSurface: manifest.runtime?.defaultSurface || null,
+    recipeKey, recipeContent, verseSlug: verse?.slug || null, verseName: verse?.compiled_payload?.name || null,
+    defaultSurface: manifest.runtime?.defaultSurface || null,
     enterVerseUrl, navTarget: { verseKey: verse?.slug || row.verse_type, enterVerseUrl, params: {
       postId: row.id, verseId: verse?.verse_id || row.verse_id, slug: verse?.slug || null,
       templateKey: verse?.template_key || null, recipeKey, defaultSurface: manifest.runtime?.defaultSurface || null,

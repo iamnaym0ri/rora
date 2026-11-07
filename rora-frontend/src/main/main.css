@@ -28427,22 +28427,50 @@ body.main-shell-viewport-lock {
     box-shadow: none;
   }
 
-  /* Voice and video share one pill: white edge, fully rounded, thin padding. */
+  /* Voice and video share one pill: a faint white edge (10%), fully rounded,
+     and each button inside carries the same edge (owner, 6 Nov). The info
+     button is exactly the pill's height. */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head {
+    --chat-head-control: 38px;
+  }
+
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-call-pill {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
-    padding: 2px;
-    border: 1px solid #fff;
+    box-sizing: border-box;
+    height: var(--chat-head-control);
+    gap: 4px;
+    padding: 0 3px;
+    border: 1px solid rgba(255, 255, 255, .1);
     border-radius: 999px;
     background: transparent;
   }
 
   .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-call-pill .main-vc-icon-btn {
-    width: 36px;
-    height: 34px;
-    min-width: 36px;
+    box-sizing: border-box;
+    width: 34px;
+    height: calc(var(--chat-head-control) - 8px);
+    min-width: 34px;
+    border: 1px solid rgba(255, 255, 255, .1);
     background: transparent;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head:not(.is-look-into-chat) .main-messages-mobile-detail-btn {
+    box-sizing: border-box;
+    width: var(--chat-head-control);
+    min-width: var(--chat-head-control);
+    height: var(--chat-head-control);
+  }
+
+  /* A long name steps down before it is cut short (chatHeadNameSize). */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head-main h3.is-name-long,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head-profile-link.is-name-long {
+    font-size: .94rem;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head-main h3.is-name-xlong,
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-chat-head-profile-link.is-name-xlong {
+    font-size: .84rem;
   }
 
   /* Give Look Into names the space previously reserved by desktop-sized actions. */

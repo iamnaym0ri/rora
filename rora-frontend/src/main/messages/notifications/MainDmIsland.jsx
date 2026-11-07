@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router';
-import { X } from 'lucide-react';
 import { useAuth } from '../../../useAuth.js';
 import axios from '../../../axios.jsx';
 import ProtectedImage from '../../../components/media/ProtectedImage.jsx';
@@ -11,6 +10,9 @@ import { activeMainConversation } from './activeMainConversation.js';
 import { createMainDmIslandController } from './mainDmIsland.js';
 import './main-dm-island.css';
 
+// No close button (owner, 6 Nov): the island is swiped up to go away, and it
+// drops in and leaves on transform and opacity only, like the call island.
+const LEAVE_MS = 260, SWIPE_PX = 36, TAP_SLOP_PX = 8;
 const hasModal = () => [...document.querySelectorAll('[aria-modal="true"],dialog[open]')]
   .some(node => node.getClientRects().length && getComputedStyle(node).visibility !== 'hidden');
 
@@ -19,7 +21,9 @@ export default function MainDmIsland() {
   const location = useLocation(), navigate = useNavigate();
   const [notice, setNotice] = useState(null), [hovered, setHovered] = useState(false), [focused, setFocused] = useState(false);
   const [obscured, setObscured] = useState(false);
+  const [shown, setShown] = useState(null), [leaving, setLeaving] = useState(false), [drag, setDrag] = useState(0);
   const controllerRef = useRef(null), elementRef = useRef(null), returnFocusRef = useRef(null);
+  const dragStart = useRef(null), dragged = useRef(false);
   const activeThread = useSyncExternalStore(activeMainConversation.subscribe, activeMainConversation.get);
   const enabled = Boolean(user?.id) && accountState?.status === 'active'
     && /^\/(?:main(?:\/|$)|verse\/|profile(?:\/|$)|settings(?:\/|$)|verse-settings(?:\/|$)|app$)/.test(location.pathname);
@@ -90,20 +94,54 @@ export default function MainDmIsland() {
     controllerRef.current?.dismiss();
     if (focused && returnFocusRef.current?.isConnected) returnFocusRef.current.focus?.({ preventScroll: true });
   };
-  if (!enabled || obscured || !notice || notice.accountId !== String(user.id) || notice.threadId === activeThread) return null;
-  return createPortal(<aside ref={elementRef} className="main-dm-island" aria-label="New direct message"
+  const wanted = enabled && !obscured && notice && notice.accountId === String(user.id) && notice.threadId !== activeThread ? notice : null;
+  // Keep the island on screen while it animates out; a notice that comes back
+  // while it leaves cancels the leave.
+  useEffect(() => {
+    if (wanted) {
+      if (leaving || wanted !== shown) { setShown(wanted); setLeaving(false); setDrag(0); }
+      return;
+    }
+    if (shown && !leaving) { setLeaving(true); setDrag(0); }
+  }, [wanted, shown, leaving]);
+  useEffect(() => {
+    if (!leaving) return undefined;
+    const timer = setTimeout(() => { setShown(null); setLeaving(false); setDrag(0); }, LEAVE_MS);
+    return () => clearTimeout(timer);
+  }, [leaving]);
+  if (!shown) return null;
+  const onPointerDown = event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    dragStart.current = { y: event.clientY, id: event.pointerId }; dragged.current = false;
+  };
+  const onPointerMove = event => {
+    if (!dragStart.current || dragStart.current.id !== event.pointerId) return;
+    const moved = event.clientY - dragStart.current.y;
+    if (Math.abs(moved) > TAP_SLOP_PX) dragged.current = true;
+    setDrag(Math.min(0, moved));
+  };
+  const onPointerEnd = event => {
+    if (!dragStart.current || dragStart.current.id !== event.pointerId) return;
+    const moved = event.clientY - dragStart.current.y;
+    dragStart.current = null;
+    if (moved <= -SWIPE_PX) dismiss(); else setDrag(0);
+  };
+  const style = drag ? { transform: `translate3d(-50%, ${drag}px, 0)`, transition: 'none', opacity: Math.max(0.2, 1 + drag / 140) } : undefined;
+  return createPortal(<aside ref={elementRef} className={`main-dm-island${leaving ? ' is-leaving' : ''}`} style={style} aria-label="New direct message"
     onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}
-    onFocus={() => setFocused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
-    <button className="main-dm-island-open" type="button" onClick={() => {
+    onFocus={() => setFocused(true)} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}
+    onKeyDown={event => { if (event.key === 'Escape') { event.preventDefault(); dismiss(); } }}
+    onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+    <button className="main-dm-island-open" type="button" disabled={leaving} onClick={() => {
+      if (dragged.current) { dragged.current = false; return; }
       if (hasModal()) { dismiss(); return; }
-      controllerRef.current?.dismiss(); navigate(`/main/messages?threadId=${encodeURIComponent(notice.threadId)}`);
-    }} aria-label={`Open message from ${notice.name}`}>
-      {notice.avatar ? <ProtectedImage className="main-dm-island-avatar" src={notice.avatar} alt="" />
-        : <span className="main-dm-island-avatar" aria-hidden="true">{notice.name[0]}</span>}
+      controllerRef.current?.dismiss(); navigate(`/main/messages?threadId=${encodeURIComponent(shown.threadId)}`);
+    }} aria-label={`Open message from ${shown.name}. Swipe up to dismiss.`}>
+      {shown.avatar ? <ProtectedImage className="main-dm-island-avatar" src={shown.avatar} alt="" />
+        : <span className="main-dm-island-avatar" aria-hidden="true">{shown.name[0]}</span>}
       <span className="main-dm-island-copy" role="status" aria-live="polite" aria-atomic="true">
-        <strong>{notice.name}</strong><span>{notice.preview}</span>
+        <strong>{shown.name}</strong><span>{shown.preview}</span>
       </span>
     </button>
-    <button className="main-dm-island-close" type="button" aria-label="Dismiss message notification" onClick={dismiss}><X size={18} aria-hidden="true" /></button>
   </aside>, document.body);
 }

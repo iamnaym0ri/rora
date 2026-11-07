@@ -1,4 +1,3 @@
-import UnreadBadge from './UnreadBadge.jsx';
 import { unreadNumber } from '../lib/unreadCounts.js';
 import ProtectedImage from "../../../components/media/ProtectedImage.jsx";
 import { Plus, ShieldOff } from "lucide-react";
@@ -142,9 +141,9 @@ export default function ThreadList({
                         <small className="main-thread-restricted" title="You restricted this person. Their messages arrive silently.">
                           <ShieldOff size={11} aria-hidden="true" /> Restricted
                         </small>
-                      ) : thread.unreadCount > 0 ? (
-                        <UnreadBadge count={thread.unreadCount} />
                       ) : null}
+                      {/* No count on the row (owner, 6 Nov): the bold
+                          "N new messages" line already says it. */}
                     </div>
                     <p className={!thread.restricted && unreadNumber(thread.unreadCount) > 0 ? "is-unread" : undefined}>{threadPreviewText(thread)}</p>
                     <time>{formatShortDate(thread.lastMessage?.createdAt || thread.updatedAt)}</time>

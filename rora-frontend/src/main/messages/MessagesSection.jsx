@@ -412,6 +412,13 @@ function resolveSharedPostKind(sharedContent = {}) {
   return value.includes("tweet") ? "tweet" : "post";
 }
 
+// A long conversation name steps down in size before it is cut short, so it
+// never runs into the call buttons (owner, 6 Nov).
+function chatHeadNameSize(name) {
+  const length = [...String(name || "")].length;
+  return length > 22 ? " is-name-xlong" : length > 16 ? " is-name-long" : "";
+}
+
 export default function MessagesSection({ versePriorityContext = null, refreshVersePriorityContext = null }) {
   const { user } = useAuth();
   const unreadCounts = useMessagesUnread({ userId: user?.id, enabled: Boolean(user?.id) });
@@ -4416,9 +4423,12 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const panelRailLabel = leftRailTab === "dms" ? "DM rail active" : "Look Into rail active";
   const hostUserId = activeCall?.creator_user_id ?? callSession?.creator_user_id;
   const hostSubaccountId = activeCall?.creator_subaccount_id ?? callSession?.creator_subaccount_id;
+  // Two missing ids are not a match: a Main call has no sub-account on either
+  // side, so the person being called was treated as its creator and saw End
+  // call in the header for a call they never joined (owner, 6 Nov).
+  const sameId = (left, right) => String(left ?? "").trim() !== "" && String(left).trim() === String(right ?? "").trim();
   const callCreatedByMe = !!(activeCall?.id || callSession?.id) && (
-    String(hostUserId || "") === String(user?.id || "")
-    || String(hostSubaccountId || "") === String(lookIntoSelfSubaccountId || "")
+    sameId(hostUserId, user?.id) || sameId(hostSubaccountId, lookIntoSelfSubaccountId)
   );
   const hasRoomHandle = (roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error") && !!callSession?.id;
   const vcProfilesByIdentity = useMemo(() => {
@@ -4765,17 +4775,20 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                   <div className="main-chat-head-main">
                     {activeMode === "main" ? (
                       <>
-                        {selectedMainThreadAvatar ? <img src={selectedMainThreadAvatar} alt={selectedMainThreadName} className="main-thread-avatar main-chat-head-avatar" referrerPolicy="no-referrer" /> : null}
+                        {/* A group (or anyone) without a picture gets the same
+                            letter avatar the conversation list shows (owner, 6 Nov). */}
+                        {selectedMainThreadAvatar ? <ProtectedImage src={selectedMainThreadAvatar} alt="" className="main-thread-avatar main-chat-head-avatar" referrerPolicy="no-referrer" />
+                          : <span className="main-thread-avatar main-chat-head-avatar is-fallback" aria-hidden="true">{String(selectedMainThreadName || "U").charAt(0).toUpperCase()}</span>}
                         {selectedMainThreadUserId ? (
                           <button
                             type="button"
-                            className="main-chat-head-profile-link"
+                            className={`main-chat-head-profile-link${chatHeadNameSize(selectedMainThreadName)}`}
                             onClick={() => void openProfileFromConversation(selectedMainThreadUserId, selectedThread?.counterpart?.username)}
                           >
                             {selectedMainThreadName}
                           </button>
                         ) : (
-                          <h3>{selectedMainThreadName}</h3>
+                          <h3 className={chatHeadNameSize(selectedMainThreadName).trim() || undefined}>{selectedMainThreadName}</h3>
                         )}
                       </>
                     ) : (

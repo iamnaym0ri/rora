@@ -139,6 +139,8 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- The incoming-call ring vibrates (RoraDevicePlugin.setIncomingRing). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!--
       Android 13 (API 33) and later will not display a notification without

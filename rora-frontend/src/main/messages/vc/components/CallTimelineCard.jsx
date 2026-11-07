@@ -26,8 +26,11 @@ export default function CallTimelineCard({ callerUsername, startedAt, endedAt, a
   if (view === 'ringing' && !viewerIsCaller) title = <>{name} is calling{join('join')}</>;
   else if (view === 'waiting' && !viewerIsCaller) title = <>{name} is in a call{join('join now')}</>;
   else if (view === 'missed') {
-    title = <>{name} started a call{onCallBack ? <> <button type="button" className="call-timeline-link" disabled={callBackDisabled} onClick={onCallBack}>call now</button></> : null}</>;
-    detail = 'Missed call';
+    // Owner, 6 Nov: "Missed call from @x call now", with "Missed call" kept
+    // below. The caller's own unanswered call reads as theirs, not as missed.
+    const callNow = onCallBack ? <> <button type="button" className="call-timeline-link" disabled={callBackDisabled} onClick={onCallBack}>call now</button></> : null;
+    title = viewerIsCaller ? <>{name} started a call{callNow}</> : <>Missed call from {name}{callNow}</>;
+    detail = viewerIsCaller ? 'No answer' : 'Missed call';
   } else if (view === 'ringing' || view === 'waiting') {
     title = <>{name} started a call</>;
     detail = view === 'ringing' ? 'Calling…' : 'Waiting for an answer…';

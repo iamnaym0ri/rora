@@ -16,6 +16,9 @@ import { useUserModeration } from '../moderation/userModerationContext.js';
 // needs no notice: the call screen itself shows it.
 const CALL_QUIET = new Set(['Connected to voice room.', 'Connected to video room.']);
 const CALL_INFO = new Set(['Call ended.', 'The earlier call ended.', 'A call is already active. Choose Join to enter.']);
+// The call screen shows problems only; "Connected to voice room" stayed on it
+// for the whole call (owner, 6 Nov).
+const callScreenNotice = text => (text && !CALL_QUIET.has(text) && !CALL_INFO.has(text) ? text : '');
 
 export default function CallProvider({ children }) {
   const call = useCallController(), navigate = useNavigate(), location = useLocation(), { user } = useAuth();
@@ -121,7 +124,7 @@ export default function CallProvider({ children }) {
       callTitle={initialTitle} startedAt={call.canonicalCard?.startedAt || call.callSession?.created_at}
       lifecycle={call.canonicalCard?.lifecycle || call.callSession?.lifecycle}
       profilesByIdentity={profiles} onGoToProfile={goProfile} onMessage={message} messageNotice={navigationError}
-      errorMessage={call.lastError || call.callNotice} showRetry={!call.callRefused && call.roomStatus === 'error'}
+      errorMessage={call.lastError || callScreenNotice(call.callNotice)} showRetry={!call.callRefused && call.roomStatus === 'error'}
       onRetry={call.retryCallConnection} onClose={call.closeVcOverlay} onRestore={() => call.setVcOverlayOpen(true)}
       onEscRequestClose={call.requestEscOverlayClose} onLeave={() => returnAfterExit(false)} onEnd={() => returnAfterExit(true)}
       onToggleMic={call.toggleMic} onToggleCam={call.toggleCamera} onSendChat={call.sendChat}
