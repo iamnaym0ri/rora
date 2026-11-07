@@ -1,8 +1,10 @@
 PASS negative control: an API-role policy on every bucket refuses the migration and creates nothing
 PASS negative control: an API-role policy naming the bucket refuses the migration
 PASS applies: one private bucket, 50 MiB limit, existing buckets and policies untouched; re-run is a no-op
+PASS behavioural verify (coordinator review): on the clean apply anon/authenticated cannot list, upload, update or delete; service_role reads; nothing persists
+PASS negative control: a `bucket_id <> 'avatars'` policy passes the text guard, and the behavioural verify catches it (list and upload)
 PASS D-066-style runtime read: service_role can read the bucket's objects; anon and authenticated see none of them
 PASS rollback refuses while the owner's files are in the bucket (data-preserving)
 PASS rollback takes the lock first: an upload in flight blocks it, then it refuses
 PASS rollback on an empty bucket removes only that bucket
-{"pass":true,"checks":7}
+{"pass":true,"checks":9}

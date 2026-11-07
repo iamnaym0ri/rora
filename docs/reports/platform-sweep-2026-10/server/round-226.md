@@ -384,6 +384,69 @@ disposable harness, which isn't on this host; it is not in CI and was not run.
 
 Until then: **unverified against NCMEC**.
 
+## 5c. Coordinator review of 5b140fbb: migration 43 behavioural check (added)
+
+**Why:** the coordinator passed S-01, S-05, S-06, S-08 and S-02, with one addition. Migration 43's
+`storage.objects` policy guard is a text match: a policy such as `bucket_id <> 'x'` passes it, yet reaches
+`photodna-runtime`.
+
+**Added:**
+- `scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.verify.sql` (sha256 `babab905…e784`) is a
+  BEHAVIOURAL post-apply check:
+  - It writes one probe object, then, as `anon` and as `authenticated` (with JWT claims set), proves that neither
+    can list or read, upload, update or delete in the bucket.
+  - It proves `service_role` reads the probe.
+  - It then rolls everything back, so nothing persists.
+  - Any exposure raises `migration_43_verify_<role>_can_<action>`; success raises the notice
+    `migration_43_verify_passed`.
+- **Release step:** the owner's grant session runs this verify right after migration 43. A failure means remove the
+  offending policy, or roll back 43, before the API deploy.
+
+**Proof:** `tests/photoDnaRuntimeBucket.pgproof.mjs` is now **9/9** on PostgreSQL 17. The fixture now carries
+Supabase's default storage grants (`GRANT ALL` to the API roles, so RLS decides).
+- The verify passes on the clean apply, and the probe is rolled back.
+- **Negative control:** a `bucket_id <> 'avatars'` SELECT policy for `anon` passes the migration's text guard, and
+  the verify catches it (`anon_can_list`). An INSERT policy for `authenticated` is caught too
+  (`authenticated_can_upload`). Dropping both makes the verify pass again.
+
+## 5d. S-04 Cloudflare CSAM Scanning Tool: research, cited (build follows)
+
+**Answer: Cloudflare exposes NO programmatic detection feed.**
+- **Tool documentation** (`https://developers.cloudflare.com/cache/reference/csam-scanning/`, last updated
+  1 May 2026):
+  - A match is notified by email to the configured address, batched as one email per day covering the previous
+    24 hours. The email lists the file paths of matched content.
+  - Cloudflare blocks the matched content where it can, and the email says if it could not.
+  - The customer must report to NCMEC, preserve a secure copy and related data, keep the report information for
+    one year, and remove the content, then notify Cloudflare.
+  - It scans only content served through the Cloudflare cache.
+- **Notifications** (`https://developers.cloudflare.com/notifications/notification-available/`, updated
+  21 Oct 2026): no notification type covers the CSAM Scanning Tool. The Trust & Safety types (Abuse report; New,
+  Removed and Rejected Blocks) do not name it, and the page gives them no delivery details.
+- **API** (`https://developers.cloudflare.com/api/resources/csam_scanner/`): only
+  `GET/PATCH /zones/{zone_id}/settings/csam_scanner_third_party`, which carries the settings: enabled, the
+  notification email and its state, sources, plan. **No endpoint or field returns detections.**
+
+**So: the brief's "If no" path.** An owner portal action, **"Cloudflare CSAM notice"**: the owner pastes a URL or
+file path from Cloudflare's email, and the same match flow runs. Design (next chunk):
+1. **Resolve the object:**
+   - `resolveOwnMediaUrl` for a gateway URL (`/media/v1/o/<reference>`), with the origin prepended for a bare
+     path, and `resolveTrustedStorageUrl` for a storage URL;
+   - media buckets only, never the evidence bucket;
+   - the owner comes from `owned_media_objects`, and may be none for seed or shared media.
+2. **Withhold at once on every byte path:** a new service_role function (migration 45) inserts into
+   `media_object_withholds` and its append-only events, enqueues the existing durable CDN invalidation
+   (`enqueue_media_invalidation_v1`), and reports "already withheld" for an idempotent re-paste. The process set is
+   updated too (`noteMediaObjectWithheld`), and the invalidation is dispatched. This is how the cache is purged.
+3. **Read the bytes from storage with service authority, never through the public edge.** Then run the NORMAL
+   `handleKnownContentMatch` with provider `cloudflare_csam_scanning` and `publiclyAvailable: true`. That covers:
+   sealing, the case and 1-year hold, suspending the owner, revoking sessions, the reporter (S-03 automated with
+   `publiclyAvailable=true`, or manual) and the owner alert.
+4. **Answer ids only:** case reference, evidence id, withheld, suspended, reporter state.
+
+The route is root only, a privileged session with step-up, and audited (the `auditedChange` pattern), with the
+portal form on the Safety screen.
+
 ## 6. Legal bindings
 
 - Four bound files changed in `49fabda6`: `accountDeletion.js`, `accountDeletionService.js`,
@@ -403,7 +466,8 @@ One session, audit role `rora_audit_ro`, `BEGIN … READ ONLY`, savepoint per qu
 ## 8. Open, in order
 
 1. **S-03:** done on source (section 5b).
-2. **S-04:** research Cloudflare's CSAM-tool detections (cite the docs), then build the intake or a portal action.
+2. **S-04:** research done and cited (section 5d): no detection API, so the build is the owner portal action
+   (migration 45 withhold function + root route + Safety-screen form).
 3. **S-07/S-09:** the legal texts.
    - **Coordinator route decision, recorded here (the owner may overrule it before the grant):**
      - Never edit the noticed v2 r9 bytes.

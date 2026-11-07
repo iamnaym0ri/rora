@@ -9,6 +9,7 @@ import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const migration = read("../scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.sql");
 const rollback = read("../scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.rollback.sql");
+const verify = read("../scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.verify.sql");
 const box = await startDisposablePostgres("photodna-runtime-bucket", { image: "postgres:17" });
 const db = new pg.Client({ connectionString: box.connectionString });
 let checks = 0;
@@ -29,6 +30,10 @@ try {
     CREATE TABLE storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket_id text REFERENCES storage.buckets(id),
       name text, created_at timestamptz DEFAULT now());
     ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+    -- Supabase's default storage grants: the API roles hold table privileges and RLS decides (so the behavioural
+    -- verify below is meaningful: a grant alone would refuse everything for the wrong reason).
+    GRANT USAGE ON SCHEMA storage TO anon, authenticated, service_role;
+    GRANT ALL ON storage.objects, storage.buckets TO anon, authenticated, service_role;
     INSERT INTO storage.buckets (id, name, public) VALUES ('avatars', 'avatars', true), ('child-safety-evidence', 'child-safety-evidence', false);
     CREATE POLICY "avatars public read" ON storage.objects FOR SELECT TO anon, authenticated USING (bucket_id = 'avatars');`);
 
@@ -52,8 +57,29 @@ try {
     assert.deepEqual((await db.query("SELECT * FROM storage.buckets WHERE id<>'photodna-runtime' ORDER BY id")).rows, before);
     assert.equal((await one("SELECT count(*)::int n FROM pg_policies WHERE schemaname='storage'")).n, 1);
   });
+  const verifyOutcome = async () => {
+    let error; const notices = [];
+    const onNotice = (n) => notices.push(n.message); db.on("notice", onNotice);
+    try { await db.query(verify); } catch (e) { error = e; } finally { db.off("notice", onNotice); }
+    await db.query("ROLLBACK").catch(() => {});
+    return { error: error ? String(error.message) : null, passed: notices.includes("migration_43_verify_passed") };
+  };
+  await check("behavioural verify (coordinator review): on the clean apply anon/authenticated cannot list, upload, update or delete; service_role reads; nothing persists", async () => {
+    const before = (await one("SELECT count(*)::int n FROM storage.objects")).n;
+    assert.deepEqual(await verifyOutcome(), { error: null, passed: true });
+    assert.equal((await one("SELECT count(*)::int n FROM storage.objects")).n, before, "the probe object was rolled back");
+  });
+  await check("negative control: a `bucket_id <> 'avatars'` policy passes the text guard, and the behavioural verify catches it (list and upload)", async () => {
+    await db.query(`CREATE POLICY "not avatars read" ON storage.objects FOR SELECT TO anon USING (bucket_id <> 'avatars')`);
+    await db.query(migration); // the text guard alone lets it through: that is the gap the verify closes
+    assert.match((await verifyOutcome()).error, /migration_43_verify_anon_can_list/);
+    await db.query(`DROP POLICY "not avatars read" ON storage.objects`);
+    await db.query(`CREATE POLICY "not avatars write" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id <> 'avatars')`);
+    assert.match((await verifyOutcome()).error, /migration_43_verify_authenticated_can_upload/);
+    await db.query(`DROP POLICY "not avatars write" ON storage.objects`);
+    assert.deepEqual(await verifyOutcome(), { error: null, passed: true });
+  });
   await check("D-066-style runtime read: service_role can read the bucket's objects; anon and authenticated see none of them", async () => {
-    await db.query("GRANT USAGE ON SCHEMA storage TO anon, authenticated, service_role; GRANT SELECT ON storage.objects, storage.buckets TO anon, authenticated, service_role");
     await db.query("INSERT INTO storage.objects (bucket_id, name) VALUES ('photodna-runtime', 'selfcheck.jpg'), ('avatars', 'a.png')");
     for (const [role, expected] of [["service_role", 1], ["anon", 0], ["authenticated", 0]]) {
       await db.query("BEGIN"); await db.query(`SET LOCAL ROLE ${role}`);

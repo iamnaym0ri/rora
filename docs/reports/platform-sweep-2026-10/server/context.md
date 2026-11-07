@@ -25,7 +25,15 @@
 ## 2. NEXT STEP
 
 1. **S-03** is done on source (`round-226.md` section 5b; migration 44, PG17 11/11; 12 reporter tests).
-2. **S-04** Cloudflare intake: research and cite first.
+2. **S-04:** the research is done (`round-226.md` section 5d: no detection API or webhook, email only). Next,
+   BUILD the owner portal action "Cloudflare CSAM notice":
+   - resolve URL/path → object;
+   - migration 45 `withhold_media_object_v1` (withholds + events + `enqueue_media_invalidation_v1`; "already
+     withheld" on a re-paste);
+   - service-authority download, then `handleKnownContentMatch` with provider `cloudflare_csam_scanning` and
+     `publiclyAvailable` true;
+   - a root step-up audited route, plus the Safety-screen form.
+   The coordinator review of 5b140fbb is done: the migration 43 behavioural verify is added (proof 9/9).
 3. **S-07/S-09** legal (route decided: an r10 correction revision, see `round-226.md` section 8).
 4. **S-10** only if found.
 5. **server-source** with full CI once the server part is complete.
