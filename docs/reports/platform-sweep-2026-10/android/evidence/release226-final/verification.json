@@ -1,5 +1,5 @@
 {
-  "source": "containing client-source commit",
+  "source": "candidate f1243f8ef4991109ee9fc2d772e5ca292f3db24a; following docs-only correction request",
   "parent": "ab7d8c46e739ed93d9c5dc60c75b8a4d8d93ac97",
   "reviewedServer": "b6efd66366ff46a530fce2b16cbb3d2073958bab",
   "baseline": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
@@ -131,6 +131,7 @@
     "exactReceipt": "handoff and GitHub Actions on containing commit"
   },
   "open": [
+    "PS-FUNC-INFRA-484: server-owned PostgreSQL proof contract mismatch; blocks client-source",
     "PS-FUNC-WEB-482: remaining inherited fixture/assertion debt",
     "PS-UX-WEB-483: inherited Main light contrast defect",
     "S10: historical iPhone cause not established; no physical verification"
@@ -154,5 +155,27 @@
     "suppressions": 0,
     "passed": true,
     "evidence": "secret-scan.txt"
+  },
+  "hostedCiObserved": {
+    "checkedCommit": "f1243f8ef4991109ee9fc2d772e5ca292f3db24a",
+    "ok": false,
+    "failingJob": "Security Node Suites",
+    "jobId": 128528026958,
+    "request": "release226-ci-contract-request.json",
+    "exception": false,
+    "observedAt": "2026-11-07T21:08:27.068Z",
+    "jobs": {
+      "Frontend Lint And Build": "success",
+      "Backend Syntax Gate": "success",
+      "Protected Data Codec": "success",
+      "Admin Control Plane": "success",
+      "Tracked Source Secret Guardrail": "success",
+      "History Secret Scan": "success",
+      "Backend Vitest (whole suite)": "in_progress",
+      "Security Node Suites": "failure",
+      "Embed Worker Proofs": "success",
+      "Legal Artifact Integrity": "success"
+    },
+    "requiredPassed": 8
   }
 }

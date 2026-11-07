@@ -1,0 +1,476 @@
+2026-11-07T21:03:27.7354286Z Current runner version: '2.338.2'
+2026-11-07T21:03:27.7390703Z ##[group]Runner Image Provisioner
+2026-11-07T21:03:27.7391987Z Hosted Compute Agent
+2026-11-07T21:03:27.7393165Z Version: 20261028.624
+2026-11-07T21:03:27.7394096Z Commit: 54898b74c23fde5556c9b3c3a2290865feef0dfe
+2026-11-07T21:03:27.7395120Z Build Date: 2026-10-28T21:51:42Z
+2026-11-07T21:03:27.7396134Z Worker ID: {0efb287e-9dbd-4898-bd45-3dd0ae7d8d6b}
+2026-11-07T21:03:27.7397167Z Region: eastus2
+2026-11-07T21:03:27.7397963Z Cloud: Azure
+2026-11-07T21:03:27.7398772Z ##[endgroup]
+2026-11-07T21:03:27.7400940Z ##[group]Operating System
+2026-11-07T21:03:27.7401885Z Ubuntu
+2026-11-07T21:03:27.7402577Z 26.04.1
+2026-11-07T21:03:27.7403567Z LTS
+2026-11-07T21:03:27.7404284Z ##[endgroup]
+2026-11-07T21:03:27.7405004Z ##[group]Runner Image
+2026-11-07T21:03:27.7405852Z Image: ubuntu-26.04
+2026-11-07T21:03:27.7406618Z Version: 20261101.186.1
+2026-11-07T21:03:27.7408498Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261101.186/images/ubuntu/Ubuntu2604-Readme.md
+2026-11-07T21:03:27.7410653Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261101.186
+2026-11-07T21:03:27.7412003Z ##[endgroup]
+2026-11-07T21:03:27.7414474Z ##[group]GITHUB_TOKEN Permissions
+2026-11-07T21:03:27.7417886Z Contents: read
+2026-11-07T21:03:27.7418788Z Metadata: read
+2026-11-07T21:03:27.7419559Z ##[endgroup]
+2026-11-07T21:03:27.7423451Z Secret source: Actions
+2026-11-07T21:03:27.7424765Z Cache mode: write
+2026-11-07T21:03:27.7426160Z Prepare workflow directory
+2026-11-07T21:03:27.7989894Z Prepare all required actions
+2026-11-07T21:03:27.8065383Z Getting action download info
+2026-11-07T21:03:27.9990789Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-11-07T21:03:28.1576225Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-11-07T21:03:28.3973701Z Complete job name: Security Node Suites
+2026-11-07T21:03:28.4872114Z ##[group]Run actions/checkout@v4
+2026-11-07T21:03:28.4873245Z with:
+2026-11-07T21:03:28.4873908Z   repository: iamnaym0ri/rora
+2026-11-07T21:03:28.4877691Z   token: ***
+2026-11-07T21:03:28.4878182Z   ssh-strict: true
+2026-11-07T21:03:28.4878731Z   ssh-user: git
+2026-11-07T21:03:28.4879238Z   persist-credentials: true
+2026-11-07T21:03:28.4879792Z   clean: true
+2026-11-07T21:03:28.4880374Z   sparse-checkout-cone-mode: true
+2026-11-07T21:03:28.4880934Z   fetch-depth: 1
+2026-11-07T21:03:28.4881526Z   fetch-tags: false
+2026-11-07T21:03:28.4882179Z   show-progress: true
+2026-11-07T21:03:28.4882834Z   lfs: false
+2026-11-07T21:03:28.4883941Z   submodules: false
+2026-11-07T21:03:28.4884578Z   set-safe-directory: true
+2026-11-07T21:03:28.4885350Z   allow-unsafe-pr-checkout: false
+2026-11-07T21:03:28.4886530Z env:
+2026-11-07T21:03:28.4887147Z   SUPABASE_URL: http://127.0.0.1:9
+2026-11-07T21:03:28.4888118Z   SUPABASE_SERVICE_ROLE_KEY: ci-fixture-key
+2026-11-07T21:03:28.4888841Z ##[endgroup]
+2026-11-07T21:03:28.8009089Z Syncing repository: iamnaym0ri/rora
+2026-11-07T21:03:28.8013175Z ##[group]Getting Git version info
+2026-11-07T21:03:28.8014399Z Working directory is '/home/runner/work/rora/rora'
+2026-11-07T21:03:28.8016095Z [command]/usr/bin/git version
+2026-11-07T21:03:28.8040861Z git version 2.56.0
+2026-11-07T21:03:28.8133534Z ##[endgroup]
+2026-11-07T21:03:28.8156345Z Temporarily overriding HOME='/home/runner/work/_temp/56771e7d-cf2b-4a1f-91d4-5e26c01b82b5' before making global git config changes
+2026-11-07T21:03:28.8185643Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-07T21:03:28.8198568Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rora/rora
+2026-11-07T21:03:28.8424977Z Deleting the contents of '/home/runner/work/rora/rora'
+2026-11-07T21:03:28.8426928Z ##[group]Initializing the repository
+2026-11-07T21:03:28.8428152Z [command]/usr/bin/git init /home/runner/work/rora/rora
+2026-11-07T21:03:28.8490426Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-07T21:03:28.8493790Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-07T21:03:28.8496373Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-07T21:03:28.8502561Z hint: call:
+2026-11-07T21:03:28.8521411Z hint:
+2026-11-07T21:03:28.8533832Z hint: 	git config --global init.defaultBranch <name>
+2026-11-07T21:03:28.8535073Z hint:
+2026-11-07T21:03:28.8536142Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-07T21:03:28.8537777Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-07T21:03:28.8538983Z hint:
+2026-11-07T21:03:28.8539890Z hint: 	git branch -m <name>
+2026-11-07T21:03:28.8540776Z hint:
+2026-11-07T21:03:28.8541825Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-07T21:03:28.8543831Z Initialized empty Git repository in /home/runner/work/rora/rora/.git/
+2026-11-07T21:03:28.8546522Z [command]/usr/bin/git remote add origin https://github.com/iamnaym0ri/rora
+2026-11-07T21:03:28.8619249Z ##[endgroup]
+2026-11-07T21:03:28.8644842Z ##[group]Disabling automatic garbage collection
+2026-11-07T21:03:28.8664392Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-07T21:03:28.8693401Z ##[endgroup]
+2026-11-07T21:03:28.8694966Z ##[group]Setting up auth
+2026-11-07T21:03:28.8714534Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-07T21:03:28.8737026Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-07T21:03:28.9418546Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-07T21:03:28.9464288Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-07T21:03:28.9696532Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-07T21:03:28.9735012Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-07T21:03:28.9981462Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-07T21:03:29.0031143Z ##[endgroup]
+2026-11-07T21:03:29.0033334Z ##[group]Fetching the repository
+2026-11-07T21:03:29.0040941Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f1243f8ef4991109ee9fc2d772e5ca292f3db24a:refs/remotes/origin/android/platform-sweep-226-r
+2026-11-07T21:04:33.7787295Z From https://github.com/iamnaym0ri/rora
+2026-11-07T21:04:33.7797027Z  * [new ref]           f1243f8ef4991109ee9fc2d772e5ca292f3db24a -> origin/android/platform-sweep-226-r
+2026-11-07T21:04:33.7821177Z ##[endgroup]
+2026-11-07T21:04:33.7822164Z ##[group]Determining the checkout info
+2026-11-07T21:04:33.7823865Z ##[endgroup]
+2026-11-07T21:04:33.7824440Z [command]/usr/bin/git sparse-checkout disable
+2026-11-07T21:04:33.7875626Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-07T21:04:33.7930280Z ##[group]Checking out the ref
+2026-11-07T21:04:33.7935448Z [command]/usr/bin/git checkout --progress --force -B android/platform-sweep-226-r refs/remotes/origin/android/platform-sweep-226-r
+2026-11-07T21:04:34.8687737Z Updating files:   9% (4142/44423)
+2026-11-07T21:04:34.8997919Z Updating files:  10% (4443/44423)
+2026-11-07T21:04:34.9819215Z Updating files:  11% (4887/44423)
+2026-11-07T21:04:35.0142802Z Updating files:  12% (5331/44423)
+2026-11-07T21:04:35.0476688Z Updating files:  13% (5775/44423)
+2026-11-07T21:04:35.0791817Z Updating files:  14% (6220/44423)
+2026-11-07T21:04:35.1172464Z Updating files:  15% (6664/44423)
+2026-11-07T21:04:35.1473113Z Updating files:  16% (7108/44423)
+2026-11-07T21:04:35.2038038Z Updating files:  17% (7552/44423)
+2026-11-07T21:04:35.2276069Z Updating files:  18% (7997/44423)
+2026-11-07T21:04:35.2549201Z Updating files:  19% (8441/44423)
+2026-11-07T21:04:35.2803300Z Updating files:  20% (8885/44423)
+2026-11-07T21:04:35.2998322Z Updating files:  21% (9329/44423)
+2026-11-07T21:04:35.3218198Z Updating files:  22% (9774/44423)
+2026-11-07T21:04:35.3552083Z Updating files:  23% (10218/44423)
+2026-11-07T21:04:35.3843879Z Updating files:  24% (10662/44423)
+2026-11-07T21:04:35.4444848Z Updating files:  25% (11106/44423)
+2026-11-07T21:04:35.5089462Z Updating files:  26% (11550/44423)
+2026-11-07T21:04:35.6112365Z Updating files:  27% (11995/44423)
+2026-11-07T21:04:35.7545044Z Updating files:  28% (12439/44423)
+2026-11-07T21:04:35.8470965Z Updating files:  29% (12883/44423)
+2026-11-07T21:04:35.9363296Z Updating files:  29% (13082/44423)
+2026-11-07T21:04:36.0613119Z Updating files:  30% (13327/44423)
+2026-11-07T21:04:36.1436381Z Updating files:  31% (13772/44423)
+2026-11-07T21:04:36.2386037Z Updating files:  32% (14216/44423)
+2026-11-07T21:04:36.2920316Z Updating files:  33% (14660/44423)
+2026-11-07T21:04:36.3110557Z Updating files:  34% (15104/44423)
+2026-11-07T21:04:36.3439952Z Updating files:  35% (15549/44423)
+2026-11-07T21:04:36.4359731Z Updating files:  36% (15993/44423)
+2026-11-07T21:04:36.4774753Z Updating files:  37% (16437/44423)
+2026-11-07T21:04:36.5413672Z Updating files:  38% (16881/44423)
+2026-11-07T21:04:36.7118235Z Updating files:  39% (17325/44423)
+2026-11-07T21:04:36.7594560Z Updating files:  40% (17770/44423)
+2026-11-07T21:04:36.8164459Z Updating files:  41% (18214/44423)
+2026-11-07T21:04:36.8457757Z Updating files:  42% (18658/44423)
+2026-11-07T21:04:36.9454204Z Updating files:  42% (18695/44423)
+2026-11-07T21:04:36.9835574Z Updating files:  43% (19102/44423)
+2026-11-07T21:04:37.0028773Z Updating files:  44% (19547/44423)
+2026-11-07T21:04:37.0249426Z Updating files:  45% (19991/44423)
+2026-11-07T21:04:37.0610211Z Updating files:  46% (20435/44423)
+2026-11-07T21:04:37.0878907Z Updating files:  47% (20879/44423)
+2026-11-07T21:04:37.1067313Z Updating files:  48% (21324/44423)
+2026-11-07T21:04:37.2790673Z Updating files:  49% (21768/44423)
+2026-11-07T21:04:37.5717889Z Updating files:  50% (22212/44423)
+2026-11-07T21:04:37.8459161Z Updating files:  51% (22656/44423)
+2026-11-07T21:04:37.8862889Z Updating files:  51% (23029/44423)
+2026-11-07T21:04:38.1064571Z Updating files:  52% (23100/44423)
+2026-11-07T21:04:38.4126501Z Updating files:  53% (23545/44423)
+2026-11-07T21:04:38.6584257Z Updating files:  54% (23989/44423)
+2026-11-07T21:04:38.8509991Z Updating files:  55% (24433/44423)
+2026-11-07T21:04:38.9040362Z Updating files:  55% (24823/44423)
+2026-11-07T21:04:39.0209573Z Updating files:  56% (24877/44423)
+2026-11-07T21:04:39.1458888Z Updating files:  57% (25322/44423)
+2026-11-07T21:04:39.2911656Z Updating files:  58% (25766/44423)
+2026-11-07T21:04:39.4333528Z Updating files:  59% (26210/44423)
+2026-11-07T21:04:39.5874590Z Updating files:  60% (26654/44423)
+2026-11-07T21:04:39.8504794Z Updating files:  61% (27099/44423)
+2026-11-07T21:04:39.8654400Z Updating files:  61% (27502/44423)
+2026-11-07T21:04:40.0145432Z Updating files:  62% (27543/44423)
+2026-11-07T21:04:40.3324204Z Updating files:  63% (27987/44423)
+2026-11-07T21:04:40.4469349Z Updating files:  64% (28431/44423)
+2026-11-07T21:04:40.7792453Z Updating files:  65% (28875/44423)
+2026-11-07T21:04:40.8457088Z Updating files:  66% (29320/44423)
+2026-11-07T21:04:41.3234163Z Updating files:  66% (29451/44423)
+2026-11-07T21:04:41.5134582Z Updating files:  67% (29764/44423)
+2026-11-07T21:04:41.8476690Z Updating files:  68% (30208/44423)
+2026-11-07T21:04:42.0780343Z Updating files:  68% (30503/44423)
+2026-11-07T21:04:42.4508554Z Updating files:  69% (30652/44423)
+2026-11-07T21:04:42.8454438Z Updating files:  70% (31097/44423)
+2026-11-07T21:04:42.8671563Z Updating files:  70% (31512/44423)
+2026-11-07T21:04:43.5824084Z Updating files:  71% (31541/44423)
+2026-11-07T21:04:43.7778656Z Updating files:  72% (31985/44423)
+2026-11-07T21:04:43.8557785Z Updating files:  73% (32429/44423)
+2026-11-07T21:04:44.3454196Z Updating files:  73% (32522/44423)
+2026-11-07T21:04:44.8464334Z Updating files:  74% (32874/44423)
+2026-11-07T21:04:45.1224116Z Updating files:  74% (33163/44423)
+2026-11-07T21:04:45.8517389Z Updating files:  75% (33318/44423)
+2026-11-07T21:04:45.9324234Z Updating files:  75% (33719/44423)
+2026-11-07T21:04:46.7414407Z Updating files:  76% (33762/44423)
+2026-11-07T21:04:46.8504335Z Updating files:  77% (34206/44423)
+2026-11-07T21:04:46.9999534Z Updating files:  77% (34337/44423)
+2026-11-07T21:04:47.3033944Z Updating files:  78% (34650/44423)
+2026-11-07T21:04:47.5605292Z Updating files:  79% (35095/44423)
+2026-11-07T21:04:48.1966377Z Updating files:  80% (35539/44423)
+2026-11-07T21:04:48.6320724Z Updating files:  80% (35664/44423)
+2026-11-07T21:04:48.8560710Z Updating files:  81% (35983/44423)
+2026-11-07T21:04:49.3654081Z Updating files:  81% (36046/44423)
+2026-11-07T21:04:49.9883390Z Updating files:  82% (36427/44423)
+2026-11-07T21:04:50.1778176Z Updating files:  82% (36638/44423)
+2026-11-07T21:04:50.8186145Z Updating files:  83% (36872/44423)
+2026-11-07T21:04:50.8462010Z Updating files:  84% (37316/44423)
+2026-11-07T21:04:51.1674258Z Updating files:  84% (37347/44423)
+2026-11-07T21:04:51.5908388Z Updating files:  85% (37760/44423)
+2026-11-07T21:04:51.8488413Z Updating files:  86% (38204/44423)
+2026-11-07T21:04:52.3990408Z Updating files:  86% (38363/44423)
+2026-11-07T21:04:52.8478287Z Updating files:  87% (38649/44423)
+2026-11-07T21:04:52.9799625Z Updating files:  87% (38997/44423)
+2026-11-07T21:04:53.6315624Z Updating files:  88% (39093/44423)
+2026-11-07T21:04:53.8543451Z Updating files:  89% (39537/44423)
+2026-11-07T21:04:54.6421842Z Updating files:  89% (39717/44423)
+2026-11-07T21:04:54.8453830Z Updating files:  90% (39981/44423)
+2026-11-07T21:04:55.0835299Z Updating files:  90% (40146/44423)
+2026-11-07T21:04:55.1267814Z Updating files:  91% (40425/44423)
+2026-11-07T21:04:55.1940745Z Updating files:  92% (40870/44423)
+2026-11-07T21:04:56.0544724Z Updating files:  93% (41314/44423)
+2026-11-07T21:04:56.9138464Z Updating files:  93% (41442/44423)
+2026-11-07T21:04:57.6531261Z Updating files:  93% (41609/44423)
+2026-11-07T21:04:57.7123101Z Updating files:  94% (41758/44423)
+2026-11-07T21:04:57.7838764Z Updating files:  95% (42202/44423)
+2026-11-07T21:04:57.8401459Z Updating files:  96% (42647/44423)
+2026-11-07T21:04:57.8449954Z Updating files:  97% (43091/44423)
+2026-11-07T21:04:57.9084235Z Updating files:  97% (43168/44423)
+2026-11-07T21:04:58.2894308Z Updating files:  98% (43535/44423)
+2026-11-07T21:04:58.6221026Z Updating files:  99% (43979/44423)
+2026-11-07T21:04:58.6234402Z Updating files: 100% (44423/44423)
+2026-11-07T21:04:58.6243609Z Updating files: 100% (44423/44423), done.
+2026-11-07T21:04:59.1012119Z Switched to a new branch 'android/platform-sweep-226-r'
+2026-11-07T21:04:59.1015321Z branch 'android/platform-sweep-226-r' set up to track 'origin/android/platform-sweep-226-r'.
+2026-11-07T21:04:59.1270278Z ##[endgroup]
+2026-11-07T21:04:59.1366353Z [command]/usr/bin/git log -1 --format=%H
+2026-11-07T21:04:59.1392053Z f1243f8ef4991109ee9fc2d772e5ca292f3db24a
+2026-11-07T21:04:59.3391988Z ##[group]Run actions/setup-node@v4
+2026-11-07T21:04:59.3392385Z with:
+2026-11-07T21:04:59.3393020Z   node-version: 22
+2026-11-07T21:04:59.3393470Z   cache: npm
+2026-11-07T21:04:59.3393905Z   cache-dependency-path: backend-logic/package-lock.json
+2026-11-07T21:04:59.3394377Z   always-auth: false
+2026-11-07T21:04:59.3394731Z   check-latest: false
+2026-11-07T21:04:59.3397983Z   token: ***
+2026-11-07T21:04:59.3398299Z env:
+2026-11-07T21:04:59.3398679Z   SUPABASE_URL: http://127.0.0.1:9
+2026-11-07T21:04:59.3399077Z   SUPABASE_SERVICE_ROLE_KEY: ci-fixture-key
+2026-11-07T21:04:59.3399517Z ##[endgroup]
+2026-11-07T21:04:59.5010169Z (node:2179) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-11-07T21:04:59.5013242Z Found in cache @ /opt/hostedtoolcache/node/22.23.4/x64
+2026-11-07T21:04:59.5014613Z ##[group]Environment details
+2026-11-07T21:04:59.5018532Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-11-07T21:05:04.4964120Z node: v22.23.4
+2026-11-07T21:05:04.4974322Z npm: 10.9.9
+2026-11-07T21:05:04.4978512Z yarn: 1.22.22
+2026-11-07T21:05:04.4981444Z ##[endgroup]
+2026-11-07T21:05:04.4989501Z [command]/opt/hostedtoolcache/node/22.23.4/x64/bin/npm config get cache
+2026-11-07T21:05:04.6183121Z /home/runner/.npm
+2026-11-07T21:05:04.7752010Z Cache hit for: node-cache-Linux-x64-npm-3b4cbad7dfe107e4e5164e48579fdc2c173693205afd2f6f8338a6387f76ea99
+2026-11-07T21:05:04.8137388Z (node:2179) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-11-07T21:05:05.9894547Z Received 55674365 of 68257277 (81.6%), 52.7 MBs/sec
+2026-11-07T21:05:06.0194452Z Received 68257277 of 68257277 (100.0%), 62.8 MBs/sec
+2026-11-07T21:05:06.0196391Z Cache Size: ~65 MB (68257277 B)
+2026-11-07T21:05:06.0224753Z [command]/usr/bin/tar -xf /home/runner/work/_temp/b145a205-6b74-4b68-8791-11209c4aa785/cache.tzst -P -C /home/runner/work/rora/rora --use-compress-program unzstd
+2026-11-07T21:05:06.1397141Z Cache restored successfully
+2026-11-07T21:05:06.1426965Z Cache restored from key: node-cache-Linux-x64-npm-3b4cbad7dfe107e4e5164e48579fdc2c173693205afd2f6f8338a6387f76ea99
+2026-11-07T21:05:06.2299416Z ##[group]Run npm ci --prefix backend-logic
+2026-11-07T21:05:06.2300045Z [36;1mnpm ci --prefix backend-logic[0m
+2026-11-07T21:05:06.2608856Z shell: /usr/bin/bash -e {0}
+2026-11-07T21:05:06.2609320Z env:
+2026-11-07T21:05:06.2609744Z   SUPABASE_URL: http://127.0.0.1:9
+2026-11-07T21:05:06.2610201Z   SUPABASE_SERVICE_ROLE_KEY: ci-fixture-key
+2026-11-07T21:05:06.2610602Z ##[endgroup]
+2026-11-07T21:05:12.4162259Z 
+2026-11-07T21:05:12.4173165Z added 302 packages, and audited 303 packages in 6s
+2026-11-07T21:05:12.4174595Z 
+2026-11-07T21:05:12.4175378Z 80 packages are looking for funding
+2026-11-07T21:05:12.4176226Z   run `npm fund` for details
+2026-11-07T21:05:12.4243421Z 
+2026-11-07T21:05:12.4256251Z 2 moderate severity vulnerabilities
+2026-11-07T21:05:12.4263343Z 
+2026-11-07T21:05:12.4283852Z To address all issues (including breaking changes), run:
+2026-11-07T21:05:12.4284834Z   npm audit fix --force
+2026-11-07T21:05:12.4285461Z 
+2026-11-07T21:05:12.4286087Z Run `npm audit` for details.
+2026-11-07T21:05:12.4770059Z ##[group]Run node --test infra/release/ciGate.test.mjs
+2026-11-07T21:05:12.4770900Z [36;1mnode --test infra/release/ciGate.test.mjs[0m
+2026-11-07T21:05:12.4805697Z shell: /usr/bin/bash -e {0}
+2026-11-07T21:05:12.4806205Z env:
+2026-11-07T21:05:12.4806554Z   SUPABASE_URL: http://127.0.0.1:9
+2026-11-07T21:05:12.4806972Z   SUPABASE_SERVICE_ROLE_KEY: ci-fixture-key
+2026-11-07T21:05:12.4807400Z ##[endgroup]
+2026-11-07T21:05:12.5371322Z TAP version 13
+2026-11-07T21:05:12.6679289Z # Subtest: every required workflow and job green on the exact commit passes
+2026-11-07T21:05:12.6685318Z ok 1 - every required workflow and job green on the exact commit passes
+2026-11-07T21:05:12.6686522Z   ---
+2026-11-07T21:05:12.6687180Z   duration_ms: 1.225021
+2026-11-07T21:05:12.6688021Z   type: 'test'
+2026-11-07T21:05:12.6688622Z   ...
+2026-11-07T21:05:12.6689355Z # Subtest: a missing workflow run refuses
+2026-11-07T21:05:12.6690205Z ok 2 - a missing workflow run refuses
+2026-11-07T21:05:12.6691139Z   ---
+2026-11-07T21:05:12.6691728Z   duration_ms: 1.468998
+2026-11-07T21:05:12.6692363Z   type: 'test'
+2026-11-07T21:05:12.6693183Z   ...
+2026-11-07T21:05:12.6694101Z # Subtest: runs of another commit or of a pull request do not count
+2026-11-07T21:05:12.6695327Z ok 3 - runs of another commit or of a pull request do not count
+2026-11-07T21:05:12.6696172Z   ---
+2026-11-07T21:05:12.6696852Z   duration_ms: 0.220208
+2026-11-07T21:05:12.6697523Z   type: 'test'
+2026-11-07T21:05:12.6698193Z   ...
+2026-11-07T21:05:12.6699225Z # Subtest: the newest run decides: a later failure is not hidden by an earlier success
+2026-11-07T21:05:12.6701040Z ok 4 - the newest run decides: a later failure is not hidden by an earlier success
+2026-11-07T21:05:12.6701995Z   ---
+2026-11-07T21:05:12.6702609Z   duration_ms: 7.886386
+2026-11-07T21:05:12.6705218Z   type: 'test'
+2026-11-07T21:05:12.6705978Z   ...
+2026-11-07T21:05:12.6707727Z # Subtest: an unfinished run refuses
+2026-11-07T21:05:12.6708434Z ok 5 - an unfinished run refuses
+2026-11-07T21:05:12.6709062Z   ---
+2026-11-07T21:05:12.6709532Z   duration_ms: 0.304569
+2026-11-07T21:05:12.6709961Z   type: 'test'
+2026-11-07T21:05:12.6710449Z   ...
+2026-11-07T21:05:12.6711387Z # Subtest: a skipped or absent required job refuses (the legal check runs only on release branches)
+2026-11-07T21:05:12.6719855Z ok 6 - a skipped or absent required job refuses (the legal check runs only on release branches)
+2026-11-07T21:05:12.6720752Z   ---
+2026-11-07T21:05:12.6721213Z   duration_ms: 0.226819
+2026-11-07T21:05:12.6721718Z   type: 'test'
+2026-11-07T21:05:12.6722127Z   ...
+2026-11-07T21:05:12.6722927Z # Subtest: a malformed commit refuses
+2026-11-07T21:05:12.6723595Z ok 7 - a malformed commit refuses
+2026-11-07T21:05:12.6724102Z   ---
+2026-11-07T21:05:12.6724637Z   duration_ms: 0.386332
+2026-11-07T21:05:12.6725129Z   type: 'test'
+2026-11-07T21:05:12.6725640Z   ...
+2026-11-07T21:05:12.6726680Z # Subtest: readCi reads runs of the commit and jobs of the newest runs only; the token is sent, never echoed
+2026-11-07T21:05:12.6729824Z ok 8 - readCi reads runs of the commit and jobs of the newest runs only; the token is sent, never echoed
+2026-11-07T21:05:12.6731589Z   ---
+2026-11-07T21:05:12.6732494Z   duration_ms: 0.971704
+2026-11-07T21:05:12.6733566Z   type: 'test'
+2026-11-07T21:05:12.6734478Z   ...
+2026-11-07T21:05:12.6735523Z # Subtest: readCi refuses without a token, and a GitHub error names no token
+2026-11-07T21:05:12.6736990Z ok 9 - readCi refuses without a token, and a GitHub error names no token
+2026-11-07T21:05:12.6738069Z   ---
+2026-11-07T21:05:12.6738877Z   duration_ms: 0.785089
+2026-11-07T21:05:12.6739513Z   type: 'test'
+2026-11-07T21:05:12.6740399Z   ...
+2026-11-07T21:05:12.6741325Z # Subtest: every required workflow and job name exists in the workflow files
+2026-11-07T21:05:12.6742933Z ok 10 - every required workflow and job name exists in the workflow files
+2026-11-07T21:05:12.6744037Z   ---
+2026-11-07T21:05:12.6744821Z   duration_ms: 1.749932
+2026-11-07T21:05:12.6745654Z   type: 'test'
+2026-11-07T21:05:12.6746815Z   ...
+2026-11-07T21:05:12.6748306Z # Subtest: Actions minutes (coordinator \#225): the heavy suites run only on *-r, main, PRs and by hand; every job has a timeout
+2026-11-07T21:05:12.6750231Z ok 11 - Actions minutes (coordinator \#225): the heavy suites run only on *-r, main, PRs and by hand; every job has a timeout
+2026-11-07T21:05:12.6751403Z   ---
+2026-11-07T21:05:12.6752258Z   duration_ms: 0.805578
+2026-11-07T21:05:12.6753214Z   type: 'test'
+2026-11-07T21:05:12.6754236Z   ...
+2026-11-07T21:05:12.6764322Z 1..11
+2026-11-07T21:05:12.6765143Z # tests 11
+2026-11-07T21:05:12.6766065Z # suites 0
+2026-11-07T21:05:12.6766782Z # pass 11
+2026-11-07T21:05:12.6780417Z # fail 0
+2026-11-07T21:05:12.6781223Z # cancelled 0
+2026-11-07T21:05:12.6782268Z # skipped 0
+2026-11-07T21:05:12.6783095Z # todo 0
+2026-11-07T21:05:12.6784000Z # duration_ms 153.472161
+2026-11-07T21:05:12.7324905Z ##[group]Run set -e
+2026-11-07T21:05:12.7325503Z [36;1mset -e[0m
+2026-11-07T21:05:12.7325899Z [36;1mfor proof in \[0m
+2026-11-07T21:05:12.7326294Z [36;1m  tests/childSafetyL1Evidence.pgproof.mjs \[0m
+2026-11-07T21:05:12.7327397Z [36;1m  tests/heldTexts.pgproof.mjs \[0m
+2026-11-07T21:05:12.7327829Z [36;1m  tests/accountDeletionReview.pgproof.mjs \[0m
+2026-11-07T21:05:12.7328261Z [36;1m  tests/takedownRequests.pgproof.mjs \[0m
+2026-11-07T21:05:12.7328761Z [36;1m  tests/leastPrivilegeGrants.pgproof.mjs \[0m
+2026-11-07T21:05:12.7329240Z [36;1m  tests/auditReaderRole.pgproof.mjs \[0m
+2026-11-07T21:05:12.7329671Z [36;1m  tests/parentLinks.pgproof.mjs \[0m
+2026-11-07T21:05:12.7330078Z [36;1m  tests/parentControls.pgproof.mjs \[0m
+2026-11-07T21:05:12.7330764Z [36;1m  tests/ageSignalSequences.pgproof.mjs \[0m
+2026-11-07T21:05:12.7331253Z [36;1m  tests/migration21OauthIdentities.pgproof.mjs \[0m
+2026-11-07T21:05:12.7331846Z [36;1m  tests/rollbackLockFirst.pgproof.mjs \[0m
+2026-11-07T21:05:12.7332306Z [36;1m  tests/verseChatOperations.pgproof.mjs \[0m
+2026-11-07T21:05:12.7333134Z [36;1m  tests/mediaPrescreen.pgproof.mjs \[0m
+2026-11-07T21:05:12.7333617Z [36;1m  tests/mediaRecheck.pgproof.mjs \[0m
+2026-11-07T21:05:12.7334042Z [36;1m  tests/hubReceiptTombstones.pgproof.mjs \[0m
+2026-11-07T21:05:12.7334496Z [36;1m  tests/composerStageConsumers.pgproof.mjs \[0m
+2026-11-07T21:05:12.7334952Z [36;1m  tests/readerWorkFileStages.pgproof.mjs \[0m
+2026-11-07T21:05:12.7335435Z [36;1m  tests/roomMediaSeatBinding.pgproof.mjs \[0m
+2026-11-07T21:05:12.7335910Z [36;1m  tests/roomOnlyMediaBinding.pgproof.mjs \[0m
+2026-11-07T21:05:12.7336368Z [36;1m  tests/resourceDeletionCompletes.pgproof.mjs \[0m
+2026-11-07T21:05:12.7336878Z [36;1m  tests/providerGifClearance.pgproof.mjs \[0m
+2026-11-07T21:05:12.7337325Z [36;1m  tests/providerGifDelivery.pgproof.mjs \[0m
+2026-11-07T21:05:12.7337763Z [36;1m  tests/providerGifMixed.pgproof.mjs \[0m
+2026-11-07T21:05:12.7338224Z [36;1m  tests/hubProviderGifStage.pgproof.mjs \[0m
+2026-11-07T21:05:12.7338709Z [36;1m  tests/hubProviderGifDelivery.pgproof.mjs \[0m
+2026-11-07T21:05:12.7339154Z [36;1m  tests/postCounts.pgproof.mjs \[0m
+2026-11-07T21:05:12.7339566Z [36;1m  tests/verseContentPolicy.pgproof.mjs \[0m
+2026-11-07T21:05:12.7340031Z [36;1m  tests/automaticAccountDeletion.pgproof.mjs \[0m
+2026-11-07T21:05:12.7340551Z [36;1m  tests/canonicalActorErasure.pgproof.mjs \[0m
+2026-11-07T21:05:12.7341002Z [36;1m  tests/photoDnaRuntimeBucket.pgproof.mjs \[0m
+2026-11-07T21:05:12.7341446Z [36;1m  tests/ncmecReportState.pgproof.mjs \[0m
+2026-11-07T21:05:12.7342137Z [36;1m  tests/cloudflareNoticeWithhold.pgproof.mjs; do[0m
+2026-11-07T21:05:12.7342580Z [36;1m  echo "::group::$proof"[0m
+2026-11-07T21:05:12.7343149Z [36;1m  node "$proof"[0m
+2026-11-07T21:05:12.7343498Z [36;1m  echo "::endgroup::"[0m
+2026-11-07T21:05:12.7343900Z [36;1mdone[0m
+2026-11-07T21:05:12.7376773Z shell: /usr/bin/bash -e {0}
+2026-11-07T21:05:12.7377193Z env:
+2026-11-07T21:05:12.7377533Z   SUPABASE_URL: http://127.0.0.1:9
+2026-11-07T21:05:12.7378059Z   SUPABASE_SERVICE_ROLE_KEY: ci-fixture-key
+2026-11-07T21:05:12.7378441Z ##[endgroup]
+2026-11-07T21:05:12.7800379Z ##[group]tests/childSafetyL1Evidence.pgproof.mjs
+2026-11-07T21:05:29.1132141Z [21:05:13.255] [32mINFO[39m: [36mSupabase client initialized[39m
+2026-11-07T21:05:29.1139160Z     [35mservice[39m: "rora-backend"
+2026-11-07T21:05:29.1140312Z     [35mkeyType[39m: "service_role"
+2026-11-07T21:05:29.1141339Z     [35mhost[39m: "127.0.0.1:9"
+2026-11-07T21:05:29.1142504Z     [35mrequestTimeoutMs[39m: 10000
+2026-11-07T21:05:29.9155104Z PASS migration 01 applies, and applies again unchanged (idempotent)
+2026-11-07T21:05:30.0441315Z PASS the evidence store and its access log are restricted: RLS on, no table privilege for anon, authenticated or service_role
+2026-11-07T21:05:30.1903111Z PASS function grants: record and hold executable by service_role only; export by no API role
+2026-11-07T21:05:30.4003358Z PASS migration 04 (database evidence fallback) applies idempotently; the table is restricted and write-once; functions service_role only; guards no API role; D-066 read as service_role
+2026-11-07T21:05:30.6185255Z PASS a match (mocked answer) is recorded in ONE call as service_role: case report_pending, evidence, legal hold, preserved object, suspension, audit
+2026-11-07T21:05:30.7984653Z node:internal/modules/run_main:123
+2026-11-07T21:05:30.7996004Z     triggerUncaughtException(
+2026-11-07T21:05:30.7998456Z     ^
+2026-11-07T21:05:30.7998866Z 
+2026-11-07T21:05:30.7999723Z AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+2026-11-07T21:05:30.8000730Z + actual - expected
+2026-11-07T21:05:30.8001114Z 
+2026-11-07T21:05:30.8001546Z   {
+2026-11-07T21:05:30.8003786Z     clientAddress: '203.0.113.45',
+2026-11-07T21:05:30.8004701Z     folder: 'verse/215/posts/70',
+2026-11-07T21:05:30.8005405Z +   matchDetails: [
+2026-11-07T21:05:30.8005970Z +     {
+2026-11-07T21:05:30.8006607Z +       classification: 'csam',
+2026-11-07T21:05:30.8007419Z +       provider: 'arachnid_shield'
+2026-11-07T21:05:30.8008028Z +     }
+2026-11-07T21:05:30.8008546Z +   ],
+2026-11-07T21:05:30.8009153Z     originalName: 'colour.png',
+2026-11-07T21:05:30.8009827Z     receivedAt: '2026-10-28T00:00:00Z',
+2026-11-07T21:05:30.8010554Z     userAgent: 'fixture-agent/1.0'
+2026-11-07T21:05:30.8011193Z   }
+2026-11-07T21:05:30.8011596Z 
+2026-11-07T21:05:30.8012304Z     at file:///home/runner/work/rora/rora/backend-logic/tests/childSafetyL1Evidence.pgproof.mjs:189:12
+2026-11-07T21:05:30.8014255Z     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+2026-11-07T21:05:30.8015622Z     at async check (file:///home/runner/work/rora/rora/backend-logic/tests/childSafetyL1Evidence.pgproof.mjs:37:38)
+2026-11-07T21:05:30.8017107Z     at async file:///home/runner/work/rora/rora/backend-logic/tests/childSafetyL1Evidence.pgproof.mjs:182:3 {
+2026-11-07T21:05:30.8018090Z   generatedMessage: true,
+2026-11-07T21:05:30.8018723Z   code: 'ERR_ASSERTION',
+2026-11-07T21:05:30.8019349Z   actual: {
+2026-11-07T21:05:30.8019992Z     clientAddress: '203.0.113.45',
+2026-11-07T21:05:30.8020641Z     userAgent: 'fixture-agent/1.0',
+2026-11-07T21:05:30.8021377Z     originalName: 'colour.png',
+2026-11-07T21:05:30.8022037Z     folder: 'verse/215/posts/70',
+2026-11-07T21:05:30.8022879Z     receivedAt: '2026-10-28T00:00:00Z',
+2026-11-07T21:05:30.8023753Z     matchDetails: [ { provider: 'arachnid_shield', classification: 'csam' } ]
+2026-11-07T21:05:30.8024434Z   },
+2026-11-07T21:05:30.8024975Z   expected: {
+2026-11-07T21:05:30.8025514Z     clientAddress: '203.0.113.45',
+2026-11-07T21:05:30.8026186Z     userAgent: 'fixture-agent/1.0',
+2026-11-07T21:05:30.8026869Z     originalName: 'colour.png',
+2026-11-07T21:05:30.8027504Z     folder: 'verse/215/posts/70',
+2026-11-07T21:05:30.8028198Z     receivedAt: '2026-10-28T00:00:00Z'
+2026-11-07T21:05:30.8028880Z   },
+2026-11-07T21:05:30.8029476Z   operator: 'deepStrictEqual',
+2026-11-07T21:05:30.8030066Z   diff: 'simple'
+2026-11-07T21:05:30.8030598Z }
+2026-11-07T21:05:30.8030893Z 
+2026-11-07T21:05:30.8031209Z Node.js v22.23.4
+2026-11-07T21:05:30.8110905Z ##[error]Process completed with exit code 1.
+2026-11-07T21:05:30.8271114Z Post job cleanup.
+2026-11-07T21:05:30.9236046Z [command]/usr/bin/git version
+2026-11-07T21:05:30.9308954Z git version 2.56.0
+2026-11-07T21:05:30.9379735Z Temporarily overriding HOME='/home/runner/work/_temp/4a7c7804-aca3-4b44-9ac3-2492403c8dd9' before making global git config changes
+2026-11-07T21:05:30.9381489Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-07T21:05:30.9382930Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/rora/rora
+2026-11-07T21:05:30.9455820Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-07T21:05:30.9533646Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-07T21:05:31.0085643Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-07T21:05:31.0126897Z http.https://github.com/.extraheader
+2026-11-07T21:05:31.0174645Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-11-07T21:05:31.0281777Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-07T21:05:31.0874395Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-07T21:05:31.0931905Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-07T21:05:31.1551379Z Cleaning up orphan processes
+2026-11-07T21:05:31.1906680Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

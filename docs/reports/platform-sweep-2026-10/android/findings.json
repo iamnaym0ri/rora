@@ -1517,5 +1517,22 @@
     "supersedes": [],
     "proposed_fix": "Approve a light-only contrast correction: an opaque dark-gold backing for the Default badge; theme foreground for unread thread text; dark-green send glyph. Preserve dark-mode values and existing geometry.",
     "owner_decision_needed": true
+  },
+  {
+    "id": "PS-FUNC-INFRA-484",
+    "workstream": "D",
+    "surface": "infra",
+    "title": "Security Node gate rejects the round226 sealed matcher-provenance metadata",
+    "criterion": "PLATFORM-SWEEP revision4 Part6 A07 and exact-head required-job gate (7 Nov 2026); current round226 S02 sealed metadata contract",
+    "severity": "P1",
+    "evidence": [
+      "HOSTED DISPOSABLE-DB: https://github.com/iamnaym0ri/rora/actions/runs/42413999925/job/128528026958 on f1243f8ef4991109ee9fc2d772e5ca292f3db24a; childSafetyL1Evidence.pgproof.mjs:189 deep equality rejects the additional matchDetails array. First PostgreSQL proof stops; later proofs were not reached.",
+      "SOURCE: backend-logic/mediaArch/knownContent/matchHandling.js:386 deliberately seals per-matcher provenance. Backend/admin/shared byte-identical to reviewed b6efd663; no Android mutation. No exposed data or live defect is inferred.",
+      "REQUEST: release226-ci-contract-request.json; evidence/release226-final/ci-exact-head.json and ci-security-node-log.txt."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Server updates the exact proof expectation to the current sealed metadata contract, runs all PostgreSQL17 security proofs, and publishes corrected server-source. No guard weakening or CI exception.",
+    "owner_decision_needed": false
   }
 ]

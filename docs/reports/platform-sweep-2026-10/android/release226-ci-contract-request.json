@@ -1,0 +1,35 @@
+{
+  "id": "PS-FUNC-INFRA-484",
+  "kind": "server-contract-test-correction",
+  "status": "requested",
+  "checkedClient": "f1243f8ef4991109ee9fc2d772e5ca292f3db24a",
+  "reviewedServer": "b6efd66366ff46a530fce2b16cbb3d2073958bab",
+  "backendAdminSharedByteIdenticalToReviewedServer": true,
+  "job": "Security Node Suites",
+  "run": 42413999925,
+  "jobId": 128528026958,
+  "url": "https://github.com/iamnaym0ri/rora/actions/runs/42413999925/job/128528026958",
+  "failure": {
+    "file": "backend-logic/tests/childSafetyL1Evidence.pgproof.mjs",
+    "line": 189,
+    "assertion": "deepEqual(opened.facts, exact expected request metadata)",
+    "actualAdditionalField": {
+      "matchDetails": [
+        {
+          "provider": "arachnid_shield",
+          "classification": "csam"
+        }
+      ]
+    },
+    "producer": "backend-logic/mediaArch/knownContent/matchHandling.js:386",
+    "proof": "hosted disposable PostgreSQL17; benign colour fixture and mocked matcher; no production input"
+  },
+  "requestedAction": [
+    "Update the sealed-facts fixture expectation to the intended round226 matcher provenance contract, preserving exact metadata/encryption/privacy assertions. Android has not edited server territory.",
+    "Run the entire Security Node Suites PostgreSQL17 proof chain, which stopped at this first proof, and repair any further stale contract assertions on the server branch.",
+    "Publish corrected server-source. Android then incorporates the narrow correction and reruns every required hosted job on one combined client-source. Carry completed browser/unit/build evidence for unchanged inputs."
+  ],
+  "bindingRequestNeeded": false,
+  "ownerDecisionNeeded": false,
+  "clientSourcePublished": false
+}

@@ -1,6 +1,6 @@
 # Round 2.2.6 client verification
 
-Execution: android-fix-continue / android-mw6hcdyj-oqog4. Input: client-work #2173, ab7d8c46e739ed93d9c5dc60c75b8a4d8d93ac97. The full browser run and owner-a5 reconciliation are complete. This report belongs to the containing client-source commit. Hosted CI must pass on that exact commit before the handoff; the handoff supplies the exact commit and workflow receipt. Browser failures are disclosed below, not counted as passes.
+Execution: android-fix-continue / android-mw6hcdyj-oqog4. Input: client-work #2173, ab7d8c46e739ed93d9c5dc60c75b8a4d8d93ac97. The full browser run and owner-a5 reconciliation are complete. Candidate f1243f8ef4991109ee9fc2d772e5ca292f3db24a was pushed without [skip ci]. Its hosted Security Node gate is red, so client-source is NOT published. This following documentation checkpoint requests the server-owned correction. Browser failures are disclosed below, not counted as passes.
 
 ## Source and preservation
 
@@ -46,6 +46,12 @@ The original full-run proxy recorded 2,344,412 local forwards and 959 denied req
 
 Earlier 482 Node and Windows-path repairs carry forward. Broad browser execution has exposed additional historical test debt; 482 is not a claim that every archived fixture now passes.
 
+## Exact-head CI stop: PS-FUNC-INFRA-484
+
+[Security Node Suites](https://github.com/iamnaym0ri/rora/actions/runs/42413999925/job/128528026958) fails the first disposable PostgreSQL17 proof at backend-logic/tests/childSafetyL1Evidence.pgproof.mjs:189. The sealed facts correctly include the round226 matchDetails array, but the old exact fixture expectation omits it. The producer is matchHandling.js:386. Backend/admin/shared bytes equal reviewed b6efd663. Android has not edited those files. Later PostgreSQL proofs were not reached, so the server must execute the whole chain after correction. This is a test-contract mismatch, not evidence of a production leak.
+
+The required gate remains closed. release226-ci-contract-request.json contains the exact request; no owner permission or new contract/binding shape is needed. Server publishes the correction, then Android incorporates and completes exact-head CI without repeating unchanged local/browser proof. The original candidate and every failed CI result remain preserved.
+
 ## Open findings and limits
 
 PS-UX-WEB-483 is a newly recorded P2 Main light-theme contrast defect. The Default badge measures 2.66:1, unread text 1:1, and the enabled Send glyph 1.42:1 on both ab7 and owner UI base 4f7304b8. The original disabled-button measurement is excluded as proof of a WCAG violation. `release226-main-contrast-proposal.md` contains a narrow CSS proposal that passes both targeted pixel-contrast checks in an isolated fixture. Main styling was not changed under the standing Main UI freeze; no risk acceptance or deferral is inferred.
@@ -56,7 +62,7 @@ No WebKit, physical-phone, live-system or owner-acceptance claim is made. All te
 
 MAIN UI TOUCHED in this execution: none in product code; test fixtures and the unshipped contrast proposal only. Earlier approved round changes remain documented in `release226-candidate-progress.md`.
 
-Skills: Playwright, `C:/Users/Joshua/.codex/skills/playwright/SKILL.md`. No sub-agents.
+Skills: Playwright (`C:/Users/Joshua/.codex/skills/playwright/SKILL.md`) and gh-fix-ci (`C:/Users/Joshua/.codex/skills/gh-fix-ci/SKILL.md`). GitHub CLI is unavailable; authenticated read-only Actions API fallback fetched the exact job log without exposing credentials. No sub-agents.
 
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/release226-final-verification.md
 C:/rw/main-b4/docs/reports/platform-sweep-2026-10/android/evidence/release226-final/

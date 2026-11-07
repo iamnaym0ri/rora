@@ -1,0 +1,20 @@
+{
+  "checkedCommit": "f1243f8ef4991109ee9fc2d772e5ca292f3db24a",
+  "observedAt": "2026-11-07T21:08:27.068Z",
+  "ok": false,
+  "jobs": {
+    "Frontend Lint And Build": "success",
+    "Backend Syntax Gate": "success",
+    "Protected Data Codec": "success",
+    "Admin Control Plane": "success",
+    "Tracked Source Secret Guardrail": "success",
+    "History Secret Scan": "success",
+    "Backend Vitest (whole suite)": "in_progress",
+    "Security Node Suites": "failure",
+    "Embed Worker Proofs": "success",
+    "Legal Artifact Integrity": "success"
+  },
+  "sourceReady": false,
+  "serverRequest": "release226-ci-contract-request.json",
+  "note": "Snapshot of in-progress hosted run; deterministic Security Node failure already established. Backend/admin/shared equal reviewed server b6efd."
+}
