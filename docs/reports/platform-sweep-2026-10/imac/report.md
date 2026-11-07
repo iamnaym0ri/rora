@@ -1538,3 +1538,19 @@ Android bindings. Combined client/release still need every required hosted job.
 Details: [server-review-b6efd663.md](server-review-b6efd663.md).
 Evidence: evidence/server-review-b6efd663/. MAIN UI TOUCHED:none; ledger delta0;
 skills:none. No product, phone, provider, production, environment or email action.
+
+
+## Round 2.2.6 sealed-facts proof review — 42eb6073
+
+REVIEW PASS for exact42eb6073, delta from acceptedb6efd663/#2171. One strict
+PG proof expectation plus docs; no product/migration/workflow/bound-file change.
+PS-FUNC-INFRA-484 (Android register): source correction accepted, proposed
+fixed-unverified pending combined hosted Security Node run. Prior product passes carry.
+All32 expected PG17 proofs have ordered unique PASS records and terminal DONE;
+server-attributed, not rerun on Mac. Firstproof28checks, assertion inventory
+unchanged28blocks/222asserts. Independent CIgate11/11 and modified-proof syntax pass.
+Every exact-head job terminal: fivegreen, sole three-binding frontend failure
+accepted under standing server-only disposition; schema configuredskip.
+Details: [server-review-42eb6073.md](server-review-42eb6073.md).
+Evidence: evidence/server-review-42eb6073/. MAIN UI TOUCHED:none; ledger delta0;
+skills:none. No product, build/install, phone, provider, production or email action.

@@ -1,0 +1,52 @@
+{
+  "source": "42eb6073803435c399c5a82dd0dc7f47a39cb5ec",
+  "base": "b6efd66366ff46a530fce2b16cbb3d2073958bab",
+  "deltaFiles": [
+    "backend-logic/tests/childSafetyL1Evidence.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/security-node-chain.txt",
+    "docs/reports/platform-sweep-2026-10/server/round-226.md"
+  ],
+  "onlyNonDocsChange": "backend-logic/tests/childSafetyL1Evidence.pgproof.mjs",
+  "productChanged": false,
+  "migrationChanged": false,
+  "bindings": {
+    "count": 357,
+    "changedBoundFiles": [],
+    "releaseJsonUnchanged": true,
+    "activationAllowed": false
+  },
+  "independentChecks": {
+    "modifiedProofSyntax": "PASS via node --check",
+    "ciGate": {
+      "passed": 11,
+      "failed": 0,
+      "names": [
+        "every required workflow and job green on the exact commit passes",
+        "a missing workflow run refuses",
+        "runs of another commit or of a pull request do not count",
+        "the newest run decides: a later failure is not hidden by an earlier success",
+        "an unfinished run refuses",
+        "a skipped or absent required job refuses (the legal check runs only on release branches)",
+        "a malformed commit refuses",
+        "readCi reads runs of the commit and jobs of the newest runs only; the token is sent, never echoed",
+        "readCi refuses without a token, and a GitHub error names no token",
+        "every required workflow and job name exists in the workflow files",
+        "Actions minutes (coordinator \\#225): the heavy suites run only on *-r, main, PRs and by hand; every job has a timeout"
+      ]
+    },
+    "PG17Chain": "32/32 expected ordered proof names present in peer receipt"
+  },
+  "limitations": [
+    "PG17 not independently rerun: docker/podman/psql/initdb absent",
+    "Previous product review2171 carries",
+    "Combined client-source must rerun every required hosted job"
+  ],
+  "proofAssertions": {
+    "checkBlocksBefore": 28,
+    "checkBlocksAfter": 28,
+    "assertCallsBefore": 222,
+    "assertCallsAfter": 222,
+    "strictDeepEqualRetained": true
+  }
+}

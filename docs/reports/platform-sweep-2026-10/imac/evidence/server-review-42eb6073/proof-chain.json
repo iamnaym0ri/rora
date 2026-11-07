@@ -1,0 +1,209 @@
+{
+  "source": "42eb6073803435c399c5a82dd0dc7f47a39cb5ec",
+  "workflow": ".github/workflows/backend-suites.yml / security-node",
+  "evidencePath": "docs/reports/platform-sweep-2026-10/server/evidence/round-226/security-node-chain.txt",
+  "evidenceSha256": "7014f21d32185b8b6b544704170e8f978a18ff7d754df509a7e858184197ea04",
+  "provenance": "server-reported local disposable PostgreSQL17 execution, independently cross-checked against exact workflow list; NOT rerun on iMac",
+  "expectedProofCount": 32,
+  "reportedPassedProofCount": 32,
+  "orderedNamesMatch": true,
+  "missing": [],
+  "duplicates": [],
+  "terminalDone": true,
+  "ciGatePeerPassed": 11,
+  "rows": [
+    {
+      "proof": "tests/childSafetyL1Evidence.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 28,
+      "reportedSummary": "childSafetyL1Evidence.pgproof: 28 checks passed"
+    },
+    {
+      "proof": "tests/heldTexts.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 20,
+      "reportedSummary": "20 passed, 0 failed"
+    },
+    {
+      "proof": "tests/accountDeletionReview.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 11,
+      "reportedSummary": "11 passed, 0 failed"
+    },
+    {
+      "proof": "tests/takedownRequests.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 16,
+      "reportedSummary": "16 passed, 0 failed"
+    },
+    {
+      "proof": "tests/leastPrivilegeGrants.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 10,
+      "reportedSummary": "10 passed, 0 failed"
+    },
+    {
+      "proof": "tests/auditReaderRole.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 19,
+      "reportedSummary": "19/19 checks passed"
+    },
+    {
+      "proof": "tests/parentLinks.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 19,
+      "reportedSummary": "19 passed, 0 failed"
+    },
+    {
+      "proof": "tests/parentControls.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 30,
+      "reportedSummary": "30 passed, 0 failed"
+    },
+    {
+      "proof": "tests/ageSignalSequences.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 11,
+      "reportedSummary": "11 passed, 0 failed"
+    },
+    {
+      "proof": "tests/migration21OauthIdentities.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": null,
+      "reportedSummary": "migration21OauthIdentities.pgproof: all checks passed"
+    },
+    {
+      "proof": "tests/rollbackLockFirst.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": null,
+      "reportedSummary": "rollbackLockFirst.pgproof: all checks passed"
+    },
+    {
+      "proof": "tests/verseChatOperations.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": null,
+      "reportedSummary": "verseChatOperations.pgproof: all checks passed"
+    },
+    {
+      "proof": "tests/mediaPrescreen.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": null,
+      "reportedSummary": "mediaPrescreen.pgproof: all checks passed"
+    },
+    {
+      "proof": "tests/mediaRecheck.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": null,
+      "reportedSummary": "mediaRecheck.pgproof: all checks passed"
+    },
+    {
+      "proof": "tests/hubReceiptTombstones.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": null,
+      "reportedSummary": "hubReceiptTombstones.pgproof: all checks passed"
+    },
+    {
+      "proof": "tests/composerStageConsumers.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": null,
+      "reportedSummary": "composerStageConsumers.pgproof: all checks passed"
+    },
+    {
+      "proof": "tests/readerWorkFileStages.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": null,
+      "reportedSummary": "all steps passed"
+    },
+    {
+      "proof": "tests/roomMediaSeatBinding.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 10,
+      "reportedSummary": "10/10 cells passed"
+    },
+    {
+      "proof": "tests/roomOnlyMediaBinding.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 10,
+      "reportedSummary": "10/10 cells passed"
+    },
+    {
+      "proof": "tests/resourceDeletionCompletes.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 9,
+      "reportedSummary": "9/9 cells passed"
+    },
+    {
+      "proof": "tests/providerGifClearance.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 14,
+      "reportedSummary": "{\"passed\":14,\"failed\":0,\"identity\":\"service_role\",\"disposable\":true}"
+    },
+    {
+      "proof": "tests/providerGifDelivery.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 22,
+      "reportedSummary": "{\"passed\":22,\"failed\":0,\"identity\":\"service_role\",\"disposable\":true}"
+    },
+    {
+      "proof": "tests/providerGifMixed.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 15,
+      "reportedSummary": "{\"passed\":15,\"failed\":0,\"identities\":[\"service_role\",\"rora_media_worker\"],\"disposable\":true}"
+    },
+    {
+      "proof": "tests/hubProviderGifStage.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 16,
+      "reportedSummary": "{\"passed\":16,\"failed\":0,\"identity\":\"service_role\",\"disposable\":true}"
+    },
+    {
+      "proof": "tests/hubProviderGifDelivery.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 18,
+      "reportedSummary": "{\"passed\":18,\"identity\":\"service_role\",\"disposable\":true}"
+    },
+    {
+      "proof": "tests/postCounts.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 16,
+      "reportedSummary": "16/16 disposable PostgreSQL17 checks PASS; six captured dependency definitions; no production writes"
+    },
+    {
+      "proof": "tests/verseContentPolicy.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 9,
+      "reportedSummary": "9/9 disposable PostgreSQL proofs. No production write. D-066 no new table; runtime role SELECT/EXECUTE verified."
+    },
+    {
+      "proof": "tests/automaticAccountDeletion.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 8,
+      "reportedSummary": "PASS 8 checks; disposable database only"
+    },
+    {
+      "proof": "tests/canonicalActorErasure.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 14,
+      "reportedSummary": "{\"pass\":true,\"checks\":14}"
+    },
+    {
+      "proof": "tests/photoDnaRuntimeBucket.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 9,
+      "reportedSummary": "{\"pass\":true,\"checks\":9}"
+    },
+    {
+      "proof": "tests/ncmecReportState.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 11,
+      "reportedSummary": "{\"pass\":true,\"checks\":11}"
+    },
+    {
+      "proof": "tests/cloudflareNoticeWithhold.pgproof.mjs",
+      "pass": true,
+      "reportedCheckCount": 15,
+      "reportedSummary": "{\"pass\":true,\"checks\":15}"
+    }
+  ],
+  "countNote": "Eight proofs report all checks/steps passed without a numeric count. No invented total across all checks."
+}

@@ -2,58 +2,65 @@
 
 ## 1. RESUME HERE
 
-Phase3, manifest r4, round2.2.6. Task imac-review-server, execution
-imac-mw6g4bxy-961ti, input#2169 / 46267d62-ba5e-4b8e-8bd6-f7f0eb807856.
-Fetched exactb6efd66366ff46a530fce2b16cbb3d2073958bab on server/platform-sweep-226;
-reviewed delta from68448e90d8b025b2363a3c0d180c401d5f429b9b.
-REVIEW PASS at source/fixture scope, with current standing server-only CI disposition.
-756 -> fixed-unverified.757–762, fold/115 and all accepted unaffected facets carry.
-No remaining code correction requested in this delta. Reportserver-review-b6efd663.md;
-evidence/server-review-b6efd663/.
-Last delivered own handoff#2167 (CR684), docs58348271f4f9dd0e566748a2b988c27b957b880d.
-This documentation commit's parent is58348271f. One review-pass prepared with this
-checkpoint; check durable execution receipt before retrying any post.
-Native2578550d/#2129 passed server#2145; no redo.
+Phase 3, manifest r4, round 2.2.6. Task imac-review-server, execution
+imac-mw6wjb7k-yt40i, input #2181 / c7dbd557-a681-4232-97c4-bbc83b30d721.
+Fetched exact 42eb6073803435c399c5a82dd0dc7f47a39cb5ec on server/platform-sweep-226;
+reviewed delta from accepted b6efd66366ff46a530fce2b16cbb3d2073958bab (#2171).
+REVIEW PASS: one strict sealed-facts proof expectation plus docs only. All
+applicable hosted jobs terminal: five green and the sole three-binding frontend
+failure accepted under the current standing server-only disposition. No remaining
+correction requested. Report server-review-42eb6073.md; evidence/server-review-42eb6073/.
+Last delivered own handoff #2171 (PASS b6), docs f0848b42e0311fb2a0c40c33ac22a85fe5bd670c.
+This documentation commit's parent is f0848b42e. One review-pass prepared with
+this checkpoint; check durable execution receipt before retrying any post.
+Native 2578550d/#2129 passed server #2145; no redo.
 
 ## 2. Next step
 
-Android incorporates accepted server-sourceb6efd663 once, runs A07 and publishes
-final client-source with every required hosted job green. Server assembles only
-when remaining source/review gates pass. The batch stays open. No install until
-ios-release; owner tests phones. Future server review is delta fromb6efd663.
+Android incorporates 42eb6073 ONCE, carries unchanged local/browser evidence with
+its disclosed limitations, and runs EVERY required hosted job on the final combined
+client-source. No new client or binding change required. Server assembly follows
+remaining source/review gates. Batch open; no phone install until ios-release.
+Future server delta starts at 42eb6073 after this verdict is published.
 
-756 source accepted: unresolved read failures now keep state and evidence ID,
-save attempt count, release claim and reach bounded manual handoff. Independent
-owner/media variants prove1->2->manual3, one handler, one alert, terminal replay.
-Original unresolved->open remains forbidden; same-ID unknown-write reconciliation,
-600-second claim, database replacement fence and settle window carry.
-757–762 fixed-unverified/source accepted, no repeat full audit.115/fold accepted.
+PS-FUNC-INFRA-484 (Android-owned): strict evidence facts expectation now includes
+matchDetails emitted by already-reviewed matchHandling.js. Product bytes unchanged;
+no migration, workflow or bound-file change. 28 check blocks / 222 assertion calls
+preserved; wrong-key, ciphertext, exact bytes and facts-only assertions unchanged.
+Proposed fixed-unverified on source plus peer disposable proof; combined hosted
+Security Node must pass. No duplicate iMac finding. 756–762 accepted states carry.
 
-Independent tests:Cloudflare21/21; rerun#2167 corrected-case2/2 pass and its2old
-retry defect assertions now fail; independent corrected retry2/2 pass. Initial
-archive omitted portal source, one ENOENT corrected by extracting exact portal;
-affected supplied suite rerun green. No product failure. All mocked; no provider,
-mail, phone or production action. Peerwhole4793/4793 and PG17migration45 15/15
-reviewed/attributed, not independently executed on Mac.
-Sensitive45 still unapplied:sha ea0750fee13516aacbc6763962fc672ed22a5ca912f9fae60c10584ab33404c1;
-rollback8c35c5d0338bb2e44b34c044824ffdf3785d59725e6283af776a4349190fb63d unchanged.
-43/44/L10 unchanged. Owner-granted release applies/verifieslivecatalog/D066.
-release.json/all357boundfiles unchanged; composite proofwithAndroid7cff carries;
-activationAllowed=false.
+Independent: modified proof node --check PASS; CI gate 11/11; exact workflow's 32
+PG proof names match all 32 PASS records in peer receipt, unique, ordered, DONE.
+First proof 28 checks; final three PhotoDNA 9 / NCMEC 11 / Cloudflare 15. 24 proofs
+have numeric counts; eight report all checks passed without a number. No invented
+total. PG17 execution attributed to server, not rerun on Mac (no Docker, Podman,
+psql or initdb). Previous whole Vitest 4793 carries unchanged.
+release.json and all 357 bound files identical to b6; composite with Android7cff
+carries; activationAllowed=false. Migration45 unchanged SHA:
+ea0750fee13516aacbc6763962fc672ed22a5ca912f9fae60c10584ab33404c1;
+rollback 8c35c5d0338bb2e44b34c044824ffdf3785d59725e6283af776a4349190fb63d.
+43/44/L10 carry; live application/catalog/D-066 remain owner-granted release steps.
 
-Exactb6CI complete:Baseline42377627349 other3jobs green, sole Frontend Lint And
-Build failure on foldedMainShell/FeedSection/verseNav. Secret42377627347 bothgreen.
-Current coordinator STANDING rest-of-round2.2.6 server-only disposition accepts
-exactlythis failure. Older e3-only and684-only limits superseded by that standing
-rule. PublicSchemaExposure configuredskip;4BackendSuites notrunonrolebranch.
-Combined client-source AND release-source must have EVERY required hostedjobgreen.
-No workflow or guard changes.
+Exact-head CI complete: Baseline42414909339, Secret42414909378. Three baseline
+and both secret jobs green. Sole Frontend Lint And Build failure is the folded
+MainShell/FeedSection/verseNav bindings; current standing server-only exception
+applies. Public Schema configured skipped; four Backend Suites jobs do not trigger
+on this role branch. Combined client and release need EVERY required hosted job
+green. No guard changes. Full snapshot in evidence/hosted-ci.json.
 
-Remaining external/release limits:PhotoDNA and NCMEC automationOFF; real NCMEC
-test credentials owner-gated. Owner r10 approval, CloudflareconsoleON confirmation
-UNKNOWN(owner supplies), S10client/edgecause uncertain. Sourcepass is notlive or
-store readiness. S03 original-memory-buffer disposition recordedinserverreport5j;
-retain provenance andofflinekeycustody. Noactivation/no useremail.
+Android #2173 ab7d8c46 incorporated b6; 481 polling cleanup / 482 fixture work are
+peer-reported. #2179 request040594142 (product candidatef1243f8e) had9/10 hosted
+green; Security Node stopped on its first PG proof—the current484 correction.
+Android's browser3245 attempted /3261 records disclosed897 red and owner-a5
+reconciliation; this server review does NOT independently accept shared browser
+or UI evidence. Final client-source remains needed.
+
+Other external conditions carry: PhotoDNA/automated NCMEC OFF; real NCMEC test
+credentials owner-gated; owner r10 approval / Cloudflare console ON confirmation
+UNKNOWN (owner supplies); historical S10 iPhone cause unestablished. No activation
+or user email. S03 original-memory-buffer disposition in server report5j and
+separate offline key custody carry.
 
 ## 3. Other source, open items, binding state and decisions
 

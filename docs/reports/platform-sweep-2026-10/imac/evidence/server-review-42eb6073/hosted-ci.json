@@ -1,0 +1,77 @@
+{
+  "source": "42eb6073803435c399c5a82dd0dc7f47a39cb5ec",
+  "observedAt": "2026-11-07T21:18:54Z",
+  "runs": [
+    {
+      "id": 42414909378,
+      "name": "Secret Scan",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42414909378"
+    },
+    {
+      "id": 42414909339,
+      "name": "Rora Baseline Checks",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42414909339"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 128530773470,
+      "name": "Tracked Source Secret Guardrail",
+      "status": "completed",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 128530773743,
+      "name": "History Secret Scan",
+      "status": "completed",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 128530773351,
+      "name": "Frontend Lint And Build",
+      "status": "completed",
+      "conclusion": "failure",
+      "failedSteps": [
+        "Build frontend"
+      ]
+    },
+    {
+      "id": 128530773568,
+      "name": "Protected Data Codec",
+      "status": "completed",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 128530773655,
+      "name": "Admin Control Plane",
+      "status": "completed",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 128530773718,
+      "name": "Backend Syntax Gate",
+      "status": "completed",
+      "conclusion": "success",
+      "failedSteps": []
+    },
+    {
+      "id": 128530774618,
+      "name": "Public Schema Exposure Gate",
+      "status": "completed",
+      "conclusion": "skipped",
+      "failedSteps": []
+    }
+  ],
+  "failureLines": [
+    "2026-11-07T21:16:22.0178969Z error during build:",
+    "2026-11-07T21:16:22.0208867Z [coordinated-legal-release-check] Legal artifact integrity failed:",
+    "2026-11-07T21:16:22.0209699Z - source_mismatch:rora-frontend/src/main/MainShell.jsx",
+    "2026-11-07T21:16:22.0210458Z - source_mismatch:rora-frontend/src/main/sections/FeedSection.jsx",
+    "2026-11-07T21:16:22.0211213Z - source_mismatch:rora-frontend/src/verseNav.jsx"
+  ],
+  "disposition": "Accepted under standing rest-of-round2.2.6 server-only exception: sole frontend failure is three folded MainShell/FeedSection/verseNav bindings, all five other applicable jobs green. Configured schema gate skipped. Backend Suites does not run on this role branch. Combined client-source and release must have all required jobs green."
+}
