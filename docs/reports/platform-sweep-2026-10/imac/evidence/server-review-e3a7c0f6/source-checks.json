@@ -1,0 +1,43 @@
+{
+  "source": "e3a7c0f61930af0d06fa622273402f420fb426d8",
+  "base": "270b7815e23c7125e90206f611da86ee125e73cb",
+  "changed_paths": [
+    "backend-logic/mediaArch/knownContent/cloudflareNotice.js",
+    "backend-logic/mediaArch/knownContent/matchHandling.js",
+    "backend-logic/mediaArch/knownContent/reporters/ncmecCyberTipline.js",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_45_cloudflare_notice_withhold.sql",
+    "backend-logic/tests/cloudflareNotice.test.mjs",
+    "backend-logic/tests/cloudflareNoticeWithhold.pgproof.mjs",
+    "backend-logic/tests/ncmecReporter.test.mjs",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/imac-2159-fixtures-on-fix.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/migration45-sha256.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/s04-migration45-pgproof.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/whole-vitest-226-r2159.json",
+    "docs/reports/platform-sweep-2026-10/server/round-226.md",
+    "rora-admin-portal/src/screens/CloudflareNoticeScreen.jsx"
+  ],
+  "legal_release_blob_unchanged": true,
+  "changed_bound_files": [],
+  "combined_binding_count_carried": 357,
+  "client_composition_carried": "7cffda6c75c3792acab3eeb616260405a31e0e91",
+  "activationAllowed": false,
+  "migration45_sha256": {
+    ".sql": "8eab2c997e9328acf42b4231ed0edd0be8930a8e468630455c1aa4d1f3381576",
+    ".rollback.sql": "8c35c5d0338bb2e44b34c044824ffdf3785d59725e6283af776a4349190fb63d"
+  },
+  "peer_disposable_postgres": {
+    "version": 17,
+    "passed": 13,
+    "independently_executed_here": false,
+    "reviewed": "two first callers; resumed intake-claim fencing; claim-holder reopen/new-ID; runtime read/access denials; populated/empty rollback"
+  },
+  "live_apply_catalog_D066": "release grant prerequisite, not done by this review",
+  "ncmec_reference": {
+    "url": "https://report.cybertip.org/ispws/documentation/index.html",
+    "sections": "D.1 and D.2",
+    "checked": "2026-11-07",
+    "fact": "reportId cardinality 1; 5102 denotes report already finished"
+  },
+  "heartbeat_parameter_note": "advance(heartbeat) currently passes NOTICE_LEASE_SECONDS=120, not NOTICE_HANDLING_LEASE_SECONDS=600; reconcile the evidence/intent with code."
+}

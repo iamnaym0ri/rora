@@ -2,63 +2,61 @@
 
 ## 1. RESUME HERE
 
-Phase 3, manifest r4, round 2.2.6. This turn imac-review-server, execution
-imac-mw6eaxo4-a70t8, input #2157 / c1097fbe-4882-4d0d-a525-1ea2d29c7f32.
-Fetched exact source 270b7815e23c7125e90206f611da86ee125e73cb on
-server/platform-sweep-226; reviewed delta from d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186.
-CHANGES REQUIRED: 756 P0 and 757 P1 remain open (partially corrected).
-758–762 independently accepted on source/fixtures, proposed fixed-unverified.
-Report server-review-270b7815.md; evidence/server-review-270b7815/.
-Last delivered own handoff #2155 (accepted d1 fold/115, full-source CR carried),
-docs 4223b0c7de1ed4241ec9f7d4a2f7514e754801bd. This docs commit's parent is4223.
-One review post prepared with this checkpoint; check the durable execution receipt
-before retrying any post. Native2578550d/#2129 passed server #2145; do not redo.
+Phase 3, manifest r4, round 2.2.6. Task imac-review-server, execution
+imac-mw6f2iwp-fg14b, input #2161 / 592dc6f6-8410-4f46-8b39-ba28b5f73cc4.
+Fetched exact e3a7c0f61930af0d06fa622273402f420fb426d8 on server/platform-sweep-226;
+reviewed delta from 270b7815e23c7125e90206f611da86ee125e73cb.
+CHANGES REQUIRED: 756 P0 and 757 P1 remain open, with narrower boundaries below.
+Accepted 758–762, d1 binding fold/115 and all unrelated facets carry unchanged.
+Report server-review-e3a7c0f6.md; evidence/server-review-e3a7c0f6/.
+Last delivered own handoff #2159 (CR270b7815), docs
+2274c14499580156cfa61734cc6c9ec36f7431f8. This documentation commit's parent is2274.
+One review post prepared with this checkpoint; inspect the durable execution
+receipt before retrying any post. Native2578550d/#2129 passed server#2145; no redo.
 
 ## 2. Next step
 
-Server corrects ONLY remaining 756/757 boundaries in one delta; preserve accepted
-R3–R7 and d1 binding fold/115. Next review is delta from270b7815 plus touched surfaces.
--756 R1a: cloudflareNotice.js unconditionally marks handled after actual handler
- returns memory_only, recorded/bytesPreserved/suspended/alerted false; no case.
- Subsequent paste skips all work. Needs durable recovery acceptance or truthful
- recorded manual handoff, never terminal success with no recovery record.
--756 R1b: after lease/orphan expiry, a new evidence ID permits a second handler;
- the old delayed handler can still record another case/report before its intake
- update is refused. Intake token does not fence match side effects. Stable logical
- identity plus side-effect fencing/idempotency required. Two-first-call lock is
- accepted; resumed-worker race is not solved by the first-call PG proof.
--757: XML regex sees unclosed children, conflicting duplicate codes and success
- fields inside comments as successful finish. Production-mode MOCK case marked
- reported for all three. Actual bounded XML structure/field validation needed.
--758 claim errors retried/manual alerted, case-state outbox copy accepted.
--759 readiness before cached/forward reuse and pin-generation cache identity accepted.
--760 recipient-first paged incoming candidates accepted.
--761 separate exact pending count and unalerted query accepted.
--762 unreadable other-user deletion hold returns503 without data accepted.
+Server fixes remaining756/757 together, preserves accepted corrections and
+republishes. Next review is delta frome3a7c0f6 plus its touched surfaces.
 
-Evidence: independent91/91 focused supplied tests, three remaining-defect assertions
-pass. Reran old8 bug assertions:6 now reject old behavior;2 R1 old RPC stubs no
-longer applicable. Corrected owner/storage scenarios pass supplied service tests.
-Own reproduction script appends to exact270 test harnesses; all data/providers/mail
-mocked, benign text buffers only. Peer whole4782/4782 and revised migration45 PG17
-12/12 attributed, not rerun.45 newtable sensitive/RLS/service-role SELECT+RPCs;
-rollback preserves populated table and all withholds/events. FurtherR1 proof needed.
-43/44/L10 unchanged. Live grant/catalog/D-066 runtime checks remain release steps.
-357/357 combined bindings match Android7cffda6c frontend plus270 otherpaths;
-onlycallService/identityService bindings changed. activationAllowed=false,
-reviewedFinalDocuments=false; all nonbinding legalfields unchanged.
+756: old unconditional handled and replacement of an interrupted handling worker
+are corrected on fixtures. But recordStatusFirst returns recorded:false when a
+DB write commits and its replies plus status reads fail. With no confirmed
+fallback, cloudflareNotice reopens intake; the next paste skips attemptState and
+allocates a NEW evidence ID. Independent real-handler fixture leaves TWO mock
+cases after two pastes. Retain/reconcile old logical identity on UNKNOWN; no
+replacement on recorded:false. Owner manual handoff must not assert no case
+exists. SQL proof needs commit-with-lost-reply coverage. Also heartbeat currently
+passes120 seconds in JS, versus documented/test-helper600; reconcile that fact.
 
-Exact-head CI: Baseline42373765807 FAIL Frontend Lint And Build on exactlyMainShell,
-FeedSection,verseNav client bindings. Other3baseline+2secretjobs pass, schemajob
-configuredskipped. Secret42373765775 green. BackendSuites4jobs nottriggeredrolebranch.
-No green-head claim and no extension of old#283; coordinator current disposition
-or greencombinedhead needed. Fullrelease10jobs gate remains.
-Server report5j records coordinator S03 original-memory-buffer disposition; retain
-its provenance and offline private-key custody. Real NCMEC verification remains
-UNVERIFIED until owner testcredentials. Bothvendor integrationsOFF; ownerCFenablement
-confirmation and r10 approval remain separate beforeactivedisclosure. No activation.
-PS-FUNC-API-115 sourceacceptance4/4+parentnegativecontrol carries; no liveclosure.
-S10 client/edge cause still uncertain; Androidownsreadpath.
+757: strict XML now rejects the three prior malformed/duplicate/comment bodies.
+But nonzero5102 returns before required identity check. A mocked reportDoneResponse
+with5102 and files, but NO reportId, changes described -> finished/reported.
+Official NCMEC public docs D.1/D.2 require reportId exactly once. Require expected
+identity before either success or already-finished completion; keep unidentified
+finish recoverable. Valid same-ID5102 and XML corrections must carry.
+
+Evidence:56/56 supplied focused checks (notice17,reporter23,L1stage16); old3 bug
+assertions reject old outcomes; new2 defect assertions pass. All source/isolated
+fixtures, no production or provider calls. Peer whole4788/4788 and revised45
+PG17 13/13 attributed, not rerun locally. PG proof covers intake-claim fencing,
+not the unknown committed-match result. Sensitive45 hash8eab2c99..., rollback
+8c35c5d0... unchanged.43/44/L10 unchanged. Live grant/catalog/D-066 remain release
+steps. release.json and every bound file identical to270:357 combined-binding
+proof with Android7cff carries, activationAllowed=false.
+
+Exact-head CI: Baseline42375316957 FAIL Frontend Lint And Build only on MainShell,
+FeedSection,verseNav folded client bindings. Other3baseline+2Secret42375316956
+jobs pass; schema job configured skipped; BackendSuites4jobs not run on role
+branch. Current coordinator disposition requested, not yet supplied. No old#283
+extension; combined release must pass all required jobs. No workflow changes.
+
+758–762 remain fixed-unverified, accepted #2159. 115/fold accepted #2155.
+Native source2578550d accepted #2145. Server report5j records coordinator S03
+original-memory-buffer disposition; preserve that provenance and offline key
+custody. No activation. Real NCMEC verification needs owner test credentials;
+PhotoDNA/reporting stay OFF. Owner r10 approval/CF console confirmation remain
+separate before active disclosure. S10 client/edge cause remains uncertain.
 
 ## 3. Other source, open items, binding state and decisions
 

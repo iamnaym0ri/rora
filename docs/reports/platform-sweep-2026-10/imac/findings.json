@@ -1182,18 +1182,19 @@
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
       "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim.",
       "C/source and isolated fixtures @ 270b7815e23c7125e90206f611da86ee125e73cb: server-review-270b7815.md; evidence/server-review-270b7815/tests.json (91 supplied checks pass, three remaining-defect assertions pass).",
-      "Partial correction only: R1 durable completion/delayed-handler fencing, or R2 malformed/duplicate/comment XML fields, still reproduce; see report and additional-boundaries.py."
+      "Partial correction only: R1 durable completion/delayed-handler fencing, or R2 malformed/duplicate/comment XML fields, still reproduce; see report and additional-boundaries.py.",
+      "C/source and isolated fixtures @ e3a7c0f61930af0d06fa622273402f420fb426d8: server-review-e3a7c0f6.md and evidence/server-review-e3a7c0f6/tests.json. Prior three defects no longer reproduce; 56 supplied checks pass; two remaining-defect assertions confirm unknown-commit replay and missing reportId on 5102."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Complete only after durable recovery acceptance or truthful recorded manual handoff; fence delayed workers at the match side-effect boundary with a stable logical case identity. Preserve corrected first-intake serialization and retryable owner/storage reads.",
+    "proposed_fix": "Preserve logical evidence/case identity when a write may have committed but replies/status reads failed. Do not reopen under a new ID on recorded:false; reconcile the old identity or give truthful manual handoff. Retain completion and claim-guard corrections; reconcile heartbeat lease parameter/evidence.",
     "owner_decision_needed": false
   },
   {
     "id": "PS-SAFE-API-757",
     "workstream": "D",
     "surface": "api",
-    "title": "NCMEC response parser accepts malformed or conflicting XML as a completed report",
+    "title": "NCMEC completion accepts malformed or unidentified responses as a finished report",
     "criterion": "PLATFORM-SWEEP r4 (2026-11-07) Part 6 S-03; NCMEC public API documentation checked 2026-11-07",
     "severity": "P1",
     "evidence": [
@@ -1202,11 +1203,12 @@
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
       "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim.",
       "C/source and isolated fixtures @ 270b7815e23c7125e90206f611da86ee125e73cb: server-review-270b7815.md; evidence/server-review-270b7815/tests.json (91 supplied checks pass, three remaining-defect assertions pass).",
-      "Partial correction only: R1 durable completion/delayed-handler fencing, or R2 malformed/duplicate/comment XML fields, still reproduce; see report and additional-boundaries.py."
+      "Partial correction only: R1 durable completion/delayed-handler fencing, or R2 malformed/duplicate/comment XML fields, still reproduce; see report and additional-boundaries.py.",
+      "C/source and isolated fixtures @ e3a7c0f61930af0d06fa622273402f420fb426d8: server-review-e3a7c0f6.md and evidence/server-review-e3a7c0f6/tests.json. Prior three defects no longer reproduce; 56 supplied checks pass; two remaining-defect assertions confirm unknown-commit replay and missing reportId on 5102."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Use bounded XML parsing with entities/DTDs disabled and unique direct-child response fields; reject malformed/conflicting/comment-only fields and preserve ambiguous-finish recovery. Keep explicit code, HTTP and identity corrections.",
+    "proposed_fix": "Retain corrected bounded XML parsing and require the expected reportId before code-0 success or code-5102 already-finished completion; missing identity must remain recoverable, not reported.",
     "owner_decision_needed": false
   },
   {

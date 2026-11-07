@@ -1,0 +1,73 @@
+{
+  "source": "e3a7c0f61930af0d06fa622273402f420fb426d8",
+  "runs": [
+    {
+      "id": 42375316957,
+      "name": "Rora Baseline Checks",
+      "head_sha": "e3a7c0f61930af0d06fa622273402f420fb426d8",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42375316957"
+    },
+    {
+      "id": 42375316956,
+      "name": "Secret Scan",
+      "head_sha": "e3a7c0f61930af0d06fa622273402f420fb426d8",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42375316956"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 128411588952,
+      "name": "Backend Syntax Gate",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "id": 128411589136,
+      "name": "Frontend Lint And Build",
+      "conclusion": "failure",
+      "steps": [
+        {
+          "name": "Build frontend",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5
+        }
+      ]
+    },
+    {
+      "id": 128411589146,
+      "name": "Admin Control Plane",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "id": 128411589283,
+      "name": "Protected Data Codec",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "id": 128411590226,
+      "name": "Public Schema Exposure Gate",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 128411588848,
+      "name": "History Secret Scan",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "id": 128411589120,
+      "name": "Tracked Source Secret Guardrail",
+      "conclusion": "success",
+      "steps": []
+    }
+  ],
+  "failure": "Frontend Lint And Build fails solely on the three folded client bindings: MainShell.jsx, FeedSection.jsx, verseNav.jsx.",
+  "disposition": "Five applicable role jobs pass, one fails; schema check configured skipped. Four Backend Suites jobs not triggered on role branch. Coordinator disposition pending; full combined release must pass all required jobs."
+}

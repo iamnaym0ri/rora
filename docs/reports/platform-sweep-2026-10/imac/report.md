@@ -1496,3 +1496,16 @@ Hosted five pass / one fail (the three folded client bindings); no expanded CI e
 Full details: [server-review-270b7815.md](server-review-270b7815.md).
 Evidence: evidence/server-review-270b7815/. MAIN UI TOUCHED: none; ledger delta: none;
 skills: none; no product, phone, provider, production, environment or email action.
+
+
+## Round 2.2.6 narrow recovery review — e3a7c0f6
+
+CHANGES REQUIRED on e3a7c0f6, delta from 270b7815. Prior three defects no longer
+reproduce; 56/56 supplied focused checks pass. Two independent fixtures confirm
+remaining 756 (committed write with lost replies replayed under a new evidence ID)
+and 757 (5102 missing reportId marks reported). Accepted facets and 758–762 carry.
+Migration 45 PG17 13/13 is attributed; live apply/runtime checks remain at release.
+Exact-head CI remains five pass / one folded-client-binding failure.
+Details: [server-review-e3a7c0f6.md](server-review-e3a7c0f6.md).
+Evidence: evidence/server-review-e3a7c0f6/. MAIN UI TOUCHED: none; ledger delta: none;
+skills: none. No product, phone, provider, production, environment or email action.
