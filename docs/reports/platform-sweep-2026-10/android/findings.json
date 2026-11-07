@@ -1528,9 +1528,10 @@
     "evidence": [
       "HOSTED DISPOSABLE-DB: https://github.com/iamnaym0ri/rora/actions/runs/42413999925/job/128528026958 on f1243f8ef4991109ee9fc2d772e5ca292f3db24a; childSafetyL1Evidence.pgproof.mjs:189 deep equality rejects the additional matchDetails array. First PostgreSQL proof stops; later proofs were not reached.",
       "SOURCE: backend-logic/mediaArch/knownContent/matchHandling.js:386 deliberately seals per-matcher provenance. Backend/admin/shared byte-identical to reviewed b6efd663; no Android mutation. No exposed data or live defect is inferred.",
-      "REQUEST: release226-ci-contract-request.json; evidence/release226-final/ci-exact-head.json and ci-security-node-log.txt."
+      "REQUEST: release226-ci-contract-request.json; evidence/release226-final/ci-exact-head.json and ci-security-node-log.txt.",
+      "SOURCE / DISPOSABLE-DB: server-source #2181 at 42eb6073803435c399c5a82dd0dc7f47a39cb5ec corrects only the strict sealed-facts expectation. Server evidence reports corrected proof 28 checks and all 32 PG17 proof files PASS. Incorporated once onto 04059414; no production or binding change. Final exact-head hosted gate is required for verified closure; see release226-final-incorporation.md and its client-source handoff."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Server updates the exact proof expectation to the current sealed metadata contract, runs all PostgreSQL17 security proofs, and publishes corrected server-source. No guard weakening or CI exception.",
     "owner_decision_needed": false

@@ -1,0 +1,46 @@
+{
+  "localParent": "0405941423277d86f8d6aac704a10faaeeac47ac",
+  "incomingParent": "42eb6073803435c399c5a82dd0dc7f47a39cb5ec",
+  "previousServer": "b6efd66366ff46a530fce2b16cbb3d2073958bab",
+  "carriedClient": "f1243f8ef4991109ee9fc2d772e5ca292f3db24a",
+  "incomingPaths": [
+    "backend-logic/tests/childSafetyL1Evidence.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/security-node-chain.txt",
+    "docs/reports/platform-sweep-2026-10/server/round-226.md"
+  ],
+  "unchangedProductClientSharedAndWorkflows": true,
+  "backendAdminSharedMatchIncomingServer": true,
+  "localChecks": {
+    "ciGate": {
+      "passed": 11,
+      "failed": 0
+    },
+    "changedProofSyntax": "pass",
+    "legalBindings": 357,
+    "activationAllowed": false
+  },
+  "serverEvidence": {
+    "proofChecks": 28,
+    "securityProofFiles": 32,
+    "source": "42eb6073803435c399c5a82dd0dc7f47a39cb5ec",
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/round-226/security-node-chain.txt"
+  },
+  "guards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ],
+  "hostedGate": "Pending exact containing commit; client-source handoff permitted only after all ten required jobs pass",
+  "phoneActions": 0,
+  "productionActions": 0
+}

@@ -944,3 +944,7 @@ Containing client-source commit, parent ab7d8c46e739ed93d9c5dc60c75b8a4d8d93ac97
 ## Round2.2.6 exact-head CI correction request
 
 PS-FUNC-INFRA-484 P1/open: final candidate f1243f8ef4991109ee9fc2d772e5ca292f3db24a passes frontend/legal gates but Security Node Suites fails in server-owned childSafetyL1Evidence.pgproof.mjs:189: sealed facts now include matcher provenance, while the exact expectation omits it. Backend/admin/shared equal reviewedb6efd. No client-source published; no CI exception applies. Server correction requested in release226-ci-contract-request.json. Completed browser reconciliation and local gates carry. No phone/production action.
+
+## Round 2.2.6 corrected server source incorporated
+
+Task android-incorporate-server / android-mw6wj9tw-0gsyc consumes #2181 (42eb6073), answering #2179. One merge onto 04059414; incoming delta is a strict proof expectation plus server docs. Product, shared, binding and workflow bytes unchanged. PS-FUNC-INFRA-484 fixed-unverified in the committed register; verified closure and client-source publication require all ten hosted jobs green on this containing commit. Local CI gate11/11, changed-proof syntax and legal357/activationfalse pass. Completed browser/local evidence carries without reruns under the coordinator instruction. 482/483 remain open, with their inherited failures explicitly carried. No phone or production action. Full report: [release226-final-incorporation.md](release226-final-incorporation.md).

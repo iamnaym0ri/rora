@@ -1,7 +1,7 @@
 {
   "id": "PS-FUNC-INFRA-484",
   "kind": "server-contract-test-correction",
-  "status": "requested",
+  "status": "correction-incorporated-awaiting-exact-head-ci",
   "checkedClient": "f1243f8ef4991109ee9fc2d772e5ca292f3db24a",
   "reviewedServer": "b6efd66366ff46a530fce2b16cbb3d2073958bab",
   "backendAdminSharedByteIdenticalToReviewedServer": true,
@@ -31,5 +31,12 @@
   ],
   "bindingRequestNeeded": false,
   "ownerDecisionNeeded": false,
-  "clientSourcePublished": false
+  "clientSourcePublished": false,
+  "resolution": {
+    "serverSource": "42eb6073803435c399c5a82dd0dc7f47a39cb5ec",
+    "message": 2181,
+    "changedProofChecks": 28,
+    "securityProofFiles": 32,
+    "finalGate": "All ten required hosted jobs on containing combined commit; verdict in handoff."
+  }
 }
