@@ -1,0 +1,46 @@
+{
+  "tree": "a5dec546615e49d0a412d42437ab266d3f3b6870",
+  "node": "v24 (rora-Server)",
+  "backend_vitest": {
+    "files": 306,
+    "suites": 947,
+    "tests": 4793,
+    "passed": 4793,
+    "failed": 0,
+    "tree": "product merge commit, git archive export, CI placeholder env (SUPABASE_URL=http://127.0.0.1:9)"
+  },
+  "security_node": {
+    "ciGate_test": "11/11",
+    "pgproofs": "32/32 PASS on postgres:17 (same export)",
+    "photoDnaRuntimeBucket": "21 checks",
+    "file": "security-node-chain-R.txt"
+  },
+  "web_build": "vite build rora-frontend PASS (check_go client-build-check go; output in /tmp, nothing committed)",
+  "portal_build": "vite build rora-admin-portal PASS twice, byte-identical, and equal to the committed dist: index-YnVuOEgf.js 0d401a05..., index-CcOtrPp8.css 16fb74f3..., index.html a282916e... (check_go admin-portal-build go)",
+  "legal": {
+    "checkLegalRelease": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ],
+    "source_mismatch": 0,
+    "integrity": "pass",
+    "bindings": 357,
+    "activationAllowed": false,
+    "reviewedFinalDocuments": true
+  },
+  "l10_regenerated": {
+    "legal-r10-notice.sql": "1315ee2434df655fc42c72593917791313e549bb102b8f4ce98bb49529e94f25",
+    "legal-r10-notice.rollback.sql": "bfd6e6bc19ee794cb17060521a89ecbe353cb166f35e1cf4ec791655bb3ca7f3",
+    "byte_identical": true
+  },
+  "migration_hashes": "migration-hashes.txt (43 6dbad947 / verify fbeb0777 / rb fe5c5d52; 44 dcd7c7a6 / rb effb65f3; 45 ea0750fe / rb 8c35c5d0; L10 1315ee24 / rb bfd6e6bc)",
+  "live_health_read": {
+    "at": "2026-11-07T23:04:12Z",
+    "deployedSha": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+    "status": "ok",
+    "workers": 19
+  },
+  "hosted_ci": "starts on the push of R; P0 requires every required job green on exactly R (rel.mjs ci R)"
+}

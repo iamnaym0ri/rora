@@ -1,34 +1,36 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — PS-SAFE-DB-116 + PS-SEC-DB-763 fixed on source; R2.2.6 superseded for migration 43; re-assembly pending
+## 1. RESUME HERE — release 2.2.6 RE-ASSEMBLED (revision 2); the owner grant is pending
 
-- **Last task:** `server-address-review` / exec `server-mw6zprgq-s41jw`, causation
-  `96513447-e11b-466e-a515-5d7b06ebef88` (iMac changes-required #2192 on `1526317c`).
-- **PS-SEC-DB-763** (`round-226.md` §5q): the verify now walks the full SET-enabled role closure of `authenticator`
-  and `supabase_storage_admin`. New verify `fbeb0777`; rollback `fe5c5d52` and forward `6dbad947` are unchanged.
-  The proof is 21/21. The live closure was read read-only: targets anon, authenticated and authenticator.
-- **Before that:** `server-urgent` / `server-mw6yn6xs-kt0a2` (owner #2188), PS-SAFE-DB-116 (§5p), server-source
-  `1526317c` (#2190). The release 2.2.6 grant had stopped in P0 at 7 Nov 22:02Z with nothing applied, on Railway
-  Not Authorized and on 43's verify and rollback against live storage's delete-protection triggers.
-- **Server work branch** `server/platform-sweep-226` = this server-source (full CI). It is `42eb6073` + `2e84a834`
-  (assembly docs) + `1526317c` + this fix. It never carries client files.
-- **R2.2.6** `72e9a814` on `server/platform-sweep-226-r` is **superseded for 43**. Do not hand it to a grant again.
-  Re-assemble once the iMac has passed this delta.
-- **Earlier chain of this round** (all reviewed): `442a255d` … `b6efd663` (iMac PASS #2171), `42eb6073` (PASS #2184).
+- **Task:** `server-assemble` / exec `server-mw7081ua-sl16n`, causation `e0b6b450-ca5f-4402-b09b-fb19261edbef`
+  (iMac PASS #2196 on `1d81fa09`).
+- **R** = the head of `server/platform-sweep-226-r` (the release-source handoff names the full SHA). Do NOT push onto
+  that branch while its grant is pending: P0 requires its head to equal R.
+- **Chain:**
+  - `868614a3` (live);
+  - client `6e479c01`;
+  - `afe55ad9` (iOS by path);
+  - `16d75ba3` (`reviewedFinalDocuments`);
+  - `18b689d1` (portal dist);
+  - `72e9a814` (revision 1 docs, superseded);
+  - **`a5dec546615e49d0a412d42437ab266d3f3b6870`**, the merge of server-source `1d81fa09` (migration 43 verify `fbeb0777`, rollback `fe5c5d52`);
+  - docs (proposal revision 2 and the re-assembly evidence).
+- **Proposal:** `release-proposal-2-2-6.md`, revision 2. Evidence: `evidence/release-2-2-6-reassembly/`.
+- **Server work branch** `server/platform-sweep-226` = `1d81fa09` plus this docs commit `[skip ci]`. It never
+  carries client files.
+- **History:** revision 1's grant stopped in P0, 7 Nov 22:02Z, with nothing applied. PS-SAFE-DB-116 (`1526317c`)
+  and PS-SEC-DB-763 (`1d81fa09`) fixed migration 43. The owner refreshed the Railway CLI login.
 
 ## 2. NEXT STEP
 
-1. The iMac reviews `1526317c..<this source>` (`server-review`; PS-SEC-DB-763 only).
-2. **Re-assembly (`server-assemble`, when the coordinator dispatches it).** Build the same chain as 2.2.6, on the
-   reviewed server head, with the client `6e479c01`, iOS `2578550d` by path, `reviewedFinalDocuments` true and
-   the portal dist. Then:
-   - write a new proposal with the 43 hashes `6dbad947` / verify `fbeb0777` / rollback `fe5c5d52`;
-   - P0 must reread the restore point and the prerequisite catalog;
-   - the owner must refresh the Railway CLI login.
-
-   Where the new R goes is the coordinator's choice: a new `-r` branch, or `server/platform-sweep-226-r` moved
-   only once its old grant is withdrawn.
-3. Then the owner's grant; then `server-verify-deploy`; then the phones; then `server-verify`.
+1. Wait for the owner's one-time grant for R. The grant session runs the proposal:
+   - P0: `rel.mjs ci R` must show every required job green; `rail`, `dep`; the restore point; the prerequisite
+     reads, including 43's triggers and role closure;
+   - migrations 43, then its verify (expect `migration_43_verify_roles: anon,authenticated,authenticator; delete
+     protection: present`, then `migration_43_verify_passed`), then 44 and 45;
+   - the API (`rel.mjs deploy`), web, L10, smoke, receipt.
+2. Then `server-verify-deploy` (read-only) for R.
+3. Then the phones install R; `server-verify` reconciles both install receipts.
 4. **Rollback targets (receipt-carried; re-read at P0):** API `e0edeccd-8900-422e-9cb6-0977bb8891ad` (`868614a3`),
    web `dpl_9bKbUgsGzEN8S937oeyaDy6HpXJU`, worker unchanged `577d7bc1`. Never `446995f5`, `79b56524` or
    `4d2327da`.
