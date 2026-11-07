@@ -25,15 +25,8 @@
 ## 2. NEXT STEP
 
 1. **S-03** is done on source (`round-226.md` section 5b; migration 44, PG17 11/11; 12 reporter tests).
-2. **S-04:** the research is done (`round-226.md` section 5d: no detection API or webhook, email only). Next,
-   BUILD the owner portal action "Cloudflare CSAM notice":
-   - resolve URL/path → object;
-   - migration 45 `withhold_media_object_v1` (withholds + events + `enqueue_media_invalidation_v1`; "already
-     withheld" on a re-paste);
-   - service-authority download, then `handleKnownContentMatch` with provider `cloudflare_csam_scanning` and
-     `publiclyAvailable` true;
-   - a root step-up audited route, plus the Safety-screen form.
-   The coordinator review of 5b140fbb is done: the migration 43 behavioural verify is added (proof 9/9).
+2. **S-04** is done on source (`round-226.md` sections 5d and 5e): migration 45 (PG17 7/7), the service, the root
+   step-up route `/priv/safety/cloudflare-notices` and the portal screen `/cloudflare-notice`; 8 tests.
 3. **S-07/S-09** legal (route decided: an r10 correction revision, see `round-226.md` section 8).
 4. **S-10** only if found.
 5. **server-source** with full CI once the server part is complete.
@@ -49,10 +42,11 @@ Done on source this turn (all fixed-unverified):
 | S-06 | PS-DEL-API-112 | outreach draft creator classified as anonymise |
 | S-08 | PS-LEGAL-API-111 | a held account is hidden from search, profile, `/pullUser` and friend requests |
 | S-02 | (feature) | PhotoDNA matcher OFF by default; migration 43 bucket (sensitive, pre-approved, PG17 7/7) |
+| S-04 | (feature) | Cloudflare CSAM notice: withhold first (migration 45), then the normal match handling, root portal action |
 | S-03 | PS-3.23 (implemented, OFF, unverified against NCMEC) | automated CyberTipline reporter: one report per case (migration 44), in-memory bytes, manual fallback, portal state |
 | S-01 | (accepted as owner) | `GET /calls/incoming`, `createCall` `video` (`call_media`) and the `verseName` card; contract `call-incoming-226.json` + 6 route tests |
 
-- **Whole vitest:** 4735/4735 (after S-03). **Legal:** 357 bindings, `activationAllowed=false`.
+- **Whole vitest:** 4743/4743 (after S-04). **Legal:** 357 bindings, `activationAllowed=false`.
 - **Release note for S-11:** live has completed 2 / alerted 2 / verified 0, so after deploy health shows
   `account_deletion` failed until the owner verifies both. Expected.
 - **S-01 catalog:** `call_events.event_type` is text with no CHECK, enum or trigger, so `'call_media'` needs no
@@ -63,8 +57,7 @@ Next items:
   outbox `child_safety_report_submissions` (left unchanged). The upload uses the in-memory original (the API can't
   open the sealed copy). S-04 passes `publiclyAvailable: true` in the match context for Cloudflare-found public
   items.
-- **S-04:** confirm from Cloudflare docs whether the CSAM-tool detections are exposed by webhook or API. If not,
-  build a portal action, "Cloudflare CSAM notice".
+- **S-04 (done on source):** the owner portal action; Cloudflare has no detection API (cited in `round-226.md` 5d).
 - **S-07/S-09:** route decided: never edit the noticed r9 bytes; a new r10 = r9 plus only the deletion
   correction, with a changelog line; correct non-noticed copy now. Also the Cloudflare line now, and the PhotoDNA
   text staged, not active.

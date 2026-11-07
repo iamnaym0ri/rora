@@ -78,6 +78,8 @@ const ACTION_TIERS = {
   verify_account_deletion: "admin",
   // PS-AGE-API-031: apply the store's revoked-approval list (holds accounts).
   apply_store_age_revocations: "root",
+  // Round 2.2.6 S-04: a Cloudflare CSAM Scanning Tool notice (withholds an object, seals, suspends, reports).
+  record_cloudflare_csam_notice: "root",
   // PS-SAFE-API-012: TAKE IT DOWN notices (requester contact is personal data).
   view_takedown_requests: "admin",
   decide_takedown_request: "admin",
@@ -295,6 +297,7 @@ const STEP_UP_REQUIRED = new Set([
   "review_account_deletion",
   "verify_account_deletion",
   "apply_store_age_revocations",
+  "record_cloudflare_csam_notice",
   // Platform-wide runtime mode switches — global blast radius.
   "configure_signup_mode",
   "configure_waitlist_url",

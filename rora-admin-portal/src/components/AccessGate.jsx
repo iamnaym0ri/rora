@@ -23,6 +23,7 @@ const ACTION_TIERS = {
   configure_backer_claim_mode: "root", configure_email_sender_mode: "root",
   execute_username_confirmation_blast: "root", execute_username_reopen_blast: "root",
   generate_backer_code_batch: "root",
+  record_cloudflare_csam_notice: "root",
 };
 
 const RANK = { mod: 1, admin: 2, root: 3 };

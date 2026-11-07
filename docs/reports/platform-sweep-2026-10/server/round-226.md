@@ -447,6 +447,70 @@ file path from Cloudflare's email, and the same match flow runs. Design (next ch
 The route is root only, a privileged session with step-up, and audited (the `auditedChange` pattern), with the
 portal form on the Safety screen.
 
+## 5e. S-04 built: the owner portal action "Cloudflare CSAM notice"
+
+(Research and sources: section 5d. Cloudflare exposes no detection API; it emails the matched file paths.)
+
+**Portal.** A new screen `CloudflareNoticeScreen.jsx` with route `/cloudflare-notice`, destination "Cloudflare CSAM
+notice" in the Today workspace, root only. The owner pastes one path or URL from Cloudflare's email and confirms
+with password and TOTP step-up. The portal binds the SHA-256 of the location into the execution intent and shows
+ids and states only.
+
+**Route.** `POST /priv/safety/cloudflare-notices`:
+- New capability `record_cloudflare_csam_notice`, root only, in the execution-intent-required and safety-guard
+  lists. The route is in the portal allowlist.
+- Order of checks: an admin or mod is refused before anything else; an unresolvable location gets 400 before the
+  intent; the intent is bound to `{ step: "notice", locationSha256 }`.
+- The audit row (`cloudflare_csam_notice_recorded`, the digest only, never the location) is written BEFORE the
+  change.
+
+**Service** (`mediaArch/knownContent/cloudflareNotice.js`):
+1. Resolve the location: a gateway URL `/media/v1/o/<reference>` (signed reference checked), a bare path with the
+   public media origin prepended, or a trusted storage URL. Media buckets only; the evidence bucket is refused.
+2. **Withhold first** (migration 45) and in-process (`noteMediaObjectWithheld`), then dispatch the CDN
+   invalidation. A re-paste answers `already_withheld` and runs nothing again, so one notice never opens two cases
+   or two reports.
+3. Look up the owner (`owned_media_objects`; it may be none for seed or shared media) and read the bytes from
+   storage with service authority.
+4. Run the NORMAL `createMatchHandler` with provider `cloudflare_csam_scanning`, context `surface:
+   cloudflare_notice` and `publiclyAvailable: true`. That covers the seal, the case and 1-year hold, the
+   suspension, session revocation, the S-03 reporter (automated with `publiclyAvailable=true`, or manual) and the
+   owner alert.
+5. If the stored bytes can't be read: the object stays withheld and the answer says `bytes: unavailable`, so the
+   owner files by hand.
+
+**Migration 45** (`PLATFORM_SWEEP_2026-11-07_45_cloudflare_notice_withhold.sql`, sha256 `891c9bcd…6564`; rollback
+`037d3a38…2f6e`).
+- **SENSITIVE** (child-safety, byte authority): one SECURITY DEFINER function `withhold_media_object_v1`, for
+  service_role only. It writes migration 24's object fence (`media_object_withholds` and its append-only events)
+  and calls `enqueue_media_invalidation_v1()`.
+- No table or grant changes. Withhold-only: no byte is deleted, and only the operator releases a withhold
+  (`release_media_withhold_v1`, unchanged).
+- The rollback drops the function only; every withhold stays in force.
+- Proof: `tests/cloudflareNoticeWithhold.pgproof.mjs` on PostgreSQL 17, **7/7**, added to CI. It covers:
+  - the negative control (refused without migration 24's tables);
+  - withhold, event and invalidation;
+  - an idempotent re-paste (no second event or invalidation);
+  - a re-withhold after an operator release;
+  - refusals (evidence bucket, empty key, bad digest, malformed actor; nothing written);
+  - service_role executes and the write lands, while anon and authenticated cannot;
+  - the data-preserving rollback.
+- **Order at the grant:** migrations 43 → 44 → 45, then the API. Migration 45 needs 24, which is live.
+
+**Tests.** `tests/cloudflareNotice.test.mjs` has 8 tests:
+- **Service:** location resolution and refusals; withhold FIRST, then the owner read, the download and the match
+  handling, with the exact arguments (provider, `publiclyAvailable`, folder, owner, mime); the idempotent re-paste;
+  unreadable bytes; no owner; refusals writing nothing; a withhold failure gives 503.
+- **The real privilege route:** the allowlisted shape; root only; an admin refused before anything; a bad location
+  refused before the intent; the intent bound to the location digest; with a valid intent, the audit row (digest
+  only) before the withhold.
+
+`cs6ObjectFence.test.mjs` classifies the notice's storage read as internal: it reads an object it has already
+withheld, only to seal and report it. The privilege contract passes 29/29.
+
+**Portal build:** the screen, route, destination and AccessGate tier changed, so `priv-portal-dist` is rebuilt in
+the grant session (as for S-03).
+
 ## 6. Legal bindings
 
 - Four bound files changed in `49fabda6`: `accountDeletion.js`, `accountDeletionService.js`,
@@ -466,8 +530,7 @@ One session, audit role `rora_audit_ro`, `BEGIN … READ ONLY`, savepoint per qu
 ## 8. Open, in order
 
 1. **S-03:** done on source (section 5b).
-2. **S-04:** research done and cited (section 5d): no detection API, so the build is the owner portal action
-   (migration 45 withhold function + root route + Safety-screen form).
+2. **S-04:** done on source (sections 5d and 5e).
 3. **S-07/S-09:** the legal texts.
    - **Coordinator route decision, recorded here (the owner may overrule it before the grant):**
      - Never edit the noticed v2 r9 bytes.

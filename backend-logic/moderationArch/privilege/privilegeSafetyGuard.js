@@ -164,6 +164,8 @@ export const EXECUTION_INTENT_REQUIRED = new Set([
   "review_account_deletion", "verify_account_deletion",
   // PS-AGE-API-031: the store's revoked-approval list holds every matched account.
   "apply_store_age_revocations",
+  // Round 2.2.6 S-04: a Cloudflare CSAM notice withholds an object and suspends its owner.
+  "record_cloudflare_csam_notice",
   // Bulk fulfillment with external email side-effects.
   "execute_username_confirmation_blast",
   "execute_username_reopen_blast",

@@ -220,7 +220,10 @@ describe("every byte path, both ways", () => {
       "verseArch/channelHub/attachments/attachmentService.js", "verseArch/channelHub/attachments/privateAttachmentStorage.js",
       // Round 2.2.6 S-02: the owner's PhotoDNA runtime bundle from the private photodna-runtime bucket (pin-checked,
       // imported in-process; no user media, never returned or republished).
-      "mediaArch/knownContent/matchers/photoDna.js"]);
+      "mediaArch/knownContent/matchers/photoDna.js",
+      // Round 2.2.6 S-04: a Cloudflare CSAM notice reads the object it has ALREADY withheld, only to seal and report it
+      // (never returned to anyone, never republished).
+      "mediaArch/knownContent/cloudflareNotice.js"]);
     const fenced = { "moderationArch/privilege/subjectMediaReviewService.js": "if (await withheldOrUnknown(object, isWithheld)) return refuse(res);",
       "roraArch/services/messagingService.js": "try { withheld = await isMediaObjectWithheld({ bucket, objectKey }); }" };
     const found = [];
