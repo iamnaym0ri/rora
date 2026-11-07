@@ -1,0 +1,28 @@
+tests/photoDnaRuntimeBucket.pgproof.mjs on disposable postgres:17, 2026-11-07T22:29:17Z, worktree over 2e84a8346 (PS-SAFE-DB-116 change uncommitted at run time; the committed files are byte-identical: sha256 below).
+fe5c5d52d92f6395cbaf37006204d02797ab20ef8333d9e2ef58e32031b40826  scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.rollback.sql
+6dbad947f60b8a40620af5e7cf33c54728221e3c614b2d26ba2320654e2406c6  scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.sql
+f2050d4a58aa22fa0dc32175ef1d59f9b188885258596459741b69774a4220a1  scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.verify.sql
+3f29a21c796dadc61140b012199fb9afbed1d64373043168566506ae7839a872  tests/photoDnaRuntimeBucket.pgproof.mjs
+cba3dd0e091955228e07c012c38af498c0d0bd9627053e3111592f9df606470e  tests/fixtures/migration43-superseded/rollback.sql
+babab905d24cd7188155d6cb449707447fee6220ed92e55baa4d4c55823be784  tests/fixtures/migration43-superseded/verify.sql
+
+PASS live fixture: protect_delete() and both statement triggers equal the live definitions; a direct DELETE is refused (42501) unless storage.allow_delete_query is on
+PASS negative control: an API-role policy on every bucket refuses the migration and creates nothing
+PASS negative control: an API-role policy naming the bucket refuses the migration
+PASS forward SQL unchanged (6dbad947) applies as the migration identity on the protected shape: one private bucket, 50 MiB, others untouched; re-run is a no-op
+PASS RED: the superseded verify (babab905) stops at the anon DELETE on the live trigger and never raises migration_43_verify_passed
+PASS GREEN: the corrected verify passes on the protected shape, both modes, roles anon+authenticated, protection present; nothing persists, the flag is off afterwards
+PASS compatibility: without the protection triggers the corrected verify passes and reports it absent (the superseded verify also passed there: the old proof's blind spot)
+PASS negative controls, trigger active: list and upload exposures (`bucket_id <> 'avatars'`) pass the text guard and are caught in the active pass
+PASS negative control, trigger bypassed: an exposure only RLS would stop (open once the flag is on) survives the active pass and is caught in the bypassed pass
+PASS controls: an ineffective bypass is caught; a refusal in the bypassed pass that is neither grant nor RLS fails; a revoked DELETE grant counts as refused
+PASS every role the API connection role can assume is checked: an extra BYPASSRLS role is caught; one the identity cannot assume stops the verify
+PASS RED: the superseded rollback (cba3dd0e) is refused by protect_buckets_delete even on the empty bucket; the bucket stays
+PASS D-066-style runtime read: service_role can read the bucket's objects; anon and authenticated see none of them
+PASS rollback refuses while the owner's files are in the bucket (data-preserving), and leaves the flag off
+PASS rollback refuses while a multipart upload into the bucket is unfinished
+PASS rollback takes the lock first: an upload in flight blocks it, then it refuses
+PASS GREEN: the corrected rollback on an empty bucket removes only that bucket through the trigger's opt-in; flag off afterwards; protection intact; a re-run is a no-op
+PASS compatibility: without the protection triggers the corrected rollback still removes only the empty bucket
+{"pass":true,"checks":18}
+[exit 0]

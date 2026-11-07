@@ -1,0 +1,10 @@
+{
+  "numTotalTestSuites": 947,
+  "numTotalTests": 4793,
+  "numPassedTests": 4793,
+  "numFailedTests": 0,
+  "files": 306,
+  "success": true,
+  "startTime": 1794090610568,
+  "note": "whole backend vitest, PS-SAFE-DB-116 turn, worktree over 2e84a834 with the 43 change applied; SUPABASE_URL=http://127.0.0.1:9 inert"
+}

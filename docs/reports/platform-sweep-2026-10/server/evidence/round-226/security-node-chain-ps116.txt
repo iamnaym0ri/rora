@@ -1,0 +1,35 @@
+Security Node Suites, run locally exactly as .github/workflows/backend-suites.yml (security-node) at this head; each proof on its own disposable postgres:17. PS-SAFE-DB-116 turn, worktree over 2e84a834 with the 43 change applied (uncommitted at run time).
+node --test infra/release/ciGate.test.mjs: 11/11 pass
+PASS tests/childSafetyL1Evidence.pgproof.mjs 4s childSafetyL1Evidence.pgproof: 28 checks passed
+PASS tests/heldTexts.pgproof.mjs 3s 20 passed, 0 failed
+PASS tests/accountDeletionReview.pgproof.mjs 2s 11 passed, 0 failed
+PASS tests/takedownRequests.pgproof.mjs 5s 16 passed, 0 failed
+PASS tests/leastPrivilegeGrants.pgproof.mjs 3s 10 passed, 0 failed
+PASS tests/auditReaderRole.pgproof.mjs 2s 19/19 checks passed
+PASS tests/parentLinks.pgproof.mjs 2s 19 passed, 0 failed
+PASS tests/parentControls.pgproof.mjs 3s 30 passed, 0 failed
+PASS tests/ageSignalSequences.pgproof.mjs 3s 11 passed, 0 failed
+PASS tests/migration21OauthIdentities.pgproof.mjs 7s migration21OauthIdentities.pgproof: all checks passed
+PASS tests/rollbackLockFirst.pgproof.mjs 3s rollbackLockFirst.pgproof: all checks passed
+PASS tests/verseChatOperations.pgproof.mjs 2s verseChatOperations.pgproof: all checks passed
+PASS tests/mediaPrescreen.pgproof.mjs 4s mediaPrescreen.pgproof: all checks passed
+PASS tests/mediaRecheck.pgproof.mjs 2s mediaRecheck.pgproof: all checks passed
+PASS tests/hubReceiptTombstones.pgproof.mjs 2s hubReceiptTombstones.pgproof: all checks passed
+PASS tests/composerStageConsumers.pgproof.mjs 3s composerStageConsumers.pgproof: all checks passed
+PASS tests/readerWorkFileStages.pgproof.mjs 3s all steps passed
+PASS tests/roomMediaSeatBinding.pgproof.mjs 7s 10/10 cells passed
+PASS tests/roomOnlyMediaBinding.pgproof.mjs 19s 10/10 cells passed
+PASS tests/resourceDeletionCompletes.pgproof.mjs 3s 9/9 cells passed
+PASS tests/providerGifClearance.pgproof.mjs 3s {"passed":14,"failed":0,"identity":"service_role","disposable":true}
+PASS tests/providerGifDelivery.pgproof.mjs 5s {"passed":22,"failed":0,"identity":"service_role","disposable":true}
+PASS tests/providerGifMixed.pgproof.mjs 3s {"passed":15,"failed":0,"identities":["service_role","rora_media_worker"],"disposable":true}
+PASS tests/hubProviderGifStage.pgproof.mjs 2s {"passed":16,"failed":0,"identity":"service_role","disposable":true}
+PASS tests/hubProviderGifDelivery.pgproof.mjs 3s {"passed":18,"identity":"service_role","disposable":true}
+PASS tests/postCounts.pgproof.mjs 3s 16/16 disposable PostgreSQL17 checks PASS; six captured dependency definitions; no production writes
+PASS tests/verseContentPolicy.pgproof.mjs 2s 9/9 disposable PostgreSQL proofs. No production write. D-066 no new table; runtime role SELECT/EXECUTE verified.
+PASS tests/automaticAccountDeletion.pgproof.mjs 3s PASS 8 checks; disposable database only
+PASS tests/canonicalActorErasure.pgproof.mjs 2s {"pass":true,"checks":14}
+PASS tests/photoDnaRuntimeBucket.pgproof.mjs 2s {"pass":true,"checks":18}
+PASS tests/ncmecReportState.pgproof.mjs 2s {"pass":true,"checks":11}
+PASS tests/cloudflareNoticeWithhold.pgproof.mjs 4s {"pass":true,"checks":15}
+DONE

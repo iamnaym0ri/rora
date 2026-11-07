@@ -1,0 +1,126 @@
+Disposable postgres:17 proof, 2026-11-07T22:27:27.942Z.
+========== VARIANT: live-shape | PostgreSQL 17.11 | storage triggers: enforce_bucket_name_length_trigger,protect_buckets_delete,protect_objects_delete,update_objects_updated_at
+----- 43 forward (sha256 6dbad947) [exit 0]
+BEGIN
+SET
+DO
+COMMIT
+  photodna-runtime bucket/objects: 1/0
+----- superseded verify babab905 (sha256 babab905) [exit 3]
+BEGIN
+SET
+INSERT 0 1
+psql:40: ERROR:  Direct deletion from storage tables is not allowed. Use the Storage API instead.
+HINT:  This prevents accidental data loss from orphaned objects.
+CONTEXT:  PL/pgSQL function storage.protect_delete() line 5 at RAISE
+SQL statement "DELETE FROM storage.objects WHERE bucket_id = 'photodna-runtime'"
+PL/pgSQL function inline_code_block line 20 at SQL statement
+  photodna-runtime bucket/objects: 1/0
+----- corrected verify (sha256 f2050d4a) [exit 0]
+BEGIN
+SET
+psql:92: NOTICE:  migration_43_verify_roles: anon,authenticated; delete protection: present
+psql:92: NOTICE:  migration_43_verify_passed
+DO
+ROLLBACK
+  photodna-runtime bucket/objects: 1/0
+  (synthetic object selfcheck.jpg placed in the bucket)
+----- corrected rollback, bucket not empty (sha256 fe5c5d52) [exit 3]
+BEGIN
+SET
+LOCK TABLE
+psql:28: ERROR:  migration_43_rollback_bucket_not_empty
+CONTEXT:  PL/pgSQL function inline_code_block line 6 at RAISE
+  photodna-runtime bucket/objects: 1/1
+  (synthetic object removed)
+----- superseded rollback cba3dd0e, bucket empty (sha256 cba3dd0e) [exit 3]
+BEGIN
+SET
+LOCK TABLE
+psql:14: ERROR:  Direct deletion from storage tables is not allowed. Use the Storage API instead.
+HINT:  This prevents accidental data loss from orphaned objects.
+CONTEXT:  PL/pgSQL function storage.protect_delete() line 5 at RAISE
+SQL statement "DELETE FROM storage.buckets WHERE id = 'photodna-runtime'"
+PL/pgSQL function inline_code_block line 6 at SQL statement
+  photodna-runtime bucket/objects: 1/0
+----- 43 forward again (idempotent; restores the bucket where the superseded rollback removed it) (sha256 6dbad947) [exit 0]
+BEGIN
+SET
+DO
+COMMIT
+  photodna-runtime bucket/objects: 1/0
+----- corrected rollback, bucket empty (sha256 fe5c5d52) [exit 0]
+BEGIN
+SET
+LOCK TABLE
+DO
+COMMIT
+  photodna-runtime bucket/objects: 0/0
+----- corrected rollback re-run, bucket absent (sha256 fe5c5d52) [exit 0]
+BEGIN
+SET
+LOCK TABLE
+DO
+COMMIT
+  photodna-runtime bucket/objects: 0/0
+  remaining buckets: media
+========== VARIANT: control | PostgreSQL 17.11 | storage triggers: enforce_bucket_name_length_trigger,update_objects_updated_at
+----- 43 forward (sha256 6dbad947) [exit 0]
+BEGIN
+SET
+DO
+COMMIT
+  photodna-runtime bucket/objects: 1/0
+----- superseded verify babab905 (sha256 babab905) [exit 0]
+BEGIN
+SET
+INSERT 0 1
+psql:40: NOTICE:  migration_43_verify_passed
+DO
+ROLLBACK
+  photodna-runtime bucket/objects: 1/0
+----- corrected verify (sha256 f2050d4a) [exit 0]
+BEGIN
+SET
+psql:92: NOTICE:  migration_43_verify_roles: anon,authenticated; delete protection: absent
+psql:92: NOTICE:  migration_43_verify_passed
+DO
+ROLLBACK
+  photodna-runtime bucket/objects: 1/0
+  (synthetic object selfcheck.jpg placed in the bucket)
+----- corrected rollback, bucket not empty (sha256 fe5c5d52) [exit 3]
+BEGIN
+SET
+LOCK TABLE
+psql:28: ERROR:  migration_43_rollback_bucket_not_empty
+CONTEXT:  PL/pgSQL function inline_code_block line 6 at RAISE
+  photodna-runtime bucket/objects: 1/1
+  (synthetic object removed)
+----- superseded rollback cba3dd0e, bucket empty (sha256 cba3dd0e) [exit 0]
+BEGIN
+SET
+LOCK TABLE
+DO
+COMMIT
+  photodna-runtime bucket/objects: 0/0
+----- 43 forward again (idempotent; restores the bucket where the superseded rollback removed it) (sha256 6dbad947) [exit 0]
+BEGIN
+SET
+DO
+COMMIT
+  photodna-runtime bucket/objects: 1/0
+----- corrected rollback, bucket empty (sha256 fe5c5d52) [exit 0]
+BEGIN
+SET
+LOCK TABLE
+DO
+COMMIT
+  photodna-runtime bucket/objects: 0/0
+----- corrected rollback re-run, bucket absent (sha256 fe5c5d52) [exit 0]
+BEGIN
+SET
+LOCK TABLE
+DO
+COMMIT
+  photodna-runtime bucket/objects: 0/0
+  remaining buckets: media

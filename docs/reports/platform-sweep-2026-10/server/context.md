@@ -1,33 +1,37 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — release 2.2.6 ASSEMBLED; the owner grant is pending
+## 1. RESUME HERE — PS-SAFE-DB-116 fixed on source; R2.2.6 superseded for migration 43; re-assembly pending
 
-- **Task:** `server-assemble` / exec `server-mw6wr58h-k8070`, causation `cc2f7865-a417-4851-9aa9-34c620279031` (iMac
-  PASS #2184).
-- **R** = the head of `server/platform-sweep-226-r` (the release-source handoff names the full SHA). Do NOT push onto
-  that branch while its grant is pending: P0 requires its head to equal R.
-- **Chain:**
-  - live `868614a3`;
-  - client-source `6e479c01` (contains server `42eb6073`);
-  - `afe55ad9` the iOS native by path from `2578550d`;
-  - `16d75ba3` `reviewedFinalDocuments` true (owner 7 Nov);
-  - `18b689d1` the portal dist rebuilt from the reviewed source under check_go;
-  - docs (the proposal and evidence).
-- **Proposal:** `release-proposal-2-2-6.md`. Evidence: `evidence/release-2-2-6-assembly/` (inputs and trees, local
-  checks, the Security Node chain).
-- **Server work branch** `server/platform-sweep-226` = `42eb6073` plus this docs commit. It never carries client files.
+- **Task:** `server-urgent` / exec `server-mw6yn6xs-kt0a2`, causation `ed18b89e-09c6-4abc-b7a1-08afbecf6140` (owner
+  #2188). The release 2.2.6 grant stopped in P0, 7 Nov 22:02Z, with nothing applied. It hit two blockers:
+  Railway answered Not Authorized, and migration 43's verify and rollback were refused by live storage's
+  delete-protection triggers.
+- **Fixed** (`round-226.md` §5p): verify `f2050d4a` (trigger active and bypassed), rollback `fe5c5d52` (lock-first,
+  refuses non-empty, the trigger's own opt-in). The forward `6dbad947` is unchanged. The proof is 18/18, red on the
+  old scripts and green on the new; the grant's psql replica method was re-run; Security Node 32/32.
+- **Server work branch** `server/platform-sweep-226` = this server-source (full CI). It is `42eb6073` plus the docs
+  commit `2e84a834` plus this fix. It never carries client files.
+- **R2.2.6** `72e9a814` on `server/platform-sweep-226-r` is **superseded for 43**: its 43 verify and rollback
+  hashes are the old ones. Do not hand it to a grant again. Re-assemble from the reviewed inputs once the iMac has
+  passed this delta.
 - **Earlier chain of this round** (all reviewed): `442a255d` … `b6efd663` (iMac PASS #2171), `42eb6073` (PASS #2184).
 
 ## 2. NEXT STEP
 
-1. Wait for the owner's one-time grant for R. The grant session runs the proposal: P0 (`rel.mjs ci R` must show every
-   required job green), migrations 43 (plus verify) → 44 → 45 with catalog and D-066 reads, API (`rel.mjs deploy`),
-   web, L10, smoke, receipt.
-2. Then `server-verify-deploy` (read-only) for R: `/health` deployedSha = R, the catalog for 43–45, the legal
-   catalog upcoming = r10, the portal dist hashes, the expected `account_deletion` review-pending state.
-3. Then the phones install R; `server-verify` reconciles both install receipts.
-4. **Rollback targets (receipt-carried; re-read at P0):** API `e0edeccd-8900-422e-9cb6-0977bb8891ad` (`868614a3`), web
-   `dpl_9bKbUgsGzEN8S937oeyaDy6HpXJU`, worker unchanged `577d7bc1`. Never `446995f5`, `79b56524` or `4d2327da`.
+1. The iMac reviews `2e84a834..<this source>` (`server-review`).
+2. **Re-assembly (`server-assemble`, when the coordinator dispatches it).** Build the same chain as 2.2.6, on the
+   reviewed server head, with the client `6e479c01`, iOS `2578550d` by path, `reviewedFinalDocuments` true and
+   the portal dist. Then:
+   - write a new proposal with the 43 hashes `6dbad947` / verify `f2050d4a` / rollback `fe5c5d52`;
+   - P0 must reread the restore point and the prerequisite catalog;
+   - the owner must refresh the Railway CLI login.
+
+   Where the new R goes is the coordinator's choice: a new `-r` branch, or `server/platform-sweep-226-r` moved
+   only once its old grant is withdrawn.
+3. Then the owner's grant; then `server-verify-deploy`; then the phones; then `server-verify`.
+4. **Rollback targets (receipt-carried; re-read at P0):** API `e0edeccd-8900-422e-9cb6-0977bb8891ad` (`868614a3`),
+   web `dpl_9bKbUgsGzEN8S937oeyaDy6HpXJU`, worker unchanged `577d7bc1`. Never `446995f5`, `79b56524` or
+   `4d2327da`.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 
@@ -38,7 +42,8 @@ Done on source this turn (all fixed-unverified):
 | S-05 | PS-LEGAL-API-110 (supersedes PS-LEGAL-API-DEL-ALERT) | review-waiting deletion keeps `essential.account_deletion` failed (`deletion_review_pending`); no repeat mail; warning log |
 | S-06 | PS-DEL-API-112 | outreach draft creator classified as anonymise |
 | S-08 | PS-LEGAL-API-111 | a held account is hidden from search, profile, `/pullUser` and friend requests |
-| S-02 | (feature) | PhotoDNA matcher OFF by default; migration 43 bucket (sensitive, pre-approved, PG17 7/7) |
+| S-02 | (feature) | PhotoDNA matcher OFF by default; migration 43 bucket (sensitive, pre-approved; proof now 18/18) |
+| urgent | PS-SAFE-DB-116 (P1) | 43 verify/rollback vs live storage delete-protection triggers (§5p) |
 | S-04 | (feature) | Cloudflare CSAM notice: withhold first (migration 45), then the normal match handling, root portal action |
 | S-03 | PS-3.23 (implemented, OFF, unverified against NCMEC) | automated CyberTipline reporter: one report per case (migration 44), in-memory bytes, manual fallback, portal state |
 | S-01 | (accepted as owner) | `GET /calls/incoming`, `createCall` `video` (`call_media`) and the `verseName` card; contract `call-incoming-226.json` + 6 route tests |
