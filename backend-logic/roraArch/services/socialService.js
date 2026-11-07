@@ -10,6 +10,7 @@ import {
   emitFriendRequestCancelled,
 } from "./inboxService.js";
 import { logger } from "../../shared/logger.js";
+import { isPendingDeletion } from "../contracts/pendingDeletionVisibility.js";
 import {
   canonicalizeMediaUrl,
   projectMediaDeep,
@@ -126,6 +127,16 @@ export async function notifications(req, res) {
     };
 
     const isFriendRequest = normalizedNotification.type === "friend_request";
+
+    // Round 2.2.6 S-08: an account in a deletion hold cannot be sent a friend request; it answers like an unknown one.
+    if (isFriendRequest && receiverInfo?.id) {
+      try {
+        if (await isPendingDeletion(receiverInfo.id)) return res.status(404).json({ message: "Receiver not found." });
+      } catch (holdErr) {
+        logger.warn({ code: holdErr?.code, context: 'notifications' }, 'Deletion-hold check failed, denying request');
+        return res.status(403).json({ message: "Unable to verify friend request permissions right now.", code: "block_check_unavailable" });
+      }
+    }
 
     // Enforce block check before friend request
     if (isFriendRequest && receiverInfo?.id) {
@@ -312,6 +323,14 @@ export async function newFriend(req, res) {
     const friendId = friendInfo.id;
     if (Number(friendId) === userId) {
       return res.status(400).json({ message: "You cannot add yourself as a friend." });
+    }
+    // Round 2.2.6 S-08: a request from an account now in a deletion hold cannot be accepted (it answers like an
+    // unknown account; the stored request stays, so a restored account's request works again).
+    try {
+      if (await isPendingDeletion(friendId)) return res.status(404).json({ message: "Friend not found." });
+    } catch (holdErr) {
+      logger.warn({ code: holdErr?.code, context: 'newFriend' }, 'Deletion-hold check failed, refusing');
+      return res.status(503).json({ message: "Friend could not be added right now." });
     }
 
     const result = await socialModel.friends(userId, friendId);

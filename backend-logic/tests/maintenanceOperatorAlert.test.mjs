@@ -113,3 +113,43 @@ test("leased/skipped due deletions keep failure and alert continuity across tick
     expect(lease.mock.calls.some(([,p]) => p.p_action === "succeeded")).toBe(true);
   } finally { scheduler.stop(); }
 });
+
+// Round 2.2.6 S-05 (PS-LEGAL-API-DEL-ALERT): a deletion that completed but awaits the operator's verification keeps
+// essential.account_deletion non-ok with its own code. It was announced once by the durable verification alert, so it
+// sends no maintenance mail and does not reset a real failure streak; verification returns the job to ok.
+test("review-waiting deletions keep the job failed (deletion_review_pending) without a repeat mail; verification clears it", async () => {
+  const h = harness();
+  const lease = vi.fn(async (_n, p) => p.p_action === "claim" ? { token: "lease" } : {});
+  const warned = [], errors = [];
+  let result = { due: 0, purged: 0, skipped: 0, failed: 0, pending: 0, awaitingReview: 2 };
+  const scheduler = startAccountLifecycleScheduler({ enabled: true, intervalMs: 3600000, lease,
+    jobs: [{ name: "account_deletion", run: async () => result }], attention: h.alert,
+    log: { info() {}, error(fields) { errors.push(fields); }, warn(fields) { warned.push(fields); } } });
+  try {
+    await vi.waitFor(() => expect(lease.mock.calls.some(([,p]) => p.p_action === "failed")).toBe(true));
+    for (let i = 0; i < 4; i += 1) { h.advance(6 * MIN); await scheduler.tick(); }
+    const failed = lease.mock.calls.filter(([,p]) => p.p_action === "failed");
+    expect(failed.length).toBeGreaterThanOrEqual(5);
+    expect(failed.every(([,p]) => p.p_summary.code === "deletion_review_pending")).toBe(true);
+    expect(lease.mock.calls.some(([,p]) => p.p_action === "succeeded")).toBe(false);
+    expect(h.sent).toHaveLength(0);
+    expect(warned.length).toBe(failed.length);
+    expect(warned.every((w) => w.code === "deletion_review_pending")).toBe(true);
+    expect(errors).toHaveLength(0); // an expected wait never reaches the error tracker
+    // A stuck purge at the same time is the stronger state: cleanup pending, and it does alert after its streak.
+    result = { due: 1, purged: 0, skipped: 1, failed: 0, pending: 1, awaitingReview: 2 };
+    for (let i = 0; i < 3; i += 1) { h.advance(6 * MIN); await scheduler.tick(); }
+    expect(lease.mock.calls.at(-1)[1].p_summary.code).toBe("essential_cleanup_pending");
+    expect(h.sent).toHaveLength(1);
+    expect(errors.length).toBeGreaterThan(0);
+    // Verified and purged: the job is ok again.
+    result = { due: 0, purged: 0, skipped: 0, failed: 0, pending: 0, awaitingReview: 0 }; await scheduler.tick();
+    expect(lease.mock.calls.at(-1)[1].p_action).toBe("succeeded");
+  } finally { scheduler.stop(); }
+});
+
+test("the sweep reports completed deletions awaiting verification to the scheduler (source)", async () => {
+  const fs = await import("node:fs");
+  const src = fs.readFileSync(new URL("../roraArch/services/accountDeletionService.js", import.meta.url), "utf8");
+  expect(src).toMatch(/summary\.awaitingReview = Number\(verification\.awaitingReview \|\| 0\)/);
+});

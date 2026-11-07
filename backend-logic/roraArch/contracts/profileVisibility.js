@@ -37,6 +37,10 @@
  */
 import * as settingsModel from "../models/settingsModel.js";
 import * as socialModel from "../models/socialModel.js";
+import { isPendingDeletion } from "./pendingDeletionVisibility.js";
+
+/** Visibility reported for an account in a deletion hold (round 2.2.6 S-08). */
+export const UNAVAILABLE_VISIBILITY = "unavailable";
 
 export const PROFILE_VISIBILITY = Object.freeze({
   PUBLIC: "public",
@@ -204,6 +208,15 @@ export async function getEffectiveProfileVisibilityMany(userIds, preloaded = {})
 export async function canViewUserProfile(viewerUserId, targetUserId, legacyPrivacy = {}, { strict = false } = {}) {
   if (Number(viewerUserId) === Number(targetUserId)) {
     return { allowed: true, visibility: "self" };
+  }
+
+  // Round 2.2.6 S-08: an account in a deletion hold is hidden from everyone else, whatever its visibility setting
+  // (the request's promise and Terms t16). An unreadable hold hides it too.
+  try {
+    if (await isPendingDeletion(targetUserId)) return { allowed: false, visibility: UNAVAILABLE_VISIBILITY };
+  } catch (error) {
+    if (strict) throw error;
+    return { allowed: false, visibility: "unknown" };
   }
 
   let visibility;

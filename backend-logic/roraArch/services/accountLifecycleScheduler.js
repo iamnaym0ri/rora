@@ -8,6 +8,8 @@ import { logger } from '../../shared/logger.js';
 import { recordWorkerStarted, recordWorkerSucceeded, recordWorkerFailed } from '../../verseArch/configCore/workerObservability.js';
 import { createMaintenanceOperatorAlert } from './maintenanceOperatorAlert.js';
 
+// PS-LEGAL-API-DEL-ALERT: completed deletions awaiting the operator's verification (counts only).
+export const REVIEW_PENDING = 'deletion_review_pending';
 const RETENTION = ['prune_legal_expired_records_v1', 'prune_signup_eligibility_v1',
  'prune_reviewed_admin_records_v1', 'prune_closed_rights_records_v1', 'prune_audience_snapshots_v1', 'prune_safety_media_holds_v1'];
 async function rpc(name, args={}) {
@@ -69,6 +71,10 @@ export function startAccountLifecycleScheduler({enabled=process.env.RORA_ACCOUNT
     renewal=setInterval(()=>{void lease('essential_worker_v1',{p_name:name,p_action:'renew',p_token:claim.token}).catch(()=>{lost=true;});},30_000);renewal.unref?.();
     const result=await job.run();
     if(lost||result?.failed>0||result?.pending>0||(job.name==='account_deletion'&&Number(result?.due||0)>Number(result?.purged||0))) throw Object.assign(new Error('Cleanup remains pending'),{code:'essential_cleanup_pending'});
+    // PS-LEGAL-API-DEL-ALERT (round 2.2.6): a deletion that completed but awaits the operator's verification is not a
+    // healthy end state. The job stays failed with its own code until every item is verified. The owner was told once
+    // when the review was first needed (the durable verification alert), so this code sends no repeat maintenance mail.
+    if(job.name==='account_deletion'&&Number(result?.awaitingReview||0)>0) throw Object.assign(new Error('Deletion verification awaits review'),{code:REVIEW_PENDING});
     const summary=Object.fromEntries(Object.entries(result||{}).filter(([key,value])=>/^[a-zA-Z]+$/.test(key)&&typeof value==='number'));
     await lease('essential_worker_v1',{p_name:name,p_action:'succeeded',p_token:claim.token,p_summary:summary});
     recordWorkerSucceeded(name,{processed:summary.purged??summary.completed??0});
@@ -78,9 +84,12 @@ export function startAccountLifecycleScheduler({enabled=process.env.RORA_ACCOUNT
     const code=/^[a-zA-Z0-9_]{1,80}$/.test(error?.code||'')?error.code:'essential_job_failed';
     recordWorkerFailed(name,{error:new Error(code)});
     if(claim) await lease('essential_worker_v1',{p_name:name,p_action:'failed',p_token:claim.token,p_summary:{code}}).catch(()=>{});
-    log.error({worker:name,code},'Essential maintenance needs retry; inspect essential_worker_state and cleanup steps');
-    // PS-LEGAL-API-041: a job that keeps failing reaches the operator inbox (never awaited here).
-    void attention.failed(name,code);
+    // An expected wait for the operator's review is a warning, so it does not reach the error tracker every minute.
+    if(code===REVIEW_PENDING&&typeof log.warn==='function')log.warn({worker:name,code},'Completed deletion awaits verification in the admin portal');
+    else log.error({worker:name,code},'Essential maintenance needs retry; inspect essential_worker_state and cleanup steps');
+    // PS-LEGAL-API-041: a job that keeps failing reaches the operator inbox (never awaited here). A review-pending
+    // deletion was already announced by its own durable alert; it neither repeats nor resets a failure streak.
+    if(code!==REVIEW_PENDING) void attention.failed(name,code);
    } finally {clearInterval(renewal);}
   }}finally{running=false;}
  };

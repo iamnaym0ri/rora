@@ -1,0 +1,613 @@
+{
+  "startedAt": "2026-11-07T10:24:48.684Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "callEventsCols": {
+      "label": "call_events columns",
+      "ok": true,
+      "rows": [
+        {
+          "col": "id",
+          "type": "bigint",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "session_id",
+          "type": "bigint",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "event_type",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "payload",
+          "type": "jsonb",
+          "?column?": true,
+          "dflt": "'{}'::jsonb"
+        },
+        {
+          "col": "created_at",
+          "type": "timestamp with time zone",
+          "?column?": true,
+          "dflt": "now()"
+        }
+      ],
+      "rowCount": 5
+    },
+    "callEventsCons": {
+      "label": "call_events constraints",
+      "ok": true,
+      "rows": [
+        {
+          "conname": "call_events_pkey",
+          "contype": "p",
+          "def": "PRIMARY KEY (id)"
+        },
+        {
+          "conname": "call_events_session_id_fkey",
+          "contype": "f",
+          "def": "FOREIGN KEY (session_id) REFERENCES call_sessions(id) ON DELETE CASCADE"
+        }
+      ],
+      "rowCount": 2
+    },
+    "callEventsTriggers": {
+      "label": "call_events triggers",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "callEventTypeEnum": {
+      "label": "event_type enum labels if enum",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "outreachCols": {
+      "label": "verse_outreach_drafts columns",
+      "ok": true,
+      "rows": [
+        {
+          "col": "id",
+          "type": "bigint",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "verse_id",
+          "type": "integer",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "verse_slug",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "created_by_user_id",
+          "type": "bigint",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "community_public_name",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "recipe_key",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "preview_token_hash",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "preview_token_tail",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "preview_token_sealed",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "status",
+          "type": "text",
+          "?column?": true,
+          "dflt": "'active'::text"
+        },
+        {
+          "col": "created_at",
+          "type": "timestamp with time zone",
+          "?column?": true,
+          "dflt": "now()"
+        },
+        {
+          "col": "expires_at",
+          "type": "timestamp with time zone",
+          "?column?": true,
+          "dflt": "(now() + '30 days'::interval)"
+        },
+        {
+          "col": "ended_at",
+          "type": "timestamp with time zone",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "ended_reason",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        }
+      ],
+      "rowCount": 14
+    },
+    "outreachFks": {
+      "label": "verse_outreach_drafts FKs",
+      "ok": true,
+      "rows": [
+        {
+          "conname": "verse_outreach_drafts_verse_id_fkey",
+          "def": "FOREIGN KEY (verse_id) REFERENCES verses(verse_id) ON DELETE RESTRICT"
+        }
+      ],
+      "rowCount": 1
+    },
+    "outreachCreatorCount": {
+      "label": "outreach drafts with a creator (count)",
+      "ok": true,
+      "rows": [
+        {
+          "n": "6"
+        }
+      ],
+      "rowCount": 1
+    },
+    "casesCols": {
+      "label": "child_safety_cases columns",
+      "ok": true,
+      "rows": [
+        {
+          "col": "case_reference",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "subject_type",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "subject_id",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "state",
+          "type": "text",
+          "?column?": true,
+          "dflt": "'open'::text"
+        },
+        {
+          "col": "opened_at",
+          "type": "timestamp with time zone",
+          "?column?": true,
+          "dflt": "now()"
+        },
+        {
+          "col": "opened_by",
+          "type": "uuid",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "assigned_to",
+          "type": "uuid",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "assessment_ref",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "external_report_status",
+          "type": "text",
+          "?column?": true,
+          "dflt": "'not_reported'::text"
+        },
+        {
+          "col": "external_report_reference",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "external_reported_at",
+          "type": "timestamp with time zone",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "acknowledgment_reference",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "acknowledged_at",
+          "type": "timestamp with time zone",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "reported_by",
+          "type": "uuid",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "resolved_at",
+          "type": "timestamp with time zone",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "resolution",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "updated_at",
+          "type": "timestamp with time zone",
+          "?column?": true,
+          "dflt": "now()"
+        },
+        {
+          "col": "origin",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "resolved_by",
+          "type": "uuid",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "acknowledged_by",
+          "type": "uuid",
+          "?column?": true,
+          "dflt": null
+        }
+      ],
+      "rowCount": 20
+    },
+    "casesCons": {
+      "label": "child_safety_cases constraints",
+      "ok": true,
+      "rows": [
+        {
+          "conname": "child_safety_cases_ack_requires_report",
+          "contype": "c",
+          "def": "CHECK (((external_report_status <> 'acknowledged'::text) OR ((acknowledgment_reference IS NOT NULL) AND (acknowledged_at IS NOT NULL))))"
+        },
+        {
+          "conname": "child_safety_cases_acknowledged_by_fkey",
+          "contype": "f",
+          "def": "FOREIGN KEY (acknowledged_by) REFERENCES privileged_accounts(id)"
+        },
+        {
+          "conname": "child_safety_cases_assigned_to_fkey",
+          "contype": "f",
+          "def": "FOREIGN KEY (assigned_to) REFERENCES privileged_accounts(id)"
+        },
+        {
+          "conname": "child_safety_cases_case_reference_check",
+          "contype": "c",
+          "def": "CHECK ((case_reference ~ '^RORA-[0-9a-f-]{36}$'::text))"
+        },
+        {
+          "conname": "child_safety_cases_external_report_status_check",
+          "contype": "c",
+          "def": "CHECK ((external_report_status = ANY (ARRAY['not_reported'::text, 'reported'::text, 'acknowledged'::text])))"
+        },
+        {
+          "conname": "child_safety_cases_opened_by_fkey",
+          "contype": "f",
+          "def": "FOREIGN KEY (opened_by) REFERENCES privileged_accounts(id)"
+        },
+        {
+          "conname": "child_safety_cases_origin_check",
+          "contype": "c",
+          "def": "CHECK (((origin IS NULL) OR (origin = ANY (ARRAY['human_review'::text, 'user_report'::text, 'specialist_match'::text, 'specialist_priority'::text, 'legacy_automated'::text]))))"
+        },
+        {
+          "conname": "child_safety_cases_pkey",
+          "contype": "p",
+          "def": "PRIMARY KEY (case_reference)"
+        },
+        {
+          "conname": "child_safety_cases_reported_by_fkey",
+          "contype": "f",
+          "def": "FOREIGN KEY (reported_by) REFERENCES privileged_accounts(id)"
+        },
+        {
+          "conname": "child_safety_cases_reported_has_evidence",
+          "contype": "c",
+          "def": "CHECK (((external_report_status = 'not_reported'::text) OR ((external_report_reference IS NOT NULL) AND (external_reported_at IS NOT NULL))))"
+        },
+        {
+          "conname": "child_safety_cases_resolved_by_fkey",
+          "contype": "f",
+          "def": "FOREIGN KEY (resolved_by) REFERENCES privileged_accounts(id)"
+        },
+        {
+          "conname": "child_safety_cases_resolved_has_time",
+          "contype": "c",
+          "def": "CHECK (((state <> ALL (ARRAY['resolved'::text, 'closed_no_escalation'::text])) OR (resolved_at IS NOT NULL)))"
+        },
+        {
+          "conname": "child_safety_cases_state_check",
+          "contype": "c",
+          "def": "CHECK ((state = ANY (ARRAY['open'::text, 'assessing'::text, 'awaiting_external_report'::text, 'resolved'::text, 'closed_no_escalation'::text])))"
+        },
+        {
+          "conname": "child_safety_cases_subject_type_check",
+          "contype": "c",
+          "def": "CHECK ((subject_type = ANY (ARRAY['post'::text, 'comment'::text, 'seed_asset'::text, 'main_dm_message'::text, 'verse_dm_message'::text, 'verse_chat_message'::text, 'user_profile'::text, 'verse_profile'::text, 'board_cover'::text, 'verse_visual'::text, 'verse_resource'::text, 'main_group_avatar'::text, 'upload_admission'::text])))"
+        }
+      ],
+      "rowCount": 14
+    },
+    "subsCols": {
+      "label": "child_safety_report_submissions columns",
+      "ok": true,
+      "rows": [
+        {
+          "col": "id",
+          "type": "uuid",
+          "?column?": true,
+          "dflt": "gen_random_uuid()"
+        },
+        {
+          "col": "case_reference",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "object_id",
+          "type": "uuid",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "state",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "idempotency_key",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "provider",
+          "type": "text",
+          "?column?": true,
+          "dflt": "'ncmec.cybertipline'::text"
+        },
+        {
+          "col": "review",
+          "type": "jsonb",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "prepared_by",
+          "type": "uuid",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "external_reference",
+          "type": "text",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "detail",
+          "type": "jsonb",
+          "?column?": true,
+          "dflt": "'{}'::jsonb"
+        },
+        {
+          "col": "created_at",
+          "type": "timestamp with time zone",
+          "?column?": true,
+          "dflt": "clock_timestamp()"
+        },
+        {
+          "col": "updated_at",
+          "type": "timestamp with time zone",
+          "?column?": true,
+          "dflt": "clock_timestamp()"
+        },
+        {
+          "col": "submitted_at",
+          "type": "timestamp with time zone",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "finished_at",
+          "type": "timestamp with time zone",
+          "?column?": true,
+          "dflt": null
+        },
+        {
+          "col": "retracted_at",
+          "type": "timestamp with time zone",
+          "?column?": true,
+          "dflt": null
+        }
+      ],
+      "rowCount": 15
+    },
+    "subsCons": {
+      "label": "child_safety_report_submissions constraints",
+      "ok": true,
+      "rows": [
+        {
+          "conname": "child_safety_report_submissions_case_object_key",
+          "contype": "u",
+          "def": "UNIQUE (case_reference, object_id)"
+        },
+        {
+          "conname": "child_safety_report_submissions_case_reference_fkey",
+          "contype": "f",
+          "def": "FOREIGN KEY (case_reference) REFERENCES child_safety_cases(case_reference)"
+        },
+        {
+          "conname": "child_safety_report_submissions_detail_check",
+          "contype": "c",
+          "def": "CHECK ((jsonb_typeof(detail) = 'object'::text))"
+        },
+        {
+          "conname": "child_safety_report_submissions_external_reference_check",
+          "contype": "c",
+          "def": "CHECK (((external_reference IS NULL) OR (length(external_reference) <= 200)))"
+        },
+        {
+          "conname": "child_safety_report_submissions_idempotency_key",
+          "contype": "u",
+          "def": "UNIQUE (idempotency_key)"
+        },
+        {
+          "conname": "child_safety_report_submissions_idempotency_key_check",
+          "contype": "c",
+          "def": "CHECK (((length(idempotency_key) >= 1) AND (length(idempotency_key) <= 200)))"
+        },
+        {
+          "conname": "child_safety_report_submissions_pkey",
+          "contype": "p",
+          "def": "PRIMARY KEY (id)"
+        },
+        {
+          "conname": "child_safety_report_submissions_prepared_by_fkey",
+          "contype": "f",
+          "def": "FOREIGN KEY (prepared_by) REFERENCES privileged_accounts(id)"
+        },
+        {
+          "conname": "child_safety_report_submissions_provider_check",
+          "contype": "c",
+          "def": "CHECK (((length(provider) >= 1) AND (length(provider) <= 80)))"
+        },
+        {
+          "conname": "child_safety_report_submissions_review_check",
+          "contype": "c",
+          "def": "CHECK (((jsonb_typeof(review) = 'object'::text) AND ((review ->> 'decision'::text) = 'report'::text) AND ((review ->> 'basis'::text) = ANY (ARRAY['human_review'::text, 'specialist_match_confirmed_by_human'::text])) AND (NOT (review ?| ARRAY['score'::text, 'scores'::text, 'likelihood'::text, 'likelihoods'::text, 'confidence'::text, 'confidenceScores'::text, 'verdict'::text, 'safeSearch'::text, 'safe_search'::text, 'classifier'::text, 'signals'::text, 'providerResult'::text]))))"
+        },
+        {
+          "conname": "child_safety_report_submissions_state_check",
+          "contype": "c",
+          "def": "CHECK (((state IS NULL) OR (state = ANY (ARRAY['submitted'::text, 'finished'::text, 'retracted'::text, 'unknown'::text]))))"
+        },
+        {
+          "conname": "child_safety_report_submissions_submitted_has_time",
+          "contype": "c",
+          "def": "CHECK (((state IS DISTINCT FROM 'submitted'::text) OR (submitted_at IS NOT NULL)))"
+        }
+      ],
+      "rowCount": 12
+    },
+    "subsCount": {
+      "label": "report submissions (count)",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "evidenceCols": {
+      "label": "known_content_evidence columns",
+      "ok": false,
+      "code": "42P01",
+      "message": "relation \"public.known_content_evidence\" does not exist"
+    },
+    "buckets": {
+      "label": "storage bucket names and public flag",
+      "ok": false,
+      "code": "42501",
+      "message": "permission denied for schema storage"
+    },
+    "csFunctions": {
+      "label": "child-safety report functions",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "acknowledge_child_safety_report_v1",
+          "args": "p_case text, p_actor uuid, p_reference text",
+          "md5": "948f227576d792ed75c05667a2ce9beb"
+        },
+        {
+          "proname": "prepare_child_safety_report_submission_v1",
+          "args": "p_case text, p_object uuid, p_actor uuid, p_session_ref uuid, p_review jsonb, p_idempotency_key text",
+          "md5": "12e76fa405d53d3fe76ba03a6900ae67"
+        },
+        {
+          "proname": "preserve_child_safety_report_subject_v1",
+          "args": "p_case text, p_actor uuid, p_report uuid",
+          "md5": "4c81193b70780fec8349e51c53c6c159"
+        },
+        {
+          "proname": "record_child_safety_report_v1",
+          "args": "p_case text, p_actor uuid, p_reference text, p_reported timestamp with time zone",
+          "md5": "b630f7c52c18c2abff3d24146e9075f5"
+        },
+        {
+          "proname": "record_known_content_match_v1",
+          "args": "p_evidence_id uuid, p_uploader bigint, p_match jsonb, p_evidence jsonb",
+          "md5": "9ba14a1d5a422390d1ddc197957c8a96"
+        },
+        {
+          "proname": "transition_child_safety_report_submission_v1",
+          "args": "p_id uuid, p_from text[], p_state text, p_actor uuid, p_session_ref uuid, p_external_reference text, p_detail jsonb",
+          "md5": "969f5c059b446bfd23f255c5123f981d"
+        }
+      ],
+      "rowCount": 6
+    }
+  }
+}

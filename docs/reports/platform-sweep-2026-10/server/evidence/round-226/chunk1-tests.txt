@@ -1,0 +1,33 @@
+ ✓ tests/deletionVerificationAlert.test.mjs > completed inventory sends a count-only operator alert and durable acknowledgement prevents a repeat 7ms
+ ✓ tests/deletionVerificationAlert.test.mjs > an alerted item and a new completion: only the new one is announced; both keep the review pending 2ms
+ ✓ tests/deletionVerificationAlert.test.mjs > failed delivery remains pending across worker instances; concurrent copy reports keep their own alert 1ms
+ ✓ tests/deletionVerificationAlert.test.mjs > closed evidence expires at 90 days; reopened and incomplete records survive 1ms
+ ✓ tests/legalCompletion.test.mjs > legal release boundaries > binds submissions to actual shown bytes and refuses missing or stale identifiers 3ms
+ ✓ tests/legalCompletion.test.mjs > legal release boundaries > contains queued naming/operational inputs and image parts before provider access 1ms
+ ✓ tests/legalCompletion.test.mjs > legal release boundaries > operational AI summary excludes arbitrary strings, IDs and free-form keys 0ms
+ ✓ tests/legalCompletion.test.mjs > legal release boundaries > scheduler defaults to one tick per minute plus a tick at start 3ms
+ ✓ tests/legalCompletion.test.mjs > legal release boundaries > scheduler claims a lease, runs due jobs in order, avoids overlap, waits for the next due time and stops 7ms
+ ✓ tests/legalCompletion.test.mjs > legal release boundaries > a failing or unfinished job is recorded as failed and never stops the independent jobs 2ms
+ ✓ tests/legalCompletion.test.mjs > catalog rejects drift between displayed content and hashed bytes, and legacy stamps cannot accept a later release 11ms
+ ✓ tests/maintenanceOperatorAlert.test.mjs > the alert rule > transient failures send nothing; three in a row over ten minutes send one message with the job and code only 4ms
+ ✓ tests/maintenanceOperatorAlert.test.mjs > the alert rule > one reminder every six hours while failing; a success resets the count 1ms
+ ✓ tests/maintenanceOperatorAlert.test.mjs > the alert rule > the media alert route is the fallback; with no route nothing throws and one error is logged 1ms
+ ✓ tests/maintenanceOperatorAlert.test.mjs > the alert rule > a failing or unaccepting provider never throws; an unsafe code is replaced 1ms
+ ✓ tests/maintenanceOperatorAlert.test.mjs > the scheduler calls it > a failed job reports its name and code; a succeeded job resets 53ms
+ ✓ tests/maintenanceOperatorAlert.test.mjs > leased/skipped due deletions keep failure and alert continuity across ticks 53ms
+ ✓ tests/maintenanceOperatorAlert.test.mjs > review-waiting deletions keep the job failed (deletion_review_pending) without a repeat mail; verification clears it 53ms
+ ✓ tests/maintenanceOperatorAlert.test.mjs > the sweep reports completed deletions awaiting verification to the scheduler (source) 0ms
+ ✓ tests/deletionHoldVisibility.test.mjs > the hold read > pending and purging are held; cancelled and no request are not; an unreadable read throws 5ms
+ ✓ tests/deletionHoldVisibility.test.mjs > profile authority (every profile route asks canViewUserProfile) > another viewer gets unavailable for a held account, whatever its visibility; the person themself still sees it 1ms
+ ✓ tests/deletionHoldVisibility.test.mjs > profile authority (every profile route asks canViewUserProfile) > an unreadable hold denies (strict callers get the error) 0ms
+ ✓ tests/deletionHoldVisibility.test.mjs > people search and lookup > search drops held accounts and keeps open and restored ones; unreadable holds answer an empty list 30ms
+ ✓ tests/deletionHoldVisibility.test.mjs > people search and lookup > the held person's own search still finds themself (their own view is unchanged) 4ms
+ ✓ tests/deletionHoldVisibility.test.mjs > people search and lookup > /pullUser answers a held account like an unknown one (no counts, no profile) 12ms
+ ✓ tests/deletionHoldVisibility.test.mjs > friend requests > a request to a held account answers like an unknown receiver and writes nothing 3ms
+ ✓ tests/deletionHoldVisibility.test.mjs > friend requests > an unreadable hold refuses the request with the existing permission answer 2ms
+ ✓ tests/deletionHoldVisibility.test.mjs > friend requests > a held account's earlier request cannot be accepted; the stored request is kept for a restore 3ms
+ ✓ tests/deletionHoldVisibility.test.mjs > the consumers are wired (source) 1ms
+ ✓ tests/essentialScheduler.test.mjs > durable leases, scheduled ticks, failure retry and restart operate with legal activation false 63615ms
+ ✓ tests/essentialScheduler.test.mjs > the durable wait returns on the persisted success transition, not on the run counter 753ms
+ Test Files  5 passed (5)
+      Tests  31 passed (31)
