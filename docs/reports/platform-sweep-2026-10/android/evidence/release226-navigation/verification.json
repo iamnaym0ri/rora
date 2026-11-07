@@ -1,0 +1,45 @@
+{
+  "base": "992c462c260bd11be6af0f95eaddaef9e974eea8",
+  "execution": "android-mw69r8f7-vifcz",
+  "scope": [
+    "A-03",
+    "A-04",
+    "A-05",
+    "754",
+    "755"
+  ],
+  "node": {
+    "passed": 45,
+    "failed": 0
+  },
+  "browser": {
+    "focusCurrentPassed": 48,
+    "negativeControlFailures": 27,
+    "entryPassed": 17,
+    "landingInitialPassed": 58,
+    "landingInitialInterrupted": 1,
+    "interruptedRerunPassed": 1,
+    "realWrites": 0,
+    "realCapture": false
+  },
+  "legal": {
+    "mismatches": [
+      "rora-frontend/src/verseNav.jsx"
+    ],
+    "activationAllowed": false,
+    "refreshRequestedNow": false
+  },
+  "phoneTouched": false,
+  "buildPerformed": false,
+  "fullCandidateGates": "pending A06/A07",
+  "lint": {
+    "errors": 0,
+    "inheritedWarnings": 3
+  },
+  "stagedValidation": {
+    "textFilesScanned": 21,
+    "secretSuppressions": 0,
+    "requestHashesMatched": 25,
+    "deploymentGuardsFalse": 3
+  }
+}

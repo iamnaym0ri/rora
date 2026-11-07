@@ -5785,10 +5785,17 @@ export default function VerseNav() {
     // A desktop-style cleanup here can overwrite that navigation with /feed.
     if (isAestheticPhone) return;
 
+    // A new link can arrive without router state while the previous focus is
+    // still in this render. Let identity/state synchronization and OPEN_POST_FOCUS
+    // commit first; consuming that new query here would erase its target.
+    if (canonicalVerseType && (state?.verseId !== resolvedVerseId
+      || state?.verseType !== canonicalVerseType || state?.activeVerseType !== canonicalVerseType)) return;
+
     const onFeedPath = /\/feed(?:[/?#]|$)/i.test(String(location.pathname || ""));
     const onBoardPath = /\/board(?:[/?#]|$)/i.test(String(location.pathname || ""));
     if (!onFeedPath && !onBoardPath) return;
-    if (String(routeState?.postFocus?.postId || "") !== postId) return;
+    if (String(routeState?.postFocus?.postId || "") !== postId
+      || String(routeStateRef.current?.postFocus?.postId || "") !== postId) return;
 
     const nextQuery = new URLSearchParams(location.search || "");
     nextQuery.delete("focusPostId");
@@ -5810,6 +5817,7 @@ export default function VerseNav() {
       }
     );
   }, [
+    canonicalVerseType,
     focusPostIdFromQuery,
     isAestheticPhone,
     location.hash,
@@ -5819,6 +5827,9 @@ export default function VerseNav() {
     rawPayload,
     resolvedVerseId,
     routeState?.postFocus?.postId,
+    state?.verseId,
+    state?.verseType,
+    state?.activeVerseType,
     verseName,
   ]);
 

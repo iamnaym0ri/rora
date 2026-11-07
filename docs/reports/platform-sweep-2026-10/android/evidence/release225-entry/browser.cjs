@@ -12,7 +12,7 @@ async page => {
   const geometry=await screen.evaluate(n=>{const r=n.getBoundingClientRect(),t=n.querySelector('.vej-title');return {width:r.width,height:r.height,left:r.left,top:r.top,overflow:n.scrollWidth>n.clientWidth+1,background:getComputedStyle(n).backgroundColor,font:getComputedStyle(t).fontFamily,title:t.textContent,animation:getComputedStyle(n.querySelector('.vej-arrival i')).animationName,images:n.querySelectorAll('img,video').length};});
   assert(geometry.width===width&&geometry.height===height&&geometry.left===0&&geometry.top===0&&!geometry.overflow,'viewport '+JSON.stringify(geometry));
   assert(geometry.images===0,'external/generated people media');
-  if(recipe==='aesthetic')assert(await screen.locator('.vej-ornament-aesthetic span').textContent()==='\u2726','Aesthetic glyph encoding');
+  if(recipe==='aesthetic')assert(await screen.locator('.vej-art svg.vej-star').count()===1,'Aesthetic star SVG');
   assert(await screen.getAttribute('aria-busy')==='true','missing busy status');
   assert(await screen.locator('.vej-art').getAttribute('aria-hidden')==='true','decorative art exposed');
   if(large){assert(geometry.animation==='none','reduced motion animated');if(recipe!=='aesthetic')assert(geometry.font.includes('Georgia'),'native font not retained');}
@@ -22,10 +22,10 @@ async page => {
  await open('runtime&recipe=reader');await page.getByRole('button',{name:'Enter fixture',exact:true}).click();
  await page.waitForFunction(()=>window.fixturePending().length>0);
  assert(await page.locator('[data-entry-kind=reader]').count()===1,'warm recipe absent');
- await page.evaluate(()=>window.fixtureResolve({verseId:900010,identity:{name:'Resolved Archive',nativeFontFamily:'Georgia, serif'}}));
+ await page.evaluate(()=>window.fixtureResolve({verseId:900010,identity:{name:'Resolved Archive',nativeFontFamily:'Georgia, serif',recipeKey:'reader'}}));
  await page.waitForFunction(()=>window.fixturePending().some(x=>x.url==='/verses/enter/900010'));
  assert(await page.locator('.vej-title').innerText()==='Resolved Archive','authorized name not used');
- assert(await page.locator('[data-entry-kind=reader]').count()===1,'resolver erased recipe hint');
+ assert(await page.locator('[data-entry-kind=reader]').count()===1,'canonical resolver recipe absent');
  await page.evaluate(()=>window.fixtureResolve(null,403));await page.getByRole('alert').waitFor();
  assert(await page.locator('[data-role=verse-entry-loading]').count()===0,'loading covers refusal');
  assert((await page.getByRole('alert').innerText()).includes('You do not currently have access'),'authority error altered');
@@ -36,7 +36,7 @@ async page => {
  await page.getByRole('button',{name:'Leave Verse',exact:true}).click();await page.getByText('Fixture Verse list',{exact:true}).waitFor();
  results.push({case:'actual VerseNav warm resolve/enter/refusal/manual retry/Leave, no automatic retry',requests:await page.evaluate(()=>window.fixtureRequests)});
  await open('runtime&cold');await page.getByRole('button',{name:'Enter fixture',exact:true}).click();await page.waitForFunction(()=>window.fixturePending().length>0);
- assert(await page.locator('.vej-title').innerText()==='Verse','cold slug exposed');assert(await page.locator('[data-entry-kind=neutral]').count()===1,'guessed cold recipe');
+ assert((await page.locator('.vej-title').innerText()).trim()==='','cold placeholder/slug exposed');assert(await page.locator('[data-entry-kind=neutral]').count()===1,'guessed cold recipe');
  await page.evaluate(()=>window.fixtureResolve({verseId:900010,identity:{name:'Cold Authorized Name',nativeFontFamily:'Georgia, serif'}}));
  await page.waitForFunction(()=>window.fixturePending().some(x=>x.url==='/verses/enter/900010'));
  assert(await page.locator('.vej-title').innerText()==='Cold Authorized Name','cold authorized name absent');
@@ -50,11 +50,11 @@ async page => {
  await page.evaluate(()=>window.fixtureEnter('next-target',null));await page.waitForFunction(()=>window.fixturePending().some(x=>x.url==='/verses/resolve/next-target'));
  assert((await page.evaluate(()=>window.fixtureRequests)).filter(x=>x.method==='post').length===1,'route replacement posted old ID under new slug');
  await page.evaluate(()=>window.fixtureResolve({verse:{name:'Late first target'}}));
- assert(await page.locator('.vej-title').innerText()==='Verse','old entry response populated new destination');
+ assert((await page.locator('.vej-title').innerText()).trim()==='','old entry response populated new destination');
  await page.evaluate(()=>window.fixtureResolve({verseId:900012,identity:{name:'Second target'}}));await page.waitForFunction(()=>window.fixturePending().some(x=>x.url==='/verses/enter/900012'));
  assert((await page.evaluate(()=>window.fixtureRequests)).filter(x=>x.method==='post').length===2,'new target entry count');
  results.push({case:'actual resolved route replacement waits for new ID and ignores late old entry'});
- await open('runtime&recipe=channel_hub&known');await page.getByRole('button',{name:'Enter fixture',exact:true}).click();await page.waitForFunction(()=>window.fixturePending().some(x=>x.url==='/verses/enter/900010'));
+ await open('runtime&recipe=channel_hub&known&custom');await page.getByRole('button',{name:'Enter fixture',exact:true}).click();await page.waitForFunction(()=>window.fixturePending().some(x=>x.url==='/verses/enter/900010'));
  assert(!(await page.evaluate(()=>window.fixtureRequests)).some(x=>x.url.includes('/resolve/')),'new extra resolver read');
  assert(await page.locator('[data-entry-kind=channel_hub]').count()===1,'known-ID recipe hint absent');
  await page.evaluate(()=>window.fixtureResolve({verse:{name:'Ready fixture',verse_id:900010,routes:{}}}));
@@ -63,7 +63,7 @@ async page => {
  await open('runtime&cold');await page.getByRole('button',{name:'Enter fixture',exact:true}).click();await page.waitForFunction(()=>window.fixturePending().length>0);
  await page.evaluate(()=>window.fixtureEnter('another-destination',null));await page.waitForFunction(()=>window.fixturePending().length===2);
  await page.evaluate(()=>window.fixtureResolve({verseId:900011,identity:{name:'Stale identity'}}));
- assert(await page.locator('.vej-title').innerText()==='Verse','stale resolver renamed next destination');
+ assert((await page.locator('.vej-title').innerText()).trim()==='','stale resolver renamed next destination');
  await page.evaluate(()=>window.fixtureResolve(null,404));await page.getByRole('alert').waitFor();
  results.push({case:'actual route replacement ignores old resolver identity'});
  assert(errors.length===0,'page errors '+JSON.stringify(errors));assert(blocked.length===0,'network '+JSON.stringify(blocked));

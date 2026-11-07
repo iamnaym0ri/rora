@@ -1304,8 +1304,8 @@
     "id": "PS-UX-WEB-472",
     "workstream": "B",
     "surface": "shared web/mobile Verse focus landing",
-    "title": "Linked focused post opens below the initial visible viewport",
-    "criterion": "PLATFORM-SWEEP r3; coordinator android-address-parity 2026-11-05 / iMac#2095; owner W-25/W-27 links land directly; reviewed client93affa392b63977cb40ae9b9610b5225f849607d",
+    "title": "Linked post landing can clip Close controls under the native safe area",
+    "criterion": "PLATFORM-SWEEP r3; coordinator android-address-parity 2026-11-05 / iMac#2095; owner W-25/W-27 links land directly; reviewed client93affa392b63977cb40ae9b9610b5225f849607d; PLATFORM-SWEEP r4 Part6 A-03/A-04, 7 Nov 2026; WCAG2.2 AA",
     "severity": "P2",
     "status": "fixed-unverified",
     "supersedes": [
@@ -1315,9 +1315,10 @@
       "PEER/INSTALLED/NATIVE: exact post3513 selected but root top955.5/caption1126.6875 at414x896; cold and nested30 settled samples, warm screenshot. Five peer artifact hashes verified fromad8836849.",
       "SOURCE/FIXTURE: release225-focus-landing.md; 54/54 actual-component matrix cases at360/390/414 cold/warm/nested, plus5/5 final presentation controls. Actual VerseNav for generic/phone and real focused recipe components with synthetic props/nested scrollers for Reader/Showcase/Atlas/Discovery. Final results in verification.json; exact93 fails3/3 offscreen controls. Native boundary50 and Back/Remove/denied/overlay6 pass.",
       "BUILD: intact17/18/9813 pass, then stops only on verseNav.jsx legal hash. One-binding fold requested; no bypass, product build or hostedCI claim.",
-      "BUILD/SOURCE: release225-landing-final.md; servere234 binding fold incorporated once atbe917a0f. Client/test/native/lock/guards unchanged from627e37919. Actual legal guard357/357,25/25 requested hashes, ordinary build17/18/9813 and bundle94assets/9673283bytes/0forbidden PASS. Exact-candidate hostedCI pending. No phone action;750 live proof after release."
+      "BUILD/SOURCE: release225-landing-final.md; servere234 binding fold incorporated once atbe917a0f. Client/test/native/lock/guards unchanged from627e37919. Actual legal guard357/357,25/25 requested hashes, ordinary build17/18/9813 and bundle94assets/9673283bytes/0forbidden PASS. Exact-candidate hostedCI pending. No phone action;750 live proof after release.",
+      "SOURCE/FIXTURE: release226-navigation.md; exact992c predecessor negative27 failures (9 clipped headers,18 repeated-link losses), corrected48/48. Nested displaced scrollport matches peer Close y-17 symptom; corrected top57/69 with48px targets. 59 existing landing cases covered (58 initial pass, one fixture-server-restart interruption passed on isolated rerun). No phone/physical acceptance."
     ],
-    "proposed_fix": "Source correction complete; one-binding server fold incorporated and ordinary build passed. All10 exact-source hosted jobs required before final client-source. Remains fixed-unverified until750 post-release iPhone live proof; prior manual scroll is not initial visibility acceptance.",
+    "proposed_fix": "Source correction complete; server binding fold, final A07 gates and owner phone acceptance remain. Preserve source/fixture versus installed distinction.",
     "owner_decision_needed": false
   },
   {
@@ -1325,16 +1326,17 @@
     "workstream": "B",
     "surface": "shared Verse router focus state",
     "title": "Repeated navigation to an already focused post can clear focus state",
-    "criterion": "PLATFORM-SWEEP r3; coordinator android-address-parity 2026-11-05 / iMac#2095 prohibits routing changes in the750 viewport delta; reproduced against exact client93affa392b63977cb40ae9b9610b5225f849607d",
+    "criterion": "PLATFORM-SWEEP r3; coordinator android-address-parity 2026-11-05 / iMac#2095 prohibits routing changes in the750 viewport delta; reproduced against exact client93affa392b63977cb40ae9b9610b5225f849607d; PLATFORM-SWEEP r4 Part6 A-03/A-04, 7 Nov 2026; WCAG2.2 AA",
     "severity": "P2",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "evidence": [
       "SOURCE/FIXTURE ONLY: repeated-link-carried.json, existing exact93 VerseNav without the new alignment hook. Start with one focused post9001; a second router navigation to the same /verse/fixture-grunge/feed?focusPostId=9001 without prior state ends on bare feed with0 focus views. Zero writes. Native OS link delivery and real content not tested.",
       "Exploratory browser-controls-final.txt reproduced the same routing loss on the corrected presentation branch. This is distinct from initial cold/warm/nested landing and predates750. Native delivery duplicate suppression may affect reachability; no installed/live claim.",
-      "COORDINATOR DISPOSITION android-mw449unu-8prco: carry473 to2.2.6; no product change in final2.2.5 incorporation. SOURCE/FIXTURE only and native reachability UNKNOWN remain."
+      "COORDINATOR DISPOSITION android-mw449unu-8prco: carry473 to2.2.6; no product change in final2.2.5 incorporation. SOURCE/FIXTURE only and native reachability UNKNOWN remain.",
+      "SOURCE/FIXTURE: release226-navigation.md; exact992c predecessor negative27 failures (9 clipped headers,18 repeated-link losses), corrected48/48. Nested displaced scrollport matches peer Close y-17 symptom; corrected top57/69 with48px targets. 59 existing landing cases covered (58 initial pass, one fixture-server-restart interruption passed on isolated rerun). No phone/physical acceptance."
     ],
-    "proposed_fix": "Carried to2.2.6 by the coordinator. Keep the existing reproduction and status open; no routing change in2.2.5.",
+    "proposed_fix": "Source correction complete; server binding fold, final A07 gates and owner phone acceptance remain. Preserve source/fixture versus installed distinction.",
     "owner_decision_needed": false
   },
   {
@@ -1413,10 +1415,13 @@
     "severity": "P2",
     "evidence": [
       "SOURCE: release226-device-code.md; base 4f7304b8084ba61b65ca4c234a328036cd9e31c6; exact implementation is the commit containing this entry.",
-      "FIXTURE: evidence/release226-device/; 82 Node tests, 8 native JVM tests, 8 new Chromium checks and 13 existing call adapter checks. No physical validation."
+      "FIXTURE: evidence/release226-device/; 82 Node tests, 8 native JVM tests, 8 new Chromium checks and 13 existing call adapter checks. No physical validation.",
+      "PEER/SOURCE: iMac#2129 @2578550de reviewed ownerUI4f; PS-FUNC-WEB-755 is already corrected by992c A01/A02. release226-navigation.md adds real-callback denial/teardown tests. Media hook owns native audio and invokes teardown on unmount; obsolete CallProvider effect removed. No physical claim."
     ],
     "status": "fixed-unverified",
-    "supersedes": [],
+    "supersedes": [
+      "PS-FUNC-WEB-755"
+    ],
     "proposed_fix": "CallAudioRouter selects personal communication devices, clears stale speaker preferences, handles hotplug and teardown; route applies after SDK capture. Chromium retains audio focus ownership.",
     "owner_decision_needed": false
   },
@@ -1429,10 +1434,13 @@
     "severity": "P1",
     "evidence": [
       "SOURCE: release226-device-code.md; base 4f7304b8084ba61b65ca4c234a328036cd9e31c6; exact implementation is the commit containing this entry.",
-      "FIXTURE: evidence/release226-device/; 82 Node tests, 8 native JVM tests, 8 new Chromium checks and 13 existing call adapter checks. No physical validation."
+      "FIXTURE: evidence/release226-device/; 82 Node tests, 8 native JVM tests, 8 new Chromium checks and 13 existing call adapter checks. No physical validation.",
+      "PEER/SOURCE: iMac#2129 @2578550de reviewed ownerUI4f; PS-UX-WEB-754 is already corrected by992c A01/A02. release226-navigation.md adds real-callback denial/teardown tests. Media hook owns native audio and invokes teardown on unmount; obsolete CallProvider effect removed. No physical claim."
     ],
     "status": "fixed-unverified",
-    "supersedes": [],
+    "supersedes": [
+      "PS-UX-WEB-754"
+    ],
     "proposed_fix": "Preflight native microphone/camera before create/join; discard late permission responses and stop temporary tracks; serialize media toggles; plain denial messages. Exact-base negative control publishes once after departure; corrected code publishes zero.",
     "owner_decision_needed": false
   }

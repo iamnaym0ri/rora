@@ -1,0 +1,270 @@
+{
+  "results": [
+    {
+      "case": "recipe composition, viewport, native title and motion",
+      "recipe": "reader",
+      "width": 390,
+      "height": 844,
+      "large": false,
+      "geometry": {
+        "width": 390,
+        "height": 844,
+        "left": 0,
+        "top": 0,
+        "overflow": false,
+        "background": "rgb(10, 9, 8)",
+        "font": "\"Cormorant Garamond\", Georgia, serif",
+        "title": "The Quiet Archive",
+        "animation": "vej-glint",
+        "images": 0
+      }
+    },
+    {
+      "case": "recipe composition, viewport, native title and motion",
+      "recipe": "reader",
+      "width": 360,
+      "height": 844,
+      "large": true,
+      "geometry": {
+        "width": 360,
+        "height": 844,
+        "left": 0,
+        "top": 0,
+        "overflow": false,
+        "background": "rgb(10, 9, 8)",
+        "font": "Georgia, serif",
+        "title": "A very long Verse title with a continuous word LongUnbrokenFixtureTitleForViewportWrapping",
+        "animation": "none",
+        "images": 0
+      }
+    },
+    {
+      "case": "recipe composition, viewport, native title and motion",
+      "recipe": "reader",
+      "width": 1280,
+      "height": 800,
+      "large": false,
+      "geometry": {
+        "width": 1280,
+        "height": 800,
+        "left": 0,
+        "top": 0,
+        "overflow": false,
+        "background": "rgb(10, 9, 8)",
+        "font": "\"Cormorant Garamond\", Georgia, serif",
+        "title": "The Quiet Archive",
+        "animation": "vej-glint",
+        "images": 0
+      }
+    },
+    {
+      "case": "recipe composition, viewport, native title and motion",
+      "recipe": "channel_hub",
+      "width": 390,
+      "height": 844,
+      "large": false,
+      "geometry": {
+        "width": 390,
+        "height": 844,
+        "left": 0,
+        "top": 0,
+        "overflow": false,
+        "background": "rgb(12, 12, 13)",
+        "font": "\"Cormorant Garamond\", \"Times New Roman\", serif",
+        "title": "Common Ground",
+        "animation": "vej-glint",
+        "images": 0
+      }
+    },
+    {
+      "case": "recipe composition, viewport, native title and motion",
+      "recipe": "channel_hub",
+      "width": 360,
+      "height": 844,
+      "large": true,
+      "geometry": {
+        "width": 360,
+        "height": 844,
+        "left": 0,
+        "top": 0,
+        "overflow": false,
+        "background": "rgb(12, 12, 13)",
+        "font": "Georgia, serif",
+        "title": "A very long Verse title with a continuous word LongUnbrokenFixtureTitleForViewportWrapping",
+        "animation": "none",
+        "images": 0
+      }
+    },
+    {
+      "case": "recipe composition, viewport, native title and motion",
+      "recipe": "channel_hub",
+      "width": 1280,
+      "height": 800,
+      "large": false,
+      "geometry": {
+        "width": 1280,
+        "height": 800,
+        "left": 0,
+        "top": 0,
+        "overflow": false,
+        "background": "rgb(12, 12, 13)",
+        "font": "\"Cormorant Garamond\", \"Times New Roman\", serif",
+        "title": "Common Ground",
+        "animation": "vej-glint",
+        "images": 0
+      }
+    },
+    {
+      "case": "recipe composition, viewport, native title and motion",
+      "recipe": "showcase_wall",
+      "width": 390,
+      "height": 844,
+      "large": false,
+      "geometry": {
+        "width": 390,
+        "height": 844,
+        "left": 0,
+        "top": 0,
+        "overflow": false,
+        "background": "rgb(11, 11, 13)",
+        "font": "\"Cormorant Garamond\", Spectral, Georgia, serif",
+        "title": "Light Studies",
+        "animation": "vej-glint",
+        "images": 0
+      }
+    },
+    {
+      "case": "recipe composition, viewport, native title and motion",
+      "recipe": "showcase_wall",
+      "width": 360,
+      "height": 844,
+      "large": true,
+      "geometry": {
+        "width": 360,
+        "height": 844,
+        "left": 0,
+        "top": 0,
+        "overflow": false,
+        "background": "rgb(11, 11, 13)",
+        "font": "Georgia, serif",
+        "title": "A very long Verse title with a continuous word LongUnbrokenFixtureTitleForViewportWrapping",
+        "animation": "none",
+        "images": 0
+      }
+    },
+    {
+      "case": "recipe composition, viewport, native title and motion",
+      "recipe": "showcase_wall",
+      "width": 1280,
+      "height": 800,
+      "large": false,
+      "geometry": {
+        "width": 1280,
+        "height": 800,
+        "left": 0,
+        "top": 0,
+        "overflow": false,
+        "background": "rgb(11, 11, 13)",
+        "font": "\"Cormorant Garamond\", Spectral, Georgia, serif",
+        "title": "Light Studies",
+        "animation": "vej-glint",
+        "images": 0
+      }
+    },
+    {
+      "case": "recipe composition, viewport, native title and motion",
+      "recipe": "aesthetic",
+      "width": 390,
+      "height": 844,
+      "large": false,
+      "geometry": {
+        "width": 390,
+        "height": 844,
+        "left": 0,
+        "top": 0,
+        "overflow": false,
+        "background": "rgb(2, 2, 3)",
+        "font": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "title": "Aesthetic Verse",
+        "animation": "vej-glint",
+        "images": 0
+      }
+    },
+    {
+      "case": "recipe composition, viewport, native title and motion",
+      "recipe": "aesthetic",
+      "width": 360,
+      "height": 844,
+      "large": true,
+      "geometry": {
+        "width": 360,
+        "height": 844,
+        "left": 0,
+        "top": 0,
+        "overflow": false,
+        "background": "rgb(2, 2, 3)",
+        "font": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "title": "Aesthetic Verse",
+        "animation": "none",
+        "images": 0
+      }
+    },
+    {
+      "case": "recipe composition, viewport, native title and motion",
+      "recipe": "aesthetic",
+      "width": 1280,
+      "height": 800,
+      "large": false,
+      "geometry": {
+        "width": 1280,
+        "height": 800,
+        "left": 0,
+        "top": 0,
+        "overflow": false,
+        "background": "rgb(2, 2, 3)",
+        "font": "\"Playwrite IS\", \"Cormorant Garamond\", Cormorant, \"Times New Roman\", serif",
+        "title": "Aesthetic Verse",
+        "animation": "vej-glint",
+        "images": 0
+      }
+    },
+    {
+      "case": "actual VerseNav warm resolve/enter/refusal/manual retry/Leave, no automatic retry",
+      "requests": [
+        {
+          "method": "get",
+          "url": "/verses/resolve/fixture-entry"
+        },
+        {
+          "method": "get",
+          "url": "/verses/900010/recipeState"
+        },
+        {
+          "method": "post",
+          "url": "/verses/enter/900010"
+        },
+        {
+          "method": "get",
+          "url": "/verses/resolve/fixture-entry"
+        }
+      ]
+    },
+    {
+      "case": "actual cold resolver stays neutral; authorized name; unmount abort/late entry response"
+    },
+    {
+      "case": "actual resolved route replacement waits for new ID and ignores late old entry"
+    },
+    {
+      "case": "actual known-ID entry skips resolver; ready response removes loading without artificial delay"
+    },
+    {
+      "case": "actual route replacement ignores old resolver identity"
+    }
+  ],
+  "errors": [],
+  "blocked": [],
+  "writes": 0,
+  "physicalProof": false,
+  "proof": "12 component geometry cases plus5 actual VerseNav lifecycle cases; mocked HTTP only"
+}

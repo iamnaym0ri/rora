@@ -919,3 +919,8 @@ Release225 final landing incorporation: exact servere2341e2464d5f0c6d2f0b711cb3b
 ## 7 Nov 2026 - round 2.2.6 device code
 
 A-01/A-02 implemented on owner UI base4f7304b8. New476-479 fixed-unverified; 82Node/8JVM/21Chromium pass; exact-base late-camera negative reproduced. No phone test/install. Feature table and remainingA03-A07: release226-device-code.md. MAIN UI TOUCHED: approved call permission/error/ring lifecycle. Skills: Playwright. Resume context.md.
+
+
+## Round 2.2.6 navigation checkpoint
+
+A03/472/750 and A04/473 source fixes complete; A05 evidence updated. See release226-navigation.md and evidence/release226-navigation/. 45 Node tests,48 new Chromium checks,17 loader scenarios pass;59 landing cases covered with one restart interruption passing on rerun. 754/755 carry corrected992c source with explicit callback tests. All remain fixed-unverified; no phone access. One legal binding mismatch awaits cumulative candidate fold; no guard bypass.

@@ -1,0 +1,600 @@
+{
+  "results": [
+    {
+      "name": "safe header 360 cold",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -5,
+            "bottom": 43,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -5,
+            "bottom": 43,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 360 cold state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 360 cold state=true",
+      "pass": true
+    },
+    {
+      "name": "repeat 360 cold state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 360 profile",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -5,
+            "bottom": 43,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -5,
+            "bottom": 43,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 360 profile state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 360 profile state=true",
+      "pass": true
+    },
+    {
+      "name": "repeat 360 profile state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 360 nested",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -5,
+            "bottom": 43,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -5,
+            "bottom": 43,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 360 nested state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 360 nested state=true",
+      "pass": true
+    },
+    {
+      "name": "repeat 360 nested state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 390 cold",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 390 cold state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 390 cold state=true",
+      "pass": true
+    },
+    {
+      "name": "repeat 390 cold state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 390 profile",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 390 profile state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 390 profile state=true",
+      "pass": true
+    },
+    {
+      "name": "repeat 390 profile state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 390 nested",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 390 nested state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 390 nested state=true",
+      "pass": true
+    },
+    {
+      "name": "repeat 390 nested state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 414 cold",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 414 cold state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 414 cold state=true",
+      "pass": true
+    },
+    {
+      "name": "repeat 414 cold state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 414 profile",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 414 profile state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 414 profile state=true",
+      "pass": true
+    },
+    {
+      "name": "repeat 414 profile state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 414 nested",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 414 nested state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 414 nested state=true",
+      "pass": true
+    },
+    {
+      "name": "repeat 414 nested state=false",
+      "pass": false
+    },
+    {
+      "name": "new target replaces old target",
+      "pass": true
+    },
+    {
+      "name": "no writes except mocked entry",
+      "pass": true
+    },
+    {
+      "name": "no errors or external requests",
+      "pass": true,
+      "detail": {
+        "errors": [],
+        "external": []
+      }
+    }
+  ],
+  "passed": 12,
+  "failed": [
+    {
+      "name": "safe header 360 cold",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -5,
+            "bottom": 43,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -5,
+            "bottom": 43,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 360 cold state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 360 cold state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 360 profile",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -5,
+            "bottom": 43,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -5,
+            "bottom": 43,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 360 profile state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 360 profile state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 360 nested",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -5,
+            "bottom": 43,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -5,
+            "bottom": 43,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 360 nested state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 360 nested state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 390 cold",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 390 cold state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 390 cold state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 390 profile",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 390 profile state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 390 profile state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 390 nested",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 390 nested state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 390 nested state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 414 cold",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 414 cold state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 414 cold state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 414 profile",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 414 profile state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 414 profile state=false",
+      "pass": false
+    },
+    {
+      "name": "safe header 414 nested",
+      "pass": false,
+      "detail": {
+        "top": -27,
+        "rootInset": "",
+        "closes": [
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          },
+          {
+            "top": -17,
+            "bottom": 31,
+            "height": 48,
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "repeat 414 nested state=false",
+      "pass": false
+    },
+    {
+      "name": "repeat 414 nested state=false",
+      "pass": false
+    }
+  ],
+  "proof": "fixture only; real components, mocked HTTP/insets; no native phone claim"
+}

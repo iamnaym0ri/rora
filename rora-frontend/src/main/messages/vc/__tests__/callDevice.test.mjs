@@ -60,3 +60,45 @@ test('actual camera callback cannot publish after a late permission grant', asyn
   assert.equal(publications, 0);
   assert.equal(typeof takeCallMediaLock(room), 'function', 'camera operation released its lock');
 });
+
+test('754: actual unmute callback maps denied/restricted provider errors to plain copy', async () => {
+  for (const name of ['NotAllowedError', 'SecurityError', 'NotReadableError']) {
+    let message;
+    const room = { localParticipant: { isMicrophoneEnabled: false, setMicrophoneEnabled: async () => { throw Object.assign(Error('private provider detail'), { name }); } } };
+    const toggle = sourceFunction('main/messages/vc/hooks/useLiveKitRoom.js', 'toggleMic', {
+      roomRef: { current: room }, lifetimeRef: { current: { capture: () => 1, valid: () => true } }, takeCallMediaLock,
+      ensureCallPermissions: async () => ({ ok: true }), setLastError: value => { message = value; },
+      setMediaState() {}, refreshParticipants() {}, callCaptureMessage,
+    });
+    assert.equal((await toggle()).ok, false);
+    assert.equal(message, callCaptureMessage({ name }));
+    assert.doesNotMatch(message, /private provider detail/);
+  }
+});
+
+test('755: actual teardown releases native audio even without a connected room', () => {
+  const events = [], roomRef = { current: {} }, connectArgsRef = { current: {} };
+  const disconnect = sourceFunction('main/messages/vc/hooks/useLiveKitRoom.js', 'disconnectRoom', {
+    roomRef, connectArgsRef, unbindRef: { current: () => events.push('unbind') },
+    lifetimeRef: { current: { release: () => events.push('release') } },
+    setCallAudioActive: active => events.push(active), setRoomInstance() {}, setParticipants() {},
+    setChatMessages() {}, setCanChat() {}, setMediaState() {}, setRoomStatus() {},
+  });
+  disconnect(); disconnect();
+  assert.equal(roomRef.current, null); assert.equal(connectArgsRef.current, null);
+  assert.deepEqual(events, ['unbind', 'release', false, 'release', false]);
+});
+
+test('754: initial SDK microphone denial uses the same plain message', async () => {
+  let message;
+  const connect = sourceFunction('main/messages/vc/hooks/useLiveKitRoom.js', 'connectRoom', {
+    isMediaActive: () => true, roomRef: { current: null }, connectArgsRef: { current: null }, unbindRef: { current: null },
+    Room: class { async connect() {} localParticipant = { setMicrophoneEnabled: async () => { throw new DOMException('private initial detail', 'NotAllowedError'); } }; },
+    lifetimeRef: { current: { adopt: () => 1, valid: () => true } }, bindRoomEvents() {},
+    setRoomInstance() {}, setCanChat() {}, setMediaState() {}, setRoomStatus() {}, refreshParticipants() {}, disconnectRoom() {},
+    setLastError: value => { message = value; }, callCaptureMessage, setCallAudioActive: async () => null,
+  });
+  assert.equal((await connect({ wsUrl: 'fixture', token: 'fixture' })).ok, true);
+  assert.equal(message, callCaptureMessage({ name: 'NotAllowedError' }));
+  assert.doesNotMatch(message, /private initial detail/);
+});

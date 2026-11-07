@@ -89,7 +89,7 @@
     },
     "rora-frontend/src/verseNav.jsx": {
       "current": "2a47e387d863fed9d3df2493f6088a04c64e9dd197a8610dbd98c7565ef2133d",
-      "required": "2a47e387d863fed9d3df2493f6088a04c64e9dd197a8610dbd98c7565ef2133d"
+      "required": "ec89ba4916350be4d180a2a99eac422c4c855029547017ed5a3e8afcae4d0d5c"
     },
     "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
       "current": "fd1559a20325402b04b09541b42b0397fc11b5b708561daa69d619e748d49ab2",
@@ -107,8 +107,8 @@
   "instruction": "Use current files/base for round 2.2.6. Earlier named checkpoint sections are historical evidence, not pending requests or current build receipts.",
   "candidate": null,
   "reviewBase": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
-  "boundFilesFinal": false,
-  "status": "2.2.6 intermediate client-work; no binding refresh requested",
+  "boundFilesFinal": true,
+  "status": "2.2.6 client-work A01-A05 complete; cumulative request held for reviewed server incorporation/candidate",
   "interimPrivacy": {
     "cherryPickCommit": "c37dee83c176ed08e030405e1a8b5117cf67bf8a",
     "serverCatalogSource": "2739820c3bc30c65013f7b6be0f9c2d39742b99b",
@@ -677,5 +677,16 @@
     }
   },
   "round": "2.2.6",
-  "refreshRequired": false
+  "refreshRequired": true,
+  "navigation226": {
+    "base": "992c462c260bd11be6af0f95eaddaef9e974eea8",
+    "changedBindings": [
+      "rora-frontend/src/verseNav.jsx"
+    ],
+    "helper": {
+      "path": "rora-frontend/src/platform/useFocusLinkLanding.js",
+      "sha256": "f1b89e3c37bcd531fcd34bea3f2795601701bb0dfc788196aa0fbebbcd21bb15"
+    },
+    "note": "Bound files final for A01-A05; reviewed server contract/legal integration may require a narrow follow-up. No intermediate fold requested."
+  }
 }

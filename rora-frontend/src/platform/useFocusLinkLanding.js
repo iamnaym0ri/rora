@@ -8,6 +8,29 @@ const visible = node => node.getClientRects().length > 0
   && !node.closest('[inert], [aria-hidden="true"]')
   && getComputedStyle(node).visibility !== 'hidden';
 
+// Measure the inset as a length on the target's own runtime (the document root
+// need not inherit --verse-safe-top). Scroll each real scroll owner directly:
+// This avoids relying on a temporary scroll-margin across nested scrollports:
+// each scroll owner needs its own bounds in viewport coordinates.
+export function alignFocusLink(target) {
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:absolute;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:max(env(safe-area-inset-top, 0px), var(--verse-safe-top, 0px))';
+  target.append(probe);
+  const safeTop = (Number.parseFloat(getComputedStyle(probe).paddingTop) || 0)
+    + (window.visualViewport?.offsetTop || 0);
+  probe.remove();
+  for (let node = target.parentElement; node; node = node.parentElement) {
+    if (node.scrollHeight <= node.clientHeight) continue;
+    const style = getComputedStyle(node);
+    if (!/^(auto|scroll|hidden)$/.test(style.overflowY)) continue;
+    const top = node === document.scrollingElement ? safeTop
+      : Math.max(safeTop, node.getBoundingClientRect().top + node.clientTop);
+    const delta = target.getBoundingClientRect().top - top;
+    // 'instant' is explicit even when a recipe inherits smooth scrolling.
+    node.scrollTo({ top: node.scrollTop + delta, behavior: 'instant' });
+  }
+}
+
 export default function useFocusLinkLanding(rootRef, location) {
   const pending = useRef(null);
   const lastLink = useRef('');
@@ -35,18 +58,7 @@ export default function useFocusLinkLanding(rootRef, location) {
         && !node.contains(target) && visible(node))) return;
       if (document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')) return;
 
-      const ancestors = [];
-      for (let node = target.parentElement; node; node = node.parentElement) {
-        ancestors.push([node, node.style.scrollBehavior]);
-        node.style.scrollBehavior = 'auto';
-      }
-      const margin = target.style.scrollMarginTop;
-      target.style.scrollMarginTop = `calc(max(env(safe-area-inset-top, 0px), var(--verse-safe-top, 0px)) + ${window.visualViewport?.offsetTop || 0}px)`;
-      // Instant landing avoids moving the page under the reader, including
-      // prefers-reduced-motion and a site's inherited smooth-scroll setting.
-      target.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'auto' });
-      target.style.scrollMarginTop = margin;
-      for (const [node, behavior] of ancestors) node.style.scrollBehavior = behavior;
+      alignFocusLink(target);
       pending.current = null;
       observer.disconnect();
     };
