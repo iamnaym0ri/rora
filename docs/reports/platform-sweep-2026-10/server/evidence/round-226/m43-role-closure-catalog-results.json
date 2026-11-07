@@ -1,0 +1,138 @@
+{
+  "startedAt": "2026-11-07T22:45:46.814Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "seeds": {
+      "label": "seed roles exist, with login/superuser/BYPASSRLS flags",
+      "ok": true,
+      "rows": [
+        {
+          "rolname": "authenticator",
+          "rolcanlogin": true,
+          "rolsuper": false,
+          "rolbypassrls": false
+        },
+        {
+          "rolname": "supabase_storage_admin",
+          "rolcanlogin": true,
+          "rolsuper": false,
+          "rolbypassrls": false
+        }
+      ],
+      "rowCount": 2
+    },
+    "authenticatorWalk": {
+      "label": "authenticator: SET-enabled membership closure (recursive walk)",
+      "ok": true,
+      "rows": [
+        {
+          "rolname": "anon",
+          "rolbypassrls": false,
+          "rolsuper": false,
+          "direct_only": true,
+          "reachable_without_service_role": true,
+          "postgres_can_set": true
+        },
+        {
+          "rolname": "authenticated",
+          "rolbypassrls": false,
+          "rolsuper": false,
+          "direct_only": true,
+          "reachable_without_service_role": true,
+          "postgres_can_set": true
+        },
+        {
+          "rolname": "service_role",
+          "rolbypassrls": true,
+          "rolsuper": false,
+          "direct_only": true,
+          "reachable_without_service_role": true,
+          "postgres_can_set": true
+        }
+      ],
+      "rowCount": 3
+    },
+    "authenticatorHasRole": {
+      "label": "authenticator: every role pg_has_role(..,'SET') is true for",
+      "ok": true,
+      "rows": [
+        {
+          "rolname": "anon"
+        },
+        {
+          "rolname": "authenticated"
+        },
+        {
+          "rolname": "service_role"
+        }
+      ],
+      "rowCount": 3
+    },
+    "storageAdminWalk": {
+      "label": "supabase_storage_admin: SET-enabled membership closure (recursive walk)",
+      "ok": true,
+      "rows": [
+        {
+          "rolname": "anon",
+          "rolbypassrls": false,
+          "rolsuper": false,
+          "direct_only": false,
+          "reachable_without_service_role": true,
+          "postgres_can_set": true
+        },
+        {
+          "rolname": "authenticated",
+          "rolbypassrls": false,
+          "rolsuper": false,
+          "direct_only": false,
+          "reachable_without_service_role": true,
+          "postgres_can_set": true
+        },
+        {
+          "rolname": "authenticator",
+          "rolbypassrls": false,
+          "rolsuper": false,
+          "direct_only": true,
+          "reachable_without_service_role": true,
+          "postgres_can_set": true
+        },
+        {
+          "rolname": "service_role",
+          "rolbypassrls": true,
+          "rolsuper": false,
+          "direct_only": false,
+          "reachable_without_service_role": true,
+          "postgres_can_set": true
+        }
+      ],
+      "rowCount": 4
+    },
+    "storageAdminHasRole": {
+      "label": "supabase_storage_admin: every role pg_has_role(..,'SET') is true for",
+      "ok": true,
+      "rows": [
+        {
+          "rolname": "anon"
+        },
+        {
+          "rolname": "authenticated"
+        },
+        {
+          "rolname": "authenticator"
+        },
+        {
+          "rolname": "service_role"
+        }
+      ],
+      "rowCount": 4
+    },
+    "apiRoleMemberships": {
+      "label": "memberships OF anon/authenticated/service_role (the next hop), with SET/INHERIT options",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    }
+  }
+}

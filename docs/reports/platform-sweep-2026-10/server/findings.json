@@ -2251,5 +2251,25 @@
     ],
     "proposed_fix": "Done (coordinator directive on 5b48bc48, Part 6 confirmed-bug rule): the coded rejection answers 400 with the existing { message } shape and no server-error log; real failures stay a logged 500. Android: optional, find the surface that sends a self-Verse event without context.verseId/slug (telemetry only).",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SAFE-DB-116",
+    "workstream": "D",
+    "surface": "db",
+    "title": "Migration 43's verify (babab905) and rollback (cba3dd0e) cannot pass on live storage: Supabase's statement-level BEFORE DELETE triggers protect_objects_delete / protect_buckets_delete (storage.protect_delete(), 42501 unless storage.allow_delete_query='true') refuse the verify's API-role DELETE probe and the rollback's bucket DELETE",
+    "criterion": "Owner, 7 Nov 2026 (urgent round 2.2.6 fix, #2188): release 2.2.6 grant P0 stop 22:02Z; the grant requires migration_43_verify_passed and a working, data-preserving rollback",
+    "severity": "P1",
+    "proof": "grant P0 disposable replica + audit-role live catalog (read-only) + disposable pgproof; not live",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "Grant receipt release-2-2-6-application.md (stopped in P0, nothing applied): on a replica of the live storage shape the unedited verify exits 3 at the anon DELETE and the rollback exits 3; the control without the two triggers passes; forward 6dbad947 applies on both",
+      "Live catalog, audit role, READ ONLY (evidence/round-226/m43-storage-catalog.mjs + -results.json, 7 Nov 22:24Z): both protect triggers enabled, statement-level BEFORE DELETE; protect_delete() source md5 998d324e; 0 policies on storage.buckets/objects; postgres and the API roles hold SELECT/INSERT/UPDATE/DELETE on both; authenticator can assume exactly anon, authenticated, service_role; postgres (NOSUPERUSER, BYPASSRLS, PG 17.6) can SET ROLE to all three; no database/role default sets storage.allow_delete_query; buckets are referenced by objects, s3_multipart_uploads and s3_multipart_uploads_parts (NO ACTION)",
+      "Fix: verify f2050d4a proves every non-backend role (anon, authenticated, plus any other role authenticator can assume except service_role) cannot list, upload, update or delete, once with the trigger active and once with it bypassed transaction-locally (grants and RLS alone), with controls that the protection is reported present/absent and that the bypass took effect; rollback fe5c5d52 locks first, refuses a bucket with objects or unfinished multipart uploads, then deletes through the trigger's own opt-in (the flag the Storage API sets), cleared straight after; forward 6dbad947 unchanged",
+      "tests/photoDnaRuntimeBucket.pgproof.mjs 18/18 on the live-shape stand-in (protect_delete and both triggers md5-equal to live): the superseded verify and rollback (tests/fixtures/migration43-superseded/) are red, the corrected ones green, with exposure controls in both modes (evidence/round-226/ps116-migration43-pgproof.txt); the grant's psql method re-run on its exact replica (evidence/round-226/m43-replica-proof.txt): old verify/rollback exit 3, corrected verify exit 0 with migration_43_verify_passed, corrected rollback refuses a non-empty bucket and removes the empty one",
+      "iMac #2192 (PS-SEC-DB-763, P2) on 1526317c: f2050d4a enumerated only authenticator's direct memberships. Corrected verify fbeb0777 walks the SET-enabled closure of authenticator and supabase_storage_admin (not through service_role), requires pg_has_role(.., 'SET') for the identity, and accepts a 42501 only where the role truly lacks the privilege; live closure read twice, read-only (m43-role-closure-catalog-results.json, m43-storage-catalog-results.json 22:48Z): targets anon, authenticated, authenticator; proof 21/21 with the indirect non-inheriting, SET-disabled, service_role-only and Storage-API-seed controls (ps763-migration43-pgproof.txt)"
+    ],
+    "proposed_fix": "Done in source (coordinator, #2188): new hashes verify fbeb0777 (after PS-SEC-DB-763; was f2050d4a) / rollback fe5c5d52; forward 6dbad947 unchanged. Needs iMac review, a re-assembled release commit, CI on it and a fresh owner grant (with a fresh P0, including the Railway login refresh). Alternative for removing the bucket: the Storage API's bucket delete with service authority (operator step).",
+    "owner_decision_needed": false
   }
 ]

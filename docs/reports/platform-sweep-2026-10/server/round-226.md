@@ -31,6 +31,12 @@ effects), causation `4218fbc1-8308-452b-8c8f-d98d6aca1953` (owner fix-plan #2123
 - **server-contract-request `server-mw6wedc5-jc63w`:** android #2179, the L1 evidence proof's sealed-facts expectation
   (5n). The full Security Node chain was run locally.
 - **server-assemble `server-mw6wr58h-k8070`:** release 2.2.6 assembled on `server/platform-sweep-226-r` (5o).
+- **server-urgent `server-mw6yn6xs-kt0a2`:** the grant stopped in P0 (7 Nov 22:02Z, nothing applied). PS-SAFE-DB-116
+  (P1): migration 43's verify and rollback corrected for live storage's delete-protection triggers; forward
+  unchanged; proof 18/18, red on the old scripts and green on the new (5p). R2.2.6 `72e9a814` is superseded for 43.
+- **server-address-review `server-mw6zprgq-s41jw`:** iMac #2192 on `1526317c`, PS-SEC-DB-763 (P2). The verify now
+  walks the full SET-enabled role closure of `authenticator` and `supabase_storage_admin`; proof 21/21; live closure
+  read (5q). Verify `fbeb0777`; forward and rollback unchanged.
 
 ## 1. S-01 UI round server parts (reviewed as owner; accepted)
 
@@ -196,7 +202,9 @@ address, never the environment.
 ### Migration 43: the private runtime bucket
 
 **Files:** `PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.sql` with sha256 `6dbad947…406c6`, and its
-rollback with sha256 `cba3dd0e…606470e` (full hashes in `evidence/round-226/migration43-sha256.txt`).
+rollback, originally sha256 `cba3dd0e…606470e`. **Superseded by 5p (PS-SAFE-DB-116):** the rollback is now
+`fe5c5d52…` and the verify `f2050d4a…`; the forward is unchanged. Full hashes are in
+`evidence/round-226/migration43-sha256.txt`.
 
 **What it does:**
 - Inserts one `storage.buckets` row: `photodna-runtime`, private, 50 MiB, no MIME list.
@@ -1036,6 +1044,182 @@ the error, and the answer said attempt 2 while the stored count stayed 1. So rep
 
 Nothing is deployed or applied. Hosted CI on R must be green on every job, which P0 checks.
 
+## 5p. PS-SAFE-DB-116 (P1): migration 43's verify and rollback vs live storage delete protection (task `server-urgent` / `server-mw6yn6xs-kt0a2`)
+
+**Why:** the owner's release 2.2.6 grant stopped in P0 at 7 Nov 22:02Z and applied nothing (owner request #2188;
+receipt `~/rora-ps-release22/wt/…/evidence/release-2-2-6-application.md`, local to the operator checkout). Live
+`storage.objects` and `storage.buckets` carry Supabase's statement-level `BEFORE DELETE` triggers
+`protect_objects_delete` / `protect_buckets_delete` → `storage.protect_delete()`. They raise 42501 *"Direct deletion
+from storage tables is not allowed"* unless `storage.allow_delete_query` is `'true'` (the trigger body). Supabase's
+storage announcement says the trigger rejects DELETE unless that session flag is set, and that the Storage API sets
+the flag automatically
+(https://supabase.com/blog/supabase-storage-performance-security-reliability-updates).
+
+So the verify `babab905` stops at its anon `DELETE` probe, which has no exception handler, and never raises
+`migration_43_verify_passed`. The rollback `cba3dd0e` is refused by the same trigger. The repo proof had modelled
+storage without the triggers, so it stayed green. My 5 rollback note ("a storage build that forbids a direct
+bucket DELETE also refuses") described that refusal but did not make the rollback work.
+
+**Live facts** (audit role `rora_audit_ro`, `BEGIN … READ ONLY`, 7 Nov 22:24Z; every query is in
+`evidence/round-226/m43-storage-catalog.mjs`, results beside it). The audit role has no storage-schema usage, so it
+read only `pg_*` catalogs by OID and the privilege-inquiry functions. Names, booleans, digests and counts only:
+- both protect triggers are enabled, statement-level, `BEFORE DELETE`. The `protect_delete()` source md5 is
+  `998d324e`, and the trigger definition md5s are `50288cfc` (buckets) and `45c5692d` (objects). All three equal
+  the grant's replica byte for byte;
+- 0 policies on `storage.buckets` and on `storage.objects`;
+- `postgres`, anon, authenticated and service_role hold SELECT/INSERT/UPDATE/DELETE on both tables;
+- `authenticator` can assume exactly anon, authenticated and service_role. `postgres` (NOSUPERUSER, BYPASSRLS,
+  PostgreSQL 17.6) can `SET ROLE` to all three, and is in `pg_read_all_data`;
+- no database or role default sets `storage.allow_delete_query`;
+- buckets are referenced by `objects`, `s3_multipart_uploads` and `s3_multipart_uploads_parts`, all NO ACTION.
+
+**Fixed (coordinator items 1–4):**
+1. **Verify, now `f2050d4a…`** (superseded by 5q: `fbeb0777…` walks the full role closure). It covers every non-backend role: anon and authenticated, plus any other role
+   `authenticator` can assume, except service_role. If the identity cannot assume one of them, it stops with
+   `migration_43_verify_cannot_assume_<role>`. Each role must fail to list, upload, update and delete in the
+   bucket, twice, inside the rolled-back transaction:
+   - **trigger active** (flag `'false'`): a refused DELETE counts as refused;
+   - **trigger bypassed** (flag `'true'`, transaction-local): only grants and RLS may refuse. A 42501 while the role
+     holds the DELETE grant fails as `…_delete_refused_by_trigger_not_rls`.
+
+   Controls run as the migration identity. While active, its own DELETE of a control row tells whether the
+   protection is `present` or `absent`; this is reported, not required. While bypassed, the same DELETE must remove
+   exactly that row, or the verify fails as `migration_43_verify_delete_bypass_ineffective`. Then service_role
+   must read the probe. It ends with
+   `NOTICE migration_43_verify_roles: anon,authenticated; delete protection: present`, then
+   `NOTICE migration_43_verify_passed`, then `ROLLBACK`. Error names keep the old prefix with the mode appended,
+   e.g. `migration_43_verify_anon_can_list (trigger bypassed)`.
+2. **Rollback, now `fe5c5d52…`.** It takes the lock first (`storage.objects` SHARE ROW EXCLUSIVE, then the bucket
+   row FOR UPDATE). It refuses with `…_bucket_not_empty` when an object exists, and with
+   `…_bucket_has_unfinished_uploads` when an `s3_multipart_uploads` row exists. Only then does it set
+   `storage.allow_delete_query` transaction-locally, delete the one bucket row, and clear the flag straight after.
+
+   That flag is the opt-in the trigger itself defines, and the one the Storage API sets for its own deletes. The
+   API's bucket delete likewise refuses a non-empty bucket. The equivalent operator alternative is the Storage
+   API's bucket delete with service authority. It needs the service key, so it is an operator step, never a relay
+   one.
+3. **Forward unchanged:** `6dbad947…406c6`. It only inserts, and it applies on the live shape (grant replica, and
+   the proof below). Its rollback comment is still true.
+4. **Proof:** `tests/photoDnaRuntimeBucket.pgproof.mjs` is now **18/18** (was 9). Output is in
+   `evidence/round-226/ps116-migration43-pgproof.txt`.
+   - **Stand-in:** `protect_delete()` and both triggers, md5-asserted equal to live; RLS on both tables; an
+     `s3_multipart_uploads` stand-in; `authenticator`; and the migration identity run as `operator`, NOSUPERUSER
+     and BYPASSRLS as live. The superseded files are kept as sha-asserted fixtures in
+     `tests/fixtures/migration43-superseded/`.
+   - **RED:** the old verify stops at the trigger with no pass notice. The old rollback is refused even on an empty
+     bucket.
+   - **GREEN:** the new verify passes with protection `present` and leaves nothing behind or set. The new rollback
+     refuses while files exist, refuses while a multipart upload is unfinished, waits on an upload in flight and
+     then refuses, and removes only the empty bucket. Afterwards the flag is off and the protection is intact.
+   - **Compatibility:** without the triggers, the new verify passes and reports `absent`, and the new rollback
+     works. The old verify also passed there, which was the old proof's blind spot.
+   - **Exposure controls:**
+     - list and upload exposures are caught in the active pass;
+     - a policy that opens the bucket only once the flag is on survives the active pass and is caught in the
+       bypassed one;
+     - a protection that ignores the flag is caught (`…_bypass_ineffective`);
+     - a protection that refuses anon even with the flag set is caught (`…_refused_by_trigger_not_rls`);
+     - a revoked anon DELETE grant counts as refused, because grants alone protect;
+     - an extra BYPASSRLS role granted to `authenticator` is caught as `can_list`, and stops the verify with
+       `cannot_assume` once the identity loses it.
+
+   A delete-only exposure cannot be built separately: a `DELETE … WHERE` needs SELECT visibility under RLS, so
+   the list check meets it first. The delete check is defence in depth.
+5. **The grant's own method, re-run** (`evidence/round-226/m43-replica-proof.mjs` → `m43-replica-proof.txt`): its
+   exact replica (`m43-live-shape-replica.sql`, copied unedited from the grant's `p0/proof43-replica.sql`) and
+   `psql -X -v ON_ERROR_STOP=1` as `operator`.
+
+   | Script | Live shape | Control (protect triggers dropped) |
+   |---|---|---|
+   | Forward `6dbad947` | exit 0 | exit 0 |
+   | Old verify | exit 3 at the trigger | passes |
+   | New verify | exit 0, `migration_43_verify_passed`, protection `present` | exit 0, protection `absent` |
+   | New rollback, object present | exit 3 `bucket_not_empty` | exit 3 `bucket_not_empty` |
+   | Old rollback, empty bucket | exit 3 at the trigger | exit 0 |
+   | New rollback, empty bucket | exit 0, bucket removed, `media` kept; a re-run is a no-op | exit 0, bucket removed, `media` kept |
+
+**Checks:**
+- Security Node chain locally: ciGate 11/11 and all 32 PG17 proofs PASS, `photoDnaRuntimeBucket` now 18 checks (`evidence/round-226/security-node-chain-ps116.txt`).
+- Whole vitest: 4793/4793 (`evidence/round-226/whole-vitest-226-ps116.json`); no vitest file changed.
+- `checkLegalRelease`: the 4 expected pre-activation issues plus the 3 standing android `source_mismatch` (MainShell, FeedSection, verseNav: the accepted server-only-head disposition); 357 bindings, `activationAllowed=false`. No 43 file is bound.
+
+**For the release:** the 43 verify and rollback hashes change, so R2.2.6 `72e9a814` and its grant are superseded for
+43. A re-assembled R, CI on it, and a fresh owner grant with a fresh P0 are needed. That P0 includes the Railway
+login refresh (blocker 1 of the stop) and must read the restore point again. The new hashes are in
+`evidence/round-226/migration43-sha256.txt`. Nothing was applied or deployed. No variable was touched and no
+user was emailed.
+
+## 5q. iMac #2192 on 1526317c: PS-SEC-DB-763 (P2), the verify's role closure (task `server-address-review` / `server-mw6zprgq-s41jw`)
+
+**Finding (accepted):** the `f2050d4a` verify built its targets from `authenticator`'s *direct* `pg_auth_members`
+rows, plus anon and authenticated. PostgreSQL 16+ allows `SET ROLE` through any chain of memberships whose SET
+option is true, whatever INHERIT says. So a role reachable through a chain was never checked. Example:
+`GRANT api_nested TO anon WITH INHERIT FALSE, SET TRUE`. The 22:24Z catalog query had the same direct-only blind
+spot. The iMac reproduced it on PGlite (PostgreSQL 18.6, WASM); I reproduced it on PostgreSQL 17 (below). No
+live exposure: see the closure read.
+
+**Fixed (verify only):**
+- New verify `fbeb0777…` (full hash in `evidence/round-226/migration43-sha256.txt`). Forward `6dbad947` and
+  rollback `fe5c5d52` are unchanged, and so are the accepted trigger-active/bypassed logic and the rollback.
+- **Targets** = anon + authenticated + the SET-enabled closure of the API connection roles:
+  - `authenticator` (PostgREST);
+  - `supabase_storage_admin` (the Storage API, the main path to the bucket).
+
+  The closure comes from a recursive walk over `pg_auth_members` edges with `set_option`. service_role is
+  excluded, and so is anything reachable only through it (backend authority). PostgreSQL < 16 stops with
+  `migration_43_verify_requires_postgres_16`, because there is no SET option to walk; live is 17.6.
+- **The migration identity** must pass `pg_has_role(current_user, r, 'SET')` for each target (was `MEMBER`).
+  Otherwise the verify stops with `migration_43_verify_cannot_assume_<role>`.
+- **Truthful refusals:** a target may hold no storage privileges at all (live `authenticator` has no storage
+  USAGE). A 42501 on list, update or bypassed delete counts as refused only when the role really lacks that table
+  privilege or the schema USAGE. Privileges are checked by OID, so the check cannot itself fail on the schema. A
+  role that holds the privilege and still gets 42501 stops the verify (`…_list_refused_unexpectedly`,
+  `…_update_refused_unexpectedly`, `…_delete_refused_by_trigger_not_rls`).
+
+**Live closure** (audit role, `BEGIN … READ ONLY`, 7 Nov 22:45Z and 22:48Z):
+- **Two derivations, which agree.** `evidence/round-226/m43-role-closure-catalog.mjs` cross-checks the
+  recursive walk against `pg_has_role(seed, r, 'SET')` over every role:
+  - `authenticator` reaches anon, authenticated and service_role;
+  - `supabase_storage_admin` reaches authenticator, anon, authenticated and service_role;
+  - anon, authenticated and service_role are members of nothing.
+- **The refreshed receipt** (`m43-storage-catalog.mjs`) now uses the verify's exact walk. Its targets are anon,
+  authenticated and authenticator, all non-BYPASSRLS; postgres can SET each; authenticator has no storage USAGE.
+- **Expected live notice:** `migration_43_verify_roles: anon,authenticated,authenticator; delete protection:
+  present`.
+- Names and flags only.
+
+**Proof:** `tests/photoDnaRuntimeBucket.pgproof.mjs` is now **21/21** (`evidence/round-226/ps763-migration43-pgproof.txt`).
+- **Stand-in:** it now has the live closure: `supabase_storage_admin` holds authenticator and the API roles, and
+  operator is a member of authenticator. The superseded `f2050d4a` verify is kept as a sha-pinned fixture.
+- **Indirect and non-inheriting:** `api_nested` (BYPASSRLS) is granted to anon `WITH INHERIT FALSE, SET TRUE`.
+  - `pg_has_role('authenticator','api_nested','SET')` is true.
+  - As session `authenticator`, `SET ROLE api_nested` reads the private probe.
+  - **RED:** the `f2050d4a` verify passes.
+  - **GREEN:** the new verify stops with `api_nested_can_list (trigger active)`.
+- **SET-disabled sensitivity:** with `INHERIT FALSE, SET FALSE` the role is not assumable ("permission denied to
+  set role"), is not enumerated, and the verify passes. With `INHERIT TRUE, SET FALSE` plus a policy `TO
+  api_nested`, the policy applies to anon, and the verify catches it as `anon_can_list`.
+- **Boundaries:**
+  - a role reachable only through service_role is not a target, and the verify passes;
+  - a role granted to `supabase_storage_admin` is a target. If the identity cannot SET it, the verify stops with
+    `cannot_assume`; once the identity can, it is caught as `can_list`;
+  - a direct extra role on authenticator is still caught;
+  - a 42501 list refusal despite SELECT stops the verify.
+- **Carried unchanged:** every trigger, bypass and rollback check.
+
+**The grant's method re-run** (`m43-replica-proof.txt`): the grant's replica, unedited, plus the live closure.
+- The new verify exits 0 on both variants, with roles `anon,authenticated,authenticator` and protection present or
+  absent.
+- The old verify and old rollback are red on the live shape; the rollback rows are unchanged.
+
+**Checks:**
+- Security Node chain locally: ciGate 11/11 and all 32 PG17 proofs PASS, `photoDnaRuntimeBucket` 21 checks (`evidence/round-226/security-node-chain-ps763.txt`).
+- Whole vitest carries 4793/4793 from 1526317c: no vitest or product file changed.
+- `checkLegalRelease`: unchanged: the 4 expected pre-activation issues plus the 3 standing android `source_mismatch` (accepted server-only-head disposition); no bound file, `shared`, client, infra or workflow file changed; 357 bindings, `activationAllowed=false`.
+
+**For the release:** unchanged from 5p, except that the verify hash is now `fbeb0777`. R2.2.6 stays superseded; a
+re-assembled R needs CI and a fresh grant/P0.
+
 ## 6. Legal bindings
 
 - Four bound files changed in `49fabda6`: `accountDeletion.js`, `accountDeletionService.js`,
@@ -1052,7 +1236,17 @@ One session, audit role `rora_audit_ro`, `BEGIN … READ ONLY`, savepoint per qu
 (`verse_outreach_drafts` 6, `child_safety_report_submissions` 0), and child-safety function md5s for S-03. The
 `storage` schema answered `42501`. No row values were read.
 
-**This turn (no database read):**
+**PS-SAFE-DB-116 (5p), 7 Nov 22:24Z:** one more audit-role session, `BEGIN … READ ONLY`, savepoint per query. Every
+query is in `evidence/round-226/m43-storage-catalog.mjs`, with results beside it. It read storage trigger and
+privilege facts through the `pg_*` catalogs by OID: names, booleans, md5 digests, the server version and counts.
+No storage row was read, and no row value of any table.
+
+**PS-SEC-DB-763 (5q), 7 Nov 22:45Z and 22:48Z:** two audit-role sessions, `BEGIN … READ ONLY`. Every query is in
+`evidence/round-226/m43-role-closure-catalog.mjs` and the refreshed `m43-storage-catalog.mjs`, with results beside
+them: role names, membership options, flags and SET reachability from `pg_auth_members`, `pg_roles` and
+`pg_has_role`. No row of any table was read.
+
+**Earlier turn (no database read):**
 - one passive public `GET https://api.rorasocial.com/rora/main/legal/catalog` (the served notice record; public
   values);
 - Railway HTTP and deploy logs for 6 Nov 19:00–19:45Z, read-only, aggregated to counts (5h).
@@ -1074,5 +1268,7 @@ One session, audit role `rora_audit_ro`, `BEGIN … READ ONLY`, savepoint per qu
    - Also: the Cloudflare edge-check line now, and the PhotoDNA text staged, not active.
 4. **S-10:** no server cause (5h).
 5. **S-11:** at assembly.
+6. **PS-SAFE-DB-116 (5p) + PS-SEC-DB-763 (5q):** source fixed; verify `fbeb0777`. Needs the iMac review, a re-assembled R, CI on it and a fresh grant with a
+   fresh P0. That P0 includes the owner's Railway login refresh.
 
 MAIN UI TOUCHED: none. SWEEP-SOCIAL ledger delta: none (no social action). Skills used: none applicable.

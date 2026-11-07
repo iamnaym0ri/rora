@@ -1,0 +1,263 @@
+{
+  "startedAt": "2026-11-07T22:48:55.994Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "triggers": {
+      "label": "storage.buckets/objects triggers: name, table, enabled, statement-level, BEFORE DELETE, function, md5(def)",
+      "ok": true,
+      "rows": [
+        {
+          "tbl": "buckets",
+          "tgname": "enforce_bucket_name_length_trigger",
+          "enabled": "O",
+          "statement_level": false,
+          "before": true,
+          "on_delete": false,
+          "fn": "enforce_bucket_name_length",
+          "def_md5": "7774f4b5e39e4ad07a16a589aef6277c"
+        },
+        {
+          "tbl": "buckets",
+          "tgname": "protect_buckets_delete",
+          "enabled": "O",
+          "statement_level": true,
+          "before": true,
+          "on_delete": true,
+          "fn": "protect_delete",
+          "def_md5": "50288cfc0da92cd8f2f573c018c16382"
+        },
+        {
+          "tbl": "objects",
+          "tgname": "protect_objects_delete",
+          "enabled": "O",
+          "statement_level": true,
+          "before": true,
+          "on_delete": true,
+          "fn": "protect_delete",
+          "def_md5": "45c5692d486583888bac16ef789d847f"
+        },
+        {
+          "tbl": "objects",
+          "tgname": "update_objects_updated_at",
+          "enabled": "O",
+          "statement_level": false,
+          "before": true,
+          "on_delete": false,
+          "fn": "update_updated_at_column",
+          "def_md5": "7457963f6a733c584baf08e4e7a451d0"
+        }
+      ],
+      "rowCount": 4
+    },
+    "protectDelete": {
+      "label": "storage.protect_delete(): md5 of its source, language, security definer, owner",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "protect_delete",
+          "lanname": "plpgsql",
+          "prosecdef": false,
+          "owner": "supabase_storage_admin",
+          "src_md5": "998d324ea2b1abc49351e8c2367b5796"
+        }
+      ],
+      "rowCount": 1
+    },
+    "privileges": {
+      "label": "table privileges of the migration identity and the API roles on storage.buckets/objects",
+      "ok": true,
+      "rows": [
+        {
+          "tbl": "buckets",
+          "rolname": "anon",
+          "sel": true,
+          "ins": true,
+          "upd": true,
+          "del": true
+        },
+        {
+          "tbl": "buckets",
+          "rolname": "authenticated",
+          "sel": true,
+          "ins": true,
+          "upd": true,
+          "del": true
+        },
+        {
+          "tbl": "buckets",
+          "rolname": "postgres",
+          "sel": true,
+          "ins": true,
+          "upd": true,
+          "del": true
+        },
+        {
+          "tbl": "buckets",
+          "rolname": "service_role",
+          "sel": true,
+          "ins": true,
+          "upd": true,
+          "del": true
+        },
+        {
+          "tbl": "objects",
+          "rolname": "anon",
+          "sel": true,
+          "ins": true,
+          "upd": true,
+          "del": true
+        },
+        {
+          "tbl": "objects",
+          "rolname": "authenticated",
+          "sel": true,
+          "ins": true,
+          "upd": true,
+          "del": true
+        },
+        {
+          "tbl": "objects",
+          "rolname": "postgres",
+          "sel": true,
+          "ins": true,
+          "upd": true,
+          "del": true
+        },
+        {
+          "tbl": "objects",
+          "rolname": "service_role",
+          "sel": true,
+          "ins": true,
+          "upd": true,
+          "del": true
+        }
+      ],
+      "rowCount": 8
+    },
+    "policies": {
+      "label": "policies on storage.buckets/objects (count per table)",
+      "ok": true,
+      "rows": [
+        {
+          "tbl": "buckets",
+          "n": 0
+        },
+        {
+          "tbl": "objects",
+          "n": 0
+        }
+      ],
+      "rowCount": 2
+    },
+    "bucketReferences": {
+      "label": "constraints referencing storage.buckets (table and constraint names, on-delete action)",
+      "ok": true,
+      "rows": [
+        {
+          "tbl": "objects",
+          "conname": "objects_bucketId_fkey",
+          "on_delete": "a"
+        },
+        {
+          "tbl": "s3_multipart_uploads",
+          "conname": "s3_multipart_uploads_bucket_id_fkey",
+          "on_delete": "a"
+        },
+        {
+          "tbl": "s3_multipart_uploads_parts",
+          "conname": "s3_multipart_uploads_parts_bucket_id_fkey",
+          "on_delete": "a"
+        }
+      ],
+      "rowCount": 3
+    },
+    "authenticatorRoles": {
+      "label": "verify targets: SET-enabled closure of authenticator and supabase_storage_admin (not through service_role), with BYPASSRLS flag and whether postgres can SET each",
+      "ok": true,
+      "rows": [
+        {
+          "rolname": "anon",
+          "rolbypassrls": false,
+          "postgres_can_set": true,
+          "storage_usage": true
+        },
+        {
+          "rolname": "authenticated",
+          "rolbypassrls": false,
+          "postgres_can_set": true,
+          "storage_usage": true
+        },
+        {
+          "rolname": "authenticator",
+          "rolbypassrls": false,
+          "postgres_can_set": true,
+          "storage_usage": false
+        },
+        {
+          "rolname": "service_role",
+          "rolbypassrls": true,
+          "postgres_can_set": true,
+          "storage_usage": true
+        }
+      ],
+      "rowCount": 4
+    },
+    "operatorRoles": {
+      "label": "roles postgres is a member of (names) and its superuser/BYPASSRLS flags",
+      "ok": true,
+      "rows": [
+        {
+          "member_of": "{anon,authenticated,authenticator,pg_create_subscription,pg_monitor,pg_read_all_data,pg_signal_backend,rora_audit_ro,rora_media_worker,rora_session_store,service_role,supabase_functions_admin,supabase_privileged_role,supabase_realtime_admin}",
+          "rolsuper": false,
+          "rolbypassrls": true
+        }
+      ],
+      "rowCount": 1
+    },
+    "serverVersion": {
+      "label": "server version number",
+      "ok": true,
+      "rows": [
+        {
+          "v": "170006"
+        }
+      ],
+      "rowCount": 1
+    },
+    "operatorCanSetRole": {
+      "label": "can postgres SET ROLE to each API role (PG16+ SET option) and is it a member",
+      "ok": true,
+      "rows": [
+        {
+          "rolname": "anon",
+          "member": true,
+          "can_set": true
+        },
+        {
+          "rolname": "authenticated",
+          "member": true,
+          "can_set": true
+        },
+        {
+          "rolname": "service_role",
+          "member": true,
+          "can_set": true
+        }
+      ],
+      "rowCount": 3
+    },
+    "allowDeleteDefaults": {
+      "label": "database/role defaults that mention storage.allow_delete_query (count, and how many set it true)",
+      "ok": true,
+      "rows": [
+        {
+          "entries": 0,
+          "set_true": 0
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}
