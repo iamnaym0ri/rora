@@ -1,0 +1,163 @@
+{
+  "task": "server-assemble / server-mw7081ua-sl16n (re-assembly, revision 2)",
+  "branch": "server/platform-sweep-226-r (fast-forward from r1_superseded)",
+  "commits": {
+    "live": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+    "server": "1d81fa09a21466b5e567ed527c35292757ef7f04",
+    "client": "6e479c01b10db7c0daae4db4b29c202fe7481ef8",
+    "ios": "2578550de1b7d0d23561d3fc1eb63a6fcbf629f6",
+    "r1_superseded": "72e9a81484bae10470af3b4e66e1ee09fc643559",
+    "product_merge": "a5dec546615e49d0a412d42437ab266d3f3b6870"
+  },
+  "trees": {
+    "backend-logic": {
+      "live": "a993d9550f85a37fd9c880d7dc4550d1e632cc58",
+      "server": "d2b0ac768397748cb0e14b3615f0de134da9b60b",
+      "client": "9302f596728bbaf9d7f81df0c47365da9122514b",
+      "ios": "0078060d6e9d9c2e7702bfad66586ba0228c7228",
+      "r1_superseded": "d0cfa1b7ba41f9e88a5fc7b826e0caad633ebecd",
+      "product_merge": "4f4892c38e05ba87faddd7a4c71840c0be68a511"
+    },
+    "backend-logic/priv-portal-dist": {
+      "live": "d45a91c514389738794617bf14c0ad47b1a18e86",
+      "server": "d45a91c514389738794617bf14c0ad47b1a18e86",
+      "client": "d45a91c514389738794617bf14c0ad47b1a18e86",
+      "ios": "6d8a91bef7cd40ae1e421b30f04076de606108ff",
+      "r1_superseded": "1c66ff8865687bea1df8551460c3401963e2236b",
+      "product_merge": "1c66ff8865687bea1df8551460c3401963e2236b"
+    },
+    "rora-admin-portal": {
+      "live": "68e30b9ebeeca89e85489cd7f583c14982daf58e",
+      "server": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b",
+      "client": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b",
+      "ios": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+      "r1_superseded": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b",
+      "product_merge": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b"
+    },
+    "infra": {
+      "live": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
+      "server": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
+      "client": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
+      "ios": "05c948f48cb9ef0021620d19a472168e042663d6",
+      "r1_superseded": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
+      "product_merge": "f4f81a22b6cf22473c495468a7701255ccfd9c0a"
+    },
+    ".github": {
+      "live": "7a302709dbdd0a9c1a44d9a5a4a045458aa54c09",
+      "server": "ea80deddfc0a15605f54fb28c517da59f65adb54",
+      "client": "ea80deddfc0a15605f54fb28c517da59f65adb54",
+      "ios": "70650877db6fad0ef8e1d32f0ee0570971416c09",
+      "r1_superseded": "ea80deddfc0a15605f54fb28c517da59f65adb54",
+      "product_merge": "ea80deddfc0a15605f54fb28c517da59f65adb54"
+    },
+    "embed-worker": {
+      "live": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "server": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "client": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "ios": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "r1_superseded": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "product_merge": "b1852bec34eb236617230ea63938f622d6f280b6"
+    },
+    "scripts": {
+      "live": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
+      "server": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
+      "client": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
+      "ios": "a71ff3ab29677e5c824b26f5fadd881f7a4e40fb",
+      "r1_superseded": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
+      "product_merge": "da2e5c608d9d4af508063c8afd51c03c7d389ce3"
+    },
+    "shared": {
+      "live": "ed1d2716226981c4d240578e2369afb033e0146f",
+      "server": "67a54d87eb4859ee98840e420e2f22c031603177",
+      "client": "67a54d87eb4859ee98840e420e2f22c031603177",
+      "ios": "8c620c0495ded3aa02d45b3fbb3a695c77b8fcef",
+      "r1_superseded": "c4ac2f18c34e1ebc13e5453d4a64a8ffd8dce00e",
+      "product_merge": "c4ac2f18c34e1ebc13e5453d4a64a8ffd8dce00e"
+    },
+    "rora-frontend": {
+      "live": "4e95a4da5a4632ae6f88d60249f8cc7d3b99981e",
+      "server": "30d3592e5048e0c4188c17a811879d938ae49151",
+      "client": "efa4d69409c39c4593a3467f81ce4767fc8748be",
+      "ios": "39d84c0a2a73f86b4bef7c7d9623a4f910145aec",
+      "r1_superseded": "5e7fcfd5ea556ff397ba45a2eb448fa6acd37f19",
+      "product_merge": "5e7fcfd5ea556ff397ba45a2eb448fa6acd37f19"
+    },
+    "rora-frontend/ios": {
+      "live": "258a28115a53d5d4943b8b97312be97325cf438f",
+      "server": "258a28115a53d5d4943b8b97312be97325cf438f",
+      "client": "258a28115a53d5d4943b8b97312be97325cf438f",
+      "ios": "1b393de75a63064e26d48b7a63bb11f7dfbcc687",
+      "r1_superseded": "1b393de75a63064e26d48b7a63bb11f7dfbcc687",
+      "product_merge": "1b393de75a63064e26d48b7a63bb11f7dfbcc687"
+    },
+    "rora-landing": {
+      "live": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "server": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "client": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "ios": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "r1_superseded": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "product_merge": "b7f56922943a0b00888009b39ae9ddee55f7d80e"
+    },
+    "rora-waitlist": {
+      "live": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "server": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "client": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "ios": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "r1_superseded": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "product_merge": "fa1f440d3863830151daaa5ab0713c968c1fbd18"
+    },
+    "package-lock.json": {
+      "live": "b5ef8bea763433dfca95a16a98e7b7ce53997a43",
+      "server": "b5ef8bea763433dfca95a16a98e7b7ce53997a43",
+      "client": "b5ef8bea763433dfca95a16a98e7b7ce53997a43",
+      "ios": "b5ef8bea763433dfca95a16a98e7b7ce53997a43",
+      "r1_superseded": "b5ef8bea763433dfca95a16a98e7b7ce53997a43",
+      "product_merge": "b5ef8bea763433dfca95a16a98e7b7ce53997a43"
+    },
+    "backend-logic/package-lock.json": {
+      "live": "805cf0e3cab8be324dad8f14941f05dd515b3f43",
+      "server": "805cf0e3cab8be324dad8f14941f05dd515b3f43",
+      "client": "805cf0e3cab8be324dad8f14941f05dd515b3f43",
+      "ios": "cf180236626dd67ab5c6a1a6a9e647b980fa708f",
+      "r1_superseded": "805cf0e3cab8be324dad8f14941f05dd515b3f43",
+      "product_merge": "805cf0e3cab8be324dad8f14941f05dd515b3f43"
+    },
+    "rora-frontend/package-lock.json": {
+      "live": "ed2197358d455d79f8fb201be304542d65977431",
+      "server": "ed2197358d455d79f8fb201be304542d65977431",
+      "client": "ed2197358d455d79f8fb201be304542d65977431",
+      "ios": "28b880479212fbea36f9420f21c3dacca65ea59c",
+      "r1_superseded": "ed2197358d455d79f8fb201be304542d65977431",
+      "product_merge": "ed2197358d455d79f8fb201be304542d65977431"
+    },
+    "rora-admin-portal/package-lock.json": {
+      "live": "ae310da28c1d0374ee159a6f90567b88f85daf25",
+      "server": "ae310da28c1d0374ee159a6f90567b88f85daf25",
+      "client": "ae310da28c1d0374ee159a6f90567b88f85daf25",
+      "ios": "ae310da28c1d0374ee159a6f90567b88f85daf25",
+      "r1_superseded": "ae310da28c1d0374ee159a6f90567b88f85daf25",
+      "product_merge": "ae310da28c1d0374ee159a6f90567b88f85daf25"
+    }
+  },
+  "tree_checks": {
+    "backend-logic excluding priv-portal-dist: product_merge vs server, differing files": [],
+    "rora-frontend excluding ios: product_merge vs client, differing files": [],
+    "rora-frontend/ios: product_merge vs ios, differing files": [],
+    "product delta over r1_superseded outside the server docs": [
+      "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.rollback.sql",
+      "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.verify.sql",
+      "backend-logic/tests/fixtures/migration43-superseded/rollback.sql",
+      "backend-logic/tests/fixtures/migration43-superseded/verify-f2050d4a.sql",
+      "backend-logic/tests/fixtures/migration43-superseded/verify.sql",
+      "backend-logic/tests/photoDnaRuntimeBucket.pgproof.mjs"
+    ],
+    "server docs: product_merge vs server, differing files": []
+  },
+  "ancestry": {
+    "live is an ancestor of product_merge": true,
+    "r1_superseded is an ancestor of product_merge": true,
+    "server is an ancestor of product_merge": true,
+    "client is an ancestor of product_merge": true
+  },
+  "shared_delta_vs_server": "requirements.reviewedFinalDocuments false -> true (owner 7 Nov r10 confirmation; carried from r1's 16d75ba3)"
+}

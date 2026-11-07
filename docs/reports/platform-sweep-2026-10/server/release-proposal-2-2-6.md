@@ -1,25 +1,20 @@
 # Release 2.2.6: combined source and owner grant proposal
 
-> **SUPERSEDED FOR MIGRATION 43 (7 Nov 2026, PS-SAFE-DB-116, `round-226.md` §5p).** The owner's grant for this R
-> (`72e9a814`) stopped in P0 at 22:02Z and applied nothing. Live storage's delete-protection triggers refuse
-> this R's 43 verify (`babab905`) and rollback (`cba3dd0e`). The corrected files are on `server/platform-sweep-226`:
-> verify `fbeb077794dcad68ea3889b4b9c31d974d036cd50029ff1122f79b816c379d65` (after PS-SEC-DB-763, §5q) and rollback
-> `fe5c5d52d92f6395cbaf37006204d02797ab20ef8333d9e2ef58e32031b40826`. The forward stays `6dbad947…406c6`.
-> **Do not grant this R.** A re-assembled R with a new proposal replaces it. That proposal's P0 also needs the
-> owner's Railway login refresh.
-
-PLATFORM-SWEEP r4, round 2.2.6; `server-assemble` / `server-mw6wr58h-k8070`.
+PLATFORM-SWEEP r4, round 2.2.6. **Revision 2, the re-assembly:** `server-assemble` / `server-mw7081ua-sl16n`, on the
+coordinator's approval after the iMac's PASS #2196. Revision 1 (`server-mw6wr58h-k8070`, R `72e9a814`) is
+SUPERSEDED for migration 43; its grant stopped in P0 (section 10). Everything not named as changed below carries
+unchanged from revision 1.
 
 **Nothing in this turn is deployed, applied to production, activated or installed.** R is the exact release-source
 SHA in the structured handoff: the head of `server/platform-sweep-226-r`. Only server documentation sits above the
-build commit `18b689d18c79d1d21af2b5160ede53ffaac6a532`.
+build commit `a5dec546615e49d0a412d42437ab266d3f3b6870` (the merge of the reviewed server-source).
 
 ## 1. Exact assembly and review boundary
 
 | Input | Exact SHA | Review |
 |---|---|---|
-| Live R2.2.5, prod-pin, required ancestor | `868614a3c9e0fd38f6a840324501eeb134aa8393` | `/health` deployedSha read 7 Nov 21:33:45Z |
-| Final server-source | `42eb6073803435c399c5a82dd0dc7f47a39cb5ec` | iMac PASS #2184 (test-only delta over the product PASS #2171 on `b6efd663`) |
+| Live R2.2.5, prod-pin, required ancestor | `868614a3c9e0fd38f6a840324501eeb134aa8393` | `/health` deployedSha read 7 Nov 21:33:45Z and again 23:04:12Z (ok, 19 workers) |
+| Final server-source | `1d81fa09a21466b5e567ed527c35292757ef7f04` | iMac PASS #2196 on the delta `1526317c..1d81fa09` (PS-SEC-DB-763), after changes-required #2192 on `1526317c` (PS-SAFE-DB-116). It replaces `42eb6073` (PASS #2184 over the product PASS #2171) for migration 43 only |
 | Final client-source | `6e479c01b10db7c0daae4db4b29c202fe7481ef8` | android #2185, all 10 required hosted jobs green on that head |
 | iOS native | `2578550de1b7d0d23561d3fc1eb63a6fcbf629f6` | server ios-review PASS #2145 |
 
@@ -30,16 +25,18 @@ build commit `18b689d18c79d1d21af2b5160ede53ffaac6a532`.
 | `afe55ad9be4c7da28eef8979a0b4c984bf1cf0be` | iOS native by path from `2578550d` | the 7 files of the iOS delta from its `1a915ab0` base (3 modified files that are unchanged in the client since that base, 4 new files) |
 | `16d75ba32e6afb93a96f7ee5c25c6620c4d2c9b5` | owner confirmed r10 | `shared/legal/release.json` `requirements.reviewedFinalDocuments` false → true, one field (owner 7 Nov, in the approval note) |
 | `18b689d18c79d1d21af2b5160ede53ffaac6a532` | admin portal dist | `backend-logic/priv-portal-dist` rebuilt from the reviewed portal source under `check_go admin-portal-build` (go), as release 2 `b91c9bc0` and 2.2.3 did |
-| R (the handoff SHA) | this proposal and evidence | docs only |
+| `72e9a81484bae10470af3b4e66e1ee09fc643559` | revision 1's R (superseded) | docs only |
+| `a5dec546615e49d0a412d42437ab266d3f3b6870` | merge of server-source `1d81fa09` (parents `72e9a814`, `1d81fa09`) | the 43 verify (`fbeb0777`) and rollback (`fe5c5d52`), the 43 pgproof and its 3 fixtures. The three server docs that conflicted (context, round-226, this proposal) take the server side, which superseded R's identical copies |
+| R (the handoff SHA) | this proposal (revision 2) and the re-assembly evidence | docs only |
 
-**Trees** (`evidence/release-2-2-6-assembly/assembly-inputs.json`):
-- `backend-logic` (except the dist), `rora-admin-portal`, `infra`, `.github`, `embed-worker`, `shared` (except the one
-  `release.json` field) equal the server-source.
+**Trees** (`evidence/release-2-2-6-reassembly/assembly-inputs.json`; revision 1's in `evidence/release-2-2-6-assembly/`):
+- `backend-logic` (except the dist), `rora-admin-portal`, `infra`, `.github`, `embed-worker`, `scripts`, `shared`
+  (except the one `release.json` field) equal the server-source `1d81fa09`.
 - `rora-frontend` (except `ios`) and Android native equal the client-source.
 - `rora-frontend/ios` equals the iOS source exactly.
 - R contains `868614a3`, so prod-pin fast-forwards to R.
 
-**The branch** is a new `server/platform-sweep-226-r`. `server/platform-sweep-r` (`5549b386`) and
+**The branch** is `server/platform-sweep-226-r`, fast-forwarded from revision 1's `72e9a814` (no force push). `server/platform-sweep-r` (`5549b386`) and
 `server/platform-sweep-22-r` (`6c8e32d7`) are not ancestors of the live commit, so either would need a force push,
 which is never done. No main or prod-pin push happens here. The Vercel automatic-deployment guards stay false.
 
@@ -48,6 +45,8 @@ which is never done. No main or prod-pin push happens here. The Vercel automatic
   `index-CcOtrPp8.css` unchanged (`16fb74f3…`).
 - The new bundle carries the Cloudflare CSAM notice action and the automated NCMEC report state; the old one has
   neither.
+- Re-assembly: rebuilt twice again from the unchanged portal source under `check_go admin-portal-build` (go);
+  both builds are byte-identical to the committed dist, so the dist is unchanged.
 - No speculative rebuild is needed at the grant.
 
 **Dependencies and variables:**
@@ -56,7 +55,7 @@ which is never done. No main or prod-pin push happens here. The Vercel automatic
 
 ## 2. What ships
 
-Round 2.2.6 (`round-226.md`, sections 1–5n):
+Round 2.2.6 (`round-226.md`, sections 1–5n, plus 5p and 5q for migration 43's verify and rollback):
 - **Calls:** `GET /calls/incoming` (the island) and the `call_media` video event (S-01). Incoming calls are now read by
   the recipient's own threads (760).
 - **Deletion:**
@@ -78,21 +77,23 @@ Round 2.2.6 (`round-226.md`, sections 1–5n):
 - **Client and native:** android's round (the 2.2.6 client, A-items) and the iOS native call device effects and
   trusted capture gate (`2578550d`).
 
-**Register:** 110, 111, 112, 113, 114 (deferred to the NCMEC switch-on), 115, and the iMac's 756–762. All are
+**Register:** 110, 111, 112, 113, 114 (deferred to the NCMEC switch-on), 115, 116 (PS-SAFE-DB-116, P1: 43's verify
+and rollback vs live storage delete protection), and the iMac's 756–763 (763: the verify's full role closure). All are
 fixed-unverified on source, disposable PostgreSQL and fixtures; none is live-verified yet.
 
-## 3. Local checks on R's exact trees (`evidence/release-2-2-6-assembly/local-checks.json`)
+## 3. Local checks on R's exact trees (`evidence/release-2-2-6-reassembly/local-checks.json`)
 
-- **Whole backend vitest** on the final product tree (`18b689d1`, after the dist rebuild): **4793/4793**.
-- **Security Node Suites**, run as the workflow does: `infra/release/ciGate.test.mjs` 11/11, and all 32 proofs on
-  disposable `postgres:17` PASS on R's tree (`security-node-chain-R.txt`).
-- **Web:** `vite build` of `rora-frontend` passes (`check_go client-build-check` go; nothing committed). The portal
-  build is as above.
+- **Whole backend vitest** on the final product tree (`a5dec546`, exported with `git archive`): **4793/4793**.
+- **Security Node Suites**, run as the workflow does: `infra/release/ciGate.test.mjs` 11/11, and **all 32**
+  proofs on disposable `postgres:17` on the same tree (`security-node-chain-R.txt`); `photoDnaRuntimeBucket` 21 checks.
+- **Web:** `vite build` of `rora-frontend` passes (`check_go client-build-check` go; output in /tmp, nothing committed).
+  The portal build is as above.
 - **Legal:**
   - `checkLegalRelease` shows exactly the 4 pre-activation issues, with **no** source mismatch on the combined tree;
   - `assertLegalArtifactIntegrity` passes; 357 bindings;
   - `activationAllowed=false`, `reviewedFinalDocuments=true`;
-  - the L10 SQL regenerated from R's catalog gives the same `1315ee24…` / `bfd6e6bc…`.
+  - the L10 SQL regenerated from R's catalog is byte-identical (`1315ee24…` / `bfd6e6bc…`).
+- **Hashes:** all 9 migration, verify and L10 files equal the table in section 5 (`migration-hashes.txt`).
 - **Hosted CI** must pass EVERY required job on R itself, with no exception. The push of R starts it; P0 checks it
   with `rel.mjs ci R`.
 
@@ -100,10 +101,11 @@ fixed-unverified on source, disposable PostgreSQL and fixtures; none is live-ver
 
 1. **Pin R** to the handoff SHA.
    - Verify every input, tree and lock, the 357 bindings, `activationAllowed=false` and the docs-only delta over
-     `18b689d1`.
+     `a5dec546`.
    - `node infra/release/rel.mjs ci R`: every required job successful on exactly R. No override, exception, skipped or
      missing required check. Hand rel.mjs the read-only GitHub token at use; never print it.
-2. **API.** `node infra/release/rel.mjs rail` and `dep`:
+2. **API.** `node infra/release/rel.mjs rail` and `dep` (the owner refreshed the Railway CLI login after revision 1's
+   stop; if it still answers Not Authorized, stop, as then):
    - the active API deployment is expected to be **`e0edeccd-8900-422e-9cb6-0977bb8891ad`** on `868614a3`, the
      rollback target (receipt-carried; re-read now, require canRollback=true);
    - exactly the one prod-pin trigger;
@@ -116,11 +118,16 @@ fixed-unverified on source, disposable PostgreSQL and fixtures; none is live-ver
      unchanged, so it is not deployed.
    - Record the web production deployment on rorasocial.com, app. and www., expected
      **`dpl_9bKbUgsGzEN8S937oeyaDy6HpXJU`**: the web rollback target.
-   - Record the latest verified backup and restore receipt.
+   - Record the latest verified backup and restore receipt, read fresh immediately before migration 43 (revision 1's
+     session never reached it).
 4. **Prerequisite reads,** with `rora_audit_ro`, `BEGIN TRANSACTION READ ONLY`, names and counts only, every query
    recorded:
    - `storage.buckets` has no `photodna-runtime`, and the `storage.objects` policies for anon/authenticated/public
      (migration 43's guard inputs);
+   - for 43's verify (by OID through the `pg_*` catalogs, as `evidence/round-226/m43-storage-catalog.mjs` does): the
+     `protect_objects_delete` / `protect_buckets_delete` triggers, and the SET-enabled role closure of
+     `authenticator` and `supabase_storage_admin`. Expected on 7 Nov 22:48Z: both triggers enabled; targets anon,
+     authenticated, authenticator (none BYPASSRLS; postgres can SET each);
    - `child_safety_cases` has no `ncmec_%` column, plus its row count and active writers;
    - `media_object_withholds`, `media_object_withhold_events` and `enqueue_media_invalidation_v1` exist;
      `cloudflare_notice_intakes` is absent; `child_safety_known_content_evidence` and `child_safety_known_content_pending`
@@ -139,8 +146,8 @@ pre-approved, SENSITIVE (child safety), proven on disposable PostgreSQL 17, neve
 
 | File (`backend-logic/scripts/sql/`) | Forward sha256 | Rollback sha256 |
 |---|---|---|
-| `PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.sql` | `6dbad947f60b8a40620af5e7cf33c54728221e3c614b2d26ba2320654e2406c6` | `cba3dd0e091955228e07c012c38af498c0d0bd9627053e3111592f9df606470e` |
-| `…_43_photodna_runtime_bucket.verify.sql` (post-apply check) | `babab905d24cd7188155d6cb449707447fee6220ed92e55baa4d4c55823be784` | (rolls itself back) |
+| `PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.sql` | `6dbad947f60b8a40620af5e7cf33c54728221e3c614b2d26ba2320654e2406c6` | `fe5c5d52d92f6395cbaf37006204d02797ab20ef8333d9e2ef58e32031b40826` |
+| `…_43_photodna_runtime_bucket.verify.sql` (post-apply check) | `fbeb077794dcad68ea3889b4b9c31d974d036cd50029ff1122f79b816c379d65` | (rolls itself back) |
 | `PLATFORM_SWEEP_2026-11-07_44_ncmec_report_state.sql` | `dcd7c7a6ea8b9731712189aa14ff3f31777bbb5df869797c4ff43156c3efc3f1` | `effb65f3fa17f13bec4193bacfaa6de2d00dfbc27654ad746f31e358fccdcb26` |
 | `PLATFORM_SWEEP_2026-11-07_45_cloudflare_notice_withhold.sql` | `ea0750fee13516aacbc6763962fc672ed22a5ca912f9fae60c10584ab33404c1` | `8c35c5d0338bb2e44b34c044824ffdf3785d59725e6283af776a4349190fb63d` |
 
@@ -148,12 +155,23 @@ pre-approved, SENSITIVE (child safety), proven on disposable PostgreSQL 17, neve
 - **What it does:** one `storage.buckets` row; no existing row rewritten; no grant or policy on an existing table
   changes. It refuses when an API-role `storage.objects` policy is not tied to a named bucket or names this one.
 - **Locks and backfill:** the row insert only; no backfill.
-- **Then the verify script:** it must end with the notice **`migration_43_verify_passed`** and its own ROLLBACK. It
-  probes behaviourally: anon/authenticated cannot list, read, upload, update or delete, and service_role can read.
-  Any exposure raises `migration_43_verify_<role>_can_<action>`: stop.
+- **Then the verify script** (`fbeb0777`; PS-SAFE-DB-116 and PS-SEC-DB-763): it must end with the notice
+  **`migration_43_verify_passed`** and its own ROLLBACK; any other result: stop.
+  - Expected notice just before it, on 7 Nov's catalog:
+    `migration_43_verify_roles: anon,authenticated,authenticator; delete protection: present`.
+  - It probes behaviourally. Every non-backend role must fail to list, upload, update or delete in the bucket,
+    once with Supabase's delete-protection trigger active and once with it bypassed transaction-locally (grants
+    and RLS alone).
+  - Those roles are anon, authenticated, and the SET-enabled role closure of `authenticator` and
+    `supabase_storage_admin`, excluding service_role.
+  - Controls prove the bypass took effect. service_role must read the probe.
+  - Any exposure raises `migration_43_verify_<role>_can_<action> (trigger <mode>)`.
 - **D-066:** the backend's runtime identity lists the empty bucket without error, read-only (or `SET LOCAL ROLE
   service_role` in a READ ONLY transaction).
-- **Rollback:** lock-first; removes the bucket only while it is EMPTY; never deletes an owner upload.
+- **Rollback** (`fe5c5d52`): lock-first; refuses while the bucket has any object or unfinished multipart upload.
+  Only then does it delete the one bucket row through the protection trigger's own opt-in
+  (`storage.allow_delete_query`, transaction-local, cleared straight after; the flag the Storage API sets). It
+  never deletes an owner upload. The operator alternative is the Storage API's bucket delete with service authority.
 
 **44, per-case automated report state.**
 - **What it does:** 7 nullable/defaulted `ncmec_*` columns plus 5 CHECKs on `child_safety_cases`, and 3 SECURITY
@@ -251,7 +269,7 @@ migration is replayed).
 5. **SQL only if reverting schema,** sha-checked, in order **45 → 44 → 43**:
    - 45 drops its functions and drops the table only if empty;
    - 44 drops its functions and keeps the columns and states;
-   - 43 removes the bucket only if empty.
+   - 43 removes the bucket only if empty (no object, no unfinished upload), through the trigger's opt-in.
 
    Verify the catalog after each. Everything recorded is kept; never DROP or erase data.
 6. **Reconcile prod-pin** under the owner. Phones: separate instructions if needed; no uninstall, data clearing or
@@ -280,3 +298,20 @@ Nothing requires a client data reset.
 PS-3.06, PS-3.11, PS-3.19 and PS-4.02 remain in progress. Implemented, reviewed, live-verified and owner-accepted
 states are kept separate. MAIN UI TOUCHED: none authored at assembly (the client's approved changes are exactly
 android's final source). SWEEP-SOCIAL ledger delta 0. Skills used: none applicable.
+
+## 10. History
+
+- **Revision 1** (R `72e9a81484bae10470af3b4e66e1ee09fc643559`, #2187): the owner's grant session **stopped in P0,
+  7 Nov 2026 22:02–22:03Z, with nothing applied or deployed**. Two blockers:
+  1. Railway answered Not Authorized: the CLI access token had expired at 12:48:04Z.
+  2. Migration 43's verify `babab905` and rollback `cba3dd0e` are refused by live storage's statement-level
+     delete-protection triggers. The session proved this on a disposable replica, and 43 was deliberately not applied.
+
+  The receipt stayed local in the operator checkout (`release-2-2-6-application.md`). CI on that R was 10/10 green,
+  source integrity was 54/54 and the prerequisite catalog was 28/28; all of that is point-in-time and must be re-read.
+- **Fix:** PS-SAFE-DB-116 (`1526317c`, the two-mode verify and the opt-in rollback; iMac changes-required #2192:
+  PS-SEC-DB-763), then `1d81fa09` (the full role closure; iMac PASS #2196).
+- **Revision 2** (this proposal): R re-assembled on the same branch by fast-forward. The product delta over
+  revision 1 is exactly the 43 verify, rollback, proof and fixtures. The owner refreshed the Railway CLI login
+  (coordinator, 7 Nov).
+
