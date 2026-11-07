@@ -27,6 +27,7 @@ import {
   Settings,
   Settings2,
   Share2,
+  Sparkle,
   UsersRound,
   X,
 } from "lucide-react";
@@ -1604,8 +1605,9 @@ export default function FeedSection({ versePriorityContext = null }) {
             <button type="button" disabled={loadingFeed || loadingMore} onClick={() => loadFeed({ append: failedFeedAppend.current })}>Try again</button>
           </div> : null}
           {loadingFeed && packets.length === 0 ? (
-            <div className="main-empty-state">
-              <LoadingState />
+            <div className="main-feed-loading" role="status" aria-live="polite" aria-label="Loading">
+              <Sparkle className="main-feed-loading__star" aria-hidden="true" />
+              <span aria-hidden="true">Loading</span>
             </div>
           ) : feedError && packets.length === 0 ? (
             <div className="main-empty-state is-error">

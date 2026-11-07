@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.net.ConnectivityManager;
 import android.os.Build;
@@ -61,6 +63,49 @@ public class RoraDevicePlugin extends Plugin {
                 call.resolve();
             } catch (Exception error) { call.reject("Settings unavailable"); }
         });
+    }
+    /**
+     * Call audio (owner, 6 Nov): while a call is connected the other person is
+     * heard on the loudspeaker, not the earpiece the WebView's call mode picks,
+     * unless a headset or Bluetooth device is connected. Inactive gives the
+     * route back to the system.
+     */
+    @PluginMethod public void setCallAudio(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            if (!trusted(call)) return;
+            try {
+                AudioManager audio = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+                if (audio == null) { call.reject("Audio unavailable"); return; }
+                boolean active = Boolean.TRUE.equals(call.getBoolean("active", false));
+                String route = "system";
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    List<AudioDeviceInfo> devices = audio.getAvailableCommunicationDevices();
+                    if (!active) audio.clearCommunicationDevice();
+                    else if (!hasPersonalAudio(devices.toArray(new AudioDeviceInfo[0]))) {
+                        for (AudioDeviceInfo device : devices) {
+                            if (device.getType() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER && audio.setCommunicationDevice(device)) { route = "speaker"; break; }
+                        }
+                    }
+                } else {
+                    boolean speaker = active && !hasPersonalAudio(audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS));
+                    audio.setSpeakerphoneOn(speaker);
+                    if (speaker) route = "speaker";
+                }
+                JSObject result = new JSObject();
+                result.put("route", route);
+                call.resolve(result);
+            } catch (Exception error) { call.reject("Audio route unavailable"); }
+        });
+    }
+    private static boolean hasPersonalAudio(AudioDeviceInfo[] devices) {
+        for (AudioDeviceInfo device : devices) {
+            int type = device.getType();
+            if (type == AudioDeviceInfo.TYPE_WIRED_HEADSET || type == AudioDeviceInfo.TYPE_WIRED_HEADPHONES
+                || type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
+                || type == AudioDeviceInfo.TYPE_USB_HEADSET
+                || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && type == AudioDeviceInfo.TYPE_BLE_HEADSET)) return true;
+        }
+        return false;
     }
     /** The app's start screen (scripts/mobile/startScreen.mjs) has been drawn: the launch screen may give way (MainActivity). */
     @PluginMethod public void startScreenShown(PluginCall call) {

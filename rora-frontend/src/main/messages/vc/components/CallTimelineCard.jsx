@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Phone, PhoneOff } from 'lucide-react';
 import { callTimestamp, formatCallDuration } from '../lib/callDuration.js';
+import { callTimelineView } from '../lib/callTimelineView.js';
 import './callTimelineCard.css';
 
 // Presentation only. The caller supplies authorized, authoritative session state
-// and a join callback; this card never creates chat messages or guesses access.
-export default function CallTimelineCard({ callerUsername, startedAt, endedAt, active = false, canJoin = false, onJoin, durationSeconds }) {
+// and the join / call-back actions; this card never creates chat messages or
+// guesses access. What each state shows is described in callTimelineView.js.
+export default function CallTimelineCard({ callerUsername, startedAt, endedAt, active = false, canJoin = false, onJoin, durationSeconds,
+  lifecycle = null, viewerIsCaller = false, onCallBack, callBackDisabled = false }) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     if (!active) return undefined;
@@ -13,14 +16,33 @@ export default function CallTimelineCard({ callerUsername, startedAt, endedAt, a
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [active, startedAt]);
+  const view = callTimelineView({ active, lifecycle, startedAt, now });
   const start = callTimestamp(startedAt), end = active ? now : callTimestamp(endedAt);
   const duration = !active && Number.isFinite(durationSeconds) ? formatCallDuration(durationSeconds * 1000)
     : start != null && end != null ? formatCallDuration(end - start) : null;
-  return <article className={`call-timeline-card${active ? ' is-active' : ''}`}>
-    <span className="call-timeline-icon" aria-hidden="true">{active ? <Phone size={22} /> : <PhoneOff size={22} />}</span>
-    <div><strong>{callerUsername ? `@${String(callerUsername).replace(/^@+/, '')}` : 'A participant'} started a call</strong>
-      <p>{active ? `In call${duration ? ` · ${duration}` : ''}` : duration ? `Lasted ${duration}` : 'Call ended'}</p>
-      {active && canJoin && onJoin ? <button type="button" onClick={onJoin}>Join call</button> : null}
+  const name = callerUsername ? `@${String(callerUsername).replace(/^@+/, '')}` : 'A participant';
+  const join = label => (canJoin && onJoin ? <> <button type="button" className="call-timeline-link" onClick={onJoin}>{label}</button></> : null);
+  let title, detail = null;
+  if (view === 'ringing' && !viewerIsCaller) title = <>{name} is calling{join('join')}</>;
+  else if (view === 'waiting' && !viewerIsCaller) title = <>{name} is in a call{join('join now')}</>;
+  else if (view === 'missed') {
+    title = <>{name} started a call{onCallBack ? <> <button type="button" className="call-timeline-link" disabled={callBackDisabled} onClick={onCallBack}>call now</button></> : null}</>;
+    detail = 'Missed call';
+  } else if (view === 'ringing' || view === 'waiting') {
+    title = <>{name} started a call</>;
+    detail = view === 'ringing' ? 'Calling…' : 'Waiting for an answer…';
+  } else if (view === 'active') {
+    title = <>{name} started a call{join('join')}</>;
+    detail = `In call${duration ? ` · ${duration}` : ''}`;
+  } else {
+    title = <>{name} started a call</>;
+    detail = duration ? `Lasted ${duration}` : 'Call ended';
+  }
+  return <article className={`call-timeline-card is-${view}`}>
+    <span className="call-timeline-icon" aria-hidden="true">{view === 'missed' ? <PhoneOff size={22} /> : <Phone size={22} />}</span>
+    <div>
+      <strong>{title}</strong>
+      {detail ? <p>{detail}</p> : null}
     </div>
   </article>;
 }

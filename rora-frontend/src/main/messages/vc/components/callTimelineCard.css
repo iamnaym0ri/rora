@@ -1,5 +1,19 @@
-.call-timeline-card{display:flex;gap:14px;padding:18px;border:1px solid #ffffff18;border-radius:20px;background:#151519;color:#fff;margin:20px 0;font-family:inherit}
-.call-timeline-icon{flex:0 0 42px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#ffffff0c;color:#999}
-.call-timeline-card.is-active .call-timeline-icon{color:#39d879;background:#39d87912}.call-timeline-card>div{min-width:0}
-.call-timeline-card strong{font-size:14px;line-height:1.5;font-weight:500;overflow-wrap:anywhere}.call-timeline-card p{font-size:13px;color:#aaa;margin:6px 0 0;font-variant-numeric:tabular-nums}
-.call-timeline-card button{display:flex;align-items:center;justify-content:center;width:auto;height:auto;min-height:48px;padding:0 20px;margin-top:12px;border:1px solid #ffffff20;border-radius:999px;background:#ffffff0d;color:#fff;font:inherit;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* A call in the conversation (owner, 6 Nov): no card, just the phone and the
+   words. Green phone for a call that happened or is on, red slashed phone for
+   a missed call. "join", "join now" and "call now" are green underlined
+   actions inside the sentence. */
+.call-timeline-card{display:flex;align-items:flex-start;gap:12px;padding:6px 4px;border:0;border-radius:0;background:none;color:#fff;margin:16px 0;font-family:inherit}
+.call-timeline-icon{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;background:none;color:#39d879}
+.call-timeline-card.is-missed .call-timeline-icon{color:#ff4d5e}
+.call-timeline-card>div{min-width:0}
+.call-timeline-card strong{display:block;font-size:14px;line-height:1.5;font-weight:500;overflow-wrap:anywhere}
+.call-timeline-card p{font-size:13px;color:#aaa;margin:4px 0 0;font-variant-numeric:tabular-nums}
+.call-timeline-card .call-timeline-link{display:inline;width:auto;height:auto;min-height:0;margin:-6px -2px;padding:6px 2px;border:0;border-radius:0;background:none;color:#39d879;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:none}
+.call-timeline-card .call-timeline-link:disabled{opacity:.5;cursor:default}
+.call-timeline-card .call-timeline-link:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* Ringing: the phone rings continuously. Waiting: it shakes once every few seconds. */
+.call-timeline-card.is-ringing .call-timeline-icon svg{animation:call-timeline-ring 1.1s ease-in-out infinite;transform-origin:50% 60%}
+.call-timeline-card.is-waiting .call-timeline-icon svg{animation:call-timeline-shake 3.2s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes call-timeline-ring{0%,50%,100%{transform:rotate(0)}5%,15%,25%,35%{transform:rotate(-14deg)}10%,20%,30%,40%{transform:rotate(14deg)}}
+@keyframes call-timeline-shake{0%,82%,100%{transform:rotate(0)}85%,91%,97%{transform:rotate(-14deg)}88%,94%{transform:rotate(14deg)}}
+@media (prefers-reduced-motion: reduce){.call-timeline-card .call-timeline-icon svg{animation:none}}

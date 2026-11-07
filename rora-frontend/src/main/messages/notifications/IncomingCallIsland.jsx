@@ -1,0 +1,133 @@
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useLocation, useNavigate } from 'react-router';
+import { Phone } from 'lucide-react';
+import { useAuth } from '../../../useAuth.js';
+import axios from '../../../axios.jsx';
+import ProtectedImage from '../../../components/media/ProtectedImage.jsx';
+import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
+import { useCall } from '../CallContext.js';
+import { callTimestamp } from '../vc/lib/callDuration.js';
+import './incoming-call-island.css';
+
+// Incoming call island (owner, 6 Nov): wherever the person is in the app, a
+// ringing call drops in from the top like the message island: picture,
+// "{username} is calling" and a green phone that joins. Swiping it up hides it;
+// the call keeps ringing as usual. It leaves on its own once ringing is over
+// (the caller's last unanswered minute is shown in the conversation instead).
+// The server lists only calls this account may join (/calls/incoming); the
+// caller's name and picture come from the account's own thread list.
+const POLL_MS = 5000, LEAVE_MS = 260, SWIPE_PX = 36;
+const key = value => String(value ?? '').trim();
+
+function callerProfile(thread, callerId) {
+  const person = (thread?.participantProfiles || []).find(row => key(row.id) === key(callerId))
+    || (key(thread?.counterpart?.id) === key(callerId) ? thread.counterpart : null);
+  if (!person) return null;
+  return { name: String(person.username || person.name || '').replace(/^@+/, '') || 'Someone', avatar: person.pfp || person.profilePicture || null };
+}
+
+export default function IncomingCallIsland() {
+  const { user, accountState } = useAuth();
+  const call = useCall();
+  const location = useLocation(), navigate = useNavigate();
+  const [incoming, setIncoming] = useState(null);
+  const [shown, setShown] = useState(null), [leaving, setLeaving] = useState(false), [drag, setDrag] = useState(0);
+  const dismissed = useRef(new Set()), profiles = useRef(new Map()), dragStart = useRef(null);
+  const enabled = Boolean(user?.id) && accountState?.status === 'active'
+    && /^\/(?:main(?:\/|$)|verse\/|profile(?:\/|$)|settings(?:\/|$)|verse-settings(?:\/|$)|app$)/.test(location.pathname);
+
+  useEffect(() => {
+    if (!enabled) { setIncoming(null); return undefined; }
+    const generation = nativeSessionBoundary.capture(), account = key(user.id);
+    let live = true, running = false, timer = null;
+    const current = () => live && nativeSessionBoundary.current(generation) && key(nativeSessionBoundary.account()) === account;
+    const read = async () => {
+      clearTimeout(timer);
+      if (!current() || running) return;
+      if (document.visibilityState !== 'visible') { timer = setTimeout(read, POLL_MS); return; }
+      running = true;
+      try {
+        const { data } = await axios.get('/rora/main/calls/incoming', { timeout: 10000 });
+        if (!current()) return;
+        const rows = data?.available === true && Array.isArray(data.calls) ? data.calls : [];
+        const ringing = rows.find(row => row?.lifecycle?.state === 'ringing' && !dismissed.current.has(key(row.sessionId)));
+        if (!ringing) { setIncoming(null); return; }
+        let profile = profiles.current.get(key(ringing.threadId));
+        if (!profile) {
+          const threads = await axios.get('/rora/main/messages/threads', { timeout: 15000 });
+          if (!current()) return;
+          const thread = (threads.data?.threads || []).find(row => key(row.id) === key(ringing.threadId));
+          profile = callerProfile(thread, ringing.callerUserId);
+          if (profile) profiles.current.set(key(ringing.threadId), profile);
+        }
+        if (!profile) { setIncoming(null); return; }
+        // The local clock only ends ringing early between two reads.
+        const offset = (callTimestamp(ringing.lifecycle.serverNow) ?? Date.now()) - Date.now();
+        setIncoming({ sessionId: key(ringing.sessionId), threadId: key(ringing.threadId), ...profile,
+          ringUntil: (callTimestamp(ringing.lifecycle.ringingUntil) ?? Date.now()) - offset });
+      } catch {
+        if (current()) setIncoming(null);
+      } finally {
+        running = false;
+        if (current()) timer = setTimeout(read, POLL_MS);
+      }
+    };
+    void read();
+    document.addEventListener('visibilitychange', read);
+    const reset = nativeSessionBoundary.onReset(() => { setIncoming(null); profiles.current.clear(); dismissed.current.clear(); });
+    return () => { live = false; clearTimeout(timer); document.removeEventListener('visibilitychange', read); reset(); };
+  }, [enabled, user?.id]);
+
+  // Ringing ends on time even between two reads.
+  useEffect(() => {
+    if (!incoming) return undefined;
+    const timer = setTimeout(() => setIncoming(old => (old === incoming ? null : old)), Math.max(0, incoming.ringUntil - Date.now()));
+    return () => clearTimeout(timer);
+  }, [incoming]);
+
+  const inThisCall = Boolean(incoming && call?.callSession?.id && key(call.callSession.id) === incoming.sessionId);
+  const wanted = incoming && !inThisCall ? incoming : null;
+  // Keep the island on screen while it animates out.
+  useEffect(() => {
+    if (wanted && (!shown || shown.sessionId !== wanted.sessionId || shown.name !== wanted.name)) { setShown(wanted); setLeaving(false); setDrag(0); return undefined; }
+    if (!wanted && shown && !leaving) {
+      setLeaving(true); setDrag(0);
+      const timer = setTimeout(() => { setShown(null); setLeaving(false); setDrag(0); }, LEAVE_MS);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [wanted, shown, leaving]);
+
+  if (!shown) return null;
+  const hide = () => { dismissed.current.add(shown.sessionId); setIncoming(null); };
+  const join = () => {
+    const target = shown;
+    hide();
+    navigate(`/main/messages?threadId=${encodeURIComponent(target.threadId)}`, { state: { joinCallSession: target.sessionId, joinCallAt: Date.now() } });
+  };
+  const onPointerDown = event => { if (event.button === 0 || event.pointerType !== 'mouse') dragStart.current = { y: event.clientY, id: event.pointerId }; };
+  const onPointerMove = event => {
+    if (!dragStart.current || dragStart.current.id !== event.pointerId) return;
+    setDrag(Math.min(0, event.clientY - dragStart.current.y));
+  };
+  const onPointerEnd = event => {
+    if (!dragStart.current || dragStart.current.id !== event.pointerId) return;
+    const moved = event.clientY - dragStart.current.y;
+    dragStart.current = null;
+    if (moved <= -SWIPE_PX) hide(); else setDrag(0);
+  };
+  const style = drag ? { transform: `translate3d(-50%, ${drag}px, 0)`, transition: 'none', opacity: Math.max(0.2, 1 + drag / 140) } : undefined;
+  return createPortal(<aside className={`incoming-call-island${leaving ? ' is-leaving' : ''}`} style={style}
+    aria-label="Incoming call" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+    {shown.avatar ? <ProtectedImage className="incoming-call-island-avatar" src={shown.avatar} alt="" />
+      : <span className="incoming-call-island-avatar" aria-hidden="true">{shown.name[0]?.toUpperCase()}</span>}
+    <span className="incoming-call-island-copy" role="status" aria-live="assertive" aria-atomic="true">
+      <strong>{shown.name}</strong><span> is calling</span>
+    </span>
+    <button className="incoming-call-island-join" type="button" aria-label={`Join the call from ${shown.name}`} onClick={join}
+      onPointerDown={event => event.stopPropagation()}>
+      <Phone size={22} aria-hidden="true" />
+    </button>
+  </aside>, document.body);
+}

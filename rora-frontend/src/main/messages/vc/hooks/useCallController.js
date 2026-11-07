@@ -284,8 +284,18 @@ export default function useCallController() {
         if (!attempt.current()) return;
         const card = callCard(data?.call, target, intent.sessionId);
         if (!card) throw Error('Call status could not be confirmed');
-        session = sessionFromCard(card);
-      } else {
+        if (card.status === 'ended') {
+          // PS-FUNC-IOS-751: a call that ended while the app was in the
+          // background left its saved intent open. The server confirms this
+          // exact session ended: record that and start the new call the tap
+          // asked for, instead of answering "The earlier call ended."
+          await intents.receipt(account, target, intent.operationId, { sessionId: intent.sessionId, terminal: true });
+          if (!attempt.current()) return;
+          intent = await intents.freeze(account, target);
+          if (!attempt.current()) return;
+        } else session = sessionFromCard(card);
+      }
+      if (!session) {
         const created = await axios.post('/rora/main/calls/create', { ...intent.target, operationId: intent.operationId });
         if (!attempt.current()) return;
         session = created.data?.session;

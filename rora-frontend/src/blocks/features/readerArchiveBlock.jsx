@@ -23,6 +23,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createVerseTaskWatcher } from "../../utils/verseTaskCelebration.js";
+import axios from "../../axios.jsx";
+import { createVerseResourcesClient } from "../../api/verseResourcesCore.js";
 
 import { useVerse, useVerseManifest, useVerseRuntime as useVerseShellRuntime } from "../../verseContext.js";
 import {
@@ -86,10 +88,41 @@ export default function ReaderArchiveBlock({ verseId: verseIdProp, ui = {}, data
   const featured = useMemo(() => featuredWorks(works), [works]);
   const topics = useMemo(() => buildTopicFacets(works, model.semantic.topicPresets), [works, model.semantic.topicPresets]);
   const filteredWorks = useMemo(() => worksForTopic(sortedWorks, nav.topic), [nav.topic, sortedWorks]);
+  // PS-FUNC-ANDROID-474: a file attached to a work need not be in the Verse
+  // library list (a private file staged in the composer has no library
+  // placement). Each missing one is read through Resource Core, which decides
+  // whether this viewer may see it; a refused one simply stays absent.
+  const resourceReader = useMemo(() => createVerseResourcesClient(axios), []);
+  const missingResourceIds = useMemo(() => {
+    const listed = new Set(resources.map((resource) => String(resource.id)));
+    return [...new Set((activeWork?.resourceIds || []).map(String))].filter((id) => !listed.has(id)).slice(0, 12);
+  }, [activeWork, resources]);
+  const missingResourceKey = verseId && missingResourceIds.length ? `${verseId}:${missingResourceIds.join(",")}` : "";
+  const [workResources, setWorkResources] = useState({ key: "", items: [] });
+  useEffect(() => {
+    if (!missingResourceKey) return undefined;
+    let live = true;
+    Promise.allSettled(missingResourceIds.map((id) => resourceReader.getResource(verseId, id))).then((results) => {
+      if (!live) return;
+      const items = results.map((result) => (result.status === "fulfilled" ? result.value?.resource : null))
+        .filter((resource) => resource && resource.id != null && missingResourceIds.includes(String(resource.id)));
+      setWorkResources({ key: missingResourceKey, items });
+    });
+    return () => { live = false; };
+    // missingResourceKey names exactly the ids and Verse read here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [missingResourceKey, resourceReader]);
   const attachedResources = useMemo(() => {
     const ids = new Set((activeWork?.resourceIds || []).map(String));
-    return resources.filter((resource) => ids.has(String(resource.id)));
-  }, [activeWork, resources]);
+    const extra = workResources.key === missingResourceKey ? workResources.items : [];
+    const seen = new Set();
+    return [...resources, ...extra].filter((resource) => {
+      const id = String(resource.id);
+      if (!ids.has(id) || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+  }, [activeWork, resources, workResources, missingResourceKey]);
 
   const worksState = dependencies.works;
   const resourcesState = dependencies.resources;

@@ -982,6 +982,46 @@ function historyCard(session) {
   };
 }
 
+// ─── GET /rora/main/calls/incoming (2.2.5 UI round) ─────────────────
+// Main calls that are ringing (or in their last unanswered minute) for this
+// account, wherever it is in the app, so the client can show the incoming-call
+// island. Same gates as joining: thread membership, contact boundary and the
+// minor rule; the caller's own calls are not listed. IDs and lifecycle only:
+// the client names the caller from its own authorized thread list.
+export async function getIncomingCalls(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const { data: rows, error } = await supabase.from("call_sessions")
+      .select("id, scope, thread_id, verse_key, creator_user_id, creator_subaccount_id, status, created_at, lifecycle_version")
+      .eq("scope", "main").eq("lifecycle_version", 2).is("answered_at", null).neq("status", "ended")
+      .gt("unanswered_until", new Date().toISOString())
+      .order("created_at", { ascending: false }).limit(50);
+    if (error || !Array.isArray(rows)) throw callStateUnavailable();
+    const candidates = rows.filter((row) => row.thread_id && row.creator_user_id != null && String(row.creator_user_id) !== String(userId));
+    if (!candidates.length) return res.json({ available: true, calls: [] });
+    const { data: memberships, error: memberError } = await supabase.from("main_message_participants")
+      .select("thread_id").eq("user_id", userId).in("thread_id", [...new Set(candidates.map((row) => row.thread_id))]);
+    if (memberError || !Array.isArray(memberships)) throw callStateUnavailable();
+    const mine = new Set(memberships.map((row) => String(row.thread_id)));
+    const calls = [];
+    for (const raw of candidates) {
+      if (calls.length >= 3) break;
+      if (!mine.has(String(raw.thread_id))) continue;
+      if (!(await verifyCallAccess(userId, raw)) || !(await callPeersAllowed(userId, raw))) continue;
+      const session = (await transitionCall(raw.id)).session;
+      const lifecycle = session?.lifecycle;
+      if (!session || session.status === "ended" || !lifecycle || !["ringing", "waiting"].includes(lifecycle.state)) continue;
+      calls.push({ sessionId: String(session.id), threadId: String(session.thread_id), callerUserId: String(session.creator_user_id),
+        startedAt: session.created_at, lifecycle: { version: 2, state: lifecycle.state, serverNow: lifecycle.serverNow,
+          ringingUntil: lifecycle.ringingUntil, unansweredUntil: lifecycle.unansweredUntil } });
+    }
+    return res.json({ available: true, calls });
+  } catch (err) {
+    logger.warn({ context: "getIncomingCalls", code: err.code }, "Incoming calls unavailable");
+    return res.status(503).json({ code: "call_state_unavailable", available: false });
+  }
+}
+
 export async function getCallState(req, res) {
   try {
     const userId = req.session.user.id;

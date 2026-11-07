@@ -56,3 +56,30 @@ function samePlace(url, other, win) {
     return false;
   }
 }
+
+/**
+ * Back never leaves a Verse (owner, 6 Nov): "the only way to exit a verse is
+ * via the command panel and this rule should be as low as possible". True when
+ * the screen shown is in a Verse and the history entry behind it is outside
+ * that Verse, so Android's Back (key or swipe) is absorbed there. False
+ * outside a Verse or with nothing behind; null without the Navigation API, when
+ * the Verse's own popstate seal still applies.
+ */
+export function backWouldLeaveVerse(win = typeof window !== "undefined" ? window : null) {
+  const verse = verseRoot(win?.location?.pathname);
+  if (!verse) return false;
+  const nav = win?.navigation;
+  const here = nav?.currentEntry;
+  if (!here || !Number.isInteger(here.index)) return null;
+  if (here.index <= 0) return false;
+  const before = nav.entries()[here.index - 1];
+  let path = null;
+  try { path = new URL(before?.url, win.location.href).pathname; } catch { path = null; }
+  return verseRoot(path) !== verse;
+}
+
+function verseRoot(pathname) {
+  const match = /^\/verse\/([^/]+)/.exec(String(pathname || ""));
+  if (!match) return null;
+  try { return decodeURIComponent(match[1]).toLowerCase(); } catch { return match[1].toLowerCase(); }
+}

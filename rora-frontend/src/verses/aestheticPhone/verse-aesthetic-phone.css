@@ -1817,6 +1817,13 @@
   contain: paint;
 }
 
+/* PS-UX-ANDROID-475: a text-only post has no media hero, only room for the
+   floating Close and More controls above its text. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__hero[data-text-only="true"] {
+  height: calc(72px + var(--av-safe-top, 0px));
+  background: transparent;
+}
+
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-postFocus__gallery {
   display: flex;
   width: 100%;

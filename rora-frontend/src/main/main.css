@@ -4529,6 +4529,14 @@ body.main-shell-viewport-lock {
 }
 
 .main-empty-state.is-error p { color: var(--rora-hue-ffbbc5-a1); }
+
+/* Main feed first load (owner, 6 Nov): the four-pointed star pulsing in the
+   middle of the screen with the word beneath it. No box, border or fill. */
+.main-feed-loading { position: fixed; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; pointer-events: none; background: none; border: 0; color: #fff; }
+.main-feed-loading__star { width: 46px; height: 46px; fill: currentColor; stroke-width: 1.4; animation: main-feed-star-pulse 1.4s ease-in-out infinite; }
+.main-feed-loading > span { font-size: 14px; line-height: 1.3; color: #bdbdbd; letter-spacing: .02em; }
+@keyframes main-feed-star-pulse { 0%, 100% { transform: scale(.8); opacity: .5; } 50% { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .main-feed-loading__star { animation: none; } }
 .main-muted-copy { color: var(--main-muted); text-align: center; font-size: var(--main-read-size); font-weight: var(--main-read-weight); }
 .main-presence-dot { width: 10px; height: 10px; border-radius: 999px; }
 .main-presence-dot.status-active { background: #46d46f; }
@@ -8684,6 +8692,7 @@ body.main-shell-viewport-lock {
   gap: 10px;
   justify-content: space-around;
 }
+.main-vc-call-pill { display: inline-flex; align-items: center; gap: inherit; }
 
 .main-vc-ready-inline .main-vc-actions button.is-danger {
   border-color: rgba(255, 116, 116, 0.36);
@@ -28220,24 +28229,24 @@ body.main-shell-viewport-lock {
     max-width: 100%;
   }
 
-  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-list .main-thread-row {
-    border-radius: 22px;
-    padding: 13px 12px;
-    background: var(--rora-tone-0f0f11-a90);
-  }
-
+  /* Owner, 6 Nov: a DM row is just the picture and the text, no card. The
+     picture sits at the top of the row (not centred) and is larger. */
+  .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-list .main-thread-row,
   .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-list .main-thread-row.is-selected {
-    border-color: var(--rora-edge-a26);
-    background: var(--rora-tone-18181b-a94);
+    border: 0;
+    border-radius: 0;
+    padding: 10px 6px;
+    background: none;
   }
 
   .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-avatar {
-    width: 46px;
-    height: 46px;
+    width: 56px;
+    height: 56px;
   }
 
   .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-thread-row-body {
     gap: 12px;
+    align-items: start;
   }
 
   .main-shell-root.is-phone .main-messages-section.is-phone-messages .main-contact-grid,
@@ -28405,14 +28414,35 @@ body.main-shell-viewport-lock {
     transform: translateY(1px) scale(.98);
   }
 
+  /* Owner, 6 Nov: the back arrow takes little room and sits close to the
+     photo; the arrow itself is a little larger. */
   .main-shell-root.is-phone .main-chat-head .main-messages-mobile-back {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
+    width: 28px;
+    height: 44px;
+    min-width: 28px;
+    margin: 0 -4px 0 -6px;
     border: 0;
     border-radius: 0;
     background: transparent;
     box-shadow: none;
+  }
+
+  /* Voice and video share one pill: white edge, fully rounded, thin padding. */
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-call-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid #fff;
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  .main-shell-root.is-phone .main-messaging-core[data-phone-view="thread"] .main-vc-call-pill .main-vc-icon-btn {
+    width: 36px;
+    height: 34px;
+    min-width: 36px;
+    background: transparent;
   }
 
   /* Give Look Into names the space previously reserved by desktop-sized actions. */

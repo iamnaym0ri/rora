@@ -378,6 +378,10 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   const gallerySettleTimerRef = useRef(0);
   const viewerWasOpenRef = useRef(false);
   const mediaItems = post?.media || [];
+  // PS-UX-ANDROID-475: a post written without media is text-only, not broken.
+  // "Media unavailable" stays for media that was attached and cannot show.
+  const mediaPolicy = postMediaView(post);
+  const textOnly = !mediaItems.length && !mediaPolicy.unavailable && !mediaPolicy.loadingOnError;
   const isSeedAsset = Boolean(post?.isSeedAsset);
   const postUnavailable = postMediaView(post).unavailable;
   useEffect(() => {
@@ -899,6 +903,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
       <div
         className="av-phone-postFocus__hero"
         data-role="post-focus-hero"
+        data-text-only={textOnly ? "true" : undefined}
         aria-hidden={viewerPresent ? "true" : undefined}
       >
         <div
@@ -935,7 +940,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
             })
           ) : postMediaView(post).loadingOnError ? (
             <PostEmptyMedia post={post} className="av-phone-postFocus__slide" />
-          ) : (
+          ) : textOnly ? null : (
             <div className="av-phone-postFocus__slide is-broken" data-role="post-focus-slide" data-state="broken-media">
               <div className="av-phone-postFocus__brokenMedia">
                 <Star size={20} />

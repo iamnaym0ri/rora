@@ -1094,10 +1094,10 @@ export default function VerseNav() {
       // the same contract, so a Back press from a Work returns to the wall
       // instead of being swallowed by the seal.
       if (event?.state?.[SHOWCASE_HISTORY_STATE_KEY] === true) return;
-      // Main-origin deep links are an explicit exception to the self-Verse
-      // history seal: Back returns to the Main surface and trigger that opened
-      // the Verse instead of falling through to Verse Hub.
-      if (returnToDeepLinkOrigin()) return;
+      // Owner, 6 Nov: Back never leaves a Verse, not even one opened from a
+      // Main link (the feed). Exit Verse in the Command Panel is the only way
+      // out, and it still returns to that Main origin (returnToDeepLinkOrigin
+      // in the exit path above).
       // Absorb the Back press by re-parking the guard. Because the guard URL is
       // always the current in-verse URL, this can't bounce the user to the hub.
       parkGuard();
@@ -1107,7 +1107,7 @@ export default function VerseNav() {
     return () => {
       window.removeEventListener("popstate", onPopState);
     };
-  }, [commandPanelRouteLockEnabled, returnToDeepLinkOrigin]);
+  }, [commandPanelRouteLockEnabled]);
 
   // Owner, 23 Oct: on a phone, a swipe right from the left edge of a
   // self-Verse page is its Back, one page at a time exactly as the hardware

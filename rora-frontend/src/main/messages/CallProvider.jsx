@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import toast from 'react-hot-toast';
 import axios from '../../axios.jsx';
 import { useAuth } from '../../useAuth.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
@@ -7,7 +8,14 @@ import { CallContext } from './CallContext.js';
 import useCallController from './vc/hooks/useCallController.js';
 import VcRoomOverlay from './vc/VcRoomOverlay.jsx';
 import { defaultCallTitle } from './vc/lib/callTitle.js';
+import { setCallAudioActive } from './vc/lib/callDevice.js';
 import { useUserModeration } from '../moderation/userModerationContext.js';
+
+// Call outcomes are passing news, shown once as the app's own notice and gone
+// after a moment (owner, 6 Nov: no message that stays on screen). "Connected"
+// needs no notice: the call screen itself shows it.
+const CALL_QUIET = new Set(['Connected to voice room.', 'Connected to video room.']);
+const CALL_INFO = new Set(['Call ended.', 'The earlier call ended.', 'A call is already active. Choose Join to enter.']);
 
 export default function CallProvider({ children }) {
   const call = useCallController(), navigate = useNavigate(), location = useLocation(), { user } = useAuth();
@@ -17,6 +25,16 @@ export default function CallProvider({ children }) {
   const excursion = useRef(null), current = useRef(call); current.current = call;
   const returnedReceipt = useRef(null);
   const { setVcOverlayOpen } = call;
+  const callConnected = call.roomStatus === 'connected';
+  useEffect(() => {
+    void setCallAudioActive(callConnected);
+  }, [callConnected]);
+  useEffect(() => {
+    const text = call.callNotice;
+    if (!text || CALL_QUIET.has(text)) return;
+    if (CALL_INFO.has(text)) toast(text.replace(/\.$/, ''), { id: 'call-notice', duration: 2500 });
+    else toast.error(text, { id: 'call-notice', duration: 5000 });
+  }, [call.callNotice]);
   const selection = call.selection, sessionId = call.callSession?.id;
   const participantKey = call.participants.map(person => person.identity).sort().join('|');
   useEffect(() => {

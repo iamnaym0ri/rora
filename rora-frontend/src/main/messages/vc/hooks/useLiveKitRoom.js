@@ -4,6 +4,7 @@ import { observeMediaActivity, isMediaActive } from '../../../../platform/mediaL
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataPacket_Kind, Room, RoomEvent, Track } from "livekit-client";
 import { takeCallMediaLock } from '../lib/callMediaLock.js';
+import { CAMERA_OFF_MESSAGE, ensureCallCamera } from '../lib/callDevice.js';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -221,7 +222,9 @@ export default function useLiveKitRoom() {
         }
       }
 
-      if (camEnabled) {
+      if (camEnabled && await ensureCallCamera() === 'denied') {
+        mediaErrors.push(CAMERA_OFF_MESSAGE);
+      } else if (camEnabled) {
         try {
           const publication = await room.localParticipant.setCameraEnabled(true);
           if (!valid(publication)) return { ok: false, reason: "interrupted" };
@@ -281,6 +284,10 @@ export default function useLiveKitRoom() {
     if (!room?.localParticipant) return { ok: false };
     const ticket = lifetimeRef.current.capture();
     const next = !mediaState.camEnabled;
+    if (next && await ensureCallCamera() === 'denied') {
+      if (lifetimeRef.current.valid(room, ticket)) setLastError(CAMERA_OFF_MESSAGE);
+      return { ok: false, reason: 'camera_denied' };
+    }
     try {
       const publication = await room.localParticipant.setCameraEnabled(next);
       if (!lifetimeRef.current.valid(room, ticket, publication)) return { ok: false, reason: "interrupted" };

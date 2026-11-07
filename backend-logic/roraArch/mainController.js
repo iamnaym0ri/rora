@@ -2688,6 +2688,7 @@ router.post("/calls/token", requireAuth, validate(callTokenSchema), calls.getCal
 router.post("/calls/end", requireAuth, validate(callSessionSchema), calls.endCall);
 router.post("/calls/leave", requireAuth, validate(callSessionSchema), calls.leaveCall);
 router.get("/calls/active", requireAuth, calls.getActiveCall);
+router.get("/calls/incoming", requireAuth, rateLimit("call-incoming", 60, 30), calls.getIncomingCalls);
 router.get("/calls/state", requireAuth, rateLimit("call-state", 60, 180), validateCallQuery(callStateQuery), calls.getCallState);
 router.get("/calls/history", requireAuth, rateLimit("call-history", 60, 30), validateCallQuery(callHistoryQuery), calls.getCallHistory);
 router.post("/calls/webhook", calls.handleWebhook);

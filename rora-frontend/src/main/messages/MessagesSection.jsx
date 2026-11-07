@@ -816,7 +816,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     return openProfileForUser(userId, { returnTo });
   }, [openProfileByUsername, openProfileForUser, rememberConversationReturn]);
   const call = useCall();
-  const { roomStatus, participants: roomParticipants, activeCall, callNotice, callBusy, callRefused,
+  const { roomStatus, participants: roomParticipants, activeCall, callBusy, callRefused,
     callSession, lkSession, handleVoiceCallClick, handleVideoCallClick, cancelCall,
     configure: configureCall } = call;
 
@@ -4485,7 +4485,32 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
   const renderCall = card => <CallTimelineCard key={`call-${card.sessionId}`} startedAt={card.startedAt} endedAt={card.endedAt}
     durationSeconds={card.durationSeconds} active={card.status === 'active'} canJoin={card.canJoin && !call.callBusy}
     callerUsername={vcProfilesByIdentity[`${card.caller?.kind === 'user' ? 'user' : 'sub'}:${card.caller?.id}`]?.username}
+    lifecycle={card.lifecycle}
+    viewerIsCaller={card.caller?.id != null && String(card.caller.id) === String(card.caller?.kind === 'user' ? user?.id : lookIntoSelfSubaccountId)}
+    onCallBack={handleVoiceCallClick} callBackDisabled={callBusy || callRefused || !activeCallThreadId}
     onJoin={() => call.joinCall({ card, camEnabled: false })} />;
+
+  // The incoming-call island opens this conversation with the call to join
+  // (IncomingCallIsland.jsx). Join once its card is here and joinable; a stale
+  // history entry (older than 20 s) never joins again.
+  const pendingCallJoinRef = useRef(null);
+  const handledCallJoinKeyRef = useRef(null);
+  useEffect(() => {
+    const sessionId = location.state?.joinCallSession, at = Number(location.state?.joinCallAt);
+    if (!sessionId || handledCallJoinKeyRef.current === location.key) return;
+    handledCallJoinKeyRef.current = location.key;
+    if (!Number.isFinite(at) || Date.now() - at > 20000) return;
+    pendingCallJoinRef.current = { sessionId: String(sessionId), until: at + 20000 };
+  }, [location.key, location.state]);
+  useEffect(() => {
+    const pending = pendingCallJoinRef.current;
+    if (!pending) return;
+    if (Date.now() > pending.until) { pendingCallJoinRef.current = null; return; }
+    const card = callHistory.cards.find(row => String(row.sessionId) === pending.sessionId);
+    if (!card || callBusy) return;
+    pendingCallJoinRef.current = null;
+    if (card.canJoin) void call.joinCall({ card, camEnabled: false });
+  }, [callHistory.cards, callBusy, call]);
 
   const tabletCollapsedRailTitle = tabletCollapsedRailMode === "lookInto" ? "LI" : "DM's";
   const tabletCollapsedTargets = tabletCollapsedRailMode === "lookInto" ? collapsedLookIntoRows : collapsedDmTargets;
@@ -4734,7 +4759,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                       onClick={closePhoneThread}
                       aria-label="Back to conversations"
                     >
-                      <ChevronLeft size={20} />
+                      <ChevronLeft size={26} />
                     </button>
                   ) : null}
                   <div className="main-chat-head-main">
@@ -4822,6 +4847,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                               onReport={() => void handleReportCounterpart()}
                             />
                           ) : null}
+                          <div className="main-vc-call-pill">
                           <button
                             type="button"
                             className="main-vc-icon-btn"
@@ -4842,6 +4868,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                           >
                             <Video size={16} />
                           </button>
+                          </div>
                           {callCreatedByMe ? (
                             <button
                               type="button"
@@ -4861,7 +4888,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
                 </header>
 
                 <CallBanner
-                  callNotice={callNotice}
+                  callNotice={null}
                   realtimeState={realtimeState}
                   realtimeEnabled={realtimeEnabled}
                   realtimeFallback={realtimeFallback}
