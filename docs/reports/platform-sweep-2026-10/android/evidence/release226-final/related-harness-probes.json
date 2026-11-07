@@ -1,0 +1,32 @@
+[
+  {
+    "name": "switchboard-harness",
+    "errors": [],
+    "body": "FIXTURE_ONLY — NOT PRODUCTION UI\nSwitchboard R3A · fixture viewer\nScene\nSB-CORE-OWNER-NORMAL-1440\nSB-CORE-MEMBER-BUSY-UNREAD-1440\nSB-CORE-BURST-DENSE-1440\nSB-CORE-BURST-1440\nSB-CORE-FIRST-ENTRY-OWNER-"
+  },
+  {
+    "name": "switchboard-composer-harness",
+    "errors": [],
+    "body": "FIXTURE_ONLY — NOT PRODUCTION UI\nSwitchboard R4B · composer fixture viewer\nScene\n01_empty_draft_send_disabled\n02_text_draft_ready\n03_attachment_only_ready\n04_text_and_attachment_ready\n05_uploading_rea"
+  },
+  {
+    "name": "switchboard-context-harness",
+    "errors": [],
+    "body": "FIXTURE_ONLY — NOT PRODUCTION UI · scene: live · mode: pane · modal: null\n\nFixture Verse\n/\ngeneral\n\nGENERAL\n\nPeople\nMaterial\nRefer\ngeneral\n\nDeterministic context proof\n\nTalk\n\nNo messages yet."
+  },
+  {
+    "name": "profile-harness",
+    "errors": [],
+    "body": "Channel Hub — fixture surface\n\nThis text sits behind the modal and must be inert while it is open.\n\nBackground control\nSelf · full\nOwner → member\nModerator → member\nOrdinary member\nRestricted viewer\nR"
+  },
+  {
+    "name": "channel-hub-setup-harness",
+    "errors": [],
+    "body": "⌘\n\n#general\n\nA stand-in for the Channel Hub stage, so the checklist is judged over the surface it actually covers rather than over an empty page.\n\nSETUP CHECKLIST — FIXTURE_ONLY\nScene\nFresh Verse — no"
+  },
+  {
+    "name": "switchboard-integration-harness",
+    "errors": [],
+    "body": "!\n\nCHANNEL HUB\n\nSwitchboard is temporarily unavailable\n\nThe canonical Channel Hub presentation could not be confirmed. No historical interface has been loaded.\n\nTry again"
+  }
+]

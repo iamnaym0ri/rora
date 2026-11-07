@@ -1,0 +1,2319 @@
+TAP version 13
+# Subtest: connected builds need explicit isolated HTTPS origins; preparation stays inert
+ok 1 - connected builds need explicit isolated HTTPS origins; preparation stays inert
+  ---
+  duration_ms: 4.2963
+  type: 'test'
+  ...
+# Subtest: association resources bind exact identities and reject placeholders/production host
+ok 2 - association resources bind exact identities and reject placeholders/production host
+  ---
+  duration_ms: 1.0916
+  type: 'test'
+  ...
+# Subtest: release links cover the app host and existing website links without claiming marketing paths
+ok 3 - release links cover the app host and existing website links without claiming marketing paths
+  ---
+  duration_ms: 1.2551
+  type: 'test'
+  ...
+# Subtest: association requests bypass the SPA fallback, including when the file is absent
+ok 4 - association requests bypass the SPA fallback, including when the file is absent
+  ---
+  duration_ms: 1.1153
+  type: 'test'
+  ...
+# Subtest: W06 Android www alias uses verified website product paths and keeps single-task delivery
+ok 5 - W06 Android www alias uses verified website product paths and keeps single-task delivery
+  ---
+  duration_ms: 2.7805
+  type: 'test'
+  ...
+# Subtest: Android-only association equals the full generator's Android entry and still validates fingerprints
+ok 6 - Android-only association equals the full generator's Android entry and still validates fingerprints
+  ---
+  duration_ms: 0.9452
+  type: 'test'
+  ...
+# Subtest: iOS network-path observation: conservative mapping, deadline, races and cleanup
+ok 7 - iOS network-path observation: conservative mapping, deadline, races and cleanup # SKIP requires macOS with Xcode; native evidence remains unverified
+  ---
+  duration_ms: 0.9931
+  type: 'test'
+  ...
+# Subtest: iOS notification extension: payload, details, avatar and credential fixtures
+ok 8 - iOS notification extension: payload, details, avatar and credential fixtures # SKIP needs macOS with Xcode (xcrun swiftc)
+  ---
+  duration_ms: 1.6075
+  type: 'test'
+  ...
+# Subtest: iOS notification store: the app and the extension in every interleaving (D4b, D4c)
+ok 9 - iOS notification store: the app and the extension in every interleaving (D4b, D4c) # SKIP needs macOS with Xcode (xcrun swiftc)
+  ---
+  duration_ms: 0.2475
+  type: 'test'
+  ...
+# Subtest: iOS notification extension: reads stop at their byte limit (D5)
+ok 10 - iOS notification extension: reads stop at their byte limit (D5) # SKIP needs macOS with Xcode (xcrun swiftc)
+  ---
+  duration_ms: 1.7187
+  type: 'test'
+  ...
+# Subtest: a complete release profile resolves, and prints nothing secret
+ok 11 - a complete release profile resolves, and prints nothing secret
+  ---
+  duration_ms: 4.0604
+  type: 'test'
+  ...
+# Subtest: a release refuses every value it would otherwise have to invent
+ok 12 - a release refuses every value it would otherwise have to invent
+  ---
+  duration_ms: 1.9284
+  type: 'test'
+  ...
+# Subtest: the trial identity cannot be released by accident
+ok 13 - the trial identity cannot be released by accident
+  ---
+  duration_ms: 0.7951
+  type: 'test'
+  ...
+# Subtest: an app id must be a reverse-DNS identifier a store will accept
+ok 14 - an app id must be a reverse-DNS identifier a store will accept
+  ---
+  duration_ms: 0.5516
+  type: 'test'
+  ...
+# Subtest: a build number is an integer that goes up, and a version is readable
+ok 15 - a build number is an integer that goes up, and a version is readable
+  ---
+  duration_ms: 1.0977
+  type: 'test'
+  ...
+# Subtest: an origin must be somewhere a phone can actually reach over TLS
+ok 16 - an origin must be somewhere a phone can actually reach over TLS
+  ---
+  duration_ms: 0.6571
+  type: 'test'
+  ...
+# Subtest: signing is all four inputs or none, and required means required
+ok 17 - signing is all four inputs or none, and required means required
+  ---
+  duration_ms: 0.8339
+  type: 'test'
+  ...
+# Subtest: the trial channel keeps its own rules, including refusing production
+ok 18 - the trial channel keeps its own rules, including refusing production
+  ---
+  duration_ms: 0.8332
+  type: 'test'
+  ...
+# Subtest: an unknown channel is refused rather than treated as a trial
+ok 19 - an unknown channel is refused rather than treated as a trial
+  ---
+  duration_ms: 0.4574
+  type: 'test'
+  ...
+# Error:   Failed to scan for dependencies from entries:
+#   C:/rw/main-b4/rora-frontend/channel-hub-layouts-harness.html
+# C:/rw/main-b4/rora-frontend/channel-hub-setup-harness.html
+# C:/rw/main-b4/rora-frontend/command-execution-harness.html
+# C:/rw/main-b4/rora-frontend/designStudioHarness.html
+# C:/rw/main-b4/rora-frontend/index.html
+# C:/rw/main-b4/rora-frontend/operational-telemetry-harness.html
+# C:/rw/main-b4/rora-frontend/profile-harness.html
+# C:/rw/main-b4/rora-frontend/share-sheet-invite-harness.html
+# C:/rw/main-b4/rora-frontend/switchboard-composer-harness.html
+# C:/rw/main-b4/rora-frontend/switchboard-context-harness.html
+# C:/rw/main-b4/rora-frontend/switchboard-harness.html
+# C:/rw/main-b4/rora-frontend/switchboard-integration-harness.html
+# C:/rw/main-b4/rora-frontend/vc-room-harness.html
+# C:/rw/main-b4/rora-frontend/dist-mobile/index.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch4-report-overview.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-comments.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-links.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-media-sections.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-owner-extras.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-post-chrome.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-release-fix.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round2-cards.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round2-engagement.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round2-labels.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round2-links.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round2-share.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round3-cards.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round3-contracts.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round3-overlays.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round3-saved.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-share.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/call-adapters.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/call-audio-check.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/call-ui-preview.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/canonical-author.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/focus-parity.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/phase4-device.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/phase6-recovery.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-age-recovery.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-auth.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-birthday.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-call-admission.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-call-report.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-channel-retry.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs1-aesthetic.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs1-desktop.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs1-main-composer.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs1-reader-visuals.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs1-showcase.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs1.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs5.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs6-hub.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs6-native-post.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs6-observation.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs6-post-cp.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs6-post-view.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-f.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-grooming-report.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-chatblock.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-comments.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-hub.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-legacy-comments.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-lookinto.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-messages.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-profile.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-verse.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-lookinto-channel-retry.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-minor-settings.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-native-retry.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-parent-link.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-parent-time.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-profile-refusal.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-reader-profile.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-release223.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-room-remove.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-security.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-settings-keyboard.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-settings-review.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-showcase.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-signin-region.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-signup-gates.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-update.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-verse-dm-retry.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-verse-report.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/service-notice.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-aesthetic.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-counts.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-entry.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-feed.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-images.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-island.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-keyboard.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-library-counts.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-main-images.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-main-profile.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-notices.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-overview.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-post-images.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-preview.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-profile-counts.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-room-composer.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-scroll.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-send.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-sharing.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-showcase.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-tracker.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-unread.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-verse-counts.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-work-images.html
+# C:/rw/main-b4/rora-frontend/tests/fixtures/text-receipt.html
+# C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-attachments/index.html
+# C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-comments/caret.html
+# C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-comments/index.html
+# C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-comments/native.html
+# C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-comments/profile.html
+# C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-create/index.html
+# C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-look/index.html
+# C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-look-discussion/index.html
+# C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-native-avatars/index.html
+# C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-preview/index.html
+# C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-replies/feed.html
+# C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-replies/native.html
+# C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-replies/sheet.html
+# C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-share-search/index.html
+# C:/rw/main-b4/rora-frontend/android/build/reports/problems/problems-report.html
+# C:/rw/main-b4/rora-frontend/android/app/build/reports/tests/testDebugUnitTest/index.html
+# C:/rw/main-b4/rora-frontend/android/app/src/main/assets/public/index.html
+# C:/rw/main-b4/rora-frontend/android/app/build/reports/tests/testDebugUnitTest/classes/com.rorasocial.trial.CallCapturePolicyTest.html
+# C:/rw/main-b4/rora-frontend/android/app/build/reports/tests/testDebugUnitTest/classes/com.rorasocial.trial.PlayAgeSignalMappingTest.html
+# C:/rw/main-b4/rora-frontend/android/app/build/reports/tests/testDebugUnitTest/packages/com.rorasocial.trial.html
+# C:/rw/main-b4/rora-frontend/android/app/build/intermediates/assets/debug/mergeDebugAssets/public/call-ui-preview.html
+# C:/rw/main-b4/rora-frontend/android/app/build/intermediates/assets/debug/mergeDebugAssets/public/index.html
+# C:/rw/main-b4/rora-frontend/android/app/build/intermediates/assets/release/mergeReleaseAssets/public/index.html
+#   [31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+#     rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+# [37m      1213 │         let result = await [32m[37mcallback({
+#            ╵                            [32m^[0m
+#     at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+#     at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+#     at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+#     at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+#     at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14380:32
+#     at requestCallbacks.on-resolve (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:1213:28)
+#     at handleRequest (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:626:17)
+#     at handleIncomingPacket (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:651:7)
+#     at Socket.readFromStdout (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:579:7)
+#     at Socket.emit (node:events:514:28)
+#   This error came from the "onResolve" callback registered here:
+#     rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+# [37m      1137 │       let promise = [32m[37msetup({
+#            ╵                     [32m^[0m
+#     at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14379:13)
+#     at handlePlugins (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:1137:21)
+#     at buildOrContextImpl (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:852:5)
+#     at Object.buildOrContext (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:678:5)
+#     at C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:2030:68
+#     at new Promise (<anonymous>)
+#     at Object.context (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:2030:27)
+#     at Object.context (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:1872:58)
+#     at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+#   The plugin "vite:dep-scan" was triggered by this import
+#     <stdin>:131:7:
+# [37m      131 │ import [32m"C:/rw/main-b4/rora-frontend/android/app/build/intermediat[37m...
+#           ╵        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+# [31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+#     rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+# [37m      1213 │         let result = await [32m[37mcallback({
+#            ╵                            [32m^[0m
+#     at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+#     at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+#     at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+#     at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+#     at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14380:32
+#     at requestCallbacks.on-resolve (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:1213:28)
+#     at handleRequest (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:626:17)
+#     at handleIncomingPacket (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:651:7)
+#     at Socket.readFromStdout (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:579:7)
+#     at Socket.emit (node:events:514:28)
+#   This error came from the "onResolve" callback registered here:
+#     rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+# [37m      1137 │       let promise = [32m[37msetup({
+#            ╵                     [32m^[0m
+#     at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14379:13)
+#     at handlePlugins (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:1137:21)
+#     at buildOrContextImpl (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:852:5)
+#     at Object.buildOrContext (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:678:5)
+#     at C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:2030:68
+#     at new Promise (<anonymous>)
+#     at Object.context (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:2030:27)
+#     at Object.context (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:1872:58)
+#     at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+#   The plugin "vite:dep-scan" was triggered by this import
+#     <stdin>:132:7:
+# [37m      132 │ import [32m"C:/rw/main-b4/rora-frontend/android/app/build/intermediat[37m...
+#           ╵        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+# [31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+#     rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+# [37m      1213 │         let result = await [32m[37mcallback({
+#            ╵                            [32m^[0m
+#     at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+#     at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+#     at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+#     at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+#     at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14380:32
+#     at requestCallbacks.on-resolve (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:1213:28)
+#     at handleRequest (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:626:17)
+#     at handleIncomingPacket (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:651:7)
+#     at Socket.readFromStdout (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:579:7)
+#     at Socket.emit (node:events:514:28)
+#   This error came from the "onResolve" callback registered here:
+#     rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+# [37m      1137 │       let promise = [32m[37msetup({
+#            ╵                     [32m^[0m
+#     at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14379:13)
+#     at handlePlugins (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:1137:21)
+#     at buildOrContextImpl (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:852:5)
+#     at Object.buildOrContext (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:678:5)
+#     at C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:2030:68
+#     at new Promise (<anonymous>)
+#     at Object.context (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:2030:27)
+#     at Object.context (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:1872:58)
+#     at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+#   The plugin "vite:dep-scan" was triggered by this import
+#     <stdin>:133:7:
+# [37m      133 │ import [32m"C:/rw/main-b4/rora-frontend/android/app/build/intermediat[37m...
+#           ╵        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+#     at failureErrorWithLog (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:1463:15)
+#     at C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:924:25
+#     at runOnEndCallbacks (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:1303:45)
+#     at buildResponseToResult (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:922:7)
+#     at C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:934:9
+#     at new Promise (<anonymous>)
+#     at requestCallbacks.on-end (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:933:54)
+#     at handleRequest (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:626:17)
+#     at handleIncomingPacket (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:651:7)
+#     at Socket.readFromStdout (C:\\rw\\main-b4\\rora-frontend\\node_modules\\esbuild\\lib\\main.js:579:7)
+# Subtest: public documents render every section without account state or a network request
+ok 20 - public documents render every section without account state or a network request
+  ---
+  duration_ms: 1863.0996
+  type: 'test'
+  ...
+# Subtest: public routes preserve safe return origins without widening protected routes
+ok 21 - public routes preserve safe return origins without widening protected routes
+  ---
+  duration_ms: 0.7027
+  type: 'test'
+  ...
+# Subtest: hosting resolves every generated document before the SPA fallback and retains deploy guard
+ok 22 - hosting resolves every generated document before the SPA fallback and retains deploy guard
+  ---
+  duration_ms: 8.4525
+  type: 'test'
+  ...
+# Subtest: security response headers cover every path without changing deploy authorization
+ok 23 - security response headers cover every path without changing deploy authorization
+  ---
+  duration_ms: 1.3636
+  type: 'test'
+  ...
+# Subtest: executable content is same-origin; inline handlers, eval, framing and base rewriting stay denied
+ok 24 - executable content is same-origin; inline handlers, eval, framing and base rewriting stay denied
+  ---
+  duration_ms: 1.6981
+  type: 'test'
+  ...
+# Subtest: network allowances are constrained to application transports, never arbitrary HTTPS scripts or connections
+ok 25 - network allowances are constrained to application transports, never arbitrary HTTPS scripts or connections
+  ---
+  duration_ms: 0.3764
+  type: 'test'
+  ...
+# Subtest: association content types and legal/share routing retain their existing responsibilities
+ok 26 - association content types and legal/share routing retain their existing responsibilities
+  ---
+  duration_ms: 0.5927
+  type: 'test'
+  ...
+# Subtest: canonical share types, slugs and approved alternate web origin keep the non-looping handoff
+ok 27 - canonical share types, slugs and approved alternate web origin keep the non-looping handoff
+  ---
+  duration_ms: 42.5956
+  type: 'test'
+  ...
+# Subtest: share metadata cannot redirect to foreign, active, credentialed, non-share or looping destinations
+ok 28 - share metadata cannot redirect to foreign, active, credentialed, non-share or looping destinations
+  ---
+  duration_ms: 15.6661
+  type: 'test'
+  ...
+# service error contract: ok
+# Subtest: rora-frontend\\src\\api\\__tests__\\serviceError.contract.mjs
+ok 8 - rora-frontend\\src\\api\\__tests__\\serviceError.contract.mjs
+  ---
+  duration_ms: 127.6671
+  type: 'test'
+  ...
+# Subtest: server responses outrank offline hints; auth/permission/validation/limit stay distinct
+ok 30 - server responses outrank offline hints; auth/permission/validation/limit stay distinct
+  ---
+  duration_ms: 2.7381
+  type: 'test'
+  ...
+# Subtest: native/browser flag alone, DNS and unqualified WK errors stay uncertain
+ok 31 - native/browser flag alone, DNS and unqualified WK errors stay uncertain
+  ---
+  duration_ms: 0.6276
+  type: 'test'
+  ...
+# Subtest: Reader uses the central service/uncertain copy and preserves permission denials
+ok 32 - Reader uses the central service/uncertain copy and preserves permission denials
+  ---
+  duration_ms: 0.557
+  type: 'test'
+  ...
+# Subtest: cancellation and suspended requests never become outage notices
+ok 33 - cancellation and suspended requests never become outage notices
+  ---
+  duration_ms: 0.2692
+  type: 'test'
+  ...
+# Subtest: simultaneous failures form one incident; Close survives subsequent failures
+ok 34 - simultaneous failures form one incident; Close survives subsequent failures
+  ---
+  duration_ms: 0.9033
+  type: 'test'
+  ...
+# Subtest: Close does not execute reads or settle pending work; page change permits a fresh incident
+ok 35 - Close does not execute reads or settle pending work; page change permits a fresh incident
+  ---
+  duration_ms: 1.987
+  type: 'test'
+  ...
+# Subtest: unrelated or older success cannot dismiss a failed read
+ok 36 - unrelated or older success cannot dismiss a failed read
+  ---
+  duration_ms: 0.3597
+  type: 'test'
+  ...
+# Subtest: late failure after a newer matching success is ignored
+ok 37 - late failure after a newer matching success is ignored
+  ---
+  duration_ms: 0.1746
+  type: 'test'
+  ...
+# Subtest: query-specific unknown reads do not clear each other
+ok 38 - query-specific unknown reads do not clear each other
+  ---
+  duration_ms: 0.2778
+  type: 'test'
+  ...
+# Subtest: retry uses current read owner and clears only its own successful completion
+ok 39 - retry uses current read owner and clears only its own successful completion
+  ---
+  duration_ms: 1.1058
+  type: 'test'
+  ...
+# Subtest: action failures can invoke only connection check; no captured mutation replay
+ok 40 - action failures can invoke only connection check; no captured mutation replay
+  ---
+  duration_ms: 0.48
+  type: 'test'
+  ...
+# Subtest: failed connection check preserves incident and Close; no automatic retry loop
+ok 41 - failed connection check preserves incident and Close; no automatic retry loop
+  ---
+  duration_ms: 0.4009
+  type: 'test'
+  ...
+# Subtest: connection check cannot clear a newer action failure
+ok 42 - connection check cannot clear a newer action failure
+  ---
+  duration_ms: 0.4612
+  type: 'test'
+  ...
+# Subtest: failed safe check updates current evidence without reviving dismissed or newer failures
+ok 43 - failed safe check updates current evidence without reviving dismissed or newer failures
+  ---
+  duration_ms: 0.5682
+  type: 'test'
+  ...
+# Subtest: retry coalesces repeated taps and concurrent events
+ok 44 - retry coalesces repeated taps and concurrent events
+  ---
+  duration_ms: 0.2985
+  type: 'test'
+  ...
+# Subtest: unmounted and replaced owners cannot be retried or publish late results
+ok 45 - unmounted and replaced owners cannot be retried or publish late results
+  ---
+  duration_ms: 0.3607
+  type: 'test'
+  ...
+# Subtest: session reset retires outstanding checks and old failures
+ok 46 - session reset retires outstanding checks and old failures
+  ---
+  duration_ms: 0.3051
+  type: 'test'
+  ...
+# Subtest: successful health check never certifies a still-failing owned authority
+ok 47 - successful health check never certifies a still-failing owned authority
+  ---
+  duration_ms: 0.3345
+  type: 'test'
+  ...
+# Subtest: same-ID receipt retires only its action notice and late failure, never another operation
+ok 48 - same-ID receipt retires only its action notice and late failure, never another operation
+  ---
+  duration_ms: 0.337
+  type: 'test'
+  ...
+# Subtest: a terminal response cannot retire a newer outage or an unrelated query
+ok 49 - a terminal response cannot retire a newer outage or an unrelated query
+  ---
+  duration_ms: 3.6485
+  type: 'test'
+  ...
+# Subtest: cancel/no-response/timeout do not count as a definitive refusal
+ok 50 - cancel/no-response/timeout do not count as a definitive refusal
+  ---
+  duration_ms: 1.8946
+  type: 'test'
+  ...
+# Subtest: terminal GET/HEAD/OPTIONS settles only its own notice, never action evidence
+ok 51 - terminal GET/HEAD/OPTIONS settles only its own notice, never action evidence
+  ---
+  duration_ms: 1.0472
+  type: 'test'
+  ...
+# Subtest: unmounted/replaced owners and prior sessions cannot settle the current outage
+ok 52 - unmounted/replaced owners and prior sessions cannot settle the current outage
+  ---
+  duration_ms: 0.633
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 1 at projection and navigation
+ok 53 - resource policy refuses unsafe URL case 1 at projection and navigation
+  ---
+  duration_ms: 3.9462
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 2 at projection and navigation
+ok 54 - resource policy refuses unsafe URL case 2 at projection and navigation
+  ---
+  duration_ms: 0.4139
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 3 at projection and navigation
+ok 55 - resource policy refuses unsafe URL case 3 at projection and navigation
+  ---
+  duration_ms: 0.3604
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 4 at projection and navigation
+ok 56 - resource policy refuses unsafe URL case 4 at projection and navigation
+  ---
+  duration_ms: 0.1648
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 5 at projection and navigation
+ok 57 - resource policy refuses unsafe URL case 5 at projection and navigation
+  ---
+  duration_ms: 0.3116
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 6 at projection and navigation
+ok 58 - resource policy refuses unsafe URL case 6 at projection and navigation
+  ---
+  duration_ms: 0.407
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 7 at projection and navigation
+ok 59 - resource policy refuses unsafe URL case 7 at projection and navigation
+  ---
+  duration_ms: 0.2254
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 8 at projection and navigation
+ok 60 - resource policy refuses unsafe URL case 8 at projection and navigation
+  ---
+  duration_ms: 0.1963
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 9 at projection and navigation
+ok 61 - resource policy refuses unsafe URL case 9 at projection and navigation
+  ---
+  duration_ms: 0.3419
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 10 at projection and navigation
+ok 62 - resource policy refuses unsafe URL case 10 at projection and navigation
+  ---
+  duration_ms: 1.8179
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 11 at projection and navigation
+ok 63 - resource policy refuses unsafe URL case 11 at projection and navigation
+  ---
+  duration_ms: 0.3261
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 12 at projection and navigation
+ok 64 - resource policy refuses unsafe URL case 12 at projection and navigation
+  ---
+  duration_ms: 0.1466
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 13 at projection and navigation
+ok 65 - resource policy refuses unsafe URL case 13 at projection and navigation
+  ---
+  duration_ms: 0.2475
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 14 at projection and navigation
+ok 66 - resource policy refuses unsafe URL case 14 at projection and navigation
+  ---
+  duration_ms: 0.1779
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 15 at projection and navigation
+ok 67 - resource policy refuses unsafe URL case 15 at projection and navigation
+  ---
+  duration_ms: 0.1039
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 16 at projection and navigation
+ok 68 - resource policy refuses unsafe URL case 16 at projection and navigation
+  ---
+  duration_ms: 0.5
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 17 at projection and navigation
+ok 69 - resource policy refuses unsafe URL case 17 at projection and navigation
+  ---
+  duration_ms: 0.2177
+  type: 'test'
+  ...
+# Subtest: resource policy refuses unsafe URL case 18 at projection and navigation
+ok 70 - resource policy refuses unsafe URL case 18 at projection and navigation
+  ---
+  duration_ms: 0.1905
+  type: 'test'
+  ...
+# Subtest: new links fail before transport; HTTP(S) retains exact cleaned request identity
+ok 71 - new links fail before transport; HTTP(S) retains exact cleaned request identity
+  ---
+  duration_ms: 3.4904
+  type: 'test'
+  ...
+# Subtest: private files still require fresh authorized access; unsafe public bytes never become a direct target
+ok 72 - private files still require fresh authorized access; unsafe public bytes never become a direct target
+  ---
+  duration_ms: 0.4909
+  type: 'test'
+  ...
+# Subtest: signed-response navigation validates again and opens with no opener or referrer
+ok 73 - signed-response navigation validates again and opens with no opener or referrer
+  ---
+  duration_ms: 0.5518
+  type: 'test'
+  ...
+# Channel Hub fixture, adapter, and send reservation contracts
+#   ✓ every required R1B fixture axis value is representable
+#   ✓ minimal fixture examples are deterministic and FIXTURE_ONLY
+#   ✓ dense fixtures enforce production-shaped minimum cardinalities
+#   ✓ all adapter kinds are importable without live service internals
+#   ✓ every adapter kind rejects authority-bearing fields
+#   ✓ every adapter kind rejects unbounded data
+#   ✓ fixture responsive/presentation labels are rejected as runtime authority
+#   ✓ inaccessible data may be omitted and locked placeholders remain content-free
+#   ✓ non-actionable and deferred controls cannot carry enabled effects
+#   ✓ send action reserves exact target and stable idempotency identity
+#   ✓ retry cannot pretend success and discard is explicit local state
+#   ✓ send contract rejects non-UUID identity, target drift, empty sends, and attachment overflow
+# 12 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\contracts\\__tests__\\adapterFixtureSend.contract.mjs
+ok 12 - rora-frontend\\src\\blocks\\features\\channel-hub\\contracts\\__tests__\\adapterFixtureSend.contract.mjs
+  ---
+  duration_ms: 114.1514
+  type: 'test'
+  ...
+# 6 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\contracts\\__tests__\\composerScenes.contract.mjs
+ok 13 - rora-frontend\\src\\blocks\\features\\channel-hub\\contracts\\__tests__\\composerScenes.contract.mjs
+  ---
+  duration_ms: 136.8014
+  type: 'test'
+  ...
+# Channel Hub semantic-state contract
+#   ✓ first entry resolves to a valid floor without calling authority
+#   ✓ versioned schema rejects unknown fields, modes, and stale versions
+#   ✓ authorized deep link has precedence over resume
+#   ✓ denied deep link falls back to a separately authorized resume
+#   ✓ invalid IDs fall back deterministically without authority lookup
+#   ✓ untrusted candidate reason strings cannot enter fallback state
+#   ✓ missing/archived/cross-Verse/private denial reasons remain bounded and content-free
+#   ✓ an authorized response must match the exact Verse/room/channel target
+#   ✓ URL codec uses only stable positive IDs and rejects malformed targets
+#   ✓ transient reply/scroll/jump survive only for the exact authorized channel
+#   ✓ history intent uses push for user navigation and replace for canonicalization
+#   ✓ resume persistence is user+Verse scoped and stores IDs only
+#   ✓ drafts are memory-only and exact user/Verse/channel scoped
+#   ✓ dock and global-exit invariants remain inactive and untrapped
+#   ✓ shared navigator does not own the Channel Hub presentation key
+# 15 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\contracts\\__tests__\\semanticState.contract.mjs
+ok 14 - rora-frontend\\src\\blocks\\features\\channel-hub\\contracts\\__tests__\\semanticState.contract.mjs
+  ---
+  duration_ms: 110.4659
+  type: 'test'
+  ...
+# Channel Hub R1B — fixture contract validity
+#   ✓ every scene descriptor is valid R1A fixture vocabulary
+#   ✓ dense scene declares the required minimum cardinalities
+#   ✓ every frontend adapter fixture passes the R1A envelope validator
+#   ✓ dual-valid wall/stage/material/references also pass the frontend envelope
+#   ✓ every frontend control descriptor passes the R1A control validator
+#   ✓ frontend intents for every scoped intent type validate
+#   ✓ send-action fixtures validate; retry reuses identity; discard is explicit
+#   ✓ semantic navigation resolves with the documented precedence
+#   ✓ history-transition fixtures never trap Back and always allow global Exit
+#   ✓ no active dock can be produced by any semantic path
+#   ✓ malformed authority-bearing, unbounded, and unknown fields are rejected
+#   ✓ presentation scene metadata is canonical for every eligible input
+# 12 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\contracts\\__tests__\\switchboardFixtureContractValidity.contract.mjs
+ok 15 - rora-frontend\\src\\blocks\\features\\channel-hub\\contracts\\__tests__\\switchboardFixtureContractValidity.contract.mjs
+  ---
+  duration_ms: 173.9437
+  type: 'test'
+  ...
+# Channel Hub R1B — coverage completeness
+#   ✓ axis-coverage descriptors alone cover every vocabulary value and are valid
+#   ✓ scene descriptors ∪ axis descriptors cover every vocabulary value
+#   ✓ scene descriptors alone cover every vocabulary value at least once
+#   ✓ every required canonical scene (§8) exists in the catalog
+#   ✓ every required viewport (§10) is represented as a scene and a descriptor value
+#   ✓ every design-spec section maps to ≥1 acceptance rule and ≥1 existing scene
+#   ✓ every control-truth ledger row uses a valid classification
+#   ✓ each R2 adapter family has a positive fixture and an omission/denial-safe fixture
+#   ✓ People separates membership from active presence
+#   ✓ Material and Reference remain distinct concepts
+#   ✓ all active Channel Hub presentation inputs resolve to the canonical key
+#   ✓ deferred R7 dock scene is reference-only, never a runtime adapter fixture
+# 12 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\contracts\\__tests__\\switchboardFixtureCoverage.contract.mjs
+ok 16 - rora-frontend\\src\\blocks\\features\\channel-hub\\contracts\\__tests__\\switchboardFixtureCoverage.contract.mjs
+  ---
+  duration_ms: 156.9186
+  type: 'test'
+  ...
+# Channel Hub R1B — fixture determinism and isolation
+#   ✓ fixture epoch is the fixed 2026-01-01T00:00:00.000Z anchor
+#   ✓ no ambient time, randomness, or locale primitives in any fixture code
+#   ✓ deterministic primitives are pure functions of their coordinates
+#   ✓ deterministic clock is reproducible from its seed
+#   ✓ the same scene id/seed rebuilds to deeply equal serializable data
+#   ✓ the whole catalog serializes identically across rebuilds (stable ordering)
+#   ✓ scene ids are unique and each verseId is distinct across scenes
+#   ✓ within a scene, room/channel/member/resource ids do not collide
+#   ✓ catalog scenes are deeply frozen (one test cannot mutate another's fixture)
+#   ✓ fresh builds are deep-isolated: mutating one does not affect another
+#   ✓ bounded builders never exceed schema list caps
+#   ✓ action recorders are spies only — they never mutate or claim success
+# 12 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\contracts\\__tests__\\switchboardFixtureDeterminism.contract.mjs
+ok 17 - rora-frontend\\src\\blocks\\features\\channel-hub\\contracts\\__tests__\\switchboardFixtureDeterminism.contract.mjs
+  ---
+  duration_ms: 370.6559
+  type: 'test'
+  ...
+# Channel Hub R1B — privacy and authority-negative
+#   ✓ no runtime payload contains a banned authority-bearing key
+#   ✓ no runtime payload contains raw runtime_flags
+#   ✓ no runtime payload contains a real URL, email, domain, cookie, token, or secret
+#   ✓ scenario metadata keys never appear inside an adapter payload
+#   ✓ inserting scenario metadata into an adapter is rejected as authority
+#   ✓ private-outsider fixture leaks nothing: locked nodes are content-free
+#   ✓ locked placeholders remain contract-valid within the wall envelope
+#   ✓ inaccessible channels may be omitted without breaking the wall schema
+#   ✓ fixture action handlers are spies only and cannot be imported by production
+#   ✓ access approval is never modeled as a supported successful action
+#   ✓ no active dock is representable and dock scene is reference-only
+#   ✓ fixture serialization is bounded and deterministic
+# 12 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\contracts\\__tests__\\switchboardFixturePrivacyAuthority.contract.mjs
+ok 18 - rora-frontend\\src\\blocks\\features\\channel-hub\\contracts\\__tests__\\switchboardFixturePrivacyAuthority.contract.mjs
+  ---
+  duration_ms: 389.6177
+  type: 'test'
+  ...
+# 80 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\presentation\\__tests__\\channelHubLayoutRegistry.contract.mjs
+ok 19 - rora-frontend\\src\\blocks\\features\\channel-hub\\presentation\\__tests__\\channelHubLayoutRegistry.contract.mjs
+  ---
+  duration_ms: 146.0547
+  type: 'test'
+  ...
+# profileContract — envelope gating
+#   ✓ a non-profile envelope is rejected outright
+#   ✓ an unknown relationship fails closed — the whole payload is refused
+#   ✓ a valid envelope adapts
+# profileContract — unknown keys are dropped before presentation
+#   ✓ a private field injected by the server never reaches the view model
+#   ✓ a descriptor missing its required parts degrades to absent, not a broken image
+#   ✓ a descriptor with a hostile src is refused
+#   ✓ a Resource Core descriptor survives without accepting storage internals
+#   ✓ an unavailable picture keeps saying so — it does not become absent
+# profileContract — authority never comes from the client
+#   ✓ an editable path outside the fixed whitelist is dropped
+#   ✓ canEdit is false for every non-self relationship, whatever the payload claims
+#   ✓ an unknown action id is dropped — no ghost button can render
+#   ✓ duplicate action ids collapse and the list is capped at eight
+#   ✓ the client never invents a label
+# profileContract — presence
+#   ✓ only the exact authoritative active state renders an affordance
+# profileContract — structured paint (second, independent gate)
+#   ✓ a sanctioned paint survives and canonicalises 360 to 0
+#   ✓ 361, -1, 720 and non-integers are dropped, never wrapped
+#   ✓ a focal point outside 0-1 is dropped, never clamped
+#   ✓ only hex6 is accepted — no oklch, rgb, hsl, named or hex8
+#   ✓ a CSS string or unknown mode can never become a paint
+#   ✓ stops outside 2-5, or not strictly ascending, are dropped
+#   ✓ a refused paint makes the surface fall back to its inherited treatment
+#   ✓ paintToCss emits only bounded, declarative CSS
+# profileContract — tombstone + content bounds
+#   ✓ a removed target is a tombstone
+#   ✓ over-cap stored content is bounded before presentation
+#   ✓ absent content produces no container, not an empty one
+#   ✓ empty music is absence, not an empty panel
+# 26 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\profile\\__tests__\\profileContract.contract.mjs
+ok 20 - rora-frontend\\src\\blocks\\features\\channel-hub\\profile\\__tests__\\profileContract.contract.mjs
+  ---
+  duration_ms: 198.3668
+  type: 'test'
+  ...
+# profileController — request ledger
+#   ✓ an explicit open issues exactly one projection request
+#   ✓ a fresh same-target re-open costs zero additional requests
+#   ✓ entering edit mode costs zero additional requests
+#   ✓ a stale reuse window refetches on the next explicit open
+#   ✓ refresh always refetches — used by reconnect and after a save
+#   ✓ the controller never polls
+# profileController — cross-target discipline
+#   ✓ changing target aborts the in-flight request
+#   ✓ changing target clears the previous projection before anything renders
+#   ✓ a late response for a previous member is discarded
+#   ✓ a response about a DIFFERENT member than requested is refused
+#   ✓ close aborts in flight work and clears everything
+# profileController — failure behaviour
+#   ✓ a permanent denial CLEARS protected content rather than hiding it
+#   ✓ a transient failure keeps known content and marks it stale
+#   ✓ a transient failure with NO known content is honest, not blank
+#   ✓ a malformed payload never renders
+#   ✓ a removed target lands in permanent_unavailable
+#   ✓ an aborted response leaves the machine untouched
+# profileController — useSyncExternalStore compatibility
+#   ✓ getSnapshot returns a STABLE reference between state changes
+#   ✓ getSnapshot returns a NEW reference after each real state change
+#   ✓ every public mutator settles on a stable snapshot
+#   ✓ a subscriber receives the same object getSnapshot reports
+# profileController — no storage
+#   ✓ the controller writes nothing to local or session storage
+# 22 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\profile\\__tests__\\profileController.contract.mjs
+ok 21 - rora-frontend\\src\\blocks\\features\\channel-hub\\profile\\__tests__\\profileController.contract.mjs
+  ---
+  duration_ms: 689.2071
+  type: 'test'
+  ...
+# profileDraft — pure draft semantics
+#   ✓ a value equal to the baseline leaves the draft clean
+#   ✓ dirty fields map to their inspector groups
+#   ✓ a field the server no longer grants is never submittable
+#   ✓ client validation mirrors the server bounds
+#   ✓ the patch normalizes music exactly as the server will
+#   ✓ picture patches keep Resource identity and strip display-only src
+#   ✓ the preview renders the draft as another member would see it
+# profileController — entering and leaving edit
+#   ✓ entering edit costs ZERO requests
+#   ✓ a viewer the server did not grant editing cannot enter edit mode
+#   ✓ dirty tracking flips clean → dirty → clean
+#   ✓ an invalid field blocks the save and names itself
+#   ✓ resetAll drops every override and returns to clean
+#   ✓ resetField drops one override only
+# profileController — the save ledger
+#   ✓ a confirmed save issues exactly ONE authoritative write
+#   ✓ the patch carries only fields that actually changed
+#   ✓ the save carries the loaded revision and a well-formed idempotency key
+#   ✓ a duplicate submit while pending is IGNORED, not queued
+#   ✓ an accepted save clears the draft and refreshes from the response
+#   ✓ a replayed save is reported as already saved
+#   ✓ a retry REUSES the attempt's idempotency key
+#   ✓ a NEW attempt after an accepted save mints a fresh key
+# profileController — NO draft loss on any non-success path
+#   ✓ a failed save PRESERVES the draft verbatim
+#   ✓ a revision conflict PRESERVES the draft verbatim
+#   ✓ going offline PRESERVES the draft verbatim
+#   ✓ losing authority PRESERVES the draft verbatim
+#   ✓ a rejected field PRESERVES the draft verbatim
+#   ✓ offline and authority-loss both make save impossible while keeping the draft
+#   ✓ keepEditing after a conflict returns to editing with the draft intact
+#   ✓ reloading after a conflict takes the newer truth and returns to the editor
+#   ✓ a reconnect refresh under an open editor keeps the draft
+#   ✓ authority lost mid-session makes controls inert but keeps the draft visible
+#   ✓ a save is refused outright once the server stops granting the field
+# profileController — cross-target discipline with a live draft
+#   ✓ changing target clears the draft (the caller confirms the discard)
+#   ✓ closing clears the draft entirely
+#   ✓ a late save response for a previous target is discarded
+# 35 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\profile\\__tests__\\profileEditing.contract.mjs
+ok 22 - rora-frontend\\src\\blocks\\features\\channel-hub\\profile\\__tests__\\profileEditing.contract.mjs
+  ---
+  duration_ms: 634.4051
+  type: 'test'
+  ...
+# Request ledger — reads
+#   ✓ explicit open                                   1 request(s)
+#   ✓ re-open with a fresh same-target projection     0 request(s)
+#   ✓ entering edit mode                              0 request(s)
+#   ✓ switching inspector tabs / accordions           0 request(s)
+#   ✓ field edits (per keystroke)                     0 request(s)
+#   ✓ leaving and re-entering edit mode               0 request(s)
+#   ✓ resource resolution while rendering             0 request(s)
+# Request ledger — writes
+#   ✓ confirmed save                                  1 request(s)
+#   ✓ double submit while a save is pending           1 request(s)
+#   ✓ accepted save → profile refetch                 0 request(s)
+#   ✓ a no-op save attempt (clean draft)              0 request(s)
+#   ✓ a save blocked by validation                    0 request(s)
+# Request ledger — lifecycle
+#   ✓ reconnect refresh                               1 request(s)
+#   ✓ target change                                   1 request(s)
+#   ✓ close                                           0 request(s)
+#   ✓ idling for 250ms (polling check)                0 request(s)
+# Request ledger — no hidden persistence
+#   ✓ storage writes across a full edit+save cycle    0 request(s)
+# ── Ledger ──────────────────────────────────────────────────────
+#   explicit open                                  bound 1  measured 1
+#   re-open with a fresh same-target projection    bound 0  measured 0
+#   entering edit mode                             bound 0  measured 0
+#   switching inspector tabs / accordions          bound 0  measured 0
+#   field edits (per keystroke)                    bound 0  measured 0
+#   leaving and re-entering edit mode              bound 0  measured 0
+#   resource resolution while rendering            bound 0  measured 0
+#   confirmed save                                 bound 1  measured 1
+#   double submit while a save is pending          bound 1  measured 1
+#   accepted save → profile refetch                bound 0  measured 0
+#   a no-op save attempt (clean draft)             bound 0  measured 0
+#   a save blocked by validation                   bound 0  measured 0
+#   reconnect refresh                              bound 1  measured 1
+#   target change                                  bound 1  measured 1
+#   close                                          bound 0  measured 0
+#   idling for 250ms (polling check)               bound 0  measured 0
+#   storage writes across a full edit+save cycle   bound 0  measured 0
+# 17 bounds measured, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\profile\\__tests__\\profileRequestLedger.contract.mjs
+ok 23 - rora-frontend\\src\\blocks\\features\\channel-hub\\profile\\__tests__\\profileRequestLedger.contract.mjs
+  ---
+  duration_ms: 743.9161
+  type: 'test'
+  ...
+# Subtest: content_refused: real transport/controller preserve draft, revision, identity and truthful feedback
+ok 86 - content_refused: real transport/controller preserve draft, revision, identity and truthful feedback
+  ---
+  duration_ms: 18.7619
+  type: 'test'
+  ...
+# Subtest: text_screening_unavailable: real transport/controller preserve draft, revision, identity and truthful feedback
+ok 87 - text_screening_unavailable: real transport/controller preserve draft, revision, identity and truthful feedback
+  ---
+  duration_ms: 2.0417
+  type: 'test'
+  ...
+# Subtest: 202/malformed fulfilment does not clear the profile draft or claim saved
+ok 88 - 202/malformed fulfilment does not clear the profile draft or claim saved
+  ---
+  duration_ms: 4.016
+  type: 'test'
+  ...
+# Subtest: wrong status/code or already committed results never become a text refusal
+ok 89 - wrong status/code or already committed results never become a text refusal
+  ---
+  duration_ms: 0.9631
+  type: 'test'
+  ...
+# Subtest: accepted normal and replay receipts still clear the draft
+ok 90 - accepted normal and replay receipts still clear the draft
+  ---
+  duration_ms: 2.8483
+  type: 'test'
+  ...
+# Channel Hub profile transport intake/cleanup contract passed (3/3)
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\profile\\__tests__\\profileTransport.contract.mjs
+ok 25 - rora-frontend\\src\\blocks\\features\\channel-hub\\profile\\__tests__\\profileTransport.contract.mjs
+  ---
+  duration_ms: 161.082
+  type: 'test'
+  ...
+# Subtest: checking: own content survives without raw provider state
+ok 92 - checking: own content survives without raw provider state
+  ---
+  duration_ms: 5.403
+  type: 'test'
+  ...
+# Subtest: awaitingReview: own content survives without raw provider state
+ok 93 - awaitingReview: own content survives without raw provider state
+  ---
+  duration_ms: 1.0575
+  type: 'test'
+  ...
+# Subtest: released: own content survives without raw provider state
+ok 94 - released: own content survives without raw provider state
+  ---
+  duration_ms: 0.4408
+  type: 'test'
+  ...
+# Subtest: refused: strip removed body, bytes and reply; scrub current quotes
+ok 95 - refused: strip removed body, bytes and reply; scrub current quotes
+  ---
+  duration_ms: 0.6757
+  type: 'test'
+  ...
+# Subtest: refusedChildSafety: strip removed body, bytes and reply; scrub current quotes
+ok 96 - refusedChildSafety: strip removed body, bytes and reply; scrub current quotes
+  ---
+  duration_ms: 0.5091
+  type: 'test'
+  ...
+# Subtest: private malformed reason and non-owner projections cannot add display authority
+ok 97 - private malformed reason and non-owner projections cannot add display authority
+  ---
+  duration_ms: 1.1236
+  type: 'test'
+  ...
+# Subtest: preview 404: only a missing byte object carries the bounded notReady hint
+ok 98 - preview 404: only a missing byte object carries the bounded notReady hint
+  ---
+  duration_ms: 4.8884
+  type: 'test'
+  ...
+# Subtest: preview 403: only a missing byte object carries the bounded notReady hint
+ok 99 - preview 403: only a missing byte object carries the bounded notReady hint
+  ---
+  duration_ms: 0.5014
+  type: 'test'
+  ...
+# Subtest: preview 500: only a missing byte object carries the bounded notReady hint
+ok 100 - preview 500: only a missing byte object carries the bounded notReady hint
+  ---
+  duration_ms: 0.4302
+  type: 'test'
+  ...
+# Subtest: row removal aborts access and rejects its late receipt; replacement access remains independent
+ok 101 - row removal aborts access and rejects its late receipt; replacement access remains independent
+  ---
+  duration_ms: 1.2645
+  type: 'test'
+  ...
+# Subtest: removed preview revokes its local object URL and drops a late blob
+ok 102 - removed preview revokes its local object URL and drops a late blob
+  ---
+  duration_ms: 1.1533
+  type: 'test'
+  ...
+# 7 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\__tests__\\stageAdapterAttachment.contract.mjs
+ok 27 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\__tests__\\stageAdapterAttachment.contract.mjs
+  ---
+  duration_ms: 174.4995
+  type: 'test'
+  ...
+# Channel Hub stage replies — 4/4 passed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\__tests__\\stageAdapterReply.contract.mjs
+ok 28 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\__tests__\\stageAdapterReply.contract.mjs
+  ---
+  duration_ms: 164.2682
+  type: 'test'
+  ...
+# 33 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\__tests__\\switchboardContextMount.contract.mjs
+ok 29 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\__tests__\\switchboardContextMount.contract.mjs
+  ---
+  duration_ms: 120.4906
+  type: 'test'
+  ...
+#   ✓ eligible Channel Hubs use Switchboard or honest unavailable truth
+#   ✓ locked wall parser accepts a bounded R2 page and clones it
+#   ✓ validated avatar/media URLs are omitted before Switchboard props
+#   ✓ malformed, cross-Verse, duplicate, and extra-field wall payloads fail closed
+#   ✓ removed latest tombstones remain content-free and locked cards never become targets
+#   ✓ stale Verse A completion cannot win after a bind to Verse B
+#   ✓ account switch aborts the prior actor request and clears actor data
+#   ✓ refresh bursts coalesce to one useful trailing head request
+#   ✓ 429 honors bounded Retry-After and 503/network use bounded retry
+#   ✓ 400/401/403/404/409 never enter an automatic retry storm
+#   ✓ offline keeps only prior scoped truth, while offline before data stays empty
+#   ✓ invalid append cursor is cleared once and cannot create a repeated 400 loop
+#   ✓ 401 after prior data clears actor-scoped wall immediately
+#   ✓ foreground timer pauses hidden and refreshes once on visibility/reconnect
+#   ✓ presence expires on its exact wall deadline without creating a second timer owner
+#   ✓ append deduplicates channels and a fresh head resets cursor lineage
+#   ✓ concurrent append signals serialize and do not reuse an exhausted cursor
+#   ✓ authorized off-page target is discovered through opaque cursor pages without appending UI
+#   ✓ semantic entry obeys authorized deep link > authorized resume > Floor
+#   ✓ history Floor does not reopen resume and stamped push supports back/forward ownership
+#   ✓ stage adapter binds exact coordinates and admits only bounded profile pictures
+# 21 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\__tests__\\switchboardRuntimeController.contract.mjs
+ok 30 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\__tests__\\switchboardRuntimeController.contract.mjs
+  ---
+  duration_ms: 249.2829
+  type: 'test'
+  ...
+# Switchboard runtime isolation contract passed (35 runtime modules, 90 dist assets).
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\__tests__\\switchboardRuntimeIsolation.contract.mjs
+ok 31 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\__tests__\\switchboardRuntimeIsolation.contract.mjs
+  ---
+  duration_ms: 296.5978
+  type: 'test'
+  ...
+# Channel Hub R5B context mount isolation contract passed (mounted seam; fixture/bundle isolation preserved).
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\context\\__tests__\\contextIsolation.contract.mjs
+ok 32 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\context\\__tests__\\contextIsolation.contract.mjs
+  ---
+  duration_ms: 205.3236
+  type: 'test'
+  ...
+# Subtest: test-only scenes hold two Verses and 200/100/100 production-shaped rows
+ok 109 - test-only scenes hold two Verses and 200/100/100 production-shaped rows
+  ---
+  duration_ms: 2.8866
+  type: 'test'
+  ...
+# Subtest: strict projection parsers copy bounded safe data and enforce exact scope
+ok 110 - strict projection parsers copy bounded safe data and enforce exact scope
+  ---
+  duration_ms: 8.1773
+  type: 'test'
+  ...
+# Subtest: People avatars admit the authenticated gate and bounded inherited HTTPS media
+ok 111 - People avatars admit the authenticated gate and bounded inherited HTTPS media
+  ---
+  duration_ms: 9.9113
+  type: 'test'
+  ...
+# Subtest: People presence expires defensively without changing membership truth
+ok 112 - People presence expires defensively without changing membership truth
+  ---
+  duration_ms: 1.3668
+  type: 'test'
+  ...
+# Subtest: controller is lazy, coalesces per pane, paginates opaquely, and strips capability metadata
+ok 113 - controller is lazy, coalesces per pane, paginates opaquely, and strips capability metadata
+  ---
+  duration_ms: 7.4086
+  type: 'test'
+  ...
+# Subtest: controller publishes one loading and one settled snapshot per fresh open
+ok 114 - controller publishes one loading and one settled snapshot per fresh open
+  ---
+  duration_ms: 1.7046
+  type: 'test'
+  ...
+# Subtest: scope change aborts old work and stale completion cannot repopulate the new account
+ok 115 - scope change aborts old work and stale completion cannot repopulate the new account
+  ---
+  duration_ms: 2.5322
+  type: 'test'
+  ...
+# Subtest: offline/reconnect refreshes loaded stale panes only and never opens the lazy Reference pane
+ok 116 - offline/reconnect refreshes loaded stale panes only and never opens the lazy Reference pane
+  ---
+  duration_ms: 3.4313
+  type: 'test'
+  ...
+# Subtest: server setup truth yields unresolved tasks through the one Command owner
+ok 117 - server setup truth yields unresolved tasks through the one Command owner
+  ---
+  duration_ms: 1.5518
+  type: 'test'
+  ...
+# Subtest: typed context intents map to existing owners and no access-approval control exists
+ok 118 - typed context intents map to existing owners and no access-approval control exists
+  ---
+  duration_ms: 2.8937
+  type: 'test'
+  ...
+# 6 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\attachmentAccessController.contract.mjs
+ok 34 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\attachmentAccessController.contract.mjs
+  ---
+  duration_ms: 107.6502
+  type: 'test'
+  ...
+# 6 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\attachmentAccessTransport.contract.mjs
+ok 35 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\attachmentAccessTransport.contract.mjs
+  ---
+  duration_ms: 103.5097
+  type: 'test'
+  ...
+# Subtest: committed-deleted send keeps a terminal replacement without deleting or retrying
+ok 121 - committed-deleted send keeps a terminal replacement without deleting or retrying
+  ---
+  duration_ms: 74.4757
+  type: 'test'
+  ...
+# Subtest: released held replacement resolves canonical receipt and flushes before original removal
+ok 122 - released held replacement resolves canonical receipt and flushes before original removal
+  ---
+  duration_ms: 10.7301
+  type: 'test'
+  ...
+# Subtest: held without a canonical receipt cannot remove original
+ok 123 - held without a canonical receipt cannot remove original
+  ---
+  duration_ms: 2.8654
+  type: 'test'
+  ...
+# Subtest: refused without a canonical receipt cannot remove original
+ok 124 - refused without a canonical receipt cannot remove original
+  ---
+  duration_ms: 2.7484
+  type: 'test'
+  ...
+# Subtest: released without a canonical receipt cannot remove original
+ok 125 - released without a canonical receipt cannot remove original
+  ---
+  duration_ms: 2.7484
+  type: 'test'
+  ...
+# Subtest: a bare committed boolean cannot enable manual removal
+ok 126 - a bare committed boolean cannot enable manual removal
+  ---
+  duration_ms: 0.4933
+  type: 'test'
+  ...
+# Subtest: replacement keeps original body/reply, saves before writes, exact UUID delete after receipt
+ok 127 - replacement keeps original body/reply, saves before writes, exact UUID delete after receipt
+  ---
+  duration_ms: 4.9904
+  type: 'test'
+  ...
+# Subtest: fresh denied never uploads or sends
+ok 128 - fresh denied never uploads or sends
+  ---
+  duration_ms: 0.7447
+  type: 'test'
+  ...
+# Subtest: fresh routing never uploads or sends
+ok 129 - fresh routing never uploads or sends
+  ---
+  duration_ms: 0.5436
+  type: 'test'
+  ...
+# Subtest: fresh missing never uploads or sends
+ok 130 - fresh missing never uploads or sends
+  ---
+  duration_ms: 0.5612
+  type: 'test'
+  ...
+# Subtest: released is not a terminal failure
+ok 131 - released is not a terminal failure
+  ---
+  duration_ms: 0.5972
+  type: 'test'
+  ...
+# Subtest: checking is not a terminal failure
+ok 132 - checking is not a terminal failure
+  ---
+  duration_ms: 0.2704
+  type: 'test'
+  ...
+# Subtest: awaiting_review is not a terminal failure
+ok 133 - awaiting_review is not a terminal failure
+  ---
+  duration_ms: 0.2036
+  type: 'test'
+  ...
+# Subtest: refused is not a terminal failure
+ok 134 - refused is not a terminal failure
+  ---
+  duration_ms: 0.2438
+  type: 'test'
+  ...
+# Subtest: foreign sender is not eligible
+ok 135 - foreign sender is not eligible
+  ---
+  duration_ms: 0.2501
+  type: 'test'
+  ...
+# Subtest: empty filtered page follows exact opaque cursor
+ok 136 - empty filtered page follows exact opaque cursor
+  ---
+  duration_ms: 5.2687
+  type: 'test'
+  ...
+# Subtest: picker rechecks state and original text before writes
+ok 137 - picker rechecks state and original text before writes
+  ---
+  duration_ms: 1.2774
+  type: 'test'
+  ...
+# Subtest: wrong source descriptors are rejected
+ok 138 - wrong source descriptors are rejected
+  ---
+  duration_ms: 1.1758
+  type: 'test'
+  ...
+# Subtest: lost stage reuses action and slot, exact bytes required after reload
+ok 139 - lost stage reuses action and slot, exact bytes required after reload
+  ---
+  duration_ms: 4.3222
+  type: 'test'
+  ...
+# Subtest: lost send: absent receipt remains unknown on repeated checks; no resend, upload or cleanup
+ok 140 - lost send: absent receipt remains unknown on repeated checks; no resend, upload or cleanup
+  ---
+  duration_ms: 3.586
+  type: 'test'
+  ...
+# Subtest: readUnknown never means absent
+ok 141 - readUnknown never means absent
+  ---
+  duration_ms: 4.3397
+  type: 'test'
+  ...
+# Subtest: bare404 never means absent
+ok 142 - bare404 never means absent
+  ---
+  duration_ms: 4.0683
+  type: 'test'
+  ...
+# Subtest: deleteLost keeps accepted receipt and only repeats cleanup
+ok 143 - deleteLost keeps accepted receipt and only repeats cleanup
+  ---
+  duration_ms: 2.6155
+  type: 'test'
+  ...
+# Subtest: badDelete keeps accepted receipt and only repeats cleanup
+ok 144 - badDelete keeps accepted receipt and only repeats cleanup
+  ---
+  duration_ms: 2.3934
+  type: 'test'
+  ...
+# Subtest: delete404 keeps accepted receipt and only repeats cleanup
+ok 145 - delete404 keeps accepted receipt and only repeats cleanup
+  ---
+  duration_ms: 2.5402
+  type: 'test'
+  ...
+# Subtest: late acceptance saves receipt without cleanup in a new context
+ok 146 - late acceptance saves receipt without cleanup in a new context
+  ---
+  duration_ms: 4.1425
+  type: 'test'
+  ...
+# Subtest: account boundary during pick causes no write
+ok 147 - account boundary during pick causes no write
+  ---
+  duration_ms: 0.6509
+  type: 'test'
+  ...
+# Subtest: durability failure before upload stops all writes
+ok 148 - durability failure before upload stops all writes
+  ---
+  duration_ms: 1.7623
+  type: 'test'
+  ...
+# Subtest: parallel taps share one operation
+ok 149 - parallel taps share one operation
+  ---
+  duration_ms: 2.1729
+  type: 'test'
+  ...
+# Subtest: same source/result ID never permits removal
+ok 150 - same source/result ID never permits removal
+  ---
+  duration_ms: 1.8128
+  type: 'test'
+  ...
+# Subtest: refusal retained and never resent
+ok 151 - refusal retained and never resent
+  ---
+  duration_ms: 2.6107
+  type: 'test'
+  ...
+# Subtest: contentRefused retained and never resent
+ok 152 - contentRefused retained and never resent
+  ---
+  duration_ms: 3.0404
+  type: 'test'
+  ...
+# Subtest: known text held fences resend and cleanup without canonical receipt
+ok 153 - known text held fences resend and cleanup without canonical receipt
+  ---
+  duration_ms: 2.1765
+  type: 'test'
+  ...
+# Subtest: known text released fences resend and cleanup without canonical receipt
+ok 154 - known text released fences resend and cleanup without canonical receipt
+  ---
+  duration_ms: 2.0808
+  type: 'test'
+  ...
+# Subtest: known text refused fences resend and cleanup without canonical receipt
+ok 155 - known text refused fences resend and cleanup without canonical receipt
+  ---
+  duration_ms: 2.084
+  type: 'test'
+  ...
+# Subtest: Remove only uses native owned delete, no replacement
+ok 156 - Remove only uses native owned delete, no replacement
+  ---
+  duration_ms: 0.5888
+  type: 'test'
+  ...
+# Subtest: legacy room identity cannot be sent through Hub
+ok 157 - legacy room identity cannot be sent through Hub
+  ---
+  duration_ms: 0.4095
+  type: 'test'
+  ...
+# Subtest: saved action target cannot drift before cleanup
+ok 158 - saved action target cannot drift before cleanup
+  ---
+  duration_ms: 2.8083
+  type: 'test'
+  ...
+# Subtest: receipt disk acknowledgement failure forbids delete until flush succeeds
+ok 159 - receipt disk acknowledgement failure forbids delete until flush succeeds
+  ---
+  duration_ms: 2.7158
+  type: 'test'
+  ...
+# Subtest: expired retry does not upload or send
+ok 160 - expired retry does not upload or send
+  ---
+  duration_ms: 2.6574
+  type: 'test'
+  ...
+# 16 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerAdversarial.contract.mjs
+ok 37 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerAdversarial.contract.mjs
+  ---
+  duration_ms: 241.4036
+  type: 'test'
+  ...
+# 27 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerBundleIsolation.contract.mjs
+ok 38 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerBundleIsolation.contract.mjs
+  ---
+  duration_ms: 281.8817
+  type: 'test'
+  ...
+# 18 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerPresentationAdapter.contract.mjs
+ok 39 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerPresentationAdapter.contract.mjs
+  ---
+  duration_ms: 148.4603
+  type: 'test'
+  ...
+# 11 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerSession.contract.mjs
+ok 40 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\composerSession.contract.mjs
+  ---
+  duration_ms: 153.5912
+  type: 'test'
+  ...
+# Subtest: 202 keeps text and operation, offers review, never same-key resend or local abandon
+ok 165 - 202 keeps text and operation, offers review, never same-key resend or local abandon
+  ---
+  duration_ms: 10.7065
+  type: 'test'
+  ...
+# Subtest: lost held ACK recovers by exact scope/id before any retry; restart keeps it
+ok 166 - lost held ACK recovers by exact scope/id before any retry; restart keeps it
+  ---
+  duration_ms: 7.0817
+  type: 'test'
+  ...
+# Subtest: refused preserves text, explicit revise uses a new id
+ok 167 - refused preserves text, explicit revise uses a new id
+  ---
+  duration_ms: 4.3929
+  type: 'test'
+  ...
+# Subtest: expired preserves text, explicit revise uses a new id
+ok 168 - expired preserves text, explicit revise uses a new id
+  ---
+  duration_ms: 2.6135
+  type: 'test'
+  ...
+# Subtest: release_failed preserves text, explicit revise uses a new id
+ok 169 - release_failed preserves text, explicit revise uses a new id
+  ---
+  duration_ms: 2.2792
+  type: 'test'
+  ...
+# Subtest: cancelled preserves text, explicit revise uses a new id
+ok 170 - cancelled preserves text, explicit revise uses a new id
+  ---
+  duration_ms: 1.7678
+  type: 'test'
+  ...
+# Subtest: released cannot be revised or resent
+ok 171 - released cannot be revised or resent
+  ---
+  duration_ms: 1.1079
+  type: 'test'
+  ...
+# Subtest: unresolved cannot be revised or resent
+ok 172 - unresolved cannot be revised or resent
+  ---
+  duration_ms: 1.0919
+  type: 'test'
+  ...
+# Subtest: refused: truthful copy, text survives restart
+ok 173 - refused: truthful copy, text survives restart
+  ---
+  duration_ms: 1.1747
+  type: 'test'
+  ...
+# Subtest: unavailable: truthful copy, text survives restart
+ok 174 - unavailable: truthful copy, text survives restart
+  ---
+  duration_ms: 0.9665
+  type: 'test'
+  ...
+# Subtest: a newer draft is never overwritten while deciding or revising the original
+ok 175 - a newer draft is never overwritten while deciding or revising the original
+  ---
+  duration_ms: 2.1956
+  type: 'test'
+  ...
+# Subtest: withdraw committed-race: never locally claims cancellation
+ok 176 - withdraw committed-race: never locally claims cancellation
+  ---
+  duration_ms: 1.4357
+  type: 'test'
+  ...
+# Subtest: withdraw held: never locally claims cancellation
+ok 177 - withdraw held: never locally claims cancellation
+  ---
+  duration_ms: 0.9921
+  type: 'test'
+  ...
+# Subtest: withdraw withdraw-unknown: never locally claims cancellation
+ok 178 - withdraw withdraw-unknown: never locally claims cancellation
+  ---
+  duration_ms: 0.7498
+  type: 'test'
+  ...
+# Subtest: a known held operation disappearing or an unavailable read never authorizes resend
+ok 179 - a known held operation disappearing or an unavailable read never authorizes resend
+  ---
+  duration_ms: 1.1653
+  type: 'test'
+  ...
+# Subtest: mismatched held receipt is unknown, never accepted; malformed recovery cannot replace it
+ok 180 - mismatched held receipt is unknown, never accepted; malformed recovery cannot replace it
+  ---
+  duration_ms: 0.8037
+  type: 'test'
+  ...
+# Subtest: an absent ordinary receipt cannot authorize a repeat write, including after restart
+ok 181 - an absent ordinary receipt cannot authorize a repeat write, including after restart
+  ---
+  duration_ms: 1.0743
+  type: 'test'
+  ...
+# Subtest: late read cannot leak text across account, Verse, room or channel
+ok 182 - late read cannot leak text across account, Verse, room or channel
+  ---
+  duration_ms: 2.9034
+  type: 'test'
+  ...
+# Subtest: restored terminal hold is re-read; a late send cannot become the next channel hold
+ok 183 - restored terminal hold is re-read; a late send cannot become the next channel hold
+  ---
+  duration_ms: 2.2589
+  type: 'test'
+  ...
+# Subtest: read errors never trigger a POST, and missing recovery API cannot blindly retry
+ok 184 - read errors never trigger a POST, and missing recovery API cannot blindly retry
+  ---
+  duration_ms: 7.2436
+  type: 'test'
+  ...
+# Subtest: denied review read removes server rows while keeping the local author draft
+ok 185 - denied review read removes server rows while keeping the local author draft
+  ---
+  duration_ms: 0.812
+  type: 'test'
+  ...
+# Subtest: withdraw rejects a foreign channel item before writing
+ok 186 - withdraw rejects a foreign channel item before writing
+  ---
+  duration_ms: 1.118
+  type: 'test'
+  ...
+# Subtest: bounded unresponsive review read leaves the operation pending and ignores its late result
+ok 187 - bounded unresponsive review read leaves the operation pending and ignores its late result
+  ---
+  duration_ms: 21.5068
+  type: 'test'
+  ...
+# Subtest: unknown on POST cannot authorize a fresh send
+ok 188 - unknown on POST cannot authorize a fresh send
+  ---
+  duration_ms: 0.6864
+  type: 'test'
+  ...
+# Subtest: conflict on POST cannot authorize a fresh send
+ok 189 - conflict on POST cannot authorize a fresh send
+  ---
+  duration_ms: 0.588
+  type: 'test'
+  ...
+# Subtest: unknown normal write never reaches a later attempt or permits revision
+ok 190 - unknown normal write never reaches a later attempt or permits revision
+  ---
+  duration_ms: 1.2157
+  type: 'test'
+  ...
+# Subtest: Look Into stage refusal can be dismissed without touching the current draft
+ok 191 - Look Into stage refusal can be dismissed without touching the current draft
+  ---
+  duration_ms: 27.529
+  type: 'test'
+  ...
+# Subtest: actual held submissions and in-flight sends cannot be terminal-dismissed
+ok 192 - actual held submissions and in-flight sends cannot be terminal-dismissed
+  ---
+  duration_ms: 17.9261
+  type: 'test'
+  ...
+# Subtest: native terminal committed_unavailable: explicit local Dismiss, then a fresh key and re-staged attachments
+ok 193 - native terminal committed_unavailable: explicit local Dismiss, then a fresh key and re-staged attachments
+  ---
+  duration_ms: 13.1063
+  type: 'test'
+  ...
+# Subtest: Look Into terminal committed_unavailable: local Dismiss restores only unsent text and frees new media send
+ok 194 - Look Into terminal committed_unavailable: local Dismiss restores only unsent text and frees new media send
+  ---
+  duration_ms: 5.9775
+  type: 'test'
+  ...
+# Subtest: replacement terminal committed_unavailable: Dismiss unlocks manual original Remove and a new replacement
+ok 195 - replacement terminal committed_unavailable: Dismiss unlocks manual original Remove and a new replacement
+  ---
+  duration_ms: 5.0413
+  type: 'test'
+  ...
+# Subtest: native terminal cancelled: explicit local Dismiss, then a fresh key and re-staged attachments
+ok 196 - native terminal cancelled: explicit local Dismiss, then a fresh key and re-staged attachments
+  ---
+  duration_ms: 5.8303
+  type: 'test'
+  ...
+# Subtest: Look Into terminal cancelled: local Dismiss restores only unsent text and frees new media send
+ok 197 - Look Into terminal cancelled: local Dismiss restores only unsent text and frees new media send
+  ---
+  duration_ms: 3.2418
+  type: 'test'
+  ...
+# Subtest: replacement terminal cancelled: Dismiss unlocks manual original Remove and a new replacement
+ok 198 - replacement terminal cancelled: Dismiss unlocks manual original Remove and a new replacement
+  ---
+  duration_ms: 5.8639
+  type: 'test'
+  ...
+# Subtest: native terminal refused: explicit local Dismiss, then a fresh key and re-staged attachments
+ok 199 - native terminal refused: explicit local Dismiss, then a fresh key and re-staged attachments
+  ---
+  duration_ms: 5.7315
+  type: 'test'
+  ...
+# Subtest: Look Into terminal refused: local Dismiss restores only unsent text and frees new media send
+ok 200 - Look Into terminal refused: local Dismiss restores only unsent text and frees new media send
+  ---
+  duration_ms: 2.8661
+  type: 'test'
+  ...
+# Subtest: replacement terminal refused: Dismiss unlocks manual original Remove and a new replacement
+ok 201 - replacement terminal refused: Dismiss unlocks manual original Remove and a new replacement
+  ---
+  duration_ms: 3.3677
+  type: 'test'
+  ...
+# Subtest: native terminal content_refused: explicit local Dismiss, then a fresh key and re-staged attachments
+ok 202 - native terminal content_refused: explicit local Dismiss, then a fresh key and re-staged attachments
+  ---
+  duration_ms: 4.4406
+  type: 'test'
+  ...
+# Subtest: Look Into terminal content_refused: local Dismiss restores only unsent text and frees new media send
+ok 203 - Look Into terminal content_refused: local Dismiss restores only unsent text and frees new media send
+  ---
+  duration_ms: 4.0286
+  type: 'test'
+  ...
+# Subtest: replacement terminal content_refused: Dismiss unlocks manual original Remove and a new replacement
+ok 204 - replacement terminal content_refused: Dismiss unlocks manual original Remove and a new replacement
+  ---
+  duration_ms: 6.1755
+  type: 'test'
+  ...
+# Subtest: native terminal refusal: explicit local Dismiss, then a fresh key and re-staged attachments
+ok 205 - native terminal refusal: explicit local Dismiss, then a fresh key and re-staged attachments
+  ---
+  duration_ms: 5.3735
+  type: 'test'
+  ...
+# Subtest: Look Into terminal refusal: local Dismiss restores only unsent text and frees new media send
+ok 206 - Look Into terminal refusal: local Dismiss restores only unsent text and frees new media send
+  ---
+  duration_ms: 4.8558
+  type: 'test'
+  ...
+# Subtest: replacement terminal refusal: Dismiss unlocks manual original Remove and a new replacement
+ok 207 - replacement terminal refusal: Dismiss unlocks manual original Remove and a new replacement
+  ---
+  duration_ms: 3.5974
+  type: 'test'
+  ...
+# Subtest: terminal Dismiss refuses unknown on all Hub surfaces
+ok 208 - terminal Dismiss refuses unknown on all Hub surfaces
+  ---
+  duration_ms: 5.366
+  type: 'test'
+  ...
+# Subtest: terminal Dismiss refuses held on all Hub surfaces
+ok 209 - terminal Dismiss refuses held on all Hub surfaces
+  ---
+  duration_ms: 5.0243
+  type: 'test'
+  ...
+# Subtest: terminal Dismiss refuses committed on all Hub surfaces
+ok 210 - terminal Dismiss refuses committed on all Hub surfaces
+  ---
+  duration_ms: 4.1618
+  type: 'test'
+  ...
+# Subtest: terminal dismiss preserves native record on disk
+ok 211 - terminal dismiss preserves native record on disk
+  ---
+  duration_ms: 1.152
+  type: 'test'
+  ...
+# Subtest: terminal dismiss preserves native record on newer-draft
+ok 212 - terminal dismiss preserves native record on newer-draft
+  ---
+  duration_ms: 0.7205
+  type: 'test'
+  ...
+# Subtest: terminal dismiss preserves native record on scope
+ok 213 - terminal dismiss preserves native record on scope
+  ---
+  duration_ms: 0.921
+  type: 'test'
+  ...
+# Subtest: media terminal dismissal negative control disk
+ok 214 - media terminal dismissal negative control disk
+  ---
+  duration_ms: 3.9182
+  type: 'test'
+  ...
+# Subtest: media terminal dismissal negative control draft
+ok 215 - media terminal dismissal negative control draft
+  ---
+  duration_ms: 2.4797
+  type: 'test'
+  ...
+# Subtest: media terminal dismissal negative control account
+ok 216 - media terminal dismissal negative control account
+  ---
+  duration_ms: 1.8299
+  type: 'test'
+  ...
+# Subtest: replacement terminal dismissal negative control disk
+ok 217 - replacement terminal dismissal negative control disk
+  ---
+  duration_ms: 1.865
+  type: 'test'
+  ...
+# Subtest: replacement terminal dismissal negative control draft
+ok 218 - replacement terminal dismissal negative control draft
+  ---
+  duration_ms: 1.8928
+  type: 'test'
+  ...
+# Subtest: replacement terminal dismissal negative control account
+ok 219 - replacement terminal dismissal negative control account
+  ---
+  duration_ms: 1.6652
+  type: 'test'
+  ...
+# Subtest: native Hub explicit discard survives reload=false, unlocks composer, and re-stages under a new key
+ok 220 - native Hub explicit discard survives reload=false, unlocks composer, and re-stages under a new key
+  ---
+  duration_ms: 4.8289
+  type: 'test'
+  ...
+# Subtest: native Hub explicit discard survives reload=true, unlocks composer, and re-stages under a new key
+ok 221 - native Hub explicit discard survives reload=true, unlocks composer, and re-stages under a new key
+  ---
+  duration_ms: 4.0637
+  type: 'test'
+  ...
+# Subtest: native late receipt settles the original; discard does not restore or send a duplicate
+ok 222 - native late receipt settles the original; discard does not restore or send a duplicate
+  ---
+  duration_ms: 1.0959
+  type: 'test'
+  ...
+# Subtest: native discard negative control: disk
+ok 223 - native discard negative control: disk
+  ---
+  duration_ms: 1.0602
+  type: 'test'
+  ...
+# Subtest: native discard negative control: newer-draft
+ok 224 - native discard negative control: newer-draft
+  ---
+  duration_ms: 0.6889
+  type: 'test'
+  ...
+# Subtest: native discard negative control: terminal
+ok 225 - native discard negative control: terminal
+  ---
+  duration_ms: 0.4146
+  type: 'test'
+  ...
+# Subtest: native discard negative control: scope
+ok 226 - native discard negative control: scope
+  ---
+  duration_ms: 0.4834
+  type: 'test'
+  ...
+# Subtest: Look Into unknown media exits only by explicit discard, keeps text and re-stages a new action
+ok 227 - Look Into unknown media exits only by explicit discard, keeps text and re-stages a new action
+  ---
+  duration_ms: 7.1828
+  type: 'test'
+  ...
+# Subtest: Look Into discard negative control: late-commit
+ok 228 - Look Into discard negative control: late-commit
+  ---
+  duration_ms: 3.0061
+  type: 'test'
+  ...
+# Subtest: Look Into discard negative control: draft-failed
+ok 229 - Look Into discard negative control: draft-failed
+  ---
+  duration_ms: 2.2476
+  type: 'test'
+  ...
+# Subtest: Look Into discard negative control: disk-failed
+ok 230 - Look Into discard negative control: disk-failed
+  ---
+  duration_ms: 3.1005
+  type: 'test'
+  ...
+# Subtest: Look Into discard negative control: account
+ok 231 - Look Into discard negative control: account
+  ---
+  duration_ms: 2.9196
+  type: 'test'
+  ...
+# Subtest: Look Into discard negative control: terminal
+ok 232 - Look Into discard negative control: terminal
+  ---
+  duration_ms: 1.828
+  type: 'test'
+  ...
+# Subtest: Look Into cannot discard while send is still in flight
+ok 233 - Look Into cannot discard while send is still in flight
+  ---
+  duration_ms: 7.1108
+  type: 'test'
+  ...
+# Subtest: replacement discard restores draft, enables manual original removal, and never auto-deletes
+ok 234 - replacement discard restores draft, enables manual original removal, and never auto-deletes
+  ---
+  duration_ms: 3.5201
+  type: 'test'
+  ...
+# Subtest: replacement new send after explicit discard gets a new key and new stages
+ok 235 - replacement new send after explicit discard gets a new key and new stages
+  ---
+  duration_ms: 4.0076
+  type: 'test'
+  ...
+# Subtest: replacement discard negative control: late-commit
+ok 236 - replacement discard negative control: late-commit
+  ---
+  duration_ms: 2.0079
+  type: 'test'
+  ...
+# Subtest: replacement discard negative control: draft-failed
+ok 237 - replacement discard negative control: draft-failed
+  ---
+  duration_ms: 1.6541
+  type: 'test'
+  ...
+# Subtest: replacement discard negative control: disk-failed
+ok 238 - replacement discard negative control: disk-failed
+  ---
+  duration_ms: 1.6252
+  type: 'test'
+  ...
+# Subtest: replacement discard negative control: scope
+ok 239 - replacement discard negative control: scope
+  ---
+  duration_ms: 1.4396
+  type: 'test'
+  ...
+# Subtest: replacement discard negative control: terminal
+ok 240 - replacement discard negative control: terminal
+  ---
+  duration_ms: 2.7513
+  type: 'test'
+  ...
+# Subtest: native replacement draft restoration clears only already-committed attachments
+ok 241 - native replacement draft restoration clears only already-committed attachments
+  ---
+  duration_ms: 3.9973
+  type: 'test'
+  ...
+# 7 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableAttachmentController.contract.mjs
+ok 43 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableAttachmentController.contract.mjs
+  ---
+  duration_ms: 194.196
+  type: 'test'
+  ...
+# 16 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableAttachmentIsolation.contract.mjs
+ok 44 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableAttachmentIsolation.contract.mjs
+  ---
+  duration_ms: 145.0518
+  type: 'test'
+  ...
+# Channel Hub multi-attachment controller — 8/8 passed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableMultiAttachment.contract.mjs
+ok 45 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableMultiAttachment.contract.mjs
+  ---
+  duration_ms: 186.1034
+  type: 'test'
+  ...
+# 23 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableSendController.contract.mjs
+ok 46 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableSendController.contract.mjs
+  ---
+  duration_ms: 183.2325
+  type: 'test'
+  ...
+# 17 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableSendIsolation.contract.mjs
+ok 47 - rora-frontend\\src\\blocks\\features\\channel-hub\\runtime\\send\\__tests__\\reliableSendIsolation.contract.mjs
+  ---
+  duration_ms: 220.5899
+  type: 'test'
+  ...
+# 19 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\switchboard\\__tests__\\channelComposerRequirements.contract.mjs
+ok 48 - rora-frontend\\src\\blocks\\features\\channel-hub\\switchboard\\__tests__\\channelComposerRequirements.contract.mjs
+  ---
+  duration_ms: 100.5896
+  type: 'test'
+  ...
+# 21 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\switchboard\\__tests__\\contextPresentationAdapter.contract.mjs
+ok 49 - rora-frontend\\src\\blocks\\features\\channel-hub\\switchboard\\__tests__\\contextPresentationAdapter.contract.mjs
+  ---
+  duration_ms: 136.4161
+  type: 'test'
+  ...
+# 15 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\switchboard\\__tests__\\focusContainment.contract.mjs
+ok 50 - rora-frontend\\src\\blocks\\features\\channel-hub\\switchboard\\__tests__\\focusContainment.contract.mjs
+  ---
+  duration_ms: 104.8419
+  type: 'test'
+  ...
+# Switchboard R3A — presentation contract
+#   ✓ normalizeControl maps backend 'unavailable' → 'honestly_unavailable'
+#   ✓ real/retry are the only active truths; others never active
+#   ✓ permission_hidden control is hidden and inactive
+#   ✓ deferred control is reference-only (never a live control)
+#   ✓ an inactive descriptor never carries an executable action
+#   ✓ no view-model function reads role/actor to grant capability
+#   ✓ makeIntent(open_channel) validates against R1A
+#   ✓ makeIntent(open_profile) validates and is subaccount-scoped
+#   ✓ makeIntent(open_resource) validates and is resource-scoped
+#   ✓ makeIntent(open_command) validates (verse only)
+#   ✓ a latest/message with no author is a content-free tombstone
+#   ✓ readable vs locked channel classification
+#   ✓ formatCount compacts large values
+#   ✓ formatActivityTime is deterministic with/without nowMs
+#   ✓ presenceActiveCount clamps to a non-negative integer
+#   ✓ httpErrorPresentation covers R2 typed errors incl. 503 default
+#   ✓ adaptPeopleBackendToFrontend keeps membership distinct from presence
+#   ✓ adaptPresenceBackendToFrontend lifts activeCount to top level
+#   ✓ adaptCommandBackendToFrontend yields one valid typed intent
+#   ✓ sceneToShellProps never throws and never leaks authority keys
+#   ✓ every populated scene's selection is floor or an exact channel target
+#   ✓ network state is always a known NETWORK_STATE value
+#   ✓ posting-disabled scene produces no active send control
+#   ✓ failed-send scene marks NOT SENT and retains the draft body
+#   ✓ private-outsider scene keeps a content-free locked node and no leaked content
+#   ✓ buildHarnessScenes yields catalog + synthetic error scenes; references have null props
+#   ✓ no scene supplies recipe-owned Command/Exit chrome (global launcher owns it)
+#   ✓ contextual task cues still carry a valid open_command intent
+# 28 passed, 0 failed
+# Subtest: rora-frontend\\src\\blocks\\features\\channel-hub\\switchboard\\__tests__\\switchboardViewModel.contract.mjs
+ok 51 - rora-frontend\\src\\blocks\\features\\channel-hub\\switchboard\\__tests__\\switchboardViewModel.contract.mjs
+  ---
+  duration_ms: 241.6997
+  type: 'test'
+  ...
+# Subtest: rapid forward input advances from the requested target, not an intermediate observation
+ok 251 - rapid forward input advances from the requested target, not an intermediate observation
+  ---
+  duration_ms: 3.3666
+  type: 'test'
+  ...
+# Subtest: rapid reverse input cancels the intended forward move in one press
+ok 252 - rapid reverse input cancels the intended forward move in one press
+  ---
+  duration_ms: 0.5273
+  type: 'test'
+  ...
+# Subtest: manual scrolling rebases target and a settle synchronizes all cursor positions
+ok 253 - manual scrolling rebases target and a settle synchronizes all cursor positions
+  ---
+  duration_ms: 0.3555
+  type: 'test'
+  ...
+# Subtest: wrapping is explicit and count changes clamp every cursor position
+ok 254 - wrapping is explicit and count changes clamp every cursor position
+  ---
+  duration_ms: 0.4016
+  type: 'test'
+  ...
+# Subtest: index clamping tolerates empty, fractional, and invalid inputs
+ok 255 - index clamping tolerates empty, fractional, and invalid inputs
+  ---
+  duration_ms: 0.2782
+  type: 'test'
+  ...
+# Subtest: reduced-motion preference is read from the supplied window
+ok 256 - reduced-motion preference is read from the supplied window
+  ---
+  duration_ms: 0.3736
+  type: 'test'
+  ...
+# Subtest: confirmed profile and favourite writes retain their separate canonical values
+ok 257 - confirmed profile and favourite writes retain their separate canonical values
+  ---
+  duration_ms: 4.8461
+  type: 'test'
+  ...
+# Subtest: a 202, wrong owner, missing projection, or unacknowledged success cannot clear edits
+ok 258 - a 202, wrong owner, missing projection, or unacknowledged success cannot clear edits
+  ---
+  duration_ms: 0.7757
+  type: 'test'
+  ...
+# Subtest: unknown favourite outcomes cannot turn into an empty canonical list
+ok 259 - unknown favourite outcomes cannot turn into an empty canonical list
+  ---
+  duration_ms: 0.4959
+  type: 'test'
+  ...
+# Subtest: only the exact refused contract gets fixed safe copy and local guidelines
+ok 260 - only the exact refused contract gets fixed safe copy and local guidelines
+  ---
+  duration_ms: 0.6211
+  type: 'test'
+  ...
+# Subtest: screening outage and transport uncertainty remain distinct
+ok 261 - screening outage and transport uncertainty remain distinct
+  ---
+  duration_ms: 0.3499
+  type: 'test'
+  ...
+# Subtest: Retry-After seconds and dates are respected without granting resend
+ok 262 - Retry-After seconds and dates are respected without granting resend
+  ---
+  duration_ms: 3.1794
+  type: 'test'
+  ...
+# Subtest: only definite typed noncommit permits correcting a rejected upload
+ok 263 - only definite typed noncommit permits correcting a rejected upload
+  ---
+  duration_ms: 0.6219
+  type: 'test'
+  ...
+# Subtest: long publication retains exact draft/payload once and outlives draft expiry
+ok 264 - long publication retains exact draft/payload once and outlives draft expiry
+  ---
+  duration_ms: 8.3735
+  type: 'test'
+  ...
+# Subtest: legacy drafts and nonmatching captions are retained without conversion
+ok 265 - legacy drafts and nonmatching captions are retained without conversion
+  ---
+  duration_ms: 0.286
+  type: 'test'
+  ...
+# Subtest: only pinned pre-write validation/rate refusal allows an explicit corrected save
+ok 266 - only pinned pre-write validation/rate refusal allows an explicit corrected save
+  ---
+  duration_ms: 2.2072
+  type: 'test'
+  ...
+# Subtest: Reader holds every sent text field, including clears, and excludes even an avatar clear
+ok 267 - Reader holds every sent text field, including clears, and excludes even an avatar clear
+  ---
+  duration_ms: 7.3719
+  type: 'test'
+  ...
+# Subtest: wrong namespace, place, operation, missing clears or unsupported fields cannot clear the draft
+ok 268 - wrong namespace, place, operation, missing clears or unsupported fields cannot clear the draft
+  ---
+  duration_ms: 6.9725
+  type: 'test'
+  ...
+# Subtest: Reader list isolates settings holds and retains legacy unkeyed Reader metadata
+ok 269 - Reader list isolates settings holds and retains legacy unkeyed Reader metadata
+  ---
+  duration_ms: 0.7155
+  type: 'test'
+  ...
+# Subtest: canonical proof needs the requested persona; recovery stores only author input and stable media IDs
+ok 270 - canonical proof needs the requested persona; recovery stores only author input and stable media IDs
+  ---
+  duration_ms: 0.7795
+  type: 'test'
+  ...
+# Subtest: Reader stage consumes the incorporated .2 wire contract
+ok 271 - Reader stage consumes the incorporated .2 wire contract
+  ---
+  duration_ms: 3.5513
+  type: 'test'
+  ...
+# Subtest: pick persists before upload; pending file publishes as a reference, no multipart file or client claim
+ok 272 - pick persists before upload; pending file publishes as a reference, no multipart file or client claim
+  ---
+  duration_ms: 74.4254
+  type: 'test'
+  ...
+# Subtest: lost response plus reload reads status, reuses resource, never uploads again
+ok 273 - lost response plus reload reads status, reuses resource, never uploads again
+  ---
+  duration_ms: 3.1584
+  type: 'test'
+  ...
+# Subtest: absent: only same saved bytes replay under the same id
+ok 274 - absent: only same saved bytes replay under the same id
+  ---
+  duration_ms: 4.5732
+  type: 'test'
+  ...
+# Subtest: in_flight cannot authorize upload or publish
+ok 275 - in_flight cannot authorize upload or publish
+  ---
+  duration_ms: 3.5628
+  type: 'test'
+  ...
+# Subtest: reserved cannot authorize upload or publish
+ok 276 - reserved cannot authorize upload or publish
+  ---
+  duration_ms: 1.3873
+  type: 'test'
+  ...
+# Subtest: unknown cannot authorize upload or publish
+ok 277 - unknown cannot authorize upload or publish
+  ---
+  duration_ms: 1.0487
+  type: 'test'
+  ...
+# Subtest: expired cannot authorize upload or publish
+ok 278 - expired cannot authorize upload or publish
+  ---
+  duration_ms: 1.072
+  type: 'test'
+  ...
+# Subtest: discarded cannot authorize upload or publish
+ok 279 - discarded cannot authorize upload or publish
+  ---
+  duration_ms: 0.9213
+  type: 'test'
+  ...
+# Subtest: 503, missing contract and wrong identity never mean absent
+ok 280 - 503, missing contract and wrong identity never mean absent
+  ---
+  duration_ms: 2.2797
+  type: 'test'
+  ...
+# Subtest: rollback route errors preserve the exact stage identity and bytes; recovery reads first
+ok 281 - rollback route errors preserve the exact stage identity and bytes; recovery reads first
+  ---
+  duration_ms: 4.3945
+  type: 'test'
+  ...
+# Subtest: a .1 answer or unknown future version cannot authorize a stage or publication
+ok 282 - a .1 answer or unknown future version cannot authorize a stage or publication
+  ---
+  duration_ms: 1.6643
+  type: 'test'
+  ...
+# Subtest: consumed status reconciles workId and cannot DELETE or upload
+ok 283 - consumed status reconciles workId and cannot DELETE or upload
+  ---
+  duration_ms: 1.0655
+  type: 'test'
+  ...
+# Subtest: discard checks status first; incomplete cleanup keeps identity for idempotent removal
+ok 284 - discard checks status first; incomplete cleanup keeps identity for idempotent removal
+  ---
+  duration_ms: 2.7003
+  type: 'test'
+  ...
+# Subtest: refusal is per-file, generic; pending is never a refusal
+ok 285 - refusal is per-file, generic; pending is never a refusal
+  ---
+  duration_ms: 1.9347
+  type: 'test'
+  ...
+# Subtest: disk failure or changed session makes no network request
+ok 286 - disk failure or changed session makes no network request
+  ---
+  duration_ms: 0.9997
+  type: 'test'
+  ...
+# Subtest: overlapping pick and Publish share one upload
+ok 287 - overlapping pick and Publish share one upload
+  ---
+  duration_ms: 1.0271
+  type: 'test'
+  ...
+# Subtest: edit pending waits quietly for clear then retries the exact send once
+ok 288 - edit pending waits quietly for clear then retries the exact send once
+  ---
+  duration_ms: 1.3587
+  type: 'test'
+  ...
+# Subtest: edit read failure is bounded and never permits another PATCH
+ok 289 - edit read failure is bounded and never permits another PATCH
+  ---
+  duration_ms: 1.3643
+  type: 'test'
+  ...
+# Subtest: edit unknown PATCH, other 409 and failed clear retry are never blindly resent
+ok 290 - edit unknown PATCH, other 409 and failed clear retry are never blindly resent
+  ---
+  duration_ms: 0.4261
+  type: 'test'
+  ...
+# Channel Hub — exact Design Studio authority transition
+#   ✓ eligible owner receives one Studio authority and no legacy commands
+#   ✓ eligible member receives no privileged design authority
+#   ✓ unbound owner retains the reviewed legacy fallback
+#   ✓ unavailable/suspended descriptor fails closed and retains fallback
+#   ✓ unrelated recipes remain unchanged
+#   ✓ stale legacy mount/write intents are rejected without capturing unrelated intents
+# 6 passed, 0 failed
+# Subtest: rora-frontend\\src\\commands\\__tests__\\channelHubDesignAuthorityTransition.contract.mjs
+ok 58 - rora-frontend\\src\\commands\\__tests__\\channelHubDesignAuthorityTransition.contract.mjs
+  ---
+  duration_ms: 182.0744
+  type: 'test'
+  ...
+# Channel Resources R3 frontend contract passed (15 passed)
+# Subtest: rora-frontend\\src\\commands\\__tests__\\channelResources.contract.mjs
+ok 59 - rora-frontend\\src\\commands\\__tests__\\channelResources.contract.mjs
+  ---
+  duration_ms: 120.1757
+  type: 'test'
+  ...
+# Command provider architecture contract: 158 passed, 0 failed
+# Subtest: rora-frontend\\src\\commands\\__tests__\\commandRegistry.contract.mjs
+ok 60 - rora-frontend\\src\\commands\\__tests__\\commandRegistry.contract.mjs
+  ---
+  duration_ms: 165.4981
+  type: 'test'
+  ...
+1..293
+# tests 293
+# suites 0
+# pass 289
+# fail 0
+# cancelled 0
+# skipped 4
+# todo 0
+# duration_ms 3821.1244

@@ -1,0 +1,352 @@
+{
+  "previousExecuted": 1236,
+  "retained": 1150,
+  "corrected": 11,
+  "repeat": [
+    {
+      "file": "tests/visual/aesthetic-phone-phase7-keyboard-overflow.spec.ts",
+      "title": " > aesthetic-phone-phase7-keyboard-overflow.spec.ts > aesthetic-phone-phase7-keyboard-overflow > keyboard inset hides the tabbar in Feed and Explore"
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-phase7-keyboard-overflow.spec.ts",
+      "title": " > aesthetic-phone-phase7-keyboard-overflow.spec.ts > aesthetic-phone-phase7-keyboard-overflow > keyboard inset clear restores the tabbar without a viewport resize"
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-phase7-keyboard-overflow.spec.ts",
+      "title": " > aesthetic-phone-phase7-keyboard-overflow.spec.ts > aesthetic-phone-phase7-keyboard-overflow > keyboard inset hides tabbar while the post-focus comments composer is open"
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-shell-phase1.spec.ts",
+      "title": " > aesthetic-phone-shell-phase1.spec.ts > aesthetic-phone-shell-phase1 > keyboard inset hides the tab bar (no collision with the keyboard)"
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "title": " > c7-delete-checkpoint.spec.ts > real delete abort retains unattempted operation and repeated removal never reports none"
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "title": " > c7-delete-checkpoint.spec.ts > real delete abort retains cancelled operation and repeated removal never reports none"
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "title": " > c7-delete-checkpoint.spec.ts > real delete abort retains committed operation and repeated removal never reports none"
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "title": " > c7-delete-checkpoint.spec.ts > aborted intent checkpoint preserves identity and orders server cancellation"
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "title": " > c7-delete-checkpoint.spec.ts > aborted terminal checkpoint preserves identity and orders server cancellation"
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "title": " > c7-delete-checkpoint.spec.ts > unknown server cancellation remains actionable and never dispatches a send"
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "title": " > c7-delete-checkpoint.spec.ts > deletion timeout retains the snapshot; late completion reconciles on reopen without resurrection"
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "title": " > c7-delete-checkpoint.spec.ts > concurrent removals share ownership and newer draft writes cannot resurrect the retained row"
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "title": " > c7-delete-checkpoint.spec.ts > account reset while delete acknowledgement waits clears the retained operation and rejects the old owner"
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "title": " > c7-delete-checkpoint.spec.ts > cancellation during the attempt checkpoint aborts dispatch before POST and durably removes the same operation"
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "title": " > c7-delete-checkpoint.spec.ts > late cancelled status cannot recreate a removed operation or change a newer draft"
+    },
+    {
+      "file": "tests/visual/channel-hub-design-studio-authority.spec.ts",
+      "title": " > channel-hub-design-studio-authority.spec.ts > Channel Hub exact Design Studio authority > desktop owner has one authority and slug route Bootstraps numeric Verse 151 exactly once"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > selecting Switchboard sends exactly channel_hub.layout.switchboard.v1"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > selecting Stage Forward Rail sends exactly channel_hub.layout.stage_forward_rail.v1"
+    },
+    {
+      "file": "tests/visual/channel-hub-design-studio-authority.spec.ts",
+      "title": " > channel-hub-design-studio-authority.spec.ts > Channel Hub exact Design Studio authority > phone drawer retires legacy Design and launches the same Studio authority"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > selecting Community Map sends exactly channel_hub.layout.community_map.v1"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > no explicit change sends the canonical Switchboard"
+    },
+    {
+      "file": "tests/visual/channel-hub-design-studio-authority.spec.ts",
+      "title": " > channel-hub-design-studio-authority.spec.ts > Channel Hub exact Design Studio authority > wrong binding hash fails closed and never requests Bootstrap"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > a non-Channel-Hub recipe has no selector and no leaked payload key"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > switching away from Channel Hub cannot leak the value into the next recipe"
+    },
+    {
+      "file": "tests/visual/channel-hub-design-studio-authority.spec.ts",
+      "title": " > channel-hub-design-studio-authority.spec.ts > Channel Hub exact Design Studio authority > an already-materialized stale legacy sheet is rejected after exact eligibility"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > the selection survives moving backward and forward through the steps"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > the selection survives a failed submission and its retry"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > a server-refused layout creates nothing and returns to the layout choice"
+    },
+    {
+      "file": "tests/visual/channel-hub-design-studio-authority.spec.ts",
+      "title": " > channel-hub-design-studio-authority.spec.ts > Channel Hub exact Design Studio authority > accepted Apply reloads the same deep Verse route exactly once"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator layout selector — responsive and accessibility floor > no horizontal overflow and a complete radio group at 1440"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator layout selector — responsive and accessibility floor > no horizontal overflow and a complete radio group at 1024"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator layout selector — responsive and accessibility floor > no horizontal overflow and a complete radio group at 768"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator layout selector — responsive and accessibility floor > no horizontal overflow and a complete radio group at 390"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > desktop default — chat_hub 5-region shell"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator layout selector — responsive and accessibility floor > no horizontal overflow and a complete radio group at 320"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > tablet default"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator layout selector — responsive and accessibility floor > keyboard alone can move the selection and it is not signalled by colour only"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > mobile default + drawer"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Creator layout selector — responsive and accessibility floor > coarse pointers get at least a 44px target"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > channel switch — header changes + at least one channel_id fetch"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Real Verse runtime — server-projected layout > channel_hub.layout.switchboard.v1 mounts its own root and survives reload and a fresh page"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > owner posts in announcements channel"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Real Verse runtime — server-projected layout > channel_hub.layout.stage_forward_rail.v1 mounts its own root and survives reload and a fresh page"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > non-owner denied in announcements channel"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Real Verse runtime — server-projected layout > channel_hub.layout.community_map.v1 mounts its own root and survives reload and a fresh page"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > member posts in free channel (general)"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > creator recipe picker — stage 4 cards"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Real Verse runtime — server-projected layout > an existing Verse with NO projected layout stays on the canonical Switchboard"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > predefined Aesthetic smoke — no channel_hub leakage"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-01 — exactly one [data-role=topbar] at every viewport"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Real Verse runtime — server-projected layout > an explicit null projection stays on the canonical Switchboard"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-02 — --rora-accent is not blurple"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Real Verse runtime — server-projected layout > a tampered or unknown projected value fails closed with zero roots"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-03 — Verse name uses display token, not monospace or handwriting"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Real Verse runtime — server-projected layout > Design Studio Apply changes appearance and keeps the selected layout"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-05 — composer visible on writable channels at all viewports"
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "title": " > channel-hub-layout-selection.spec.ts > Real Verse runtime — server-projected layout > all three roots keep the same live runtime, composer and context authorities"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-06 — restricted composer carries reason + ≥1 action"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-07-08 — member rail contains owner row and no duplicate invite tile"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-09 — mobile drawer has rooms + channels, no fallback string"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-10 — tablet exposes channels access without silent removal"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-12 — empty channel renders restatement + primary action"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-13 — owner setup checklist visible on first paint"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-14 — suggested channels disclose before rows render"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-17 — no two headers overlap"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-supp — support-state dot rendered in chatroom rail"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-pill — channel rows carry plain-language restriction pills"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-live-source — channel-list reports live channel source"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-send-channel-id — chat send carries channel_id"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > phase2 — invite button opens invite sheet and posts to /verses/:id/invites"
+    },
+    {
+      "file": "tests/visual/focusLanding225.spec.ts",
+      "title": " > focusLanding225.spec.ts > fixture-grunge cold visible landing 360"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > phase2 — create-channel sheet posts to /verses/:id/rooms/:roomId/channels and refreshes"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > phase2 — create-chatroom sheet posts to /verses/:id/rooms"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > phase2 — accept-suggested sheet posts to /accept-suggested endpoint"
+    },
+    {
+      "file": "tests/visual/focusLanding225.spec.ts",
+      "title": " > focusLanding225.spec.ts > fixture-grunge warm visible landing 360"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > phase2 — non-owner cannot open create-channel sheet"
+    },
+    {
+      "file": "tests/visual/focusLanding225.spec.ts",
+      "title": " > focusLanding225.spec.ts > fixture-grunge nested visible landing 360"
+    },
+    {
+      "file": "tests/visual/focusLanding225.spec.ts",
+      "title": " > focusLanding225.spec.ts > fixture-grunge cold visible landing 390"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > phase2 — composer hidden for owner-only channel for non-owners; restricted strip shown"
+    },
+    {
+      "file": "tests/visual/focusParity225.spec.ts",
+      "title": " > focusParity225.spec.ts > fixture-grunge actions 360px text 16"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > phase2 — setup task completion POSTs to /verses/:id/setupTasks/:key/done"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — phase3 contract gates > phase3 — landing on a chat_community verse opens the messages route with an active channel"
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "title": " > channel-hub.spec.ts > channel_hub recipe — phase3 contract gates > phase3 — unread dot appears on inactive channel with newer messages and disappears after view"
+    },
+    {
+      "file": "tests/visual/focusLanding225.spec.ts",
+      "title": " > focusLanding225.spec.ts > fixture-grunge warm visible landing 390"
+    },
+    {
+      "file": "tests/visual/focusLanding225.spec.ts",
+      "title": " > focusLanding225.spec.ts > fixture-grunge nested visible landing 390"
+    },
+    {
+      "file": "tests/visual/focusParity225.spec.ts",
+      "title": " > focusParity225.spec.ts > fixture-grunge actions 360px text 32"
+    }
+  ],
+  "reason": "Dedicated focus server/mobile contexts or corrected endpoint mocks; no cases removed from total collection."
+}

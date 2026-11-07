@@ -1,0 +1,55 @@
+{
+  "status": "failed",
+  "collected": 6,
+  "recorded": 6,
+  "counts": {
+    "failed": 4,
+    "passed": 2
+  },
+  "failures": [
+    {
+      "file": "tests/visual/messages-profile-return-history.spec.ts",
+      "line": 532,
+      "title": "ordinary > messages-profile-return-history.spec.ts > Android inline editor reveal cooperates with history ownership and composer focus",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 12094,
+      "errors": [
+        "Error: expect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 2\nReceived:    13"
+      ]
+    },
+    {
+      "file": "tests/visual/rora-tutorial.spec.ts",
+      "line": 183,
+      "title": "ordinary > rora-tutorial.spec.ts > rora tutorial > a silent server opens the usual door instead of holding anyone on a spinner",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 7199,
+      "errors": [
+        "Error: expect(received).toBeLessThan(expected)\n\nExpected: < 7000\nReceived:   7031"
+      ]
+    },
+    {
+      "file": "tests/visual/reader-work-file-upload.spec.ts",
+      "line": 25,
+      "title": "ordinary > reader-work-file-upload.spec.ts > Reader work-file publishing > a PDF uploads through Resource Core, is attached to the post, and is showcased as the work file",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 10718,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-role=\"reader-view\"]')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('[data-role=\"reader-view\"]')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/rora-tutorial.spec.ts",
+      "line": 908,
+      "title": "ordinary > rora-tutorial.spec.ts > rora tutorial > phone: the card docks away from what it points at",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 12921,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-checklist.is-phone .rora-checklist-fab')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-checklist.is-phone .rora-checklist-fab')\n"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+
+[1A[2K[WebServer] (node:33728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+TimeoutError: page.goto: Timeout 240000ms exceeded.
+Call log:
+[2m  - navigating to "http://127.0.0.1:4183/login", waiting until "load"[22m
+
+
+   at ..\fixtures\sweep226-suite-setup.mjs:13
+
+  11 |   try {
+  12 |     const page = await browser.newPage();
+> 13 |     await page.goto(`http://127.0.0.1:${port}/login`, { waitUntil: 'load', timeout: 240_000 });
+     |                ^
+  14 |     await page.goto(`http://127.0.0.1:${port + 2}/tests/fixtures/focus-parity.html`, { waitUntil: 'load', timeout: 240_000 });
+  15 |   } finally { await browser.close(); }
+  16 | }
+    at setup (C:\rw\main-b4\rora-frontend\.cache\sweep226-suite-base\rora-frontend\tests\fixtures\sweep226-suite-setup.mjs:13:16)
+
+[1A[2K

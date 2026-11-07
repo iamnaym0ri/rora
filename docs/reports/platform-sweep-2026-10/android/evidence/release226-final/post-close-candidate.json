@@ -1,0 +1,7 @@
+{
+  "source": "ab7d8c46e739ed93d9c5dc60c75b8a4d8d93ac97",
+  "test": "aesthetic-phone-phase7-route-backstack.spec.ts:35 with correct phone-post-focus and Close post selectors",
+  "expected": 1,
+  "unexpected": 0,
+  "skipped": 0
+}

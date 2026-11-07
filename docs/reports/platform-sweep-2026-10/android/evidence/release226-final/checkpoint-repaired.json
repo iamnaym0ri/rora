@@ -1,0 +1,106 @@
+{
+  "source": "ab7 plus fixture mock status200 and current receipt copy",
+  "tests": 11,
+  "passed": 11,
+  "rows": [
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "line": 102,
+      "title": "ordinary > c7-delete-checkpoint.spec.ts > real delete abort retains unattempted operation and repeated removal never reports none",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 2065,
+      "errors": []
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "line": 102,
+      "title": "ordinary > c7-delete-checkpoint.spec.ts > real delete abort retains cancelled operation and repeated removal never reports none",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 1236,
+      "errors": []
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "line": 102,
+      "title": "ordinary > c7-delete-checkpoint.spec.ts > real delete abort retains committed operation and repeated removal never reports none",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 923,
+      "errors": []
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "line": 141,
+      "title": "ordinary > c7-delete-checkpoint.spec.ts > aborted intent checkpoint preserves identity and orders server cancellation",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 684,
+      "errors": []
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "line": 141,
+      "title": "ordinary > c7-delete-checkpoint.spec.ts > aborted terminal checkpoint preserves identity and orders server cancellation",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 567,
+      "errors": []
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "line": 157,
+      "title": "ordinary > c7-delete-checkpoint.spec.ts > unknown server cancellation remains actionable and never dispatches a send",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 469,
+      "errors": []
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "line": 170,
+      "title": "ordinary > c7-delete-checkpoint.spec.ts > deletion timeout retains the snapshot; late completion reconciles on reopen without resurrection",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 943,
+      "errors": []
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "line": 185,
+      "title": "ordinary > c7-delete-checkpoint.spec.ts > concurrent removals share ownership and newer draft writes cannot resurrect the retained row",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 624,
+      "errors": []
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "line": 208,
+      "title": "ordinary > c7-delete-checkpoint.spec.ts > account reset while delete acknowledgement waits clears the retained operation and rejects the old owner",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 489,
+      "errors": []
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "line": 230,
+      "title": "ordinary > c7-delete-checkpoint.spec.ts > cancellation during the attempt checkpoint aborts dispatch before POST and durably removes the same operation",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 496,
+      "errors": []
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint.spec.ts",
+      "line": 247,
+      "title": "ordinary > c7-delete-checkpoint.spec.ts > late cancelled status cannot recreate a removed operation or change a newer draft",
+      "status": "passed",
+      "expectedStatus": "passed",
+      "durationMs": 590,
+      "errors": []
+    }
+  ]
+}

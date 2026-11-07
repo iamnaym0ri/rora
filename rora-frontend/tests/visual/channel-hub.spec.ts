@@ -194,7 +194,7 @@ async function mockChannelHubApi(page: Page, opts: { ownerCanPost?: boolean } = 
     });
   });
 
-  await page.route("**/verses/settings**", (route: Route) => {
+  await page.route((url) => url.pathname.endsWith("/verses/settings"), (route: Route) => {
     return route.fulfill({
       status: 200,
       contentType: "application/json",

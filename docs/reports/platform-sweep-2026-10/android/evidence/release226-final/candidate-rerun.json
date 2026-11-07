@@ -1,0 +1,11 @@
+{
+  "status": "interrupted-by-owner-directive",
+  "collected": 897,
+  "recorded": 149,
+  "counts": {
+    "failed": 89,
+    "timedOut": 55,
+    "passed": 5
+  },
+  "proof": "NDJSON completed cases; earlier JSON is preserved as pre-stop-summary and is not execution proof"
+}

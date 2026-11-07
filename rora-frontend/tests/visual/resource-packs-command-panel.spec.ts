@@ -128,7 +128,7 @@ async function mockVerseShell(page: Page) {
   await page.route("**/verses/chat/messages**", (route: Route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ messages: [] }) }),
   );
-  await page.route("**/verses/settings**", (route: Route) =>
+  await page.route((url) => url.pathname.endsWith("/verses/settings"), (route: Route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ settings: {} }) }),
   );
   await page.route("**/verses/chat/presence/**", (route: Route) =>

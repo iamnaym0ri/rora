@@ -1,0 +1,694 @@
+TAP version 13
+# Subtest: Main and desktop callers retain the unmarked existing device sheet
+ok 1 - Main and desktop callers retain the unmarked existing device sheet
+  ---
+  duration_ms: 1.8449
+  type: 'test'
+  ...
+# Subtest: a phone Verse inherits its nearest painted surface without crossing its runtime boundary
+ok 2 - a phone Verse inherits its nearest painted surface without crossing its runtime boundary
+  ---
+  duration_ms: 2.7454
+  type: 'test'
+  ...
+# Subtest: only a deliberate right swipe exits; vertical, left, short and cancelled gestures do not
+ok 3 - only a deliberate right swipe exits; vertical, left, short and cancelled gestures do not
+  ---
+  duration_ms: 1.9792
+  type: 'test'
+  ...
+# Subtest: a full-screen work zooms between 1× and 5× and never leaves its own edges
+ok 4 - a full-screen work zooms between 1× and 5× and never leaves its own edges
+  ---
+  duration_ms: 2.1598
+  type: 'test'
+  ...
+# Subtest: zooming keeps the point under the fingers or the tap where it was
+ok 5 - zooming keeps the point under the fingers or the tap where it was
+  ---
+  duration_ms: 0.4609
+  type: 'test'
+  ...
+# Subtest: CS-1 typed refusals show safe exact copy instead of transport or provider detail
+ok 6 - CS-1 typed refusals show safe exact copy instead of transport or provider detail
+  ---
+  duration_ms: 2.4666
+  type: 'test'
+  ...
+# Subtest: owner rule 286: accepted saves use ordinary author display for every hold, without recipient authority claims
+ok 7 - owner rule 286: accepted saves use ordinary author display for every hold, without recipient authority claims
+  ---
+  duration_ms: 1.7498
+  type: 'test'
+  ...
+# Subtest: definite refusals allow a new request; mismatch, expiry and ambiguity preserve the original
+ok 8 - definite refusals allow a new request; mismatch, expiry and ambiguity preserve the original
+  ---
+  duration_ms: 0.8583
+  type: 'test'
+  ...
+# Subtest: create recovery reads, never republishes or infers a receipt from a title
+ok 9 - create recovery reads, never republishes or infers a receipt from a title
+  ---
+  duration_ms: 0.585
+  type: 'test'
+  ...
+# Subtest: edit recovery matches canonical id, every field, visibility and resource identities
+ok 10 - edit recovery matches canonical id, every field, visibility and resource identities
+  ---
+  duration_ms: 1.1116
+  type: 'test'
+  ...
+# Subtest: feature and delete recover by resource state; denied reads do not claim deletion
+ok 11 - feature and delete recover by resource state; denied reads do not claim deletion
+  ---
+  duration_ms: 1.1619
+  type: 'test'
+  ...
+# Subtest: local outcome ownership is opt-in and cannot suppress Main notices
+ok 12 - local outcome ownership is opt-in and cannot suppress Main notices
+  ---
+  duration_ms: 2.61
+  type: 'test'
+  ...
+# Subtest: registered Showcase V2 launches only for its exact server descriptor; V1 stays the default
+ok 13 - registered Showcase V2 launches only for its exact server descriptor; V1 stays the default
+  ---
+  duration_ms: 162.8701
+  type: 'test'
+  ...
+# Subtest: create receipt resolves only its canonical native work and marks review unknown
+ok 14 - create receipt resolves only its canonical native work and marks review unknown
+  ---
+  duration_ms: 0.7532
+  type: 'test'
+  ...
+# Subtest: absent, malformed, foreign-key receipts and denied native work never authorize replay
+ok 15 - absent, malformed, foreign-key receipts and denied native work never authorize replay
+  ---
+  duration_ms: 1.0599
+  type: 'test'
+  ...
+# Subtest: receipt-local errors require a separate explicit caller flag; Main defaults never change
+ok 16 - receipt-local errors require a separate explicit caller flag; Main defaults never change
+  ---
+  duration_ms: 0.6364
+  type: 'test'
+  ...
+# Subtest: Showcase upload status owns only an explicitly opted-in exact GET path
+ok 17 - Showcase upload status owns only an explicitly opted-in exact GET path
+  ---
+  duration_ms: 0.4413
+  type: 'test'
+  ...
+# Subtest: legacy Verse image outcomes require opt-in and an exact read/upload path
+ok 18 - legacy Verse image outcomes require opt-in and an exact read/upload path
+  ---
+  duration_ms: 0.5842
+  type: 'test'
+  ...
+# Subtest: create replay needs a typed absent receipt, fresh exact capability and live durable owner
+ok 19 - create replay needs a typed absent receipt, fresh exact capability and live durable owner
+  ---
+  duration_ms: 1.3207
+  type: 'test'
+  ...
+# Subtest: each ambiguous create replay rechecks the backend; rollback or failed read cannot resend
+ok 20 - each ambiguous create replay rechecks the backend; rollback or failed read cannot resend
+  ---
+  duration_ms: 1.7115
+  type: 'test'
+  ...
+# Subtest: anonymous share uses a server-resolved canonical Verse identity and work id
+ok 21 - anonymous share uses a server-resolved canonical Verse identity and work id
+  ---
+  duration_ms: 4.5937
+  type: 'test'
+  ...
+# Subtest: simultaneously mounted duplicate cards share batched reads, capped at 50
+ok 22 - simultaneously mounted duplicate cards share batched reads, capped at 50
+  ---
+  duration_ms: 16.5535
+  type: 'test'
+  ...
+# Subtest: one like flight, authoritative counts, uncertain toggle is checked without resending
+ok 23 - one like flight, authoritative counts, uncertain toggle is checked without resending
+  ---
+  duration_ms: 5.5961
+  type: 'test'
+  ...
+# Subtest: in-flight duplication is suppressed and vanished/private cards discard stale permissions
+ok 24 - in-flight duplication is suppressed and vanished/private cards discard stale permissions
+  ---
+  duration_ms: 4.5579
+  type: 'test'
+  ...
+# Subtest: disposed account never accepts late data
+ok 25 - disposed account never accepts late data
+  ---
+  duration_ms: 8.0423
+  type: 'test'
+  ...
+# Subtest: all six external taps send exactly one counter request each; failed counts never retry
+ok 26 - all six external taps send exactly one counter request each; failed counts never retry
+  ---
+  duration_ms: 1.4657
+  type: 'test'
+  ...
+# Subtest: anonymous inbox identity keeps its projected picture and name but has no profile
+ok 27 - anonymous inbox identity keeps its projected picture and name but has no profile
+  ---
+  duration_ms: 0.6976
+  type: 'test'
+  ...
+# Subtest: empty legacy page preserves server continuation instead of inventing a last-row cursor
+ok 28 - empty legacy page preserves server continuation instead of inventing a last-row cursor
+  ---
+  duration_ms: 0.9267
+  type: 'test'
+  ...
+# Subtest: like ACK 0 updates before a held follow-up read; never guesses null
+ok 29 - like ACK 0 updates before a held follow-up read; never guesses null
+  ---
+  duration_ms: 25.9311
+  type: 'test'
+  ...
+# Subtest: like ACK 9 updates before a held follow-up read; never guesses null
+ok 30 - like ACK 9 updates before a held follow-up read; never guesses null
+  ---
+  duration_ms: 1.8958
+  type: 'test'
+  ...
+# Subtest: like ACK null updates before a held follow-up read; never guesses null
+ok 31 - like ACK null updates before a held follow-up read; never guesses null
+  ---
+  duration_ms: 9.345
+  type: 'test'
+  ...
+# Subtest: a read started before a like cannot roll back its ACK, even while next read is held
+ok 32 - a read started before a like cannot roll back its ACK, even while next read is held
+  ---
+  duration_ms: 31.402
+  type: 'test'
+  ...
+# Subtest: comment/share refresh retires an older read before scheduling the authoritative follow-up
+ok 33 - comment/share refresh retires an older read before scheduling the authoritative follow-up
+  ---
+  duration_ms: 17.8803
+  type: 'test'
+  ...
+# Subtest: quiet network failure retains known totals and produces no new error
+ok 34 - quiet network failure retains known totals and produces no new error
+  ---
+  duration_ms: 4.7264
+  type: 'test'
+  ...
+# Subtest: failed post-ACK optional read keeps confirmed like without retrying or reporting the action failed
+ok 35 - failed post-ACK optional read keeps confirmed like without retrying or reporting the action failed
+  ---
+  duration_ms: 1.2353
+  type: 'test'
+  ...
+# Subtest: denial 401 clears cached authority even in quiet refresh
+ok 36 - denial 401 clears cached authority even in quiet refresh
+  ---
+  duration_ms: 0.6592
+  type: 'test'
+  ...
+# Subtest: denial 403 clears cached authority even in quiet refresh
+ok 37 - denial 403 clears cached authority even in quiet refresh
+  ---
+  duration_ms: 0.6555
+  type: 'test'
+  ...
+# Subtest: denial 404 clears cached authority even in quiet refresh
+ok 38 - denial 404 clears cached authority even in quiet refresh
+  ---
+  duration_ms: 0.6701
+  type: 'test'
+  ...
+# Subtest: authorized omission clears cached authority
+ok 39 - authorized omission clears cached authority
+  ---
+  duration_ms: 0.5184
+  type: 'test'
+  ...
+# Subtest: invalid read count null retains known total, not authority
+ok 40 - invalid read count null retains known total, not authority
+  ---
+  duration_ms: 0.4004
+  type: 'test'
+  ...
+# Subtest: invalid read count 0 retains known total, not authority
+ok 41 - invalid read count 0 retains known total, not authority
+  ---
+  duration_ms: 0.1934
+  type: 'test'
+  ...
+# Subtest: invalid read count -1 retains known total, not authority
+ok 42 - invalid read count -1 retains known total, not authority
+  ---
+  duration_ms: 0.1661
+  type: 'test'
+  ...
+# Subtest: invalid read count 9007199254740992 retains known total, not authority
+ok 43 - invalid read count 9007199254740992 retains known total, not authority
+  ---
+  duration_ms: 0.1838
+  type: 'test'
+  ...
+# Subtest: duplicate/malformed response does not replace known counts or fabricate disappearance
+ok 44 - duplicate/malformed response does not replace known counts or fabricate disappearance
+  ---
+  duration_ms: 1.1716
+  type: 'test'
+  ...
+# Subtest: unmounted read cannot replace cached rows; next mount reads afresh
+ok 45 - unmounted read cannot replace cached rows; next mount reads afresh
+  ---
+  duration_ms: 48.1614
+  type: 'test'
+  ...
+# Subtest: unmounted like ACK cannot publish, refresh or produce an obsolete action error
+ok 46 - unmounted like ACK cannot publish, refresh or produce an obsolete action error
+  ---
+  duration_ms: 4.6966
+  type: 'test'
+  ...
+# Subtest: uncertain action survives unmount; next like checks only, never sends again
+ok 47 - uncertain action survives unmount; next like checks only, never sends again
+  ---
+  duration_ms: 18.188
+  type: 'test'
+  ...
+# Subtest: failed uncertainty check keeps uncertainty and never retries write
+ok 48 - failed uncertainty check keeps uncertainty and never retries write
+  ---
+  duration_ms: 1.1424
+  type: 'test'
+  ...
+# Subtest: quiet reads batch only visible subscriptions and drop a response hidden meanwhile
+ok 49 - quiet reads batch only visible subscriptions and drop a response hidden meanwhile
+  ---
+  duration_ms: 17.665
+  type: 'test'
+  ...
+# Subtest: unsubscribe before queued initial read prevents HTTP; dispose aborts reads and cannot publish
+ok 50 - unsubscribe before queued initial read prevents HTTP; dispose aborts reads and cannot publish
+  ---
+  duration_ms: 18.1946
+  type: 'test'
+  ...
+# Subtest: invalid Verse IDs never enter an HTTP batch
+ok 51 - invalid Verse IDs never enter an HTTP batch
+  ---
+  duration_ms: 0.8134
+  type: 'test'
+  ...
+# Subtest: duplicate card background timers coalesce across separate tasks; explicit refresh still runs
+ok 52 - duplicate card background timers coalesce across separate tasks; explicit refresh still runs
+  ---
+  duration_ms: 52.6527
+  type: 'test'
+  ...
+# Subtest: a hidden document neither dispatches nor accepts a quiet response
+ok 53 - a hidden document neither dispatches nor accepts a quiet response
+  ---
+  duration_ms: 26.4763
+  type: 'test'
+  ...
+# Subtest: remount during an unresolved toggle cannot start a second toggle or an early uncertainty check
+ok 54 - remount during an unresolved toggle cannot start a second toggle or an early uncertainty check
+  ---
+  duration_ms: 29.7358
+  type: 'test'
+  ...
+# Subtest: ACK exact numeric total 0
+ok 55 - ACK exact numeric total 0
+  ---
+  duration_ms: 5.9348
+  type: 'test'
+  ...
+# Subtest: ACK exact numeric total 12
+ok 56 - ACK exact numeric total 12
+  ---
+  duration_ms: 0.3924
+  type: 'test'
+  ...
+# Subtest: ACK exact numeric total null
+ok 57 - ACK exact numeric total null
+  ---
+  duration_ms: 0.2528
+  type: 'test'
+  ...
+# Subtest: ACK exact numeric total 0
+ok 58 - ACK exact numeric total 0
+  ---
+  duration_ms: 0.2407
+  type: 'test'
+  ...
+# Subtest: ACK exact numeric total -1
+ok 59 - ACK exact numeric total -1
+  ---
+  duration_ms: 0.4653
+  type: 'test'
+  ...
+# Subtest: ACK exact numeric total 9007199254740992
+ok 60 - ACK exact numeric total 9007199254740992
+  ---
+  duration_ms: 0.3027
+  type: 'test'
+  ...
+# Subtest: wrong post, malformed timestamp, unavailable and omitted count never mean zero
+ok 61 - wrong post, malformed timestamp, unavailable and omitted count never mean zero
+  ---
+  duration_ms: 0.7139
+  type: 'test'
+  ...
+# Subtest: old legacy ACK accepts zero and root-only comment deltas; null canonical refuses a guessed delta
+ok 62 - old legacy ACK accepts zero and root-only comment deltas; null canonical refuses a guessed delta
+  ---
+  duration_ms: 0.4386
+  type: 'test'
+  ...
+# Subtest: quiet visible batching caps at 50 and coalesces duplicate readers
+ok 63 - quiet visible batching caps at 50 and coalesces duplicate readers
+  ---
+  duration_ms: 5.1939
+  type: 'test'
+  ...
+# Subtest: a held legacy receipt does not invent a published root total
+ok 64 - a held legacy receipt does not invent a published root total
+  ---
+  duration_ms: 0.6265
+  type: 'test'
+  ...
+# Subtest: quiet failure/null retain totals without touching flags or emitting writes
+ok 65 - quiet failure/null retain totals without touching flags or emitting writes
+  ---
+  duration_ms: 0.8625
+  type: 'test'
+  ...
+# Subtest: older read cannot replace a like ACK; unrelated comment field still updates
+ok 66 - older read cannot replace a like ACK; unrelated comment field still updates
+  ---
+  duration_ms: 0.6956
+  type: 'test'
+  ...
+# Subtest: read begun during write cannot replace its unavailable ACK
+ok 67 - read begun during write cannot replace its unavailable ACK
+  ---
+  duration_ms: 0.4003
+  type: 'test'
+  ...
+# Subtest: old mutation receipt cannot replace a newer receipt
+ok 68 - old mutation receipt cannot replace a newer receipt
+  ---
+  duration_ms: 0.2177
+  type: 'test'
+  ...
+# Subtest: unmount/remount invalidates old read and old write
+ok 69 - unmount/remount invalidates old read and old write
+  ---
+  duration_ms: 0.3874
+  type: 'test'
+  ...
+# Subtest: account retirement aborts and ignores late read and write
+ok 70 - account retirement aborts and ignores late read and write
+  ---
+  duration_ms: 0.3392
+  type: 'test'
+  ...
+# Subtest: offscreen response, injected ID and duplicate batch do not update
+ok 71 - offscreen response, injected ID and duplicate batch do not update
+  ---
+  duration_ms: 0.4333
+  type: 'test'
+  ...
+# Subtest: seeds, noncanonical IDs and identity-only coordinates never become post IDs
+ok 72 - seeds, noncanonical IDs and identity-only coordinates never become post IDs
+  ---
+  duration_ms: 0.2991
+  type: 'test'
+  ...
+# Subtest: actual phone Feed ACK 0 preserves count contract
+ok 73 - actual phone Feed ACK 0 preserves count contract
+  ---
+  duration_ms: 189.2998
+  type: 'test'
+  ...
+# Subtest: actual phone Feed ACK 17 preserves count contract
+ok 74 - actual phone Feed ACK 17 preserves count contract
+  ---
+  duration_ms: 51.8156
+  type: 'test'
+  ...
+# Subtest: actual phone Feed ACK null preserves count contract
+ok 75 - actual phone Feed ACK null preserves count contract
+  ---
+  duration_ms: 36.6736
+  type: 'test'
+  ...
+# Subtest: actual verses/aestheticPhone/AestheticPhonePostFocus.jsx ACK 0
+ok 76 - actual verses/aestheticPhone/AestheticPhonePostFocus.jsx ACK 0
+  ---
+  duration_ms: 79.9597
+  type: 'test'
+  ...
+# Subtest: actual verses/aestheticPhone/AestheticPhonePostFocus.jsx ACK 17
+ok 77 - actual verses/aestheticPhone/AestheticPhonePostFocus.jsx ACK 17
+  ---
+  duration_ms: 71.3426
+  type: 'test'
+  ...
+# Subtest: actual verses/aestheticPhone/AestheticPhonePostFocus.jsx ACK null
+ok 78 - actual verses/aestheticPhone/AestheticPhonePostFocus.jsx ACK null
+  ---
+  duration_ms: 47.351
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/postFocusBlock.jsx ACK 0
+ok 79 - actual blocks/features/grunge/postFocusBlock.jsx ACK 0
+  ---
+  duration_ms: 101.7038
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/postFocusBlock.jsx ACK 17
+ok 80 - actual blocks/features/grunge/postFocusBlock.jsx ACK 17
+  ---
+  duration_ms: 68.2085
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/postFocusBlock.jsx ACK null
+ok 81 - actual blocks/features/grunge/postFocusBlock.jsx ACK null
+  ---
+  duration_ms: 56.7392
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/aestheticProfileSharedView.jsx ACK 0
+ok 82 - actual blocks/features/grunge/aestheticProfileSharedView.jsx ACK 0
+  ---
+  duration_ms: 28.5906
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/aestheticProfileSharedView.jsx ACK 17
+ok 83 - actual blocks/features/grunge/aestheticProfileSharedView.jsx ACK 17
+  ---
+  duration_ms: 25.8554
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/aestheticProfileSharedView.jsx ACK null
+ok 84 - actual blocks/features/grunge/aestheticProfileSharedView.jsx ACK null
+  ---
+  duration_ms: 23.133
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/AestheticProfileExpandedBlock.jsx ACK 0
+ok 85 - actual blocks/features/grunge/AestheticProfileExpandedBlock.jsx ACK 0
+  ---
+  duration_ms: 62.781
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/AestheticProfileExpandedBlock.jsx ACK 17
+ok 86 - actual blocks/features/grunge/AestheticProfileExpandedBlock.jsx ACK 17
+  ---
+  duration_ms: 52.3064
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/grunge/AestheticProfileExpandedBlock.jsx ACK null
+ok 87 - actual blocks/features/grunge/AestheticProfileExpandedBlock.jsx ACK null
+  ---
+  duration_ms: 49.3068
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/postBlock.jsx ACK 0
+ok 88 - actual blocks/features/postBlock.jsx ACK 0
+  ---
+  duration_ms: 7.8119
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/postBlock.jsx ACK 17
+ok 89 - actual blocks/features/postBlock.jsx ACK 17
+  ---
+  duration_ms: 7.122
+  type: 'test'
+  ...
+# Subtest: actual blocks/features/postBlock.jsx ACK null
+ok 90 - actual blocks/features/postBlock.jsx ACK null
+  ---
+  duration_ms: 6.3805
+  type: 'test'
+  ...
+# Subtest: actual Reader signal reads retain other state and ignore a superseded read
+ok 91 - actual Reader signal reads retain other state and ignore a superseded read
+  ---
+  duration_ms: 42.5904
+  type: 'test'
+  ...
+# Subtest: actual Reader signal ignores departure, failed reads and null totals
+ok 92 - actual Reader signal ignores departure, failed reads and null totals
+  ---
+  duration_ms: 39.1688
+  type: 'test'
+  ...
+# Subtest: actual Feed authored projection preserves updated engagement without replacing content or mixing seed IDs
+ok 93 - actual Feed authored projection preserves updated engagement without replacing content or mixing seed IDs
+  ---
+  duration_ms: 19.6415
+  type: 'test'
+  ...
+# Subtest: export accepts existing streamed work route /verses/81/showcase/works/41/image
+ok 94 - export accepts existing streamed work route /verses/81/showcase/works/41/image
+  ---
+  duration_ms: 3.4788
+  type: 'test'
+  ...
+# Subtest: export accepts existing streamed work route /verses/showcase/public/shape-gallery/works/41/image
+ok 95 - export accepts existing streamed work route /verses/showcase/public/shape-gallery/works/41/image
+  ---
+  duration_ms: 1.2556
+  type: 'test'
+  ...
+# Subtest: work export rejects foreign origins, traversal, tokens, other actions and malformed typed IDs
+ok 96 - work export rejects foreign origins, traversal, tokens, other actions and malformed typed IDs
+  ---
+  duration_ms: 1.0081
+  type: 'test'
+  ...
+# Subtest: existing resource byte route remains valid
+ok 97 - existing resource byte route remains valid
+  ---
+  duration_ms: 0.3618
+  type: 'test'
+  ...
+# Subtest: blocks/features/reader/useReaderRuntime.js opens image through its existing authority surface
+ok 98 - blocks/features/reader/useReaderRuntime.js opens image through its existing authority surface
+  ---
+  duration_ms: 119.9088
+  type: 'test'
+  ...
+# Subtest: blocks/features/reader/useReaderRuntime.js opens file through its existing authority surface
+ok 99 - blocks/features/reader/useReaderRuntime.js opens file through its existing authority surface
+  ---
+  duration_ms: 78.3419
+  type: 'test'
+  ...
+# Subtest: blocks/features/reader/useReaderRuntime.js opens text through its existing authority surface
+ok 100 - blocks/features/reader/useReaderRuntime.js opens text through its existing authority surface
+  ---
+  duration_ms: 54.8831
+  type: 'test'
+  ...
+# Subtest: blocks/features/verseReaderBlock.jsx opens image through its existing authority surface
+ok 101 - blocks/features/verseReaderBlock.jsx opens image through its existing authority surface
+  ---
+  duration_ms: 17.8819
+  type: 'test'
+  ...
+# Subtest: blocks/features/verseReaderBlock.jsx opens file through its existing authority surface
+ok 102 - blocks/features/verseReaderBlock.jsx opens file through its existing authority surface
+  ---
+  duration_ms: 14.9572
+  type: 'test'
+  ...
+# Subtest: blocks/features/verseReaderBlock.jsx opens text through its existing authority surface
+ok 103 - blocks/features/verseReaderBlock.jsx opens text through its existing authority surface
+  ---
+  duration_ms: 11.6394
+  type: 'test'
+  ...
+# Subtest: blocks/features/showcase/ShowcaseHost.jsx opens image through its existing authority surface
+ok 104 - blocks/features/showcase/ShowcaseHost.jsx opens image through its existing authority surface
+  ---
+  duration_ms: 19.8826
+  type: 'test'
+  ...
+# Subtest: blocks/features/showcase/ShowcaseHost.jsx opens file through its existing authority surface
+ok 105 - blocks/features/showcase/ShowcaseHost.jsx opens file through its existing authority surface
+  ---
+  duration_ms: 17.1538
+  type: 'test'
+  ...
+# Subtest: blocks/features/showcase/ShowcaseHost.jsx opens text through its existing authority surface
+ok 106 - blocks/features/showcase/ShowcaseHost.jsx opens text through its existing authority surface
+  ---
+  duration_ms: 23.668
+  type: 'test'
+  ...
+# Subtest: public policy uses strict projected capability and never synthesizes a revision or owner authority
+ok 107 - public policy uses strict projected capability and never synthesizes a revision or owner authority
+  ---
+  duration_ms: 2.0871
+  type: 'test'
+  ...
+# Subtest: public wall enabled cannot fall through Main's null coordinate
+ok 108 - public wall enabled cannot fall through Main's null coordinate
+  ---
+  duration_ms: 0.6034
+  type: 'test'
+  ...
+# Subtest: public wall restricted cannot fall through Main's null coordinate
+ok 109 - public wall restricted cannot fall through Main's null coordinate
+  ---
+  duration_ms: 0.3007
+  type: 'test'
+  ...
+# Subtest: public wall missing cannot fall through Main's null coordinate
+ok 110 - public wall missing cannot fall through Main's null coordinate
+  ---
+  duration_ms: 0.1797
+  type: 'test'
+  ...
+# Subtest: public policy revoked or failed during fresh export never saves or retries
+ok 111 - public policy revoked or failed during fresh export never saves or retries
+  ---
+  duration_ms: 0.3792
+  type: 'test'
+  ...
+# Subtest: late public policy after viewer/account exit cannot export
+ok 112 - late public policy after viewer/account exit cannot export
+  ---
+  duration_ms: 0.2669
+  type: 'test'
+  ...
+# Subtest: malformed public coordinate cannot become Main allowance
+ok 113 - malformed public coordinate cannot become Main allowance
+  ---
+  duration_ms: 0.248
+  type: 'test'
+  ...
+# Subtest: resource viewer accepts only fresh HTTP image access responses
+ok 114 - resource viewer accepts only fresh HTTP image access responses
+  ---
+  duration_ms: 6.0335
+  type: 'test'
+  ...
+1..114
+# tests 114
+# suites 0
+# pass 114
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2169.9284

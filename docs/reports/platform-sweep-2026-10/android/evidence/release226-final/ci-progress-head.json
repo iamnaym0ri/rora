@@ -1,0 +1,35 @@
+{
+  "capturedAt": "2026-11-07T14:22:16.151Z",
+  "verdict": {
+    "ok": false,
+    "sha": "ab7d8c46e739ed93d9c5dc60c75b8a4d8d93ac97",
+    "workflows": [
+      {
+        "workflow": "Rora Baseline Checks",
+        "run": null
+      },
+      {
+        "workflow": "Secret Scan",
+        "run": null
+      },
+      {
+        "workflow": "Rora Backend Suites",
+        "run": null
+      }
+    ],
+    "reasons": [
+      "Rora Baseline Checks: no push run on this commit",
+      "Secret Scan: no push run on this commit",
+      "Rora Backend Suites: no push run on this commit"
+    ]
+  },
+  "requests": [
+    {
+      "path": "/repos/iamnaym0ri/rora/actions/runs?head_sha=ab7d8c46e739ed93d9c5dc60c75b8a4d8d93ac97&per_page=100&page=1",
+      "body": {
+        "total_count": 0,
+        "workflow_runs": []
+      }
+    }
+  ]
+}

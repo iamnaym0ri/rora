@@ -1,0 +1,21 @@
+{
+  "source": "ab7d8c46 plus test-only fixture correction",
+  "fixes": [
+    "endpoint matcher excludes Vite modules",
+    "subAcc.user_id matches auth fixture1001",
+    "settings response has required ok:true"
+  ],
+  "tests": [
+    {
+      "title": "Aesthetic Verse settings rows remain separated from labels and controls",
+      "line": 6,
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "errors": []
+        }
+      ]
+    }
+  ]
+}

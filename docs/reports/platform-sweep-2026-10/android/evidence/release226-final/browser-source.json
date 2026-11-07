@@ -1,0 +1,13 @@
+{
+  "source": "ab7d8c46e739ed93d9c5dc60c75b8a4d8d93ac97",
+  "checkedFiles": 2682,
+  "mismatches": [],
+  "execution": "browser suite in isolated archive within the managed worktree",
+  "newRunnerOnly": [
+    "playwright.sweep226.config.ts",
+    "tests/fixtures/sweep226-suite-server.mjs",
+    "tests/fixtures/sweep226-suite-reporter.cjs"
+  ],
+  "network": "HTTP proxy only permits localhost/127.0.0.1:4173; Chromium implicit loopback bypass disabled; Vite has no API proxy",
+  "workingTreeLineEndingOnlyDifferences": 225
+}

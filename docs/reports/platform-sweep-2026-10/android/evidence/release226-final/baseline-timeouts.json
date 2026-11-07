@@ -1,0 +1,168 @@
+{
+  "status": "failed",
+  "collected": 13,
+  "recorded": 13,
+  "counts": {
+    "timedOut": 13
+  },
+  "failures": [
+    {
+      "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+      "line": 526,
+      "title": "ordinary > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > failed message polling backs off and Retry recovers without a request storm",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120048,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-error\"]').getByRole('button', { name: 'Retry' })\n    - locator resolved to <button type=\"button\">Retry</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <section role=\"dialog\" tabindex=\"-1\" aria-modal=\"true\" class=\"rora-service-dialog\" data-service-kind=\"service\" aria-labelledby=\"_r_0_-title\" aria-describedby=\"_r_0_-body\">…</section> from <div class=\"rora-service-layer is-visible\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <section role=\"dialog\" tabindex=\"-1\" aria-modal=\"true\" class=\"rora-service-dialog\" data-service-kind=\"service\" aria-labelledby=\"_r_0_-title\" aria-describedby=\"_r_0_-body\">…</section> from <div class=\"rora-service-layer is-visible\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    7 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <section role=\"dialog\" tabindex=\"-1\" aria-modal=\"true\" class=\"rora-service-dialog\" data-service-kind=\"service\" aria-labelledby=\"_r_0_-title\" aria-describedby=\"_r_0_-body\">…</section> from <div class=\"rora-service-layer is-visible\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n  - element was detached from the DOM, retrying\n"
+      ]
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint-ui.spec.ts",
+      "line": 128,
+      "title": "ordinary > c7-delete-checkpoint-ui.spec.ts > Main removal shows truthful unknown feedback without dispatch or unhandled rejection",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120098,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByRole('menuitem', { name: 'Remove from this phone', exact: true })\n    - locator resolved to <button type=\"button\" role=\"menuitem\" class=\"is-danger\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"rora-service-layer is-visible\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"rora-service-layer is-visible\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    211 × waiting for element to be visible, enabled and stable\n        - element is visible, enabled and stable\n        - scrolling into view if needed\n        - done scrolling\n        - <div class=\"rora-service-layer is-visible\">…</div> intercepts pointer events\n      - retrying click action\n        - waiting 500ms\n"
+      ]
+    },
+    {
+      "file": "tests/visual/messages-repick-attached.spec.ts",
+      "line": 79,
+      "title": "ordinary > messages-repick-attached.spec.ts > re-pick after a restart (C6 option A) > the re-pick input waits in the document; the same file resumes the same operation",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120050,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForEvent: Test timeout of 120000ms exceeded.\n=========================== logs ===========================\nwaiting for event \"filechooser\"\n============================================================",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Pick the same file again to finish sending, or remove it.' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/messages-profile-return-history.spec.ts",
+      "line": 632,
+      "title": "ordinary > messages-profile-return-history.spec.ts > Older messages load by themselves near the top > a page that fails leaves the conversation on screen and offers Try again",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120167,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.hover: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.main-chat-body')\n    - locator resolved to <div class=\"main-chat-body\">…</div>\n  - attempting hover action\n    2 × waiting for element to be visible and stable\n      - element is visible and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <h2 id=\"_r_0_-title\">Rora is temporarily unavailable</h2> from <div class=\"rora-service-layer is-visible\">…</div> subtree intercepts pointer events\n    - retrying hover action\n    - waiting 20ms\n    2 × waiting for element to be visible and stable\n      - element is visible and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <h2 id=\"_r_0_-title\">Rora is temporarily unavailable</h2> from <div class=\"rora-service-layer is-visible\">…</div> subtree intercepts pointer events\n    - retrying hover action\n      - waiting 100ms\n    209 × waiting for element to be visible and stable\n        - element is visible and stable\n        - scrolling into view if needed\n        - done scrolling\n        - <h2 id=\"_r_0_-title\">Rora is temporarily unavailable</h2> from <div class=\"rora-service-layer is-visible\">…</div> subtree intercepts pointer events\n      - retrying hover action\n        - waiting 500ms\n"
+      ]
+    },
+    {
+      "file": "tests/visual/messages-repick-attached.spec.ts",
+      "line": 94,
+      "title": "ordinary > messages-repick-attached.spec.ts > re-pick after a restart (C6 option A) > a different file is refused, then the original resumes the same operation",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120040,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForEvent: Test timeout of 120000ms exceeded.\n=========================== logs ===========================\nwaiting for event \"filechooser\"\n============================================================",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Pick the same file again to finish sending, or remove it.' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/mobile-feed-phase2.spec.ts",
+      "line": 90,
+      "title": "ordinary > mobile-feed-phase2.spec.ts > mobile-feed-phase2 > feed actions comments and friends sheet are phone-safe",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120092,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.main-media-tile').first().getByRole('button', { name: 'Open comments' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/mobile-messages-phase3.spec.ts",
+      "line": 229,
+      "title": "ordinary > mobile-messages-phase3.spec.ts > mobile-messages-phase3 > reply preview, gif sheet, and details sheet are phone-safe",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120052,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.main-chat-row .main-chat-row-reply').first()\n"
+      ]
+    },
+    {
+      "file": "tests/visual/mobile-shell-phase1.spec.ts",
+      "line": 84,
+      "title": "ordinary > mobile-shell-phase1.spec.ts > mobile-shell-phase1 > phone overlay stack hosts search inbox and composer",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120060,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Open Search users' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/oauth-account-link.spec.ts",
+      "line": 92,
+      "title": "ordinary > oauth-account-link.spec.ts > a failed context request does not lock normal password sign-in",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120106,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Log in', exact: true })\n    - locator resolved to <button type=\"submit\" class=\"auth-entry-submit\">Log in</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"rora-service-layer is-visible\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"rora-service-layer is-visible\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    215 × waiting for element to be visible, enabled and stable\n        - element is visible, enabled and stable\n        - scrolling into view if needed\n        - done scrolling\n        - <div class=\"rora-service-layer is-visible\">…</div> intercepts pointer events\n      - retrying click action\n        - waiting 500ms\n"
+      ]
+    },
+    {
+      "file": "tests/visual/reader-deep-recon-b.spec.ts",
+      "line": 63,
+      "title": "ordinary > reader-deep-recon-b.spec.ts > label truncation + row overflow",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120037,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.rd-work').first()\n"
+      ]
+    },
+    {
+      "file": "tests/visual/reader-deep-recon-b.spec.ts",
+      "line": 132,
+      "title": "ordinary > reader-deep-recon-b.spec.ts > paper mode unstyled selectors",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120040,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.rd-work').first()\n"
+      ]
+    },
+    {
+      "file": "tests/visual/reader-deep-recon.spec.ts",
+      "line": 441,
+      "title": "ordinary > reader-deep-recon.spec.ts > B. reading view across every viewport",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120038,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.rd-latest')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/settings-vc-polish.spec.ts",
+      "line": 37,
+      "title": "ordinary > settings-vc-polish.spec.ts > desktop settings keeps action surfaces compact and offers ownership to friends",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120104,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.selectOption: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('#settings-danger').getByRole('combobox', { name: 'Choose Verse or all populated Verses' })\n"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "switchboard-harness",
+    "errors": [
+      "useLocation() may be used only in the context of a <Router> component."
+    ],
+    "body": ""
+  },
+  {
+    "name": "switchboard-composer-harness",
+    "errors": [
+      "useLocation() may be used only in the context of a <Router> component."
+    ],
+    "body": ""
+  },
+  {
+    "name": "switchboard-context-harness",
+    "errors": [
+      "useLocation() may be used only in the context of a <Router> component."
+    ],
+    "body": ""
+  },
+  {
+    "name": "profile-harness",
+    "errors": [],
+    "body": "Channel Hub — fixture surface\n\nThis text sits behind the modal and must be inert while it is open.\n\nBackground control\nSelf · full\nOwner → member\nModerator → member\nOrdinary member\nRestricted viewer\nR"
+  },
+  {
+    "name": "channel-hub-setup-harness",
+    "errors": [],
+    "body": "⌘\n\n#general\n\nA stand-in for the Channel Hub stage, so the checklist is judged over the surface it actually covers rather than over an empty page.\n\nSETUP CHECKLIST — FIXTURE_ONLY\nScene\nFresh Verse — no"
+  },
+  {
+    "name": "switchboard-integration-harness",
+    "errors": [],
+    "body": "!\n\nCHANNEL HUB\n\nSwitchboard is temporarily unavailable\n\nThe canonical Channel Hub presentation could not be confirmed. No historical interface has been loaded.\n\nTry again"
+  }
+]

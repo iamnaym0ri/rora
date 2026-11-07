@@ -1,0 +1,68 @@
+[
+  {
+    "file": "tests/visual/media-delivery-ux.spec.ts",
+    "line": 4,
+    "title": "ordinary > media-delivery-ux.spec.ts > cache progress and retries stay quiet and duplicate receipts share one poller",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 25214,
+    "errors": [
+      "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 2\nReceived: 1\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
+    ]
+  },
+  {
+    "file": "tests/visual/messages-profile-return-history.spec.ts",
+    "line": 532,
+    "title": "ordinary > messages-profile-return-history.spec.ts > Android inline editor reveal cooperates with history ownership and composer focus",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 19427,
+    "errors": [
+      "Error: Timeout 2000ms exceeded while waiting on the predicate"
+    ]
+  },
+  {
+    "file": "tests/visual/reader-work-file-upload.spec.ts",
+    "line": 8,
+    "title": "ordinary > reader-work-file-upload.spec.ts > Reader work-file publishing > a text file fills an empty Body without requiring a paste",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 15574,
+    "errors": [
+      "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.rd-compose')\nTimeout: 5000ms\n- Expected substring  - 1\n+ Received string     + 3\n\n- Text imported into the Body\n+ New workTitleAbstract deck / summaryWork file instead of pastingfield-notes.txttext/plain · 100 BReplace RemoveOnly publish files that are safe to share openly. Work files open through an access link.The file upload is not confirmed. Retry Publish or remove the file.Body optional with a fileThe first paragraph arrived from a text file.\n+\n+ The second paragraph remains part of the Reader work.Open a discussion for this workThis choice is fixed after publication in Reader v1.TopicVisibilityPublicMembersPrivateSource label optionalAttach references from the shelfPrimary Source Paper (1974 reprint, annotated by the Marginalia Working Group, second corrected impression)pdfSource LinklinkMember NotetextField Recording IndexfilePlate IVimageCancelPublish work\n\nCall log:\n  - Expect \"toContainText\" with timeout 5000ms\n  - waiting for locator('.rd-compose')\n    9 × locator resolved to <div class=\"rd-compose\" data-role=\"reader-composer\">…</div>\n      - unexpected value \"New workTitleAbstract deck / summaryWork file instead of pastingfield-notes.txttext/plain · 100 BReplace RemoveOnly publish files that are safe to share openly. Work files open through an access link.The file upload is not confirmed. Retry Publish or remove the file.Body optional with a fileThe first paragraph arrived from a text file.\n\nThe second paragraph remains part of the Reader work.Open a discussion for this workThis choice is fixed after publication in Reader v1.TopicVisibilityPublicMembersPrivateSource label optionalAttach references from the shelfPrimary Source Paper (1974 reprint, annotated by the Marginalia Working Group, second corrected impression)pdfSource LinklinkMember NotetextField Recording IndexfilePlate IVimageCancelPublish work\"\n"
+    ]
+  },
+  {
+    "file": "tests/visual/reader-work-file-upload.spec.ts",
+    "line": 25,
+    "title": "ordinary > reader-work-file-upload.spec.ts > Reader work-file publishing > a PDF uploads through Resource Core, is attached to the post, and is showcased as the work file",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 17273,
+    "errors": [
+      "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-role=\"reader-view\"]')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('[data-role=\"reader-view\"]')\n"
+    ]
+  },
+  {
+    "file": "tests/visual/rora-tutorial.spec.ts",
+    "line": 183,
+    "title": "ordinary > rora-tutorial.spec.ts > rora tutorial > a silent server opens the usual door instead of holding anyone on a spinner",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 12524,
+    "errors": [
+      "Error: expect(received).toBeLessThan(expected)\n\nExpected: < 7000\nReceived:   12262"
+    ]
+  },
+  {
+    "file": "tests/visual/rora-tutorial.spec.ts",
+    "line": 908,
+    "title": "ordinary > rora-tutorial.spec.ts > rora tutorial > phone: the card docks away from what it points at",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 17476,
+    "errors": [
+      "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-checklist.is-phone .rora-checklist-fab')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-checklist.is-phone .rora-checklist-fab')\n"
+    ]
+  }
+]

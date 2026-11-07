@@ -1,0 +1,22 @@
+{
+  "status": "failed",
+  "collected": 1,
+  "recorded": 1,
+  "carriedExecuted": 0,
+  "counts": {
+    "failed": 1
+  },
+  "failures": [
+    {
+      "file": "tests/visual/appearance-onmedia.spec.ts",
+      "line": 125,
+      "title": " > appearance-onmedia.spec.ts > on-media parity — verse-hub",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 12630,
+      "errors": [
+        "Error: verse-hub: light is less readable than dark here\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 12\n\n- Array []\n+ Array [\n+   Object {\n+     \"color\": \"rgb(255, 238, 196)\",\n+     \"dark\": \"readable\",\n+     \"el\": \"span.main-verse-default-chip.main-hero-default-corner-chip\",\n+     \"ground\": \"rgb(154,146,124)\",\n+     \"need\": 4.5,\n+     \"parent\": \"article.main-hero-box\",\n+     \"text\": \"Default\",\n+     \"worst\": 2.66,\n+   },\n+ ]"
+      ]
+    }
+  ]
+}

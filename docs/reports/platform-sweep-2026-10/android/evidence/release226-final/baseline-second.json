@@ -1,0 +1,44 @@
+{
+  "status": "failed",
+  "collected": 3,
+  "recorded": 3,
+  "carriedExecuted": 0,
+  "counts": {
+    "failed": 3
+  },
+  "failures": [
+    {
+      "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+      "line": 483,
+      "title": " > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > room send uses existing /chat/send and refreshes list",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 14255,
+      "errors": [
+        "Error: expect(received).toBeTruthy()\n\nReceived: false\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+      "line": 504,
+      "title": " > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > room send failure preserves draft and shows retry / error state",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 13511,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-send-error\"]')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-send-error\"]')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-phase7-design-compliance.spec.ts",
+      "line": 143,
+      "title": " > aesthetic-phone-phase7-design-compliance.spec.ts > aesthetic-phone-phase7-design-compliance > topbar and tabbar use blur/glass surfaces",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 7400,
+      "errors": [
+        "Error: expect(received).toMatch(expected)\n\nExpected pattern: /blur|saturate/i\nReceived string:  \"none\""
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "apkSha256": "60d1e243bc7416a95d304e8d439dd798da067a59603f657180a87b4829b80bba",
+  "apkBytes": 25117029,
+  "assetCount": 152,
+  "assetMismatches": [],
+  "jvm": [
+    {
+      "name": "com.rorasocial.trial.CallCapturePolicyTest",
+      "tests": "3",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "name": "com.rorasocial.trial.PlayAgeSignalMappingTest",
+      "tests": "5",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "installed": false,
+  "signing": "development, not Play release"
+}

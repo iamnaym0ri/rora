@@ -124,7 +124,7 @@ async function mockChannelHub(page: Page, { role = "owner", stockedHasResources 
   await page.route("**/verses/chat/send", (route: Route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ message: buildMessage(STOCKED_CHANNEL) }) }));
   await page.route("**/verses/chat/presence/**", (route: Route) => route.fulfill({ status: 200, contentType: "application/json", body: "{}" }));
-  await page.route("**/verses/settings**", (route: Route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ settings: {} }) }));
+  await page.route((url) => url.pathname.endsWith("/verses/settings"), (route: Route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ settings: {} }) }));
   await page.route(`**/verses/${VERSE_ID}/recipeState`, (route: Route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ recipe_state: { reads: [], latest_message_at: [], setup_tasks: [], pins: [], dismissed_suggestions: [], access_requests: [] } }) }));
   await page.route(`**/verses/${VERSE_ID}/members`, (route: Route) =>

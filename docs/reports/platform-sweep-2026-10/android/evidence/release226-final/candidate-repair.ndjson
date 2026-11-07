@@ -1,0 +1,2 @@
+{"file":"tests/visual/rora-tutorial.spec.ts","line":183,"title":"ordinary > rora-tutorial.spec.ts > rora tutorial > a silent server opens the usual door instead of holding anyone on a spinner","status":"passed","expectedStatus":"passed","durationMs":7629,"errors":[]}
+{"file":"tests/visual/messages-profile-return-history.spec.ts","line":532,"title":"ordinary > messages-profile-return-history.spec.ts > Android inline editor reveal cooperates with history ownership and composer focus","status":"passed","expectedStatus":"passed","durationMs":11778,"errors":[]}

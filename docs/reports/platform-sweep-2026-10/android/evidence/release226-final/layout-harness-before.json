@@ -1,0 +1,9 @@
+{
+  "source": "ab7d8c46e739ed93d9c5dc60c75b8a4d8d93ac97",
+  "recordedFrom": "original probe stdout; preserved after output-file reuse",
+  "errors": [
+    "useLocation() may be used only in the context of a <Router> component."
+  ],
+  "frame": 0,
+  "body": ""
+}

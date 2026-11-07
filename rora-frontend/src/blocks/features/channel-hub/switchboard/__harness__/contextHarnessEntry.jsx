@@ -6,10 +6,13 @@
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
 import ContextHarnessApp from "./ContextHarnessApp.jsx";
 
 createRoot(document.getElementById("sbw-context-harness-root")).render(
   <StrictMode>
-    <ContextHarnessApp />
+    <BrowserRouter>
+      <ContextHarnessApp />
+    </BrowserRouter>
   </StrictMode>,
 );

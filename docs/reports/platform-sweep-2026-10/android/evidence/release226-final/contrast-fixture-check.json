@@ -1,0 +1,65 @@
+{
+  "proof": "fixture only; no product styling change, no send",
+  "source": "ab7d8c46",
+  "activeControl": "Draft text entered in isolated mocked browser; send button asserted enabled; never clicked",
+  "criterionSource": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
+  "note": "The original1.21 measurement was disabled and is not a WCAG violation by itself. Enabled glyph measures1.42:1. Proposal tested with enabled control.",
+  "css": "html[data-rora-theme=\"light\"] .main-hero-default-corner-chip {\n  background: #3b2d0c;\n}\nhtml[data-rora-theme=\"light\"] .main-thread-row-copy p.is-unread {\n  color: var(--rora-text-primary);\n}\nhtml[data-rora-theme=\"light\"] .main-chat-compose-field .main-chat-send-btn {\n  color: #145b32;\n}\n",
+  "negative": [
+    {
+      "title": "on-media parity — messages",
+      "outcome": "unexpected",
+      "results": [
+        {
+          "status": "failed",
+          "errors": [
+            "Error: messages: light is less readable than dark here\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 22\n\n- Array []\n+ Array [\n+   Object {\n+     \"color\": \"rgb(255, 255, 255)\",\n+     \"dark\": \"readable\",\n+     \"el\": \"p.is-unread\",\n+     \"ground\": \"rgb(255,255,255)\",\n+     \"need\": 4.5,\n+     \"parent\": \"div.main-thread-row-copy\",\n+     \"text\": \"2 new messages\",\n+     \"worst\": 1,\n+   },\n+   Object {\n+     \"color\": \"rgb(95, 227, 152)\",\n+     \"dark\": \"readable\",\n+     \"el\": \"svg.lucide.lucide-arrow-up\",\n+     \"ground\": \"rgb(223,245,232)\",\n+     \"need\": 3,\n+     \"parent\": \"button.main-chat-send-btn\",\n+     \"text\": \"\",\n+     \"worst\": 1.42,\n+   },\n+ ]\n\n  152 |     for (const row of regressions.slice(0, 12)) console.log(\"   REGRESSION \" + JSON.stringify(row));\n  153 |\n> 154 |     expect(regressions, `${surface.name}: light is less readable than dark here`).toEqual([]);\n      |                                                                                   ^\n  155 |   });\n  156 | }\n  157 |\n    at C:\\rw\\main-b4\\rora-frontend\\.cache\\sweep226-suite-ab7\\rora-frontend\\tests\\visual\\sweep226-contrast-active.spec.ts:154:83"
+          ],
+          "stdout": [
+            {
+              "text": "\nmessages: 2 regressions, 0 faint in both modes (existing design)\n"
+            },
+            {
+              "text": "   REGRESSION {\"el\":\"p.is-unread\",\"parent\":\"div.main-thread-row-copy\",\"text\":\"2 new messages\",\"color\":\"rgb(255, 255, 255)\",\"ground\":\"rgb(255,255,255)\",\"worst\":1,\"need\":4.5,\"dark\":\"readable\"}\n"
+            },
+            {
+              "text": "   REGRESSION {\"el\":\"svg.lucide.lucide-arrow-up\",\"parent\":\"button.main-chat-send-btn\",\"text\":\"\",\"color\":\"rgb(95, 227, 152)\",\"ground\":\"rgb(223,245,232)\",\"worst\":1.42,\"need\":3,\"dark\":\"readable\"}\n"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "proposal": [
+    {
+      "title": "on-media parity — verse-hub",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "errors": [],
+          "stdout": [
+            {
+              "text": "\nverse-hub: 0 regressions, 0 faint in both modes (existing design)\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "on-media parity — messages",
+      "outcome": "expected",
+      "results": [
+        {
+          "status": "passed",
+          "errors": [],
+          "stdout": [
+            {
+              "text": "\nmessages: 0 regressions, 0 faint in both modes (existing design)\n"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

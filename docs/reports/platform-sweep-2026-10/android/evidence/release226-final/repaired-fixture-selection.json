@@ -1,0 +1,57 @@
+[
+  {
+    "file": "tests/visual/aesthetic-phone-phase7-route-backstack.spec.ts",
+    "title": " > aesthetic-phone-phase7-route-backstack.spec.ts > aesthetic-phone-phase7-route-backstack > post focus closes via floating back, restoring feed tab",
+    "line": 35
+  },
+  {
+    "file": "tests/visual/aesthetic-settings-layout.spec.ts",
+    "title": " > aesthetic-settings-layout.spec.ts > Aesthetic Verse settings rows remain separated from labels and controls",
+    "line": 6
+  },
+  {
+    "file": "tests/visual/channel-hub-alt-layouts-evidence.spec.ts",
+    "title": " > channel-hub-alt-layouts-evidence.spec.ts > state catalog — every state at desktop, tablet and phone > rail 02-selected-channel @1440",
+    "line": 84
+  },
+  {
+    "file": "tests/visual/channel-hub-alt-layouts-evidence.spec.ts",
+    "title": " > channel-hub-alt-layouts-evidence.spec.ts > state catalog — every state at desktop, tablet and phone > rail 02-selected-channel @768",
+    "line": 84
+  },
+  {
+    "file": "tests/visual/channel-hub-alt-layouts.spec.ts",
+    "title": " > channel-hub-alt-layouts.spec.ts > registry: one root mounted, fail-closed otherwise > only the switchboard root is mounted",
+    "line": 106
+  },
+  {
+    "file": "tests/visual/channel-hub-alt-layouts-evidence.spec.ts",
+    "title": " > channel-hub-alt-layouts-evidence.spec.ts > state catalog — every state at desktop, tablet and phone > rail 02-selected-channel @390",
+    "line": 84
+  },
+  {
+    "file": "tests/visual/channel-hub-alt-layouts.spec.ts",
+    "title": " > channel-hub-alt-layouts.spec.ts > registry: one root mounted, fail-closed otherwise > only the rail root is mounted",
+    "line": 106
+  },
+  {
+    "file": "tests/visual/channel-hub-alt-layouts-evidence.spec.ts",
+    "title": " > channel-hub-alt-layouts-evidence.spec.ts > state catalog — every state at desktop, tablet and phone > rail 03-unread-elsewhere @1440",
+    "line": 84
+  },
+  {
+    "file": "tests/visual/channel-hub-alt-layouts.spec.ts",
+    "title": " > channel-hub-alt-layouts.spec.ts > registry: one root mounted, fail-closed otherwise > only the map root is mounted",
+    "line": 106
+  },
+  {
+    "file": "tests/visual/channel-hub-alt-layouts-evidence.spec.ts",
+    "title": " > channel-hub-alt-layouts-evidence.spec.ts > state catalog — every state at desktop, tablet and phone > rail 03-unread-elsewhere @768",
+    "line": 84
+  },
+  {
+    "file": "tests/visual/channel-hub-alt-layouts.spec.ts",
+    "title": " > channel-hub-alt-layouts.spec.ts > layout switching is a re-arrangement, not a reconstruction > switching issues zero requests and preserves selection, context and draft",
+    "line": 136
+  }
+]

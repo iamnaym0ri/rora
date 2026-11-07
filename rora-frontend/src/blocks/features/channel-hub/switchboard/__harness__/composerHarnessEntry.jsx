@@ -6,10 +6,13 @@
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
 import ComposerHarnessApp from "./ComposerHarnessApp.jsx";
 
 createRoot(document.getElementById("sbw-composer-harness-root")).render(
   <StrictMode>
-    <ComposerHarnessApp />
+    <BrowserRouter>
+      <ComposerHarnessApp />
+    </BrowserRouter>
   </StrictMode>,
 );

@@ -1,0 +1,14 @@
+[
+  {
+    "mode": "proxy",
+    "elapsedMs": 29438,
+    "denial": 403,
+    "canaryHits": 0
+  },
+  {
+    "mode": "local-bypass",
+    "elapsedMs": 44778,
+    "denial": 403,
+    "canaryHits": 0
+  }
+]

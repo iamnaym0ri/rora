@@ -33,7 +33,7 @@ async function initialize(page: Page, seed = true, timeoutMs = 10_000) {
         if (url.endsWith('/cancel')) {
           w.cancels++;
           if (w.outcome === 'unknown') throw new Error('synthetic offline');
-          return { data: { state: w.outcome, result: w.outcome === 'committed' ? { id: 'accepted-result' } : undefined } };
+          return { status: 200, data: { state: w.outcome, result: w.outcome === 'committed' ? { id: 'accepted-result' } : undefined } };
         }
         w.posts++; return { data: { id: 'synthetic-result' } };
       },
@@ -107,7 +107,7 @@ for (const outcome of ['unattempted', 'cancelled', 'committed'] as const) {
     const first = await removeResult(page), second = await removeResult(page);
     expect(first.code).toBe('operation_storage_unavailable'); expect(second).toEqual(first);
     expect(first.state).toBe(outcome);
-    expect(first.message).toMatch(outcome === 'committed' ? /already sent/ : outcome === 'cancelled' ? /cancelled.*will not be sent again/ : /not sent/);
+    expect(first.message).toMatch(outcome === 'committed' ? /already received/ : outcome === 'cancelled' ? /cancelled.*will not be sent again/ : /not sent/);
     expect(await page.evaluate(async () => {
       const w = window as any, { actions, store } = w.journal;
       let retry; try { await actions.run(1, 'thread'); } catch (e) { retry = (e as any).code; }
@@ -122,7 +122,7 @@ for (const outcome of ['unattempted', 'cancelled', 'committed'] as const) {
       .toMatchObject({ id: original.id, snapshot: original.snapshot, removal: outcome });
     if (outcome === 'committed') {
       await page.evaluate(() => { (window as any).outcome = 'unknown'; });
-      expect(await removeResult(page)).toMatchObject({ code: 'operation_storage_unavailable', state: 'committed', message: expect.stringMatching(/already sent/) });
+      expect(await removeResult(page)).toMatchObject({ code: 'operation_storage_unavailable', state: 'committed', message: expect.stringMatching(/already received/) });
       expect(await page.evaluate(() => (window as any).journal.actions.get(1, 'thread').removal)).toBe('committed');
     }
     await page.evaluate(outcome => { (window as any).outcome = outcome; }, outcome);

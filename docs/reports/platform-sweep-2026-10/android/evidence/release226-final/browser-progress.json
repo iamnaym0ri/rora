@@ -1,0 +1,2145 @@
+{
+  "source": "ab7d8c46e739ed93d9c5dc60c75b8a4d8d93ac97 plus the containing commit's fixture corrections",
+  "capturedAt": "2026-11-07T15:46:26.565Z",
+  "complete": false,
+  "collection": 3261,
+  "recorded": 1291,
+  "unique": 1291,
+  "counts": {
+    "passed": 1103,
+    "failed": 136,
+    "timedOut": 49,
+    "skipped": 3
+  },
+  "attempted": 1288,
+  "skipped": [
+    {
+      "file": "tests/visual/large-display-capture.spec.ts",
+      "title": "ordinary > large-display-capture.spec.ts > capture 1440x900",
+      "expectedStatus": "passed"
+    },
+    {
+      "file": "tests/visual/large-display-capture.spec.ts",
+      "title": "ordinary > large-display-capture.spec.ts > capture 1536x864",
+      "expectedStatus": "passed"
+    },
+    {
+      "file": "tests/visual/large-display-capture.spec.ts",
+      "title": "ordinary > large-display-capture.spec.ts > capture 1920x1080",
+      "expectedStatus": "passed"
+    }
+  ],
+  "failures": [
+    {
+      "file": "tests/visual/aesthetic-phone-phase7-design-compliance.spec.ts",
+      "line": 24,
+      "title": " > aesthetic-phone-phase7-design-compliance.spec.ts > aesthetic-phone-phase7-design-compliance > identity tokens are present and resolve to the blueprint palette",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#000\"\nReceived: \"#020203\""
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-feed-explore-phase2.spec.ts",
+      "line": 340,
+      "title": " > aesthetic-phone-feed-explore-phase2.spec.ts > aesthetic-phone-feed-explore-phase2 > feed and explore render real Phase 2 surfaces at 360x740",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] h2').filter({ hasText: 'Aesthetic Feed' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] h2').filter({ hasText: 'Aesthetic Feed' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-feed-explore-phase2.spec.ts",
+      "line": 340,
+      "title": " > aesthetic-phone-feed-explore-phase2.spec.ts > aesthetic-phone-feed-explore-phase2 > feed and explore render real Phase 2 surfaces at 390x844",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] h2').filter({ hasText: 'Aesthetic Feed' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] h2').filter({ hasText: 'Aesthetic Feed' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-feed-explore-phase2.spec.ts",
+      "line": 340,
+      "title": " > aesthetic-phone-feed-explore-phase2.spec.ts > aesthetic-phone-feed-explore-phase2 > feed and explore render real Phase 2 surfaces at 430x932",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] h2').filter({ hasText: 'Aesthetic Feed' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] h2').filter({ hasText: 'Aesthetic Feed' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+      "line": 483,
+      "title": " > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > room send uses existing /chat/send and refreshes list",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "errors": [
+        "Error: expect(received).toBeTruthy()\n\nReceived: false\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-phase7-design-compliance.spec.ts",
+      "line": 143,
+      "title": " > aesthetic-phone-phase7-design-compliance.spec.ts > aesthetic-phone-phase7-design-compliance > topbar and tabbar use blur/glass surfaces",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "errors": [
+        "Error: expect(received).toMatch(expected)\n\nExpected pattern: /blur|saturate/i\nReceived string:  \"none\""
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+      "line": 504,
+      "title": " > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > room send failure preserves draft and shows retry / error state",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-send-error\"]')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-send-error\"]')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-composer-phase4.spec.ts",
+      "line": 480,
+      "title": " > aesthetic-phone-composer-phase4.spec.ts > aesthetic-phone-composer-phase4 > keyboard inset simulation: shell flips data-keyboard-open and toolbar stays visible",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"true\"\nReceived: \"false\"\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-feed-explore-phase2.spec.ts",
+      "line": 483,
+      "title": " > aesthetic-phone-feed-explore-phase2.spec.ts > aesthetic-phone-feed-explore-phase2 > Explore users segment, no history clutter, and keyboard inset behavior work",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "errors": [
+        "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"search-history\"]')\nExpected: 0\nReceived: 1\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"search-history\"]')\n    9 × locator resolved to 1 element\n      - unexpected value \"1\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-feed-explore-phase2.spec.ts",
+      "line": 506,
+      "title": " > aesthetic-phone-feed-explore-phase2.spec.ts > aesthetic-phone-feed-explore-phase2 > Explore falls back when explore rails return sparse payloads",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 25210,
+      "errors": [
+        "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"trending-tags\"] [data-role=\"mobile-trending-post\"]')\nExpected: 2\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"trending-tags\"] [data-role=\"mobile-trending-post\"]')\n    9 × locator resolved to 0 elements\n      - unexpected value \"0\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-composer-phase4.spec.ts",
+      "line": 501,
+      "title": " > aesthetic-phone-composer-phase4.spec.ts > aesthetic-phone-composer-phase4 > submit publishes to existing create endpoint, POST_CREATED returns to feed and refreshes nonce",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 25967,
+      "errors": [
+        "Error: expect(received).toBeTruthy()\n\nReceived: false\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-composer-phase4.spec.ts",
+      "line": 535,
+      "title": " > aesthetic-phone-composer-phase4.spec.ts > aesthetic-phone-composer-phase4 > upload failure surfaces error + retry preserves draft and retries safely",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 20402,
+      "errors": [
+        "Error: expect(locator).toHaveValue(expected) failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"composer-caption\"]')\nExpected: \"retry draft\"\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toHaveValue\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"composer-caption\"]')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-phase7-production-risk.spec.ts",
+      "line": 120,
+      "title": " > aesthetic-phone-phase7-production-risk.spec.ts > aesthetic-phone-phase7-production-risk > activity bell click never fires more than one /verses/activity GET per visit",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 16034,
+      "errors": [
+        "Error: expect(received).toBeGreaterThanOrEqual(expected)\n\nExpected: >= 1\nReceived:    0"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-composer-phase4.spec.ts",
+      "line": 591,
+      "title": " > aesthetic-phone-composer-phase4.spec.ts > aesthetic-phone-composer-phase4 > edit mode: failed bootstrap gates the editor until Retry succeeds",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 17189,
+      "errors": [
+        "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-composer\"]').locator('[data-role=\"composer-edit-error\"]')\nExpected substring: \"edit temporarily unavailable\"\nReceived string:    \"Rora is temporarily unavailable Your original post has not been changed. Retry Back\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-composer\"]').locator('[data-role=\"composer-edit-error\"]')\n    9 × locator resolved to <div role=\"alert\" data-role=\"composer-edit-error\" class=\"av-phone-composer__alert av-phone-composer__alert--error\">…</div>\n      - unexpected value \"Rora is temporarily unavailable Your original post has not been changed. Retry Back\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+      "line": 526,
+      "title": " > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > failed message polling backs off and Retry recovers without a request storm",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120098,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-error\"]').getByRole('button', { name: 'Retry' })\n    - locator resolved to <button type=\"button\">Retry</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <section role=\"dialog\" tabindex=\"-1\" aria-modal=\"true\" class=\"rora-service-dialog\" data-service-kind=\"service\" aria-labelledby=\"_r_0_-title\" aria-describedby=\"_r_0_-body\">…</section> from <div class=\"rora-service-layer is-visible\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <section role=\"dialog\" tabindex=\"-1\" aria-modal=\"true\" class=\"rora-service-dialog\" data-service-kind=\"service\" aria-labelledby=\"_r_0_-title\" aria-describedby=\"_r_0_-body\">…</section> from <div class=\"rora-service-layer is-visible\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    7 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <section role=\"dialog\" tabindex=\"-1\" aria-modal=\"true\" class=\"rora-service-dialog\" data-service-kind=\"service\" aria-labelledby=\"_r_0_-title\" aria-describedby=\"_r_0_-body\">…</section> from <div class=\"rora-service-layer is-visible\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n  - element was detached from the DOM, retrying\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts",
+      "line": 524,
+      "title": " > aesthetic-phone-phase8a-visual-polish.spec.ts > aesthetic-phone-phase8a-visual-polish > color tokens are neutral near-black (no brown/sepia cast)",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 17366,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#050506\"\nReceived: \"#020203\""
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-composer-phase4.spec.ts",
+      "line": 659,
+      "title": " > aesthetic-phone-composer-phase4.spec.ts > aesthetic-phone-composer-phase4 > desktop edit bootstrap failure is gated and Retry restores the real post",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 21734,
+      "errors": [
+        "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('[data-role=\"post-curation-edit-error\"]')\nExpected substring: \"edit temporarily unavailable\"\nReceived string:    \"Edit unavailableEditingYour original post has not been changed.BackRetryCould not load this postRora is temporarily unavailable\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" with timeout 5000ms\n  - waiting for locator('[data-role=\"post-curation-edit-error\"]')\n    9 × locator resolved to <div class=\"pc-root\" data-role=\"post-curation-edit-error\">…</div>\n      - unexpected value \"Edit unavailableEditingYour original post has not been changed.BackRetryCould not load this postRora is temporarily unavailable\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+      "line": 588,
+      "title": " > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > DM send uses existing POST /dm/message and failure preserves draft",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 21743,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-send-error\"]')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-send-error\"]')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+      "line": 621,
+      "title": " > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > keyboard inset simulation: shell flips data-keyboard-open and tabbar stays hidden",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 26287,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"true\"\nReceived: \"false\"\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts",
+      "line": 818,
+      "title": " > aesthetic-phone-phase8a-visual-polish.spec.ts > aesthetic-phone-phase8a-visual-polish > profile collections and comments recover through scoped Retry controls",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 25402,
+      "errors": [
+        "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-profile\"]').locator('.av-phone-profile__empty[data-state=\"error\"]')\nExpected substring: \"posts temporarily unavailable\"\nReceived string:    \"Could not load this collection.Rora is temporarily unavailableRetry\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-profile\"]').locator('.av-phone-profile__empty[data-state=\"error\"]')\n    9 × locator resolved to <div data-state=\"error\" class=\"av-phone-profile__empty\">…</div>\n      - unexpected value \"Could not load this collection.Rora is temporarily unavailableRetry\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+      "line": 694,
+      "title": " > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > image lightbox owns Escape and keyboard focus, then restores its trigger",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 28692,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-lightbox\"]')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-lightbox\"]')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts",
+      "line": 876,
+      "title": " > aesthetic-phone-phase8a-visual-polish.spec.ts > aesthetic-phone-phase8a-visual-polish > activity post focus returns to activity and related posts use vertical masonry",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 15899,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 2\nReceived: 1"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-post-focus-phase3.spec.ts",
+      "line": 413,
+      "title": " > aesthetic-phone-post-focus-phase3.spec.ts > aesthetic-phone-post-focus-phase3 > right swipe on Post Focus returns to Explore without unwinding related-post stack",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 25086,
+      "errors": [
+        "TimeoutError: page.waitForURL: Timeout 8000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts",
+      "line": 975,
+      "title": " > aesthetic-phone-phase8a-visual-polish.spec.ts > aesthetic-phone-phase8a-visual-polish > explore discovery cards are readable at 360x740",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 16292,
+      "errors": [
+        "Error: expect(received).toBeGreaterThanOrEqual(expected)\n\nExpected: >= 4\nReceived:    0"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-post-focus-phase3.spec.ts",
+      "line": 446,
+      "title": " > aesthetic-phone-post-focus-phase3.spec.ts > aesthetic-phone-post-focus-phase3 > broken/legacy media keeps the post openable",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 22084,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"post-focus-slide\"][data-state=\"broken-media\"]')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"post-focus-slide\"][data-state=\"broken-media\"]')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts",
+      "line": 975,
+      "title": " > aesthetic-phone-phase8a-visual-polish.spec.ts > aesthetic-phone-phase8a-visual-polish > explore discovery cards are readable at 390x844",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 14878,
+      "errors": [
+        "Error: expect(received).toBeGreaterThanOrEqual(expected)\n\nExpected: >= 4\nReceived:    0"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts",
+      "line": 975,
+      "title": " > aesthetic-phone-phase8a-visual-polish.spec.ts > aesthetic-phone-phase8a-visual-polish > explore discovery cards are readable at 430x932",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 14910,
+      "errors": [
+        "Error: expect(received).toBeGreaterThanOrEqual(expected)\n\nExpected: >= 4\nReceived:    0"
+      ]
+    },
+    {
+      "file": "tests/visual/appearance-onmedia.spec.ts",
+      "line": 125,
+      "title": " > appearance-onmedia.spec.ts > on-media parity — verse-hub",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 18978,
+      "errors": [
+        "Error: verse-hub: light is less readable than dark here\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 12\n\n- Array []\n+ Array [\n+   Object {\n+     \"color\": \"rgb(255, 238, 196)\",\n+     \"dark\": \"readable\",\n+     \"el\": \"span.main-verse-default-chip.main-hero-default-corner-chip\",\n+     \"ground\": \"rgb(154,146,124)\",\n+     \"need\": 4.5,\n+     \"parent\": \"article.main-hero-box\",\n+     \"text\": \"Default\",\n+     \"worst\": 2.66,\n+   },\n+ ]"
+      ]
+    },
+    {
+      "file": "tests/visual/appearance-audit.spec.ts",
+      "line": 38,
+      "title": " > appearance-audit.spec.ts > light audit — feed",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 15849,
+      "errors": [
+        "Error: feed: see the regressions above\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-you-phase6.spec.ts",
+      "line": 440,
+      "title": " > aesthetic-phone-you-phase6.spec.ts > aesthetic-phone-you-phase6 > Boards quick rail opens list, detail, create/edit controls, and item post focus",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120076,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-board-detail\"] [aria-label=\"Back to boards\"]')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/appearance-onmedia.spec.ts",
+      "line": 125,
+      "title": " > appearance-onmedia.spec.ts > on-media parity — messages",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 20082,
+      "errors": [
+        "Error: messages: light is less readable than dark here\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 22\n\n- Array []\n+ Array [\n+   Object {\n+     \"color\": \"rgb(255, 255, 255)\",\n+     \"dark\": \"readable\",\n+     \"el\": \"p.is-unread\",\n+     \"ground\": \"rgb(255,255,255)\",\n+     \"need\": 4.5,\n+     \"parent\": \"div.main-thread-row-copy\",\n+     \"text\": \"2 new messages\",\n+     \"worst\": 1,\n+   },\n+   Object {\n+     \"color\": \"rgb(95, 227, 152)\",\n+     \"dark\": \"readable\",\n+     \"el\": \"svg.lucide.lucide-arrow-up\",\n+     \"ground\": \"rgb(238,248,242)\",\n+     \"need\": 3,\n+     \"parent\": \"button.main-chat-send-btn\",\n+     \"text\": \"\",\n+     \"worst\": 1.21,\n+   },\n+ ]"
+      ]
+    },
+    {
+      "file": "tests/visual/appearance-audit.spec.ts",
+      "line": 38,
+      "title": " > appearance-audit.spec.ts > light audit — feed-phone",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 18032,
+      "errors": [
+        "Error: feed-phone: see the regressions above\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-you-phase6.spec.ts",
+      "line": 570,
+      "title": " > aesthetic-phone-you-phase6.spec.ts > aesthetic-phone-you-phase6 > Settings quick rail renders grouped rows, 16px controls, dirty save/discard, and PATCH",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 21648,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"settings-identity\"]')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"settings-identity\"]')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/appearance-onmedia.spec.ts",
+      "line": 175,
+      "title": " > appearance-onmedia.spec.ts > glass canvas — verse-hub is untouched by the theme",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 26662,
+      "errors": [
+        "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.main-shell-root.has-shell-background')\nExpected: 1\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" with timeout 5000ms\n  - waiting for locator('.main-shell-root.has-shell-background')\n    9 × locator resolved to 0 elements\n      - unexpected value \"0\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth.spec.ts",
+      "line": 14,
+      "title": " > auth.spec.ts > visual-auth > login-1366x768",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 33141,
+      "errors": [
+        "Error: expect(page).toHaveScreenshot(expected) failed\n\n  102598 pixels (ratio 0.10 of all image pixels) are different.\n\n  Snapshot: auth-login-1366x768.png\n\nCall log:\n  - Expect \"toHaveScreenshot(auth-login-1366x768.png)\" with timeout 30000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 102598 pixels (ratio 0.10 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 102598 pixels (ratio 0.10 of all image pixels) are different.\n"
+      ]
+    },
+    {
+      "file": "tests/visual/c7-connection-state.spec.ts",
+      "line": 10,
+      "title": " > c7-connection-state.spec.ts > offline: clear copy, retry-only and recovery",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 35518,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-account-status=backend_unavailable]').getByRole('heading', { name: 'No internet connection', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('[data-account-status=backend_unavailable]').getByRole('heading', { name: 'No internet connection', exact: true })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth.spec.ts",
+      "line": 30,
+      "title": " > auth.spec.ts > visual-auth > register-1366x768",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 63069,
+      "errors": [
+        "Error: expect(page).toHaveScreenshot(expected) failed\n\n  Expected an image 1366px by 768px, received 1366px by 784px. 78050 pixels (ratio 0.08 of all image pixels) are different.\n\n  Snapshot: auth-register-1366x768.png\n\nCall log:\n  - Expect \"toHaveScreenshot(auth-register-1366x768.png)\" with timeout 30000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - Expected an image 1366px by 768px, received 1366px by 784px. 78024 pixels (ratio 0.08 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - Expected an image 1366px by 768px, received 1366px by 784px. 78050 pixels (ratio 0.08 of all image pixels) are different.\n"
+      ]
+    },
+    {
+      "file": "tests/visual/c7-connection-state.spec.ts",
+      "line": 10,
+      "title": " > c7-connection-state.spec.ts > server: clear copy, retry-only and recovery",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 64337,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-account-status=backend_unavailable]').getByRole('heading', { name: 'Rora is temporarily unavailable', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('[data-account-status=backend_unavailable]').getByRole('heading', { name: 'Rora is temporarily unavailable', exact: true })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts",
+      "line": 1236,
+      "title": " > aesthetic-phone-phase8a-visual-polish.spec.ts > aesthetic-phone-phase8a-visual-polish > no horizontal overflow on feed/explore/messages at 430x932",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120070,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.goto: Test timeout of 120000ms exceeded.\nCall log:\n  - navigating to \"http://127.0.0.1:4173/verse/aesthetics/messages\", waiting until \"load\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/c7-connection-state.spec.ts",
+      "line": 10,
+      "title": " > c7-connection-state.spec.ts > unknown transport: clear copy, retry-only and recovery",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 55878,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-account-status=backend_unavailable]').getByRole('heading', { name: 'Can’t connect to Rora', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('[data-account-status=backend_unavailable]').getByRole('heading', { name: 'Can’t connect to Rora', exact: true })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth.spec.ts",
+      "line": 14,
+      "title": " > auth.spec.ts > visual-auth > login-1440x900",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 29077,
+      "errors": [
+        "Error: expect(page).toHaveScreenshot(expected) failed\n\n  109645 pixels (ratio 0.09 of all image pixels) are different.\n\n  Snapshot: auth-login-1440x900.png\n\nCall log:\n  - Expect \"toHaveScreenshot(auth-login-1440x900.png)\" with timeout 30000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 109645 pixels (ratio 0.09 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 109645 pixels (ratio 0.09 of all image pixels) are different.\n"
+      ]
+    },
+    {
+      "file": "tests/visual/appearance-onmedia.spec.ts",
+      "line": 217,
+      "title": " > appearance-onmedia.spec.ts > glass canvas — the scope follows the wallpaper as you navigate",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 31662,
+      "errors": [
+        "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.main-shell-root.has-shell-background')\nExpected: 1\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" with timeout 5000ms\n  - waiting for locator('.main-shell-root.has-shell-background')\n    8 × locator resolved to 0 elements\n      - unexpected value \"0\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/c7-connection-state.spec.ts",
+      "line": 10,
+      "title": " > c7-connection-state.spec.ts > rate limit: clear copy, retry-only and recovery",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 22887,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-account-status=backend_unavailable]').getByRole('heading', { name: 'Please try again shortly', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('[data-account-status=backend_unavailable]').getByRole('heading', { name: 'Please try again shortly', exact: true })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth-uuid-compatibility.spec.ts",
+      "line": 32,
+      "title": " > auth-uuid-compatibility.spec.ts > legal acceptance retains a valid native UUID across retries",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 51001,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Synthetic acceptance failure')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for getByText('Synthetic acceptance failure')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts",
+      "line": 1245,
+      "title": " > aesthetic-phone-phase8a-visual-polish.spec.ts > aesthetic-phone-phase8a-visual-polish > no Phase X / dev-text / placeholder markers leak into UI",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 121821,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"]').first()\nExpected: visible\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 120000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"]').first()\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth.spec.ts",
+      "line": 30,
+      "title": " > auth.spec.ts > visual-auth > register-1440x900",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 94329,
+      "errors": [
+        "Error: expect(page).toHaveScreenshot(expected) failed\n\n  Expected an image 1440px by 900px, received 1440px by 917px. 81980 pixels (ratio 0.07 of all image pixels) are different.\n\n  Snapshot: auth-register-1440x900.png\n\nCall log:\n  - Expect \"toHaveScreenshot(auth-register-1440x900.png)\" with timeout 30000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - Expected an image 1440px by 900px, received 1440px by 917px. 82082 pixels (ratio 0.07 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - Expected an image 1440px by 900px, received 1440px by 917px. 81980 pixels (ratio 0.07 of all image pixels) are different.\n"
+      ]
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint-ui.spec.ts",
+      "line": 107,
+      "title": " > c7-delete-checkpoint-ui.spec.ts > peer Main reproducer: failed first checkpoint is caught and repeated confirmation stays actionable",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 128880,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Messages' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth-uuid-compatibility.spec.ts",
+      "line": 32,
+      "title": " > auth-uuid-compatibility.spec.ts > legal acceptance retains a valid fallback UUID across retries",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 64479,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText('Synthetic acceptance failure')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for getByText('Synthetic acceptance failure')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth.spec.ts",
+      "line": 14,
+      "title": " > auth.spec.ts > visual-auth > login-1536x864",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 16285,
+      "errors": [
+        "Error: expect(page).toHaveScreenshot(expected) failed\n\n  117309 pixels (ratio 0.09 of all image pixels) are different.\n\n  Snapshot: auth-login-1536x864.png\n\nCall log:\n  - Expect \"toHaveScreenshot(auth-login-1536x864.png)\" with timeout 30000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 117309 pixels (ratio 0.09 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 117309 pixels (ratio 0.09 of all image pixels) are different.\n"
+      ]
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint-ui.spec.ts",
+      "line": 128,
+      "title": " > c7-delete-checkpoint-ui.spec.ts > Main removal shows truthful cancelled feedback without dispatch or unhandled rejection",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 103634,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('textbox', { name: 'Message', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for getByRole('textbox', { name: 'Message', exact: true })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth.spec.ts",
+      "line": 30,
+      "title": " > auth.spec.ts > visual-auth > register-1536x864",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 127798,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: expect(page).toHaveScreenshot(expected) failed\n\nTimeout: 30000ms\n  Timeout 30000ms exceeded.\n\n  Snapshot: auth-register-1536x864.png\n\nCall log:\n  - Expect \"toHaveScreenshot(auth-register-1536x864.png)\" with timeout 30000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - Expected an image 1536px by 864px, received 1536px by 917px. 134846 pixels (ratio 0.10 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - Timeout 30000ms exceeded.\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth-uuid-compatibility.spec.ts",
+      "line": 75,
+      "title": " > auth-uuid-compatibility.spec.ts > email signup submits a fallback UUID and reuses it on retry",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 121014,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.fill: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByLabel('Username', { exact: true })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/appearance-theme.spec.ts",
+      "line": 129,
+      "title": " > appearance-theme.spec.ts > a Verse surface keeps its author's dark look under light chrome",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120048,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.main-shell-root').first()\nExpected: visible\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 120000ms\n  - waiting for locator('.main-shell-root').first()\n"
+      ]
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint-ui.spec.ts",
+      "line": 128,
+      "title": " > c7-delete-checkpoint-ui.spec.ts > Main removal shows truthful committed feedback without dispatch or unhandled rejection",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 24048,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: getByText(/already sent, but this device could not save its local cleanup/)\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for getByText(/already sent, but this device could not save its local cleanup/)\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth-uuid-compatibility.spec.ts",
+      "line": 75,
+      "title": " > auth-uuid-compatibility.spec.ts > OAuth signup submits a fallback UUID and reuses it on retry",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 121147,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'Continue', exact: true })\n    - locator resolved to <button type=\"submit\" class=\"auth-entry-submit\">Continue</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"rora-service-actions\">…</div> from <div class=\"rora-service-layer is-visible\">…</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"rora-service-actions\">…</div> from <div class=\"rora-service-layer is-visible\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    6 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"rora-service-actions\">…</div> from <div class=\"rora-service-layer is-visible\">…</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth.spec.ts",
+      "line": 14,
+      "title": " > auth.spec.ts > visual-auth > login-1920x1080",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 56524,
+      "errors": [
+        "Error: expect(page).toHaveScreenshot(expected) failed\n\n  157462 pixels (ratio 0.08 of all image pixels) are different.\n\n  Snapshot: auth-login-1920x1080.png\n\nCall log:\n  - Expect \"toHaveScreenshot(auth-login-1920x1080.png)\" with timeout 30000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 157462 pixels (ratio 0.08 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 157462 pixels (ratio 0.08 of all image pixels) are different.\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth.spec.ts",
+      "line": 30,
+      "title": " > auth.spec.ts > visual-auth > register-1920x1080",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 62507,
+      "errors": [
+        "Error: expect(page).toHaveScreenshot(expected) failed\n\nTimeout: 30000ms\n  Timeout 30000ms exceeded.\n\n  Snapshot: auth-register-1920x1080.png\n\nCall log:\n  - Expect \"toHaveScreenshot(auth-register-1920x1080.png)\" with timeout 30000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 60256 pixels (ratio 0.03 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - Timeout 30000ms exceeded.\n"
+      ]
+    },
+    {
+      "file": "tests/visual/c7-delete-checkpoint-ui.spec.ts",
+      "line": 128,
+      "title": " > c7-delete-checkpoint-ui.spec.ts > Main removal shows truthful unknown feedback without dispatch or unhandled rejection",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120457,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByRole('menuitem', { name: 'Remove from this phone', exact: true })\n    - locator resolved to <button type=\"button\" role=\"menuitem\" class=\"is-danger\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"rora-service-layer is-visible\">…</div> intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <div class=\"rora-service-layer is-visible\">…</div> intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    76 × waiting for element to be visible, enabled and stable\n       - element is visible, enabled and stable\n       - scrolling into view if needed\n       - done scrolling\n       - <div class=\"rora-service-layer is-visible\">…</div> intercepts pointer events\n     - retrying click action\n       - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth.spec.ts",
+      "line": 14,
+      "title": " > auth.spec.ts > visual-auth > login-2560x1440",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 13991,
+      "errors": [
+        "Error: expect(page).toHaveScreenshot(expected) failed\n\n  269989 pixels (ratio 0.08 of all image pixels) are different.\n\n  Snapshot: auth-login-2560x1440.png\n\nCall log:\n  - Expect \"toHaveScreenshot(auth-login-2560x1440.png)\" with timeout 30000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 269989 pixels (ratio 0.08 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 269989 pixels (ratio 0.08 of all image pixels) are different.\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 155,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar A — member-surface avatars > a message author's existing profile picture reaches the open channel chat",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 11344,
+      "errors": [
+        "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.sbw-msg-gutter .sbw-avatar-img').first()\nExpected: 1\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" with timeout 5000ms\n  - waiting for locator('.sbw-msg-gutter .sbw-avatar-img').first()\n    7 × locator resolved to 0 elements\n      - unexpected value \"0\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth.spec.ts",
+      "line": 30,
+      "title": " > auth.spec.ts > visual-auth > register-2560x1440",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 70732,
+      "errors": [
+        "Error: expect(page).toHaveScreenshot(expected) failed\n\n  94525 pixels (ratio 0.03 of all image pixels) are different.\n\n  Snapshot: auth-register-2560x1440.png\n\nCall log:\n  - Expect \"toHaveScreenshot(auth-register-2560x1440.png)\" with timeout 30000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 94611 pixels (ratio 0.03 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 94525 pixels (ratio 0.03 of all image pixels) are different.\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth.spec.ts",
+      "line": 14,
+      "title": " > auth.spec.ts > visual-auth > login-3440x1440",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 16470,
+      "errors": [
+        "Error: expect(page).toHaveScreenshot(expected) failed\n\n  312680 pixels (ratio 0.07 of all image pixels) are different.\n\n  Snapshot: auth-login-3440x1440.png\n\nCall log:\n  - Expect \"toHaveScreenshot(auth-login-3440x1440.png)\" with timeout 30000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 312680 pixels (ratio 0.07 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 312680 pixels (ratio 0.07 of all image pixels) are different.\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 187,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar A — member-surface avatars > an authorized Resource avatar actually loads; every other case is initials",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 121401,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'People panel' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth.spec.ts",
+      "line": 30,
+      "title": " > auth.spec.ts > visual-auth > register-3440x1440",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 70748,
+      "errors": [
+        "Error: expect(page).toHaveScreenshot(expected) failed\n\n  99718 pixels (ratio 0.03 of all image pixels) are different.\n\n  Snapshot: auth-register-3440x1440.png\n\nCall log:\n  - Expect \"toHaveScreenshot(auth-register-3440x1440.png)\" with timeout 30000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 99382 pixels (ratio 0.03 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 99718 pixels (ratio 0.03 of all image pixels) are different.\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth.spec.ts",
+      "line": 14,
+      "title": " > auth.spec.ts > visual-auth > login-3840x2160",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 15373,
+      "errors": [
+        "Error: expect(page).toHaveScreenshot(expected) failed\n\n  601716 pixels (ratio 0.08 of all image pixels) are different.\n\n  Snapshot: auth-login-3840x2160.png\n\nCall log:\n  - Expect \"toHaveScreenshot(auth-login-3840x2160.png)\" with timeout 30000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 601716 pixels (ratio 0.08 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - captured a stable screenshot\n  - 601716 pixels (ratio 0.08 of all image pixels) are different.\n"
+      ]
+    },
+    {
+      "file": "tests/visual/auth.spec.ts",
+      "line": 30,
+      "title": " > auth.spec.ts > visual-auth > register-3840x2160",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 60505,
+      "errors": [
+        "Error: expect(page).toHaveScreenshot(expected) failed\n\nTimeout: 30000ms\n  Timeout 30000ms exceeded.\n\n  Snapshot: auth-register-3840x2160.png\n\nCall log:\n  - Expect \"toHaveScreenshot(auth-register-3840x2160.png)\" with timeout 30000ms\n    - verifying given screenshot expectation\n  - taking page screenshot\n    - disabled all CSS animations\n  - waiting for fonts to load...\n  - fonts loaded\n  - 211899 pixels (ratio 0.03 of all image pixels) are different.\n  - waiting 100ms before taking screenshot\n  - Timeout 30000ms exceeded.\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 223,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar A — member-surface avatars > avatars are circular, cause no layout shift, and leak no location",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120063,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'People panel' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 269,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar A — member-surface avatars > N members cost one projection request; renders and hover cost none",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120058,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'People panel' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 305,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar B — avatar as a profile trigger > member row and here-now chip both open the EXACT viewer-safe target",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120111,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'People panel' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 51,
+      "title": " > channel-hub-profile-p2.spec.ts > Profile editing — responsive composition > edit mode composes at desktop1440",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120090,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 330,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar B — avatar as a profile trigger > the here-now chip is one focusable control, not a nested pair",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120041,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByRole('button', { name: 'People panel' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 51,
+      "title": " > channel-hub-profile-p2.spec.ts > Profile editing — responsive composition > edit mode composes at desktop1280",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120168,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/command-panel-phase4-telemetry.spec.ts",
+      "line": 15,
+      "title": " > command-panel-phase4-telemetry.spec.ts > the three value states are visibly distinct",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 5558,
+      "errors": [
+        "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('[data-role=\"telemetry-three-state-grid\"]').locator('[data-value-state=\"unavailable\"]')\nExpected substring: \"Unavailable\"\nReceived string:    \"Couldn't readSomething this depends on isn't answering at the moment.\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" with timeout 5000ms\n  - waiting for locator('[data-role=\"telemetry-three-state-grid\"]').locator('[data-value-state=\"unavailable\"]')\n    9 × locator resolved to <span data-value-tone=\"failed\" data-role=\"telemetry-value\" data-value-state=\"unavailable\" title=\"Something this depends on isn't answering at the moment.\" class=\"v-command-panel-telemetry-value is-unavailable is-tone-failed\">…</span>\n      - unexpected value \"Couldn't readSomething this depends on isn't answering at the moment.\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/command-panel-phase4-telemetry.spec.ts",
+      "line": 24,
+      "title": " > command-panel-phase4-telemetry.spec.ts > EXIT TEST — a failed read renders unavailable with a reason, never zero",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 6004,
+      "errors": [
+        "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('[data-role=\"telemetry-read-unavailable\"]')\nExpected substring: \"Unavailable\"\nReceived string:    \"Couldn't load thisThis information could not be loaded. Try again in a moment.\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" with timeout 5000ms\n  - waiting for locator('[data-role=\"telemetry-read-unavailable\"]')\n    9 × locator resolved to <div data-value-tone=\"failed\" data-value-state=\"unavailable\" data-role=\"telemetry-read-unavailable\" class=\"v-command-panel-insights-state is-unavailable is-tone-failed\">…</div>\n      - unexpected value \"Couldn't load thisThis information could not be loaded. Try again in a moment.\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/command-panel-phase4-telemetry.spec.ts",
+      "line": 36,
+      "title": " > command-panel-phase4-telemetry.spec.ts > a Verse with no retained observation says no history yet",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 5992,
+      "errors": [
+        "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('[data-role=\"telemetry-no-history\"]')\nExpected substring: \"No history yet\"\nReceived string:    \"Nothing to show over time yetThis starts filling in once your Verse has been used for a while. Nothing is wrong.\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" with timeout 5000ms\n  - waiting for locator('[data-role=\"telemetry-no-history\"]')\n    9 × locator resolved to <div data-history-state=\"none\" data-value-tone=\"pending\" data-role=\"telemetry-no-history\" class=\"v-command-panel-history-empty is-tone-pending\">…</div>\n      - unexpected value \"Nothing to show over time yetThis starts filling in once your Verse has been used for a while. Nothing is wrong.\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/command-panel-phase7-health.spec.ts",
+      "line": 11,
+      "title": " > command-panel-phase7-health.spec.ts > diagnostics renders plain-language sections, complete rows, and semantic values",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 1858,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgba(255, 255, 255, 0.2)\"\nReceived: \"rgba(255, 255, 255, 0.94)\""
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 345,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar B — avatar as a profile trigger > touch targets clear the 44px floor on a coarse pointer",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120020,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test ended.\nCall log:\n  - waiting for getByRole('button', { name: 'People panel' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/command-panel-phase8-terminal.spec.ts",
+      "line": 18,
+      "title": " > command-panel-phase8-terminal.spec.ts > ambiguous command text is output instead of silently running the first suggestion",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 5730,
+      "errors": [
+        "Error: expect(locator).toHaveAttribute(expected) failed\n\nLocator:  locator('[data-role=\"command-panel-terminal-result\"]')\nExpected: \"ambiguous_command\"\nReceived: \"\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveAttribute\" with timeout 5000ms\n  - waiting for locator('[data-role=\"command-panel-terminal-result\"]')\n    9 × locator resolved to <section role=\"alert\" data-state=\"failed\" data-role=\"command-panel-terminal-result\" class=\"v-command-panel-terminal-result is-failed\">…</section>\n      - unexpected value \"null\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/command-panel-phase8-terminal.spec.ts",
+      "line": 31,
+      "title": " > command-panel-phase8-terminal.spec.ts > an explicit suggestion executes its registered embedded handler and pushes a receipt above the body",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 6314,
+      "errors": [
+        "Error: expect(locator).toHaveAttribute(expected) failed\n\nLocator: locator('[data-role=\"command-panel-terminal-result\"]')\nExpected: \"accepted\"\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toHaveAttribute\" with timeout 5000ms\n  - waiting for locator('[data-role=\"command-panel-terminal-result\"]')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/command-panel-phase8-terminal.spec.ts",
+      "line": 47,
+      "title": " > command-panel-phase8-terminal.spec.ts > unknown text is a complete named refusal and keeps the panel open",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 5585,
+      "errors": [
+        "Error: expect(locator).toHaveAttribute(expected) failed\n\nLocator:  locator('[data-role=\"command-panel-terminal-result\"]')\nExpected: \"unknown_command\"\nReceived: \"\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveAttribute\" with timeout 5000ms\n  - waiting for locator('[data-role=\"command-panel-terminal-result\"]')\n    9 × locator resolved to <section role=\"alert\" data-state=\"failed\" data-role=\"command-panel-terminal-result\" class=\"v-command-panel-terminal-result is-failed\">…</section>\n      - unexpected value \"null\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/command-panel-phase8-terminal.spec.ts",
+      "line": 59,
+      "title": " > command-panel-phase8-terminal.spec.ts > @member suggestions require disambiguation and a unique member preserves the directory command",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 5608,
+      "errors": [
+        "Error: expect(locator).toHaveAttribute(expected) failed\n\nLocator:  locator('[data-role=\"command-panel-terminal-result\"]')\nExpected: \"argument_ambiguous\"\nReceived: \"\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveAttribute\" with timeout 5000ms\n  - waiting for locator('[data-role=\"command-panel-terminal-result\"]')\n    9 × locator resolved to <section role=\"alert\" data-state=\"failed\" data-role=\"command-panel-terminal-result\" class=\"v-command-panel-terminal-result is-failed\">…</section>\n      - unexpected value \"null\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 51,
+      "title": " > channel-hub-profile-p2.spec.ts > Profile editing — responsive composition > edit mode composes at tablet1024",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120044,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/command-panel-phase8-terminal.spec.ts",
+      "line": 94,
+      "title": " > command-panel-phase8-terminal.spec.ts > a disabled row is suggested but execution reports the row's authority denial",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 5609,
+      "errors": [
+        "Error: expect(locator).toHaveAttribute(expected) failed\n\nLocator:  locator('[data-role=\"command-panel-terminal-result\"]')\nExpected: \"permission_denied\"\nReceived: \"\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveAttribute\" with timeout 5000ms\n  - waiting for locator('[data-role=\"command-panel-terminal-result\"]')\n    9 × locator resolved to <section role=\"alert\" data-state=\"failed\" data-role=\"command-panel-terminal-result\" class=\"v-command-panel-terminal-result is-failed\">…</section>\n      - unexpected value \"null\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/command-panel-phase8-terminal.spec.ts",
+      "line": 108,
+      "title": " > command-panel-phase8-terminal.spec.ts > a destructive terminal command confirms, completes, and reports without closing",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 5515,
+      "errors": [
+        "Error: expect(locator).toHaveAttribute(expected) failed\n\nLocator: locator('[data-role=\"command-panel-terminal-result\"]')\nExpected: \"completed\"\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toHaveAttribute\" with timeout 5000ms\n  - waiting for locator('[data-role=\"command-panel-terminal-result\"]')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/command-panel-phase8-terminal.spec.ts",
+      "line": 120,
+      "title": " > command-panel-phase8-terminal.spec.ts > declining a destructive terminal command produces a readable cancellation",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 5992,
+      "errors": [
+        "Error: expect(locator).toHaveAttribute(expected) failed\n\nLocator: locator('[data-role=\"command-panel-terminal-result\"]')\nExpected: \"cancelled\"\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toHaveAttribute\" with timeout 5000ms\n  - waiting for locator('[data-role=\"command-panel-terminal-result\"]')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 371,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar C — profile refinement > the avatar is a true circle in view, preview and media specimen",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120049,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.waitFor: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/command-panel-recipe-contract-rendering.spec.ts",
+      "line": 8,
+      "title": " > command-panel-recipe-contract-rendering.spec.ts > Reader Analytics omits breakdown concepts its recipe does not declare",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120101,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('[data-role=\"command-panel\"]').first().locator('[data-role=\"command-panel-section-button\"][data-section=\"analytics\"]')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 51,
+      "title": " > channel-hub-profile-p2.spec.ts > Profile editing — responsive composition > edit mode composes at tablet768",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120086,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/draft-preview.spec.ts",
+      "line": 159,
+      "title": " > draft-preview.spec.ts > outreach draft preview > channel-hub-switchboard @390",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 6919,
+      "errors": [
+        "Error: expect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 432,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar C — profile refinement > the edit preview fills its column — no dead region below it",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120076,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.waitFor: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/draft-preview.spec.ts",
+      "line": 159,
+      "title": " > draft-preview.spec.ts > outreach draft preview > channel-hub-stage-rail @390",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 15288,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[class*=\\'chxr\\']').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('[class*=\\'chxr\\']').first()\n"
+      ]
+    },
+    {
+      "file": "tests/visual/draft-preview.spec.ts",
+      "line": 159,
+      "title": " > draft-preview.spec.ts > outreach draft preview > channel-hub-community-map @390",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 12469,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[class*=\\'chxm\\']').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('[class*=\\'chxm\\']').first()\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 51,
+      "title": " > channel-hub-profile-p2.spec.ts > Profile editing — responsive composition > edit mode composes at phone390",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120093,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 458,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar C — profile refinement > the inspector owns exactly one scroll region and keeps its tabs in view",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120108,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.waitFor: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 51,
+      "title": " > channel-hub-profile-p2.spec.ts > Profile editing — responsive composition > edit mode composes at phone320",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120079,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/ds-r3-design-studio.spec.ts",
+      "line": 170,
+      "title": " > ds-r3-design-studio.spec.ts > contract materialization > the fixture and scope tags are always standing",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 6563,
+      "errors": [
+        "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.dsx-truth')\nExpected substring: \"Fixture preview · local only\"\nReceived string:    \"Preview · not saved\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" with timeout 5000ms\n  - waiting for locator('.dsx-truth')\n    8 × locator resolved to <span class=\"dsx-truth\">…</span>\n      - unexpected value \"Preview · not saved\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/ds-r3-design-studio.spec.ts",
+      "line": 237,
+      "title": " > ds-r3-design-studio.spec.ts > contract materialization > the isolated fixture has no Apply authority or click path",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 1870,
+      "errors": [
+        "Error: expect(received).not.toMatch(expected)\n\nExpected pattern: not /\\bsaved\\b/i\nReceived string:      \"Design Studio\nNight Signal\nCHANNEL HUB · SWITCHBOARD\nMidnight\nDESIGN MAP\n\nChange any visual value this recipe exposes, in the order it renders. Presets are starting points — exact colours are welcome.\n\nSTART HERE\nPresets\n10 FROZEN THEMES\nTHIS VERSE’S SURFACES\nVerse\n2 VALUES\nDomain mast\n3 VALUES\nFloor\n3 VALUES\nChannel cards\n12 VALUES\nStage\n4 VALUES\nComposer\n2 VALUES\nContext pane\n1 VALUE\nProfile card\n2 VALUES\nCONTRACT SCOPE\n\nThis recipe declares 29 editable values across 8 surfaces. Nothing else on this recipe is editable here.\n\nWhat the marks mean\nFRAME\nDesktop 1440\n▾\nSTATE\nDefault\n▾\nVIEW\nFit 88%\n▾\n622 × 322 NATURAL\nWHOLE COMPOSITION · SPECIMEN\nMIDNIGHT\nNight Signal\nPREVIEW · NOT SAVED\nPreviewing:\nEntire Verse\nPresets\n10 THEMES\n\nA complete look for this Verse. Pick one to start from — you can change anything afterwards, and undo puts it back.\n\nRecipe default\nHow this Verse looks with nothing changed.\nREFERENCE\nBasalt\nMonochrome stone · quiet grey\nChanges 28 values · keeps 1\nV1\nEmber Court\nPlum dark · ember gold court\nChanges 27 values · keeps 2\nV1\nFoundry\nWarm industrial dark · border-led hierarchy\nChanges 28 values · keeps 1\nV1\nKiosk\nHigh-contrast utilitarian light\nChanges all 29 values\nV1\nMeridian\nDeep teal · horizon gold line\nChanges 28 values · keeps 1\nV1\nMidnight\nNear-black shell · cool indigo signal\nChanges all 29 values\nPREVIEWING\nPorcelain\nCool light · glazed blue ink\nChanges 27 values · keeps 2\nV1\nSignal\nDark console · green telemetry\nChanges 27 values · keeps 2\nV1\nTerrace\nWarm clay light · rounded and open\nChanges 28 values · keeps 1\nV1\nVellum\nCream paper · serif warmth\nChanges 28 values · keeps 1\nV1\n\nHover or focus a theme to preview it on the specimen. Nothing changes until you pick one.\n\nMidnight · local preview\n29 coordinates set. .\nDiscard\n\""
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 486,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar C — profile refinement > editClean composes at 1440 with no horizontal overflow",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120075,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.waitFor: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 51,
+      "title": " > channel-hub-profile-p2.spec.ts > Profile editing — responsive composition > edit mode composes at zoom200",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120070,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 486,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar C — profile refinement > editClean composes at 1280 with no horizontal overflow",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120096,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.waitFor: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 59,
+      "title": " > channel-hub-profile-p2.spec.ts > Profile editing — responsive composition > desktop widens the plate and shows preview + inspector",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120112,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 486,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar C — profile refinement > editClean composes at 1024 with no horizontal overflow",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120085,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.waitFor: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 70,
+      "title": " > channel-hub-profile-p2.spec.ts > Profile editing — responsive composition > below 1024 the stacked model replaces the inspector entirely",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120104,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/empty-state-activation.spec.ts",
+      "line": 82,
+      "title": " > empty-state-activation.spec.ts > empty-state activation contract > Reader: nine first-run/near-zero postures per actor are honest and captured",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 132010,
+      "errors": [
+        "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('[data-role=\"reader-first-run\"]')\nExpected: 1\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" with timeout 5000ms\n  - waiting for locator('[data-role=\"reader-first-run\"]')\n    8 × locator resolved to 0 elements\n      - unexpected value \"0\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/empty-state-activation.spec.ts",
+      "line": 118,
+      "title": " > empty-state-activation.spec.ts > empty-state activation contract > Showcase: nine first-run/near-zero postures per actor are honest and captured",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 23241,
+      "errors": [
+        "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  getByRole('button', { name: /^(New work|Share wall|Share this wall)$/i })\nExpected: 0\nReceived: 1\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" with timeout 5000ms\n  - waiting for getByRole('button', { name: /^(New work|Share wall|Share this wall)$/i })\n    9 × locator resolved to 1 element\n      - unexpected value \"1\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 486,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar C — profile refinement > editClean composes at 768 with no horizontal overflow",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120064,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.waitFor: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/empty-state-activation.spec.ts",
+      "line": 182,
+      "title": " > empty-state-activation.spec.ts > empty-state activation contract > owner zero comparison sheet contains all nine native layouts",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 112,
+      "errors": [
+        "Error: ENOENT: no such file or directory, open 'C:\\rw\\main-b4\\rora-frontend\\.cache\\sweep226-suite-ab7\\docs\\reports\\empty-state-activation-evidence\\frames\\reader-broadsheet-owner-zero-desktop.png'"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 83,
+      "title": " > channel-hub-profile-p2.spec.ts > Profile editing — responsive composition > no editor control is covered by the close button or the save bar",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120085,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 486,
+      "title": " > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar C — profile refinement > editClean composes at 390 with no horizontal overflow",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120065,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.waitFor: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/inbox-large-text.spec.ts",
+      "line": 112,
+      "title": " > inbox-large-text.spec.ts > all inbox filters reachable at 320px / text 1",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 5731,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 2"
+      ]
+    },
+    {
+      "file": "tests/visual/inbox-large-text.spec.ts",
+      "line": 112,
+      "title": " > inbox-large-text.spec.ts > all inbox filters reachable at 320px / text 1.5",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 5362,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 2"
+      ]
+    },
+    {
+      "file": "tests/visual/inbox-large-text.spec.ts",
+      "line": 112,
+      "title": " > inbox-large-text.spec.ts > all inbox filters reachable at 320px / text 2",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 5197,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 3"
+      ]
+    },
+    {
+      "file": "tests/visual/inbox-large-text.spec.ts",
+      "line": 112,
+      "title": " > inbox-large-text.spec.ts > all inbox filters reachable at 384px / text 1",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 7561,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 2"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 115,
+      "title": " > channel-hub-profile-p2.spec.ts > Profile editing — responsive composition > the phone save bar stays reachable at the bottom of the sheet",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120043,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/inbox-large-text.spec.ts",
+      "line": 112,
+      "title": " > inbox-large-text.spec.ts > all inbox filters reachable at 384px / text 1.5",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 6024,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 2"
+      ]
+    },
+    {
+      "file": "tests/visual/inbox-large-text.spec.ts",
+      "line": 112,
+      "title": " > inbox-large-text.spec.ts > all inbox filters reachable at 384px / text 2",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 4965,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 2"
+      ]
+    },
+    {
+      "file": "tests/visual/inbox-large-text.spec.ts",
+      "line": 112,
+      "title": " > inbox-large-text.spec.ts > all inbox filters reachable at 412px / text 1",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 4974,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 32\nReceived: 34"
+      ]
+    },
+    {
+      "file": "tests/visual/inbox-large-text.spec.ts",
+      "line": 112,
+      "title": " > inbox-large-text.spec.ts > all inbox filters reachable at 412px / text 1.5",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 5165,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 2"
+      ]
+    },
+    {
+      "file": "tests/visual/inbox-large-text.spec.ts",
+      "line": 112,
+      "title": " > inbox-large-text.spec.ts > all inbox filters reachable at 412px / text 2",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 9355,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 2"
+      ]
+    },
+    {
+      "file": "tests/visual/inbox-large-text.spec.ts",
+      "line": 135,
+      "title": " > inbox-large-text.spec.ts > large inbox keeps arrow/Home/End focus visible and restores default strip",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 7438,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 32\nReceived: 63"
+      ]
+    },
+    {
+      "file": "tests/visual/inbox-large-text.spec.ts",
+      "line": 175,
+      "title": "ordinary > inbox-large-text.spec.ts > single-row filters preserve aligned populated header and list content access",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 10705,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 3"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-design-studio-authority.spec.ts",
+      "line": 156,
+      "title": "ordinary > channel-hub-design-studio-authority.spec.ts > Channel Hub exact Design Studio authority > desktop owner has one authority and slug route Bootstraps numeric Verse 151 exactly once",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 25403,
+      "errors": [
+        "Error: expect(locator).toBeFocused() failed\n\nLocator:  locator('[data-role=\"verse-command-launcher\"]')\nExpected: focused\nReceived: inactive\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toBeFocused\" with timeout 5000ms\n  - waiting for locator('[data-role=\"verse-command-launcher\"]')\n    9 × locator resolved to <button type=\"button\" aria-haspopup=\"dialog\" class=\"rora-cmd-launcher__button\" data-role=\"verse-command-launcher\" aria-label=\"Open Verse Command Panel\" title=\"Open Verse Command Panel · ⌘K\">…</button>\n      - unexpected value \"inactive\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 280,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > selecting Switchboard sends exactly channel_hub.layout.switchboard.v1",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 35438,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-design-studio-authority.spec.ts",
+      "line": 210,
+      "title": "ordinary > channel-hub-design-studio-authority.spec.ts > Channel Hub exact Design Studio authority > phone drawer retires legacy Design and launches the same Studio authority",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 11606,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-role=\"verse-drawer\"]').first()\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('[data-role=\"verse-drawer\"]').first()\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 301,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > desktop default — chat_hub 5-region shell",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 44472,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 280,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > selecting Stage Forward Rail sends exactly channel_hub.layout.stage_forward_rail.v1",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 25795,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 314,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > tablet default",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 38394,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/inbox-self-verse.spec.ts",
+      "line": 104,
+      "title": "ordinary > inbox-self-verse.spec.ts > inbox — self-Verse events > STATE 1 — action buttons come from the event type, not a hardcoded pair",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 11869,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.main-inbox-row').filter({ hasText: 'asked to join' }).first().getByRole('button', { name: 'Approve', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.main-inbox-row').filter({ hasText: 'asked to join' }).first().getByRole('button', { name: 'Approve', exact: true })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 280,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > selecting Community Map sends exactly channel_hub.layout.community_map.v1",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 28517,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/inbox-row-large-text.spec.ts",
+      "line": 136,
+      "title": "ordinary > inbox-row-large-text.spec.ts > inbox row readability and actions at 320px / text 2",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 16290,
+      "errors": [
+        "Error: invite ordinary hit targets\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false",
+        "Error: invite pointer intent\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Array [\n-   \"accept\",\n    \"decline\",\n    \"dismiss\",\n  ]"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 486,
+      "title": "ordinary > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar C — profile refinement > editClean composes at 320 with no horizontal overflow",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120058,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.waitFor: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 136,
+      "title": "ordinary > channel-hub-profile-p2.spec.ts > Profile editing — the draft > typing marks the field dirty; undoing it makes the draft clean again",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120057,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 322,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > mobile default + drawer",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 36869,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 303,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > no explicit change sends the canonical Switchboard",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 26292,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/joined-aesthetic-deep-link.spec.ts",
+      "line": 60,
+      "title": "ordinary > joined-aesthetic-deep-link.spec.ts > joined Aesthetic post resolves legacy identity and opens at 390px",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 12838,
+      "errors": [
+        "Error: expect(page).toHaveURL(expected) failed\n\nExpected pattern: /\\/main\\/feed/\nReceived string:  \"http://127.0.0.1:4173/verse/aesthetics/feed/item?postId=7201\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toHaveURL\" with timeout 5000ms\n    9 × unexpected value \"http://127.0.0.1:4173/verse/aesthetics/feed/item?postId=7201\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/joined-aesthetic-deep-link.spec.ts",
+      "line": 60,
+      "title": "ordinary > joined-aesthetic-deep-link.spec.ts > joined Aesthetic post resolves legacy identity and opens at 1440px",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 10300,
+      "errors": [
+        "Error: expect(page).toHaveURL(expected) failed\n\nExpected pattern: /\\/main\\/feed/\nReceived string:  \"http://127.0.0.1:4173/verse/aesthetics/feed\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toHaveURL\" with timeout 5000ms\n    9 × unexpected value \"http://127.0.0.1:4173/verse/aesthetics/feed\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 318,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > a non-Channel-Hub recipe has no selector and no leaked payload key",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 28490,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 341,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > channel switch — header changes + at least one channel_id fetch",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 37426,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/joined-aesthetic-deep-link.spec.ts",
+      "line": 84,
+      "title": "ordinary > joined-aesthetic-deep-link.spec.ts > valid numeric entry state remains supported",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 5046,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 334,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > switching away from Channel Hub cannot leak the value into the next recipe",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 26331,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 391,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > owner posts in announcements channel",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 36743,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/inbox-self-verse.spec.ts",
+      "line": 133,
+      "title": "ordinary > inbox-self-verse.spec.ts > inbox — self-Verse events > STATE 2 — the button sends the action the server accepts",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120121,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.main-inbox-row').filter({ hasText: 'asked to join' }).first().getByRole('button', { name: 'Approve', exact: true })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 359,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > the selection survives moving backward and forward through the steps",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 27932,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 152,
+      "title": "ordinary > channel-hub-profile-p2.spec.ts > Profile editing — the draft > the live preview reflects the draft as another member would see it",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120107,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 543,
+      "title": "ordinary > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar D — tablet mast row > at 1024 the title and the context island share one row",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120122,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.waitFor: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.sbw-ctxisland') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 407,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > non-owner denied in announcements channel",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 36990,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 380,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > the selection survives a failed submission and its retry",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 27742,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 401,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator — Channel Hub layout selection > a server-refused layout creates nothing and returns to the layout choice",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 27022,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 440,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — visual + interactive QA > member posts in free channel (general)",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 37657,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/large-display-scaling.spec.ts",
+      "line": 159,
+      "title": "ordinary > large-display-scaling.spec.ts > large-display scaling > browser zoom is preserved: a resize that changes devicePixelRatio keeps the fit; a plain resize re-fits",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 10098,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: null\nReceived: \"2\"\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 428,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator layout selector — responsive and accessibility floor > no horizontal overflow and a complete radio group at 1440",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 25605,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 428,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator layout selector — responsive and accessibility floor > no horizontal overflow and a complete radio group at 1024",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 24486,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 541,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-01 — exactly one [data-role=topbar] at every viewport",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 34046,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 161,
+      "title": "ordinary > channel-hub-profile-p2.spec.ts > Profile editing — the draft > an over-cap biography blocks the save and names the field",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120061,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 572,
+      "title": "ordinary > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar D — tablet mast row > at 1024 every island label is readable, not ellipsed",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120073,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.waitFor: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.sbw-ctxisland') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 428,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator layout selector — responsive and accessibility floor > no horizontal overflow and a complete radio group at 768",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 25404,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 553,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-02 — --rora-accent is not blurple",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 34321,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/legal-completion.spec.ts",
+      "line": 38,
+      "title": "ordinary > legal-completion.spec.ts > failed legal status stays gated; submission carries the shown document hashes",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 10394,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('dialog', { name: 'Acceptance Required' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for getByRole('dialog', { name: 'Acceptance Required' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 428,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator layout selector — responsive and accessibility floor > no horizontal overflow and a complete radio group at 390",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 30274,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/large-display-scaling.spec.ts",
+      "line": 204,
+      "title": "ordinary > large-display-scaling.spec.ts > large-display scaling > resizing across activation and fullscreen keeps the draft, the scroll position, the route and the mounted tree",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 121131,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.fill: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for getByRole('textbox', { name: 'Search users' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 570,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-03 — Verse name uses display token, not monospace or handwriting",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 36030,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/large-display-capture.spec.ts",
+      "line": 121,
+      "title": "ordinary > large-display-capture.spec.ts > capture 1366x768",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 17184,
+      "errors": [
+        "Error: A snapshot doesn't exist at C:\\rw\\main-b4\\rora-frontend\\.cache\\sweep226-suite-ab7\\rora-frontend\\tests\\visual\\large-display-capture.spec.ts-snapshots\\feed-1366x768-win32.png."
+      ]
+    },
+    {
+      "file": "tests/visual/large-display-capture.spec.ts",
+      "line": 121,
+      "title": "ordinary > large-display-capture.spec.ts > capture 1440x900",
+      "status": "skipped",
+      "expectedStatus": "passed",
+      "durationMs": 0,
+      "errors": []
+    },
+    {
+      "file": "tests/visual/large-display-capture.spec.ts",
+      "line": 121,
+      "title": "ordinary > large-display-capture.spec.ts > capture 1536x864",
+      "status": "skipped",
+      "expectedStatus": "passed",
+      "durationMs": 0,
+      "errors": []
+    },
+    {
+      "file": "tests/visual/large-display-capture.spec.ts",
+      "line": 121,
+      "title": "ordinary > large-display-capture.spec.ts > capture 1920x1080",
+      "status": "skipped",
+      "expectedStatus": "passed",
+      "durationMs": 0,
+      "errors": []
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 428,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator layout selector — responsive and accessibility floor > no horizontal overflow and a complete radio group at 320",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 34966,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 584,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-05 — composer visible on writable channels at all viewports",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 44041,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 454,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator layout selector — responsive and accessibility floor > keyboard alone can move the selection and it is not signalled by colour only",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 29876,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 614,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-06 — restricted composer carries reason + ≥1 action",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 40509,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/large-display-scaling.spec.ts",
+      "line": 237,
+      "title": "ordinary > large-display-scaling.spec.ts > large-display scaling > 4K overlays: inbox anchored to its trigger, settings drawer, post viewer, typing and Escape",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120172,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.main-feed-packet-shell').first().locator('img').nth(1)\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 543,
+      "title": "ordinary > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar D — tablet mast row > at 900 the title and the context island share one row",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120100,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.waitFor: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.sbw-ctxisland') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 179,
+      "title": "ordinary > channel-hub-profile-p2.spec.ts > Profile editing — the draft > reset all returns every field to its committed value",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120120,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/legal-pages.spec.ts",
+      "line": 9,
+      "title": "ordinary > legal-pages.spec.ts > Privacy Policy uses a full-width desktop section reader",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 9278,
+      "errors": [
+        "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  getByRole('navigation', { name: 'Privacy Policy sections' }).getByRole('button')\nExpected: 12\nReceived: 18\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" with timeout 5000ms\n  - waiting for getByRole('navigation', { name: 'Privacy Policy sections' }).getByRole('button')\n    8 × locator resolved to 18 elements\n      - unexpected value \"18\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-layout-selection.spec.ts",
+      "line": 484,
+      "title": "ordinary > channel-hub-layout-selection.spec.ts > Creator layout selector — responsive and accessibility floor > coarse pointers get at least a 44px target",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 29446,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-studio\\']')\nExpected: visible\nTimeout: 20000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 20000ms\n  - waiting for locator('[data-testid=\\'verse-studio\\']')\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 652,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-07-08 — member rail contains owner row and no duplicate invite tile",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 37899,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/legal-pages.spec.ts",
+      "line": 46,
+      "title": "ordinary > legal-pages.spec.ts > Privacy Policy is one complete document at 320px",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 13223,
+      "errors": [
+        "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.legal-section').filter({ visible: true })\nExpected: 12\nReceived: 18\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" with timeout 5000ms\n  - waiting for locator('.legal-section').filter({ visible: true })\n    9 × locator resolved to 18 elements\n      - unexpected value \"18\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/legal-pages.spec.ts",
+      "line": 46,
+      "title": "ordinary > legal-pages.spec.ts > Privacy Policy is one complete document at 390px",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 13014,
+      "errors": [
+        "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.legal-section').filter({ visible: true })\nExpected: 12\nReceived: 18\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" with timeout 5000ms\n  - waiting for locator('.legal-section').filter({ visible: true })\n    9 × locator resolved to 18 elements\n      - unexpected value \"18\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 666,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-09 — mobile drawer has rooms + channels, no fallback string",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 39050,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/legal-pages.spec.ts",
+      "line": 46,
+      "title": "ordinary > legal-pages.spec.ts > Privacy Policy is one complete document at 834px",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 13669,
+      "errors": [
+        "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.legal-section').filter({ visible: true })\nExpected: 12\nReceived: 18\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" with timeout 5000ms\n  - waiting for locator('.legal-section').filter({ visible: true })\n    9 × locator resolved to 18 elements\n      - unexpected value \"18\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/legal-pages.spec.ts",
+      "line": 46,
+      "title": "ordinary > legal-pages.spec.ts > Privacy Policy is one complete document at 1024px",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 17099,
+      "errors": [
+        "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.legal-section').filter({ visible: true })\nExpected: 12\nReceived: 18\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" with timeout 5000ms\n  - waiting for locator('.legal-section').filter({ visible: true })\n    9 × locator resolved to 18 elements\n      - unexpected value \"18\"\n"
+      ]
+    },
+    {
+      "file": "tests/visual/legal-refresh.spec.ts",
+      "line": 44,
+      "title": "ordinary > legal-refresh.spec.ts > a failed status check offers retry without presenting agreement or opening protected routes",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 11558,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('heading', { name: 'Unable to check account status' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for getByRole('heading', { name: 'Unable to check account status' })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 693,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-10 — tablet exposes channels access without silent removal",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 41699,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/legal-pages.spec.ts",
+      "line": 46,
+      "title": "ordinary > legal-pages.spec.ts > Terms of Service is one complete document at 320px",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 7633,
+      "errors": [
+        "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-avatar-sidecar.spec.ts",
+      "line": 572,
+      "title": "ordinary > channel-hub-profile-avatar-sidecar.spec.ts > Sidecar D — tablet mast row > at 900 every island label is readable, not ellipsed",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 120074,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: locator.waitFor: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.sbw-ctxisland') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub-profile-p2.spec.ts",
+      "line": 189,
+      "title": "ordinary > channel-hub-profile-p2.spec.ts > Profile editing — the draft > the identifier is shown LOCKED and has no input",
+      "status": "timedOut",
+      "expectedStatus": "passed",
+      "durationMs": 121315,
+      "errors": [
+        "Test timeout of 120000ms exceeded.",
+        "Error: page.waitForSelector: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.chp-panel') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/legal-update.spec.ts",
+      "line": 6,
+      "title": "ordinary > legal-update.spec.ts > proposed privacy is readable, linked and has no acceptance or API activity",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 14873,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('heading', { name: 'Privacy Policy', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for getByRole('heading', { name: 'Privacy Policy', exact: true })\n"
+      ]
+    },
+    {
+      "file": "tests/visual/channel-hub.spec.ts",
+      "line": 712,
+      "title": "ordinary > channel-hub.spec.ts > channel_hub recipe — v2 contract gates > gate-12 — empty channel renders restatement + primary action",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 43228,
+      "errors": [
+        "TimeoutError: page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-region-policy=\"four_region_chat\"], .v-chat') to be visible\n"
+      ]
+    },
+    {
+      "file": "tests/visual/legal-update.spec.ts",
+      "line": 6,
+      "title": "ordinary > legal-update.spec.ts > proposed terms is readable, linked and has no acceptance or API activity",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 16377,
+      "errors": [
+        "Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole('heading', { name: 'Terms of Service', exact: true })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for getByRole('heading', { name: 'Terms of Service', exact: true })\n"
+      ]
+    }
+  ],
+  "evidenceSha256": "0ff4dba7a37b0cd008c2199496ae344f8853408b925d911401fba22bf9eb16b6",
+  "provenance": [
+    "suite-mapping-transition.json",
+    "browser-before-suite-mapping.ndjson",
+    "browser-before-snapshot-path-repair.ndjson",
+    "repaired-fixtures.json",
+    "checkpoint-repaired.json"
+  ]
+}

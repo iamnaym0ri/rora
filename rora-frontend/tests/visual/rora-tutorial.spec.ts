@@ -184,10 +184,13 @@ test.describe("rora tutorial", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await mockAuthenticatedApi(page);
     await mockOwnProfile(page);
-    await page.route("**/rora/main/onboarding*", () => { /* never answers */ });
-    const started = Date.now();
+    // Measure the application's wait for onboarding, after its request begins.
+    // Cold Vite module loading is outside that wait and varies with suite load.
+    let started = 0;
+    await page.route("**/rora/main/onboarding*", () => { started ||= Date.now(); /* never answers */ });
     await page.goto("/app");
     await expect(page).toHaveURL(/\/profile\/visual_user$/, { timeout: 8000 });
+    expect(started).toBeGreaterThan(0);
     expect(Date.now() - started).toBeLessThan(7000);
   });
 

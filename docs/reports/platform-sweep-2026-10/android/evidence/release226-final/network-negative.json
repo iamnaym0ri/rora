@@ -1,0 +1,5 @@
+{
+  "test": "Chromium external origin blocked by local proxy",
+  "status": 403,
+  "upstreamExternalRequests": 0
+}

@@ -1489,11 +1489,33 @@
     "severity": "P3",
     "evidence": [
       "FIXTURE: initial broad307-file run11 failures across8 files; repaired87/87, full rerun2762pass/4platformskips/0fail. No product changes for these mismatches.",
-      "FIXTURE: full visual collection previously failed with C:/C:/ paths; corrected3261 tests/190 files collect. Collection is not execution. Browser outputs moved from historical reports into test-results."
+      "FIXTURE: full visual collection previously failed with C:/C:/ paths; corrected3261 tests/190 files collect. Collection is not execution. Browser outputs moved from historical reports into test-results.",
+      "PARTIAL FIXTURE REPAIR in A07: four Router-less Channel Hub harness entries, obsolete Post Focus selector, settings route matcher/account/ok envelope corrected. Eleven affected browser cases rerun11/11PASS. Four additional identical overbroad settings matchers repaired. Broader archived-browser failures remain separately recorded; this ID is reopened as partial, not fully fixed. See release226-final-verification.md.",
+      "FIXTURE A07 FINAL: 308 Node files, 2770 pass/4 platform skips/0 fail. Full Chromium: 3261 records, 2348 pass/592 fail/305 timedOut/16 serial skips. Owner-a5 reconciliation: 7 recovered on the candidate, 2 fixture timing defects repaired and verified on both sources with failing negative controls, 275 reproduced as baseline failures, and 613 classified by the owner-approved red representative of their spec; no candidate-only/unresolved case. See evidence/release226-final/browser-spec-inventory.md. Partial fixture repair; inherited failures remain open, not passes."
     ],
-    "status": "fixed-unverified",
+    "status": "open",
     "supersedes": [],
     "proposed_fix": "Repair missing closure/geometry inputs, current room capability and renderer assertions, nine Windows fileURLToPath uses, and stale admission fixture/notice assumptions; preserve assertions and known skips.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-WEB-483",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Main light-theme labels and action glyphs lose contrast",
+    "criterion": "WCAG 2.2 AA 1.4.3 and 1.4.11; PLATFORM-SWEEP r4 A07 (7 Nov 2026)",
+    "severity": "P2",
+    "evidence": [
+      "FIXTURE: Default badge2.66:1 (4.5required); unread threadtext1:1 (4.5required); enabled sendglyph1.42:1 (3required). The original1.21:1 disabled glyph measurement is excluded as evidence of a WCAG failure. See evidence/release226-final/contrast-fixture-check.json.",
+      "BASELINE FIXTURE: Default badge failure reproduced on owner-UI base4f7304b8, same 2.66:1. evidence/release226-final/contrast-baseline.json. The unchanged literal styling is in main.css and messages/components/unread-badges.css.",
+      "No physical observation or owner acceptance. Source and fixture evidence only; Main UI change proposal, not shipped.",
+      "FIXTURE PROPOSAL: isolated CSS override passes both Verse Hub and Messages pixel-contrast checks; Messages asserts the send control enabled, never sends. Product CSS unchanged; owner/coordinator Main UI disposition still required.",
+      "BASELINE FIXTURE: unread text1:1 and enabled sendglyph1.42:1 both reproduced on owner-UI4f7304b8. evidence/release226-final/contrast-messages-baseline.json. All three proposed contrast corrections now have baseline reproductions.",
+      "DISPOSITION: carried as an inherited product defect under owner-a5 reconciliation, with all three measurements reproduced on 4f7304b8. The affected product CSS was unchanged in round 2.2.6. No risk acceptance, physical verification or shipped correction is claimed."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Approve a light-only contrast correction: an opaque dark-gold backing for the Default badge; theme foreground for unread thread text; dark-green send glyph. Preserve dark-mode values and existing geometry.",
+    "owner_decision_needed": true
   }
 ]

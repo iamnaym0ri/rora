@@ -1,0 +1,32 @@
+{
+  "status": "failed",
+  "collected": 2,
+  "recorded": 2,
+  "counts": {
+    "failed": 2
+  },
+  "failures": [
+    {
+      "file": "tests/visual/messages-profile-return-history.spec.ts",
+      "line": 532,
+      "title": "ordinary > messages-profile-return-history.spec.ts > Android inline editor reveal cooperates with history ownership and composer focus",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 12175,
+      "errors": [
+        "Error: expect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 2\nReceived:    100"
+      ]
+    },
+    {
+      "file": "tests/visual/rora-tutorial.spec.ts",
+      "line": 183,
+      "title": "ordinary > rora-tutorial.spec.ts > rora tutorial > a silent server opens the usual door instead of holding anyone on a spinner",
+      "status": "failed",
+      "expectedStatus": "passed",
+      "durationMs": 13894,
+      "errors": [
+        "Error: expect(page).toHaveURL(expected) failed\n\nExpected pattern: /\\/profile\\/visual_user$/\nReceived string:  \"http://127.0.0.1:4173/app\"\nTimeout: 8000ms\n\nCall log:\n  - Expect \"toHaveURL\" with timeout 8000ms\n    11 × unexpected value \"http://127.0.0.1:4173/app\"\n"
+      ]
+    }
+  ]
+}

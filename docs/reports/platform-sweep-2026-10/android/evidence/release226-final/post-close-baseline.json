@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "collected": 1,
+  "recorded": 1,
+  "carriedExecuted": 0,
+  "counts": {
+    "passed": 1
+  },
+  "failures": []
+}

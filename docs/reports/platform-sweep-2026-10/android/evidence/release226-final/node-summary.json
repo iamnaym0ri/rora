@@ -1,0 +1,54 @@
+{
+  "files": 308,
+  "batches": [
+    {
+      "start": 0,
+      "exitCode": 0,
+      "tests": 293,
+      "pass": 289,
+      "fail": 0,
+      "skipped": 4
+    },
+    {
+      "start": 60,
+      "exitCode": 0,
+      "tests": 408,
+      "pass": 408,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "start": 120,
+      "exitCode": 0,
+      "tests": 476,
+      "pass": 476,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "start": 180,
+      "exitCode": 0,
+      "tests": 554,
+      "pass": 554,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "start": 240,
+      "exitCode": 0,
+      "tests": 929,
+      "pass": 929,
+      "fail": 0,
+      "skipped": 0
+    },
+    {
+      "start": 300,
+      "exitCode": 0,
+      "tests": 114,
+      "pass": 114,
+      "fail": 0,
+      "skipped": 0
+    }
+  ],
+  "failedBatches": 0
+}

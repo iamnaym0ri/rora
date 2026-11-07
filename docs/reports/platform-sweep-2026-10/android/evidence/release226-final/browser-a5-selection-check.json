@@ -1,0 +1,12 @@
+{
+  "sourceFailures": 897,
+  "touchedFailures": 73,
+  "alreadyRecorded": 126,
+  "selected": 156,
+  "remainingTouched": 60,
+  "otherRepresentatives": 96,
+  "unique": true,
+  "noRecordedCaseRepeated": true,
+  "allTouchedCovered": true,
+  "onePerUnseenOtherSpec": true
+}

@@ -1,0 +1,11 @@
+{
+  "forwarded": 178334,
+  "denied": 79,
+  "deniedHosts": {
+    "assets.test": 5,
+    "clients2.google.com": 6,
+    "www.gstatic.com": 6,
+    "www.google.com": 44,
+    "accounts.google.com": 18
+  }
+}

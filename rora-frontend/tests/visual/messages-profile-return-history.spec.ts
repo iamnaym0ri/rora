@@ -565,6 +565,17 @@ test("Android inline editor reveal cooperates with history ownership and compose
   await expect.poll(visible, { timeout: 2000 }).toBe(true);
   await expect(page.getByRole('button', { name: 'Jump to the latest message' })).toHaveCount(0);
   const body = page.locator('.main-chat-body');
+  // Visibility can become true before nativeKeyboard's smooth reveal ends.
+  // Establish the post-reveal position before testing ownership during a
+  // separate late layout. Keep the original two-pixel ownership bound below.
+  let previousRevealTop = await body.evaluate(el => el.scrollTop);
+  let stableRevealSamples = 0;
+  await expect.poll(async () => {
+    const top = await body.evaluate(el => el.scrollTop);
+    stableRevealSamples = Math.abs(top - previousRevealTop) <= 0.1 ? stableRevealSamples + 1 : 0;
+    previousRevealTop = top;
+    return stableRevealSamples;
+  }, { timeout: 2000, intervals: [50] }).toBeGreaterThanOrEqual(3);
   const afterReveal = await body.evaluate(el => el.scrollTop);
   // Touch ownership from entering Edit must keep the latest-follow observer
   // from pulling this older editor to the bottom during later row layout.

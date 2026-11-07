@@ -1,0 +1,18 @@
+{
+  "archiveOnly": true,
+  "productFilesModified": false,
+  "changes": [
+    {
+      "file": "tests/visual/messages-profile-return-history.spec.ts",
+      "sourceSha256": "24fde1f9a32005c58d280e1bcb60a1d94d5ac5f40f20e590c8c305a36e44f112",
+      "negativeSha256": "333119dd23c50bb01f7a50302925d1ddd403ec4a10b5ad805328608106eab574",
+      "control": "inject100px drift after stable reveal"
+    },
+    {
+      "file": "tests/visual/rora-tutorial.spec.ts",
+      "sourceSha256": "ff4a0ae677619273414050dafa3aea143aa79953d60d9325143c64008cbab272",
+      "negativeSha256": "7f99fea68ecd62931c8c49382334b08b11e8c1f182ec51aa4042209c30647d35",
+      "control": "replace2500ms with8000ms only in mocked module response"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "forwarded": 2344412,
+  "denied": 959,
+  "deniedHosts": {
+    "fonts.googleapis.com": 380,
+    "assets.test": 5,
+    "clients2.google.com": 8,
+    "www.gstatic.com": 12,
+    "www.google.com": 515,
+    "accounts.google.com": 36,
+    "update.googleapis.com": 2,
+    "content-autofill.googleapis.com": 1
+  }
+}

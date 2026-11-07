@@ -1,0 +1,24 @@
+[
+  {
+    "file": "tests/visual/messages-profile-return-history.spec.ts",
+    "line": 532,
+    "title": "ordinary > messages-profile-return-history.spec.ts > Android inline editor reveal cooperates with history ownership and composer focus",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 19427,
+    "errors": [
+      "Error: Timeout 2000ms exceeded while waiting on the predicate"
+    ]
+  },
+  {
+    "file": "tests/visual/rora-tutorial.spec.ts",
+    "line": 183,
+    "title": "ordinary > rora-tutorial.spec.ts > rora tutorial > a silent server opens the usual door instead of holding anyone on a spinner",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 12524,
+    "errors": [
+      "Error: expect(received).toBeLessThan(expected)\n\nExpected: < 7000\nReceived:   12262"
+    ]
+  }
+]

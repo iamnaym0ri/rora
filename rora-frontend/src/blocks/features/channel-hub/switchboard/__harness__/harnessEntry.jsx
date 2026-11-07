@@ -6,10 +6,13 @@
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { BrowserRouter } from "react-router";
 import SwitchboardHarnessApp from "./SwitchboardHarnessApp.jsx";
 
 createRoot(document.getElementById("sbw-harness-root")).render(
   <StrictMode>
-    <SwitchboardHarnessApp />
+    <BrowserRouter>
+      <SwitchboardHarnessApp />
+    </BrowserRouter>
   </StrictMode>,
 );

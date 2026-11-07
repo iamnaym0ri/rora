@@ -75,6 +75,7 @@ test("Aesthetic Verse settings rows remain separated from labels and controls", 
         },
         subAcc: {
           id: 9001,
+          user_id: 1001,
           versetype: "aesthetics",
           username: "visual_user",
         },
@@ -94,11 +95,13 @@ test("Aesthetic Verse settings rows remain separated from labels and controls", 
       }),
     });
   });
-  await page.route("**/verses/settings**", async (route) => {
+  // Match the API endpoint, never Vite's /src/verses/settings modules.
+  await page.route((url) => url.pathname.endsWith("/verses/settings"), async (route) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
+        ok: true,
         settings: {
           ui: { theme: "dark", accent: "pink", reduceMotion: false, compactMode: false },
           privacy: { accountPrivate: false },

@@ -1,0 +1,94 @@
+{
+  "count": 11,
+  "passed": 11,
+  "rows": [
+    {
+      "file": "aesthetic-phone-phase7-route-backstack.spec.ts",
+      "line": 35,
+      "title": "post focus closes via floating back, restoring feed tab",
+      "expected": "passed",
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "file": "aesthetic-settings-layout.spec.ts",
+      "line": 6,
+      "title": "Aesthetic Verse settings rows remain separated from labels and controls",
+      "expected": "passed",
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "file": "channel-hub-alt-layouts-evidence.spec.ts",
+      "line": 84,
+      "title": "rail 02-selected-channel @1440",
+      "expected": "passed",
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "file": "channel-hub-alt-layouts-evidence.spec.ts",
+      "line": 84,
+      "title": "rail 02-selected-channel @768",
+      "expected": "passed",
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "file": "channel-hub-alt-layouts-evidence.spec.ts",
+      "line": 84,
+      "title": "rail 02-selected-channel @390",
+      "expected": "passed",
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "file": "channel-hub-alt-layouts-evidence.spec.ts",
+      "line": 84,
+      "title": "rail 03-unread-elsewhere @1440",
+      "expected": "passed",
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "file": "channel-hub-alt-layouts-evidence.spec.ts",
+      "line": 84,
+      "title": "rail 03-unread-elsewhere @768",
+      "expected": "passed",
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "file": "channel-hub-alt-layouts.spec.ts",
+      "line": 106,
+      "title": "only the switchboard root is mounted",
+      "expected": "passed",
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "file": "channel-hub-alt-layouts.spec.ts",
+      "line": 106,
+      "title": "only the rail root is mounted",
+      "expected": "passed",
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "file": "channel-hub-alt-layouts.spec.ts",
+      "line": 106,
+      "title": "only the map root is mounted",
+      "expected": "passed",
+      "status": "passed",
+      "errors": []
+    },
+    {
+      "file": "channel-hub-alt-layouts.spec.ts",
+      "line": 136,
+      "title": "switching issues zero requests and preserves selection, context and draft",
+      "expected": "passed",
+      "status": "passed",
+      "errors": []
+    }
+  ]
+}

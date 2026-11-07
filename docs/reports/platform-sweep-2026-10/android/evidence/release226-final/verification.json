@@ -1,0 +1,158 @@
+{
+  "source": "containing client-source commit",
+  "parent": "ab7d8c46e739ed93d9c5dc60c75b8a4d8d93ac97",
+  "reviewedServer": "b6efd66366ff46a530fce2b16cbb3d2073958bab",
+  "baseline": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
+  "proof": "source and isolated browser fixtures; no phone or live-system claim",
+  "node": {
+    "files": 308,
+    "batches": [
+      {
+        "start": 0,
+        "exitCode": 0,
+        "tests": 293,
+        "pass": 289,
+        "fail": 0,
+        "skipped": 4
+      },
+      {
+        "start": 60,
+        "exitCode": 0,
+        "tests": 408,
+        "pass": 408,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "start": 120,
+        "exitCode": 0,
+        "tests": 476,
+        "pass": 476,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "start": 180,
+        "exitCode": 0,
+        "tests": 554,
+        "pass": 554,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "start": 240,
+        "exitCode": 0,
+        "tests": 929,
+        "pass": 929,
+        "fail": 0,
+        "skipped": 0
+      },
+      {
+        "start": 300,
+        "exitCode": 0,
+        "tests": 114,
+        "pass": 114,
+        "fail": 0,
+        "skipped": 0
+      }
+    ],
+    "failedBatches": 0
+  },
+  "lint": {
+    "files": 1928,
+    "errors": 0,
+    "warnings": 137,
+    "failures": []
+  },
+  "legal": {
+    "bindings": 357,
+    "activationAllowed": false
+  },
+  "android": {
+    "apkSha256": "60d1e243bc7416a95d304e8d439dd798da067a59603f657180a87b4829b80bba",
+    "apkBytes": 25117029,
+    "assetCount": 152,
+    "assetMismatches": [],
+    "jvm": [
+      {
+        "name": "com.rorasocial.trial.CallCapturePolicyTest",
+        "tests": "3",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "com.rorasocial.trial.PlayAgeSignalMappingTest",
+        "tests": "5",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      }
+    ],
+    "installed": false,
+    "signing": "development, not Play release"
+  },
+  "mobile": {
+    "passed": true,
+    "commandPanelIsolation": 17,
+    "commandPanelOperations": 18,
+    "freezeChecks": 9813,
+    "privatePlanePassed": true,
+    "buildInputsUnchangedAfterBuild": true
+  },
+  "browser": {
+    "records": 3261,
+    "attempted": 3245,
+    "passed": 2348,
+    "failed": 592,
+    "timedOut": 305,
+    "serialSkips": 16,
+    "protocol": "owner-a5",
+    "disposition": {
+      "pre-existing-case": 275,
+      "load-recovered": 7,
+      "pre-existing-spec-sampled": 613,
+      "fixture-repaired": 2
+    },
+    "baselineSample": 156,
+    "baselineExpansion": 2,
+    "baselineTimeoutRetries": 13,
+    "candidateConfirmations": 6,
+    "fixtureRepairs": 2,
+    "negativeControls": 2,
+    "allGreen": false,
+    "sampledClassificationIsInference": true,
+    "externalUpstreamRequests": 0
+  },
+  "hostedCi": {
+    "requiredBeforeHandoff": true,
+    "allRequiredJobsMustPass": true,
+    "exception": false,
+    "exactReceipt": "handoff and GitHub Actions on containing commit"
+  },
+  "open": [
+    "PS-FUNC-WEB-482: remaining inherited fixture/assertion debt",
+    "PS-UX-WEB-483: inherited Main light contrast defect",
+    "S10: historical iPhone cause not established; no physical verification"
+  ],
+  "boundFilesFinal": true,
+  "bindingRequestNeeded": false,
+  "mainProductUiTouchedThisExecution": false,
+  "socialLedgerDelta": 0,
+  "evidenceHashes": {
+    "browser-comparison.json": "500d892ab0ad9b7c695034fefa86995919b321e29e2b094fb537ea64472317b9",
+    "browser-spec-inventory.md": "2630138d80d1a1a5ca2d9f74e262462e41217dac48f5b275e084dd416ad39901",
+    "browser-executed.ndjson": "9045cf656d3bc8f791f7b5f8e2ca0b5a1af24960a634e2b98b52c0053d53bc4f",
+    "node-summary.json": "17d12c236a9606054445b55b4ca8449a3a7128c91374b4bfc775ad8aac311ebf",
+    "lint.json": "270bbdd72fce9e01bd3ae26a793a3a83383594637ca7642b88936425a56aa7d8",
+    "legal.json": "a102ae29d65df91777908fa38979aee8b48f038dbf99929634155ffd31ae0583",
+    "android-artifact.json": "15555607448ab6839b20d26383ceb6c950791653ec54494f83153faf9d470f75"
+  },
+  "evidenceHashEncoding": "Committed Git blob bytes (LF normalization included)",
+  "secretScan": {
+    "textFiles": 128,
+    "suppressions": 0,
+    "passed": true,
+    "evidence": "secret-scan.txt"
+  }
+}

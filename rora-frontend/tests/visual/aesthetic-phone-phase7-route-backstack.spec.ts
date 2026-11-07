@@ -42,12 +42,11 @@ test.describe("aesthetic-phone-phase7-route-backstack", () => {
     await expectShellAttr(page, "data-post-focus-open", "true");
 
     // Floating back closes PostFocus and returns to feed.
-    const backBtn = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-postFocus"] [aria-label="Back"]`).first();
-    if (await backBtn.count()) {
-      await backBtn.click();
-    } else {
-      await page.goBack();
-    }
+    // The post control is named Close post. Falling back to browser history
+    // silently tested a different action when the old Back selector disappeared.
+    const backBtn = page.locator(`${PHONE_ROOT_SELECTOR} [data-role="phone-post-focus"]`)
+      .getByRole('button', { name: 'Close post', exact: true });
+    await backBtn.click();
     await page.waitForLoadState("networkidle");
     await expectShellAttr(page, "data-post-focus-open", "false");
     await expectShellAttr(page, "data-active-tab", "feed");

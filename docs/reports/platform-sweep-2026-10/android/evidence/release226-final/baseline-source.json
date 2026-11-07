@@ -1,0 +1,16 @@
+{
+  "source": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
+  "checked": 1786,
+  "fixtureOnly": [
+    "rora-frontend/src/blocks/features/channel-hub/presentation/__harness__/harnessEntry.jsx",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/__harness__/harnessEntry.jsx",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/__harness__/composerHarnessEntry.jsx",
+    "rora-frontend/src/blocks/features/channel-hub/switchboard/__harness__/contextHarnessEntry.jsx"
+  ],
+  "mismatches": [],
+  "dependencyLock": {
+    "matchesCandidate": true,
+    "sha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "note": "Lockfile omitted by initial archive selection; restored from exact baseline blob. Runtime dependency junction already used the identical candidate lock."
+  }
+}

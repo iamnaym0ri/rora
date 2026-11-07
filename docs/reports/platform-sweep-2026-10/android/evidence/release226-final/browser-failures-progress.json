@@ -1,0 +1,380 @@
+[
+  {
+    "file": "tests/visual/aesthetic-phone-phase7-design-compliance.spec.ts",
+    "line": 24,
+    "title": " > aesthetic-phone-phase7-design-compliance.spec.ts > aesthetic-phone-phase7-design-compliance > identity tokens are present and resolve to the blueprint palette",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "errors": [
+      "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#000\"\nReceived: \"#020203\""
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-feed-explore-phase2.spec.ts",
+    "line": 340,
+    "title": " > aesthetic-phone-feed-explore-phase2.spec.ts > aesthetic-phone-feed-explore-phase2 > feed and explore render real Phase 2 surfaces at 360x740",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "errors": [
+      "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] h2').filter({ hasText: 'Aesthetic Feed' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] h2').filter({ hasText: 'Aesthetic Feed' })\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-feed-explore-phase2.spec.ts",
+    "line": 340,
+    "title": " > aesthetic-phone-feed-explore-phase2.spec.ts > aesthetic-phone-feed-explore-phase2 > feed and explore render real Phase 2 surfaces at 390x844",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "errors": [
+      "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] h2').filter({ hasText: 'Aesthetic Feed' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] h2').filter({ hasText: 'Aesthetic Feed' })\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-feed-explore-phase2.spec.ts",
+    "line": 340,
+    "title": " > aesthetic-phone-feed-explore-phase2.spec.ts > aesthetic-phone-feed-explore-phase2 > feed and explore render real Phase 2 surfaces at 430x932",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "errors": [
+      "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] h2').filter({ hasText: 'Aesthetic Feed' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] h2').filter({ hasText: 'Aesthetic Feed' })\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+    "line": 483,
+    "title": " > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > room send uses existing /chat/send and refreshes list",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "errors": [
+      "Error: expect(received).toBeTruthy()\n\nReceived: false\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-phase7-design-compliance.spec.ts",
+    "line": 143,
+    "title": " > aesthetic-phone-phase7-design-compliance.spec.ts > aesthetic-phone-phase7-design-compliance > topbar and tabbar use blur/glass surfaces",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "errors": [
+      "Error: expect(received).toMatch(expected)\n\nExpected pattern: /blur|saturate/i\nReceived string:  \"none\""
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+    "line": 504,
+    "title": " > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > room send failure preserves draft and shows retry / error state",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "errors": [
+      "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-send-error\"]')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-send-error\"]')\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-composer-phase4.spec.ts",
+    "line": 480,
+    "title": " > aesthetic-phone-composer-phase4.spec.ts > aesthetic-phone-composer-phase4 > keyboard inset simulation: shell flips data-keyboard-open and toolbar stays visible",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "errors": [
+      "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"true\"\nReceived: \"false\"\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-feed-explore-phase2.spec.ts",
+    "line": 483,
+    "title": " > aesthetic-phone-feed-explore-phase2.spec.ts > aesthetic-phone-feed-explore-phase2 > Explore users segment, no history clutter, and keyboard inset behavior work",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "errors": [
+      "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"search-history\"]')\nExpected: 0\nReceived: 1\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"search-history\"]')\n    9 \u00d7 locator resolved to 1 element\n      - unexpected value \"1\"\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-feed-explore-phase2.spec.ts",
+    "line": 506,
+    "title": " > aesthetic-phone-feed-explore-phase2.spec.ts > aesthetic-phone-feed-explore-phase2 > Explore falls back when explore rails return sparse payloads",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 25210,
+    "errors": [
+      "Error: expect(locator).toHaveCount(expected) failed\n\nLocator:  locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"trending-tags\"] [data-role=\"mobile-trending-post\"]')\nExpected: 2\nReceived: 0\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveCount\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"trending-tags\"] [data-role=\"mobile-trending-post\"]')\n    9 \u00d7 locator resolved to 0 elements\n      - unexpected value \"0\"\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-composer-phase4.spec.ts",
+    "line": 501,
+    "title": " > aesthetic-phone-composer-phase4.spec.ts > aesthetic-phone-composer-phase4 > submit publishes to existing create endpoint, POST_CREATED returns to feed and refreshes nonce",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 25967,
+    "errors": [
+      "Error: expect(received).toBeTruthy()\n\nReceived: false\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-composer-phase4.spec.ts",
+    "line": 535,
+    "title": " > aesthetic-phone-composer-phase4.spec.ts > aesthetic-phone-composer-phase4 > upload failure surfaces error + retry preserves draft and retries safely",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 20402,
+    "errors": [
+      "Error: expect(locator).toHaveValue(expected) failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"composer-caption\"]')\nExpected: \"retry draft\"\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toHaveValue\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"composer-caption\"]')\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-phase7-production-risk.spec.ts",
+    "line": 120,
+    "title": " > aesthetic-phone-phase7-production-risk.spec.ts > aesthetic-phone-phase7-production-risk > activity bell click never fires more than one /verses/activity GET per visit",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 16034,
+    "errors": [
+      "Error: expect(received).toBeGreaterThanOrEqual(expected)\n\nExpected: >= 1\nReceived:    0"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-phase7-route-backstack.spec.ts",
+    "line": 35,
+    "title": " > aesthetic-phone-phase7-route-backstack.spec.ts > aesthetic-phone-phase7-route-backstack > post focus closes via floating back, restoring feed tab",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 21551,
+    "errors": [
+      "Error: expect(locator).toHaveAttribute(expected) failed\n\nLocator:  locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-shell\"]')\nExpected: \"false\"\nReceived: \"true\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveAttribute\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-shell\"]')\n    8 \u00d7 locator resolved to <div class=\"av-phone-shell\" data-active-tab=\"feed\" data-role=\"phone-shell\" data-route-phase=\"idle\" data-keyboard-open=\"false\" data-composer-open=\"false\" data-post-focus-open=\"true\" data-route-direction=\"forward\" data-messages-detail-open=\"false\" data-phase6-fullroute-open=\"false\">\u2026</div>\n      - unexpected value \"true\"\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-composer-phase4.spec.ts",
+    "line": 591,
+    "title": " > aesthetic-phone-composer-phase4.spec.ts > aesthetic-phone-composer-phase4 > edit mode: failed bootstrap gates the editor until Retry succeeds",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 17189,
+    "errors": [
+      "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-composer\"]').locator('[data-role=\"composer-edit-error\"]')\nExpected substring: \"edit temporarily unavailable\"\nReceived string:    \"Rora is temporarily unavailable Your original post has not been changed. Retry Back\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-composer\"]').locator('[data-role=\"composer-edit-error\"]')\n    9 \u00d7 locator resolved to <div role=\"alert\" data-role=\"composer-edit-error\" class=\"av-phone-composer__alert av-phone-composer__alert--error\">\u2026</div>\n      - unexpected value \"Rora is temporarily unavailable Your original post has not been changed. Retry Back\"\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+    "line": 526,
+    "title": " > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > failed message polling backs off and Retry recovers without a request storm",
+    "status": "timedOut",
+    "expectedStatus": "passed",
+    "durationMs": 120098,
+    "errors": [
+      "Test timeout of 120000ms exceeded.",
+      "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-error\"]').getByRole('button', { name: 'Retry' })\n    - locator resolved to <button type=\"button\">Retry</button>\n  - attempting click action\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <section role=\"dialog\" tabindex=\"-1\" aria-modal=\"true\" class=\"rora-service-dialog\" data-service-kind=\"service\" aria-labelledby=\"_r_0_-title\" aria-describedby=\"_r_0_-body\">\u2026</section> from <div class=\"rora-service-layer is-visible\">\u2026</div> subtree intercepts pointer events\n    - retrying click action\n    - waiting 20ms\n    2 \u00d7 waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <section role=\"dialog\" tabindex=\"-1\" aria-modal=\"true\" class=\"rora-service-dialog\" data-service-kind=\"service\" aria-labelledby=\"_r_0_-title\" aria-describedby=\"_r_0_-body\">\u2026</section> from <div class=\"rora-service-layer is-visible\">\u2026</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 100ms\n    7 \u00d7 waiting for element to be visible, enabled and stable\n      - element is visible, enabled and stable\n      - scrolling into view if needed\n      - done scrolling\n      - <section role=\"dialog\" tabindex=\"-1\" aria-modal=\"true\" class=\"rora-service-dialog\" data-service-kind=\"service\" aria-labelledby=\"_r_0_-title\" aria-describedby=\"_r_0_-body\">\u2026</section> from <div class=\"rora-service-layer is-visible\">\u2026</div> subtree intercepts pointer events\n    - retrying click action\n      - waiting 500ms\n    - waiting for element to be visible, enabled and stable\n  - element was detached from the DOM, retrying\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts",
+    "line": 524,
+    "title": " > aesthetic-phone-phase8a-visual-polish.spec.ts > aesthetic-phone-phase8a-visual-polish > color tokens are neutral near-black (no brown/sepia cast)",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 17366,
+    "errors": [
+      "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#050506\"\nReceived: \"#020203\""
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-composer-phase4.spec.ts",
+    "line": 659,
+    "title": " > aesthetic-phone-composer-phase4.spec.ts > aesthetic-phone-composer-phase4 > desktop edit bootstrap failure is gated and Retry restores the real post",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 21734,
+    "errors": [
+      "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('[data-role=\"post-curation-edit-error\"]')\nExpected substring: \"edit temporarily unavailable\"\nReceived string:    \"Edit unavailableEditingYour original post has not been changed.BackRetryCould not load this postRora is temporarily unavailable\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" with timeout 5000ms\n  - waiting for locator('[data-role=\"post-curation-edit-error\"]')\n    9 \u00d7 locator resolved to <div class=\"pc-root\" data-role=\"post-curation-edit-error\">\u2026</div>\n      - unexpected value \"Edit unavailableEditingYour original post has not been changed.BackRetryCould not load this postRora is temporarily unavailable\"\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+    "line": 588,
+    "title": " > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > DM send uses existing POST /dm/message and failure preserves draft",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 21743,
+    "errors": [
+      "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-send-error\"]')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-send-error\"]')\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+    "line": 621,
+    "title": " > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > keyboard inset simulation: shell flips data-keyboard-open and tabbar stays hidden",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 26287,
+    "errors": [
+      "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"true\"\nReceived: \"false\"\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts",
+    "line": 818,
+    "title": " > aesthetic-phone-phase8a-visual-polish.spec.ts > aesthetic-phone-phase8a-visual-polish > profile collections and comments recover through scoped Retry controls",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 25402,
+    "errors": [
+      "Error: expect(locator).toContainText(expected) failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-profile\"]').locator('.av-phone-profile__empty[data-state=\"error\"]')\nExpected substring: \"posts temporarily unavailable\"\nReceived string:    \"Could not load this collection.Rora is temporarily unavailableRetry\"\nTimeout: 5000ms\n\nCall log:\n  - Expect \"toContainText\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-profile\"]').locator('.av-phone-profile__empty[data-state=\"error\"]')\n    9 \u00d7 locator resolved to <div data-state=\"error\" class=\"av-phone-profile__empty\">\u2026</div>\n      - unexpected value \"Could not load this collection.Rora is temporarily unavailableRetry\"\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-messages-phase5.spec.ts",
+    "line": 694,
+    "title": " > aesthetic-phone-messages-phase5.spec.ts > aesthetic-phone-messages-phase5 > image lightbox owns Escape and keyboard focus, then restores its trigger",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 28692,
+    "errors": [
+      "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-lightbox\"]')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-chat-lightbox\"]')\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts",
+    "line": 876,
+    "title": " > aesthetic-phone-phase8a-visual-polish.spec.ts > aesthetic-phone-phase8a-visual-polish > activity post focus returns to activity and related posts use vertical masonry",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 15899,
+    "errors": [
+      "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 2\nReceived: 1"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-post-focus-phase3.spec.ts",
+    "line": 413,
+    "title": " > aesthetic-phone-post-focus-phase3.spec.ts > aesthetic-phone-post-focus-phase3 > right swipe on Post Focus returns to Explore without unwinding related-post stack",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 25086,
+    "errors": [
+      "TimeoutError: page.waitForURL: Timeout 8000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation until \"load\"\n============================================================"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts",
+    "line": 975,
+    "title": " > aesthetic-phone-phase8a-visual-polish.spec.ts > aesthetic-phone-phase8a-visual-polish > explore discovery cards are readable at 360x740",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 16292,
+    "errors": [
+      "Error: expect(received).toBeGreaterThanOrEqual(expected)\n\nExpected: >= 4\nReceived:    0"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-post-focus-phase3.spec.ts",
+    "line": 446,
+    "title": " > aesthetic-phone-post-focus-phase3.spec.ts > aesthetic-phone-post-focus-phase3 > broken/legacy media keeps the post openable",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 22084,
+    "errors": [
+      "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"post-focus-slide\"][data-state=\"broken-media\"]')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"post-focus-slide\"][data-state=\"broken-media\"]')\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts",
+    "line": 975,
+    "title": " > aesthetic-phone-phase8a-visual-polish.spec.ts > aesthetic-phone-phase8a-visual-polish > explore discovery cards are readable at 390x844",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 14878,
+    "errors": [
+      "Error: expect(received).toBeGreaterThanOrEqual(expected)\n\nExpected: >= 4\nReceived:    0"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-settings-layout.spec.ts",
+    "line": 6,
+    "title": " > aesthetic-settings-layout.spec.ts > Aesthetic Verse settings rows remain separated from labels and controls",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 19788,
+    "errors": [
+      "Error: Error: expect(locator).toBeVisible() failed\n\nLocator: locator('[data-testid=\\'verse-settings\\']')\nExpected: visible\nTimeout: 12000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 12000ms\n  - waiting for locator('[data-testid=\\'verse-settings\\']')\n\nDiagnostics: error:Failed to load module script: Expected a JavaScript-or-Wasm module script but the server responded with a MIME type of \"application/json\". Strict MIME type checking is enforced for module scripts per HTML spec.\nBody: \n    <div id=\"root\"></div>\n    <script type=\"module\" src=\"/src/main.jsx\"></script>\n  \n\n"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-phase8a-visual-polish.spec.ts",
+    "line": 975,
+    "title": " > aesthetic-phone-phase8a-visual-polish.spec.ts > aesthetic-phone-phase8a-visual-polish > explore discovery cards are readable at 430x932",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 14910,
+    "errors": [
+      "Error: expect(received).toBeGreaterThanOrEqual(expected)\n\nExpected: >= 4\nReceived:    0"
+    ]
+  },
+  {
+    "file": "tests/visual/appearance-onmedia.spec.ts",
+    "line": 125,
+    "title": " > appearance-onmedia.spec.ts > on-media parity \u2014 verse-hub",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 18978,
+    "errors": [
+      "Error: verse-hub: light is less readable than dark here\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 12\n\n- Array []\n+ Array [\n+   Object {\n+     \"color\": \"rgb(255, 238, 196)\",\n+     \"dark\": \"readable\",\n+     \"el\": \"span.main-verse-default-chip.main-hero-default-corner-chip\",\n+     \"ground\": \"rgb(154,146,124)\",\n+     \"need\": 4.5,\n+     \"parent\": \"article.main-hero-box\",\n+     \"text\": \"Default\",\n+     \"worst\": 2.66,\n+   },\n+ ]"
+    ]
+  },
+  {
+    "file": "tests/visual/appearance-audit.spec.ts",
+    "line": 38,
+    "title": " > appearance-audit.spec.ts > light audit \u2014 feed",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 15849,
+    "errors": [
+      "Error: feed: see the regressions above\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-you-phase6.spec.ts",
+    "line": 440,
+    "title": " > aesthetic-phone-you-phase6.spec.ts > aesthetic-phone-you-phase6 > Boards quick rail opens list, detail, create/edit controls, and item post focus",
+    "status": "timedOut",
+    "expectedStatus": "passed",
+    "durationMs": 120076,
+    "errors": [
+      "Test timeout of 120000ms exceeded.",
+      "Error: locator.click: Test timeout of 120000ms exceeded.\nCall log:\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"phone-board-detail\"] [aria-label=\"Back to boards\"]')\n"
+    ]
+  },
+  {
+    "file": "tests/visual/appearance-onmedia.spec.ts",
+    "line": 125,
+    "title": " > appearance-onmedia.spec.ts > on-media parity \u2014 messages",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 20082,
+    "errors": [
+      "Error: messages: light is less readable than dark here\n\nexpect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 22\n\n- Array []\n+ Array [\n+   Object {\n+     \"color\": \"rgb(255, 255, 255)\",\n+     \"dark\": \"readable\",\n+     \"el\": \"p.is-unread\",\n+     \"ground\": \"rgb(255,255,255)\",\n+     \"need\": 4.5,\n+     \"parent\": \"div.main-thread-row-copy\",\n+     \"text\": \"2 new messages\",\n+     \"worst\": 1,\n+   },\n+   Object {\n+     \"color\": \"rgb(95, 227, 152)\",\n+     \"dark\": \"readable\",\n+     \"el\": \"svg.lucide.lucide-arrow-up\",\n+     \"ground\": \"rgb(238,248,242)\",\n+     \"need\": 3,\n+     \"parent\": \"button.main-chat-send-btn\",\n+     \"text\": \"\",\n+     \"worst\": 1.21,\n+   },\n+ ]"
+    ]
+  },
+  {
+    "file": "tests/visual/appearance-audit.spec.ts",
+    "line": 38,
+    "title": " > appearance-audit.spec.ts > light audit \u2014 feed-phone",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 18032,
+    "errors": [
+      "Error: feed-phone: see the regressions above\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1"
+    ]
+  },
+  {
+    "file": "tests/visual/aesthetic-phone-you-phase6.spec.ts",
+    "line": 570,
+    "title": " > aesthetic-phone-you-phase6.spec.ts > aesthetic-phone-you-phase6 > Settings quick rail renders grouped rows, 16px controls, dirty save/discard, and PATCH",
+    "status": "failed",
+    "expectedStatus": "passed",
+    "durationMs": 21648,
+    "errors": [
+      "Error: expect(locator).toBeVisible() failed\n\nLocator: locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"settings-identity\"]')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n  - Expect \"toBeVisible\" with timeout 5000ms\n  - waiting for locator('.rora-verse-runtime.is-phone[data-archetype=\"aesthetic\"] [data-role=\"settings-identity\"]')\n"
+    ]
+  }
+]

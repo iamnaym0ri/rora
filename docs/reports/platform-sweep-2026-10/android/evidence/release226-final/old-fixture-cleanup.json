@@ -1,0 +1,31 @@
+{
+  "reason": "Task-owned fixture launched by this thread at 2026-11-07T13:46:40.975Z; no longer used by archive suites",
+  "processes": [
+    {
+      "ProcessId": 31992,
+      "ParentProcessId": 14584,
+      "Name": "node.exe",
+      "CreationDate": "2026-11-07T07:46:44.446509-06:00"
+    },
+    {
+      "ProcessId": 6196,
+      "ParentProcessId": 31992,
+      "Name": "cmd.exe",
+      "CreationDate": "2026-11-07T07:46:45.847152-06:00"
+    },
+    {
+      "ProcessId": 27336,
+      "ParentProcessId": 6196,
+      "Name": "node.exe",
+      "CreationDate": "2026-11-07T07:46:45.883704-06:00"
+    },
+    {
+      "ProcessId": 1004,
+      "ParentProcessId": 27336,
+      "Name": "esbuild.exe",
+      "CreationDate": "2026-11-07T07:46:46.16703-06:00"
+    }
+  ],
+  "command": "npx vite --config tests/fixtures/platform-sweep-call-admission.vite.mjs",
+  "source": "rollout-2026-11-07T04-14-27-01a1b580-989c-71d3-b6cc-56564389e9b6.jsonl"
+}
