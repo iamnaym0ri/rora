@@ -2141,5 +2141,62 @@
       "Four-binding fold aeebc5afa accepted by iMac#2041. Android#2048 c1fcfd075 author-parity correction needs3 new binding values only;8/8 artifacts and25/25requested hashes verified, actual legal guard357/357, oldmanifest negativeexact3. See release-2-2-5-author-parity-bindings.md. No server behavior or installed/live closure."
     ],
     "proposed_fix": "Source duplicate-prevention facet for722/461 accepted by iMac#2036. Android implemented its receipt consumer at add4e8a29; final binding fold awaits hash review and all-green combined client CI. Owner-granted migration40/API release and installed proof remain; original account28 reconciliation is separate."
+  },
+  {
+    "id": "PS-LEGAL-API-110",
+    "workstream": "D",
+    "surface": "api",
+    "title": "A completed deletion still awaiting the operator's verification returned essential.account_deletion to ok once its alert was sent",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 (owner 7 Nov 2026); Apple App Review 5.1.1(v) and Google Play account deletion (28 Oct 2026); Terms 2026-09-08.r5 t16; ASVS 5.0.0 V16 (security logging and alerting)",
+    "severity": "P2",
+    "proof": "source + fixture; not installed/live",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "PS-LEGAL-API-DEL-ALERT"
+    ],
+    "evidence": [
+      "roraArch/services/accountDeletionVerification.js, accountDeletionService.js, accountLifecycleScheduler.js @ local 49fabda6 (base c9f16887; retry cherry-picks onto 4f7304b8)",
+      "Skipped leased sweeps already count as pending since 9f9cb210 (diagnosis: release-2-2-5-application.md line 166); the remaining gap was review-waiting items after the durable alert.",
+      "tests/deletionVerificationAlert.test.mjs + maintenanceOperatorAlert.test.mjs: new assertions fail on base c9f16887 (negative control) and pass on the fix; evidence/round-226/chunk1-*.txt",
+      "Live today (receipt-carried): completed 2 / alerted 2 / verified 0, so after release the job reports failed (deletion_review_pending) until the owner verifies both."
+    ],
+    "proposed_fix": "Done: awaiting-review items keep the job failed with code deletion_review_pending (warning log, no repeat maintenance mail; the durable verification alert announces each item once). Verify live at release.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-LEGAL-API-111",
+    "workstream": "D",
+    "surface": "api",
+    "title": "An account in a deletion hold stayed findable in search, openable as a profile (with Subaccounts/Verses counts) and friendable",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 (owner 7 Nov 2026); Apple App Review 5.1.1(v) and Google Play account deletion (28 Oct 2026); Terms 2026-09-08.r5 t16 ('During recovery, your content is hidden from ordinary Rora access'); request copy 'Your content is hidden'",
+    "severity": "P2",
+    "proof": "source + fixture; not installed/live",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "roraArch/contracts/pendingDeletionVisibility.js; profileVisibility.js canViewUserProfile; identityService.js searchUsers/searchUser; socialService.js notifications/newFriend @ local 49fabda6",
+      "tests/deletionHoldVisibility.test.mjs (10 tests): fail on base c9f16887, pass on the fix; whole vitest 4717/4717",
+      "Friends lists and existing conversations still show the account to people already connected (unchanged; recorded as a limit for triage)."
+    ],
+    "proposed_fix": "Done: hidden from everyone else for the hold (search, /pullUser 404, every canViewUserProfile route, friend request send and accept); fails closed on an unreadable hold; restore undoes it (no write).",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-DEL-API-112",
+    "workstream": "D",
+    "surface": "db",
+    "title": "verse_outreach_drafts.created_by_user_id (logical reference, no FK) was not classified in the deletion manifest",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 (owner 7 Nov 2026); Apple App Review 5.1.1(v) and Google Play account deletion (28 Oct 2026); Terms 2026-09-08.r5 t16; migration 42 follow-up",
+    "severity": "P3",
+    "proof": "source + disposable-DB; not live",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "roraArch/contracts/accountDeletion.js manifest entry (anonymise) @ local 49fabda6",
+      "Live catalog (audit role, READ ONLY): column bigint nullable, no FK; table has 6 rows (count only). evidence/round-226/catalog-prereq-results.json",
+      "tests/canonicalActorErasure.pgproof.mjs on PG17: 14/14, drafts retained with only the subject's creator detached (evidence/round-226/s06-canonicalActorErasure-pgproof.txt)"
+    ],
+    "proposed_fix": "Done: anonymise (draft stays, builder identity goes); a NULL creator fails every outreach owner check.",
+    "owner_decision_needed": false
   }
 ]
