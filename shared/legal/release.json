@@ -1,11 +1,11 @@
 {
   "intendedSelection": {
-    "terms": "terms:2026-10-31.r9:55c1b023719c72cc",
-    "privacy": "privacy:2026-10-31.r9:9540fa379d3d13ba"
+    "terms": "terms:2026-11-07.r10:061447ce159b0e4f",
+    "privacy": "privacy:2026-11-07.r10:d9d31006a4682a3d"
   },
   "documentHashes": {
-    "privacy": "9540fa379d3d13ba430544e5d46c7b8a8b9435596ae044f4b81399cf160b7991",
-    "terms": "55c1b023719c72cc48b66c4f732b8864122568460f85055a71325142a0ad8ab5"
+    "privacy": "d9d31006a4682a3df91cfb4901c726cbd1bb7f00582099f0becc8829cfe4b222",
+    "terms": "061447ce159b0e4f5a47c23876edc10a6cf1085d37b66e9baa44ff405d5d2302"
   },
   "effectiveDate": "2026-12-02",
   "activationAllowed": false,
@@ -23,7 +23,7 @@
     "age_and_regions": false,
     "advance_notice": false,
     "admin_data_handling": false,
-    "reviewedFinalDocuments": true
+    "reviewedFinalDocuments": false
   },
   "featureProfile": "rora-mvp-16-final-repair",
   "sourceBindings": {

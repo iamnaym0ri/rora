@@ -1,35 +1,39 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.6 server-fix; branch server/platform-sweep-226 pushed
+## 1. RESUME HERE — round 2.2.6 server part complete on source; server-source published
 
-- **Task:** `server-fix` / exec `server-mw68xwln-w8qnd`, attempt a4 (the owner reloaded the SSH agent).
-  Causation `4218fbc1-8308-452b-8c8f-d98d6aca1953` (owner fix-plan #2123). Brief Part 6 governs
-  (`~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r4.md`).
-- **Branch:** `server/platform-sweep-226`, from `4f7304b8` (android's owner-passed UI round; base `c9f16887` =
-  live `868614a3` + receipt). The worktree is on it. `local/s226-pre` is the old local branch, now superseded:
-  never push it.
+- **Task:** `server-fix-continue` / exec `server-mw6bkono-foxxx`, causation `46649413-ec42-4fdc-b5bd-c86fc6e157d6`.
+  Brief Part 6 governs (`~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r4.md`).
+- **Branch:** `server/platform-sweep-226`, from `4f7304b8` (base `c9f16887` = live `868614a3` + receipt).
 - **Commits:**
-  - `442a255d` S-05 + S-06 + S-08 + 4 binding refreshes
-  - `bb148f0e` S-02 PhotoDNA + migration 43
-  - `22db486b` / `a6a1b3de` docs
-  - the S-01 commit, then this docs commit (the handoff names the head)
-- **Last handoffs:**
-  - #2132 `blocked` (a3; SSH)
-  - #2134 `blocked` for the ios review (`server-mw69h0k0-z2bv2`, ios-source `2578550d`)
-  - this turn: `server-work`
-- **The ios review of 2578550d is DONE: PASS** (`server-mw69h0k0-z2bv2.a2`; report `ios-review-2578550d.md`). The
-  bridge parity with android f5ab69d9 is exact; capture is gated to Rora's bundled origin after the system
-  permission; no background mode, entitlement or device-family change.
+  - `442a255d` S-05/06/08
+  - `bb148f0e` S-02
+  - `5b140fbb` S-01
+  - `f36ba717` S-03
+  - `bd9fce1f` m43 verify + S-04 research
+  - `fcfb90b8` S-04
+  - `6c7de194` ios review
+  - then the S-07/S-09/S-10 commit = **the round's server-source** (full CI; the handoff names the sha)
+- **The ios review of 2578550d is DONE: PASS** (#2145).
 
 ## 2. NEXT STEP
 
-1. **S-03** is done on source (`round-226.md` section 5b; migration 44, PG17 11/11; 12 reporter tests).
-2. **S-04** is done on source (`round-226.md` sections 5d and 5e): migration 45 (PG17 7/7), the service, the root
-   step-up route `/priv/safety/cloudflare-notices` and the portal screen `/cloudflare-notice`; 8 tests.
-3. **S-07/S-09** legal (route decided: an r10 correction revision, see `round-226.md` section 8).
-4. **S-10** only if found.
-5. **server-source** with full CI once the server part is complete.
-6. Fold android's cumulative `legal-binding-request.json` (android/platform-sweep-226) at the server-source.
+1. Wait for the iMac's review of this server-source and for android's final 2.2.6 client-source.
+2. **S-11 assembly** (`server-assemble`):
+   - merge android's client-source + this server-source + the iMac's ios-source;
+   - fold android's cumulative `docs/reports/platform-sweep-2026-10/android/legal-binding-request.json`, verifying
+     the hashes against the merged tree;
+   - `checkLegalRelease`;
+   - the release proposal.
+3. **Release proposal entries:**
+   - migrations 43 (+ `.verify.sql`), 44, 45, then the priv-portal-dist rebuild, then the API;
+   - the web deploy, then owner step **L10** (`release-2-2-6/legal-r10-notice.sql` `1315ee24…`, after the web);
+   - NO variables now;
+   - switch-on runbooks: PhotoDNA (uploads, pins script, 3 variables, self-check, its staged notice) and NCMEC (test
+     credentials first; publish the staged PS-LEGAL-WEB-114 correction notice before production credentials);
+   - grant preconditions: the owner confirms Cloudflare's CSAM tool is ON (otherwise drop `cloudflare-edge-check`);
+     the owner confirms the r10 diff (`reviewedFinalDocuments` → true) and may drop `deletion-interim`;
+   - live state: health shows `account_deletion` failed until the owner verifies the 2 completed items.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 
@@ -45,7 +49,10 @@ Done on source this turn (all fixed-unverified):
 | S-03 | PS-3.23 (implemented, OFF, unverified against NCMEC) | automated CyberTipline reporter: one report per case (migration 44), in-memory bytes, manual fallback, portal state |
 | S-01 | (accepted as owner) | `GET /calls/incoming`, `createCall` `video` (`call_media`) and the `verseName` card; contract `call-incoming-226.json` + 6 route tests |
 
-- **Whole vitest:** 4743/4743 (after S-04). **Legal:** 357 bindings, `activationAllowed=false`.
+- **S-07 (PS-LEGAL-WEB-113), S-09 (PS-LEGAL-WEB-114 deferred to the NCMEC switch-on) and S-10 (no server cause;
+  PS-FUNC-API-115 P3 open):** `round-226.md` 5f–5h; texts in `legal-226.md`.
+- **Whole vitest:** 4754/4754. **Legal:** 357 bindings, `activationAllowed=false`, the r10 selection, 7 interim
+  notices.
 - **Release note for S-11:** live has completed 2 / alerted 2 / verified 0, so after deploy health shows
   `account_deletion` failed until the owner verifies both. Expected.
 - **S-01 catalog:** `call_events.event_type` is text with no CHECK, enum or trigger, so `'call_media'` needs no
@@ -57,9 +64,7 @@ Next items:
   open the sealed copy). S-04 passes `publiclyAvailable: true` in the match context for Cloudflare-found public
   items.
 - **S-04 (done on source):** the owner portal action; Cloudflare has no detection API (cited in `round-226.md` 5d).
-- **S-07/S-09:** route decided: never edit the noticed r9 bytes; a new r10 = r9 plus only the deletion
-  correction, with a changelog line; correct non-noticed copy now. Also the Cloudflare line now, and the PhotoDNA
-  text staged, not active.
+- **S-07/S-09:** done on source: r10 + `deletion-interim` + `cloudflare-edge-check`, grant step L10 (PG17 10/10).
 
 Standing rules:
 - No production write, deploy, variable or user email. Read-only catalog reads use the audit role

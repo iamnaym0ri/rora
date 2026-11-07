@@ -2198,5 +2198,57 @@
     ],
     "proposed_fix": "Done: anonymise (draft stays, builder identity goes); a NULL creator fails every outreach owner check.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-LEGAL-WEB-113",
+    "workstream": "D",
+    "surface": "legal",
+    "title": "Published deletion wording no longer matched automatic erasure (current policy 'beta: manual processing'; noticed r9 p10 and t16 'the operator checks ... and the account is then erased')",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 S-07 (owner 7 Nov 2026); coordinator S-07 route decision (7 Nov); FTC Act s.5 (accurate privacy statements); Apple App Review 5.1.1(v)",
+    "severity": "P2",
+    "proof": "source + disposable-DB; not live",
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "evidence": [
+      "shared/legal/catalog.json: r10 privacy:2026-11-07.r10:d9d31006a4682a3d and terms:2026-11-07.r10:061447ce159b0e4f (r9 plus one paragraph each plus a changelog); interim notice deletion-interim (894c96dc...8f09) on the current policy",
+      "backend-logic/tests/legalR10Correction.test.mjs (9) and legalInterimNotices.test.mjs (+2): exact one-paragraph diff, r9 hashes pinned, claims pinned to the scheduler and verification code",
+      "release-2-2-6/legal-r10-notice.sql 1315ee24...4f25 (rollback bfd6e6bc...a7f3); pgproof 10/10 on PG17 from the real release-2 step L state",
+      "Live precondition by passive public read 7 Nov 11:43Z: upcoming = r9 pair, 31 days, effective 2026-12-02 (evidence/round-226/live-legal-catalog-upcoming.json)"
+    ],
+    "proposed_fix": "Done on source. At the grant: web deploy carrying the catalog, then owner step L10 (repoint the notice record to r10, events and date kept). Owner confirms the r10 diff (reviewedFinalDocuments back to true) and may drop deletion-interim.",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-LEGAL-WEB-114",
+    "workstream": "D",
+    "surface": "legal",
+    "title": "Once the S-03 automated NCMEC reporter is switched on, r9/r10 p16 ('The operator files each report'; 'The file itself is not opened or sent with the report') becomes untrue: the reporter files automatically and uploads the original file",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 S-09 (owner 7 Nov 2026: check the current wording on automated detection and NCMEC reporting); 18 U.S.C. 2258A; FTC Act s.5",
+    "severity": "P2",
+    "proof": "source",
+    "status": "deferred",
+    "supersedes": [],
+    "evidence": [
+      "backend-logic/mediaArch/knownContent/reporters/ncmecCyberTipline.js l.255-258 (upload of the in-memory original), reporters/index.js (manual unless all 3 NCMEC_CYBERTIP_* are set)",
+      "legal-226.md S-09: staged correction notice text for the NCMEC switch-on runbook"
+    ],
+    "proposed_fix": "No change while the reporter is OFF (both sentences are true). The NCMEC switch-on runbook publishes the staged correction notice before the production credentials are set.",
+    "owner_decision_needed": true
+  },
+  {
+    "id": "PS-FUNC-API-115",
+    "workstream": "B",
+    "surface": "api",
+    "title": "POST /rora/main/verses/event answers 500 for a client-side validation rejection (SELF_VERSE_EVENT_IDENTITY_INCOMPLETE: no verse id or slug in the event context)",
+    "criterion": "Truthful status codes (RFC 9110 15.5 vs 15.6); PLATFORM-SWEEP functional sweep",
+    "severity": "P3",
+    "proof": "live log (read-only) + source; not fixed",
+    "status": "open",
+    "supersedes": [],
+    "evidence": [
+      "Railway HTTP log 2026-11-06 19:44:51Z: one POST /rora/main/verses/event 500 (244 ms), an Android client; deploy log: 'Failed to record verse event' err.code SELF_VERSE_EVENT_IDENTITY_INCOMPLETE (MISSING_VERSE_ID, MISSING_SLUG, UNSAFE_SELF_VERSE_ROUTE) at verseEventService.js:222 via mainController.js:1725 (evidence/round-226/s10-http-window.json, counts only)"
+    ],
+    "proposed_fix": "Server: map err.code SELF_VERSE_EVENT_IDENTITY_INCOMPLETE to 400 {code} in mainController /verses/event (the message-substring mapping misses it). Android: find the surface that sends a self-Verse event without context.verseId/slug. Not fixed in 2.2.6 (outside the round's items; fire-and-forget telemetry, no user-visible effect).",
+    "owner_decision_needed": false
   }
 ]

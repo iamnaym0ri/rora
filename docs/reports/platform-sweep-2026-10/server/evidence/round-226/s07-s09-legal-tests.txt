@@ -1,0 +1,6 @@
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}

@@ -16,6 +16,8 @@ effects), causation `4218fbc1-8308-452b-8c8f-d98d6aca1953` (owner fix-plan #2123
     pre-activation issues;
   - pgproofs 7/7 and 14/14.
 - Pushed `[skip ci]` (intermediate work, CI-minutes rule #326).
+- **server-fix-continue `server-mw6bkono-foxxx` (this turn):** S-07 (5f), S-09 (5g) and S-10 (5h, no server cause).
+  Whole vitest 4754/4754.
 
 ## 1. S-01 UI round server parts (reviewed as owner; accepted)
 
@@ -511,6 +513,91 @@ withheld, only to seal and report it. The privilege contract passes 29/29.
 **Portal build:** the screen, route, destination and AccessGate tier changed, so `priv-portal-dist` is rebuilt in
 the grant session (as for S-03).
 
+## 5f. S-07 deletion wording → register PS-LEGAL-WEB-113 (P2, fixed-unverified)
+
+Full texts, diffs and the grant step: `legal-226.md`.
+
+**Coordinator route decision (7 Nov), recorded; the owner may overrule it before the grant:**
+- never edit the bytes of the noticed v2 r9 texts;
+- r10 = r9 plus ONLY the factual deletion correction, with a visible changelog line;
+- r10 is the revision that activates, and it does not restart the 30-day notice;
+- non-noticed copy is corrected now.
+
+**Where the inaccurate wording actually is** (the brief said "r9 p10/t16"):
+- the literal "beta: manual processing" is in the CURRENT policy `privacy:2026-09-05` ("Your choices and rights" ¶2);
+- r9 p10 ¶5 and t16 ¶2 say the operator checks records and copies **before** erasure.
+
+Since 2.2.5, erasure is automatic, and verification and the operator alert come after the purge.
+
+**Built on source:**
+- **r10** `privacy:2026-11-07.r10:d9d31006a4682a3d` and `terms:2026-11-07.r10:061447ce159b0e4f`:
+  - effective date 2026-12-02;
+  - each is r9 with one paragraph corrected plus a "Changes in this version" section;
+  - catalog `upcoming` = r10, and the r9 documents stay;
+  - `release.json` selects r10 with `activationAllowed=false`;
+  - `reviewedFinalDocuments=false` until the owner confirms the r10 diff.
+- **The three r9 correction notices** (backups, two GIF notices) also list r10. Their hashes are unchanged.
+- **`deletion-interim`** (interim notice on the current policy only) corrects "manual processing" until r10 takes
+  effect.
+- **Grant step L10** (`release-2-2-6/legal-r10-notice.sql` `1315ee24…`, rollback `bfd6e6bc…`, generator
+  `860d11b1…`): repoints the live notice record from r9 to r10, keeping both events, the 31-day interval and the
+  2026-12-02 date. Its disposable PG17 proof passes 10/10, from the real release-2 step L state.
+- **Live precondition** (passive public read, 7 Nov 11:43Z): the notice record is exactly the step-L state.
+- **Non-noticed copy:** nothing to change. The server's deletion responses and the client's deletion screens have no
+  manual wording, and the client legal archive stays as published.
+
+**Tests:**
+- `tests/legalR10Correction.test.mjs` 9/9;
+- `tests/legalInterimNotices.test.mjs` 7/7 (+2);
+- client `UpcomingPolicy.test.mjs` + `CurrentPolicy.test.mjs` 6/6.
+
+## 5g. S-09 Privacy Policy: automated detection → PS-LEGAL-WEB-114 (P2, deferred to the NCMEC switch-on)
+
+**Checked:**
+- the current policy carries `safety-checks-interim` (Arachnid Shield, Cloud Vision, block, seal, suspend, NCMEC);
+- r9/r10 p16 describe the same.
+
+**Added now:** `cloudflare-edge-check` (interim notice on the current policy, r9 and r10; sha256 `3913849c…`). It is
+minimal, and states that a file Cloudflare finds was already public. Its claims are pinned to the S-04 intake code.
+
+- **Grant precondition:** the owner confirms the tool is ON for Rora's zone, otherwise the notice is dropped.
+- **Placement:** a notice, not r10, because r10 is deletion-only.
+
+**Finding against the brief's assumption:** automated reporting DOES change what users are told once it is switched
+on. p16 says the operator files each report and the file is not sent with the report, but the S-03 reporter files
+automatically and uploads the original. Both sentences are true while it is OFF. The correction notice is staged for
+the NCMEC switch-on runbook.
+
+**PhotoDNA:** the licence-bound text is staged in `legal-226.md` only. The test asserts no active PhotoDNA wording.
+
+## 5h. S-10 Feed and Forward read timeouts (iPhone, 6 Nov, #2116): no server cause → no server fix
+
+**Read-only:** Railway HTTP logs for the API, 6 Nov 19:00–19:45Z. That is 1992 requests, all HTTP/2, reduced to
+counts in `evidence/round-226/s10-http-window.json`. No IP, user agent, query string, id or body was recorded, and the
+raw log was deleted.
+
+**What the logs show:**
+- Every iPhone request that reached the API was answered: 200, 201, 204, 304 or 206 media, plus one 400 on
+  `calls/active`. No iPhone request returned 5xx, and the slowest iPhone non-stream request was a 5.9 s message send.
+- **The Main Feed read never reached the API.** There were 0 iPhone `GET /verses/feed` and 0 preflights in the
+  window, while Android made 8.
+- **The friends reads were answered.** `GET /rora/main/friends` arrived 4 times (19:28:00Z, :03, :33, 19:29:03),
+  each 200 in about 0.2 s. The 30-second spacing looks like client retries after a client-side timeout, but the
+  server answered each one at once.
+- **Polling while the app is open:** about 23 requests per minute from the iPhone. In 45 minutes:
+  - `calls/active` ×174 and `calls/history` ×163 (about every 11 s, about 0.8 s each);
+  - `held-text` ×61.
+
+  This is not a timeout cause on the server side, but it is load worth trimming.
+
+**Verdict:** the failure is upstream of the API: the WebView/client request path, or the Cloudflare edge in front of
+Railway, which these logs can't see. That is for android (the shared client's read path and timeout/abort handling)
+and the iMac. The owner could also check the Cloudflare zone's security events for 6 Nov 19:25–19:40Z, which is an
+owner console read.
+
+**Found in passing:** PS-FUNC-API-115 (P3, open). `POST /verses/event` answers 500 for a client-side validation
+rejection (Android, 19:44:51Z). Not fixed this round.
+
 ## 6. Legal bindings
 
 - Four bound files changed in `49fabda6`: `accountDeletion.js`, `accountDeletionService.js`,
@@ -527,11 +614,16 @@ One session, audit role `rora_audit_ro`, `BEGIN … READ ONLY`, savepoint per qu
 (`verse_outreach_drafts` 6, `child_safety_report_submissions` 0), and child-safety function md5s for S-03. The
 `storage` schema answered `42501`. No row values were read.
 
+**This turn (no database read):**
+- one passive public `GET https://api.rorasocial.com/rora/main/legal/catalog` (the served notice record; public
+  values);
+- Railway HTTP and deploy logs for 6 Nov 19:00–19:45Z, read-only, aggregated to counts (5h).
+
 ## 8. Open, in order
 
 1. **S-03:** done on source (section 5b).
 2. **S-04:** done on source (sections 5d and 5e).
-3. **S-07/S-09:** the legal texts.
+3. **S-07/S-09:** done on source (5f, 5g). The route decision is kept below for the record.
    - **Coordinator route decision, recorded here (the owner may overrule it before the grant):**
      - Never edit the noticed v2 r9 bytes.
      - Create a new revision **r10** = r9 plus ONLY the factual deletion correction: deletion runs
@@ -542,7 +634,7 @@ One session, audit role `rora_audit_ro`, `BEGIN … READ ONLY`, savepoint per qu
      - Correct non-noticed copy now: the in-app deletion screens, help and request messages. Client copy is
        android's.
    - Also: the Cloudflare edge-check line now, and the PhotoDNA text staged, not active.
-4. **S-10:** only if the code shows a cause.
+4. **S-10:** no server cause (5h).
 5. **S-11:** at assembly.
 
 MAIN UI TOUCHED: none. SWEEP-SOCIAL ledger delta: none (no social action). Skills used: none applicable.
