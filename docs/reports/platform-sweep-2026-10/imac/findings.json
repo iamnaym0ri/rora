@@ -1173,36 +1173,40 @@
     "id": "PS-SAFE-API-756",
     "workstream": "D",
     "surface": "api",
-    "title": "Cloudflare intake cannot resume preservation and reporting after its first byte fence",
+    "title": "Cloudflare intake can lose recovery or duplicate match handling after its byte fence",
     "criterion": "PLATFORM-SWEEP r4 (2026-11-07) Part 6 S-04; child-safety preservation/reporting criterion pinned 2026-10-28",
     "severity": "P0",
     "evidence": [
       "backend-logic/mediaArch/knownContent/cloudflareNotice.js:69 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
       "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R1",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
-      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim."
+      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim.",
+      "C/source and isolated fixtures @ 270b7815e23c7125e90206f611da86ee125e73cb: server-review-270b7815.md; evidence/server-review-270b7815/tests.json (91 supplied checks pass, three remaining-defect assertions pass).",
+      "Partial correction only: R1 durable completion/delayed-handler fencing, or R2 malformed/duplicate/comment XML fields, still reproduce; see report and additional-boundaries.py."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Persist one resumable intake/case identity; retry unavailable storage/owner reads; serialize first requests; keep byte fencing and truthful manual fallback.",
+    "proposed_fix": "Complete only after durable recovery acceptance or truthful recorded manual handoff; fence delayed workers at the match side-effect boundary with a stable logical case identity. Preserve corrected first-intake serialization and retryable owner/storage reads.",
     "owner_decision_needed": false
   },
   {
     "id": "PS-SAFE-API-757",
     "workstream": "D",
     "surface": "api",
-    "title": "NCMEC parser can interpret missing response code and failed HTTP response as success",
+    "title": "NCMEC response parser accepts malformed or conflicting XML as a completed report",
     "criterion": "PLATFORM-SWEEP r4 (2026-11-07) Part 6 S-03; NCMEC public API documentation checked 2026-11-07",
     "severity": "P1",
     "evidence": [
       "backend-logic/mediaArch/knownContent/reporters/ncmecCyberTipline.js:103 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
       "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R2",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
-      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim."
+      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim.",
+      "C/source and isolated fixtures @ 270b7815e23c7125e90206f611da86ee125e73cb: server-review-270b7815.md; evidence/server-review-270b7815/tests.json (91 supplied checks pass, three remaining-defect assertions pass).",
+      "Partial correction only: R1 durable completion/delayed-handler fencing, or R2 malformed/duplicate/comment XML fields, still reproduce; see report and additional-boundaries.py."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Validate response XML, explicit response code, HTTP status and operation/report identity before a finished state; preserve unknown-outcome recovery.",
+    "proposed_fix": "Use bounded XML parsing with entities/DTDs disabled and unique direct-child response fields; reject malformed/conflicting/comment-only fields and preserve ambiguous-finish recovery. Keep explicit code, HTTP and identity corrections.",
     "owner_decision_needed": false
   },
   {
@@ -1216,9 +1220,11 @@
       "backend-logic/mediaArch/knownContent/reporters/ncmecCyberTipline.js:278 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
       "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R3",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
-      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim."
+      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim.",
+      "C/source and isolated fixtures @ 270b7815e23c7125e90206f611da86ee125e73cb: server-review-270b7815.md; evidence/server-review-270b7815/tests.json (91 supplied checks pass, three remaining-defect assertions pass).",
+      "R3–R7 independently accepted on source/fixtures in the 270b7815 delta; installed/live verification remains unclaimed."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Separate unavailable claim from ineligible claim; durable retry/manual handoff and truthful case-based alert; cover cases first created by match recovery.",
     "owner_decision_needed": false
@@ -1234,9 +1240,11 @@
       "backend-logic/mediaArch/knownContent/admissionStage.js:159 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
       "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R4",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
-      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim."
+      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim.",
+      "C/source and isolated fixtures @ 270b7815e23c7125e90206f611da86ee125e73cb: server-review-270b7815.md; evidence/server-review-270b7815/tests.json (91 supplied checks pass, three remaining-defect assertions pass).",
+      "R3–R7 independently accepted on source/fixtures in the 270b7815 delta; installed/live verification remains unclaimed."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Check applicable matcher readiness before all cached/forward reuse; bind clearances to runtime generation and prove transitions with stand-ins.",
     "owner_decision_needed": false
@@ -1252,9 +1260,11 @@
       "backend-logic/roraArch/services/callService.js:1000 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
       "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R5",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
-      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim."
+      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim.",
+      "C/source and isolated fixtures @ 270b7815e23c7125e90206f611da86ee125e73cb: server-review-270b7815.md; evidence/server-review-270b7815/tests.json (91 supplied checks pass, three remaining-defect assertions pass).",
+      "R3–R7 independently accepted on source/fixtures in the 270b7815 delta; installed/live verification remains unclaimed."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Filter recipient membership before limiting candidates; retain contact, block, minor and lifecycle gates.",
     "owner_decision_needed": false
@@ -1270,9 +1280,11 @@
       "backend-logic/roraArch/services/accountDeletionVerification.js:15 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
       "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R6",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
-      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim."
+      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim.",
+      "C/source and isolated fixtures @ 270b7815e23c7125e90206f611da86ee125e73cb: server-review-270b7815.md; evidence/server-review-270b7815/tests.json (91 supplied checks pass, three remaining-defect assertions pass).",
+      "R3–R7 independently accepted on source/fixtures in the 270b7815 delta; installed/live verification remains unclaimed."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Separate pending-health count/read from bounded unalerted query or use nonstarving pagination; realistic limit fixture.",
     "owner_decision_needed": false
@@ -1288,9 +1300,11 @@
       "backend-logic/roraArch/services/identityService.js:1043 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
       "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R7",
       "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
-      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim."
+      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim.",
+      "C/source and isolated fixtures @ 270b7815e23c7125e90206f611da86ee125e73cb: server-review-270b7815.md; evidence/server-review-270b7815/tests.json (91 supplied checks pass, three remaining-defect assertions pass).",
+      "R3–R7 independently accepted on source/fixtures in the 270b7815 delta; installed/live verification remains unclaimed."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "proposed_fix": "Refuse other-user lookup when deletion hold cannot be checked; preserve self and restored-account paths.",
     "owner_decision_needed": false

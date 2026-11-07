@@ -1,0 +1,61 @@
+{
+  "source": "270b7815e23c7125e90206f611da86ee125e73cb",
+  "base": "d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186",
+  "client_composition": "7cffda6c75c3792acab3eeb616260405a31e0e91",
+  "changed_paths": [
+    "backend-logic/mediaArch/knownContent/admissionStage.js",
+    "backend-logic/mediaArch/knownContent/cloudflareNotice.js",
+    "backend-logic/mediaArch/knownContent/matchHandling.js",
+    "backend-logic/mediaArch/knownContent/matchers/photoDna.js",
+    "backend-logic/mediaArch/knownContent/reporters/ncmecCyberTipline.js",
+    "backend-logic/roraArch/services/accountDeletionVerification.js",
+    "backend-logic/roraArch/services/callService.js",
+    "backend-logic/roraArch/services/identityService.js",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_45_cloudflare_notice_withhold.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_45_cloudflare_notice_withhold.sql",
+    "backend-logic/tests/callIncoming226.test.mjs",
+    "backend-logic/tests/childSafetyL1Stage.test.mjs",
+    "backend-logic/tests/cloudflareNotice.test.mjs",
+    "backend-logic/tests/cloudflareNoticeWithhold.pgproof.mjs",
+    "backend-logic/tests/deletionHoldVisibility.test.mjs",
+    "backend-logic/tests/deletionVerificationAlert.test.mjs",
+    "backend-logic/tests/knownContentReuseReadiness.test.mjs",
+    "backend-logic/tests/legalInterimNotices.test.mjs",
+    "backend-logic/tests/ncmecReporter.test.mjs",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/imac-2152-fixtures-on-fix.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/migration45-sha256.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/s04-migration45-pgproof.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-226/whole-vitest-226-r2152.json",
+    "docs/reports/platform-sweep-2026-10/server/round-226.md",
+    "rora-admin-portal/src/screens/CloudflareNoticeScreen.jsx",
+    "shared/legal/release.json"
+  ],
+  "combined_bindings": {
+    "total": 357,
+    "matched": 357,
+    "changed_since_base": [
+      "backend-logic/roraArch/services/callService.js",
+      "backend-logic/roraArch/services/identityService.js"
+    ]
+  },
+  "nonbinding_release_fields_unchanged": true,
+  "activationAllowed": false,
+  "reviewedFinalDocuments": false,
+  "migration45_sha256": {
+    ".sql": "f06f5b3c34cdad41caec0a8e2a1e695aca06929554f9bbd1be7ce17acd722d24",
+    ".rollback.sql": "8c35c5d0338bb2e44b34c044824ffdf3785d59725e6283af776a4349190fb63d"
+  },
+  "disposable_postgres": {
+    "provenance": "server PG17 receipt inspected, not independently executed on this Mac",
+    "checks": 12,
+    "covers": [
+      "two simultaneous first submissions",
+      "service_role read and RPC, direct write denial",
+      "anon/authenticated denial",
+      "rollback with populated and empty intake table"
+    ]
+  },
+  "live_apply_catalog_D066": "not performed; owner-granted release prerequisite",
+  "skills": []
+}

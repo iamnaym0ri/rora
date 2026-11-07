@@ -1484,3 +1484,15 @@ No hosted runs on exact [skip ci] source; no new exception or release pass.
 No repeat audit, product edit, build/install/phone/social/production/email action.
 Skills:none. [server-review-d1fb0eb1.md](server-review-d1fb0eb1.md),
 evidence/server-review-d1fb0eb1/.
+
+
+## Round 2.2.6 server correction review — 270b7815
+
+Reviewed exact 270b7815 against d1fb0eb1. CHANGES REQUIRED: 756 P0 / 757 P1 partially
+corrected but still open; 758–762 accepted on source and fixed-unverified.
+Independent 91/91 supplied focused checks plus 3/3 remaining-defect assertions.
+357 combined bindings match; migration 45 PG17 proof attributed, no live apply.
+Hosted five pass / one fail (the three folded client bindings); no expanded CI exception.
+Full details: [server-review-270b7815.md](server-review-270b7815.md).
+Evidence: evidence/server-review-270b7815/. MAIN UI TOUCHED: none; ledger delta: none;
+skills: none; no product, phone, provider, production, environment or email action.

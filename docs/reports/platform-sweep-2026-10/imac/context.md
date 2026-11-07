@@ -2,47 +2,63 @@
 
 ## 1. RESUME HERE
 
-Phase3, manifestr4, round2.2.6. This turn imac-review-server, execution
-imac-mw6daiov-xyu8z, input#2153/message9271d57b-84ee-457b-800f-dd50d28cf5b2.
-Exact fetched source d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 on
-server/platform-sweep-226; delta from5b48bc484d0644c63a2a53b7c316cbc02fcc6a15.
-Binding fold and115 status fix ACCEPTED on source/fixtures. Full source remains
-CHANGES REQUIRED:756–762 unchanged byte-for-byte, no re-audit/reproduction needed.
-Report server-review-d1fb0eb1.md, evidence/server-review-d1fb0eb1/.
-Last own delivered handoff#2152 (CR5b48) docs8343fecabacf2502083f3c2099d2c92628c9565b.
-Current docs parent8343fecab. One review post prepared with this checkpoint;
-check durable execution receipt before retrying any post. Native2578550d already
-published#2129 and passed#2145. No native work owed in this review task.
+Phase 3, manifest r4, round 2.2.6. This turn imac-review-server, execution
+imac-mw6eaxo4-a70t8, input #2157 / c1097fbe-4882-4d0d-a525-1ea2d29c7f32.
+Fetched exact source 270b7815e23c7125e90206f611da86ee125e73cb on
+server/platform-sweep-226; reviewed delta from d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186.
+CHANGES REQUIRED: 756 P0 and 757 P1 remain open (partially corrected).
+758–762 independently accepted on source/fixtures, proposed fixed-unverified.
+Report server-review-270b7815.md; evidence/server-review-270b7815/.
+Last delivered own handoff #2155 (accepted d1 fold/115, full-source CR carried),
+docs 4223b0c7de1ed4241ec9f7d4a2f7514e754801bd. This docs commit's parent is4223.
+One review post prepared with this checkpoint; check the durable execution receipt
+before retrying any post. Native2578550d/#2129 passed server #2145; do not redo.
 
 ## 2. Next step
 
-Server fixes reviewR1–R7 / findings756–762 in one delta, with the exact boundary
-fixtures. These are new OPEN findings (1P0,4P1,2P2), not owner-step blockers.
--756 Cloudflare withhold-before-handler prevents retries and drops failed owner lookup.
--757 NCMEC missing/empty response code becomes success, even HTTP503.
--758 NCMEC initial claim failure gets no recovery/manual alert.
--759 cached clearance bypasses PhotoDNA not-ready state/runtime generation.
--760 global50 call query hides eligible older incoming calls.
--761 first200 alerted deletion reviews starve later alerts.
--762 exact lookup returns unredacted held account when hold read fails.
-Prior5b48/#2152 evidence: eight independent reproductions confirmed,94 supplied focused tests pass with
-complete pinned inputs,6 applicable hosted role jobs green. Full release ten-job
-gate remains for assembly. Peer whole4754 and PG17 proofs attributed, not rerun.
-357 bindings verified by git-object hashes, activationAllowedfalse, reviewedFinalDocumentsfalse.
-Migrations43/44/45 and L10 need live grant/catalog/runtime proof, no apply here.
+Server corrects ONLY remaining 756/757 boundaries in one delta; preserve accepted
+R3–R7 and d1 binding fold/115. Next review is delta from270b7815 plus touched surfaces.
+-756 R1a: cloudflareNotice.js unconditionally marks handled after actual handler
+ returns memory_only, recorded/bytesPreserved/suspended/alerted false; no case.
+ Subsequent paste skips all work. Needs durable recovery acceptance or truthful
+ recorded manual handoff, never terminal success with no recovery record.
+-756 R1b: after lease/orphan expiry, a new evidence ID permits a second handler;
+ the old delayed handler can still record another case/report before its intake
+ update is refused. Intake token does not fence match side effects. Stable logical
+ identity plus side-effect fencing/idempotency required. Two-first-call lock is
+ accepted; resumed-worker race is not solved by the first-call PG proof.
+-757: XML regex sees unclosed children, conflicting duplicate codes and success
+ fields inside comments as successful finish. Production-mode MOCK case marked
+ reported for all three. Actual bounded XML structure/field validation needed.
+-758 claim errors retried/manual alerted, case-state outbox copy accepted.
+-759 readiness before cached/forward reuse and pin-generation cache identity accepted.
+-760 recipient-first paged incoming candidates accepted.
+-761 separate exact pending count and unalerted query accepted.
+-762 unreadable other-user deletion hold returns503 without data accepted.
 
-Coordinator unresolved: S03 uses original in-memory bytes then manual fallback
-after pre-upload crash, not sealed-file decryption/recovery in Part6; record
-disposition before switch-on, never move owner's private key. Cloudflare enabled
-UNKNOWN(owner supplies); confirmation precedes active disclosure. NCMEC credentials/
-XSD verification, PhotoDNA licensed runtime and staged policy stay switch-on gates.
-Server115 fixed-unverified in d1fb0eb1: independent4/4 pass and parent negative
-control expected500-to400. No live closure. Android480 sender facet in7cffda6c
-is peer evidence.25 binding requests verified;3 client+1 backend changed hashes;
-357/357 match intended7cff frontend+d1fb server composition, nonbinding fields
-unchanged. d1fb was [skip ci], exact-head hosted run count0; no CI pass/blanket
-exception. Keep accepted narrow delta while server fixes756–762.
-S10 logs do not distinguish client failure from edge failure; Android owns read path.
+Evidence: independent91/91 focused supplied tests, three remaining-defect assertions
+pass. Reran old8 bug assertions:6 now reject old behavior;2 R1 old RPC stubs no
+longer applicable. Corrected owner/storage scenarios pass supplied service tests.
+Own reproduction script appends to exact270 test harnesses; all data/providers/mail
+mocked, benign text buffers only. Peer whole4782/4782 and revised migration45 PG17
+12/12 attributed, not rerun.45 newtable sensitive/RLS/service-role SELECT+RPCs;
+rollback preserves populated table and all withholds/events. FurtherR1 proof needed.
+43/44/L10 unchanged. Live grant/catalog/D-066 runtime checks remain release steps.
+357/357 combined bindings match Android7cffda6c frontend plus270 otherpaths;
+onlycallService/identityService bindings changed. activationAllowed=false,
+reviewedFinalDocuments=false; all nonbinding legalfields unchanged.
+
+Exact-head CI: Baseline42373765807 FAIL Frontend Lint And Build on exactlyMainShell,
+FeedSection,verseNav client bindings. Other3baseline+2secretjobs pass, schemajob
+configuredskipped. Secret42373765775 green. BackendSuites4jobs nottriggeredrolebranch.
+No green-head claim and no extension of old#283; coordinator current disposition
+or greencombinedhead needed. Fullrelease10jobs gate remains.
+Server report5j records coordinator S03 original-memory-buffer disposition; retain
+its provenance and offline private-key custody. Real NCMEC verification remains
+UNVERIFIED until owner testcredentials. Bothvendor integrationsOFF; ownerCFenablement
+confirmation and r10 approval remain separate beforeactivedisclosure. No activation.
+PS-FUNC-API-115 sourceacceptance4/4+parentnegativecontrol carries; no liveclosure.
+S10 client/edge cause still uncertain; Androidownsreadpath.
 
 ## 3. Other source, open items, binding state and decisions
 

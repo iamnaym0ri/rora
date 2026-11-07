@@ -1,0 +1,73 @@
+{
+  "source": "270b7815e23c7125e90206f611da86ee125e73cb",
+  "runs": [
+    {
+      "id": 42373765807,
+      "name": "Rora Baseline Checks",
+      "head_sha": "270b7815e23c7125e90206f611da86ee125e73cb",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42373765807"
+    },
+    {
+      "id": 42373765775,
+      "name": "Secret Scan",
+      "head_sha": "270b7815e23c7125e90206f611da86ee125e73cb",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42373765775"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 128407063248,
+      "name": "Frontend Lint And Build",
+      "conclusion": "failure",
+      "steps": [
+        {
+          "name": "Build frontend",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 5
+        }
+      ]
+    },
+    {
+      "id": 128407063437,
+      "name": "Admin Control Plane",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "id": 128407063452,
+      "name": "Backend Syntax Gate",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "id": 128407063462,
+      "name": "Protected Data Codec",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "id": 128407064211,
+      "name": "Public Schema Exposure Gate",
+      "conclusion": "skipped"
+    },
+    {
+      "id": 128407063066,
+      "name": "Tracked Source Secret Guardrail",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "id": 128407063275,
+      "name": "History Secret Scan",
+      "conclusion": "success",
+      "steps": []
+    }
+  ],
+  "failure": "Frontend Lint And Build: legal artifact source_mismatch for exactly MainShell.jsx, FeedSection.jsx, verseNav.jsx; folded Android bytes absent on server-only source.",
+  "scope": "5 successful applicable role jobs, 1 failed, 1 configured skipped. Backend Suites not triggered on role branch. No full green CI claim; historical #283 not extended. Combined release requires all ten required jobs."
+}
