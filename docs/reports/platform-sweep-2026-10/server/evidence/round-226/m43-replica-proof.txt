@@ -1,4 +1,4 @@
-Disposable postgres:17 proof, 2026-11-07T22:27:27.942Z.
+Disposable postgres:17 proof, 2026-11-07T22:49:21.114Z.
 ========== VARIANT: live-shape | PostgreSQL 17.11 | storage triggers: enforce_bucket_name_length_trigger,protect_buckets_delete,protect_objects_delete,update_objects_updated_at
 ----- 43 forward (sha256 6dbad947) [exit 0]
 BEGIN
@@ -16,11 +16,11 @@ CONTEXT:  PL/pgSQL function storage.protect_delete() line 5 at RAISE
 SQL statement "DELETE FROM storage.objects WHERE bucket_id = 'photodna-runtime'"
 PL/pgSQL function inline_code_block line 20 at SQL statement
   photodna-runtime bucket/objects: 1/0
------ corrected verify (sha256 f2050d4a) [exit 0]
+----- corrected verify (sha256 fbeb0777) [exit 0]
 BEGIN
 SET
-psql:92: NOTICE:  migration_43_verify_roles: anon,authenticated; delete protection: present
-psql:92: NOTICE:  migration_43_verify_passed
+psql:123: NOTICE:  migration_43_verify_roles: anon,authenticated,authenticator; delete protection: present
+psql:123: NOTICE:  migration_43_verify_passed
 DO
 ROLLBACK
   photodna-runtime bucket/objects: 1/0
@@ -79,11 +79,11 @@ psql:40: NOTICE:  migration_43_verify_passed
 DO
 ROLLBACK
   photodna-runtime bucket/objects: 1/0
------ corrected verify (sha256 f2050d4a) [exit 0]
+----- corrected verify (sha256 fbeb0777) [exit 0]
 BEGIN
 SET
-psql:92: NOTICE:  migration_43_verify_roles: anon,authenticated; delete protection: absent
-psql:92: NOTICE:  migration_43_verify_passed
+psql:123: NOTICE:  migration_43_verify_roles: anon,authenticated,authenticator; delete protection: absent
+psql:123: NOTICE:  migration_43_verify_passed
 DO
 ROLLBACK
   photodna-runtime bucket/objects: 1/0

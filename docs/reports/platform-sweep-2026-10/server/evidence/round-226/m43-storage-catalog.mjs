@@ -27,9 +27,18 @@ const out = await withReadOnly(async (q) => ({
   bucketReferences: await q("constraints referencing storage.buckets (table and constraint names, on-delete action)",
     `SELECT cr.relname tbl, k.conname, k.confdeltype::text on_delete FROM pg_constraint k JOIN pg_class cr ON cr.oid=k.conrelid
       WHERE k.contype='f' AND k.confrelid=(SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='storage' AND c.relname='buckets') ORDER BY 1,2`),
-  authenticatorRoles: await q("roles the API connection role (authenticator) can assume, with BYPASSRLS flag",
-    `SELECT r.rolname, r.rolbypassrls FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.roleid
-      WHERE m.member=(SELECT oid FROM pg_roles WHERE rolname='authenticator') ORDER BY 1`),
+  // PS-SEC-DB-763 (iMac #2192): the complete SET-enabled closure, the same walk the corrected verify uses (the 22:24Z
+  // run read only authenticator's DIRECT memberships). Cross-checked in m43-role-closure-catalog.mjs.
+  authenticatorRoles: await q("verify targets: SET-enabled closure of authenticator and supabase_storage_admin (not through service_role), with BYPASSRLS flag and whether postgres can SET each",
+    `WITH RECURSIVE reach(oid) AS (
+       SELECT m.roleid FROM pg_auth_members m JOIN pg_roles s ON s.oid = m.member
+        WHERE s.rolname IN ('authenticator', 'supabase_storage_admin') AND m.set_option
+       UNION
+       SELECT m.roleid FROM pg_auth_members m JOIN reach x ON m.member = x.oid JOIN pg_roles p ON p.oid = x.oid
+        WHERE m.set_option AND p.rolname <> 'service_role')
+     SELECT g.rolname, g.rolbypassrls, pg_has_role('postgres', g.oid, 'SET') postgres_can_set,
+            has_schema_privilege(g.oid, 'storage'::regnamespace, 'USAGE') storage_usage
+       FROM reach x JOIN pg_roles g ON g.oid = x.oid ORDER BY 1`),
   operatorRoles: await q("roles postgres is a member of (names) and its superuser/BYPASSRLS flags",
     `SELECT (SELECT array_agg(r.rolname ORDER BY r.rolname) FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.roleid
               WHERE m.member=o.oid) member_of, o.rolsuper, o.rolbypassrls FROM pg_roles o WHERE o.rolname='postgres'`),

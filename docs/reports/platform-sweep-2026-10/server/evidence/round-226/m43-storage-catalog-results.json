@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-07T22:24:55.769Z",
+  "startedAt": "2026-11-07T22:48:55.994Z",
   "readOnly": "on",
   "identity": "audit",
   "sessionRole": "rora_audit_ro",
@@ -174,23 +174,35 @@
       "rowCount": 3
     },
     "authenticatorRoles": {
-      "label": "roles the API connection role (authenticator) can assume, with BYPASSRLS flag",
+      "label": "verify targets: SET-enabled closure of authenticator and supabase_storage_admin (not through service_role), with BYPASSRLS flag and whether postgres can SET each",
       "ok": true,
       "rows": [
         {
           "rolname": "anon",
-          "rolbypassrls": false
+          "rolbypassrls": false,
+          "postgres_can_set": true,
+          "storage_usage": true
         },
         {
           "rolname": "authenticated",
-          "rolbypassrls": false
+          "rolbypassrls": false,
+          "postgres_can_set": true,
+          "storage_usage": true
+        },
+        {
+          "rolname": "authenticator",
+          "rolbypassrls": false,
+          "postgres_can_set": true,
+          "storage_usage": false
         },
         {
           "rolname": "service_role",
-          "rolbypassrls": true
+          "rolbypassrls": true,
+          "postgres_can_set": true,
+          "storage_usage": true
         }
       ],
-      "rowCount": 3
+      "rowCount": 4
     },
     "operatorRoles": {
       "label": "roles postgres is a member of (names) and its superuser/BYPASSRLS flags",

@@ -1,28 +1,28 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — PS-SAFE-DB-116 fixed on source; R2.2.6 superseded for migration 43; re-assembly pending
+## 1. RESUME HERE — PS-SAFE-DB-116 + PS-SEC-DB-763 fixed on source; R2.2.6 superseded for migration 43; re-assembly pending
 
-- **Task:** `server-urgent` / exec `server-mw6yn6xs-kt0a2`, causation `ed18b89e-09c6-4abc-b7a1-08afbecf6140` (owner
-  #2188). The release 2.2.6 grant stopped in P0, 7 Nov 22:02Z, with nothing applied. It hit two blockers:
-  Railway answered Not Authorized, and migration 43's verify and rollback were refused by live storage's
-  delete-protection triggers.
-- **Fixed** (`round-226.md` §5p): verify `f2050d4a` (trigger active and bypassed), rollback `fe5c5d52` (lock-first,
-  refuses non-empty, the trigger's own opt-in). The forward `6dbad947` is unchanged. The proof is 18/18, red on the
-  old scripts and green on the new; the grant's psql replica method was re-run; Security Node 32/32.
-- **Server work branch** `server/platform-sweep-226` = this server-source (full CI). It is `42eb6073` plus the docs
-  commit `2e84a834` plus this fix. It never carries client files.
-- **R2.2.6** `72e9a814` on `server/platform-sweep-226-r` is **superseded for 43**: its 43 verify and rollback
-  hashes are the old ones. Do not hand it to a grant again. Re-assemble from the reviewed inputs once the iMac has
-  passed this delta.
+- **Last task:** `server-address-review` / exec `server-mw6zprgq-s41jw`, causation
+  `96513447-e11b-466e-a515-5d7b06ebef88` (iMac changes-required #2192 on `1526317c`).
+- **PS-SEC-DB-763** (`round-226.md` §5q): the verify now walks the full SET-enabled role closure of `authenticator`
+  and `supabase_storage_admin`. New verify `fbeb0777`; rollback `fe5c5d52` and forward `6dbad947` are unchanged.
+  The proof is 21/21. The live closure was read read-only: targets anon, authenticated and authenticator.
+- **Before that:** `server-urgent` / `server-mw6yn6xs-kt0a2` (owner #2188), PS-SAFE-DB-116 (§5p), server-source
+  `1526317c` (#2190). The release 2.2.6 grant had stopped in P0 at 7 Nov 22:02Z with nothing applied, on Railway
+  Not Authorized and on 43's verify and rollback against live storage's delete-protection triggers.
+- **Server work branch** `server/platform-sweep-226` = this server-source (full CI). It is `42eb6073` + `2e84a834`
+  (assembly docs) + `1526317c` + this fix. It never carries client files.
+- **R2.2.6** `72e9a814` on `server/platform-sweep-226-r` is **superseded for 43**. Do not hand it to a grant again.
+  Re-assemble once the iMac has passed this delta.
 - **Earlier chain of this round** (all reviewed): `442a255d` … `b6efd663` (iMac PASS #2171), `42eb6073` (PASS #2184).
 
 ## 2. NEXT STEP
 
-1. The iMac reviews `2e84a834..<this source>` (`server-review`).
+1. The iMac reviews `1526317c..<this source>` (`server-review`; PS-SEC-DB-763 only).
 2. **Re-assembly (`server-assemble`, when the coordinator dispatches it).** Build the same chain as 2.2.6, on the
    reviewed server head, with the client `6e479c01`, iOS `2578550d` by path, `reviewedFinalDocuments` true and
    the portal dist. Then:
-   - write a new proposal with the 43 hashes `6dbad947` / verify `f2050d4a` / rollback `fe5c5d52`;
+   - write a new proposal with the 43 hashes `6dbad947` / verify `fbeb0777` / rollback `fe5c5d52`;
    - P0 must reread the restore point and the prerequisite catalog;
    - the owner must refresh the Railway CLI login.
 
@@ -44,6 +44,7 @@ Done on source this turn (all fixed-unverified):
 | S-08 | PS-LEGAL-API-111 | a held account is hidden from search, profile, `/pullUser` and friend requests |
 | S-02 | (feature) | PhotoDNA matcher OFF by default; migration 43 bucket (sensitive, pre-approved; proof now 18/18) |
 | urgent | PS-SAFE-DB-116 (P1) | 43 verify/rollback vs live storage delete-protection triggers (§5p) |
+| iMac #2192 | PS-SEC-DB-763 (P2, iMac's ID) | 43 verify enumerates the full SET-enabled role closure (§5q) |
 | S-04 | (feature) | Cloudflare CSAM notice: withhold first (migration 45), then the normal match handling, root portal action |
 | S-03 | PS-3.23 (implemented, OFF, unverified against NCMEC) | automated CyberTipline reporter: one report per case (migration 44), in-memory bytes, manual fallback, portal state |
 | S-01 | (accepted as owner) | `GET /calls/incoming`, `createCall` `video` (`call_media`) and the `verseName` card; contract `call-incoming-226.json` + 6 route tests |

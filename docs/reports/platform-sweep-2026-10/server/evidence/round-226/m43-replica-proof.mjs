@@ -3,6 +3,7 @@
 // 7 Nov). Every script runs through psql -X -v ON_ERROR_STOP=1 as role "operator" (NOSUPERUSER, BYPASSRLS, a member
 // of the API roles, as live postgres) on a disposable postgres:17. Variants: live-shape (protect triggers) and
 // control (the two protect triggers dropped). The superseded files are taken from the repo's fixtures.
+// Since PS-SEC-DB-763 the live role closure is added on top of the replica (below).
 // Usage: node m43-replica-proof.mjs  (from this folder; prints the transcript)
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -17,6 +18,11 @@ const sql = {
   oldRollback: file("backend-logic/tests/fixtures/migration43-superseded/rollback.sql"),
 };
 const replica = readFileSync(new URL("./m43-live-shape-replica.sql", import.meta.url), "utf8");
+// PS-SEC-DB-763: the live SET-enabled role closure (m43-storage-catalog-results.json, 7 Nov 22:48Z) added to the
+// grant's replica: authenticator -> anon/authenticated/service_role; supabase_storage_admin -> authenticator and the
+// same three; postgres (operator) a member of authenticator. authenticator holds no storage USAGE, as live.
+const liveClosure = `CREATE ROLE authenticator NOLOGIN NOINHERIT; GRANT anon, authenticated, service_role TO authenticator;
+GRANT authenticator, anon, authenticated, service_role TO supabase_storage_admin; GRANT authenticator TO operator;\n`;
 const { startDisposablePostgres } = await import(new URL("backend-logic/tests/helpers/disposablePostgres.mjs", repo));
 const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 8);
 const psql = (name, user, input) => {
@@ -35,7 +41,7 @@ const step = (name, label, text, user = "operator") => {
 for (const variant of ["live-shape", "control"]) {
   const box = await startDisposablePostgres(`m43-${variant}`, { image: "postgres:17" });
   try {
-    const setup = psql(box.name, "postgres", replica + (variant === "control" ? "\nDROP TRIGGER protect_buckets_delete ON storage.buckets; DROP TRIGGER protect_objects_delete ON storage.objects;\n" : ""));
+    const setup = psql(box.name, "postgres", replica + liveClosure + (variant === "control" ? "\nDROP TRIGGER protect_buckets_delete ON storage.buckets; DROP TRIGGER protect_objects_delete ON storage.objects;\n" : ""));
     if (setup.code !== 0) throw new Error(`replica setup failed: ${setup.out}`);
     const version = psql(box.name, "postgres", "SELECT version();").out.match(/PostgreSQL [0-9.]+/)[0];
     const triggers = psql(box.name, "postgres", "SELECT string_agg(tgname, ',' ORDER BY tgname) FROM pg_trigger WHERE tgrelid IN ('storage.buckets'::regclass,'storage.objects'::regclass) AND NOT tgisinternal;").out.split("\n")[2].trim();

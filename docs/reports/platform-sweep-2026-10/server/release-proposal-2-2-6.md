@@ -3,7 +3,7 @@
 > **SUPERSEDED FOR MIGRATION 43 (7 Nov 2026, PS-SAFE-DB-116, `round-226.md` §5p).** The owner's grant for this R
 > (`72e9a814`) stopped in P0 at 22:02Z and applied nothing. Live storage's delete-protection triggers refuse
 > this R's 43 verify (`babab905`) and rollback (`cba3dd0e`). The corrected files are on `server/platform-sweep-226`:
-> verify `f2050d4a58aa22fa0dc32175ef1d59f9b188885258596459741b69774a4220a1` and rollback
+> verify `fbeb077794dcad68ea3889b4b9c31d974d036cd50029ff1122f79b816c379d65` (after PS-SEC-DB-763, §5q) and rollback
 > `fe5c5d52d92f6395cbaf37006204d02797ab20ef8333d9e2ef58e32031b40826`. The forward stays `6dbad947…406c6`.
 > **Do not grant this R.** A re-assembled R with a new proposal replaces it. That proposal's P0 also needs the
 > owner's Railway login refresh.

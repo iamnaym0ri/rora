@@ -1,4 +1,5 @@
-// Migration 43 (round 2.2.6 S-02; verify and rollback corrected by PS-SAFE-DB-116) on a disposable PostgreSQL 17:
+// Migration 43 (round 2.2.6 S-02; verify and rollback corrected by PS-SAFE-DB-116, verify role closure by
+// PS-SEC-DB-763) on a disposable PostgreSQL 17:
 // the private photodna-runtime bucket.
 // The storage schema is a stand-in with the live shape the migration, its verify and its rollback touch:
 //   * storage.buckets / storage.objects / storage.s3_multipart_uploads, RLS on, the API roles' table grants;
@@ -6,8 +7,10 @@
 //     protect_buckets_delete / protect_objects_delete, byte-identical to live (md5 digests read on 7 Nov 2026 by the
 //     audit role: docs/reports/platform-sweep-2026-10/server/evidence/round-226/m43-storage-catalog-results.json);
 //   * the migration identity as live: "operator", NOSUPERUSER, BYPASSRLS, a member of anon/authenticated/service_role;
-//     the API connection role authenticator, which can assume anon, authenticated and service_role.
+//     the API connection roles authenticator (PostgREST: anon, authenticated, service_role) and supabase_storage_admin
+//     (the Storage API: authenticator and the same three), whose SET-enabled closure the verify walks (PS-SEC-DB-763).
 // The superseded verify (babab905) and rollback (cba3dd0e) are kept as fixtures: red here, as on the grant's replica.
+// The superseded f2050d4a verify (direct memberships only) is kept too: it misses a role reachable by a SET chain.
 // Synthetic rows only.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -22,10 +25,12 @@ const rollback = read("../scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runt
 const verify = read("../scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.verify.sql");
 const supersededVerify = read("./fixtures/migration43-superseded/verify.sql");
 const supersededRollback = read("./fixtures/migration43-superseded/rollback.sql");
+const directOnlyVerify = read("./fixtures/migration43-superseded/verify-f2050d4a.sql");
 // The forward SQL is unchanged by PS-SAFE-DB-116 (it applies on the live shape); the fixtures are the R2.2.6 files.
 assert.equal(sha256(migration), "6dbad947f60b8a40620af5e7cf33c54728221e3c614b2d26ba2320654e2406c6");
 assert.equal(sha256(supersededVerify), "babab905d24cd7188155d6cb449707447fee6220ed92e55baa4d4c55823be784");
 assert.equal(sha256(supersededRollback), "cba3dd0e091955228e07c012c38af498c0d0bd9627053e3111592f9df606470e");
+assert.equal(sha256(directOnlyVerify), "f2050d4a58aa22fa0dc32175ef1d59f9b188885258596459741b69774a4220a1");
 const LIVE = { protectDeleteSrc: "998d324ea2b1abc49351e8c2367b5796", bucketsTrigger: "50288cfc0da92cd8f2f573c018c16382", objectsTrigger: "45c5692d486583888bac16ef789d847f" };
 const PROTECT_DELETE_SRC = `
 BEGIN
@@ -75,7 +80,8 @@ try {
   await admin.query(`
     CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN; CREATE ROLE service_role NOLOGIN BYPASSRLS;
     CREATE ROLE authenticator NOLOGIN NOINHERIT; GRANT anon, authenticated, service_role TO authenticator;
-    CREATE ROLE operator LOGIN NOSUPERUSER BYPASSRLS; GRANT anon, authenticated, service_role TO operator;
+    CREATE ROLE supabase_storage_admin NOLOGIN; GRANT authenticator, anon, authenticated, service_role TO supabase_storage_admin;
+    CREATE ROLE operator LOGIN NOSUPERUSER BYPASSRLS; GRANT anon, authenticated, service_role, authenticator TO operator;
     CREATE SCHEMA storage;
     CREATE TABLE storage.buckets (id text PRIMARY KEY, name text NOT NULL, owner uuid, public boolean DEFAULT false,
       file_size_limit bigint, allowed_mime_types text[], created_at timestamptz DEFAULT now());
@@ -130,10 +136,10 @@ try {
     assert.equal(outcome.passed, false);
     assert.deepEqual(await objectNames(), []);
   });
-  await check("GREEN: the corrected verify passes on the protected shape, both modes, roles anon+authenticated, protection present; nothing persists, the flag is off afterwards", async () => {
+  await check("GREEN: the corrected verify passes on the protected shape, both modes, roles anon+authenticated+authenticator (no storage grant: truthfully refused), protection present; nothing persists, the flag is off afterwards", async () => {
     const outcome = await verifyOutcome();
     assert.deepEqual({ error: outcome.error, passed: outcome.passed }, { error: null, passed: true });
-    assert.ok(outcome.notices.includes("migration_43_verify_roles: anon,authenticated; delete protection: present"), outcome.notices.join(" | "));
+    assert.ok(outcome.notices.includes("migration_43_verify_roles: anon,authenticated,authenticator; delete protection: present"), outcome.notices.join(" | "));
     assert.deepEqual(await objectNames(), []);
     assert.notEqual(await flagAfter(), "true");
     await refused("DELETE FROM storage.objects WHERE false", PROTECTED);
@@ -143,7 +149,7 @@ try {
     try {
       const outcome = await verifyOutcome();
       assert.deepEqual({ error: outcome.error, passed: outcome.passed }, { error: null, passed: true });
-      assert.ok(outcome.notices.includes("migration_43_verify_roles: anon,authenticated; delete protection: absent"), outcome.notices.join(" | "));
+      assert.ok(outcome.notices.includes("migration_43_verify_roles: anon,authenticated,authenticator; delete protection: absent"), outcome.notices.join(" | "));
       assert.equal((await verifyOutcome(supersededVerify)).passed, true);
       assert.deepEqual(await objectNames(), []);
     } finally { await protection(true); }
@@ -163,7 +169,7 @@ try {
     assert.match((await verifyOutcome()).error, /migration_43_verify_anon_can_list \(trigger bypassed\)/);
     await admin.query(`DROP POLICY "open when unprotected" ON storage.objects`);
   });
-  await check("controls: an ineffective bypass is caught; a refusal in the bypassed pass that is neither grant nor RLS fails; a revoked DELETE grant counts as refused", async () => {
+  await check("controls: an ineffective bypass is caught; a refusal in the bypassed pass that is neither grant nor RLS fails; a 42501 list refusal despite SELECT fails; a revoked DELETE grant counts as refused", async () => {
     try {
       await admin.query(`CREATE OR REPLACE FUNCTION storage.protect_delete() RETURNS trigger LANGUAGE plpgsql AS $f$
         BEGIN RAISE EXCEPTION 'Direct deletion from storage tables is not allowed.' USING ERRCODE = '42501'; END; $f$`);
@@ -176,23 +182,73 @@ try {
       await admin.query(`CREATE OR REPLACE FUNCTION storage.protect_delete() RETURNS trigger LANGUAGE plpgsql AS $f$${PROTECT_DELETE_SRC}$f$`);
     }
     assert.equal((await one("SELECT md5(prosrc) m FROM pg_proc WHERE proname = 'protect_delete'")).m, LIVE.protectDeleteSrc);
+    // A 42501 on list counts as refused only when the role truly lacks the privilege (authenticator above has no
+    // storage USAGE); a role that holds SELECT and still gets 42501 stops the verify instead of passing it.
+    await admin.query(`CREATE FUNCTION public.deny_43() RETURNS boolean LANGUAGE plpgsql AS $f$
+        BEGIN RAISE EXCEPTION 'denied' USING ERRCODE = '42501'; END; $f$;
+      CREATE POLICY "deny probe" ON storage.objects FOR SELECT TO anon USING (public.deny_43())`);
+    try {
+      assert.match((await verifyOutcome()).error, /migration_43_verify_anon_list_refused_unexpectedly \(trigger active\)/);
+    } finally { await admin.query(`DROP POLICY "deny probe" ON storage.objects; DROP FUNCTION public.deny_43()`); }
     await admin.query("REVOKE DELETE ON storage.objects FROM anon");
     try {
       assert.equal((await verifyOutcome()).passed, true);
     } finally { await admin.query("GRANT DELETE ON storage.objects TO anon"); }
     assert.equal((await verifyOutcome()).passed, true);
   });
-  await check("every role the API connection role can assume is checked: an extra BYPASSRLS role is caught; one the identity cannot assume stops the verify", async () => {
-    await admin.query(`CREATE ROLE api_extra NOLOGIN BYPASSRLS; GRANT api_extra TO authenticator; GRANT api_extra TO operator;
+  await check("a role granted directly to an API connection role is checked: an extra BYPASSRLS role on authenticator is caught", async () => {
+    await admin.query(`CREATE ROLE api_extra NOLOGIN BYPASSRLS; GRANT api_extra TO authenticator;
       GRANT USAGE ON SCHEMA storage TO api_extra; GRANT ALL ON storage.objects TO api_extra`);
     try {
       assert.match((await verifyOutcome()).error, /migration_43_verify_api_extra_can_list \(trigger active\)/);
-      await admin.query("REVOKE api_extra FROM operator");
-      assert.match((await verifyOutcome()).error, /migration_43_verify_cannot_assume_api_extra/);
     } finally {
       await admin.query(`REVOKE api_extra FROM authenticator; REVOKE ALL ON storage.objects FROM api_extra;
         REVOKE USAGE ON SCHEMA storage FROM api_extra; DROP ROLE api_extra`);
     }
+    assert.equal((await verifyOutcome()).passed, true);
+  });
+  // PS-SEC-DB-763 (iMac #2192): SET ROLE follows any chain of SET-enabled memberships, whatever INHERIT says.
+  const canSetAsAuthenticator = async (role) => {
+    await admin.query("BEGIN");
+    try {
+      await admin.query("INSERT INTO storage.objects (bucket_id, name) VALUES ('photodna-runtime', 'rora-closure-probe')");
+      await admin.query("SET LOCAL SESSION AUTHORIZATION authenticator");
+      await admin.query(`SET LOCAL ROLE ${role}`);
+      return (await one("SELECT count(*)::int n FROM storage.objects WHERE bucket_id='photodna-runtime'")).n;
+    } catch (e) { return String(e.message); } finally { await admin.query("ROLLBACK"); }
+  };
+  const reachable = async (role) => (await one("SELECT pg_has_role('authenticator', $1, 'SET') ok", [role])).ok;
+  await check("PS-SEC-DB-763 role closure: an indirect, non-inheriting SET chain (anon -> api_nested) is a real exposure the f2050d4a verify missed and the corrected verify catches", async () => {
+    await admin.query(`CREATE ROLE api_nested NOLOGIN BYPASSRLS; GRANT USAGE ON SCHEMA storage TO api_nested;
+      GRANT ALL ON storage.objects TO api_nested; GRANT api_nested TO anon WITH INHERIT FALSE, SET TRUE`);
+    assert.equal(await reachable("api_nested"), true);
+    assert.equal(await canSetAsAuthenticator("api_nested"), 1, "as the API connection, SET ROLE api_nested reads the private bucket");
+    assert.deepEqual((({ error, passed }) => ({ error, passed }))(await verifyOutcome(directOnlyVerify)), { error: null, passed: true }, "RED: the direct-only enumeration misses it");
+    assert.match((await verifyOutcome()).error, /migration_43_verify_api_nested_can_list \(trigger active\)/);
+  });
+  await check("PS-SEC-DB-763 sensitivity: a SET-disabled chain is not assumable and not enumerated; an inherited policy is still caught through the member's own check", async () => {
+    await admin.query("REVOKE api_nested FROM anon; GRANT api_nested TO anon WITH INHERIT FALSE, SET FALSE");
+    assert.equal(await reachable("api_nested"), false);
+    assert.match(String(await canSetAsAuthenticator("api_nested")), /permission denied to set role "api_nested"/);
+    const outcome = await verifyOutcome();
+    assert.deepEqual({ error: outcome.error, passed: outcome.passed }, { error: null, passed: true });
+    assert.ok(outcome.notices.includes("migration_43_verify_roles: anon,authenticated,authenticator; delete protection: present"), outcome.notices.join(" | "));
+    // INHERIT TRUE, SET FALSE: anon cannot become api_nested, but holds its privileges and its policies apply to anon.
+    await admin.query(`REVOKE api_nested FROM anon; GRANT api_nested TO anon WITH INHERIT TRUE, SET FALSE;
+      CREATE POLICY "nested read" ON storage.objects FOR SELECT TO api_nested USING (bucket_id <> 'avatars')`);
+    assert.match((await verifyOutcome()).error, /migration_43_verify_anon_can_list \(trigger active\)/);
+    await admin.query(`DROP POLICY "nested read" ON storage.objects; REVOKE api_nested FROM anon`);
+  });
+  await check("PS-SEC-DB-763 boundaries: a role reachable only through service_role is backend authority and not a target; a role reachable from the Storage API seed is a target, and one the identity cannot SET stops the verify", async () => {
+    await admin.query("GRANT api_nested TO service_role WITH SET TRUE");
+    assert.equal(await reachable("api_nested"), true);
+    assert.equal((await verifyOutcome()).passed, true);
+    await admin.query("REVOKE api_nested FROM service_role; GRANT api_nested TO supabase_storage_admin");
+    assert.match((await verifyOutcome()).error, /migration_43_verify_cannot_assume_api_nested/);
+    await admin.query("GRANT api_nested TO operator");
+    assert.match((await verifyOutcome()).error, /migration_43_verify_api_nested_can_list \(trigger active\)/);
+    await admin.query(`REVOKE api_nested FROM supabase_storage_admin; REVOKE api_nested FROM operator;
+      REVOKE ALL ON storage.objects FROM api_nested; REVOKE USAGE ON SCHEMA storage FROM api_nested; DROP ROLE api_nested`);
     assert.equal((await verifyOutcome()).passed, true);
   });
   await check("RED: the superseded rollback (cba3dd0e) is refused by protect_buckets_delete even on the empty bucket; the bucket stays", async () => {
