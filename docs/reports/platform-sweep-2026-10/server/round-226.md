@@ -30,6 +30,7 @@ effects), causation `4218fbc1-8308-452b-8c8f-d98d6aca1953` (owner fix-plan #2123
   hand-off (5m). Whole vitest 4793/4793.
 - **server-contract-request `server-mw6wedc5-jc63w`:** android #2179, the L1 evidence proof's sealed-facts expectation
   (5n). The full Security Node chain was run locally.
+- **server-assemble `server-mw6wr58h-k8070`:** release 2.2.6 assembled on `server/platform-sweep-226-r` (5o).
 
 ## 1. S-01 UI round server parts (reviewed as owner; accepted)
 
@@ -1007,6 +1008,33 @@ the error, and the answer said attempt 2 while the stored count stayed 1. So rep
   stale assertion exists. Results in `evidence/round-226/security-node-chain.txt`.
 - Whole vitest carries from `b6efd663` (4793/4793): only this proof file changed, and it is not a vitest file.
 - No bound file changed.
+
+## 5o. Release 2.2.6 assembled (task `server-assemble` / `server-mw6wr58h-k8070`)
+
+**R** is the head of the new `server/platform-sweep-226-r` (the release-source handoff names the SHA).
+
+**Inputs:**
+- live `868614a3` (prod-pin);
+- server `42eb6073` (iMac #2184);
+- client `6e479c01` (#2185, 10/10 green);
+- iOS `2578550d` (#2145).
+
+**Commits above the client:**
+- `afe55ad9`: the 7 iOS native files by path;
+- `16d75ba3`: `reviewedFinalDocuments` true, the owner's 7 Nov r10 confirmation;
+- `18b689d1`: the portal dist rebuilt from the reviewed source under check_go, deterministic;
+- then docs only.
+
+**Checks:**
+- Whole vitest 4793/4793 on the final tree.
+- Security Node: ciGate 11/11 and 32/32 PG17 proofs.
+- Web and portal builds pass.
+- `checkLegalRelease` shows the 4 expected issues with no source mismatch; integrity passes.
+- L10 regenerates to the same hashes.
+
+**The proposal:** `release-proposal-2-2-6.md`. Evidence: `evidence/release-2-2-6-assembly/`.
+
+Nothing is deployed or applied. Hosted CI on R must be green on every job, which P0 checks.
 
 ## 6. Legal bindings
 

@@ -1,55 +1,33 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.6 server part complete on source; server-source published
+## 1. RESUME HERE — release 2.2.6 ASSEMBLED; the owner grant is pending
 
-- **Task:** `server-fix-continue` / exec `server-mw6bkono-foxxx`, causation `46649413-ec42-4fdc-b5bd-c86fc6e157d6`.
-  Brief Part 6 governs (`~/.local/state/rora-relay/briefs/PLATFORM-SWEEP-r4.md`).
-- **Branch:** `server/platform-sweep-226`, from `4f7304b8` (base `c9f16887` = live `868614a3` + receipt).
-- **Commits:**
-  - `442a255d` S-05/06/08
-  - `bb148f0e` S-02
-  - `5b140fbb` S-01
-  - `f36ba717` S-03
-  - `bd9fce1f` m43 verify + S-04 research
-  - `fcfb90b8` S-04
-  - `6c7de194` ios review
-  - `5b48bc48` S-07/S-09/S-10, the round's server-source (#2147; coordinator PASS)
-  - `d1fb0eb1` the android binding fold (`7cffda6c`: MainShell, FeedSection, verseNav) + PS-FUNC-API-115 (#2153;
-    the iMac accepted the delta in #2155)
-  - `270b7815` the iMac #2152 R1–R7 fix set (#2157). The iMac accepted R3–R7 in #2159; 756 and 757 stayed open.
-  - `e3a7c0f6` the 756 (R1a, R1b) + 757 (strict XML) correction (#2161). The iMac (#2163) left the last edges; the
-    coordinator accepted the CI disposition for e3a7c0f6.
-  - `68448e90` the last 756 (unresolved, reconcile by the same id) + 757 (identity before completion) correction
-    (#2165). The iMac (#2167) accepted 757; one 756 read-failure bookkeeping edge remained.
-  - `b6efd663` that edge's correction (#2169); the iMac REVIEW-PASS #2171. Android incorporated it (#2173); its
-    candidate f1243f8e failed only Security Node Suites (the L1 evidence proof's sealed-facts expectation).
-  - then the proof-expectation correction = the corrected server-source (task `server-contract-request` /
-    `server-mw6wedc5-jc63w`; `round-226.md` 5n; the handoff names the sha)
-- **The ios review of 2578550d is DONE: PASS** (#2145).
+- **Task:** `server-assemble` / exec `server-mw6wr58h-k8070`, causation `cc2f7865-a417-4851-9aa9-34c620279031` (iMac
+  PASS #2184).
+- **R** = the head of `server/platform-sweep-226-r` (the release-source handoff names the full SHA). Do NOT push onto
+  that branch while its grant is pending: P0 requires its head to equal R.
+- **Chain:**
+  - live `868614a3`;
+  - client-source `6e479c01` (contains server `42eb6073`);
+  - `afe55ad9` the iOS native by path from `2578550d`;
+  - `16d75ba3` `reviewedFinalDocuments` true (owner 7 Nov);
+  - `18b689d1` the portal dist rebuilt from the reviewed source under check_go;
+  - docs (the proposal and evidence).
+- **Proposal:** `release-proposal-2-2-6.md`. Evidence: `evidence/release-2-2-6-assembly/` (inputs and trees, local
+  checks, the Security Node chain).
+- **Server work branch** `server/platform-sweep-226` = `42eb6073` plus this docs commit. It never carries client files.
+- **Earlier chain of this round** (all reviewed): `442a255d` … `b6efd663` (iMac PASS #2171), `42eb6073` (PASS #2184).
 
 ## 2. NEXT STEP
 
-1. Wait for android's narrow incorporation of the proof correction (delta from `b6efd663`, test-only) and its all-green
-   combined client-source; the iMac's delta review if routed;
-   and android's final 2.2.6 client-source. The server-only head shows `source_mismatch` for the 3 folded android files by design
-   (#283 pattern). The combined tree is clean.
-2. **S-11 assembly** (`server-assemble`):
-   - merge android's client-source + this server-source + the iMac's ios-source;
-   - android's request at `7cffda6c` is folded. Re-check the request at the final client-source and fold any new
-     current ≠ required entry;
-   - `checkLegalRelease`;
-   - the release proposal.
-3. **Release proposal entries:**
-   - migrations 43 (+ `.verify.sql`), 44, 45 (CORRECTED through #2167: `ea0750fe…`, rollback `8c35c5d0…`; it adds the
-     `cloudflare_notice_intakes` table, so the post-apply check needs a D-066 service_role SELECT), then the
-     priv-portal-dist rebuild, then the API;
-   - the web deploy, then owner step **L10** (`release-2-2-6/legal-r10-notice.sql` `1315ee24…`, after the web);
-   - NO variables now;
-   - switch-on runbooks: PhotoDNA (uploads, pins script, 3 variables, self-check, its staged notice) and NCMEC (test
-     credentials first; publish the staged PS-LEGAL-WEB-114 correction notice before production credentials);
-   - grant preconditions: the owner confirms Cloudflare's CSAM tool is ON (otherwise drop `cloudflare-edge-check`);
-     the owner confirms the r10 diff (`reviewedFinalDocuments` → true) and may drop `deletion-interim`;
-   - live state: health shows `account_deletion` failed until the owner verifies the 2 completed items.
+1. Wait for the owner's one-time grant for R. The grant session runs the proposal: P0 (`rel.mjs ci R` must show every
+   required job green), migrations 43 (plus verify) → 44 → 45 with catalog and D-066 reads, API (`rel.mjs deploy`),
+   web, L10, smoke, receipt.
+2. Then `server-verify-deploy` (read-only) for R: `/health` deployedSha = R, the catalog for 43–45, the legal
+   catalog upcoming = r10, the portal dist hashes, the expected `account_deletion` review-pending state.
+3. Then the phones install R; `server-verify` reconciles both install receipts.
+4. **Rollback targets (receipt-carried; re-read at P0):** API `e0edeccd-8900-422e-9cb6-0977bb8891ad` (`868614a3`), web
+   `dpl_9bKbUgsGzEN8S937oeyaDy6HpXJU`, worker unchanged `577d7bc1`. Never `446995f5`, `79b56524` or `4d2327da`.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

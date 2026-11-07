@@ -1,0 +1,186 @@
+{
+  "commits": {
+    "live": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+    "server": "42eb6073803435c399c5a82dd0dc7f47a39cb5ec",
+    "client": "6e479c01b10db7c0daae4db4b29c202fe7481ef8",
+    "ios": "2578550de1b7d0d23561d3fc1eb63a6fcbf629f6",
+    "product_ios": "afe55ad9be4c7da28eef8979a0b4c984bf1cf0be",
+    "legal": "16d75ba32e6afb93a96f7ee5c25c6620c4d2c9b5",
+    "portal_dist": "18b689d18c79d1d21af2b5160ede53ffaac6a532"
+  },
+  "branch": "server/platform-sweep-226-r",
+  "trees": {
+    "backend-logic": {
+      "live": "a993d9550f85a37fd9c880d7dc4550d1e632cc58",
+      "server": "9302f596728bbaf9d7f81df0c47365da9122514b",
+      "client": "9302f596728bbaf9d7f81df0c47365da9122514b",
+      "ios": "0078060d6e9d9c2e7702bfad66586ba0228c7228",
+      "product_ios": "9302f596728bbaf9d7f81df0c47365da9122514b",
+      "legal": "9302f596728bbaf9d7f81df0c47365da9122514b",
+      "portal_dist": "d0cfa1b7ba41f9e88a5fc7b826e0caad633ebecd"
+    },
+    "backend-logic/priv-portal-dist": {
+      "live": "d45a91c514389738794617bf14c0ad47b1a18e86",
+      "server": "d45a91c514389738794617bf14c0ad47b1a18e86",
+      "client": "d45a91c514389738794617bf14c0ad47b1a18e86",
+      "ios": "6d8a91bef7cd40ae1e421b30f04076de606108ff",
+      "product_ios": "d45a91c514389738794617bf14c0ad47b1a18e86",
+      "legal": "d45a91c514389738794617bf14c0ad47b1a18e86",
+      "portal_dist": "1c66ff8865687bea1df8551460c3401963e2236b"
+    },
+    "rora-admin-portal": {
+      "live": "68e30b9ebeeca89e85489cd7f583c14982daf58e",
+      "server": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b",
+      "client": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b",
+      "ios": "32ac791c2dc61f4450a10686bf4bae081a98016f",
+      "product_ios": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b",
+      "legal": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b",
+      "portal_dist": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b"
+    },
+    "shared": {
+      "live": "ed1d2716226981c4d240578e2369afb033e0146f",
+      "server": "67a54d87eb4859ee98840e420e2f22c031603177",
+      "client": "67a54d87eb4859ee98840e420e2f22c031603177",
+      "ios": "8c620c0495ded3aa02d45b3fbb3a695c77b8fcef",
+      "product_ios": "67a54d87eb4859ee98840e420e2f22c031603177",
+      "legal": "c4ac2f18c34e1ebc13e5453d4a64a8ffd8dce00e",
+      "portal_dist": "c4ac2f18c34e1ebc13e5453d4a64a8ffd8dce00e"
+    },
+    "infra": {
+      "live": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
+      "server": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
+      "client": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
+      "ios": "05c948f48cb9ef0021620d19a472168e042663d6",
+      "product_ios": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
+      "legal": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
+      "portal_dist": "f4f81a22b6cf22473c495468a7701255ccfd9c0a"
+    },
+    ".github": {
+      "live": "7a302709dbdd0a9c1a44d9a5a4a045458aa54c09",
+      "server": "ea80deddfc0a15605f54fb28c517da59f65adb54",
+      "client": "ea80deddfc0a15605f54fb28c517da59f65adb54",
+      "ios": "70650877db6fad0ef8e1d32f0ee0570971416c09",
+      "product_ios": "ea80deddfc0a15605f54fb28c517da59f65adb54",
+      "legal": "ea80deddfc0a15605f54fb28c517da59f65adb54",
+      "portal_dist": "ea80deddfc0a15605f54fb28c517da59f65adb54"
+    },
+    "embed-worker": {
+      "live": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "server": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "client": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "ios": "4c0ffe3e0aa2b494c8eb8a3d03e5e51b321a9770",
+      "product_ios": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "legal": "b1852bec34eb236617230ea63938f622d6f280b6",
+      "portal_dist": "b1852bec34eb236617230ea63938f622d6f280b6"
+    },
+    "scripts": {
+      "live": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
+      "server": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
+      "client": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
+      "ios": "a71ff3ab29677e5c824b26f5fadd881f7a4e40fb",
+      "product_ios": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
+      "legal": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
+      "portal_dist": "da2e5c608d9d4af508063c8afd51c03c7d389ce3"
+    },
+    "rora-frontend": {
+      "live": "4e95a4da5a4632ae6f88d60249f8cc7d3b99981e",
+      "server": "30d3592e5048e0c4188c17a811879d938ae49151",
+      "client": "efa4d69409c39c4593a3467f81ce4767fc8748be",
+      "ios": "39d84c0a2a73f86b4bef7c7d9623a4f910145aec",
+      "product_ios": "5e7fcfd5ea556ff397ba45a2eb448fa6acd37f19",
+      "legal": "5e7fcfd5ea556ff397ba45a2eb448fa6acd37f19",
+      "portal_dist": "5e7fcfd5ea556ff397ba45a2eb448fa6acd37f19"
+    },
+    "rora-frontend/src": {
+      "live": "29b34302e95b445e5728add3a808a4050263e404",
+      "server": "c0675c07c4daf2f4ebd3cf7607d4ceeb04bb52ec",
+      "client": "f6089ac0ca30df75531b8b2df2b7b114b4acadca",
+      "ios": "cff5e2ae128a0dcec3bb1538960071d335292a50",
+      "product_ios": "f6089ac0ca30df75531b8b2df2b7b114b4acadca",
+      "legal": "f6089ac0ca30df75531b8b2df2b7b114b4acadca",
+      "portal_dist": "f6089ac0ca30df75531b8b2df2b7b114b4acadca"
+    },
+    "rora-frontend/android": {
+      "live": "6276ae1625ea7466e99add930e57cc82fadd4458",
+      "server": "2183bc0d8d7c6efd9315aa73c8a10cd4a6993c5b",
+      "client": "5e83177044b357a6226d92ecc1243ec2cbe210f7",
+      "ios": "406850ec8e4d3f0f1789c454b279e5499e0f20ea",
+      "product_ios": "5e83177044b357a6226d92ecc1243ec2cbe210f7",
+      "legal": "5e83177044b357a6226d92ecc1243ec2cbe210f7",
+      "portal_dist": "5e83177044b357a6226d92ecc1243ec2cbe210f7"
+    },
+    "rora-frontend/ios": {
+      "live": "258a28115a53d5d4943b8b97312be97325cf438f",
+      "server": "258a28115a53d5d4943b8b97312be97325cf438f",
+      "client": "258a28115a53d5d4943b8b97312be97325cf438f",
+      "ios": "1b393de75a63064e26d48b7a63bb11f7dfbcc687",
+      "product_ios": "1b393de75a63064e26d48b7a63bb11f7dfbcc687",
+      "legal": "1b393de75a63064e26d48b7a63bb11f7dfbcc687",
+      "portal_dist": "1b393de75a63064e26d48b7a63bb11f7dfbcc687"
+    },
+    "rora-landing": {
+      "live": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "server": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "client": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "ios": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "product_ios": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "legal": "b7f56922943a0b00888009b39ae9ddee55f7d80e",
+      "portal_dist": "b7f56922943a0b00888009b39ae9ddee55f7d80e"
+    },
+    "rora-waitlist": {
+      "live": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "server": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "client": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "ios": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "product_ios": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "legal": "fa1f440d3863830151daaa5ab0713c968c1fbd18",
+      "portal_dist": "fa1f440d3863830151daaa5ab0713c968c1fbd18"
+    }
+  },
+  "locks": {
+    "rora-frontend/package-lock.json": {
+      "live": "ed2197358d455d79f8fb201be304542d65977431",
+      "client": "ed2197358d455d79f8fb201be304542d65977431",
+      "portal_dist": "ed2197358d455d79f8fb201be304542d65977431"
+    },
+    "backend-logic/package-lock.json": {
+      "live": "805cf0e3cab8be324dad8f14941f05dd515b3f43",
+      "client": "805cf0e3cab8be324dad8f14941f05dd515b3f43",
+      "portal_dist": "805cf0e3cab8be324dad8f14941f05dd515b3f43"
+    },
+    "rora-admin-portal/package-lock.json": {
+      "live": "ae310da28c1d0374ee159a6f90567b88f85daf25",
+      "client": "ae310da28c1d0374ee159a6f90567b88f85daf25",
+      "portal_dist": "ae310da28c1d0374ee159a6f90567b88f85daf25"
+    }
+  },
+  "ios_files_by_path": [
+    "rora-frontend/ios/App/App.xcodeproj/project.pbxproj",
+    "rora-frontend/ios/App/App/Info.plist",
+    "rora-frontend/ios/App/App/RoraCallDevice.swift",
+    "rora-frontend/ios/App/App/RoraCallPolicy.swift",
+    "rora-frontend/ios/App/App/RoraMediaCaptureDelegate.swift",
+    "rora-frontend/ios/App/App/SceneDelegate.swift",
+    "rora-frontend/ios/App/Tests/CallDeviceFixtures/main.swift"
+  ],
+  "diff_client_to_portal_dist": [
+    "backend-logic/priv-portal-dist/assets/index-YnVuOEgf.js",
+    "backend-logic/priv-portal-dist/index.html",
+    "rora-frontend/ios/App/App.xcodeproj/project.pbxproj",
+    "rora-frontend/ios/App/App/Info.plist",
+    "rora-frontend/ios/App/App/RoraCallDevice.swift",
+    "rora-frontend/ios/App/App/RoraCallPolicy.swift",
+    "rora-frontend/ios/App/App/RoraMediaCaptureDelegate.swift",
+    "rora-frontend/ios/App/App/SceneDelegate.swift",
+    "rora-frontend/ios/App/Tests/CallDeviceFixtures/main.swift",
+    "shared/legal/release.json"
+  ],
+  "fast_forward_from_live": true,
+  "portal_dist_sha256": {
+    "assets/index-YnVuOEgf.js": "0d401a05e4ba6b2b751659d6e0f85041169322dc428c35f577058b7b89f7b491",
+    "assets/index-CcOtrPp8.css": "16fb74f33a3ae710e4276c73bf6030b277ca313e0e80b1f5522314a72d9de43d",
+    "index.html": "a282916ea13d41fd0c989bb61651f1b1d4fed6b761655e3e04e8b873cbb9ef82",
+    "builds_identical": true
+  },
+  "release_json_change": "requirements.reviewedFinalDocuments false -> true (owner 7 Nov, approval note); activationAllowed false"
+}
