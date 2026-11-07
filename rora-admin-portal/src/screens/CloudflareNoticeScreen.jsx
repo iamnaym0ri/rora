@@ -53,7 +53,9 @@ export default function CloudflareNoticeScreen() {
           ) : null}
           {result.status === "already_handled" && result.outcome === "manual" ? "This notice was already handed to you: the file is withheld, and its evidence and report must be finished by hand." : null}
           {result.status === "in_progress" ? "This notice is being handled right now. The file is withheld. Check again in a few minutes." : null}
-          {result.status === "incomplete" ? "Withheld, but not finished: Rora could not read what it needs yet. Paste the same notice again to retry." : null}
+          {result.status === "incomplete" ? "Withheld, but not finished: Rora could not complete it yet. Paste the same notice again to retry." : null}
+          {result.status === "pending_recovery" ? "Withheld. The match is held only locally until recovery stores it; paste the same notice again later to confirm the case." : null}
+          {result.status === "stopped" ? "This attempt stopped because a later one took over. The file stays withheld; paste the same notice again to see its state." : null}
           {result.status === "manual" ? (
             <>Withheld, but Rora could not finish it: finish the evidence and the report by hand.
               {result.alerted ? " The owner alert was sent." : " The owner alert could NOT be sent."}</>

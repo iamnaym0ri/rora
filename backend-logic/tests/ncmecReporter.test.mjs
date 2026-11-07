@@ -332,3 +332,60 @@ test("R3: the owner alert follows the CASE's report state, not the configuration
   assert.match(sent[0].text, /No automated report was started for this case\. A CyberTipline report is required/);
   assert.doesNotMatch(sent[0].text, /being filed/);
 });
+
+// ── iMac #2156 R2 (PS-SAFE-API-757): a strict XML reader, not a regular-expression search ──────────────────────
+test("R2 (iMac #2156): malformed XML, conflicting codes and commented-out success never finish a production case", async () => {
+  // The iMac's three bodies, through the complete reporter.
+  const bodies = [
+    "<reportDoneResponse><unclosed><responseCode>0</responseCode><reportId>4242</reportId></reportDoneResponse>",
+    "<reportDoneResponse><responseCode>0</responseCode><responseCode>1300</responseCode><reportId>4242</reportId></reportDoneResponse>",
+    "<reportDoneResponse><!--<responseCode>0</responseCode><reportId>4242</reportId>--><responseCode>1300</responseCode><reportId>different</reportId></reportDoneResponse>",
+  ];
+  for (const body of bodies) {
+    const answer = { status: 200, text: async () => body };
+    const { r, state, alerts } = reporter({ env: { ...ENV, NCMEC_CYBERTIP_ENVIRONMENT: "production" }, answers: { ...happy(), "/finish": [answer, answer] } });
+    await r.file(record());
+    assert.equal(state.rows[CASE].ncmec_report_state, "described", body.slice(0, 60));
+    assert.equal(state.rows[CASE].external_report_status, "not_reported");
+    assert.deepEqual(alerts, [], "ambiguous: kept recoverable, never handed over as unreported");
+  }
+});
+
+test("R2: the strict reader refuses DTDs, entities, CDATA, PIs, trailing content, duplicates, nesting and mixed text; it accepts the documented shapes", () => {
+  const refused = {
+    doctype: '<?xml version="1.0"?><!DOCTYPE r [<!ENTITY x SYSTEM "file:///etc/passwd">]><reportResponse><responseCode>&x;</responseCode></reportResponse>',
+    unknownEntity: "<reportResponse><responseCode>0</responseCode><reportId>&x;</reportId></reportResponse>",
+    bareAmpersand: "<reportResponse><responseCode>0</responseCode><reportId>4 & 2</reportId></reportResponse>",
+    cdata: "<reportResponse><responseCode><![CDATA[0]]></responseCode></reportResponse>",
+    pi: "<reportResponse><?php x ?><responseCode>0</responseCode></reportResponse>",
+    trailing: "<reportResponse><responseCode>0</responseCode></reportResponse><x/>",
+    nested: "<reportResponse><responseCode><b>0</b></responseCode></reportResponse>",
+    mixed: "<reportResponse>junk<responseCode>0</responseCode></reportResponse>",
+    duplicateId: "<reportResponse><responseCode>0</responseCode><reportId>1</reportId><reportId>2</reportId></reportResponse>",
+    duplicateAttr: '<reportResponse a="1" a="2"><responseCode>0</responseCode></reportResponse>',
+    badComment: "<reportResponse><!-- a -- b --><responseCode>0</responseCode></reportResponse>",
+    mismatched: "<reportResponse><responseCode>0</responsecode></reportResponse>",
+    tooDeep: `<reportResponse>${"<a>".repeat(20)}x${"</a>".repeat(20)}<responseCode>0</responseCode></reportResponse>`,
+    tooLarge: `<reportResponse><responseCode>0</responseCode><responseDescription>${"x".repeat(70_000)}</responseDescription></reportResponse>`,
+    badDeclaration: '<?xml version="2.0" foo="bar"?><reportResponse><responseCode>0</responseCode></reportResponse>',
+  };
+  for (const [name, body] of Object.entries(refused)) assert.equal(n.parseNcmecResponse(body), null, name);
+  assert.deepEqual(n.parseNcmecResponse('﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<!-- answer -->\n<reportResponse xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n  <responseCode>0</responseCode>\n  <responseDescription>Success &amp; done &#x2713;</responseDescription>\n  <reportId>4564654</reportId>\n  <fileId>b0754af766b426f2928a02c651ed4b99</fileId>\n  <hash>fafa5efeaf3cbe3b23b2748d13e629a1</hash>\n</reportResponse>\n'),
+    { root: "reportResponse", responseCode: 0, reportId: "4564654", fileId: "b0754af766b426f2928a02c651ed4b99", hash: "fafa5efeaf3cbe3b23b2748d13e629a1" });
+  // /finish's documented answer nests fileId under <files>: it is not read as a direct field.
+  assert.deepEqual(n.parseNcmecResponse("<reportDoneResponse><responseCode>0</responseCode><reportId>4564654</reportId><files><fileId>b07</fileId></files></reportDoneResponse>"),
+    { root: "reportDoneResponse", responseCode: 0, reportId: "4564654", fileId: null, hash: null });
+  // A comment never supplies a field: only the real (refusing) code is read.
+  assert.equal(n.parseNcmecResponse("<reportDoneResponse><!--<responseCode>0</responseCode>--><responseCode>5102</responseCode><reportId>4242</reportId></reportDoneResponse>").responseCode, 5102);
+});
+
+test("R2: already-finished (5102) still completes only for the SAME report; another report's 5102 stays recoverable", async () => {
+  const st = stateDb({ cases: { [CASE]: { ncmec_report_state: "described", ncmec_environment: "production", ncmec_report_id: "4242", token: "t", lease: -1 } } });
+  const other = reporter({ env: { ...ENV, NCMEC_CYBERTIP_ENVIRONMENT: "production" }, state: st, answers: { "/finish": [done(5102), done(5102)].map(() => ({ status: 200, text: async () => xml("reportDoneResponse", { responseCode: 5102, reportId: "9999" }) })) } });
+  assert.deepEqual(await other.r.recover(), { finished: 0, manual: 0, pending: 1 });
+  assert.equal(st.rows[CASE].ncmec_report_state, "described");
+  st.expire();
+  const same = reporter({ env: { ...ENV, NCMEC_CYBERTIP_ENVIRONMENT: "production" }, state: st, answers: { "/finish": done(5102) } });
+  assert.deepEqual(await same.r.recover(), { finished: 1, manual: 0, pending: 0 });
+  assert.equal(st.rows[CASE].external_report_status, "reported");
+});

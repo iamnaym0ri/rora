@@ -104,22 +104,122 @@ export function buildFileDetailsXml({ reportId, fileId, originalFileName = null,
     + `${el("publiclyAvailable", publiclyAvailable === true ? "true" : "false")}${el("industryClassification", cls)}</fileDetails>`;
 }
 
-const unescape = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
-const tag = (xml, name) => { const m = new RegExp(`<${name}>([^<]{0,300})</${name}>`).exec(xml); return m ? unescape(m[1]).trim() : null; };
+// PS-SAFE-API-757 (iMac #2156 R2): NCMEC answers are read with a bounded, strict XML reader, never a regular
+// expression search. Well-formedness is required (one root, matched tags, quoted unique attributes, only the five
+// predefined and numeric character references, nothing after the root but whitespace or comments). A DTD, an entity
+// declaration, CDATA or a processing instruction other than the XML declaration refuses the document, so no external
+// entity is ever resolved. Comments are skipped (text inside one is never read as a field).
+const XML_LIMITS = Object.freeze({ maxBytes: 64 * 1024, maxDepth: 16, maxNodes: 512 });
+const XML_ENTITIES = Object.freeze({ lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" });
+const XML_REF = /&([^;&<\s]{0,12});/g;
+function xmlText(raw) {
+  if (raw.includes("]]>")) return null;
+  let ok = true;
+  const out = raw.replace(XML_REF, (_, ref) => {
+    if (Object.hasOwn(XML_ENTITIES, ref)) return XML_ENTITIES[ref];
+    const m = /^#(?:x([0-9a-fA-F]{1,6})|([0-9]{1,7}))$/.exec(ref);
+    const code = m ? parseInt(m[1] ?? m[2], m[1] ? 16 : 10) : NaN;
+    if (!Number.isInteger(code) || (code < 0x20 && ![0x9, 0xa, 0xd].includes(code)) || code > 0x10ffff) { ok = false; return ""; }
+    return String.fromCodePoint(code);
+  });
+  // An "&" that is not part of a valid reference is malformed XML.
+  if (!ok || raw.replace(XML_REF, "").includes("&")) return null;
+  return out;
+}
+/** A strict, bounded XML reader → { name, attrs, children: [element | { text }] } for the one root, or null. */
+export function parseStrictXml(input, limits = XML_LIMITS) {
+  let xml = String(input ?? "");
+  if (Buffer.byteLength(xml, "utf8") > limits.maxBytes) return null;
+  if (xml.charCodeAt(0) === 0xfeff) xml = xml.slice(1);
+  let i = 0, nodes = 0;
+  const fail = () => { throw new Error("xml_invalid"); };
+  const skipComment = () => {
+    const end = xml.indexOf("-->", i + 4);
+    if (end < 0 || xml.slice(i + 4, end).includes("--")) fail();
+    i = end + 3;
+  };
+  const skipMisc = () => {
+    for (;;) {
+      while (i < xml.length && /[ \t\r\n]/.test(xml[i])) i += 1;
+      if (xml.startsWith("<!--", i)) skipComment(); else return;
+    }
+  };
+  const readAttrs = (raw) => {
+    const attrs = {};
+    const re = /\s+([A-Za-z_][A-Za-z0-9._:-]{0,99})\s*=\s*(?:"([^"<]*)"|'([^'<]*)')/y;
+    let at = 0;
+    while (at < raw.length && !/^\s*$/.test(raw.slice(at))) {
+      re.lastIndex = at;
+      const m = re.exec(raw);
+      if (!m || Object.hasOwn(attrs, m[1])) fail();
+      const value = xmlText(m[2] ?? m[3]);
+      if (value === null) fail();
+      attrs[m[1]] = value; at = re.lastIndex;
+    }
+    return attrs;
+  };
+  const readElement = (depth) => {
+    if (depth > limits.maxDepth || ++nodes > limits.maxNodes) fail();
+    const open = /^<([A-Za-z_][A-Za-z0-9._:-]{0,99})((?:\s+[^<>]*?)?)\s*(\/?)>/.exec(xml.slice(i, i + 4096));
+    if (!open) fail();
+    const el = { name: open[1], attrs: readAttrs(open[2] || ""), children: [] };
+    i += open[0].length;
+    if (open[3] === "/") return el;
+    for (;;) {
+      if (i >= xml.length) fail();
+      if (xml.startsWith("</", i)) {
+        const close = /^<\/([A-Za-z_][A-Za-z0-9._:-]{0,99})\s*>/.exec(xml.slice(i, i + 256));
+        if (!close || close[1] !== el.name) fail();
+        i += close[0].length;
+        return el;
+      }
+      if (xml.startsWith("<!--", i)) { skipComment(); continue; }
+      if (xml.startsWith("<!", i) || xml.startsWith("<?", i)) fail(); // DTD, CDATA, entity declarations, PIs
+      if (xml[i] === "<") { el.children.push(readElement(depth + 1)); continue; }
+      const next = xml.indexOf("<", i);
+      if (next < 0) fail();
+      const text = xmlText(xml.slice(i, next));
+      if (text === null || ++nodes > limits.maxNodes) fail();
+      el.children.push({ text });
+      i = next;
+    }
+  };
+  try {
+    if (xml.startsWith("<?xml")) {
+      const end = xml.indexOf("?>");
+      if (end < 0 || !/^<\?xml\s+version\s*=\s*(["'])1\.[0-9]\1(\s+encoding\s*=\s*(["'])[A-Za-z][A-Za-z0-9._-]*\3)?(\s+standalone\s*=\s*(["'])(yes|no)\5)?\s*$/.test(xml.slice(0, end))) fail();
+      i = end + 2;
+    }
+    skipMisc();
+    if (xml[i] !== "<" || xml.startsWith("<!", i) || xml.startsWith("<?", i)) fail();
+    const root = readElement(1);
+    skipMisc();
+    if (i !== xml.length) fail();
+    return root;
+  } catch {
+    return null;
+  }
+}
 
+const NCMEC_FIELDS = new Set(["responseCode", "responseDescription", "reportId", "fileId", "hash"]);
 /**
- * A whole, well-formed <reportResponse> or <reportDoneResponse> document (optionally after the XML declaration) with
- * an explicit numeric responseCode → { root, responseCode, reportId, fileId, hash }. Anything else is null: a missing
- * or empty responseCode, a truncated document, another root (PS-SAFE-API-757: Number('') used to read as 0).
+ * A strictly well-formed <reportResponse> or <reportDoneResponse> whose response fields are UNIQUE DIRECT CHILDREN
+ * holding text only, with an explicit numeric responseCode → { root, responseCode, reportId, fileId, hash }.
+ * Null otherwise: malformed or truncated XML, another root, a duplicate or nested field, mixed text in the root, a
+ * missing or empty code (PS-SAFE-API-757: Number('') used to read as 0).
  */
 export function parseNcmecResponse(text) {
-  const xml = String(text || "").trim();
-  const doc = /^(?:<\?xml[^>]*\?>\s*)?<(reportResponse|reportDoneResponse)(?:\s[^>]*)?>([\s\S]*)<\/\1>$/.exec(xml);
-  if (!doc) return null;
-  const body = doc[2];
-  const rawCode = tag(body, "responseCode");
-  if (rawCode == null || !/^\d{1,6}$/.test(rawCode)) return null;
-  return { root: doc[1], responseCode: Number(rawCode), reportId: tag(body, "reportId"), fileId: tag(body, "fileId"), hash: tag(body, "hash") };
+  const root = parseStrictXml(String(text || "").trim());
+  if (!root || !["reportResponse", "reportDoneResponse"].includes(root.name)) return null;
+  const fields = {};
+  for (const child of root.children) {
+    if (!child.name) { if (child.text.trim()) return null; continue; }
+    if (!NCMEC_FIELDS.has(child.name)) continue;
+    if (Object.hasOwn(fields, child.name) || child.children.some((c) => c.name)) return null;
+    fields[child.name] = child.children.map((c) => c.text).join("").trim();
+  }
+  if (!/^\d{1,6}$/.test(fields.responseCode ?? "")) return null;
+  return { root: root.name, responseCode: Number(fields.responseCode), reportId: fields.reportId ?? null, fileId: fields.fileId ?? null, hash: fields.hash ?? null };
 }
 
 /**

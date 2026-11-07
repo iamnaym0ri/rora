@@ -77,6 +77,7 @@ function intakeDb({ owner = 77, ownerErrors = 0, downloads = ["ok"], beginError 
   let withheld = false, clock = 0, ownerFails = ownerErrors;
   const queue = [...downloads];
   const view = (i) => ({ ...i });
+  const stamp = () => new Date(Date.parse("2026-11-07T12:00:00Z") + clock).toISOString();
   const d = { calls, intakes, tick: (ms) => { clock += ms; },
     rpc: async (name, a) => {
       calls.push(["rpc", name, a]);
@@ -88,16 +89,21 @@ function intakeDb({ owner = 77, ownerErrors = 0, downloads = ["ok"], beginError 
         if (!i) { i = { intakeId: `00000000-0000-4000-8000-${String(intakes.size + 1).padStart(12, "0")}`, state: "open", attempts: 0, token: null, lease: -1, evidenceId: null, caseReference: null, handlingStartedAt: null }; intakes.set(key, i); created = true; }
         if (["handled", "manual"].includes(i.state)) return { data: { intakeId: i.intakeId, state: i.state, created: false, withhold, busy: false, caseReference: i.caseReference, evidenceId: i.evidenceId }, error: null };
         if (i.token && i.lease > clock) return { data: { intakeId: i.intakeId, state: i.state, created: false, withhold, busy: true }, error: null };
-        i.token = crypto.randomUUID(); i.lease = clock + a.p_lease_seconds * 1000;
-        return { data: { intakeId: i.intakeId, state: i.state, created, withhold, busy: false, token: i.token, evidenceId: i.evidenceId, attempts: i.attempts, handlingStartedAt: i.handlingStartedAt }, error: null };
+        const lastActivityAt = i.updatedAt ?? null;
+        i.token = crypto.randomUUID(); i.lease = clock + a.p_lease_seconds * 1000; i.updatedAt = stamp();
+        return { data: { intakeId: i.intakeId, state: i.state, created, withhold, busy: false, token: i.token, evidenceId: i.evidenceId, attempts: i.attempts, handlingStartedAt: i.handlingStartedAt, lastActivityAt }, error: null };
       }
       if (name === "advance_cloudflare_notice_v1") {
         const i = [...intakes.values()].find((x) => x.intakeId === a.p_intake);
         if (!i || i.token !== a.p_token || i.lease <= clock) return { data: null, error: { message: "cloudflare_notice_claim_lost" } };
-        const ok = (a.p_state === "open" && i.state === "open") || (a.p_state === "handling" && ["open", "handling"].includes(i.state) && a.p_evidence && a.p_evidence !== i.evidenceId)
+        // Migration 45 after iMac #2156: handling only from open; heartbeat and handling → open only for the claim holder.
+        const ok = (a.p_state === "open" && ["open", "handling"].includes(i.state) && a.p_failure) || (a.p_state === "handling" && i.state === "open" && a.p_evidence && a.p_evidence !== i.evidenceId)
+          || (a.p_state === "heartbeat" && i.state === "handling")
           || (a.p_state === "handled" && i.state === "handling") || (a.p_state === "manual" && ["open", "handling"].includes(i.state) && a.p_failure);
         if (!ok) return { data: null, error: { message: "cloudflare_notice_transition_invalid" } };
-        if (a.p_state === "open") Object.assign(i, { attempts: i.attempts + 1, lastFailure: a.p_failure, token: null, lease: -1 });
+        i.updatedAt = stamp();
+        if (a.p_state === "heartbeat") { i.lease = clock + a.p_lease_seconds * 1000; i.heartbeats = (i.heartbeats || 0) + 1; return { data: "handling", error: null }; }
+        if (a.p_state === "open") Object.assign(i, { state: "open", attempts: i.attempts + 1, lastFailure: a.p_failure, token: null, lease: -1 });
         if (a.p_state === "handling") Object.assign(i, { state: "handling", evidenceId: a.p_evidence, ownerState: a.p_owner_state, handlingStartedAt: new Date(Date.parse("2026-11-07T12:00:00Z") + clock).toISOString(), lease: clock + a.p_lease_seconds * 1000 });
         if (a.p_state === "handled") Object.assign(i, { state: "handled", caseReference: a.p_case, token: null, lease: -1 });
         if (a.p_state === "manual") Object.assign(i, { state: "manual", lastFailure: a.p_failure, attempts: i.attempts + 1, token: null, lease: -1 });
@@ -199,38 +205,114 @@ describe("service", () => {
     expect(JSON.stringify(sent)).not.toMatch(/posts\/77|media\.fixture|fixture-image/);
   });
 
-  test("interrupted after the evidence id was recorded: a recorded attempt is finished without a second case; an empty one runs again only after the orphan window", async () => {
-    const crashed = () => { const d = intakeDb(); return d; };
+  test("interrupted after the evidence id was recorded: a durable attempt finishes with no second case; an empty one is waited for, then handed over (never a second handler)", async () => {
+    const T0 = Date.parse("2026-11-07T12:00:00Z");
+    const never = async () => new Promise(() => {});
     // Crash between the handling record and the end of the handler (the handler never returned).
-    const d = crashed(); const never = async () => new Promise(() => {});
+    const d = intakeDb();
     void run(d, { handleMatch: never, newEvidenceId: () => "00000000-0000-4000-8000-0000000000e1" });
     await new Promise((r) => setTimeout(r, 20));
     expect(d.view()).toMatchObject({ state: "handling", evidenceId: "00000000-0000-4000-8000-0000000000e1" });
     expect((await run(d, { handleMatch: recorder() })).status).toBe("in_progress"); // the claim is still live
     d.tick(601_000);
     // (a) the attempt left a durable record: handled, no second handler call.
-    const handleMatch = recorder();
-    const seenState = [];
-    const recorded = await run(d, { handleMatch, attemptState: async (_db, id) => { seenState.push(id); return { known: true, exists: true, caseReference: "RORA-CASE-7" }; } });
+    const handleMatch = recorder(); const seenState = [];
+    const recorded = await run(d, { handleMatch, attemptState: async (_db, id) => { seenState.push(id); return { known: true, exists: true, durable: true, caseReference: "RORA-CASE-7" }; } });
     expect(recorded).toEqual({ status: "handled", intakeId: d.view().intakeId, resumed: true, caseReference: "RORA-CASE-7", evidenceId: "00000000-0000-4000-8000-0000000000e1" });
     expect(seenState).toEqual(["00000000-0000-4000-8000-0000000000e1"]); expect(handleMatch.seen).toHaveLength(0);
-    // (b) it left nothing: within the orphan window answer in_progress; after it, run again with a NEW evidence id.
-    const e = crashed();
+    // (b) it left nothing: within the orphan window (since the last activity) answer in_progress; after it, hand it
+    // to the owner (manual + alert). Never a second handler, never a new evidence id.
+    const e = intakeDb(); const alerts = [];
     void run(e, { handleMatch: never, newEvidenceId: () => "00000000-0000-4000-8000-0000000000e2" });
     await new Promise((r) => setTimeout(r, 20));
     e.tick(601_000);
-    const early = await run(e, { handleMatch: recorder(), now: () => Date.parse("2026-11-07T12:00:00Z") + 601_000 + 60_000 });
-    expect(early.status).toBe("in_progress");
-    e.tick(121_000);
     const again = recorder();
-    const late = await run(e, { handleMatch: again, now: () => Date.parse("2026-11-07T12:00:00Z") + 20 * 60_000, newEvidenceId: () => "00000000-0000-4000-8000-0000000000e3" });
-    expect(late.status).toBe("handled"); expect(again.seen.map((x) => x.evidenceId)).toEqual(["00000000-0000-4000-8000-0000000000e3"]);
-    // (c) the record cannot be established: nothing runs again.
-    const f = crashed();
+    expect((await run(e, { handleMatch: again, now: () => T0 + 602_000 })).status).toBe("in_progress");
+    e.tick(20 * 60_000);
+    const late = await run(e, { handleMatch: again, now: () => T0 + 40 * 60_000, manualAlert: async (m) => { alerts.push(m); return { sent: true }; } });
+    expect(late).toMatchObject({ status: "manual", reason: "attempt_unfinished", alerted: true, recorded: true });
+    expect(again.seen).toHaveLength(0); expect(e.view()).toMatchObject({ state: "manual", evidenceId: "00000000-0000-4000-8000-0000000000e2" });
+    expect(alerts.map((m) => m.failure)).toEqual(["attempt_unfinished"]);
+    // (b2) a record only in the local spool is waited for, whatever the time.
+    const sp = intakeDb();
+    void run(sp, { handleMatch: never }); await new Promise((r) => setTimeout(r, 20)); sp.tick(601_000 + 40 * 60_000);
+    expect((await run(sp, { handleMatch: recorder(), now: () => T0 + 60 * 60_000, attemptState: async () => ({ known: true, exists: true, durable: false, spoolOnly: true }) })).status).toBe("in_progress");
+    // (c) the record cannot be established: nothing runs, nothing is decided.
+    const f = intakeDb();
     void run(f, { handleMatch: never }); await new Promise((r) => setTimeout(r, 20)); f.tick(601_000);
     const unknown = recorder();
     expect((await run(f, { handleMatch: unknown, attemptState: async () => ({ known: false }) })).status).toBe("incomplete");
-    expect(unknown.seen).toHaveLength(0);
+    expect(unknown.seen).toHaveLength(0); expect(f.view().state).toBe("handling");
+  });
+
+  test("R1b (iMac #2156): a delayed first handler cannot write after a later paste took its claim; no second handler runs", async () => {
+    // The iMac's fixture, with the claim guard a real handler calls before its first durable side effect.
+    const T0 = Date.parse("2026-11-07T12:00:00Z");
+    const d = intakeDb(); const cases = [];
+    let release, entered; const started = new Promise((r) => { entered = r; });
+    const first = run(d, { newEvidenceId: () => "00000000-0000-4000-8000-0000000000e1",
+      handleMatch: async (a) => {
+        entered(); await new Promise((r) => { release = r; });
+        if (!(await a.guard("durable"))) return { evidenceId: a.evidenceId, caseReference: null, steps: {}, aborted: true };
+        cases.push(a.evidenceId);
+        return { evidenceId: a.evidenceId, caseReference: "RORA-FIRST", steps: { recorded: true, sealed: true, suspended: true } };
+      } });
+    await started;
+    d.tick(20 * 60_000);
+    const secondHandler = vi.fn(async (a) => { cases.push(a.evidenceId); return { evidenceId: a.evidenceId, caseReference: "RORA-SECOND", steps: { recorded: true } }; });
+    const second = await run(d, { now: () => T0 + 20 * 60_000, attemptState: async () => ({ known: true, exists: false, durable: false }),
+      newEvidenceId: () => "00000000-0000-4000-8000-0000000000e2", handleMatch: secondHandler });
+    release(); const late = await first;
+    expect(second).toMatchObject({ status: "manual", reason: "attempt_unfinished" });
+    expect(secondHandler).not.toHaveBeenCalled();
+    expect(late).toEqual({ status: "stopped", intakeId: d.view().intakeId, reason: "claim_lost" });
+    expect(cases).toEqual([]); expect(d.view().state).toBe("manual");
+  });
+
+  test("R1a (iMac #2156): the REAL handler with every durable path failing is never 'handled'; it is retried with a new evidence id, then handed over", async () => {
+    const { createMatchHandler } = await import("../mediaArch/knownContent/matchHandling.js");
+    const os = await import("node:os"); const path = await import("node:path");
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rora-r1a-"));
+    const blocker = path.join(tmp, "not-a-directory"); fs.writeFileSync(blocker, "fixture");
+    try {
+      const d = intakeDb();
+      const storageFrom = d.storage.from;
+      d.storage.from = (bucket) => (bucket === "rora-media" ? storageFrom(bucket) : {
+        upload: async () => ({ error: { code: "fixture_store_unavailable" } }), download: async () => ({ error: { statusCode: "503" } }) });
+      const { publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 3072 });
+      const handler = createMatchHandler({ db: d, env: { ...ENV, RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY: publicKey.export({ type: "spki", format: "pem" }) },
+        reporter: null, send: async () => ({ sent: false }), log: quietLog, spoolDir: path.join(blocker, "spool"), endStreams: () => {} });
+      const outcomes = []; const ids = [];
+      const handleMatch = vi.fn(async (a) => { ids.push(a.evidenceId); const out = await handler(a); outcomes.push(out.steps); return out; });
+      let n = 0; const newEvidenceId = () => `00000000-0000-4000-8000-0000000000f${++n}`;
+      const first = await run(d, { handleMatch, newEvidenceId });
+      expect(outcomes[0]).toMatchObject({ durable: "memory_only", recorded: false, bytesPreserved: false, suspended: false, alerted: false });
+      expect(first).toMatchObject({ status: "incomplete", step: "handling", reason: "match_not_durable", retry: true, attempts: 1 });
+      expect(d.view()).toMatchObject({ state: "open", attempts: 1 });
+      expect((await run(d, { handleMatch, newEvidenceId })).status).toBe("incomplete");
+      const third = await run(d, { handleMatch, newEvidenceId });
+      expect(third).toMatchObject({ status: "manual", reason: "match_not_durable" });
+      expect(handleMatch).toHaveBeenCalledTimes(3); expect(new Set(ids).size).toBe(3);
+      expect(d.view().state).toBe("manual");
+      expect(await run(d, { handleMatch, newEvidenceId })).toMatchObject({ status: "already_handled", outcome: "manual" });
+    } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+  });
+
+  test("the real handler with a lost claim writes nothing (no storage write, no record, no report); a held claim heartbeats at each durable stage", async () => {
+    const { createMatchHandler } = await import("../mediaArch/knownContent/matchHandling.js");
+    const writes = [];
+    const db = { rpc: async (name) => { writes.push(name); return { data: null, error: { code: "PGRST202" } }; },
+      storage: { from: () => ({ upload: async (k) => { writes.push(`upload:${k}`); return { error: null }; }, download: async () => ({ data: null, error: { statusCode: "404" } }), remove: async () => ({}) }) } };
+    const { publicKey } = crypto.generateKeyPairSync("rsa", { modulusLength: 3072 });
+    const handler = createMatchHandler({ db, env: { ...ENV, RORA_CHILD_SAFETY_EVIDENCE_PUBLIC_KEY: publicKey.export({ type: "spki", format: "pem" }) },
+      reporter: { file: async () => { writes.push("report"); return {}; } }, send: async () => ({ sent: true }), log: quietLog, endStreams: () => {} });
+    const out = await handler({ bytes: BYTES, mime: "image/png", mediaClass: "image", uploaderUserId: 77, context: {}, evidenceId: "00000000-0000-4000-8000-0000000000aa",
+      matches: [{ provider: "cloudflare_csam_scanning", matchRef: { classification: "cloudflare_csam_match", test: false } }], guard: async () => false });
+    expect(out.aborted).toBe(true); expect(writes).toEqual([]);
+    const stages = [];
+    await handler({ bytes: BYTES, mime: "image/png", mediaClass: "image", uploaderUserId: 77, context: {}, evidenceId: "00000000-0000-4000-8000-0000000000ab",
+      matches: [{ provider: "cloudflare_csam_scanning", matchRef: { classification: "cloudflare_csam_match", test: false } }], guard: async (stage) => { stages.push(stage); return true; } });
+    expect(stages.slice(0, 2)).toEqual(["durable", "record"]);
   });
 
   test("interrupted after the handler, before the intake was marked handled: the re-paste finds the match record (no second case)", async () => {
@@ -240,7 +322,7 @@ describe("service", () => {
     expect((await run(d, { handleMatch })).status).toBe("handled");
     expect(d.view().state).toBe("handling");
     d.tick(601_000);
-    expect(await run(d, { handleMatch, attemptState: async () => ({ known: true, exists: true, caseReference: "RORA-00000000-0000-4000-8000-000000000045" }) })).toMatchObject({ status: "handled", resumed: true });
+    expect(await run(d, { handleMatch, attemptState: async () => ({ known: true, exists: true, durable: true, caseReference: "RORA-00000000-0000-4000-8000-000000000045" }) })).toMatchObject({ status: "handled", resumed: true });
     expect(handleMatch.seen).toHaveLength(1); expect(d.view().state).toBe("handled");
   });
 
@@ -265,7 +347,7 @@ describe("service", () => {
 
   test("the portal reports each outcome truthfully (never 'handled before' for an unfinished notice)", () => {
     const portal = fs.readFileSync(new URL("../../rora-admin-portal/src/screens/CloudflareNoticeScreen.jsx", import.meta.url), "utf8");
-    for (const status of ["handled", "already_handled", "in_progress", "incomplete", "manual"]) expect(portal).toContain(`"${status}"`);
+    for (const status of ["handled", "already_handled", "in_progress", "pending_recovery", "incomplete", "manual", "stopped"]) expect(portal).toContain(`"${status}"`);
     expect(portal).not.toMatch(/this file was handled before/);
     expect(portal).toMatch(/Paste the same notice again/);
   });

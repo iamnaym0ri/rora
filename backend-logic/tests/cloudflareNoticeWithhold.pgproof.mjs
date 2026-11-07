@@ -112,16 +112,35 @@ try {
     assert.deepEqual([done.state, done.caseReference, done.evidenceId, done.busy, done.token], ["handled", "RORA-CASE-1", E1, false, undefined]);
     assert.deepEqual(await counts(db, "posts/79/b.png"), { intakes: 1, withheld: 1, generation: (await counts(db, "x")).generation });
   });
-  await check("a stopped handling attempt is resumed under a new claim with a NEW evidence id only; the claim is fenced and lease-bound", async () => {
-    const r = await begin(db, "posts/80/c.png");
-    await advance(db, r.intakeId, r.token, "handling", { evidence: E1, owner: "absent" });
-    await expire(db, r.intakeId);
-    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'handled',NULL,NULL,NULL,NULL,600)", [r.intakeId, r.token], /cloudflare_notice_claim_lost/);
-    const again = await begin(db, "posts/80/c.png");
-    assert.deepEqual([again.state, again.evidenceId], ["handling", E1]); assert.ok(again.handlingStartedAt);
+  await check("resumed handling (two connections): a later paste's claim fences the delayed worker; its heartbeat and completion are refused; no attempt replacement", async () => {
+    const worker = await connect("main_proof"), later = await connect("main_proof");
+    try {
+      const r = await begin(worker, "posts/80/c.png");
+      assert.equal(await advance(worker, r.intakeId, r.token, "handling", { evidence: E1, owner: "absent" }), "handling");
+      assert.equal(await advance(worker, r.intakeId, r.token, "heartbeat"), "handling", "the live worker extends its claim");
+      await expire(db, r.intakeId);
+      const again = await begin(later, "posts/80/c.png");
+      assert.deepEqual([again.state, again.evidenceId, again.busy], ["handling", E1, false]); assert.ok(again.token); assert.ok(again.lastActivityAt);
+      for (const [state, extra] of [["heartbeat", {}], ["handled", {}], ["open", { failure: "match_not_durable" }]]) {
+        await refused(worker, "SELECT advance_cloudflare_notice_v1($1,$2,$3,NULL,NULL,NULL,$4,600)", [r.intakeId, r.token, state, extra.failure ?? null], /cloudflare_notice_claim_lost/);
+      }
+      await refused(later, "SELECT advance_cloudflare_notice_v1($1,$2,'handling',$3,'known',NULL,NULL,600)", [r.intakeId, again.token, E2], /cloudflare_notice_transition_invalid/);
+      assert.equal(await advance(later, r.intakeId, again.token, "manual", { failure: "attempt_unfinished" }), "manual");
+      await refused(worker, "SELECT advance_cloudflare_notice_v1($1,$2,'heartbeat',NULL,NULL,NULL,NULL,600)", [r.intakeId, r.token], /cloudflare_notice_claim_lost/);
+      assert.deepEqual(await one(db, "SELECT state, evidence_id, claim_token FROM cloudflare_notice_intakes WHERE intake_id=$1", [r.intakeId]), { state: "manual", evidence_id: E1, claim_token: null });
+    } finally { await worker.end(); await later.end(); }
+  });
+  await check("the worker's OWN non-durable result puts the intake back to open; only then a new attempt starts, with a NEW evidence id", async () => {
+    const r = await begin(db, "posts/83/f.png");
+    await advance(db, r.intakeId, r.token, "handling", { evidence: E1, owner: "known" });
+    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'open',NULL,NULL,NULL,NULL,600)", [r.intakeId, r.token], /cloudflare_notice_failure_required/);
+    assert.equal(await advance(db, r.intakeId, r.token, "open", { failure: "match_not_durable" }), "open");
+    const again = await begin(db, "posts/83/f.png");
+    assert.deepEqual([again.state, again.attempts, again.evidenceId], ["open", 1, E1]);
     await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'handling',$3,'known',NULL,NULL,600)", [r.intakeId, again.token, E1], /cloudflare_notice_handling_invalid/);
     assert.equal(await advance(db, r.intakeId, again.token, "handling", { evidence: E2, owner: "known" }), "handling");
     assert.equal(await advance(db, r.intakeId, again.token, "handled", {}), "handled");
+    await refused(db, "SELECT advance_cloudflare_notice_v1($1,$2,'heartbeat',NULL,NULL,NULL,NULL,600)", [r.intakeId, again.token], /cloudflare_notice_claim_lost/);
   });
   await check("transitions: manual needs a failure and ends the intake; nothing leaves a terminal state; no skip from open to handled", async () => {
     const r = await begin(db, "posts/81/d.png");

@@ -149,22 +149,25 @@ export function storageObjectMissing(error) {
  * Whether a match-handling attempt with this evidence id left a durable record anywhere: the database (a recorded
  * match, with its case, or the migration 04 fallback), the evidence bucket's pending record, or this host's spool.
  * { known: false } when that cannot be established (then nothing may be started again); otherwise { known: true,
- * exists, caseReference }. Used by the Cloudflare notice intake so a resumed notice never opens a second case.
+ * exists, durable, spoolOnly, caseReference }. Used by the Cloudflare notice intake so a resumed notice never opens a
+ * second case.
  */
 export async function knownContentAttemptState(db, evidenceId, { env = process.env, spoolDir = null } = {}) {
   if (!EVIDENCE_ID.test(String(evidenceId || ""))) return { known: false };
   const { data, error } = await settle(db.rpc("known_content_attempt_recorded_v1", { p_evidence_id: evidenceId }));
   const row = Array.isArray(data) ? data[0] : data;
   if (error || !row || !["recorded", "pending", "none"].includes(row.state)) return { known: false };
-  if (row.state !== "none") return { known: true, exists: true, caseReference: row.caseReference ?? null };
+  // `durable`: a record recovery replays from anywhere (the database, the evidence bucket). A record only in this
+  // host's spool is NOT durable (a redeploy loses it): it means "wait", never "done" and never "run again".
+  if (row.state !== "none") return { known: true, exists: true, durable: true, caseReference: row.caseReference ?? null };
   const read = await settle(db.storage.from(EVIDENCE_BUCKET).download(recordKey(evidenceId)));
-  if (!read.error && read.data) return { known: true, exists: true, caseReference: null };
+  if (!read.error && read.data) return { known: true, exists: true, durable: true, caseReference: null };
   if (!storageObjectMissing(read.error)) return { known: false };
   try {
     await fs.access(path.join(spoolDir || spoolDirectory(env), `${evidenceId}${RECORD_SUFFIX}`));
-    return { known: true, exists: true, caseReference: null };
+    return { known: true, exists: true, durable: false, spoolOnly: true, caseReference: null };
   } catch (spoolError) {
-    return spoolError?.code === "ENOENT" ? { known: true, exists: false } : { known: false };
+    return spoolError?.code === "ENOENT" ? { known: true, exists: false, durable: false } : { known: false };
   }
 }
 
@@ -352,7 +355,7 @@ export function createMatchHandler({
     } catch { /* sessions are already revoked in the database */ }
   }
 
-  return async function handleKnownContentMatch({ bytes, mime, mediaClass, uploaderUserId, context = {}, matches = [], matchedSha256s = [], evidenceId: givenEvidenceId = null }) {
+  return async function handleKnownContentMatch({ bytes, mime, mediaClass, uploaderUserId, context = {}, matches = [], matchedSha256s = [], evidenceId: givenEvidenceId = null, guard = null }) {
     // A caller that must recognise its own attempt later (the Cloudflare notice intake, PS-SAFE-API-756) records the
     // evidence id BEFORE calling and passes it; everyone else gets a fresh one.
     const evidenceId = EVIDENCE_ID.test(String(givenEvidenceId || "")) ? String(givenEvidenceId).toLowerCase() : crypto.randomUUID();
@@ -397,6 +400,18 @@ export function createMatchHandler({
       }
     }
 
+    // iMac #2156 R1b: a caller that owns a claim (the Cloudflare notice intake) passes `guard`; it is asked right
+    // before each durable side effect (storage, the record, the report) and a lost claim stops the attempt there,
+    // with nothing further written. Admission passes no guard: unchanged.
+    const stopped = async (stage) => {
+      if (typeof guard !== "function") return false;
+      let held = false;
+      try { held = (await guard(stage)) === true; } catch { held = false; }
+      if (!held) log.warn({ context: "knownContent.match", evidenceId, stage, failure: "claim_lost" }, "Known-content match attempt stopped: its claim was lost");
+      return !held;
+    };
+    const abort = () => ({ evidenceId, caseReference, vendorTest, steps, aborted: true });
+
     // The one operation every later step (and recovery) replays unchanged.
     const payload = {
       p_evidence_id: evidenceId,
@@ -433,6 +448,7 @@ export function createMatchHandler({
     };
 
     // 3. Durable before any database step.
+    if (await stopped("durable")) return abort();
     let sealState = sealed ? (await putExactlyOnce(bucket, sealKey(evidenceId), sealed.contentCiphertext)).state : "none";
     steps.bytesPreserved = sealState === "stored";
     payload.p_evidence.bytesPreserved = steps.bytesPreserved;
@@ -459,6 +475,7 @@ export function createMatchHandler({
     }
 
     // 4. Record (status-first, idempotent on the evidence id).
+    if (await stopped("record")) return abort();
     const recordedResult = await recordStatusFirst(db, payload);
     steps.recorded = recordedResult.recorded;
     steps.suspended = recordedResult.suspended;
@@ -501,6 +518,7 @@ export function createMatchHandler({
     }
 
     // 6. Report: only a recorded case can be reported.
+    if (!vendorTest && reporter && caseReference && (await stopped("report"))) return abort();
     if (!vendorTest && reporter && caseReference) {
       try {
         // Round 2.2.6 S-03: the automated reporter attaches the ORIGINAL bytes from memory (the sealed copy is

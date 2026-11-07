@@ -16,13 +16,14 @@
   - `5b48bc48` S-07/S-09/S-10, the round's server-source (#2147; coordinator PASS)
   - `d1fb0eb1` the android binding fold (`7cffda6c`: MainShell, FeedSection, verseNav) + PS-FUNC-API-115 (#2153;
     the iMac accepted the delta in #2155)
-  - then the iMac #2152 R1–R7 fix set = the corrected server-source (task `server-address-review` /
-    `server-mw6dgzla-qu10t`; `round-226.md` 5j; the handoff names the sha)
+  - `270b7815` the iMac #2152 R1–R7 fix set (#2157). The iMac accepted R3–R7 in #2159; 756 and 757 stayed open.
+  - then the 756 (R1a, R1b) + 757 (strict XML) correction = the corrected server-source (task
+    `server-address-review` / `server-mw6epyod-86370`; `round-226.md` 5k; the handoff names the sha)
 - **The ios review of 2578550d is DONE: PASS** (#2145).
 
 ## 2. NEXT STEP
 
-1. Wait for the iMac's review of the R1–R7 server-source (delta from `d1fb0eb1`), android's narrow incorporation
+1. Wait for the iMac's review of the 756/757 correction (delta from `270b7815`), android's narrow incorporation
    and android's final 2.2.6 client-source. The server-only head shows `source_mismatch` for the 3 folded android files by design
    (#283 pattern). The combined tree is clean.
 2. **S-11 assembly** (`server-assemble`):
@@ -32,7 +33,7 @@
    - `checkLegalRelease`;
    - the release proposal.
 3. **Release proposal entries:**
-   - migrations 43 (+ `.verify.sql`), 44, 45 (CORRECTED for R1: `f06f5b3c…`, rollback `8c35c5d0…`; it adds the
+   - migrations 43 (+ `.verify.sql`), 44, 45 (CORRECTED for R1/R1b: `8eab2c99…`, rollback `8c35c5d0…`; it adds the
      `cloudflare_notice_intakes` table, so the post-apply check needs a D-066 service_role SELECT), then the
      priv-portal-dist rebuild, then the API;
    - the web deploy, then owner step **L10** (`release-2-2-6/legal-r10-notice.sql` `1315ee24…`, after the web);
@@ -63,7 +64,7 @@ Done on source this turn (all fixed-unverified):
 - **iMac #2152 R1–R7 (756–762):** fixed on source (5j): the Cloudflare intake (migration 45 corrected), strict NCMEC
   answers, claim hand-off and a truthful alert, readiness- and generation-bound reuse, incoming calls by membership,
   deletion alerts not starved, a 503 on an unreadable hold. All 8 iMac fixtures no longer reproduce.
-- **Whole vitest:** 4782/4782. **Legal:** 357 bindings, `activationAllowed=false`, the r10 selection, 7 interim
+- **Whole vitest:** 4788/4788. **Legal:** 357 bindings, `activationAllowed=false`, the r10 selection, 7 interim
   notices.
 - **Release note for S-11:** live has completed 2 / alerted 2 / verified 0, so after deploy health shows
   `account_deletion` failed until the owner verifies both. Expected.

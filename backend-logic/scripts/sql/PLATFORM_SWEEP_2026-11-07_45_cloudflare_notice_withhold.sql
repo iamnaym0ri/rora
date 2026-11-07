@@ -14,6 +14,12 @@
 --   advance_cloudflare_notice_v1  fenced steps: open (a failed owner/byte read, retried on re-paste) -> handling (the
 --                                 evidence id is recorded BEFORE the match handler runs) -> handled; or -> manual (the
 --                                 bytes are gone or kept failing: the owner is alerted to handle it by hand).
+--                                 iMac #2156 R1b: ONE writer per attempt. The handler heartbeats the claim before each
+--                                 durable side effect; a lost claim stops it. A handling attempt is never replaced
+--                                 by another one: only the worker holding the claim may put it back to open (its own
+--                                 result was not durable), and only from open does a new attempt (new evidence id)
+--                                 start. A re-paste of an unfinished attempt finishes it (durable record) or hands it
+--                                 to the owner (manual); it never runs a second handler.
 --   known_content_attempt_recorded_v1  whether a handling attempt's evidence id reached the database (recorded match
 --                                 or the migration 04 fallback), so a resumed notice never opens a second case.
 -- Sensitivity: SENSITIVE (child-safety, byte authority). New table cloudflare_notice_intakes (RLS on, no policy;
@@ -119,11 +125,13 @@ BEGIN
      SET claim_token = v_token, lease_until = clock_timestamp() + make_interval(secs => p_lease_seconds), updated_at = clock_timestamp()
    WHERE intake_id = i.intake_id;
   RETURN jsonb_build_object('intakeId', i.intake_id, 'state', i.state, 'created', v_created, 'withhold', v_withhold, 'busy', false,
-    'token', v_token, 'evidenceId', i.evidence_id, 'attempts', i.attempts, 'handlingStartedAt', i.handling_started_at);
+    'token', v_token, 'evidenceId', i.evidence_id, 'attempts', i.attempts, 'handlingStartedAt', i.handling_started_at,
+    'lastActivityAt', i.updated_at);
 END $$;
 
--- Fenced steps under the live claim: open (a failure note; the claim is released so a re-paste resumes at once),
--- handling (the evidence id, before the match handler runs), handled, manual. Nothing else.
+-- Fenced steps under the live claim: open (a failure note, or the worker's own non-durable result; the claim is
+-- released so a re-paste resumes at once), handling (from open only: a new evidence id, before the match handler
+-- runs), heartbeat (the handling worker, before each durable side effect: extends the claim), handled, manual.
 CREATE OR REPLACE FUNCTION public.advance_cloudflare_notice_v1(p_intake uuid, p_token uuid, p_state text, p_evidence uuid DEFAULT NULL,
   p_owner_state text DEFAULT NULL, p_case text DEFAULT NULL, p_failure text DEFAULT NULL, p_lease_seconds integer DEFAULT 600)
 RETURNS text LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'pg_catalog', 'public' AS $$
@@ -138,12 +146,20 @@ BEGIN
     IF p_failure IS NULL OR p_failure !~ '^[a-z0-9_]{1,60}$' THEN RAISE EXCEPTION 'cloudflare_notice_failure_required' USING ERRCODE = '22023'; END IF;
     UPDATE public.cloudflare_notice_intakes SET attempts = least(i.attempts + 1, 1000), last_failure = p_failure, claim_token = NULL, lease_until = NULL,
       updated_at = clock_timestamp() WHERE intake_id = p_intake;
-  ELSIF p_state = 'handling' AND i.state IN ('open','handling') THEN
+  ELSIF p_state = 'handling' AND i.state = 'open' THEN
     IF p_evidence IS NULL OR p_owner_state IS NULL OR p_owner_state NOT IN ('known','absent') OR p_evidence IS NOT DISTINCT FROM i.evidence_id THEN
       RAISE EXCEPTION 'cloudflare_notice_handling_invalid' USING ERRCODE = '22023';
     END IF;
     UPDATE public.cloudflare_notice_intakes SET state = 'handling', evidence_id = p_evidence, owner_state = p_owner_state, handling_started_at = clock_timestamp(),
       lease_until = clock_timestamp() + make_interval(secs => p_lease_seconds), updated_at = clock_timestamp() WHERE intake_id = p_intake;
+  ELSIF p_state = 'heartbeat' AND i.state = 'handling' THEN
+    UPDATE public.cloudflare_notice_intakes SET lease_until = clock_timestamp() + make_interval(secs => p_lease_seconds), updated_at = clock_timestamp()
+     WHERE intake_id = p_intake;
+    RETURN 'handling';
+  ELSIF p_state = 'open' AND i.state = 'handling' THEN
+    IF p_failure IS NULL OR p_failure !~ '^[a-z0-9_]{1,60}$' THEN RAISE EXCEPTION 'cloudflare_notice_failure_required' USING ERRCODE = '22023'; END IF;
+    UPDATE public.cloudflare_notice_intakes SET state = 'open', attempts = least(i.attempts + 1, 1000), last_failure = p_failure, claim_token = NULL, lease_until = NULL,
+      updated_at = clock_timestamp() WHERE intake_id = p_intake;
   ELSIF p_state = 'handled' AND i.state = 'handling' THEN
     IF p_case IS NOT NULL AND length(p_case) NOT BETWEEN 1 AND 100 THEN RAISE EXCEPTION 'cloudflare_notice_case_invalid' USING ERRCODE = '22023'; END IF;
     UPDATE public.cloudflare_notice_intakes SET state = 'handled', case_reference = p_case, completed_at = clock_timestamp(), claim_token = NULL, lease_until = NULL,

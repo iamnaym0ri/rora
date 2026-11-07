@@ -22,6 +22,8 @@ effects), causation `4218fbc1-8308-452b-8c8f-d98d6aca1953` (owner fix-plan #2123
   Whole vitest 4758/4758.
 - **server-address-review `server-mw6dgzla-qu10t`:** iMac #2152 R1–R7 (756–762) fixed together (5j). Migration 45
   corrected before any apply. Whole vitest 4782/4782.
+- **server-address-review `server-mw6epyod-86370`:** iMac #2159 remaining 756 (R1a durable completion, R1b fenced
+  single writer) and 757 (strict XML) (5k). Whole vitest 4788/4788.
 
 ## 1. S-01 UI round server parts (reviewed as owner; accepted)
 
@@ -787,6 +789,92 @@ the 3 folded android files (the #283 pattern, as at `d1fb0eb1`).
 - `legalInterimNotices` pins the withhold inside `begin` (the notice's claim stands).
 - `childSafetyL1Stage`'s bucket pin now lists the attempt check's one READ of the evidence bucket. The handler still
   writes only through `putExactlyOnce`.
+
+## 5k. iMac #2159 on 270b7815: the remaining 756 and 757 boundaries (task `server-address-review` / `server-mw6epyod-86370`)
+
+Review: `docs/reports/platform-sweep-2026-10/imac/server-review-270b7815.md` @ `2274c144`.
+- **Accepted on source** (fixed-unverified, carried unchanged): R3–R7 (758–762), the binding fold and 115.
+- **Corrected here:** the remaining R1a, R1b and R2 boundaries.
+
+**R1a (756): completion only on the handler's ACTUAL outcome.** `cloudflareNotice.js` step 7 now marks the intake
+`handled` only when the handler recorded the case, or left a durable record recovery replays (the evidence bucket or
+the database fallback):
+- **A record only in this host's spool:** `pending_recovery`. The intake stays `handling`; a later re-paste finishes
+  it once recovery moved the record.
+- **Nothing durable** (`memory_only`/`none`): the worker that observed it (holding the claim) puts the intake back
+  to `open` (`match_not_durable`). The next paste runs a NEW attempt with a NEW evidence id. That is safe because this
+  worker has finished, so no other attempt can be writing. After 3 attempts it goes to `manual` with the owner alert.
+- **Proven with the REAL `createMatchHandler`** (the iMac's fixture): every durable path fails (the store, the
+  database fallback, an unwritable spool), and the intake goes incomplete → incomplete → manual with 3 distinct
+  evidence ids. It is never `handled`.
+
+**R1b (756): one writer per intake; a delayed worker is fenced at the side-effect boundary.**
+- **The guard.** The match handler takes an optional `guard`. The intake passes a heartbeat (migration 45's new
+  `heartbeat` transition, under the live claim, which also extends it). The handler asks the guard immediately before
+  each durable side effect (storage writes, the record, the report). A lost claim stops it there, returning
+  `aborted`, with nothing further written. Admission passes no guard, so it is unchanged.
+- **No replacement.** A handling attempt is never replaced: `handling → handling` is now refused, and a new attempt
+  starts only from `open`. A re-paste of an attempt whose worker never reported back takes the claim, so that worker's
+  next heartbeat fails. Then:
+  - durable record: `handled`, with no second case;
+  - spool only: `in_progress`;
+  - nothing, within 15 min of the last activity: `in_progress`;
+  - nothing, after that: `manual` (the owner checks Safety cases first, then finishes by hand);
+  - the state cannot be established: `incomplete`, with nothing decided.
+
+  A second handler is never started.
+- **Proven:**
+  - **the iMac's delayed-worker fixture:** the second paste answers manual with no handler; the first resumes, its
+    guard fails and it returns `stopped`; 0 cases;
+  - **the real handler with a lost guard:** zero storage writes, records or reports;
+  - **the real handler with a held guard:** heartbeats at `durable` and `record`.
+- **Residual:** a worker that passed a heartbeat and then stalls past its claim before the next write is the narrow
+  window left. The 600 s claim, the heartbeat at each stage, and a hand-off only after 15 min of inactivity bound it.
+
+**R2 (757): a strict XML reader.** `parseStrictXml` is in-house: no XML dependency exists, and a dependency update is
+not a relay action. It is bounded (64 KB, depth 16, 512 nodes) and requires well-formedness:
+- one root and matched tags;
+- quoted, unique attributes;
+- only the 5 predefined and numeric character references;
+- nothing after the root except whitespace or comments.
+
+A DTD, an entity declaration, CDATA or any processing instruction other than the declaration refuses the document, so
+no external entity can ever be resolved. Comments are skipped, never read as fields. `parseNcmecResponse` takes only
+UNIQUE DIRECT-CHILD, text-only fields, with an explicit numeric code; anything else is null and stays recoverable.
+
+**Tests (`ncmecReporter.test.mjs` 23, +3):**
+- the iMac's three bodies (unclosed child, duplicate codes, commented-out success then a refusal for another report)
+  through the full production-mode reporter: `described`, `not_reported`, no hand-off;
+- 15 refusal shapes and the documented shapes;
+- a 5102 for another report stays recoverable, while the same report's 5102 finishes.
+
+**Migration 45 (still never applied):**
+- `heartbeat` and `handling → open` (claim holder only) are added; `handling → handling` is refused; `begin` returns
+  `lastActivityAt`.
+- sha256 `8eab2c997e9328acf42b4231ed0edd0be8930a8e468630455c1aa4d1f3381576`; the rollback is unchanged
+  (`8c35c5d0…`). SENSITIVE.
+- **PG17 13/13,** with two new checks:
+  - **resumed handling on two connections:** the later claim fences the delayed worker; its heartbeat, completion and
+    reopen are refused; a replacement attempt is refused; manual;
+  - **the worker's own non-durable result:** reopened, then a new evidence id only.
+
+**The iMac's fixtures on this tree** (`evidence/round-226/imac-2159-fixtures-on-fix.txt`): all 3 new defect
+assertions FAIL:
+- R1a: incomplete, not handled;
+- R1b: the second paste is manual, not handled;
+- R2: never finished.
+
+**Bindings:** no bound file changed in this delta. `checkLegalRelease` shows the 4 expected issues plus the 3 folded
+android files (#283 pattern).
+
+**Other checks:**
+- Whole vitest **4788/4788** (`evidence/round-226/whole-vitest-226-r2159.json`).
+- `cloudflareNotice.test.mjs` 17.
+- Admin portal build ok (check_go go).
+
+**CI (the iMac's note):** at `270b7815`, Baseline run 42373765807's Frontend Lint And Build failed only on the 3
+folded client bindings, the same root cause as #282/#283. This is a server-only head: the coordinator decides the
+disposition, and the combined release head must be green on every job.
 
 ## 6. Legal bindings
 

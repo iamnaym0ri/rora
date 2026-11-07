@@ -13,15 +13,24 @@
 //                its append-only event and the durable CDN invalidation) and create or resume the ONE intake for
 //                this withhold episode, with a short claim. Two first submissions are serialized; a completed
 //                intake answers its outcome (already_handled) and runs nothing again; a live claim answers in_progress.
-//   3. resume    an intake whose handling already started is checked by its recorded evidence id: if that attempt
-//                left a durable match record, recovery owns it (handled); only an attempt that left nothing runs again
+//   3. resume    an intake whose handling already started (its worker never reported back) is checked by its
+//                recorded evidence id: a DURABLE match record means recovery owns it (handled); a record only in this
+//                host's spool means wait; nothing at all means the owner finishes it by hand (manual) once the orphan
+//                window has passed. A second handler is NEVER started for an unfinished attempt (iMac #2156 R1b): the
+//                earlier worker may still be running, and this begin has just taken its claim, so its next heartbeat
+//                fails and it stops before any further durable side effect.
 //   4. owner     read with service authority. A FAILED read is not an ownerless object: the intake stays open and
 //                the answer says retry. Only a proven empty answer means "no owner on record".
 //   5. bytes     read from storage with service authority, never through the public edge. A missing object, or a
 //                read still failing after NOTICE_MAX_ATTEMPTS, hands the notice to the owner (manual + alert).
 //   6. handle    the evidence id is recorded BEFORE the NORMAL known-content match handling (matchHandling.js): seal
 //                to the owner's key, case and 1-year hold, suspend the owner account, revoke its sessions, the
-//                reporter (S-03 automated with publiclyAvailable=true, or manual), the owner alert.
+//                reporter (S-03 automated with publiclyAvailable=true, or manual), the owner alert. The handler
+//                heartbeats this intake's claim before each durable side effect (`guard`) and stops if it is lost.
+//   7. complete  only on the handler's ACTUAL outcome (iMac #2156 R1a): a recorded case or a durable record that
+//                recovery replays → handled; a record only in the local spool → pending recovery (the intake stays
+//                open to a later re-paste); nothing durable → back to retryable with a NEW evidence id next time
+//                (this worker has finished, so no other attempt can be writing), and manual after the bounded attempts.
 // Answers ids and states only. Nobody at Rora views the material: the bytes go straight to the seal and the report.
 import crypto from "node:crypto";
 import { logger as defaultLogger } from "../../shared/logger.js";
@@ -77,7 +86,9 @@ export async function sendNoticeManualAlert({ to, intakeId, failure, send = null
     subject: "Cloudflare CSAM notice — finish it by hand",
     text: [
       "A Cloudflare CSAM Scanning Tool notice was recorded and the file is withheld (Rora no longer serves it), but Rora could not finish its handling automatically.",
-      "No evidence was sealed, no case was opened and no report was filed for this notice by Rora. Preserve and report it by hand under the evidence runbook, using the path in Cloudflare's email.",
+      failure === "attempt_unfinished"
+        ? "An earlier handling attempt did not finish and left no durable record. Check Safety cases in the portal first: if no case for this notice appears, preserve and report it by hand under the evidence runbook, using the path in Cloudflare's email."
+        : "No evidence was sealed, no case was opened and no report was filed for this notice by Rora. Preserve and report it by hand under the evidence runbook, using the path in Cloudflare's email.",
       "",
       `Notice intake: ${intakeId}`,
       `Reason: ${failure}`,
@@ -91,7 +102,8 @@ export async function sendNoticeManualAlert({ to, intakeId, failure, send = null
  * Process one notice. `actorId` is the root account (for the withhold event and the intake). Injected by tests:
  * db, handleMatch, dispatchInvalidation, resolve, attemptState, manualAlert, now, newEvidenceId, sleepImpl.
  * Throws CloudflareNoticeError only for a refusal before anything is written; every later outcome is an answer:
- *   handled | already_handled | in_progress | incomplete (retry: paste it again) | manual (owner alerted)
+ *   handled | already_handled | in_progress | pending_recovery | incomplete (retry: paste it again) |
+ *   manual (owner alerted) | stopped (this attempt lost its claim to a later one)
  */
 export async function processCloudflareCsamNotice({
   location, actorId, db = supabaseAdmin, handleMatch = null, log = defaultLogger, env = process.env,
@@ -154,16 +166,18 @@ export async function processCloudflareCsamNotice({
     return { status: "incomplete", intakeId, step, reason: failure, retry: true, attempts };
   }
 
-  // 3. A handling attempt that already started: never a second case.
+  // 3. A handling attempt whose worker never reported back: finish it from its durable record, wait, or hand it over;
+  // never a second handler. (This begin took the claim, so that worker's next heartbeat fails and it stops.)
   if (begun.state === "handling") {
     const prior = await attemptState(db, begun.evidenceId, { env });
-    if (!prior?.known) return incomplete("attempt_state_unavailable", "resume");
-    if (prior.exists) {
+    if (!prior?.known) return { status: "incomplete", intakeId, step: "resume", reason: "attempt_state_unavailable", retry: true };
+    if (prior.exists && prior.durable !== false) {
       try { await advance("handled", { caseReference: prior.caseReference ?? null }); } catch { log.error({ context, intakeId, failure: "intake_state_unrecorded" }, "Notice handled; its intake state write failed"); }
       return { status: "handled", intakeId, resumed: true, caseReference: prior.caseReference ?? null, evidenceId: begun.evidenceId };
     }
-    const started = Date.parse(begun.handlingStartedAt || "");
-    if (Number.isFinite(started) && now() - started < NOTICE_HANDLING_ORPHAN_MS) return { status: "in_progress", intakeId };
+    const last = Date.parse(begun.lastActivityAt || begun.handlingStartedAt || "");
+    if (prior.spoolOnly || !Number.isFinite(last) || now() - last < NOTICE_HANDLING_ORPHAN_MS) return { status: "in_progress", intakeId };
+    return toManual("attempt_unfinished");
   }
 
   // 4. The owner, with service authority. A failed read is NOT an ownerless object.
@@ -192,11 +206,24 @@ export async function processCloudflareCsamNotice({
   try { await advance("handling", { evidenceId, ownerState }); } catch { return { status: "incomplete", intakeId, step: "handling", reason: "notice_intake_unavailable", retry: true }; }
   const handler = handleMatch || createMatchHandler({ db, reporter: activeReporter(), log });
   const folder = String(target.objectKey).split("/").slice(0, -1).join("/");
+  const guard = async () => { try { await advance("heartbeat"); return true; } catch { return false; } };
   const outcome = await handler({
-    bytes, mime: mime || "application/octet-stream", mediaClass: mediaClassForMime(mime) || null, uploaderUserId: ownerUserId, evidenceId,
+    bytes, mime: mime || "application/octet-stream", mediaClass: mediaClassForMime(mime) || null, uploaderUserId: ownerUserId, evidenceId, guard,
     context: { folder, surface: "cloudflare_notice", publiclyAvailable: true, intent: "cloudflare_csam_notice" },
     matches: [{ provider: CLOUDFLARE_PROVIDER, matchRef: { classification: "cloudflare_csam_match", test: false } }],
   });
+  // 7. Complete only on what the handler actually achieved.
+  if (outcome?.aborted) {
+    log.warn({ context, intakeId, failure: "claim_lost" }, "Cloudflare notice attempt stopped: its claim was taken over");
+    return { status: "stopped", intakeId, reason: "claim_lost" };
+  }
+  const done = outcome?.steps || {};
+  const durable = done.recorded === true || ["bucket", "database"].includes(done.durable);
+  if (!durable && done.durable === "spool") {
+    log.error({ context, intakeId, failure: "match_spool_only" }, "Cloudflare notice match held only in the local spool; recovery moves it, a re-paste then finishes the notice");
+    return { status: "pending_recovery", intakeId, evidenceId };
+  }
+  if (!durable) return incomplete("match_not_durable", "handling");
   try { await advance("handled", { caseReference: outcome?.caseReference ?? null }); }
   catch { log.error({ context, intakeId, failure: "intake_state_unrecorded" }, "Notice handled; its intake state write failed (a re-paste finds the match record)"); }
   return {
