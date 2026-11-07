@@ -1,0 +1,8 @@
+{
+  "source": "d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186",
+  "checkedAt": "2026-11-07T12:18:40.178949+00:00",
+  "workflowRunCount": 0,
+  "workflowRuns": [],
+  "commitContainsSkipCi": true,
+  "note": "GitHub Actions exact head query returned no runs. No CI exception newly granted in this dispatch; previous source-specific exceptions are not generalized."
+}

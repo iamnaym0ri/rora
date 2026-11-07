@@ -1,0 +1,198 @@
+{
+  "source": "d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186",
+  "base": "5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+  "client": "7cffda6c75c3792acab3eeb616260405a31e0e91",
+  "bindings": 357,
+  "changedBindings": {
+    "backend-logic/roraArch/mainController.js": {
+      "from": "868d074effff824a4a1923629652cc1e8e80983cec8d58c5fff04dd63ef1a69f",
+      "to": "3d53fcf4d11f97892dfb41e7bed050e2088cc77a74fb7a3d136501c52b64e680"
+    },
+    "rora-frontend/src/main/MainShell.jsx": {
+      "from": "96d3357253c1dc7e6b4aadbfca294bb3d9d3ce368212d63e8e11c598862e5c44",
+      "to": "02d3295d3ecd50b132fcbf252ec43f79c8ac22d2b8a8b2a78192c0830be23d34"
+    },
+    "rora-frontend/src/main/sections/FeedSection.jsx": {
+      "from": "ae74ab044328d66789dcb0a2435de1407cf146dd42a4aa7ffeb98f2f7de90f75",
+      "to": "966162c7967e37cfaa4a5478c7ff45c4a91bbfd548047b9cfca84cb884418264"
+    },
+    "rora-frontend/src/verseNav.jsx": {
+      "from": "2a47e387d863fed9d3df2493f6088a04c64e9dd197a8610dbd98c7565ef2133d",
+      "to": "ec89ba4916350be4d180a2a99eac422c4c855029547017ed5a3e8afcae4d0d5c"
+    }
+  },
+  "requestChecks": [
+    {
+      "path": "rora-frontend/src/Auth.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/axios.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/reader/readerWorkFileStage.js",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/blocks/features/settingsBlock.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/main.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/main/MainShell.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/main/messages/lib/nativeAttachmentActions.js",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/ReportUserModal.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/main/moderation/reportSubmission.js",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/main/sections/FeedSection.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/main/sections/VersesSection.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/SettingsPage.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/main/settings/components/SettingsDangerZone.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/main/utils/oauthErrorCopy.js",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/pages/Login.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/pages/VerseGenerateFlow.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/CurrentPolicy.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/pages/legal/UpcomingPolicy.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/platform/composerStages.js",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/platform/useComposerStages.js",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhoneSettings.jsx",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    },
+    {
+      "path": "rora-frontend/src/verses/authoredPosts.js",
+      "currentMatchesParent": true,
+      "requiredMatchesClient": true,
+      "foldMatchesRequest": true
+    }
+  ],
+  "nonBindingReleaseFieldsUnchanged": true,
+  "activationAllowed": false,
+  "carriedFindingsPathsByteIdentical": [
+    "backend-logic/mediaArch/knownContent/cloudflareNotice.js",
+    "backend-logic/mediaArch/knownContent/reporters/ncmecCyberTipline.js",
+    "backend-logic/mediaArch/knownContent/admissionStage.js",
+    "backend-logic/roraArch/services/callService.js",
+    "backend-logic/roraArch/services/accountDeletionVerification.js",
+    "backend-logic/roraArch/services/identityService.js",
+    "backend-logic/roraArch/contracts/profileVisibility.js"
+  ],
+  "dependencyLockSha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+  "artifacts": {
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "185cc78176c3f91ad9cfefc35390d8029d4495e53919949c24b78c7e774d55f8",
+    "docs/reports/platform-sweep-2026-10/android/release226-incorporation.md": "227e6fa12ca0a8013dde21e8b73d37b43d6fb118e726fe4ba08d98ad193b7a2e",
+    "docs/reports/platform-sweep-2026-10/android/evidence/release226-incorporation/verification.json": "04fbc223b2a862b53fe0353af9a19031ee052625711d7ecdcc3c457882f72441"
+  },
+  "combinedBindingCheck": {
+    "count": 357,
+    "mismatches": [],
+    "composition": "rora-frontend from pinned Android7cffda6c; remaining bound paths from reviewed serverd1fb0eb1"
+  }
+}

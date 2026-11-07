@@ -1,0 +1,54 @@
+{
+  "source": "d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186",
+  "base": "5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
+  "kind": "isolated fixtures; no production/provider/phone access",
+  "positive": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0,
+    "pending": 0,
+    "cases": [
+      {
+        "name": "a self-Verse event with no verse id or slug is rejected as the caller's input: 400 { message }, no server-error log",
+        "status": "passed"
+      },
+      {
+        "name": "the earlier word-matched rejections keep their 400 (unknown, disabled, invalid, required)",
+        "status": "passed"
+      },
+      {
+        "name": "a real failure stays a logged 500 with the generic message (a code alone does not make it a rejection)",
+        "status": "passed"
+      },
+      {
+        "name": "unchanged around it: success 200, schema refusal 400 before the service, no session 401",
+        "status": "passed"
+      }
+    ]
+  },
+  "negative": {
+    "total": 4,
+    "passed": 0,
+    "failed": 1,
+    "pending": 3,
+    "cases": [
+      {
+        "name": "a self-Verse event with no verse id or slug is rejected as the caller's input: 400 { message }, no server-error log",
+        "status": "failed",
+        "failure": "expected 500 to be 400"
+      },
+      {
+        "name": "the earlier word-matched rejections keep their 400 (unknown, disabled, invalid, required)",
+        "status": "skipped"
+      },
+      {
+        "name": "a real failure stays a logged 500 with the generic message (a code alone does not make it a rejection)",
+        "status": "skipped"
+      },
+      {
+        "name": "unchanged around it: success 200, schema refusal 400 before the service, no session 401",
+        "status": "skipped"
+      }
+    ]
+  }
+}

@@ -2,16 +2,17 @@
 
 ## 1. RESUME HERE
 
-Phase3, manifestr4, round2.2.6. This turn: imac-review-server, execution
-imac-mw6cjiz5-3e230, input#2147/message459f3b61-f8d7-4bf5-a7c3-8c10484e56c1.
-Reviewed exact fetched server/platform-sweep-226
-5b48bc484d0644c63a2a53b7c316cbc02fcc6a15, round base4f7304b8084ba61b65ca4c234a328036cd9e31c6,
-including the UI-round S-01 server changes preceding that base. Verdict CHANGES
-REQUIRED; report server-review-5b48bc48.md and evidence/server-review-5b48bc48/.
-Current working branch ios/platform-sweep; docs parent2578550de1b7d0d23561d3fc1eb63a6fcbf629f6.
-Last own delivered handoff#2129 was ios-source2578550d; server PASS#2145. This
-review's one final post is prepared with these docs; inspect its durable execution
-receipt before reposting after a retry. Do not repeat native implementation.
+Phase3, manifestr4, round2.2.6. This turn imac-review-server, execution
+imac-mw6daiov-xyu8z, input#2153/message9271d57b-84ee-457b-800f-dd50d28cf5b2.
+Exact fetched source d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 on
+server/platform-sweep-226; delta from5b48bc484d0644c63a2a53b7c316cbc02fcc6a15.
+Binding fold and115 status fix ACCEPTED on source/fixtures. Full source remains
+CHANGES REQUIRED:756–762 unchanged byte-for-byte, no re-audit/reproduction needed.
+Report server-review-d1fb0eb1.md, evidence/server-review-d1fb0eb1/.
+Last own delivered handoff#2152 (CR5b48) docs8343fecabacf2502083f3c2099d2c92628c9565b.
+Current docs parent8343fecab. One review post prepared with this checkpoint;
+check durable execution receipt before retrying any post. Native2578550d already
+published#2129 and passed#2145. No native work owed in this review task.
 
 ## 2. Next step
 
@@ -24,7 +25,7 @@ fixtures. These are new OPEN findings (1P0,4P1,2P2), not owner-step blockers.
 -760 global50 call query hides eligible older incoming calls.
 -761 first200 alerted deletion reviews starve later alerts.
 -762 exact lookup returns unredacted held account when hold read fails.
-Eight independent reproductions confirmed,94 supplied focused tests pass with
+Prior5b48/#2152 evidence: eight independent reproductions confirmed,94 supplied focused tests pass with
 complete pinned inputs,6 applicable hosted role jobs green. Full release ten-job
 gate remains for assembly. Peer whole4754 and PG17 proofs attributed, not rerun.
 357 bindings verified by git-object hashes, activationAllowedfalse, reviewedFinalDocumentsfalse.
@@ -35,7 +36,12 @@ after pre-upload crash, not sealed-file decryption/recovery in Part6; record
 disposition before switch-on, never move owner's private key. Cloudflare enabled
 UNKNOWN(owner supplies); confirmation precedes active disclosure. NCMEC credentials/
 XSD verification, PhotoDNA licensed runtime and staged policy stay switch-on gates.
-Server115 validation500 left open; Part6 says fix development bugs this round.
+Server115 fixed-unverified in d1fb0eb1: independent4/4 pass and parent negative
+control expected500-to400. No live closure. Android480 sender facet in7cffda6c
+is peer evidence.25 binding requests verified;3 client+1 backend changed hashes;
+357/357 match intended7cff frontend+d1fb server composition, nonbinding fields
+unchanged. d1fb was [skip ci], exact-head hosted run count0; no CI pass/blanket
+exception. Keep accepted narrow delta while server fixes756–762.
 S10 logs do not distinguish client failure from edge failure; Android owns read path.
 
 ## 3. Other source, open items, binding state and decisions
@@ -54,6 +60,10 @@ f5ab69d96b0363e3883dd2671e4173d704b094bf adds A03 safe area750, A04 focus473,
 A05 glyph check and fixtures. Peer evidence only this turn; final incorporation,
 legal binding request, client-source CI and owner physical test remain. No shared
 client imported into this managed branch. Build-only composition stays scratch.
+
+Android#2150 contract-request7cffda6c75c3792acab3eeb616260405a31e0e91 incorporated
+server5b48 once. Its telemetry sender480 fixture fix and S10 uncertainty recorded;
+A07 final gates still pending. Current binding fold accepted above.
 
 Older accepted server passes e234#2103/e942#2086/1d4#2067 and release#2121 carry
 at their stated scope. Older unresolved unknown drafts are below.

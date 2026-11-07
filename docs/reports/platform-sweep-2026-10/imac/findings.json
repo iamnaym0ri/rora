@@ -1179,7 +1179,8 @@
     "evidence": [
       "backend-logic/mediaArch/knownContent/cloudflareNotice.js:69 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
       "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R1",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
+      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim."
     ],
     "status": "open",
     "supersedes": [],
@@ -1196,7 +1197,8 @@
     "evidence": [
       "backend-logic/mediaArch/knownContent/reporters/ncmecCyberTipline.js:103 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
       "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R2",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
+      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim."
     ],
     "status": "open",
     "supersedes": [],
@@ -1213,7 +1215,8 @@
     "evidence": [
       "backend-logic/mediaArch/knownContent/reporters/ncmecCyberTipline.js:278 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
       "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R3",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
+      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim."
     ],
     "status": "open",
     "supersedes": [],
@@ -1230,7 +1233,8 @@
     "evidence": [
       "backend-logic/mediaArch/knownContent/admissionStage.js:159 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
       "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R4",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
+      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim."
     ],
     "status": "open",
     "supersedes": [],
@@ -1247,7 +1251,8 @@
     "evidence": [
       "backend-logic/roraArch/services/callService.js:1000 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
       "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R5",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
+      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim."
     ],
     "status": "open",
     "supersedes": [],
@@ -1264,7 +1269,8 @@
     "evidence": [
       "backend-logic/roraArch/services/accountDeletionVerification.js:15 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
       "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R6",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
+      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim."
     ],
     "status": "open",
     "supersedes": [],
@@ -1281,7 +1287,8 @@
     "evidence": [
       "backend-logic/roraArch/services/identityService.js:1043 @ 5b48bc484d0644c63a2a53b7c316cbc02fcc6a15",
       "C/source and independent isolated fixture: docs/reports/platform-sweep-2026-10/imac/server-review-5b48bc48.md R7",
-      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access"
+      "docs/reports/platform-sweep-2026-10/imac/evidence/server-review-5b48bc48/tests.json; eight reproduction assertions, no provider or production access",
+      "C/source identity carry: server-review-d1fb0eb1.md; affected paths byte-identical in d1fb0eb1839df1fa699e78a48aa7bf6a5ab12186 versus 5b48bc48. Remains open under #2152; no repeat test claim."
     ],
     "status": "open",
     "supersedes": [],

@@ -1472,3 +1472,15 @@ reserved for the owner grant. Native2578550d was independently passed#2145.
 No product edit, build, install, phone, social or production action. Skills:none.
 Full verdict, remediation and boundaries: [server-review-5b48bc48.md](server-review-5b48bc48.md).
 Evidence: evidence/server-review-5b48bc48/.
+
+
+## 7 November 2026 — d1fb0eb1 binding and115 delta
+
+Narrow delta accepted:115 coded rejection returns400,4/4 fixtures plus failing
+parent negative control;25 binding request entries verified,3 frontend plus1
+controller hashes changed;357/357 match intended7cffda6c+d1fb0eb1 composition.
+Full source remains CHANGES REQUIRED, carrying756–762 unchanged from#2152.
+No hosted runs on exact [skip ci] source; no new exception or release pass.
+No repeat audit, product edit, build/install/phone/social/production/email action.
+Skills:none. [server-review-d1fb0eb1.md](server-review-d1fb0eb1.md),
+evidence/server-review-d1fb0eb1/.
