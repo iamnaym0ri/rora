@@ -217,7 +217,10 @@ describe("every byte path, both ways", () => {
     // into a new message). A new download site fails this test until it is classified.
     const internal = new Set(["mediaArch/knownContent/matchFence.js", "mediaArch/knownContent/matchHandling.js", "mediaArch/recheck/mediaRecheck.js",
       "shared/resourceStorage.js", "mediaArch/knownContent/parts/scanPartStore.js", "shared/stagedMediaUpload.js",
-      "verseArch/channelHub/attachments/attachmentService.js", "verseArch/channelHub/attachments/privateAttachmentStorage.js"]);
+      "verseArch/channelHub/attachments/attachmentService.js", "verseArch/channelHub/attachments/privateAttachmentStorage.js",
+      // Round 2.2.6 S-02: the owner's PhotoDNA runtime bundle from the private photodna-runtime bucket (pin-checked,
+      // imported in-process; no user media, never returned or republished).
+      "mediaArch/knownContent/matchers/photoDna.js"]);
     const fenced = { "moderationArch/privilege/subjectMediaReviewService.js": "if (await withheldOrUnknown(object, isWithheld)) return refuse(res);",
       "roraArch/services/messagingService.js": "try { withheld = await isMediaObjectWithheld({ bucket, objectKey }); }" };
     const found = [];

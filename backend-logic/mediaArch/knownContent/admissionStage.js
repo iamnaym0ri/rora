@@ -35,7 +35,7 @@ import crypto from "node:crypto";
 import { logger } from "../../shared/logger.js";
 import { mediaError } from "../../shared/mediaErrors.js";
 import { supabaseAdmin } from "../../shared/supabaseAdmin.js";
-import { MATCH_STATUS, aggregateMatchResults, assertMatchResult } from "./contract.js";
+import { MATCH_STATUS, aggregateMatchResults, assertMatchResult, matcherScans } from "./contract.js";
 import { PART_SCAN_CONCURRENCY, scanPlanFor, textEmbedsImage } from "./parts/scanPlan.js";
 import { extractParts as defaultExtractParts } from "./parts/extractParts.js";
 import { createMatcherRegistry } from "./matchers/index.js";
@@ -167,15 +167,27 @@ export function createKnownContentStage({
     return { ready: true, reason: null };
   }
 
-  // Every enabled matcher on one image; a malformed answer counts as an error.
-  async function scanImage(imageBytes, imageMime, imageClass) {
-    return Promise.all(registry.enabled.map(async (matcher) => {
-      try {
-        return assertMatchResult(await matcher.match(imageBytes, { mime: imageMime, mediaClass: imageClass }), matcher.id);
-      } catch {
-        return { status: MATCH_STATUS.ERROR, provider: matcher.id, reason: "matcher_contract_violation", matchRef: null };
+  // Every enabled matcher that scans the item's class, on each item of ONE upload's batch; a malformed answer
+  // counts as an error. Round 2.2.6 S-02: a matcher with `matchMany` gets the batch in one call (PhotoDNA sends up
+  // to 5 hashes per request); the batch never mixes uploads. An item no matcher scans holds (aggregation).
+  const violation = (matcher) => ({ status: MATCH_STATUS.ERROR, provider: matcher.id, reason: "matcher_contract_violation", matchRef: null });
+  async function scanBatch(batch) {
+    const perItem = batch.map(() => new Array(registry.enabled.length));
+    await Promise.all(registry.enabled.map(async (matcher, mi) => {
+      const indexes = batch.map((item, k) => (matcherScans(matcher, item.mediaClass) ? k : -1)).filter((k) => k >= 0);
+      if (!indexes.length) return;
+      const put = (k, answer) => { try { perItem[k][mi] = assertMatchResult(answer, matcher.id); } catch { perItem[k][mi] = violation(matcher); } };
+      if (typeof matcher.matchMany === "function") {
+        let answers = null;
+        try { answers = await matcher.matchMany(indexes.map((k) => ({ bytes: batch[k].bytes, mime: batch[k].mime, mediaClass: batch[k].mediaClass }))); } catch { answers = null; }
+        indexes.forEach((k, j) => put(k, Array.isArray(answers) && answers.length === indexes.length ? answers[j] : null));
+        return;
       }
+      await Promise.all(indexes.map(async (k) => {
+        try { put(k, await matcher.match(batch[k].bytes, { mime: batch[k].mime, mediaClass: batch[k].mediaClass })); } catch { perItem[k][mi] = violation(matcher); }
+      }));
     }));
+    return perItem.map((results) => results.filter(Boolean));
   }
 
   // `reuse: false` (CS-6 item 5, the re-check of stored media): every matcher is asked; no clearance and no forward
@@ -275,7 +287,7 @@ export function createKnownContentStage({
     const scans = [];
     for (let i = 0; i < toScan.length; i += PART_SCAN_CONCURRENCY) {
       const batch = toScan.slice(i, i + PART_SCAN_CONCURRENCY);
-      const answers = await Promise.all(batch.map((item) => scanImage(item.bytes, item.mime, item.mediaClass)));
+      const answers = await scanBatch(batch);
       batch.forEach((item, k) => scans.push({ item, results: answers[k] }));
       // A match anywhere decides the upload; nothing further is sent.
       if (answers.some((results) => results.some((r) => r.status === MATCH_STATUS.MATCH))) break;

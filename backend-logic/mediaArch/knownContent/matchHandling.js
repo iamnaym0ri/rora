@@ -307,6 +307,14 @@ export function createMatchHandler({
               originalName: context.originalName ?? null,
               folder: context.folder ?? null,
               receivedAt: context.uploadContext?.receivedAt ?? null,
+              // Round 2.2.6 S-02: each matcher's own answer, sealed with the bytes (a PhotoDNA match keeps its
+              // Source, Violations, MatchDistance, MatchId and TrackingId here; Arachnid's are in the record too).
+              matchDetails: matches.slice(0, 10).map((m) => ({
+                provider: m?.provider ?? null,
+                classification: m?.matchRef?.classification ?? null,
+                ...(Array.isArray(m?.matchRef?.matches) ? { matches: m.matchRef.matches } : {}),
+                ...(m?.matchRef?.trackingId ? { trackingId: m.matchRef.trackingId } : {}),
+              })),
             },
           });
           steps.sealed = true;
