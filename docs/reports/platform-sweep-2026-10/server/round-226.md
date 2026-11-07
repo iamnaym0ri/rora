@@ -18,6 +18,8 @@ effects), causation `4218fbc1-8308-452b-8c8f-d98d6aca1953` (owner fix-plan #2123
 - Pushed `[skip ci]` (intermediate work, CI-minutes rule #326).
 - **server-fix-continue `server-mw6bkono-foxxx` (this turn):** S-07 (5f), S-09 (5g) and S-10 (5h, no server cause).
   Whole vitest 4754/4754.
+- **server-contract-request `server-mw6d3j5g-s13aj`:** android's binding fold (3 hashes) + PS-FUNC-API-115 (5i).
+  Whole vitest 4758/4758.
 
 ## 1. S-01 UI round server parts (reviewed as owner; accepted)
 
@@ -597,6 +599,43 @@ owner console read.
 
 **Found in passing:** PS-FUNC-API-115 (P3, open). `POST /verses/event` answers 500 for a client-side validation
 rejection (Android, 19:44:51Z). Not fixed this round.
+
+## 5i. Android's 2.2.6 binding fold and PS-FUNC-API-115 (task `server-contract-request` / `server-mw6d3j5g-s13aj`)
+
+**Fold (android contract-request #2150, commit `7cffda6c`).**
+- The artifacts' sha256 match the dispatch: `185cc781…`, `227e6fa1…`, `04fbc223…`.
+- The request has 25 entries, and exactly 3 have current ≠ required. Each required hash equals the bytes at
+  `7cffda6c`, and our bindings held the old values:
+
+  | File | Old binding | New binding |
+  |---|---|---|
+  | `rora-frontend/src/main/MainShell.jsx` | `96d33572…` | `02d3295d…` |
+  | `rora-frontend/src/main/sections/FeedSection.jsx` | `ae74ab04…` | `966162c7…` |
+  | `rora-frontend/src/verseNav.jsx` | `2a47e387…` | `ec89ba49…` |
+
+- The other 22 entries already equal our bindings.
+- No client file is carried on this branch (single writer).
+- The 2.2.6 legal selections, prerequisites and `activationAllowed=false` are unchanged.
+
+**PS-FUNC-API-115 fixed (P3 → fixed-unverified).** The `/verses/event` catch maps
+`err.code === "SELF_VERSE_EVENT_IDENTITY_INCOMPLETE"` to 400 `{ message }`, the existing rejection shape. Real
+failures stay a logged 500. `mainController.js` is bound, so its binding was refreshed (`868d074e…` → `3d53fcf4…`).
+
+`tests/verseEventRejection115.test.mjs` passes 4/4. It runs the exact route block, the real schema and validate, and
+the REAL `recordEvent` rejection, and covers:
+- the 400 for the coded rejection;
+- the four word-matched rejections unchanged;
+- a coded database failure still a logged 500;
+- success 200, a schema refusal 400 and no session 401, all unchanged.
+
+The negative control on the `5b48bc48` controller fails with "expected 500 to be 400".
+
+**Checks:**
+- Whole vitest 4758/4758.
+- **On this server-only head,** `checkLegalRelease` shows the 4 expected issues plus `source_mismatch` for exactly
+  the 3 folded android files, because the bindings already point at android's bytes (the #282/#283 pattern).
+- **On the combined tree** (an archive of `7cffda6c` plus this head's two changed files; android's server
+  directories equal `5b48bc48`): only the 4 expected issues, and `assertLegalArtifactIntegrity` passes.
 
 ## 6. Legal bindings
 

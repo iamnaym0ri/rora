@@ -13,16 +13,20 @@
   - `bd9fce1f` m43 verify + S-04 research
   - `fcfb90b8` S-04
   - `6c7de194` ios review
-  - then the S-07/S-09/S-10 commit = **the round's server-source** (full CI; the handoff names the sha)
+  - `5b48bc48` S-07/S-09/S-10, the round's server-source (#2147; coordinator PASS)
+  - then the android binding fold (`7cffda6c`: MainShell, FeedSection, verseNav) + the PS-FUNC-API-115 fix =
+    the corrected server-source (task `server-contract-request` / `server-mw6d3j5g-s13aj`; the handoff names the sha)
 - **The ios review of 2578550d is DONE: PASS** (#2145).
 
 ## 2. NEXT STEP
 
-1. Wait for the iMac's review of this server-source and for android's final 2.2.6 client-source.
+1. Wait for android's narrow incorporation of the corrected server-source, the iMac's review and android's final
+   2.2.6 client-source. The server-only head shows `source_mismatch` for the 3 folded android files by design
+   (#283 pattern). The combined tree is clean.
 2. **S-11 assembly** (`server-assemble`):
    - merge android's client-source + this server-source + the iMac's ios-source;
-   - fold android's cumulative `docs/reports/platform-sweep-2026-10/android/legal-binding-request.json`, verifying
-     the hashes against the merged tree;
+   - android's request at `7cffda6c` is folded. Re-check the request at the final client-source and fold any new
+     current ≠ required entry;
    - `checkLegalRelease`;
    - the release proposal.
 3. **Release proposal entries:**
@@ -50,8 +54,9 @@ Done on source this turn (all fixed-unverified):
 | S-01 | (accepted as owner) | `GET /calls/incoming`, `createCall` `video` (`call_media`) and the `verseName` card; contract `call-incoming-226.json` + 6 route tests |
 
 - **S-07 (PS-LEGAL-WEB-113), S-09 (PS-LEGAL-WEB-114 deferred to the NCMEC switch-on) and S-10 (no server cause;
-  PS-FUNC-API-115 P3 open):** `round-226.md` 5f–5h; texts in `legal-226.md`.
-- **Whole vitest:** 4754/4754. **Legal:** 357 bindings, `activationAllowed=false`, the r10 selection, 7 interim
+  PS-FUNC-API-115 P3, fixed on source in 5i):** `round-226.md` 5f–5h; texts in `legal-226.md`.
+- **PS-FUNC-API-115:** fixed on source (5i).
+- **Whole vitest:** 4758/4758. **Legal:** 357 bindings, `activationAllowed=false`, the r10 selection, 7 interim
   notices.
 - **Release note for S-11:** live has completed 2 / alerted 2 / verified 0, so after deploy health shows
   `account_deletion` failed until the owner verifies both. Expected.

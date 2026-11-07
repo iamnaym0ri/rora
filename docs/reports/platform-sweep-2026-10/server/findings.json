@@ -2242,13 +2242,14 @@
     "title": "POST /rora/main/verses/event answers 500 for a client-side validation rejection (SELF_VERSE_EVENT_IDENTITY_INCOMPLETE: no verse id or slug in the event context)",
     "criterion": "Truthful status codes (RFC 9110 15.5 vs 15.6); PLATFORM-SWEEP functional sweep",
     "severity": "P3",
-    "proof": "live log (read-only) + source; not fixed",
-    "status": "open",
+    "proof": "live log (read-only) + source + fixture; not live",
+    "status": "fixed-unverified",
     "supersedes": [],
     "evidence": [
-      "Railway HTTP log 2026-11-06 19:44:51Z: one POST /rora/main/verses/event 500 (244 ms), an Android client; deploy log: 'Failed to record verse event' err.code SELF_VERSE_EVENT_IDENTITY_INCOMPLETE (MISSING_VERSE_ID, MISSING_SLUG, UNSAFE_SELF_VERSE_ROUTE) at verseEventService.js:222 via mainController.js:1725 (evidence/round-226/s10-http-window.json, counts only)"
+      "Railway HTTP log 2026-11-06 19:44:51Z: one POST /rora/main/verses/event 500 (244 ms), an Android client; deploy log: 'Failed to record verse event' err.code SELF_VERSE_EVENT_IDENTITY_INCOMPLETE (MISSING_VERSE_ID, MISSING_SLUG, UNSAFE_SELF_VERSE_ROUTE) at verseEventService.js:222 via mainController.js:1725 (evidence/round-226/s10-http-window.json, counts only)",
+      "Fix: roraArch/mainController.js /verses/event maps err.code SELF_VERSE_EVENT_IDENTITY_INCOMPLETE to 400 { message } (existing shape); tests/verseEventRejection115.test.mjs 4/4 with the REAL recordEvent rejection; negative control on the 5b48bc48 controller: expected 500 to be 400 (evidence/round-226/s115-verse-event-tests.txt)"
     ],
-    "proposed_fix": "Server: map err.code SELF_VERSE_EVENT_IDENTITY_INCOMPLETE to 400 {code} in mainController /verses/event (the message-substring mapping misses it). Android: find the surface that sends a self-Verse event without context.verseId/slug. Not fixed in 2.2.6 (outside the round's items; fire-and-forget telemetry, no user-visible effect).",
+    "proposed_fix": "Done (coordinator directive on 5b48bc48, Part 6 confirmed-bug rule): the coded rejection answers 400 with the existing { message } shape and no server-error log; real failures stay a logged 500. Android: optional, find the surface that sends a self-Verse event without context.verseId/slug (telemetry only).",
     "owner_decision_needed": false
   }
 ]
