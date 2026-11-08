@@ -1462,19 +1462,22 @@
     "owner_decision_needed": false,
     "id": "PS-SAFE-WORKER-770",
     "severity": "P1",
-    "title": "An error on another animated-image frame erases a certain refusal and permits publication",
+    "title": "Vision errors or malformed batches erase a returned certain refusal and permit publication",
     "evidence": [
       "C/source @ 4aeb6b01abd412244bbc6005b896d36ccc77afd2: embed-worker/safety_providers.py:339-344 converts an annotate failure into a whole-image failed capability, discarding already returned frame answers; annotate:299-304 raises on any per-image error. New media_assessment.py:194-203 converts that capability to completed/pass.",
       "I/offline fixture: evidence/server-review-4aeb6b01/reviewer_vision_boundaries.py and reviewer-vision-boundaries.json use the real Vision adapter and assessment with only decoder/HTTP stubs and benign non-image bytes. 12 cases actually return adult or violence VERY_LIKELY plus RPC3 or RPC13 on another frame: same response in either order, or a previous successful batch. All release with no refusal reasons under .2. RPC3 can convert immediately; RPC13 converts after bounded attempts.",
-      "I/controls: four certain+clean/certain+missing cases refuse; two previous .1 mapping error cases hold. The separate-object refusal test in the supplied proof passes but does not cover multiple frames of one object. No actual imagery, provider call, device or production observation."
+      "I/controls: four certain+clean/certain+missing cases refuse; two previous .1 mapping error cases hold. The separate-object refusal test in the supplied proof passes but does not cover multiple frames of one object. No actual imagery, provider call, device or production observation.",
+      "C/source + I/offline @ 8358469a9bbcf08f45221cf8a60366a81a1c4657: original twelve mixed-frame refusals now refuse; six original controls pass. Partial correction accepted, but 770 remains open. See server-review-8358469a.md.",
+      "C/source @ 8358469a: safety_providers.py:313-317 skips a returned safeSearchAnnotation when the same entry has error; :309-311 discards all entries if response cardinality differs. Google AnnotateImageResponse explicitly permits valid annotations beside an error: https://docs.cloud.google.com/vision/docs/reference/rest/v1/AnnotateImageResponse .",
+      "I/offline: evidence/server-review-8358469a/reviewer_vision_aggregation.py and reviewer-vision-aggregation.json: four single-image adult/violence VERY_LIKELY + RPC3/RPC13 entries release; four short/extra-response malformed controls with a returned refusal also release after retries. Real adapter/assessment, mocked decoder and HTTP; no imagery/network/production. This is residual770, not a separate finding."
     ],
-    "proposed_fix": "Server: retain and evaluate every returned annotation across mixed-success batches before applying the unchecked-image rule. A known adult/violence VERY_LIKELY frame must dominate errors on other frames. Add same-response order permutations, previous-batch refusals and worker-path regression tests; preserve fail-closed known-content/child-safety and .1/launch behavior."
+    "proposed_fix": "Server: retain every valid returned annotation independently of entry errors and malformed response counts; evaluate refusals before unchecked conversion while preserving failure/coverage details. Add same-entry and malformed-cardinality controls alongside accepted mixed-frame/batch tests; keep specialist and earlier-mapping behavior intact."
   },
   {
     "workstream": "D",
     "surface": "embed-worker",
     "criterion": "PLATFORM-SWEEP r4 Part 6 I-03; owner #2265 and current coordinator scope pinned 2026-11-08: sfw-2026-11-08.2 uncheckable images publish, adult/violence VERY_LIKELY still refuse; known-content and child-safety unchanged and fail closed",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "PS-SAFE-WORKER-125"
     ],
@@ -1485,8 +1488,28 @@
     "evidence": [
       "C/source @ 4aeb6b01abd412244bbc6005b896d36ccc77afd2: embed-worker/safety_providers.py:301 chains .get on an unvalidated error value; :302 hashes an unvalidated code. screen:339 and :345 catch only _ProviderFailure/DecodeError; these parser exceptions escape instead of producing visionUnanswered.",
       "I/offline fixture: evidence/server-review-4aeb6b01/reviewer-vision-boundaries.json: HTTP200 responses containing error as a string or list raise AttributeError; error.code=[] raises TypeError. No completed unchecked result reaches the real assessment. The existing bad-JSON and missing-responses tests do not exercise these shapes.",
-      "C/scope: current source claims malformed Vision answers publish under .2. The parser predates this delta; it is a touched-surface gap in the new policy path. Production occurrence is not claimed."
+      "C/scope: current source claims malformed Vision answers publish under .2. The parser predates this delta; it is a touched-surface gap in the new policy path. Production occurrence is not claimed.",
+      "C/source + I/offline @ 8358469a9bbcf08f45221cf8a60366a81a1c4657: safety_providers._image_error validates dict and integer/non-bool code before membership; original three malformed error shapes all return completed unchecked release through real assessment, no exception. Full original reviewer probe21/21 as expected; source worker CI subset8/8, unchecked_image21/21. Correction accepted at source; installed/live behavior unverified. See server-review-8358469a.md. Separate residual770/new772 still block the source."
     ],
     "proposed_fix": "Server: validate per-image error object and code shapes; convert malformed provider answers into a typed Vision failure with the normal bounded retry/unchecked policy. Preserve any certain refusals from other frames while doing so, and keep own-read/setup/specialist boundaries intact. Add regression controls for these shapes."
+  },
+  {
+    "id": "PS-SAFE-WORKER-772",
+    "workstream": "D",
+    "surface": "embed-worker",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 I-03; owner #2265/current coordinator pinned 2026-11-08; sfw-2026-11-08.2, accepted #2269 exclusions for Vision setup/own reads and bounded transient retries carry",
+    "severity": "P2",
+    "status": "open",
+    "supersedes": [
+      "PS-SAFE-WORKER-125"
+    ],
+    "owner_decision_needed": false,
+    "title": "First Vision error masks later setup failures and skips transient retries",
+    "evidence": [
+      "C/source @ 8358469a9bbcf08f45221cf8a60366a81a1c4657: safety_providers.py:300,306,310,315 retain first failure while newly continuing per-image errors; media_assessment.py:220-227 can only classify that first failure.",
+      "I/offline: evidence/server-review-8358469a/reviewer-vision-aggregation.json: RPC3 batch followed by HTTP401/403 releases at attempts1 and3 (four defects), while each alone retries then holds. RPC3 followed by HTTP503/RPC13 releases at attempt1 (two defects), while each transient alone retries; mixed transients at attempt3 correctly release (two controls). Real adapter/assessment, only HTTP/decoder mocked, benign stand-ins. No provider, database or device action.",
+      "C/impact: error order changes the policy outcome after both failures have actually been observed. This is a worker policy/availability boundary; no API authorization or known-content/child-safety bypass demonstrated."
+    ],
+    "proposed_fix": "Server: aggregate observed failures for policy precedence independently of arrival order: preserve setup/own-read exclusions, retry transient failures while attempts remain, and give any returned refusal precedence. Keep first error as diagnostic if useful. Add mixed-failure and batch-order regressions with terminal controls."
   }
 ]

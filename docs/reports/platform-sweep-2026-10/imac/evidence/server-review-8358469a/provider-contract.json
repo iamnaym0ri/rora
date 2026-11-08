@@ -1,0 +1,7 @@
+{
+  "checkedOn": "2026-11-08",
+  "source": "https://docs.cloud.google.com/vision/docs/reference/rest/v1/AnnotateImageResponse",
+  "section": "error field",
+  "excerpt": "filled-in image annotations are guaranteed to be correct, even when error is set",
+  "application": "A truthy per-image error does not justify dropping a populated SafeSearch annotation. Offline fixtures use mocked responses; no provider or media call."
+}

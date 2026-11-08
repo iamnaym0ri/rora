@@ -1,5 +1,17 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: CHANGES-REQUIRED on8358469a (#2271).**
+[server-review-8358469a.md](server-review-8358469a.md): original21 reviewer cases
+now pass;771 fixed-unverified at source.770 partially corrected but remains open:
+same-entry annotation+error and malformed response counts still discard returned
+VERY_LIKELY refusals (eight new cases). New P2 PS-SAFE-WORKER-772: first-error
+selection masks later setup failures/transient retries (six defects). Additional
+probe24 cases =14 defects reproduced and10 controls. Local worker8/8, policy29,
+unchecked21 pass. Exact-head CI10/10 green, whole4825/4825, actual evaluateCi=true;
+legal357/357, activationfalse. Unchanged island126 and #2260/#2215 passes carry.
+No product, build, phone, migration or production action. Earlier entries below
+are historical; this review blocks source acceptance until770/772 are corrected.
+
 **Latest server review: CHANGES-REQUIRED on 4aeb6b01 (#2267).**
 [server-review-4aeb6b01.md](server-review-4aeb6b01.md): new P1
 PS-SAFE-WORKER-770 loses a returned VERY_LIKELY refusal when another image frame

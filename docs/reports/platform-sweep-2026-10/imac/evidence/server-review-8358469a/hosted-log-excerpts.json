@@ -1,0 +1,119 @@
+{
+  "128839675396": {
+    "selectedLines": [
+      "2026-11-08T19:42:04.4284945Z ##[group]Run node --test infra/release/ciGate.test.mjs",
+      "2026-11-08T19:42:04.4285422Z node --test infra/release/ciGate.test.mjs",
+      "2026-11-08T19:42:04.6425608Z # tests 11",
+      "2026-11-08T19:42:04.6426669Z # pass 11",
+      "2026-11-08T19:42:04.6429011Z # fail 0",
+      "2026-11-08T19:42:04.7105565Z   tests/childSafetyL1Evidence.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7105967Z   tests/heldTexts.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7106352Z   tests/accountDeletionReview.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7106932Z   tests/takedownRequests.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7107248Z   tests/leastPrivilegeGrants.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7107525Z   tests/auditReaderRole.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7107792Z   tests/parentLinks.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7108064Z   tests/parentControls.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7108352Z   tests/ageSignalSequences.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7108655Z   tests/migration21OauthIdentities.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7108997Z   tests/rollbackLockFirst.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7109271Z   tests/verseChatOperations.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7109534Z   tests/mediaPrescreen.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7109793Z   tests/mediaRecheck.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7110054Z   tests/hubReceiptTombstones.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7110499Z   tests/composerStageConsumers.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7110773Z   tests/readerWorkFileStages.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7111038Z   tests/roomMediaSeatBinding.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7111296Z   tests/roomOnlyMediaBinding.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7111577Z   tests/resourceDeletionCompletes.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7111862Z   tests/providerGifClearance.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7112136Z   tests/providerGifDelivery.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7112400Z   tests/providerGifMixed.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7112663Z   tests/hubProviderGifStage.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7112932Z   tests/hubProviderGifDelivery.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7113200Z   tests/postCounts.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7113452Z   tests/verseContentPolicy.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7113729Z   tests/automaticAccountDeletion.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7114019Z   tests/canonicalActorErasure.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7114301Z   tests/photoDnaRuntimeBucket.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7114604Z   tests/ncmecReportState.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7114868Z   tests/cloudflareNoticeWithhold.pgproof.mjs \\",
+      "2026-11-08T19:42:04.7115144Z   tests/versePostOutcomeOnce.pgproof.mjs; do",
+      "2026-11-08T19:42:04.7860077Z ##[group]tests/childSafetyL1Evidence.pgproof.mjs",
+      "2026-11-08T19:42:27.9625786Z ##[group]tests/heldTexts.pgproof.mjs",
+      "2026-11-08T19:42:29.3551277Z PASS withdrawal in real SQL (contract .5): the real fence first, then the sender's held write becomes withdrawn (CHECK-valid, text cleared, no notice owed); the operation reads cancelled; a second withdrawal is a 409",
+      "2026-11-08T19:42:29.3688027Z PASS amended 11 (contract .5): the in-doubt mark never sits on a held, refused or expired row; unresolved is a decided state; place and field receipt are bounded objects",
+      "2026-11-08T19:42:29.7682711Z ##[group]tests/accountDeletionReview.pgproof.mjs",
+      "2026-11-08T19:42:30.8740207Z PASS open: root opens a 72h privacy_request task bound to the request's own subject; reused on repeat",
+      "2026-11-08T19:42:30.9299506Z PASS apply: batch bounds, unsupported actions and a record outside the request are refused",
+      "2026-11-08T19:42:31.1038278Z ##[group]tests/takedownRequests.pgproof.mjs",
+      "2026-11-08T19:42:32.4541403Z PASS bounds hold for NULL, empty, over-size and wrong JSON types",
+      "2026-11-08T19:42:34.5567677Z ##[group]tests/leastPrivilegeGrants.pgproof.mjs",
+      "2026-11-08T19:42:36.1354361Z ##[group]tests/auditReaderRole.pgproof.mjs",
+      "2026-11-08T19:42:37.5289657Z ##[group]tests/parentLinks.pgproof.mjs",
+      "2026-11-08T19:42:39.0018470Z PASS #238 tie boundary in real SQL: 9 events written in ONE transaction share now(); pages of 4, plain and under a 2-row cap, give both sides every event once in (created_at desc, id desc) order",
+      "2026-11-08T19:42:39.3310566Z ##[group]tests/parentControls.pgproof.mjs",
+      "2026-11-08T19:42:41.3404103Z ##[group]tests/ageSignalSequences.pgproof.mjs",
+      "2026-11-08T19:42:42.9071792Z ##[group]tests/migration21OauthIdentities.pgproof.mjs",
+      "2026-11-08T19:42:49.2027529Z ##[group]tests/rollbackLockFirst.pgproof.mjs",
+      "2026-11-08T19:42:50.7061716Z ##[group]tests/verseChatOperations.pgproof.mjs",
+      "2026-11-08T19:42:52.1927795Z ##[group]tests/mediaPrescreen.pgproof.mjs",
+      "2026-11-08T19:42:53.5093176Z ##[group]tests/mediaRecheck.pgproof.mjs",
+      "2026-11-08T19:42:55.5907162Z ##[group]tests/hubReceiptTombstones.pgproof.mjs",
+      "2026-11-08T19:42:57.0107225Z ##[group]tests/composerStageConsumers.pgproof.mjs",
+      "2026-11-08T19:42:58.2209422Z PASS 47 owner-scoped and bounded: another owner, a NULL or non-positive owner, no keys, NULL keys or more than 6 keys read nothing; anon and authenticated are refused",
+      "2026-11-08T19:42:58.3833395Z ##[group]tests/readerWorkFileStages.pgproof.mjs",
+      "2026-11-08T19:42:59.9471575Z ##[group]tests/roomMediaSeatBinding.pgproof.mjs",
+      "2026-11-08T19:43:05.3371081Z ##[group]tests/roomOnlyMediaBinding.pgproof.mjs",
+      "2026-11-08T19:43:18.1941972Z ##[group]tests/resourceDeletionCompletes.pgproof.mjs",
+      "2026-11-08T19:43:20.3815328Z ##[group]tests/providerGifClearance.pgproof.mjs",
+      "2026-11-08T19:43:21.4772063Z PASS D-066 runtime RPC reads false before recording and true after a real L1-bound record",
+      "2026-11-08T19:43:21.7153747Z ##[group]tests/providerGifDelivery.pgproof.mjs",
+      "2026-11-08T19:43:23.2575989Z ##[group]tests/providerGifMixed.pgproof.mjs",
+      "2026-11-08T19:43:24.8097255Z ##[group]tests/hubProviderGifStage.pgproof.mjs",
+      "2026-11-08T19:43:26.2327704Z ##[group]tests/hubProviderGifDelivery.pgproof.mjs",
+      "2026-11-08T19:43:27.7170855Z ##[group]tests/postCounts.pgproof.mjs",
+      "2026-11-08T19:43:29.7663599Z ##[group]tests/verseContentPolicy.pgproof.mjs",
+      "2026-11-08T19:43:31.1868927Z ##[group]tests/automaticAccountDeletion.pgproof.mjs",
+      "2026-11-08T19:43:32.5057818Z ##[group]tests/canonicalActorErasure.pgproof.mjs",
+      "2026-11-08T19:43:33.9333009Z ##[group]tests/photoDnaRuntimeBucket.pgproof.mjs",
+      "2026-11-08T19:43:35.1317667Z PASS PS-SEC-DB-763 boundaries: a role reachable only through service_role is backend authority and not a target; a role reachable from the Storage API seed is a target, and one the identity cannot SET stops the verify",
+      "2026-11-08T19:43:35.3138857Z ##[group]tests/ncmecReportState.pgproof.mjs",
+      "2026-11-08T19:43:36.5781836Z ##[group]tests/cloudflareNoticeWithhold.pgproof.mjs",
+      "2026-11-08T19:43:38.2744705Z ##[group]tests/versePostOutcomeOnce.pgproof.mjs",
+      "2026-11-08T19:43:39.7092055Z PASS 768: migration 27's SQL removal (file refused) now writes exactly ONE generic entry, the row the contract fixture shows"
+    ]
+  },
+  "128839675443": {
+    "selectedLines": [
+      "2026-11-08T19:41:51.1813920Z PASS  media_policy_contract                1.1s  Ran 29 tests in 0.050s | OK",
+      "2026-11-08T19:41:51.1833333Z PASS  content_tier_contract                0.4s  23/23 content-tier mirror checks passed",
+      "2026-11-08T19:41:51.1834944Z PASS  database_url_contract                0.0s  Embedding worker database URL contract — passed",
+      "2026-11-08T19:41:51.1853314Z PASS  scan_parts_contract                  0.7s  Ran 24 tests in 0.553s | OK",
+      "2026-11-08T19:41:51.1855264Z PASS  scan_failed_contract                 0.2s  Ran 8 tests in 0.118s | OK",
+      "2026-11-08T19:41:51.1870729Z PASS  prescreen_contract                   0.6s  Ran 10 tests in 0.496s | OK",
+      "2026-11-08T19:41:51.1873318Z PASS  provider_gif_contract                0.6s  Ran 10 tests in 0.507s | OK",
+      "2026-11-08T19:41:51.1874443Z PASS  unchecked_image_contract             0.2s  Ran 21 tests in 0.094s | OK",
+      "2026-11-08T19:41:51.1875584Z 8/8 proof files passed"
+    ]
+  },
+  "128839675103": {
+    "selectedLines": [
+      "2026-11-08T19:41:48.5459235Z   console.log(JSON.stringify({ bound: Object.keys(release.sourceBindings || {}).length, activationAllowed: release.activationAllowed }));",
+      "2026-11-08T19:41:48.6247542Z {\"bound\":357,\"activationAllowed\":false}"
+    ]
+  },
+  "128839675012": {
+    "selectedLines": [
+      "2026-11-08T19:42:03.7210641Z Command Panel freeze (Phase 0a) — 9813/9813 passed",
+      "2026-11-08T19:42:54.2554317Z ✖ 137 problems (0 errors, 137 warnings)"
+    ]
+  },
+  "128839675313": {
+    "selectedLines": [
+      "2026-11-08T19:47:15.1464327Z  Test Files  310 passed (310)",
+      "2026-11-08T19:47:15.1524338Z       Tests  4825 passed (4825)",
+      "2026-11-08T19:47:15.1544552Z    Duration  310.20s (transform 13.34s, setup 1.67s, import 135.04s, tests 131.00s, environment 34ms)"
+    ]
+  }
+}

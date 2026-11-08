@@ -1,0 +1,35 @@
+{
+  "source": "8358469a9bbcf08f45221cf8a60366a81a1c4657",
+  "base": "4aeb6b01abd412244bbc6005b896d36ccc77afd2",
+  "changedPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/imac-2269-reviewer-fixture-after.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/unchecked-2269-RED.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/worker-proofs-ci-2269.txt",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/round-227.md",
+    "embed-worker/media_assessment.py",
+    "embed-worker/media_result.py",
+    "embed-worker/proofs/unchecked_image_contract.py",
+    "embed-worker/safety_providers.py"
+  ],
+  "unchangedIslandFiles": [
+    "rora-frontend/src/main/messages/notifications/IncomingCallIsland.jsx",
+    "rora-frontend/src/main/messages/notifications/incoming-call-island.css"
+  ],
+  "bindingCount": 357,
+  "legalManifestUnchanged": true,
+  "activationAllowed": false,
+  "productFiles": [
+    "embed-worker/media_assessment.py",
+    "embed-worker/media_result.py",
+    "embed-worker/proofs/unchecked_image_contract.py",
+    "embed-worker/safety_providers.py"
+  ],
+  "sha256": {
+    "embed-worker/media_assessment.py": "1bbb865dc1b1a388a1eb575077ff9935ab8b0aebc6afaaa21b453d76f56e3be4",
+    "embed-worker/media_result.py": "b41864cf9cca8f09baa29c4e5d62c6a29d124c6bf253d3084dd0a2014e3cff00",
+    "embed-worker/proofs/unchecked_image_contract.py": "287c058551e4d00c25ac13f44f63a154d2088adbc1ebd5a537587df946e23561",
+    "embed-worker/safety_providers.py": "a517b474bc6ff974ab1b2038b39b0a989247c44a9553f5268f056a2666bf1ee0"
+  }
+}
