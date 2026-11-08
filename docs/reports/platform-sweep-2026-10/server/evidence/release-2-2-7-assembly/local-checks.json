@@ -1,0 +1,41 @@
+{
+ "tree": "7adcd67c56458fe8b0fc930dbcedd94287b40995 (product commit; git archive export)",
+ "node": "v24 (rora-Server)",
+ "backend_vitest": {
+  "files": 310,
+  "tests": 4825,
+  "passed": 4825,
+  "failed": 0,
+  "env": "CI placeholder (SUPABASE_URL=http://127.0.0.1:9)"
+ },
+ "security_node": {
+  "ciGate_test": "11/11",
+  "pgproofs": "33/33 exit 0 on postgres:17 (same export)",
+  "file": "security-node-chain-R.txt"
+ },
+ "web_build": "vite build rora-frontend PASS (check_go client-build-check go, state verified on retry; output in /tmp, nothing committed)",
+ "freeze": "commandPanelFreeze.contract 9813/9813",
+ "worker": "run_worker_proofs --ci 7/7 (media_policy_contract 23/23)",
+ "portal": "rora-admin-portal and priv-portal-dist equal live: no rebuild",
+ "legal": {
+  "assertLegalArtifactIntegrity": "pass",
+  "bindings": 357,
+  "activationAllowed": false,
+  "reviewedFinalDocuments": true,
+  "checkLegalRelease": [
+   "release_prerequisites_unresolved",
+   "terms_selection_mismatch",
+   "privacy_selection_mismatch",
+   "release_evidence_incomplete"
+  ],
+  "source_mismatch": 0
+ },
+ "migration_hashes": "migration-hashes.txt",
+ "live_health_read": {
+  "at": "2026-11-08T18:54:54Z",
+  "deployedSha": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+  "status": "ok",
+  "workers": 19
+ },
+ "hosted_ci": "starts on the push of R; P0 requires every required job green on exactly R (rel.mjs ci R); no server-only disposition applies to R"
+}

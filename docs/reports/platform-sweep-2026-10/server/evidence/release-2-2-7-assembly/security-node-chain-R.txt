@@ -1,0 +1,36 @@
+vitest exit=0
+ciGate exit=0 ℹ pass 11 ℹ fail 0 
+0 tests/childSafetyL1Evidence.pgproof.mjs pass=28 fail=0
+0 tests/heldTexts.pgproof.mjs pass=20 fail=0
+0 tests/accountDeletionReview.pgproof.mjs pass=11 fail=0
+0 tests/takedownRequests.pgproof.mjs pass=16 fail=0
+0 tests/leastPrivilegeGrants.pgproof.mjs pass=10 fail=0
+0 tests/auditReaderRole.pgproof.mjs pass=19 fail=0
+0 tests/parentLinks.pgproof.mjs pass=19 fail=0
+0 tests/parentControls.pgproof.mjs pass=30 fail=0
+0 tests/ageSignalSequences.pgproof.mjs pass=11 fail=0
+0 tests/migration21OauthIdentities.pgproof.mjs pass=16 fail=0
+0 tests/rollbackLockFirst.pgproof.mjs pass=33 fail=0
+0 tests/verseChatOperations.pgproof.mjs pass=23 fail=0
+0 tests/mediaPrescreen.pgproof.mjs pass=10 fail=0
+0 tests/mediaRecheck.pgproof.mjs pass=16 fail=0
+0 tests/hubReceiptTombstones.pgproof.mjs pass=9 fail=0
+0 tests/composerStageConsumers.pgproof.mjs pass=19 fail=0
+0 tests/readerWorkFileStages.pgproof.mjs pass=32 fail=0
+0 tests/roomMediaSeatBinding.pgproof.mjs pass=10 fail=0
+0 tests/roomOnlyMediaBinding.pgproof.mjs pass=10 fail=0
+0 tests/resourceDeletionCompletes.pgproof.mjs pass=9 fail=0
+0 tests/providerGifClearance.pgproof.mjs pass=14 fail=0
+0 tests/providerGifDelivery.pgproof.mjs pass=22 fail=0
+0 tests/providerGifMixed.pgproof.mjs pass=15 fail=0
+0 tests/hubProviderGifStage.pgproof.mjs pass=16 fail=0
+0 tests/hubProviderGifDelivery.pgproof.mjs pass=18 fail=0
+0 tests/postCounts.pgproof.mjs pass=16 fail=0
+0 tests/verseContentPolicy.pgproof.mjs pass=9 fail=0
+0 tests/automaticAccountDeletion.pgproof.mjs pass=9 fail=0
+0 tests/canonicalActorErasure.pgproof.mjs pass=14 fail=0
+0 tests/photoDnaRuntimeBucket.pgproof.mjs pass=21 fail=0
+0 tests/ncmecReportState.pgproof.mjs pass=11 fail=0
+0 tests/cloudflareNoticeWithhold.pgproof.mjs pass=15 fail=0
+0 tests/versePostOutcomeOnce.pgproof.mjs pass=16 fail=0
+CHAIN DONE

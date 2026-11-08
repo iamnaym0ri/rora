@@ -1,0 +1,108 @@
+{
+ "product": "7adcd67c56458fe8b0fc930dbcedd94287b40995",
+ "productParent": "5a0615840fdc2e9ce0605ba97aa50f62b9d56173",
+ "inputs": {
+  "live": {
+   "sha": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+   "review": "/health deployedSha read 2026-11-08T18:54:54Z (ok, 19 workers)"
+  },
+  "serverSource": {
+   "sha": "4204a891255fbe369eaf43c52a6c46fc210389a1",
+   "review": "iMac PASS #2260 (delta of cb5ddce5 PASS #2254 under the 2.2.7 CI disposition)"
+  },
+  "clientSource": {
+   "sha": "5a0615840fdc2e9ce0605ba97aa50f62b9d56173",
+   "review": "android #2261, all 10 required hosted jobs green on that head; coordinator lean review PASS"
+  },
+  "iosSource": {
+   "sha": "ba8ca5cab5db41c1da5a667a869930090ed8da57",
+   "review": "server ios-review PASS #2215 (766, RoraCallDevice.setAudio)"
+  }
+ },
+ "trees": {
+  "backend-logic": {
+   "R": "1d02e2e24c8c3d5c8cd6183c6fda2eb6e8229e99",
+   "equalsServerSource": true,
+   "equalsLive": false
+  },
+  "shared": {
+   "R": "067744339ffd85ef0e2880a7f13bb3b74d1f8740",
+   "equalsServerSource": true,
+   "equalsLive": false
+  },
+  "embed-worker": {
+   "R": "1161eeffad6e45eaed0f826932ae892d5bb300f0",
+   "equalsServerSource": true,
+   "equalsLive": false
+  },
+  "infra": {
+   "R": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
+   "equalsServerSource": true,
+   "equalsLive": true
+  },
+  ".github": {
+   "R": "df12f23c2f18e500351ed2dc78a0653ee12cb762",
+   "equalsServerSource": true,
+   "equalsLive": false
+  },
+  "scripts": {
+   "R": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
+   "equalsServerSource": true,
+   "equalsLive": true
+  },
+  "rora-admin-portal": {
+   "R": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b",
+   "equalsServerSource": true,
+   "equalsLive": true
+  },
+  "supabase": {
+   "R": "6b9d0fe6616e88f8ef640f429e0ff1b6e2d04071",
+   "equalsServerSource": true,
+   "equalsLive": true
+  },
+  "backend-logic/priv-portal-dist": {
+   "R": "1c66ff8865687bea1df8551460c3401963e2236b",
+   "equalsServerSource": true,
+   "equalsLive": true
+  },
+  "wholeTreeVsClientSource": {
+   "differs": [
+    "rora-frontend/ios/App/App/RoraCallDevice.swift"
+   ]
+  },
+  "rora-frontend/ios": {
+   "R": "73143ac596a1883073987b950e98b67c2a9cd398",
+   "equalsIosSource": true
+  },
+  "rora-frontend/android": {
+   "equalsClientSource": true
+  }
+ },
+ "lockfiles": {
+  "backend-logic/package-lock.json": {
+   "equalsLive": true
+  },
+  "rora-frontend/package-lock.json": {
+   "equalsLive": true
+  },
+  "rora-admin-portal/package-lock.json": {
+   "equalsLive": true
+  },
+  "embed-worker/requirements.txt": {
+   "equalsLive": true
+  }
+ },
+ "ancestors": {
+  "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9": true,
+  "4204a891255fbe369eaf43c52a6c46fc210389a1": true,
+  "5a0615840fdc2e9ce0605ba97aa50f62b9d56173": true
+ },
+ "iosByPath": {
+  "file": "rora-frontend/ios/App/App/RoraCallDevice.swift",
+  "clientSourceBlob": "fbb300d18c80f55164a638ede035740315bee0fd",
+  "iosSourceParentBlob": "fbb300d18c80f55164a638ede035740315bee0fd",
+  "iosSourceBlob": "e67322faf89f72eeab809503a4bf50b67fec94f3",
+  "RBlob": "e67322faf89f72eeab809503a4bf50b67fec94f3",
+  "why": "a real merge of ba8ca5ca conflicts on this file (the merge base predates both sides) and would also bring 342 iMac report files and the ios branch history into R; as in 2.2.6, the reviewed native delta is applied by path. The iMac reports reach main at the seal (ios/platform-sweep final head)."
+ }
+}
