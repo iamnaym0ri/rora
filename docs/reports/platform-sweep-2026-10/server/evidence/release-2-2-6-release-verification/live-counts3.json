@@ -1,0 +1,29 @@
+{
+  "startedAt": "2026-11-08T07:02:15.339Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "clearances_since": {
+      "label": "clearances_since",
+      "ok": true,
+      "rows": [
+        {
+          "n": "24"
+        }
+      ],
+      "rowCount": 1
+    },
+    "clearance_matchers_since": {
+      "label": "clearance_matchers_since",
+      "ok": false,
+      "code": "42501",
+      "message": "sweep_audit: the column is not an enum, a boolean or a listed status column"
+    }
+  },
+  "queries": {
+    "clearances_since": "SELECT sweep_audit.row_count('public.known_content_clearances','cleared_at',$1) n",
+    "clearance_matchers_since": "SELECT value,row_count FROM sweep_audit.value_counts('public.known_content_clearances','matchers','cleared_at',$1)"
+  },
+  "since": "2026-11-07T23:25:00Z"
+}

@@ -1,0 +1,3756 @@
+{
+ "source": "Railway HTTP log, API bb003461, read-only (railway logs --http), 2026-11-07T23:25:00Z..2026-11-08T06:50:00Z; raw kept in a 700 tmp dir and deleted; routes normalised (ids, tokens, media references masked); no IP or user agent kept (platform class only)",
+ "requests": 9868,
+ "window": [
+  "2026-11-07T23:25:30",
+  "2026-11-08T06:49:06"
+ ],
+ "byRouteStatus": [
+  {
+   "method": "GET",
+   "route": "/rora/main/calls/incoming",
+   "status": 200,
+   "n": 2963
+  },
+  {
+   "method": "GET",
+   "route": "/media/v1/o/:ref",
+   "status": 200,
+   "n": 455
+  },
+  {
+   "method": "POST",
+   "route": "/rora/main/usage/heartbeat",
+   "status": 200,
+   "n": 415
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/calls/state",
+   "status": 200,
+   "n": 346
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/content-policy",
+   "status": 200,
+   "n": 285
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/messages/threads",
+   "status": 200,
+   "n": 283
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/settings",
+   "status": 200,
+   "n": 250
+  },
+  {
+   "method": "GET",
+   "route": "/media/delivery-status/:tok",
+   "status": 200,
+   "n": 198
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count",
+   "status": 200,
+   "n": 196
+  },
+  {
+   "method": "GET",
+   "route": "/media/v1/o/:ref",
+   "status": 206,
+   "n": 184
+  },
+  {
+   "method": "POST",
+   "route": "/rora/main/presence/heartbeat",
+   "status": 200,
+   "n": 143
+  },
+  {
+   "method": "POST",
+   "route": "/rora/realtime/v1/subscriptions",
+   "status": 200,
+   "n": 129
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/messages/unread-summary",
+   "status": 200,
+   "n": 128
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/content/counts",
+   "status": 200,
+   "n": 122
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/verses/engagement",
+   "status": 200,
+   "n": 112
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/profile/:n",
+   "status": 200,
+   "n": 97
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/showcase/works/:n/image",
+   "status": 200,
+   "n": 95
+  },
+  {
+   "method": "POST",
+   "route": "/verses/feed/event",
+   "status": 200,
+   "n": 91
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/held-text",
+   "status": 200,
+   "n": 90
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/calls/history",
+   "status": 200,
+   "n": 87
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/friends",
+   "status": 200,
+   "n": 87
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/verses/metadata",
+   "status": 200,
+   "n": 78
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/verses/engagement",
+   "status": 204,
+   "n": 68
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/me",
+   "status": 200,
+   "n": 64
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/calls/active",
+   "status": 200,
+   "n": 60
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/messages/threads/:n",
+   "status": 200,
+   "n": 58
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/messages/look-into",
+   "status": 200,
+   "n": 51
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/usage/heartbeat",
+   "status": 204,
+   "n": 50
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/feed/event",
+   "status": 204,
+   "n": 47
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/calls/incoming",
+   "status": 204,
+   "n": 45
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/onboarding",
+   "status": 200,
+   "n": 39
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/verses/joined-list",
+   "status": 200,
+   "n": 39
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/settings",
+   "status": 204,
+   "n": 38
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/messages/threads",
+   "status": 204,
+   "n": 37
+  },
+  {
+   "method": "POST",
+   "route": "/verses/:n/reader/works/:n/presence",
+   "status": 200,
+   "n": 37
+  },
+  {
+   "method": "GET",
+   "route": "/rora/realtime/v1/stream",
+   "status": 200,
+   "n": 35
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/verses/metadata",
+   "status": 204,
+   "n": 34
+  },
+  {
+   "method": "POST",
+   "route": "/verses/enter/:n",
+   "status": 200,
+   "n": 34
+  },
+  {
+   "method": "GET",
+   "route": "/verses/settings",
+   "status": 200,
+   "n": 34
+  },
+  {
+   "method": "GET",
+   "route": "/verses/chat/messages",
+   "status": 304,
+   "n": 31
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/me",
+   "status": 204,
+   "n": 30
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/inbox/v2/unread-count",
+   "status": 204,
+   "n": 30
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/realtime/v1/subscriptions",
+   "status": 204,
+   "n": 28
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/messages/threads",
+   "status": 499,
+   "n": 27
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/messages/unread-summary",
+   "status": 204,
+   "n": 27
+  },
+  {
+   "method": "GET",
+   "route": "/media/v1/o/:ref",
+   "status": 304,
+   "n": 27
+  },
+  {
+   "method": "POST",
+   "route": "/rora/main/push/installations",
+   "status": 200,
+   "n": 26
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/presence/heartbeat",
+   "status": 204,
+   "n": 25
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/recipeState",
+   "status": 200,
+   "n": 24
+  },
+  {
+   "method": "POST",
+   "route": "/verses/chat/presence/heartbeat",
+   "status": 200,
+   "n": 24
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/messages/threads/:n",
+   "status": 204,
+   "n": 23
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/enter/:n",
+   "status": 204,
+   "n": 22
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/settings",
+   "status": 204,
+   "n": 22
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/onboarding",
+   "status": 204,
+   "n": 21
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/held-text",
+   "status": 204,
+   "n": 21
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/channel-hub/wall-summary",
+   "status": 200,
+   "n": 21
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/app/version-policy",
+   "status": 204,
+   "n": 20
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/verses/joined-list",
+   "status": 204,
+   "n": 20
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/profile/:n",
+   "status": 204,
+   "n": 20
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/messages/contacts",
+   "status": 200,
+   "n": 20
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/feed",
+   "status": 204,
+   "n": 20
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/push/installations",
+   "status": 204,
+   "n": 19
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/push/badge",
+   "status": 200,
+   "n": 19
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/recipeState",
+   "status": 204,
+   "n": 19
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/verses/likes",
+   "status": 200,
+   "n": 19
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/verses/hub",
+   "status": 200,
+   "n": 19
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/content-policy",
+   "status": 204,
+   "n": 19
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/csrf",
+   "status": 200,
+   "n": 18
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/:tok",
+   "status": 200,
+   "n": 18
+  },
+  {
+   "method": "GET",
+   "route": "/health",
+   "status": 200,
+   "n": 17
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/legal/catalog",
+   "status": 200,
+   "n": 17
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/verses/:n/engagement-settings",
+   "status": 200,
+   "n": 17
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/channel-hub/messages/:uuid/attachments/:uuid/content",
+   "status": 200,
+   "n": 17
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/feed/joined-verses",
+   "status": 200,
+   "n": 16
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/connectors/catalog",
+   "status": 200,
+   "n": 16
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/connectors",
+   "status": 200,
+   "n": 16
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/connectors/activity",
+   "status": 200,
+   "n": 16
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/config-core/:tok",
+   "status": 304,
+   "n": 16
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/verses/likes",
+   "status": 204,
+   "n": 16
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/channel-hub/messages/:uuid/attachments/:uuid/access",
+   "status": 200,
+   "n": 16
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/app/version-policy",
+   "status": 304,
+   "n": 15
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/feed/joined-verses",
+   "status": 204,
+   "n": 15
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/friends-corner",
+   "status": 200,
+   "n": 15
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/content/counts",
+   "status": 204,
+   "n": 15
+  },
+  {
+   "method": "GET",
+   "route": "/verses/feed",
+   "status": 200,
+   "n": 15
+  },
+  {
+   "method": "GET",
+   "route": "/verses/feed/item",
+   "status": 400,
+   "n": 15
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/profile/:n/activity",
+   "status": 200,
+   "n": 14
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/config-core/:tok",
+   "status": 204,
+   "n": 14
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/channel-hub/messages/:uuid/attachments/:uuid/access",
+   "status": 204,
+   "n": 14
+  },
+  {
+   "method": "GET",
+   "route": "/verses/posts/local::uuid/comments",
+   "status": 400,
+   "n": 14
+  },
+  {
+   "method": "GET",
+   "route": "/verses/chat/messages",
+   "status": 200,
+   "n": 14
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/friends",
+   "status": 204,
+   "n": 13
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/friends-corner",
+   "status": 204,
+   "n": 13
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/outreach-drafts/capability",
+   "status": 204,
+   "n": 13
+  },
+  {
+   "method": "POST",
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "status": 200,
+   "n": 13
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/me",
+   "status": 401,
+   "n": 12
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/verses/hub",
+   "status": 204,
+   "n": 12
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/messages/threads/:n/messages/:n/shared-post",
+   "status": 204,
+   "n": 12
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/csrf",
+   "status": 204,
+   "n": 11
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/legal/consent-status",
+   "status": 204,
+   "n": 11
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/legal/consent-status",
+   "status": 200,
+   "n": 11
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/push/badge",
+   "status": 204,
+   "n": 11
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/account/age-signal",
+   "status": 204,
+   "n": 11
+  },
+  {
+   "method": "POST",
+   "route": "/rora/main/account/age-signal",
+   "status": 200,
+   "n": 11
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/profile/:n/activity",
+   "status": 204,
+   "n": 11
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/:tok",
+   "status": 204,
+   "n": 11
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/messages/threads/:n/messages/:n/shared-post",
+   "status": 200,
+   "n": 11
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/calls/state",
+   "status": 204,
+   "n": 11
+  },
+  {
+   "method": "GET",
+   "route": "/verses/feed",
+   "status": 499,
+   "n": 11
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/showcase/works/:n/image",
+   "status": 404,
+   "n": 11
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/connectors/catalog",
+   "status": 204,
+   "n": 10
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/connectors",
+   "status": 204,
+   "n": 10
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/connectors/activity",
+   "status": 204,
+   "n": 10
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/calls/active",
+   "status": 204,
+   "n": 10
+  },
+  {
+   "method": "GET",
+   "route": "/verses/outreach-drafts/capability",
+   "status": 404,
+   "n": 10
+  },
+  {
+   "method": "POST",
+   "route": "/rora/main/calls/join",
+   "status": 200,
+   "n": 10
+  },
+  {
+   "method": "POST",
+   "route": "/rora/main/calls/token",
+   "status": 200,
+   "n": 10
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/verses/event",
+   "status": 204,
+   "n": 10
+  },
+  {
+   "method": "POST",
+   "route": "/verses/:n/showcase/works/:n/view",
+   "status": 200,
+   "n": 10
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/profile/resolve/iamnaym0ri",
+   "status": 200,
+   "n": 9
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/messages/look-into",
+   "status": 204,
+   "n": 9
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/messages/contacts",
+   "status": 204,
+   "n": 9
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/calls/history",
+   "status": 204,
+   "n": 9
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/showcase/works/:n/view",
+   "status": 204,
+   "n": 9
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/resources",
+   "status": 204,
+   "n": 8
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/verses/:n/engagement-settings",
+   "status": 204,
+   "n": 8
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/chat/messages",
+   "status": 204,
+   "n": 8
+  },
+  {
+   "method": "POST",
+   "route": "/verses/:n/channels/:n/read",
+   "status": 200,
+   "n": 8
+  },
+  {
+   "method": "POST",
+   "route": "/rora/main/verses/event",
+   "status": 200,
+   "n": 8
+  },
+  {
+   "method": "GET",
+   "route": "/verses/resolve/aesthetics",
+   "status": 200,
+   "n": 8
+  },
+  {
+   "method": "GET",
+   "route": "/verses/activity/unread-count",
+   "status": 200,
+   "n": 8
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/boards",
+   "status": 204,
+   "n": 8
+  },
+  {
+   "method": "GET",
+   "route": "/verses/archived",
+   "status": 304,
+   "n": 8
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/overview/subaccount/:n/content",
+   "status": 204,
+   "n": 8
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/overview/subaccount/:n/content",
+   "status": 200,
+   "n": 8
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/profile/resolve/iamnaym0ri",
+   "status": 204,
+   "n": 7
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/resources",
+   "status": 304,
+   "n": 7
+  },
+  {
+   "method": "POST",
+   "route": "/rora/main/messages/threads/:n/read",
+   "status": 200,
+   "n": 7
+  },
+  {
+   "method": "GET",
+   "route": "/verses/outreach-drafts/capability",
+   "status": 200,
+   "n": 7
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/channels/:n/read",
+   "status": 204,
+   "n": 7
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/resolve/aesthetics",
+   "status": 204,
+   "n": 7
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/activity/unread-count",
+   "status": 204,
+   "n": 7
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/users/subacc/:n",
+   "status": 204,
+   "n": 7
+  },
+  {
+   "method": "GET",
+   "route": "/verses/users/subacc/:n",
+   "status": 304,
+   "n": 7
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/users/subacc/:n/posts",
+   "status": 204,
+   "n": 7
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/users/subacc/:n/saved",
+   "status": 204,
+   "n": 7
+  },
+  {
+   "method": "GET",
+   "route": "/verses/users/subacc/:n/saved",
+   "status": 304,
+   "n": 7
+  },
+  {
+   "method": "GET",
+   "route": "/verses/boards",
+   "status": 304,
+   "n": 7
+  },
+  {
+   "method": "GET",
+   "route": "/verses/users/subacc/:n/posts",
+   "status": 304,
+   "n": 7
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/showcase/works",
+   "status": 200,
+   "n": 7
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/showcase/runtime",
+   "status": 200,
+   "n": 7
+  },
+  {
+   "method": "GET",
+   "route": "/",
+   "status": 200,
+   "n": 7
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/auth/signup/mode",
+   "status": 200,
+   "n": 6
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/auth/providers",
+   "status": 200,
+   "n": 6
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/app/version-policy",
+   "status": 200,
+   "n": 6
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/messages/threads/:n/read",
+   "status": 204,
+   "n": 6
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/showcase/works",
+   "status": 204,
+   "n": 6
+  },
+  {
+   "method": "POST",
+   "route": "/verses/:n/:tok/command-results",
+   "status": 202,
+   "n": 6
+  },
+  {
+   "method": "GET",
+   "route": "/verses/mine",
+   "status": 200,
+   "n": 6
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/legal/catalog",
+   "status": 204,
+   "n": 5
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/reader/works",
+   "status": 204,
+   "n": 5
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/reader/works",
+   "status": 304,
+   "n": 5
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/profile/resolve/mr.jj",
+   "status": 204,
+   "n": 5
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/profile/resolve/mr.jj",
+   "status": 200,
+   "n": 5
+  },
+  {
+   "method": "POST",
+   "route": "/rora/main/calls/create",
+   "status": 200,
+   "n": 5
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/calls/join",
+   "status": 204,
+   "n": 5
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/calls/token",
+   "status": 204,
+   "n": 5
+  },
+  {
+   "method": "POST",
+   "route": "/rora/main/calls/leave",
+   "status": 200,
+   "n": 5
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/posts/local::uuid/comments",
+   "status": 204,
+   "n": 5
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/:tok/command-results",
+   "status": 204,
+   "n": 5
+  },
+  {
+   "method": "GET",
+   "route": "/:tok",
+   "status": 404,
+   "n": 5
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/mine",
+   "status": 204,
+   "n": 5
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/overview/poll",
+   "status": 200,
+   "n": 5
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/overview/subaccount/:n/profile",
+   "status": 204,
+   "n": 5
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/overview/subaccount/:n/profile",
+   "status": 200,
+   "n": 5
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/legal/catalog",
+   "status": 403,
+   "n": 4
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/auth/signup/mode",
+   "status": 403,
+   "n": 4
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/auth/providers",
+   "status": 403,
+   "n": 4
+  },
+  {
+   "method": "GET",
+   "route": "/media/owned/:uuid",
+   "status": 404,
+   "n": 4
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/settings",
+   "status": 499,
+   "n": 4
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "status": 204,
+   "n": 4
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n",
+   "status": 204,
+   "n": 4
+  },
+  {
+   "method": "POST",
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n",
+   "status": 201,
+   "n": 4
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/feed/item",
+   "status": 204,
+   "n": 4
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/users/search",
+   "status": 204,
+   "n": 4
+  },
+  {
+   "method": "GET",
+   "route": "/verses/users/search",
+   "status": 200,
+   "n": 4
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/resolve/anshow",
+   "status": 204,
+   "n": 4
+  },
+  {
+   "method": "GET",
+   "route": "/verses/resolve/anshow",
+   "status": 200,
+   "n": 4
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/showcase/runtime",
+   "status": 204,
+   "n": 4
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/showcase/works/:n",
+   "status": 499,
+   "n": 4
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/archived",
+   "status": 204,
+   "n": 4
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/verses/:n/join-request",
+   "status": 200,
+   "n": 4
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/reader/works/:n/presence",
+   "status": 204,
+   "n": 4
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/overview/poll",
+   "status": 204,
+   "n": 4
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/channel-hub/wall-summary",
+   "status": 204,
+   "n": 4
+  },
+  {
+   "method": "POST",
+   "route": "/verses/:n/channel-hub/messages/send",
+   "status": 200,
+   "n": 4
+  },
+  {
+   "method": "GET",
+   "route": "/verses/resolve/broadr",
+   "status": 200,
+   "n": 3
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/reader/runtime",
+   "status": 204,
+   "n": 3
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/reader/works/:n",
+   "status": 204,
+   "n": 3
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/calls/history",
+   "status": 499,
+   "n": 3
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/calls/create",
+   "status": 204,
+   "n": 3
+  },
+  {
+   "method": "GET",
+   "route": "/media/v1/o/:ref",
+   "status": 404,
+   "n": 3
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/calls/leave",
+   "status": 204,
+   "n": 3
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/aesthetic/posts/create",
+   "status": 204,
+   "n": 3
+  },
+  {
+   "method": "POST",
+   "route": "/rora/main/verses/event",
+   "status": 400,
+   "n": 3
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/showcase/works/:n",
+   "status": 204,
+   "n": 3
+  },
+  {
+   "method": "POST",
+   "route": "/verses/:n/showcase/media",
+   "status": 200,
+   "n": 3
+  },
+  {
+   "method": "POST",
+   "route": "/verses/:n/showcase/works",
+   "status": 200,
+   "n": 3
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/showcase/works/:n/discussion",
+   "status": 204,
+   "n": 3
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/showcase/works/:n/discussion",
+   "status": 200,
+   "n": 3
+  },
+  {
+   "method": "POST",
+   "route": "/verses/feed/event",
+   "status": 500,
+   "n": 3
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/verses/:n/join-request",
+   "status": 204,
+   "n": 3
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/reader/work-files/:uuid",
+   "status": 204,
+   "n": 3
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/users/subacc/:n/connections",
+   "status": 204,
+   "n": 3
+  },
+  {
+   "method": "GET",
+   "route": "/verses/users/subacc/:n/connections",
+   "status": 304,
+   "n": 3
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/chat/presence/heartbeat",
+   "status": 204,
+   "n": 3
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/gifs/trending",
+   "status": 200,
+   "n": 3
+  },
+  {
+   "method": "GET",
+   "route": "/p/:tok/csrf",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/resolve/broadr",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/reader/runtime",
+   "status": 304,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/messages/threads/:n/messages/:n/shared-post",
+   "status": 404,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/discover",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/discover",
+   "status": 304,
+   "n": 2
+  },
+  {
+   "method": "POST",
+   "route": "/verses/aesthetic/posts/create",
+   "status": 503,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/health",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/users/subacc/:n",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/users/subacc/:n/posts",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/users/subacc/:n/saved",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/boards",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/aesthetic/discovery",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/aesthetics/explore",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/search/history",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/search/history",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/aesthetic/discovery",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/aesthetics/explore",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/showcase/works/:n",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/services",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/moderation/reports",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/moderation/reports",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/services",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/showcase/media",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/favicon.ico",
+   "status": 404,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/auth/signup/mode",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/auth/providers",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/auth/oauth/link-context",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/auth/oauth/link-context",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/preview/broadr",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "POST",
+   "route": "/verses/aesthetic/posts/create",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/reader/works/:n",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/reader/work-files/:uuid",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/resources/:uuid",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/resources/:uuid",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/preview/chatc",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/resolve/chatc",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/verses/resolve/chatc",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/channel-hub/messages/send",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/channel-hub/attachments/stage",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "POST",
+   "route": "/verses/:n/channel-hub/attachments/stage",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/inbox/v2",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/inbox/v2",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/feed/posts/:n/interactions",
+   "status": 204,
+   "n": 2
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/feed/posts/:n/interactions",
+   "status": 200,
+   "n": 2
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/legal/catalog",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/me",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/calls/incoming",
+   "status": 401,
+   "n": 1
+  },
+  {
+   "method": "POST",
+   "route": "/verses/chat/uploads/:uuid/:n",
+   "status": 201,
+   "n": 1
+  },
+  {
+   "method": "POST",
+   "route": "/verses/chat/uploads/:uuid/:n/status",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "POST",
+   "route": "/verses/chat/send",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/media/owned/:uuid",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "DELETE",
+   "route": "/verses/chat/messages/:uuid",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/p/:tok/deletion-requests",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/p/:tok/assets/index-YnVuOEgf.js",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/p/:tok/assets/index-CcOtrPp8.css",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/p/:tok/auth/me",
+   "status": 401,
+   "n": 1
+  },
+  {
+   "method": "POST",
+   "route": "/p/:tok/auth/login",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/p/:tok/auth/me",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/p/:tok/stats",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/p/:tok/deletion-requests/verifications",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/messages/unread-summary",
+   "status": 499,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/reader/works/:n",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/pullUser",
+   "status": 204,
+   "n": 1
+  },
+  {
+   "method": "POST",
+   "route": "/rora/main/pullUser",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/feed/posts/:n/packet",
+   "status": 204,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/feed/posts/:n/packet",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/rora/main/inbox/v2/unread-count",
+   "status": 500,
+   "n": 1
+  },
+  {
+   "method": "POST",
+   "route": "/rora/main/usage/heartbeat",
+   "status": 499,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/aesthetic/tracker",
+   "status": 204,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/aesthetic/tracker",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/users/search",
+   "status": 304,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/archived",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/showcase/media/uploads/:uuid",
+   "status": 204,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/showcase/media/uploads/:uuid",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.git/config",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "POST",
+   "route": "/",
+   "status": 403,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.local",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.production",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.staging",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.development",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.test",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.remote",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.bak",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.backup",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.save",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.old",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.sample",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.example",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.dev",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.prod",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.stage",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.ci",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.docker",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.live",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.preprod",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.uat",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.dist",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.swp",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env~",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env1",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env2",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env_copy",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.txt",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.json",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.yaml",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.yml",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/app/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/apps/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/api/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/web/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/site/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/public/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/admin/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/backend/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/server/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/frontend/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/src/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/core/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/core/app/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/config/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/private/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/application/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/bootstrap/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/database/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/storage/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/var/www/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/var/www/html/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/current/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/release/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/releases/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/shared/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/deploy/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/build/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/dist/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/public_html/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/htdocs/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/www/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/html/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/live/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/prod/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/dev/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/staging/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/opt/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/laravel/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/symfony/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/wordpress/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/wp/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/cms/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/drupal/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/joomla/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/magento/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/shopify/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/prestashop/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/codeigniter/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/cakephp/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/zend/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/yii/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/laravel5/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/v1/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/v2/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/v3/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/api/v1/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/api/v2/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/rest/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/graphql/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/gateway/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/microservice/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/service/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/api/v3/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/api/dev/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/api/staging/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/vendor/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/lib/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/resources/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/assets/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/uploads/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/internal/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/tools/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/scripts/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/bin/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/sbin/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/local/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/portal/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/dashboard/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/panel/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/crm/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/erp/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/shop/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/store/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/saas/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/client/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/project/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/admin-panel/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/control-panel/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/user-panel/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/node/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/express/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/next/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/nuxt/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/nest/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/react/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/vue/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/angular/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/svelte/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/vite/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/backup/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/backups/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/old/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/tmp/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/temp/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/lab/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/cronlab/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/cron/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/en/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/administrator/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/psnlink/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/exapi/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/sitemaps/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.backup1",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.env.backup2",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/logs/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/cache/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/mailer/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/mail/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/email/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/smtp/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/mailing/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/notifications/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/notify/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/sender/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/campaign/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/newsletter/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/ses/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/sendgrid/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/sparkpost/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/postmark/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/mailgun/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/mandrill/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/mailjet/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/brevo/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/transactional/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/bulk/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/aws/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/azure/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/gcp/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/cloud/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/infrastructure/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/docker/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/k8s/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/kubernetes/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/terraform/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/ansible/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.git/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/ci/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/cd/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/jenkins/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/gitlab/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/github/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/actions/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/circleci/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/travis/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/buildkite/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/mysql/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/postgres/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/mongodb/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/redis/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/elasticsearch/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/rabbitmq/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/kafka/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/queue/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/worker/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/job/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/test/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/qa/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/preview/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/beta/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/uat/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/stage/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/development/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/production/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/config/app/.env",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/info.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/php.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/i.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/pi.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/pinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/test.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/phpinfo",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/p.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/debug.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/admin/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/test/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/dev/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/old/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/tmp/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/public/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/info",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/php-info.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/phpversion.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/_phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/old_phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/server-info.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/server-status.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/_profiler/phpinfo",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/_environment",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/webroot/index.php/_environment",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/mail/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/cpanel/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/hosting/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/webmail/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/smtp/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/phpinfo.php.bak",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/phpinfo.php.old",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/phpinfo.php~",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/info.php.bak",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/phpinfo.php.save",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/staging/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/beta/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/uat/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/qa/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/preview/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/www/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/htdocs/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/public_html/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/site/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/docs/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/wp-admin/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/administrator/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/core/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/includes/phpinfo.php",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/sa.json",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/gcp-key.json",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/gcp-sa.json",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/credentials.json",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/google-key.json",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/.config/gcloud/:tok",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/key.json",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/keyfile.json",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/firebase-key.json",
+   "status": 404,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/members",
+   "status": 204,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/roles",
+   "status": 204,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/roles",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/members",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "POST",
+   "route": "/verses/:n/showcase/works/:n/discussion",
+   "status": 201,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/admin/audit",
+   "status": 204,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/admin/audit",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/posts/:n/comments",
+   "status": 204,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/posts/:n/comments",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/preview/broadr",
+   "status": 204,
+   "n": 1
+  },
+  {
+   "method": "POST",
+   "route": "/verses/:n/reader/work-files/:uuid",
+   "status": 201,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/reader/runtime",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/reader/works",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/resources/:uuid/access",
+   "status": 204,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/resources/:uuid/access",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/resources/:uuid/content",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/discover",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/preview/chatc",
+   "status": 204,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/config-core/:tok",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/rora/main/gifs/trending",
+   "status": 204,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/channel-hub/attachments/provider-gif",
+   "status": 204,
+   "n": 1
+  },
+  {
+   "method": "POST",
+   "route": "/verses/:n/channel-hub/attachments/provider-gif",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "OPTIONS",
+   "route": "/verses/:n/channel-hub/context/people",
+   "status": 204,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/channel-hub/context/people",
+   "status": 200,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/chat/messages",
+   "status": 499,
+   "n": 1
+  },
+  {
+   "method": "POST",
+   "route": "/verses/:n/channel-hub/attachments/provider-gif",
+   "status": 499,
+   "n": 1
+  },
+  {
+   "method": "GET",
+   "route": "/verses/:n/resources",
+   "status": 200,
+   "n": 1
+  }
+ ],
+ "aestheticPostTimeline": [
+  {
+   "t": "2026-11-08T01:35:53.141",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "ms": 359,
+   "bodyBytes": 59,
+   "platform": "android"
+  },
+  {
+   "t": "2026-11-08T01:35:54.886",
+   "method": "POST",
+   "status": 201,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n",
+   "ms": 1318,
+   "bodyBytes": 262,
+   "platform": "android"
+  },
+  {
+   "t": "2026-11-08T01:35:57.832",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "ms": 317,
+   "bodyBytes": 262,
+   "platform": "android"
+  },
+  {
+   "t": "2026-11-08T01:35:58.612",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "ms": 392,
+   "bodyBytes": 59,
+   "platform": "android"
+  },
+  {
+   "t": "2026-11-08T01:36:00.108",
+   "method": "POST",
+   "status": 201,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n",
+   "ms": 1077,
+   "bodyBytes": 258,
+   "platform": "android"
+  },
+  {
+   "t": "2026-11-08T01:36:32.874",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "ms": 426,
+   "bodyBytes": 262,
+   "platform": "android"
+  },
+  {
+   "t": "2026-11-08T01:36:33.417",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "ms": 299,
+   "bodyBytes": 258,
+   "platform": "android"
+  },
+  {
+   "t": "2026-11-08T01:36:34.440",
+   "method": "POST",
+   "status": 503,
+   "route": "/verses/aesthetic/posts/create",
+   "ms": 700,
+   "bodyBytes": 260,
+   "platform": "android"
+  },
+  {
+   "t": "2026-11-08T01:36:34.974",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "ms": 340,
+   "bodyBytes": 262,
+   "platform": "android"
+  },
+  {
+   "t": "2026-11-08T01:36:35.471",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "ms": 331,
+   "bodyBytes": 258,
+   "platform": "android"
+  },
+  {
+   "t": "2026-11-08T06:04:22.962",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "ms": 385,
+   "bodyBytes": 59,
+   "platform": "ios"
+  },
+  {
+   "t": "2026-11-08T06:04:24.926",
+   "method": "POST",
+   "status": 201,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n",
+   "ms": 1270,
+   "bodyBytes": 268,
+   "platform": "ios"
+  },
+  {
+   "t": "2026-11-08T06:04:25.618",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "ms": 356,
+   "bodyBytes": 59,
+   "platform": "ios"
+  },
+  {
+   "t": "2026-11-08T06:04:27.160",
+   "method": "POST",
+   "status": 201,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n",
+   "ms": 1040,
+   "bodyBytes": 268,
+   "platform": "ios"
+  },
+  {
+   "t": "2026-11-08T06:04:49.920",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "ms": 453,
+   "bodyBytes": 268,
+   "platform": "ios"
+  },
+  {
+   "t": "2026-11-08T06:04:50.548",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "ms": 340,
+   "bodyBytes": 268,
+   "platform": "ios"
+  },
+  {
+   "t": "2026-11-08T06:04:51.569",
+   "method": "POST",
+   "status": 503,
+   "route": "/verses/aesthetic/posts/create",
+   "ms": 717,
+   "bodyBytes": 260,
+   "platform": "ios"
+  },
+  {
+   "t": "2026-11-08T06:04:52.130",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "ms": 346,
+   "bodyBytes": 268,
+   "platform": "ios"
+  },
+  {
+   "t": "2026-11-08T06:04:52.664",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/uploads/:uuid/:n/status",
+   "ms": 322,
+   "bodyBytes": 268,
+   "platform": "ios"
+  },
+  {
+   "t": "2026-11-08T06:08:46.235",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/create",
+   "ms": 641,
+   "bodyBytes": 1162,
+   "platform": "android"
+  },
+  {
+   "t": "2026-11-08T06:09:59.371",
+   "method": "POST",
+   "status": 200,
+   "route": "/verses/aesthetic/posts/create",
+   "ms": 722,
+   "bodyBytes": 1365,
+   "platform": "android"
+  }
+ ],
+ "callPollingCadence": {
+  "/rora/main/calls/active android": {
+   "requests": 38,
+   "activeMinutes": 17,
+   "meanPerActiveMinute": 2.24,
+   "maxPerMinute": 5
+  },
+  "/rora/main/calls/active ios": {
+   "requests": 22,
+   "activeMinutes": 11,
+   "meanPerActiveMinute": 2.0,
+   "maxPerMinute": 4
+  },
+  "/rora/main/calls/history android": {
+   "requests": 50,
+   "activeMinutes": 21,
+   "meanPerActiveMinute": 2.38,
+   "maxPerMinute": 4
+  },
+  "/rora/main/calls/history ios": {
+   "requests": 39,
+   "activeMinutes": 13,
+   "meanPerActiveMinute": 3.0,
+   "maxPerMinute": 5
+  },
+  "/rora/main/calls/incoming android": {
+   "requests": 813,
+   "activeMinutes": 79,
+   "meanPerActiveMinute": 10.29,
+   "maxPerMinute": 12
+  },
+  "/rora/main/calls/incoming ios": {
+   "requests": 2148,
+   "activeMinutes": 207,
+   "meanPerActiveMinute": 10.38,
+   "maxPerMinute": 11
+  }
+ },
+ "note503Body": "the two 503 create bodies are 260 bytes = JSON.stringify of sendTextPostError({code:text_post_operation_unavailable, operation:{version,id,target:{kind:verse_post,verseType:aesthetics,verseId:1},state:unavailable,canReplay:false}}) (computed 260); a media_upload_transient body would be 104-142"
+}

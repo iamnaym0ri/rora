@@ -1,0 +1,155 @@
+{
+  "startedAt": "2026-11-08T06:50:55.745Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "columns": {
+      "label": "media_upload_stages columns",
+      "ok": true,
+      "rows": [
+        {
+          "name": "id",
+          "type": "uuid"
+        },
+        {
+          "name": "request_key",
+          "type": "text"
+        },
+        {
+          "name": "object_id",
+          "type": "uuid"
+        },
+        {
+          "name": "bucket",
+          "type": "text"
+        },
+        {
+          "name": "object_key",
+          "type": "text"
+        },
+        {
+          "name": "owner_user_id",
+          "type": "bigint"
+        },
+        {
+          "name": "authority",
+          "type": "text"
+        },
+        {
+          "name": "intended_use",
+          "type": "text"
+        },
+        {
+          "name": "intended_audience",
+          "type": "text"
+        },
+        {
+          "name": "rights_status",
+          "type": "text"
+        },
+        {
+          "name": "sha256",
+          "type": "text"
+        },
+        {
+          "name": "size_bytes",
+          "type": "bigint"
+        },
+        {
+          "name": "mime_type",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp with time zone"
+        },
+        {
+          "name": "published_at",
+          "type": "timestamp with time zone"
+        }
+      ],
+      "rowCount": 17
+    },
+    "statusCheck": {
+      "label": "media_upload_stages status constraint",
+      "ok": true,
+      "rows": [
+        {
+          "conname": "media_upload_stages_authority_check",
+          "def": "CHECK ((authority = ANY (ARRAY['owned'::text, 'resource'::text])))"
+        },
+        {
+          "conname": "media_upload_stages_rights_status_check",
+          "def": "CHECK ((rights_status = 'unknown'::text))"
+        },
+        {
+          "conname": "media_upload_stages_sha256_check",
+          "def": "CHECK ((sha256 ~ '^[a-f0-9]{64}$'::text))"
+        },
+        {
+          "conname": "media_upload_stages_size_bytes_check",
+          "def": "CHECK ((size_bytes >= 0))"
+        },
+        {
+          "conname": "media_upload_stages_status_check",
+          "def": "CHECK ((status = ANY (ARRAY['reserved'::text, 'stored'::text, 'published'::text, 'cleanup'::text, 'cleaned'::text])))"
+        }
+      ],
+      "rowCount": 5
+    },
+    "serviceSelect": {
+      "label": "service_role SELECT on media_upload_stages",
+      "ok": true,
+      "rows": [
+        {
+          "sel": true
+        }
+      ],
+      "rowCount": 1
+    },
+    "statusSinceDeploy": {
+      "label": "stage status counts created since the deploy",
+      "ok": true,
+      "rows": [
+        {
+          "value": "published",
+          "row_count": "5"
+        },
+        {
+          "value": "stored",
+          "row_count": "4"
+        }
+      ],
+      "rowCount": 2
+    },
+    "statusAll": {
+      "label": "stage status counts (all)",
+      "ok": true,
+      "rows": [
+        {
+          "value": "cleaned",
+          "row_count": "7"
+        },
+        {
+          "value": "published",
+          "row_count": "103"
+        },
+        {
+          "value": "stored",
+          "row_count": "4"
+        }
+      ],
+      "rowCount": 3
+    }
+  },
+  "missingColumns": []
+}

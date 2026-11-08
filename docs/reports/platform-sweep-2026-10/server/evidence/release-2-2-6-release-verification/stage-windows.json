@@ -1,0 +1,133 @@
+{
+  "startedAt": "2026-11-08T06:51:58.759Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "2026-11-07T23:25:00Z": {
+      "label": "stages since 2026-11-07T23:25:00Z",
+      "ok": true,
+      "rows": [
+        {
+          "value": "published",
+          "row_count": "5"
+        },
+        {
+          "value": "stored",
+          "row_count": "4"
+        }
+      ],
+      "rowCount": 2
+    },
+    "2026-11-08T01:35:00Z": {
+      "label": "stages since 2026-11-08T01:35:00Z",
+      "ok": true,
+      "rows": [
+        {
+          "value": "published",
+          "row_count": "4"
+        },
+        {
+          "value": "stored",
+          "row_count": "4"
+        }
+      ],
+      "rowCount": 2
+    },
+    "2026-11-08T01:37:00Z": {
+      "label": "stages since 2026-11-08T01:37:00Z",
+      "ok": true,
+      "rows": [
+        {
+          "value": "published",
+          "row_count": "4"
+        },
+        {
+          "value": "stored",
+          "row_count": "2"
+        }
+      ],
+      "rowCount": 2
+    },
+    "2026-11-08T06:04:00Z": {
+      "label": "stages since 2026-11-08T06:04:00Z",
+      "ok": true,
+      "rows": [
+        {
+          "value": "published",
+          "row_count": "1"
+        },
+        {
+          "value": "stored",
+          "row_count": "2"
+        }
+      ],
+      "rowCount": 2
+    },
+    "2026-11-08T06:05:00Z": {
+      "label": "stages since 2026-11-08T06:05:00Z",
+      "ok": true,
+      "rows": [
+        {
+          "value": "published",
+          "row_count": "1"
+        }
+      ],
+      "rowCount": 1
+    },
+    "2026-11-08T06:25:00Z": {
+      "label": "stages since 2026-11-08T06:25:00Z",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "2026-11-08T06:30:00Z": {
+      "label": "stages since 2026-11-08T06:30:00Z",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "updated 2026-11-07T23:25:00Z": {
+      "label": "stages updated since 2026-11-07T23:25:00Z",
+      "ok": false,
+      "code": "42804",
+      "message": "sweep_audit: the window column must be a timestamp or date of the relation"
+    },
+    "updated 2026-11-08T01:35:00Z": {
+      "label": "stages updated since 2026-11-08T01:35:00Z",
+      "ok": false,
+      "code": "42804",
+      "message": "sweep_audit: the window column must be a timestamp or date of the relation"
+    },
+    "updated 2026-11-08T01:37:00Z": {
+      "label": "stages updated since 2026-11-08T01:37:00Z",
+      "ok": false,
+      "code": "42804",
+      "message": "sweep_audit: the window column must be a timestamp or date of the relation"
+    },
+    "updated 2026-11-08T06:04:00Z": {
+      "label": "stages updated since 2026-11-08T06:04:00Z",
+      "ok": false,
+      "code": "42804",
+      "message": "sweep_audit: the window column must be a timestamp or date of the relation"
+    },
+    "updated 2026-11-08T06:05:00Z": {
+      "label": "stages updated since 2026-11-08T06:05:00Z",
+      "ok": false,
+      "code": "42804",
+      "message": "sweep_audit: the window column must be a timestamp or date of the relation"
+    },
+    "updated 2026-11-08T06:25:00Z": {
+      "label": "stages updated since 2026-11-08T06:25:00Z",
+      "ok": false,
+      "code": "42804",
+      "message": "sweep_audit: the window column must be a timestamp or date of the relation"
+    },
+    "updated 2026-11-08T06:30:00Z": {
+      "label": "stages updated since 2026-11-08T06:30:00Z",
+      "ok": false,
+      "code": "42804",
+      "message": "sweep_audit: the window column must be a timestamp or date of the relation"
+    }
+  }
+}

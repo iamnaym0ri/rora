@@ -1,28 +1,31 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — release 2.2.6 LIVE and DEPLOY-VERIFIED (read-only); phones install next
+## 1. RESUME HERE — release 2.2.6 LIVE, installed on both phones; release-findings published for round 2.2.7
 
-- **Task:** `server-verify-deploy` / exec `server-mw737gq4-1qiem`, causation `9d798e8f-12e1-4b2e-bec9-3294ac5fe446`
-  (owner backend-live #2199). Report: `release-2-2-6-deploy-verification.md`. Evidence:
-  `evidence/release-2-2-6-verification/`.
-- **Live:** R `f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9` = prod-pin; API `bb003461` (rollback `e0edeccd` on
-  `868614a3`); web `dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy` (rollback `dpl_9bKbUgsG…`); worker `577d7bc1` unchanged;
-  migrations 05–45; L10 = r10 (dates unchanged). Receipt `64d4b3ea5` on `server/platform-sweep-226-r`, docs-only
-  over R.
-- **Expected non-ok:** `essential.account_deletion` = `deletion_review_pending` until the owner verifies the 2 purged
-  deletions in the portal.
-- **Server work branch** `server/platform-sweep-226` carries this docs commit `[skip ci]`. It never carries client
-  files.
+- **Task:** `server-verify-release` / exec `server-mw74ftmu-fc2kf`, causation `0b7572ad-…` (android #2205; iPhone
+  #2204). Report: `release-receipt-2-2-6.md` (§5s in `round-226.md`). Evidence:
+  `evidence/release-2-2-6-release-verification/`.
+- **Live:** R `f8b758bf` = prod-pin; API `bb003461` (rollback `e0edeccd`); web `dpl_Bsm1i7YR…`; worker `577d7bc1`;
+  migrations 05–45; L10 = r10.
+- **Verified live:** 110, 113, 115, 116. Open for 2.2.7:
+  - **117** (P1, server): the Aesthetic staged-create misroute;
+  - **118** (P1, android + imac): video;
+  - **119** (P2 feature, android): the posting island;
+  - **android's 485** (P2): the stale launch screen;
+  - **120** (P3, server + android): the feed-event 500 for `local:` ids.
+- **Server work branch** `server/platform-sweep-226` carries this docs commit `[skip ci]`.
 
 ## 2. NEXT STEP
 
-1. Both phones install R `f8b758bf` (android-release / ios-release) under fresh availability and preservation
-   terms; then the install receipts.
-2. `server-verify`: reconcile both install receipts against R; include the post-install polling-cadence check
-   (calls/active, calls/history, calls/incoming per minute, counts only) that the grant could not measure.
-3. **Rollback targets:** API `e0edeccd-8900-422e-9cb6-0977bb8891ad` (`868614a3`), web
-   `dpl_9bKbUgsGzEN8S937oeyaDy6HpXJU`, worker unchanged `577d7bc1`. SQL 45 → 44 → 43 only if reverting schema. Never
-   `446995f5`, `79b56524` or `4d2327da`.
+1. Round 2.2.7 (the MVP round), when the coordinator dispatches it. Server first: **117**. In `createAestheticPost`,
+   take the text-only branch only when `meta.stagedMedia == null`, then add regression tests (keyed staged 1 and 2
+   images, keyed text-only). Also **120**: a 400 for a non-numeric feed-event post id. One server-source with full
+   CI.
+2. android: 118 (device trace), 119 (the island), 485 (launch restore), 120 (client part), and confirming that the
+   frozen Aesthetic drafts can be sent again after 117. imac: 118, 485 and 119 parity.
+3. **Rollback targets (if ever needed):** API `e0edeccd-8900-422e-9cb6-0977bb8891ad` (`868614a3`); web
+   `dpl_9bKbUgsGzEN8S937oeyaDy6HpXJU`; SQL 45 → 44 → 43 only to revert the schema. Never `446995f5`, `79b56524` or
+   `4d2327da`.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

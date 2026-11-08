@@ -1,0 +1,179 @@
+{
+  "startedAt": "2026-11-08T07:02:05.330Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "call_session_cols": {
+      "label": "call_session_cols",
+      "ok": true,
+      "rows": [
+        {
+          "attname": "id"
+        },
+        {
+          "attname": "creator_user_id"
+        },
+        {
+          "attname": "scope"
+        },
+        {
+          "attname": "verse_key"
+        },
+        {
+          "attname": "thread_id"
+        },
+        {
+          "attname": "mode"
+        },
+        {
+          "attname": "status"
+        },
+        {
+          "attname": "provider"
+        },
+        {
+          "attname": "provider_room_id"
+        },
+        {
+          "attname": "max_participants"
+        },
+        {
+          "attname": "created_at"
+        },
+        {
+          "attname": "ended_at"
+        },
+        {
+          "attname": "creator_subaccount_id"
+        },
+        {
+          "attname": "lifecycle_version"
+        },
+        {
+          "attname": "ringing_until"
+        },
+        {
+          "attname": "unanswered_until"
+        },
+        {
+          "attname": "answered_at"
+        },
+        {
+          "attname": "end_reason"
+        },
+        {
+          "attname": "create_operation_id"
+        },
+        {
+          "attname": "provider_closed_at"
+        },
+        {
+          "attname": "provider_cleanup_attempted_at"
+        }
+      ],
+      "rowCount": 21
+    },
+    "call_sessions_ended_since": {
+      "label": "call_sessions_ended_since",
+      "ok": true,
+      "rows": [
+        {
+          "n": "5"
+        }
+      ],
+      "rowCount": 1
+    },
+    "call_participants_left_since": {
+      "label": "call_participants_left_since",
+      "ok": true,
+      "rows": [
+        {
+          "n": "9"
+        }
+      ],
+      "rowCount": 1
+    },
+    "clearance_cols": {
+      "label": "clearance_cols",
+      "ok": true,
+      "rows": [
+        {
+          "attname": "owner_user_id",
+          "t": "bigint"
+        },
+        {
+          "attname": "sha256",
+          "t": "text"
+        },
+        {
+          "attname": "matchers",
+          "t": "text"
+        },
+        {
+          "attname": "cleared_at",
+          "t": "timestamp with time zone"
+        }
+      ],
+      "rowCount": 4
+    },
+    "clearances_since": {
+      "label": "clearances_since",
+      "ok": false,
+      "code": "42804",
+      "message": "sweep_audit: the window column must be a timestamp or date of the relation"
+    },
+    "clearances_all": {
+      "label": "clearances_all",
+      "ok": true,
+      "rows": [
+        {
+          "n": "264"
+        }
+      ],
+      "rowCount": 1
+    },
+    "matched_digests_all": {
+      "label": "matched_digests_all",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "pending_all": {
+      "label": "pending_all",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "evidence_all": {
+      "label": "evidence_all",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    }
+  },
+  "queries": {
+    "call_session_cols": "SELECT attname FROM pg_attribute WHERE attrelid='public.call_sessions'::regclass AND attnum>0 AND NOT attisdropped ORDER BY attnum",
+    "call_sessions_ended_since": "SELECT sweep_audit.row_count('public.call_sessions','ended_at',$1) n",
+    "call_participants_left_since": "SELECT sweep_audit.row_count('public.call_participants','left_at',$1) n",
+    "clearance_cols": "SELECT attname, format_type(atttypid,atttypmod) t FROM pg_attribute WHERE attrelid='public.known_content_clearances'::regclass AND attnum>0 AND NOT attisdropped ORDER BY attnum",
+    "clearances_since": "SELECT sweep_audit.row_count('public.known_content_clearances','created_at',$1) n",
+    "clearances_all": "SELECT sweep_audit.row_count('public.known_content_clearances') n",
+    "matched_digests_all": "SELECT sweep_audit.row_count('public.known_content_matched_digests') n",
+    "pending_all": "SELECT sweep_audit.row_count('public.child_safety_known_content_pending') n",
+    "evidence_all": "SELECT sweep_audit.row_count('public.child_safety_known_content_evidence') n"
+  },
+  "since": "2026-11-07T23:25:00Z"
+}
