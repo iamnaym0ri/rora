@@ -1676,13 +1676,14 @@
       "SOURCE/FIXTURE: release227-refusal-recovery.md. Aesthetic confirmed content/file refusal survives a full document reload and permits explicit Edit draft only; rejected fingerprints stay blocked, unknown/403 retain the fence. Showcase persists a refusal first received during exact-key replay. Plain size errors do not claim a rules violation. 17 browser scenarios pass, 0 external requests/page errors. Three exact-parent regression controls fail as expected. 259 tracked frontend Node files: 2778 pass, 4 platform skips; lint 0 errors/137 inherited warnings. Canonical lost receipt, async removal/cache reconciliation and diagnostic logger contract remain open under #2235.",
       "SOURCE/FIXTURE: merged reviewed bdb7840f once. composer-stage .3 canonical receipts reconcile every frozen slot; held normal, removed/deleted terminal with draft/Edit, unknown/legacy fenced, old expiry cannot retire dispatched request. Metadata-only diagnostics use existing client-errors collector. All261Node2797pass/4skips then finaldelta132pass;22browser scenarios/0external;15server+1realpayload;2parentnegativecontrols. release227-consumer-recovery.md. Remaining acknowledged-to-later-removal/cache lifetime is independent client work, not a server contract gap.",
       "SOURCE/FIXTURE: release227-post-lifetime.md. Exact acknowledged receipt/draft retention, later removal/unavailability, scoped foreground reads, cache loss/canonical hydration and explicit Restore implemented. 262 Node files2826pass/4skips,33 Chromium scenarios,2 exact-parent controls,lint0errors. Successful backups use existing bounded7-day draft retention; observed failures become non-expiring actions. Ordinary build needs final8bindings and494freeze correction; no installed/owner acceptance.",
-      "SOURCE/FIXTURE SCOPE CAP: release227-scope-cap.md supersedes the prior lifetime claims for this release. Exact last-commit lifetime delta removed; earlier 1c1bafa7 acknowledgement/consumer/refusal/reload recovery preserved. Later removal/deletion and cache expiry stay with existing surfaces/behavior; residual PS-FUNC-WEB-495 is coordinator-deferred. 261 Node files2799pass/4platformskips;27 Chromium scenarios/0external/pageerrors;lint0errors. Final four-hash correction is required after the new scope cap."
+      "SOURCE/FIXTURE SCOPE CAP: release227-scope-cap.md supersedes the prior lifetime claims for this release. Exact last-commit lifetime delta removed; earlier 1c1bafa7 acknowledgement/consumer/refusal/reload recovery preserved. Later removal/deletion and cache expiry stay with existing surfaces/behavior; residual PS-FUNC-WEB-495 is coordinator-deferred. 261 Node files2799pass/4platformskips;27 Chromium scenarios/0external/pageerrors;lint0errors. Final four-hash correction is required after the new scope cap.",
+      "SOURCE/BUILD: release227-final-source.md. Corrected4204a891binding source incorporated once;357/357bindings match,activationAllowed=false. Ordinary mobile build incl18operations/9813freeze/private-data guard PASS; Android298tasks/9JVM PASS;154APKwebassets match,notinstalled.30call+5Logs browser checks PASS; unchanged2799Node/27posting/12geometry proofs carry. Final exact-head CI verdict is conditional until the client-source handoff; no combined-head exception."
     ],
     "status": "fixed-unverified",
     "supersedes": [
       "PS-FUNC-APP-119"
     ],
-    "proposed_fix": "Capped acknowledged-outcome recovery implemented and fixture-tested. Correct four server-owned bindings, then guarded final mobile/Android builds, remaining browser gate and exact-head hosted CI; independent review and owner installed observations remain.",
+    "proposed_fix": "Capped acknowledgement recovery implemented and locally verified. Read exact-head hosted verdict in client-source handoff, then independent review and owner installed observations;495 remains outside227.",
     "owner_decision_needed": false
   },
   {
@@ -1713,11 +1714,12 @@
     "severity": "P2",
     "evidence": [
       "SOURCE/BUILD: guarded npm run build:mobile stops at Command Panel freeze9812/9813. Only embedded.logs.http.viaImportedHelper differs by useVersePostOutcomes, introduced by approved487. Operations contract18/18 and isolation pass. release227-final-fold-request.json records exact old/new object and baseline file SHA256. Android has not edited backend baseline.",
-      "SOURCE/BUILD: fetched and merged cb5ddce5359a86a4f5e101309b1fff44f6465009 once; destination-behaviour.json matches validated SHA45c5e3ae. Guarded ordinary build preflight now passes isolation,18operations and9813/9813freeze. Only four legal source hashes changed by the new492scope cap stop Vite. release227-scope-cap.md; evidence/release227-client/scope-cap-mobile-profile-build.txt."
+      "SOURCE/BUILD: fetched and merged cb5ddce5359a86a4f5e101309b1fff44f6465009 once; destination-behaviour.json matches validated SHA45c5e3ae. Guarded ordinary build preflight now passes isolation,18operations and9813/9813freeze. Only four legal source hashes changed by the new492scope cap stop Vite. release227-scope-cap.md; evidence/release227-client/scope-cap-mobile-profile-build.txt.",
+      "SOURCE/BUILD: release227-final-source.md. Corrected4204a891binding source incorporated once;357/357bindings match,activationAllowed=false. Ordinary mobile build incl18operations/9813freeze/private-data guard PASS; Android298tasks/9JVM PASS;154APKwebassets match,notinstalled.30call+5Logs browser checks PASS; unchanged2799Node/27posting/12geometry proofs carry. Final exact-head CI verdict is conditional until the client-source handoff; no combined-head exception."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Server-owned baseline correction incorporated and local freeze verified. Final full build and hosted CI follow the scope-cap binding correction; no additional freeze edit required.",
+    "proposed_fix": "Baseline corrected and local ordinary build verified. Read exact-head hosted verdict in client-source handoff; no further freeze change.",
     "owner_decision_needed": false
   },
   {

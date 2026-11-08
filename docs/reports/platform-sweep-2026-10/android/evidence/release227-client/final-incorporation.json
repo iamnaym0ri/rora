@@ -1,0 +1,75 @@
+{
+  "base": "65ac79cd2fbc7b4ae96d4a0f2797438ec6f1362f",
+  "incoming": "4204a891255fbe369eaf43c52a6c46fc210389a1",
+  "statusBefore": [
+    "?? .playwright-cli/page-2026-11-04T00-06-15-059Z.yml",
+    "?? .playwright-cli/page-2026-11-04T00-07-42-901Z.yml",
+    "?? .playwright-cli/page-2026-11-04T00-23-37-100Z.yml",
+    "?? .playwright-cli/page-2026-11-04T00-39-42-041Z.yml",
+    "?? .playwright-cli/page-2026-11-05T04-18-56-931Z.yml",
+    "?? .playwright-cli/page-2026-11-05T04-19-14-429Z.yml",
+    "?? .playwright-cli/page-2026-11-05T07-45-02-436Z.yml",
+    "?? .playwright-cli/page-2026-11-05T19-43-58-024Z.yml",
+    "?? .playwright-cli/page-2026-11-05T19-44-17-883Z.yml",
+    "?? .playwright-cli/page-2026-11-07T13-47-21-520Z.yml",
+    "?? .playwright-cli/page-2026-11-07T13-47-48-796Z.yml",
+    "?? .playwright-cli/page-2026-11-07T13-48-24-730Z.yml",
+    "?? .playwright-cli/page-2026-11-07T14-02-33-580Z.yml",
+    "?? .sweep226-ci-latest.json",
+    "?? .sweep226-ci-output.json",
+    "?? .sweep226-finalize.mjs",
+    "?? .sweep226-harness-probe.mjs",
+    "?? .sweep226-lint.mjs",
+    "?? .sweep226-network-benchmark.mjs",
+    "?? .sweep226-network.mjs",
+    "?? .sweep226-owned-files.json",
+    "?? .sweep226-stage-paths.txt",
+    "?? docs/reports/platform-sweep-2026-10/android/evidence/release225-installed/",
+    "?? docs/reports/platform-sweep-2026-10/android/evidence/release226-final-incorporation/ci-exact-head.json",
+    "?? docs/reports/platform-sweep-2026-10/android/evidence/release226-final-incorporation/ci-security-node-log.txt",
+    "?? docs/reports/platform-sweep-2026-10/android/evidence/release226-final-incorporation/ci-summary.json",
+    "?? docs/reports/self-verse-variant-layer/",
+    "?? docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "?? docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "?? docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "?? output/",
+    "?? rora-frontend/.playwright-cli/",
+    "?? rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "?? rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "?? rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "?? rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "?? rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "?? rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "artifacts": [
+    {
+      "file": "shared/legal/release.json",
+      "expected": "8703385d380f6a6b63d75e26ca33caf9de123e7891059804e7cbcf6ca262f56e",
+      "actual": "8703385d380f6a6b63d75e26ca33caf9de123e7891059804e7cbcf6ca262f56e"
+    },
+    {
+      "file": "docs/reports/platform-sweep-2026-10/server/evidence/round-227/fold-2255.json",
+      "expected": "7bd4bdd9dbf64f056e458353d5f9948d974fb41127b5ab16bccd1a1ae81cec36",
+      "actual": "7bd4bdd9dbf64f056e458353d5f9948d974fb41127b5ab16bccd1a1ae81cec36"
+    }
+  ],
+  "otherRoleFiles": [
+    {
+      "file": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "332bda8762a392eeb721892694efc8e635addc4149dcdf9aa9c3f2dc4987615c"
+    },
+    {
+      "file": "docs/reports/platform-sweep-2026-10/server/evidence/round-227/fold-2255.json",
+      "sha256": "7bd4bdd9dbf64f056e458353d5f9948d974fb41127b5ab16bccd1a1ae81cec36"
+    },
+    {
+      "file": "docs/reports/platform-sweep-2026-10/server/round-227.md",
+      "sha256": "71370d94f57bd7d2f83772e519b0a2410aff2de150ba81e1aee475f70b57c3dd"
+    },
+    {
+      "file": "shared/legal/release.json",
+      "sha256": "8703385d380f6a6b63d75e26ca33caf9de123e7891059804e7cbcf6ca262f56e"
+    }
+  ],
+  "frontendChanges": ""
+}

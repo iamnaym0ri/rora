@@ -1,6 +1,6 @@
 {
   "base": "6e479c01b10db7c0daae4db4b29c202fe7481ef8",
-  "mergedServer": "cb5ddce5359a86a4f5e101309b1fff44f6465009",
+  "mergedServer": "4204a891255fbe369eaf43c52a6c46fc210389a1",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -80,11 +80,11 @@
       "required": "d6fc0dfe8cbf7f326e58fb2b1f7595fce57666f236403fda9df419c9c3e0f1f9"
     },
     "rora-frontend/src/platform/composerStages.js": {
-      "current": "e124143ad4b29e6874c7a2f2303a8ca483a78d2c5c72520efb8d33a5c7b04243",
+      "current": "a29d3e36a938c0b88e7415bc7b283a49bec3700804f9c6cb58f1f9dcc4929ffa",
       "required": "a29d3e36a938c0b88e7415bc7b283a49bec3700804f9c6cb58f1f9dcc4929ffa"
     },
     "rora-frontend/src/platform/useComposerStages.js": {
-      "current": "e1bfe4e41b5281cee48d58da5f39502685ad55b1ca3e8b052e0221355a3ef2fd",
+      "current": "f154bafab4fc68949390f5451a6a69f61807817bc8d51525d1f86d202bf632d5",
       "required": "f154bafab4fc68949390f5451a6a69f61807817bc8d51525d1f86d202bf632d5"
     },
     "rora-frontend/src/verseNav.jsx": {
@@ -100,11 +100,11 @@
       "required": "2f91ac3f47d16e600aecea0c69761fcae08f5a49d7f649c9dcfe1b617c8ef539"
     },
     "rora-frontend/src/verses/authoredPosts.js": {
-      "current": "66031a5a2f2179d19b4f20a57d0e7a6d30ea52de0e93fbde0c2d58ed4258ecb9",
+      "current": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65",
       "required": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65"
     },
     "rora-frontend/src/verses/useAuthoredPosts.js": {
-      "current": "50f8b4eb6b94fec3d8c8f6bc5dacf7635a3a2a6de62abc4962d19e7a2fc5421b",
+      "current": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
       "required": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7"
     }
   },
@@ -686,7 +686,7 @@
     }
   },
   "round": "2.2.7",
-  "refreshRequired": true,
+  "refreshRequired": false,
   "navigation226": {
     "base": "992c462c260bd11be6af0f95eaddaef9e974eea8",
     "changedBindings": [
@@ -733,7 +733,7 @@
     "parent": "23c868374241387115caf4ffe4044c42475074ce",
     "mergedServer": "cb5ddce5359a86a4f5e101309b1fff44f6465009",
     "boundFilesFinal": true,
-    "refreshRequestedNow": true,
+    "refreshRequestedNow": false,
     "mismatches": [
       {
         "file": "rora-frontend/src/platform/composerStages.js",
@@ -760,11 +760,13 @@
         "requiredSource": "1c1bafa718ea614e8ae6572ae651c153e238d118"
       }
     ],
-    "matchingBindings": 353,
+    "matchingBindings": 357,
     "sourceBindingsTotal": 357,
-    "note": "Corrective final fold required by the NEW coordinator 492 scope cap supplied with this dispatch after #2245. Last-commit later-removal/cache-lifetime delta removed; these four files exactly equal 1c1bafa7. The other four entries folded in cb5ddce5 and all other bindings match. No new behavior or contract. Keep activationAllowed=false; no freeze change: 9813/9813 now pass. Guarded ordinary mobile build stops only on these four hashes.",
+    "note": "Corrective four-hash fold incorporated once. All357bindings match capped client bytes; activationAllowed=false. No further bound-file edit.494freeze9813/9813. Final guarded mobile build passes; final Android/CI receipts are in release227-final-source.md and the exact-head handoff.",
     "excludedContentCarriedByExactBlobIdentity": [
       "rora-frontend/tests/visual/parking-repairs.spec.ts"
-    ]
+    ],
+    "status": "resolved",
+    "resolvedServer": "4204a891255fbe369eaf43c52a6c46fc210389a1"
   }
 }

@@ -1,0 +1,26 @@
+{
+  "tasks": 298,
+  "tests": 9,
+  "failures": 0,
+  "errors": 0,
+  "rows": [
+    {
+      "file": "TEST-com.rorasocial.trial.CallCapturePolicyTest.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "file": "TEST-com.rorasocial.trial.PlayAgeSignalMappingTest.xml",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "artifact": "rora-frontend/android/app/build/outputs/apk/debug/app-debug.apk",
+  "sha256": "98ec2a6fb27d52c8e4da1c5b503b3da0b67b8cb87864ce7773e455fccb6820bb",
+  "bytes": 25116760,
+  "installed": false
+}

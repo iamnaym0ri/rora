@@ -991,3 +991,8 @@ PS-FUNC-WEB-492 (supersedes119) moves to fixed-unverified on source: original dr
 ## Round 2.2.7 acknowledgement scope cap and server fold
 
 Merged cb5ddce5 once over23c86837. The NEW coordinator492scope cap supersedes the prior lifetime checkpoint: its exact frontend delta is removed, restoring1c1bafa7acknowledgement behavior.492 remains fixed-unverified;494 baseline is source-fixed with9813/9813localfreeze; residual later-removal/cache reconciliation is backlog495, nonblocking percap.261Node2799pass/4skips;27browserpass/0external/pageerrors;lint0errors/137inheritedwarnings. Ordinary mobile build now stops only on four cap-changed bindings. Request their exact server-owned correction; no additional freeze request. BOUND FILES FINAL:yes. No finalsource/CI/buildartifact/phoneclaim. MAIN UI TOUCHED: approved posting island narrowed to acknowledgement. Socialdelta0;Playwright. Full report: [release227-scope-cap.md](release227-scope-cap.md).
+
+
+## Round 2.2.7 final binding incorporation and client candidate
+
+Merged4204a891 once over65ac79cd. No new client/native change;357/357bindings match and activationAllowed=false. Ordinary mobile build incl9813freeze and private-data guard PASS; Android298tasks/9JVM PASS,154fresh web assets match APK98ec2a6f (not installed).30call+5Logs browser checks pass; unchanged2799Node/27posting/12geometry and0error lint evidence carry. Historical full-browser debt482/483 is explicitly not a green suite.492cap/495backlog retained. One final no-skip-ci head must pass all10hosted jobs before client-source; the handoff supplies exact verdict/URLs. MAIN UI TOUCHED:none this incorporation; cumulative approved227 surfaces only. Social0;Playwright. [release227-final-source.md](release227-final-source.md).

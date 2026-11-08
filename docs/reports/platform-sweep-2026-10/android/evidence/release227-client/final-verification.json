@@ -1,0 +1,171 @@
+{
+  "base": "65ac79cd2fbc7b4ae96d4a0f2797438ec6f1362f",
+  "incoming": "4204a891255fbe369eaf43c52a6c46fc210389a1",
+  "sourceLabel": "source/isolated fixture/local build; no installed or owner acceptance",
+  "productDelta": "No frontend/native change in binding-only merge",
+  "bindings": {
+    "bound": 357,
+    "activationAllowed": false,
+    "matching": 357
+  },
+  "carriedFrontend": {
+    "source": "65ac79cd2fbc7b4ae96d4a0f2797438ec6f1362f",
+    "node": {
+      "files": 261,
+      "pass": 2799,
+      "fail": 0,
+      "skipped": 4
+    },
+    "lint": {
+      "files": 1961,
+      "errors": 0,
+      "warnings": 137
+    },
+    "postingBrowser": [
+      {
+        "name": "consumer",
+        "scenarios": 10,
+        "pass": 10,
+        "errors": 0,
+        "external": 0
+      },
+      {
+        "name": "aesthetic",
+        "scenarios": 6,
+        "pass": 6,
+        "errors": 0,
+        "external": 0
+      },
+      {
+        "name": "refusal",
+        "scenarios": 6,
+        "pass": 6,
+        "errors": 0,
+        "external": 0
+      },
+      {
+        "name": "showcase",
+        "scenarios": 5,
+        "pass": 5,
+        "errors": 0,
+        "external": 0
+      }
+    ],
+    "fullHistoricalBrowser": "Not all green; inherited482/483debt and prior coordinator reconciliation explicitly documented in release227-final-source.md"
+  },
+  "browser": {
+    "calls": [
+      {
+        "file": "callDevice.browser.mjs",
+        "checks": 8,
+        "pageErrors": 0,
+        "external": 0
+      },
+      {
+        "file": "call227.browser.mjs",
+        "checks": 22,
+        "pageErrors": 0,
+        "external": 0
+      }
+    ],
+    "verseLogs": {
+      "checks": 5,
+      "pageErrors": 0,
+      "external": 0
+    },
+    "incomingGeometry": "12/12 carried from unchanged source"
+  },
+  "ordinaryMobile": {
+    "exit": 0,
+    "isolation": "pass",
+    "operations": 18,
+    "freeze": 9813,
+    "privateDataPlane": {
+      "assets": 69,
+      "forbidden": 0
+    }
+  },
+  "android": {
+    "tasks": 298,
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "rows": [
+      {
+        "file": "TEST-com.rorasocial.trial.CallCapturePolicyTest.xml",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "file": "TEST-com.rorasocial.trial.PlayAgeSignalMappingTest.xml",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "artifact": "rora-frontend/android/app/build/outputs/apk/debug/app-debug.apk",
+    "sha256": "98ec2a6fb27d52c8e4da1c5b503b3da0b67b8cb87864ce7773e455fccb6820bb",
+    "bytes": 25116760,
+    "installed": false
+  },
+  "apk": {
+    "webAssets": {
+      "packaged": 154,
+      "matchedSource": "dist-mobile",
+      "missing": [],
+      "changed": []
+    },
+    "issues": [],
+    "forbidden": [],
+    "signing": {
+      "v1": false,
+      "v2OrLater": true,
+      "state": "signed"
+    }
+  },
+  "ciGateTests": 11,
+  "ci": {
+    "state": "Post-push exact-head evaluation required before handoff",
+    "receipt": "final-ci-exact-head.json",
+    "requiredJobs": 10,
+    "exception": false
+  },
+  "fixtureServer": {
+    "pid": 29748,
+    "stopped": true
+  },
+  "previewFiles": {
+    "count": 4,
+    "temporarilyExcluded": true,
+    "restoredExact": true
+  },
+  "phoneActions": 0,
+  "productionActions": 0,
+  "socialLedgerDelta": 0,
+  "skills": [
+    "Playwright"
+  ],
+  "secrets": {
+    "exit": 0,
+    "files": 23,
+    "suppressions": 0
+  },
+  "inheritedUntrackedRowsPreserved": 38,
+  "deployGuards": [
+    {
+      "file": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "file": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "file": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ]
+}
