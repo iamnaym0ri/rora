@@ -1,0 +1,172 @@
+{
+ "deployment": "bb003461-1c4b-4507-8c35-89141bb5d0a9",
+ "window": [
+  "2026-11-07T23:25:17",
+  "2026-11-08T00:31:07"
+ ],
+ "lines": 981,
+ "messages": [
+  [
+   "Essential maintenance completed",
+   528
+  ],
+  [
+   "Media cleanup heartbeat",
+   252
+  ],
+  [
+   "request completed",
+   102
+  ],
+  [
+   "Completed deletion awaits verification in the admin portal",
+   33
+  ],
+  [
+   "observer sweep completed",
+   14
+  ],
+  [
+   "Media cleanup retry required",
+   11
+  ],
+  [
+   "CDN purge request accepted",
+   4
+  ],
+  [
+   "Variant Layer drift scan clean",
+   4
+  ],
+  [
+   "incident promotion skipped: the observer's evidence is stale, so an incident wou",
+   3
+  ],
+  [
+   "Interpretation pass completed",
+   2
+  ],
+  [
+   "Object cleanup remains queued for retry",
+   2
+  ],
+  [
+   "Routes attached",
+   1
+  ],
+  [
+   "[session] Using the protected Postgres session store",
+   1
+  ],
+  [
+   "[media] gateway configuration",
+   1
+  ],
+  [
+   "Privilege portal route mounted",
+   1
+  ],
+  [
+   "Apple strategy registered",
+   1
+  ],
+  [
+   "Allowed origins",
+   1
+  ],
+  [
+   "Supabase client initialized",
+   1
+  ],
+  [
+   "Google strategy registered",
+   1
+  ],
+  [
+   "Discord strategy registered",
+   1
+  ],
+  [
+   "Server listening",
+   1
+  ],
+  [
+   "Variant Layer background workers started (gated by flags)",
+   1
+  ],
+  [
+   "Moderation review scheduler listening for content events",
+   1
+  ],
+  [
+   "Interpretation scheduler armed",
+   1
+  ],
+  [
+   "Platform heartbeat armed",
+   1
+  ],
+  [
+   "Platform probe armed",
+   1
+  ],
+  [
+   "[realtime] cross-instance bus connected",
+   1
+  ],
+  [
+   "Rate limiting using Redis store",
+   1
+  ],
+  [
+   "Media cleanup needs operator attention",
+   1
+  ],
+  [
+   "aestheticTracker",
+   1
+  ],
+  [
+   "Media admission",
+   1
+  ],
+  [
+   "Queued media for safety review",
+   1
+  ],
+  [
+   "Verse media release effects applied",
+   1
+  ],
+  [
+   "Release outbox drained",
+   1
+  ],
+  [
+   "Age derivative recheck completed",
+   1
+  ],
+  [
+   "Platform probe latest-observation read failed",
+   1
+  ]
+ ],
+ "codes": [
+  [
+   "deletion_review_pending",
+   33
+  ],
+  [
+   "media_purge_pending",
+   2
+  ],
+  [
+   "media_cleanup_sweep_failed",
+   1
+  ]
+ ],
+ "requestStatusClasses": {
+  "4xx": 28,
+  "2xx": 74
+ }
+}

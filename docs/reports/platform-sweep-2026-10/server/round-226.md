@@ -1260,6 +1260,23 @@ and the coordinator approved a re-assembly that carries everything else unchange
 P0 reads for 43 and section 10 (history: the 22:02Z stop). Nothing is deployed or applied. Hosted CI must be green
 on every job on R itself.
 
+## 5s. Release 2.2.6 reconciled; walkthrough findings for 2.2.7 (task `server-verify-release` / `server-mw74ftmu-fc2kf`)
+
+Both install receipts bind to R `f8b758bf`, with artifact hashes verified and accounts 30 and 28 preserved. Live
+`/health` = R. Verified live: 110, 113, 115 and 116.
+
+The owner's walkthrough found four open items, published as release-findings:
+- **PS-FUNC-API-117 (P1, server).** Staged Aesthetic image creates are misrouted into the text-post receipt protocol
+  by `!(meta.stagedMedia?.length)`, and answer 503 `text_post_operation_unavailable`. It has been live since 2.2.5
+  (`c6294d6f`).
+- **PS-FUNC-APP-118 (P1, android + imac).** The video camera does not start. Nothing server-side was found.
+- **PS-FUNC-APP-119 (P2 feature, android).** A posting progress island.
+- **android's PS-FUNC-ANDROID-485 (P2).** A stale launch screen.
+
+Also registered: **PS-FUNC-API-120 (P3)**, a feed-event 500 for a `local:` id.
+
+Details are in `release-receipt-2-2-6.md`; evidence is in `evidence/release-2-2-6-release-verification/`.
+
 ## 6. Legal bindings
 
 - Four bound files changed in `49fabda6`: `accountDeletion.js`, `accountDeletionService.js`,

@@ -7,6 +7,7 @@ import { AuthContext } from '../../src/authContext.js';
 import axios from '../../src/axios.jsx';
 import { nativeSessionBoundary } from '../../src/platform/sessionBoundary.js';
 import { setMediaActive } from '../../src/platform/mediaLifecycle.js';
+import { callPermissionActivity } from '../../src/platform/callPermissionActivity.js';
 import CallProvider from '../../src/main/messages/CallProvider.jsx';
 import { useCall } from '../../src/main/messages/CallContext.js';
 import '../../src/index.css';
@@ -16,6 +17,11 @@ nativeSessionBoundary.reset(999);
 const session = { id: 901, creator_user_id: 999, status: 'active', created_at: new Date(Date.now() - 70000).toISOString() };
 window.fixture = { calls: [], packets: [], rooms: [], disconnects: 0, active: null, denyDm: false,
   reset: () => nativeSessionBoundary.reset(997), background: () => setMediaActive(false) };
+callPermissionActivity.subscribe(setMediaActive);
+nativeSessionBoundary.onReset(() => callPermissionActivity.cancel());
+window.fixture.inactivePrompt = () => callPermissionActivity.setActive(false, 'ios');
+window.fixture.foreground = () => callPermissionActivity.setActive(true, 'ios');
+window.fixture.trueBackground = () => callPermissionActivity.background();
 if (new URLSearchParams(location.search).has('nativePermissions')) {
   Capacitor.isNativePlatform = () => true;
   window.fixture.captureRequests = []; window.fixture.stoppedTracks = 0;
@@ -31,6 +37,11 @@ axios.defaults.adapter = async config => {
   window.fixture.calls.push({ url: config.url, method: config.method, body: typeof config.data === 'string' ? JSON.parse(config.data) : config.data, params: config.params });
   const ok = data => ({ data, status: 200, config, headers: {} });
   if (config.url === '/rora/main/calls/active') return ok({ activeCall: window.fixture.active });
+  if (config.url === '/rora/main/calls/state') {
+    if (window.fixture.deferState) await new Promise(resolve => { window.fixture.finishState = resolve; });
+    return ok({ call: { kind: 'call', sessionId: 901, scope: 'main', threadId: window.fixture.wrongThread ? 'bad' : '991',
+      status: 'active', canJoin: true, caller: { kind: 'user', id: 998 }, startedAt: session.created_at } });
+  }
   if (config.url.endsWith('/calls/create')) { window.fixture.active = session; return ok({ session }); }
   if (config.url.endsWith('/calls/join')) return ok({ session });
   if (config.url.endsWith('/calls/token')) return ok({ status: 'ready', wsUrl: 'fixture-only', token: 'fixture-only', session });
@@ -53,8 +64,11 @@ function Messages() {
 }
 function Page() {
   const nav = useNavigate(), loc = useLocation(); const call = useCall();
-  window.fixture.state = { route: loc.pathname, session: call.callSession?.id, status: call.roomStatus, open: call.vcOverlayOpen };
+  useEffect(() => () => callPermissionActivity.cancel(), [loc.key]);
+  window.fixture.call = call;
+  window.fixture.state = { route: loc.pathname, session: call.callSession?.id, status: call.roomStatus, open: call.vcOverlayOpen, admission: call.admissionOpen, media: call.mediaState };
   return <><output data-testid="route">{loc.pathname}</output><button onClick={() => nav('/main/feed')}>Feed</button><button onClick={() => nav(-1)}>Back</button>
+    <button onClick={() => call.answerIncomingCall({ sessionId: '901', threadId: '991', video: true, name: 'David' }, { path: loc.pathname })}>Answer fixture video</button>
     <Routes><Route path="/main/messages" element={<Messages />} /><Route path="*" element={<p>Fixture destination</p>} /></Routes></>;
 }
 createRoot(document.getElementById('root')).render(<MemoryRouter initialEntries={['/main/messages']}><AuthContext.Provider value={{ user: { id: 999, username: 'alex' } }}><CallProvider><Page /></CallProvider></AuthContext.Provider></MemoryRouter>);

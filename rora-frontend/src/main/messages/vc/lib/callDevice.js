@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { RoraDevice } from '../../../../platform/roraDevice.js';
+import { callPermissionActivity, runOwnedCallCapture } from '../../../../platform/callPermissionActivity.js';
 
 export const CAMERA_OFF_MESSAGE = "Camera access is off for Rora. Turn it on in your phone's Settings, then try again.";
 export const MICROPHONE_OFF_MESSAGE = "Microphone access is off for Rora. Turn it on in your phone's Settings, then try again.";
@@ -20,16 +21,25 @@ export function callCaptureMessage(error, { video = false, audio = true } = {}) 
 // Browsers ask at SDK capture; they keep their browser-specific permission UI.
 export async function ensureCallPermissions({ video = false, audio = true, native = Capacitor.isNativePlatform(),
   mediaDevices = globalThis.navigator?.mediaDevices } = {}) {
-  if (!native) return { ok: true };
-  let stream;
+  if (!native || (!audio && !video)) return { ok: true };
   try {
-    stream = await mediaDevices.getUserMedia({ audio, video });
+    await runCallCapture(async () => {
+      const stream = await mediaDevices.getUserMedia({ audio, video });
+      // Permission is the only result: stop preflight tracks before waiting for
+      // foreground, including when the user answered after cancellation.
+      for (const track of stream?.getTracks() || []) { try { track.stop(); } catch { /* Release remaining tracks. */ } }
+    }, { native });
     return { ok: true };
   } catch (error) {
     return { ok: false, message: callCaptureMessage(error, { audio, video }) };
-  } finally {
-    for (const track of stream?.getTracks() || []) { try { track.stop(); } catch { /* Release the remaining tracks. */ } }
   }
+}
+
+export function runCallCapture(operation, { native = Capacitor.isNativePlatform() } = {}) {
+  if (!native) return operation();
+  return runOwnedCallCapture(operation, { release: publication => {
+    try { publication?.track?.stop(); } catch { /* Late SDK track belongs to the ended attempt. */ }
+  } });
 }
 
 // Capacitor proxies can expose absent native methods as throwing functions.
@@ -45,7 +55,16 @@ async function nativeCall(method, args, platform, device) {
 
 // Both native shells use the same signatures; older shells remain a no-op.
 export function setCallAudioActive(active, { platform = Capacitor.getPlatform(), device = RoraDevice } = {}) {
+  if (active && ['android', 'ios'].includes(platform) && !callPermissionActivity.isActive()) return Promise.resolve({ active: false });
   return nativeCall('setCallAudio', { active: Boolean(active) }, platform, device);
+}
+
+// iOS configures its AVAudioSession before capture so changing the category
+// cannot invalidate a newly captured microphone. Android's WebView selects its
+// route during capture, so the native device preference follows capture there.
+export function configureCallAudio(phase, { platform = Capacitor.getPlatform(), device = RoraDevice } = {}) {
+  if ((phase === 'before') !== (platform === 'ios')) return Promise.resolve(null);
+  return setCallAudioActive(true, { platform, device });
 }
 
 export function setIncomingRing(active, { platform = Capacitor.getPlatform(), device = RoraDevice, maxMs = 35000 } = {}) {

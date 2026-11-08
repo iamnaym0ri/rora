@@ -1,0 +1,31 @@
+✔ explicit Video on an existing connected voice session opens the camera; voice/repeated video do not toggle it off (106.359ms)
+✔ fresh-token retry forwards saved camera and explicit mute, with permission before token (35.3143ms)
+✔ token-to-room boundary honors explicit mute instead of re-enabling the microphone (23.958ms)
+✔ native voice requests only microphone; video requests both and releases every temporary track (2.9133ms)
+✔ denied, missing and busy capture fail closed with plain copy, never raw provider text (1.0675ms)
+✔ Android and iOS get identical ring/audio signatures; web and older shells are no-ops (0.784ms)
+✔ ring is bounded once per session; poll gaps, background and resume never restart it (0.438ms)
+✔ actual camera callback cannot publish after a late permission grant (97.9747ms)
+✔ 754: actual unmute callback maps denied/restricted provider errors to plain copy (65.4635ms)
+✔ 755: actual teardown releases native audio even without a connected room (16.5144ms)
+✔ 754: initial SDK microphone denial uses the same plain message (25.0763ms)
+✔ iOS audio category precedes capture; Android route follows it; no duplicate category reset (1.5532ms)
+✔ cancelling SDK capture cannot continue to camera or report a connected silent room (16.8152ms)
+✔ iOS owned prompt preserves recovery until foreground; SDK result cannot escape while inactive (6.2679ms)
+✔ android-stop cancels owned capture and releases its late publication (2.233ms)
+✔ ios-background cancels owned capture and releases its late publication (1.5745ms)
+✔ route-or-account cancels owned capture and releases its late publication (2.5049ms)
+✔ deadline cancels owned capture and releases its late publication (0.6615ms)
+✔ unowned iOS inactivity cancels immediately; no background capture can begin (0.454ms)
+✔ denial waits for foreground, preserves its typed error, and ends the exemption (1.0155ms)
+✔ background after a granted track but before foreground releases it exactly once (0.8156ms)
+✔ 122 published writer fixtures render all three generic outcomes in the authored Verse Logs page (106.9928ms)
+✔ 122 members and moderators cannot start the owner audit read (45.1844ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1166.2908

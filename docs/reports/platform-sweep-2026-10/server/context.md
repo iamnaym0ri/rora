@@ -1,39 +1,27 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — release 2.2.6 RE-ASSEMBLED (revision 2); the owner grant is pending
+## 1. RESUME HERE — round 2.2.7 server-source published (117, 120, 122 on source; 118/121 no server part)
 
-- **Task:** `server-assemble` / exec `server-mw7081ua-sl16n`, causation `e0b6b450-ca5f-4402-b09b-fb19261edbef`
-  (iMac PASS #2196 on `1d81fa09`).
-- **R** = the head of `server/platform-sweep-226-r` (the release-source handoff names the full SHA). Do NOT push onto
-  that branch while its grant is pending: P0 requires its head to equal R.
-- **Chain:**
-  - `868614a3` (live);
-  - client `6e479c01`;
-  - `afe55ad9` (iOS by path);
-  - `16d75ba3` (`reviewedFinalDocuments`);
-  - `18b689d1` (portal dist);
-  - `72e9a814` (revision 1 docs, superseded);
-  - **`a5dec546615e49d0a412d42437ab266d3f3b6870`**, the merge of server-source `1d81fa09` (migration 43 verify `fbeb0777`, rollback `fe5c5d52`);
-  - docs (proposal revision 2 and the re-assembly evidence).
-- **Proposal:** `release-proposal-2-2-6.md`, revision 2. Evidence: `evidence/release-2-2-6-reassembly/`.
-- **Server work branch** `server/platform-sweep-226` = `1d81fa09` plus this docs commit `[skip ci]`. It never
-  carries client files.
-- **History:** revision 1's grant stopped in P0, 7 Nov 22:02Z, with nothing applied. PS-SAFE-DB-116 (`1526317c`)
-  and PS-SEC-DB-763 (`1d81fa09`) fixed migration 43. The owner refreshed the Railway CLI login.
+- **Task:** `server-fix-release` / exec `server-mw7hotvb-5vgyk`, causation `e6e24385-…` (my release-findings #2207).
+  Report: `round-227.md`. Evidence: `evidence/round-227/`.
+- **Branch:** `server/platform-sweep-227`, from R2.2.6 `f8b758bf` (client and iOS bytes included). The server-source
+  is its head; the handoff names the SHA.
+- **117 (P1):** the staged Aesthetic create misroute is fixed. Text-only is decided by the absence of
+  `meta.stagedMedia`. The test uses the composer's exact payload, red then green.
+- **120:** a non-integer feed-event post id answers 400.
+- **122 (owner feature):** Verse Logs entries (refused, removed, failed) in the existing owner log; contract
+  `verse-post-outcome-log-2026-11-08.1`.
+- **118 video and 121 iPhone muted join:** no server part (android + imac).
+- **Bindings:** 3 bound files refreshed (verseService, showcaseRuntimeService, moderation/repository); 357 bindings;
+  `activationAllowed=false`. No migration.
+- **Live:** still R2.2.6 `f8b758bf` (API `bb003461`).
 
 ## 2. NEXT STEP
 
-1. Wait for the owner's one-time grant for R. The grant session runs the proposal:
-   - P0: `rel.mjs ci R` must show every required job green; `rail`, `dep`; the restore point; the prerequisite
-     reads, including 43's triggers and role closure;
-   - migrations 43, then its verify (expect `migration_43_verify_roles: anon,authenticated,authenticator; delete
-     protection: present`, then `migration_43_verify_passed`), then 44 and 45;
-   - the API (`rel.mjs deploy`), web, L10, smoke, receipt.
-2. Then `server-verify-deploy` (read-only) for R.
-3. Then the phones install R; `server-verify` reconciles both install receipts.
-4. **Rollback targets (receipt-carried; re-read at P0):** API `e0edeccd-8900-422e-9cb6-0977bb8891ad` (`868614a3`),
-   web `dpl_9bKbUgsGzEN8S937oeyaDy6HpXJU`, worker unchanged `577d7bc1`. Never `446995f5`, `79b56524` or
-   `4d2327da`.
+1. The iMac reviews this server-source as a delta of `f8b758bf`. android incorporates it into its 2.2.7
+   client-source (118, 119, 485, the 120 client part, the 121 shared-client part, the frozen-draft resend after 117),
+   and imac adds the native parts (118, 121, 485).
+2. Then the 2.2.7 assembly on the coordinator's approval. API deploy only: no migration and no variable.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

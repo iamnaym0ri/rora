@@ -1,0 +1,110 @@
+[
+  {
+    "file": "callDevice.browser.mjs",
+    "result": {
+      "results": [
+        {
+          "name": "denied voice: no create/join/token/provider",
+          "pass": true
+        },
+        {
+          "name": "video checks camera plus microphone",
+          "pass": true
+        },
+        {
+          "name": "voice preflight stops tracks before normal provider connection",
+          "pass": true
+        },
+        {
+          "name": "late camera permission after background never enables camera",
+          "pass": true
+        },
+        {
+          "name": "background detaches provider and overlay",
+          "pass": true
+        },
+        {
+          "name": "account departure during permission cannot create a call",
+          "pass": true
+        },
+        {
+          "name": "no page errors",
+          "pass": true
+        },
+        {
+          "name": "no external requests",
+          "pass": true
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "proof": "actual controller + LiveKit hook; mocked native permissions/provider/HTTP, no real capture or calls"
+    }
+  },
+  {
+    "file": "call227.browser.mjs",
+    "result": {
+      "checks": [
+        {
+          "name": "video intent reaches preflight with both permissions; no admission while inactive",
+          "pass": true
+        },
+        {
+          "name": "owned iOS prompt survives: video create, unmuted mic and enabled camera",
+          "pass": true
+        },
+        {
+          "name": "actual local and remote video tiles render benign generated tracks",
+          "pass": true
+        },
+        {
+          "name": "fresh-token reconnect keeps video and explicit microphone mute",
+          "pass": true
+        },
+        {
+          "name": "Video in an existing voice call requests camera and enables capture",
+          "pass": true
+        },
+        {
+          "name": "pickup renders full call scene over original Feed while canonical read is pending",
+          "pass": true
+        },
+        {
+          "name": "direct pickup keeps video and never navigates through DM",
+          "pass": true
+        },
+        {
+          "name": "hang-up leaves original Feed in place and sends authoritative leave",
+          "pass": true
+        },
+        {
+          "name": "mismatched canonical authority refuses before permission or join",
+          "pass": true
+        },
+        {
+          "name": "trueBackground during permission prevents all admission and releases late capture",
+          "pass": true
+        },
+        {
+          "name": "reset during permission prevents all admission and releases late capture",
+          "pass": true
+        },
+        {
+          "name": "navigation during permission prevents all admission and releases late capture",
+          "pass": true
+        },
+        {
+          "name": "no page errors",
+          "pass": true
+        },
+        {
+          "name": "no external requests",
+          "pass": true
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "proof": "actual React controller, SDK hook and video tiles; mocked HTTP/SDK/permissions; generated canvas only, no real camera/microphone/RTC"
+    }
+  }
+]

@@ -25,6 +25,8 @@ export default function useCallController() {
   const [callSession, setCallSession] = useState(null);
   const [lkSession, setLkSession] = useState({ wsUrl: '', token: '', roomName: '' });
   const [vcOverlayOpen, setVcOverlayOpen] = useState(false);
+  const [admissionOpen, setAdmissionOpen] = useState(false);
+  const admissionRef = useRef(false);
   const [canonicalCard, setCanonicalCard] = useState(null), [exitReceipt, setExitReceipt] = useState(null);
   const [historyRevision, setHistoryRevision] = useState(0);
   const callSessionRef = useRef(null), callExitRef = useRef(new Map()), callAttemptRef = useRef(0);
@@ -34,16 +36,16 @@ export default function useCallController() {
   const { roomStatus, lastError: roomError, connectRoom, disconnectRoom, clearError: clearRoomError } = runtime;
   const configure = useCallback(next => {
     latest.current = next;
-    if (callSessionRef.current || callFlightRef.current) return;
+    if (callSessionRef.current || callFlightRef.current || admissionRef.current) return;
     const previous = selectionRef.current; selectionRef.current = next;
     if (JSON.stringify(previous) === JSON.stringify(next)) return;
     setSelection(next);
   }, []);
   useEffect(() => {
-    if (!callSession && !callBusy && latest.current?.key !== selection?.key) {
+    if (!callSession && !callBusy && !admissionOpen && latest.current?.key !== selection?.key) {
       selectionRef.current = latest.current; setSelection(latest.current);
     }
-  }, [callSession, callBusy, selection]);
+  }, [callSession, callBusy, selection, admissionOpen]);
   const activeCallThreadId = selection?.threadId;
   const buildCallScopeParams = useCallback(() => selection?.scope || null, [selection]);
   const callContextKey = selection?.key || '';
@@ -51,6 +53,7 @@ export default function useCallController() {
   const clearVcRoomState = useCallback((closeOverlay = true) => {
     callAttemptRef.current++;
     callFlightRef.current = null;
+    admissionRef.current = false; setAdmissionOpen(false);
     setCallBusy(false);
     disconnectRoom();
     callSessionRef.current = null;
@@ -69,6 +72,7 @@ export default function useCallController() {
   }, [clearVcRoomState]);
 
   useEffect(() => {
+    if (callFlightRef.current?.context === callContextKey) return;
     callRefusedRef.current = false;
     setCallRefused(false);
     setActiveCall(null);
@@ -85,6 +89,7 @@ export default function useCallController() {
     const ticket = ++callAttemptRef.current;
     const generation = nativeSessionBoundary.capture(), context = callContextRef.current;
     const attempt = {
+      context,
       current: () => ticket === callAttemptRef.current && context === callContextRef.current
         && nativeSessionBoundary.current(generation) && isMediaActive(),
       finish: () => {
@@ -111,7 +116,7 @@ export default function useCallController() {
     toast.error(message);
   }, [clearVcRoomState]);
 
-  const connectToTokenRoom = useCallback(async (payload, fallbackSession = null, { camEnabled = false, attempt } = {}) => {
+  const connectToTokenRoom = useCallback(async (payload, fallbackSession = null, { micEnabled = true, camEnabled = false, attempt } = {}) => {
     const tokenStatus = String(payload?.status || "").trim().toLowerCase();
     if (tokenStatus === "provider_not_configured") {
       setCallNotice(noticeFromTokenStatus(tokenStatus, "Voice provider not configured."));
@@ -146,7 +151,7 @@ export default function useCallController() {
       wsUrl,
       token,
       roomName,
-      micEnabled: true,
+      micEnabled,
       camEnabled: !!camEnabled,
     });
     if (!attempt?.current()) return { ok: false, status: "interrupted" };
@@ -158,15 +163,58 @@ export default function useCallController() {
     return { ok: true, status: tokenStatus };
   }, [connectRoom]);
 
-  const acquireTokenAndConnect = useCallback(async (sessionId, scopeParams, fallbackSession = null, { camEnabled = false, attempt } = {}) => {
+  const acquireTokenAndConnect = useCallback(async (sessionId, scopeParams, fallbackSession = null, { micEnabled = true, camEnabled = false, attempt } = {}) => {
     if (!attempt?.current()) return { ok: false, status: "interrupted" };
     const tokenRes = await axios.post("/rora/main/calls/token", {
       sessionId,
       ...(scopeParams || {}),
     });
     if (!attempt.current()) return { ok: false, status: "interrupted" };
-    return connectToTokenRoom(tokenRes.data || {}, fallbackSession, { camEnabled, attempt });
+    return connectToTokenRoom(tokenRes.data || {}, fallbackSession, { micEnabled, camEnabled, attempt });
   }, [connectToTokenRoom]);
+
+  // Explicit pickup can originate on any route. Pin its authority and return
+  // surface here, then re-read the canonical call before any permission/join.
+  // Rendering the global overlay requires no detour through a DM route.
+  const answerIncomingCall = useCallback(async (incoming, returnTo) => {
+    if (callSessionRef.current || callFlightRef.current || admissionRef.current || !isMediaActive()) return;
+    const account = nativeSessionBoundary.account();
+    if (!account || !/^[1-9]\d*$/.test(String(incoming?.sessionId)) || !/^[1-9]\d*$/.test(String(incoming?.threadId))) return;
+    const scope = { scope: 'main' }, threadId = String(incoming.threadId);
+    const next = { key: JSON.stringify([account, scope, threadId]), account, scope, threadId, kind: 'dm',
+      title: incoming.name || 'Call', returnTo };
+    selectionRef.current = next; callContextRef.current = next.key; setSelection(next);
+    callRefusedRef.current = false; setCallRefused(false);
+    const attempt = beginCallAttempt();
+    if (!attempt) return;
+    admissionRef.current = true; setAdmissionOpen(true); setVcOverlayOpen(true);
+    try {
+      const { data } = await axios.get('/rora/main/calls/state', { params: { sessionId: incoming.sessionId } });
+      if (!attempt.current()) return;
+      const card = callCard(data?.call, { ...scope, threadId }, incoming.sessionId);
+      if (!card?.canJoin) { refuseCallAdmission(); return; }
+      const permission = await ensureCallPermissions({ video: incoming.video === true });
+      if (!attempt.current()) return;
+      if (!permission.ok) { setCallNotice(permission.message); return; }
+      const joining = sessionFromCard(card);
+      // Keep a known session if the join response is lost: the existing End
+      // recovery checks its canonical state instead of silently abandoning it.
+      callSessionRef.current = joining; setCallSession(joining); setCanonicalCard(card);
+      await axios.post('/rora/main/calls/join', { sessionId: joining.id, ...scope });
+      if (!attempt.current()) return;
+      setHistoryRevision(value => value + 1);
+      await acquireTokenAndConnect(joining.id, scope, joining, { camEnabled: incoming.video === true, attempt });
+    } catch (error) {
+      if (!attempt.current()) return;
+      if (isCallAdmissionRefused(error)) { refuseCallAdmission(); return; }
+      setCallNotice(normalizeCallFailure(error, 'Could not answer this call.').message);
+    } finally { attempt.finish(); }
+  }, [acquireTokenAndConnect, beginCallAttempt, refuseCallAdmission]);
+
+  const dismissAdmission = useCallback(() => {
+    if (callFlightRef.current || callSessionRef.current) return false;
+    clearVcRoomState(); return true;
+  }, [clearVcRoomState]);
 
   const refreshActiveCall = useCallback(async (threadId = activeCallThreadId, { silent = false, signal } = {}) => {
     if (callRefusedRef.current || !isMediaActive() || document.visibilityState === 'hidden') return null;
@@ -358,6 +406,7 @@ export default function useCallController() {
     if (callRefusedRef.current) return;
     if ((roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error") && callSession?.id) {
       setVcOverlayOpen(true);
+      if (camEnabled && roomStatus === 'connected' && !runtime.mediaState.camEnabled) await runtime.toggleCamera();
       return;
     }
     const requested = card ? callCard(card, { ...buildCallScopeParams(), threadId: String(activeCallThreadId) }) : null;
@@ -403,6 +452,7 @@ export default function useCallController() {
     refuseCallAdmission,
     refreshActiveCall,
     roomStatus,
+    runtime,
   ]);
 
   // Single entry-point: tap voice/video. If a call exists join it; otherwise start one.
@@ -471,7 +521,11 @@ export default function useCallController() {
     if (!attempt) return;
     clearRoomError();
     try {
-      const result = await acquireTokenAndConnect(sessionId, scopeParams, callSession || activeCall || null, { attempt });
+      const mediaIntent = runtime.getMediaIntent();
+      const permission = await ensureCallPermissions({ audio: mediaIntent.micEnabled, video: mediaIntent.camEnabled });
+      if (!attempt.current()) return;
+      if (!permission.ok) { setCallNotice(permission.message); return; }
+      const result = await acquireTokenAndConnect(sessionId, scopeParams, callSession || activeCall || null, { ...mediaIntent, attempt });
       if (!attempt.current()) return;
       if (!result?.ok && result?.status === "provider_not_configured") setVcOverlayOpen(false);
     } catch (error) {
@@ -483,7 +537,7 @@ export default function useCallController() {
     } finally {
       attempt.finish();
     }
-  }, [acquireTokenAndConnect, activeCall, beginCallAttempt, buildCallScopeParams, callSession, clearRoomError, refuseCallAdmission]);
+  }, [acquireTokenAndConnect, activeCall, beginCallAttempt, buildCallScopeParams, callSession, clearRoomError, refuseCallAdmission, runtime]);
 
   const closeVcOverlay = useCallback(() => {
     setVcOverlayOpen(false);
@@ -500,6 +554,7 @@ export default function useCallController() {
 
 
   return { ...runtime, selection, configure, activeCall, callNotice, callBusy, callRefused, callSession, lkSession, canonicalCard, exitReceipt, historyRevision,
+    admissionOpen, answerIncomingCall, dismissAdmission,
     vcOverlayOpen, setVcOverlayOpen, handleVoiceCallClick, handleVideoCallClick, joinCall, cancelCall,
     leaveCurrentCall, retryCallConnection, refreshActiveCall, closeVcOverlay, requestEscOverlayClose };
 }

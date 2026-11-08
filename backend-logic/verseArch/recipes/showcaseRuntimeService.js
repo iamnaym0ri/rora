@@ -31,6 +31,7 @@ import { assertRecipeCompatibility } from "../shared/recipeCompatibilityGate.js"
 // Resource visibility claim from the request body.
 
 import { GATE_OUTCOMES, gateBlockFor, screenForPublication } from "../../moderationArch/moderation/publicationGate.js";
+import { recordVersePostOutcome } from "../services/versePostOutcomeLog.js";
 import { publicationReviewForHeldBlock } from "../../moderationArch/moderation/publicationReview.js";
 import { EDIT_DECISIONS, screenPostEdit } from "../../moderationArch/moderation/publicationEditGate.js";
 import crypto from "node:crypto";
@@ -1287,6 +1288,9 @@ export async function createShowcaseWork({ verseId, userId, body }) {
     ],
   });
   if (gate.outcome === GATE_OUTCOMES.REJECTED) {
+    // PS-FUNC-API-122: the Verse's owner sees that a work was not published (generic wording; no reason codes).
+    void recordVersePostOutcome({ verseId: context.verseId, userId: context.userId, personaId: context.actorSubaccount?.id,
+      outcome: "refused", surface: "showcase_work" });
     throw new ShowcaseRuntimeError("content_refused", gate.safeReason, 422);
   }
   const block = gateBlockFor(gate);

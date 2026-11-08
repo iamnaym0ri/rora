@@ -12,6 +12,7 @@ import { captureRestore, cleanupNativeCaptures } from './devicePicker.js';
 import { protectedAttachmentUrl } from './attachmentTransfer.js';
 import { apiOrigin } from './nativeMedia.js';
 import { setMediaActive } from "./mediaLifecycle.js";
+import { callPermissionActivity } from './callPermissionActivity.js';
 // Registers the Android keyboard report before any screen needs it (login included).
 import './nativeKeyboard.js';
 import { createVerseKeyboardBack } from './verseKeyboardBack.js';
@@ -124,6 +125,7 @@ export default function NativePlatformBridge() {
   // over it, the opening is over and later waits are spinners (appOpening.js).
   useEffect(() => { openingCommitted(); }, []);
   useEffect(() => () => { if (isNativeTrial()) finishDeviceTransfer(); }, [location.key]);
+  useEffect(() => () => { callPermissionActivity.cancel(); }, [location.key]);
   useEffect(() => { if (isNativeTrial() && auth.user?.id) void recoveryRef.current?.resume(); }, [auth.user?.id]);
   useEffect(() => {
     if (!isNativeTrial()) return undefined;
@@ -231,7 +233,8 @@ export default function NativePlatformBridge() {
       },
     });
     recoveryRef.current = recovery;
-    const releaseRecovery = nativeSessionBoundary.onReset(() => recovery.invalidate());
+    const releaseRecovery = nativeSessionBoundary.onReset(() => { callPermissionActivity.cancel(); recovery.invalidate(); });
+    const releaseCallActivity = callPermissionActivity.subscribe(active => { void recovery.setActive(active); });
     const oauthReturn = event => { productLinks.receive(event.detail); };
     window.addEventListener('rora:oauth-return', oauthReturn);
     const shareReady = event => {
@@ -319,13 +322,19 @@ export default function NativePlatformBridge() {
     };
     // appUrlOpen/getLaunchUrl are owned once per document above.
     void add(App.addListener('appStateChange', ({ isActive }) => {
-      void recovery.setActive(isActive);
+      callPermissionActivity.setActive(isActive, Capacitor.getPlatform());
       // Shown conversation notifications and the iPhone's icon badge follow
       // what was read elsewhere (notification contract v2); signed out after a
       // session end, the phone asks whether its enrollment still holds (r5).
       if (isActive && !appVersionPolicy.isRequired()) {
         void syncNotificationState(); void recheckNotificationBinding();
       }
+    }));
+    // On iOS pause means didEnterBackground, including Home/lock during a
+    // prompt. Android pause is only onPause (also a permission dialog); its
+    // appStateChange(false) above is the authoritative onStop signal instead.
+    void add(App.addListener('pause', () => {
+      if (Capacitor.getPlatform() === 'ios') callPermissionActivity.background();
     }));
     const dismissFullscreen = createFullscreenBackDismiss(document, () => {
       if (!stopped) toast.error('Could not exit fullscreen. Try the video’s fullscreen button.');
@@ -359,7 +368,7 @@ export default function NativePlatformBridge() {
     const offline = () => { void recovery.setOnline(false); };
     window.addEventListener('offline', offline);
     if (navigator.onLine === false) void recovery.setOnline(false);
-    void App.getState().then(({ isActive }) => { if (!stopped && (!isActive || current.current.auth.user?.id)) void recovery.setActive(isActive); }).catch(() => {});
+    void App.getState().then(({ isActive }) => { if (!stopped && (!isActive || current.current.auth.user?.id)) callPermissionActivity.setActive(isActive, Capacitor.getPlatform()); }).catch(() => {});
     window.addEventListener('online', online);
     const click = event => {
       const anchor = event.target.closest?.('a[href]');
@@ -393,6 +402,7 @@ export default function NativePlatformBridge() {
       void captureRestore.settle(null);
       releaseTapBoundary();
       releaseRecovery();
+      releaseCallActivity(); callPermissionActivity.cancel();
       releaseLinks();
       recovery.dispose();
       recoveryRef.current = null;

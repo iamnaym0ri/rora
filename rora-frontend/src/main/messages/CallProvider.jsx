@@ -109,12 +109,13 @@ export default function CallProvider({ children }) {
     initiatorUsername: profiles[`user:${hostId}`]?.username || selection?.profiles?.[`user:${hostId}`]?.username });
   const returnAfterExit = async endForAll => {
     const back = selection?.returnTo;
+    if (!sessionId) { call.dismissAdmission(); return; }
     const ended = endForAll ? await call.cancelCall() : await call.leaveCurrentCall();
     if (back && ended) navigate(back.path, { state: back.state });
   };
   return <CallContext.Provider value={call}>{children}
-    {sessionId ? <VcRoomOverlay key={sessionId} open={call.vcOverlayOpen} busy={call.callBusy}
-      canEnd={String(hostId) === String(user?.id)} room={call.room} roomStatus={call.roomStatus}
+    {sessionId || call.admissionOpen ? <VcRoomOverlay open={call.vcOverlayOpen} busy={call.callBusy}
+      canEnd={Boolean(sessionId) && String(hostId) === String(user?.id)} room={call.room} roomStatus={call.callBusy && !call.room ? 'connecting' : call.roomStatus}
       participants={call.participants} mediaState={call.mediaState} chatMessages={call.chatMessages} canChat={call.canChat}
       callTitle={initialTitle} startedAt={call.canonicalCard?.startedAt || call.callSession?.created_at}
       lifecycle={call.canonicalCard?.lifecycle || call.callSession?.lifecycle}

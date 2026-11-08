@@ -1563,11 +1563,15 @@
     "severity": "P1",
     "evidence": [
       "SOURCE/FIXTURE: default 0.75 WebAudio input processing replaced the raw SDK mic. Unity now leaves raw mic attached; explicit reduction and zero still work, suspended context must resume before replacement. Hook/processor tests PASS. Historical muted-call cause UNKNOWN. Capacitor iOS willResignActive emits false and shared lifecycle cancels media during native foregroundInactive permission dialogs; iMac diagnosis/fix still required.",
-      "release227-client-checkpoint.md; evidence/release227-client/"
+      "release227-client-checkpoint.md; evidence/release227-client/",
+      "SOURCE/FIXTURE round227 incorporation: bounded owned capture preserves iOS foreground-inactive prompts, waits for active, cancels real background/account/navigation/timeout and stops late tracks. iOS audio before capture; video-in-existing-call and camera/mute-preserving reconnect. 22 Chromium checks, 23 final delta Node cases PASS. 764/765 addressed at source; exact owner-call cause and physical result remain UNKNOWN. release227-call-incorporation.md."
     ],
-    "status": "open",
-    "supersedes": [],
-    "proposed_fix": "Finish shared/native prompt lifecycle coordination and admission/retry media-intent tests; owner tests installed iPhone. Do not weaken real background/interruption capture fences.",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "PS-FUNC-IOS-764",
+      "PS-FUNC-IOS-765"
+    ],
+    "proposed_fix": "Identified shared defects corrected; assemble reviewed iOS766 and final client, then owner verifies installed prompts, unmuted join and video on both phones. No native signal requested.",
     "owner_decision_needed": false
   },
   {
@@ -1579,11 +1583,12 @@
     "severity": "P2",
     "evidence": [
       "SOURCE: consumed Command Panel/composer/resource contracts do not publish the owner-only posting-outcome API required by the 8 Nov addition. No speculative client route or log record implemented. release227-contract-request.json requests exact permission, identity, pagination and generic-outcome fixtures.",
-      "release227-client-checkpoint.md; evidence/release227-client/"
+      "release227-client-checkpoint.md; evidence/release227-client/",
+      "SOURCE/FIXTURE: consumed server97472765 contract verse-post-outcome-log-2026-11-08.1. Existing owner-only CommandPanelVerseLogsSection renders the three authored summaries verbatim. Actual component/authority tests2/2 PASS; no extra UI needed. Posting island119 still unfinished."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Consume server record/API contract; render owner Verse Logs and same generic sender outcome; no scan state or sensitive diagnostics.",
+    "proposed_fix": "Owner-log rendering ready with server122; shared generic sender outcome will be consumed by posting island119. No log-contract gap remains for the read surface.",
     "owner_decision_needed": false
   },
   {
@@ -1627,11 +1632,12 @@
     "severity": "P2",
     "evidence": [
       "SOURCE: IncomingCallIsland.join navigates /main/messages with joinCallSession/video; Messages waits for history then joins. No direct-answer fix yet. Canonical call state/history lacks video, and push bridge consumes ordinary destination while discarding actionId. release227-contract-request.json requests explicit authorized call-action fixtures; no generic DM tap may imply consent.",
-      "release227-client-checkpoint.md; evidence/release227-client/"
+      "release227-client-checkpoint.md; evidence/release227-client/",
+      "SOURCE/FIXTURE: island pickup now opens full global call scene directly over origin, canonical session/thread/scope verification before permission/join, no DM hop; pending read and normal hang-up proven in Chromium. Explicit notification/lock-screen Answer and canonical timeline video still pending contract consumption."
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Render pending full call admission above the current route, pin original return path, canonical authority/session checks before join, preserve end-card history and explicit media choices; coordinate native notification actions with iMac.",
+    "proposed_fix": "Finish explicit authenticated Answer delivery and canonical video intent. Carry direct island pickup fixture pass; ordinary notification taps never imply answer consent.",
     "owner_decision_needed": false
   }
 ]

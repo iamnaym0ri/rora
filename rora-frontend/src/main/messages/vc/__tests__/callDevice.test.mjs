@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { callCaptureMessage, ensureCallPermissions, setCallAudioActive, setIncomingRing } from '../lib/callDevice.js';
+import { callCaptureMessage, configureCallAudio, ensureCallPermissions, runCallCapture, setCallAudioActive, setIncomingRing } from '../lib/callDevice.js';
 import { createIncomingRing } from '../lib/incomingRing.js';
 import { sourceFunction } from '../../../../../tests/contracts/cpSourceHarness.mjs';
 import { takeCallMediaLock } from '../lib/callMediaLock.js';
@@ -68,6 +68,7 @@ test('754: actual unmute callback maps denied/restricted provider errors to plai
     const toggle = sourceFunction('main/messages/vc/hooks/useLiveKitRoom.js', 'toggleMic', {
       roomRef: { current: room }, lifetimeRef: { current: { capture: () => 1, valid: () => true } }, takeCallMediaLock,
       ensureCallPermissions: async () => ({ ok: true }), setLastError: value => { message = value; },
+      runCallCapture, mediaIntentRef: { current: {} },
       setMediaState() {}, refreshParticipants() {}, callCaptureMessage,
     });
     assert.equal((await toggle()).ok, false);
@@ -93,6 +94,7 @@ test('754: initial SDK microphone denial uses the same plain message', async () 
   let message;
   const connect = sourceFunction('main/messages/vc/hooks/useLiveKitRoom.js', 'connectRoom', {
     isMediaActive: () => true, roomRef: { current: null }, connectArgsRef: { current: null }, unbindRef: { current: null },
+    mediaIntentRef: { current: {} }, runCallCapture, configureCallAudio,
     Room: class { async connect() {} localParticipant = { setMicrophoneEnabled: async () => { throw new DOMException('private initial detail', 'NotAllowedError'); } }; },
     lifetimeRef: { current: { adopt: () => 1, valid: () => true } }, bindRoomEvents() {},
     setRoomInstance() {}, setCanChat() {}, setMediaState() {}, setRoomStatus() {}, refreshParticipants() {}, disconnectRoom() {},
@@ -101,4 +103,28 @@ test('754: initial SDK microphone denial uses the same plain message', async () 
   assert.equal((await connect({ wsUrl: 'fixture', token: 'fixture' })).ok, true);
   assert.equal(message, callCaptureMessage({ name: 'NotAllowedError' }));
   assert.doesNotMatch(message, /private initial detail/);
+});
+
+test('iOS audio category precedes capture; Android route follows it; no duplicate category reset', async () => {
+  for (const platform of ['ios', 'android']) {
+    const order = [], device = { setCallAudio: async () => { order.push('native'); } };
+    await configureCallAudio('before', { platform, device }); order.push('capture');
+    await configureCallAudio('after', { platform, device });
+    assert.deepEqual(order, platform === 'ios' ? ['native', 'capture'] : ['capture', 'native']);
+  }
+});
+
+test('cancelling SDK capture cannot continue to camera or report a connected silent room', async () => {
+  let disconnected = 0, cameras = 0, connected = 0;
+  const connect = sourceFunction('main/messages/vc/hooks/useLiveKitRoom.js', 'connectRoom', {
+    isMediaActive: () => true, roomRef: { current: null }, connectArgsRef: { current: null }, unbindRef: { current: null },
+    mediaIntentRef: { current: {} }, configureCallAudio: async () => null,
+    runCallCapture: async () => { throw new DOMException('fixture cancelled', 'AbortError'); },
+    Room: class { async connect() {} localParticipant = { setCameraEnabled: async () => { cameras++; } }; },
+    lifetimeRef: { current: { adopt: () => 1, valid: () => true } }, bindRoomEvents() {},
+    setRoomInstance() {}, setCanChat() {}, setMediaState() {}, refreshParticipants() {}, setLastError() {},
+    setRoomStatus: status => { if (status === 'connected') connected++; }, disconnectRoom: () => disconnected++, callCaptureMessage,
+  });
+  assert.deepEqual(await connect({ wsUrl: 'fixture', token: 'fixture', camEnabled: true }), { ok: false, reason: 'interrupted' });
+  assert.equal(disconnected, 1); assert.equal(cameras, 0); assert.equal(connected, 0);
 });

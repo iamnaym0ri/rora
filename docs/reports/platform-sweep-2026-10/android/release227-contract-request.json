@@ -3,7 +3,7 @@
   "execution": "android-mw7hotpv-xwojm",
   "baseClient": "6e479c01b10db7c0daae4db4b29c202fe7481ef8",
   "baseRelease": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
-  "status": "requested, not implemented or deployed",
+  "status": "Partly fulfilled by server97472765; no duplicate request in this client-work",
   "activationAllowed": false,
   "requests": [
     {
@@ -16,7 +16,8 @@
         "Provide fixtures for failed upload, create refusal, create failure, lost response then committed, later ordinary removal, empty list, denied access, unavailable read and repeated outcome without duplicate rows.",
         "No scan state, matcher/classifier reason, private media, caption or provider diagnostic in this owner-facing record. Use the same generic public outcome the sender may see.",
         "Name how an author reconciles a known operation after the composer closes, using the existing authoritative receipt where possible. Unknown/expired never authorizes a blind resend. Try again keeps the same exact create key and payload; a refusal is not permission to replay the refused bytes. If already supported, cite the existing fixture instead of adding a parallel protocol."
-      ]
+      ],
+      "status": "Owner audit read and generic outcomes supplied by verse-post-outcome-log-2026-11-08.1; actual existing renderer verified. Posting recovery remains client119 work."
     },
     {
       "id": "PS-FUNC-WEB-490",
@@ -27,17 +28,45 @@
         "Confirm or publish the exact authenticated call-answer notification/resolve shape and action identifier. Bind it to session/thread/scope and current account authority; no provider credentials in notifications. Native iOS action delivery belongs to iMac.",
         "Provide active video, active voice, ended, blocked/revoked, wrong-account and stale/replayed action fixtures. If the existing resolve destination already identifies the call, cite that contract and do not add another endpoint.",
         "Make the original video intent available from an authorized canonical call read (or specify the existing read that owns it), so answering/reopening can request the correct permissions. User camera-off and microphone-mute choices must still prevail on reconnect."
-      ]
+      ],
+      "status": "Awaiting explicit action/canonical video answer from server-contract-request; direct island path implemented separately."
     }
   ],
   "aesthetic117Integration": {
     "observedClientShape": "AestheticPhoneComposer.submit builds FormData.meta; useComposerStages.post replaces local files with meta.stagedMedia={operationId,items:[{slot,source,alt,isCover}]} and deletes all media parts before create.",
     "existingContract": "composer-stage-2026-11-01.2",
-    "metaFields": ["verseId", "verseType", "caption", "location", "mood", "primaryAesthetic", "vibeTags", "hashtags", "visibility", "contentWarning", "allowComments", "showLikes", "allowRemix", "style", "coverIndex", "mediaMeta", "stagedMedia"],
-    "defaults": {"style":{"layout":"carousel","grain":20},"allowComments":true,"showLikes":true,"allowRemix":true},
+    "metaFields": [
+      "verseId",
+      "verseType",
+      "caption",
+      "location",
+      "mood",
+      "primaryAesthetic",
+      "vibeTags",
+      "hashtags",
+      "visibility",
+      "contentWarning",
+      "allowComments",
+      "showLikes",
+      "allowRemix",
+      "style",
+      "coverIndex",
+      "mediaMeta",
+      "stagedMedia"
+    ],
+    "defaults": {
+      "style": {
+        "layout": "carousel",
+        "grain": 20
+      },
+      "allowComments": true,
+      "showLikes": true,
+      "allowRemix": true
+    },
     "serverFixNeeded": "Use object-shaped stagedMedia to select the media path, as already diagnosed in release-findings117. Include a proof for this complete metadata envelope with no multipart media, then publish the corrected source. No client contract mismatch established.",
     "clientFailureFound": "useComposerStages.post catches errors after present() and returns null. AestheticPhoneComposer also returns after presented; no global error consumer survives navigation. The new posting island must own completion/failure and durable recovery. Do not call the current optimistic post evidence of a successful create.",
-    "preservation": "Never replay the owner's frozen phone draft during development; only fixture keys and benign generated images. No production or phone action requested."
+    "preservation": "Never replay the owner's frozen phone draft during development; only fixture keys and benign generated images. No production or phone action requested.",
+    "serverFixConsumed": "9747276585adbb842cf1686929c8d9f1abced5aa; local real-stage/create tests4/4 pass; source fixture, not deployed227"
   },
   "bindingRequest": "No bound file changed in this checkpoint; activationAllowed remains false. Bound files are NOT final for the remaining posting/direct-answer implementation. No binding refresh requested yet."
 }

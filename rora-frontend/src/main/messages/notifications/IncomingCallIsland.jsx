@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation } from 'react-router';
 import { Phone } from 'lucide-react';
 import { useAuth } from '../../../useAuth.js';
 import axios from '../../../axios.jsx';
@@ -35,7 +35,7 @@ function callerProfile(thread, callerId) {
 export default function IncomingCallIsland() {
   const { user, accountState } = useAuth();
   const call = useCall();
-  const location = useLocation(), navigate = useNavigate();
+  const location = useLocation();
   const [incoming, setIncoming] = useState(null);
   const [shown, setShown] = useState(null), [leaving, setLeaving] = useState(false), [drag, setDrag] = useState(0);
   const dismissed = useRef(new Set()), profiles = useRef(new Map()), dragStart = useRef(null);
@@ -133,9 +133,7 @@ export default function IncomingCallIsland() {
   const join = () => {
     const target = shown;
     hide();
-    // Picking up joins at once: the conversation opens and the call screen
-    // loads over it, with the camera on for a video call.
-    navigate(`/main/messages?threadId=${encodeURIComponent(target.threadId)}`, { state: { joinCallSession: target.sessionId, joinCallVideo: target.video === true, joinCallAt: Date.now() } });
+    void call.answerIncomingCall(target, { path: location.pathname + location.search + location.hash, state: location.state });
   };
   const onPointerDown = event => { if (event.button === 0 || event.pointerType !== 'mouse') dragStart.current = { y: event.clientY, id: event.pointerId }; };
   const onPointerMove = event => {

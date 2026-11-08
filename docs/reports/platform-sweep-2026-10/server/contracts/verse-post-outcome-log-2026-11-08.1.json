@@ -1,0 +1,145 @@
+{
+  "version": "verse-post-outcome-log-2026-11-08.1",
+  "finding": "PS-FUNC-API-122",
+  "owner": "server",
+  "consumers": [
+    "android (Verse Logs / Activity page)",
+    "imac (parity read)"
+  ],
+  "route": "GET /verses/:id/admin/audit?limit=100 (unchanged; owner only, verse.settings.manage)",
+  "actions": {
+    "refused": "verse.post.refused",
+    "removed": "verse.post.removed",
+    "failed": "verse.post.failed"
+  },
+  "summaries": {
+    "refused": "A post wasn't published. It didn't meet the rules for posting here.",
+    "removed": "A post was taken down after it was posted. It didn't meet the rules for posting here.",
+    "failed": "A post couldn't be published because of a problem on Rora's side. Nothing was posted."
+  },
+  "surfaces": [
+    "post",
+    "showcase_work",
+    "reader_work"
+  ],
+  "rules": [
+    "An entry is authored: activity.kind \"authored\", actor.kind \"person\" (the post's author: userId + subaccountId, resolved like any member entry).",
+    "targetType is post, showcase_work or reader_work; targetId is the post id when a post existed (removed), null when nothing was posted (refused, failed).",
+    "The summary is one of the three texts above. Render it as-is; never derive a reason. No matcher, match, hash, reason code or score is ever present: a known-content refusal reads like any rule removal.",
+    "metadata carries only { contract, outcome, surface }.",
+    "Recorded when: a create is refused before publication (Aesthetic/Verse post, Showcase work: 422 content_refused); a create fails on Rora's side with nothing posted (5xx from the staged media boundary); a post becomes removed by any moderation path (automated, async media review, moderator), once per post.",
+    "Posts of predefined Verses without a numeric Verse id are not logged (no owner log)."
+  ],
+  "fixtures": {
+    "audit": {
+      "available": true,
+      "entries": [
+        {
+          "activity": {
+            "kind": "authored",
+            "action": "verse.post.failed",
+            "actor": {
+              "kind": "person",
+              "userId": 28,
+              "subaccountId": 13
+            },
+            "target": {
+              "type": "post",
+              "id": null
+            },
+            "at": "2026-11-08T12:02:00.000Z"
+          },
+          "id": "3",
+          "verseId": 77,
+          "actorUserId": 28,
+          "actorSubaccountId": 13,
+          "actionType": "verse.post.failed",
+          "targetType": "post",
+          "targetId": null,
+          "summary": "A post couldn't be published because of a problem on Rora's side. Nothing was posted.",
+          "beforeState": null,
+          "afterState": null,
+          "impact": null,
+          "metadata": {
+            "contract": "verse-post-outcome-log-2026-11-08.1",
+            "outcome": "failed",
+            "surface": "post"
+          },
+          "traceId": null,
+          "createdAt": "2026-11-08T12:02:00.000Z"
+        },
+        {
+          "activity": {
+            "kind": "authored",
+            "action": "verse.post.removed",
+            "actor": {
+              "kind": "person",
+              "userId": 30,
+              "subaccountId": 12
+            },
+            "target": {
+              "type": "post",
+              "id": "501"
+            },
+            "at": "2026-11-08T12:01:00.000Z"
+          },
+          "id": "2",
+          "verseId": 77,
+          "actorUserId": 30,
+          "actorSubaccountId": 12,
+          "actionType": "verse.post.removed",
+          "targetType": "post",
+          "targetId": "501",
+          "summary": "A post was taken down after it was posted. It didn't meet the rules for posting here.",
+          "beforeState": null,
+          "afterState": null,
+          "impact": null,
+          "metadata": {
+            "contract": "verse-post-outcome-log-2026-11-08.1",
+            "outcome": "removed",
+            "surface": "post"
+          },
+          "traceId": null,
+          "createdAt": "2026-11-08T12:01:00.000Z"
+        },
+        {
+          "activity": {
+            "kind": "authored",
+            "action": "verse.post.refused",
+            "actor": {
+              "kind": "person",
+              "userId": 30,
+              "subaccountId": 12
+            },
+            "target": {
+              "type": "showcase_work",
+              "id": null
+            },
+            "at": "2026-11-08T12:00:00.000Z"
+          },
+          "id": "1",
+          "verseId": 77,
+          "actorUserId": 30,
+          "actorSubaccountId": 12,
+          "actionType": "verse.post.refused",
+          "targetType": "showcase_work",
+          "targetId": null,
+          "summary": "A post wasn't published. It didn't meet the rules for posting here.",
+          "beforeState": null,
+          "afterState": null,
+          "impact": null,
+          "metadata": {
+            "contract": "verse-post-outcome-log-2026-11-08.1",
+            "outcome": "refused",
+            "surface": "showcase_work"
+          },
+          "traceId": null,
+          "createdAt": "2026-11-08T12:00:00.000Z"
+        }
+      ],
+      "limit": 100,
+      "offset": 0,
+      "count": 3
+    }
+  }
+}

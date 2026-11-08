@@ -1,0 +1,55 @@
+{
+  "task": "android-incorporate-server",
+  "execution": "android-mw7ig5ew-kfq03",
+  "parent": "fe89eb55098b278cb5972107ef8306a29bf695a1",
+  "mergedServer": "9747276585adbb842cf1686929c8d9f1abced5aa",
+  "proof": "source/isolated fixture only",
+  "nodeFocused": {
+    "passed": 641,
+    "failed": 0,
+    "note": "before final small SDK abort guard"
+  },
+  "nodeFinalDelta": {
+    "passed": 23,
+    "failed": 0,
+    "overlapsFocused": true
+  },
+  "parentNegative": {
+    "ref": "fe89eb55098b278cb5972107ef8306a29bf695a1",
+    "expectedFailures": 3
+  },
+  "browser": {
+    "passed": 22,
+    "externalRequests": 0,
+    "pageErrors": 0,
+    "realCapture": false,
+    "realRtc": false
+  },
+  "serverFixture": {
+    "command": "node backend-logic/node_modules/vitest/vitest.mjs run backend-logic/tests/aestheticStagedCreate117.test.mjs backend-logic/tests/versePostOutcomeLog122.test.mjs --reporter=dot",
+    "passed": 9,
+    "failed": 0,
+    "db": "in-memory tables"
+  },
+  "lint": {
+    "files": 15,
+    "errors": 0,
+    "warnings": 0
+  },
+  "legal": {
+    "bindings": 357,
+    "activationAllowed": false,
+    "ownBoundChanges": 0
+  },
+  "build": {
+    "action": "android-build",
+    "go": true,
+    "kind": "loopback Vite callAdapters fixture only",
+    "ordinaryMobile": false,
+    "apk": false
+  },
+  "phoneAccess": false,
+  "productionAction": false,
+  "socialLedgerDelta": 0,
+  "finalClientSource": false
+}

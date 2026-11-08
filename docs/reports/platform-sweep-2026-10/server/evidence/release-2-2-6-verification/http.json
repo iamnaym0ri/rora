@@ -1,0 +1,222 @@
+{
+  "at": "2026-11-08T00:23:35.728Z",
+  "edges": [
+    "69.46.46.98",
+    "153.52.255.58"
+  ],
+  "g0": [
+    {
+      "edge": "69.46.46.98",
+      "path": "/rora/main/legal/catalog",
+      "direct": 403,
+      "code": "origin_not_allowed",
+      "cloudflare": 200,
+      "pass": true
+    },
+    {
+      "edge": "69.46.46.98",
+      "path": "/rora/main/auth/signup/mode",
+      "direct": 403,
+      "code": "origin_not_allowed",
+      "cloudflare": 200,
+      "pass": true
+    },
+    {
+      "edge": "69.46.46.98",
+      "path": "/rora/main/auth/providers",
+      "direct": 403,
+      "code": "origin_not_allowed",
+      "cloudflare": 200,
+      "pass": true
+    },
+    {
+      "edge": "153.52.255.58",
+      "path": "/rora/main/legal/catalog",
+      "direct": 403,
+      "code": "origin_not_allowed",
+      "cloudflare": 200,
+      "pass": true
+    },
+    {
+      "edge": "153.52.255.58",
+      "path": "/rora/main/auth/signup/mode",
+      "direct": 403,
+      "code": "origin_not_allowed",
+      "cloudflare": 200,
+      "pass": true
+    },
+    {
+      "edge": "153.52.255.58",
+      "path": "/rora/main/auth/providers",
+      "direct": 403,
+      "code": "origin_not_allowed",
+      "cloudflare": 200,
+      "pass": true
+    }
+  ],
+  "versions": [
+    {
+      "platform": "ios",
+      "http": 200,
+      "minimumVersion": null,
+      "updateRequired": false,
+      "pass": true
+    },
+    {
+      "platform": "android",
+      "http": 200,
+      "minimumVersion": null,
+      "updateRequired": false,
+      "pass": true
+    }
+  ],
+  "health": {
+    "http": 200,
+    "status": "ok",
+    "deployedSha": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+    "healthKeys": [
+      "status",
+      "checks",
+      "version",
+      "deployedSha",
+      "variantLayer",
+      "workers",
+      "knownContent"
+    ],
+    "checks": {
+      "supabase": "healthy",
+      "sessionStore": "healthy",
+      "redis": "healthy"
+    },
+    "workers": {
+      "poller": {
+        "status": "ok"
+      },
+      "essential.legal_expired_records": {
+        "status": "ok"
+      },
+      "essential.signup_eligibility": {
+        "status": "ok"
+      },
+      "essential.reviewed_admin_records": {
+        "status": "ok"
+      },
+      "essential.closed_rights_records": {
+        "status": "ok"
+      },
+      "essential.audience_snapshots": {
+        "status": "ok"
+      },
+      "essential.safety_media_holds": {
+        "status": "ok"
+      },
+      "essential.account_deletion": {
+        "status": "failed"
+      },
+      "essential.blocked_calls": {
+        "status": "ok"
+      },
+      "essential.learning_cleanup": {
+        "status": "ok"
+      },
+      "essential.action_receipts": {
+        "status": "ok"
+      },
+      "essential.push_retention": {
+        "status": "ok"
+      },
+      "essential.moderation_media": {
+        "status": "ok"
+      },
+      "essential.takedown_alerts": {
+        "status": "ok"
+      },
+      "essential.held_texts": {
+        "status": "ok"
+      },
+      "essential.parent_links": {
+        "status": "ok"
+      },
+      "essential.known_content_recovery": {
+        "status": "ok"
+      },
+      "essential.media_recheck": {
+        "status": "ok"
+      },
+      "drift": {
+        "status": "ok"
+      }
+    },
+    "knownContent": {
+      "state": "ready",
+      "matchers": [
+        {
+          "provider": "arachnid_shield",
+          "enabled": true
+        },
+        {
+          "provider": "photodna",
+          "enabled": false,
+          "state": "off"
+        }
+      ],
+      "window": {
+        "scans": 1,
+        "successRate": 1,
+        "p50Ms": 323,
+        "p95Ms": 323
+      },
+      "holds": {
+        "not_ready": 0,
+        "matcher_error": 0
+      },
+      "lastSuccessAt": "2026-11-07T23:30:55.953Z",
+      "lastErrorAt": null,
+      "lastErrorReason": null,
+      "configuration": {
+        "enabledMatchers": 1,
+        "evidenceKey": "present",
+        "evidenceStore": "ready",
+        "alertRoute": "present"
+      }
+    },
+    "workerCount": 19,
+    "workersOk": 18,
+    "notOk": [
+      {
+        "name": "essential.account_deletion",
+        "status": "failed"
+      }
+    ]
+  },
+  "directHealth_69.46.46.98": {
+    "http": 200,
+    "deployedSha": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+    "pass": true
+  },
+  "directHealth_153.52.255.58": {
+    "http": 200,
+    "deployedSha": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+    "pass": true
+  },
+  "legal": {
+    "http": 200,
+    "keys": [
+      "schemaVersion",
+      "documents",
+      "current",
+      "upcoming",
+      "interimNotices"
+    ],
+    "upcoming": {
+      "terms": "terms:2026-11-07.r10:061447ce159b0e4f",
+      "privacy": "privacy:2026-11-07.r10:d9d31006a4682a3d",
+      "path": "/legal/upcoming",
+      "noticeIntervalDays": 31,
+      "publishedAt": "2026-10-31T15:47:40+00:00",
+      "notifiedAt": "2026-10-31T15:49:18+00:00",
+      "effectiveDate": "2026-12-02"
+    }
+  },
+  "pass": true
+}

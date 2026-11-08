@@ -1,0 +1,11 @@
+✔ explicit Video on an existing connected voice session opens the camera; voice/repeated video do not toggle it off (92.3685ms)
+✔ fresh-token retry forwards saved camera and explicit mute, with permission before token (29.9413ms)
+✔ token-to-room boundary honors explicit mute instead of re-enabling the microphone (19.9028ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 483.3421

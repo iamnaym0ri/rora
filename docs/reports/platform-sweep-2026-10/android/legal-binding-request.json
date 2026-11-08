@@ -1,6 +1,6 @@
 {
-  "base": "4f7304b8084ba61b65ca4c234a328036cd9e31c6",
-  "mergedServer": "b6efd66366ff46a530fce2b16cbb3d2073958bab",
+  "base": "6e479c01b10db7c0daae4db4b29c202fe7481ef8",
+  "mergedServer": "9747276585adbb842cf1686929c8d9f1abced5aa",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
