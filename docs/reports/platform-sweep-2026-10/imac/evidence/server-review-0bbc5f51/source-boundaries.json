@@ -1,0 +1,34 @@
+{
+  "source": "0bbc5f5186abc8b6dc76012dfe7c061848ae63d8",
+  "base": "9747276585adbb842cf1686929c8d9f1abced5aa",
+  "changedBindings": {
+    "backend-logic/roraArch/services/callService.js": {
+      "binding": "1d882c8ee72890ed6820623653612a2b67b344b3a989cc59a39512ddb23f49ec",
+      "actual": "1d882c8ee72890ed6820623653612a2b67b344b3a989cc59a39512ddb23f49ec"
+    },
+    "backend-logic/verseArch/verseService.js": {
+      "binding": "21f64bff4a2dbcf48ff1d87a98e171236afd362c995e39ca5ba87307d129045c",
+      "actual": "21f64bff4a2dbcf48ff1d87a98e171236afd362c995e39ca5ba87307d129045c"
+    },
+    "backend-logic/verseArch/recipes/showcaseRuntimeService.js": {
+      "binding": "ecb9912a84a1c6b617369df3f2da2a2e438b0112d9940238236f2e7b4c21cff9",
+      "actual": "ecb9912a84a1c6b617369df3f2da2a2e438b0112d9940238236f2e7b4c21cff9"
+    }
+  },
+  "bindingCount": 357,
+  "activationAllowed": false,
+  "unchanged767Function": true,
+  "unchanged768RepositoryAndSQL": true,
+  "nonDocFiles": [
+    "backend-logic/roraArch/services/callService.js",
+    "backend-logic/tests/aestheticStagedCreate117.test.mjs",
+    "backend-logic/tests/callAnswer490.test.mjs",
+    "backend-logic/tests/verseLogs487.test.mjs",
+    "backend-logic/verseArch/controlPlane/ownerAuditService.js",
+    "backend-logic/verseArch/recipes/showcaseRuntimeService.js",
+    "backend-logic/verseArch/services/versePostOutcomeLog.js",
+    "backend-logic/verseArch/verseService.js",
+    "shared/legal/release.json"
+  ],
+  "migrationDelta": 0
+}

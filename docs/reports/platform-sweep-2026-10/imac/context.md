@@ -2,73 +2,78 @@
 
 ## 1. RESUME HERE
 
-Phase3 manifest r4 ROUND2.2.7. Current task imac-review-server, execution
-imac-mw7ig5i8-pka2m, causation0157f464-9622-4adb-a07f-ad72bd9ffd20, server-source#2212.
-Fetched exact9747276585adbb842cf1686929c8d9f1abced5aa from server/platform-sweep-227;
-reviewed delta from releasef8b758bfb2152395ee2bc5f48c903bdf4e7e87b9. CHANGES-REQUIRED
-prepared with this docs checkpoint; check the durable relay receipt if retried,
-then publish only an owed verdict (do not redo completed tests). Last delivered
-handoff#2211 was native ios-sourceba8ca5cab5db41c1da5a667a869930090ed8da57.
-Current review reportserver-review-97472765.md; evidence/server-review-97472765/.
+Phase3 manifestr4 ROUND2.2.7. Taskimac-review-server, executionimac-mw7jdued-1qs6a,
+causationeab095b4-20f5-4c37-911e-b17b881a7c97, server-source#2222.
+Fetched0bbc5f5186abc8b6dc76012dfe7c061848ae63d8 from server/platform-sweep-227.
+Reviewed delta from9747276585adbb842cf1686929c8d9f1abced5aa; last delivered verdict
+#2219 CHANGES-REQUIRED, docs54f9590de5b62f87a9da65f802013ce138450c93. Current verdict
+also CHANGES-REQUIRED, prepared with this docs checkpoint; on retry inspect the
+durable relay receipt and publish only an owed verdict. Do not redo completed
+review/tests. Reportserver-review-0bbc5f51.md, evidence/server-review-0bbc5f51/.
 
-ACCEPTED source/fixture delta:117 presence-based staged create routing;120 local
-placeholder400;122 fixed generic summaries and enum metadata, owner-only audit
-read (owner200, other user403, absentuser401). No new migration/table/grant/call/
-shared-client/native product changes. Three changed source bindings match their
-bytes;357 bindings, activationAllowed=false. Live catalog evidence is peer read.
-No D-066 new-table obligation arose. Prior server pass1d81fa09/#2196 carries.
+ACCEPTED new source/fixture delta:487 kind-filter, keyset paging and owner-only
+reads;123 excludes committed/pending-stage retry from definite failed outcome;
+490 canonical video intent on state/history and typed join refusals. Auth/contact/
+minor gates unchanged.33/33 supplied focused tests independently pass. Four
+reviewer tests pass, TWO intentionally reproduce defects. Three dispatch artifact
+hashes and three changed legal hashes verified;357 bindings,activationfalse.
+Peer whole4818/4818 and PG17callLifecycle22519/19 inspected, not locally rerun.
+No migration/table/grant/client/native product change. D-066 new-table N/A.
 
-OPEN REVIEW DEFECTS (server-owned, both supersede122; neither closes122):
-- PS-FUNC-API-767 P2: versePostOutcomeLog.js:93 read-before-insert duplicates removed
-  entries under concurrency; real module fixture gives2 rows, sequential1.
-- PS-FUNC-API-768 P2: moderation/repository.js:92 hooks miss SQL transitions.
-  Exact reader_work_file_parent_v1 on isolated PGlite18.6: held -> removed, one
-  moderation event, zero owner audit rows. Not a live or native PG17 proof.
-- Exact hosted CI incomplete: Baseline42458871987 four required jobs green;
-  SecretScan42458872002 two green; Backend Suites absent. Actual evaluateCi=false.
-  Server must supply all required hosted jobs on its corrected source. No rerun
-  or workflow change made here; old226 binding exception does not waive absence.
+UNRESOLVED, server-owned (both supersede122, neither closes122):
+-767 P2: unchanged removal SELECT-before-INSERT still duplicates. New .2 operation
+  check also duplicates concurrent same-author/operation/outcome; verified2rows.
+  Request one atomic correction for both, with realistic concurrency proof.
+-768 P2: repository JS hook and migration27 SQL identical to#2219. Reader file
+  refusal still removes parent insideSQL without owner audit. Prior5-assertion
+  PGlite18.6 fixture carries, not nativePG17/live. Contract .2 still advertises any
+  moderation removal; its documented different limit does not cover this path.
+-CI: exact0bbc5f51 Baseline42460583327 four required green; SecretScan42460583306
+  two green; Backend Suites absent. Actual evaluateCi=false. No guard/rerun/branch
+  workaround made. Server must provide required exact-head hosted jobs on final
+  corrected source. No binding exception waives absent jobs.
 
-Local supplied68 distinct tests pass (initial67+1missing exported workflow;
-correct exact-file export then affected suite42/42). Reviewer six Vitest cases
-pass incl one explicit duplicate-defect assertion; five SQL assertions reproduce
-missing log. Whole4802/4802 is server-supplied, not independently rerun. Export is
-.b6-builds/server-review-97472765/source, exact fetched bytes plus reviewer-only
-fixtures; no .env, no product edits. No build/phone/prod action this turn.
+Previous117 staged-presence routing and120 local-id400 passes carry#2219.
+Prepublication generic outcomes/owner-only reads carry at their proven scope.
+No live/phone claims; current source not deployable/accepted on this review.
+Scratch export .b6-builds/server-review-0bbc5f51/source, exact source plus owned
+reviewer fixtures and lockfile-equal dependencies, no .env.5 inherited untracked
+paths preserved. No product edits or build/phone/prod action this turn.
 
 ## 2. Next step
 
-Server: correct767/768 together, preserve accepted117/120 and generic/owner-only
-122 behavior, test all touched removal paths and concurrency. Any new migration
-requires disposable/runtime/sensitivity/rollback evidence under batch rules.
-Publish one corrected server-source with exact hosted gates; review its delta
-only. Android: incorporate final accepted server source once alongside227 work.
-Coordinator: assembly after independent reviews; no installation before release.
+Server: fix767/768 together, including new operation race, retain accepted487/123/
+490, and publish one corrected source with hostedCI. Any migration needs batch
+sensitivity/disposable/runtime/rollback evidence. Review only that correction.
+Android incorporates final accepted contracts once as coordinated. Existing
+contracts .2 and call-answer .1 are in0bbc5f51; consumers must not claim complete
+122 yet. Coordinator: decide lock-screen call push scope; source has no call push,
+so ordinaryDM tap is never consent. New cross-role feature not implemented here.
 
-Prior native227 sourceba8ca5cab/#2211 (from native2578550d) remains available:
-RoraCallDevice.swift setAudio(true) rejects inactive/background activation after
-cleanup; existing CALL_AUDIO_UNAVAILABLE tells JS to disconnect. PS-FUNC-IOS-766
-fixed-unverified, no new API. Host exact-method11/11 (old9/11), guarded unsigned
-Xcode26.3/SDK26.2 buildPASS, no phone test. Reportnative-device-227.md and
-native227/evidence. Server native review remains separate; do not rebuild it.
-Shared findings764 suspended WebAudio gain pipeline,765 transient inactivity
-invalidating call admission remain Android work under118/video and121/mutedjoin.
-They do not establish the owner's complete root cause. Native capture gate
-unchanged; no CallKit/PushKit answer path; notification taps/cold URLs forwarded
-to shared client. ColdFeed485, posting119 and direct-answer screen are shared.
-No native binding change; legal activationfalse. No shared code edit here.
+Nativeba8ca5cab5db41c1da5a667a869930090ed8da57/#2211 NOW has serverPASS#2215; carry
+for assembly (delta from2578550d).766 inactive audio activation throws after cleanup
+through existingCALL_AUDIO_UNAVAILABLE. Host exact-method11/11 (old9/11), unsigned
+Xcode26.3/SDK26.2 guarded buildPASS; no physical proof. No further native work now.
+Android#2220 source1c224653d reports764/765 addressed: owned-prompt lifetime and
+bounded active wait before iOS audio; real background/route/account departure still
+cancels. This is peer checkpoint evidence, not our client review or phone closure.
+Keep764/765/118/121 physical/root-cause proof separate. Server#2215 condition:
+shared capture must wait isActive before native setAudio(true). Owner8Nov permission
+rule: OS camera/mic prompt only, once; no Rora pre-prompt or per-call WebKit prompt;
+silent trusted WebKit grant only after OS permission. Owner tests final devices.
 
-Installed phone historically R2.2.6 f8b758bf, receipt#2204 docs d2d437da155584c592e4d503fc3540d1900bad64,
+Installedphone historicallyR2.2.6 f8b758bf, receipt#2204 docsd2d437da155584c592e4d503fc3540d1900bad64,
 ZIPsha2561c8895be9b96868a61bc43e2df49f35324225f160927be2d1fd58da6e11755d5,
-ordinary Debug1.0.0(1), com.rorasocial.app. Account28 preservation below is historical,
-not refreshed this review. Owner walkthrough: iPhone joined muted, video blank on
-both/no prompts; owner evidence only. Owner tests installed releases this round.
-No call, upload, phone tap, install, production action, env change or user email.
-PhotoDNA/NCMEC OFF pending owner provider setup; deletion reviews owner-pending.
+ordinaryDebug1.0.0(1),com.rorasocial.app. Account28 preservation below is historical.
+No new phone read or install. Owner walkthrough: silentiPhone join, blankvideo both,
+no camera prompts. No CallKit/PushKit nativeanswer surface exists. ColdFeed485,
+posting119 and direct-answerUI shared. Only ios-release installs; owner tests.
+PhotoDNA/NCMEC OFF pending owner setup; deletionreviews owner-pending. No production,
+env, SQL apply, useremail, social action or owner acceptance claim.
 
 ## 3. Other source, open items, binding state and decisions
 
-Baseline native2578550d I01/I02 source independently passed#2145; current766 delta above requires review:
+Baseline native2578550d I01/I02 source independently passed#2145; current766 delta ba8ca5cab independently passed server#2215:
 RoraCallDevice/RoraCallPolicy/RoraMediaCaptureDelegate, foreground incoming haptics,
 accessory-aware audio, own-origin/mainframe/system capture permissions, usage strings.
 No background capability. Source752/753 fixed-unverified.45 host fixtures and

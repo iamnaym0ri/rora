@@ -1,0 +1,17 @@
+[
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/round-227/whole-vitest-2216.json",
+    "sha256": "a77f72173f319a59747357664ad43166d38bbd0b4c279b77b252980307aa668b",
+    "proof": "peer supplied; read and inspected, not locally rerun"
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/round-227/callLifecycle225-pgproof-2216.txt",
+    "sha256": "bedb39bb86e4de58fa922617a9f95710f5b9462db75798737844ee87655798b0",
+    "proof": "peer supplied; read and inspected, not locally rerun"
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/evidence/round-227/contract-request-2216-red.txt",
+    "sha256": "713a12454939fb0337340b61a6662f4853cea16b77efe8d9df11546498564571",
+    "proof": "peer supplied; read and inspected, not locally rerun"
+  }
+]

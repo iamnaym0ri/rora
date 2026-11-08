@@ -1,0 +1,20 @@
+{
+  "source": "0bbc5f5186abc8b6dc76012dfe7c061848ae63d8",
+  "artifacts": [
+    {
+      "file": "contracts/verse-post-outcome-log-2026-11-08.2.json",
+      "sha256": "5c79acff66770c1911bd59141f907ee4d8d8288b0cc509ada774da638850a5be",
+      "match": true
+    },
+    {
+      "file": "contracts/call-answer-2026-11-08.1.json",
+      "sha256": "ffdbcf391497a29716fc37a8d39516d77522f7fe11f5de8d163125dcee1827a9",
+      "match": true
+    },
+    {
+      "file": "round-227.md",
+      "sha256": "79bde83a14d6c3625fa769ff09813f308f00aebfd2492a1430e7d3d8ee791ad8",
+      "match": true
+    }
+  ]
+}

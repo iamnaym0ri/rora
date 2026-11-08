@@ -1,5 +1,13 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: CHANGES-REQUIRED on0bbc5f51 (#2222 source).**
+[server-review-0bbc5f51.md](server-review-0bbc5f51.md):487 paging/owner authority,
+123 committed-retry correction and490 additive call-answer fields/codes pass33
+focused tests.767 remains and also affects the new operation dedupe (4 reviewer
+cases include two defect reproductions);768 carries by exact SQL/hook identity.
+Exact hostedCI6/10green, Backend Suites absent. Nativeba8ca5cab now serverPASS#2215.
+No build, install, phone or production action. Earlier entries are historical.
+
 **Latest server review: CHANGES-REQUIRED on 97472765 (round 2.2.7).**
 [server-review-97472765.md](server-review-97472765.md) accepts the focused117/120
 corrections and owner-only/generic122 projection, but adds767 (concurrent duplicate
