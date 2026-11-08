@@ -13,8 +13,23 @@ pass / review / refuse. That mapping is data, versioned, and recorded on every
 result, so a later threshold change is a new version rather than an edit that
 silently re-judges history.
 
-`sfw-2026-10-06.1` preserves the enforcement that was live on 2026-10-06 and
-corrects two labels:
+`sfw-2026-11-08.1` (the default since PLATFORM-SWEEP round 2.2.7; owner decision
+8 Nov 2026, "image moderation is too sensitive"): a post is refused, removed or
+held ONLY when the answer is certain.
+
+    adult    == VERY_LIKELY        refuse  adult_policy_violation
+    violence == VERY_LIKELY        refuse  violent_imagery
+    everything else                pass    (no review: adult LIKELY/POSSIBLE,
+                                           violence LIKELY/POSSIBLE and racy at
+                                           any level publish normally)
+    a required dimension missing,
+    UNKNOWN or unrecognised        review  screening_unavailable
+                                           (unchanged fail-closed rule; unless a
+                                           known dimension already refuses)
+
+`sfw-2026-10-06.1` (the launch mapping; still resolvable, so results that name it
+and a policy that pins it keep their meaning) preserved the enforcement live on
+2026-10-06 and corrected two labels:
 
     adult    >= LIKELY             refuse  adult_policy_violation
     violence >= LIKELY             refuse  violent_imagery   (was credible_threat)
@@ -24,6 +39,10 @@ corrects two labels:
     a required dimension missing,
     UNKNOWN or unrecognised        review  screening_unavailable
                                            (unless a known dimension already refuses)
+
+Neither mapping touches known-content matching (Arachnid Shield, PhotoDNA,
+Cloudflare) or any child-safety rule: those are separate capabilities and codes.
+The mapping has no age input; minor mode changes distribution, not screening.
 
 THE CHILD-SAFETY BOUNDARY
 ─────────────────────────
@@ -41,7 +60,10 @@ from __future__ import annotations
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 SCHEMA = "rora.media-safety.v1"
-MAPPING_VERSION = "sfw-2026-10-06.1"
+#: The launch mapping (kept resolvable).
+MAPPING_VERSION_LAUNCH = "sfw-2026-10-06.1"
+#: The default: owner decision 8 Nov 2026, certain-only (see the module docstring).
+MAPPING_VERSION = "sfw-2026-11-08.1"
 WRITER = "system:media-worker"
 
 LIKELIHOOD_SCORE = {
@@ -164,6 +186,14 @@ def class_for_kind(kind: Optional[str]) -> str:
 #: the per-dimension peak — except that an UNKNOWN frame stays visible.
 MAPPINGS: Dict[str, Dict[str, Any]] = {
     MAPPING_VERSION: {
+        # Owner decision 8 Nov 2026: refuse only a certain answer; nothing is held for review on a likelihood.
+        "rules": (
+            ("adult", "VERY_LIKELY", "refuse", ADULT_POLICY_VIOLATION),
+            ("violence", "VERY_LIKELY", "refuse", VIOLENT_IMAGERY),
+        ),
+        "required_dimensions": {"image": ("adult", "racy", "violence"), "video": ("adult",)},
+    },
+    MAPPING_VERSION_LAUNCH: {
         "rules": (
             ("adult", "LIKELY", "refuse", ADULT_POLICY_VIOLATION),
             ("violence", "LIKELY", "refuse", VIOLENT_IMAGERY),

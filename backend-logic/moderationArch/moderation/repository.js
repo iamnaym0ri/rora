@@ -86,16 +86,6 @@ export async function getSubjectStatesBatch(subjectType, subjectIds) {
   return map;
 }
 
-// PS-FUNC-API-122: a Verse post or Showcase/Reader work that becomes `removed` (an automated decision, an async media
-// review or a moderator) is shown to its Verse's owner in Verse Logs, generically and at most once per post.
-// Fire-and-forget: the moderation write never waits on, or fails because of, the owner log.
-function noteRemovedPost(subjectType, subjectId, visibilityState) {
-  if (subjectType !== "post" || visibilityState !== VISIBILITY_STATES.REMOVED) return;
-  import("../../verseArch/services/versePostOutcomeLog.js")
-    .then(({ noteVersePostRemoved }) => noteVersePostRemoved(subjectId))
-    .catch((err) => logger.warn({ err, context: "moderation.verseLog" }, "Removal could not be noted in Verse Logs"));
-}
-
 /**
  * Upsert a moderation subject state record.
  * Creates if not exists, updates if exists.
@@ -159,7 +149,6 @@ export async function upsertSubjectState({
 
   if (error) throw mapAdmissionGuardError(error);
   if (!data) return null;
-  noteRemovedPost(subjectType, subjectId, data.visibility_state);
 
   // Tell the owner their content was actioned.
   //
@@ -207,7 +196,6 @@ export async function updateSubjectState(subjectType, subjectId, updates) {
     .single();
 
   if (error) throw mapAdmissionGuardError(error);
-  noteRemovedPost(subjectType, subjectId, data?.visibility_state);
   return data;
 }
 
@@ -222,7 +210,6 @@ export async function updateAutomatedSubjectState(subjectType, subjectId, curren
     .eq("updated_at", current.updated_at).is("actioned_by", null)
     .select().maybeSingle();
   if (error) throw mapAdmissionGuardError(error);
-  if (data) noteRemovedPost(subjectType, subjectId, data.visibility_state);
   return data;
 }
 

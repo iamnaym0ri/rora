@@ -126,6 +126,7 @@ function clampSummary(summary) {
  * @param {Object|null} [params.impact]
  * @param {Object} [params.metadata]
  * @param {string|null} [params.traceId]
+ * @param {"error"|"ignore"} [params.duplicate] "ignore": a unique-index duplicate (23505) is an existing entry
  * @returns {Promise<Object|null>} inserted row or null on failure
  */
 export async function recordOwnerAuditEvent({
@@ -141,6 +142,9 @@ export async function recordOwnerAuditEvent({
   impact = null,
   metadata = {},
   traceId = null,
+  // PS-FUNC-API-767 (migration 46): "ignore" when a once-only index guards this entry. A duplicate (23505) then
+  // means the entry already exists: null, and nothing is logged as an error.
+  duplicate = "error",
 } = {}) {
   try {
     const numericVerseId = Number(verseId);
@@ -187,6 +191,7 @@ export async function recordOwnerAuditEvent({
       .single();
 
     if (error) {
+      if (duplicate === "ignore" && error.code === "23505") return null;
       logger.error({ err: error, context: "ownerAudit.record" }, "Failed to record owner audit event");
       return null;
     }

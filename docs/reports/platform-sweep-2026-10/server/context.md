@@ -1,32 +1,39 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7: server-source for android's contract-request #2216 (487, 490, 123)
+## 1. RESUME HERE — round 2.2.7: server-source addressing iMac #2224 (767, 768) + owner moderation decision (124)
 
-- **Last task:** `server-contract-request` / exec `server-mw7ilqou-uce6e`, causation `67171289-…` (android
-  `fe89eb55`). Report: `round-227.md` §7. Evidence: `evidence/round-227/`.
-- **Branch:** `server/platform-sweep-227`. The head is the new server-source; the handoff names the SHA. It sits on
-  `97472765` (117/120/122) + `c835ecd1` (ios-review docs).
-- **487 (Verse Logs):** contract `verse-post-outcome-log-2026-11-08.2`: per-operation dedup (opaque `op_` ref),
-  `kind=post_outcomes`, keyset `cursor`, owner-only proven, fixtures `owner` + `author` checked by the tests.
-- **123 (new, P2, never deployed):** 122 logged a committed retry (`attachment_status_required`) as failed. Fixed;
-  the `failed` wording is now per attempt.
-- **490 (call answer):** contract `call-answer-2026-11-08.1`. `video` was added to `/calls/state` and
-  `/calls/history`; join refusals now carry codes.
-  - **Rora has NO call push.** A lock-screen answer is a new feature for the coordinator/owner (UNRESOLVED).
-- **Bindings:** callService `1d882c8e`, verseService `21f64bff`, showcase `ecb9912a`; 357; `activationAllowed=false`.
-  No migration.
-- **Live:** still R2.2.6 `f8b758bf` (API `bb003461`).
-- **Earlier this round:** ios-review of `ba8ca5ca` PASS. Carried 765 condition: `setCallAudio(true)` only after the
-  app is active again (bounded), or a native bounded wait.
+- **Last task:** `server-address-review` / exec `server-mw7jmzq6-1dgdr`, causation `d423f11f-…` (iMac #2224 on
+  `0bbc5f51`). Report: `round-227.md` §8. Evidence: `evidence/round-227/`.
+- **Branch:** `server/platform-sweep-227`. The head is the new server-source; the handoff names the SHA. The same commit
+  is also pushed to `server/platform-sweep-227-r`, so Rora Backend Suites runs on that exact head. It was created this
+  turn from the source head and descends from live R2.2.6 `f8b758bf`.
+- **767/768:** migration 46 (2 partial unique indexes + an AFTER trigger on `moderation_subject_state`).
+  - Once-only is the database's guarantee.
+  - Every removal path is logged (API, moderator, worker, migration 27 SQL).
+  - The API hook was removed: `repository.js` is back to `c75ed856`.
+  - Contract `verse-post-outcome-log-2026-11-08.3` (shape unchanged).
+  - Proof `versePostOutcomeOnce.pgproof.mjs` 13/13 (PG17), now in the CI chain.
+- **124 (owner decision):** worker mapping `sfw-2026-11-08.1` (certain-only) is the default; the launch mapping stays
+  resolvable. Worker deploy needed (rollback `577d7bc1`). Grant steps: M-1 (policy pin check, guarded update if
+  pinned) and M-2 (count the holds; release only on the owner's word).
+- **Accepted and carried:** 117, 120, 122 projection, 487, 123, 490.
+- **Call push:** coordinator decision: NOT in 2.2.7 (backlog PS-FEAT-CALL-PUSH).
+- **Bindings:** `repository.js` → `c75ed856`; `callService` `1d882c8e`, `verseService` `21f64bff`, `showcase`
+  `ecb9912a` carried; 357; `activationAllowed=false`.
+- **Live:** still R2.2.6 `f8b758bf` (API `bb003461`, worker `577d7bc1`).
 
 ## 2. NEXT STEP
 
-1. The iMac reviews this server-source as a delta of `97472765`. android consumes the two contracts (Verse Logs page
-   with `kind=post_outcomes` + cursor; the island/answer path with `/calls/state` `video` and coded join refusals) in
-   its one 2.2.7 client-source.
-2. The coordinator decides on a call push (lock-screen ring/answer). If approved, it is a server event + policy turn,
-   plus android and imac native work.
-3. Then the 2.2.7 assembly on the coordinator's approval: API deploy only, with no migration and no variable.
+1. The iMac reviews this server-source as a delta of `0bbc5f51`. It carries exact-head CI: Backend Suites through the
+   `-227-r` push.
+2. android: no client change for Verse Logs (the `.3` shape is unchanged). The 490 in-app answer paths only.
+3. The 2.2.7 assembly on the coordinator's approval. R goes on `server/platform-sweep-227-r` (fast-forward from this
+   head). It needs:
+   - migration 46 + verify;
+   - an API deploy;
+   - a worker deploy;
+   - grant steps M-1 and M-2.
+   No new variable.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

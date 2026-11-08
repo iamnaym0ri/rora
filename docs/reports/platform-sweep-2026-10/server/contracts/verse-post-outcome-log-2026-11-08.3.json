@@ -1,13 +1,16 @@
 {
-  "contract": "verse-post-outcome-log-2026-11-08.2",
-  "supersedes": "verse-post-outcome-log-2026-11-08.1 (server-source 97472765; not consumed by any client yet)",
-  "finding": "PS-FUNC-API-122 (owner, 8 Nov) + PS-FUNC-WEB-487 (android contract-request #2216) + PS-FUNC-API-123 (a committed retry was logged as failed)",
+  "contract": "verse-post-outcome-log-2026-11-08.3",
+  "supersedes": "verse-post-outcome-log-2026-11-08.2 (server-source 0bbc5f51; same API shape) and .1 (97472765)",
+  "finding": "PS-FUNC-API-122 (owner, 8 Nov) + PS-FUNC-WEB-487 (android #2216) + PS-FUNC-API-123 + PS-FUNC-API-767/768 (iMac #2219/#2224)",
   "owner": "server",
   "consumers": [
     "android (Command Panel Verse Logs)",
     "imac (parity read)"
   ],
   "changes": [
+    ".3 (iMac #2219/#2224, migration 46): once-only is the database's guarantee. Two partial unique indexes keep one `removed` entry per (Verse, post) and one `refused`/`failed` entry per (Verse, outcome, author operation); the API inserts and treats a duplicate (23505) as the existing entry. No read-before-write remains, so concurrent requests cannot both write (PS-FUNC-API-767).",
+    ".3: `removed` is written by the database (a trigger on moderation_subject_state) for every removal path: the API's moderation repository, a moderator, the media worker and SQL functions such as migration 27's reader_work_file_parent_v1 (PS-FUNC-API-768). The API-side hook is gone.",
+    ".3: no API or entry-shape change for clients; metadata.contract reads .3.",
     "One entry per author operation and outcome: metadata.operation is an opaque reference (op_ + 32 hex) derived from the author's composer operation or create key; the raw key never reaches the owner. A same-operation retry that is refused or fails again adds no row.",
     "`failed` is recorded only for an attempt that wrote nothing, never for the stage answer attachment_status_required (a stage already published by a committed post, or one still uploading). Its text now speaks about that attempt only.",
     "The reader pages on an opaque keyset cursor (nextCursor) and can list only these entries (kind=post_outcomes). Offset paging stays and now breaks created_at ties by id."
@@ -37,7 +40,7 @@
   "recordedWhen": {
     "refused": "a create refused by the publication gate before anything is published (Verse post and Reader work: 422 content_refused; Showcase work: 422 content_refused). The keyed text-post receipt replays a refusal without a second entry.",
     "failed": "a staged-media create that answered a server-side 5xx and wrote nothing, except attachment_status_required.",
-    "removed": "a post or work becoming `removed` through any moderation write (automated decision, async media review, moderator); once per post.",
+    "removed": "a post or work (moderation subject_type 'post') whose visibility becomes `removed`, by ANY writer: recorded by the database itself (migration 46 trigger), once per post (a later restore and re-removal adds no second entry).",
     "never": [
       "an upload refused or failed at attach (stage): nothing was submitted to a Verse yet, the stage is scoped by verse type, not by one Verse, and the composer shows the author that file's outcome at Send",
       "a create that committed (including a lost response followed by a retry)",
@@ -53,6 +56,7 @@
     "refusal": "422 content_refused is final for that content: never resend the refused bytes, never under a new key. The island shows the generic refusal; the owner's log has one entry."
   },
   "tests": [
+    "backend-logic/tests/versePostOutcomeOnce.pgproof.mjs: migration 46 on PostgreSQL 17 with the real migration 27 SQL and the REAL API writer: concurrent duplicate refusals and removals write one entry; reader_work_file_parent_v1 removal is logged once; the trigger's row equals fixtures.owner's removed entry; rollback keeps every row",
     "backend-logic/tests/verseLogs487.test.mjs: the real GET /verses/:id/admin/audit handler, writer and reader; checks fixtures.owner against real output",
     "backend-logic/tests/aestheticStagedCreate117.test.mjs: the real create handler with the composer's exact payload; checks fixtures.author against real output",
     "backend-logic/tests/versePostOutcomeLog122.test.mjs: wording classes, skips, removal once, never throws"
@@ -93,7 +97,7 @@
                 "afterState": null,
                 "impact": null,
                 "metadata": {
-                  "contract": "verse-post-outcome-log-2026-11-08.2",
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
                   "outcome": "removed",
                   "surface": "post"
                 },
@@ -127,7 +131,7 @@
                 "afterState": null,
                 "impact": null,
                 "metadata": {
-                  "contract": "verse-post-outcome-log-2026-11-08.2",
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
                   "outcome": "failed",
                   "surface": "post",
                   "operation": "op_e636554d1db2467a9637713555145cb7"
@@ -162,7 +166,7 @@
                 "afterState": null,
                 "impact": null,
                 "metadata": {
-                  "contract": "verse-post-outcome-log-2026-11-08.2",
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
                   "outcome": "refused",
                   "surface": "showcase_work",
                   "operation": "op_1d64270ff00d9ece86b318b3796d7727"
@@ -199,9 +203,9 @@
                     "type": "showcase_work",
                     "id": "502"
                   },
-                  "at": "2026-11-08T12:00:01.006Z"
+                  "at": "2026-11-08T12:00:01.009Z"
                 },
-                "id": "1006",
+                "id": "1009",
                 "verseId": 77,
                 "actorUserId": 30,
                 "actorSubaccountId": 12,
@@ -213,12 +217,12 @@
                 "afterState": null,
                 "impact": null,
                 "metadata": {
-                  "contract": "verse-post-outcome-log-2026-11-08.2",
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
                   "outcome": "removed",
                   "surface": "showcase_work"
                 },
                 "traceId": null,
-                "createdAt": "2026-11-08T12:00:01.006Z"
+                "createdAt": "2026-11-08T12:00:01.009Z"
               },
               {
                 "activity": {
@@ -233,9 +237,9 @@
                     "type": "post",
                     "id": null
                   },
-                  "at": "2026-11-08T12:00:01.005Z"
+                  "at": "2026-11-08T12:00:01.008Z"
                 },
-                "id": "1005",
+                "id": "1008",
                 "verseId": 77,
                 "actorUserId": 28,
                 "actorSubaccountId": 13,
@@ -247,12 +251,12 @@
                 "afterState": null,
                 "impact": null,
                 "metadata": {
-                  "contract": "verse-post-outcome-log-2026-11-08.2",
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
                   "outcome": "refused",
                   "surface": "post"
                 },
                 "traceId": null,
-                "createdAt": "2026-11-08T12:00:01.005Z"
+                "createdAt": "2026-11-08T12:00:01.008Z"
               },
               {
                 "activity": {
@@ -267,9 +271,9 @@
                     "type": "post",
                     "id": null
                   },
-                  "at": "2026-11-08T12:00:01.004Z"
+                  "at": "2026-11-08T12:00:01.007Z"
                 },
-                "id": "1004",
+                "id": "1007",
                 "verseId": 77,
                 "actorUserId": 28,
                 "actorSubaccountId": 13,
@@ -281,12 +285,12 @@
                 "afterState": null,
                 "impact": null,
                 "metadata": {
-                  "contract": "verse-post-outcome-log-2026-11-08.2",
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
                   "outcome": "refused",
                   "surface": "post"
                 },
                 "traceId": null,
-                "createdAt": "2026-11-08T12:00:01.004Z"
+                "createdAt": "2026-11-08T12:00:01.007Z"
               },
               {
                 "activity": {
@@ -301,9 +305,9 @@
                     "type": "post",
                     "id": null
                   },
-                  "at": "2026-11-08T12:00:01.003Z"
+                  "at": "2026-11-08T12:00:01.006Z"
                 },
-                "id": "1003",
+                "id": "1006",
                 "verseId": 77,
                 "actorUserId": 28,
                 "actorSubaccountId": 13,
@@ -315,13 +319,13 @@
                 "afterState": null,
                 "impact": null,
                 "metadata": {
-                  "contract": "verse-post-outcome-log-2026-11-08.2",
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
                   "outcome": "refused",
                   "surface": "post",
                   "operation": "op_90e62ffd02cdeca9e513160d81e906a2"
                 },
                 "traceId": null,
-                "createdAt": "2026-11-08T12:00:01.003Z"
+                "createdAt": "2026-11-08T12:00:01.006Z"
               },
               {
                 "activity": {
@@ -336,9 +340,9 @@
                     "type": "post",
                     "id": null
                   },
-                  "at": "2026-11-08T12:00:01.002Z"
+                  "at": "2026-11-08T12:00:01.005Z"
                 },
-                "id": "1002",
+                "id": "1005",
                 "verseId": 77,
                 "actorUserId": 30,
                 "actorSubaccountId": 12,
@@ -350,13 +354,13 @@
                 "afterState": null,
                 "impact": null,
                 "metadata": {
-                  "contract": "verse-post-outcome-log-2026-11-08.2",
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
                   "outcome": "failed",
                   "surface": "post",
                   "operation": "op_1d64270ff00d9ece86b318b3796d7727"
                 },
                 "traceId": null,
-                "createdAt": "2026-11-08T12:00:01.002Z"
+                "createdAt": "2026-11-08T12:00:01.005Z"
               },
               {
                 "activity": {
@@ -385,7 +389,7 @@
                 "afterState": null,
                 "impact": null,
                 "metadata": {
-                  "contract": "verse-post-outcome-log-2026-11-08.2",
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
                   "outcome": "refused",
                   "surface": "showcase_work",
                   "operation": "op_1d64270ff00d9ece86b318b3796d7727"
@@ -505,7 +509,7 @@
                 "afterState": null,
                 "impact": null,
                 "metadata": {
-                  "contract": "verse-post-outcome-log-2026-11-08.2",
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
                   "outcome": "refused",
                   "surface": "post"
                 },
@@ -539,7 +543,7 @@
                 "afterState": null,
                 "impact": null,
                 "metadata": {
-                  "contract": "verse-post-outcome-log-2026-11-08.2",
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
                   "outcome": "refused",
                   "surface": "post"
                 },
@@ -589,7 +593,7 @@
                 "afterState": null,
                 "impact": null,
                 "metadata": {
-                  "contract": "verse-post-outcome-log-2026-11-08.2",
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
                   "outcome": "refused",
                   "surface": "post"
                 },
@@ -623,7 +627,7 @@
                 "afterState": null,
                 "impact": null,
                 "metadata": {
-                  "contract": "verse-post-outcome-log-2026-11-08.2",
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
                   "outcome": "refused",
                   "surface": "post"
                 },
@@ -673,7 +677,7 @@
                 "afterState": null,
                 "impact": null,
                 "metadata": {
-                  "contract": "verse-post-outcome-log-2026-11-08.2",
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
                   "outcome": "refused",
                   "surface": "post"
                 },
@@ -772,7 +776,8 @@
     }
   },
   "limits": [
-    "De-duplication is a read before the write (the owner log has no unique constraint and no migration was added): sequential retries of one operation never add a row; two requests under one key refused at the same instant can both write. An unreadable de-duplication read writes nothing.",
-    "A held work refused only through the database's media-admission refusal (which never writes moderation state `removed`) is not logged yet (carried from .1)."
+    "Without migration 46 applied (an API deployed alone), refused/failed entries are written but not de-duplicated and removals are not logged; the release applies migration 46 with the API.",
+    "A removal entry stays after an operator restores the post (the owner log records what happened); a restored-then-removed post keeps its one entry.",
+    "A held work refused only by the database's media-admission refusal without moderation state `removed` is not an entry (nothing was taken down); migration 27's removal IS (it writes `removed`)."
   ]
 }

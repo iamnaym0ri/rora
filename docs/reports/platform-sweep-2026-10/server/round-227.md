@@ -234,4 +234,179 @@ approved, it resolves through the same authenticated path below.
 **Release entries:** API only, with the same disposition as §6 (no migration, variable or worker change). Add a
 post-deploy read-only check: `/calls/state` answers carry `video`.
 
-MAIN UI TOUCHED: none (server only). SWEEP-SOCIAL ledger delta 0. Skills used: none.
+## 8. iMac #2219/#2224 (767, 768) and the owner's moderation decision (8 Nov)
+
+Task `server-address-review` / exec `server-mw7jmzq6-1dgdr`, causation `d423f11f-…` (iMac #2224 on `0bbc5f51`; #2219
+on `97472765`). 487, 123 and 490 were accepted and are unchanged.
+
+### 8.1 PS-FUNC-API-767: once-only, atomically (migration 46)
+
+The iMac reproduced 2 rows from concurrent calls, for both the removal note and the new operation dedupe. Both
+read before they wrote. The fix makes once-only the **database's** guarantee:
+- `verse_owner_audit_post_removed_once`: a unique index on `(verse_id, target_id)`, where the action is
+  `verse.post.removed`.
+- `verse_owner_audit_post_operation_once`: a unique index on `(verse_id, action_type, metadata->>'operation')`, where
+  the action is refused or failed and an operation exists. Unkeyed attempts stay outside it.
+- The API writer no longer reads first. It inserts with `duplicate: "ignore"`, so a 23505 on these indexes means the
+  entry exists: it returns null and logs no error.
+
+### 8.2 PS-FUNC-API-768: every removal path (migration 46)
+
+An AFTER trigger `verse_post_outcome_removed` on `moderation_subject_state` (INSERT, or UPDATE OF
+`visibility_state`) records a post (subject_type `post`, also Showcase and Reader works) that becomes `removed`, by
+any writer:
+- the API repository;
+- a moderator;
+- the media worker;
+- migration 27's `reader_work_file_parent_v1`.
+
+The API hook in `moderation/repository.js` is removed, and the file is back to its release bytes (`c75ed856`).
+
+Details:
+- The trigger function is SECURITY DEFINER, with a fixed search_path and no EXECUTE for PUBLIC.
+- It writes the generic summary only, and uses `ON CONFLICT DO NOTHING` on the removal index.
+- Any failure is a WARNING (SQLSTATE only) and never fails the removal.
+- It skips predefined-Verse posts (a text key), Verses that no longer exist, and non-post subjects.
+
+### 8.3 Migration 46 (pre-approved; SENSITIVE)
+
+| File | sha256 |
+|---|---|
+| `PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.sql` | `f68c8987b08fc5166bcf1a006b5512597ef8bc6b1713c379dddc2aad9300f089` |
+| `….verify.sql` (catalog, read-only) | `95fcdf47c9fc76e943feed2e5b6696c47ae24f51558fea66425a302ae022c521` |
+| `….rollback.sql` (data-preserving) | `b5a602dd15fecb7cf50f773976072cf0fff5370241c70e5e6d1a2e53dfa48216` |
+
+**Sensitivity:** the owner audit log, plus a trigger on the moderation state table. It adds two partial unique indexes
+and one trigger. No column, constraint, RLS or grant changes; no backfill; no existing row rewritten. No existing row
+is in the indexes' scope: the `verse.post.*` entries were never deployed. The audit role cannot read that table, so
+this was confirmed from the code history.
+
+**Locks:** SHARE on the owner log while the indexes build (about 1,000 rows); SHARE ROW EXCLUSIVE on
+`moderation_subject_state`. `lock_timeout` 5 s.
+
+**Live catalog** (read-only audit role; `evidence/round-227/m46-and-moderation-catalog.*`):
+- PG 17.6;
+- `rora_posts.verse_id` is text, `user_id` integer, `verse_subaccount_id` integer;
+- `verses.verse_id` is integer;
+- the owner log has 3 indexes (PK + 2 non-unique) and no triggers;
+- `moderation_subject_state` has 3 triggers (`media_cache_invalidation` AFTER; `media_safety_release_guard` and
+  `reader_work_file_release_guard` BEFORE), none conflicting;
+- no name collisions.
+
+**D-066:** no table is created. The proof runs the REAL API writer and reader as `service_role`.
+
+**Rollback:** drops the trigger, the function and both indexes. Every owner-log row stays.
+
+**Proof:** `tests/versePostOutcomeOnce.pgproof.mjs` **13/13** on PostgreSQL 17 (`evidence/round-227/m46-pgproof.txt`).
+It uses the REAL migration 27 SQL, the hold and release-guard triggers, and the REAL API writer and reader through
+pgRestSubset:
+- **Negative controls before 46:** 768 (the file is refused, the work is removed, 0 entries) and 767 (concurrent
+  identical refusals give 2 rows).
+- **After 46:**
+  - apply, verify, and a second apply is refused;
+  - migration 27's removal gives exactly 1 entry, equal to the contract fixture's row;
+  - API, INSERT and Showcase removals each give 1 entry, with their surface;
+  - restore then re-remove gives 1;
+  - two sessions removing at once give 1;
+  - concurrent identical refusals: the second waits on the index, answers null and logs no error, giving 1;
+  - sequential and case-changed keys give 1; another outcome, author or unkeyed attempt is its own entry;
+  - a failing log insert is a WARNING and the removal still commits;
+  - skips are as above;
+  - the real reader lists the entries;
+  - rollback keeps every row, re-apply works.
+- Added to the CI security chain (`backend-suites.yml`).
+
+**Contract** `verse-post-outcome-log-2026-11-08.3`: the API shape is unchanged; `metadata.contract` reads `.3`. The
+fixtures are regenerated and checked by the tests.
+
+### 8.4 PS-SAFE-WORKER-124: owner decision, automated NSFW acts only on a certain result
+
+The only mapping from Google's likelihoods to an action is `embed-worker/media_policy.py` (the API has none). A new
+versioned mapping, **`sfw-2026-11-08.1`**, is now the default. The launch mapping `sfw-2026-10-06.1` stays resolvable,
+so results naming it, and any policy pinning it, keep their meaning.
+
+| Category × likelihood | Before (`sfw-2026-10-06.1`) | After (`sfw-2026-11-08.1`) |
+|---|---|---|
+| adult VERY_LIKELY | refuse (`adult_policy_violation`) | **refuse** (unchanged) |
+| adult LIKELY | refuse | **pass** |
+| adult POSSIBLE | review (hold) | **pass** |
+| adult UNLIKELY / VERY_UNLIKELY | pass | pass |
+| violence VERY_LIKELY | refuse (`violent_imagery`) | **refuse** (unchanged) |
+| violence LIKELY | refuse | **pass** |
+| violence POSSIBLE | review (hold) | **pass** |
+| racy LIKELY / VERY_LIKELY | review (hold) | **pass** (racy never acts) |
+| racy POSSIBLE or lower | pass | pass |
+| video adult (pornography) VERY_LIKELY / LIKELY / POSSIBLE | refuse / refuse / review | **refuse** / pass / pass |
+| any required dimension missing / UNKNOWN | review (`screening_unavailable`) | review (**unchanged** fail-closed) |
+
+**Unchanged and strict:**
+- known-content matching (Arachnid Shield, PhotoDNA, the Cloudflare notice), which are separate capabilities;
+- every child-safety code and rule (the restricted set, the floor, restricted review);
+- the Verse content tiers (`content_tier.py` relaxes only reason codes, so it stays consistent).
+
+**No minor-specific rule exists** in the mapping (it has no age input). Minor mode changes distribution (feed and
+discovery), not screening.
+
+**No environment variable** holds a threshold. The worker uses the active policy's `mediaSafety.mappingVersion` if
+set, otherwise its default.
+
+**Proofs:**
+- `proofs/media_policy_contract.py` **23/23**:
+  - all 512 image combinations and every video value against a certain-only oracle;
+  - the owner's table row by row, before (launch mapping) and after;
+  - the launch mapping's exhaustive checks, named explicitly;
+  - no restricted code under either mapping.
+- The CI worker set: **7/7** (`evidence/round-227/worker-proofs-ci-2224.txt`).
+- Updated, but **not run on this host:** `safety_providers_contract` §3/§4, `video_adapter_contract`,
+  `specialist_and_result_contract`, `media_dispatch_pg` and `video_e2e_pg`. They need pillow, google-auth, psycopg and
+  Docker images; `check_go` refused a test venv (`worker-proof-test-venv` is not an allowed side effect). They are not
+  in CI either. `integration_real_migrations_pg` pins the launch mapping in its seeded policy, so its POSSIBLE-hold and
+  LIKELY-refuse checks are unchanged: they show that a pinned policy keeps the old behaviour.
+
+**Holds the new rule would release:**
+- **Live (read-only audit role):** `media_admissions` has 4 rows `awaiting_review`. Hold reasons across all states:
+  `adult_policy_violation` 6, `violent_imagery` 2, `screening_unavailable` 1, `coverage_incomplete` 1.
+  `moderation_subject_state` has 124 `pending_review` across all subject kinds, including text holds.
+- **Exact count UNKNOWN:** by design, the audit role cannot join a hold's state to its reason or read the screening
+  signals. The grant step below counts it.
+
+### 8.5 Release-proposal entries (for the 2.2.7 assembly)
+
+1. **Migration 46:** apply the forward file (sha above), then run `verify.sql` (expect `migration_46_verify_passed`).
+   Apply it with the API deploy. Before 46, the 2.2.7 API writes refused/failed entries without de-duplication and
+   logs no removals.
+2. **API deploy** from R (as in §6).
+3. **Worker deploy** from R (`embed-worker/media_policy.py` changed), by the guarded method used for the worker in
+   2.2.6. Rollback: worker deployment `577d7bc1`.
+4. **M-1, the policy pin (owner session; read-only first):**
+   ```sql
+   BEGIN TRANSACTION READ ONLY;
+   SELECT count(*) FILTER (WHERE is_active) AS active,
+          count(*) FILTER (WHERE is_active AND policy_config->'mediaSafety' ? 'mappingVersion') AS active_pinned,
+          max(policy_config->'mediaSafety'->>'mappingVersion') FILTER (WHERE is_active) AS active_mapping
+     FROM public.moderation_policy_versions;
+   ROLLBACK;
+   ```
+   - If `active_mapping` is NULL: the new default applies once the worker deploys. No write.
+   - If it is `sfw-2026-10-06.1`, the owner decides (a production write):
+     ```sql
+     UPDATE public.moderation_policy_versions
+        SET policy_config = jsonb_set(policy_config, '{mediaSafety,mappingVersion}', '"sfw-2026-11-08.1"')
+      WHERE is_active AND policy_config->'mediaSafety'->>'mappingVersion' = 'sfw-2026-10-06.1'
+     RETURNING id, version;
+     ```
+     Expect exactly 1 row. Rollback is the same statement with the two versions swapped.
+5. **M-2, holds (owner session; read-only):**
+   ```sql
+   SELECT hold_reason, count(*) FROM public.media_admissions WHERE state = 'awaiting_review' GROUP BY 1;
+   ```
+   Rows with `adult_policy_violation` or `violent_imagery` are likelihood holds that the new rule would publish.
+   - They are released only on the owner's word, through the portal review queue (Clear), as every held item is.
+   - Items already **refused** under the launch mapping (adult or violence LIKELY) are not re-judged automatically.
+     That is an owner decision.
+6. **Post-deploy checks (read-only):**
+   - `/health` `deployedSha`;
+   - the worker reports mapping `sfw-2026-11-08.1` (through the authenticated capability route, owner session);
+   - a removal of an owner test post writes exactly one Verse Logs entry.
+
+MAIN UI TOUCHED: none (server and worker only). SWEEP-SOCIAL ledger delta 0. Skills used: none.

@@ -113,12 +113,15 @@ check("Vision outage -> review", legacy("u/image.jpg", "image")["action"], "revi
 check("Vision outage carries a reason code", legacy("u/image.jpg", "image")["reasonCodes"], ["screening_unavailable"])
 vision.fail = False
 
-# ── 3. The image decision table (mapping sfw-2026-10-06.1) ───────────────────
+# ── 3. The image decision table (mapping sfw-2026-11-08.1, the default: owner decision 8 Nov, certain-only) ──
 table = [
     ({"adult": "VERY_LIKELY", "violence": "UNLIKELY", "racy": "LIKELY"}, "remove", ["adult_policy_violation"]),
-    ({"adult": "UNLIKELY", "violence": "LIKELY", "racy": "UNLIKELY"}, "remove", ["violent_imagery"]),
-    ({"adult": "POSSIBLE", "violence": "UNLIKELY", "racy": "UNLIKELY"}, "review", ["adult_policy_violation"]),
-    ({"adult": "UNLIKELY", "violence": "POSSIBLE", "racy": "UNLIKELY"}, "review", ["violent_imagery"]),
+    ({"adult": "UNLIKELY", "violence": "VERY_LIKELY", "racy": "UNLIKELY"}, "remove", ["violent_imagery"]),
+    # Launch mapping: remove / review / review. Certain-only: these publish.
+    ({"adult": "UNLIKELY", "violence": "LIKELY", "racy": "UNLIKELY"}, "pass", []),
+    ({"adult": "POSSIBLE", "violence": "UNLIKELY", "racy": "UNLIKELY"}, "pass", []),
+    ({"adult": "UNLIKELY", "violence": "POSSIBLE", "racy": "UNLIKELY"}, "pass", []),
+    ({"adult": "LIKELY", "violence": "UNLIKELY", "racy": "VERY_LIKELY"}, "pass", []),
     ({"adult": "VERY_UNLIKELY", "violence": "VERY_UNLIKELY", "racy": "UNLIKELY"}, "pass", []),
 ]
 for annotation, action, codes in table:
@@ -130,7 +133,7 @@ for annotation, action, codes in table:
 
 # ── 4. The video decision table ──────────────────────────────────────────────
 use(vision_key="k", video_configured=True)
-for likelihoods, action in ((["VERY_UNLIKELY", "VERY_LIKELY"], "remove"), (["POSSIBLE"], "review"),
+for likelihoods, action in ((["VERY_UNLIKELY", "VERY_LIKELY"], "remove"), (["POSSIBLE"], "pass"), (["LIKELY"], "pass"),
                             (["VERY_UNLIKELY"], "pass")):
     video.likelihoods = likelihoods
     store.rows.clear()

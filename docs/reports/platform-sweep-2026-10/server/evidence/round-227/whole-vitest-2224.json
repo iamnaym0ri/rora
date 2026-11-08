@@ -1,0 +1,9 @@
+{
+  "command": "SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key npx vitest run (backend-logic)",
+  "tree": "server/platform-sweep-227 working tree for this server-source (iMac #2224 address)",
+  "numTotalTests": 4818,
+  "numPassedTests": 4818,
+  "numFailedTests": 0,
+  "files": 310,
+  "failedFiles": []
+}

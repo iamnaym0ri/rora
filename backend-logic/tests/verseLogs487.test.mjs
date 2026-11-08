@@ -1,9 +1,11 @@
 // PS-FUNC-WEB-487 (round 2.2.7, android contract-request #2216): the Verse Logs post-outcome read.
 // The REAL GET /verses/:id/admin/audit handler (getVerseOwnerAudit -> requireVerseOwner -> listOwnerAuditEvents), the
-// REAL writer (recordVersePostOutcome / noteVersePostRemoved) and in-memory tables. Proves: owner-only reads (members,
+// REAL writer (recordVersePostOutcome) and in-memory tables with migration 46's once-only indexes modelled. A removal
+// entry is written by the database (migration 46's trigger): here it is seeded as the exact row that trigger writes,
+// and tests/versePostOutcomeOnce.pgproof.mjs proves the real trigger writes exactly that row. Proves: owner-only reads (members,
 // another Verse's owner and a former owner are refused by the server), one entry per author operation and outcome,
 // the keyset cursor across a created_at tie group while new entries arrive, and the honest unavailable state.
-// Every fixture in docs/.../server/contracts/verse-post-outcome-log-2026-11-08.2.json `fixtures.owner` is checked
+// Every fixture in docs/.../server/contracts/verse-post-outcome-log-2026-11-08.3.json `fixtures.owner` is checked
 // against the real output; RORA_WRITE_VERSE_LOG_FIXTURES=1 rewrites only that key.
 import { readFileSync, writeFileSync } from "node:fs";
 import { beforeEach, expect, test, vi } from "vitest";
@@ -15,11 +17,12 @@ const w = vi.hoisted(() => {
 vi.mock("../shared/db.js", () => ({ supabase: { from: (...a) => w.db.client.from(...a), rpc: (...a) => w.db.client.rpc(...a) }, query: () => { throw Error("unexpected SQL"); } }));
 vi.mock("../shared/logger.js", () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn(), debug: vi.fn() } }));
 import { createMemoryTables } from "./helpers/memoryTables.mjs";
-import { VERSE_POST_OUTCOME_SUMMARIES, noteVersePostRemoved, operationRef, recordVersePostOutcome } from "../verseArch/services/versePostOutcomeLog.js";
+import { ownerLogOnce, removedEntryRow } from "./helpers/ownerLogOnce.mjs";
+import { VERSE_POST_OUTCOME_SUMMARIES, operationRef, recordVersePostOutcome } from "../verseArch/services/versePostOutcomeLog.js";
 import { recordOwnerAuditEvent } from "../verseArch/controlPlane/ownerAuditService.js";
 import { getVerseOwnerAudit } from "../verseArch/verseService.js";
 
-const CONTRACT = new URL("../../docs/reports/platform-sweep-2026-10/server/contracts/verse-post-outcome-log-2026-11-08.2.json", import.meta.url);
+const CONTRACT = new URL("../../docs/reports/platform-sweep-2026-10/server/contracts/verse-post-outcome-log-2026-11-08.3.json", import.meta.url);
 const WRITE = process.env.RORA_WRITE_VERSE_LOG_FIXTURES === "1";
 const produced = {};
 const FORBIDDEN = /arachnid|photodna|known.?content|hash|sha|match|csam|classifier|score|reason|nudity|vision|caption/i;
@@ -40,8 +43,15 @@ beforeEach(() => {
       { id: 501, verse_id: "77", user_id: 28, verse_subaccount_id: 13, metadata: {} },
       { id: 502, verse_id: "77", user_id: 30, verse_subaccount_id: 12, metadata: { showcase: { title: "w" } } },
     ],
-  });
+  }, { triggers: { verse_owner_audit_events: ownerLogOnce } });
 });
+
+/** What migration 46's trigger does when post `id` becomes removed: insert its row; a repeat is refused by the index. */
+async function databaseRemoves(id) {
+  const post = w.db.tables.rora_posts.find((p) => p.id === id);
+  const { error } = await w.db.client.from("verse_owner_audit_events").insert(removedEntryRow(post));
+  return error?.code ?? "inserted";
+}
 
 async function audit(userId, verseId, query = {}) {
   const res = { statusCode: 200, locals: {}, status(n) { this.statusCode = n; return this; }, json(b) { this.body = b; return this; }, set() { return this; }, setHeader() {} };
@@ -55,7 +65,7 @@ async function seedOutcomes() {
   await recordVersePostOutcome({ verseId: 77, userId: 30, personaId: 12, outcome: "refused", surface: "showcase_work", operation: OP_A });
   await recordVersePostOutcome({ verseId: 77, userId: 28, personaId: 13, outcome: "failed", surface: "post", operation: OP_B });
   await recordOwnerAuditEvent({ verseId: 77, actorUserId: 30, actionType: "owner.config.patched", summary: "Owner updated settings" });
-  await noteVersePostRemoved(501);
+  expect(await databaseRemoves(501)).toBe("inserted");
 }
 
 test("487: the owner reads the post outcomes (generic, no detection detail); kind=post_outcomes lists only them", async () => {
@@ -89,7 +99,7 @@ test("487: a repeated outcome for one operation is one entry; another outcome, a
   await recordVersePostOutcome({ verseId: 77, userId: 28, personaId: 13, outcome: "refused", surface: "post", operation: OP_A });
   await recordVersePostOutcome({ verseId: 77, userId: 28, personaId: 13, outcome: "refused", surface: "post" });
   await recordVersePostOutcome({ verseId: 77, userId: 28, personaId: 13, outcome: "refused", surface: "post" });
-  await noteVersePostRemoved(502); await noteVersePostRemoved(502);
+  expect([await databaseRemoves(502), await databaseRemoves(502)]).toEqual(["inserted", "23505"]);
   const rows = w.db.tables.verse_owner_audit_events;
   expect(rows.map((r) => [r.action_type, r.actor_user_id, r.metadata.operation ? "keyed" : "unkeyed"])).toEqual([
     ["verse.post.refused", 30, "keyed"], ["verse.post.failed", 30, "keyed"], ["verse.post.refused", 28, "keyed"],
@@ -133,7 +143,7 @@ test("487: the keyset cursor pages a created_at tie group exactly once, newest f
   const at = (s) => `2026-11-08T11:5${s}:00.000Z`;
   const row = (id, created_at, action = "verse.post.refused") => ({ id, verse_id: 77, actor_user_id: 28, actor_subaccount_id: 13, action_type: action,
     target_type: "post", target_id: null, summary: VERSE_POST_OUTCOME_SUMMARIES.refused, before_state: null, after_state: null, impact: null,
-    metadata: { contract: "verse-post-outcome-log-2026-11-08.2", outcome: "refused", surface: "post" }, trace_id: null, created_at });
+    metadata: { contract: "verse-post-outcome-log-2026-11-08.3", outcome: "refused", surface: "post" }, trace_id: null, created_at });
   // 2, 3 and 4 were written in one transaction (one instant); 6 is another kind of entry the filter leaves out.
   w.db.tables.verse_owner_audit_events.push(row(1, at(1)), row(2, at(5)), row(3, at(5)), row(4, at(5)), row(5, at(8)),
     row(6, at(9), "owner.config.patched"));
@@ -166,7 +176,8 @@ test("487: an unreadable log answers available:false (never an empty list); a fa
   expect(res.statusCode).toBe(200);
   expect(res.body.audit).toMatchObject({ available: false, entries: [] });
   keep("unavailable", "GET /verses/77/admin/audit?kind=post_outcomes (log read fails)", res);
-  // The dedup read fails too: nothing is written rather than risk a duplicate, and the caller is never thrown at.
+  // A failed write (any error other than the once-only duplicate) is logged and answers null; the caller is never thrown at.
+  w.db = createMemoryTables({ verse_owner_audit_events: [] }, { failures: { "verse_owner_audit_events:insert": { code: "XX000", message: "fixture write failure" } } });
   expect(await recordVersePostOutcome({ verseId: 77, userId: 30, outcome: "refused", operation: OP_A })).toBeNull();
 });
 

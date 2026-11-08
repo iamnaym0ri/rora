@@ -175,8 +175,10 @@ class Decision(unittest.TestCase):
                         for r in renditions}
 
         on = sp.SupplementaryVideoFrames(Vision("k"), enabled=True, extractor=Extractor(), max_samples=8)
-        result = on.screen(b"video", duration_ms=20000)
+        # violence POSSIBLE: review under the launch mapping, a pass under the certain-only default (owner, 8 Nov).
+        result = on.screen(b"video", duration_ms=20000, mapping_version=mp.MAPPING_VERSION_LAUNCH)
         self.assertEqual((result["outcome"], result["coverage"]["complete"]), ("review", False))
+        self.assertEqual(on.screen(b"video", duration_ms=20000)["outcome"], "pass")
         self.assertEqual(result["coverage"]["sampleTimestampsMs"], [1250 + 2500 * i for i in range(8)])
         self.assertNotIn("framesTotal", result["coverage"])
 

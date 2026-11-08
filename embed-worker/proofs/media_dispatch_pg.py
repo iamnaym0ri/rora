@@ -49,6 +49,7 @@ os.environ.update(DATABASE_URL=DB.dsn, SUPABASE_URL=FAKE.base_url, SUPABASE_SERV
                   AUTH_TOKEN="dispatch-proof-token", RORA_MEDIA_DISPATCH_ON_STARTUP="0")
 os.environ.pop("GOOGLE_VISION_API_KEY", None)
 
+import media_policy as mp  # noqa: E402
 import media_result  # noqa: E402
 import rora_embed_worker as w  # noqa: E402
 import safety_providers as sp  # noqa: E402
@@ -323,7 +324,8 @@ class Admissions(unittest.TestCase):
         self.assertEqual(media_result.validate_result(result), [])
         self.assertEqual([o["class"] for o in result["objects"]], ["image", "image", "animated_image"])
         self.assertEqual(result["objects"][2]["capabilities"]["suitability.image"]["coverage"]["framesTotal"], 4)
-        self.assertEqual(result["policy"]["mappingVersion"], "sfw-2026-10-06.1")
+        # The policy names no mapping, so the worker's default applies (sfw-2026-11-08.1 since the owner's 8 Nov decision).
+        self.assertEqual(result["policy"]["mappingVersion"], mp.MAPPING_VERSION)
         self.assertEqual(result["capabilities"]["child_safety.known_image"]["status"], "unavailable_not_required")
         self.assertEqual(q("SELECT state FROM media_admissions WHERE id=%s", (admission,))[0][0], "released")
         statuses = sorted(r[0] for r in q("SELECT status FROM moderation_media_jobs WHERE subject_id='70001'"))

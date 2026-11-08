@@ -2,23 +2,24 @@
 // to their Verse was not published or was taken down, so they know what happens in their Verse.
 //
 // The record is a row of the existing owner log (`verse_owner_audit_events`, read by GET /verses/:id/admin/audit,
-// which the Verse Logs page already lists; no new table, no migration). Each entry carries WHEN (created_at), WHICH
-// POST (target_type + target_id when a post exists), the AUTHOR (actor user + persona, as every member entry) and a
-// PLAIN OUTCOME from three generic wording classes.
+// which the Verse Logs page already lists). Each entry carries WHEN (created_at), WHICH POST (target_type + target_id
+// when a post exists), the AUTHOR (actor user + persona, as every member entry) and a PLAIN OUTCOME from three generic
+// wording classes.
 //
 // Never recorded: the matcher, a match, a hash, a reason code, a classifier score or anything else that would reveal
 // known-content detection or how a decision was reached. A known-content refusal reads exactly like any rule removal.
-// Contract: verse-post-outcome-log-2026-11-08.2 (docs/reports/platform-sweep-2026-10/server/contracts/).
+// Contract: verse-post-outcome-log-2026-11-08.3 (docs/reports/platform-sweep-2026-10/server/contracts/).
 //
-// .2 (android #2216, PS-FUNC-WEB-487): one entry per author operation and outcome (a same-key retry that is refused
-// or fails again adds no row); `failed` no longer claims more than the attempt it saw; the reader pages on a keyset
-// cursor and can list only these entries (ownerAuditService).
+// .3 (iMac #2219/#2224, PS-FUNC-API-767/768; migration 46): once-only is the DATABASE's guarantee, not a read before
+// the write. `refused` and `failed` are written here and a partial unique index keeps one entry per (Verse, outcome,
+// author operation): a duplicate insert is an existing entry. `removed` is written by the database itself (a trigger
+// on moderation_subject_state), so every removal path - the API's moderation repository, a moderator, the media
+// worker or a SQL function such as migration 27's reader_work_file_parent_v1 - is logged, once per post.
 import { createHash } from "node:crypto";
-import { supabase } from "../../shared/db.js";
 import { logger } from "../../shared/logger.js";
 import { recordOwnerAuditEvent } from "../controlPlane/ownerAuditService.js";
 
-export const VERSE_POST_OUTCOME_CONTRACT = "verse-post-outcome-log-2026-11-08.2";
+export const VERSE_POST_OUTCOME_CONTRACT = "verse-post-outcome-log-2026-11-08.3";
 
 /** Action types (the owner log's action_type). Authored entries: the author is the actor. */
 export const VERSE_POST_OUTCOME_ACTIONS = Object.freeze({
@@ -66,7 +67,7 @@ export function operationRef(userId, operation) {
  */
 export async function recordVersePostOutcome(
   { verseId, userId = null, personaId = null, postId = null, outcome, surface = "post", operation = null, traceId = null } = {},
-  { record = recordOwnerAuditEvent, db = supabase } = {},
+  { record = recordOwnerAuditEvent } = {},
 ) {
   try {
     const actionType = VERSE_POST_OUTCOME_ACTIONS[outcome];
@@ -74,15 +75,8 @@ export async function recordVersePostOutcome(
     if (!actionType || !verse) return null;
     const kind = VERSE_POST_OUTCOME_SURFACES.includes(surface) ? surface : "post";
     const ref = operationRef(userId, operation);
-    if (ref) {
-      // One entry per operation and outcome, read before the write. Best effort like the log itself: the table has no
-      // unique constraint, so two requests under one key that are refused at the same instant can both write (a
-      // concurrent double submit; sequential retries never do). An unreadable check writes nothing rather than risk
-      // a duplicate.
-      const { data: prior, error: priorError } = await db.from("verse_owner_audit_events").select("id")
-        .eq("verse_id", verse).eq("action_type", actionType).contains("metadata", { operation: ref }).limit(1);
-      if (priorError || (Array.isArray(prior) && prior.length)) return null;
-    }
+    // One entry per (Verse, outcome, operation): migration 46's index refuses a second one atomically, whatever the
+    // timing, and the writer treats that duplicate as the existing entry ({ duplicate: "ignore" }).
     return await record({
       verseId: verse,
       actorUserId: positive(userId),
@@ -93,42 +87,10 @@ export async function recordVersePostOutcome(
       summary: VERSE_POST_OUTCOME_SUMMARIES[outcome],
       metadata: { contract: VERSE_POST_OUTCOME_CONTRACT, outcome, surface: kind, ...(ref ? { operation: ref } : {}) },
       traceId: typeof traceId === "string" ? traceId : null,
+      duplicate: "ignore",
     });
   } catch (err) {
     logger.warn({ err, context: "versePostOutcomeLog" }, "Verse post outcome could not be logged");
-    return null;
-  }
-}
-
-/** The surface of a stored post from its metadata (never trusted for authority; display only). */
-export function postSurface(metadata) {
-  if (metadata && typeof metadata === "object") {
-    if (metadata.showcase) return "showcase_work";
-    if (metadata.reader) return "reader_work";
-  }
-  return "post";
-}
-
-/**
- * A post's moderation state became `removed` (an automated decision, an async media review or a moderator). Records
- * one "removed" entry for its Verse, at most once per post. Fire-and-forget from the moderation write path.
- */
-export async function noteVersePostRemoved(postId, { db = supabase, record = recordOwnerAuditEvent } = {}) {
-  try {
-    const id = positive(postId);
-    if (!id) return null;
-    const { data: post, error } = await db.from("rora_posts")
-      .select("id, verse_id, user_id, verse_subaccount_id, metadata").eq("id", id).maybeSingle();
-    if (error || !post) return null;
-    const verseId = positive(post.verse_id);
-    if (!verseId) return null;
-    const { data: prior, error: priorError } = await db.from("verse_owner_audit_events").select("id")
-      .eq("verse_id", verseId).eq("action_type", VERSE_POST_OUTCOME_ACTIONS.removed).eq("target_id", String(id)).limit(1);
-    if (priorError || (Array.isArray(prior) && prior.length)) return null;
-    return await recordVersePostOutcome({ verseId, userId: post.user_id, personaId: post.verse_subaccount_id, postId: id,
-      outcome: "removed", surface: postSurface(post.metadata) }, { record });
-  } catch (err) {
-    logger.warn({ err, context: "versePostOutcomeLog.removed" }, "Verse post removal could not be logged");
     return null;
   }
 }

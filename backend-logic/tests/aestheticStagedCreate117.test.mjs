@@ -149,9 +149,9 @@ test("117: a stage that is not this operation's answers the typed stage refusal,
 });
 
 // ── PS-FUNC-WEB-487 / PS-FUNC-API-123 (android #2216): what the author's create answers, and when the Verse's owner
-// log gets an entry. fixtures.author in contracts/verse-post-outcome-log-2026-11-08.2.json is checked against this
+// log gets an entry. fixtures.author in contracts/verse-post-outcome-log-2026-11-08.3.json is checked against this
 // real output; RORA_WRITE_VERSE_LOG_FIXTURES=1 rewrites only that key (run this file after verseLogs487).
-const CONTRACT = new URL("../../docs/reports/platform-sweep-2026-10/server/contracts/verse-post-outcome-log-2026-11-08.2.json", import.meta.url);
+const CONTRACT = new URL("../../docs/reports/platform-sweep-2026-10/server/contracts/verse-post-outcome-log-2026-11-08.3.json", import.meta.url);
 const author = {};
 const keepAnswer = (name, req, res, outcomeLog) => { author[name] = { request: req, status: res.statusCode, body: res.body, ownerLogEntry: outcomeLog }; };
 const outcomeCalls = () => w.calls.filter(([n]) => n === "outcomeLog");

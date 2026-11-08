@@ -258,16 +258,18 @@ class EndToEnd(unittest.TestCase):
         self.assertGreaterEqual(FAKE.polls - polls_before, 1)
         self.assertEqual(q("SELECT state FROM media_admissions WHERE id=%s", (admission,))[0][0], "released")
 
-    def test_possible_is_held_for_review(self):
-        FAKE.scenarios = [{"likelihood": "POSSIBLE"}]
-        admission, revision, job, _ = admit_clip(82001, seed=101)
-        self.run_to_decision(admission)
-        result, outcome = self.assert_shape(apply_calls(admission)[0], revision, job)
-        self.assertEqual((result["decision"]["action"], result["decision"]["reasonCodes"], outcome),
-                         ("hold_review", ["adult_policy_violation"], "held"))
+    # The default mapping sfw-2026-11-08.1 (owner decision 8 Nov 2026): only a certain answer refuses; nothing is held
+    # for review on a likelihood (the launch mapping held POSSIBLE and refused LIKELY).
+    def test_possible_and_likely_are_released_under_certain_only(self):
+        for clip, seed, likelihood in ((82001, 101, "POSSIBLE"), (82006, 601, "LIKELY")):
+            FAKE.scenarios = [{"likelihood": likelihood}]
+            admission, revision, job, _ = admit_clip(clip, seed=seed)
+            self.run_to_decision(admission)
+            result, outcome = self.assert_shape(apply_calls(admission)[0], revision, job)
+            self.assertEqual((result["decision"]["action"], outcome), ("release", "released"), likelihood)
 
-    def test_likely_is_refused_without_a_child_safety_code(self):
-        FAKE.scenarios = [{"likelihood": "LIKELY"}]
+    def test_very_likely_is_refused_without_a_child_safety_code(self):
+        FAKE.scenarios = [{"likelihood": "VERY_LIKELY"}]
         admission, revision, job, _ = admit_clip(82002, seed=201)
         self.run_to_decision(admission)
         result, outcome = self.assert_shape(apply_calls(admission)[0], revision, job)

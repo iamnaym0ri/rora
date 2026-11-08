@@ -1,6 +1,7 @@
 // PS-FUNC-API-122 (round 2.2.7): Verse Logs entries for posts that were not published or were taken down, and
 // PS-FUNC-API-120: a non-numeric feed-event post id answers 400 before any database work.
-// Real modules; the owner-log writer and the database are in-memory stand-ins.
+// Real modules; the database is an in-memory stand-in with migration 46's once-only indexes modelled (the real indexes
+// and the removal trigger: tests/versePostOutcomeOnce.pgproof.mjs on PostgreSQL 17).
 import { beforeEach, expect, test, vi } from "vitest";
 const w = vi.hoisted(() => {
   process.env.DOTENV_CONFIG_PATH = "/nonexistent/verse-log-122.env"; process.env.SUPABASE_URL = "http://127.0.0.1:9";
@@ -10,8 +11,10 @@ const w = vi.hoisted(() => {
 vi.mock("../shared/db.js", () => ({ supabase: { from: (...a) => w.db.client.from(...a), rpc: (...a) => w.db.client.rpc(...a) }, query: () => { throw Error("unexpected SQL"); } }));
 vi.mock("../shared/logger.js", () => ({ logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn(), debug: vi.fn() } }));
 import { createMemoryTables } from "./helpers/memoryTables.mjs";
-import { VERSE_POST_OUTCOME_ACTIONS, VERSE_POST_OUTCOME_CONTRACT, VERSE_POST_OUTCOME_SUMMARIES, noteVersePostRemoved,
-  postSurface, recordVersePostOutcome } from "../verseArch/services/versePostOutcomeLog.js";
+import { ownerLogOnce } from "./helpers/ownerLogOnce.mjs";
+import { logger } from "../shared/logger.js";
+import { VERSE_POST_OUTCOME_ACTIONS, VERSE_POST_OUTCOME_CONTRACT, VERSE_POST_OUTCOME_SUMMARIES,
+  recordVersePostOutcome } from "../verseArch/services/versePostOutcomeLog.js";
 import { listOwnerAuditEvents } from "../verseArch/controlPlane/ownerAuditService.js";
 import { logFeedEvent } from "../verseArch/verseService.js";
 
@@ -25,7 +28,8 @@ beforeEach(() => {
       { id: 502, verse_id: "77", user_id: 28, verse_subaccount_id: 13, metadata: {} },
       { id: 503, verse_id: "aesthetics", user_id: 28, verse_subaccount_id: 13, metadata: {} },
     ],
-  });
+  }, { triggers: { verse_owner_audit_events: ownerLogOnce } });
+  logger.error.mockClear();
 });
 
 test("122: each outcome class records one owner-log row with the generic wording, the author as actor and no detection detail", async () => {
@@ -50,20 +54,18 @@ test("122: unknown outcomes, missing or non-numeric Verse ids are skipped; an un
   expect(w.db.tables.verse_owner_audit_events).toHaveLength(1);
 });
 
-test("122: a removed post is noted once (repeat removals do not duplicate), with its surface and author; predefined (non-numeric) Verses are skipped", async () => {
-  expect((await noteVersePostRemoved(501)).action_type).toBe("verse.post.removed");
-  expect(await noteVersePostRemoved(501)).toBeNull();
-  expect((await noteVersePostRemoved(502)).target_type).toBe("post");
-  expect(await noteVersePostRemoved(503)).toBeNull();
-  expect(await noteVersePostRemoved("local:abc")).toBeNull();
-  expect(w.db.tables.verse_owner_audit_events.map((r) => [r.target_id, r.target_type, r.actor_user_id])).toEqual([["501", "showcase_work", 30], ["502", "post", 28]]);
-  expect(postSurface({ reader: {} })).toBe("reader_work");
+test("767: a duplicate the once-only index refuses (23505) is the existing entry: null, one row, nothing logged as an error", async () => {
+  const entry = { verseId: 77, userId: 30, personaId: 12, outcome: "refused", surface: "showcase_work", operation: "6f1d2c3b-4a59-4e6f-8a7b-9c0d1e2f3a4b" };
+  expect((await recordVersePostOutcome(entry)).action_type).toBe("verse.post.refused");
+  expect(await recordVersePostOutcome(entry)).toBeNull();
+  expect(await recordVersePostOutcome({ ...entry, outcome: "failed" })).not.toBeNull();
+  expect(w.db.tables.verse_owner_audit_events.map((r) => r.action_type)).toEqual(["verse.post.refused", "verse.post.failed"]);
+  expect(logger.error).not.toHaveBeenCalled();
 });
 
 test("122: a failing owner-log write never throws into the caller", async () => {
   const record = async () => { throw new Error("log down"); };
   expect(await recordVersePostOutcome({ verseId: 77, outcome: "refused" }, { record })).toBeNull();
-  expect(await noteVersePostRemoved(502, { record })).toBeNull();
 });
 
 test("120: a local:<uuid> placeholder post id answers 400 Invalid postId before any database work; a numeric id passes the check", async () => {
