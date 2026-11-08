@@ -1,6 +1,9 @@
 {
- "supersedes": "the 2.2.7 assembly at 54b3f268 (#2264; its inputs file is in git history at that commit)",
- "product": "a40fa6192e36c2e03e80941b73edf30e86c68802",
+ "supersedes": [
+  "54b3f268 (#2264)",
+  "0265966a (#2279)"
+ ],
+ "product": "7aa8fb40e61fa75cc2f15a431712762befeb0f30",
  "inputs": {
   "live": {
    "sha": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
@@ -11,104 +14,110 @@
    "review": "#2264: product 7adcd67c = android 5a061584 (#2261, 10/10) + iOS 766 by path from ba8ca5ca (PASS #2215); server-source 4204a891 (PASS #2260)"
   },
   "serverSource": {
-   "sha": "a40fa6192e36c2e03e80941b73edf30e86c68802",
-   "review": "iMac PASS #2277 (delta of 8358469a); hosted 10/10 on a40fa619 read by the iMac; coordinator lean review PASS"
+   "sha": "7aa8fb40e61fa75cc2f15a431712762befeb0f30",
+   "review": "iMac PASS #2289 (delta of 2548eb28); hosted 10/10 on 7aa8fb40 read by the iMac; coordinator lean review PASS"
   }
  },
- "commitsSincePrev": [
-  "2785748f mapping sfw-2026-11-08.2",
-  "4e4d2c90 one-line call island",
+ "commitsSinceFirst": [
+  "2785748f mapping .2",
+  "4e4d2c90 one-line island",
   "4aeb6b01 docs",
   "8358469a 770/771",
-  "a40fa619 770 residual/772"
+  "a40fa619 770 residual/772",
+  "0265966a docs (first re-assembly)",
+  "2548eb28 V-1 + 773",
+  "7aa8fb40 774"
  ],
- "changedProductPathsSincePrev": [
+ "changedProductPathsSincePrevRelease": [
   "embed-worker/media_assessment.py",
   "embed-worker/media_policy.py",
-  "embed-worker/media_result.py",
-  "embed-worker/proofs/media_dispatch_pg.py",
   "embed-worker/proofs/media_policy_contract.py",
-  "embed-worker/proofs/provider_gif_contract.py",
   "embed-worker/proofs/run_worker_proofs.py",
-  "embed-worker/proofs/safety_providers_contract.py",
   "embed-worker/proofs/safety_unanswered_contract.py",
-  "embed-worker/proofs/scan_failed_contract.py",
-  "embed-worker/proofs/unchecked_image_contract.py",
+  "embed-worker/proofs/unchecked_video_contract.py",
   "embed-worker/proofs/video_adapter_contract.py",
   "embed-worker/proofs/video_e2e_pg.py",
-  "embed-worker/proofs/vision_rendition_contract.py",
-  "embed-worker/rora_embed_worker.py",
-  "embed-worker/safety_providers.py",
-  "rora-frontend/src/main/messages/notifications/IncomingCallIsland.jsx",
-  "rora-frontend/src/main/messages/notifications/incoming-call-island.css",
-  "rora-frontend/tests/fixtures/incomingCallOneLine227.browser.mjs",
-  "shared/legal/release.json"
+  "embed-worker/safety_providers.py"
  ],
  "trees": {
   "backend-logic": {
    "R": "1d02e2e24c8c3d5c8cd6183c6fda2eb6e8229e99",
-   "equalsPrevReleaseSource54b3f268": true,
+   "equalsPrevRelease0265966a": true,
+   "equalsFirstRelease54b3f268": true,
    "equalsLive": false
   },
   "shared": {
    "R": "3669323a2e7ba9f292a8a217787bba5b0aef317e",
-   "equalsPrevReleaseSource54b3f268": false,
+   "equalsPrevRelease0265966a": true,
+   "equalsFirstRelease54b3f268": false,
    "equalsLive": false
   },
   "embed-worker": {
-   "R": "9416b36143bd820c2242be122fcd6dbaaae673f5",
-   "equalsPrevReleaseSource54b3f268": false,
+   "R": "fdca2863cecf279125150b2aae9b68adbc4fe198",
+   "equalsPrevRelease0265966a": false,
+   "equalsFirstRelease54b3f268": false,
    "equalsLive": false
   },
   "infra": {
    "R": "f4f81a22b6cf22473c495468a7701255ccfd9c0a",
-   "equalsPrevReleaseSource54b3f268": true,
+   "equalsPrevRelease0265966a": true,
+   "equalsFirstRelease54b3f268": true,
    "equalsLive": true
   },
   ".github": {
    "R": "df12f23c2f18e500351ed2dc78a0653ee12cb762",
-   "equalsPrevReleaseSource54b3f268": true,
+   "equalsPrevRelease0265966a": true,
+   "equalsFirstRelease54b3f268": true,
    "equalsLive": false
   },
   "scripts": {
    "R": "da2e5c608d9d4af508063c8afd51c03c7d389ce3",
-   "equalsPrevReleaseSource54b3f268": true,
+   "equalsPrevRelease0265966a": true,
+   "equalsFirstRelease54b3f268": true,
    "equalsLive": true
   },
   "rora-admin-portal": {
    "R": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b",
-   "equalsPrevReleaseSource54b3f268": true,
+   "equalsPrevRelease0265966a": true,
+   "equalsFirstRelease54b3f268": true,
    "equalsLive": true
   },
   "supabase": {
    "R": "6b9d0fe6616e88f8ef640f429e0ff1b6e2d04071",
-   "equalsPrevReleaseSource54b3f268": true,
+   "equalsPrevRelease0265966a": true,
+   "equalsFirstRelease54b3f268": true,
    "equalsLive": true
   },
   "rora-frontend": {
    "R": "3ad2defc676c8a2d249bf7fb38db8326271f4831",
-   "equalsPrevReleaseSource54b3f268": false,
+   "equalsPrevRelease0265966a": true,
+   "equalsFirstRelease54b3f268": false,
    "equalsLive": false
   },
   "rora-frontend/ios": {
    "R": "73143ac596a1883073987b950e98b67c2a9cd398",
-   "equalsPrevReleaseSource54b3f268": true,
+   "equalsPrevRelease0265966a": true,
+   "equalsFirstRelease54b3f268": true,
    "equalsLive": false
   },
   "rora-frontend/android": {
    "R": "f401e01f654cb23d3c95353cf45c78ca41f0dbdc",
-   "equalsPrevReleaseSource54b3f268": true,
+   "equalsPrevRelease0265966a": true,
+   "equalsFirstRelease54b3f268": true,
    "equalsLive": false
   },
   "rora-frontend/src": {
    "R": "c1b055a8603639e1587297fa731ef300d44214cc",
-   "equalsPrevReleaseSource54b3f268": false,
+   "equalsPrevRelease0265966a": true,
+   "equalsFirstRelease54b3f268": false,
    "equalsLive": false
   }
  },
  "ancestors": {
   "f8b758bf": true,
-  "54b3f268": true
+  "54b3f268": true,
+  "0265966a": true,
+  "a40fa619": true
  },
  "lockfilesEqualLive": true
 }

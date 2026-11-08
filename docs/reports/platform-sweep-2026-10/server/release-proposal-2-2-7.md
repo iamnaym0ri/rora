@@ -1,14 +1,18 @@
-# Release 2.2.7: combined source and owner grant proposal (re-assembly with the final additions)
+# Release 2.2.7: combined source and owner grant proposal (second re-assembly: final additions and the video rule)
 
-PLATFORM-SWEEP r4, round 2.2.7 (the MVP round). `server-assemble` / `server-mw89jfaz-bp8me`, on the coordinator's
-approval after the iMac's PASS #2277 on server-source `a40fa619` (and the coordinator's lean review PASS). It
-supersedes the first 2.2.7 release-source `54b3f268` (#2264): the owner added two final changes on 8 Nov (#2265),
-the moderation mapping `sfw-2026-11-08.2` and the one-line incoming call island, and the iMac's three worker rounds
-(#2269, #2273, #2277) corrected the first.
+PLATFORM-SWEEP r4, round 2.2.7 (the MVP round). `server-assemble` / `server-mw89jfaz-bp8me` built release-source
+`0265966a` (#2279). This second re-assembly, `server-assemble` / `server-mw8bjw1y-totbk`, follows the iMac's PASS #2289
+on server-source `7aa8fb40` and the coordinator's lean review PASS. It supersedes `54b3f268` (#2264) and `0265966a`
+(#2279).
+
+The owner's final 2.2.7 decisions are all in:
+- the moderation mapping `sfw-2026-11-08.2` (#2265), with the iMac's worker rounds (#2269, #2273, #2277);
+- the one-line incoming call island;
+- **V-1** (8 Nov 20:40Z): videos follow the image rule after layer one, with the iMac's rounds #2285 and #2289.
 
 **Nothing in this turn is deployed, applied to production, activated or installed.** R is the exact release-source
 SHA in the structured handoff: the head of `server/platform-sweep-227-r`. The product is exactly
-`a40fa6192e36c2e03e80941b73edf30e86c68802`; only server documentation sits above it.
+`7aa8fb40e61fa75cc2f15a431712762befeb0f30`; only server documentation sits above it.
 
 ## 1. Exact assembly and review boundary
 
@@ -16,7 +20,7 @@ SHA in the structured handoff: the head of `server/platform-sweep-227-r`. The pr
 |---|---|---|
 | Live R2.2.6, prod-pin, required ancestor | `f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9` | `/health` deployedSha read 2026-11-08 18:54:54Z (ok, 19 workers) |
 | First 2.2.7 release-source (base of the additions) | `54b3f2682b84de02ed75f6e173a28b24e105e8c8` | assembled and checked in #2264: server-source `4204a891` (iMac PASS #2260) + android client-source `5a061584` (#2261, all 10 jobs green) + iOS 766 by path from `ba8ca5ca` (server ios-review PASS #2215), as product `7adcd67c` |
-| Final server-source = the product | `a40fa6192e36c2e03e80941b73edf30e86c68802` | iMac PASS #2277 (exact delta of `8358469a`; earlier rounds #2269 and #2273 on `4aeb6b01` and `8358469a`); the iMac read all 10 required hosted jobs green on `a40fa619` (evaluateCi=true); coordinator lean review PASS |
+| Final server-source = the product | `7aa8fb40e61fa75cc2f15a431712762befeb0f30` | iMac PASS #2289 (exact delta of `2548eb28`; earlier rounds #2285 on `2548eb28`, #2277 on `a40fa619`, #2273, #2269); the iMac read all 10 required hosted jobs green on `7aa8fb40` (evaluateCi=true); coordinator lean review PASS |
 
 **Commits from `54b3f268` to the product** (fast-forward only, on `server/platform-sweep-227-r`):
 
@@ -27,6 +31,9 @@ SHA in the structured handoff: the head of `server/platform-sweep-227-r`. The pr
 | `4aeb6b01` | docs |
 | `8358469a` | iMac #2269: 770 (a returned refusal survives another frame's failure) and 771 (malformed per-image errors), worker |
 | `a40fa619` | iMac #2273: 770 residual (annotations beside an error or in a miscounted response) and 772 (every failure counts, in the coordinator's precedence), worker |
+| `0265966a` | docs (the first re-assembly, #2279) |
+| `2548eb28` | owner decision V-1: videos follow the image rule after layer one (PS-SAFE-WORKER-127) and the sampler keeps every returned answer (773), worker |
+| `7aa8fb40` | iMac #2285: 774, RPC 7 / 16 inside a Video Intelligence answer is a setup failure, worker |
 | R (the handoff SHA) | this proposal, the assembly evidence and the context file: docs only |
 
 **The iOS file (carried from `54b3f268`):** `rora-frontend/ios/App/App/RoraCallDevice.swift` = `e67322fa`, applied by
@@ -37,10 +44,11 @@ merged.
 
 **Trees** (`evidence/release-2-2-7-assembly/assembly-inputs.json`):
 - Between `54b3f268` and the product, only the embed worker, the three island files under `rora-frontend`, one
-  `shared/legal/release.json` binding (`embed-worker/rora_embed_worker.py`) and server docs change.
+  `shared/legal/release.json` binding (`embed-worker/rora_embed_worker.py`) and server docs change. Since `0265966a`,
+  only the embed worker (and server docs) changed.
 - `backend-logic` (including `priv-portal-dist` and every migration), `infra`, `.github`, `scripts`,
   `rora-admin-portal` and the native projects (`rora-frontend/ios`, `rora-frontend/android`) equal `54b3f268`.
-- R contains `f8b758bf`, `54b3f268` and `a40fa619`, so prod-pin and `server/platform-sweep-227-r` (at `a40fa619`)
+- R contains `f8b758bf`, `54b3f268`, `0265966a` and `7aa8fb40`, so prod-pin and `server/platform-sweep-227-r` (at `7aa8fb40`)
   both fast-forward to R. No force push, no `main` or prod-pin push. The three Vercel automatic-deployment guards stay
   false (unchanged files).
 
@@ -68,8 +76,8 @@ variable. PhotoDNA and NCMEC stay OFF.
   - an image Vision could not check publishes, recorded `unchecked`;
   - the coordinator's precedence holds over every Vision entry and batch (iMac 770/771/772, see the table below).
   - **Unchanged and fail-closed:** known-content matching (Arachnid, PhotoDNA, Cloudflare), every child-safety rule,
-    video, and Rora's own read of the file. The launch mapping and `.1` stay resolvable for results and policies that
-    name them.
+    and Rora's own read of the file. The launch mapping and `.1` stay resolvable for results and policies that name
+    them.
 
   | `.2` image decision, in order | Outcome |
   |---|---|
@@ -78,6 +86,19 @@ variable. PhotoDNA and NCMEC stay OFF.
   | 3. else, any observed failure is transient and retries remain | retry |
   | 4. else (only permanent, timeout, coverage or spent-transient failures; every answered frame passed) | publish, recorded `unchecked` |
   | a complete answer with no VERY_LIKELY (LIKELY, POSSIBLE and racy included) | publish |
+
+- **127 (owner decision V-1, 8 Nov) + 773 + 774, EMBED WORKER:** videos follow the image rule under `.2`
+  (`round-227.md` §15, §16). Layer one comes first and stays strict and fail-closed: every other required check on
+  the video (known-content and child-safety) must have completed with no finding. No layer-one capability is changed.
+  The supplementary frame sampler keeps every answer Vision returned (773).
+
+  | `.2` video decision, in order | Outcome |
+  |---|---|
+  | 1. a RETURNED adult or violence VERY_LIKELY: a Video Intelligence frame (beside a per-video error, in a miscounted annotation list, in incomplete coverage) or a sampler frame | refuse, at once (never resubmitted away) |
+  | 2. else, layer one has not completed clear | waits, retries or holds as before |
+  | 3. else, a setup failure (no credentials, 401, token refresh, 403, RPC 7 / 16 inside an answer) or Rora's own read or limit (no operation store, over the inline limit) | retry, then hold for review |
+  | 4. else, a transient failure with retries left | retry |
+  | 5. else (a missing or UNKNOWN likelihood; a Video Intelligence error or timeout; LIKELY or lower) | publish, recorded `unchecked` |
 
 **Shared client (owner-directed server write, #2265):** **126**, the incoming call island on ONE line:
 "{name} is calling" / "is video calling" and the animated dots, no wrap, ellipsis or clipping. The type shrinks
@@ -90,23 +111,30 @@ Answer, the staged Aesthetic payload, the posting island and recovery guard, loc
 
 **iOS native:** 766, the call audio refusal when the app is not active.
 
-**Register:** server 117, 120, 122, 123, 124, 125, 126; the iMac's 767–772; android's 485–496. All are fixed-unverified on
-source, disposable PostgreSQL and fixtures. None is live-verified yet. The video frame sampler's partial-answer gap is
-backlog PS-SAFE-WORKER-773 (it only makes a video stricter; not in this release).
+**Register:** server 117, 120, 122, 123, 124, 125, 126, 127; 773; the iMac's 767–772 and 774; android's 485–496. All are
+fixed-unverified on source, disposable PostgreSQL and fixtures. None is live-verified yet.
+
+**Backlog, not in this release:**
+- **PS-SAFE-WORKER-775:** a Vision per-image error with RPC 7 / 16 is still an ordinary per-image error, so under `.2`
+  that image publishes unchecked. Rora sends inline bytes, so it is not expected.
+- **PS-FUNC-WEB-495.**
 
 ## 3. Local checks on R's exact trees (`evidence/release-2-2-7-assembly/local-checks.json`)
 
-All on a `git archive` export of the product `a40fa619` (CI placeholder environment where needed):
+All on a `git archive` export of the product `7aa8fb40` (CI placeholder environment where needed):
 - **Whole backend vitest:** **4825/4825**, 310 files.
 - **Security Node Suites:** `backend-logic` (every migration and proof) is byte-identical to `54b3f268`, whose same
   export ran `ciGate` 11/11 and **all 33** proofs on disposable `postgres:17` (`security-node-chain-R.txt`, carried).
-  The hosted Security job on `a40fa619` ran the 33 PG17 proof groups green (iMac #2277).
+  The hosted Security job on `7aa8fb40` ran the 33 PG17 proof groups green (iMac #2289).
 - **Web:** `vite build` of `rora-frontend` passes (`check_go client-build-check` go; output in /tmp, nothing
   committed). Its prebuild Command Panel freeze passes **9813/9813**; the private-data bundle assertion finds 0.
 - **Island:** `tests/fixtures/incomingCallOneLine227.browser.mjs`: 18 one-line cases + 1 refit, 0 external requests.
-- **Worker:** the CI worker proofs pass **8/8** (`media_policy_contract` 29, `unchecked_image_contract` 25). The
-  iMac's reviewer probes on the export: `reviewer_vision_aggregation` **24/24** as expected and
-  `reviewer_vision_boundaries_after` passing (exit 0).
+- **Worker:**
+  - the CI worker proofs pass **9/9** (`media_policy_contract` 29, `unchecked_image_contract` 25,
+    `unchecked_video_contract` 24);
+  - the iMac's image probes on the export: `reviewer_vision_aggregation` **24/24** and
+    `reviewer_vision_boundaries_after` (21 cases) passing;
+  - the iMac's video probe `reviewer_video_boundaries`: **59/59**.
 - **Legal:**
   - `assertLegalArtifactIntegrity` passes with 357 bindings, sources verified;
   - `activationAllowed=false`, `reviewedFinalDocuments=true`;
@@ -114,16 +142,15 @@ All on a `git archive` export of the product `a40fa619` (CI placeholder environm
   - There is no legal document step in this release.
 - **Dependencies:** the root, `backend-logic`, `rora-frontend` and `rora-admin-portal` lockfiles and the worker's
   `requirements.txt` equal live.
-- **Hashes:** the 6 migration files equal section 5, and the worker mapping file is listed
-  (`migration-hashes.txt`).
+- **Hashes:** the 6 migration files equal section 5, and the worker files are listed (`migration-hashes.txt`).
 - **Hosted CI** must pass EVERY required job on R itself, with no exception. The push of R starts it; P0 checks it
-  with `rel.mjs ci R`. The product `a40fa619` already ran 10/10.
+  with `rel.mjs ci R`. The product `7aa8fb40` already ran 10/10.
 
 ## 4. P0: the owner's direct session, after a one-time grant
 
 1. **Pin R** to the handoff SHA.
    - Verify every input and tree, the 357 bindings, `activationAllowed=false` and the docs-only delta over
-     the product `a40fa619`.
+     the product `7aa8fb40`.
    - `node infra/release/rel.mjs ci R`: every required job successful on exactly R. No override, exception, skipped or
      missing required check. Hand rel.mjs the read-only GitHub token at use; never print it.
 2. **API** (`node infra/release/rel.mjs rail` and `dep`):
@@ -215,7 +242,8 @@ the next. No DROP of data, row delete, lossy type change or backfill. No histori
 
 1. **Worker:** deploy the exact R embed worker through the existing owner-operated GitHub SHA method (as 2.2.5). Then:
    - record the deployment, source and health;
-   - check the authenticated capability report (owner session) shows the worker default mapping **`sfw-2026-11-08.2`**;
+   - check the authenticated capability report (owner session) shows the worker default mapping **`sfw-2026-11-08.2`**,
+     which covers both images and videos (V-1);
    - the effective mapping is `.2` once step 2 leaves no other pin;
    - no worker environment change;
    - do not deploy the worker and the API concurrently.
@@ -242,37 +270,55 @@ the next. No DROP of data, row delete, lossy type change or backfill. No histori
    - the served portal index/JS hashes equal the committed dist (unchanged from live).
 4. **Web:** a deliberate owner-granted Vercel production deploy from exact R, with the existing configuration and
    guards. Verify that the three hosts serve the new bundle and that `/.well-known` is unchanged.
-5. **M-2, held images** (owner session; read-only; counts only):
+5. **M-2, held images and videos** (owner session; read-only; counts only):
    ```sql
    BEGIN TRANSACTION READ ONLY;
+   WITH h AS (
+     SELECT coalesce(a.hold_reason, '') AS hold_reason,
+            coalesce(a.assessment #>> '{childSafety,restrictedReview}', 'false') = 'true' AS restricted,
+            a.assessment #> '{capabilities,suitability.image}' AS img,
+            a.assessment #> '{capabilities,suitability.video}' AS vid
+       FROM public.media_admissions a
+      WHERE a.state = 'awaiting_review')
    SELECT CASE
-            WHEN coalesce(a.assessment #>> '{childSafety,restrictedReview}', 'false') = 'true'
-              THEN 'D stays held: child-safety review'
-            WHEN a.hold_reason IN ('adult_policy_violation', 'violent_imagery')
+            WHEN restricted THEN 'D stays held: child-safety review'
+            WHEN hold_reason IN ('adult_policy_violation', 'violent_imagery')
               THEN 'A likelihood hold (publishes under .2)'
-            WHEN a.hold_reason = 'screening_unavailable'
-                 AND a.assessment #>> '{capabilities,suitability.image,status}' = 'completed'
-                 AND a.assessment #>> '{capabilities,suitability.image,outcome}' = 'review'
-              THEN 'B Vision answered incompletely (publishes under .2)'
-            WHEN a.hold_reason = 'screening_unavailable'
-                 AND (a.assessment #>> '{capabilities,suitability.image,error,code}'
-                        IN ('transport_error', 'malformed_response', 'image_error', 'request_too_large')
-                      OR (a.assessment #>> '{capabilities,suitability.image,error,code}' ~ '^http_[0-9]{3}$'
-                          AND a.assessment #>> '{capabilities,suitability.image,error,code}' <> 'http_401'))
-              THEN 'C Vision error or timeout (publishes under .2)'
-            ELSE 'D stays held: setup, Rora read, video, unsupported, other'
+            WHEN hold_reason NOT IN ('screening_unavailable', 'coverage_incomplete')
+              THEN 'D stays held: setup, Rora read, unsupported, other'
+            WHEN img ->> 'status' = 'completed' AND img ->> 'outcome' = 'review'
+              THEN 'B image: Vision answered incompletely (publishes under .2)'
+            WHEN vid ->> 'status' = 'completed' AND vid ->> 'outcome' = 'review'
+              THEN 'B video: Video Intelligence answered incompletely (publishes under .2)'
+            WHEN (img #>> '{error,code}' IN ('transport_error', 'malformed_response', 'image_error', 'request_too_large')
+                  OR img #>> '{error,code}' ~ '^http_[0-9]{3}$')
+                 AND img #>> '{error,code}' IS DISTINCT FROM 'http_401'
+                 AND coalesce(img #>> '{error,rpcCode}', '') NOT IN ('7', '16')
+              THEN 'C image: Vision error or timeout (publishes under .2)'
+            WHEN (vid #>> '{error,code}' IN ('transport_error', 'malformed_operation', 'operation_not_found',
+                                              'operation_window_exceeded', 'operation_error',
+                                              'malformed_annotation_results', 'video_error', 'coverage_incomplete',
+                                              'submissions_exhausted', 'empty_frames')
+                  OR vid #>> '{error,code}' ~ '^http_[0-9]{3}$')
+                 AND vid #>> '{error,code}' IS DISTINCT FROM 'http_401'
+                 AND coalesce(vid #>> '{error,rpcCode}', '') NOT IN ('7', '16')
+              THEN 'C video: Video Intelligence error or timeout (publishes under .2)'
+            ELSE 'D stays held: setup (401, 403, RPC 7/16, no key), Rora read or limit, unsupported, other'
           END AS class,
           count(*)
-     FROM public.media_admissions a
-    WHERE a.state = 'awaiting_review'
+     FROM h
     GROUP BY 1 ORDER BY 1;
    ROLLBACK;
    ```
    - A, B and C are the holds the new rule would have published. The classes are indicative: the owner opens each
      item in the portal review queue and releases it (Clear) only by their own decision. Nothing is re-judged or
      released automatically.
-   - D stays held. Items already refused under the launch mapping are not re-judged.
-   - Expected on 8 Nov: 4 admissions awaiting review in total.
+   - D stays held. That includes every setup failure: Vision `http_401` and `http_403` (stored as `permission_denied`
+     / `api_disabled`), Video Intelligence `http_401`, `token_refresh_failed`, `credentials_*`, and RPC 7 / 16. It
+     also includes Rora's own read or limit, unsupported classes and child-safety review. Items already refused under
+     the launch mapping are not re-judged.
+   - Expected on 8 Nov: 4 admissions awaiting review in total. The query was checked on disposable PostgreSQL 17
+     (`evidence/release-2-2-7-assembly/m2-query-check.sql`).
 6. **Smoke** (below). Reverse only grant-owned test content.
 7. **One deployment receipt** with every source, migration, deployment and rollback id. The owner confirms Backend live
    on R. The relay verifies read-only. Then both phones build and install this same R under fresh availability and
@@ -284,7 +330,7 @@ the next. No DROP of data, row delete, lossy type change or backfill. No histori
 | Aesthetic posting (117, 492) | Account 30 (or 28) posts 2 benign generated images to an existing owner Aesthetic Verse with a `[sweep-test]` caption: create 200 and one post with both images. Each slot's stage status names that post (`consumer.state: post`). The post is then deleted by its author (reversed) |
 | Verse Logs (122, 46) | On the owner's own Verse, `GET /verses/:id/admin/audit?kind=post_outcomes` answers `available: true`. No refusal is provoked. The migration 46 runtime read is as in section 5 |
 | Calls (490) | `GET /calls/incoming` `{available:true, calls:[]}`; no call is placed, joined or answered |
-| Moderation (124, 125) | The worker capability report shows mapping `sfw-2026-11-08.2`; M-1 (and its write, if any) and the M-2 class counts are recorded |
+| Moderation (124, 125, 127) | The worker capability report shows mapping `sfw-2026-11-08.2` (images and videos). M-1 (and its write, if any) and the M-2 class counts are recorded. No video or image is uploaded to provoke a refusal |
 | Call island (126) | Passive: the served web bundle contains the one-line island (`incoming-call-island-line`, `--incoming-call-line-scale`). No call is placed by the relay or the grant; the owner sees the one-line island on the installed phones |
 | NCMEC, PhotoDNA | Both report OFF in `/health` known-content describe; no `NCMEC_*` / `PHOTODNA_*` variable exists (names only) |
 
@@ -327,7 +373,8 @@ The installed phones run 2.2.6 until the post-release install.
 
 **Other:**
 - Aesthetic image posts publish again for every client.
-- The worker mapping `.2` applies to every client's uploads (a decision change, not an API shape change).
+- The worker mapping `.2` (images and, by V-1, videos) applies to every client's uploads (a decision change, not an
+  API shape change).
 - The one-line call island ships in the web bundle and the phone builds of R; installed 2.2.6 phones keep the
   two-line island until they install R.
 

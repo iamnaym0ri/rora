@@ -978,3 +978,29 @@ operation code is now read as `None`; it used to raise TypeError on a list.
 **Not changed (image path accepted at #2277):** a Vision per-image error with RPC 7 / 16 is still an ordinary
 per-image error (`_image_error`: permanent), so under `.2` it publishes unchecked. Rora sends inline image bytes, so a
 per-image permission error is not expected. Raised for the coordinator; it is not changed here.
+
+## 17. Second re-assembly of release 2.2.7 (`server-assemble` / `server-mw8bjw1y-totbk`, after iMac PASS #2289)
+
+R = product `7aa8fb40` + one docs commit on `server/platform-sweep-227-r` (fast-forward). It supersedes `54b3f268` (#2264)
+and `0265966a` (#2279). Since `0265966a`, only the embed worker changed: V-1, 773 and 774.
+
+**Checks on the exported product tree:**
+- whole vitest 4825/4825 (310 files);
+- vite build PASS (freeze 9813/9813; the private-data bundle check 0);
+- the island fixture 18 + 1;
+- worker CI 9/9 (video 24, image 25, policy 29), and the iMac probes: image 24/24 and the 21-case set passing, video
+  59/59;
+- legal 357, integrity OK, the 4 pre-activation issues;
+- lockfiles equal live;
+- `backend-logic` byte-identical to `54b3f268`, so the 33 PG17 proofs carry.
+
+**The proposal `release-proposal-2-2-7.md` was updated for:**
+- the video rule and its decision table, with layer one first;
+- the worker capability report: `.2` for images and videos;
+- M-2 split by image and video, with every setup failure under D (Vision `http_401` and `http_403`, RPC 7 / 16,
+  token refresh, credentials), checked on disposable PG17 with every class;
+- the smoke.
+
+Everything else carries from `0265966a`: 46, 47, M-1, the API, the web, prod-pin, the Aesthetic smoke and the rollback
+order. Backlog: PS-SAFE-WORKER-775 (image per-image RPC 7 / 16) and PS-FUNC-WEB-495.
+MAIN UI TOUCHED: the call island (126) by the owner's 8 Nov decision.

@@ -1,27 +1,33 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7: V-1 SERVER-SOURCE (iMac #2285 / 774 fixed) on `server/platform-sweep-227-r`
+## 1. RESUME HERE — round 2.2.7: SECOND RE-ASSEMBLED RELEASE-SOURCE R on `server/platform-sweep-227-r` (awaiting the owner's grant)
 
-- **Last task:** `server-address-review` / exec `server-mw8b3ume-cmxf6`, causation `c3c9649b-…` (iMac #2285 on
-  `2548eb28`: 774 only; 773 and the rest of V-1 accepted; hosted CI on `2548eb28` was 10/10). Report: `round-227.md` §16.
-- **The head of `server/platform-sweep-227-r`** (the handoff names the SHA) = `2548eb28` + one worker commit (RPC 7/16
-  setup failures in `safety_providers._poll`; `unchecked_video_contract` 24; docs). Fast-forward only.
-- Chain: `54b3f268` → `2785748f` (125) → `4e4d2c90` (126) → `8358469a`/`a40fa619` (770–772) → `0265966a` (R docs,
-  #2279, superseded) → `2548eb28` (V-1, 773) → this head (774).
-- **Checks:** worker CI 9/9 (video 24, image 25, policy 29); the iMac video probe 59/59; the iMac's 45 image cases;
-  legal integrity OK. No backend or client byte changed (vitest 4825/4825, freeze, island carry). Hosted CI must be
-  10/10 on the exact head.
+- **Last task:** `server-assemble` / exec `server-mw8bjw1y-totbk`, causation `21f5390f-…` (iMac PASS #2289 on `7aa8fb40`;
+  coordinator lean review PASS). Proposal: `release-proposal-2-2-7.md` (second re-assembly). Evidence:
+  `evidence/release-2-2-7-assembly/`. Report: `round-227.md` §17.
+- **R = the head of `server/platform-sweep-227-r`** (the handoff names the SHA) = product `7aa8fb40` + one docs commit.
+  It supersedes `54b3f268` (#2264) and `0265966a` (#2279).
+  - `7aa8fb40` = `54b3f268` + `2785748f` (mapping `.2`, 125) + `4e4d2c90` (one-line island, 126) + `8358469a`/`a40fa619`
+    (770–772) + `0265966a` docs + `2548eb28` (V-1 video rule 127, sampler 773) + `7aa8fb40` (774).
+  - `54b3f268` = product `7adcd67c` = android `5a061584` + iOS 766 by path from `ba8ca5ca`; server-source `4204a891`.
+- **Checks on the product export:** vitest 4825/4825; vite build PASS (freeze 9813/9813); island 18 + 1; worker CI 9/9
+  and the iMac probes (image 24 + 21, video 59); legal 357 OK; lockfiles equal live; `backend-logic` identical to
+  `54b3f268` (33 PG17 carry).
+- **Production steps:** P0 (`rel.mjs ci R`), the M-1 read; migrations 46 then 47 (with verifies and D-066 reads); the
+  worker (mapping `.2` for images and videos, rollback `577d7bc1`); the M-1 follow-up (one guarded UPDATE to `.2` only if
+  `10-06.1` or `11-08.1` is pinned); the API (rollback `bb003461`); the web (rollback
+  `dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy`); M-2 class counts for images and videos (the owner releases in the portal); smoke.
+  No variable; no legal document step.
 - **Live:** still R2.2.6 `f8b758bf`.
 - This worktree has the local branch `server/platform-sweep-227-r` checked out (tracks origin).
 
 ## 2. NEXT STEP
 
-1. The iMac re-reviews the delta `2548eb28..head` (774 only).
-2. Then the re-assembly on this head (docs on top): the proposal as `0265966a`'s plus the video rule in the decision
-   table and the smoke.
-3. Then the owner's grant, `server-verify-deploy`, the phone installs, `server-verify-release`.
-4. Open for the coordinator: a Vision per-image RPC 7/16 still publishes unchecked under `.2` (accepted image path,
-   not changed).
+1. The owner's one-time grant for the server's direct session runs `release-proposal-2-2-7.md` (P0: `rel.mjs ci R`, all 10
+   required jobs on R).
+2. After Backend live: `server-verify-deploy` (read-only), then both phones install R, then `server-verify-release`.
+3. Backlog: PS-SAFE-WORKER-775 (image per-image RPC 7/16), PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH. Owner choice open: setup
+   failures hold under `.2`.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

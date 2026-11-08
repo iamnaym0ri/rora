@@ -2495,5 +2495,21 @@
       "iMac #2285 on 2548eb28: PS-SAFE-WORKER-774 (RPC 7/16 inside an HTTP-200 finished operation or per-video result read as permanent/coverage, so .2 published the video unchecked) fixed on source: _rpc_setup_failure maps RPC 16 to auth and RPC 7 to config/unavailable_required (retry, then hold; never resubmitted); a returned certain refusal beside them still refuses. unchecked_video_contract 24/24 (RED 7 on 2548eb28); the iMac video probe 59/59 (51/59 on 2548eb28) (round-227.md section 16)"
     ],
     "proposed_fix": "Done on source. Grant: the embed worker deploy (mapping .2) already in the 2.2.7 proposal; the re-assembly carries it."
+  },
+  {
+    "id": "PS-SAFE-WORKER-775",
+    "workstream": "B",
+    "surface": "worker",
+    "severity": "P3",
+    "status": "open",
+    "title": "A Vision per-image error with RPC 7 / 16 is an ordinary per-image error, so under sfw-2026-11-08.2 that image publishes unchecked",
+    "criterion": "Coordinator backlog (2.2.7 second re-assembly note, after iMac #2285/#2289); the video counterpart is PS-SAFE-WORKER-774",
+    "proof": "source reading (safety_providers._image_error: only RPC 4/8/10/13/14 are transient, anything else permanent); not live",
+    "supersedes": [],
+    "evidence": [
+      "Rora sends inline image bytes, so a per-image permission or authentication error is not expected; the request-level HTTP 401/403 are already setup failures",
+      "round-227.md sections 16 and 17"
+    ],
+    "proposed_fix": "Backlog: map per-image RPC 7 / 16 to setup failures as for video (a one-line change plus tests); not in 2.2.7."
   }
 ]
