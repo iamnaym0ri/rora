@@ -1,8 +1,15 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7: server-source for android #2245 (final binding fold + 494 Logs freeze)
+## 1. RESUME HERE — round 2.2.7: server-source `cb5ddce5` awaits the coordinator's CI disposition (iMac #2250)
 
-- **Last task:** `server-contract-request` / exec `server-mw7oc3g4-1efek`, causation `f2be8034-…` (android
+- **Last task:** `server-address-review` / exec `server-mw7ospub-3myea`, causation `a8222d25-…` (iMac #2250 on
+  `cb5ddce5`). It is a CI-disposition-only changes-required:
+  - the source was accepted, with no code correction requested;
+  - hosted CI: 8/10 required jobs green. Legal Artifact Integrity fails on exactly the 8 folded bindings; Frontend
+    prebuild stops at the 494 Logs freeze surface.
+  - No server change was made. The server-source stays `cb5ddce5` (`-227-r` = `cb5ddce5`), republished asking the
+    coordinator to extend the 2.2.6 server-only disposition.
+- **Earlier this round:** `server-contract-request` / exec `server-mw7oc3g4-1efek`, causation `f2be8034-…` (android
   `23c86837`). Report: `round-227.md` §11. Evidence: `evidence/round-227/fold-2245.json`.
 - **Fold:** 8 client bindings (`round227Posting`) folded, verified against `23c86837`; 357; `activationAllowed=false`.
 - **494 freeze:** `destination-behaviour.json` → `45c5e3ae` (only `embedded.logs.http.viaImportedHelper` +
