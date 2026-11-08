@@ -1,0 +1,70 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-08T00:44:43.579Z",
+  "ok": true,
+  "pid": "18305",
+  "value": {
+    "route": "/main/feed",
+    "accounts": [
+      {
+        "id": 30,
+        "username": "mr.jj"
+      }
+    ],
+    "drafts": 7,
+    "actions": 1,
+    "mutations": 0,
+    "journalHash": "185333788d6a798ccd9999d22e8861261f9106613a42ae5aa583028fa2cfcc91",
+    "workingHash": "185333788d6a798ccd9999d22e8861261f9106613a42ae5aa583028fa2cfcc91",
+    "rows": [
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "42e6f98f04b924ca3a39a548b09f5a649e008c1a78f69e607c2df7cd4f570e4a",
+        "valueHash": "834ef2e06d8fd127581f02a5b3a15eaa93f9c7a240e9ed997110b3454859359a"
+      },
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+        "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      },
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "ca2b92288fa2de5c3f9f871c31c4a09952b17b21b878cfec972235461383c365",
+        "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126"
+      },
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "87b6aa5ce39f6023da2ece4900525016bb7032c206fed058733036594ee16598",
+        "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+      },
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "84fceb8a397de22f004253373fd05931e172b0da3909e3a2dbfe6bee07c4f9f8",
+        "valueHash": "9940d64586231052de5f9b8bd47241b0f5a92d4b4357bc72f476d3e86219c92c"
+      },
+      {
+        "account": 30,
+        "type": "action",
+        "keyHash": "4f06fbef4a14aca1f3eaf639bfc91dbb86b8b440b16c64b2d93353468c05caf7",
+        "valueHash": "21bb61e8f9c670d7e0792104a9bd76f21cb02d5aa815de26c01d6f12bff0c250"
+      },
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c"
+      }
+    ]
+  }
+}

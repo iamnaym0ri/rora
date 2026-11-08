@@ -1,0 +1,17 @@
+{
+  "evidence": "observation",
+  "at": "2026-11-08T00:33:43.845Z",
+  "ok": false,
+  "serial": "R5GL54K932P",
+  "device": "R5GL54K932P            unauthorized transport_id:1",
+  "source": "phone.mjs status",
+  "installedBuild": "UNKNOWN: USB debugging unauthorized",
+  "account": "UNKNOWN: preservation read unavailable",
+  "drafts": "UNKNOWN: preservation read unavailable",
+  "pendingWork": "UNKNOWN: preservation read unavailable",
+  "screen": "UNKNOWN: device authorization required",
+  "lockAcquired": false,
+  "installAttempted": false,
+  "launchAttempted": false,
+  "requiredOwnerAction": "Approve USB debugging for JOSH-LAPTOP on the A16; leave it unlocked at a safe Rora Main surface, then admin retry android android-mw73mfym-gttii."
+}

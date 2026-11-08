@@ -1,0 +1,69 @@
+{
+  "artifact": "..\\output\\release226-install\\rora-f8b758bf-debug.apk",
+  "kind": "apk",
+  "bytes": 25116760,
+  "sha256": "7f8a198e3f3fcf7a96f052b5ac4c832e88c2a9b030f300b6327e3083ca0709da",
+  "entries": 1186,
+  "nativeLibraries": [
+    {
+      "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+      "abi": "arm64-v8a",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+      "abi": "armeabi-v7a",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/x86/libdatastore_shared_counter.so",
+      "abi": "x86",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/x86_64/libdatastore_shared_counter.so",
+      "abi": "x86_64",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    }
+  ],
+  "webAssets": {
+    "packaged": 154,
+    "matchedSource": "dist-mobile",
+    "missing": [],
+    "changed": []
+  },
+  "signing": {
+    "v1": false,
+    "v2OrLater": true,
+    "state": "signed"
+  },
+  "forbidden": [],
+  "issues": [],
+  "fixturePaths": [],
+  "previewCacheRestored": true
+}

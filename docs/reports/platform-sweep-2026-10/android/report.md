@@ -948,3 +948,8 @@ PS-FUNC-INFRA-484 P1/open: final candidate f1243f8ef4991109ee9fc2d772e5ca292f3db
 ## Round 2.2.6 corrected server source incorporated
 
 Task android-incorporate-server / android-mw6wj9tw-0gsyc consumes #2181 (42eb6073), answering #2179. One merge onto 04059414; incoming delta is a strict proof expectation plus server docs. Product, shared, binding and workflow bytes unchanged. PS-FUNC-INFRA-484 fixed-unverified in the committed register; verified closure and client-source publication require all ten hosted jobs green on this containing commit. Local CI gate11/11, changed-proof syntax and legal357/activationfalse pass. Completed browser/local evidence carries without reruns under the coordinator instruction. 482/483 remain open, with their inherited failures explicitly carried. No phone or production action. Full report: [release226-final-incorporation.md](release226-final-incorporation.md).
+
+
+## 8 Nov 2026 — release2.2.6 Android installation
+
+Installed exact R f8b758bf once, development signed, APK7f8a198e3f3fcf7a96f052b5ac4c832e88c2a9b030f300b6327e3083ca0709da. Installed pull exact; account30/7drafts/1savedaction unchanged. Main Feed reached, no crash observed. New PS-FUNC-ANDROID-485 P2/open: update and launcher restored Reader with unavailable-work notice; explicit navigation was needed to Main. Cause unknown, not fixed or certified as direct Main launch. Owner feature tests pending; PS-3.11 in_progress, PS-4.03 unchanged. MAIN UI TOUCHED:none; SWEEP-SOCIAL0; lock released. Full report: [release226-android-install.md](release226-android-install.md).

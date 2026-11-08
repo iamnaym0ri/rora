@@ -359,3 +359,6 @@ Revision4 A06 source/fixture work only. Social actions0; phone access0; no conte
 
 
 7 Nov 2026 android-mw6g4b2n-io4ai: zero social actions, phone access, installs, real calls/capture, user email or production writes. Local fixture/build only; no reversal owed.
+
+
+8 Nov 2026 android-mw73mfym-gttii: releaseR f8b758bf installed once in place; launch/preservation and safe Main navigation only. Social actions0, uploads0, calls0, user emails0; no reversal owed. Account30/7drafts/1existing savedaction byte-preserved. Protected media and account28 untouched. See release226-android-install.md.

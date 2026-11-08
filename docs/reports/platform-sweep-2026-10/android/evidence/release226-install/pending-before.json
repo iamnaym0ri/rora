@@ -1,0 +1,21 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-08T00:45:15.994Z",
+  "ok": true,
+  "pid": "18305",
+  "value": {
+    "route": "/main/feed",
+    "pending": [
+      {
+        "type": "action",
+        "at": 1794026399194,
+        "status": null,
+        "phase": null,
+        "keyFamily": "call-intent:{\"scope\""
+      }
+    ],
+    "callDialogPresent": false,
+    "feedPresent": true,
+    "rootChildren": 1
+  }
+}

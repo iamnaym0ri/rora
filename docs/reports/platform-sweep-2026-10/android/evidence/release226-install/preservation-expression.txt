@@ -1,0 +1,50 @@
+(async () => {
+  const hash = async value => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value)))).map(b => b.toString(16).padStart(2, '0')).join('');
+  const root = document.getElementById('root');
+  const containerKey = Object.keys(root || {}).find(key => key.startsWith('__reactContainer$'));
+  const container = containerKey ? root[containerKey] : null;
+  const start = container?.stateNode?.current || container;
+  const queue = start ? [start] : [];
+  const seen = new Set();
+  const accounts = new Map();
+  while (queue.length && seen.size < 50000) {
+    const fiber = queue.pop();
+    if (!fiber || seen.has(fiber)) continue;
+    seen.add(fiber);
+    const value = fiber.memoizedProps?.value;
+    if (typeof value?.logout === 'function' && typeof value?.refreshUser === 'function' && value.user?.id) {
+      accounts.set(value.user.id, {id: value.user.id, username: value.user.username || null});
+    }
+    if (fiber.child) queue.push(fiber.child);
+    if (fiber.sibling) queue.push(fiber.sibling);
+  }
+  const databases = await indexedDB.databases();
+  if (!databases.some(db => db.name === 'rora.recovery.durable.v1')) throw new Error('Existing durable journal not found');
+  const db = await new Promise((resolve, reject) => {
+    const request = indexedDB.open('rora.recovery.durable.v1');
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+  const record = await new Promise((resolve, reject) => {
+    const transaction = db.transaction('journal', 'readonly');
+    const request = transaction.objectStore('journal').get('current');
+    let value;
+    request.onsuccess = () => { value = request.result; };
+    transaction.oncomplete = () => resolve(value);
+    transaction.onabort = () => reject(transaction.error);
+  });
+  db.close();
+  const raw = record?.raw;
+  if (typeof raw !== 'string') throw new Error('Durable journal missing');
+  const rows = JSON.parse(raw).rows;
+  return {
+    route: location.pathname,
+    accounts: [...accounts.values()],
+    drafts: rows.filter(row => row.type === 'draft').length,
+    actions: rows.filter(row => row.type === 'action').length,
+    mutations: rows.filter(row => row.type === 'mutation').length,
+    journalHash: await hash(raw),
+    workingHash: await hash(localStorage.getItem('rora.recovery.v1') || ''),
+    rows: await Promise.all(rows.map(async row => ({account: row.account, type: row.type, keyHash: await hash(row.key), valueHash: await hash(JSON.stringify(row.value))})))
+  };
+})()

@@ -1535,5 +1535,22 @@
     "supersedes": [],
     "proposed_fix": "Server updates the exact proof expectation to the current sealed metadata contract, runs all PostgreSQL17 security proofs, and publishes corrected server-source. No guard weakening or CI exception.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-ANDROID-485",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Release upgrade restores a Verse instead of the preinstall Main Feed",
+    "criterion": "PLATFORM-SWEEP r4 Part6 A08/6.5 (7 Nov 2026) and android-release coordinator launch-only requirement for execution android-mw73mfym-gttii",
+    "severity": "P2",
+    "evidence": [
+      "INSTALLED: release R f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9; preinstall /main/feed, after package update and launcher /verse/broadr/feed with unavailable-work notice. Single observation; cause/reproducibility/relationship to an inherited intent UNKNOWN.",
+      "INSTALLED: native Exit Verse then Feed reached /main/feed as account30, no crash observed. Seven drafts/one action/every row unchanged. No feature tests. release226-android-install.md and evidence/release226-install/install-receipt.json; initial/final preservation reads retain routes.",
+      "SOURCE: no cause established or product correction attempted in this install-only task. Main Feed is reachable, but direct Main launch is not verified."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Coordinator source triage of restored launch intent/navigation before any fix; preserve saved work. No extra phone testing or repeat install in this execution.",
+    "owner_decision_needed": false
   }
 ]

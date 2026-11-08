@@ -1,0 +1,13 @@
+{
+  "channel": "release",
+  "appId": "com.rorasocial.app",
+  "appName": "Rora",
+  "version": "1.0.0",
+  "build": 2,
+  "linkHost": "rorasocial.com",
+  "apiOrigin": "https://api.rorasocial.com",
+  "siteOrigin": "https://app.rorasocial.com",
+  "configured": true,
+  "provisionalIdentity": false,
+  "signing": "configured"
+}
