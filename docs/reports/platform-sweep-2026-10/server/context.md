@@ -1,9 +1,17 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7: server-source for android #2235 (R227-492 canonical post receipt, migration 47)
+## 1. RESUME HERE — round 2.2.7: server-source for android #2245 (final binding fold + 494 Logs freeze)
 
-- **Last task:** `server-contract-request` / exec `server-mw7lop2a-iapw8`, causation `b96528bc-…` (android
-  `2a695302`). Report: `round-227.md` §10.
+- **Last task:** `server-contract-request` / exec `server-mw7oc3g4-1efek`, causation `f2be8034-…` (android
+  `23c86837`). Report: `round-227.md` §11. Evidence: `evidence/round-227/fold-2245.json`.
+- **Fold:** 8 client bindings (`round227Posting`) folded, verified against `23c86837`; 357; `activationAllowed=false`.
+- **494 freeze:** `destination-behaviour.json` → `45c5e3ae` (only `embedded.logs.http.viaImportedHelper` +
+  `useVersePostOutcomes`; regenerate-derived). Combined tree 9813/9813 and legal 357/357.
+- **Server-only head:** Legal Artifact Integrity and Frontend Lint And Build are red SOLELY on those 8 bindings + that
+  freeze surface (the 2.2.6 pattern). This needs a coordinator CI disposition; android's combined client-source must
+  be green on every job.
+- **Previous server-source `bdb7840f`:** iMac PASS #2241 (492 receipt + migration 47). `3bbac40d`: PASS #2234 (769).
+
 - **492:** composer-stage `.3`: the post-stage status carries `consumer` (none / post {id, posted|removed|unavailable}
   / unknown). A consumed but expired or cleaned stage answers `state: "consumed"`. Migration 47 adds
   `composer_stage_consumer_v1` (owner-scoped definer read, EXECUTE for `service_role` only):
@@ -34,7 +42,7 @@
 
 ## 2. NEXT STEP
 
-1. The iMac reviews this server-source as a delta of `3bbac40d` (the 492 receipt + migration 47). It carries exact-head CI: Backend Suites through the
+1. android incorporates this source once (bound files final), runs guarded builds and publishes one all-green client-source. The iMac reviews this delta of `bdb7840f` (release.json + one frozen file only). It carries exact-head CI: Backend Suites through the
    `-227-r` push.
 2. android: no client change for Verse Logs (the `.3` shape is unchanged). The 490 in-app answer paths only.
 3. The 2.2.7 assembly on the coordinator's approval. R goes on `server/platform-sweep-227-r` (fast-forward from this

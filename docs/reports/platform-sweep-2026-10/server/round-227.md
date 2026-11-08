@@ -535,4 +535,40 @@ stage and create functions with the composer's exact payload. **15/15.** It prod
 **Release entries:** apply migration 47, run its verify (`migration_47_verify_passed`), then deploy the API. No
 variable; no worker change.
 
+## 11. Contract-request #2245 (android): the final 2.2.7 binding fold and the 494 Logs freeze surface
+
+Task `server-contract-request` / exec `server-mw7oc3g4-1efek`, causation `f2be8034-…` (android `23c86837`). Base:
+server-source `bdb7840f` (iMac PASS #2241). No production action, deploy, variable or user email. No API, contract or
+migration change. Evidence: `evidence/round-227/fold-2245.json`.
+
+**Binding fold (`round227Posting`, android's final 2.2.7 request): 8 entries in `shared/legal/release.json`.**
+- The files: `axios.jsx`, `main.jsx`, `AestheticPhonePostFocus.jsx`, `platform/composerStages.js`,
+  `platform/useComposerStages.js`, `platform/ComposerRecoveryExit.jsx`, `verses/authoredPosts.js`,
+  `verses/useAuthoredPosts.js`.
+- Each new hash equals the file at `23c86837`, and each old hash equals this branch's value. The other 349 bindings
+  already equal android's tree. Nothing else changed; 357 bindings; `activationAllowed=false`.
+- **Combined tree** (android `23c86837` + this `release.json`): the CI legal integrity check gives
+  `{bound: 357, activationAllowed: false}`, and `checkLegalRelease` shows only the 4 pre-activation issues.
+
+**PS-FUNC-WEB-494: the freeze (server-owned file), `R227-494-LOGS-FREEZE`.**
+- `backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json`, `10940311…` → `45c5e3ae…`.
+- The only change: `/embedded/logs/http/viaImportedHelper` gains `useVersePostOutcomes`, the approved 487 reader's
+  hook.
+- **Derived, not hand-written:** `regenerate.mjs` on the combined tree changes only that pointer in this file. The two
+  other frozen files differ only in source line-number references, which the suite does not assert, so they are not
+  taken. The edited file is byte-identical to the regenerated one.
+- The freeze on the combined tree: 9812/9813 before (exactly the named surface), **9813/9813** after. No guard or
+  workflow change.
+
+**Server-only head, expected and the same single-writer split as 2.2.6:**
+- **Legal Artifact Integrity:** exactly 8 `source_mismatch`, the folded files.
+- **Frontend Lint And Build:** the client `prebuild` freeze shows 9812/9813 on this one surface, and the Vite legal
+  guard flags the same 8 files.
+
+The released client bytes are on this branch; android's bytes live on android's branch, and the single-writer rule
+keeps client files off the server branch. android's combined client-source carries both and must be green on every
+job. Every other job is unaffected.
+
+**Checks:** whole vitest **4825/4825** (310 files); secret scan.
+
 MAIN UI TOUCHED: none (server only). SWEEP-SOCIAL ledger delta 0. Skills used: none.
