@@ -1,65 +1,29 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7: server-source for android #2255 (corrective final fold after the 492 scope cap)
+## 1. RESUME HERE — round 2.2.7: RELEASE-SOURCE R on `server/platform-sweep-227-r` (awaiting the owner's grant)
 
-- **Last task:** `server-contract-request` / exec `server-mw7ozzzh-m0fbi`, causation `a8b26ff2-…` (android
-  `65ac79cd`). Report: `round-227.md` §12. Evidence: `evidence/round-227/fold-2255.json`.
-- **Change:** 4 bindings back to android `1c1bafa7` bytes (`composerStages.js`, `useComposerStages.js`,
-  `authoredPosts.js`, `useAuthoredPosts.js`). Combined tree legal 357/357, freeze 9813/9813.
-- **Server-only head:** legal shows 6 mismatches (271, 274, 329, 379, 380, 382) plus the 494 freeze surface. This needs
-  the 2.2.7 CI disposition extended from `cb5ddce5` to this head.
-- **`cb5ddce5`:** iMac PASS #2254 under the coordinator CI disposition (2.2.7).
-
-- **Earlier this round:** `server-contract-request` / exec `server-mw7oc3g4-1efek`, causation `f2be8034-…` (android
-  `23c86837`). Report: `round-227.md` §11. Evidence: `evidence/round-227/fold-2245.json`.
-- **Fold:** 8 client bindings (`round227Posting`) folded, verified against `23c86837`; 357; `activationAllowed=false`.
-- **494 freeze:** `destination-behaviour.json` → `45c5e3ae` (only `embedded.logs.http.viaImportedHelper` +
-  `useVersePostOutcomes`; regenerate-derived). Combined tree 9813/9813 and legal 357/357.
-- **Server-only head:** Legal Artifact Integrity and Frontend Lint And Build are red SOLELY on those 8 bindings + that
-  freeze surface (the 2.2.6 pattern). This needs a coordinator CI disposition; android's combined client-source must
-  be green on every job.
-- **Previous server-source `bdb7840f`:** iMac PASS #2241 (492 receipt + migration 47). `3bbac40d`: PASS #2234 (769).
-
-- **492:** composer-stage `.3`: the post-stage status carries `consumer` (none / post {id, posted|removed|unavailable}
-  / unknown). A consumed but expired or cleaned stage answers `state: "consumed"`. Migration 47 adds
-  `composer_stage_consumer_v1` (owner-scoped definer read, EXECUTE for `service_role` only):
-  - forward `9ce11d0d`, verify `03eb24eb`, rollback `17e9b1b0`;
-  - proof steps in `composerStageConsumers.pgproof.mjs` (PG17);
-  - API in `shared/composerStagedMedia.js`;
-  - 15/15 tests with fixtures `consumerFixtures`;
-  - RED 9/15 on `3bbac40d`.
-  The logging answer is `POST /platform/client-errors` (four scalar fields). The owner log is server-only.
-- **Previous server-source `3bbac40d`:** iMac **PASS #2234** (769 fixed). 767, 768, 124, 117, 120, 122, 487, 123 and 490
-  were accepted.
-- **Branch:** `server/platform-sweep-227`. The head is the new server-source, also fast-forwarded to
-  `server/platform-sweep-227-r`.
-- **767/768:** migration 46 (2 partial unique indexes + an AFTER trigger on `moderation_subject_state`).
-  - Once-only is the database's guarantee.
-  - Every removal path is logged (API, moderator, worker, migration 27 SQL).
-  - The API hook was removed: `repository.js` is back to `c75ed856`.
-  - Contract `verse-post-outcome-log-2026-11-08.3` (shape unchanged).
-  - Proof `versePostOutcomeOnce.pgproof.mjs` now 15/15 (PG17), in the CI chain.
-- **124 (owner decision):** worker mapping `sfw-2026-11-08.1` (certain-only) is the default; the launch mapping stays
-  resolvable. Worker deploy needed (rollback `577d7bc1`). Grant steps: M-1 (policy pin check, guarded update if
-  pinned) and M-2 (count the holds; release only on the owner's word).
-- **Accepted and carried:** 117, 120, 122 projection, 487, 123, 490.
-- **Call push:** coordinator decision: NOT in 2.2.7 (backlog PS-FEAT-CALL-PUSH).
-- **Bindings:** `repository.js` → `c75ed856`; `callService` `1d882c8e`, `verseService` `21f64bff`, `showcase`
-  `ecb9912a` carried; 357; `activationAllowed=false`.
-- **Live:** still R2.2.6 `f8b758bf` (API `bb003461`, worker `577d7bc1`).
+- **Last task:** `server-assemble` / exec `server-mw7pg5m5-kowt6` (retry a2 after an interruption; the product commit
+  from a1 was re-verified and kept), causation `8c0e719b-…` (iMac PASS #2260). Proposal: `release-proposal-2-2-7.md`.
+  Evidence: `evidence/release-2-2-7-assembly/`.
+- **R = the head of `server/platform-sweep-227-r`** (the handoff names the SHA). It is a docs-only commit on the product
+  commit `7adcd67c` = android client-source `5a061584` + the iOS 766 file `RoraCallDevice.swift` by path from
+  `ba8ca5ca`. `5a061584` contains server-source `4204a891` and live `f8b758bf`.
+- **Checks on R's tree:**
+  - whole vitest 4825/4825 (310 files);
+  - ciGate 11/11; 33/33 pgproofs;
+  - vite build PASS; freeze 9813/9813; worker CI 7/7;
+  - legal 357, `activationAllowed=false`, only the 4 pre-activation issues;
+  - portal and lockfiles equal live.
+- **Production:** migrations 46 (+ verify `9a900d6f`) and 47 (+ verify `03eb24eb`), then the worker (mapping
+  `sfw-2026-11-08.1`, rollback `577d7bc1`), M-1 (policy pin), the API (rollback `bb003461`), the web (rollback
+  `dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy`), M-2 (holds; the owner releases), smoke. No variable; no legal document step.
+- **Live:** still R2.2.6 `f8b758bf` (`/health` 2026-11-08 18:54:54Z ok, 19 workers).
 
 ## 2. NEXT STEP
 
-1. android incorporates this source once (bound files final), runs guarded builds and publishes one all-green client-source. The iMac reviews this delta of `bdb7840f` (release.json + one frozen file only). It carries exact-head CI: Backend Suites through the
-   `-227-r` push.
-2. android: no client change for Verse Logs (the `.3` shape is unchanged). The 490 in-app answer paths only.
-3. The 2.2.7 assembly on the coordinator's approval. R goes on `server/platform-sweep-227-r` (fast-forward from this
-   head). It needs:
-   - migrations 46 and 47, each with its verify;
-   - an API deploy;
-   - a worker deploy;
-   - grant steps M-1 and M-2.
-   No new variable.
+1. The owner's one-time grant for the server's direct session runs `release-proposal-2-2-7.md` (P0 checks
+   `rel.mjs ci R`: all 10 required jobs on R).
+2. After Backend live: `server-verify-deploy` (read-only), then both phones install R, then `server-verify-release`.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 
