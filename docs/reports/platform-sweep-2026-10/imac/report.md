@@ -1596,3 +1596,19 @@ production, phone, build or install. MAIN UI TOUCHED:none. Skills:none.
 
 Detailed report: [server-review-1d81fa09.md](server-review-1d81fa09.md).
 Evidence: `evidence/server-review-1d81fa09/`.
+
+
+## Round 2.2.6 iPhone installation — f8b758bf
+
+Installed exact combined R f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9 once in
+place after guarded ordinary signed build. Account28 /me200; all14 full saved
+rows, working/durable journal and push hashes exact. App left at Main Feed,
+no crash observed. Initial launch was Profile, then one freshly located Feed
+tap; no direct-to-Feed cold-launch assertion. Entry assets3/3 match; full154
+installed asset read timed out (local signed inventory exists). Owner tests
+all features this round; no calls, posts, sends, prompts or feature flows.
+Source/independent reviews carry; no owner acceptance. PS-3.11/I-04 moved.
+MAIN UI TOUCHED:none authored. Skill:rora-iphone. Automation stopped.
+
+Detailed report: [ios-release-f8b758bf.md](ios-release-f8b758bf.md).
+Evidence: `evidence/release226-f8b758bf/`.

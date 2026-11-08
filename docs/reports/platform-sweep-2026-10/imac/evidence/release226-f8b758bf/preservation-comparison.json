@@ -1,0 +1,45 @@
+{
+  "release": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+  "before": "2026-11-08T00:40:43.361Z",
+  "after": "2026-11-08T00:45:32.547Z",
+  "checks": {
+    "account": true,
+    "origin": true,
+    "journalHash": true,
+    "rows": true,
+    "durable": true,
+    "push": true
+  },
+  "rowCountBefore": 14,
+  "rowCountAfter": 14,
+  "fullRowsExact": 14,
+  "journalHash": "b5d907479548526c055adafbf64e9d1048b45a9ef8df01db62dc56672a435a8f",
+  "beforeEntry": [
+    "capacitor://app.rorasocial.com/assets/index-pygzh_Mj.js"
+  ],
+  "afterEntry": [
+    "capacitor://app.rorasocial.com/assets/index-1VzmKINv.js"
+  ],
+  "finalPath": "/main/feed",
+  "account": 28,
+  "meStatus": 200,
+  "screenshots": [
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release226-f8b758bf/private/before-build.png",
+      "sha256": "237850cf871dd4e6ba043ba2d82451c1a28eccb4fb9eb1d298770f96ffd63e76"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release226-f8b758bf/private/before-install.png",
+      "sha256": "b87bc4752ae89c66ad0cead839aacd705716e5b524ee229636732b5fc1b1ecce"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release226-f8b758bf/private/after-install.png",
+      "sha256": "09fca143c24079bedd9b086be1afebf6786ed847f0979636e6d632f0d3950561"
+    },
+    {
+      "path": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release226-f8b758bf/private/final-feed.png",
+      "sha256": "fffb3fb3c63b5a07f970849398b24464c2e17b60da3160e2048bb580b7c82380"
+    }
+  ],
+  "launchObservation": "Launch initially restored Profile; one freshly located Feed tap returned to Main Feed. No crash observed; no feature tests."
+}

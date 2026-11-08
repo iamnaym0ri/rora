@@ -1,0 +1,196 @@
+{
+  "at": "2026-11-08T00:40:43.361Z",
+  "method": "Web Inspector read-only; not touch proof",
+  "path": "/main/feed",
+  "origin": "capacitor://app.rorasocial.com",
+  "entry": [
+    "capacitor://app.rorasocial.com/assets/index-pygzh_Mj.js"
+  ],
+  "visibility": "visible",
+  "account": 28,
+  "meStatus": 200,
+  "journalHash": "b5d907479548526c055adafbf64e9d1048b45a9ef8df01db62dc56672a435a8f",
+  "rows": [
+    {
+      "account": 28,
+      "key": "action:share:verse-post:2937",
+      "type": "action",
+      "at": 1792263608571,
+      "state": "failed",
+      "valueHash": "ede2914b0299c8ec8659bbc550853f2e0106babc947953e4dd0c1803a8ae9ab5",
+      "rowHash": "7954b775d6777e7581695d95cde8cf1a5737c7706f530bb13b227a85c0ffbdf3",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "action:share:verse-post:1849",
+      "type": "action",
+      "at": 1792263927386,
+      "state": "failed",
+      "valueHash": "71c9d46561b6f17546880353d984ff4de867e77cb09f559820ec81c2c09839e2",
+      "rowHash": "c7c59f2d216b3a15681f70b44b74930fa39029dc5d1e502d286f5cc950d89bb8",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "action:share:verse-post:1943",
+      "type": "action",
+      "at": 1792263963601,
+      "state": "failed",
+      "valueHash": "87c4724fac28375c1f41f3063859f8449b520dd59944f1f135f9d51b5184babd",
+      "rowHash": "947396b89f368d69392f28e461ccb5067409e27cf7747c747690310c43790ebf",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:showcase:1:215:new",
+      "type": "mutation",
+      "at": 1793413055599,
+      "state": null,
+      "valueHash": "619533f86524b5731515bebe429420b666db361d1989706a2522ad8edcb58e71",
+      "rowHash": "424195c7a9ba8c6a2aaddec1258d6b7665ce80c749b738e265342e1efc53c561",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "room-operation:{\"channelKey\":\"main\",\"room_id\":2,\"verseId\":1,\"verseType\":\"aesthetics\"}:original:fb50206e-619a-4715-92de-7c4737334b95",
+      "type": "draft",
+      "at": 1793598245833,
+      "state": null,
+      "valueHash": "a529434a8445704d97aff5fe2534fafeb76602686cf2338194783e6c10f01c55",
+      "rowHash": "4d8beec023621d1555c546bf03185e13f1afcd63697f98da330047c0ab1049b1",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:message:lookInto:aesthetics:50a596f5-9edb-40b9-8550-f450a7908417",
+      "type": "draft",
+      "at": 1793598917517,
+      "state": null,
+      "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c",
+      "rowHash": "0792967b9220718b0f190e4a4fd7050aa838f17ccf598ab9ce243e7f0ba2647d",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:comment:195:showcase_wall:1943",
+      "type": "draft",
+      "at": 1793729782052,
+      "state": null,
+      "valueHash": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+      "rowHash": "821f278649857aacf46b90f2fef8fbfc9f6bff9a7f22e7c351d48d1107cd7240",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:comment:195:showcase_wall:1943:reply",
+      "type": "draft",
+      "at": 1793729782052,
+      "state": null,
+      "valueHash": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa",
+      "rowHash": "2c211de8dc3213b2c36805480fdcd1b3a04e6a9b3d818584d96d8126c297786f",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:hub:1:28:151:30:35",
+      "type": "draft",
+      "at": 1793740988950,
+      "state": null,
+      "valueHash": "44abfdeb7fdc85106c0b547123c8ce6a3931fd1cce2898deb4881e8a8fe831ba",
+      "rowHash": "820e0d3720eeda54b7ac90c3ec44feecb1091cbc0e12e4885461acc0bb714975",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:aesthetic:1:1:new",
+      "type": "draft",
+      "at": 1793826655938,
+      "state": null,
+      "valueHash": "8ce50496a4eec7b46e5cd9412e5ad4d5f99c6ea62b91d6249fe7e0e5c066018e",
+      "rowHash": "b5a5fb885d2aa15cff1382c27a4430d5cfc8c3c257d4714e7a6bd74c6187f87b",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "composer-stage:rora:aesthetics:postDraft:grunge-v",
+      "type": "action",
+      "at": 1793870343148,
+      "state": null,
+      "valueHash": "3f5f82524be3316504c1a82940284252ad3de76acf3720637b3390a59ce31cab",
+      "rowHash": "33b10c7ceb9d8edbbd14af0f2a3dea10e359179e2cc20e7a780883f9c5f39065",
+      "textChars": null,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:message:main:2",
+      "type": "draft",
+      "at": 1794011213964,
+      "state": null,
+      "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c",
+      "rowHash": "64c955cc30c636f44a71aa3dfe2552fbb4dcb4a121a147b14ed1399e5187c26e",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "draft:message:main:209",
+      "type": "draft",
+      "at": 1794024292945,
+      "state": null,
+      "valueHash": "5ebc17b382991fe026a69c487a771a90171c0f0c48385bda3b4cd3234eb1ae6c",
+      "rowHash": "f8956cc516f49c908a73f076a760f38fe7aa51f49a9df8341d21075c226b978f",
+      "textChars": 0,
+      "files": 0
+    },
+    {
+      "account": 28,
+      "key": "call-intent:{\"scope\":\"main\",\"threadId\":\"2\",\"mode\":\"vc\"}",
+      "type": "action",
+      "at": 1794026546141,
+      "state": null,
+      "valueHash": "411aebdec83df36ffd8390576bdf90d47c09ed515216693e4c30e0b932422601",
+      "rowHash": "676c31fba19563eac1c21bcf93ded06633974253018549793c39bad317e144f3",
+      "textChars": null,
+      "files": 0
+    }
+  ],
+  "durable": {
+    "present": true,
+    "recordPresent": true,
+    "matchesWorking": true,
+    "hash": "b5d907479548526c055adafbf64e9d1048b45a9ef8df01db62dc56672a435a8f"
+  },
+  "push": {
+    "rora.push.taps.v1": "64cd6a43e576e320d421847e0418c7072e8a8dd9d3bce55115e7ea76739b1b23",
+    "rora.push.installation.v1": "39d31bd0be68f78079a29058a120a0a6d963dc21905b59eefe80a1364d62b1c3",
+    "rora.push.binding.v1": "bc11c921387900ebeb3caee90ff75f913eed0e3015b47bbc7c218db885d63978",
+    "rora.push.notificationOwner.v1": "e435f3d2f2d4b5a337001ac9b5103ce393e5e66c9170c1102a1a2daa88bfaf4e"
+  },
+  "counts": {
+    "drafts": 8,
+    "actions": 5,
+    "mutations": 1
+  },
+  "focus": "BODY",
+  "dialogs": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "scale": 1,
+    "vvHeight": 896,
+    "offsetTop": 0
+  },
+  "foregroundBundle": "com.rorasocial.app"
+}

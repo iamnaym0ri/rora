@@ -878,3 +878,13 @@ changed. Both historical unknowns unchanged. Working=durable
 6cd05c41b54cdc8153864ce55d36d16527175f67ab458134b00e904e848d3468.
 Owner “mark checks complete”; no new fixture. WDA39154/forwards39152/39153 stopped.
 Evidence: evidence/release225-ddfbe34e/retry2/; report ios-release-ddfbe34e.md.
+
+
+## 8 Nov UTC — release226 f8b758bf installation
+
+Zero social actions. One in-place ordinary signed upgrade under ios-release;
+account28 and all14 saved rows preserved. Native launch initially Profile;
+one freshly located Feed tap returned to Main Feed, no other app navigation.
+No call/post/send/upload or permission/consent flow. No reversal due. Owner
+performs feature testing. Evidence: `evidence/release226-f8b758bf/` and
+`ios-release-f8b758bf.md`. WDA/forwards stopped.

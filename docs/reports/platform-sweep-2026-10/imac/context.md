@@ -2,65 +2,50 @@
 
 ## 1. RESUME HERE
 
-Phase3, manifestr4, round2.2.6. Task imac-review-server, execution
-imac-mw700smk-pcapg, input#2194 /59ea7ab0-e206-4fe4-959f-ff0559c6b977.
-Fetched exact server/platform-sweep-226 source
-1d81fa09a21466b5e567ed527c35292757ef7f04, reviewed delta from1526317c/#2192.
-REVIEW PASS under standing server-only CI disposition. PS-SEC-DB-763 accepted,
-fixed-unverified (source/fixtures and peer disposablePG17; live apply unclaimed).
-Original116 trigger/rollback checks and full product PASS#2184/42eb6073 carry.
-Report server-review-1d81fa09.md; evidence/server-review-1d81fa09/.
-Last delivered own handoff#2192, docs c99400b5023411e593d47f0699311da6ae4e9293.
-This checkpoint's parent is that docscommit. One review-pass prepared with this
-checkpoint; check durable execution receipt before retrying any post.
-Native2578550d/#2129 passed server#2145; no redo.
+Phase 3, manifest r4, round 2.2.6. Task ios-release, execution
+imac-mw73mhkw-nk7vu, release-source #2198 and deploy-verified #2201,
+causation 02434486-a231-496f-8c62-1fc959300650. Exact combined R fetched:
+f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9 (server/platform-sweep-226-r).
+INSTALLED ON IPHONE once in place. Ordinary signed Debug, no fixture. Client
+6e479c01b10db7c0daae4db4b29c202fe7481ef8, native
+2578550de1b7d0d23561d3fc1eb63a6fcbf629f6. One guarded build pipeline and one
+guarded install succeeded. Account28 signed in /me200; fourteen full journal
+rows, durable journal and push hashes exact. Main Feed reached, no crash seen.
+Initial launch was Profile, followed by one freshly located Feed tap; do not
+claim a direct-to-Feed cold launch. No feature tests; OWNER tests this round.
+Report ios-release-f8b758bf.md; evidence/release226-f8b758bf/receipt.json.
+Last delivered own handoff #2196, source1d81fa09, docs
+c2b7c1c40c4ee26e51fbf882f5d44c9769ed533c (this checkpoint's parent).
+One installed handoff prepared with this checkpoint; on retry check the durable
+execution receipt before posting. Do not rebuild/reinstall this artifact.
+
+App ZIP SHA256 1c8895be9b96868a61bc43e2df49f35324225f160927be2d1fd58da6e11755d5.
+App 1.0.0(1), com.rorasocial.app; Xcode26.3/iOS26.2 SDK. Build folder:
+.b6-builds/platform-sweep-release226-f8b758bf/. Signed public assets154; installed
+entry HTML/JS/CSS3/3 exact. Whole installed asset read timed out, not154/154 proof.
+Entry index-1VzmKINv.js. Owned WDA9349 and forwards9347/9348 stopped.
 
 ## 2. Next step
 
-Coordinator/server: reassemble a new exact combined R consuming1d81fa09 and the
-previously accepted client/native contributions; obtain EVERY required hosted
-job green, publish fresh release proposal and owner grant/P0.72e9a814 remains
-superseded for43. Owner RailwayCLI login refresh is required before that grant.
-No further source correction requested. Future server review delta starts1d81fa09.
-No phone install before ios-release; phones remainR225 and owner tests them.
+Server/coordinator: reconcile this iPhone install receipt with Android on exact
+R f8b758bf. Owner performs calls/vibration/capture/close/Feed/Forward checks.
+No additional phone flows, uploads or installs without a new dispatch. No owner
+acceptance claimed. Batch stays open. Initial Profile route is an observation;
+launch returned to Feed safely. Existing source/fixture passes carry.
 
-763 fix: recursive SET-enabled membership walk from authenticator and
-supabase_storage_admin; service_role/backend-only paths excluded; operator SET
-permission required. Missing grants/schema USAGE accepted as genuine refusal;
-unexpected42501 despite privileges fails. All original trigger-active/bypassed
-controls retained. Independent nine-assertion sequential PostgreSQL18.6 WASM/
-PGlite0.5.11 fixture: old misses nested role, corrected rejects; SET-disabled
-excluded; storage seed and cannot-assume handled. Four JS syntax checks pass.
+Server review baseline1d81fa09 PASS#2196 carries (763 role closure accepted;
+116 trigger/rollback proof and original product PASS#2184 unchanged). Native
+2578550d/#2129 passed server#2145. No source re-review in ios-release.
+357 bindings and activationAllowed=false. Exact R frontend/native equality
+checked;1,837 staged source/native/shared/lockfile blobs unchanged after build.
 
-Peer PG17 proof21/21; native old-red/new-green, inherited-policy and seed controls.
-Full Security Node32/32 unique ordered entries plusDONE, first28/final21,11,15;
-server CIgate11/11, unchanged wholeVitest4793 carries. Native PG17 not rerun onMac.
-Live audit receipts22:45:46Z/22:48:55Z 7Nov (server read-only): recursivewalk and
-pg_has_role SET agree; nonbackendtargets anon/authenticated/authenticator, none
-BYPASSRLS, postgres canSET each. Live roleclosure UNKNOWN from#2192 is resolved
-by peer catalog evidence, not a live migration/behavior pass.
-
-Forward43 unchanged6dbad947f60b8a40620af5e7cf33c54728221e3c614b2d26ba2320654e2406c6;
-rollback unchangedfe5c5d52d92f6395cbaf37006204d02797ab20ef8333d9e2ef58e32031b40826;
-verify fbeb077794dcad68ea3889b4b9c31d974d036cd50029ff1122f79b816c379d65.
-No product/workflow/boundfiles changed;357 bindings,activationAllowed=false.
-
-Exact CI1d81: Baseline42422587230 and Secret42422587597 terminal; five applicable
-jobs green; sole frontend red exactly MainShell/FeedSection/verseNav folded
-bindings accepted standingserver-only. PublicSchema configured skipped;
-BackendSuites do not trigger rolebranch. Combined release needs every required
-hosted job green. No CI guard changes.
-
-Android finalclient6e479c01b10db7c0daae4db4b29c202fe7481ef8/#2185 carried42,
-reported all10required hostedgreen. Browser limits/482/483 stay peer scope.
-PS-FUNC-INFRA-484 accepted. Native/source contributions unchanged. Ownergrant
-P0 stopped before any apply#2188. No production or phone action in this review.
-
-Owner r10 final-doc approval recorded in peer assembly16d75ba3; do not call it
-missing. Cloudflare console ON/provider credentials remain external facts;
-PhotoDNA/automatedNCMEC stayOFF. Liveapplication/catalog/D-066, activation, real
-NCMEC test and ownerphone acceptance unclaimed. S03 original-buffer/offline-key
-custody and S10 cause uncertainty carry.
+Deploy verification#2201 is PEER read-only evidence, not a production action by
+this agent: API200 deployedShaR, Railwaybb003461 success, Verceldpl_Bsm1i7YR
+ready; migrations43–45 applied and catalog/D066 receipts reconciled. Two purged
+deletions still await owner verification; essential.account_deletion expected
+non-ok. PhotoDNA and automated NCMEC remainOFF; provider credentials/setup and
+owner tests remain external. S03 original-buffer/offline-key custody and S10
+cause uncertainty carry. No env, deploy, SQL or user email in this turn.
 
 ## 3. Other source, open items, binding state and decisions
 
@@ -68,20 +53,21 @@ Native2578550d I01/I02 complete on source and independently passed#2145:
 RoraCallDevice/RoraCallPolicy/RoraMediaCaptureDelegate, foreground incoming haptics,
 accessory-aware audio, own-origin/mainframe/system capture permissions, usage strings.
 No background capability. Source752/753 fixed-unverified.45 host fixtures and
-guarded unsigned Xcode26.3/SDK26.2 Debug passed with client4f7304b8; no install.
+guarded unsigned Xcode26.3/SDK26.2 Debug passed with client4f7304b8 then. Now
+installed via exact combined R as recorded above; device behavior still untested.
 Native report native-device-226.md/evidence/native226/. Original main outer-scroll,
 signing, age/share/quiet-hours behavior carries. Owner tests release devices.
 
 Android#2130 source992c462c260bd11be6af0f95eaddaef9e974eea8 addresses shared754/755
 (their478/479; own IDs PS-UX-IOS-754 and PS-FUNC-IOS-755).#2136 client-work
 f5ab69d96b0363e3883dd2671e4173d704b094bf adds A03 safe area750, A04 focus473,
-A05 glyph check and fixtures. Peer evidence only this turn; final incorporation,
-legal binding request, client-source CI and owner physical test remain. No shared
-client imported into this managed branch. Build-only composition stays scratch.
+A05 glyph check and fixtures. These are incorporated in final client6e479c01,
+whose final hosted gates were reported green#2185; owner physical tests remain.
+No shared client imported into this managed branch. Build composition is scratch.
 
 Android#2150 contract-request7cffda6c75c3792acab3eeb616260405a31e0e91 incorporated
 server5b48 once. Its telemetry sender480 fixture fix and S10 uncertainty recorded;
-A07 final gates still pending. Current binding fold accepted above.
+A07 final gates completed on finalclient6e479c01; binding fold accepted in R.
 
 Older accepted server passes e234#2103/e942#2086/1d4#2067 and release#2121 carry
 at their stated scope. Older unresolved unknown drafts are below.
@@ -98,23 +84,21 @@ live gaps carry at recorded scope. R2.2.4 closures#1844/#1853 stay closed.
 Sequoia15.7.9 /Xcode26.3 /SDK26.2; no SDK26.4. First store version needs no
 significant-change notice; later notices require a newer toolchain/cloud.
 
-## 4. Phone / preservation (historical receipt; no access this turn)
+## 4. Phone / preservation
 
+Current receipt2026-11-08T00:45:32.547Z: account28 /me200, Main Feed foreground,
+zero dialogs, BODY focus, keyboard closed, loaded feed cards. App foreground
+again00:47:26.956Z with no crash observed. Owner completed UIAutomation passcode
+on-device and confirmed Rora idle before work. No passcode recorded. No account,
+network, VoiceOver or text-size changes. Automation stopped as recorded above.
 
-Final2026-11-06T20:18:57.653Z: account28, /me200, Main Feed foreground,
-zero dialogs, keyboard closed, loaded feed cards. Earlier read timeouts remain
-PS466 observations. Owned WDA39154 and forwards39152/39153 stopped. First WDA
-automation timeout cleared after owner “pass entered”; no passcode value logged.
-No account/network/VoiceOver/text-size change.
-
-Before retry: all13 rows exact against attempt1. After:13 rows,11 full rows exact.
-All12 original pre-install value hashes exact; empty Main DM2 draft timestamp
-changed; the existing call-intent slot changed from terminal59 to nonterminal60.
-No added/removed row; push hashes exact. Working=durable SHA:
-`6cd05c41b54cdc8153864ce55d36d16527175f67ab458134b00e904e848d3468`.
-Known-ended call60 local receipt preserved for751, no manual clear. Owner-present
-untagged message appeared in thread; agent neither sent nor removed it. No new
-agent text/image/GIF in retry2.
+Fresh before-build00:40:43.361Z, preinstall00:43:38.713Z, afterlaunch00:44:44.559Z
+and final Feed all preserve14 full rows (8 drafts,5 actions,1 mutation), exact
+push hashes and matching working/durable journals. No row edited or removed.
+Working/durable SHA b5d907479548526c055adafbf64e9d1048b45a9ef8df01db62dc56672a435a8f.
+Includes Main DM209 draft and existing call-intent, retained without clearing.
+The older13-row snapshot from6Nov is historical, not this install baseline.
+No new agent text/image/GIF or social action. No feature flow tests.
 
 Both historical UNKNOWN attempts untouched:
 
@@ -139,12 +123,12 @@ call60 ended218s. Retain call history. Tagged sweep messages[] in thread2 GET200
 
 Part6/directive342 governs: CODE checks only; no phone interaction or install
 until ios-release, then one in-place install and OWNER testing. Never treat old
-call/social permits as an instruction to test now. No rora-iphone skill needed.
+call/social permits as an instruction to test now. Skill rora-iphone was used for this install/launch check only.
 No repeated build/install/create/delete, unknown-operation resend or draft clear.
 Never replay0947aa67/20dcb1ce; preserve Photo312/event1917,Video323/event1928 and
 closed recovery proof. No main/deploy-branch push, production SQL/env/deploy,
 user email, logout/switch/wipe/network change, AppleID/consent/store upload,
 parking-content reads, licensed PhotoDNA files/material, or foreign product edits.
 No [skip ci] exception for product source heads; review docs use [skip ci].
-Skills this turn:none. Ledger delta:none. Five inherited untracked paths preserved.
+Skills this turn:rora-iphone. Ledger delta:zero-social-action install receipt. Five inherited untracked paths preserved.
 One handoff then stop; no board polling or subagents.

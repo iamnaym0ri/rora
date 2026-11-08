@@ -1,0 +1,24 @@
+{
+  "release": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+  "method": "installed local entry assets; read-only Web Inspector",
+  "count": 3,
+  "matching": 3,
+  "rows": [
+    {
+      "path": "assets/index-1VzmKINv.js",
+      "sha256": "fd58bd8e6a7436926ba16ef80735992cdf9af95559711005b41d1fe29c0d06fc",
+      "ok": true
+    },
+    {
+      "path": "assets/index-eDdFreOu.css",
+      "sha256": "bc3827670c8fd533be0cd819deeaba7f62822afdfef93f4403a7c802c4099d26",
+      "ok": true
+    },
+    {
+      "path": "index.html",
+      "sha256": "74b4a18679c122163d04e260a27163ee7ce59912ac2280b3710cdcc5817f6e34",
+      "ok": true
+    }
+  ],
+  "fullAssetInventory": "signed-build.json; whole installed asset sweep timed out; no success claimed"
+}

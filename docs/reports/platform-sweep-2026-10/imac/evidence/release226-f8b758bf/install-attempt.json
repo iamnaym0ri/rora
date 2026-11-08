@@ -1,0 +1,7 @@
+{
+  "at": "2026-11-08T00:44:02.044916+00:00",
+  "release": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+  "artifactSha256": "1c8895be9b96868a61bc43e2df49f35324225f160927be2d1fd58da6e11755d5",
+  "action": "ordinary signed in-place upgrade; no uninstall or data change",
+  "beforeJournalSha256": "b5d907479548526c055adafbf64e9d1048b45a9ef8df01db62dc56672a435a8f"
+}

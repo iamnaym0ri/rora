@@ -1,0 +1,112 @@
+{
+  "release": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+  "execution": "imac-mw73mhkw-nk7vu",
+  "task": "ios-release",
+  "releaseSourceMessage": 2198,
+  "deployVerifiedMessage": 2201,
+  "phoneTermsMessage": 2122,
+  "sourceInputs": {
+    "release": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+    "native": "2578550de1b7d0d23561d3fc1eb63a6fcbf629f6",
+    "client": "6e479c01b10db7c0daae4db4b29c202fe7481ef8",
+    "sourceFileCount": 3727,
+    "sourceManifestSha256": "1241a4a13edaaf4498a30475c15c5dd7a93f45fdd498a3a22ed2be77abb71d25",
+    "sourceBindings": 357,
+    "activationAllowed": false,
+    "trees": {
+      "rora-frontend/ios": "1b393de75a63064e26d48b7a63bb11f7dfbcc687"
+    },
+    "overlay": false
+  },
+  "build": {
+    "stages": [
+      {
+        "stage": "npm-ci",
+        "result": "pass",
+        "log": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release226-f8b758bf/source/npm-ci.log",
+        "sha256": "55c7dc1196282ca3b97deffc09136ced9237b7534c78dce5265b1a14dd6371ad"
+      },
+      {
+        "stage": "mobile-build",
+        "result": "pass",
+        "log": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release226-f8b758bf/source/mobile-build.log",
+        "sha256": "532cf75f5bfcce57fbc1fbdc0291f157c6fdf41bbd39a5e3cad8365c9da884bd"
+      },
+      {
+        "stage": "cap-sync",
+        "result": "pass",
+        "log": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release226-f8b758bf/source/cap-sync.log",
+        "sha256": "ff2fb8e0c9dfacab25abc9d1613d6831c365dc190f06d72f26980f8c0564845b"
+      },
+      {
+        "stage": "xcode-build",
+        "result": "pass",
+        "log": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release226-f8b758bf/source/xcode-build.log",
+        "sha256": "d108511fd1201cefd8781443ac7cbc4b9919f1ca949bd7b474ebe4cdb1c02510"
+      }
+    ],
+    "xcode": "26.3 (17C529)",
+    "sdk": "iphoneos26.2",
+    "configuration": "Debug",
+    "fixture": false,
+    "signedArchiveSha256": "1c8895be9b96868a61bc43e2df49f35324225f160927be2d1fd58da6e11755d5",
+    "artifact": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release226-f8b758bf/Rora-f8b758bf.app.zip",
+    "nativeExecutableSha256": "e8f18709fc11144279b1925d93ed2e4a5bc9a8512f46d15e8e4dc7cc2e11b3ba",
+    "nativeDebugDylibSha256": "7e3b0d8ed648bcc6419f73fdcc39f6ab060c89c2e2832b3968c9338a29a771e4",
+    "bundle": "com.rorasocial.app",
+    "version": "1.0.0",
+    "build": "1"
+  },
+  "gates": [
+    {
+      "action": "ios-build",
+      "go": true,
+      "before": "npm-ci"
+    },
+    {
+      "action": "ios-build",
+      "go": true,
+      "before": "mobile-build"
+    },
+    {
+      "action": "ios-build",
+      "go": true,
+      "before": "cap-sync"
+    },
+    {
+      "action": "ios-build",
+      "go": true,
+      "before": "xcode-build"
+    },
+    {
+      "action": "ios-install",
+      "go": true,
+      "before": "single in-place install"
+    }
+  ],
+  "install": {
+    "outcome": "success",
+    "count": 1,
+    "rawReceiptPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release226-f8b758bf/private/install-receipt.json",
+    "rawReceiptSha256": "e80c0c360ca90d0a21498d22ed678232dc6feed8feb35b8fbfd0969c342abf49",
+    "at": "2026-11-08T00:44:02.044916+00:00"
+  },
+  "preservation": "All 14 full rows, journal, durable storage and push hashes identical before build, before install, after install and final Feed",
+  "launch": "Account 28 /me200. Initially Profile; one freshly located Feed tap reached Main Feed. No crash observed. Not a direct-to-Feed cold-launch pass.",
+  "identity": "3/3 installed entry assets match; all 154 packaged assets inventoried, whole installed asset read timed out",
+  "ownerPrerequisites": "Owner entered automation passcode on device and confirmed Rora idle at Main Feed; no passcode value recorded",
+  "ownerTests": "not performed; calls, haptics, capture prompts, close controls, Feed and Forward remain owner testing",
+  "automationStopped": {
+    "runner": 9349,
+    "forwards": [
+      9347,
+      9348
+    ]
+  },
+  "mainUiAuthored": "none",
+  "skills": [
+    "rora-iphone"
+  ],
+  "socialActions": 0,
+  "productionActions": 0
+}
