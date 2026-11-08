@@ -1001,3 +1001,8 @@ Merged4204a891 once over65ac79cd. No new client/native change;357/357bindings ma
 ## Round 2.2.7 hosted bundle correction496
 
 Candidate c90577fe was withheld: its unchanged CI canary guard found three provider configuration markers embedded by optional environment access in the new posting diagnostics. Nine other required jobs passed. PS-SEC-WEB-496 uses direct static VITE_BUILD_SHA access; identical local production build now has96textassets/zero findings. Seven focused cases and scoped lint pass; mobile and Android artifacts rebuilt,154embedded assets match. No guard/workflow/binding/native change;357bindings match. Corrected head still needs all10hosted jobs before the single client-source handoff. MAIN UI TOUCHED:none for496; social0; skillsPlaywright+gh-fix-ci. [release227-final-source.md](release227-final-source.md).
+
+
+## Release 2.2.7 Android installed
+
+ExactR1813399ec330a78223034c69073ac228effcea32 installed once in place under #2291/#2294/#2122. Ordinary development APK18451008 matches the installed bytes; signing preserved. Main Feed opened directly as account30; no crash observed, no navigation taps. Nine drafts/two saved actions/zero mutations and all row hashes preserved.485 gains this bounded installed observation, retaining fixed-unverified for broader owner testing. PS-3.11 remains in_progress; PS-4.03 unchanged. Guarded exact-lock mobile/Android builds,9813freeze,357bindings,154asset matches pass. Owner performs all phone feature tests; no calls/posts/uploads/sends. Phone returned Home, lock/forwards cleared. MAIN UI TOUCHED:none authored. Socialdelta0; skill:rora-android-phone. Full report: [release227-android-install.md](release227-android-install.md).

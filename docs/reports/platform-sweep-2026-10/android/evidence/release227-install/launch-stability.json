@@ -1,0 +1,11 @@
+{
+  "note": "Bounded launch observation only; no feature certification.",
+  "boundedCrashBufferNonHeaderLines": 0,
+  "evidence": "observation",
+  "pid": "3016",
+  "stable": true,
+  "firstAt": "2026-11-08T22:33:50.048Z",
+  "noCrashObserved": true,
+  "lastAt": "2026-11-08T22:34:13.745Z",
+  "fatalMarkers": 0
+}

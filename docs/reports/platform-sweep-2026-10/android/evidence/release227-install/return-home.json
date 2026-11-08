@@ -1,0 +1,16 @@
+{
+  "evidence": "native",
+  "at": "2026-11-08T22:34:24.408Z",
+  "ok": true,
+  "action": "key",
+  "key": "HOME",
+  "code": 3,
+  "topActivity": "com.sec.android.app.launcher/.activities.LauncherActivity",
+  "screen": {
+    "awake": true,
+    "keyguard": false,
+    "focus": "com.sec.android.app.launcher/com.sec.android.app.launcher.activities.LauncherActivity",
+    "keyboardShown": false,
+    "ime": null
+  }
+}

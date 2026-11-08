@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "task": "android-release",
+  "execution": "android-mw8ecl1b-53ro1",
+  "release": "1813399ec330a78223034c69073ac228effcea32",
+  "releaseLabel": "2.2.7",
+  "sourceRef": "server/platform-sweep-227-r",
+  "clientBase": "5a0615840fdc2e9ce0605ba97aa50f62b9d56173",
+  "callIslandDelta": "4e4d2c90",
+  "inputs": {
+    "releaseSource": 2291,
+    "deployVerified": 2294,
+    "phonesAvailable": 2122
+  },
+  "checkGo": {
+    "androidBuild": true,
+    "androidInstall": true
+  },
+  "installed": true,
+  "installCount": 1,
+  "command": "adb -s R5GL54K932P install -r <artifact>",
+  "artifact": {
+    "uri": "receipt://android/1813399ec330a78223034c69073ac228effcea32/rora-1813399e-debug.apk",
+    "path": "C:\\rw\\main-b4\\output\\release227-install\\rora-1813399e-debug.apk",
+    "bytes": 25116760,
+    "sha256": "1845100857795cbe7418a9a4b29a22f0e516d3a3630468d404255856d03b249c",
+    "installedApkSha256": "1845100857795cbe7418a9a4b29a22f0e516d3a3630468d404255856d03b249c",
+    "previousApkSha256": "7f8a198e3f3fcf7a96f052b5ac4c832e88c2a9b030f300b6327e3083ca0709da",
+    "certificateSha256": "2883ac8742823ca3e64e997597c4c6de5fca8b08052b011807841744a28b1556",
+    "signing": "ordinary development; not Play upload-key"
+  },
+  "device": {
+    "serial": "R5GL54K932P",
+    "model": "SM-A166U",
+    "android": "17",
+    "package": "com.rorasocial.app",
+    "versionName": "1.0.0",
+    "versionCode": "2",
+    "lastUpdateTime": "2026-11-08 16:33:14"
+  },
+  "preservation": {
+    "evidence": "js-inspection",
+    "account": {
+      "id": 30,
+      "username": "mr.jj"
+    },
+    "beforeAt": "2026-11-08T22:32:53.594Z",
+    "afterAt": "2026-11-08T22:33:48.530Z",
+    "drafts": 9,
+    "actions": 2,
+    "mutations": 0,
+    "journalSha256": "e74114a1b84b825b7275eef60c25531299e49c71700b81b41f0e1da2ce586ac2",
+    "workingSha256": "e74114a1b84b825b7275eef60c25531299e49c71700b81b41f0e1da2ce586ac2",
+    "allRowKeyValueHashesEqual": true,
+    "noSavedOperationReplayed": true
+  },
+  "launch": {
+    "evidence": "observation",
+    "route": "/main/feed",
+    "automaticPackageUpdateReopenedFeed": true,
+    "explicitLauncherCheckPassed": true,
+    "mainFeedScreenshot": "C:/rw/main-b4/output/release227-install/launch-main-feed.png",
+    "screenshotSha256": "d46baca61f77c60218bb2e7f628fb468f3577c6389d6635953752e96f8712b3d",
+    "note": "Bounded launch observation only; no feature certification.",
+    "boundedCrashBufferNonHeaderLines": 0,
+    "pid": "3016",
+    "stable": true,
+    "firstAt": "2026-11-08T22:33:50.048Z",
+    "noCrashObserved": true,
+    "lastAt": "2026-11-08T22:34:13.745Z",
+    "fatalMarkers": 0,
+    "featureTests": false
+  },
+  "cleanup": {
+    "returnedToInitialAndroidHome": true,
+    "lockReleased": true,
+    "forwardsEmpty": true,
+    "at": "2026-11-08T22:34:25.388Z"
+  },
+  "limits": [
+    "Owner performs all phone feature testing; no calls, uploads, posts, sends or permission tests",
+    "One observed upgrade/launch; no repeated cold-start or link experiment",
+    "No Play release-signed build or owner acceptance claimed",
+    "PS-3.11 stays in_progress pending both-phone reconciliation and owner testing"
+  ],
+  "mainUiTouched": "none authored; approved released one-line island included",
+  "boundFilesFinal": true,
+  "socialLedgerDelta": 0,
+  "skillsUsed": [
+    "rora-android-phone"
+  ]
+}

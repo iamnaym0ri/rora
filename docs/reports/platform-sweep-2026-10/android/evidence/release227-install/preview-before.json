@@ -1,0 +1,18 @@
+[
+  {
+    "sha256": "8b12b1127c0429898d965fdfcf54fee7640119758c315ff853cfa3eb1477f790",
+    "relative": "\\public\\call-ui-preview.html"
+  },
+  {
+    "sha256": "9c0c58c9e5acb42c455a8a6bbbc88c0539db6a28c57d5fc53bdfb34c1f8a4ec8",
+    "relative": "\\public\\assets\\call-ui-preview-62b51NMm.js"
+  },
+  {
+    "sha256": "b016676734c4343e861f4d4dde4b19f99fd4a0f6f8bb7b93ca89c98938d4e5e5",
+    "relative": "\\public\\assets\\call-ui-preview-By3v_xNc.css"
+  },
+  {
+    "sha256": "6bddad6ba68da94502dd0cfdcc14fa111d2a31357d10801ab8fb6804bf0967d1",
+    "relative": "\\public\\brand\\default-avatar.png"
+  }
+]

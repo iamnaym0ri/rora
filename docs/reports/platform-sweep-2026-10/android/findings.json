@@ -1547,11 +1547,12 @@
       "INSTALLED: release R f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9; preinstall /main/feed, after package update and launcher /verse/broadr/feed with unavailable-work notice. Single observation; cause/reproducibility/relationship to an inherited intent UNKNOWN.",
       "INSTALLED: native Exit Verse then Feed reached /main/feed as account30, no crash observed. Seven drafts/one action/every row unchanged. No feature tests. release226-android-install.md and evidence/release226-install/install-receipt.json; initial/final preservation reads retain routes.",
       "SOURCE: no cause established or product correction attempted in this install-only task. Main Feed is reachable, but direct Main launch is not verified.",
-      "SOURCE/FIXTURE round227: native ordinary /app -> /main/feed; persisted tap recovery cannot auto-navigate a new document, but new intentional taps remain authenticated and recoverable. 632 focused Node cases PASS; parent57a2 launch negative control fails as expected. Historical Reader restoration cause and real phone cold launch remain unverified. release227-client-checkpoint.md; evidence/release227-client/"
+      "SOURCE/FIXTURE round227: native ordinary /app -> /main/feed; persisted tap recovery cannot auto-navigate a new document, but new intentional taps remain authenticated and recoverable. 632 focused Node cases PASS; parent57a2 launch negative control fails as expected. Historical Reader restoration cause and real phone cold launch remain unverified. release227-client-checkpoint.md; evidence/release227-client/",
+      "INSTALLED / OBSERVATION / JS-INSPECTION 2026-11-08: exact release1813399ec330a78223034c69073ac228effcea32 upgraded once in place. Package update reopened /main/feed automatically; explicit launcher intent also stayed there as account30 mr.jj. No navigation taps, crash, lock, permission or call screen observed. Nine drafts/two actions/every row byte-preserved. release227-android-install.md; evidence/release227-install/install-receipt.json. This is one upgrade/launch observation, not repeated cold-open/link or owner acceptance."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Source correction implemented; owner verifies ordinary cold open on the next installed release. Explicit links, current-session push recovery and saved work retained.",
+    "proposed_fix": "Source correction is installed and passed the bounded upgrade/launch check on R1813399e. Broader cold-open/link behavior remains for the owner; retain fixed-unverified and preserve explicit links/current-session recovery/saved work.",
     "owner_decision_needed": false
   },
   {

@@ -1,0 +1,28 @@
+{
+  "devicesTested": false,
+  "productionActions": false,
+  "release": "1813399ec330a78223034c69073ac228effcea32",
+  "branch": "android/platform-sweep-226",
+  "frontendTree": "3ad2defc676c8a2d249bf7fb38db8326271f4831",
+  "buildGo": {
+    "execution": "android-mw8ecl1b-53ro1",
+    "action": "android-build",
+    "go": true
+  },
+  "callIslandCommit": "4e4d2c90",
+  "guards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ],
+  "baseClient": "5a0615840fdc2e9ce0605ba97aa50f62b9d56173"
+}

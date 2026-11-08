@@ -362,3 +362,6 @@ Revision4 A06 source/fixture work only. Social actions0; phone access0; no conte
 
 
 8 Nov 2026 android-mw73mfym-gttii: releaseR f8b758bf installed once in place; launch/preservation and safe Main navigation only. Social actions0, uploads0, calls0, user emails0; no reversal owed. Account30/7drafts/1existing savedaction byte-preserved. Protected media and account28 untouched. See release226-android-install.md.
+
+
+8 Nov 2026 android-mw8ecl1b-53ro1: releaseR1813399e installed once in place; launcher/preservation observation only. Social actions0, uploads0, calls0, posts0, sends0, user emails0; no reversal owed. Account30/nine drafts/two existing saved actions/zero mutations and every row hash preserved. Protected media and account28 untouched. Owner tests phones. See release227-android-install.md.
