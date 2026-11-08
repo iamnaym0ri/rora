@@ -2,7 +2,6 @@ import { stageTransport, stageFailure, boundedStageTask } from './stageTransport
 import { describeAttachment, sameAttachmentSource } from '../main/messages/lib/mainAttachmentActions.js';
 import { readTextPostReceipt, textPostReceipt, TEXT_POST_RECEIPT_VERSION } from './textPostReceipt.js';
 import { unusableFileError } from './mediaRefusal.js';
-import { retainPublishedPost } from './publishedPostRecovery.js';
 
 import { COMPOSER_STAGE_VERSION, composerStageVersion, composerPostSlot, composerPostReceipt } from './composerPostReceipt.js';
 export { COMPOSER_STAGE_VERSION };
@@ -296,7 +295,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
         throw composerRecoveryError();
       } finally { if (!started) mediaFlights.delete(key); }
     },
-    async reserveMedia(account, scope, target, files, draftSnapshot, personaId) {
+    async reserveMedia(account, scope, target, files, draftSnapshot) {
       const { guard, load, save } = context(account, scope, target);
       const sources = await Promise.all(files.map(describeAttachment)); guard();
       let row = load();
@@ -323,7 +322,6 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
         selected.add(ref.slot); return { slot: ref.slot, source };
       });
       row.posting = true; row.submittedItems = items; row.draftSnapshot = draftSnapshot;
-      if (personaId) row.personaId = personaId;
       await save(row); guard();
       return { operationId: row.id, items };
     },
@@ -429,17 +427,6 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
         guard();
       } else await api.consumed(account, scope, target, expectedId);
       return { operationId: expectedId };
-    },
-    async acknowledged(account, scope, target, id, receipt, personaId) {
-      const { load, guard } = context(account, scope, target), row = load();
-      if (row?.id !== id) throw failed();
-      const postId = receipt?.data?.postId || receipt?.data?.post?.id || receipt?.data?.id;
-      await retainPublishedPost(store, account, { kind: 'post', scope, id, postId: String(postId || ''),
-        verseId: target.verseId, target, personaId: row.personaId || personaId || receipt?.data?.operation?.personaId,
-        draftSnapshot: row.draftSnapshot, textOnly: !!row.textOnly,
-        items: row.submittedItems || row.slots.map(({ slot, source }) => ({ slot, source })) },
-      () => { guard(); return load()?.id === id; });
-      await api.consumed(account, scope, target, id);
     },
     async consumed(account, scope, target, id) {
       const { key, load, guard } = context(account, scope, target); const row = load();

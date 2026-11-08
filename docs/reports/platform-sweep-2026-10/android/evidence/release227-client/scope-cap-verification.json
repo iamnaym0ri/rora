@@ -1,0 +1,112 @@
+{
+  "base": "23c868374241387115caf4ffe4044c42475074ce",
+  "incoming": "cb5ddce5359a86a4f5e101309b1fff44f6465009",
+  "kind": "source/isolated fixture, not installed/live/owner accepted",
+  "scopeCap": "Island ends at acknowledged outcome. Later removal/deletion uses existing post surfaces. Author cache expiry unchanged.",
+  "node": {
+    "files": 261,
+    "pass": 2799,
+    "fail": 0,
+    "skipped": 4
+  },
+  "lint": {
+    "files": 1961,
+    "errors": 0,
+    "warnings": 137
+  },
+  "browser": [
+    {
+      "name": "consumer",
+      "scenarios": 10,
+      "pass": 10,
+      "errors": 0,
+      "external": 0
+    },
+    {
+      "name": "aesthetic",
+      "scenarios": 6,
+      "pass": 6,
+      "errors": 0,
+      "external": 0
+    },
+    {
+      "name": "refusal",
+      "scenarios": 6,
+      "pass": 6,
+      "errors": 0,
+      "external": 0
+    },
+    {
+      "name": "showcase",
+      "scenarios": 5,
+      "pass": 5,
+      "errors": 0,
+      "external": 0
+    }
+  ],
+  "ordinaryMobile": {
+    "approvedBy": "check_go android-build android-mw7oiwf0-qbgcu",
+    "profileReceipt": "evidence/release226-install/profile.json",
+    "isolation": "pass",
+    "operations": 18,
+    "freeze": 9813,
+    "status": "stopped before module transformation at intact legal guard",
+    "mismatches": [
+      "rora-frontend/src/platform/composerStages.js",
+      "rora-frontend/src/platform/useComposerStages.js",
+      "rora-frontend/src/verses/authoredPosts.js",
+      "rora-frontend/src/verses/useAuthoredPosts.js"
+    ],
+    "artifact": null,
+    "initialAttempt": "missing fresh-shell local profile, corrected on next guarded attempt"
+  },
+  "androidAssembly": "not attempted with stale/missing mobile bundle",
+  "hostedCI": "not triggered for intermediate corrective [skip ci] checkpoint",
+  "bindings": {
+    "total": 357,
+    "matching": 353,
+    "activationAllowed": false,
+    "mismatches": [
+      {
+        "file": "rora-frontend/src/platform/composerStages.js",
+        "current": "e124143ad4b29e6874c7a2f2303a8ca483a78d2c5c72520efb8d33a5c7b04243",
+        "required": "a29d3e36a938c0b88e7415bc7b283a49bec3700804f9c6cb58f1f9dcc4929ffa",
+        "requiredSource": "1c1bafa718ea614e8ae6572ae651c153e238d118"
+      },
+      {
+        "file": "rora-frontend/src/platform/useComposerStages.js",
+        "current": "e1bfe4e41b5281cee48d58da5f39502685ad55b1ca3e8b052e0221355a3ef2fd",
+        "required": "f154bafab4fc68949390f5451a6a69f61807817bc8d51525d1f86d202bf632d5",
+        "requiredSource": "1c1bafa718ea614e8ae6572ae651c153e238d118"
+      },
+      {
+        "file": "rora-frontend/src/verses/authoredPosts.js",
+        "current": "66031a5a2f2179d19b4f20a57d0e7a6d30ea52de0e93fbde0c2d58ed4258ecb9",
+        "required": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65",
+        "requiredSource": "1c1bafa718ea614e8ae6572ae651c153e238d118"
+      },
+      {
+        "file": "rora-frontend/src/verses/useAuthoredPosts.js",
+        "current": "50f8b4eb6b94fec3d8c8f6bc5dacf7635a3a2a6de62abc4962d19e7a2fc5421b",
+        "required": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
+        "requiredSource": "1c1bafa718ea614e8ae6572ae651c153e238d118"
+      }
+    ]
+  },
+  "secrets": {
+    "exit": 0,
+    "files": 45,
+    "allowlist": false
+  },
+  "inheritedUntrackedRowsPreserved": 38,
+  "fixtureServer": {
+    "pid": 34556,
+    "stopped": true
+  },
+  "phoneActions": 0,
+  "productionActions": 0,
+  "socialLedgerDelta": 0,
+  "skills": [
+    "Playwright"
+  ]
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "script": "runPostingConsumer227.mjs",
+    "exit": 0
+  },
+  {
+    "script": "runPosting227.mjs",
+    "exit": 0
+  },
+  {
+    "script": "runPostingRefusal227.mjs",
+    "exit": 0
+  },
+  {
+    "script": "runShowcasePosting227.mjs",
+    "exit": 0
+  }
+]

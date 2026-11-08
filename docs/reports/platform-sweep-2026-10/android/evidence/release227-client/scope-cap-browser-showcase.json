@@ -1,0 +1,26 @@
+{
+  "results": [
+    {
+      "scenario": "success",
+      "pass": true
+    },
+    {
+      "scenario": "retry",
+      "pass": true
+    },
+    {
+      "scenario": "refused",
+      "pass": true
+    },
+    {
+      "scenario": "unknown",
+      "pass": true
+    },
+    {
+      "scenario": "account",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "external": []
+}

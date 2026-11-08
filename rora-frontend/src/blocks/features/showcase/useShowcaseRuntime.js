@@ -1,6 +1,4 @@
 import useCommandOperation from '../../../commands/pages/useCommandOperation.js';
-import { versePublishedPosts } from '../../../platform/versePublishedPosts.js';
-import { nativeSessionBoundary } from '../../../platform/sessionBoundary.js';
 import { checkShowcaseMutation, showcaseDefiniteFailure } from './showcaseOperations.js';
 import { recipeWorkShareTarget } from "../recipeShare.js";
 import useRecipeShareGuard from "../useRecipeShareGuard.js";
@@ -498,10 +496,6 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
   const discussion = { verseId, recipeKey: "showcase_wall", workId, available: ready && !isPublic && Boolean(workId) };
 
   const refresh = useCallback(() => load(), [load]);
-  const publicationAccount = nativeSessionBoundary.account(), publicationPersona = runtime?.viewer?.subaccountId;
-  useEffect(() => ready && !isPublic && !accessDenied ? versePublishedPosts.watch({
-    account: publicationAccount, verseId, persona: publicationPersona, kind: 'showcase',
-  }) : undefined, [ready, isPublic, accessDenied, publicationAccount, publicationPersona, verseId]);
 
   return {
     ready,
@@ -526,7 +520,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     loadMore,
     refresh,
     discussion,
-    actions: { personaId: publicationPersona, checkManagement, readCreateReceipt, readWork, readRuntime, checkWorks, stageMedia, discardMedia, readUpload, createWork, editWork, deleteWork, featureWork, share },
+    actions: { checkManagement, readCreateReceipt, readWork, readRuntime, checkWorks, stageMedia, discardMedia, readUpload, createWork, editWork, deleteWork, featureWork, share },
     newIdempotencyKey: uuid,
     errorCode,
     pendingManagement: operation.pending,

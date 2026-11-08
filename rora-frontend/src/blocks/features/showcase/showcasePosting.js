@@ -1,7 +1,6 @@
 import { describeAttachment, sameAttachmentSource } from '../../../main/messages/lib/mainAttachmentActions.js';
 import { reconcileShowcaseSave } from './showcaseOperations.js';
 import { stageShowcaseDraftImage, reconcileShowcaseDraftImage, showcaseImageUnresolved } from './showcaseDraftRecovery.js';
-import { retainPublishedPost } from '../../../platform/publishedPostRecovery.js';
 
 const unknown = () => Error('Posting is not confirmed. Your draft and original request are kept.');
 const refused = () => Object.assign(unknown(), { postingRefused: true });
@@ -39,7 +38,7 @@ export async function prepareShowcasePosting({ store, account, key, live, file }
 
 // This operation owns its durable draft after the editor unmounts. No React
 // setter, route transition, regenerated key or blind retry is part of delivery.
-export async function submitShowcasePosting({ store, account, key, live, posting, file, actions, progress, verseId, personaId }) {
+export async function submitShowcasePosting({ store, account, key, live, posting, file, actions, progress }) {
   const read = () => {
     guard(live); const row = store.get(account, key);
     if (row?.posting?.id !== posting.id || JSON.stringify(row.posting) !== JSON.stringify(posting)) throw unknown();
@@ -50,9 +49,6 @@ export async function submitShowcasePosting({ store, account, key, live, posting
     if (!result?.work?.id) throw unknown();
     const confirmed = { ...row, attempt: { ...row.attempt, result: { work: { id: result.work.id } } } };
     await save(store, account, key, confirmed, live);
-    await retainPublishedPost(store, account, { kind: 'showcase', scope: key.replace(/^draft:/, ''),
-      id: posting.id, postId: String(result.work.id), verseId: verseId || key.split(':')[3], personaId,
-      draftSnapshot: posting.draftSnapshot, fileName: posting.fileSource?.name }, live);
     const current = read();
     // Another editor's newer text is never discarded by a late receipt.
     if (JSON.stringify(current.draft) === posting.draftSnapshot) {

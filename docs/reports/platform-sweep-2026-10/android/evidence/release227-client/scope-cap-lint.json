@@ -1,0 +1,1865 @@
+{
+  "files": 1961,
+  "errors": 0,
+  "warnings": 137,
+  "messages": [
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\actionSheetBlock.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 1552,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 1552,
+          "endColumn": 39
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\channel-hub\\presentation\\layouts\\communityMap\\CommunityMapLayoutRoot.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 64,
+          "column": 14,
+          "messageId": "namedExport",
+          "endLine": 64,
+          "endColumn": 42
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\channel-hub\\presentation\\layouts\\stageRail\\StageRailLayoutRoot.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 77,
+          "column": 14,
+          "messageId": "namedExport",
+          "endLine": 77,
+          "endColumn": 39
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\channel-hub\\switchboard\\SwitchboardContextPane.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 43,
+          "column": 14,
+          "messageId": "namedExport",
+          "endLine": 43,
+          "endColumn": 31
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\channel-hub\\switchboard\\SwitchboardLayoutRoot.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 43,
+          "column": 14,
+          "messageId": "namedExport",
+          "endLine": 43,
+          "endColumn": 40
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\collection-atlas\\atlasKit.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 87,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 87,
+          "endColumn": 32
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\commandPanelTelemetry.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 18,
+          "column": 14,
+          "messageId": "namedExport",
+          "endLine": 18,
+          "endColumn": 28
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 107,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 107,
+          "endColumn": 39
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 115,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 115,
+          "endColumn": 38
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 125,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 125,
+          "endColumn": 34
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 129,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 129,
+          "endColumn": 32
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 165,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 165,
+          "endColumn": 37
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\commandPanelTelemetrySections.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The 'dimensions' conditional could make the dependencies of useMemo Hook (at line 76) change on every render. Move it inside the useMemo callback. Alternatively, wrap the initialization of 'dimensions' in its own useMemo() Hook.",
+          "line": 73,
+          "column": 9,
+          "endLine": 73,
+          "endColumn": 116
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\discoverRooms.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "React Hook useEffect has a missing dependency: 'selectedRoom'. Either include it or remove the dependency array.",
+          "line": 61,
+          "column": 6,
+          "endLine": 61,
+          "endColumn": 24,
+          "suggestions": [
+            {
+              "desc": "Update the dependencies array to be: [selectedRoom, selectedRoom.id]",
+              "fix": {
+                "range": [
+                  2282,
+                  2300
+                ],
+                "text": "[selectedRoom, selectedRoom.id]"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\discovery-loop\\discoveryLoopKit.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 110,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 110,
+          "endColumn": 28
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 120,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 120,
+          "endColumn": 32
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\feedBlock.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "React Hook useCallback has an unnecessary dependency: 'filtersKey'. Either exclude it or remove the dependency array.",
+          "line": 682,
+          "column": 5,
+          "endLine": 698,
+          "endColumn": 6,
+          "suggestions": [
+            {
+              "desc": "Update the dependencies array to be: [verseId, verseType, mode, aestheticId, defaultLane, data?.items, seedIdQ, seedKindQ, seedTextQ, seedTagsQ, contentEmphasis, contentEmphasisMediaWeight, normalizeFeedItem]",
+              "fix": {
+                "range": [
+                  26157,
+                  26510
+                ],
+                "text": "[verseId, verseType, mode, aestheticId, defaultLane, data?.items, seedIdQ, seedKindQ, seedTextQ, seedTagsQ, contentEmphasis, contentEmphasisMediaWeight, normalizeFeedItem]"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\grunge\\aestheticProfileSharedView.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 18,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 18,
+          "endColumn": 24
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 28,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 28,
+          "endColumn": 26
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 55,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 55,
+          "endColumn": 24
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 83,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 83,
+          "endColumn": 27
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 115,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 115,
+          "endColumn": 28
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 122,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 122,
+          "endColumn": 25
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 141,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 141,
+          "endColumn": 43
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 284,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 284,
+          "endColumn": 30
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 304,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 304,
+          "endColumn": 30
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 308,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 308,
+          "endColumn": 28
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 312,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 312,
+          "endColumn": 30
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 316,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 316,
+          "endColumn": 29
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 320,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 320,
+          "endColumn": 35
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 324,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 324,
+          "endColumn": 31
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 334,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 334,
+          "endColumn": 39
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 346,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 346,
+          "endColumn": 47
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\grunge\\aestheticTabletViewerBlock.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The 'items' conditional could make the dependencies of useMemo Hook (at line 73) change on every render. To fix this, wrap the initialization of 'items' in its own useMemo() Hook.",
+          "line": 59,
+          "column": 9,
+          "endLine": 59,
+          "endColumn": 65
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\grunge\\outfitRegistryBlock.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The 'registry' conditional could make the dependencies of useMemo Hook (at line 76) change on every render. To fix this, wrap the initialization of 'registry' in its own useMemo() Hook.",
+          "line": 35,
+          "column": 9,
+          "endLine": 35,
+          "endColumn": 70
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\grunge\\postFocusBlock.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The 'toggleLike' function makes the dependencies of useCallback Hook (at line 1070) change on every render. To fix this, wrap the definition of 'toggleLike' in its own useCallback() Hook.",
+          "line": 1003,
+          "column": 9,
+          "endLine": 1065,
+          "endColumn": 4,
+          "suggestions": [
+            {
+              "desc": "Wrap the definition of 'toggleLike' in its own useCallback() Hook.",
+              "fix": {
+                "range": [
+                  35347,
+                  37423
+                ],
+                "text": "useCallback(async () => {\n    if (!post?.id || liking) return;\n\n    const prevLiked = !!post.likedByMe;\n    const prevCount = Number(post.likeCount || 0);\n\n    if (isSeedAssetPost) {\n      if (!post?.seedAssetId || prevLiked) return;\n\n      const optimisticCount = Math.max(1, prevCount + 1);\n      setPost((p) => (p ? { ...p, likedByMe: true, likeCount: optimisticCount } : p));\n      setLiking(true);\n\n      try {\n        const res = await axios.post(FEED_SEED_EVENT_ENDPOINT, {\n          verseType,\n          assetId: post.seedAssetId,\n          eventType: \"like\",\n          metadata: { surface: \"post_focus\" },\n        });\n\n        const state = res?.data?.state || {};\n        setPost((p) =>\n          p\n            ? {\n                ...p,\n                likedByMe: state?.likedByMe === true,\n                likeCount: state?.likedByMe === true ? Math.max(optimisticCount, 1) : prevCount,\n              }\n            : p\n        );\n      } catch (e) {\n        setPost((p) => (p ? { ...p, likedByMe: prevLiked, likeCount: prevCount } : p));\n        console.error(\"[PostFocus] seed like failed:\", e);\n      } finally {\n        setLiking(false);\n      }\n      return;\n    }\n\n    const optimisticLiked = !prevLiked;\n    const optimisticCount = Math.max(0, prevCount + (optimisticLiked ? 1 : -1));\n\n    setPost((p) => (p ? { ...p, likedByMe: optimisticLiked, likeCount: optimisticCount } : p));\n    setLiking(true);\n\n    try {\n      const url = buildUrl(cfg.endpoints.toggleLike, { postId: post.id });\n      const res = await withVersePostCounts(post.id, \"likeCount\", () => axios.post(url, { verseType, verseId }));\n\n      const payload = res.data?.payload || {};\n      const liked = !!payload.liked;\n      const likeCount = acknowledgedVerseLikeCount(res.data, post.id, prevCount);\n\n      setPost((p) => (p ? { ...p, likedByMe: liked, likeCount } : p));\n    } catch (e) {\n      // rollback\n      setPost((p) => (p ? { ...p, likedByMe: prevLiked, likeCount: prevCount } : p));\n      console.error(\"[PostFocus] toggleLike failed:\", e);\n    } finally {\n      setLiking(false);\n    }\n  })"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\navBarBlock.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The 'handle' function makes the dependencies of useCallback Hook (at line 194) change on every render. To fix this, wrap the definition of 'handle' in its own useCallback() Hook.",
+          "line": 108,
+          "column": 9,
+          "endLine": 111,
+          "endColumn": 4,
+          "suggestions": [
+            {
+              "desc": "Wrap the definition of 'handle' in its own useCallback() Hook.",
+              "fix": {
+                "range": [
+                  4345,
+                  4482
+                ],
+                "text": "useCallback((intent, payload = {}, meta = {}) => {\n    if (!intent) return;\n    emitIntent({ type: intent, from: \"NavbarBlock\", payload, meta });\n  })"
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The 'handle' function makes the dependencies of useCallback Hook (at line 217) change on every render. To fix this, wrap the definition of 'handle' in its own useCallback() Hook.",
+          "line": 108,
+          "column": 9,
+          "endLine": 111,
+          "endColumn": 4,
+          "suggestions": [
+            {
+              "desc": "Wrap the definition of 'handle' in its own useCallback() Hook.",
+              "fix": {
+                "range": [
+                  4345,
+                  4482
+                ],
+                "text": "useCallback((intent, payload = {}, meta = {}) => {\n    if (!intent) return;\n    emitIntent({ type: intent, from: \"NavbarBlock\", payload, meta });\n  })"
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The 'renderBtn' function makes the dependencies of useCallback Hook (at line 877) change on every render. To fix this, wrap the definition of 'renderBtn' in its own useCallback() Hook.",
+          "line": 466,
+          "column": 9,
+          "endLine": 561,
+          "endColumn": 4,
+          "suggestions": [
+            {
+              "desc": "Wrap the definition of 'renderBtn' in its own useCallback() Hook.",
+              "fix": {
+                "range": [
+                  15917,
+                  18477
+                ],
+                "text": "useCallback((it) => {\n    const IconComp = it.iconKey && Icons[it.iconKey] ? Icons[it.iconKey] : null;\n    const showDot = isActivityItem(it) && unread > 0;\n\n    const iconProfile =\n      it.icon === \"profile\" ? (\n        <CardContain\n          dataType=\"image\"\n          shape=\"circle\"\n          dimensions=\"3.7rem\"\n          type=\"button\"\n          task={() => handle(it.intent, {}, { itemId: it.id })}\n          margin=\"0 10px 0 0\"\n          upData={true}\n          content={navbarTriggerPfp}\n        />\n      ) : null;\n\n    const iconNode = IconComp ? <IconComp /> : null;\n\n    const onClick = (e) => {\n      if (isActivityItem(it)) {\n        const r = e.currentTarget.getBoundingClientRect();\n        handle(\n          it.intent,\n          {\n            ...(it.payload || {}),\n            anchorRect: { x: r.left, y: r.top, w: r.width, h: r.height },\n            verseType,\n          },\n          { itemId: it.id }\n        );\n        setUnread(0);\n        return;\n      }\n\n      handle(it.intent, it.payload || {}, { itemId: it.id });\n    };\n\n    const iconOnly = !!it.icon && !it.label && it.icon !== \"profile\";\n\n    if (iconOnly) {\n      return (\n        <button\n          key={it.id}\n          type=\"button\"\n          className={`v-nav-btn v-nav-iconOnly ${\n            it.variant ? `is-${it.variant}` : \"\"\n          }`}\n          onClick={onClick}\n          disabled={!!it.disabled}\n          aria-label={it.ariaLabel || it.id}\n          title={it.label || it.id}\n        >\n          <span className=\"v-nav-ic\" aria-hidden=\"true\">\n            {iconNode}\n          </span>\n          {showDot ? <span className=\"v-nav-dot\" /> : null}\n        </button>\n      );\n    }\n\n    if (iconProfile) {\n      return (\n        <span key={it.id} className=\"v-nav-ic\" aria-label={true} title=\"open profile\">\n          {iconProfile}\n        </span>\n      );\n    }\n\n    return (\n      <button\n        key={it.id}\n        type=\"button\"\n        className={`v-nav-btn ${it.variant ? `is-${it.variant}` : \"\"}`}\n        onClick={onClick}\n        disabled={!!it.disabled}\n        aria-label={it.ariaLabel || it.label || it.id}\n        title={it.label || it.id}\n      >\n        {iconNode ? (\n          <span className=\"v-nav-ic\" aria-hidden=\"true\">\n            {iconNode}\n          </span>\n        ) : null}\n\n        {it.label ? <span className=\"v-nav-label\">{it.label}</span> : null}\n\n        {showDot ? <span className=\"v-nav-dot\" /> : null}\n\n        {typeof it.badge === \"number\" ? (\n          <span className=\"v-nav-badge\">{it.badge}</span>\n        ) : null}\n      </button>\n    );\n  })"
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The 'TitleNode' conditional could make the dependencies of useCallback Hook (at line 877) change on every render. To fix this, wrap the initialization of 'TitleNode' in its own useMemo() Hook.",
+          "line": 563,
+          "column": 9,
+          "endLine": 576,
+          "endColumn": 4
+        },
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The 'SearchNode' conditional could make the dependencies of useCallback Hook (at line 877) change on every render. To fix this, wrap the initialization of 'SearchNode' in its own useMemo() Hook.",
+          "line": 578,
+          "column": 9,
+          "endLine": 819,
+          "endColumn": 11
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\blocks\\features\\reader\\parts\\ReaderParts.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 44,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 44,
+          "endColumn": 32
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 59,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 59,
+          "endColumn": 25
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 67,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 67,
+          "endColumn": 32
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 793,
+          "column": 14,
+          "messageId": "namedExport",
+          "endLine": 793,
+          "endColumn": 25
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\components\\BackerBadge.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 14,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 14,
+          "endColumn": 40
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\designStudio\\DesignStudioOverlay.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "React Hook useEffect has a missing dependency: 'rootRef'. Either include it or remove the dependency array.",
+          "line": 628,
+          "column": 6,
+          "endLine": 628,
+          "endColumn": 55,
+          "suggestions": [
+            {
+              "desc": "Update the dependencies array to be: [dialogOpen, sheetOpen, requestClose, undo, redo, rootRef]",
+              "fix": {
+                "range": [
+                  23219,
+                  23268
+                ],
+                "text": "[dialogOpen, sheetOpen, requestClose, undo, redo, rootRef]"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\designStudio\\DraftActionBar.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 31,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 31,
+          "endColumn": 32
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\designStudio\\PresetBrowser.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 47,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 47,
+          "endColumn": 31
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\designStudio\\PreviewStage.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 48,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 48,
+          "endColumn": 29
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 55,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 55,
+          "endColumn": 29
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\designStudio\\RegistryPreviewBoundary.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 17,
+          "column": 14,
+          "messageId": "namedExport",
+          "endLine": 17,
+          "endColumn": 28
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\designStudio\\StudioHeader.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 9,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 9,
+          "endColumn": 32
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 41,
+          "column": 14,
+          "messageId": "namedExport",
+          "endLine": 41,
+          "endColumn": 26
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\designStudio\\StudioPlate.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 15,
+          "column": 14,
+          "messageId": "namedExport",
+          "endLine": 15,
+          "endColumn": 26
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 26,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 26,
+          "endColumn": 30
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 37,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 37,
+          "endColumn": 31
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 84,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 84,
+          "endColumn": 36
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 185,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 185,
+          "endColumn": 31
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\designStudio\\controls\\paintSurfaceEditor.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 347,
+          "column": 14,
+          "messageId": "namedExport",
+          "endLine": 347,
+          "endColumn": 22
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\designStudio\\previews\\channelHub\\channelHubPreviewPrimitives.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 38,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 38,
+          "endColumn": 31
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 42,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 42,
+          "endColumn": 26
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 46,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 46,
+          "endColumn": 22
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 55,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 55,
+          "endColumn": 29
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 110,
+          "column": 14,
+          "messageId": "namedExport",
+          "endLine": 110,
+          "endColumn": 34
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\designStudio\\previews\\reader\\readerPreviewPrimitives.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 36,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 36,
+          "endColumn": 30
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 40,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 40,
+          "endColumn": 26
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 49,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 49,
+          "endColumn": 29
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 102,
+          "column": 14,
+          "messageId": "namedExport",
+          "endLine": 102,
+          "endColumn": 22
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\designStudio\\previews\\switchboard\\switchboardPreviewPrimitives.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 20,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 20,
+          "endColumn": 26
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 24,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 24,
+          "endColumn": 26
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 28,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 28,
+          "endColumn": 22
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 32,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 32,
+          "endColumn": 23
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\main\\MainContext.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Move your React context(s) to a separate file.",
+          "line": 10,
+          "column": 14,
+          "messageId": "reactContext",
+          "endLine": 10,
+          "endColumn": 25
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\main\\components\\SharedVersePostDialog.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 23,
+          "column": 14,
+          "messageId": "namedExport",
+          "endLine": 23,
+          "endColumn": 33
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\main\\composer\\components\\ImageEditor.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The 'overlays' conditional could make the dependencies of useMemo Hook (at line 77) change on every render. To fix this, wrap the initialization of 'overlays' in its own useMemo() Hook.",
+          "line": 74,
+          "column": 9,
+          "endLine": 74,
+          "endColumn": 70
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\main\\feed\\PostOpenView.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 19,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 19,
+          "endColumn": 30
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\main\\messages\\vc\\components\\CallParticipantStatus.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 3,
+          "column": 14,
+          "messageId": "namedExport",
+          "endLine": 3,
+          "endColumn": 29
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\main\\profileActivity\\hooks\\useConnectorActivity.js",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "React Hook useMemo has a missing dependency: 'activity'. Either include it or remove the dependency array.",
+          "line": 144,
+          "column": 5,
+          "endLine": 144,
+          "endColumn": 69,
+          "suggestions": [
+            {
+              "desc": "Update the dependencies array to be: [activity]",
+              "fix": {
+                "range": [
+                  5759,
+                  5823
+                ],
+                "text": "[activity]"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\main\\profileActivity\\hooks\\useFriendsActivity.js",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "React Hook useMemo has a missing dependency: 'activity'. Either include it or remove the dependency array.",
+          "line": 56,
+          "column": 5,
+          "endLine": 56,
+          "endColumn": 65,
+          "suggestions": [
+            {
+              "desc": "Update the dependencies array to be: [activity]",
+              "fix": {
+                "range": [
+                  1749,
+                  1809
+                ],
+                "text": "[activity]"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\main\\sections\\ProfileSection.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The ref value 'profileStreamGeometryRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'profileStreamGeometryRef.current' to a variable inside the effect, and use that variable in the cleanup function.",
+          "line": 1268,
+          "column": 49,
+          "endLine": 1268,
+          "endColumn": 56
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\main\\support\\MainSupportContext.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 428,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 428,
+          "endColumn": 31
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\main\\verseSettings\\components\\SettingsToastErrors.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 3,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 3,
+          "endColumn": 39
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.",
+          "line": 22,
+          "column": 17,
+          "messageId": "namedExport",
+          "endLine": 22,
+          "endColumn": 30
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\src\\verseNav.jsx",
+      "messages": [
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "The ref value 'triggerRef.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'triggerRef.current' to a variable inside the effect, and use that variable in the cleanup function.",
+          "line": 360,
+          "column": 40,
+          "endLine": 360,
+          "endColumn": 47
+        },
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "React Hook useCallback has missing dependencies: 'defaultSurface', 'resolveRoomPayload', 'routeState?.activeDmThreadId', 'routeState?.activeDmThreadLabel', 'routeState?.activeRoom', 'routeState?.activeRoomId', 'routeState?.activeRoomKey', 'routeState?.activeRoomLabel', 'routeState?.chatMode', and 'routeState?.overlayOverride?.type'. Either include them or remove the dependency array.",
+          "line": 5698,
+          "column": 6,
+          "endLine": 5698,
+          "endColumn": 860,
+          "suggestions": [
+            {
+              "desc": "Update the dependencies array to be: [nav, hasRoute, subAccnt.id, subAccnt?.versetype, resolveRoomPayload, isAestheticPhone, isAestheticTablet, stripLiveChatState, resolvedVerseId, navigate, verseName, dispatchTabletUiClose, navTabletSection, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, actorIsVerseOwner, buildVerseInviteShareTarget, markChannelRead, canonicalWriteVerseType, fetchVerseSettings, logBestEffortIntentError, allowedTosOrigins, canonicalVerseMode, commandPanelDisabled, returnToDeepLinkOrigin, patchState, defaultSurface, location.pathname, location.search, location.hash, routeState?.chatMode, routeState?.activeRoomId, routeState?.activeRoomKey, routeState?.activeRoomLabel, routeState?.activeRoom, routeState?.activeDmThreadId, routeState?.activeDmThreadLabel, routeState?.overlayOverride?.type, verseManifest?.recipe?.key, verseRooms, replaceRouteLocationState, refreshRecipeState, refreshVerseRooms, recipeState?.design_studio, recipeState?.capabilities, rawPayload?.verse?.capabilities, recipeStateVerseId, refetchVerse, refreshVerseMembers, canonicalVerseType, buildSettingsRouteState, tabletSection]",
+              "fix": {
+                "range": [
+                  228632,
+                  229486
+                ],
+                "text": "[nav, hasRoute, subAccnt.id, subAccnt?.versetype, resolveRoomPayload, isAestheticPhone, isAestheticTablet, stripLiveChatState, resolvedVerseId, navigate, verseName, dispatchTabletUiClose, navTabletSection, buildVersePostShareTarget, buildBoardShareTarget, buildTrackerShareTarget, actorIsVerseOwner, buildVerseInviteShareTarget, markChannelRead, canonicalWriteVerseType, fetchVerseSettings, logBestEffortIntentError, allowedTosOrigins, canonicalVerseMode, commandPanelDisabled, returnToDeepLinkOrigin, patchState, defaultSurface, location.pathname, location.search, location.hash, routeState?.chatMode, routeState?.activeRoomId, routeState?.activeRoomKey, routeState?.activeRoomLabel, routeState?.activeRoom, routeState?.activeDmThreadId, routeState?.activeDmThreadLabel, routeState?.overlayOverride?.type, verseManifest?.recipe?.key, verseRooms, replaceRouteLocationState, refreshRecipeState, refreshVerseRooms, recipeState?.design_studio, recipeState?.capabilities, rawPayload?.verse?.capabilities, recipeStateVerseId, refetchVerse, refreshVerseMembers, canonicalVerseType, buildSettingsRouteState, tabletSection]"
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "react-hooks/exhaustive-deps",
+          "severity": 1,
+          "message": "React Hook useEffect has a missing dependency: 'canonicalVerseType'. Either include it or remove the dependency array.",
+          "line": 5866,
+          "column": 6,
+          "endLine": 5876,
+          "endColumn": 4,
+          "suggestions": [
+            {
+              "desc": "Update the dependencies array to be: [canonicalVerseType, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, subAccnt.versetype, surfaceFromQuery, threadIdFromQuery, verseName]",
+              "fix": {
+                "range": [
+                  236208,
+                  236390
+                ],
+                "text": "[canonicalVerseType, handleIntent, location.pathname, navigate, rawPayload, resolvedVerseId, subAccnt.versetype, surfaceFromQuery, threadIdFromQuery, verseName]"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch4-report-overview.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 26,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 26,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch5-comments.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 61,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 61,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch5-links.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 58,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 58,
+          "endColumn": 20
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 70,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 70,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch5-media-sections.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 21,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 21,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch5-owner-extras.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 49,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 49,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch5-post-chrome.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 39,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 39,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch5-round2-cards.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 49,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 49,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch5-round2-engagement.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 72,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 72,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch5-round2-links.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 59,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 59,
+          "endColumn": 20
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 72,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 72,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch5-round2-share.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 55,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 55,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch5-round3-cards.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 85,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 85,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch5-round3-contracts.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 89,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 89,
+          "endColumn": 15
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 95,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 95,
+          "endColumn": 21
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 96,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 96,
+          "endColumn": 18
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch5-round3-overlays.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 62,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 62,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch5-round3-saved.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 50,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 50,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\batch5-share.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 51,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 51,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\canonicalAuthor.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 17,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 17,
+          "endColumn": 13
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\phase4-device.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 9,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 9,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\platform-sweep-call-admission.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 134,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 134,
+          "endColumn": 29
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\platform-sweep-f.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 60,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 60,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\service-notice.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 10,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 10,
+          "endColumn": 19
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 18,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 18,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\sweep225-feed.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 42,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 42,
+          "endColumn": 24
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 50,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 50,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\sweep225-images.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 31,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 31,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\sweep225-keyboard.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 42,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 42,
+          "endColumn": 13
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\sweep225-overview.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 50,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 50,
+          "endColumn": 26
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 59,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 59,
+          "endColumn": 13
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\sweep225-room-composer.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 17,
+          "column": 7,
+          "messageId": "noExport",
+          "endLine": 17,
+          "endColumn": 13
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 34,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 34,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\sweep225-scroll.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 26,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 26,
+          "endColumn": 18
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 41,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 41,
+          "endColumn": 13
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\sweep225-send.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 25,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 25,
+          "endColumn": 13
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\sweep225-showcase.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 35,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 35,
+          "endColumn": 13
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\sweep225-tracker.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 41,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 41,
+          "endColumn": 15
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 42,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 42,
+          "endColumn": 14
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 43,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 43,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\sweep225-unread.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 42,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 42,
+          "endColumn": 24
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 43,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 43,
+          "endColumn": 17
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 54,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 54,
+          "endColumn": 16
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\sweep225-work-images.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 42,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 42,
+          "endColumn": 17
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 60,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 60,
+          "endColumn": 13
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\verse-cp02-prototype.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 124,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 124,
+          "endColumn": 21
+        },
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 139,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 139,
+          "endColumn": 19
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\verse-cp04-family.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 85,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 85,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\verse-cp05-family.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 182,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 182,
+          "endColumn": 17
+        }
+      ]
+    },
+    {
+      "file": "rora-frontend\\tests\\fixtures\\verse-cp0607-family.jsx",
+      "messages": [
+        {
+          "ruleId": "react-refresh/only-export-components",
+          "severity": 1,
+          "message": "Fast refresh only works when a file has exports. Move your component(s) to a separate file.",
+          "line": 83,
+          "column": 10,
+          "messageId": "noExport",
+          "endLine": 83,
+          "endColumn": 17
+        }
+      ]
+    }
+  ]
+}

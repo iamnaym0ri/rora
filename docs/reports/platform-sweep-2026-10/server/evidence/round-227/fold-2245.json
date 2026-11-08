@@ -1,0 +1,33 @@
+{
+  "request": "android #2245 (23c868374241387115caf4ffe4044c42475074ce): legal-binding-request.json round227Posting (8 hashes) + release227-final-fold-request.json R227-494-LOGS-FREEZE",
+  "bindingFold": {
+    "verified": "each 'required' = sha256 of the file at 23c86837; each 'current' = this branch's release.json value; the other 349 bindings already equal android's tree",
+    "files": [
+      "rora-frontend/src/axios.jsx",
+      "rora-frontend/src/main.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "rora-frontend/src/platform/composerStages.js",
+      "rora-frontend/src/platform/useComposerStages.js",
+      "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+      "rora-frontend/src/verses/authoredPosts.js",
+      "rora-frontend/src/verses/useAuthoredPosts.js"
+    ],
+    "combinedTree": "assertLegalArtifactIntegrity({verifySources:true}) on git archive 23c86837 + this release.json: {bound: 357, activationAllowed: false}; checkLegalRelease: only the 4 pre-activation issues",
+    "serverOnlyHead": "assertLegalArtifactIntegrity fails with exactly 8 source_mismatch entries, the 8 folded files (their bytes live on android's branch); nothing else"
+  },
+  "freeze": {
+    "path": "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
+    "before": "10940311fadee00ac399e3144e6c8d5005e5104e26ff106765c3fd6fcb6c8cc7 (identical on both branches)",
+    "after": "45c5e3ae7e6ec3275bacfbb98c279e81ae85a98d41cdd617d275fb1cef64497f",
+    "change": "/embedded/logs/http/viaImportedHelper gains useVersePostOutcomes; nothing else",
+    "derivation": "regenerate.mjs on the combined tree changes ONLY that pointer in this file semantically (command-inventory.json / intent-surface.json differ only in source line-number references, which the suite does not assert, so they are not taken); the edited file is byte-identical to the regenerated one",
+    "combinedTree": "commandPanelFreeze.contract.mjs 9812/9813 before (exactly the named surface), 9813/9813 after",
+    "serverOnlyHead": "9812/9813 after (the released client lacks the hook): the client build's prebuild runs this suite"
+  },
+  "wholeVitest": {
+    "numTotalTests": 4825,
+    "numPassedTests": 4825,
+    "numFailedTests": 0,
+    "files": 310
+  }
+}

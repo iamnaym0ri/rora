@@ -749,7 +749,8 @@
           "useCommandPageBack",
           "useCommandRead",
           "useState",
-          "useVerse"
+          "useVerse",
+          "useVersePostOutcomes"
         ]
       },
       "confirmation": {

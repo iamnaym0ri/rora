@@ -5,7 +5,6 @@ import { createSessionBoundary } from '../../src/platform/sessionBoundary.js';
 import { isEmptyMessageDraft } from '../../src/platform/emptyMessageDraft.js';
 import { sourceFunction } from './cpSourceHarness.mjs';
 import { createRecoveryStore } from '../../src/platform/recoveryStore.js';
-import { subscribeRestoredDraft } from '../../src/platform/restoredDraft.js';
 
 const scope = { account: 999, verseId: 998, persona: 997 };
 function fixture() {
@@ -63,7 +62,7 @@ test('durable draft hook retires empty envelopes on mount and after send, keeps 
   store.put(999, 'draft:room', initial); store.put(999, 'unrelated', { text: 'keep' });
   const effects = [];
   const hook = sourceFunction('platform/useDurableDraft.js', 'useDurableDraft', {
-    AuthContext: {}, useContext: () => ({ user: { id: 999 } }), identity: value => value, subscribeRestoredDraft,
+    AuthContext: {}, useContext: () => ({ user: { id: 999 } }), identity: value => value,
     useRef: value => ({ current: value }), useState: value => [typeof value === 'function' ? value() : value, () => {}],
     useCallback: fn => fn, useEffect: fn => effects.push(fn), recoveryStore: store, recoveryOwner: () => () => active,
   });

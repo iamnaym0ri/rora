@@ -41,5 +41,12 @@
     ]
   },
   "reason": "Approved 487 owner-only Verse post-problems reader .3 adds exactly this imported hook. build:mobile precheck 9812/9813; other freeze checks pass. Update this intended surface only; no guard/workflow change.",
-  "evidence": "evidence/release227-client/lifetime-build-mobile.txt"
+  "evidence": "evidence/release227-client/lifetime-build-mobile.txt",
+  "resolution": {
+    "server": "cb5ddce5359a86a4f5e101309b1fff44f6465009",
+    "status": "incorporated; freeze locally verified",
+    "freezePass": 9813,
+    "additionalFreezeRequested": false,
+    "followUp": "New coordinator492scope cap requires only4corrective bindings in legal-binding-request.json round227Posting; no additional freeze change."
+  }
 }

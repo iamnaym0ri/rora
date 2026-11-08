@@ -35,8 +35,7 @@ try {
       if (scenario === 'success') {
         await expect(page.locator('.verse-posting-island')).toHaveCount(0);
         await expect(page.locator('.rora-confirmation-pill')).toContainText('Posted');
-        expect(await page.evaluate(() => window.fixture.drafts().filter(row => !row.key.startsWith('published-post:')))).toHaveLength(0);
-        expect(await page.evaluate(() => window.fixture.drafts().filter(row => row.key.startsWith('published-post:')).map(row => row.value.postId))).toEqual(['native_fixture_work']);
+        expect(await page.evaluate(() => window.fixture.drafts())).toHaveLength(0);
       } else if (scenario === 'account') {
         await expect(page.locator('.verse-posting-island')).toHaveCount(0);
         await expect(page.locator('.rora-confirmation-pill')).toHaveCount(0);

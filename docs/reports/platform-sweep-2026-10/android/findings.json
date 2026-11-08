@@ -1665,7 +1665,7 @@
     "workstream": "B",
     "surface": "web",
     "title": "Image submission loses its visible failure when the composer closes",
-    "criterion": "PLATFORM-SWEEP r4 Part6 (7 Nov 2026), owner round2.2.7 additions and OS-only call-permission rule (8 Nov 2026)",
+    "criterion": "PLATFORM-SWEEP r4 Part6 (7 Nov 2026), owner round2.2.7 posting additions and coordinator 492 acknowledgement scope cap supplied with android-mw7oiwf0-qbgcu (8 Nov 2026)",
     "severity": "P1",
     "evidence": [
       "SOURCE/FIXTURE: release227-posting-checkpoint.md and evidence/release227-client/; no physical/live verification or owner acceptance.",
@@ -1675,13 +1675,14 @@
       "SOURCE/FIXTURE: published stages without canonical receipt no longer consume the journal/draft or report Posted. Six Aesthetic browser scenarios include committed/lost response and explicit same-operation status-only retry; exact-parent control fails. Known acknowledged canonical receipt survives reload. Remaining exact parent correlation is a server contract gap: release227-post-receipt-request.json, traced to composerStageStatus, own-list projection and existing migration26 consumer record. Not final client-source.",
       "SOURCE/FIXTURE: release227-refusal-recovery.md. Aesthetic confirmed content/file refusal survives a full document reload and permits explicit Edit draft only; rejected fingerprints stay blocked, unknown/403 retain the fence. Showcase persists a refusal first received during exact-key replay. Plain size errors do not claim a rules violation. 17 browser scenarios pass, 0 external requests/page errors. Three exact-parent regression controls fail as expected. 259 tracked frontend Node files: 2778 pass, 4 platform skips; lint 0 errors/137 inherited warnings. Canonical lost receipt, async removal/cache reconciliation and diagnostic logger contract remain open under #2235.",
       "SOURCE/FIXTURE: merged reviewed bdb7840f once. composer-stage .3 canonical receipts reconcile every frozen slot; held normal, removed/deleted terminal with draft/Edit, unknown/legacy fenced, old expiry cannot retire dispatched request. Metadata-only diagnostics use existing client-errors collector. All261Node2797pass/4skips then finaldelta132pass;22browser scenarios/0external;15server+1realpayload;2parentnegativecontrols. release227-consumer-recovery.md. Remaining acknowledged-to-later-removal/cache lifetime is independent client work, not a server contract gap.",
-      "SOURCE/FIXTURE: release227-post-lifetime.md. Exact acknowledged receipt/draft retention, later removal/unavailability, scoped foreground reads, cache loss/canonical hydration and explicit Restore implemented. 262 Node files2826pass/4skips,33 Chromium scenarios,2 exact-parent controls,lint0errors. Successful backups use existing bounded7-day draft retention; observed failures become non-expiring actions. Ordinary build needs final8bindings and494freeze correction; no installed/owner acceptance."
+      "SOURCE/FIXTURE: release227-post-lifetime.md. Exact acknowledged receipt/draft retention, later removal/unavailability, scoped foreground reads, cache loss/canonical hydration and explicit Restore implemented. 262 Node files2826pass/4skips,33 Chromium scenarios,2 exact-parent controls,lint0errors. Successful backups use existing bounded7-day draft retention; observed failures become non-expiring actions. Ordinary build needs final8bindings and494freeze correction; no installed/owner acceptance.",
+      "SOURCE/FIXTURE SCOPE CAP: release227-scope-cap.md supersedes the prior lifetime claims for this release. Exact last-commit lifetime delta removed; earlier 1c1bafa7 acknowledgement/consumer/refusal/reload recovery preserved. Later removal/deletion and cache expiry stay with existing surfaces/behavior; residual PS-FUNC-WEB-495 is coordinator-deferred. 261 Node files2799pass/4platformskips;27 Chromium scenarios/0external/pageerrors;lint0errors. Final four-hash correction is required after the new scope cap."
     ],
     "status": "fixed-unverified",
     "supersedes": [
       "PS-FUNC-APP-119"
     ],
-    "proposed_fix": "Source implementation and isolated fixtures complete for227 posting recovery. Server final binding/freeze fold, full ordinary mobile/Android build and exact-head hosted CI, independent review, then owner installed observations remain.",
+    "proposed_fix": "Capped acknowledged-outcome recovery implemented and fixture-tested. Correct four server-owned bindings, then guarded final mobile/Android builds, remaining browser gate and exact-head hosted CI; independent review and owner installed observations remain.",
     "owner_decision_needed": false
   },
   {
@@ -1711,11 +1712,28 @@
     "criterion": "PLATFORM-SWEEP r4 Part6 (7 Nov 2026), owner round2.2.7 additions and OS-only call-permission rule (8 Nov 2026)",
     "severity": "P2",
     "evidence": [
-      "SOURCE/BUILD: guarded npm run build:mobile stops at Command Panel freeze9812/9813. Only embedded.logs.http.viaImportedHelper differs by useVersePostOutcomes, introduced by approved487. Operations contract18/18 and isolation pass. release227-final-fold-request.json records exact old/new object and baseline file SHA256. Android has not edited backend baseline."
+      "SOURCE/BUILD: guarded npm run build:mobile stops at Command Panel freeze9812/9813. Only embedded.logs.http.viaImportedHelper differs by useVersePostOutcomes, introduced by approved487. Operations contract18/18 and isolation pass. release227-final-fold-request.json records exact old/new object and baseline file SHA256. Android has not edited backend baseline.",
+      "SOURCE/BUILD: fetched and merged cb5ddce5359a86a4f5e101309b1fff44f6465009 once; destination-behaviour.json matches validated SHA45c5e3ae. Guarded ordinary build preflight now passes isolation,18operations and9813/9813freeze. Only four legal source hashes changed by the new492scope cap stop Vite. release227-scope-cap.md; evidence/release227-client/scope-cap-mobile-profile-build.txt."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Server updates exactly the intended embedded.logs helper in destination-behaviour.json alongside the final8legal bindings, preserves guards, publishes source; Android verifies ordinary build and finalCI.",
+    "proposed_fix": "Server-owned baseline correction incorporated and local freeze verified. Final full build and hosted CI follow the scope-cap binding correction; no additional freeze edit required.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-495",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Post-acknowledgement reconciliation and author-cache lifetime deferred beyond round 2.2.7",
+    "criterion": "PLATFORM-SWEEP r4 Part6 (7 Nov 2026), coordinator492scope cap supplied with android-mw7oiwf0-qbgcu (8 Nov 2026)",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE/FIXTURE: acknowledged-post later removal/deletion and cache-expiry reconciliation was implemented in23c868374241387115caf4ffe4044c42475074ce but is excluded by the new coordinator scope cap. Existing post surfaces show generic removal; author-cache expiry remains at prior behavior. No claim of a new deployed defect or silent-removal repair in this checkpoint.",
+      "SCOPE: island responsibility ends at Posted or the dismissable acknowledged error. Future scoped investigation may revisit exact-parent later outcomes/cache reconciliation; no further implementation in227. Historical proof remains release227-post-lifetime.md; current boundary and inverse-diff evidence are release227-scope-cap.md and scope-cap-incorporation.json."
+    ],
+    "status": "deferred",
+    "supersedes": [],
+    "proposed_fix": "Backlog only per coordinator. Do not extend the227island or author-cache lifetime; future work requires separate authorization.",
     "owner_decision_needed": false
   }
 ]

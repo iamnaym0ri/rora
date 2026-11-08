@@ -47,7 +47,6 @@ function hookFixture(f) {
     useRef: value => cells[index++] ||= { current: value },
     useState: value => { const i = index++; if (!(i in cells)) cells[i] = value; return [cells[i], next => { cells[i] = typeof next === 'function' ? next(cells[i]) : next; }]; },
     nativeSessionBoundary: f.boundary, composerStages: f.stages, composerRecoveryError, axios: f.http, authoredPosts, unusableFileError, recoveryStore: f.store, versePostingJobs,
-    versePublishedPosts: { refresh: async () => {} },
   });
   const render = changes => {
     index = 0; effects = [];

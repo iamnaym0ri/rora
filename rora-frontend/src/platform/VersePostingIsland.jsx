@@ -15,7 +15,6 @@ export default function VersePostingIsland() {
           <progress aria-label="Posting progress" max="100" value={job.percent} /></> : <>
           <p role="alert">{job.message}</p>
           <button type="button" onClick={() => void versePostingJobs.retry(job.key)}>Try again</button>
-          {job.canRestore ? <button type="button" onClick={() => void versePostingJobs.restore(job.key)}>Restore draft</button> : null}
         </>}
       </div>
       {job.state === 'error' ? <button type="button" className="verse-posting-dismiss" aria-label="Dismiss posting error"

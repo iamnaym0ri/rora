@@ -1,0 +1,261 @@
+{
+  "base": "23c868374241387115caf4ffe4044c42475074ce",
+  "incoming": "cb5ddce5359a86a4f5e101309b1fff44f6465009",
+  "artifacts": [
+    {
+      "file": "shared/legal/release.json",
+      "expected": "f2fccda054372f79853350c2f33b6d0f05d39c9b32a70134f4eccf1a223d645c",
+      "actual": "f2fccda054372f79853350c2f33b6d0f05d39c9b32a70134f4eccf1a223d645c"
+    },
+    {
+      "file": "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
+      "expected": "45c5e3ae7e6ec3275bacfbb98c279e81ae85a98d41cdd617d275fb1cef64497f",
+      "actual": "45c5e3ae7e6ec3275bacfbb98c279e81ae85a98d41cdd617d275fb1cef64497f"
+    },
+    {
+      "file": "docs/reports/platform-sweep-2026-10/server/evidence/round-227/fold-2245.json",
+      "expected": "847fab2ae10a94b0542d8b6c8b458f90344ad43b8487e67099e8ec9034fc01d7",
+      "actual": "847fab2ae10a94b0542d8b6c8b458f90344ad43b8487e67099e8ec9034fc01d7"
+    }
+  ],
+  "statusBefore": [
+    "?? .playwright-cli/page-2026-11-04T00-06-15-059Z.yml",
+    "?? .playwright-cli/page-2026-11-04T00-07-42-901Z.yml",
+    "?? .playwright-cli/page-2026-11-04T00-23-37-100Z.yml",
+    "?? .playwright-cli/page-2026-11-04T00-39-42-041Z.yml",
+    "?? .playwright-cli/page-2026-11-05T04-18-56-931Z.yml",
+    "?? .playwright-cli/page-2026-11-05T04-19-14-429Z.yml",
+    "?? .playwright-cli/page-2026-11-05T07-45-02-436Z.yml",
+    "?? .playwright-cli/page-2026-11-05T19-43-58-024Z.yml",
+    "?? .playwright-cli/page-2026-11-05T19-44-17-883Z.yml",
+    "?? .playwright-cli/page-2026-11-07T13-47-21-520Z.yml",
+    "?? .playwright-cli/page-2026-11-07T13-47-48-796Z.yml",
+    "?? .playwright-cli/page-2026-11-07T13-48-24-730Z.yml",
+    "?? .playwright-cli/page-2026-11-07T14-02-33-580Z.yml",
+    "?? .sweep226-ci-latest.json",
+    "?? .sweep226-ci-output.json",
+    "?? .sweep226-finalize.mjs",
+    "?? .sweep226-harness-probe.mjs",
+    "?? .sweep226-lint.mjs",
+    "?? .sweep226-network-benchmark.mjs",
+    "?? .sweep226-network.mjs",
+    "?? .sweep226-owned-files.json",
+    "?? .sweep226-stage-paths.txt",
+    "?? docs/reports/platform-sweep-2026-10/android/evidence/release225-installed/",
+    "?? docs/reports/platform-sweep-2026-10/android/evidence/release226-final-incorporation/ci-exact-head.json",
+    "?? docs/reports/platform-sweep-2026-10/android/evidence/release226-final-incorporation/ci-security-node-log.txt",
+    "?? docs/reports/platform-sweep-2026-10/android/evidence/release226-final-incorporation/ci-summary.json",
+    "?? docs/reports/self-verse-variant-layer/",
+    "?? docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-actions.jsonl",
+    "?? docs/reports/verse-batch6/stage2/android/cp-inc1-s2-16-evidence/ordinary-identity-single-ring.png",
+    "?? docs/reports/verse-batch6/stage2/android/cp09-targets-evidence/ordinary-before.png",
+    "?? output/",
+    "?? rora-frontend/.playwright-cli/",
+    "?? rora-frontend/tests/fixtures/.b6-device-generator.mjs",
+    "?? rora-frontend/tests/fixtures/verse-b6-de-data.json",
+    "?? rora-frontend/tests/fixtures/verse-b6-device-data.json",
+    "?? rora-frontend/tests/visual/.b6-de-channel-generator.mjs",
+    "?? rora-frontend/tests/visual/.b6-de-generator.mjs",
+    "?? rora-frontend/tests/visual/.b6-de-showcase-generator.mjs"
+  ],
+  "scopeCap": {
+    "directive": "Island ends at acknowledged outcome. Later removal/deletion uses existing post surfaces. Author cache expiry unchanged.",
+    "restoredTo": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+    "files": [
+      {
+        "file": "rora-frontend/src/blocks/features/showcase/ShowcaseComposer.jsx",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "6349962e139f473364e3a1c37d84d777c48868f2ab8d9743227c9514c3db028b"
+      },
+      {
+        "file": "rora-frontend/src/blocks/features/showcase/showcasePosting.js",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "76013e0c39b7a531f215bd34366df7d6195ce25879fcdd15ce24c7207f161d03"
+      },
+      {
+        "file": "rora-frontend/src/blocks/features/showcase/useShowcaseRuntime.js",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "6f94118527ace4e62e57824c8bb9c492a597361c73fad26f4952c456be3d171e"
+      },
+      {
+        "file": "rora-frontend/src/platform/VersePostingIsland.jsx",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "82bb79385c0e21b975f8cbd1b8c6be10a45511eae0a6adcbaa0942aee1f6935e"
+      },
+      {
+        "file": "rora-frontend/src/platform/composerStages.js",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "a29d3e36a938c0b88e7415bc7b283a49bec3700804f9c6cb58f1f9dcc4929ffa"
+      },
+      {
+        "file": "rora-frontend/src/platform/postingJobs.js",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "a0133f587f8765f4844d938fbe2d49c708e8177e91d1d215f16f35d9e06f5310"
+      },
+      {
+        "file": "rora-frontend/src/platform/publishedPostLifetime.js",
+        "action": "removed last-commit addition"
+      },
+      {
+        "file": "rora-frontend/src/platform/publishedPostLifetime.test.mjs",
+        "action": "removed last-commit addition"
+      },
+      {
+        "file": "rora-frontend/src/platform/publishedPostReads.js",
+        "action": "removed last-commit addition"
+      },
+      {
+        "file": "rora-frontend/src/platform/publishedPostRecovery.js",
+        "action": "removed last-commit addition"
+      },
+      {
+        "file": "rora-frontend/src/platform/restoredDraft.js",
+        "action": "removed last-commit addition"
+      },
+      {
+        "file": "rora-frontend/src/platform/textPostRecovery.test.mjs",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "6e7834c480bc36ab1f1a6e11b607f7f9ac680eb8155e5ec590bf754c0dbf870a"
+      },
+      {
+        "file": "rora-frontend/src/platform/useComposerStages.js",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "f154bafab4fc68949390f5451a6a69f61807817bc8d51525d1f86d202bf632d5"
+      },
+      {
+        "file": "rora-frontend/src/platform/useDurableDraft.js",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "dc50d9afe201153256d0ccf5de3d8f01b0a84c388184f76d9b416d3cfc3b401e"
+      },
+      {
+        "file": "rora-frontend/src/platform/versePublishedPosts.js",
+        "action": "removed last-commit addition"
+      },
+      {
+        "file": "rora-frontend/src/verses/authoredPosts.js",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65"
+      },
+      {
+        "file": "rora-frontend/src/verses/useAuthoredPosts.js",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7"
+      },
+      {
+        "file": "rora-frontend/tests/contracts/composerStageRecovery.test.mjs",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "ae787d74c3f216d20f35ac444473ae422f0ad20fae45185f115d26ff4160af99"
+      },
+      {
+        "file": "rora-frontend/tests/contracts/release223Client.test.mjs",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "81ae9b85f2ae877f17b56cba7506b276673faec59a577c6a5ecfe0bab333a9bc"
+      },
+      {
+        "file": "rora-frontend/tests/fixtures/posting227.jsx",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "a4f55ef3f243d14c9fb79f3e2b7cf053e032fba4213e634df155d5677f0fba8f"
+      },
+      {
+        "file": "rora-frontend/tests/fixtures/provePostingLifetime227.mjs",
+        "action": "removed last-commit addition"
+      },
+      {
+        "file": "rora-frontend/tests/fixtures/runPostingLifetime227.mjs",
+        "action": "removed last-commit addition"
+      },
+      {
+        "file": "rora-frontend/tests/fixtures/runShowcasePosting227.mjs",
+        "action": "inverse last-commit delta",
+        "matches": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+        "sha256": "8e1325cf2da7c093e3f323fc73955ff42d9cccc4e05a33edc30dc490de18a377"
+      }
+    ]
+  },
+  "bindings": {
+    "total": 357,
+    "matching": 353,
+    "activationAllowed": false,
+    "mismatches": [
+      {
+        "file": "rora-frontend/src/platform/composerStages.js",
+        "current": "e124143ad4b29e6874c7a2f2303a8ca483a78d2c5c72520efb8d33a5c7b04243",
+        "required": "a29d3e36a938c0b88e7415bc7b283a49bec3700804f9c6cb58f1f9dcc4929ffa",
+        "requiredSource": "1c1bafa718ea614e8ae6572ae651c153e238d118"
+      },
+      {
+        "file": "rora-frontend/src/platform/useComposerStages.js",
+        "current": "e1bfe4e41b5281cee48d58da5f39502685ad55b1ca3e8b052e0221355a3ef2fd",
+        "required": "f154bafab4fc68949390f5451a6a69f61807817bc8d51525d1f86d202bf632d5",
+        "requiredSource": "1c1bafa718ea614e8ae6572ae651c153e238d118"
+      },
+      {
+        "file": "rora-frontend/src/verses/authoredPosts.js",
+        "current": "66031a5a2f2179d19b4f20a57d0e7a6d30ea52de0e93fbde0c2d58ed4258ecb9",
+        "required": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65",
+        "requiredSource": "1c1bafa718ea614e8ae6572ae651c153e238d118"
+      },
+      {
+        "file": "rora-frontend/src/verses/useAuthoredPosts.js",
+        "current": "50f8b4eb6b94fec3d8c8f6bc5dacf7635a3a2a6de62abc4962d19e7a2fc5421b",
+        "required": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
+        "requiredSource": "1c1bafa718ea614e8ae6572ae651c153e238d118"
+      }
+    ]
+  },
+  "otherRoleFiles": [
+    {
+      "file": "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
+      "sha256": "45c5e3ae7e6ec3275bacfbb98c279e81ae85a98d41cdd617d275fb1cef64497f",
+      "matches": "cb5ddce5359a86a4f5e101309b1fff44f6465009"
+    },
+    {
+      "file": "docs/reports/platform-sweep-2026-10/server/context.md",
+      "sha256": "b505f39dde6c4913dd84135bf219d6908eee4b1c744fedcbb6cac56f9a32fcc1",
+      "matches": "cb5ddce5359a86a4f5e101309b1fff44f6465009"
+    },
+    {
+      "file": "docs/reports/platform-sweep-2026-10/server/evidence/round-227/fold-2245.json",
+      "sha256": "847fab2ae10a94b0542d8b6c8b458f90344ad43b8487e67099e8ec9034fc01d7",
+      "matches": "cb5ddce5359a86a4f5e101309b1fff44f6465009"
+    },
+    {
+      "file": "docs/reports/platform-sweep-2026-10/server/round-227.md",
+      "sha256": "4c9cfda6599701632da61e9712276a2844e30e11562097f7a16f2e6ec8d5f30a",
+      "matches": "cb5ddce5359a86a4f5e101309b1fff44f6465009"
+    },
+    {
+      "file": "shared/legal/release.json",
+      "sha256": "f2fccda054372f79853350c2f33b6d0f05d39c9b32a70134f4eccf1a223d645c",
+      "matches": "cb5ddce5359a86a4f5e101309b1fff44f6465009"
+    }
+  ],
+  "deployGuards": [
+    {
+      "file": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "file": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "file": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ]
+}
