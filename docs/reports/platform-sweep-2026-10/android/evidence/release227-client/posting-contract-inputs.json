@@ -1,0 +1,16 @@
+[
+  {
+    "contract": "call-answer-2026-11-08.1",
+    "commit": "0bbc5f5186abc8b6dc76012dfe7c061848ae63d8",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/call-answer-2026-11-08.1.json",
+    "sha256": "ffdbcf391497a29716fc37a8d39516d77522f7fe11f5de8d163125dcee1827a9",
+    "status": "fetched/read only; not merged or treated as deployed"
+  },
+  {
+    "contract": "verse-post-outcome-log-2026-11-08.2",
+    "commit": "0bbc5f5186abc8b6dc76012dfe7c061848ae63d8",
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/verse-post-outcome-log-2026-11-08.2.json",
+    "sha256": "5c79acff66770c1911bd59141f907ee4d8d8288b0cc509ada774da638850a5be",
+    "status": "fetched/read only; not merged or treated as deployed"
+  }
+]

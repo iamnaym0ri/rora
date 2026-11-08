@@ -4,6 +4,12 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class CallCapturePolicyTest {
+    @Test public void onlyFirstUseMayPromptAndRevocationNeedsSettings() {
+        assertTrue(CallCapturePolicy.mayPrompt(false, false));
+        assertFalse(CallCapturePolicy.mayPrompt(false, true));
+        assertFalse(CallCapturePolicy.mayPrompt(true, false));
+        assertFalse(CallCapturePolicy.mayPrompt(true, true));
+    }
     private final String app = "https://localhost/main/messages";
     @Test public void voiceAndVideoOnlyForPackagedApp() {
         assertTrue(CallCapturePolicy.permits("https://localhost/", app, new String[]{CallCapturePolicy.AUDIO}));

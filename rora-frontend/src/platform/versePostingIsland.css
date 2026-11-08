@@ -1,0 +1,19 @@
+.verse-posting-islands { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 2147482050; width: min(420px, calc(100vw - 24px)); display: grid; gap: 8px; max-height: calc(100dvh - 24px - env(safe-area-inset-top)); overflow-y: auto; pointer-events: none; }
+/* The existing message/call island frame. Verse surfaces keep their own theme. */
+.verse-posting-island { display: flex; align-items: center; gap: 12px; box-sizing: border-box; padding: 12px; min-height: 80px; border: 1px solid #3b3b3b; border-radius: 28px; background: #000; color: #fff; box-shadow: 0 10px 30px #0008; font-family: Inter, system-ui, sans-serif; pointer-events: auto; animation: verse-posting-enter .3s ease backwards; }
+.verse-posting-thumbnail { flex: 0 0 48px; width: 48px; height: 48px; border-radius: 12px; object-fit: cover; }
+.verse-posting-copy { flex: 1; min-width: 0; font-size: 14px; line-height: 1.4; }
+.verse-posting-copy p { margin: 0; overflow-wrap: anywhere; }
+.verse-posting-copy progress { display: block; width: 100%; height: 5px; margin-top: 9px; border: 0; border-radius: 6px; background: #353535; accent-color: #fff; overflow: hidden; }
+.verse-posting-copy progress::-webkit-progress-bar { background: #353535; }
+.verse-posting-copy progress::-webkit-progress-value { background: #fff; }
+.verse-posting-copy progress::-moz-progress-bar { background: #fff; }
+.verse-posting-island button { min-height: 48px; min-width: 48px; border: 0; border-radius: 16px; padding: 8px 12px; background: #252525; color: #fff; font: inherit; cursor: pointer; }
+.verse-posting-copy button { margin-top: 8px; }
+.verse-posting-dismiss { flex: 0 0 48px; display: grid; place-items: center; }
+.verse-posting-island button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+body:has(.incoming-call-island) .verse-posting-islands { top: calc(max(12px, env(safe-area-inset-top)) + 92px); }
+body:has(.main-dm-island) .verse-posting-islands { top: calc(max(12px, env(safe-area-inset-top)) + 92px); }
+body:has(.incoming-call-island):has(.main-dm-island) .verse-posting-islands { top: calc(max(12px, env(safe-area-inset-top)) + 184px); }
+@keyframes verse-posting-enter { from { opacity: 0; translate: 0 -24px; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .verse-posting-island { animation: none; } }

@@ -15,3 +15,12 @@ export function ownsVerseDesignOutcome(config, path) {
     && ['get', 'post'].includes(String(config.method || 'get').toLowerCase())
     && /^\/verses\/[1-9]\d*\/design\/visuals$/.test(path);
 }
+
+// A submitted image post has a persistent error island above the router.
+// Its own recovery is status-first; the generic toast/dialog must not duplicate
+// that outcome or offer a second, unrelated retry.
+export function ownsVersePostingOutcome(config, path) {
+  return config?.roraLocalPostOutcome === true
+    && String(config.method || 'get').toLowerCase() === 'post'
+    && path === '/verses/aesthetic/posts/create';
+}

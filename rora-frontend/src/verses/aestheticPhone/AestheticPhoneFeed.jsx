@@ -393,7 +393,7 @@ export default function AestheticPhoneFeed({
           if (!entry.isIntersecting) return;
           const id = entry.target.getAttribute("data-feed-entity-id");
           const kind = entry.target.getAttribute("data-feed-entity-kind") || "post";
-          if (!id) return;
+          if (!id || isLocalPostId(id)) return;
           const key = `${kind}:${id}`;
           if (viewEmittedRef.current.has(key)) return;
           viewEmittedRef.current.add(key);
@@ -443,7 +443,7 @@ export default function AestheticPhoneFeed({
 
   const hideItem = useCallback(
     async (item) => {
-      if (!item?.id) return;
+      if (!item?.id || isLocalPostId(item.id)) return;
       setHiddenIds((prev) => (prev.includes(String(item.id)) ? prev : [...prev, String(item.id)]));
       try {
         if (item.entityKind === "seed_asset") {
@@ -797,3 +797,4 @@ function FeedCard({ item, index, hideMode, onOpen, onHide, onLike, onOpenAuthor 
     </article>
   );
 }
+import { isLocalPostId } from '../postIdentity.js';

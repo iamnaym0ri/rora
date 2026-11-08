@@ -821,6 +821,7 @@ export default function FeedBlock({ verseId: verseIdProp, mode = "media", data, 
                 return;
               }
 
+              if (isLocalPostId(entityId)) return;
               axios.post(FEED_EVENT_ENDPOINT, {
                 verseType,
                 verseId,
@@ -1182,3 +1183,4 @@ function FeedCard({
     </article>
   );
 }
+import { isLocalPostId } from '../../verses/postIdentity.js';

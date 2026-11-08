@@ -14,6 +14,15 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
   http = stageTransport(http);
   const queues = new Map();
   const textReads = new Map();
+  const mediaFlights = new Map(), progressListeners = new Map(), progressRows = new Map();
+  boundary.onReset?.(() => { progressRows.clear(); progressListeners.clear(); });
+  const progress = (account, scope, row, ref, loaded) => {
+    const key = `${account}:${scope}`;
+    const event = { operationId: row.id, slot: ref.slot, loaded: Math.max(0, Math.min(ref.source.size, loaded)), total: ref.source.size };
+    if (!progressRows.has(key)) progressRows.set(key, new Map());
+    progressRows.get(key).set(`${row.id}:${ref.slot}`, event);
+    progressListeners.get(key)?.forEach(fn => fn(event));
+  };
   function context(account, scope, target) {
     const generation = boundary.capture(), key = composerStageKey(scope);
     const guard = () => { if (!boundary.current(generation) || String(boundary.account()) !== String(account)) throw failed(); };
@@ -154,11 +163,18 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
           if (http.stageInFlight(route) || ref.attempted && !retry) throw stageFailure(!http.stageInFlight(route));
           ref.attempted = true; await save(row);
           const form = new FormData(); form.append('source', JSON.stringify(source)); form.append('file', files[index], source.name);
-          result = (await http.post(route, form, { params, timeout: 240000, roraStageContract: COMPOSER_STAGE_VERSION })).data; guard();
+          result = (await http.post(route, form, { params, timeout: 240000, roraStageContract: COMPOSER_STAGE_VERSION,
+            onUploadProgress: event => {
+              try { guard(); } catch { return; }
+              // Multipart framing is not image bytes. Use the transport's real
+              // fraction against this exact file size, never elapsed time.
+              if (event.total > 0) progress(account, scope, row, ref, ref.source.size * event.loaded / event.total);
+            } })).data; guard();
         }
         if (result?.contract !== COMPOSER_STAGE_VERSION || result.state !== 'stored' || result.media?.slot !== ref.slot
           || !sameAttachmentSource(result.media?.source, source) || !(Date.parse(result.expiresAt) > now())) throw failed();
         ref.stored = true; await save(row);
+        progress(account, scope, row, ref, ref.source.size);
       } catch (error) {
         guard();
         if ([400, 403, 409, 410, 413, 415, 422].includes(error?.response?.status)) {
@@ -177,13 +193,83 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
     void next.finally(() => { if (queues.get(key) === next) queues.delete(key); }).catch(() => {});
     return next;
   };
-  return {
+  const api = {
     select,
     reconcile: inspectFrozen,
+    subscribeProgress(account, scope, fn) {
+      const key = `${account}:${scope}`;
+      if (!progressListeners.has(key)) progressListeners.set(key, new Set());
+      progressListeners.get(key).add(fn);
+      progressRows.get(key)?.forEach(fn);
+      return () => { progressListeners.get(key)?.delete(fn); };
+    },
+    async postMedia(account, scope, target, intentId, files, originalForm, endpoint, config, draftSnapshot) {
+      const { guard, load, save } = context(account, scope, target);
+      let row = load();
+      if (!intentId || row?.id !== intentId || !row.posting || row.textOnly) throw composerRecoveryError();
+      if (row.receipt) return { state: 'published', operationId: row.id, draftSnapshot: row.draftSnapshot, receipt: row.receipt };
+      if (row.createRefused) throw Object.assign(composerRecoveryError(), { postingRefused: true });
+      if (row.submitted) {
+        const checked = await inspectFrozen(account, scope, target); guard();
+        if (checked.state === 'published') return checked;
+        // An expired or unknown operation never gets fresh slots or a new key.
+        if (checked.state !== 'stored' || !row.fields) throw composerRecoveryError();
+      }
+      const refs = await select(account, scope, target, files, { retry: true, intentId }); guard();
+      if (refs.recovered) return refs;
+      row = load();
+      if (row?.id !== intentId) throw composerRecoveryError();
+      if (!row.fields) {
+        const meta = JSON.parse(originalForm.get('meta'));
+        const items = refs.items.map((item, index) => ({ ...item, alt: meta.mediaMeta?.[index]?.alt || '', isCover: index === (meta.coverIndex || 0) }));
+        const frozen = new FormData();
+        for (const [name, value] of originalForm) if (name !== 'media') frozen.append(name, value);
+        frozen.set('meta', JSON.stringify({ ...meta, stagedMedia: { operationId: refs.operationId, items } }));
+        if ([...frozen.values()].some(value => typeof value !== 'string')) throw failed();
+        row = { ...row, submitted: true, submittedItems: items, fields: [...frozen.entries()], endpoint, draftSnapshot };
+        await save(row); guard();
+      }
+      if (row.endpoint !== endpoint) throw composerRecoveryError();
+      const key = `${account}:${scope}:${intentId}`;
+      if (mediaFlights.has(key)) throw composerRecoveryError();
+      const frozen = new FormData(); row.fields.forEach(([name, value]) => frozen.append(name, value));
+      mediaFlights.set(key, true);
+      let started = false;
+      try {
+        const response = await boundedStageTask(async options => {
+          guard(); started = true;
+          try { return await http.post(endpoint, frozen, { ...config, ...options, roraLocalPostOutcome: true,
+            headers: { ...config?.headers, 'Idempotency-Key': intentId } }); }
+          finally { mediaFlights.delete(key); }
+        }, { timeout: textTimeout, signal: config?.signal });
+        guard();
+        const postId = response?.data?.post?.id || response?.data?.postId || response?.data?.id;
+        if (!postId) throw composerRecoveryError();
+        // Axios config/request objects can contain credentials and cycles.
+        // Keep only the canonical coordinate, never transport credentials,
+        // signed media links, or the fetched post's content in this journal.
+        const receipt = { data: { postId } };
+        row = { ...load(), receipt }; await save(row); guard();
+        return { state: 'published', operationId: intentId, draftSnapshot: row.draftSnapshot, receipt };
+      } catch (error) {
+        guard();
+        if (error?.response?.status === 422 && error.response.data?.code === 'content_refused') {
+          row = { ...load(), createRefused: true }; await save(row);
+          throw Object.assign(error, { postingRefused: true });
+        }
+        const checked = await inspectFrozen(account, scope, target).catch(() => ({ state: 'unknown' })); guard();
+        if (checked.state === 'published') return checked;
+        throw composerRecoveryError();
+      } finally { if (!started) mediaFlights.delete(key); }
+    },
     async reserveMedia(account, scope, target, files, draftSnapshot) {
       const { guard, load, save } = context(account, scope, target);
       const sources = await Promise.all(files.map(describeAttachment)); guard();
       let row = load();
+      if (row?.posting && row.fields && row.submittedItems?.length === sources.length
+        && row.submittedItems.every((item, i) => sameAttachmentSource(item.source, sources[i]))) {
+        return { operationId: row.id, items: row.submittedItems, fields: row.fields, resumed: true };
+      }
       if (row?.submitted || row?.posting) throw composerRecoveryError();
       if (target.kind !== 'verse_post' || !files.length || files.length > 6) throw failed();
       const available = [...(row?.slots || [])];
@@ -295,6 +381,12 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
       const { key, load, guard } = context(account, scope, target); const row = load();
       if (row?.id !== id) throw failed();
       if (!await store.removeAndFlush(account, key)) throw failed(); guard();
+      const cached = progressRows.get(`${account}:${scope}`);
+      if (cached) {
+        for (const [entry, value] of cached) if (value.operationId === id) cached.delete(entry);
+        if (!cached.size) progressRows.delete(`${account}:${scope}`);
+      }
     },
   };
+  return api;
 }

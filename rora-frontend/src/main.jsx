@@ -1,6 +1,7 @@
 import CallProvider from './main/messages/CallProvider.jsx';
 import MainDmIsland from './main/messages/notifications/MainDmIsland.jsx';
 import IncomingCallIsland from './main/messages/notifications/IncomingCallIsland.jsx';
+import VersePostingIsland from './platform/VersePostingIsland.jsx';
 import ContentLinkHandoff from './platform/ContentLinkHandoff.jsx';
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -89,6 +90,7 @@ createRoot(document.getElementById('root')).render(
               screen. */}
           <UserModerationProvider>
           <MainDmIsland />
+          <VersePostingIsland />
           {/* Toasts are the website's; the app shows the same messages in place
               (AppNoticeHost; owner, 8B). */}
           {isNativeTrial() ? <AppNoticeHost /> : <Toaster toastOptions={{ duration: 4000 }} />}

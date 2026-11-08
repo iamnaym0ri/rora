@@ -6,6 +6,7 @@ import { recoveryStore } from './browserRecovery.js';
 import { nativeSessionBoundary } from './sessionBoundary.js';
 import { createComposerStages, composerRecoveryError } from './composerStages.js';
 import { authoredPosts } from '../verses/authoredPosts.js';
+import { versePostingJobs } from './versePostingJobs.js';
 
 export const composerStages = createComposerStages({ store: recoveryStore, boundary: nativeSessionBoundary, http: axios });
 export default function useComposerStages({ scope, target, files, enabled = true, draftSnapshot, onRecovered }) {
@@ -41,7 +42,8 @@ export default function useComposerStages({ scope, target, files, enabled = true
     const canonical = result.receipt?.data;
     const canonicalPost = canonical?.post || (canonical?.operation?.state === 'committed_unavailable'
       ? { id: canonical.postId, moderation: { moderationState: 'removed', viewerVisibility: 'removed_notice' } } : null);
-    const settled = canonicalPost && authoredPosts.settle({ account, verseId: target.verseId }, result.operationId, canonicalPost);
+    const settled = (canonicalPost || canonical?.postId || canonical?.id) && authoredPosts.settle(
+      { account, verseId: target.verseId }, result.operationId, canonicalPost || { id: canonical.postId || canonical.id });
     if (!settled && canonical?.operation?.state === 'committed' && canonical.post) {
       authoredPosts.rememberCanonical({ account, verseId: target.verseId, persona: canonical.operation.personaId }, canonical.post);
     }
@@ -170,10 +172,10 @@ export default function useComposerStages({ scope, target, files, enabled = true
       const generation = nativeSessionBoundary.capture();
       const accountCurrent = () => nativeSessionBoundary.current(generation);
       let presented = false, operationId;
-      const present = id => {
+      const present = (id, postedForm = form) => {
         if (!current() || !presentation.onPosted) return;
         operationId = id;
-        const meta = JSON.parse(form.get('meta'));
+        const meta = JSON.parse(postedForm.get('meta'));
         const post = { ...meta, id: `local:${id}`, composerOperationId: id,
           media: presentation.media || form.getAll('media').map(file => ({ file, kind: 'image' })), author: presentation.author };
         authoredPosts.remember({ account, verseId: target.verseId, persona: presentation.persona }, post);
@@ -186,6 +188,36 @@ export default function useComposerStages({ scope, target, files, enabled = true
       if (running.current) throw composerRecoveryError();
       running.current = true;
       try {
+        if (selected.length && presentation.onPosted) {
+          const reservation = await composerStages.reserveMedia(account, scope, target, selected, draftSnapshot);
+          if (!accountCurrent()) return null;
+          // Own a copy before closing: a retry must use the original metadata,
+          // files, operation and destination, even if another editor opens.
+          const original = new FormData(); for (const [name, value] of reservation.fields || form) original.append(name, value);
+          const job = versePostingJobs.start({ key: `${account}:${scope}:${reservation.operationId}`, account, file: selected[0],
+            submit: async updateProgress => {
+              const loaded = new Map(), total = reservation.items.reduce((sum, item) => sum + item.source.size, 0);
+              const unsubscribe = composerStages.subscribeProgress(account, scope, event => {
+                if (event.operationId !== reservation.operationId || !reservation.items.some(item => item.slot === event.slot)) return;
+                loaded.set(event.slot, event.loaded);
+                updateProgress(total ? 90 * [...loaded.values()].reduce((sum, value) => sum + value, 0) / total : 0);
+              });
+              try {
+                const result = await composerStages.postMedia(account, scope, target, reservation.operationId,
+                  selected, original, endpoint, config, draftSnapshot);
+                if (!accountCurrent()) return null;
+                return await recovered(result, presentation.onConfirmed);
+              } catch (error) {
+                if (error.postingRefused || unusableFileError(error)) {
+                  refuse(); error.postingRefused = true;
+                }
+                throw error;
+              } finally { unsubscribe(); }
+            } });
+          present(reservation.operationId, original);
+          await job;
+          return null;
+        }
         if (!selected.length) {
           let response;
           try { response = await composerStages.postText(account, scope, target, endpoint, form, config, draftSnapshot, present); }

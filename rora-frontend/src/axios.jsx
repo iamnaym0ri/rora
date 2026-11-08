@@ -1,5 +1,6 @@
 import { multipartDeadline } from './platform/multipartDeadline.js';
-import { ownsShowcaseOutcome, ownsVerseDesignOutcome } from './platform/verseRequestOutcome.js';
+import { localPostRequest } from './verses/postIdentity.js';
+import { ownsShowcaseOutcome, ownsVerseDesignOutcome, ownsVersePostingOutcome } from './platform/verseRequestOutcome.js';
 import { ownsTakedownOutcome } from './pages/legal/takedownSubmission.js';
 import { textScreeningOutcome } from './platform/textScreeningOutcome.js';
 import { showTextScreeningNotice } from './platform/textScreeningNotice.jsx';
@@ -141,6 +142,7 @@ async function reportServiceFailure(error) {
 }
 
 axios.interceptors.request.use(async (config) => {
+    if (localPostRequest(config)) throw Object.assign(new axios.CanceledError('This post is still being posted.', config), { roraLocalPost: true });
     config.roraStartedAt = Date.now();
     const path = new URL(config.url || '/', config.baseURL || window.location.origin).pathname;
     // No replay after an authoritative version refusal, including background
@@ -167,7 +169,7 @@ axios.interceptors.request.use(async (config) => {
         && /^\/verses\/[1-9]\d*\/(?:recipeState|moderation\/reports(?:\/[1-9]\d*)?|channels\/restricted|channels\/[1-9]\d*\/analytics)$/.test(path);
     // Native Showcase owns its inline read/recovery outcome. Opt-in is only
     // used by that runtime/editor; Main's shared renderers never set this flag.
-    const localShowcaseOutcome = ownsShowcaseOutcome(config, path) || ownsVerseDesignOutcome(config, path);
+    const localShowcaseOutcome = ownsShowcaseOutcome(config, path) || ownsVerseDesignOutcome(config, path) || ownsVersePostingOutcome(config, path);
     config.roraServiceTicket = serviceNotices.begin({ path, method: config.method, check: config.roraConnectionCheck === true || quietTelemetry || localVerseRead || localShowcaseOutcome || ownsTakedownOutcome(config, path),
         returnFocus: captureServiceReturnFocus(),
         query: JSON.stringify(config.params || {}) + new URL(config.url || '/', config.baseURL || window.location.origin).search,
@@ -226,6 +228,7 @@ axios.interceptors.response.use(
         return res;
     },
     async err => {
+        if (err.roraLocalPost) return Promise.reject(err);
         err?.config?.roraUploadDone?.();
         // A response can fail after a durable mutation; still follow its receipt.
         trackMediaDelivery(err?.response?.headers?.['x-rora-media-delivery']);
@@ -264,7 +267,8 @@ axios.interceptors.response.use(
         if (screening) {
             err.message = screening.message;
             err.response.data = { ...err.response.data, message: screening.message, error: screening.message };
-            showTextScreeningNotice(screening);
+            const path = new URL(originalConfig?.url || '/', originalConfig?.baseURL || window.location.origin).pathname;
+            if (!ownsVersePostingOutcome(originalConfig, path)) showTextScreeningNotice(screening);
             return Promise.reject(err);
         }
         await reportServiceFailure(err);

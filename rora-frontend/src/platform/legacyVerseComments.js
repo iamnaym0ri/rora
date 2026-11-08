@@ -1,9 +1,10 @@
 import { commentHeldEditTarget, commentHeldItems, heldTextReceipt } from './heldText.js';
+import { isLocalPostId } from '../verses/postIdentity.js';
 
 const id = value => value == null || value === '' ? null : String(value);
 export function legacyCommentScope({ postId, verseType, verseId }) {
   const post = id(postId), verse = String(verseType || '').trim().toLowerCase();
-  if (!post || !verse) return null;
+  if (!post || isLocalPostId(post) || !verse) return null;
   return { surface: 'verse_comment', target: { type: 'verse_post', id: post },
     context: { verseType: verse, ...(id(verseId) ? { verseId: id(verseId) } : {}), postId: post } };
 }

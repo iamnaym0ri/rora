@@ -358,11 +358,11 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     } finally { managementFlight.current = false; }
   };
 
-  const stageMedia = useCallback(async (file, idempotencyKey) => {
+  const stageMedia = useCallback(async (file, idempotencyKey, { onUploadProgress } = {}) => {
     const form = new FormData();
     form.append("file", file);
     form.append("idempotencyKey", idempotencyKey);
-    const res = await axios.post(`${base}/media`, form, { ...LOCAL_OUTCOME, headers: { "Content-Type": "multipart/form-data" } });
+    const res = await axios.post(`${base}/media`, form, { ...LOCAL_OUTCOME, onUploadProgress, headers: { "Content-Type": "multipart/form-data" } });
     return res.data?.media || null;
   }, [base]);
 
@@ -377,8 +377,7 @@ export default function useShowcaseRuntime({ verseId = null, publicSlug = null }
     return res.data;
   }, [base]);
 
-  // Both answer with the work and, when it is held for review, `review`
-  // (8B server checkpoint S): the composer tells the person which it was.
+  // The author receives a normal work. Admission metadata is never shown.
   const createWork = useCallback(async ({ showcase, visibility, idempotencyKey }) => {
     const res = await axios.post(`${base}/works`, { showcase, visibility, idempotencyKey }, LOCAL_OUTCOME);
     const work = normalizeRuntimeWork(res.data?.work);

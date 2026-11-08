@@ -5,6 +5,7 @@ import { createComposerStages, composerRecoveryError, composerStageKey } from '.
 import { textPostReceipt, TEXT_POST_RECEIPT_VERSION } from './textPostReceipt.js';
 import { createRecoveryStore } from './recoveryStore.js';
 import { createSessionBoundary } from './sessionBoundary.js';
+import { createPostingJobs } from './postingJobs.js';
 import { createAuthoredPosts } from '../verses/authoredPosts.js';
 import { unusableFileError } from './mediaRefusal.js';
 import { postMediaView } from '../main/contracts/postAdmission.js';
@@ -40,18 +41,19 @@ function packet(name) {
 function hookFixture(f) {
   let index = 0, props, cleanups = [], effects = [];
   const cells = [], authoredPosts = createAuthoredPosts({ boundary: f.boundary });
+  const versePostingJobs = createPostingJobs({ boundary: f.boundary });
   const hook = sourceFunction('platform/useComposerStages.js', 'useComposerStages', {
     useEffect: fn => { effects.push(fn); },
     useRef: value => cells[index++] ||= { current: value },
     useState: value => { const i = index++; if (!(i in cells)) cells[i] = value; return [cells[i], next => { cells[i] = typeof next === 'function' ? next(cells[i]) : next; }]; },
-    nativeSessionBoundary: f.boundary, composerStages: f.stages, composerRecoveryError, axios: f.http, authoredPosts, unusableFileError, recoveryStore: f.store,
+    nativeSessionBoundary: f.boundary, composerStages: f.stages, composerRecoveryError, axios: f.http, authoredPosts, unusableFileError, recoveryStore: f.store, versePostingJobs,
   });
   const render = changes => {
     index = 0; effects = [];
     props = { scope: 'draft', target: f.target, files: [], draftSnapshot: 'original', ...props, ...changes };
     return hook(props);
   };
-  return { render, authoredPosts, mount: () => { cleanups = effects.map(fn => fn()).filter(fn => typeof fn === 'function'); }, unmount: () => cleanups.forEach(fn => fn()) };
+  return { render, authoredPosts, versePostingJobs, mount: () => { cleanups = effects.map(fn => fn()).filter(fn => typeof fn === 'function'); }, unmount: () => cleanups.forEach(fn => fn()) };
 }
 
 test('contract version and each actual server response fixture classify safely', () => {
@@ -321,6 +323,8 @@ for (const outcome of ['success', 'unknown', 'refused']) test(`media ${outcome}:
   await pending;
   const post = h.authoredPosts.read(ownScope)[0]; assert.equal(writes, 1); assert.equal(navigations, 1);
   assert.equal(postMediaView(post).removed, outcome === 'refused');
+  assert.equal(h.versePostingJobs.snapshot().length, outcome === 'success' ? 0 : 1);
+  if (outcome !== 'success') assert.equal(h.versePostingJobs.snapshot()[0].state, 'error');
   if (outcome === 'success') { assert.equal(post.id, 901); assert.equal(f.row(), null); }
   if (outcome === 'unknown') { assert.equal(f.row().submitted, true); assert.match(post.media[0].url, /^blob:/); }
 });

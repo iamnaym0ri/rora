@@ -1,0 +1,108 @@
+{
+  "task": "android-fix-continue",
+  "execution": "android-mw7jdb6o-1tux3",
+  "parent": "1c224653d77ac5ce8a74be5df0f01df4d157f72c",
+  "proof": "source/isolated fixture only",
+  "focusedNode": {
+    "passed": 692,
+    "failed": 0,
+    "skipped": 0
+  },
+  "parentNegative": {
+    "expectedFailures": 2,
+    "unexpectedFailures": 0
+  },
+  "browser": {
+    "passed": 10,
+    "externalRequests": 0,
+    "pageErrors": 0,
+    "realCapture": false,
+    "realRtc": false,
+    "actualReact": [
+      "AestheticPhoneComposer",
+      "AestheticPhonePostFocus",
+      "ShowcaseComposer",
+      "VersePostingIsland"
+    ]
+  },
+  "backendFixture": {
+    "passed": 1,
+    "realHandlers": [
+      "stageComposerMedia",
+      "createAestheticPost"
+    ],
+    "provider": "mocked",
+    "database": "in-memory",
+    "input": "actual browser composer captured FormData/bytes"
+  },
+  "lint": {
+    "files": 18,
+    "errors": 0,
+    "warnings": 1,
+    "inheritedWarning": "feedBlock filtersKey unnecessary dependency"
+  },
+  "android": {
+    "checkGoAction": "android-build",
+    "go": true,
+    "command": ":app:compileDebugJavaWithJavac :app:testDebugUnitTest",
+    "tasks": 134,
+    "jvm": [
+      {
+        "file": "TEST-com.rorasocial.trial.CallCapturePolicyTest.xml",
+        "sha256": "5ea94116a862ceeb69a872b2735f9b75d166d7789ff60ad8fe616816867757b5",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "file": "TEST-com.rorasocial.trial.PlayAgeSignalMappingTest.xml",
+        "sha256": "1e89d45302a41a14b801f6a00a3cb2794117db39f1f31c38d5f593114e0b2e93",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0
+      }
+    ],
+    "apk": false,
+    "install": false
+  },
+  "legal": {
+    "bindings": 357,
+    "matching": 352,
+    "activationAllowed": false,
+    "intentionalMismatches": [
+      "rora-frontend/src/axios.jsx",
+      "rora-frontend/src/main.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "rora-frontend/src/platform/composerStages.js",
+      "rora-frontend/src/platform/useComposerStages.js"
+    ],
+    "boundFilesFinal": false
+  },
+  "finalClientSource": false,
+  "fullSuites": false,
+  "ordinaryBuild": false,
+  "hostedCI": false,
+  "phoneAccess": false,
+  "productionAction": false,
+  "socialLedgerDelta": 0,
+  "fixtureCleanup": "Owned Vite PID34388 parent2852 stopped after identity verification",
+  "secretScan": {
+    "textFiles": 47,
+    "suppressions": 0,
+    "findings": 0
+  },
+  "deployGuards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ]
+}

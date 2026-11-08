@@ -1584,7 +1584,8 @@
     "evidence": [
       "SOURCE: consumed Command Panel/composer/resource contracts do not publish the owner-only posting-outcome API required by the 8 Nov addition. No speculative client route or log record implemented. release227-contract-request.json requests exact permission, identity, pagination and generic-outcome fixtures.",
       "release227-client-checkpoint.md; evidence/release227-client/",
-      "SOURCE/FIXTURE: consumed server97472765 contract verse-post-outcome-log-2026-11-08.1. Existing owner-only CommandPanelVerseLogsSection renders the three authored summaries verbatim. Actual component/authority tests2/2 PASS; no extra UI needed. Posting island119 still unfinished."
+      "SOURCE/FIXTURE: consumed server97472765 contract verse-post-outcome-log-2026-11-08.1. Existing owner-only CommandPanelVerseLogsSection renders the three authored summaries verbatim. Actual component/authority tests2/2 PASS; no extra UI needed. Posting island119 still unfinished.",
+      "CONTRACT/REVIEW: .2 from fetched0bbc5f51 read only; owner pagination/unavailability integration and server findings767/768 remain. The earlier .1 renderer fixture pass does not close those changes."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
@@ -1633,11 +1634,66 @@
     "evidence": [
       "SOURCE: IncomingCallIsland.join navigates /main/messages with joinCallSession/video; Messages waits for history then joins. No direct-answer fix yet. Canonical call state/history lacks video, and push bridge consumes ordinary destination while discarding actionId. release227-contract-request.json requests explicit authorized call-action fixtures; no generic DM tap may imply consent.",
       "release227-client-checkpoint.md; evidence/release227-client/",
-      "SOURCE/FIXTURE: island pickup now opens full global call scene directly over origin, canonical session/thread/scope verification before permission/join, no DM hop; pending read and normal hang-up proven in Chromium. Explicit notification/lock-screen Answer and canonical timeline video still pending contract consumption."
+      "SOURCE/FIXTURE: island pickup now opens full global call scene directly over origin, canonical session/thread/scope verification before permission/join, no DM hop; pending read and normal hang-up proven in Chromium. Explicit notification/lock-screen Answer and canonical timeline video still pending contract consumption.",
+      "CONTRACT: call-answer-2026-11-08.1 at fetched0bbc5f51 adds canonical video/final refusals but states no call push/lock-screen Answer exists. DM/timeline integration remains; coordinator disposition needed for the unimplemented native entry surface."
     ],
     "status": "open",
     "supersedes": [],
     "proposed_fix": "Finish explicit authenticated Answer delivery and canonical video intent. Carry direct island pickup fixture pass; ordinary notification taps never imply answer consent.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-ANDROID-491",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Android capture can ask again after a denied or revoked OS permission",
+    "criterion": "PLATFORM-SWEEP r4 Part6 (7 Nov 2026), owner round2.2.7 additions and OS-only call-permission rule (8 Nov 2026)",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE/FIXTURE: release227-posting-checkpoint.md and evidence/release227-client/; no physical/live verification or owner acceptance.",
+      "SOURCE: RoraWebChromeClient now persists only per-permission request history; approved trusted-origin resources grant silently with OS authorization; denied/revoked capture goes to existing Settings guidance. Guarded Java compilation and 9 JVM tests pass. Historical grants predating this update have no local request-history marker until observed."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Owner checks the next release: first-use native dialog, subsequent silent access, Settings guidance after revocation; real camera/mic verification remains with owner.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-492",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Image submission loses its visible failure when the composer closes",
+    "criterion": "PLATFORM-SWEEP r4 Part6 (7 Nov 2026), owner round2.2.7 additions and OS-only call-permission rule (8 Nov 2026)",
+    "severity": "P1",
+    "evidence": [
+      "SOURCE/FIXTURE: release227-posting-checkpoint.md and evidence/release227-client/; no physical/live verification or owner acceptance.",
+      "FIXTURE: global posting job and island cover the actual Aesthetic/Showcase composers across navigation, real upload fractions, create acknowledgement, explicit keyed retry, final refusal, unknown and account reset. 10 Chromium scenarios pass with zero external requests/page errors. Actual captured Aesthetic payload passes real server117 stage/create under mocked providers and memory tables.",
+      "FIXTURE: 692 focused Node cases pass; exact-parent unknown/refused tests fail as expected (error job absent).",
+      "PARTIAL: published stage without canonical ID still needs exact author-post reconciliation; final async removal, cross-surface reload/edit UX and client failure logging remain. No closure of server119 claimed."
+    ],
+    "status": "open",
+    "supersedes": [
+      "PS-FUNC-APP-119"
+    ],
+    "proposed_fix": "Finish the remaining recovery and logging boundaries; then full suites, final binding fold and exact-head green client-source.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-493",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Temporary author post IDs reach server read and mutation endpoints",
+    "criterion": "PLATFORM-SWEEP r4 Part6 (7 Nov 2026), owner round2.2.7 additions and OS-only call-permission rule (8 Nov 2026)",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE/FIXTURE: release227-posting-checkpoint.md and evidence/release227-client/; no physical/live verification or owner acceptance.",
+      "SOURCE/FIXTURE: Axios stops temporary post coordinates before network/CSRF work, feed observers skip them, legacy comments receive no scope, and Aesthetic focus disables server actions until canonical receipt adoption. Native work/seed contracts remain distinct. Real focus renders local media then adopts501 in the browser success scenario."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [
+      "PS-FUNC-API-120"
+    ],
+    "proposed_fix": "Complete remaining author-recovery/cross-surface coverage with492, then owner verifies the installed release.",
     "owner_decision_needed": false
   }
 ]

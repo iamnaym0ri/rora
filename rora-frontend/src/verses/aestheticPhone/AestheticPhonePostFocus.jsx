@@ -1,4 +1,6 @@
 import { boardItemCount, boardCountLabel, preserveBoardCount, adjustBoardItemCount } from "../boardCounts.js";
+import { isLocalPostId } from '../postIdentity.js';
+import useAuthoredPosts from '../useAuthoredPosts.js';
 import ImageSaveAction from '../../components/media/ImageSaveAction.jsx';
 import PostViewerImage from '../../components/media/PostViewerImage.jsx';
 import useDismissLayer from '../../platform/useDismissLayer.js';
@@ -348,17 +350,22 @@ function carouselScrollBehavior() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ? "auto" : "smooth";
 }
 
-export default function AestheticPhonePostFocus({ postId, verseType: verseTypeProp, initialPost = null }) {
+export default function AestheticPhonePostFocus({ postId: requestedPostId, verseType: verseTypeProp, initialPost = null }) {
   const { emitIntent, routeState, setRouteState, userSubAccount } = useVerse();
   const runtime = useVerseRuntime();
   const verseId = runtime.verseId;
   const verseType =
     normalizeVerseAvailabilityKey(verseTypeProp || routeState?.postFocus?.verseType || runtime.verseType) || "aesthetics";
   const currentUserSubAccId = userSubAccount?.id || runtime.subaccountId || null;
+  const ownPosts = useAuthoredPosts({ account: runtime.userId, verseId, persona: currentUserSubAccId }, []);
+  const ownPost = isLocalPostId(requestedPostId) ? ownPosts.find(item => item.composerOperationId === requestedPostId.slice(6)) : null;
+  const postId = ownPost?.id || requestedPostId;
+  const localPost = isLocalPostId(postId);
 
   // A direct link has an ID but no post yet. Keep it empty until fetched so
   // loading and genuine unavailable errors are not hidden by a placeholder.
   const [post, setPost] = useState(() => initialPost ? normalizePost(initialPost, postId) : null);
+  useEffect(() => { if (ownPost) setPost(normalizePost(ownPost, ownPost.id)); }, [ownPost]);
   const [related, setRelated] = useState([]);
   const [breakdown, setBreakdown] = useState(null);
   const [loading, setLoading] = useState(!initialPost);
@@ -450,7 +457,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   // caller already passed a normalized post object that has media
   // resolved AND the request was already made.
   useEffect(() => {
-    if (!postId) return;
+    if (!postId || isLocalPostId(postId)) return;
     let cancelled = false;
 
     // If post was prefetched and has stable id matching, still fetch to
@@ -501,7 +508,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
 
   // Fire view event exactly once per postId.
   useEffect(() => {
-    if (!postId || viewedRef.current) return;
+    if (!postId || isLocalPostId(postId) || viewedRef.current) return;
     viewedRef.current = true;
     const seedAssetId = extractSeedAssetId({ id: postId }) || post?.seedAssetId;
     if (isSeedAsset && seedAssetId) {
@@ -669,7 +676,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   }, [goMediaTo, viewerOpen]);
 
   const toggleLike = useCallback(async () => {
-    if (!post?.id) return;
+    if (!post?.id || isLocalPostId(post.id)) return;
     const prevLiked = !!post.likedByMe;
     const prevCount = Number(post.likeCount || 0);
 
@@ -716,7 +723,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   }, [post, verseId, verseType]);
 
   const handleShare = useCallback(() => {
-    if (!post?.id) return;
+    if (!post?.id || isLocalPostId(post.id)) return;
     emitIntent({
       type: "SHARE_POST",
       from: "AestheticPhonePostFocus",
@@ -750,7 +757,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   );
 
   const handleHide = useCallback(async () => {
-    if (!post?.id) return;
+    if (!post?.id || isLocalPostId(post.id)) return;
     setActiveSheet(null);
     try {
       if (post.isSeedAsset && post.seedAssetId) {
@@ -776,7 +783,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   }, [emitIntent, post, verseId, verseType]);
 
   const handleDelete = useCallback(async () => {
-    if (!post?.id || post.isSeedAsset) return;
+    if (!post?.id || isLocalPostId(post.id) || post.isSeedAsset) return;
     try {
       await axios.delete(`/verses/aesthetic/posts/${encodeURIComponent(post.id)}`, {
         params: { verseType, verseId },
@@ -796,7 +803,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   }, [emitIntent, post, verseId, verseType, runtime.userId, runtime.subaccountId]);
 
   const handleCopyLink = useCallback(() => {
-    if (typeof navigator === "undefined" || !post?.id) return;
+    if (typeof navigator === "undefined" || !post?.id || isLocalPostId(post.id)) return;
     const link = `${window.location.origin}/verse/${verseType}/feed/item?postId=${encodeURIComponent(post.id)}`;
     try {
       navigator.clipboard?.writeText(link);
@@ -807,7 +814,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
   }, [post?.id, verseType]);
 
   const handleReport = useCallback(() => {
-    if (!post?.id) return;
+    if (!post?.id || isLocalPostId(post.id)) return;
     emitIntent({
       type: "OPEN_REPORT_TARGET_SHEET",
       from: "AestheticPhonePostFocus",
@@ -975,6 +982,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
           data-role="post-focus-more"
           aria-label="Post actions"
           onClick={() => setActiveSheet("actions")}
+          disabled={localPost}
         >
           <MoreHorizontal size={20} strokeWidth={2.2} aria-hidden="true" />
         </button>
@@ -1111,6 +1119,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
                 className={`av-phone-postFocus__action${post.likedByMe ? " is-on" : ""}`}
                 onClick={toggleLike}
                 data-action="like"
+                disabled={localPost}
                 aria-pressed={post.likedByMe ? "true" : "false"}
                 aria-label="Like post"
               >
@@ -1122,6 +1131,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
                   type="button"
                   className="av-phone-postFocus__action"
                   data-action="comment"
+                  disabled={localPost}
                   onClick={() => setActiveSheet("comments")}
                   aria-label="Open comments"
                 >
@@ -1133,6 +1143,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
                 type="button"
                 className="av-phone-postFocus__action"
                 data-action="share"
+                disabled={localPost}
                 onClick={handleShare}
                 aria-label="Share post"
               >
@@ -1144,6 +1155,7 @@ export default function AestheticPhonePostFocus({ postId, verseType: verseTypePr
                   type="button"
                   className="av-phone-postFocus__action"
                   data-action="save"
+                  disabled={localPost}
                   onClick={() => setActiveSheet("save")}
                   aria-label="Save to board"
                 >
@@ -1578,7 +1590,7 @@ function CommentsSheet({ open, postId, verseType, verseId, ownerSubAccId, ownerU
     setMutatingId, setError, send, editComment, held, capture,
     refresh,
   } = useLegacyVerseComments({
-    postId, verseType, verseId, enabled: open,
+    postId, verseType, verseId, enabled: open && !isLocalPostId(postId),
     onAdded: () => onCountDelta?.(1),
   });
 
@@ -1748,7 +1760,7 @@ function SaveSheet({ open, postId, verseType, verseId, subAccId, onClose, onSave
   const [busyBoard, setBusyBoard] = useState(null);
 
   const load = useCallback(async () => {
-    if (!postId) return;
+    if (!postId || isLocalPostId(postId)) return;
     setLoading(true);
     setError("");
     try {

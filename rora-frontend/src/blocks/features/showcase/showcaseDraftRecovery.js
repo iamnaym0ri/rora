@@ -25,7 +25,7 @@ async function imageRequest(args, run) {
 }
 
 export function showcaseDraftStorageType(value) {
-  return value?.attempt || value?.discardAttempt || value?.stagedMedia?.resourceId
+  return value?.posting || value?.attempt || value?.discardAttempt || value?.stagedMedia?.resourceId
     || showcaseImageUnresolved(value) ? 'mutation' : 'draft';
 }
 
@@ -93,7 +93,7 @@ async function discardDraft({ store, account, key, live, maySend = live, discard
   intent = 'discard', replacementUploadId = null }) {
   requireLive(maySend);
   let current = store.get(account, key);
-  if (current?.attempt || showcaseImageUnresolved(current)) {
+  if (current?.posting || current?.attempt || showcaseImageUnresolved(current)) {
     throw new Error('Check the original request before discarding this draft. Nothing was discarded.');
   }
   if (current?.discardAttempt?.state === 'pending') {
