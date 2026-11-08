@@ -16,6 +16,10 @@
   `activationAllowed=false`. No migration.
 - **Live:** still R2.2.6 `f8b758bf` (API `bb003461`).
 
+- **Also this round:** ios-review of the iMac's `ba8ca5ca` (766, `RoraCallDevice.setAudio` throws when inactive):
+  **PASS** (`ios-review-ba8ca5ca.md`). Carried condition for android's 765 fix: setCallAudio(true) only after the
+  app is active again (bounded), or a native bounded wait.
+
 ## 2. NEXT STEP
 
 1. The iMac reviews this server-source as a delta of `f8b758bf`. android incorporates it into its 2.2.7
