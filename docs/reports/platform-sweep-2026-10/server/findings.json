@@ -2149,8 +2149,8 @@
     "title": "A completed deletion still awaiting the operator's verification returned essential.account_deletion to ok once its alert was sent",
     "criterion": "PLATFORM-SWEEP r4 Part 6 (owner 7 Nov 2026); Apple App Review 5.1.1(v) and Google Play account deletion (28 Oct 2026); Terms 2026-09-08.r5 t16; ASVS 5.0.0 V16 (security logging and alerting)",
     "severity": "P2",
-    "proof": "source + fixture; not installed/live",
-    "status": "fixed-unverified",
+    "proof": "source + fixture; not installed/live; live-verified at release 2.2.6",
+    "status": "verified",
     "supersedes": [
       "PS-LEGAL-API-DEL-ALERT"
     ],
@@ -2158,7 +2158,8 @@
       "roraArch/services/accountDeletionVerification.js, accountDeletionService.js, accountLifecycleScheduler.js @ local 49fabda6 (base c9f16887; retry cherry-picks onto 4f7304b8)",
       "Skipped leased sweeps already count as pending since 9f9cb210 (diagnosis: release-2-2-5-application.md line 166); the remaining gap was review-waiting items after the durable alert.",
       "tests/deletionVerificationAlert.test.mjs + maintenanceOperatorAlert.test.mjs: new assertions fail on base c9f16887 (negative control) and pass on the fix; evidence/round-226/chunk1-*.txt",
-      "Live today (receipt-carried): completed 2 / alerted 2 / verified 0, so after release the job reports failed (deletion_review_pending) until the owner verifies both."
+      "Live today (receipt-carried): completed 2 / alerted 2 / verified 0, so after release the job reports failed (deletion_review_pending) until the owner verifies both.",
+      "Live (release 2.2.6, R f8b758bf, 8 Nov 00:23Z and 06:49Z): /health essential.account_deletion = failed with error code deletion_review_pending while the 2 completed deletions await the owner's verification (audit role: essential_worker_state error_code deletion_review_pending 1; account_deletion_requests 2 purged)"
     ],
     "proposed_fix": "Done: awaiting-review items keep the job failed with code deletion_review_pending (warning log, no repeat maintenance mail; the durable verification alert announces each item once). Verify live at release.",
     "owner_decision_needed": false
@@ -2206,14 +2207,15 @@
     "title": "Published deletion wording no longer matched automatic erasure (current policy 'beta: manual processing'; noticed r9 p10 and t16 'the operator checks ... and the account is then erased')",
     "criterion": "PLATFORM-SWEEP r4 Part 6 S-07 (owner 7 Nov 2026); coordinator S-07 route decision (7 Nov); FTC Act s.5 (accurate privacy statements); Apple App Review 5.1.1(v)",
     "severity": "P2",
-    "proof": "source + disposable-DB; not live",
-    "status": "fixed-unverified",
+    "proof": "source + disposable-DB; not live; live-verified at release 2.2.6",
+    "status": "verified",
     "supersedes": [],
     "evidence": [
       "shared/legal/catalog.json: r10 privacy:2026-11-07.r10:d9d31006a4682a3d and terms:2026-11-07.r10:061447ce159b0e4f (r9 plus one paragraph each plus a changelog); interim notice deletion-interim (894c96dc...8f09) on the current policy",
       "backend-logic/tests/legalR10Correction.test.mjs (9) and legalInterimNotices.test.mjs (+2): exact one-paragraph diff, r9 hashes pinned, claims pinned to the scheduler and verification code",
       "release-2-2-6/legal-r10-notice.sql 1315ee24...4f25 (rollback bfd6e6bc...a7f3); pgproof 10/10 on PG17 from the real release-2 step L state",
-      "Live precondition by passive public read 7 Nov 11:43Z: upcoming = r9 pair, 31 days, effective 2026-12-02 (evidence/round-226/live-legal-catalog-upcoming.json)"
+      "Live precondition by passive public read 7 Nov 11:43Z: upcoming = r9 pair, 31 days, effective 2026-12-02 (evidence/round-226/live-legal-catalog-upcoming.json)",
+      "Live web (dpl_Bsm1i7YR on R, all three hosts, 8 Nov): /privacy renders deletion-interim with its catalog sha256, and the upcoming record is r10 (the deletion correction) with the notice dates unchanged (release-2-2-6-deploy-verification.md, evidence/release-2-2-6-verification/web.json, http.json)"
     ],
     "proposed_fix": "Done on source. At the grant: web deploy carrying the catalog, then owner step L10 (repoint the notice record to r10, events and date kept). Owner confirms the r10 diff (reviewedFinalDocuments back to true) and may drop deletion-interim.",
     "owner_decision_needed": true
@@ -2242,12 +2244,13 @@
     "title": "POST /rora/main/verses/event answers 500 for a client-side validation rejection (SELF_VERSE_EVENT_IDENTITY_INCOMPLETE: no verse id or slug in the event context)",
     "criterion": "Truthful status codes (RFC 9110 15.5 vs 15.6); PLATFORM-SWEEP functional sweep",
     "severity": "P3",
-    "proof": "live log (read-only) + source + fixture; not live",
-    "status": "fixed-unverified",
+    "proof": "live log (read-only) + source + fixture; not live; live-verified at release 2.2.6",
+    "status": "verified",
     "supersedes": [],
     "evidence": [
       "Railway HTTP log 2026-11-06 19:44:51Z: one POST /rora/main/verses/event 500 (244 ms), an Android client; deploy log: 'Failed to record verse event' err.code SELF_VERSE_EVENT_IDENTITY_INCOMPLETE (MISSING_VERSE_ID, MISSING_SLUG, UNSAFE_SELF_VERSE_ROUTE) at verseEventService.js:222 via mainController.js:1725 (evidence/round-226/s10-http-window.json, counts only)",
-      "Fix: roraArch/mainController.js /verses/event maps err.code SELF_VERSE_EVENT_IDENTITY_INCOMPLETE to 400 { message } (existing shape); tests/verseEventRejection115.test.mjs 4/4 with the REAL recordEvent rejection; negative control on the 5b48bc48 controller: expected 500 to be 400 (evidence/round-226/s115-verse-event-tests.txt)"
+      "Fix: roraArch/mainController.js /verses/event maps err.code SELF_VERSE_EVENT_IDENTITY_INCOMPLETE to 400 { message } (existing shape); tests/verseEventRejection115.test.mjs 4/4 with the REAL recordEvent rejection; negative control on the 5b48bc48 controller: expected 500 to be 400 (evidence/round-226/s115-verse-event-tests.txt)",
+      "Live (API bb003461): POST /rora/main/verses/event answered 400 three times (01:40:12Z, 05:58:12Z, 06:13:06Z; 35-byte { message } body) with no 'Failed to record verse event' error line on the deployment (before the fix these were 500s with that log)"
     ],
     "proposed_fix": "Done (coordinator directive on 5b48bc48, Part 6 confirmed-bug rule): the coded rejection answers 400 with the existing { message } shape and no server-error log; real failures stay a logged 500. Android: optional, find the surface that sends a self-Verse event without context.verseId/slug (telemetry only).",
     "owner_decision_needed": false
@@ -2259,17 +2262,127 @@
     "title": "Migration 43's verify (babab905) and rollback (cba3dd0e) cannot pass on live storage: Supabase's statement-level BEFORE DELETE triggers protect_objects_delete / protect_buckets_delete (storage.protect_delete(), 42501 unless storage.allow_delete_query='true') refuse the verify's API-role DELETE probe and the rollback's bucket DELETE",
     "criterion": "Owner, 7 Nov 2026 (urgent round 2.2.6 fix, #2188): release 2.2.6 grant P0 stop 22:02Z; the grant requires migration_43_verify_passed and a working, data-preserving rollback",
     "severity": "P1",
-    "proof": "grant P0 disposable replica + audit-role live catalog (read-only) + disposable pgproof; not live",
-    "status": "fixed-unverified",
+    "proof": "grant P0 disposable replica + audit-role live catalog (read-only) + disposable pgproof; not live; live-verified at release 2.2.6",
+    "status": "verified",
     "supersedes": [],
     "evidence": [
       "Grant receipt release-2-2-6-application.md (stopped in P0, nothing applied): on a replica of the live storage shape the unedited verify exits 3 at the anon DELETE and the rollback exits 3; the control without the two triggers passes; forward 6dbad947 applies on both",
       "Live catalog, audit role, READ ONLY (evidence/round-226/m43-storage-catalog.mjs + -results.json, 7 Nov 22:24Z): both protect triggers enabled, statement-level BEFORE DELETE; protect_delete() source md5 998d324e; 0 policies on storage.buckets/objects; postgres and the API roles hold SELECT/INSERT/UPDATE/DELETE on both; authenticator can assume exactly anon, authenticated, service_role; postgres (NOSUPERUSER, BYPASSRLS, PG 17.6) can SET ROLE to all three; no database/role default sets storage.allow_delete_query; buckets are referenced by objects, s3_multipart_uploads and s3_multipart_uploads_parts (NO ACTION)",
       "Fix: verify f2050d4a proves every non-backend role (anon, authenticated, plus any other role authenticator can assume except service_role) cannot list, upload, update or delete, once with the trigger active and once with it bypassed transaction-locally (grants and RLS alone), with controls that the protection is reported present/absent and that the bypass took effect; rollback fe5c5d52 locks first, refuses a bucket with objects or unfinished multipart uploads, then deletes through the trigger's own opt-in (the flag the Storage API sets), cleared straight after; forward 6dbad947 unchanged",
       "tests/photoDnaRuntimeBucket.pgproof.mjs 18/18 on the live-shape stand-in (protect_delete and both triggers md5-equal to live): the superseded verify and rollback (tests/fixtures/migration43-superseded/) are red, the corrected ones green, with exposure controls in both modes (evidence/round-226/ps116-migration43-pgproof.txt); the grant's psql method re-run on its exact replica (evidence/round-226/m43-replica-proof.txt): old verify/rollback exit 3, corrected verify exit 0 with migration_43_verify_passed, corrected rollback refuses a non-empty bucket and removes the empty one",
-      "iMac #2192 (PS-SEC-DB-763, P2) on 1526317c: f2050d4a enumerated only authenticator's direct memberships. Corrected verify fbeb0777 walks the SET-enabled closure of authenticator and supabase_storage_admin (not through service_role), requires pg_has_role(.., 'SET') for the identity, and accepts a 42501 only where the role truly lacks the privilege; live closure read twice, read-only (m43-role-closure-catalog-results.json, m43-storage-catalog-results.json 22:48Z): targets anon, authenticated, authenticator; proof 21/21 with the indirect non-inheriting, SET-disabled, service_role-only and Storage-API-seed controls (ps763-migration43-pgproof.txt)"
+      "iMac #2192 (PS-SEC-DB-763, P2) on 1526317c: f2050d4a enumerated only authenticator's direct memberships. Corrected verify fbeb0777 walks the SET-enabled closure of authenticator and supabase_storage_admin (not through service_role), requires pg_has_role(.., 'SET') for the identity, and accepts a 42501 only where the role truly lacks the privilege; live closure read twice, read-only (m43-role-closure-catalog-results.json, m43-storage-catalog-results.json 22:48Z): targets anon, authenticated, authenticator; proof 21/21 with the indirect non-inheriting, SET-disabled, service_role-only and Storage-API-seed controls (ps763-migration43-pgproof.txt)",
+      "Live (owner grant receipt 64d4b3ea5): migration 43's verify fbeb0777 printed 'migration_43_verify_roles: anon,authenticated,authenticator; delete protection: present' then migration_43_verify_passed on live; the audit-role catalog after the apply equals the 22:48Z capture (release-2-2-6-deploy-verification.md)"
     ],
     "proposed_fix": "Done in source (coordinator, #2188): new hashes verify fbeb0777 (after PS-SEC-DB-763; was f2050d4a) / rollback fe5c5d52; forward 6dbad947 unchanged. Needs iMac review, a re-assembled release commit, CI on it and a fresh owner grant (with a fresh P0, including the Railway login refresh). Alternative for removing the bucket: the Storage API's bucket delete with service authority (operator step).",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-117",
+    "workstream": "B",
+    "surface": "api",
+    "severity": "P1",
+    "status": "fixed-unverified",
+    "title": "Aesthetic Verse image posts never publish: every staged create answers 503 text_post_operation_unavailable (the create is misrouted into the text-post receipt protocol)",
+    "criterion": "Owner walkthrough on both installed phones, 8 Nov 2026 (release 2.2.6, R f8b758bf; coordinator note for server-verify-release server-mw74ftmu-fc2kf)",
+    "proof": "live HTTP and deploy logs (read-only, aggregated) + audit-role counts + source + local reproduction; not live-fixed",
+    "supersedes": [],
+    "evidence": [
+      "Live (API bb003461): Android 01:35:53-01:36:00Z and iPhone 06:04:22-06:04:27Z each staged 2 images (POST /verses/aesthetic/posts/uploads 201 x2, status 200), then POST /verses/aesthetic/posts/create answered 503 in ~700 ms with a 260-byte body and no application error log; the composer by design never retries a 503 create (evidence/release-2-2-6-release-verification/http-aggregate.json)",
+      "The 4 stages are still 'stored' and unconsumed (audit role value_counts bracketed by created_at: 2 in 01:35-01:37Z, 2 in 06:04-06:05Z; stage-windows.json), so the stage itself was valid; verse_text_post_operations since the deploy: 0 (live-counts.json)",
+      "Cause (source, R = 868614a3 too): verseService.js createAestheticPost enters the text-only branch when !readerContext && !req.files.length && !(meta.stagedMedia?.length). meta.stagedMedia is the object {operationId, items}, which has no length, so a staged create counts as text-only; the client's axios interceptor adds an Idempotency-Key to every FormData request (rora-frontend/src/axios.jsx:176), so requestTextPostOperation adopts it. The create then commits through commit_verse_text_post_v1 (migration 40), which raises invalid_text_post_payload for any post whose media is not '[]'; the catch answers sendTextPostError -> 503 text_post_operation_unavailable without logging. The 260-byte live body equals that response exactly (verseId 1); a media_upload_transient body would be 104-142 bytes",
+      "Introduced by c6294d6f (4 Nov, PS-FUNC-IOS-722 text receipts); present since release 2.2.5 (9f9cb210/868614a3). The stage/resolve logic itself is correct: a local reproduction with the real module stages and resolves both slots (stage-create-repro.mjs)",
+      "Side effects: the composer shows its optimistic copy with id local:<uuid>; feed events and comment reads for it fail (POST /verses/feed/event 500 x3 with 22P02, GET /verses/posts/local:.../comments 400 x14), see PS-FUNC-API-120",
+      "Owner detail (8 Nov): the post appears in the author's own posts, then disappears. The live requests: per phone 2 stage uploads 201 + status 200, then create 503 text_post_operation_unavailable (Android 01:36:34Z, iPhone 06:04:51Z); no admission, withhold or removal row exists for them (no post was written; the 4 stages are still stored); the client's optimistic copy (local:<uuid>) is the post the author saw, removed when the create never confirmed",
+      "Fix (round 2.2.7, server/platform-sweep-227): createAestheticPost decides text-only from the absence of meta.stagedMedia (undefined, null or '' exactly as parseComposerStagedMedia), so a staged create keeps its composer-stage contract. tests/aestheticStagedCreate117.test.mjs runs the REAL stage (stageComposerMedia) and the REAL create handler with the AestheticPhoneComposer's exact meta (2 images, caption, primaryAesthetic, vibeTags, hashtags, visibility, contentWarning, allowComments/showLikes/allowRemix, style {carousel, grain}, coverIndex, mediaMeta, stagedMedia) and the axios Idempotency-Key: 4/4 green; RED on the old condition: the same request answers 503 text_post_operation_unavailable with the live body (evidence/round-227/ps117-red.txt, ps117-green.txt)"
+    ],
+    "proposed_fix": "Server: done on source (round 2.2.7). android: confirm the frozen 'posting' drafts from the failed attempts (stages stored, never consumed; they expire on their own) can be sent again by the owner after the fix, or are released cleanly; the client payload itself is correct (no client change needed for 117).",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-APP-118",
+    "workstream": "B",
+    "surface": "app",
+    "severity": "P1",
+    "status": "open",
+    "title": "Video calls on both phones: no camera permission prompt and the video stays blank (voice works)",
+    "criterion": "Owner walkthrough on both installed phones, 8 Nov 2026 (release 2.2.6, R f8b758bf; coordinator note for server-verify-release server-mw74ftmu-fc2kf)",
+    "proof": "owner walkthrough (installed, both phones) + live call rows/logs (read-only) + source; cause not established server-side",
+    "supersedes": [],
+    "evidence": [
+      "Live since the deploy: 5 call sessions created, all 5 ended (none stuck); 9 participants joined, 9 left; POST /calls/create 5, /calls/join 10, /calls/token 10, /calls/leave 5, all 200 (live-counts.json, live-counts2.json, http-aggregate.json). call_events since the deploy: 19 (the audit role cannot split them by event_type, so the call_media count is not established)",
+      "Server ruled out: the LiveKit token grants canPublish/canSubscribe/canPublishData with no source restriction (callService.js addGrant), so camera publication is not blocked by the token; createCall records call_media {video:true} for a video start and /calls/incoming carries video to the callee",
+      "Client/native path present in R: useCallController.startCall/joinCall call ensureCallPermissions({video: camEnabled}) (getUserMedia on native), then connectRoom setCameraEnabled(true); toggleCamera preflights the camera; Android RoraWebChromeClient grants VIDEO_CAPTURE for the app origin after the CAMERA runtime permission; iOS RoraMediaCaptureDelegate prompts AVCaptureDevice for .camera; CallPersonMedia renders person.camOn ? videoTrack. Which step fails on the devices is not visible from the server"
+    ],
+    "proposed_fix": "android (shared client, Android native) with an on-device trace of one owner video call: is onPermissionRequest called with VIDEO_CAPTURE (Android) / requestMediaCapturePermissionFor .camera (iOS) at video admission and on the camera toggle; does setCameraEnabled return an unmuted publication; does the remote participant receive and attach a Camera track (person.camOn). imac: the same on the iPhone (RoraMediaCaptureDelegate / RoraCaptureAuthorization, the trusted capture gate from 2578550d). Server: none expected; reopen if the trace shows a server cause.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-APP-119",
+    "workstream": "B",
+    "surface": "app",
+    "severity": "P2",
+    "status": "open",
+    "title": "NEW FEATURE (owner, 8 Nov): a posting progress island for image-based Verse posts (Aesthetic posts and the Showcase recipe)",
+    "criterion": "Owner walkthrough on both installed phones, 8 Nov 2026 (release 2.2.6, R f8b758bf; coordinator note for server-verify-release server-mw74ftmu-fc2kf)",
+    "proof": "owner request; not built",
+    "supersedes": [],
+    "evidence": [
+      "Owner walkthrough request. Posting today shows the post at once to its author (CS-6 invisibility rule #286); the island adds a visible upload/publish progress for image posts without revealing scanning or review states"
+    ],
+    "proposed_fix": "android: the island in the shared client, driven by the existing composer stage and create states (stage upload progress, publish, done/failed with recovery), consistent with the CS-6 rule that the author never learns a check is happening; imac: native parity only if the island needs native presentation. Server: none (the stage, status and create responses already carry the states).",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-120",
+    "workstream": "B",
+    "surface": "api",
+    "severity": "P3",
+    "status": "fixed-unverified",
+    "title": "POST /verses/feed/event answers 500 (22P02) for a client-side local:<uuid> post id; the client sends feed events and comment reads for an unconfirmed local post",
+    "criterion": "Owner walkthrough on both installed phones, 8 Nov 2026 (release 2.2.6, R f8b758bf; coordinator note for server-verify-release server-mw74ftmu-fc2kf); truthful status codes (RFC 9110 15.5 vs 15.6), as PS-FUNC-API-115",
+    "proof": "live logs (read-only, aggregated) + source; not fixed",
+    "supersedes": [],
+    "evidence": [
+      "Deploy log: 'Feed event insert failed' code 22P02 invalid input syntax for type bigint (context verseService.logFeedEvent) next to each failed Aesthetic create; HTTP: POST /verses/feed/event 500 x3, GET /verses/posts/local::uuid/comments 400 x14 (http-aggregate.json)",
+      "Server fix (round 2.2.7): POST /verses/feed/event answers 400 { error: 'Invalid postId', traceId } for a non-integer post id (local:<uuid>, 0, negative, alphanumeric) before any database work; explore picks unchanged. tests/versePostOutcomeLog122.test.mjs (120 case) green"
+    ],
+    "proposed_fix": "Server: done on source. android: do not emit feed events or comment reads for a local: placeholder (only for a confirmed post id).",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-APP-121",
+    "workstream": "B",
+    "surface": "app",
+    "severity": "P1",
+    "status": "open",
+    "title": "Calls: the iPhone joined the call muted (the A16 joined unmuted)",
+    "criterion": "Owner, 8 Nov 2026 (round 2.2.7 additions; walkthrough of release 2.2.6 R f8b758bf)",
+    "proof": "owner walkthrough (installed) + live call rows/logs (read-only) + source; no server cause",
+    "supersedes": [],
+    "evidence": [
+      "Server ruled out: callService.js has no mute or microphone state of its own; the LiveKit token grants canPublish/canSubscribe/canPublishData with no source restriction; /calls/join and /calls/token answered 200 for every join (10/10) since the deploy (evidence/release-2-2-6-release-verification/http-aggregate.json)",
+      "Shared client: useCallController connects with micEnabled: true; useLiveKitRoom.connectRoom calls setMicrophoneEnabled(true) BEFORE setCallAudioActive(true) (the native audio route), and treats a publication that is present but muted as 'Microphone did not start'. On iOS, RoraDevice.setCallAudio and the WKWebView capture gate decide whether the captured microphone stays live after the route change"
+    ],
+    "proposed_fix": "imac (iOS native, primary): trace one owner call on the iPhone: the AVAudioSession category/mode set by setCallAudio(true) after capture, whether it interrupts the WebView's microphone capture (track muted/ended), and RoraMediaCaptureDelegate/RoraCaptureAuthorization for .microphone at join. android (shared client): if the iPhone needs the audio route before capture, make connectRoom's order platform-aware and re-check the microphone publication after setCallAudioActive (re-enable once if it was muted by the route change). Server: none.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-122",
+    "workstream": "B",
+    "surface": "api",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "title": "NEW (owner, 8 Nov): Verse Logs shows the Verse's owner when a post to their Verse was not published or was taken down",
+    "criterion": "Owner, 8 Nov 2026 (round 2.2.7 additions; walkthrough of release 2.2.6 R f8b758bf)",
+    "proof": "source + fixtures (real writer and reader on in-memory tables); not live",
+    "supersedes": [],
+    "evidence": [
+      "Record: verseArch/services/versePostOutcomeLog.js writes rows of the existing owner log verse_owner_audit_events (read by GET /verses/:id/admin/audit, the Verse Logs page). No new table and no migration: the live table has no CHECK on action_type, RLS on, service_role INSERT (audit-role catalog, evidence/round-227/owner-audit-catalog.json)",
+      "Wording classes (contract verse-post-outcome-log-2026-11-08.1): verse.post.refused / removed / failed with three generic summaries; metadata only {contract, outcome, surface}; never a matcher, match, hash, reason code or score (a known-content refusal reads like any rule removal)",
+      "Hooks: Aesthetic/Verse post and Reader create refused by the publication gate (422) and server-side staged-media failures (5xx); Showcase work create refused (422); a post or work becoming removed through any moderation write (automated decision, async media review, moderator) via moderation/repository.js, at most once per post, fire-and-forget",
+      "tests/versePostOutcomeLog122.test.mjs 5/5 (each class, generic wording, no detection terms, author as actor, dedupe of repeat removals, predefined Verses skipped, writer failures never thrown); client fixtures generated from the real writer and reader: contracts/verse-post-outcome-log-2026-11-08.1.json"
+    ],
+    "proposed_fix": "Server: done on source. android: render the three action types in the Verse Logs (Activity) page exactly as the summaries say, with the author as the actor; no reason, no detection detail. Known limit: a held work whose image is refused through the database's media-admission refusal (not through moderation_subject_state) is not yet logged; the owner sees it once a moderation removal is written.",
     "owner_decision_needed": false
   }
 ]

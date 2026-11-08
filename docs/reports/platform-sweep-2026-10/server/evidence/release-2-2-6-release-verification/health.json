@@ -1,0 +1,1 @@
+{"at": "2026-11-08T07:05:25Z", "status": "ok", "deployedSha": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9", "workers": 19, "ok": 18, "notOk": ["essential.account_deletion"], "knownContent": "ready", "photodna": [{"provider": "photodna", "enabled": false, "state": "off"}]}

@@ -1,0 +1,11 @@
+RED: tests/aestheticStagedCreate117.test.mjs against the OLD text-only condition !(meta.stagedMedia?.length) (temporarily restored; 2026-11-08T07:26:54Z)
+   × 117: the composer's exact keyed staged payload (2 images, caption, layout fields) posts once, with both images, never through the text receipt 27ms
+   × 117: one staged image, keyed, also posts; the unkeyed form (older client) posts the same way 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/aestheticStagedCreate117.test.mjs > 117: the composer's exact keyed staged payload (2 images, caption, layout fields) posts once, with both images, never through the text receipt
+AssertionError: {"ok":false,"code":"text_post_operation_unavailable","operation":{"version":"verse-text-post-2026-11-05.1","id":"cfb25b11-cf8f-4bba-a600-ca0ab02cb569","target":{"kind":"verse_post","verseType":"aesthetics","verseId":1},"state":"unavailable","canReplay":false}}: expected 503 to be 200 // Object.is equality
++ 503
+ FAIL  tests/aestheticStagedCreate117.test.mjs > 117: one staged image, keyed, also posts; the unkeyed form (older client) posts the same way
+AssertionError: {"ok":false,"code":"text_post_operation_unavailable","operation":{"version":"verse-text-post-2026-11-05.1","id":"4352f9b7-6706-4015-a982-989e5b81fce1","target":{"kind":"verse_post","verseType":"aesthetics","verseId":1},"state":"unavailable","canReplay":false}}: expected 503 to be 200 // Object.is equality
++ 503
+      Tests  2 failed | 2 passed (4)

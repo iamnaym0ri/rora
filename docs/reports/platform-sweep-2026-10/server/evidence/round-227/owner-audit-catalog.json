@@ -1,0 +1,161 @@
+{
+  "startedAt": "2026-11-08T07:08:49.415Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "columns": {
+      "label": "columns",
+      "ok": true,
+      "rows": [
+        {
+          "attname": "id",
+          "type": "bigint",
+          "attnotnull": true
+        },
+        {
+          "attname": "verse_id",
+          "type": "bigint",
+          "attnotnull": true
+        },
+        {
+          "attname": "actor_user_id",
+          "type": "bigint",
+          "attnotnull": false
+        },
+        {
+          "attname": "actor_subaccount_id",
+          "type": "bigint",
+          "attnotnull": false
+        },
+        {
+          "attname": "action_type",
+          "type": "text",
+          "attnotnull": true
+        },
+        {
+          "attname": "target_type",
+          "type": "text",
+          "attnotnull": false
+        },
+        {
+          "attname": "target_id",
+          "type": "text",
+          "attnotnull": false
+        },
+        {
+          "attname": "summary",
+          "type": "text",
+          "attnotnull": false
+        },
+        {
+          "attname": "before_state",
+          "type": "jsonb",
+          "attnotnull": false
+        },
+        {
+          "attname": "after_state",
+          "type": "jsonb",
+          "attnotnull": false
+        },
+        {
+          "attname": "impact",
+          "type": "jsonb",
+          "attnotnull": false
+        },
+        {
+          "attname": "metadata",
+          "type": "jsonb",
+          "attnotnull": true
+        },
+        {
+          "attname": "trace_id",
+          "type": "text",
+          "attnotnull": false
+        },
+        {
+          "attname": "created_at",
+          "type": "timestamp with time zone",
+          "attnotnull": true
+        }
+      ],
+      "rowCount": 14
+    },
+    "constraints": {
+      "label": "constraints",
+      "ok": true,
+      "rows": [
+        {
+          "conname": "verse_owner_audit_events_pkey",
+          "contype": "p",
+          "def": "PRIMARY KEY (id)"
+        },
+        {
+          "conname": "verse_owner_audit_events_verse_id_fkey",
+          "contype": "f",
+          "def": "FOREIGN KEY (verse_id) REFERENCES verses(verse_id) ON DELETE CASCADE"
+        }
+      ],
+      "rowCount": 2
+    },
+    "rls": {
+      "label": "rls",
+      "ok": true,
+      "rows": [
+        {
+          "relrowsecurity": true,
+          "relforcerowsecurity": false
+        }
+      ],
+      "rowCount": 1
+    },
+    "policies": {
+      "label": "policies",
+      "ok": true,
+      "rows": [
+        {
+          "n": 0
+        }
+      ],
+      "rowCount": 1
+    },
+    "triggers": {
+      "label": "triggers",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "grants": {
+      "label": "grants",
+      "ok": true,
+      "rows": [
+        {
+          "r": "anon",
+          "sel": true,
+          "ins": false
+        },
+        {
+          "r": "authenticated",
+          "sel": true,
+          "ins": false
+        },
+        {
+          "r": "service_role",
+          "sel": true,
+          "ins": true
+        }
+      ],
+      "rowCount": 3
+    },
+    "rows": {
+      "label": "row count",
+      "ok": true,
+      "rows": [
+        {
+          "n": "1021"
+        }
+      ],
+      "rowCount": 1
+    }
+  }
+}

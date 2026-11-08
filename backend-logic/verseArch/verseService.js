@@ -390,6 +390,7 @@ import {
 } from "./channelHub/context/setupProgress.js";
 import { designStudioService } from "./designStudio/designStudioService.js";
 import { refuseIfContained } from "../verseSupportArch/verseContainmentGate.js";
+import { recordVersePostOutcome } from "./services/versePostOutcomeLog.js";
 import { ACCESS_CLASS, blockStatesFor } from "../verseSupportArch/verseAccessRegistry.js";
 import { isCanonicalSettingPath, settingPathParts } from "./shared/settingsPath.js";
 
@@ -12570,6 +12571,12 @@ export async function logFeedEvent(req, res) {
     if (!isExplorePick && !postId) {
       return res.status(400).json({ error: "Missing postId", traceId });
     }
+    // PS-FUNC-API-120: a post id is a positive integer (rora_posts.id). A client-side placeholder such as
+    // `local:<uuid>` (a post shown to its author before its create confirmed) is a client error: answer 400 with the
+    // existing shape instead of failing inside the bigint insert and answering 500.
+    if (!isExplorePick && !/^[1-9][0-9]{0,18}$/.test(String(postId).trim())) {
+      return res.status(400).json({ error: "Invalid postId", traceId });
+    }
 
     const subAcc = await fetchSubAccountUserForRequest({
       userId,
@@ -14302,7 +14309,12 @@ export async function createAestheticPost(req, res) {
     const readerContext = await isReaderVerseContext(ctx);
     // Only the generic text-only branch adopts this protocol. Reader and
     // staged/media creates retain their existing operation contracts.
-    if (!readerContext && !(req.files || []).length && !(meta.stagedMedia?.length)) {
+    // PS-FUNC-API-117: `meta.stagedMedia` is the composer's object `{ operationId, items }` (it has no `length`), so
+    // "no staged media" is decided exactly as parseComposerStagedMedia decides it: absent, null or ''. A staged create
+    // keeps its composer-stage contract (one consuming parent per stage) and never enters the text-post receipt,
+    // whose commit refuses any post with media.
+    const hasStagedMedia = !(meta.stagedMedia === undefined || meta.stagedMedia === null || meta.stagedMedia === "");
+    if (!readerContext && !(req.files || []).length && !hasStagedMedia) {
       if (req.get?.('Idempotency-Key') || req.headers?.['idempotency-key']) {
         verseType = normalizeOptionalVerseType(verseType);
         if (ctx) ctx.verseType = verseType;
@@ -14413,7 +14425,11 @@ export async function createAestheticPost(req, res) {
         resolvedStages = await resolveComposerMedia({ kind: "verse_post", userId, scope: { verseType: composerVerseType(verseType) }, stagedMedia });
       } catch (stageErr) {
         if (stageErr?.attachmentBoundary) return res.status(stageErr.status).json({ ok: false, code: stageErr.code });
-        if (sendVerseMediaError(res, stageErr)) return;
+        if (sendVerseMediaError(res, stageErr)) {
+          // PS-FUNC-API-122: a server-side failure that left nothing posted is shown to the Verse's owner (generic).
+          if (res.statusCode >= 500) void recordVersePostOutcome({ verseId: numericVerseId, userId, personaId: subAcc?.id, outcome: "failed", traceId });
+          return;
+        }
         throw stageErr;
       }
       media = enforceSingleCover(resolvedStages.map((staged) => ({
@@ -14604,6 +14620,9 @@ export async function createAestheticPost(req, res) {
     if (gate.outcome === GATE_OUTCOMES.REJECTED) {
       logger.warn({ context: "createAestheticPost", userId, reasonCodes: gate.reasonCodes },
         "Publication refused by the gate");
+      // PS-FUNC-API-122: the Verse's owner sees that a post was not published (generic wording; no reason codes).
+      void recordVersePostOutcome({ verseId: numericVerseId, userId, personaId: subAcc?.id, outcome: "refused",
+        surface: readerMeta ? "reader_work" : "post", traceId });
       if (textOperation) {
         await commitTextPost(textOperation, null);
         return await sendTextPostOutcome(req, res, textOperation);

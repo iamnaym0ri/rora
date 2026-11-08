@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-08T00:3xZ (read-only `vercel inspect`, cached CLI, --scope joshua-nyamoris-projects)",
+  "hosts": {
+    "rorasocial.com": {"id": "dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy", "target": "production", "status": "Ready"},
+    "app.rorasocial.com": {"id": "dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy", "target": "production", "status": "Ready"},
+    "www.rorasocial.com": {"id": "dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy", "target": "production", "status": "Ready"}
+  },
+  "rollbackTarget": {"id": "dpl_9bKbUgsGzEN8S937oeyaDy6HpXJU", "target": "production", "status": "Ready"},
+  "gitSource": "not exposed by inspect; source equality proven in web.json (served legal pages = local vite build of R, normalised bundle names)"
+}

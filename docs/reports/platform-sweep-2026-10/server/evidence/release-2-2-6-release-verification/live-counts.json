@@ -1,0 +1,206 @@
+{
+  "startedAt": "2026-11-08T07:01:46.129Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "countable": {
+      "label": "countable",
+      "ok": true,
+      "rows": [
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "last_error_code"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "reason_code"
+        },
+        {
+          "table_name": "account_deletion_requests",
+          "column_name": "status"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "hold_reason"
+        },
+        {
+          "table_name": "media_admissions",
+          "column_name": "state"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "rights_status"
+        },
+        {
+          "table_name": "media_upload_stages",
+          "column_name": "status"
+        }
+      ],
+      "rowCount": 7
+    },
+    "call_sessions_since": {
+      "label": "call_sessions_since",
+      "ok": true,
+      "rows": [
+        {
+          "n": "5"
+        }
+      ],
+      "rowCount": 1
+    },
+    "call_events_since": {
+      "label": "call_events_since",
+      "ok": true,
+      "rows": [
+        {
+          "n": "19"
+        }
+      ],
+      "rowCount": 1
+    },
+    "call_event_types_since": {
+      "label": "call_event_types_since",
+      "ok": false,
+      "code": "42501",
+      "message": "sweep_audit: the column is not an enum, a boolean or a listed status column"
+    },
+    "call_session_status_all": {
+      "label": "call_session_status_all",
+      "ok": false,
+      "code": "42501",
+      "message": "sweep_audit: the column is not an enum, a boolean or a listed status column"
+    },
+    "call_session_status_since": {
+      "label": "call_session_status_since",
+      "ok": false,
+      "code": "42501",
+      "message": "sweep_audit: the column is not an enum, a boolean or a listed status column"
+    },
+    "call_participants_since": {
+      "label": "call_participants_since",
+      "ok": true,
+      "rows": [
+        {
+          "n": "9"
+        }
+      ],
+      "rowCount": 1
+    },
+    "admissions_since": {
+      "label": "admissions_since",
+      "ok": true,
+      "rows": [
+        {
+          "n": "8"
+        }
+      ],
+      "rowCount": 1
+    },
+    "admission_states_since": {
+      "label": "admission_states_since",
+      "ok": true,
+      "rows": [
+        {
+          "value": "awaiting_review",
+          "row_count": "1"
+        },
+        {
+          "value": "released",
+          "row_count": "7"
+        }
+      ],
+      "rowCount": 2
+    },
+    "clearance_tables": {
+      "label": "clearance_tables",
+      "ok": true,
+      "rows": [
+        {
+          "relname": "child_safety_known_content_alerts"
+        },
+        {
+          "relname": "child_safety_known_content_evidence"
+        },
+        {
+          "relname": "child_safety_known_content_pending"
+        },
+        {
+          "relname": "known_content_clearances"
+        },
+        {
+          "relname": "known_content_matched_digests"
+        },
+        {
+          "relname": "provider_gif_clearances"
+        }
+      ],
+      "rowCount": 6
+    },
+    "cases": {
+      "label": "cases",
+      "ok": true,
+      "rows": [
+        {
+          "n": "2"
+        }
+      ],
+      "rowCount": 1
+    },
+    "intakes": {
+      "label": "intakes",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "deletion_status": {
+      "label": "deletion_status",
+      "ok": true,
+      "rows": [
+        {
+          "value": "purged",
+          "row_count": "2"
+        }
+      ],
+      "rowCount": 1
+    },
+    "verse_posts_since": {
+      "label": "verse_posts_since",
+      "ok": false,
+      "code": "42P01",
+      "message": "relation \"public.verse_posts\" does not exist"
+    },
+    "text_post_ops_since": {
+      "label": "text_post_ops_since",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    }
+  },
+  "queries": {
+    "countable": "SELECT table_name, column_name FROM sweep_audit.countable_columns WHERE table_name IN ('call_sessions','call_events','call_participants','media_admissions','child_safety_known_content_clearances','known_content_clearances','verse_posts','posts','account_deletion_requests','account_deletion_verifications','media_upload_stages','known_content_matches') ORDER BY 1,2",
+    "call_sessions_since": "SELECT sweep_audit.row_count('public.call_sessions','created_at',$1) n",
+    "call_events_since": "SELECT sweep_audit.row_count('public.call_events','created_at',$1) n",
+    "call_event_types_since": "SELECT value,row_count FROM sweep_audit.value_counts('public.call_events','event_type','created_at',$1)",
+    "call_session_status_all": "SELECT value,row_count FROM sweep_audit.value_counts('public.call_sessions','status')",
+    "call_session_status_since": "SELECT value,row_count FROM sweep_audit.value_counts('public.call_sessions','status','created_at',$1)",
+    "call_participants_since": "SELECT sweep_audit.row_count('public.call_participants','joined_at',$1) n",
+    "admissions_since": "SELECT sweep_audit.row_count('public.media_admissions','updated_at',$1) n",
+    "admission_states_since": "SELECT value,row_count FROM sweep_audit.value_counts('public.media_admissions','state','updated_at',$1)",
+    "clearance_tables": "SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relkind='r' AND (c.relname LIKE '%clearance%' OR c.relname LIKE 'known_content%' OR c.relname LIKE 'child_safety_known%') ORDER BY 1",
+    "cases": "SELECT sweep_audit.row_count('public.child_safety_cases') n",
+    "intakes": "SELECT sweep_audit.row_count('public.cloudflare_notice_intakes') n",
+    "deletion_status": "SELECT value,row_count FROM sweep_audit.value_counts('public.account_deletion_requests','status')",
+    "verse_posts_since": "SELECT sweep_audit.row_count('public.verse_posts','created_at',$1) n",
+    "text_post_ops_since": "SELECT sweep_audit.row_count('public.verse_text_post_operations','created_at',$1) n"
+  },
+  "since": "2026-11-07T23:25:00Z"
+}
