@@ -1,0 +1,14 @@
+{
+  "step": "44",
+  "at": "2026-11-07T23:21:38.315Z",
+  "completedAt": "2026-11-07T23:21:40.714Z",
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_44_ncmec_report_state.sql",
+  "sha256": "dcd7c7a6ea8b9731712189aa14ff3f31777bbb5df869797c4ff43156c3efc3f1",
+  "rollbackSha256": "effb65f3fa17f13bec4193bacfaa6de2d00dfbc27654ad746f31e358fccdcb26",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "ended": "COMMIT:true",
+  "errors": [],
+  "ok": true
+}

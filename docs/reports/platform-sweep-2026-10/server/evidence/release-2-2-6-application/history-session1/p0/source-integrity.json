@@ -1,0 +1,369 @@
+{
+  "at": "2026-11-07T21:55:02.057Z",
+  "release": "72e9a81484bae10470af3b4e66e1ee09fc643559",
+  "commits": {
+    "live": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+    "server": "42eb6073803435c399c5a82dd0dc7f47a39cb5ec",
+    "client": "6e479c01b10db7c0daae4db4b29c202fe7481ef8",
+    "ios": "2578550de1b7d0d23561d3fc1eb63a6fcbf629f6",
+    "productIos": "afe55ad9be4c7da28eef8979a0b4c984bf1cf0be",
+    "legal": "16d75ba32e6afb93a96f7ee5c25c6620c4d2c9b5",
+    "dist": "18b689d18c79d1d21af2b5160ede53ffaac6a532"
+  },
+  "checks": [
+    {
+      "label": "exact checkout HEAD = R",
+      "pass": true
+    },
+    {
+      "label": "working tree has no tracked changes",
+      "pass": true
+    },
+    {
+      "label": "live is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "server is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "client is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "iOS source ancestry (informational: imported by path)",
+      "pass": true,
+      "details": {
+        "iosIsAncestor": false
+      }
+    },
+    {
+      "label": "R^ = portal dist commit",
+      "pass": true
+    },
+    {
+      "label": "dist^ = legal commit",
+      "pass": true
+    },
+    {
+      "label": "legal^ = iOS-by-path commit",
+      "pass": true
+    },
+    {
+      "label": "iOS-by-path^ = client-source",
+      "pass": true
+    },
+    {
+      "label": "72e9a814 has one parent",
+      "pass": true
+    },
+    {
+      "label": "18b689d1 has one parent",
+      "pass": true
+    },
+    {
+      "label": "16d75ba3 has one parent",
+      "pass": true
+    },
+    {
+      "label": "afe55ad9 has one parent",
+      "pass": true
+    },
+    {
+      "label": "R is docs-only over 18b689d1",
+      "pass": true,
+      "details": {
+        "files": 6
+      }
+    },
+    {
+      "label": "client-source -> 18b689d1 delta is exactly the 10 release files",
+      "pass": true,
+      "details": [
+        "backend-logic/priv-portal-dist/assets/index-YnVuOEgf.js",
+        "backend-logic/priv-portal-dist/index.html",
+        "rora-frontend/ios/App/App.xcodeproj/project.pbxproj",
+        "rora-frontend/ios/App/App/Info.plist",
+        "rora-frontend/ios/App/App/RoraCallDevice.swift",
+        "rora-frontend/ios/App/App/RoraCallPolicy.swift",
+        "rora-frontend/ios/App/App/RoraMediaCaptureDelegate.swift",
+        "rora-frontend/ios/App/App/SceneDelegate.swift",
+        "rora-frontend/ios/App/Tests/CallDeviceFixtures/main.swift",
+        "shared/legal/release.json"
+      ]
+    },
+    {
+      "label": "rora-admin-portal tree = server-source",
+      "pass": true,
+      "details": {
+        "tree": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b"
+      }
+    },
+    {
+      "label": "infra tree = server-source",
+      "pass": true,
+      "details": {
+        "tree": "f4f81a22b6cf22473c495468a7701255ccfd9c0a"
+      }
+    },
+    {
+      "label": ".github tree = server-source",
+      "pass": true,
+      "details": {
+        "tree": "ea80deddfc0a15605f54fb28c517da59f65adb54"
+      }
+    },
+    {
+      "label": "embed-worker tree = server-source",
+      "pass": true,
+      "details": {
+        "tree": "b1852bec34eb236617230ea63938f622d6f280b6"
+      }
+    },
+    {
+      "label": "backend-logic (except dist) = server-source",
+      "pass": true
+    },
+    {
+      "label": "shared differs from server-source only in release.json",
+      "pass": true,
+      "details": [
+        "shared/legal/release.json"
+      ]
+    },
+    {
+      "label": "release.json: only reviewedFinalDocuments false -> true",
+      "pass": true,
+      "details": {
+        "before": false,
+        "after": true
+      }
+    },
+    {
+      "label": "rora-frontend (except ios) = client-source",
+      "pass": true
+    },
+    {
+      "label": "rora-frontend/android = client-source",
+      "pass": true
+    },
+    {
+      "label": "rora-frontend/ios = iOS source exactly",
+      "pass": true,
+      "details": {
+        "tree": "1b393de75a63064e26d48b7a63bb11f7dfbcc687"
+      }
+    },
+    {
+      "label": "scripts tree = server-source",
+      "pass": true
+    },
+    {
+      "label": "rora-landing tree = server-source",
+      "pass": true
+    },
+    {
+      "label": "rora-waitlist tree = server-source",
+      "pass": true
+    },
+    {
+      "label": "embed-worker tree = live (worker not redeployed)",
+      "pass": true
+    },
+    {
+      "label": "rora-frontend/package-lock.json = live",
+      "pass": true,
+      "details": {
+        "blob": "ed2197358d455d79f8fb201be304542d65977431"
+      }
+    },
+    {
+      "label": "backend-logic/package-lock.json = live",
+      "pass": true,
+      "details": {
+        "blob": "805cf0e3cab8be324dad8f14941f05dd515b3f43"
+      }
+    },
+    {
+      "label": "rora-admin-portal/package-lock.json = live",
+      "pass": true,
+      "details": {
+        "blob": "ae310da28c1d0374ee159a6f90567b88f85daf25"
+      }
+    },
+    {
+      "label": "priv-portal-dist/assets/index-YnVuOEgf.js sha256",
+      "pass": true
+    },
+    {
+      "label": "priv-portal-dist/assets/index-CcOtrPp8.css sha256",
+      "pass": true
+    },
+    {
+      "label": "priv-portal-dist/index.html sha256",
+      "pass": true
+    },
+    {
+      "label": "index.html references index-YnVuOEgf.js",
+      "pass": true
+    },
+    {
+      "label": "43 forward sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "43 verify sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "43 rollback sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "44 forward sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "44 rollback sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "45 forward sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "45 rollback sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "L10 forward sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "L10 rollback sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "no other 2026-11-07 migration files",
+      "pass": true
+    },
+    {
+      "label": "no migration numbered above 45",
+      "pass": true
+    },
+    {
+      "label": "three Vercel deployment guards false",
+      "pass": true,
+      "details": [
+        {
+          "path": "rora-frontend/vercel.json",
+          "enabled": false
+        },
+        {
+          "path": "rora-landing/vercel.json",
+          "enabled": false
+        },
+        {
+          "path": "rora-waitlist/vercel.json",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "label": "assertLegalArtifactIntegrity passes",
+      "pass": true
+    },
+    {
+      "label": "357 legal bindings",
+      "pass": true
+    },
+    {
+      "label": "legal remains inactive, effective 2026-12-02",
+      "pass": true
+    },
+    {
+      "label": "reviewedFinalDocuments true",
+      "pass": true
+    },
+    {
+      "label": "only four expected readiness issues",
+      "pass": true,
+      "details": [
+        "release_prerequisites_unresolved",
+        "terms_selection_mismatch",
+        "privacy_selection_mismatch",
+        "release_evidence_incomplete"
+      ]
+    }
+  ],
+  "hashed": [
+    {
+      "number": 43,
+      "kind": "forward",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.sql",
+      "sha256": "6dbad947f60b8a40620af5e7cf33c54728221e3c614b2d26ba2320654e2406c6"
+    },
+    {
+      "number": 43,
+      "kind": "verify",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.verify.sql",
+      "sha256": "babab905d24cd7188155d6cb449707447fee6220ed92e55baa4d4c55823be784"
+    },
+    {
+      "number": 43,
+      "kind": "rollback",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.rollback.sql",
+      "sha256": "cba3dd0e091955228e07c012c38af498c0d0bd9627053e3111592f9df606470e"
+    },
+    {
+      "number": 44,
+      "kind": "forward",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_44_ncmec_report_state.sql",
+      "sha256": "dcd7c7a6ea8b9731712189aa14ff3f31777bbb5df869797c4ff43156c3efc3f1"
+    },
+    {
+      "number": 44,
+      "kind": "rollback",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_44_ncmec_report_state.rollback.sql",
+      "sha256": "effb65f3fa17f13bec4193bacfaa6de2d00dfbc27654ad746f31e358fccdcb26"
+    },
+    {
+      "number": 45,
+      "kind": "forward",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_45_cloudflare_notice_withhold.sql",
+      "sha256": "ea0750fee13516aacbc6763962fc672ed22a5ca912f9fae60c10584ab33404c1"
+    },
+    {
+      "number": 45,
+      "kind": "rollback",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_45_cloudflare_notice_withhold.rollback.sql",
+      "sha256": "8c35c5d0338bb2e44b34c044824ffdf3785d59725e6283af776a4349190fb63d"
+    },
+    {
+      "number": "L10",
+      "kind": "forward",
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-6/legal-r10-notice.sql",
+      "sha256": "1315ee2434df655fc42c72593917791313e549bb102b8f4ce98bb49529e94f25"
+    },
+    {
+      "number": "L10",
+      "kind": "rollback",
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-6/legal-r10-notice.rollback.sql",
+      "sha256": "bfd6e6bc19ee794cb17060521a89ecbe353cb166f35e1cf4ec791655bb3ca7f3"
+    }
+  ],
+  "legal": {
+    "bound": 357,
+    "activationAllowed": false,
+    "effectiveDate": "2026-12-02",
+    "reviewedFinalDocuments": true,
+    "issues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "pass": true
+}

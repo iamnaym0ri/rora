@@ -1,0 +1,2 @@
+{"at":"2026-11-08T00:01:47.002Z","deployment":{"id":"bb003461-1c4b-4507-8c35-89141bb5d0a9","status":"SUCCESS","sha":"f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9","repo":"iamnaym0ri/rora","branch":"prod-pin","createdAt":"2026-11-07T23:22:35.281Z","canRollback":true}}
+{"at":"2026-11-08T00:01:47.346Z","deployment":{"id":"e0edeccd-8900-422e-9cb6-0977bb8891ad","status":"REMOVED","sha":"868614a3c9e0fd38f6a840324501eeb134aa8393","repo":"iamnaym0ri/rora","branch":"prod-pin","createdAt":"2026-11-06T16:56:22.464Z","canRollback":true}}

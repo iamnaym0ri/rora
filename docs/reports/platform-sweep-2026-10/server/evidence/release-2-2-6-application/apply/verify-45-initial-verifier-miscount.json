@@ -1,0 +1,742 @@
+{
+  "at": "2026-11-07T23:21:57.128Z",
+  "migration": "45",
+  "checks": [
+    {
+      "label": "table cloudflare_notice_intakes: 18 columns as written",
+      "pass": false,
+      "details": [
+        "intake_id",
+        "bucket",
+        "object_key",
+        "withheld_at",
+        "state",
+        "evidence_id",
+        "case_reference",
+        "owner_state",
+        "attempts",
+        "last_failure",
+        "claim_token",
+        "lease_until",
+        "actor",
+        "created_at",
+        "updated_at",
+        "handling_started_at",
+        "completed_at"
+      ]
+    },
+    {
+      "label": "PK + 5 named CHECKs + column CHECKs, all validated",
+      "pass": true,
+      "details": [
+        "cloudflare_notice_intakes_actor_check",
+        "cloudflare_notice_intakes_attempts_check",
+        "cloudflare_notice_intakes_bucket_check",
+        "cloudflare_notice_intakes_case_reference_check",
+        "cloudflare_notice_intakes_handling",
+        "cloudflare_notice_intakes_last_failure_check",
+        "cloudflare_notice_intakes_lease",
+        "cloudflare_notice_intakes_manual",
+        "cloudflare_notice_intakes_object_key_check",
+        "cloudflare_notice_intakes_owner_state_check",
+        "cloudflare_notice_intakes_pkey",
+        "cloudflare_notice_intakes_state_check",
+        "cloudflare_notice_intakes_terminal",
+        "cloudflare_notice_intakes_unresolved"
+      ]
+    },
+    {
+      "label": "unique index one_per_episode (bucket, object_key, withheld_at)",
+      "pass": true,
+      "details": [
+        {
+          "name": "cloudflare_notice_intakes_one_per_episode",
+          "definition": "CREATE UNIQUE INDEX cloudflare_notice_intakes_one_per_episode ON public.cloudflare_notice_intakes USING btree (bucket, object_key, withheld_at)"
+        },
+        {
+          "name": "cloudflare_notice_intakes_pkey",
+          "definition": "CREATE UNIQUE INDEX cloudflare_notice_intakes_pkey ON public.cloudflare_notice_intakes USING btree (intake_id)"
+        }
+      ]
+    },
+    {
+      "label": "RLS on, no policy, no trigger",
+      "pass": true
+    },
+    {
+      "label": "grants: anon/authenticated none; service_role SELECT only",
+      "pass": true,
+      "details": [
+        {
+          "role": "anon",
+          "select": false,
+          "insert": false,
+          "update": false,
+          "delete": false,
+          "truncate": false,
+          "references": false,
+          "trigger": false
+        },
+        {
+          "role": "authenticated",
+          "select": false,
+          "insert": false,
+          "update": false,
+          "delete": false,
+          "truncate": false,
+          "references": false,
+          "trigger": false
+        },
+        {
+          "role": "service_role",
+          "select": true,
+          "insert": false,
+          "update": false,
+          "delete": false,
+          "truncate": false,
+          "references": false,
+          "trigger": false
+        }
+      ]
+    },
+    {
+      "label": "4 functions: SECURITY DEFINER, search_path pg_catalog, public; EXECUTE service_role only",
+      "pass": true,
+      "details": [
+        {
+          "sig": "advance_cloudflare_notice_v1(uuid,uuid,text,uuid,text,text,text,integer)",
+          "svc": true,
+          "anon": false,
+          "auth": false,
+          "pub": false
+        },
+        {
+          "sig": "begin_cloudflare_notice_v1(text,text,text,integer)",
+          "svc": true,
+          "anon": false,
+          "auth": false,
+          "pub": false
+        },
+        {
+          "sig": "known_content_attempt_recorded_v1(uuid)",
+          "svc": true,
+          "anon": false,
+          "auth": false,
+          "pub": false
+        },
+        {
+          "sig": "withhold_media_object_v1(text,text,text,text)",
+          "svc": true,
+          "anon": false,
+          "auth": false,
+          "pub": false
+        }
+      ]
+    },
+    {
+      "label": "all 7 new 44/45 functions present and service_role-only",
+      "pass": true
+    },
+    {
+      "label": "withholds and events unchanged since P0",
+      "pass": true,
+      "details": {
+        "wh": {
+          "n": 0,
+          "active": 0
+        },
+        "events": 0
+      }
+    },
+    {
+      "label": "existing withhold/known-content constraints unchanged",
+      "pass": true
+    },
+    {
+      "label": "D-066 (new table): service_role SELECT count(*) = 0, no error, READ ONLY",
+      "pass": true,
+      "details": {
+        "identity": {
+          "role": "service_role",
+          "readonly": "on"
+        },
+        "count": [
+          {
+            "n": 0
+          }
+        ]
+      }
+    }
+  ],
+  "catalog": {
+    "identity": {
+      "role": "postgres",
+      "readonly": "on"
+    },
+    "cols": [
+      {
+        "name": "intake_id",
+        "type": "uuid",
+        "not_null": true,
+        "dflt": "gen_random_uuid()"
+      },
+      {
+        "name": "bucket",
+        "type": "text",
+        "not_null": true,
+        "dflt": null
+      },
+      {
+        "name": "object_key",
+        "type": "text",
+        "not_null": true,
+        "dflt": null
+      },
+      {
+        "name": "withheld_at",
+        "type": "timestamp with time zone",
+        "not_null": true,
+        "dflt": null
+      },
+      {
+        "name": "state",
+        "type": "text",
+        "not_null": true,
+        "dflt": "'open'::text"
+      },
+      {
+        "name": "evidence_id",
+        "type": "uuid",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "case_reference",
+        "type": "text",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "owner_state",
+        "type": "text",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "attempts",
+        "type": "integer",
+        "not_null": true,
+        "dflt": "0"
+      },
+      {
+        "name": "last_failure",
+        "type": "text",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "claim_token",
+        "type": "uuid",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "lease_until",
+        "type": "timestamp with time zone",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "actor",
+        "type": "text",
+        "not_null": true,
+        "dflt": null
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "not_null": true,
+        "dflt": "clock_timestamp()"
+      },
+      {
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "not_null": true,
+        "dflt": "clock_timestamp()"
+      },
+      {
+        "name": "handling_started_at",
+        "type": "timestamp with time zone",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "completed_at",
+        "type": "timestamp with time zone",
+        "not_null": false,
+        "dflt": null
+      }
+    ],
+    "cons": [
+      {
+        "name": "cloudflare_notice_intakes_actor_check",
+        "type": "c",
+        "definition": "CHECK ((actor ~ '^[a-z_]{1,40}:[A-Za-z0-9._:-]{1,70}$'::text))",
+        "validated": true
+      },
+      {
+        "name": "cloudflare_notice_intakes_attempts_check",
+        "type": "c",
+        "definition": "CHECK (((attempts >= 0) AND (attempts <= 1000)))",
+        "validated": true
+      },
+      {
+        "name": "cloudflare_notice_intakes_bucket_check",
+        "type": "c",
+        "definition": "CHECK ((((length(btrim(bucket)) >= 1) AND (length(btrim(bucket)) <= 100)) AND (bucket <> 'child-safety-evidence'::text)))",
+        "validated": true
+      },
+      {
+        "name": "cloudflare_notice_intakes_case_reference_check",
+        "type": "c",
+        "definition": "CHECK (((case_reference IS NULL) OR ((length(case_reference) >= 1) AND (length(case_reference) <= 100))))",
+        "validated": true
+      },
+      {
+        "name": "cloudflare_notice_intakes_handling",
+        "type": "c",
+        "definition": "CHECK (((state <> ALL (ARRAY['handling'::text, 'unresolved'::text, 'handled'::text])) OR ((evidence_id IS NOT NULL) AND (handling_started_at IS NOT NULL) AND (owner_state IS NOT NULL))))",
+        "validated": true
+      },
+      {
+        "name": "cloudflare_notice_intakes_last_failure_check",
+        "type": "c",
+        "definition": "CHECK (((last_failure IS NULL) OR (last_failure ~ '^[a-z0-9_]{1,60}$'::text)))",
+        "validated": true
+      },
+      {
+        "name": "cloudflare_notice_intakes_lease",
+        "type": "c",
+        "definition": "CHECK ((((claim_token IS NULL) = (lease_until IS NULL)) AND ((completed_at IS NULL) OR (claim_token IS NULL))))",
+        "validated": true
+      },
+      {
+        "name": "cloudflare_notice_intakes_manual",
+        "type": "c",
+        "definition": "CHECK (((state <> 'manual'::text) OR (last_failure IS NOT NULL)))",
+        "validated": true
+      },
+      {
+        "name": "cloudflare_notice_intakes_object_key_check",
+        "type": "c",
+        "definition": "CHECK (((length(object_key) >= 1) AND (length(object_key) <= 1024)))",
+        "validated": true
+      },
+      {
+        "name": "cloudflare_notice_intakes_owner_state_check",
+        "type": "c",
+        "definition": "CHECK (((owner_state IS NULL) OR (owner_state = ANY (ARRAY['known'::text, 'absent'::text]))))",
+        "validated": true
+      },
+      {
+        "name": "cloudflare_notice_intakes_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (intake_id)",
+        "validated": true
+      },
+      {
+        "name": "cloudflare_notice_intakes_state_check",
+        "type": "c",
+        "definition": "CHECK ((state = ANY (ARRAY['open'::text, 'handling'::text, 'unresolved'::text, 'handled'::text, 'manual'::text])))",
+        "validated": true
+      },
+      {
+        "name": "cloudflare_notice_intakes_terminal",
+        "type": "c",
+        "definition": "CHECK (((state = ANY (ARRAY['handled'::text, 'manual'::text])) = (completed_at IS NOT NULL)))",
+        "validated": true
+      },
+      {
+        "name": "cloudflare_notice_intakes_unresolved",
+        "type": "c",
+        "definition": "CHECK (((state <> 'unresolved'::text) OR (last_failure IS NOT NULL)))",
+        "validated": true
+      }
+    ],
+    "idx": [
+      {
+        "name": "cloudflare_notice_intakes_one_per_episode",
+        "definition": "CREATE UNIQUE INDEX cloudflare_notice_intakes_one_per_episode ON public.cloudflare_notice_intakes USING btree (bucket, object_key, withheld_at)"
+      },
+      {
+        "name": "cloudflare_notice_intakes_pkey",
+        "definition": "CREATE UNIQUE INDEX cloudflare_notice_intakes_pkey ON public.cloudflare_notice_intakes USING btree (intake_id)"
+      }
+    ],
+    "rel": [
+      {
+        "rls": true,
+        "force_rls": false,
+        "owner": "postgres"
+      }
+    ],
+    "pol": [
+      {
+        "n": 0
+      }
+    ],
+    "trg": [
+      {
+        "n": 0
+      }
+    ],
+    "priv": [
+      {
+        "role": "anon",
+        "select": false,
+        "insert": false,
+        "update": false,
+        "delete": false,
+        "truncate": false,
+        "references": false,
+        "trigger": false
+      },
+      {
+        "role": "authenticated",
+        "select": false,
+        "insert": false,
+        "update": false,
+        "delete": false,
+        "truncate": false,
+        "references": false,
+        "trigger": false
+      },
+      {
+        "role": "service_role",
+        "select": true,
+        "insert": false,
+        "update": false,
+        "delete": false,
+        "truncate": false,
+        "references": false,
+        "trigger": false
+      }
+    ],
+    "fns": [
+      {
+        "proname": "advance_cloudflare_notice_v1",
+        "sig": "advance_cloudflare_notice_v1(uuid,uuid,text,uuid,text,text,text,integer)",
+        "definer": true,
+        "vol": "v",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false
+      },
+      {
+        "proname": "begin_cloudflare_notice_v1",
+        "sig": "begin_cloudflare_notice_v1(text,text,text,integer)",
+        "definer": true,
+        "vol": "v",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false
+      },
+      {
+        "proname": "known_content_attempt_recorded_v1",
+        "sig": "known_content_attempt_recorded_v1(uuid)",
+        "definer": true,
+        "vol": "s",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false
+      },
+      {
+        "proname": "withhold_media_object_v1",
+        "sig": "withhold_media_object_v1(text,text,text,text)",
+        "definer": true,
+        "vol": "v",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false
+      }
+    ],
+    "all7": [
+      {
+        "proname": "advance_cloudflare_notice_v1",
+        "sig": "advance_cloudflare_notice_v1(uuid,uuid,text,uuid,text,text,text,integer)",
+        "definer": true,
+        "vol": "v",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false
+      },
+      {
+        "proname": "advance_ncmec_report_v1",
+        "sig": "advance_ncmec_report_v1(text,uuid,text,text,jsonb,integer)",
+        "definer": true,
+        "vol": "v",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false
+      },
+      {
+        "proname": "begin_cloudflare_notice_v1",
+        "sig": "begin_cloudflare_notice_v1(text,text,text,integer)",
+        "definer": true,
+        "vol": "v",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false
+      },
+      {
+        "proname": "claim_ncmec_report_v1",
+        "sig": "claim_ncmec_report_v1(text,text,integer)",
+        "definer": true,
+        "vol": "v",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false
+      },
+      {
+        "proname": "known_content_attempt_recorded_v1",
+        "sig": "known_content_attempt_recorded_v1(uuid)",
+        "definer": true,
+        "vol": "s",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false
+      },
+      {
+        "proname": "list_stale_ncmec_reports_v1",
+        "sig": "list_stale_ncmec_reports_v1(integer)",
+        "definer": true,
+        "vol": "s",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false
+      },
+      {
+        "proname": "withhold_media_object_v1",
+        "sig": "withhold_media_object_v1(text,text,text,text)",
+        "definer": true,
+        "vol": "v",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false
+      }
+    ],
+    "wh": [
+      {
+        "n": 0,
+        "active": 0
+      }
+    ],
+    "whe": [
+      {
+        "n": 0
+      }
+    ],
+    "existing": [
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_account_snapshot_check",
+        "definition": "CHECK (((account_snapshot IS NULL) OR (jsonb_typeof(account_snapshot) = 'object'::text)))"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_case_reference_fkey",
+        "definition": "FOREIGN KEY (case_reference) REFERENCES child_safety_cases(case_reference)"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_case_unless_test",
+        "definition": "CHECK ((vendor_test OR (case_reference IS NOT NULL)))"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_classification_check",
+        "definition": "CHECK (((classification IS NULL) OR (length(classification) <= 80)))"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_content_sha256_check",
+        "definition": "CHECK ((content_sha256 ~ '^[0-9a-f]{64}$'::text))"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_match_type_check",
+        "definition": "CHECK (((match_type IS NULL) OR (length(match_type) <= 40)))"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_media_class_check",
+        "definition": "CHECK (((length(media_class) >= 1) AND (length(media_class) <= 40)))"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_mime_check",
+        "definition": "CHECK (((length(mime) >= 1) AND (length(mime) <= 120)))"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_one_year",
+        "definition": "CHECK ((preserve_until >= (recorded_at + '1 year'::interval)))"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_pkey",
+        "definition": "PRIMARY KEY (evidence_id)"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_preserved_has_object",
+        "definition": "CHECK (((NOT bytes_preserved) OR ((evidence_bucket IS NOT NULL) AND (evidence_object_key IS NOT NULL) AND (seal IS NOT NULL))))"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_provider_check",
+        "definition": "CHECK ((provider ~ '^[a-z0-9_.-]{2,40}$'::text))"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_provider_match_check",
+        "definition": "CHECK ((jsonb_typeof(provider_match) = 'object'::text))"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_seal_check",
+        "definition": "CHECK (((seal IS NULL) OR known_content_seal_envelope_valid_v1(seal)))"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_size_bytes_check",
+        "definition": "CHECK ((size_bytes > 0))"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_surface_check",
+        "definition": "CHECK (((length(surface) >= 1) AND (length(surface) <= 120)))"
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "child_safety_known_content_pending_ciphertext",
+        "definition": "CHECK (((seal_ciphertext IS NULL) OR COALESCE(((seal_sha256 IS NOT NULL) AND ((octet_length(seal_ciphertext) >= 1) AND (octet_length(seal_ciphertext) <= 67108864)) AND (encode(sha256(seal_ciphertext), 'hex'::text) = seal_sha256)), false)))"
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "child_safety_known_content_pending_digest",
+        "definition": "CHECK ((((seal_sha256 IS NULL) AND (COALESCE(jsonb_typeof(((operation -> 'p_evidence'::text) -> 'envelope'::text)), 'null'::text) = 'null'::text)) OR ((seal_sha256 IS NOT NULL) AND COALESCE((known_content_seal_digest_v1(((operation -> 'p_evidence'::text) -> 'envelope'::text)) = seal_sha256), false))))"
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "child_safety_known_content_pending_one_year",
+        "definition": "CHECK ((preserve_until >= (held_at + '1 year'::interval)))"
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "child_safety_known_content_pending_operation",
+        "definition": "CHECK (((jsonb_typeof(operation) = 'object'::text) AND ((operation ->> 'p_evidence_id'::text) = (evidence_id)::text) AND (octet_length((operation)::text) <= 262144)))"
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "child_safety_known_content_pending_pkey",
+        "definition": "PRIMARY KEY (evidence_id)"
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_actor_check",
+        "definition": "CHECK (((length(btrim(actor)) >= 1) AND (length(btrim(actor)) <= 120)))"
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_event_check",
+        "definition": "CHECK ((event = ANY (ARRAY['withheld'::text, 'released'::text])))"
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_note_check",
+        "definition": "CHECK (((note IS NULL) OR ((length(btrim(note)) >= 8) AND (length(btrim(note)) <= 300))))"
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_pkey",
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_sha_check",
+        "definition": "CHECK (((content_sha256 IS NULL) OR (content_sha256 ~ '^[a-f0-9]{64}$'::text)))"
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_shape",
+        "definition": "CHECK (((event = 'released'::text) = (note IS NOT NULL)))"
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "media_object_withholds_pkey",
+        "definition": "PRIMARY KEY (bucket, object_key)"
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "media_object_withholds_reason_check",
+        "definition": "CHECK ((reason = 'known_content_match'::text))"
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "media_object_withholds_release_shape",
+        "definition": "CHECK ((((released_at IS NULL) = (released_by IS NULL)) AND ((released_at IS NULL) = (release_note IS NULL))))"
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "media_object_withholds_sha_check",
+        "definition": "CHECK (((content_sha256 IS NULL) OR (content_sha256 ~ '^[a-f0-9]{64}$'::text)))"
+      }
+    ]
+  },
+  "runtime": {
+    "identity": {
+      "role": "service_role",
+      "readonly": "on"
+    },
+    "count": [
+      {
+        "n": 0
+      }
+    ]
+  },
+  "pass": false
+}

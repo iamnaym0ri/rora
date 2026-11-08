@@ -1,0 +1,40 @@
+{
+  "at": "2026-11-07T22:02:47.936668+00:00",
+  "reusedUnchanged": {
+    "infra/release/rel.mjs": "83ab9619739f1b2fda407d0d4a08cce08b6b7f0606b8b5861fedd7393bbb51be",
+    "infra/release/ciGate.mjs": "91201d7b30bcb869c46f2f0969544d263b951791685815c268b8700e93cb4df2",
+    "release-2-2-5-application/tools/web-read.mjs": "e4ede77b603d1f4cfb27cd25da7dde07b9c9202b091d873c0732805eb64b1d99"
+  },
+  "retargets": [
+    {
+      "tool": "tools/transport.mjs",
+      "source": "release-2-2-5-canonical-erasure-application/transport.mjs",
+      "sourceSha256": "845c9c3e77f2ef1abf471c58ba5af6be6149563174bab9a8b4aea89b559e1878",
+      "targetSha256": "40403c4a8f6741bd927e989dd846940ac839763c443e5ae383aa641c4f2f1b71",
+      "change": "old/release SHAs -> 868614a3/R2.2.6; output path -> p0/"
+    },
+    {
+      "tool": "tools/db.mjs",
+      "source": "release-2-2-5-application/tools/db.mjs",
+      "sourceSha256": "36a643149c825ae4fb6f038384d9f25fc375ad850a1b70019280391d8faef22b",
+      "targetSha256": "05849cdef7b3a8aa30ebc53def04ad534321f101161df34123c5efeccc2e2259",
+      "change": "evidence BASE, application_name, save() helper; IDS list dropped"
+    },
+    {
+      "tool": "tools/source-integrity.mjs",
+      "source": "release-2-2-5-application/tools/source-integrity.mjs",
+      "sourceSha256": "f3b6d4dc1853f71bc171d5722ed254275d759d5e4eaa0717fbab1b7120226a74",
+      "targetSha256": "39cf11f131009606e04ae59b68ed2cf91d1dd2c4ec7af411b9a0c1032933b48b",
+      "change": "rewritten for R2.2.6 assembly (commit chain, trees, dist, 43-45/L10 hashes, legal)"
+    },
+    {
+      "tool": "tools/p0-catalog.mjs",
+      "source": "new (2.2.6 prerequisites)",
+      "targetSha256": "8aabaf7a1c290a673bb0425d661ed22540dba454933d2410d07131bd4c73feef"
+    }
+  ],
+  "publishedToolsVerified": "all 36 entries of release-2-2-5-application/tools/application-tool-hashes-final.json and all 11 of release-2-2-5-canonical-erasure-application/tool-hashes.json matched before reuse",
+  "proofInputs": {
+    "p0/proof43-replica.sql": "fe509c502d19b89890c99edcc1762098c75d9effc2ad6f6e5387853eca022eb1"
+  }
+}

@@ -1,0 +1,40 @@
+{
+ "at": "2026-11-07T23:28:46.284Z",
+ "project": {
+  "id": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0",
+  "accountId": "team_oBTjV6MZEopkqZ9Bl3BlwVtJ",
+  "rootDirectory": "rora-frontend",
+  "repoId": 1120928789,
+  "productionTarget": "dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy"
+ },
+ "production": {
+  "id": "dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy",
+  "state": "READY",
+  "target": "production",
+  "sha": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+  "ref": "server/platform-sweep-226-r",
+  "createdAt": "2026-11-07T23:26:11.949Z",
+  "aliases": [
+   "rorasocial.com",
+   "app.rorasocial.com",
+   "www.rorasocial.com",
+   "rora-iota.vercel.app",
+   "rora-joshua-nyamoris-projects.vercel.app",
+   "rora-git-server-platform-sweep-226-r-joshua-nyamoris-projects.vercel.app"
+  ]
+ },
+ "hosts": {
+  "rorasocial.com": {
+   "deploymentId": "dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy",
+   "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0"
+  },
+  "app.rorasocial.com": {
+   "deploymentId": "dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy",
+   "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0"
+  },
+  "www.rorasocial.com": {
+   "deploymentId": "dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy",
+   "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0"
+  }
+ }
+}

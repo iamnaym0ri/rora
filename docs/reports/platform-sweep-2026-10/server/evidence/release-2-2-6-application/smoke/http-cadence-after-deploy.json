@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-07T23:32:14.812Z",
+  "label": "after-deploy",
+  "deploymentId": "bb003461-1c4b-4507-8c35-89141bb5d0a9",
+  "paths": {
+    "/calls/active": {
+      "requests": 0,
+      "first": null,
+      "last": null,
+      "statuses": {},
+      "perMinute": {}
+    },
+    "/calls/history": {
+      "requests": 0,
+      "first": null,
+      "last": null,
+      "statuses": {},
+      "perMinute": {}
+    },
+    "/calls/incoming": {
+      "requests": 0,
+      "first": null,
+      "last": null,
+      "statuses": {},
+      "perMinute": {}
+    }
+  }
+}

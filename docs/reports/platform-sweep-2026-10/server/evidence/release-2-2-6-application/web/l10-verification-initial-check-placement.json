@@ -1,0 +1,65 @@
+{
+  "at": "2026-11-07T23:29:45.043Z",
+  "mode": "l10",
+  "current": {
+    "terms": "terms:2026-03-12:0fd2e027afe65b6a",
+    "privacy": "privacy:2026-09-05:067c5d437baa43d7"
+  },
+  "upcoming": {
+    "terms": "terms:2026-11-07.r10:061447ce159b0e4f",
+    "privacy": "privacy:2026-11-07.r10:d9d31006a4682a3d"
+  },
+  "associations": [],
+  "pages": [
+    {
+      "url": "https://rorasocial.com/legal/upcoming?document=privacy%3A2026-11-07.r10%3Ad9d31006a4682a3d",
+      "http": 200,
+      "notices": {
+        "backups-interim": {
+          "present": true,
+          "sha256": "4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7",
+          "pass": true
+        },
+        "provider-gifs-privacy": {
+          "present": true,
+          "sha256": "99748377b4dd74c0f971f2c79e133c1b0bdb77bad743eaed79a02bd02ee493a3",
+          "pass": true
+        },
+        "cloudflare-edge-check": {
+          "present": true,
+          "sha256": "3913849ceeced63065a41a402ae642d8e615c536788f91439987b42d3a7ef0f7",
+          "pass": true
+        }
+      },
+      "r10": true,
+      "pass": true
+    },
+    {
+      "url": "https://rorasocial.com/legal/upcoming?document=terms%3A2026-11-07.r10%3A061447ce159b0e4f",
+      "http": 200,
+      "notices": {
+        "provider-gifs-terms": {
+          "present": true,
+          "sha256": "4489965aba535a2444f76e9c2e654ee3f132e8c40c97b0465cdb67ccecbaa8c7",
+          "pass": true
+        }
+      },
+      "pass": true
+    }
+  ],
+  "apiUpcoming": {
+    "terms": "terms:2026-11-07.r10:061447ce159b0e4f",
+    "privacy": "privacy:2026-11-07.r10:d9d31006a4682a3d",
+    "raw": "{\"terms\":\"terms:2026-11-07.r10:061447ce159b0e4f\",\"privacy\":\"privacy:2026-11-07.r10:d9d31006a4682a3d\",\"path\":\"/legal/upcoming\",\"noticeIntervalDays\":31,\"publishedAt\":\"2026-10-31T15:47:40+00:00\",\"notifiedAt\":\"2026-10-31T15:49:18+00:00\",\"effectiveDate\":\"2026-12-02\"}"
+  },
+  "apiUpcomingPass": true,
+  "upcomingPage": {
+    "mentionsChangesInThisVersion": false,
+    "mentions2December": false
+  },
+  "upcomingLinks": {
+    "privacy": "/legal/upcoming?document=privacy%3A2026-11-07.r10%3Ad9d31006a4682a3d",
+    "terms": "/legal/upcoming?document=terms%3A2026-11-07.r10%3A061447ce159b0e4f"
+  },
+  "pass": false
+}

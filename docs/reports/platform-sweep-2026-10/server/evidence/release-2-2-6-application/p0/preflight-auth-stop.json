@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-07T23:14:24.889Z",
+  "command": "RAIL_TOKEN=cli node infra/release/rel.mjs rail",
+  "result": "Railway request failed: Not Authorized (2026-11-07T23:14:15.510Z)",
+  "cliLoginMetadata": {
+    "configWrittenAt": "2026-11-07T22:10:28.542Z",
+    "accessTokenExpiresAt": "2026-11-07T23:10:28Z",
+    "note": "tokenExpiresAt field only; no token value read into output. The CLI access token lives one hour from login; the stored refresh token was NOT used (the grant reserves Railway refresh for the owner)."
+  },
+  "productionWrites": 0
+}

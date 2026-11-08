@@ -1,0 +1,1860 @@
+{
+  "at": "2026-11-07T23:17:22.730Z",
+  "identities": {
+    "audit": {
+      "role": "rora_audit_ro",
+      "readonly": "on"
+    },
+    "operator": {
+      "role": "postgres",
+      "readonly": "on"
+    }
+  },
+  "accessProbe": "rora_audit_ro: no storage-schema usage, no SELECT on target tables; operator: postgres (not superuser, BYPASSRLS), READ ONLY",
+  "checks": [
+    {
+      "label": "43: storage.buckets and storage.objects exist",
+      "pass": true
+    },
+    {
+      "label": "43: no photodna-runtime bucket yet",
+      "pass": true
+    },
+    {
+      "label": "43: storage.buckets has id,name,public,file_size_limit,allowed_mime_types",
+      "pass": true
+    },
+    {
+      "label": "43: guard would pass (every API-role storage.objects policy mentions bucket_id; none names photodna-runtime)",
+      "pass": true,
+      "details": {
+        "apiRolePolicies": 0,
+        "total": 0
+      }
+    },
+    {
+      "label": "43: operator can SET ROLE anon/authenticated/service_role and is not superuser",
+      "pass": true
+    },
+    {
+      "label": "43: storage trigger functions (recorded)",
+      "pass": true,
+      "details": {
+        "triggers": [
+          "buckets.enforce_bucket_name_length_trigger:O",
+          "buckets.protect_buckets_delete:O",
+          "objects.protect_objects_delete:O",
+          "objects.update_objects_updated_at:O"
+        ],
+        "functions": [
+          {
+            "signature": "storage.enforce_bucket_name_length()",
+            "can_raise": true,
+            "external": false
+          },
+          {
+            "signature": "storage.protect_delete()",
+            "can_raise": true,
+            "external": false
+          },
+          {
+            "signature": "storage.update_updated_at_column()",
+            "can_raise": false,
+            "external": false
+          }
+        ]
+      }
+    },
+    {
+      "label": "43 verify: protect_buckets_delete present, enabled, statement-level BEFORE DELETE -> protect_delete (def md5 = 22:48Z capture)",
+      "pass": true,
+      "details": {
+        "tbl": "buckets",
+        "tgname": "protect_buckets_delete",
+        "enabled": "O",
+        "statement_level": true,
+        "before": true,
+        "on_delete": true,
+        "fn": "protect_delete",
+        "def_md5": "50288cfc0da92cd8f2f573c018c16382"
+      }
+    },
+    {
+      "label": "43 verify: protect_objects_delete present, enabled, statement-level BEFORE DELETE -> protect_delete (def md5 = 22:48Z capture)",
+      "pass": true,
+      "details": {
+        "tbl": "objects",
+        "tgname": "protect_objects_delete",
+        "enabled": "O",
+        "statement_level": true,
+        "before": true,
+        "on_delete": true,
+        "fn": "protect_delete",
+        "def_md5": "45c5692d486583888bac16ef789d847f"
+      }
+    },
+    {
+      "label": "43 verify: storage trigger set unchanged since 22:48Z (4 triggers)",
+      "pass": true
+    },
+    {
+      "label": "43 verify: storage.protect_delete() plpgsql, not definer, src md5 = 22:48Z capture",
+      "pass": true,
+      "details": {
+        "proname": "protect_delete",
+        "lanname": "plpgsql",
+        "prosecdef": false,
+        "owner": "supabase_storage_admin",
+        "src_md5": "998d324ea2b1abc49351e8c2367b5796"
+      }
+    },
+    {
+      "label": "43 verify: SET-role closure targets = exactly anon, authenticated, authenticator",
+      "pass": true,
+      "details": [
+        {
+          "rolname": "anon",
+          "rolbypassrls": false,
+          "postgres_can_set": true,
+          "storage_usage": true
+        },
+        {
+          "rolname": "authenticated",
+          "rolbypassrls": false,
+          "postgres_can_set": true,
+          "storage_usage": true
+        },
+        {
+          "rolname": "authenticator",
+          "rolbypassrls": false,
+          "postgres_can_set": true,
+          "storage_usage": false
+        }
+      ]
+    },
+    {
+      "label": "43 verify: no target BYPASSRLS; postgres can SET each",
+      "pass": true
+    },
+    {
+      "label": "43 verify: both seed roles exist, neither superuser nor BYPASSRLS",
+      "pass": true
+    },
+    {
+      "label": "43 verify: server >= PostgreSQL 16",
+      "pass": true,
+      "details": 170006
+    },
+    {
+      "label": "43 verify: no database/role default sets storage.allow_delete_query",
+      "pass": true
+    },
+    {
+      "label": "43 verify: identity postgres holds SELECT/INSERT/DELETE on storage.objects and buckets",
+      "pass": true
+    },
+    {
+      "label": "43 rollback: storage.s3_multipart_uploads present (its emptiness check runs)",
+      "pass": true
+    },
+    {
+      "label": "44: child_safety_cases exists",
+      "pass": true
+    },
+    {
+      "label": "44: no ncmec_% column",
+      "pass": true
+    },
+    {
+      "label": "44: referenced columns exist",
+      "pass": true
+    },
+    {
+      "label": "44: case_reference unique/PK (FOR UPDATE by case_reference)",
+      "pass": true
+    },
+    {
+      "label": "44: state values used by the functions are allowed by live CHECKs",
+      "pass": true,
+      "details": {
+        "checks": [
+          "child_safety_cases_ack_requires_report",
+          "child_safety_cases_case_reference_check",
+          "child_safety_cases_external_report_status_check",
+          "child_safety_cases_origin_check",
+          "child_safety_cases_reported_has_evidence",
+          "child_safety_cases_resolved_has_time",
+          "child_safety_cases_state_check",
+          "child_safety_cases_subject_type_check"
+        ]
+      }
+    },
+    {
+      "label": "44: no trigger on child_safety_cases",
+      "pass": true
+    },
+    {
+      "label": "44: RLS on, no policy",
+      "pass": true
+    },
+    {
+      "label": "44: row count recorded (proposal: 2)",
+      "pass": true,
+      "details": {
+        "rows": 2,
+        "externalStatus": [
+          {
+            "s": "not_reported",
+            "n": 2
+          }
+        ]
+      }
+    },
+    {
+      "label": "44: gen_random_uuid available",
+      "pass": true
+    },
+    {
+      "label": "45: media_object_withholds, _events exist",
+      "pass": true
+    },
+    {
+      "label": "45: enqueue_media_invalidation_v1() exists",
+      "pass": true
+    },
+    {
+      "label": "45: child_safety_known_content_evidence and _pending exist",
+      "pass": true
+    },
+    {
+      "label": "45: evidence_id on both known-content tables, case_reference on evidence",
+      "pass": true
+    },
+    {
+      "label": "45: cloudflare_notice_intakes absent",
+      "pass": true
+    },
+    {
+      "label": "45: withholds PK (bucket, object_key) for ON CONFLICT",
+      "pass": true
+    },
+    {
+      "label": "45: withhold columns used exist",
+      "pass": true
+    },
+    {
+      "label": "45: event CHECK allows withheld",
+      "pass": true
+    },
+    {
+      "label": "44/45: none of the 7 new functions exists yet",
+      "pass": true,
+      "details": []
+    },
+    {
+      "label": "L10: notice record is the r9 step-L state",
+      "pass": true,
+      "details": {
+        "terms_id": "terms:2026-10-31.r9:55c1b023719c72cc",
+        "privacy_id": "privacy:2026-10-31.r9:9540fa379d3d13ba",
+        "notice_path": "/legal/upcoming",
+        "notice_interval_days": 31,
+        "published_at": "2026-10-31T15:47:40.000Z",
+        "notified_at": "2026-10-31T15:49:18.000Z",
+        "effective_date": "2026-12-02T08:00:00.000Z"
+      }
+    },
+    {
+      "label": "L10: no r10 document yet; both r9 documents present",
+      "pass": true
+    },
+    {
+      "label": "deletion: verification items recorded (proposal: 2 completed, unverified)",
+      "pass": true,
+      "details": {
+        "byState": [
+          {
+            "state": "pending",
+            "n": 2,
+            "completed": 2
+          }
+        ],
+        "completedPendingVerification": 2
+      }
+    },
+    {
+      "label": "no other session holds locks on target relations",
+      "pass": true,
+      "details": []
+    }
+  ],
+  "audit": {
+    "identity": {
+      "role": "rora_audit_ro",
+      "readonly": "on"
+    },
+    "relations": [
+      {
+        "name": "account_deletion_verifications",
+        "kind": "r",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,service_role=rwd/postgres}"
+      },
+      {
+        "name": "child_safety_cases",
+        "kind": "r",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,service_role=r/postgres}"
+      },
+      {
+        "name": "child_safety_known_content_evidence",
+        "kind": "r",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres}"
+      },
+      {
+        "name": "child_safety_known_content_pending",
+        "kind": "r",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres}"
+      },
+      {
+        "name": "legal_documents",
+        "kind": "r",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,service_role=ar/postgres}"
+      },
+      {
+        "name": "legal_upcoming_notice",
+        "kind": "r",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,service_role=arw/postgres}"
+      },
+      {
+        "name": "media_object_withhold_events",
+        "kind": "r",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres}"
+      },
+      {
+        "name": "media_object_withholds",
+        "kind": "r",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres}"
+      }
+    ],
+    "columns": [
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "request_id",
+        "type": "bigint",
+        "not_null": true
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "completed_at",
+        "type": "timestamp with time zone",
+        "not_null": false
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "inventory",
+        "type": "jsonb",
+        "not_null": true
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "state",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "copy_findings",
+        "type": "jsonb",
+        "not_null": true
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "revision",
+        "type": "bigint",
+        "not_null": true
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "verified_by",
+        "type": "uuid",
+        "not_null": false
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "verified_at",
+        "type": "timestamp with time zone",
+        "not_null": false
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "alerted_at",
+        "type": "timestamp with time zone",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "case_reference",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "subject_type",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "subject_id",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "state",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "opened_at",
+        "type": "timestamp with time zone",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "opened_by",
+        "type": "uuid",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "assigned_to",
+        "type": "uuid",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "assessment_ref",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "external_report_status",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "external_report_reference",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "external_reported_at",
+        "type": "timestamp with time zone",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "acknowledgment_reference",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "acknowledged_at",
+        "type": "timestamp with time zone",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "reported_by",
+        "type": "uuid",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "resolved_at",
+        "type": "timestamp with time zone",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "resolution",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "origin",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "resolved_by",
+        "type": "uuid",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "acknowledged_by",
+        "type": "uuid",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "evidence_id",
+        "type": "uuid",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "case_reference",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "vendor_test",
+        "type": "boolean",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "uploader_user_id",
+        "type": "bigint",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "detected_at",
+        "type": "timestamp with time zone",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "recorded_at",
+        "type": "timestamp with time zone",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "provider",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "providers",
+        "type": "text[]",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "classification",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "match_type",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "provider_match",
+        "type": "jsonb",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "surface",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "verse_id",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "conversation_id",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "intent",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "content_sha256",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "mime",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "media_class",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "size_bytes",
+        "type": "bigint",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "coarse_address",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "account_snapshot",
+        "type": "jsonb",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "bytes_preserved",
+        "type": "boolean",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "evidence_bucket",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "evidence_object_key",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "seal",
+        "type": "jsonb",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "preserve_until",
+        "type": "timestamp with time zone",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "evidence_id",
+        "type": "uuid",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "uploader_user_id",
+        "type": "bigint",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "vendor_test",
+        "type": "boolean",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "held_at",
+        "type": "timestamp with time zone",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "preserve_until",
+        "type": "timestamp with time zone",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "operation",
+        "type": "jsonb",
+        "not_null": true
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "seal_sha256",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "seal_ciphertext",
+        "type": "bytea",
+        "not_null": false
+      },
+      {
+        "table_name": "legal_documents",
+        "name": "id",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "legal_documents",
+        "name": "kind",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "legal_documents",
+        "name": "version",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "legal_documents",
+        "name": "sha256",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "legal_documents",
+        "name": "content_text",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "legal_documents",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "not_null": true
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "singleton",
+        "type": "boolean",
+        "not_null": true
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "terms_id",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "privacy_id",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "notice_path",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "notice_interval_days",
+        "type": "integer",
+        "not_null": true
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "published_at",
+        "type": "timestamp with time zone",
+        "not_null": false
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "notified_at",
+        "type": "timestamp with time zone",
+        "not_null": false
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "effective_date",
+        "type": "date",
+        "not_null": false
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "not_null": true
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "id",
+        "type": "bigint",
+        "not_null": true
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "bucket",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "object_key",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "event",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "content_sha256",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "actor",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "note",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "at",
+        "type": "timestamp with time zone",
+        "not_null": true
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "bucket",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "object_key",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "reason",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "content_sha256",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "withheld_at",
+        "type": "timestamp with time zone",
+        "not_null": true
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "released_at",
+        "type": "timestamp with time zone",
+        "not_null": false
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "released_by",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "release_note",
+        "type": "text",
+        "not_null": false
+      }
+    ],
+    "constraints": [
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "account_deletion_verifications_check",
+        "type": "c",
+        "definition": "CHECK (((state <> 'verified'::text) OR (verified_at IS NOT NULL)))",
+        "validated": true
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "account_deletion_verifications_copy_findings_check",
+        "type": "c",
+        "definition": "CHECK ((jsonb_typeof(copy_findings) = 'object'::text))",
+        "validated": true
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "account_deletion_verifications_inventory_check",
+        "type": "c",
+        "definition": "CHECK ((jsonb_typeof(inventory) = 'object'::text))",
+        "validated": true
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "account_deletion_verifications_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (request_id)",
+        "validated": true
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "account_deletion_verifications_request_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (request_id) REFERENCES account_deletion_requests(id)",
+        "validated": true
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "account_deletion_verifications_revision_check",
+        "type": "c",
+        "definition": "CHECK ((revision > 0))",
+        "validated": true
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "account_deletion_verifications_state_check",
+        "type": "c",
+        "definition": "CHECK ((state = ANY (ARRAY['pending'::text, 'copies_found'::text, 'verified'::text])))",
+        "validated": true
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "account_deletion_verifications_verified_by_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (verified_by) REFERENCES privileged_accounts(id) ON DELETE SET NULL",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_ack_requires_report",
+        "type": "c",
+        "definition": "CHECK (((external_report_status <> 'acknowledged'::text) OR ((acknowledgment_reference IS NOT NULL) AND (acknowledged_at IS NOT NULL))))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_acknowledged_by_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (acknowledged_by) REFERENCES privileged_accounts(id)",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_assigned_to_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (assigned_to) REFERENCES privileged_accounts(id)",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_case_reference_check",
+        "type": "c",
+        "definition": "CHECK ((case_reference ~ '^RORA-[0-9a-f-]{36}$'::text))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_external_report_status_check",
+        "type": "c",
+        "definition": "CHECK ((external_report_status = ANY (ARRAY['not_reported'::text, 'reported'::text, 'acknowledged'::text])))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_opened_by_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (opened_by) REFERENCES privileged_accounts(id)",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_origin_check",
+        "type": "c",
+        "definition": "CHECK (((origin IS NULL) OR (origin = ANY (ARRAY['human_review'::text, 'user_report'::text, 'specialist_match'::text, 'specialist_priority'::text, 'legacy_automated'::text]))))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (case_reference)",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_reported_by_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (reported_by) REFERENCES privileged_accounts(id)",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_reported_has_evidence",
+        "type": "c",
+        "definition": "CHECK (((external_report_status = 'not_reported'::text) OR ((external_report_reference IS NOT NULL) AND (external_reported_at IS NOT NULL))))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_resolved_by_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (resolved_by) REFERENCES privileged_accounts(id)",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_resolved_has_time",
+        "type": "c",
+        "definition": "CHECK (((state <> ALL (ARRAY['resolved'::text, 'closed_no_escalation'::text])) OR (resolved_at IS NOT NULL)))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_state_check",
+        "type": "c",
+        "definition": "CHECK ((state = ANY (ARRAY['open'::text, 'assessing'::text, 'awaiting_external_report'::text, 'resolved'::text, 'closed_no_escalation'::text])))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_subject_type_check",
+        "type": "c",
+        "definition": "CHECK ((subject_type = ANY (ARRAY['post'::text, 'comment'::text, 'seed_asset'::text, 'main_dm_message'::text, 'verse_dm_message'::text, 'verse_chat_message'::text, 'user_profile'::text, 'verse_profile'::text, 'board_cover'::text, 'verse_visual'::text, 'verse_resource'::text, 'main_group_avatar'::text, 'upload_admission'::text])))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_account_snapshot_check",
+        "type": "c",
+        "definition": "CHECK (((account_snapshot IS NULL) OR (jsonb_typeof(account_snapshot) = 'object'::text)))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_case_reference_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (case_reference) REFERENCES child_safety_cases(case_reference)",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_case_unless_test",
+        "type": "c",
+        "definition": "CHECK ((vendor_test OR (case_reference IS NOT NULL)))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_classification_check",
+        "type": "c",
+        "definition": "CHECK (((classification IS NULL) OR (length(classification) <= 80)))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_content_sha256_check",
+        "type": "c",
+        "definition": "CHECK ((content_sha256 ~ '^[0-9a-f]{64}$'::text))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_match_type_check",
+        "type": "c",
+        "definition": "CHECK (((match_type IS NULL) OR (length(match_type) <= 40)))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_media_class_check",
+        "type": "c",
+        "definition": "CHECK (((length(media_class) >= 1) AND (length(media_class) <= 40)))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_mime_check",
+        "type": "c",
+        "definition": "CHECK (((length(mime) >= 1) AND (length(mime) <= 120)))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_one_year",
+        "type": "c",
+        "definition": "CHECK ((preserve_until >= (recorded_at + '1 year'::interval)))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (evidence_id)",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_preserved_has_object",
+        "type": "c",
+        "definition": "CHECK (((NOT bytes_preserved) OR ((evidence_bucket IS NOT NULL) AND (evidence_object_key IS NOT NULL) AND (seal IS NOT NULL))))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_provider_check",
+        "type": "c",
+        "definition": "CHECK ((provider ~ '^[a-z0-9_.-]{2,40}$'::text))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_provider_match_check",
+        "type": "c",
+        "definition": "CHECK ((jsonb_typeof(provider_match) = 'object'::text))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_seal_check",
+        "type": "c",
+        "definition": "CHECK (((seal IS NULL) OR known_content_seal_envelope_valid_v1(seal)))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_size_bytes_check",
+        "type": "c",
+        "definition": "CHECK ((size_bytes > 0))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_surface_check",
+        "type": "c",
+        "definition": "CHECK (((length(surface) >= 1) AND (length(surface) <= 120)))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "child_safety_known_content_pending_ciphertext",
+        "type": "c",
+        "definition": "CHECK (((seal_ciphertext IS NULL) OR COALESCE(((seal_sha256 IS NOT NULL) AND ((octet_length(seal_ciphertext) >= 1) AND (octet_length(seal_ciphertext) <= 67108864)) AND (encode(sha256(seal_ciphertext), 'hex'::text) = seal_sha256)), false)))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "child_safety_known_content_pending_digest",
+        "type": "c",
+        "definition": "CHECK ((((seal_sha256 IS NULL) AND (COALESCE(jsonb_typeof(((operation -> 'p_evidence'::text) -> 'envelope'::text)), 'null'::text) = 'null'::text)) OR ((seal_sha256 IS NOT NULL) AND COALESCE((known_content_seal_digest_v1(((operation -> 'p_evidence'::text) -> 'envelope'::text)) = seal_sha256), false))))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "child_safety_known_content_pending_one_year",
+        "type": "c",
+        "definition": "CHECK ((preserve_until >= (held_at + '1 year'::interval)))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "child_safety_known_content_pending_operation",
+        "type": "c",
+        "definition": "CHECK (((jsonb_typeof(operation) = 'object'::text) AND ((operation ->> 'p_evidence_id'::text) = (evidence_id)::text) AND (octet_length((operation)::text) <= 262144)))",
+        "validated": true
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "child_safety_known_content_pending_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (evidence_id)",
+        "validated": true
+      },
+      {
+        "table_name": "legal_documents",
+        "name": "legal_documents_kind_check",
+        "type": "c",
+        "definition": "CHECK ((kind = ANY (ARRAY['terms'::text, 'privacy'::text])))",
+        "validated": true
+      },
+      {
+        "table_name": "legal_documents",
+        "name": "legal_documents_kind_version_sha256_key",
+        "type": "u",
+        "definition": "UNIQUE (kind, version, sha256)",
+        "validated": true
+      },
+      {
+        "table_name": "legal_documents",
+        "name": "legal_documents_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)",
+        "validated": true
+      },
+      {
+        "table_name": "legal_documents",
+        "name": "legal_documents_sha256_check",
+        "type": "c",
+        "definition": "CHECK ((sha256 ~ '^[0-9a-f]{64}$'::text))",
+        "validated": true
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "effective_date_requires_recorded_events",
+        "type": "c",
+        "definition": "CHECK (((effective_date IS NULL) OR ((published_at IS NOT NULL) AND (notified_at IS NOT NULL))))",
+        "validated": true
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "legal_upcoming_notice_notice_interval_days_check",
+        "type": "c",
+        "definition": "CHECK ((notice_interval_days > 0))",
+        "validated": true
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "legal_upcoming_notice_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (singleton)",
+        "validated": true
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "legal_upcoming_notice_privacy_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (privacy_id) REFERENCES legal_documents(id)",
+        "validated": true
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "legal_upcoming_notice_singleton_check",
+        "type": "c",
+        "definition": "CHECK (singleton)",
+        "validated": true
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "legal_upcoming_notice_terms_id_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (terms_id) REFERENCES legal_documents(id)",
+        "validated": true
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_actor_check",
+        "type": "c",
+        "definition": "CHECK (((length(btrim(actor)) >= 1) AND (length(btrim(actor)) <= 120)))",
+        "validated": true
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_event_check",
+        "type": "c",
+        "definition": "CHECK ((event = ANY (ARRAY['withheld'::text, 'released'::text])))",
+        "validated": true
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_note_check",
+        "type": "c",
+        "definition": "CHECK (((note IS NULL) OR ((length(btrim(note)) >= 8) AND (length(btrim(note)) <= 300))))",
+        "validated": true
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (id)",
+        "validated": true
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_sha_check",
+        "type": "c",
+        "definition": "CHECK (((content_sha256 IS NULL) OR (content_sha256 ~ '^[a-f0-9]{64}$'::text)))",
+        "validated": true
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_shape",
+        "type": "c",
+        "definition": "CHECK (((event = 'released'::text) = (note IS NOT NULL)))",
+        "validated": true
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "media_object_withholds_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (bucket, object_key)",
+        "validated": true
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "media_object_withholds_reason_check",
+        "type": "c",
+        "definition": "CHECK ((reason = 'known_content_match'::text))",
+        "validated": true
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "media_object_withholds_release_shape",
+        "type": "c",
+        "definition": "CHECK ((((released_at IS NULL) = (released_by IS NULL)) AND ((released_at IS NULL) = (release_note IS NULL))))",
+        "validated": true
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "media_object_withholds_sha_check",
+        "type": "c",
+        "definition": "CHECK (((content_sha256 IS NULL) OR (content_sha256 ~ '^[a-f0-9]{64}$'::text)))",
+        "validated": true
+      }
+    ],
+    "indexes": [
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "account_deletion_verifications_pending",
+        "definition": "CREATE INDEX account_deletion_verifications_pending ON public.account_deletion_verifications USING btree (completed_at) WHERE ((completed_at IS NOT NULL) AND (state <> 'verified'::text))"
+      },
+      {
+        "table_name": "account_deletion_verifications",
+        "name": "account_deletion_verifications_pkey",
+        "definition": "CREATE UNIQUE INDEX account_deletion_verifications_pkey ON public.account_deletion_verifications USING btree (request_id)"
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_one_open_per_subject",
+        "definition": "CREATE UNIQUE INDEX child_safety_cases_one_open_per_subject ON public.child_safety_cases USING btree (subject_type, subject_id) WHERE (state <> ALL (ARRAY['resolved'::text, 'closed_no_escalation'::text]))"
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "child_safety_cases_pkey",
+        "definition": "CREATE UNIQUE INDEX child_safety_cases_pkey ON public.child_safety_cases USING btree (case_reference)"
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "idx_child_safety_cases_open",
+        "definition": "CREATE INDEX idx_child_safety_cases_open ON public.child_safety_cases USING btree (opened_at) WHERE ((state <> 'resolved'::text) AND (state <> 'closed_no_escalation'::text))"
+      },
+      {
+        "table_name": "child_safety_cases",
+        "name": "idx_child_safety_cases_subject",
+        "definition": "CREATE INDEX idx_child_safety_cases_subject ON public.child_safety_cases USING btree (subject_type, subject_id)"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_case_idx",
+        "definition": "CREATE INDEX child_safety_known_content_evidence_case_idx ON public.child_safety_known_content_evidence USING btree (case_reference)"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_content_idx",
+        "definition": "CREATE INDEX child_safety_known_content_evidence_content_idx ON public.child_safety_known_content_evidence USING btree (content_sha256) WHERE (NOT vendor_test)"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_pkey",
+        "definition": "CREATE UNIQUE INDEX child_safety_known_content_evidence_pkey ON public.child_safety_known_content_evidence USING btree (evidence_id)"
+      },
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "child_safety_known_content_evidence_uploader_idx",
+        "definition": "CREATE INDEX child_safety_known_content_evidence_uploader_idx ON public.child_safety_known_content_evidence USING btree (uploader_user_id, preserve_until) WHERE (NOT vendor_test)"
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "child_safety_known_content_pending_pkey",
+        "definition": "CREATE UNIQUE INDEX child_safety_known_content_pending_pkey ON public.child_safety_known_content_pending USING btree (evidence_id)"
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "child_safety_known_content_pending_uploader_idx",
+        "definition": "CREATE INDEX child_safety_known_content_pending_uploader_idx ON public.child_safety_known_content_pending USING btree (uploader_user_id, preserve_until) WHERE (NOT vendor_test)"
+      },
+      {
+        "table_name": "legal_documents",
+        "name": "legal_documents_kind_version_sha256_key",
+        "definition": "CREATE UNIQUE INDEX legal_documents_kind_version_sha256_key ON public.legal_documents USING btree (kind, version, sha256)"
+      },
+      {
+        "table_name": "legal_documents",
+        "name": "legal_documents_pkey",
+        "definition": "CREATE UNIQUE INDEX legal_documents_pkey ON public.legal_documents USING btree (id)"
+      },
+      {
+        "table_name": "legal_upcoming_notice",
+        "name": "legal_upcoming_notice_pkey",
+        "definition": "CREATE UNIQUE INDEX legal_upcoming_notice_pkey ON public.legal_upcoming_notice USING btree (singleton)"
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_object",
+        "definition": "CREATE INDEX media_object_withhold_events_object ON public.media_object_withhold_events USING btree (bucket, object_key, id)"
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_pkey",
+        "definition": "CREATE UNIQUE INDEX media_object_withhold_events_pkey ON public.media_object_withhold_events USING btree (id)"
+      },
+      {
+        "table_name": "media_object_withholds",
+        "name": "media_object_withholds_pkey",
+        "definition": "CREATE UNIQUE INDEX media_object_withholds_pkey ON public.media_object_withholds USING btree (bucket, object_key)"
+      }
+    ],
+    "policies": [],
+    "triggers": [
+      {
+        "table_name": "child_safety_known_content_evidence",
+        "name": "known_content_evidence_preserve_conversation",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER known_content_evidence_preserve_conversation AFTER INSERT ON public.child_safety_known_content_evidence FOR EACH ROW WHEN (((new.vendor_test IS FALSE) AND (new.conversation_id IS NOT NULL))) EXECUTE FUNCTION child_safety_preserve_match_conversation_v1()"
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "child_safety_known_content_pending_guard",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER child_safety_known_content_pending_guard BEFORE DELETE ON public.child_safety_known_content_pending FOR EACH ROW EXECUTE FUNCTION known_content_pending_guard_v1()"
+      },
+      {
+        "table_name": "child_safety_known_content_pending",
+        "name": "child_safety_known_content_pending_immutable",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER child_safety_known_content_pending_immutable BEFORE UPDATE ON public.child_safety_known_content_pending FOR EACH ROW EXECUTE FUNCTION known_content_pending_immutable_v1()"
+      },
+      {
+        "table_name": "legal_documents",
+        "name": "immutable_legal_document",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER immutable_legal_document BEFORE DELETE OR UPDATE ON public.legal_documents FOR EACH ROW EXECUTE FUNCTION reject_legal_document_mutation()"
+      },
+      {
+        "table_name": "media_object_withhold_events",
+        "name": "media_object_withhold_events_append_only",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_object_withhold_events_append_only BEFORE DELETE OR UPDATE ON public.media_object_withhold_events FOR EACH ROW EXECUTE FUNCTION media_object_withhold_events_append_only_v1()"
+      }
+    ],
+    "newFunctions": [],
+    "enqueue": [
+      {
+        "signature": "enqueue_media_invalidation_v1()",
+        "owner": "postgres",
+        "definer": true,
+        "md5": "1f2eb08538aaf8c4ac73ada5ab7c9b76"
+      }
+    ],
+    "writersOfCases": [],
+    "gen_random_uuid": [
+      {
+        "n": 2
+      }
+    ],
+    "storagePolicies": [],
+    "server": [
+      {
+        "v": "17.6"
+      }
+    ],
+    "m43Triggers": [
+      {
+        "tbl": "buckets",
+        "tgname": "enforce_bucket_name_length_trigger",
+        "enabled": "O",
+        "statement_level": false,
+        "before": true,
+        "on_delete": false,
+        "fn": "enforce_bucket_name_length",
+        "def_md5": "7774f4b5e39e4ad07a16a589aef6277c"
+      },
+      {
+        "tbl": "buckets",
+        "tgname": "protect_buckets_delete",
+        "enabled": "O",
+        "statement_level": true,
+        "before": true,
+        "on_delete": true,
+        "fn": "protect_delete",
+        "def_md5": "50288cfc0da92cd8f2f573c018c16382"
+      },
+      {
+        "tbl": "objects",
+        "tgname": "protect_objects_delete",
+        "enabled": "O",
+        "statement_level": true,
+        "before": true,
+        "on_delete": true,
+        "fn": "protect_delete",
+        "def_md5": "45c5692d486583888bac16ef789d847f"
+      },
+      {
+        "tbl": "objects",
+        "tgname": "update_objects_updated_at",
+        "enabled": "O",
+        "statement_level": false,
+        "before": true,
+        "on_delete": false,
+        "fn": "update_updated_at_column",
+        "def_md5": "7457963f6a733c584baf08e4e7a451d0"
+      }
+    ],
+    "m43ProtectDelete": [
+      {
+        "proname": "protect_delete",
+        "lanname": "plpgsql",
+        "prosecdef": false,
+        "owner": "supabase_storage_admin",
+        "src_md5": "998d324ea2b1abc49351e8c2367b5796"
+      }
+    ],
+    "m43Closure": [
+      {
+        "rolname": "anon",
+        "rolbypassrls": false,
+        "postgres_can_set": true,
+        "storage_usage": true
+      },
+      {
+        "rolname": "authenticated",
+        "rolbypassrls": false,
+        "postgres_can_set": true,
+        "storage_usage": true
+      },
+      {
+        "rolname": "authenticator",
+        "rolbypassrls": false,
+        "postgres_can_set": true,
+        "storage_usage": false
+      }
+    ],
+    "m43Seeds": [
+      {
+        "rolname": "authenticator",
+        "rolcanlogin": true,
+        "rolsuper": false,
+        "rolbypassrls": false
+      },
+      {
+        "rolname": "supabase_storage_admin",
+        "rolcanlogin": true,
+        "rolsuper": false,
+        "rolbypassrls": false
+      }
+    ],
+    "m43ServerVersion": [
+      {
+        "v": 170006
+      }
+    ],
+    "m43AllowDeleteDefaults": [
+      {
+        "entries": 0
+      }
+    ],
+    "m43IdentityPrivs": [
+      {
+        "tbl": "buckets",
+        "sel": true,
+        "ins": true,
+        "del": true
+      },
+      {
+        "tbl": "objects",
+        "sel": true,
+        "ins": true,
+        "del": true
+      }
+    ],
+    "m43Multipart": [
+      {
+        "relname": "s3_multipart_uploads"
+      }
+    ]
+  },
+  "operator": {
+    "identity": {
+      "role": "postgres",
+      "readonly": "on"
+    },
+    "storageRelations": [
+      {
+        "name": "buckets",
+        "owner": "supabase_storage_admin",
+        "rls": true,
+        "force_rls": false
+      },
+      {
+        "name": "objects",
+        "owner": "supabase_storage_admin",
+        "rls": true,
+        "force_rls": false
+      }
+    ],
+    "bucketColumns": [
+      {
+        "name": "id",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "name": "name",
+        "type": "text",
+        "not_null": true
+      },
+      {
+        "name": "owner",
+        "type": "uuid",
+        "not_null": false
+      },
+      {
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "not_null": false
+      },
+      {
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "not_null": false
+      },
+      {
+        "name": "public",
+        "type": "boolean",
+        "not_null": false
+      },
+      {
+        "name": "avif_autodetection",
+        "type": "boolean",
+        "not_null": false
+      },
+      {
+        "name": "file_size_limit",
+        "type": "bigint",
+        "not_null": false
+      },
+      {
+        "name": "allowed_mime_types",
+        "type": "text[]",
+        "not_null": false
+      },
+      {
+        "name": "owner_id",
+        "type": "text",
+        "not_null": false
+      },
+      {
+        "name": "type",
+        "type": "storage.buckettype",
+        "not_null": true
+      },
+      {
+        "name": "versioning_status",
+        "type": "text",
+        "not_null": true
+      }
+    ],
+    "storageTriggers": [
+      {
+        "table_name": "buckets",
+        "name": "enforce_bucket_name_length_trigger",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER enforce_bucket_name_length_trigger BEFORE INSERT OR UPDATE OF name ON storage.buckets FOR EACH ROW EXECUTE FUNCTION storage.enforce_bucket_name_length()"
+      },
+      {
+        "table_name": "buckets",
+        "name": "protect_buckets_delete",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER protect_buckets_delete BEFORE DELETE ON storage.buckets FOR EACH STATEMENT EXECUTE FUNCTION storage.protect_delete()"
+      },
+      {
+        "table_name": "objects",
+        "name": "protect_objects_delete",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER protect_objects_delete BEFORE DELETE ON storage.objects FOR EACH STATEMENT EXECUTE FUNCTION storage.protect_delete()"
+      },
+      {
+        "table_name": "objects",
+        "name": "update_objects_updated_at",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER update_objects_updated_at BEFORE UPDATE ON storage.objects FOR EACH ROW EXECUTE FUNCTION storage.update_updated_at_column()"
+      }
+    ],
+    "storageTriggerFunctions": [
+      {
+        "signature": "storage.enforce_bucket_name_length()",
+        "can_raise": true,
+        "external": false
+      },
+      {
+        "signature": "storage.protect_delete()",
+        "can_raise": true,
+        "external": false
+      },
+      {
+        "signature": "storage.update_updated_at_column()",
+        "can_raise": false,
+        "external": false
+      }
+    ],
+    "apiStoragePrivileges": [
+      {
+        "role": "anon",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "role": "authenticated",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      }
+    ],
+    "bucket": [
+      {
+        "n": 0
+      }
+    ],
+    "bucketObjects": [
+      {
+        "n": 0
+      }
+    ],
+    "bucketCount": [
+      {
+        "n": 4
+      }
+    ],
+    "cases": [
+      {
+        "n": 2
+      }
+    ],
+    "caseExternalStatus": [
+      {
+        "s": "not_reported",
+        "n": 2
+      }
+    ],
+    "withholds": [
+      {
+        "n": 0,
+        "active": 0
+      }
+    ],
+    "withholdEvents": [
+      {
+        "n": 0
+      }
+    ],
+    "notice": [
+      {
+        "terms_id": "terms:2026-10-31.r9:55c1b023719c72cc",
+        "privacy_id": "privacy:2026-10-31.r9:9540fa379d3d13ba",
+        "notice_path": "/legal/upcoming",
+        "notice_interval_days": 31,
+        "published_at": "2026-10-31T15:47:40.000Z",
+        "notified_at": "2026-10-31T15:49:18.000Z",
+        "effective_date": "2026-12-02T08:00:00.000Z"
+      }
+    ],
+    "r10docs": [
+      {
+        "n": 0
+      }
+    ],
+    "r9docs": [
+      {
+        "id": "privacy:2026-10-31.r9:9540fa379d3d13ba"
+      },
+      {
+        "id": "terms:2026-10-31.r9:55c1b023719c72cc"
+      }
+    ],
+    "verifications": [
+      {
+        "state": "pending",
+        "n": 2,
+        "completed": 2
+      }
+    ],
+    "locks": [],
+    "operatorRole": [
+      {
+        "u": "postgres",
+        "superuser": false,
+        "bypassrls": true,
+        "anon": true,
+        "authenticated": true,
+        "service_role": true
+      }
+    ]
+  },
+  "pass": true
+}

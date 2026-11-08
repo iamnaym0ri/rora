@@ -1,0 +1,29 @@
+{
+  "reads": {
+    "passedAt": "2026-11-07T23:30:44.835Z"
+  },
+  "image": {
+    "target": {
+      "verseType": "aesthetic_club",
+      "verseId": 293,
+      "room_id": 164,
+      "channel_id": 225,
+      "channelKey": "weekend-meetups"
+    },
+    "operationId": "5e5c1f97-74d1-480f-9ad1-f8ee36d16bdd",
+    "source": {
+      "name": "channel-generated.png",
+      "type": "image/png",
+      "size": 19584,
+      "sha256": "24e22d28583eb44461179f47530f0b0087d6120c9a3ccf6aa5536942ed400010"
+    },
+    "createdAt": "2026-11-07T23:30:55.022Z",
+    "stageAttempted": true,
+    "sendAttempted": true,
+    "messageId": "be71ac5f-7e48-47af-823b-a42e287d8485",
+    "mediaId": "76b7ad93-b160-4372-bbb3-ee567af6c6d7",
+    "keyFingerprint": "65c6a08b9a577a97dc45ae2b9843325b",
+    "deleted": true,
+    "reversalVerified": true
+  }
+}

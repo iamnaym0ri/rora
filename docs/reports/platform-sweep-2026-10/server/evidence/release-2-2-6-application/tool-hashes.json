@@ -1,0 +1,99 @@
+{
+  "at": "2026-11-08T00:03:51.321634Z",
+  "reusedUnchanged": {
+    "infra/release/rel.mjs": "83ab9619739f1b2fda407d0d4a08cce08b6b7f0606b8b5861fedd7393bbb51be",
+    "infra/release/ciGate.mjs": "91201d7b30bcb869c46f2f0969544d263b951791685815c268b8700e93cb4df2",
+    "release-2-2-5-application/tools/web-read.mjs": "e4ede77b603d1f4cfb27cd25da7dde07b9c9202b091d873c0732805eb64b1d99",
+    "backend-logic/scripts/intelligence/e2eSession.mjs (= R blob)": "9ba62edfdd0eaa5e8d2ff9953cbf7c74cb93e0412a12c42bc5804b39c3296bf9"
+  },
+  "publishedToolsVerified": "all 36 of release-2-2-5-application/tools/application-tool-hashes-final.json and all 11 of release-2-2-5-canonical-erasure-application/tool-hashes.json matched before reuse (session 2)",
+  "tools": [
+    {
+      "tool": "tools/source-integrity.mjs",
+      "sha256": "24d6563bd5d4c76005e93182d05f207edf457459c30c9b525322008e755787b3",
+      "retargetedFrom": "history-session1/tools/source-integrity.mjs",
+      "sourceSha256": "39cf11f131009606e04ae59b68ed2cf91d1dd2c4ec7af411b9a0c1032933b48b"
+    },
+    {
+      "tool": "tools/p0-catalog.mjs",
+      "sha256": "a885a88c2fa8cd9dcb58a546526d50cc3797106c4fd1b1b56ce995c204818f97",
+      "retargetedFrom": "history-session1/tools/p0-catalog.mjs",
+      "sourceSha256": "8aabaf7a1c290a673bb0425d661ed22540dba454933d2410d07131bd4c73feef"
+    },
+    {
+      "tool": "tools/db.mjs",
+      "sha256": "05849cdef7b3a8aa30ebc53def04ad534321f101161df34123c5efeccc2e2259",
+      "retargetedFrom": "history-session1/tools/db.mjs",
+      "sourceSha256": "05849cdef7b3a8aa30ebc53def04ad534321f101161df34123c5efeccc2e2259"
+    },
+    {
+      "tool": "tools/transport.mjs",
+      "sha256": "6df77013231badb3b2e525eedf7b56ea337478e74d5b55d0457a769763072fcc",
+      "retargetedFrom": "history-session1/tools/transport.mjs",
+      "sourceSha256": "40403c4a8f6741bd927e989dd846940ac839763c443e5ae383aa641c4f2f1b71"
+    },
+    {
+      "tool": "tools/restore-point.py",
+      "sha256": "c7e3b8312b6b2748cbc2b85e5dc1088a358a23d81232c79bf19deab89400838b",
+      "retargetedFrom": "../release-2-2-5-application/tools/restore-point.py",
+      "sourceSha256": "624493cfd9954ca1145b9625a199d7925f944e079309642cd8fa011bebe88827"
+    },
+    {
+      "tool": "tools/w1-deploy.mjs",
+      "sha256": "18691399837bdbaacbe2e3ca1c4098d09b0a498ffb59848dbab3475a42b2460e",
+      "retargetedFrom": "../release-2-2-5-application/tools/w1-deploy.mjs",
+      "sourceSha256": "8b4f8a4b66ae800eb949ff9eadeba84a0e2fdc52069cd6241e4a1efb903247c0"
+    },
+    {
+      "tool": "tools/pin-deployments-read.mjs",
+      "sha256": "31d8bff5549c33293c7984ab1db4d08165e4bbad62d67e0c9bcbc378f30d7011",
+      "retargetedFrom": "../release-2-2-5-canonical-erasure-application/pin-deployments-read.mjs",
+      "sourceSha256": "58835db03bd764a748f1da173d5922245026dfc78ad3efc4ec1569bd0bbd0399"
+    },
+    {
+      "tool": "tools/scan-publication.mjs",
+      "sha256": "1229d20db3cbf1597f33c529acaec8805e5181289c9816e0fd66fb61a4c03d13",
+      "retargetedFrom": "../release-2-2-5-canonical-erasure-application/scan-publication.mjs",
+      "sourceSha256": "57600ac26afa2f676781338d449dadd4006f349b33414663ea0e7e864a6231f4"
+    },
+    {
+      "tool": "tools/apply226.mjs",
+      "sha256": "2b00df8045ca52803cc88c38ca1207846aef4cd6eef4ae0c52906d77e925de2a",
+      "retargetedFrom": "../release-2-2-5-canonical-erasure-application/apply42.mjs",
+      "sourceSha256": "cf2f4c01d52164971a030fd68f94df53cc1f72efaa00143683a844cd103f59b3"
+    },
+    {
+      "tool": "tools/pin226.sh",
+      "sha256": "6506eb2e4ac227e27c3cb8cad660675ccf14ce5f88026a4c6d2cae54ceab12ed",
+      "retargetedFrom": "../release-2-2-5-canonical-erasure-application/pin-approved.sh",
+      "sourceSha256": "c81b0d2dca89aab025ed92e689a7b8edc0e5c534f7ba1cff517c1743e5ca1167"
+    },
+    {
+      "tool": "tools/web-verify226.mjs",
+      "sha256": "6c0502b313587f0782f2dff27620184b064a9953232fc4d53cb307550cff206e",
+      "retargetedFrom": "../release-2-2-5-application/tools/web-verify225.mjs",
+      "sourceSha256": "1205285dffd1292173d3f59c0238412372a4ffdcdf0ee63696c6bd36b637b40c"
+    },
+    {
+      "tool": "tools/smoke226.mjs",
+      "sha256": "db1a5473b872cab37bd305cdd0b918c22d2938ac260c289b3acdc3a29bbff8e3",
+      "retargetedFrom": "../release-2-2-4-application/smoke/smoke224.mjs",
+      "sourceSha256": "af188ae25c5f9a54c58da5b75648e08b99e949f20e157f543bd56f1cedfb4c38"
+    },
+    {
+      "tool": "tools/verify226.mjs",
+      "sha256": "fe0b8d8cb15a8b1c14c70de54e00a14b0461de1fbe82b75d7806e2d631d4bc23",
+      "new": true
+    },
+    {
+      "tool": "tools/poll-cadence.mjs",
+      "sha256": "f04ad106b5f65dc2a86010dca370b6707b665607c53754914a7057ac253fced5",
+      "new": true
+    },
+    {
+      "tool": "tools/http-cadence.mjs",
+      "sha256": "5788febae341d61654407aa43234843a45ce91517a6cff9c9ecf2862b5bb05cb",
+      "new": true
+    }
+  ]
+}

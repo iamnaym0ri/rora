@@ -1,0 +1,14 @@
+{
+  "step": "45",
+  "at": "2026-11-07T23:21:51.070Z",
+  "completedAt": "2026-11-07T23:21:54.030Z",
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_45_cloudflare_notice_withhold.sql",
+  "sha256": "ea0750fee13516aacbc6763962fc672ed22a5ca912f9fae60c10584ab33404c1",
+  "rollbackSha256": "8c35c5d0338bb2e44b34c044824ffdf3785d59725e6283af776a4349190fb63d",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "ended": "COMMIT:true",
+  "errors": [],
+  "ok": true
+}

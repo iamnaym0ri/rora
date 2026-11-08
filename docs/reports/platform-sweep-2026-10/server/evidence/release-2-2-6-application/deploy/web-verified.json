@@ -1,0 +1,22 @@
+{
+  "at": "2026-11-07T23:29:05.479Z",
+  "deployment": "dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy",
+  "sha": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+  "hosts": {
+    "rorasocial.com": {
+      "deploymentId": "dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy",
+      "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0"
+    },
+    "app.rorasocial.com": {
+      "deploymentId": "dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy",
+      "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0"
+    },
+    "www.rorasocial.com": {
+      "deploymentId": "dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy",
+      "projectId": "prj_po9DOI1n9vzgEDSFRXvxtwuGH2W0"
+    }
+  },
+  "rollbackTarget": "dpl_9bKbUgsGzEN8S937oeyaDy6HpXJU",
+  "pagesAndAssociations": true,
+  "pass": true
+}

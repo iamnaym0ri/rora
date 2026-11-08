@@ -1,0 +1,595 @@
+{
+  "at": "2026-11-07T23:21:43.921Z",
+  "migration": "44",
+  "checks": [
+    {
+      "label": "7 ncmec_* columns, exact types, nullability and defaults",
+      "pass": true,
+      "details": [
+        {
+          "name": "ncmec_report_state",
+          "type": "text",
+          "not_null": false,
+          "dflt": null
+        },
+        {
+          "name": "ncmec_environment",
+          "type": "text",
+          "not_null": false,
+          "dflt": null
+        },
+        {
+          "name": "ncmec_report_id",
+          "type": "text",
+          "not_null": false,
+          "dflt": null
+        },
+        {
+          "name": "ncmec_claim_token",
+          "type": "uuid",
+          "not_null": false,
+          "dflt": null
+        },
+        {
+          "name": "ncmec_lease_until",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "dflt": null
+        },
+        {
+          "name": "ncmec_detail",
+          "type": "jsonb",
+          "not_null": true,
+          "dflt": "'{}'::jsonb"
+        },
+        {
+          "name": "ncmec_updated_at",
+          "type": "timestamp with time zone",
+          "not_null": false,
+          "dflt": null
+        }
+      ]
+    },
+    {
+      "label": "existing columns unchanged",
+      "pass": true
+    },
+    {
+      "label": "5 new ncmec CHECK constraints, validated",
+      "pass": true,
+      "details": [
+        "child_safety_cases_ncmec_detail_check",
+        "child_safety_cases_ncmec_environment_check",
+        "child_safety_cases_ncmec_lease_check",
+        "child_safety_cases_ncmec_report_id_check",
+        "child_safety_cases_ncmec_state_check"
+      ]
+    },
+    {
+      "label": "existing constraints unchanged",
+      "pass": true
+    },
+    {
+      "label": "indexes unchanged",
+      "pass": true
+    },
+    {
+      "label": "RLS on, 0 policies, 0 triggers (unchanged)",
+      "pass": true
+    },
+    {
+      "label": "table privileges: anon/authenticated none; service_role unchanged",
+      "pass": true,
+      "details": [
+        {
+          "role": "anon",
+          "select": false,
+          "insert": false,
+          "update": false,
+          "delete": false,
+          "truncate": false,
+          "references": false,
+          "trigger": false
+        },
+        {
+          "role": "authenticated",
+          "select": false,
+          "insert": false,
+          "update": false,
+          "delete": false,
+          "truncate": false,
+          "references": false,
+          "trigger": false
+        },
+        {
+          "role": "service_role",
+          "select": true,
+          "insert": false,
+          "update": false,
+          "delete": false,
+          "truncate": false,
+          "references": false,
+          "trigger": false
+        }
+      ]
+    },
+    {
+      "label": "3 functions: SECURITY DEFINER, search_path pg_catalog, public; EXECUTE service_role only (not PUBLIC/anon/authenticated)",
+      "pass": true,
+      "details": [
+        {
+          "sig": "advance_ncmec_report_v1(text,uuid,text,text,jsonb,integer)",
+          "definer": true,
+          "config": "search_path=pg_catalog, public",
+          "svc": true,
+          "anon": false,
+          "auth": false,
+          "pub": false
+        },
+        {
+          "sig": "claim_ncmec_report_v1(text,text,integer)",
+          "definer": true,
+          "config": "search_path=pg_catalog, public",
+          "svc": true,
+          "anon": false,
+          "auth": false,
+          "pub": false
+        },
+        {
+          "sig": "list_stale_ncmec_reports_v1(integer)",
+          "definer": true,
+          "config": "search_path=pg_catalog, public",
+          "svc": true,
+          "anon": false,
+          "auth": false,
+          "pub": false
+        }
+      ]
+    },
+    {
+      "label": "rows unchanged: 2 cases, no ncmec state, empty detail, external status unchanged",
+      "pass": true,
+      "details": {
+        "rows": {
+          "n": 2,
+          "with_state": 0,
+          "empty_detail": 2
+        },
+        "ext": [
+          {
+            "s": "not_reported",
+            "n": 2
+          }
+        ]
+      }
+    },
+    {
+      "label": "D-066: service_role SELECT ncmec_* LIMIT 0 and list_stale_ncmec_reports_v1 (0), READ ONLY",
+      "pass": true,
+      "details": {
+        "identity": {
+          "role": "service_role",
+          "readonly": "on"
+        },
+        "stale": 0
+      }
+    }
+  ],
+  "catalog": {
+    "identity": {
+      "role": "postgres",
+      "readonly": "on"
+    },
+    "cols": [
+      {
+        "name": "case_reference",
+        "type": "text",
+        "not_null": true,
+        "dflt": null
+      },
+      {
+        "name": "subject_type",
+        "type": "text",
+        "not_null": true,
+        "dflt": null
+      },
+      {
+        "name": "subject_id",
+        "type": "text",
+        "not_null": true,
+        "dflt": null
+      },
+      {
+        "name": "state",
+        "type": "text",
+        "not_null": true,
+        "dflt": "'open'::text"
+      },
+      {
+        "name": "opened_at",
+        "type": "timestamp with time zone",
+        "not_null": true,
+        "dflt": "now()"
+      },
+      {
+        "name": "opened_by",
+        "type": "uuid",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "assigned_to",
+        "type": "uuid",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "assessment_ref",
+        "type": "text",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "external_report_status",
+        "type": "text",
+        "not_null": true,
+        "dflt": "'not_reported'::text"
+      },
+      {
+        "name": "external_report_reference",
+        "type": "text",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "external_reported_at",
+        "type": "timestamp with time zone",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "acknowledgment_reference",
+        "type": "text",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "acknowledged_at",
+        "type": "timestamp with time zone",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "reported_by",
+        "type": "uuid",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "resolved_at",
+        "type": "timestamp with time zone",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "resolution",
+        "type": "text",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "updated_at",
+        "type": "timestamp with time zone",
+        "not_null": true,
+        "dflt": "now()"
+      },
+      {
+        "name": "origin",
+        "type": "text",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "resolved_by",
+        "type": "uuid",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "acknowledged_by",
+        "type": "uuid",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "ncmec_report_state",
+        "type": "text",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "ncmec_environment",
+        "type": "text",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "ncmec_report_id",
+        "type": "text",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "ncmec_claim_token",
+        "type": "uuid",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "ncmec_lease_until",
+        "type": "timestamp with time zone",
+        "not_null": false,
+        "dflt": null
+      },
+      {
+        "name": "ncmec_detail",
+        "type": "jsonb",
+        "not_null": true,
+        "dflt": "'{}'::jsonb"
+      },
+      {
+        "name": "ncmec_updated_at",
+        "type": "timestamp with time zone",
+        "not_null": false,
+        "dflt": null
+      }
+    ],
+    "cons": [
+      {
+        "name": "child_safety_cases_ack_requires_report",
+        "type": "c",
+        "definition": "CHECK (((external_report_status <> 'acknowledged'::text) OR ((acknowledgment_reference IS NOT NULL) AND (acknowledged_at IS NOT NULL))))",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_acknowledged_by_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (acknowledged_by) REFERENCES privileged_accounts(id)",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_assigned_to_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (assigned_to) REFERENCES privileged_accounts(id)",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_case_reference_check",
+        "type": "c",
+        "definition": "CHECK ((case_reference ~ '^RORA-[0-9a-f-]{36}$'::text))",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_external_report_status_check",
+        "type": "c",
+        "definition": "CHECK ((external_report_status = ANY (ARRAY['not_reported'::text, 'reported'::text, 'acknowledged'::text])))",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_ncmec_detail_check",
+        "type": "c",
+        "definition": "CHECK (((jsonb_typeof(ncmec_detail) = 'object'::text) AND (pg_column_size(ncmec_detail) <= 8192)))",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_ncmec_environment_check",
+        "type": "c",
+        "definition": "CHECK ((((ncmec_report_state IS NULL) = (ncmec_environment IS NULL)) AND ((ncmec_environment IS NULL) OR (ncmec_environment = ANY (ARRAY['test'::text, 'production'::text])))))",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_ncmec_lease_check",
+        "type": "c",
+        "definition": "CHECK ((((ncmec_claim_token IS NULL) = (ncmec_lease_until IS NULL)) AND ((ncmec_report_state IS NULL) OR (ncmec_report_state <> ALL (ARRAY['finished'::text, 'manual'::text])) OR (ncmec_claim_token IS NULL))))",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_ncmec_report_id_check",
+        "type": "c",
+        "definition": "CHECK ((((ncmec_report_id IS NULL) OR ((length(ncmec_report_id) >= 1) AND (length(ncmec_report_id) <= 100))) AND ((ncmec_report_state IS NULL) OR (ncmec_report_state <> ALL (ARRAY['opened'::text, 'uploaded'::text, 'described'::text, 'finished'::text])) OR (ncmec_report_id IS NOT NULL))))",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_ncmec_state_check",
+        "type": "c",
+        "definition": "CHECK (((ncmec_report_state IS NULL) OR (ncmec_report_state = ANY (ARRAY['claimed'::text, 'opened'::text, 'uploaded'::text, 'described'::text, 'finished'::text, 'manual'::text]))))",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_opened_by_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (opened_by) REFERENCES privileged_accounts(id)",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_origin_check",
+        "type": "c",
+        "definition": "CHECK (((origin IS NULL) OR (origin = ANY (ARRAY['human_review'::text, 'user_report'::text, 'specialist_match'::text, 'specialist_priority'::text, 'legacy_automated'::text]))))",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_pkey",
+        "type": "p",
+        "definition": "PRIMARY KEY (case_reference)",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_reported_by_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (reported_by) REFERENCES privileged_accounts(id)",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_reported_has_evidence",
+        "type": "c",
+        "definition": "CHECK (((external_report_status = 'not_reported'::text) OR ((external_report_reference IS NOT NULL) AND (external_reported_at IS NOT NULL))))",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_resolved_by_fkey",
+        "type": "f",
+        "definition": "FOREIGN KEY (resolved_by) REFERENCES privileged_accounts(id)",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_resolved_has_time",
+        "type": "c",
+        "definition": "CHECK (((state <> ALL (ARRAY['resolved'::text, 'closed_no_escalation'::text])) OR (resolved_at IS NOT NULL)))",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_state_check",
+        "type": "c",
+        "definition": "CHECK ((state = ANY (ARRAY['open'::text, 'assessing'::text, 'awaiting_external_report'::text, 'resolved'::text, 'closed_no_escalation'::text])))",
+        "validated": true
+      },
+      {
+        "name": "child_safety_cases_subject_type_check",
+        "type": "c",
+        "definition": "CHECK ((subject_type = ANY (ARRAY['post'::text, 'comment'::text, 'seed_asset'::text, 'main_dm_message'::text, 'verse_dm_message'::text, 'verse_chat_message'::text, 'user_profile'::text, 'verse_profile'::text, 'board_cover'::text, 'verse_visual'::text, 'verse_resource'::text, 'main_group_avatar'::text, 'upload_admission'::text])))",
+        "validated": true
+      }
+    ],
+    "idx": [
+      {
+        "name": "child_safety_cases_one_open_per_subject",
+        "definition": "CREATE UNIQUE INDEX child_safety_cases_one_open_per_subject ON public.child_safety_cases USING btree (subject_type, subject_id) WHERE (state <> ALL (ARRAY['resolved'::text, 'closed_no_escalation'::text]))"
+      },
+      {
+        "name": "child_safety_cases_pkey",
+        "definition": "CREATE UNIQUE INDEX child_safety_cases_pkey ON public.child_safety_cases USING btree (case_reference)"
+      },
+      {
+        "name": "idx_child_safety_cases_open",
+        "definition": "CREATE INDEX idx_child_safety_cases_open ON public.child_safety_cases USING btree (opened_at) WHERE ((state <> 'resolved'::text) AND (state <> 'closed_no_escalation'::text))"
+      },
+      {
+        "name": "idx_child_safety_cases_subject",
+        "definition": "CREATE INDEX idx_child_safety_cases_subject ON public.child_safety_cases USING btree (subject_type, subject_id)"
+      }
+    ],
+    "rel": [
+      {
+        "rls": true,
+        "force_rls": false,
+        "owner": "postgres"
+      }
+    ],
+    "pol": [
+      {
+        "n": 0
+      }
+    ],
+    "trg": [
+      {
+        "n": 0
+      }
+    ],
+    "priv": [
+      {
+        "role": "anon",
+        "select": false,
+        "insert": false,
+        "update": false,
+        "delete": false,
+        "truncate": false,
+        "references": false,
+        "trigger": false
+      },
+      {
+        "role": "authenticated",
+        "select": false,
+        "insert": false,
+        "update": false,
+        "delete": false,
+        "truncate": false,
+        "references": false,
+        "trigger": false
+      },
+      {
+        "role": "service_role",
+        "select": true,
+        "insert": false,
+        "update": false,
+        "delete": false,
+        "truncate": false,
+        "references": false,
+        "trigger": false
+      }
+    ],
+    "fns": [
+      {
+        "proname": "advance_ncmec_report_v1",
+        "sig": "advance_ncmec_report_v1(text,uuid,text,text,jsonb,integer)",
+        "definer": true,
+        "vol": "v",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false
+      },
+      {
+        "proname": "claim_ncmec_report_v1",
+        "sig": "claim_ncmec_report_v1(text,text,integer)",
+        "definer": true,
+        "vol": "v",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false
+      },
+      {
+        "proname": "list_stale_ncmec_reports_v1",
+        "sig": "list_stale_ncmec_reports_v1(integer)",
+        "definer": true,
+        "vol": "s",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false
+      }
+    ],
+    "rows": [
+      {
+        "n": 2,
+        "with_state": 0,
+        "empty_detail": 2
+      }
+    ],
+    "ext": [
+      {
+        "s": "not_reported",
+        "n": 2
+      }
+    ]
+  },
+  "runtime": {
+    "identity": {
+      "role": "service_role",
+      "readonly": "on"
+    },
+    "limit0": [],
+    "stale": [
+      {
+        "n": 0
+      }
+    ]
+  },
+  "pass": true
+}

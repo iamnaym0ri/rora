@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-07T23:31:39.033Z",
+  "label": "after-deploy",
+  "deploymentId": "bb003461-1c4b-4507-8c35-89141bb5d0a9",
+  "window": {
+    "first": "2026-11-07T23:25:17.092326109Z",
+    "last": "2026-11-07T23:31:32.859172636Z",
+    "lines": 175,
+    "minutes": 6.3
+  },
+  "totals": {
+    "/calls/active": 0,
+    "/calls/history": 0,
+    "/calls/incoming": 0
+  },
+  "ratePerMinute": {
+    "/calls/active": 0,
+    "/calls/history": 0,
+    "/calls/incoming": 0
+  },
+  "perMinute": {
+    "/calls/active": {},
+    "/calls/history": {},
+    "/calls/incoming": {}
+  },
+  "baselineS10": {
+    "/calls/active": "about 4/min (iPhone 2.2.5)",
+    "/calls/history": "about 5/min (iPhone 2.2.5)"
+  },
+  "note": "All clients combined; per-client separation would need identifiers, which are not read."
+}

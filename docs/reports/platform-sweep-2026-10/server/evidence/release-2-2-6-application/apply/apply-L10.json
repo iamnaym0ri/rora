@@ -1,0 +1,14 @@
+{
+  "step": "L10",
+  "at": "2026-11-07T23:29:32.231Z",
+  "completedAt": "2026-11-07T23:29:34.770Z",
+  "file": "docs/reports/platform-sweep-2026-10/server/release-2-2-6/legal-r10-notice.sql",
+  "sha256": "1315ee2434df655fc42c72593917791313e549bb102b8f4ce98bb49529e94f25",
+  "rollbackSha256": "bfd6e6bc19ee794cb17060521a89ecbe353cb166f35e1cf4ec791655bb3ca7f3",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "ended": "COMMIT:true",
+  "errors": [],
+  "ok": true
+}

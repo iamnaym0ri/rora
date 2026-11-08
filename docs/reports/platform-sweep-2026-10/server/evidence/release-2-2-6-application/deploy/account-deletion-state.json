@@ -1,0 +1,23 @@
+{
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "worker": [
+    {
+      "name": "essential.account_deletion",
+      "error_code": "deletion_review_pending",
+      "first_failed_at": "2026-11-07T23:26:18.010Z",
+      "last_started_at": "2026-11-07T23:28:17.879Z",
+      "last_succeeded_at": "2026-11-07T23:24:24.611Z",
+      "runs": "37428"
+    }
+  ],
+  "verifications": [
+    {
+      "state": "pending",
+      "n": 2,
+      "completed": 2
+    }
+  ]
+}

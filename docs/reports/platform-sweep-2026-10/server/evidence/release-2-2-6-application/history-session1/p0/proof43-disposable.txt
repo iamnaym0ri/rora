@@ -1,0 +1,56 @@
+Disposable postgres:17 proof, 2026-11-07T22:00:40Z. Unedited files from the R2.2.6 export; replica = proof43-replica.sql (live storage shape read in p0/catalog.json).
+========== VARIANT: live-shape | postgres 17.11 (Debian 17.11-1.pgdg13+2) | storage triggers: enforce_bucket_name_length_trigger,protect_buckets_delete,protect_objects_delete,update_objects_updated_at
+----- 43 forward (as operator; sha256 6dbad947)
+BEGIN
+SET
+DO
+COMMIT
+[exit 0]
+  photodna-runtime bucket rows: 1, objects: 0
+----- 43 verify (as operator; sha256 babab905)
+BEGIN
+SET
+INSERT 0 1
+psql:/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.verify.sql:40: ERROR:  Direct deletion from storage tables is not allowed. Use the Storage API instead.
+HINT:  This prevents accidental data loss from orphaned objects.
+CONTEXT:  PL/pgSQL function storage.protect_delete() line 5 at RAISE
+SQL statement "DELETE FROM storage.objects WHERE bucket_id = 'photodna-runtime'"
+PL/pgSQL function inline_code_block line 20 at SQL statement
+[exit 3]
+  photodna-runtime bucket rows: 1, objects: 0
+----- 43 rollback (as operator; sha256 cba3dd0e)
+BEGIN
+SET
+LOCK TABLE
+psql:/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.rollback.sql:14: ERROR:  Direct deletion from storage tables is not allowed. Use the Storage API instead.
+HINT:  This prevents accidental data loss from orphaned objects.
+CONTEXT:  PL/pgSQL function storage.protect_delete() line 5 at RAISE
+SQL statement "DELETE FROM storage.buckets WHERE id = 'photodna-runtime'"
+PL/pgSQL function inline_code_block line 6 at SQL statement
+[exit 3]
+  photodna-runtime bucket rows: 1, objects: 0
+========== VARIANT: control | postgres 17.11 (Debian 17.11-1.pgdg13+2) | storage triggers: enforce_bucket_name_length_trigger,update_objects_updated_at
+----- 43 forward (as operator; sha256 6dbad947)
+BEGIN
+SET
+DO
+COMMIT
+[exit 0]
+  photodna-runtime bucket rows: 1, objects: 0
+----- 43 verify (as operator; sha256 babab905)
+BEGIN
+SET
+INSERT 0 1
+psql:/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.verify.sql:40: NOTICE:  migration_43_verify_passed
+DO
+ROLLBACK
+[exit 0]
+  photodna-runtime bucket rows: 1, objects: 0
+----- 43 rollback (as operator; sha256 cba3dd0e)
+BEGIN
+SET
+LOCK TABLE
+DO
+COMMIT
+[exit 0]
+  photodna-runtime bucket rows: 0, objects: 0

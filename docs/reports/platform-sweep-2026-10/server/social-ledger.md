@@ -324,3 +324,82 @@ Action/reversal detail: `evidence/release-2-2-4-application/smoke/ledger.jsonl` 
 - R2.2.5 operator: `{"at":"2026-11-06T10:32:38.046Z","step":"session_dropped","actor":28}`
 
 - R2.2.5 operator: `{"at":"2026-11-06T10:32:38.650Z","step":"session_dropped","actor":30}`
+
+
+## Release 2.2.6 operator smoke (7 Nov 2026 UTC, owner grant step 5)
+
+Owner-controlled fixtures only: account 50 (generated 96x96 PNG in its existing Verse 293 / room 164 / channel 225, deleted after; read-only incoming-call reads), account 28 (read-only incoming-call and call-history reads on its existing owner thread 2), accounts 28 and 30 (read-only refusal checks on the fixture image) and unauthenticated requests. Fresh transient sessions through R2.2.6 `e2eSession.mjs`, each dropped after. No call placed, joined, answered or hung up; no Cloudflare notice or report submitted; no membership changed. Action/reversal detail: `evidence/release-2-2-6-application/smoke/ledger.jsonl`.
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:38.208Z","step":"call_prerequisite","liveRingingV2":0,"sessions":13,"events":39}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:38.949Z","step":"session_minted","account":50,"ttlMinutes":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:39.664Z","step":"session_verified","account":50,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:40.397Z","step":"session_minted","account":28,"ttlMinutes":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:40.867Z","step":"session_verified","account":28,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:41.280Z","step":"calls_incoming_read","account":50,"http":200,"available":true,"calls":0}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:41.790Z","step":"calls_incoming_read","account":28,"http":200,"available":true,"calls":0}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:41.979Z","step":"calls_incoming_unauthenticated","http":401}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:43.702Z","step":"call_history_read","account":28,"threadId":2,"http":200,"available":true,"count":8}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:44.834Z","step":"call_postcondition","liveRingingV2":0,"sessions":13,"events":39,"unchanged":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:45.434Z","step":"session_dropped","account":50}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:46.046Z","step":"session_dropped","account":28}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:54.188Z","step":"session_minted","account":50,"ttlMinutes":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:55.014Z","step":"session_verified","account":50,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:56.511Z","step":"image_stage","operationId":"5e5c1f97-74d1-480f-9ad1-f8ee36d16bdd","sha256":"24e22d28583eb44461179f47530f0b0087d6120c9a3ccf6aa5536942ed400010","http":201,"state":"stored","elapsedMs":1475,"code":null}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:57.006Z","step":"image_stored_stage_confirmed","operationId":"5e5c1f97-74d1-480f-9ad1-f8ee36d16bdd","http":200,"state":"stored"}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:58.084Z","step":"image_send","http":200,"messageId":"be71ac5f-7e48-47af-823b-a42e287d8485","code":null}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:59.264Z","step":"image_admission","messageId":"be71ac5f-7e48-47af-823b-a42e287d8485","moderation":[{"visibility_state":"soft_hidden"}],"admissions":[{"id":"13a7f437-385f-4188-898e-dd26c5879269","state":"checking"}]}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:04.479Z","step":"image_admission","messageId":"be71ac5f-7e48-47af-823b-a42e287d8485","moderation":[{"visibility_state":"visible"}],"admissions":[{"id":"13a7f437-385f-4188-898e-dd26c5879269","state":"released"}]}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:06.554Z","step":"image_known_content_clearance","rows":1,"matchers":"v1:arachnid_shield","arachnid":true,"photodna":false}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:06.554Z","step":"image_fixture_ready","messageId":"be71ac5f-7e48-47af-823b-a42e287d8485","mediaId":"76b7ad93-b160-4372-bbb3-ee567af6c6d7","roomId":164,"channelId":225}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:07.143Z","step":"session_dropped","account":50}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:17.808Z","step":"session_minted","account":50,"ttlMinutes":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:18.476Z","step":"session_verified","account":50,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:19.812Z","step":"session_minted","account":28,"ttlMinutes":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:20.242Z","step":"session_verified","account":28,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:21.399Z","step":"session_minted","account":30,"ttlMinutes":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:21.845Z","step":"session_verified","account":30,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:22.461Z","step":"image_delivery_and_audience","label":"after-deploy","messageId":"be71ac5f-7e48-47af-823b-a42e287d8485","mediaId":"76b7ad93-b160-4372-bbb3-ee567af6c6d7","runtime":[{"viewer":"50","allowed":true},{"viewer":"28","allowed":false},{"viewer":"30","allowed":false},{"viewer":null,"allowed":false}],"http":{"28":{"http":404,"image":false,"sha256":null,"dimensions":null,"pass":true},"30":{"http":404,"image":false,"sha256":null,"dimensions":null,"pass":true},"50":{"http":200,"image":true,"sha256":"ee4983449faa87241bce334fe195e1235e5569eba480d12bb319b6443486a312","dimensions":{"width":96,"height":96},"pass":true},"anonymous":{"http":404,"image":false,"sha256":null,"dimensions":null,"pass":true}},"pass":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:23.052Z","step":"session_dropped","account":50}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:23.669Z","step":"session_dropped","account":28}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:24.224Z","step":"session_dropped","account":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:25.180Z","step":"session_minted","account":50,"ttlMinutes":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:25.826Z","step":"session_verified","account":50,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:26.678Z","step":"image_delete","messageId":"be71ac5f-7e48-47af-823b-a42e287d8485","http":200,"deleted":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:28.122Z","step":"image_reversal_verified","messageId":"be71ac5f-7e48-47af-823b-a42e287d8485","mediaHttp":404,"messages":0,"objects":0}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:28.733Z","step":"session_dropped","account":50}`

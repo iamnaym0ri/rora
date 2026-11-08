@@ -1,0 +1,14 @@
+{
+  "step": "43",
+  "at": "2026-11-07T23:21:08.698Z",
+  "completedAt": "2026-11-07T23:21:10.549Z",
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-07_43_photodna_runtime_bucket.sql",
+  "sha256": "6dbad947f60b8a40620af5e7cf33c54728221e3c614b2d26ba2320654e2406c6",
+  "rollbackSha256": "fe5c5d52d92f6395cbaf37006204d02797ab20ef8333d9e2ef58e32031b40826",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "ended": "COMMIT:true",
+  "errors": [],
+  "ok": true
+}

@@ -1,0 +1,64 @@
+{
+  "at": "2026-11-07T23:25:58.651Z",
+  "label": "after-api",
+  "g0": [
+    {
+      "path": "/rora/main/legal/catalog",
+      "direct": 403,
+      "directCode": "origin_not_allowed",
+      "cloudflare": 200,
+      "pass": true
+    },
+    {
+      "path": "/rora/main/auth/signup/mode",
+      "direct": 403,
+      "directCode": "origin_not_allowed",
+      "cloudflare": 200,
+      "pass": true
+    },
+    {
+      "path": "/rora/main/auth/providers",
+      "direct": 403,
+      "directCode": "origin_not_allowed",
+      "cloudflare": 200,
+      "pass": true
+    }
+  ],
+  "versions": [
+    {
+      "platform": "ios",
+      "http": 200,
+      "ok": true,
+      "minimumVersion": null,
+      "storeUrl": null,
+      "updateRequired": false,
+      "pass": true
+    },
+    {
+      "platform": "android",
+      "http": 200,
+      "ok": true,
+      "minimumVersion": null,
+      "storeUrl": null,
+      "updateRequired": false,
+      "pass": true
+    }
+  ],
+  "directHealth": {
+    "http": 200,
+    "status": "ok",
+    "sha": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+    "workers": 1,
+    "workersAllOk": true,
+    "pass": true
+  },
+  "health": {
+    "http": 200,
+    "status": "ok",
+    "sha": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+    "workers": 1,
+    "workersAllOk": true,
+    "pass": true
+  },
+  "pass": true
+}

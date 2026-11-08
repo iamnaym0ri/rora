@@ -1,0 +1,198 @@
+{
+  "at": "2026-11-07T23:21:30.558Z",
+  "migration": "43",
+  "checks": [
+    {
+      "label": "bucket photodna-runtime exists exactly as written: private, 50 MiB limit, no MIME list, no owner",
+      "pass": true,
+      "details": {
+        "id": "photodna-runtime",
+        "name": "photodna-runtime",
+        "public": false,
+        "file_size_limit": "52428800",
+        "mimes": null,
+        "no_owner": true
+      }
+    },
+    {
+      "label": "bucket empty",
+      "pass": true
+    },
+    {
+      "label": "bucket count = P0 + 1",
+      "pass": true,
+      "details": {
+        "before": 4,
+        "after": 5
+      }
+    },
+    {
+      "label": "storage policies unchanged (0 and 0)",
+      "pass": true
+    },
+    {
+      "label": "storage triggers unchanged since P0 (4, all enabled, same definitions)",
+      "pass": true
+    },
+    {
+      "label": "API-role storage.objects privileges unchanged",
+      "pass": true
+    },
+    {
+      "label": "RLS still on for storage.buckets and storage.objects",
+      "pass": true
+    },
+    {
+      "label": "D-066: service_role reads the bucket (private) and lists 0 objects, READ ONLY",
+      "pass": true,
+      "details": {
+        "identity": {
+          "role": "service_role",
+          "readonly": "on"
+        },
+        "bucket": [
+          {
+            "id": "photodna-runtime",
+            "public": false
+          }
+        ],
+        "objects": [
+          {
+            "n": 0
+          }
+        ]
+      }
+    },
+    {
+      "label": "D-066: Storage API list with the backend service key: 200, 0 items",
+      "pass": true,
+      "details": {
+        "http": 200,
+        "items": 0,
+        "error": null
+      }
+    },
+    {
+      "label": "anon Storage API list sees nothing (no items)",
+      "pass": true,
+      "details": {
+        "http": 200,
+        "items": 0,
+        "error": null
+      }
+    }
+  ],
+  "catalog": {
+    "identity": {
+      "role": "postgres",
+      "readonly": "on"
+    },
+    "bucket": [
+      {
+        "id": "photodna-runtime",
+        "name": "photodna-runtime",
+        "public": false,
+        "file_size_limit": "52428800",
+        "mimes": null,
+        "no_owner": true
+      }
+    ],
+    "objects": [
+      {
+        "n": 0
+      }
+    ],
+    "buckets": [
+      {
+        "n": 5
+      }
+    ],
+    "policies": [
+      {
+        "tbl": "buckets",
+        "n": 0
+      },
+      {
+        "tbl": "objects",
+        "n": 0
+      }
+    ],
+    "triggers": [
+      {
+        "k": "buckets.enforce_bucket_name_length_trigger:7774f4b5e39e4ad07a16a589aef6277c:O"
+      },
+      {
+        "k": "buckets.protect_buckets_delete:50288cfc0da92cd8f2f573c018c16382:O"
+      },
+      {
+        "k": "objects.protect_objects_delete:45c5692d486583888bac16ef789d847f:O"
+      },
+      {
+        "k": "objects.update_objects_updated_at:7457963f6a733c584baf08e4e7a451d0:O"
+      }
+    ],
+    "apiPriv": [
+      {
+        "role": "anon",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "role": "authenticated",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      }
+    ],
+    "rls": [
+      {
+        "relname": "buckets",
+        "rls": true
+      },
+      {
+        "relname": "objects",
+        "rls": true
+      }
+    ]
+  },
+  "runtime": {
+    "identity": {
+      "role": "service_role",
+      "readonly": "on"
+    },
+    "bucket": [
+      {
+        "id": "photodna-runtime",
+        "public": false
+      }
+    ],
+    "objects": [
+      {
+        "n": 0
+      }
+    ]
+  },
+  "storageApi": {
+    "serviceList": {
+      "http": 200,
+      "items": 0,
+      "error": null
+    },
+    "anonList": {
+      "http": 200,
+      "items": 0,
+      "error": null
+    }
+  },
+  "pass": true
+}

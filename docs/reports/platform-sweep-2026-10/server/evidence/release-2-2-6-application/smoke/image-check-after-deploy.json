@@ -1,0 +1,62 @@
+{
+  "at": "2026-11-07T23:31:22.462Z",
+  "label": "after-deploy",
+  "runtime": {
+    "identity": {
+      "role": "service_role",
+      "readonly": "on"
+    },
+    "matrix": [
+      {
+        "viewer": "50",
+        "allowed": true
+      },
+      {
+        "viewer": "28",
+        "allowed": false
+      },
+      {
+        "viewer": "30",
+        "allowed": false
+      },
+      {
+        "viewer": null,
+        "allowed": false
+      }
+    ]
+  },
+  "http": {
+    "28": {
+      "http": 404,
+      "image": false,
+      "sha256": null,
+      "dimensions": null,
+      "pass": true
+    },
+    "30": {
+      "http": 404,
+      "image": false,
+      "sha256": null,
+      "dimensions": null,
+      "pass": true
+    },
+    "50": {
+      "http": 200,
+      "image": true,
+      "sha256": "ee4983449faa87241bce334fe195e1235e5569eba480d12bb319b6443486a312",
+      "dimensions": {
+        "width": 96,
+        "height": 96
+      },
+      "pass": true
+    },
+    "anonymous": {
+      "http": 404,
+      "image": false,
+      "sha256": null,
+      "dimensions": null,
+      "pass": true
+    }
+  },
+  "pass": true
+}
