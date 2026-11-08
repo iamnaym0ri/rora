@@ -1,0 +1,21 @@
+PASS main_post: exact author receipt, held state stays posted; RPC receives authenticated owner and one key
+PASS verse_post: exact author receipt, held state stays posted; RPC receives authenticated owner and one key
+PASS stage read failure never says none
+PASS consumer read failure never says none
+PASS post read failure never says none
+PASS moderation read failure never says none
+PASS another author parent is terminal unavailable with no canonical id disclosed
+PASS unusable parent {"parentTable":"verse_chat_messages"} is unknown, never none
+PASS unusable parent {"parentId":"local:123"} is unknown, never none
+PASS source identity conflict is refused before consumer access, even after expiry
+PASS room status is unchanged and never calls the post receipt RPC
+PASS reserved stages never call the post receipt RPC
+PASS absent function PGRST202 retains published reconciliation requirement
+PASS absent function 42883 retains published reconciliation requirement
+PASS expired consumed stage with a failed receipt read stays transient, not an expired/no-commit assertion
+{"pass":true,"checks":15}
+[03:15:18.591] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000

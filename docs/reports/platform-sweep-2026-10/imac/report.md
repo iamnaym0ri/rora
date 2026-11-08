@@ -1,5 +1,15 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: REVIEW-PASS on bdb7840f (#2238 source).**
+[server-review-bdb7840f.md](server-review-bdb7840f.md): android 492 canonical
+consumer receipt accepted for Main/Verse post stages; migration47 owner-scoped,
+API-only read, fail-closed verifier and data-preserving rollback accepted. Focused
+Vitest94/94; independent reviewer15/15; exact proof19 groups on local PG18.4.
+Hosted PG17/security33-proof chain green; whole suite4825/4825. All10 required jobs
+on exact source green, actual evaluateCi=true. No new finding; earlier passes carry.
+Client consumption, production apply/runtime read and owner phone proof remain.
+No product/native/phone/production action. Earlier entries are historical.
+
 **Latest server review: REVIEW-PASS on 3bbac40d (#2230 source).**
 [server-review-3bbac40d.md](server-review-3bbac40d.md): PS-SEC-DB-769 correction
 accepted; NULL function settings and wrong-table indexes are rejected. Independent

@@ -1,0 +1,56 @@
+{
+  "source": "bdb7840f89aa1a6c3337fe2edb2416acdc8cbf33",
+  "base": "3bbac40da93789b631ed4b9cf3172bb4903d8c20",
+  "artifacts": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/composer-stage-contract.json",
+      "sha256": "b213fa638201c890a39ab026ea49c9017d40b99a234f111851206a601146db35",
+      "matched": true
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/round-227.md",
+      "sha256": "6286af56239e3afe0e2c6b8943325612e6bb949d0cea1c62d5bd02011f6e4396",
+      "matched": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.sql",
+      "sha256": "9ce11d0d473ccead0306766a3f074aa5e36904476290ea9da7fcd9db210a88b6",
+      "matched": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.verify.sql",
+      "sha256": "03eb24ebeee9378229ee139d8ab33dc4176f060a21740efd51c4d1946d27ff38",
+      "matched": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.rollback.sql",
+      "sha256": "17e9b1b078c2798bb80ca9949b2e5abeb6fcfbff3aa501325f239457e50ddea6",
+      "matched": true
+    }
+  ],
+  "changedPaths": [
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.rollback.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.sql",
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.verify.sql",
+    "backend-logic/shared/composerStagedMedia.js",
+    "backend-logic/tests/aestheticStagedCreate117.test.mjs",
+    "backend-logic/tests/composerStageConsumers.pgproof.mjs",
+    "backend-logic/tests/readerWorkFileStage.test.mjs",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/contracts/composer-stage-contract.json",
+    "docs/reports/platform-sweep-2026-10/server/contracts/verse-post-outcome-log-2026-11-08.3.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/m47-catalog.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/m47-catalog.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/m47-pgproof.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/m47-posts-catalog.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/m47-posts-catalog.mjs",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/r227-492-red.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/whole-vitest-2235.json",
+    "docs/reports/platform-sweep-2026-10/server/round-227.md"
+  ],
+  "archiveMatchesAllChangedFiles": true,
+  "localPg": "18.4",
+  "peerHostedPg": "17",
+  "focusedTests": 94,
+  "reviewerBoundaryChecks": 15
+}

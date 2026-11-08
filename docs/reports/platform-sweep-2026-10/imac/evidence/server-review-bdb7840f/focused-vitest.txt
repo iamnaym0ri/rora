@@ -1,0 +1,55 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-bdb7840f/source/backend-logic
+
+[03:14:19.607] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+[03:14:20.149] ERROR: Resource media admission failed; the resource stays pending
+    service: "rora-backend"
+    verseId: 71
+    context: "resource.admission"
+    err: {
+      "type": "Error",
+      "message": "queue down",
+      "frames": [
+        "at Object.service.__deps.admitResourceMedia (readerWorkFileStage.test.mjs:149:61)",
+        "at admitCreatedResource (verseResourceService.js:1987:35)",
+        "at Module.stageReaderWorkFile (verseResourceService.js:1749:27)",
+        "at <anonymous> (readerWorkFileStage.test.mjs:150:12)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[03:14:20.167] WARN: resource operation: admission state unavailable
+    service: "rora-backend"
+    resourceId: "c93cec57-af28-50db-ab98-48caaffffc1a"
+    err: {
+      "type": "Error",
+      "code": "57P01",
+      "message": "fixture outage",
+      "frames": []
+    }
+[03:14:20.910] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[03:14:21.476] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[04:00:00.000] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1793527200000_bce44b0efc76c"
+    event: "chat_routing"
+    endpoint: "sendChatMessage"
+    userId: 30
+    verseType: "anime"
+    requestedChannelKey: "general"
+    resolvedChannelKey: "general"
+    resolvedRoomId: null
+    source: "requested"
+    reason: null
+
+ Test Files  4 passed (4)
+      Tests  94 passed (94)
+   Start at  03:14:18
+   Duration  4.39s (transform 5.84s, setup 144ms, import 9.24s, tests 1.47s, environment 1ms)

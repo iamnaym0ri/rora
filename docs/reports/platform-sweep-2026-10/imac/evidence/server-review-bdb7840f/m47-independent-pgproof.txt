@@ -1,0 +1,34 @@
+(node:15738) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+postgres (PostgreSQL) 18.4
+PASS negative control (before 26): two creates that resolved one stored composer stage BOTH commit (R1 reproduced)
+PASS apply 26: the table (RLS on, no API role privilege), the definer function (no API EXECUTE), two AFTER INSERT OR UPDATE row triggers
+PASS R1 fixed: of two racing creates on one stage, the first commits and the second is refused media_upload_already_used (nothing of it written)
+PASS a later (non-racing) second parent is refused too, including an unkeyed create and another table
+PASS the first create rolls back: the stage stays stored and the racing second create becomes its one consumer
+PASS a failed insert (sequential) leaves nothing behind: a retry consumes the stage
+PASS the same parent passes: an edit of its caption and a re-save of the same media
+PASS room replacement: a replacement with its own stage commits; one reusing the original's stage is refused
+PASS unchanged scope: a multipart upload stage or a forward's server copy may be referenced by two parents (shared finalizer untouched)
+PASS the shared finalizer still refuses an expired stage first (no consumption recorded)
+PASS D-066: service_role (the API) writes parents and the guard records consumption through its definer; no API role reads the table
+PASS the stage's deletion cascades its consumption row
+PASS 47 applies (one STABLE definer read, EXECUTE for service_role only), its verify passes, a second apply refuses
+PASS 47 D-066: service_role (the API) reads the ONE consuming post of its owner's stages, the same post for every file; an unconsumed stage has no row
+PASS 47 owner-scoped and bounded: another owner, a NULL or non-positive owner, no keys, NULL keys or more than 6 keys read nothing; anon and authenticated are refused
+PASS 47 verify fails closed: PUBLIC EXECUTE, EXECUTE revoked from service_role, or a RESET search_path is refused; restored passes
+PASS 47 rollback drops only the function (every consumer row stays); verify then refuses; re-apply passes; rolled back again for 26's steps
+PASS rollback, lock-first: it waits for a consumption in flight, then keeps the table because it holds rows (guard removed)
+PASS forward again over the kept table, then an empty rollback drops it; a second rollback refuses; forward works again
+
+composerStageConsumers.pgproof: all checks passed
+1..0
+# tests 0
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3305.676803

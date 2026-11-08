@@ -1,0 +1,46 @@
+Source bdb7840f89aa1a6c3337fe2edb2416acdc8cbf33; job128685570971
+Fail-fast proof groups reached: 33
+2026-11-08T09:11:27.2259607Z ##[group]Run node --test infra/release/ciGate.test.mjs
+2026-11-08T09:11:27.2259987Z node --test infra/release/ciGate.test.mjs
+2026-11-08T09:11:27.5093702Z # pass 11
+2026-11-08T09:11:27.5098527Z # fail 0
+2026-11-08T09:11:27.5254633Z   tests/composerStageConsumers.pgproof.mjs \
+2026-11-08T09:11:27.5636102Z ##[group]tests/childSafetyL1Evidence.pgproof.mjs
+2026-11-08T09:11:48.5330494Z ##[group]tests/heldTexts.pgproof.mjs
+2026-11-08T09:11:49.7299517Z ##[group]tests/accountDeletionReview.pgproof.mjs
+2026-11-08T09:11:50.6273564Z ##[group]tests/takedownRequests.pgproof.mjs
+2026-11-08T09:11:52.8894126Z ##[group]tests/leastPrivilegeGrants.pgproof.mjs
+2026-11-08T09:11:53.9214655Z ##[group]tests/auditReaderRole.pgproof.mjs
+2026-11-08T09:11:54.8257280Z ##[group]tests/parentLinks.pgproof.mjs
+2026-11-08T09:11:56.2433726Z ##[group]tests/parentControls.pgproof.mjs
+2026-11-08T09:11:57.9771454Z ##[group]tests/ageSignalSequences.pgproof.mjs
+2026-11-08T09:11:59.3031865Z ##[group]tests/migration21OauthIdentities.pgproof.mjs
+2026-11-08T09:12:05.1463538Z ##[group]tests/rollbackLockFirst.pgproof.mjs
+2026-11-08T09:12:06.1064848Z ##[group]tests/verseChatOperations.pgproof.mjs
+2026-11-08T09:12:06.9910288Z ##[group]tests/mediaPrescreen.pgproof.mjs
+2026-11-08T09:12:07.8086610Z ##[group]tests/mediaRecheck.pgproof.mjs
+2026-11-08T09:12:08.7439762Z ##[group]tests/hubReceiptTombstones.pgproof.mjs
+2026-11-08T09:12:09.5776982Z ##[group]tests/composerStageConsumers.pgproof.mjs
+2026-11-08T09:12:10.3051206Z PASS 47 applies (one STABLE definer read, EXECUTE for service_role only), its verify passes, a second apply refuses
+2026-11-08T09:12:10.3086700Z PASS 47 D-066: service_role (the API) reads the ONE consuming post of its owner's stages, the same post for every file; an unconsumed stage has no row
+2026-11-08T09:12:10.3165474Z PASS 47 owner-scoped and bounded: another owner, a NULL or non-positive owner, no keys, NULL keys or more than 6 keys read nothing; anon and authenticated are refused
+2026-11-08T09:12:10.3199517Z PASS 47 verify fails closed: PUBLIC EXECUTE, EXECUTE revoked from service_role, or a RESET search_path is refused; restored passes
+2026-11-08T09:12:10.3227772Z PASS 47 rollback drops only the function (every consumer row stays); verify then refuses; re-apply passes; rolled back again for 26's steps
+2026-11-08T09:12:10.4680746Z composerStageConsumers.pgproof: all checks passed
+2026-11-08T09:12:10.4725800Z ##[group]tests/readerWorkFileStages.pgproof.mjs
+2026-11-08T09:12:11.4996835Z ##[group]tests/roomMediaSeatBinding.pgproof.mjs
+2026-11-08T09:12:15.4632185Z ##[group]tests/roomOnlyMediaBinding.pgproof.mjs
+2026-11-08T09:12:25.3728943Z ##[group]tests/resourceDeletionCompletes.pgproof.mjs
+2026-11-08T09:12:26.8719912Z ##[group]tests/providerGifClearance.pgproof.mjs
+2026-11-08T09:12:27.7431681Z ##[group]tests/providerGifDelivery.pgproof.mjs
+2026-11-08T09:12:28.7371178Z ##[group]tests/providerGifMixed.pgproof.mjs
+2026-11-08T09:12:29.8112188Z ##[group]tests/hubProviderGifStage.pgproof.mjs
+2026-11-08T09:12:30.7555780Z ##[group]tests/hubProviderGifDelivery.pgproof.mjs
+2026-11-08T09:12:31.9273694Z ##[group]tests/postCounts.pgproof.mjs
+2026-11-08T09:12:33.3509768Z ##[group]tests/verseContentPolicy.pgproof.mjs
+2026-11-08T09:12:34.2823609Z ##[group]tests/automaticAccountDeletion.pgproof.mjs
+2026-11-08T09:12:35.1523922Z ##[group]tests/canonicalActorErasure.pgproof.mjs
+2026-11-08T09:12:36.1271869Z ##[group]tests/photoDnaRuntimeBucket.pgproof.mjs
+2026-11-08T09:12:37.0040556Z ##[group]tests/ncmecReportState.pgproof.mjs
+2026-11-08T09:12:37.8489339Z ##[group]tests/cloudflareNoticeWithhold.pgproof.mjs
+2026-11-08T09:12:39.0951060Z ##[group]tests/versePostOutcomeOnce.pgproof.mjs
