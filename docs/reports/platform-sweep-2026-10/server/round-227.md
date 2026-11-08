@@ -836,3 +836,36 @@ production action, deploy, variable or user email.
   `8358469a`.
 - Unchanged and accepted: 771; known-content and child-safety specialists; the supplementary video frame sampler (it
   still reports the deciding failure; the coordinator's triage of its dropped answers is open).
+
+### 13.5 The `.2` image decision: precedence (accepted at `a40fa619`, iMac PASS #2277)
+
+| Order | Condition, over every Vision entry and batch | Outcome |
+|---|---|---|
+| 1 | any returned annotation has adult or violence VERY_LIKELY (beside an error or in a miscounted response included) | refuse, at once |
+| 2 | else any observed failure is a Vision setup failure (no key, 401, 403) or Rora's own guard | retry, then hold (unchanged) |
+| 3 | else any observed failure is transient and retries remain | retry |
+| 4 | else only permanent / timeout / coverage / spent-transient failures, and every cleanly answered frame passed | publish, recorded `unchecked` |
+| - | a complete answer without VERY_LIKELY | publish |
+
+The first failure is kept only as diagnostics (the full list is `failures`; `error` is the deciding one). The iMac's
+`reviewer_vision_aggregation` 24 cases are all correct on `a40fa619` and on the release export (§14).
+
+## 14. Re-assembly of release 2.2.7 (`server-assemble` / `server-mw89jfaz-bp8me`, after iMac PASS #2277)
+
+R = product `a40fa619` + one docs commit on `server/platform-sweep-227-r` (fast-forward). It supersedes `54b3f268`.
+Checks on the exported product tree:
+- whole vitest 4825/4825 (310 files);
+- vite build PASS (freeze 9813/9813; the private-data bundle check 0);
+- the island fixture 18 + 1;
+- worker CI 8/8, and the iMac probes 24/24 and passing;
+- legal 357, integrity OK, the 4 pre-activation issues;
+- lockfiles equal live;
+- `backend-logic` byte-identical to `54b3f268` (the 33 PG17 proofs carry).
+
+The proposal `release-proposal-2-2-7.md` was updated for:
+- the worker mapping `.2`;
+- M-1, now covering a `.1` pin too;
+- the M-2 class count, checked on disposable PG17;
+- the smoke additions.
+
+Video sampler gap: backlog PS-SAFE-WORKER-773. MAIN UI TOUCHED: the call island (126) by the owner's 8 Nov decision.

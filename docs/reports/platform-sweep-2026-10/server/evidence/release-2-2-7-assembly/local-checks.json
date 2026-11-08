@@ -1,5 +1,5 @@
 {
- "tree": "7adcd67c56458fe8b0fc930dbcedd94287b40995 (product commit; git archive export)",
+ "tree": "a40fa6192e36c2e03e80941b73edf30e86c68802 (product; git archive export)",
  "node": "v24 (rora-Server)",
  "backend_vitest": {
   "files": 310,
@@ -9,16 +9,15 @@
   "env": "CI placeholder (SUPABASE_URL=http://127.0.0.1:9)"
  },
  "security_node": {
-  "ciGate_test": "11/11",
-  "pgproofs": "33/33 exit 0 on postgres:17 (same export)",
-  "file": "security-node-chain-R.txt"
+  "carried": "backend-logic byte-identical to 54b3f268 (tree 1d02e2e2), whose export ran ciGate 11/11 and 33/33 pgproofs on postgres:17 (security-node-chain-R.txt); hosted Security on a40fa619 green (iMac #2277)"
  },
- "web_build": "vite build rora-frontend PASS (check_go client-build-check go, state verified on retry; output in /tmp, nothing committed)",
- "freeze": "commandPanelFreeze.contract 9813/9813",
- "worker": "run_worker_proofs --ci 7/7 (media_policy_contract 23/23)",
+ "web_build": "vite build rora-frontend PASS (check_go client-build-check go; output in /tmp, nothing committed); private-data bundle assertion 0 findings",
+ "freeze": "commandPanelFreeze.contract 9813/9813 (prebuild)",
+ "island": "incomingCallOneLine227.browser.mjs 18 cases + 1 refit, 0 external requests",
+ "worker": "run_worker_proofs --ci 8/8 (media_policy_contract 29, unchecked_image_contract 25); iMac reviewer_vision_aggregation 24/24 as expected; reviewer_vision_boundaries_after exit 0",
  "portal": "rora-admin-portal and priv-portal-dist equal live: no rebuild",
  "legal": {
-  "assertLegalArtifactIntegrity": "pass",
+  "assertLegalArtifactIntegrity": "pass (verifySources)",
   "bindings": 357,
   "activationAllowed": false,
   "reviewedFinalDocuments": true,
@@ -30,6 +29,7 @@
   ],
   "source_mismatch": 0
  },
+ "m2_query": "m2-query-check.sql: disposable postgres:17, exit 0, classes as expected",
  "migration_hashes": "migration-hashes.txt",
  "live_health_read": {
   "at": "2026-11-08T18:54:54Z",
@@ -37,5 +37,5 @@
   "status": "ok",
   "workers": 19
  },
- "hosted_ci": "starts on the push of R; P0 requires every required job green on exactly R (rel.mjs ci R); no server-only disposition applies to R"
+ "hosted_ci": "starts on the push of R; P0 requires every required job green on exactly R (rel.mjs ci R); the product a40fa619 ran 10/10"
 }

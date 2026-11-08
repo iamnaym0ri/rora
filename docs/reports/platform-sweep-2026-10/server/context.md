@@ -1,34 +1,32 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7 final additions: SERVER-SOURCE (iMac #2273 fixed) on `server/platform-sweep-227-r`
+## 1. RESUME HERE — round 2.2.7: RE-ASSEMBLED RELEASE-SOURCE R on `server/platform-sweep-227-r` (awaiting the owner's grant)
 
-- **Last task:** `server-address-review` / exec `server-mw890q7t-tegn1`, causation `bbd45c96-…` (iMac #2273 on
-  `8358469a`: 770 residual + 772, worker only; 771 and island 126 accepted; hosted CI on `8358469a` was 10/10).
-  Report: `round-227.md` §13.4.
-- **The head of `server/platform-sweep-227-r`** (the handoff names the SHA) = `8358469a` + one commit
-  (`safety_providers.annotate` keeps `observed` annotations and all `failures`, deciding failure by precedence;
-  `media_assessment.apply_unchecked_rule` in the coordinator's precedence; `unchecked_image_contract` 25; docs).
-  Fast-forward only.
-- Chain on release-source `54b3f268`: `2785748f` mapping `.2` (125) → `4e4d2c90` island (126) → `4aeb6b01` docs →
-  `8358469a` 770/771 → this head (770 residual/772).
+- **Last task:** `server-assemble` / exec `server-mw89jfaz-bp8me`, causation `45dd4de1-…` (iMac PASS #2277 on
+  `a40fa619`; coordinator lean review PASS). Proposal: `release-proposal-2-2-7.md` (re-assembly). Evidence:
+  `evidence/release-2-2-7-assembly/`. Report: `round-227.md` §13.5, §14.
+- **R = the head of `server/platform-sweep-227-r`** (the handoff names the SHA) = product `a40fa619` + one docs commit.
+  It supersedes the first 2.2.7 release-source `54b3f268` (#2264).
+  - `a40fa619` = `54b3f268` + `2785748f` (mapping `.2`, 125) + `4e4d2c90` (one-line island, 126; owner-directed write in
+    android's territory) + `4aeb6b01` docs + `8358469a` (770/771) + `a40fa619` (770 residual/772).
+  - `54b3f268` = product `7adcd67c` = android `5a061584` + iOS 766 by path from `ba8ca5ca`; server-source `4204a891`.
+- **Checks on the product export:** vitest 4825/4825; vite build PASS (freeze 9813/9813); island 18 + 1; worker CI 8/8
+  and the iMac probes; legal 357 OK; lockfiles equal live; `backend-logic` identical to `54b3f268` (33 PG17 carry).
+- **Production steps:** P0 (`rel.mjs ci R`), M-1 read; migrations 46 then 47 (+ verifies, D-066 reads); the worker
+  (mapping `.2`, rollback `577d7bc1`); the M-1 follow-up (one guarded UPDATE to `.2` only if `10-06.1` or `11-08.1` is
+  pinned); the API (rollback `bb003461`); the web (rollback `dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy`); M-2 class counts (the
+  owner releases in the portal); smoke. No variable; no legal document step.
+- **Live:** still R2.2.6 `f8b758bf`.
 - **The working branch `server/platform-sweep-227`** stays at `60f2b916` (superseded, unused). This worktree has the
   local branch `server/platform-sweep-227-r` checked out (tracks origin).
-- **Checks:** worker CI set 8/8; the iMac aggregation probe 24/24 as expected; legal integrity OK (no bound file
-  changed). Whole vitest 4825/4825, freeze 9813/9813 and the island fixture carry. Hosted CI must be 10/10 on the
-  exact head.
-- **Live:** still R2.2.6 `f8b758bf`.
 
 ## 2. NEXT STEP
 
-1. The iMac re-reviews the delta `8358469a..head` (770 residual / 772 only).
-2. The re-assembly (`server-assemble`): a new release-source on `-227-r` (fast-forward), and the proposal updated from
-   `release-proposal-2-2-7.md`:
-   - the worker mapping becomes `sfw-2026-11-08.2` (capability report);
-   - M-1 follow-up: the UPDATE sets `"sfw-2026-11-08.2"`;
-   - M-2: `screening_unavailable` holds caused by a Vision failure may now be published too;
-   - the smoke checks the island on one line;
-   - everything else as `54b3f268`'s proposal (migrations 46/47, rollbacks `bb003461` / `577d7bc1` / web).
-3. Then the owner's grant, `server-verify-deploy`, both phones install, `server-verify-release`.
+1. The owner's one-time grant for the server's direct session runs `release-proposal-2-2-7.md` (P0: `rel.mjs ci R`, all 10
+   required jobs on R).
+2. After Backend live: `server-verify-deploy` (read-only), then both phones install R, then `server-verify-release`.
+3. Backlog: PS-SAFE-WORKER-773 (video sampler partial answers), PS-FEAT-CALL-PUSH, 495. Owner choice open: Vision setup
+   failures and video hold under `.2`.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

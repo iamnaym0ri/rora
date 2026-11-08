@@ -1,43 +1,48 @@
-# Release 2.2.7: combined source and owner grant proposal
+# Release 2.2.7: combined source and owner grant proposal (re-assembly with the final additions)
 
-PLATFORM-SWEEP r4, round 2.2.7 (the MVP round). `server-assemble` / `server-mw7pg5m5-kowt6`, on the coordinator's
-approval after the iMac's PASS #2260, android's client-source #2261 and the server's ios-review PASS #2215. The first
-attempt was interrupted after building the product commit and before any push. This retry re-verified that commit,
-reran every check and pushed nothing else.
+PLATFORM-SWEEP r4, round 2.2.7 (the MVP round). `server-assemble` / `server-mw89jfaz-bp8me`, on the coordinator's
+approval after the iMac's PASS #2277 on server-source `a40fa619` (and the coordinator's lean review PASS). It
+supersedes the first 2.2.7 release-source `54b3f268` (#2264): the owner added two final changes on 8 Nov (#2265),
+the moderation mapping `sfw-2026-11-08.2` and the one-line incoming call island, and the iMac's three worker rounds
+(#2269, #2273, #2277) corrected the first.
 
 **Nothing in this turn is deployed, applied to production, activated or installed.** R is the exact release-source
-SHA in the structured handoff: the head of `server/platform-sweep-227-r`. Only server documentation sits above the
-product commit `7adcd67c56458fe8b0fc930dbcedd94287b40995`.
+SHA in the structured handoff: the head of `server/platform-sweep-227-r`. The product is exactly
+`a40fa6192e36c2e03e80941b73edf30e86c68802`; only server documentation sits above it.
 
 ## 1. Exact assembly and review boundary
 
 | Input | Exact SHA | Review |
 |---|---|---|
 | Live R2.2.6, prod-pin, required ancestor | `f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9` | `/health` deployedSha read 2026-11-08 18:54:54Z (ok, 19 workers) |
-| Final server-source | `4204a891255fbe369eaf43c52a6c46fc210389a1` | iMac PASS #2260: the delta of `cb5ddce5` (PASS #2254) under the coordinator's 2.2.7 CI disposition. Earlier passes carry: `3bbac40d` #2234 (769), `bdb7840f` #2241 (492 and migration 47), `04d43b91` (767, 768, 124), `0bbc5f51` (487, 123, 490), `97472765` (117, 120, 122) |
-| Final client-source | `5a0615840fdc2e9ce0605ba97aa50f62b9d56173` | android #2261: **all 10 required hosted jobs green on that exact head**; coordinator lean review PASS. It already contains the server-source and live R2.2.6 |
-| iOS native | `ba8ca5cab5db41c1da5a667a869930090ed8da57` | server ios-review PASS #2215 (766) |
+| First 2.2.7 release-source (base of the additions) | `54b3f2682b84de02ed75f6e173a28b24e105e8c8` | assembled and checked in #2264: server-source `4204a891` (iMac PASS #2260) + android client-source `5a061584` (#2261, all 10 jobs green) + iOS 766 by path from `ba8ca5ca` (server ios-review PASS #2215), as product `7adcd67c` |
+| Final server-source = the product | `a40fa6192e36c2e03e80941b73edf30e86c68802` | iMac PASS #2277 (exact delta of `8358469a`; earlier rounds #2269 and #2273 on `4aeb6b01` and `8358469a`); the iMac read all 10 required hosted jobs green on `a40fa619` (evaluateCi=true); coordinator lean review PASS |
 
-**Commits above the client-source** (git plumbing; the checkout is never touched):
+**Commits from `54b3f268` to the product** (fast-forward only, on `server/platform-sweep-227-r`):
 
-| Commit | What | Bytes |
-|---|---|---|
-| `7adcd67c56458fe8b0fc930dbcedd94287b40995` | iOS native 766 by path from `ba8ca5ca` | one file, `rora-frontend/ios/App/App/RoraCallDevice.swift`, `fbb300d1` → `e67322fa`. The client-source carries exactly the iOS source's base blob `fbb300d1` |
-| R (the handoff SHA) | this proposal, the assembly evidence and the context file | docs only |
+| Commit | What |
+|---|---|
+| `2785748f` | moderation mapping `sfw-2026-11-08.2` (PS-SAFE-WORKER-125), embed worker + the `rora_embed_worker.py` binding |
+| `4e4d2c90` | the one-line incoming call island (PS-FUNC-WEB-126): `IncomingCallIsland.jsx`, its CSS, one test fixture |
+| `4aeb6b01` | docs |
+| `8358469a` | iMac #2269: 770 (a returned refusal survives another frame's failure) and 771 (malformed per-image errors), worker |
+| `a40fa619` | iMac #2273: 770 residual (annotations beside an error or in a miscounted response) and 772 (every failure counts, in the coordinator's precedence), worker |
+| R (the handoff SHA) | this proposal, the assembly evidence and the context file: docs only |
 
-**Why by path, not a merge:** a real merge of `ba8ca5ca` conflicts on that one file, because the merge base predates both
+**The iOS file (carried from `54b3f268`):** `rora-frontend/ios/App/App/RoraCallDevice.swift` = `e67322fa`, applied by
+path from `ba8ca5ca` in product `7adcd67c`. Why by path, not a merge: a real merge of `ba8ca5ca` conflicts on that one file, because the merge base predates both
 sides. It would also bring 342 iMac report files and the iOS branch's history into R. As in 2.2.6, the reviewed native
 delta is applied by path. The iMac's reports reach `main` at the seal, when the final `ios/platform-sweep` head is
 merged.
 
 **Trees** (`evidence/release-2-2-7-assembly/assembly-inputs.json`):
-- `backend-logic` (including `priv-portal-dist`), `shared`, `embed-worker`, `infra`, `.github`, `scripts`,
-  `rora-admin-portal` and `supabase` equal the server-source `4204a891`.
-- The whole tree equals the client-source except that one Swift file. `rora-frontend/ios` equals the iOS source
-  exactly; Android native equals the client-source.
-- R contains `f8b758bf`, `4204a891` and `5a061584`, so prod-pin and `server/platform-sweep-227-r` (at `4204a891`)
+- Between `54b3f268` and the product, only the embed worker, the three island files under `rora-frontend`, one
+  `shared/legal/release.json` binding (`embed-worker/rora_embed_worker.py`) and server docs change.
+- `backend-logic` (including `priv-portal-dist` and every migration), `infra`, `.github`, `scripts`,
+  `rora-admin-portal` and the native projects (`rora-frontend/ios`, `rora-frontend/android`) equal `54b3f268`.
+- R contains `f8b758bf`, `54b3f268` and `a40fa619`, so prod-pin and `server/platform-sweep-227-r` (at `a40fa619`)
   both fast-forward to R. No force push, no `main` or prod-pin push. The three Vercel automatic-deployment guards stay
-  false.
+  false (unchanged files).
 
 **The portal:** `rora-admin-portal` and `backend-logic/priv-portal-dist` equal live, so there is no portal rebuild.
 
@@ -57,10 +62,27 @@ variable. PhotoDNA and NCMEC stay OFF.
 - **490:** the call cards carry the call's original `video` intent, and join refusals carry codes.
 - **492:** the author's exact receipt for a lost staged create (the post that consumed each file), through **migration
   47**. The contract `composer-stage-2026-11-01.3` is additive.
-- **124 (owner decision 8 Nov), EMBED WORKER:** the default SafeSearch mapping becomes `sfw-2026-11-08.1`. Only adult
-  or violence VERY_LIKELY refuses; nothing is held or refused on a lower likelihood; racy never acts. A missing or
-  UNKNOWN dimension stays review. Known-content and child-safety rules are unchanged. The launch mapping stays
-  resolvable for results and policies that name it.
+- **124 + 125 (owner decisions 8 Nov), EMBED WORKER:** the default SafeSearch mapping becomes **`sfw-2026-11-08.2`**
+  (`round-227.md` §8.4, §13.1, §13.3, §13.4):
+  - only adult or violence VERY_LIKELY refuses; nothing is held or refused on a lower likelihood; racy never acts;
+  - an image Vision could not check publishes, recorded `unchecked`;
+  - the coordinator's precedence holds over every Vision entry and batch (iMac 770/771/772, see the table below).
+  - **Unchanged and fail-closed:** known-content matching (Arachnid, PhotoDNA, Cloudflare), every child-safety rule,
+    video, and Rora's own read of the file. The launch mapping and `.1` stay resolvable for results and policies that
+    name them.
+
+  | `.2` image decision, in order | Outcome |
+  |---|---|
+  | 1. Vision returned adult or violence VERY_LIKELY in ANY annotation (beside an error or in a miscounted response included) | refuse, at once |
+  | 2. else, any observed failure is a Vision setup failure (no key, 401, 403) or Rora's own guard | retry, then hold for review (unchanged) |
+  | 3. else, any observed failure is transient and retries remain | retry |
+  | 4. else (only permanent, timeout, coverage or spent-transient failures; every answered frame passed) | publish, recorded `unchecked` |
+  | a complete answer with no VERY_LIKELY (LIKELY, POSSIBLE and racy included) | publish |
+
+**Shared client (owner-directed server write, #2265):** **126**, the incoming call island on ONE line:
+"{name} is calling" / "is video calling" and the animated dots, no wrap, ellipsis or clipping. The type shrinks
+until the line fits; when it fits it is unchanged. `IncomingCallIsland.jsx` and its CSS only (neither is legally
+bound). android carries the commit forward.
 
 **Client:** android's round 485–496: call intent and unity audio, owned prompts, fitting incoming text, direct in-app
 Answer, the staged Aesthetic payload, the posting island and recovery guard, local-id guards, the Verse Logs reader
@@ -68,33 +90,40 @@ Answer, the staged Aesthetic payload, the posting island and recovery guard, loc
 
 **iOS native:** 766, the call audio refusal when the app is not active.
 
-**Register:** server 117, 120, 122, 123, 124; the iMac's 767, 768 and 769; android's 485–496. All are fixed-unverified on
-source, disposable PostgreSQL and fixtures. None is live-verified yet.
+**Register:** server 117, 120, 122, 123, 124, 125, 126; the iMac's 767–772; android's 485–496. All are fixed-unverified on
+source, disposable PostgreSQL and fixtures. None is live-verified yet. The video frame sampler's partial-answer gap is
+backlog PS-SAFE-WORKER-773 (it only makes a video stricter; not in this release).
 
 ## 3. Local checks on R's exact trees (`evidence/release-2-2-7-assembly/local-checks.json`)
 
-- **Whole backend vitest** on the product tree (`7adcd67c`, `git archive` export, CI placeholder environment):
-  **4825/4825**, 310 files.
-- **Security Node Suites**, run as the workflow does: `infra/release/ciGate.test.mjs` 11/11, and **all 33** proofs on
-  disposable `postgres:17` on the same export (`security-node-chain-R.txt`). These include `versePostOutcomeOnce` and
-  `composerStageConsumers` (migrations 46 and 47).
+All on a `git archive` export of the product `a40fa619` (CI placeholder environment where needed):
+- **Whole backend vitest:** **4825/4825**, 310 files.
+- **Security Node Suites:** `backend-logic` (every migration and proof) is byte-identical to `54b3f268`, whose same
+  export ran `ciGate` 11/11 and **all 33** proofs on disposable `postgres:17` (`security-node-chain-R.txt`, carried).
+  The hosted Security job on `a40fa619` ran the 33 PG17 proof groups green (iMac #2277).
 - **Web:** `vite build` of `rora-frontend` passes (`check_go client-build-check` go; output in /tmp, nothing
-  committed). The Command Panel freeze passes **9813/9813**.
-- **Worker:** the CI worker proofs pass 7/7, including `media_policy_contract` 23/23.
+  committed). Its prebuild Command Panel freeze passes **9813/9813**; the private-data bundle assertion finds 0.
+- **Island:** `tests/fixtures/incomingCallOneLine227.browser.mjs`: 18 one-line cases + 1 refit, 0 external requests.
+- **Worker:** the CI worker proofs pass **8/8** (`media_policy_contract` 29, `unchecked_image_contract` 25). The
+  iMac's reviewer probes on the export: `reviewer_vision_aggregation` **24/24** as expected and
+  `reviewer_vision_boundaries_after` passing (exit 0).
 - **Legal:**
-  - `assertLegalArtifactIntegrity` passes with 357 bindings;
+  - `assertLegalArtifactIntegrity` passes with 357 bindings, sources verified;
   - `activationAllowed=false`, `reviewedFinalDocuments=true`;
   - `checkLegalRelease` shows exactly the 4 pre-activation issues, with no source mismatch.
   - There is no legal document step in this release.
-- **Hashes:** the 6 migration files and the worker mapping equal the table in section 5 (`migration-hashes.txt`).
-- **Hosted CI** must pass EVERY required job on R itself, with no exception (the server-only CI dispositions do not
-  apply to R). The push of R starts it; P0 checks it with `rel.mjs ci R`.
+- **Dependencies:** the root, `backend-logic`, `rora-frontend` and `rora-admin-portal` lockfiles and the worker's
+  `requirements.txt` equal live.
+- **Hashes:** the 6 migration files equal section 5, and the worker mapping file is listed
+  (`migration-hashes.txt`).
+- **Hosted CI** must pass EVERY required job on R itself, with no exception. The push of R starts it; P0 checks it
+  with `rel.mjs ci R`. The product `a40fa619` already ran 10/10.
 
 ## 4. P0: the owner's direct session, after a one-time grant
 
 1. **Pin R** to the handoff SHA.
    - Verify every input and tree, the 357 bindings, `activationAllowed=false` and the docs-only delta over
-     `7adcd67c`.
+     the product `a40fa619`.
    - `node infra/release/rel.mjs ci R`: every required job successful on exactly R. No override, exception, skipped or
      missing required check. Hand rel.mjs the read-only GitHub token at use; never print it.
 2. **API** (`node infra/release/rel.mjs rail` and `dep`):
@@ -130,7 +159,7 @@ source, disposable PostgreSQL and fixtures. None is live-verified yet.
      FROM public.moderation_policy_versions;
    ROLLBACK;
    ```
-   Record the result. It decides section 6 step 2.
+   Record the result (the prior value is the M-1 rollback value). It decides section 6 step 2.
 
 ## 5. Migrations, in order, BEFORE the worker and the API
 
@@ -186,21 +215,24 @@ the next. No DROP of data, row delete, lossy type change or backfill. No histori
 
 1. **Worker:** deploy the exact R embed worker through the existing owner-operated GitHub SHA method (as 2.2.5). Then:
    - record the deployment, source and health;
-   - check the authenticated capability report (owner session) shows mapping `sfw-2026-11-08.1`, unless M-1 shows the
-     active policy pins the launch mapping;
+   - check the authenticated capability report (owner session) shows the worker default mapping **`sfw-2026-11-08.2`**;
+   - the effective mapping is `.2` once step 2 leaves no other pin;
    - no worker environment change;
    - do not deploy the worker and the API concurrently.
 2. **M-1 follow-up:**
-   - If `active_mapping` is NULL, the new default applies now; no write.
-   - If it is `sfw-2026-10-06.1`, the owner decides this one production write (rollback: the same statement with the
-     versions swapped):
+   - If `active_mapping` is NULL (no pin), the worker default `.2` applies now; no write.
+   - If it is `sfw-2026-10-06.1` or `sfw-2026-11-08.1`, the owner decides this ONE guarded production write. Expect
+     exactly 1 row; anything else, stop:
      ```sql
      UPDATE public.moderation_policy_versions
-        SET policy_config = jsonb_set(policy_config, '{mediaSafety,mappingVersion}', '"sfw-2026-11-08.1"')
-      WHERE is_active AND policy_config->'mediaSafety'->>'mappingVersion' = 'sfw-2026-10-06.1'
+        SET policy_config = jsonb_set(policy_config, '{mediaSafety,mappingVersion}', '"sfw-2026-11-08.2"')
+      WHERE is_active
+        AND policy_config->'mediaSafety'->>'mappingVersion' IN ('sfw-2026-10-06.1', 'sfw-2026-11-08.1')
      RETURNING id, version;
      ```
-     Expect exactly 1 row.
+     **Rollback:** the same statement with the value recorded in M-1, `WHERE is_active AND
+     policy_config->'mediaSafety'->>'mappingVersion' = 'sfw-2026-11-08.2'`.
+   - Any other value: stop and ask (an unknown pin holds every image for review).
 3. **API:** `node infra/release/rel.mjs deploy R <P0 active prior id> f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9`, the
    guarded GitHub-sourced method; the owner moves prod-pin, never the relay. Require:
    - SUCCESS;
@@ -210,13 +242,36 @@ the next. No DROP of data, row delete, lossy type change or backfill. No histori
    - the served portal index/JS hashes equal the committed dist (unchanged from live).
 4. **Web:** a deliberate owner-granted Vercel production deploy from exact R, with the existing configuration and
    guards. Verify that the three hosts serve the new bundle and that `/.well-known` is unchanged.
-5. **M-2, held images** (owner session; read-only):
+5. **M-2, held images** (owner session; read-only; counts only):
    ```sql
-   SELECT hold_reason, count(*) FROM public.media_admissions WHERE state = 'awaiting_review' GROUP BY 1;
+   BEGIN TRANSACTION READ ONLY;
+   SELECT CASE
+            WHEN coalesce(a.assessment #>> '{childSafety,restrictedReview}', 'false') = 'true'
+              THEN 'D stays held: child-safety review'
+            WHEN a.hold_reason IN ('adult_policy_violation', 'violent_imagery')
+              THEN 'A likelihood hold (publishes under .2)'
+            WHEN a.hold_reason = 'screening_unavailable'
+                 AND a.assessment #>> '{capabilities,suitability.image,status}' = 'completed'
+                 AND a.assessment #>> '{capabilities,suitability.image,outcome}' = 'review'
+              THEN 'B Vision answered incompletely (publishes under .2)'
+            WHEN a.hold_reason = 'screening_unavailable'
+                 AND (a.assessment #>> '{capabilities,suitability.image,error,code}'
+                        IN ('transport_error', 'malformed_response', 'image_error', 'request_too_large')
+                      OR (a.assessment #>> '{capabilities,suitability.image,error,code}' ~ '^http_[0-9]{3}$'
+                          AND a.assessment #>> '{capabilities,suitability.image,error,code}' <> 'http_401'))
+              THEN 'C Vision error or timeout (publishes under .2)'
+            ELSE 'D stays held: setup, Rora read, video, unsupported, other'
+          END AS class,
+          count(*)
+     FROM public.media_admissions a
+    WHERE a.state = 'awaiting_review'
+    GROUP BY 1 ORDER BY 1;
+   ROLLBACK;
    ```
-   - Rows with `adult_policy_violation` or `violent_imagery` are likelihood holds that the new rule would publish. The
-     owner releases them only by their own decision, in the portal review queue (Clear).
-   - Items already refused under the launch mapping are not re-judged automatically.
+   - A, B and C are the holds the new rule would have published. The classes are indicative: the owner opens each
+     item in the portal review queue and releases it (Clear) only by their own decision. Nothing is re-judged or
+     released automatically.
+   - D stays held. Items already refused under the launch mapping are not re-judged.
    - Expected on 8 Nov: 4 admissions awaiting review in total.
 6. **Smoke** (below). Reverse only grant-owned test content.
 7. **One deployment receipt** with every source, migration, deployment and rollback id. The owner confirms Backend live
@@ -229,7 +284,8 @@ the next. No DROP of data, row delete, lossy type change or backfill. No histori
 | Aesthetic posting (117, 492) | Account 30 (or 28) posts 2 benign generated images to an existing owner Aesthetic Verse with a `[sweep-test]` caption: create 200 and one post with both images. Each slot's stage status names that post (`consumer.state: post`). The post is then deleted by its author (reversed) |
 | Verse Logs (122, 46) | On the owner's own Verse, `GET /verses/:id/admin/audit?kind=post_outcomes` answers `available: true`. No refusal is provoked. The migration 46 runtime read is as in section 5 |
 | Calls (490) | `GET /calls/incoming` `{available:true, calls:[]}`; no call is placed, joined or answered |
-| Moderation (124) | The worker capability report shows the mapping. M-1 and M-2 are recorded |
+| Moderation (124, 125) | The worker capability report shows mapping `sfw-2026-11-08.2`; M-1 (and its write, if any) and the M-2 class counts are recorded |
+| Call island (126) | Passive: the served web bundle contains the one-line island (`incoming-call-island-line`, `--incoming-call-line-scale`). No call is placed by the relay or the grant; the owner sees the one-line island on the installed phones |
 | NCMEC, PhotoDNA | Both report OFF in `/health` known-content describe; no `NCMEC_*` / `PHOTODNA_*` variable exists (names only) |
 
 ## 7. Switch-on runbooks
@@ -243,8 +299,8 @@ decision. Nothing in this release sets them.
 2. **Web:** promote P0's production deployment (expected `dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy`).
 3. **API:** roll back to P0's active deployment (expected `bb003461` on `f8b758bf`) through the guarded path, and verify
    health and source.
-4. **Worker:** roll back to P0's worker (expected `577d7bc1`). If M-1 changed the policy pin, set it back first (the
-   swapped statement).
+4. **Worker:** roll back to P0's worker (expected `577d7bc1`, whose default is the launch mapping). If M-1 changed the
+   policy pin, set it back first to the M-1 recorded value (the rollback statement in section 6).
 5. **SQL only if reverting schema,** sha-checked, in order **47 → 46**:
    - 47 drops its function;
    - 46 drops its trigger, function and indexes, and keeps every owner-log row.
@@ -271,10 +327,12 @@ The installed phones run 2.2.6 until the post-release install.
 
 **Other:**
 - Aesthetic image posts publish again for every client.
-- The worker mapping change applies to every client's uploads.
+- The worker mapping `.2` applies to every client's uploads (a decision change, not an API shape change).
+- The one-line call island ships in the web bundle and the phone builds of R; installed 2.2.6 phones keep the
+  two-line island until they install R.
 
 Nothing requires a client data reset.
 
 PS-3.11, PS-3.25 and PS-3.26 remain in progress. Implemented, reviewed, live-verified and owner-accepted states are
-kept separate. MAIN UI TOUCHED: none authored at assembly (the client's approved changes are exactly android's final
-source). SWEEP-SOCIAL ledger delta 0. Skills used: none.
+kept separate. MAIN UI TOUCHED: the incoming call island (126; an overlay that also shows over Main), by the owner's
+8 Nov decision; nothing else at assembly. SWEEP-SOCIAL ledger delta 0. Skills used: none.
