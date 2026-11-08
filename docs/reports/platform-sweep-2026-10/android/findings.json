@@ -248,7 +248,7 @@
     "severity": "P2",
     "evidence": [
       "Installed s2-ux2r APK46caa42f80c137653ec2be1d8b5bc26ca2a9423daa6be9420c4f60d6ba9c272b, account30/thread2: existing shared message334 -> member Post dialog -> Enter Verse -> /verse/myarchive/feed -> hardware Back. Settled /main/messages shows conversation list, selected2 but phone detail hidden",
-      "evidence/journeys/phone-actions.jsonl native inputs01:35:34ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
+      "evidence/journeys/phone-actions.jsonl native inputs01:35:34ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã¢â‚¬Å“01:36:24Z on2026-10-29; shared-post.png and shared-return.png. Initial mounted-button presence is not visibility proof; settled screenshot and zero-size detail target establish the failure",
       "rora-frontend/src/main/components/SharedVersePostDialog.jsx:151 @ 8a8e286e806cf057154b9418394f78fd3a08c49d navigates without conversation return state; MessagesSection.jsx:650 initializes phoneThreadOpen from return state/URL while711 and2074 preserve conversation state on other entry paths",
       "No content/social mutation or product fix. Existing thread can be reopened; iPhone recheck is not part of this Android verdict",
       "Source/fixture Phase3 F round at containing commit: MessagesSection.jsx remembers conversationReturn before opening the member dialog; SharedVersePostDialog.jsx hands it to existing deepLinkDestinationState. Actual MessagesSection and dialog restore40rows, thread991, anchor1018/1020 and exact offsets via helper return/browser Back; next Back opens list. Verse destination is a fixture, not the complete native runtime. Native Back/iPhone parity remain pending. round2-main-f.md; evidence/round2-main-f/verification.json.",
@@ -1736,6 +1736,23 @@
     "status": "deferred",
     "supersedes": [],
     "proposed_fix": "Backlog only per coordinator. Do not extend the227island or author-cache lifetime; future work requires separate authorization.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-SEC-WEB-496",
+    "workstream": "A",
+    "surface": "web",
+    "title": "Posting diagnostics optional environment lookup retains unrelated build configuration in web bundle",
+    "criterion": "PLATFORM-SWEEP r4 Part6 (7 Nov 2026), confirmed-development-bug rule; unchanged private-data-plane bundle guard and pinned CI canaries (8 Nov 2026)",
+    "severity": "P1",
+    "evidence": [
+      "SOURCE/BUILD: c90577fe hosted Frontend Lint And Build failed the unchanged provider-leak canary; other9required jobs passed. No real secret or deployed leak claimed. final-ci-c905-red.json.",
+      "SOURCE/BUILD: local ordinary npm run build with identical CI fixture variables reproduces3forbidden findings before edit, then96textassets/zero findings after replacing optional with direct VITE_BUILD_SHA access in versePostingJobs.js. Existing guard/workflow unchanged. final-ci-web-red.txt and final-ci-web-green.txt.",
+      "SOURCE/BUILD: seven focused posting/diagnostic cases pass; scoped lint0errors/0warnings; fresh mobile69textassets/zero forbidden; Android298tasks/9JVM carry,154APKassets match.357bindings match and activationAllowed=false. release227-final-source.md."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Static property lookup implemented and production bundle regression proved; exact corrected-head hosted verdict in client-source handoff, then independent review.",
     "owner_decision_needed": false
   }
 ]

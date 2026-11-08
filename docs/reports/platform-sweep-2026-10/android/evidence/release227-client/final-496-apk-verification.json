@@ -1,0 +1,67 @@
+{
+  "artifact": "android\\app\\build\\outputs\\apk\\debug\\app-debug.apk",
+  "kind": "apk",
+  "bytes": 25116760,
+  "sha256": "749d3362244472fed0f6b2ebaa0f43d09a7779922721d1486e1e62b708d89af8",
+  "entries": 1186,
+  "nativeLibraries": [
+    {
+      "name": "lib/arm64-v8a/libdatastore_shared_counter.so",
+      "abi": "arm64-v8a",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/armeabi-v7a/libdatastore_shared_counter.so",
+      "abi": "armeabi-v7a",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/x86/libdatastore_shared_counter.so",
+      "abi": "x86",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    },
+    {
+      "name": "lib/x86_64/libdatastore_shared_counter.so",
+      "abi": "x86_64",
+      "segmentAlignment": [
+        "0x4000",
+        "0x4000"
+      ],
+      "segmentAligned": true,
+      "stored": true,
+      "archiveAligned": true
+    }
+  ],
+  "webAssets": {
+    "packaged": 154,
+    "matchedSource": "dist-mobile",
+    "missing": [],
+    "changed": []
+  },
+  "signing": {
+    "v1": false,
+    "v2OrLater": true,
+    "state": "signed"
+  },
+  "forbidden": [],
+  "issues": []
+}

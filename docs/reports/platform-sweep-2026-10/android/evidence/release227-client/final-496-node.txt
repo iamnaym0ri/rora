@@ -1,0 +1,15 @@
+✔ posting diagnostics use only the four metadata fields and deduplicate retries, never owner logs (6.948ms)
+✔ account departure before deferred diagnostics dispatch cancels the request (1.2137ms)
+✔ job survives subscriber/composer teardown; actual progress caps below receipt; success releases thumbnail (4.6569ms)
+✔ failure is persistent, no timer/retry; explicit retry serialized on the same closure (0.6069ms)
+✔ definite refusal uses generic wording; dismiss retires only UI bytes (0.2869ms)
+✔ account change drops callbacks, bytes and retry; late success produces no notice (0.3624ms)
+✔ file-size refusal shows the plain size outcome, never a rules violation or raw server detail (0.3951ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 121.3398

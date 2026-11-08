@@ -1,0 +1,50 @@
+{
+  "ok": false,
+  "sha": "c90577fe0bd47ede4c75a3dfc5d01c1cffe78b15",
+  "workflows": [
+    {
+      "workflow": "Rora Baseline Checks",
+      "run": 42472777769,
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": {
+        "Frontend Lint And Build": "failure",
+        "Backend Syntax Gate": "success",
+        "Protected Data Codec": "success",
+        "Admin Control Plane": "success"
+      }
+    },
+    {
+      "workflow": "Secret Scan",
+      "run": 42472777723,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": {
+        "Tracked Source Secret Guardrail": "success",
+        "History Secret Scan": "success"
+      }
+    },
+    {
+      "workflow": "Rora Backend Suites",
+      "run": 42472777758,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": {
+        "Backend Vitest (whole suite)": "success",
+        "Security Node Suites": "success",
+        "Embed Worker Proofs": "success",
+        "Legal Artifact Integrity": "success"
+      }
+    }
+  ],
+  "reasons": [
+    "Rora Baseline Checks: run 42472777769 concluded failure",
+    "Rora Baseline Checks: job \"Frontend Lint And Build\" failure"
+  ],
+  "readAt": "2026-11-08T10:54:02.503Z",
+  "urls": [
+    "https://github.com/iamnaym0ri/rora/actions/runs/42472777769",
+    "https://github.com/iamnaym0ri/rora/actions/runs/42472777723",
+    "https://github.com/iamnaym0ri/rora/actions/runs/42472777758"
+  ]
+}

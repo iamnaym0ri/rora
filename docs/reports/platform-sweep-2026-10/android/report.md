@@ -996,3 +996,8 @@ Merged cb5ddce5 once over23c86837. The NEW coordinator492scope cap supersedes th
 ## Round 2.2.7 final binding incorporation and client candidate
 
 Merged4204a891 once over65ac79cd. No new client/native change;357/357bindings match and activationAllowed=false. Ordinary mobile build incl9813freeze and private-data guard PASS; Android298tasks/9JVM PASS,154fresh web assets match APK98ec2a6f (not installed).30call+5Logs browser checks pass; unchanged2799Node/27posting/12geometry and0error lint evidence carry. Historical full-browser debt482/483 is explicitly not a green suite.492cap/495backlog retained. One final no-skip-ci head must pass all10hosted jobs before client-source; the handoff supplies exact verdict/URLs. MAIN UI TOUCHED:none this incorporation; cumulative approved227 surfaces only. Social0;Playwright. [release227-final-source.md](release227-final-source.md).
+
+
+## Round 2.2.7 hosted bundle correction496
+
+Candidate c90577fe was withheld: its unchanged CI canary guard found three provider configuration markers embedded by optional environment access in the new posting diagnostics. Nine other required jobs passed. PS-SEC-WEB-496 uses direct static VITE_BUILD_SHA access; identical local production build now has96textassets/zero findings. Seven focused cases and scoped lint pass; mobile and Android artifacts rebuilt,154embedded assets match. No guard/workflow/binding/native change;357bindings match. Corrected head still needs all10hosted jobs before the single client-source handoff. MAIN UI TOUCHED:none for496; social0; skillsPlaywright+gh-fix-ci. [release227-final-source.md](release227-final-source.md).

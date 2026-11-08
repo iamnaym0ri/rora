@@ -2,7 +2,7 @@
   "base": "65ac79cd2fbc7b4ae96d4a0f2797438ec6f1362f",
   "incoming": "4204a891255fbe369eaf43c52a6c46fc210389a1",
   "sourceLabel": "source/isolated fixture/local build; no installed or owner acceptance",
-  "productDelta": "No frontend/native change in binding-only merge",
+  "productDelta": "Merge4204 unchanged; then PS-SEC-WEB-496 one-line static Vite environment lookup in versePostingJobs.js over failed c90577fe candidate",
   "bindings": {
     "bound": 357,
     "activationAllowed": false,
@@ -51,7 +51,8 @@
         "external": 0
       }
     ],
-    "fullHistoricalBrowser": "Not all green; inherited482/483debt and prior coordinator reconciliation explicitly documented in release227-final-source.md"
+    "fullHistoricalBrowser": "Not all green; inherited482/483debt and prior coordinator reconciliation explicitly documented in release227-final-source.md",
+    "scope": "Unchanged paths; sole496lookup delta has seven focused tests, scoped lint and real canary build RED/GREEN proof"
   },
   "browser": {
     "calls": [
@@ -107,9 +108,11 @@
       }
     ],
     "artifact": "rora-frontend/android/app/build/outputs/apk/debug/app-debug.apk",
-    "sha256": "98ec2a6fb27d52c8e4da1c5b503b3da0b67b8cb87864ce7773e455fccb6820bb",
+    "sha256": "749d3362244472fed0f6b2ebaa0f43d09a7779922721d1486e1e62b708d89af8",
     "bytes": 25116760,
-    "installed": false
+    "installed": false,
+    "tasksExecuted": 3,
+    "tasksUpToDate": 295
   },
   "apk": {
     "webAssets": {
@@ -128,7 +131,7 @@
   },
   "ciGateTests": 11,
   "ci": {
-    "state": "Post-push exact-head evaluation required before handoff",
+    "state": "New corrected head must pass all10required hosted jobs before handoff; c90577fe failed and is superseded",
     "receipt": "final-ci-exact-head.json",
     "requiredJobs": 10,
     "exception": false
@@ -146,11 +149,12 @@
   "productionActions": 0,
   "socialLedgerDelta": 0,
   "skills": [
-    "Playwright"
+    "Playwright",
+    "gh-fix-ci"
   ],
   "secrets": {
     "exit": 0,
-    "files": 23,
+    "files": 31,
     "suppressions": 0
   },
   "inheritedUntrackedRowsPreserved": 38,
@@ -167,5 +171,20 @@
       "file": "rora-waitlist/vercel.json",
       "deploymentEnabled": false
     }
-  ]
+  ],
+  "ciRegression496": {
+    "failedCandidate": "c90577fe0bd47ede4c75a3dfc5d01c1cffe78b15",
+    "red": "final-ci-web-red.txt",
+    "redForbidden": 3,
+    "green": "final-ci-web-green.txt",
+    "greenTextAssets": 96,
+    "greenForbidden": 0,
+    "focusedNode": 7,
+    "scopedLintErrors": 0,
+    "scopedLintWarnings": 0,
+    "mobileRebuilt": true,
+    "androidRebuilt": true,
+    "guardOrWorkflowChanged": false,
+    "realSecretOrDeployedLeakClaimed": false
+  }
 }

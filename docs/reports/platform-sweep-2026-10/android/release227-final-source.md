@@ -1,8 +1,18 @@
 # Round 2.2.7 final shared-client source
 
-Task `android-incorporate-server`, execution `android-mw7p565n-0ygoi`, causation `c64dd2dc-d50d-459a-b622-4da0ca3446a0` (#2257). This containing candidate merges server `4204a891255fbe369eaf43c52a6c46fc210389a1` once over Android `65ac79cd2fbc7b4ae96d4a0f2797438ec6f1362f`. The corrected four-binding fold is the only incoming executable/configuration change; the other three files are server evidence/context. Both supplied artifact hashes match. All four incoming files remain byte-identical to that server source.
+Task `android-incorporate-server`, execution `android-mw7p565n-0ygoi`, causation `c64dd2dc-d50d-459a-b622-4da0ca3446a0` (#2257). The merge candidate c90577fe0bd47ede4c75a3dfc5d01c1cffe78b15 incorporated server `4204a891255fbe369eaf43c52a6c46fc210389a1` once over Android `65ac79cd2fbc7b4ae96d4a0f2797438ec6f1362f`. The corrected four-binding fold is the only incoming executable/configuration change; the other three files are server evidence/context. Both supplied artifact hashes match. All four incoming files remain byte-identical to that server source.
 
-All 357 legal source bindings match; `activationAllowed=false`. No frontend, Android, iOS, workflow, dependency, API or migration byte changes in this incorporation. BOUND FILES FINAL: yes. The earlier Command Panel freeze correction remains intact and now passes the ordinary build. No further binding request is open.
+All 357 legal source bindings match; `activationAllowed=false`. The incorporation changed no frontend/native bytes. Its hosted canary build then found 496; this final candidate adds the one-line frontend lookup correction below. Android, iOS, workflows, guards, dependencies, APIs, migrations and bound frontend files remain unchanged. BOUND FILES FINAL: yes. The earlier Command Panel freeze correction remains intact and now passes the ordinary build. No further binding request is open.
+
+## Hosted failure corrected: PS-SEC-WEB-496
+
+Candidate `c90577fe0bd47ede4c75a3dfc5d01c1cffe78b15` passed nine required hosted jobs but failed Frontend Lint And Build at the private-data bundle guard ([run 42472777769](https://github.com/iamnaym0ri/rora/actions/runs/42472777769)). It was never handed off as client-source. The failed receipt is `final-ci-c905-red.json`.
+
+The new `versePostingJobs.js` diagnostic used `import.meta.env?.VITE_BUILD_SHA`. With that key absent, Vite retained the entire environment object. The unchanged CI canaries exposed the provider hostname, URL and public-key fixture in the generated bundle. This was reproduced locally before editing: three forbidden findings. No real secret or deployed leak is claimed.
+
+The sole product correction uses `import.meta.env.VITE_BUILD_SHA`, allowing static replacement; the existing `unknown` fallback and diagnostic payload remain. The same ordinary web build with the same four CI fixture variables now passes: 96 text assets, zero forbidden findings. The guard and workflow remain untouched. Seven focused posting/diagnostic Node cases pass and the changed file has zero lint errors/warnings. The full mobile and Android builds were regenerated after this correction; prior native JVM results are up-to-date in Gradle. The 357 bindings still match and require no new fold. This actual before/after production-bundle check is the regression proof, not a source-pattern assertion.
+
+Evidence: `final-ci-web-red.txt`, `final-ci-web-green.txt`, `final-496-node.txt`, `final-496-mobile-build.txt`, `final-496-android-build.txt`, `final-496-apk-verification.json`, `final-496-preview-preservation.json`. Earlier final build receipts remain historical proof of c90577fe, superseded by these corrected artifacts.
 
 ## Cumulative review scope
 
@@ -27,8 +37,8 @@ Evidence is source, isolated browser fixture or local build; none is a physical/
 
 | Check | Result and provenance |
 | --- | --- |
-| All 261 tracked frontend Node test files | 2,799 pass, four existing platform skips, zero failures; carried from exact unchanged frontend bytes at 65ac79cd (`scope-cap-node.json`) |
-| Full frontend ESLint | 1,961 files, zero errors, 137 inherited warnings; unchanged-input carry (`scope-cap-lint.json`) |
+| All 261 tracked frontend Node test files | 2,799 pass, four existing platform skips, zero failures; carried from 65ac79cd for unchanged paths; the sole 496 environment lookup delta additionally passes seven focused cases and actual bundle regression (`scope-cap-node.json`) |
+| Full frontend ESLint | 1,961 files, zero errors, 137 inherited warnings; unchanged-path carry (`scope-cap-lint.json`), plus changed lookup file zero errors/warnings |
 | Aesthetic/Showcase consumer, posting, refusal and reload browser coverage | 27/27 scenarios pass at unchanged 65ac79cd bytes; zero external requests/page errors |
 | Actual call controller/device/hook browser fixtures | 30/30 checks pass on the combined tree; mocked native permissions/provider/HTTP, real capture and RTC prohibited |
 | Actual owner Verse Logs browser fixture | 5/5 scenarios pass on the combined tree; zero external requests/page errors |
@@ -40,7 +50,7 @@ Evidence is source, isolated browser fixture or local build; none is a physical/
 | Android `assembleDebug testDebugUnitTest` | Pass; 298 tasks, nine JVM tests with zero failures/errors |
 | APK inspection | All 154 embedded web assets match fresh dist-mobile; no missing/changed/forbidden assets or inspection issues; 16KB alignment checks pass |
 
-Development APK: `rora-frontend/android/app/build/outputs/apk/debug/app-debug.apk`, 25,116,760 bytes, SHA-256 **98ec2a6fb27d52c8e4da1c5b503b3da0b67b8cb87864ce7773e455fccb6820bb**. It uses the existing approved profile (`com.rorasocial.app`, version 1.0.0/build2, Android site `https://app.rorasocial.com`, approved API/link origins). It was **not installed** and is not an owner-granted combined release artifact or Play AAB.
+Development APK: `rora-frontend/android/app/build/outputs/apk/debug/app-debug.apk`, 25,116,760 bytes, SHA-256 **749d3362244472fed0f6b2ebaa0f43d09a7779922721d1486e1e62b708d89af8**. It uses the existing approved profile (`com.rorasocial.app`, version 1.0.0/build2, Android site `https://app.rorasocial.com`, approved API/link origins). It was **not installed** and is not an owner-granted combined release artifact or Play AAB.
 
 Four pre-existing ignored call-preview asset files were temporarily moved within the verified workspace for the debug build, then restored byte-for-byte in a finally block. They are absent from the APK. The receipt records every hash. No legitimate draft, device state or inherited untracked file was changed. The owned fixture Vite process PID29748 was stopped.
 
@@ -54,7 +64,7 @@ The read-only reader `evidence/release227-client/final-ci-reader.mjs` saves the 
 
 492 remains fixed-unverified for the capped behavior; 494 has source/build verification and awaits the exact-head hosted verdict in the handoff. Other implemented round 2.2.7 findings retain source/fixture status until independent review and owner observations. PS-3.11/25/26 remain in progress, and PS-4.03 is unchanged. Server migrations46/47, production runtime receipts, installation and owner acceptance belong to the owner-granted release chain. S10's historical iPhone timeout cause remains UNKNOWN. PhotoDNA and NCMEC remain OFF; no activation prerequisite is changed.
 
-MAIN UI TOUCHED: none in this binding-only incorporation. Cumulative approved 2.2.7 surfaces are call media/audio/permissions, incoming call wording and direct Answer, and the posting island/local-post identity integrations listed above. No unrelated Main design change. SWEEP-SOCIAL ledger delta: zero. Skills used: Playwright for isolated browser validation. No phone access, install/test, real call/capture, social action, production write, deployment, production environment change, migration apply or user email.
+MAIN UI TOUCHED: none in this incorporation and build-only lookup correction. Cumulative approved 2.2.7 surfaces are call media/audio/permissions, incoming call wording and direct Answer, and the posting island/local-post identity integrations listed above. No unrelated Main design change. SWEEP-SOCIAL ledger delta: zero. Skills used: Playwright for isolated browser validation; gh-fix-ci for hosted failure diagnosis and the already-authorized correction (GitHub plugin logs; gh unavailable). No phone access, install/test, real call/capture, social action, production write, deployment, production environment change, migration apply or user email.
 
 CONTEXT FILE: docs/reports/platform-sweep-2026-10/android/context.md @ this containing commit.
 
