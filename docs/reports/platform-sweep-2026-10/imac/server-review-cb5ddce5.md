@@ -1,5 +1,30 @@
 # Round 2.2.7 final binding and Logs freeze review
 
+## Current verdict: REVIEW-PASS under the coordinator disposition
+
+The coordinator's explicit 2.2.7 directive in execution
+`imac-mw7otvi9-tpn8f` accepts the two previously established failures for exact
+server-only head `cb5ddce5359a86a4f5e101309b1fff44f6465009`: Legal Artifact Integrity
+on the eight folded client bindings, and Frontend prebuild on the single Logs
+freeze surface. Every other required job is green. Nothing else is covered.
+
+Server #2252 republishes that exact commit on `server/platform-sweep-227-r`.
+A fresh fetch confirms identity. The completed source review and evidence from
+#2250 carry without rerunning checks. This resolves the sole review stop and
+supersedes the historical changes-required verdict below. No product change or
+new finding is needed. The raw CI result remains **8/10 and evaluateCi=false**;
+the review passes under the explicit disposition, not by claiming those jobs
+turned green. Android's combined client-source and the release head still require
+**all 10 required hosted jobs green**, without exception.
+
+Next: Android finishes its combined client source and guarded builds; the
+coordinator proceeds with release assembly when all inputs qualify. Migration
+application, phone observations and owner acceptance remain separate. Context and
+report updated only; no test, build, install, production or phone action.
+MAIN UI TOUCHED: none. Skills used: none.
+
+## Historical review #2250 (superseded only for the CI disposition)
+
 **CHANGES-REQUIRED — CI disposition only.** The source delta is accepted, but
 the required exact-head CI gate fails and no applicable exception has been granted
 in this dispatch. No new runtime defect is identified.

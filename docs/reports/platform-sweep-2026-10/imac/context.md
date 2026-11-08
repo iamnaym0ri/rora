@@ -3,15 +3,15 @@
 ## 1. RESUME HERE
 
 Phase 3, PLATFORM-SWEEP r4, round 2.2.7. Task imac-review-server,
-execution imac-mw7oiwon-lxmuz, causation 55c8f4d4-154f-42bc-adeb-df158bfd56c2.
-Server-source #2247: cb5ddce5359a86a4f5e101309b1fff44f6465009, fetched from
-server/platform-sweep-227. Reviewed delta from bdb7840f89aa1a6c3337fe2edb2416acdc8cbf33
-(last PASS #2241, docs 1f3f724adadd074945328ade819841f9eb7a56d5).
-Current CHANGES-REQUIRED (CI disposition only) is prepared in this checkpoint.
-Source delta accepted; no new runtime defect. On retry inspect durable relay
-receipts and publish only an owed verdict; do not redo completed checks. Current
-docs commit is named in the final handoff. Report server-review-cb5ddce5.md;
-evidence/server-review-cb5ddce5/.
+execution imac-mw7otvi9-tpn8f, causation 0732595d-8ff2-4276-9d9c-0bad1c582dd3.
+Server-source #2252 republishes cb5ddce5359a86a4f5e101309b1fff44f6465009 unchanged
+on server/platform-sweep-227-r; fresh fetch confirms identity. Last handoff #2250
+CHANGES-REQUIRED was CI disposition only, docs79804cae991254f4d6432c25fa1b214ebc8c556c.
+Current REVIEW-PASS is prepared under the explicit coordinator 2.2.7 directive
+in this dispatch. Carry completed #2250 review/evidence; no checks rerun. Current
+docs commit is named in final handoff. On retry inspect relay receipts and publish
+only an owed verdict; do not redo this completed review.
+Report server-review-cb5ddce5.md; evidence/server-review-cb5ddce5/.
 
 Only eight sourceBindings and one Logs freeze helper changed, plus three report
 files. All 357 bindings match fetched Android 23c868374241387115caf4ffe4044c42475074ce
@@ -30,19 +30,17 @@ prebuild Logs freeze (9812/9813); Vite never reached. All other eight jobs pass.
 Baseline run42470827042 and Backend run42470827080 fail; Secret run42470827117
 passes. Whole Vitest 4825/4825 in310 files; Security job128700932001 passes
 ciGate11/11 and all33 PG17 proof files. Actual evaluateCi=false.
-Existing 226 exception covers a different branch, three old files and Frontend
-only. NO supplied coordinator approval extends it to this head, Legal job, eight
-files or freeze. Server #2247 requests an extension but cannot grant it.
+Coordinator has NOW explicitly accepted those two exact failures for this
+server-only SHA: eight folded legal bindings and one Frontend Logs freeze surface.
+Nothing else is covered. Source review PASS; raw CI/evaluateCi remain unchanged.
+Disposition receipt: evidence/server-review-cb5ddce5/disposition-carry.json.
 
 ## 2. Next step
 
-Coordinator: decide narrow server-only disposition for exact cb5ddce5: Legal job's
-eight binding mismatches and Frontend's Logs freeze (plus same binding guard if
-later reached), every other job green. Send via directive/approval, then route the
-owed server-review. Carry this completed source/CI evidence; no code correction or
-repeated suites needed. Android already incorporating (#2248): consume once,
-guarded ordinary builds, final client-source with EVERY required job green.
-Assembly release also needs all green. No guard weakening or copying another
+Android completes its combined client-source and guarded ordinary builds. All ten
+required hosted jobs must be green on that combined client and the release head,
+without exception. Coordinator can continue assembly when final inputs qualify.
+Server needs no correction for cb5ddce5. No guard weakening or copying another
 role's product files to server. No board polling; next task only as dispatched.
 
 Prior #2241 accepted 492 server canonical receipt and migration47 carry. Android

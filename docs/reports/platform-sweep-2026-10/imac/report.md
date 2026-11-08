@@ -1,5 +1,13 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: REVIEW-PASS on unchanged cb5ddce5 (#2252 republish).**
+[server-review-cb5ddce5.md](server-review-cb5ddce5.md): carried completed #2250
+source/fixture/CI evidence under the coordinator's explicit 2.2.7 disposition.
+Only the eight folded bindings and single Frontend Logs freeze failure are
+accepted for this server-only SHA. Other eight jobs are green. Raw evaluateCi
+remains false; combined client/release must have all10 green. No re-review,
+rerun, product edit, phone or production action. The CI-only review stop is resolved.
+
 **Latest server review: CHANGES-REQUIRED on cb5ddce5 (#2247 source), CI disposition only.**
 [server-review-cb5ddce5.md](server-review-cb5ddce5.md): source delta accepted:
 8 exact final binding folds;357/357 match pinned Android23c86837;only the approved

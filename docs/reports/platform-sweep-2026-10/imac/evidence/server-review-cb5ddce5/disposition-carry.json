@@ -1,0 +1,19 @@
+{
+  "source": "cb5ddce5359a86a4f5e101309b1fff44f6465009",
+  "ref": "server/platform-sweep-227-r",
+  "sourceMessage": 2252,
+  "carriedReview": 2250,
+  "priorDocs": "79804cae991254f4d6432c25fa1b214ebc8c556c",
+  "execution": "imac-mw7otvi9-tpn8f",
+  "authority": "Explicit COORDINATOR CI DISPOSITION (2.2.7) in this dispatch",
+  "acceptedFailures": [
+    "Legal Artifact Integrity: exactly eight folded client bindings at release.json lines271,275,329,379,380,382,384,385",
+    "Frontend prebuild: only destination-behaviour.json:753 useVersePostOutcomes absent from inherited client"
+  ],
+  "otherRequiredJobsGreen": 8,
+  "rawEvaluateCi": false,
+  "reviewVerdict": "review-pass under explicit disposition",
+  "combinedClientAndReleaseRequireAllTen": true,
+  "remoteIdentityConfirmed": true,
+  "checksRerun": false
+}
