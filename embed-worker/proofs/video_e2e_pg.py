@@ -258,7 +258,7 @@ class EndToEnd(unittest.TestCase):
         self.assertGreaterEqual(FAKE.polls - polls_before, 1)
         self.assertEqual(q("SELECT state FROM media_admissions WHERE id=%s", (admission,))[0][0], "released")
 
-    # The default mapping sfw-2026-11-08.2 (owner decisions 8 Nov 2026; video rules as .1): only a certain answer refuses; nothing is held
+    # The default mapping sfw-2026-11-08.2 (owner decisions 8 Nov 2026; complete-answer video rules as .1): only a certain answer refuses; nothing is held
     # for review on a likelihood (the launch mapping held POSSIBLE and refused LIKELY).
     def test_possible_and_likely_are_released_under_certain_only(self):
         for clip, seed, likelihood in ((82001, 101, "POSSIBLE"), (82006, 601, "LIKELY")):
@@ -278,16 +278,20 @@ class EndToEnd(unittest.TestCase):
         self.assertEqual((result["childSafety"]["status"], result["childSafety"]["restrictedReview"]),
                          ("not_screened", False))
 
-    def test_partial_error_retries_then_review(self):
+    def test_partial_error_retries_then_publishes_unchecked(self):
+        # Owner decision V-1 (8 Nov 2026): after the one bounded resubmission, a Video Intelligence error with no
+        # returned certain result publishes, recorded unchecked (no layer-one specialist is required here).
         FAKE.scenarios = [{"video_error": True, "covered_fraction": 0.5}, {"video_error": True}]
         submits_before = len(FAKE.submits)
         admission, revision, job, _ = admit_clip(82003, seed=301)
         self.run_to_decision(admission, rounds=16)
         result, outcome = self.assert_shape(apply_calls(admission)[0], revision, job)
         self.assertEqual((result["decision"]["action"], result["decision"]["reasonCodes"], outcome),
-                         ("hold_review", ["coverage_incomplete"], "held"))
-        self.assertEqual(len(FAKE.submits) - submits_before, 2)  # one bounded resubmission, then a person
-        self.assertEqual(result["capabilities"]["suitability.video"]["status"], "failed")
+                         ("release", [], "released"))
+        self.assertEqual(len(FAKE.submits) - submits_before, 2)  # one bounded resubmission, then the rule decides
+        cap = result["capabilities"]["suitability.video"]
+        self.assertEqual((cap["status"], cap["outcome"], cap["unchecked"]["reason"]),
+                         ("completed", "pass", "videointelligence_unanswered"))
 
     def test_token_failure_keeps_the_item_held_and_retries(self):
         FAKE.token_mode = "fail"

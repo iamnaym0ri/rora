@@ -1,0 +1,16 @@
+RED control (8 Nov): embed-worker of a40fa619 (git archive) + this source's proofs/unchecked_video_contract.py:
+FAILED (failures=28, errors=3)
+      8 test_a_refusal_beside_an_error_or_in_a_miscounted_response_refuses
+      1 test_a_response_body_that_is_not_an_object_never_crashes
+      2 test_a_transient_failure_retries_then_publishes
+      3 test_an_unknown_or_missing_likelihood_is_an_unchecked_pass_under_2_only
+      4 test_beside_a_per_video_error
+      4 test_errors_and_timeouts_publish_unchecked
+      2 test_in_a_miscounted_annotation_list
+      1 test_in_an_incomplete_coverage
+      1 test_layer_one_completed_clear_lets_the_rule_publish
+      2 test_roras_own_read_or_limit_holds
+      1 test_screen_admission_publishes_an_unchecked_video_and_holds_a_setup_failure
+      2 test_the_earlier_mappings_still_resubmit_and_hold
+Passing on both trees (controls): complete answers by certainty, setup failures retry then hold, layer one not passed holds, a layer-one finding refuses, the sampler without a refusal adds nothing, a complete sampler answer, the earlier mappings never publish, the image path.
+Image path: the iMac's reviewer_vision_aggregation 24/24 and reviewer_vision_boundaries_after 21 cases (exit 0) on this tree.

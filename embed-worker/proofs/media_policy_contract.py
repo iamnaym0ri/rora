@@ -106,9 +106,8 @@ def unchecked_oracle(adult, racy, violence, modality="image"):
     if refuse:
         return "refuse", sorted(refuse), False
     if len(known) < len(dims):
-        if modality == "image":
-            return "pass", [], True  # no (full) SafeSearch answer: publish, recorded as unchecked
-        return "review", ["screening_unavailable"], False  # video: unchanged
+        # No (full) answer: publish, recorded as unchecked (images; videos too by owner decision V-1, 8 Nov 2026).
+        return "pass", [], True
     return "pass", [], False
 
 
@@ -147,13 +146,21 @@ class UncheckedPasses(unittest.TestCase):
             count += 1
         self.assertEqual(count, 512)
 
-    def test_every_video_combination_is_unchanged(self):
+    def test_every_video_combination_follows_the_image_rule(self):
+        # Owner decision V-1 (8 Nov 2026): a certain result refuses; an uncertain one (UNKNOWN, missing, unrecognised,
+        # LIKELY or lower) publishes, an incomplete answer recorded unchecked. .1 keeps its review for incomplete.
+        self.assertEqual([v for v in mp.MAPPINGS if mp.unchecked_passes(v, "video")], ["sfw-2026-11-08.2"])
         for adult in VALUES:
             got = mp.decide_suitability({"modality": "video", "adult": adult})
-            verdict, codes, _ = unchecked_oracle(adult, None, None, "video")
+            verdict, codes, unchecked = unchecked_oracle(adult, None, None, "video")
             self.assertEqual((got["verdict"], got["reasonCodes"]), (verdict, codes), adult)
-            self.assertEqual(got, {**mp.decide_suitability({"modality": "video", "adult": adult}, CERTAIN),
-                                   "mappingVersion": "sfw-2026-11-08.2"}, adult)
+            self.assertEqual(got.get("unchecked") is True, unchecked, adult)
+            self.assertNotEqual(got["verdict"], "review", adult)
+            before = mp.decide_suitability({"modality": "video", "adult": adult}, CERTAIN)
+            if adult in SCORE:  # a complete answer decides exactly as .1
+                self.assertEqual((got["verdict"], got["reasonCodes"]), (before["verdict"], before["reasonCodes"]), adult)
+            else:
+                self.assertEqual((before["verdict"], got["verdict"]), ("review", "pass"), adult)
 
     def test_the_owner_table_row_by_row(self):
         # (dimension, likelihood) -> (launch, .1, .2); the other dimensions VERY_UNLIKELY. None = the dimension is absent.
@@ -189,7 +196,8 @@ class UncheckedPasses(unittest.TestCase):
         self.assertIs(mp.decide_suitability(no_answer)["unchecked"], True)
         for likelihood, expected in {"VERY_LIKELY": ("refuse", "refuse", "refuse"), "LIKELY": ("refuse", "pass", "pass"),
                                      "POSSIBLE": ("review", "pass", "pass"),
-                                     "UNKNOWN": ("review", "review", "review")}.items():
+                                     "UNKNOWN": ("review", "review", "pass"),  # V-1: videos follow the image rule
+                                     None: ("review", "review", "pass")}.items():
             got = tuple(mp.decide_suitability({"modality": "video", "adult": likelihood}, version)["verdict"]
                         for version in (LAUNCH, CERTAIN, mp.MAPPING_VERSION))
             self.assertEqual(got, expected, ("video", likelihood))

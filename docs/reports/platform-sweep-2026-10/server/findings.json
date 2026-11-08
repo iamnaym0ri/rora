@@ -2462,5 +2462,37 @@
       "round-227.md section 13.2"
     ],
     "proposed_fix": "Done on source (4e4d2c90). The owner checks the installed release on both phones."
+  },
+  {
+    "id": "PS-SAFE-WORKER-773",
+    "workstream": "B",
+    "surface": "worker",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "title": "The supplementary video frame sampler dropped the Vision answers it got when one of its frame requests failed",
+    "criterion": "Coordinator backlog item (after iMac #2273), scheduled by owner decision V-1, 8 Nov 2026 (first fix 773)",
+    "proof": "source + stdlib contract (unchecked_video_contract SamplerKeepsReturnedAnswers; RED on a40fa619); not live",
+    "supersedes": [],
+    "evidence": [
+      "SupplementaryVideoFrames.screen: on a Vision failure it now reads failure.observed (every returned annotation); a refusal among them is a completed sampler refusal with a partial marker, which refuses the subject; otherwise the failed supplementary result adds nothing (unchanged)",
+      "round-227.md section 15"
+    ],
+    "proposed_fix": "Done on source in the V-1 server-source."
+  },
+  {
+    "id": "PS-SAFE-WORKER-127",
+    "workstream": "B",
+    "surface": "worker",
+    "severity": "P1",
+    "status": "fixed-unverified",
+    "title": "Owner decision V-1 (8 Nov): videos follow the image rule under sfw-2026-11-08.2 (certain results blocked, uncertain published unchecked, after layer one passed)",
+    "criterion": "Owner decision V-1, 8 Nov 2026 20:40Z (coordinator directive; android contract-request #2281)",
+    "proof": "source + stdlib contract unchecked_video_contract 20 in the CI set (RED 31 on a40fa619); media_policy_contract 29; the iMac's 45 image cases unchanged; Pillow/Docker proofs updated by reading; not live",
+    "supersedes": [],
+    "evidence": [
+      "media_policy .2 unchecked_passes image+video; VideoIntelligenceAdapter keeps every returned frame (a returned refusal is final, never resubmitted away), marks videoUnanswered/ownFailure, an incomplete answer passes unchecked; apply_unchecked_rule covers suitability.video in the coordinator's precedence with the layer-one gate; image path unchanged",
+      "round-227.md section 15"
+    ],
+    "proposed_fix": "Done on source. Grant: the embed worker deploy (mapping .2) already in the 2.2.7 proposal; the re-assembly carries it."
   }
 ]

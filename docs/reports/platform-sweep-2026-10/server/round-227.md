@@ -869,3 +869,75 @@ The proposal `release-proposal-2-2-7.md` was updated for:
 - the smoke additions.
 
 Video sampler gap: backlog PS-SAFE-WORKER-773. MAIN UI TOUCHED: the call island (126) by the owner's 8 Nov decision.
+
+## 15. Owner decision V-1 (8 Nov): videos follow the image rule (android contract-request #2281)
+
+Task `server-contract-request` / exec `server-mw8a8ppr-oja2b`, causation `1981250d-…`. Base: `server/platform-sweep-227-r`
+at `0265966a` (R on product `a40fa619`), fast-forward. The embed worker and its proofs only: no backend, client, SQL,
+legal text, contract or binding change (`rora_embed_worker.py` is untouched). No production action, deploy, variable or
+user email.
+
+**The video decision under `sfw-2026-11-08.2`** (extended to video; never deployed). It applies only once layer one
+(every other required check on the object: known-content and child-safety) has completed clear. Layer one stays strict
+and fail-closed, and no layer-one capability is changed.
+
+| Order | Condition | Outcome |
+|---|---|---|
+| 1 | any RETURNED adult or violence VERY_LIKELY: a Video Intelligence frame (beside a per-video error, in a miscounted annotation list, in an incomplete coverage) or a supplementary sampler frame | refuse; Video Intelligence is never resubmitted over it |
+| 2 | (layer one not completed clear) | left as is: waits, retries or holds as before |
+| 3 | a setup failure (no credentials, 401, token refresh, 403) or Rora's own read or limit (no operation store, over the inline limit) | retry, then hold |
+| 4 | a transient failure with retries left | retry |
+| 5 | otherwise: a missing, UNKNOWN or unrecognised likelihood, a Video Intelligence error or timeout (per-video error after the one resubmission, no frames, an operation error, the window exceeded), LIKELY or lower | publish, recorded `unchecked` |
+
+**How:**
+- **`media_policy`:** `.2` `unchecked_passes` is now `("image", "video")`, with the new helper `unchecked_passes`.
+  A complete video answer decides exactly as `.1`.
+- **`VideoIntelligenceAdapter`:**
+  - every frame returned in any annotation result is evaluated (`_video_returned_verdict`);
+  - under `.2` a returned refusal is final, so it is never resubmitted away, and it is recorded on the failed result
+    as `returned`;
+  - the final failure carries `returned`;
+  - failures from Google are marked `videoUnanswered`, and Rora's own (`no_operation_store`, `inline_size_exceeded`)
+    `ownFailure`;
+  - an incomplete answer passes, marked `unchecked` (`videointelligence_incomplete`);
+  - a non-object `response` body no longer crashes the poll; a non-integer per-video RPC code becomes `None`.
+- **PS-SAFE-WORKER-773 (`SupplementaryVideoFrames`):** a Vision failure keeps every returned annotation
+  (`failure.observed`). A refusal among them is a completed sampler refusal (`partial`), which refuses the subject.
+  Otherwise the sampler failed and, being supplementary, adds nothing. This applies under every mapping, since the
+  sampler can only make a video stricter.
+- **`media_assessment.apply_unchecked_rule`** covers `suitability.video` in the same precedence, with the layer-one
+  gate (`_layer_one_passed`). The image path is unchanged: same branch, markers, reasons and log message. The video
+  log lines are their own.
+
+**Proofs:**
+- The new stdlib `proofs/unchecked_video_contract.py` **20/20** is in the CI set. It drives the real Video
+  Intelligence adapter end to end (fake session, in-memory operation store, fake clock), the real sampler, the rule,
+  `decide_subject`, `build_result`/`validate_result`, the release predicate and `screen_admission`. It covers:
+  - complete answers by certainty; UNKNOWN/missing unchecked under `.2` and review under `.1`;
+  - a returned refusal beside a per-video error (RPC 13, RPC 3, two malformed codes), in a miscounted list in both
+    orders, and in incomplete coverage: refused with one submission only;
+  - the earlier mappings still resubmit and hold; a non-object body;
+  - setup failures (no credentials, 401, 403) retry then hold; Rora's own read or limit holds;
+  - transient failures retry then publish; errors and timeouts publish unchecked; the earlier mappings never publish;
+  - layer one pending, failed, unconfigured or missing never publishes; a layer-one match refuses with restricted
+    review; layer one clear lets the rule publish;
+  - the sampler keeps a refusal beside an error, beside another frame's error, in a miscounted response and before a
+    failed batch, while without a refusal it adds nothing;
+  - `screen_admission` publishes an unchecked video and holds a setup failure; the image path is unchanged.
+- **RED** on the `a40fa619` worker: 31 failures/errors (`evidence/round-227/unchecked-video-v1-RED.txt`). The controls
+  pass on both trees.
+- **The image path:** the iMac's 45 reviewer cases still pass unchanged (`reviewer_vision_aggregation` 24/24,
+  `reviewer_vision_boundaries_after` 21 cases, exit 0).
+- **The rest:** `media_policy_contract` 29/29 (the video rows); CI set **9/9** (`worker-proofs-ci-v1.txt`); legal
+  integrity OK (no bound file changed).
+- **Pillow and Docker proofs** updated by reading, not run on rora-Server: `safety_unanswered`, `video_adapter`
+  (UNKNOWN now `.2` pass and `.1` review) and `video_e2e_pg` (a per-video error after the resubmission now publishes
+  unchecked).
+
+**Limits:**
+- The sampler still runs only after Video Intelligence completed, and only with `RORA_VIDEO_FRAME_SAMPLING=on`
+  (unchanged).
+- A Video Intelligence failure therefore publishes without a sampler check. This is the V-1 rule as decided; nothing
+  is added beyond it.
+
+MAIN UI TOUCHED: none. SWEEP-SOCIAL ledger delta 0. Skills used: none.

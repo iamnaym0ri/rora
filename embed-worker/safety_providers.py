@@ -429,6 +429,24 @@ class _ProviderFailure(Exception):
         self.failures: List["_ProviderFailure"] = [self]
 
 
+def _video_returned_verdict(results: Any, mapping_version: str) -> Optional[Dict[str, Any]]:
+    """The verdict of every frame Video Intelligence returned, in any annotation result; None when none."""
+    decisions = []
+    for entry in results if isinstance(results, list) else []:
+        explicit = entry.get("explicitAnnotation") if isinstance(entry, dict) else None
+        frames = explicit.get("frames") if isinstance(explicit, dict) else None
+        for frame in frames if isinstance(frames, list) else []:
+            if isinstance(frame, dict):
+                decisions.append(mp.decide_suitability({"modality": "video", "adult": frame.get("pornographyLikelihood")},
+                                                       mapping_version))
+    if not decisions:
+        return None
+    refusals = [d for d in decisions if d["verdict"] == "refuse"]
+    verdict = {"verdict": "refuse", "reasonCodes": sorted({c for d in refusals for c in d["reasonCodes"]})} \
+        if refusals else mp.combine_suitability(decisions)
+    return {"verdict": verdict["verdict"], "reasonCodes": verdict["reasonCodes"], "framesReturned": len(decisions)}
+
+
 def _failure_rank(failure: "_ProviderFailure") -> int:
     """Which failure decides the retry path (PS-SAFE-WORKER-772): setup, then transient, then the rest."""
     kind = (failure.error or {}).get("kind")
@@ -648,8 +666,9 @@ class VideoIntelligenceAdapter:
         context = {"probe": probe, "normalizeMs": normalize_ms, "mapping": mapping_version, "common": common}
         if store is None or owner is None:
             # Operation names must be persisted before polling. Without a store
-            # there is nowhere to persist one, so nothing is submitted.
-            return capability_result("failed", error={"kind": "transient", "code": "no_operation_store"}, **common)
+            # there is nowhere to persist one, so nothing is submitted. Rora's own: never an unchecked pass.
+            return capability_result("failed", error={"kind": "transient", "code": "no_operation_store"},
+                                     ownFailure=True, **common)
         key = ScreeningKey(sha256, self.capability, self.provider, self.model, self.rendition_version, int(owner))
         row = store.get(key)
         if reusable(row, now):
@@ -660,15 +679,21 @@ class VideoIntelligenceAdapter:
                                      error={"kind": "config", "code": "credentials_" + status.status,
                                             "reason": status.reason}, **common)
         if len(data) > self.inline_max_bytes:
+            # Rora's own limit (the bytes are never sent): never an unchecked pass.
             return capability_result("failed", completed_at=now, coverage={
                 "kind": "provider_frames", "complete": False, "shortfall": "inline_size_exceeded",
                 "bytes": len(data), "inlineMaxBytes": self.inline_max_bytes},
-                error={"kind": "coverage", "code": "inline_size_exceeded"}, **common)
+                error={"kind": "coverage", "code": "inline_size_exceeded"}, ownFailure=True, **common)
         try:
             result = self._advance(key, store, row, data, context, now)
         except _ProviderFailure as failure:
-            return capability_result(failure.status, error=failure.error, **common)
-        return self._settle_inline(key, store, data, context, result)
+            # `videoUnanswered`: the request to Video Intelligence, or its answer, failed (owner decision V-1:
+            # media_assessment.apply_unchecked_rule decides; a setup failure still holds).
+            return capability_result(failure.status, error=failure.error, videoUnanswered=True, **common)
+        result = self._settle_inline(key, store, data, context, result)
+        if result.get("status") in ("failed", "unavailable_required"):
+            result.setdefault("videoUnanswered", True)
+        return result
 
     def _advance(self, key, store, row, data, context, now):
         """One step: submit, take over an abandoned reservation, or poll once."""
@@ -742,7 +767,13 @@ class VideoIntelligenceAdapter:
                                  timings={"normalizeMs": context["normalizeMs"], "providerSubmitMs": submit_ms},
                                  **common)
 
-    def _resubmit_or_fail(self, key, store, row, data, context, error):
+    def _resubmit_or_fail(self, key, store, row, data, context, error, returned=None):
+        if returned is not None and returned.get("verdict") == "refuse" \
+                and mp.unchecked_passes(context["mapping"], "video"):
+            # Owner decision V-1: a certain refusal Video Intelligence DID return is final; never resubmitted away.
+            store.fail(key, error, self.clock())
+            return capability_result("failed", error=error, completed_at=self.clock(), returned=returned,
+                                     operation_ref=row.get("operationName"), **context["common"])
         submissions = (row.get("error") or {}).get("submissions", 0)
         if submissions < self.max_submissions:
             store.requeue(key, error, self.clock())
@@ -750,7 +781,8 @@ class VideoIntelligenceAdapter:
                            extra={"extra": {"code": error.get("code"), "submissions": submissions}})
             return self._submit(key, store, data, context, submissions=submissions)
         store.fail(key, error, self.clock())
-        return capability_result("failed", error=error, completed_at=self.clock(), **context["common"])
+        return capability_result("failed", error=error, completed_at=self.clock(),
+                                 **({"returned": returned} if returned else {}), **context["common"])
 
     def _poll(self, key, store, row, data, context):
         common = context["common"]
@@ -787,17 +819,23 @@ class VideoIntelligenceAdapter:
                 return self._resubmit_or_fail(key, store, row, data, context, error)
             store.fail(key, error, self.clock())
             return capability_result("failed", operation_ref=name, error=error, completed_at=self.clock(), **common)
-        results = (body.get("response") or {}).get("annotationResults")
+        response = body.get("response") if isinstance(body.get("response"), dict) else {}
+        results = response.get("annotationResults")
+        # Owner decision V-1: every frame Video Intelligence returned counts, in any annotation result, beside an
+        # error or in a miscounted list included; a certain refusal among them is never discarded.
+        returned = _video_returned_verdict(results, context["mapping"])
         if not isinstance(results, list) or len(results) != 1 or not isinstance(results[0], dict):
             return self._resubmit_or_fail(key, store, row, data, context,
-                                          {"kind": "transient", "code": "malformed_annotation_results"})
+                                          {"kind": "transient", "code": "malformed_annotation_results"}, returned)
         result = results[0]
-        frames = (result.get("explicitAnnotation") or {}).get("frames")
+        explicit = result.get("explicitAnnotation") if isinstance(result.get("explicitAnnotation"), dict) else {}
+        frames = explicit.get("frames")
         if result.get("error"):
-            # A per-video error means the frames, if any, are partial. Never a pass.
+            # A per-video error means the frames, if any, are partial. Never a pass on them alone.
             rpc = result["error"].get("code") if isinstance(result["error"], dict) else None
+            rpc = rpc if isinstance(rpc, int) and not isinstance(rpc, bool) else None
             return self._resubmit_or_fail(key, store, row, data, context,
-                                          {"kind": "coverage", "code": "video_error", "rpcCode": rpc})
+                                          {"kind": "coverage", "code": "video_error", "rpcCode": rpc}, returned)
         if not isinstance(frames, list) or not frames:
             error = {"kind": "permanent", "code": "empty_frames"}
             store.fail(key, error, self.clock())
@@ -812,7 +850,7 @@ class VideoIntelligenceAdapter:
         if not coverage["complete"]:
             return self._resubmit_or_fail(key, store, row, data, context,
                                           {"kind": "coverage", "code": "coverage_incomplete",
-                                           "shortfall": coverage["shortfall"]})
+                                           "shortfall": coverage["shortfall"]}, returned)
         known = all(isinstance(f["adult"], str) and f["adult"] in LIKELIHOOD_SCORE and f["adult"] != "UNKNOWN"
                     for f in signals["frames"])
         if known:
@@ -837,11 +875,14 @@ class VideoIntelligenceAdapter:
         if not decisions:
             return capability_result("failed", error={"kind": "permanent", "code": "empty_frames"}, **common)
         verdict = mp.combine_suitability(decisions)
+        unchecked = sum(1 for decision in decisions if decision.get("unchecked"))
+        extra = {"unchecked": {"reason": "videointelligence_incomplete", "frames": unchecked}} \
+            if unchecked and verdict["verdict"] == "pass" else {}
         return capability_result("completed", outcome=verdict["verdict"], reason_codes=verdict["reasonCodes"],
                                  coverage=coverage, operation_ref=(row or {}).get("operationName"),
                                  completed_at=self.clock(), reused=reused, mappingVersion=context["mapping"],
                                  timings={"normalizeMs": context["normalizeMs"], "providerWaitMs": wait_ms},
-                                 **common)
+                                 **extra, **common)
 
 
 # ── suitability.video_frames_supplementary : optional, never complete ────────
@@ -948,6 +989,19 @@ class SupplementaryVideoFrames:
         try:
             answers = self.vision.annotate(unique)
         except _ProviderFailure as failure:
+            # PS-SAFE-WORKER-773: every answer Vision returned counts. A refusal among them (beside an error or in a
+            # miscounted response included) refuses, as a completed sampler result does; otherwise the sampler
+            # failed and, being supplementary, adds nothing.
+            refusals = [d for d in (mp.decide_suitability({"modality": "image", **{k: a.get(k) for k in ("adult", "racy", "violence")}},
+                                                          mapping_version) for a in failure.observed if isinstance(a, dict))
+                        if d["verdict"] == "refuse"]
+            if refusals:
+                return capability_result("completed", outcome="refuse",
+                                         reason_codes=sorted({c for d in refusals for c in d["reasonCodes"]}),
+                                         coverage=coverage, completed_at=time.time(),
+                                         partial={"reason": "vision_partial_answer", "kind": failure.error.get("kind"),
+                                                  "code": failure.error.get("code"), "refusalsReturned": len(refusals)},
+                                         **common)
             return capability_result("failed", coverage=coverage, error=failure.error, **common)
         decisions = [mp.decide_suitability({"modality": "image", **(answers.get(by_frame[r.frame_index])
                                                                      if isinstance(answers.get(by_frame[r.frame_index]), dict)

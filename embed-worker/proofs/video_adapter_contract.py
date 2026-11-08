@@ -121,9 +121,9 @@ CLIP = sm.mjpeg_avi(fps=2, seconds=3)
 SHA = hashlib.sha256(CLIP).hexdigest()
 
 
-def screen(a, store, data=CLIP, owner=42, attempt=1):
+def screen(a, store, data=CLIP, owner=42, attempt=1, mapping=mp.MAPPING_VERSION):
     return a.screen(data, sha256=hashlib.sha256(data).hexdigest(), owner=owner, store=store,
-                    mime="video/x-msvideo", attempt=attempt)
+                    mime="video/x-msvideo", attempt=attempt, mapping_version=mapping)
 
 
 def decide(result, attempt=1):
@@ -131,10 +131,10 @@ def decide(result, attempt=1):
                              attempt=attempt)
 
 
-def run_to_end(a, store, clock, limit=10):
+def run_to_end(a, store, clock, limit=10, mapping=mp.MAPPING_VERSION):
     result = None
     for _ in range(limit):
-        result = screen(a, store)
+        result = screen(a, store, mapping=mapping)
         if result["status"] != "pending":
             return result
         clock.now += result["retryAfterSeconds"]
@@ -261,7 +261,8 @@ class Lifecycle(unittest.TestCase):
         self.assertEqual((taken["status"], len(service.submits)), ("pending", 1))
 
     def test_verdicts(self):
-        # The default mapping sfw-2026-11-08.2 (owner decisions 8 Nov; its video rules equal .1): only a certain answer refuses.
+        # The default mapping sfw-2026-11-08.2 (owner decisions 8 Nov; on a complete video answer its rules equal .1):
+        # only a certain answer refuses.
         for likelihood, verdict, codes in (("VERY_UNLIKELY", "pass", []), ("POSSIBLE", "pass", []), ("LIKELY", "pass", []),
                                            ("VERY_LIKELY", "refuse", ["adult_policy_violation"])):
             store, clock = InMemoryScreeningStore(), Clock()
@@ -327,13 +328,17 @@ class Lifecycle(unittest.TestCase):
                          ("failed", "operation_window_exceeded", 1))
         self.assertEqual(decide(result)["action"], "hold_review")
 
-    def test_unknown_likelihood_is_review_and_not_reusable(self):
-        store, clock = InMemoryScreeningStore(), Clock()
-        service = FakeVideoService()
-        service.scenarios = [{"likelihood": "UNKNOWN"}]
-        result = run_to_end(adapter(service, clock), store, clock)
-        self.assertEqual((result["outcome"], result["reasonCodes"]), ("review", ["screening_unavailable"]))
-        self.assertTrue(all(row["status"] == "failed" for row in store.rows.values()))
+    def test_unknown_likelihood_is_an_unchecked_pass_under_2_review_under_1_and_never_reusable(self):
+        # Owner decision V-1 (8 Nov 2026): videos follow the image rule; an UNKNOWN answer publishes, recorded.
+        for mapping, outcome, codes in ((mp.MAPPING_VERSION, "pass", []),
+                                        (mp.MAPPING_VERSION_CERTAIN_ONLY, "review", ["screening_unavailable"])):
+            store, clock = InMemoryScreeningStore(), Clock()
+            service = FakeVideoService()
+            service.scenarios = [{"likelihood": "UNKNOWN"}]
+            result = run_to_end(adapter(service, clock), store, clock, mapping=mapping)
+            self.assertEqual((result["outcome"], result["reasonCodes"]), (outcome, codes), mapping)
+            self.assertEqual("unchecked" in result, outcome == "pass", mapping)
+            self.assertTrue(all(row["status"] == "failed" for row in store.rows.values()))
 
     def test_auth_failures_stay_held_and_retry(self):
         for mode, status, code in (("401", "failed", "http_401"), ("raise_refresh", "failed", "token_refresh_failed"),

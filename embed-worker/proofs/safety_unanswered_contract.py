@@ -76,7 +76,7 @@ def decide_image(answer, mapping=mp.MAPPING_VERSION):
     return {**decision, "unchecked": objects[0]["capabilities"][mp.CAP_IMAGE].get("unchecked")}
 
 
-def decide_video(frames):
+def decide_video(frames, mapping=mp.MAPPING_VERSION):
     loader = gc.GoogleCredentialLoader({gc.ENV_JSON: json.dumps({"type": "service_account", "client_email": "a",
                                                                  "private_key": "b", "token_uri": "c"})},
                                        from_info=lambda i, s: object(), session_factory=lambda c: VideoSession(frames))
@@ -84,7 +84,7 @@ def decide_video(frames):
                                                                                        "durationUnknown": True})
     store, result = InMemoryScreeningStore(), None
     for _ in range(4):
-        result = adapter.screen(b"clip", sha256="c" * 64, owner=1, store=store)
+        result = adapter.screen(b"clip", sha256="c" * 64, owner=1, store=store, mapping_version=mapping)
         if result["status"] != "pending":
             break
     return ma.decide_subject([{"class": "video", "required": [mp.CAP_VIDEO], "capabilities": {mp.CAP_VIDEO: result}}],
@@ -115,12 +115,20 @@ class UnansweredScreening(unittest.TestCase):
             with self.subTest(status=response.status_code):
                 self.assertEqual(decide_image(response)["action"], "hold_review")
 
-    def test_incomplete_video_scores_require_review(self):
-        for frames in ([], {}, "invalid", [{}], [None],
-                       [{"timeOffset": "0s", "pornographyLikelihood": "UNKNOWN"}],
-                       [{"timeOffset": "0s", "pornographyLikelihood": "unexpected"}]):
+    def test_incomplete_video_scores_require_review_except_under_2(self):
+        # The provider answered nothing usable: never a release on the decision alone (the .2 unchecked rule for a
+        # FAILED check lives in apply_unchecked_rule and is proved in unchecked_video_contract).
+        for frames in ([], {}, "invalid", [{}], [None]):
             with self.subTest(frames=frames):
                 self.assertNotEqual(decide_video(frames)["action"], "release")
+        # A complete answer with an UNKNOWN or unrecognised likelihood: review under .1 and launch; under .2 it
+        # publishes recorded unchecked (owner decision V-1, 8 Nov 2026: videos follow the image rule).
+        for frames in ([{"timeOffset": "0s", "pornographyLikelihood": "UNKNOWN"}],
+                       [{"timeOffset": "0s", "pornographyLikelihood": "unexpected"}]):
+            with self.subTest(frames=frames):
+                for mapping in EARLIER:
+                    self.assertNotEqual(decide_video(frames, mapping)["action"], "release")
+                self.assertEqual(decide_video(frames)["action"], "release")
 
     def test_selected_but_unavailable_specialist_cannot_pass(self):
         policy = mp.resolve_policy(("id", "v", {"mediaSafety": {"required": [mp.CAP_KNOWN_IMAGE]}}))

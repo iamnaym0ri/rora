@@ -26,12 +26,15 @@ could not check PUBLISHES instead of going to review.
     answer for it)                 pass    (unless a known dimension refuses);
                                            recorded as `unchecked`
     a video with a missing or
-    UNKNOWN dimension              review  screening_unavailable (unchanged: the
-                                           decision names images only)
+    UNKNOWN dimension              pass    recorded as `unchecked` (owner
+                                           decision V-1, 8 Nov 2026: videos
+                                           follow the image rule)
 
 A Vision error or timeout on an image (the request, Google's answer, or Google's
-per-image error) publishes too, once the normal bounded retries of a transient
-failure are spent: `media_assessment.apply_unchecked_rule` records the image
+per-image error), and a Video Intelligence error or timeout on a video, publish
+too, once the normal bounded retries of a transient failure are spent, and for a
+video only once every other required check on it (layer one: known-content and
+child-safety) has completed clear: `media_assessment.apply_unchecked_rule` records the image
 capability as a completed pass with an `unchecked` marker, so the stored result
 says plainly that Vision gave no answer. Two failures are NOT an image Vision
 could not check, and keep the existing retry-then-hold path: a Vision setup
@@ -221,7 +224,8 @@ MAPPINGS: Dict[str, Dict[str, Any]] = {
             ("violence", "VERY_LIKELY", "refuse", VIOLENT_IMAGERY),
         ),
         "required_dimensions": {"image": ("adult", "racy", "violence"), "video": ("adult",)},
-        "unchecked_passes": ("image",),
+        # Owner decision V-1 (8 Nov 2026): videos follow the image rule (never deployed before V-1).
+        "unchecked_passes": ("image", "video"),
     },
     MAPPING_VERSION_CERTAIN_ONLY: {
         # Owner decision 8 Nov 2026: refuse only a certain answer; nothing is held for review on a likelihood.
@@ -255,7 +259,12 @@ def known_mapping(mapping_version: Optional[str]) -> bool:
 
 def unchecked_image_passes(mapping_version: Optional[str]) -> bool:
     """True when this mapping publishes an image Vision could not check (sfw-2026-11-08.2)."""
-    return known_mapping(mapping_version) and "image" in MAPPINGS[mapping_version].get("unchecked_passes", ())
+    return unchecked_passes(mapping_version, "image")
+
+
+def unchecked_passes(mapping_version: Optional[str], modality: str) -> bool:
+    """True when this mapping publishes this modality unchecked (sfw-2026-11-08.2: images, and videos by V-1)."""
+    return known_mapping(mapping_version) and modality in MAPPINGS[mapping_version].get("unchecked_passes", ())
 
 
 def decide_suitability(signals: Mapping[str, Any], mapping_version: str = MAPPING_VERSION) -> Dict[str, Any]:
