@@ -3,6 +3,8 @@ import Capacitor
 import CoreHaptics
 import UIKit
 
+private enum RoraCallAudioError: Error { case inactive }
+
 /// Main-queue, foreground-only device effects. No call signalling or media
 /// capture lives here; the existing shared call controller owns those lifetimes.
 final class RoraCallDevice {
@@ -101,7 +103,12 @@ final class RoraCallDevice {
 
     func setAudio(active: Bool) throws -> String {
         guard active else { stopAudio(); return "system" }
-        guard UIApplication.shared.applicationState == .active else { stopAudio(); return "system" }
+        guard UIApplication.shared.applicationState == .active else {
+            stopAudio()
+            // "system" is also a successful accessory route. Reject refusal so
+            // the bridge reports CALL_AUDIO_UNAVAILABLE and JS tears down.
+            throw RoraCallAudioError.inactive
+        }
         stopRing()
         if !audioActive {
             previousAudio = (session.category, session.mode, session.categoryOptions)

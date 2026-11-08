@@ -2,54 +2,62 @@
 
 ## 1. RESUME HERE
 
-Phase 3, manifest r4, round 2.2.6. Task ios-release, execution
-imac-mw73mhkw-nk7vu, release-source #2198 and deploy-verified #2201,
-causation 02434486-a231-496f-8c62-1fc959300650. Exact combined R fetched:
+Phase 3, manifest r4, ROUND 2.2.7. Task imac-fix-release, execution
+imac-mw7hotve-0b5sd, release-findings#2207, causation
+e6e24385-ca1c-4c3d-99ec-51a8a76bcf37. Exact R fetched from remote:
 f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9 (server/platform-sweep-226-r).
-INSTALLED ON IPHONE once in place. Ordinary signed Debug, no fixture. Client
-6e479c01b10db7c0daae4db4b29c202fe7481ef8, native
-2578550de1b7d0d23561d3fc1eb63a6fcbf629f6. One guarded build pipeline and one
-guarded install succeeded. Account28 signed in /me200; fourteen full journal
-rows, durable journal and push hashes exact. Main Feed reached, no crash seen.
-Initial launch was Profile, followed by one freshly located Feed tap; do not
-claim a direct-to-Feed cold launch. No feature tests; OWNER tests this round.
-Report ios-release-f8b758bf.md; evidence/release226-f8b758bf/receipt.json.
-Last delivered own handoff #2196, source1d81fa09, docs
-c2b7c1c40c4ee26e51fbf882f5d44c9769ed533c (this checkpoint's parent).
-One installed handoff prepared with this checkpoint; on retry check the durable
-execution receipt before posting. Do not rebuild/reinstall this artifact.
+Native baseline2578550de1b7d0d23561d3fc1eb63a6fcbf629f6; client6e479c01.
+Last delivered handoff#2204 was ios-installed on R; docs/install receipt commit
+d2d437da155584c592e4d503fc3540d1900bad64 (this checkpoint's parent).
 
-App ZIP SHA256 1c8895be9b96868a61bc43e2df49f35324225f160927be2d1fd58da6e11755d5.
-App 1.0.0(1), com.rorasocial.app; Xcode26.3/iOS26.2 SDK. Build folder:
-.b6-builds/platform-sweep-release226-f8b758bf/. Signed public assets154; installed
-entry HTML/JS/CSS3/3 exact. Whole installed asset read timed out, not154/154 proof.
-Entry index-1VzmKINv.js. Owned WDA9349 and forwards9347/9348 stopped.
+CURRENT CONTRIBUTION: one native file changed, RoraCallDevice.swift. PS-FUNC-IOS-766
+fixed on source: inactive/background audio activation throws after cleanup;
+existing CALL_AUDIO_UNAVAILABLE bridge mapping tells JS to disconnect. No new API.
+Before edit46/46 native files matched2578550d and R. Exact setAudio-body host
+fixture9/11 before (two expected refusal failures),11/11 after; unsigned Debug
+Xcode26.3/SDK26.2 build PASS with exact R public assets/dependencies and native
+patch. Evidence/native227/build-result.json and build-inputs.json. No phone
+interaction/install/test or shared/backend product edits. New source handoff is
+prepared with this checkpoint; if retried, check its durable relay receipt before
+posting. Report native-device-227.md, register764/765/766.
+
+Shared findings for Android:764 input-gain processor accepts suspended WebAudio;
+765 appStateChange(false) invalidates capture/admission on transient inactivity.
+Eight isolated JS fixture cases reproduce these boundaries plus controls. Native
+766 does not prove the owner's silent-call root cause;118 remains open. Native
+capture gate unchanged; actual video prompt/local+remote tracks UNKNOWN pending
+owner testing. Cold Feed485, posting island119, direct-answer UI belong to shared.
+Native forwards notification taps/cold URLs; no CallKit/PushKit or answer action.
 
 ## 2. Next step
 
-Server/coordinator: reconcile this iPhone install receipt with Android on exact
-R f8b758bf. Owner performs calls/vibration/capture/close/Feed/Forward checks.
-No additional phone flows, uploads or installs without a new dispatch. No owner
-acceptance claimed. Batch stays open. Initial Profile route is an observation;
-launch returned to Feed safely. Existing source/fixture passes carry.
+Server: review ONLY native766 delta from2578550d; prior native passes carry.
+Android: resolve764/765 with118 and its video,485,119,direct-answer items; request
+specific native prompt-lifetime contract if needed, preserve privacy/departure
+guards. Coordinator: assemble the next combined R from reviewed final sources.
+No install until ios-release; owner tests both phones. No claimed end-to-end fix
+or owner acceptance. No need to rerun this build or fixtures without changes.
 
-Server review baseline1d81fa09 PASS#2196 carries (763 role closure accepted;
-116 trigger/rollback proof and original product PASS#2184 unchanged). Native
-2578550d/#2129 passed server#2145. No source re-review in ios-release.
-357 bindings and activationAllowed=false. Exact R frontend/native equality
-checked;1,837 staged source/native/shared/lockfile blobs unchanged after build.
+Bindings: changed RoraCallDevice.swift has no sourceBinding in R; zero refresh
+required, activationAllowed=false. No contract or legal edits. Source/fixtures
+are distinct from owner physical proof. The prior server review baseline1d81fa09
+PASS#2196 and native2578550d serverPASS#2145 carry at their original scope.
 
-Deploy verification#2201 is PEER read-only evidence, not a production action by
-this agent: API200 deployedShaR, Railwaybb003461 success, Verceldpl_Bsm1i7YR
-ready; migrations43–45 applied and catalog/D066 receipts reconciled. Two purged
-deletions still await owner verification; essential.account_deletion expected
-non-ok. PhotoDNA and automated NCMEC remainOFF; provider credentials/setup and
-owner tests remain external. S03 original-buffer/offline-key custody and S10
-cause uncertainty carry. No env, deploy, SQL or user email in this turn.
+Installed phone remains release2.2.6 R f8b758bf as of our last install receipt.
+App ZIP SHA2561c8895be9b96868a61bc43e2df49f35324225f160927be2d1fd58da6e11755d5,
+ordinary signed Debug1.0.0(1), com.rorasocial.app. Report ios-release-f8b758bf.md.
+Initial launch was Profile, then one Feed tap;485 now addresses that observation.
+No feature tests were done then or now. The owner's subsequent walkthrough found
+silent iPhone join, blank video both phones/no prompt; those are owner evidence.
+The14-row preservation receipt below is historical, not a fresh phone read.
+
+Deploy verification#2201 is peer evidence, not a production action here. R live,
+43–45 applied; two purged deletions still require owner review. PhotoDNA and NCMEC
+remainOFF pending owner provider setup. No env, deploy, SQL or user email.
 
 ## 3. Other source, open items, binding state and decisions
 
-Native2578550d I01/I02 complete on source and independently passed#2145:
+Baseline native2578550d I01/I02 source independently passed#2145; current766 delta above requires review:
 RoraCallDevice/RoraCallPolicy/RoraMediaCaptureDelegate, foreground incoming haptics,
 accessory-aware audio, own-origin/mainframe/system capture permissions, usage strings.
 No background capability. Source752/753 fixed-unverified.45 host fixtures and
@@ -86,7 +94,7 @@ significant-change notice; later notices require a newer toolchain/cloud.
 
 ## 4. Phone / preservation
 
-Current receipt2026-11-08T00:45:32.547Z: account28 /me200, Main Feed foreground,
+Last agent phone receipt (historical)2026-11-08T00:45:32.547Z: account28 /me200, Main Feed foreground,
 zero dialogs, BODY focus, keyboard closed, loaded feed cards. App foreground
 again00:47:26.956Z with no crash observed. Owner completed UIAutomation passcode
 on-device and confirmed Rora idle before work. No passcode recorded. No account,
@@ -123,12 +131,12 @@ call60 ended218s. Retain call history. Tagged sweep messages[] in thread2 GET200
 
 Part6/directive342 governs: CODE checks only; no phone interaction or install
 until ios-release, then one in-place install and OWNER testing. Never treat old
-call/social permits as an instruction to test now. Skill rora-iphone was used for this install/launch check only.
+call/social permits as an instruction to test now. The previous ios-release used rora-iphone; no phone skill or phone work this turn.
 No repeated build/install/create/delete, unknown-operation resend or draft clear.
 Never replay0947aa67/20dcb1ce; preserve Photo312/event1917,Video323/event1928 and
 closed recovery proof. No main/deploy-branch push, production SQL/env/deploy,
 user email, logout/switch/wipe/network change, AppleID/consent/store upload,
 parking-content reads, licensed PhotoDNA files/material, or foreign product edits.
 No [skip ci] exception for product source heads; review docs use [skip ci].
-Skills this turn:rora-iphone. Ledger delta:zero-social-action install receipt. Five inherited untracked paths preserved.
+Skills this turn:none applicable. Ledger delta:zero; native code/host checks only. Five inherited untracked paths preserved.
 One handoff then stop; no board polling or subagents.

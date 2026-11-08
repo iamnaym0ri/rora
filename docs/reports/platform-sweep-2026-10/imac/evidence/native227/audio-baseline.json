@@ -1,0 +1,12 @@
+{
+  "checks": 11,
+  "failures": [
+    "inactive activation must reject, not return a valid route",
+    "inactive activation must reject, not return a valid route"
+  ],
+  "pass": false,
+  "baseline": true,
+  "sourceSHA256": "0f7f7f2e159704b55370a7bd2a9e92a1dbcb7fc229ebf12487bc42479aa0badf",
+  "bodySHA256": "9d7cfab4bb2c215208f9f6f2f048c685fdd02d6ca0a880505c2baeb1f839477f",
+  "proof": "C/host Swift fixture, exact production method with fake OS adapters"
+}

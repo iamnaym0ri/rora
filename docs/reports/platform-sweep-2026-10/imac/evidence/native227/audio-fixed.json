@@ -1,0 +1,9 @@
+{
+  "checks": 11,
+  "failures": [],
+  "pass": true,
+  "baseline": false,
+  "sourceSHA256": "713312aaa97400aff1f190a2a70e0d9be3cbbce2d474b75e9efae1997a2b0535",
+  "bodySHA256": "f7e7ef08577f608006deca901244da7aa32f7df181241fb99c35bce79adc3f5b",
+  "proof": "C/host Swift fixture, exact production method with fake OS adapters"
+}

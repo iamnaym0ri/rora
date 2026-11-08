@@ -1612,3 +1612,8 @@ MAIN UI TOUCHED:none authored. Skill:rora-iphone. Automation stopped.
 
 Detailed report: [ios-release-f8b758bf.md](ios-release-f8b758bf.md).
 Evidence: `evidence/release226-f8b758bf/`.
+
+
+## Round 2.2.7 — native call diagnosis, 8 Nov 2026
+
+See [native-device-227.md](native-device-227.md). PS-FUNC-IOS-766 corrected on native source: inactive/background activation now reports refusal. Exact-method host fixture red9/11 on release, green11/11 on correction; guarded unsigned Xcode26.3/SDK26.2 Debug passed. PS-FUNC-IOS-764 (suspended input-gain context) and765 (transient inactive cancels call permission lifetime) are open shared-client findings for Android;8 isolated shared cases exercise the boundaries/controls. PS-FUNC-APP-118 remains open for owner video/audio proof;485,119 and direct-answer routing remain shared. No phone test/install or production action. MAIN UI TOUCHED: none.

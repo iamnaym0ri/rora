@@ -1,0 +1,77 @@
+{
+  "release": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+  "proof": "C/isolated JS fixtures; mocked media; not physical or audible evidence",
+  "sourceHashes": {
+    "src/main/messages/vc/lib/callInputGain.js": "2f9f7f948052932c380e2092dad108b9794ee69e2964ae70f2c81d0bf069ea3c",
+    "src/main/messages/vc/lib/callAudioLevels.js": "8ce69d91dca33cc2a755ca9450afbadd6b80e2ef3ffa48dfa17e05ba82f94383",
+    "src/main/messages/vc/lib/callDevice.js": "8f3ef5c547cb2d2249715ba5aa6974e733526d2916f41922f52c19b370bfe320",
+    "src/platform/roraDevice.js": "fdf3c9f85a41fb286d44a343fa14ebb9597b7656fcbc604223bddbfb6d245d7f",
+    "src/platform/lifecycleRecovery.js": "cf565d2d0153e46519eb35eb4a16cd6ca5c49b08d41addfd54d974a0f49294af",
+    "src/platform/mediaLifecycle.js": "830274a23955aec339590ea5f0c0665657593f53a4883da38ebd80ea320d63de",
+    "src/platform/callLifetime.js": "674fbb4308b22b08f5abbf1d52acc1563b03eb2221c88483faed0268d7bbdcc0"
+  },
+  "cases": 8,
+  "results": [
+    {
+      "case": "input-gain-suspended",
+      "processedTrackSelected": true,
+      "resumeCalls": 0,
+      "originalPreserved": true,
+      "disposition": "defect-reproduced: processed track selected on non-running context"
+    },
+    {
+      "case": "input-gain-running",
+      "processedTrackSelected": true,
+      "resumeCalls": 0,
+      "originalPreserved": true,
+      "disposition": "control-pass"
+    },
+    {
+      "case": "preflight-constraints",
+      "constraints": {
+        "audio": true,
+        "video": false
+      },
+      "stops": 1,
+      "disposition": "control-pass"
+    },
+    {
+      "case": "preflight-constraints",
+      "constraints": {
+        "audio": true,
+        "video": true
+      },
+      "stops": 2,
+      "disposition": "control-pass"
+    },
+    {
+      "case": "preflight-constraints",
+      "constraints": {
+        "audio": false,
+        "video": true
+      },
+      "stops": 1,
+      "disposition": "control-pass"
+    },
+    {
+      "case": "preflight-denied",
+      "disposition": "control-pass"
+    },
+    {
+      "case": "native-activation-refusal-vs-accessory",
+      "refusal": {
+        "active": false
+      },
+      "accessory": {
+        "route": "system"
+      },
+      "disposition": "control-pass: existing shared failure contract"
+    },
+    {
+      "case": "inactive-then-active-during-permission",
+      "callGenerationLost": true,
+      "lateTrackStopped": true,
+      "disposition": "boundary-reproduced: foreground-inactive and background are not distinguished"
+    }
+  ]
+}

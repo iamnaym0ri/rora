@@ -1332,5 +1332,62 @@
     "supersedes": [],
     "proposed_fix": "Enumerate the full SET-enabled role closure in verify and read-only catalog; check operator SET permission; prove indirect non-inheriting and SET-disabled cases on disposable PG17 while preserving both trigger modes. Related original PS-SAFE-DB-116 trigger correction accepted separately.",
     "owner_decision_needed": false
+  },
+  {
+    "workstream": "B",
+    "surface": "ios",
+    "criterion": "PLATFORM-SWEEP r4 (2026-11-07) Part 6 I-01/I-02/I-05 and owner 2026-11-08 round 2.2.7 call/video/muted-join directives",
+    "owner_decision_needed": false,
+    "id": "PS-FUNC-IOS-764",
+    "title": "Call input processor selects output from a suspended WebAudio context",
+    "severity": "P1",
+    "status": "open",
+    "supersedes": [
+      "PS-FUNC-APP-118"
+    ],
+    "evidence": [
+      "C/source + isolated real-module fixture at R f8b758bf: suspended and running controls both select processedTrack; resume calls zero. LiveKit2.17.2 setProcessor replaces sender track. No audible or phone-root-cause proof.",
+      "docs/reports/platform-sweep-2026-10/imac/native-device-227.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/native227/"
+    ],
+    "proposed_fix": "Android: require running WebAudio before replacing the original microphone track; retain the source or expose an actionable media state on failure. Cover suspended/pending/rejected/closed context states and cleanup. Related118 remains open."
+  },
+  {
+    "workstream": "B",
+    "surface": "ios",
+    "criterion": "PLATFORM-SWEEP r4 (2026-11-07) Part 6 I-01/I-02/I-05 and owner 2026-11-08 round 2.2.7 call/video/muted-join directives",
+    "owner_decision_needed": false,
+    "id": "PS-FUNC-IOS-765",
+    "title": "Transient iOS inactivity invalidates a pending call permission attempt",
+    "severity": "P2",
+    "status": "open",
+    "supersedes": [
+      "PS-FUNC-APP-118"
+    ],
+    "evidence": [
+      "C/source + composed real recovery/media/lifetime fixture at R f8b758bf: inactive -> active invalidates room generation and stops a late permission publication. Capacitor App8.1.1 maps willResignActive to inactive; actual first-permission prompt timing remains unobserved.",
+      "docs/reports/platform-sweep-2026-10/imac/native-device-227.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/native227/"
+    ],
+    "proposed_fix": "Android: distinguish the bounded system-capture prompt from real departure while preserving background/account/navigation/interruption cancellation. Request a native contract only if needed; never globally suppress inactive or auto-reconnect. Related118 remains open."
+  },
+  {
+    "workstream": "B",
+    "surface": "ios",
+    "criterion": "PLATFORM-SWEEP r4 (2026-11-07) Part 6 I-01/I-02/I-05 and owner 2026-11-08 round 2.2.7 call/video/muted-join directives",
+    "owner_decision_needed": false,
+    "id": "PS-FUNC-IOS-766",
+    "title": "Native audio activation refusal is reported as a successful system route",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "supersedes": [
+      "PS-FUNC-APP-118"
+    ],
+    "evidence": [
+      "C/host Swift exact-method fixture: released setAudio fails both inactive/background refusal assertions (9/11); fixed body passes11/11. Shared wrapper maps CALL_AUDIO_UNAVAILABLE to active:false; successful accessory route remains successful. Guarded unsigned Xcode26.3/SDK26.2 Debug passed.",
+      "docs/reports/platform-sweep-2026-10/imac/native-device-227.md",
+      "docs/reports/platform-sweep-2026-10/imac/evidence/native227/"
+    ],
+    "proposed_fix": "Implemented: inactive/background activation releases prior audio and throws; existing bridge and shared failure handling disconnect. Independent review and owner release testing remain; not established as the cause of the reported muted call."
   }
 ]

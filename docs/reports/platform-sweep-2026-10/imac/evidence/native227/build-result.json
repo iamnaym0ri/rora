@@ -1,0 +1,28 @@
+{
+  "checkedAt": "2026-11-08T07:21:13.644030+00:00",
+  "pass": true,
+  "configuration": "Debug",
+  "signed": false,
+  "installed": false,
+  "xcode": "Xcode 26.3\nBuild version 17C529",
+  "sdk": "iphoneos26.2",
+  "bundleId": "com.rorasocial.app",
+  "changedNativeFiles": [
+    "rora-frontend/ios/App/App/RoraCallDevice.swift"
+  ],
+  "nativeOverlayFilesVerified": 46,
+  "clientAssets": "carried exact R assets from prior release build; no shared rebuild",
+  "logSHA256": "62b7faa59d26f3b903c6e929a2705c35fdfe8ae1af1279cc4850248409835159",
+  "logPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-native227/xcode-build.log",
+  "binaries": {
+    "App": "9e9ee2561f97818f53b492bd70edb7e397adb470f9fb41d6de2f6a2c561fc95b",
+    "App.debug.dylib": "567fe84b3495340fb74e13a91a7494c5259468c408638c2d1cc94a39a7a61b64"
+  },
+  "checkGo": "ios-build allowed for imac-mw7hotve-0b5sd before fixture/build phase; no install requested",
+  "fixtureBaseline": "9/11; two expected failures for inactive/background refusal",
+  "fixtureFixed": "11/11",
+  "sharedFixtureCases": 8,
+  "warnings": [
+    "Routine AppIntents metadata extraction skipped (no AppIntents.framework dependency)"
+  ]
+}
