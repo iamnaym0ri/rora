@@ -1,5 +1,16 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: CHANGES-REQUIRED on 2548eb28 (#2283).**
+[server-review-2548eb28.md](server-review-2548eb28.md): V-1 video rule/sampler delta.
+New P2 PS-SAFE-WORKER-774: embedded RPC7/16 setup failures become unchecked
+releases at initial and exhausted attempts (8 cases), while the accepted base
+held all8. Independent video probe59 =8 failures and51 controls; layer-one state
+unchanged. Sampler773 independently accepted at source. Image45/45, supplied
+worker9/9 (video20/image25/policy29) pass; exact-head CI10/10 green, whole4825/4825,
+actual evaluateCi=true. Legal357/357, activationfalse. 774 is the sole delta
+blocker; earlier passes carry. No product/build/phone/production action.
+Earlier entries below are historical.
+
 **Latest server review: REVIEW-PASS on a40fa619 (#2275).**
 [server-review-a40fa619.md](server-review-a40fa619.md): residual 770 and 772
 corrections independently accepted at source; both fixed-unverified pending

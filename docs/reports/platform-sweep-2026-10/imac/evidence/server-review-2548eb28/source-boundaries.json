@@ -1,0 +1,55 @@
+{
+  "source": "2548eb28b8d899a0917cda597033fc24bee7aefc",
+  "base": "a40fa6192e36c2e03e80941b73edf30e86c68802",
+  "intermediateRelease": "0265966aef150880ea7e57bd4cee3bd84b812f06",
+  "intermediateDocsOnly": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-7-assembly/assembly-inputs.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-7-assembly/local-checks.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-7-assembly/m2-query-check.sql",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-7-assembly/migration-hashes.txt",
+    "docs/reports/platform-sweep-2026-10/server/release-proposal-2-2-7.md",
+    "docs/reports/platform-sweep-2026-10/server/round-227.md"
+  ],
+  "changedPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-7-assembly/assembly-inputs.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-7-assembly/local-checks.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-7-assembly/m2-query-check.sql",
+    "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-7-assembly/migration-hashes.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/imac-aggregation-probe-v1.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/unchecked-video-v1-RED.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/worker-proofs-ci-v1.txt",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/release-proposal-2-2-7.md",
+    "docs/reports/platform-sweep-2026-10/server/round-227.md",
+    "embed-worker/media_assessment.py",
+    "embed-worker/media_policy.py",
+    "embed-worker/proofs/media_policy_contract.py",
+    "embed-worker/proofs/run_worker_proofs.py",
+    "embed-worker/proofs/safety_unanswered_contract.py",
+    "embed-worker/proofs/unchecked_video_contract.py",
+    "embed-worker/proofs/video_adapter_contract.py",
+    "embed-worker/proofs/video_e2e_pg.py",
+    "embed-worker/safety_providers.py"
+  ],
+  "unchanged": {
+    "shared/legal/release.json": "84456613bd1fc4649a677a9c09ec78b43f8ddee8",
+    "embed-worker/rora_embed_worker.py": "bef573f5804cfdbbdf5003408560d241ebb15a1d",
+    "embed-worker/media_result.py": "0b8fcfb1c9399c2fee1a06dcc9fc30cfb84c537b",
+    "embed-worker/specialist_providers.py": "02ee6676023bdd33e7a57693d307c8cccf8288e5",
+    "rora-frontend/src/main/messages/notifications/IncomingCallIsland.jsx": "747b47f1cd0265dcdd0b09bd1e8bb56597d9ef3b",
+    "rora-frontend/src/main/messages/notifications/incoming-call-island.css": "f5fdcc3591871134e21db1e95fb4df892a6b5170"
+  },
+  "workerSha256": {
+    "embed-worker/media_assessment.py": "2e8f81ae25f043415ce5c550b7125296da3bc3b1f959cfa50aef6136a6265a0c",
+    "embed-worker/media_policy.py": "86516d17d83b99f3db6184f90aaa2cdf188deab43b00e42fa3c607085bff30ab",
+    "embed-worker/proofs/media_policy_contract.py": "dc1d69a1e2b5be7373bbdd5c65947eda26ef48d7c0c69a8d121e9291c736b186",
+    "embed-worker/proofs/run_worker_proofs.py": "fb9ffe398c7298be4aae68de4324b3c112ed3206f68531979c033d0e1f5510a3",
+    "embed-worker/proofs/safety_unanswered_contract.py": "aca7f6d933d0363e787a4272509ec8140869974e6facd48cbfabbbbe40221b24",
+    "embed-worker/proofs/unchecked_video_contract.py": "b07fcc488d523d67a159027e5568ab60f90936bf97eb6d499af7a66c30a2f15d",
+    "embed-worker/proofs/video_adapter_contract.py": "18a88d13970f8d7178297947b8f07e244dac35997f0d92cc8cef9ca110a8074c",
+    "embed-worker/proofs/video_e2e_pg.py": "d903b4eb9d1a27f5dccc0061b790ed50ed0cded13f716bdc7c6e3fccacc0b09c",
+    "embed-worker/safety_providers.py": "1c7dddbfb25d5fcb1967bdc65b73501d0d7b0551c1daaf8ae29620ae356797c6"
+  }
+}

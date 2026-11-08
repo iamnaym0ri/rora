@@ -1514,5 +1514,24 @@
       "C/source + I/offline @ a40fa6192e36c2e03e80941b73edf30e86c68802: adapter retains every failure, selects deciding status by setup/transient precedence (:329, _failure_rank:432), and exposes independent own/Vision markers. media_assessment.py:232-245 considers all failures; returned refusal wins first. All6 prior wrong outcomes now correct; full independent aggregation24/24 and original reviewer21/21 pass. Supplied unchecked proof25/25 includes both failure orders, malformed bodies, transport and own guards. Accepted at source; release behavior still unverified. See server-review-a40fa619.md."
     ],
     "proposed_fix": "Server: aggregate observed failures for policy precedence independently of arrival order: preserve setup/own-read exclusions, retry transient failures while attempts remain, and give any returned refusal precedence. Keep first error as diagnostic if useful. Add mixed-failure and batch-order regressions with terminal controls."
+  },
+  {
+    "id": "PS-SAFE-WORKER-774",
+    "workstream": "D",
+    "surface": "embed-worker",
+    "severity": "P2",
+    "status": "open",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 I-03; owner V-1 / coordinator six-point delta review pinned 2026-11-08: setup failures must not become unchecked video publication under sfw-2026-11-08.2",
+    "supersedes": [],
+    "owner_decision_needed": false,
+    "title": "Unchecked-video conversion treats embedded provider authentication errors as publishable failures",
+    "evidence": [
+      "C/source @ 2548eb28b8d899a0917cda597033fc24bee7aefc: new safety_providers.py:690-695 marks failed video results videoUnanswered. Operation RPC7/16 are permanent at :814-821; per-video RPC7/16 are coverage at :833-838. New media_assessment.py:268-283 excludes auth/config kinds but publishes these classifications as completed/pass.",
+      "I/offline: evidence/server-review-2548eb28/reviewer_video_boundaries.py and reviewer-video-boundaries.json: RPC7 and RPC16 inside HTTP200 completed operations or per-video annotation errors, with layer one completed clear, release at both attempts1 and3 (8 wrong outcomes). Built media_result validates, unchecked marker present. Other51 of59 video cases pass. No actual media, provider, DB or phone action.",
+      "I/baseline sensitivity: same8 setup inputs on accepted a40fa619 all hold; reviewer-video-setup-before.json. The error classification predates this delta but publication does not; this is a V-1 delta regression, not an out-of-scope pre-existing failure.",
+      "C/provider format: Google Video Intelligence google.rpc.Status uses numeric code. Official googleapis/google/rpc/code.proto defines PERMISSION_DENIED=7 (HTTP403) and UNAUTHENTICATED=16 (HTTP401); https://docs.cloud.google.com/video-intelligence/docs/reference/rest/Shared.Types/Status and https://github.com/googleapis/googleapis/blob/master/google/rpc/code.proto .",
+      "C/I limits: no API authorization or layer-one bypass demonstrated. Existing HTTP401/403 envelope controls retry then hold, and layer-one gates remain strict. Image45/45 and supplied worker9/9 pass; exact-head hosted CI10/10 green but omits embedded setup-status cases. See server-review-2548eb28.md."
+    ],
+    "proposed_fix": "Server: normalize operation and per-video RPC authentication/permission errors into setup-failure classifications before unchecked conversion; preserve actually returned refusal precedence. Add RPC7/RPC16 initial/exhausted controls with clear layer one and refusing frames. Keep allowed unchecked, transient retry, specialist and earlier-mapping behavior intact."
   }
 ]

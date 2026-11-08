@@ -1,0 +1,33 @@
+{
+  "source": "2548eb28b8d899a0917cda597033fc24bee7aefc",
+  "video": {
+    "total": 59,
+    "expectedControls": 51,
+    "newSetupRegressions": 8,
+    "reviewerExit": 1
+  },
+  "baseline": {
+    "source": "a40fa6192e36c2e03e80941b73edf30e86c68802",
+    "held": 8,
+    "reviewerExit": 0,
+    "verifiedWorkerFiles": {
+      "safety_providers.py": "5d5ef02ad87d91415d5fb98b059407d3ddab8d6df432012c1497f9b54a7dd962",
+      "media_assessment.py": "236f72163a0cbf17162a73bf9442dd8312f66abc90bf74acc080c393aa163e6a",
+      "media_policy.py": "609a0b66137ca566487b7da4294a330ec8e1cccc35cae803bd2ee5fe2115b7cf",
+      "media_result.py": "b41864cf9cca8f09baa29c4e5d62c6a29d124c6bf253d3084dd0a2014e3cff00"
+    }
+  },
+  "images": {
+    "boundaries": 21,
+    "aggregation": 24,
+    "expectedTotal": 45
+  },
+  "workerCi": {
+    "files": 9,
+    "policy": 29,
+    "image": 25,
+    "video": 20
+  },
+  "hostedGate": true,
+  "proof": "source/fixture only; all media, HTTP, decoder, extractor, store mocked"
+}
