@@ -1,0 +1,27 @@
+[
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/round-227.md",
+    "sha256": "e09e3bb8a8e535f05b34afbcc8cdfdeade36660f2dde980ecd351da59d11e064",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/contracts/verse-post-outcome-log-2026-11-08.3.json",
+    "sha256": "5fd1e884bc10d82ca8db50a1b5057b5e697e8c89288bebfaca3ff89bf65c2655",
+    "match": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.sql",
+    "sha256": "f68c8987b08fc5166bcf1a006b5512597ef8bc6b1713c379dddc2aad9300f089",
+    "match": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.verify.sql",
+    "sha256": "95fcdf47c9fc76e943feed2e5b6696c47ae24f51558fea66425a302ae022c521",
+    "match": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.rollback.sql",
+    "sha256": "b5a602dd15fecb7cf50f773976072cf0fff5370241c70e5e6d1a2e53dfa48216",
+    "match": true
+  }
+]

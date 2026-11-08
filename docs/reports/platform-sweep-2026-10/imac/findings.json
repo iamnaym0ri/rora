@@ -1396,7 +1396,7 @@
     "surface": "api",
     "criterion": "PLATFORM-SWEEP r4 round 2.2.7 owner/coordinator scope pinned 2026-11-08; verse-post-outcome-log-2026-11-08.2 extends .1 once-per-post and once-per-operation/outcome rules",
     "severity": "P2",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "PS-FUNC-API-122"
     ],
@@ -1407,7 +1407,8 @@
       "C/source: backend-logic/verseArch/services/versePostOutcomeLog.js:93-97 @ 9747276585adbb842cf1686929c8d9f1abced5aa reads then inserts without an atomic fence.",
       "I/fixture: evidence/server-review-97472765/additional-boundaries.test.mjs and additional-boundaries.json: concurrent real writer calls insert two target501 rows; sequential control inserts one; owner-only handler control passes.",
       "Peer catalog: server/evidence/round-227/owner-audit-catalog.json has primary key only, no outcome uniqueness constraint; no new migration.",
-      "C/source + I/fixture: 0bbc5f5186abc8b6dc76012dfe7c061848ae63d8 review server-review-0bbc5f51.md: removal function unchanged at125; new operation read-before-write at82 duplicates too. evidence/server-review-0bbc5f51/additional-boundaries.json 4/4 includes both defect assertions and controls. Still open; no waiver from documented limitation."
+      "C/source + I/fixture: 0bbc5f5186abc8b6dc76012dfe7c061848ae63d8 review server-review-0bbc5f51.md: removal function unchanged at125; new operation read-before-write at82 duplicates too. evidence/server-review-0bbc5f51/additional-boundaries.json 4/4 includes both defect assertions and controls. Still open; no waiver from documented limitation.",
+      "C/source and I/disposable-DB @ 04d43b917a28967488c997d7e150aa5ffd6ef2a7: correction independently accepted in server-review-04d43b91.md. Real migration46 + migration27 + runtime writer/reader: 13/13 native PG18.4 locally; hosted PG17 proof 13/13. Atomic indexes address 767; durable SQL removal trigger addresses 768. Overall review still changes-required for separate verifier finding769; production migration/live receipt pending owner grant."
     ],
     "proposed_fix": "Server: atomically deduplicate both removed-per-post and refused/failed-per-author-operation/outcome across concurrent writers and retries; add concurrency proof; follow batch migration/runtime/rollback rules if schema changes."
   },
@@ -1416,7 +1417,7 @@
     "surface": "api",
     "criterion": "PLATFORM-SWEEP r4 round 2.2.7 owner/coordinator scope pinned 2026-11-08; verse-post-outcome-log-2026-11-08.2 extends .1 all-removal-path rule",
     "severity": "P2",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "PS-FUNC-API-122"
     ],
@@ -1427,8 +1428,26 @@
       "C/source: backend-logic/moderationArch/moderation/repository.js:92-96 @ 9747276585adbb842cf1686929c8d9f1abced5aa hooks JS repository writes only.",
       "C/source: backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql:135 updates the Reader parent to removed inside SQL; verdict trigger at365; no new owner-log consumer in delta.",
       "I/fixture-WASM: evidence/server-review-97472765/reader-removal.probe.mjs and reader-removal-result.json execute exact parent function on minimal schema: held -> removed, one auto_removed event, zero owner audit events; five assertions; PGlite18.6, not PG17/live.",
-      "C/source: 0bbc5f5186abc8b6dc76012dfe7c061848ae63d8 repository and migration27 function byte-identical to97472765; evidence/server-review-0bbc5f51/source-boundaries.json. Prior SQL/WASM reproduction carries; .2 still claims any moderation removal. Still open."
+      "C/source: 0bbc5f5186abc8b6dc76012dfe7c061848ae63d8 repository and migration27 function byte-identical to97472765; evidence/server-review-0bbc5f51/source-boundaries.json. Prior SQL/WASM reproduction carries; .2 still claims any moderation removal. Still open.",
+      "C/source and I/disposable-DB @ 04d43b917a28967488c997d7e150aa5ffd6ef2a7: correction independently accepted in server-review-04d43b91.md. Real migration46 + migration27 + runtime writer/reader: 13/13 native PG18.4 locally; hosted PG17 proof 13/13. Atomic indexes address 767; durable SQL removal trigger addresses 768. Overall review still changes-required for separate verifier finding769; production migration/live receipt pending owner grant."
     ],
     "proposed_fix": "Server: cover durable database removal transitions, including Reader file verdicts and applicable admission/decision paths, with exactly one generic owner entry and no detection detail; keep authorization and fail-closed media behavior unchanged."
+  },
+  {
+    "id": "PS-SEC-DB-769",
+    "workstream": "A",
+    "surface": "database",
+    "title": "Migration 46 verifier reports success when required protections are absent",
+    "criterion": "PLATFORM-SWEEP r4 Part 1 A3 and Part 6 I-03; round 2.2.7 owner/coordinator scope pinned 2026-11-08; migration46 verifier contract: fixed SECURITY DEFINER search_path and exact owner-log unique indexes",
+    "severity": "P2",
+    "status": "open",
+    "supersedes": [],
+    "owner_decision_needed": false,
+    "evidence": [
+      "C/source: backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.verify.sql:26 @ 04d43b917a28967488c997d7e150aa5ffd6ef2a7: NOT membership in NULL proconfig evaluates NULL; IF does not reject an unset search_path.",
+      "C/source: same verifier:14-16 checks operation index keys/predicate without indrelid or table name; a same-named index on another table passes.",
+      "I/disposable-DB: evidence/server-review-04d43b91/verify-negative-controls.pgproof.mjs and .txt; native PG18.4, six checks. Missing search_path and wrong-relation index each emit migration_46_verify_passed; latter permits two identical operations on real audit table. Invoker, PUBLIC EXECUTE and disabled trigger controls reject correctly. Forward SQL itself creates correct objects; no live exploit or live drift claimed."
+    ],
+    "proposed_fix": "Server: fail closed for NULL/missing function configuration; bind both index checks to the owner-audit table OID; add both negative controls to the PG17 proof. Preserve accepted forward/rollback/writer behavior and publish one corrected exact-head source with full CI."
   }
 ]

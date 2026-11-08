@@ -1,0 +1,10 @@
+{
+  "source": "04d43b917a28967488c997d7e150aa5ffd6ef2a7",
+  "base": "0bbc5f5186abc8b6dc76012dfe7c061848ae63d8",
+  "bindingCount": 357,
+  "activationAllowed": false,
+  "changedBindings": {
+    "backend-logic/moderationArch/moderation/repository.js": "c75ed856d510d4e52953091d93c125b54eee1057df490a88ee5f2b75e5693605"
+  },
+  "repositoryReleaseIdentity": true
+}

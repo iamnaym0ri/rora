@@ -1,0 +1,23 @@
+(node:15126) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+[02:22:26.419] INFO: Supabase client initialized
+    service: "rora-backend"
+    keyType: "service_role"
+    host: "127.0.0.1:9"
+    requestTimeoutMs: 10000
+postgres (PostgreSQL) 18.4
+PASS 768 negative control (before 46): migration 27 removes a Reader work after its file is refused, and Verse Logs gets NO entry
+PASS 767 negative control (before 46): two identical keyed refusals at the same instant through the REAL writer BOTH write
+PASS migration 46 applies, verifies (catalog) and refuses a second apply
+PASS 768: migration 27's SQL removal (file refused) now writes exactly ONE generic entry, the row the contract fixture shows
+PASS 768: the API repository's removal (service_role), an INSERT already removed, and a Showcase work are each logged once with their surface
+PASS 767: once per post across repeats, a restore and a second removal
+PASS 767: two sessions removing the same post at once write ONE entry (the second waits on the first, then sees it removed)
+PASS 767: two identical keyed refusals at the same instant through the REAL writer: the second waits on the index, answers null, logs no error; ONE entry
+PASS 767: sequential repeats, a case-changed key and a retry after commit stay one entry; another outcome, another author's same key and unkeyed attempts are their own
+PASS the log never blocks a removal: a failing owner-log insert is a WARNING, the removal commits, no entry
+PASS skipped, never failing: a predefined Verse's post (text key), a Verse that does not exist, and a non-post subject
+PASS the REAL owner-log reader (service_role) lists the database-written entry with the generic projection
+PASS rollback keeps every owner-log row, removes the trigger, function and indexes; a later removal writes nothing; re-apply works
+PASS versePostOutcomeOnce.pgproof 13/13

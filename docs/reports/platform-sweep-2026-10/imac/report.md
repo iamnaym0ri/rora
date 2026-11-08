@@ -1,5 +1,15 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: CHANGES-REQUIRED on 04d43b91 (#2226 source).**
+[server-review-04d43b91.md](server-review-04d43b91.md): 767/768 corrections accepted
+on source/disposable DB (13/13 local PG18.4; hosted PG17 proof passes); register
+status fixed-unverified pending release. New PS-SEC-DB-769: migration46 verifier
+passes with unset search_path and with operation index on the wrong table. Six
+reviewer controls reproduce both false positives. Focused Vitest19/19, worker CI
+7/7, all10 required hosted jobs green; actual CI gate true. 124 mapping accepted
+on source/fixtures; active policy pin and affected holds remain owner-read unknown.
+No product, build, phone or production action. Earlier entries are historical.
+
 **Latest server review: CHANGES-REQUIRED on0bbc5f51 (#2222 source).**
 [server-review-0bbc5f51.md](server-review-0bbc5f51.md):487 paging/owner authority,
 123 committed-retry correction and490 additive call-answer fields/codes pass33
