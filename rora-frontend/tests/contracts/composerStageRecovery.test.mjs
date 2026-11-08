@@ -38,6 +38,7 @@ function fixture() {
     const use = sourceFunction('platform/useComposerStages.js', 'useComposerStages', {
       composerStages, nativeSessionBoundary, axios, stageFailure, recoveryStore: store, composerRecoveryError: module.composerRecoveryError || (() => Error('unknown')),
       authoredPosts: { settle: () => null, rememberCanonical() {} },
+      versePublishedPosts: { refresh: async () => {} },
       useRef: v => ({ current: v }), useState: v => [v, x => { notice = x; }], useEffect: f => effects.push(f),
     });
     return { api: use({ scope, target, files, enabled, ...options }), effects };

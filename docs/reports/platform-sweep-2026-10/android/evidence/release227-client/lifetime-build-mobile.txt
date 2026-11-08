@@ -1,0 +1,31 @@
+npm notice run rora-frontend@0.0.0 build:mobile
+npm notice run node scripts/mobile/build.mjs
+npm notice run backend-logic@1.0.0 test:command-panel-phase2
+npm notice run node tests/commandPanelOperationsIsolation.mjs && node tests/commandPanelOperationsContract.mjs && node tests/commandPanelFreeze.contract.mjs
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Sheet elimination census — 13 registered, 8 removed, 0 still to move (none), 10 retained for the Verse runtime
+PASS all seven catalog recipes satisfy declared section and control supply
+PASS every recipe declares the four Phase 2 structured value kinds
+PASS declared-but-unsupplied sections fail the build gate
+PASS a hypothetical eighth recipe configures a working panel without panel edits
+PASS a synthetic eighth recipe declares a working control surface with no panel edits
+PASS the frontend preserves request filters and scopes each surface to referenced sources
+PASS Channel Hub declares selectable room and nested channel targets
+PASS Channel Hub editor commands remain selectable without a route target
+PASS a control declaring a section makes that section embedded for that recipe only
+PASS a control surface naming something that does not exist fails the build
+PASS the declared confirmation vocabulary matches the panel's catalogue exactly
+PASS pre-v2 manifests keep platform scopes and their declared account adapter
+PASS section resolution fails closed without actor and insider facts
+PASS the full certification matrix remains 3,024 generated / 1,008 mountable
+PASS retired recipes remain covered by the same supply gate
+PASS the frozen role-gated capability worklist is empty
+PASS schema rejects an unsafe declared attachment endpoint
+PASS declared attachment transports preserve both live routes
+Command Panel operations contract — 18/18 checks passed
+✗ [destinations] embedded.logs — `http` changed from {"direct":[{"method":"GET","url":"/verses/:x/admin/audit"}],"viaClient":[],"viaImportedHelper":["auditDisplay","can","useCommandPageBack","useCommandRead","useState","useVerse"]} to {"direct":[{"method":"GET","url":"/verses/:x/admin/audit"}],"viaClient":[],"viaImportedHelper":["auditDisplay","can","useCommandPageBack","useCommandRead","useState","useVerse","useVersePostOutcomes"]}
+
+The frozen baseline and the live panel disagree. If this change was
+intended, say so in the phase report and regenerate deliberately:
+  node tests/commandPanelFreeze/regenerate.mjs
+Command Panel freeze (Phase 0a) — 9812/9813 passed

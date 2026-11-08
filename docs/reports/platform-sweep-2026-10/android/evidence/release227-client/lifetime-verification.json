@@ -1,0 +1,125 @@
+{
+  "task": "android-fix-continue",
+  "execution": "android-mw7n768w-w6f1m",
+  "base": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+  "server": "bdb7840f89aa1a6c3337fe2edb2416acdc8cbf33",
+  "proof": "source/isolated fixtures only",
+  "fullNode": {
+    "files": 262,
+    "pass": 2826,
+    "skip": 4,
+    "fail": 0
+  },
+  "lint": {
+    "files": 1969,
+    "errors": 0,
+    "warnings": 137,
+    "issues": []
+  },
+  "browsers": [
+    {
+      "file": "lifetime-browser-final.json",
+      "pass": 6,
+      "errors": 0,
+      "external": 0
+    },
+    {
+      "file": "lifetime-consumer-regression.json",
+      "pass": 10,
+      "errors": 0,
+      "external": 0
+    },
+    {
+      "file": "lifetime-posting-regression.json",
+      "pass": 6,
+      "errors": 0,
+      "external": 0
+    },
+    {
+      "file": "lifetime-refusal-regression.json",
+      "pass": 6,
+      "errors": 0,
+      "external": 0
+    },
+    {
+      "file": "lifetime-showcase-regression.json",
+      "pass": 5,
+      "errors": 0,
+      "external": 0
+    }
+  ],
+  "negativeControls": [
+    {
+      "scenario": "cache-expiry-must-signal-exact-post",
+      "parentPass": false,
+      "currentPass": true,
+      "parent": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+      "expectedRegression": true
+    },
+    {
+      "scenario": "acknowledged-showcase-must-retain-original-for-later-removal",
+      "parentPass": false,
+      "currentPass": true,
+      "parent": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+      "expectedRegression": true
+    }
+  ],
+  "build": {
+    "command": "npm run build:mobile",
+    "go": true,
+    "result": "STOPPED before Vite",
+    "isolation": "PASS",
+    "operations": "18/18",
+    "freeze": "9812/9813",
+    "finding": "PS-FUNC-WEB-494",
+    "difference": "embedded.logs.http.viaImportedHelper adds approved useVersePostOutcomes",
+    "bypass": false
+  },
+  "legal": {
+    "matching": 349,
+    "total": 357,
+    "mismatches": 8,
+    "activationAllowed": false,
+    "boundFilesFinal": true,
+    "refreshRequestedNow": true
+  },
+  "secretScan": {
+    "files": 61,
+    "pass": true,
+    "suppressions": 0
+  },
+  "guards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "enabled": false
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "enabled": false
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "enabled": false
+    }
+  ],
+  "otherRoleEdits": 0,
+  "phoneActions": 0,
+  "productionActions": 0,
+  "socialActions": 0,
+  "ownedFixtureProcess": {
+    "pid": 22604,
+    "commandVerified": true,
+    "stopped": true
+  },
+  "retention": "Existing seven-day/50-row/768KiB draft budget for acknowledged successful backups; observed failures promoted to non-expiring action; no binary media stored.",
+  "finalRaceChecks": {
+    "tests": 79,
+    "pass": true,
+    "notes": "Terminal author receipt beats stale list; equivalent string/number scopes share reader; focused checks overlap full final suite."
+  },
+  "finalRaceLint": {
+    "files": 2,
+    "errors": 0,
+    "warnings": 0
+  }
+}

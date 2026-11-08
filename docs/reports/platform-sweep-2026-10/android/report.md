@@ -981,3 +981,8 @@ PS-FUNC-WEB-492 remains partial/open. Definitive image-post refusals now survive
 ## Round2.2.7 canonical consumer incorporation
 
 Merged reviewed bdb7840f once over701c2366.492 canonical consumer, removal/deletion draft recovery and metadata-only client diagnostics are implemented and fixture-tested.492 remains partial for acknowledgement-to-later-removal/cache lifetime.261Node files2797pass/4skips; finaldelta132pass;22browser/0external;15server+1realpayload;2parentcontrols;lint0errors. Six intermediate bindings await final fold. No phone or production action. MAIN UI TOUCHED: approved posting-island removed/unavailable outcomes. Social0;Playwright. Full report: [release227-consumer-recovery.md](release227-consumer-recovery.md).
+
+
+## Round2.2.7 acknowledged post lifetime / final fold checkpoint
+
+PS-FUNC-WEB-492 (supersedes119) moves to fixed-unverified on source: original draft/receipt retained, later outcome reconciled under exact account/Verse/persona, status-only retry, reload/restoration and canonical cache replacement. Existing bounded seven-day successful-draft backup retention; observed failures non-expiring. 262 frontend Node files2826pass/4skips,33 browser scenarios,2 parent-negative controls,lint0errors/137inheritedwarnings. New494 is the server-owned intended Command Panel freeze mismatch (9812/9813), not a guard bypass. Final8binding fold and494 correction requested once; full mobile/Android build and hostedCI remain. See release227-post-lifetime.md and release227-final-fold-request.json. No phone/production/social action; MAIN UI TOUCHED only approved posting island recovery. Skills:Playwright.

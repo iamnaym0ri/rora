@@ -1,0 +1,30 @@
+{
+  "results": [
+    {
+      "scenario": "aesthetic/removed/mounted",
+      "pass": true
+    },
+    {
+      "scenario": "aesthetic/removed/reload",
+      "pass": true
+    },
+    {
+      "scenario": "aesthetic/unavailable/mounted",
+      "pass": true
+    },
+    {
+      "scenario": "aesthetic/unavailable/reload",
+      "pass": true
+    },
+    {
+      "scenario": "showcase/unavailable/mounted",
+      "pass": true
+    },
+    {
+      "scenario": "showcase/unavailable/reload",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "external": []
+}

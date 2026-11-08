@@ -1,0 +1,57 @@
+{
+  "inputs": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/release227-consumer-recovery.md",
+      "sha256": "4f3605fc24f4b0d7317e47f992d75eb38f129fb80d8196f479e3024248ecb19d"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/android/evidence/release227-client/consumer-verification.json",
+      "sha256": "f31d83c6a5c67f3257c02bdf17ceb417c9b7c9fd170be852c632857fde99db84"
+    }
+  ],
+  "matching": 349,
+  "total": 357,
+  "activationAllowed": false,
+  "mismatches": [
+    {
+      "file": "rora-frontend/src/axios.jsx",
+      "current": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
+      "required": "c2856d44b2333c6b2940006801ae323952acf0c702a2623f11882e7fa27ab753"
+    },
+    {
+      "file": "rora-frontend/src/main.jsx",
+      "current": "e7cc7a7a88f57c78dad47d7b3a777c87f63a116867bc19caf876457c73bf5245",
+      "required": "fdab3b7117e926c22f27c291751a89ec53bf0aa9031bdc90475011b135e939d8"
+    },
+    {
+      "file": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "current": "fd1559a20325402b04b09541b42b0397fc11b5b708561daa69d619e748d49ab2",
+      "required": "3ae68a387d3f7522c292f3d4b5aa545fbd95613b1f87652819451e749c98b3b5"
+    },
+    {
+      "file": "rora-frontend/src/platform/composerStages.js",
+      "current": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae",
+      "required": "e124143ad4b29e6874c7a2f2303a8ca483a78d2c5c72520efb8d33a5c7b04243"
+    },
+    {
+      "file": "rora-frontend/src/platform/useComposerStages.js",
+      "current": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a",
+      "required": "e1bfe4e41b5281cee48d58da5f39502685ad55b1ca3e8b052e0221355a3ef2fd"
+    },
+    {
+      "file": "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+      "current": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
+      "required": "d6fc0dfe8cbf7f326e58fb2b1f7595fce57666f236403fda9df419c9c3e0f1f9"
+    },
+    {
+      "file": "rora-frontend/src/verses/authoredPosts.js",
+      "current": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65",
+      "required": "66031a5a2f2179d19b4f20a57d0e7a6d30ea52de0e93fbde0c2d58ed4258ecb9"
+    },
+    {
+      "file": "rora-frontend/src/verses/useAuthoredPosts.js",
+      "current": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
+      "required": "50f8b4eb6b94fec3d8c8f6bc5dacf7635a3a2a6de62abc4962d19e7a2fc5421b"
+    }
+  ]
+}

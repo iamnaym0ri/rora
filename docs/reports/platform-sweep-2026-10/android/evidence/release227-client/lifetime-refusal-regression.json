@@ -1,0 +1,30 @@
+{
+  "results": [
+    {
+      "scenario": "aesthetic/refused",
+      "pass": true
+    },
+    {
+      "scenario": "aesthetic/file-refused",
+      "pass": true
+    },
+    {
+      "scenario": "aesthetic/lost",
+      "pass": true
+    },
+    {
+      "scenario": "showcase/refused",
+      "pass": true
+    },
+    {
+      "scenario": "showcase/file-refused",
+      "pass": true
+    },
+    {
+      "scenario": "showcase/lost",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "external": []
+}

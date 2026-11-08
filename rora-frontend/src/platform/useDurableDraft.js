@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AuthContext } from '../authContext.js';
 import { recoveryStore, recoveryOwner } from './browserRecovery.js';
+import { subscribeRestoredDraft } from './restoredDraft.js';
 const identity = value => value;
 // Scope includes immutable destination/recipe identity. Files are deliberately
 // encoded by the surface as metadata and restored with a reselection notice.
@@ -18,6 +19,12 @@ export function useDurableDraft(scope, initial, { accountId, encode = identity, 
   const liveRef = useRef(null);
   liveRef.current = recoveryOwner(account);
   useEffect(() => { setEntry(current); setNotice(''); }, [account, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => subscribeRestoredDraft((owner, restoredKey) => {
+    if (String(owner) !== String(account) || restoredKey !== key || !liveRef.current?.()) return;
+    const value = decode(recoveryStore.get(account, key));
+    if (value == null) return;
+    const updated = { account, key, value }; entryRef.current = updated; setEntry(updated);
+  }), [account, key, decode]);
   useEffect(() => {
     if (account && key && liveRef.current?.() && isEmpty?.(recoveryStore.get(account, key))) {
       recoveryStore.remove(account, key);

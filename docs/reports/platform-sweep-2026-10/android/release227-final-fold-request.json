@@ -1,0 +1,45 @@
+{
+  "id": "R227-494-LOGS-FREEZE",
+  "finding": "PS-FUNC-WEB-494",
+  "sourceBase": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+  "path": "backend-logic/tests/commandPanelFreeze/frozen/destination-behaviour.json",
+  "originalSha256": "10940311fadee00ac399e3144e6c8d5005e5104e26ff106765c3fd6fcb6c8cc7",
+  "jsonPointer": "/embedded/logs/http",
+  "current": {
+    "direct": [
+      {
+        "method": "GET",
+        "url": "/verses/:x/admin/audit"
+      }
+    ],
+    "viaClient": [],
+    "viaImportedHelper": [
+      "auditDisplay",
+      "can",
+      "useCommandPageBack",
+      "useCommandRead",
+      "useState",
+      "useVerse"
+    ]
+  },
+  "required": {
+    "direct": [
+      {
+        "method": "GET",
+        "url": "/verses/:x/admin/audit"
+      }
+    ],
+    "viaClient": [],
+    "viaImportedHelper": [
+      "auditDisplay",
+      "can",
+      "useCommandPageBack",
+      "useCommandRead",
+      "useState",
+      "useVerse",
+      "useVersePostOutcomes"
+    ]
+  },
+  "reason": "Approved 487 owner-only Verse post-problems reader .3 adds exactly this imported hook. build:mobile precheck 9812/9813; other freeze checks pass. Update this intended surface only; no guard/workflow change.",
+  "evidence": "evidence/release227-client/lifetime-build-mobile.txt"
+}

@@ -8,6 +8,7 @@ import { nativeSessionBoundary } from './sessionBoundary.js';
 import { createComposerStages, composerRecoveryError } from './composerStages.js';
 import { authoredPosts } from '../verses/authoredPosts.js';
 import { versePostingJobs } from './versePostingJobs.js';
+import { versePublishedPosts } from './versePublishedPosts.js';
 
 export const composerStages = createComposerStages({ store: recoveryStore, boundary: nativeSessionBoundary, http: axios });
 export default function useComposerStages({ scope, target, files, enabled = true, draftSnapshot, onRecovered }) {
@@ -54,7 +55,8 @@ export default function useComposerStages({ scope, target, files, enabled = true
       // check this outcome but cannot recreate a removed/deleted post.
       throw Object.assign(composerRecoveryError(), { postingOutcome: canonical.postState });
     }
-    await composerStages.consumed(account, scope, target, result.operationId);
+    await composerStages.acknowledged(account, scope, target, result.operationId, result.receipt,
+      settled?.subacc_id || canonical?.post?.verse_subaccount_id);
     if (!nativeSessionBoundary.current(generation)) return null;
     if (!settled && canonical?.operation?.state === 'committed' && canonical.post) {
       authoredPosts.rememberCanonical({ account, verseId: target.verseId, persona: canonical.operation.personaId }, canonical.post);
@@ -63,6 +65,7 @@ export default function useComposerStages({ scope, target, files, enabled = true
     // draft. Only matching durable bytes are retired; newer edits survive.
     await retireDraft(result.draftSnapshot);
     if (!nativeSessionBoundary.current(generation)) return null;
+    void versePublishedPosts.refresh();
     onConfirmed?.();
     if (!current()) return null;
     if (result.draftSnapshot != null && result.draftSnapshot === latestDraft.current.draftSnapshot) {
@@ -220,7 +223,7 @@ export default function useComposerStages({ scope, target, files, enabled = true
       running.current = true;
       try {
         if (selected.length && presentation.onPosted) {
-          const reservation = await composerStages.reserveMedia(account, scope, target, selected, draftSnapshot);
+          const reservation = await composerStages.reserveMedia(account, scope, target, selected, draftSnapshot, presentation.persona);
           if (!accountCurrent()) return null;
           // Own a copy before closing: a retry must use the original metadata,
           // files, operation and destination, even if another editor opens.
@@ -301,10 +304,11 @@ export default function useComposerStages({ scope, target, files, enabled = true
           if (result.state === 'published') return await recovered(result, presentation.onConfirmed);
           throw composerRecoveryError();
         }
-        await composerStages.consumed(account, scope, target, stagedMedia.operationId);
+        await composerStages.acknowledged(account, scope, target, stagedMedia.operationId, response, presentation.persona);
         if (accountCurrent() && presented && response?.data?.post) authoredPosts.settle(
           { account, verseId: target.verseId }, stagedMedia.operationId, response.data.post);
         if (accountCurrent()) await retireDraft(draftSnapshot);
+        if (accountCurrent()) void versePublishedPosts.refresh();
         if (accountCurrent()) presentation.onConfirmed?.();
         if (current()) setRecovery(null);
         return current() ? response : null;

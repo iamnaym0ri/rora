@@ -1,0 +1,6 @@
+aesthetic/removed/mounted: PASS
+aesthetic/removed/reload: PASS
+aesthetic/unavailable/mounted: PASS
+aesthetic/unavailable/reload: PASS
+showcase/unavailable/mounted: PASS
+showcase/unavailable/reload: PASS

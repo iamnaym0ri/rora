@@ -1,0 +1,45 @@
+✔ Showcase freezes the actual request, stages bytes, publishes once and retires only the original draft (14.4902ms)
+✔ late success keeps newer prose while retaining its canonical receipt (2.6935ms)
+✔ ambiguous create only reads; explicit retry checks receipt and fresh capability, exact key/payload, one upload (3.6987ms)
+✔ unknown never authorizes a second Showcase create (2.1141ms)
+✔ no_replay never authorizes a second Showcase create (1.726ms)
+✔ a lost create receipt recovers the canonical native work without a resend (2.6606ms)
+✔ final refusal keeps the draft and never resends even on Try again (2.768ms)
+✔ definite refusal first received on a same-key replay is durable and prevents another resend (2.0786ms)
+✔ storage refusal prevents any network mutation (1.5003ms)
+✔ account departure during upload cannot publish or retire another account draft (2.0179ms)
+✔ reload recovery of an uncertain upload reads the exact coordinate before publishing (1.741ms)
+✔ saved posting cannot be discarded while its outcome is unresolved (1.1039ms)
+✔ acknowledged -> removed: exact record survives; dismiss is durable; retry is read only (12.0027ms)
+✔ acknowledged -> unavailable: exact record survives; dismiss is durable; retry is read only (1.5598ms)
+✔ new active Verse/persona/account, hidden page, or departed scope cannot read or accept a late result (2.0442ms)
+✔ unknown refresh keeps normal author presentation; cache loss shows unknown, never claims removal (1.5223ms)
+✔ later terminal change still appears after unknown was dismissed; old posted result never erases terminal (1.0738ms)
+✔ overlapping mounts share a lease; simultaneous explicit retries share one read; no background timer after final unmount (2.682ms)
+✔ four-record rotating read budget never starves older acknowledgements (23.8902ms)
+✔ Restore retains original prose, refuses to overwrite newer draft and cannot resend; account changes deny restoration (2.1794ms)
+✔ failed receipt persistence cannot authorize retiring the original; canonical conflicts refuse (0.8179ms)
+✔ author cache expiry/eviction/removal raises an exact-coordinate event; canonical handoff and intentional delete do not (4.3927ms)
+✔ real consumer parser adopts posted only for exact acknowledged ID (1.4002ms)
+✔ real consumer parser adopts removed only for exact acknowledged ID (0.1855ms)
+✔ real consumer parser adopts unavailable only for exact acknowledged ID (0.1526ms)
+✔ acknowledged image {"state":"absent"} never permits another create (0.287ms)
+✔ acknowledged image {"state":"stored"} never permits another create (0.1871ms)
+✔ acknowledged image {"state":"published","reconciliationRequired":true} never permits another create (0.1322ms)
+✔ acknowledged image {"contract":"foreign","state":"consumed","consumer":{"state":"post","post":{"id":"501","state":"removed"}}} never permits another create (0.1113ms)
+✔ image status 401 stays unknown (0.2077ms)
+✔ image status 403 stays unknown (0.1089ms)
+✔ image status 404 stays unknown (0.1048ms)
+✔ image status 410 stays unknown (0.0925ms)
+✔ image status 503 stays unknown (0.0926ms)
+✔ Showcase uses native work identity; held/rendition failures are ordinary; 404 generic unavailable; denial unknown (0.3626ms)
+✔ exact canonical projection read validates parent, author, persona and Verse; no view event is sent (0.4311ms)
+✔ missing local projection after reload is a visible retained error, even with a committed receipt; hydration resolves it quietly (6.775ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 202.0866

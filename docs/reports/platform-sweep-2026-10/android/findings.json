@@ -1674,13 +1674,14 @@
       "PARTIAL: published stage without canonical ID still needs exact author-post reconciliation; final async removal, cross-surface reload/edit UX and client failure logging remain. No closure of server119 claimed.",
       "SOURCE/FIXTURE: published stages without canonical receipt no longer consume the journal/draft or report Posted. Six Aesthetic browser scenarios include committed/lost response and explicit same-operation status-only retry; exact-parent control fails. Known acknowledged canonical receipt survives reload. Remaining exact parent correlation is a server contract gap: release227-post-receipt-request.json, traced to composerStageStatus, own-list projection and existing migration26 consumer record. Not final client-source.",
       "SOURCE/FIXTURE: release227-refusal-recovery.md. Aesthetic confirmed content/file refusal survives a full document reload and permits explicit Edit draft only; rejected fingerprints stay blocked, unknown/403 retain the fence. Showcase persists a refusal first received during exact-key replay. Plain size errors do not claim a rules violation. 17 browser scenarios pass, 0 external requests/page errors. Three exact-parent regression controls fail as expected. 259 tracked frontend Node files: 2778 pass, 4 platform skips; lint 0 errors/137 inherited warnings. Canonical lost receipt, async removal/cache reconciliation and diagnostic logger contract remain open under #2235.",
-      "SOURCE/FIXTURE: merged reviewed bdb7840f once. composer-stage .3 canonical receipts reconcile every frozen slot; held normal, removed/deleted terminal with draft/Edit, unknown/legacy fenced, old expiry cannot retire dispatched request. Metadata-only diagnostics use existing client-errors collector. All261Node2797pass/4skips then finaldelta132pass;22browser scenarios/0external;15server+1realpayload;2parentnegativecontrols. release227-consumer-recovery.md. Remaining acknowledged-to-later-removal/cache lifetime is independent client work, not a server contract gap."
+      "SOURCE/FIXTURE: merged reviewed bdb7840f once. composer-stage .3 canonical receipts reconcile every frozen slot; held normal, removed/deleted terminal with draft/Edit, unknown/legacy fenced, old expiry cannot retire dispatched request. Metadata-only diagnostics use existing client-errors collector. All261Node2797pass/4skips then finaldelta132pass;22browser scenarios/0external;15server+1realpayload;2parentnegativecontrols. release227-consumer-recovery.md. Remaining acknowledged-to-later-removal/cache lifetime is independent client work, not a server contract gap.",
+      "SOURCE/FIXTURE: release227-post-lifetime.md. Exact acknowledged receipt/draft retention, later removal/unavailability, scoped foreground reads, cache loss/canonical hydration and explicit Restore implemented. 262 Node files2826pass/4skips,33 Chromium scenarios,2 exact-parent controls,lint0errors. Successful backups use existing bounded7-day draft retention; observed failures become non-expiring actions. Ordinary build needs final8bindings and494freeze correction; no installed/owner acceptance."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [
       "PS-FUNC-APP-119"
     ],
-    "proposed_fix": "Finish durable acknowledgement-to-later-removal/cache-expiry reconciliation, final legal fold/full build/browser/exact-head CI, independent review and owner installed observations. Canonical consumer/refusal reload/logging facets implemented and fixture-tested; no full closure.",
+    "proposed_fix": "Source implementation and isolated fixtures complete for227 posting recovery. Server final binding/freeze fold, full ordinary mobile/Android build and exact-head hosted CI, independent review, then owner installed observations remain.",
     "owner_decision_needed": false
   },
   {
@@ -1700,6 +1701,21 @@
       "PS-FUNC-API-120"
     ],
     "proposed_fix": "Complete remaining author-recovery/cross-surface coverage with492, then owner verifies the installed release.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-494",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Approved owner Verse Logs reader is absent from the frozen Command Panel baseline",
+    "criterion": "PLATFORM-SWEEP r4 Part6 (7 Nov 2026), owner round2.2.7 additions and OS-only call-permission rule (8 Nov 2026)",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE/BUILD: guarded npm run build:mobile stops at Command Panel freeze9812/9813. Only embedded.logs.http.viaImportedHelper differs by useVersePostOutcomes, introduced by approved487. Operations contract18/18 and isolation pass. release227-final-fold-request.json records exact old/new object and baseline file SHA256. Android has not edited backend baseline."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Server updates exactly the intended embedded.logs helper in destination-behaviour.json alongside the final8legal bindings, preserves guards, publishes source; Android verifies ordinary build and finalCI.",
     "owner_decision_needed": false
   }
 ]

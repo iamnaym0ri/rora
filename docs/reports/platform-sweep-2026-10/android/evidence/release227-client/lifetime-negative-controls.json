@@ -1,0 +1,16 @@
+[
+  {
+    "scenario": "cache-expiry-must-signal-exact-post",
+    "parentPass": false,
+    "currentPass": true,
+    "parent": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+    "expectedRegression": true
+  },
+  {
+    "scenario": "acknowledged-showcase-must-retain-original-for-later-removal",
+    "parentPass": false,
+    "currentPass": true,
+    "parent": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+    "expectedRegression": true
+  }
+]

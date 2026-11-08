@@ -1,0 +1,46 @@
+{
+  "results": [
+    {
+      "scenario": "posted/unmounted",
+      "pass": true
+    },
+    {
+      "scenario": "posted/reload",
+      "pass": true
+    },
+    {
+      "scenario": "removed/unmounted",
+      "pass": true
+    },
+    {
+      "scenario": "removed/reload",
+      "pass": true
+    },
+    {
+      "scenario": "unavailable/unmounted",
+      "pass": true
+    },
+    {
+      "scenario": "unavailable/reload",
+      "pass": true
+    },
+    {
+      "scenario": "legacy/unmounted",
+      "pass": true
+    },
+    {
+      "scenario": "legacy/reload",
+      "pass": true
+    },
+    {
+      "scenario": "conflict/unmounted",
+      "pass": true
+    },
+    {
+      "scenario": "conflict/reload",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "external": []
+}
