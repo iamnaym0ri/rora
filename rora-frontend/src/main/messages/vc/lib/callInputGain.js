@@ -1,7 +1,7 @@
 import { clampCallVolume } from './callAudioLevels.js';
 // Processes only an already-captured SDK microphone track. Never acquires media,
 // enables a microphone, closes the SDK AudioContext or stops its source track.
-export function createCallInputGain(level = .75, Stream = globalThis.MediaStream) {
+export function createCallInputGain(level = 1, Stream = globalThis.MediaStream) {
   let source, gain, destination, context;
   const processor = {
     name: 'rora-input-gain',
@@ -9,6 +9,9 @@ export function createCallInputGain(level = .75, Stream = globalThis.MediaStream
       await processor.destroy();
       context = options.audioContext;
       if (!context || options.track?.kind !== 'audio') throw Error('Input volume is unavailable');
+      // Never swap the published microphone for a silent suspended graph.
+      if (context.state === 'suspended') await context.resume();
+      if (context.state && context.state !== 'running') throw Error('Input volume is unavailable');
       source = context.createMediaStreamSource(new Stream([options.track]));
       gain = context.createGain(); gain.gain.value = level;
       destination = context.createMediaStreamDestination();

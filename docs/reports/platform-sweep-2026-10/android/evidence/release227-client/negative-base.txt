@@ -1,0 +1,58 @@
+✖ ordinary installed cold open always lands at Feed while the start screen covers the redirect (122.1845ms)
+✔ website tutorial and returning-profile destinations keep their existing behavior (151.6477ms)
+✖ joining at unity keeps the SDK microphone; publish/reconnect do not attach a WebAudio processor (125.3987ms)
+✖ explicit input reduction/zero installs processing; unity restores raw mic and cleanup releases only owned processing (61.4743ms)
+✔ suspended SDK audio context must resume before input graph can replace the published microphone (1.178ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 605.3063
+
+✖ failing tests:
+
+test at src\main\components\MainFrontDoor.test.mjs:15:1
+✖ ordinary installed cold open always lands at Feed while the start screen covers the redirect (122.1845ms)
+  TypeError: Cannot read properties of undefined (reading 'type')
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/components/MainFrontDoor.test.mjs:18:35)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at src\main\messages\vc\__tests__\callInputUnity.test.mjs:28:1
+✖ joining at unity keeps the SDK microphone; publish/reconnect do not attach a WebAudio processor (125.3987ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0.75 !== 1
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/messages/vc/__tests__/callInputUnity.test.mjs:30:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0.75,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at src\main\messages\vc\__tests__\callInputUnity.test.mjs:34:1
+✖ explicit input reduction/zero installs processing; unity restores raw mic and cleanup releases only owned processing (61.4743ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/messages/vc/__tests__/callInputUnity.test.mjs:38:46)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

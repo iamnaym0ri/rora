@@ -4,12 +4,13 @@
 .incoming-call-island { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translate3d(-50%, 0, 0); z-index: 2147482100; width: min(420px, calc(100vw - 24px)); box-sizing: border-box; display: flex; align-items: center; min-height: 80px; gap: 12px; padding: 10px 10px 10px 12px; border: 1px solid #3b3b3b; border-radius: 28px; background: #000; color: #fff; box-shadow: 0 10px 30px #0008; font-family: Inter, system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform, opacity; transition: transform .26s cubic-bezier(.32,.72,0,1), opacity .26s ease; animation: incoming-call-island-enter .42s cubic-bezier(.32,.72,0,1) backwards; }
 .incoming-call-island.is-leaving { transform: translate3d(-50%, calc(-100% - 24px), 0); opacity: 0; pointer-events: none; }
 .incoming-call-island-avatar { display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: #252525; color: #ddd; font-size: 1.1rem; pointer-events: none; }
-.incoming-call-island-copy { flex: 1; min-width: 0; padding: 3px 0; font-size: .92rem; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.incoming-call-island-copy strong { font-weight: 600; }
+.incoming-call-island-copy { flex: 1; min-width: 0; padding: 3px 0; font-size: clamp(11px, 3.5vw, 14.72px); line-height: 1.35; }
+.incoming-call-island-copy strong { display: block; font-weight: 600; overflow: hidden; white-space: nowrap; }
+.incoming-call-island-phrase { display: flex; align-items: center; white-space: nowrap; }
 .incoming-call-island-copy > span { color: #d6d6d6; }
 /* The "..." after "is calling": centred on the words' height, each dot rising
    in turn, so the call reads as live. */
-.incoming-call-island-copy > .incoming-call-island-dots { display: inline-flex; align-items: center; gap: 3px; height: 1em; margin-left: 4px; vertical-align: -0.1em; }
+.incoming-call-island-dots { display: inline-flex; flex-shrink: 0; align-items: center; gap: 3px; height: 1em; margin-left: 4px; }
 .incoming-call-island-dots i { display: block; width: 4px; height: 4px; border-radius: 50%; background: #d6d6d6; animation: incoming-call-island-wave 1.2s ease-in-out infinite; }
 .incoming-call-island-dots i:nth-child(2) { animation-delay: .15s; }
 .incoming-call-island-dots i:nth-child(3) { animation-delay: .3s; }

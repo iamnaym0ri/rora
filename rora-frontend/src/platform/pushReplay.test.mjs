@@ -21,13 +21,19 @@ test('duplicate before and after reload; a later intentional action works after 
   assert.equal(f.count(),2);
   assert.ok(!f.raw().includes('/app'));
 });
-test('auth interruption persists and reload recovers processing; pending expiry is bounded', async()=>{
+test('only a tap in this document resumes automatically; cold reload preserves recovery without navigation', async()=>{
   const f=fixture(), store=f.journal();
   assert.equal(await handlePushTap(payload,{...f.deps,journal:store,refreshUser:async()=>null}),'pending');
-  assert.equal(f.journal().pending(tag).length,1);
+  assert.equal(store.pending(tag).length,1);
+  const saved=f.raw();
+  assert.equal(f.journal().pending(tag).length,0);
+  assert.equal(f.raw(),saved);
+  assert.equal(f.count(),0);
   store.set({eventRef:'501',tag},'processing');
   assert.equal(f.journal().get({eventRef:'501',tag}).s,'retryable');
+  // An intentional new OS tap still reauthenticates and resolves the same event.
   assert.equal(await handlePushTap(payload,{...f.deps,journal:f.journal()}),'navigated');
+  assert.equal(f.count(),1);
   f.advance(25*3600_000); assert.equal(f.journal().pending(tag).length,0);
 });
 test('overlapping callbacks coalesce; reset during auth cannot dispatch or recreate old state', async()=>{

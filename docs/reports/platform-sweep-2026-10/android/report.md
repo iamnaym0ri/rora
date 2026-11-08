@@ -953,3 +953,8 @@ Task android-incorporate-server / android-mw6wj9tw-0gsyc consumes #2181 (42eb607
 ## 8 Nov 2026 — release2.2.6 Android installation
 
 Installed exact R f8b758bf once, development signed, APK7f8a198e3f3fcf7a96f052b5ac4c832e88c2a9b030f300b6327e3083ca0709da. Installed pull exact; account30/7drafts/1savedaction unchanged. Main Feed reached, no crash observed. New PS-FUNC-ANDROID-485 P2/open: update and launcher restored Reader with unavailable-work notice; explicit navigation was needed to Main. Cause unknown, not fixed or certified as direct Main launch. Owner feature tests pending; PS-3.11 in_progress, PS-4.03 unchanged. MAIN UI TOUCHED:none; SWEEP-SOCIAL0; lock released. Full report: [release226-android-install.md](release226-android-install.md).
+
+
+## Round2.2.7 call/launch checkpoint and contract request
+
+PS-FUNC-ANDROID-485, PS-UX-ANDROID-488 and PS-UX-WEB-489 proposed fixed-unverified at source/fixture scope. New PS-FUNC-IOS-486 remains open/partial; PS-FUNC-WEB-487 and490 open. Existing server release-findings117/118/119/120 remain to integrate or implement.632 focused Node tests,12 static Chromium geometry cases and guarded Java/JVM compilation pass. Missing owner-only Verse posting outcomes and explicit authenticated call-answer notification contracts requested; no final client-source or phone verification claimed. See [release227-client-checkpoint.md](release227-client-checkpoint.md), release227-contract-request.json and evidence/release227-client/. MAIN UI TOUCHED: approved8Nov call defaults/island wording/native cold-launch target. Socialdelta0; skills Playwright.

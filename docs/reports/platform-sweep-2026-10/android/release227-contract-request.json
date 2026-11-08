@@ -1,0 +1,43 @@
+{
+  "request": "release227-client-contracts-2026-11-08.1",
+  "execution": "android-mw7hotpv-xwojm",
+  "baseClient": "6e479c01b10db7c0daae4db4b29c202fe7481ef8",
+  "baseRelease": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+  "status": "requested, not implemented or deployed",
+  "activationAllowed": false,
+  "requests": [
+    {
+      "id": "PS-FUNC-WEB-487",
+      "ownerRequirement": "Round 2.2.7: Verse owner sees failed/refused post outcomes in Command Panel Verse Logs; posting island uses the same plain outcome. Showcase first, all Verse image posts covered.",
+      "gap": "No posting-outcome record/API fixture in the consumed composer-stage, resource-operation or Command Panel contracts. Existing generic health/log pages cannot be treated as this new record.",
+      "needed": [
+        "Publish exact owner-authorized read route, Verse coordinate, pagination, response fields and generic outcome codes/copy. Ordinary members, another Verse and former owners must be denied by the server.",
+        "Specify stable operation/post identity and deduplication: rejected uploads may have no post ID, and Showcase resource IDs are not Aesthetic post IDs.",
+        "Provide fixtures for failed upload, create refusal, create failure, lost response then committed, later ordinary removal, empty list, denied access, unavailable read and repeated outcome without duplicate rows.",
+        "No scan state, matcher/classifier reason, private media, caption or provider diagnostic in this owner-facing record. Use the same generic public outcome the sender may see.",
+        "Name how an author reconciles a known operation after the composer closes, using the existing authoritative receipt where possible. Unknown/expired never authorizes a blind resend. Try again keeps the same exact create key and payload; a refusal is not permission to replay the refused bytes. If already supported, cite the existing fixture instead of adding a parallel protocol."
+      ]
+    },
+    {
+      "id": "PS-FUNC-WEB-490",
+      "related": "release-findings 118 video / owner direct-answer instruction",
+      "ownerRequirement": "A deliberate Answer from island, notification or lock screen opens the full call screen directly with connecting state; no intermediate conversation. Hang-up returns to origin; canonical end card stays in the conversation.",
+      "gap": "call-incoming-2026-11-07.1 has video, but call-lifecycle-225 state/history card lacks video. Native push resolve currently delivers only an ordinary destination and the shared bridge drops actionId. A generic conversation notification must never be inferred to be consent to answer a call.",
+      "needed": [
+        "Confirm or publish the exact authenticated call-answer notification/resolve shape and action identifier. Bind it to session/thread/scope and current account authority; no provider credentials in notifications. Native iOS action delivery belongs to iMac.",
+        "Provide active video, active voice, ended, blocked/revoked, wrong-account and stale/replayed action fixtures. If the existing resolve destination already identifies the call, cite that contract and do not add another endpoint.",
+        "Make the original video intent available from an authorized canonical call read (or specify the existing read that owns it), so answering/reopening can request the correct permissions. User camera-off and microphone-mute choices must still prevail on reconnect."
+      ]
+    }
+  ],
+  "aesthetic117Integration": {
+    "observedClientShape": "AestheticPhoneComposer.submit builds FormData.meta; useComposerStages.post replaces local files with meta.stagedMedia={operationId,items:[{slot,source,alt,isCover}]} and deletes all media parts before create.",
+    "existingContract": "composer-stage-2026-11-01.2",
+    "metaFields": ["verseId", "verseType", "caption", "location", "mood", "primaryAesthetic", "vibeTags", "hashtags", "visibility", "contentWarning", "allowComments", "showLikes", "allowRemix", "style", "coverIndex", "mediaMeta", "stagedMedia"],
+    "defaults": {"style":{"layout":"carousel","grain":20},"allowComments":true,"showLikes":true,"allowRemix":true},
+    "serverFixNeeded": "Use object-shaped stagedMedia to select the media path, as already diagnosed in release-findings117. Include a proof for this complete metadata envelope with no multipart media, then publish the corrected source. No client contract mismatch established.",
+    "clientFailureFound": "useComposerStages.post catches errors after present() and returns null. AestheticPhoneComposer also returns after presented; no global error consumer survives navigation. The new posting island must own completion/failure and durable recovery. Do not call the current optimistic post evidence of a successful create.",
+    "preservation": "Never replay the owner's frozen phone draft during development; only fixture keys and benign generated images. No production or phone action requested."
+  },
+  "bindingRequest": "No bound file changed in this checkpoint; activationAllowed remains false. Bound files are NOT final for the remaining posting/direct-answer implementation. No binding refresh requested yet."
+}

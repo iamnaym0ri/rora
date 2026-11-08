@@ -20,9 +20,9 @@ const FRONT_DOOR_PATIENCE_MS = 2500;
 /**
  * `/app`: where sign-in, sign-up, OAuth and every "go home" land.
  *
- * Someone whose tour is about to open by itself (a first visit, or a tour left
- * part-way) goes to the Verse Hub, where it begins. Everybody else goes to
- * their own profile. The answer comes from the same store <TutorialHost> reads,
+ * Installed apps open Feed. On the website, someone whose tour is due goes to
+ * the Verse Hub; everyone else goes to their own profile.
+ * The answer comes from the same store <TutorialHost> reads,
  * so asking here costs no second request.
  */
 export default function MainFrontDoor() {
@@ -31,6 +31,7 @@ export default function MainFrontDoor() {
   const [outOfPatience, setOutOfPatience] = useState(false);
   const userId = Number(user?.id) || null;
   const username = String(user?.username || "").replace(/^@/, "").trim();
+  const native = isNativeTrial();
 
   useEffect(() => {
     if (userId) ensureTutorialLoaded(userId);
@@ -47,9 +48,11 @@ export default function MainFrontDoor() {
     answeredHere: userId ? wasAnsweredOnThisDevice(userId, tutorial.data?.tutorial?.offeredAt) : false,
   });
 
-  if (!door && !outOfPatience) return <LoadingState fullScreen />;
+  if (!native && !door && !outOfPatience) return <LoadingState fullScreen />;
   // No username to build a profile path from: the hub is still a home.
-  const destination = door === "hub" || !username
+  // Installed app cold opens land at Feed. Explicit links/taps have their own
+  // owner and never pass through this ordinary front-door decision.
+  const destination = native ? '/main/feed' : door === "hub" || !username
     ? MAIN_HOME_PATH
     : `/profile/${encodeURIComponent(username)}`;
   const redirect = <Navigate to={destination} replace />;
@@ -58,5 +61,5 @@ export default function MainFrontDoor() {
   // put an empty black frame on screen for as long as the destination's first
   // render took: about a second on a cold start (8B device test). The website
   // redirects exactly as before; the start screen is an app feature only.
-  return isNativeTrial() ? <><LoadingState fullScreen />{redirect}</> : redirect;
+  return native ? <><LoadingState fullScreen />{redirect}</> : redirect;
 }

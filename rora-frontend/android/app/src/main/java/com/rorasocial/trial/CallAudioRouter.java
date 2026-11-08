@@ -1,5 +1,6 @@
 package com.rorasocial.trial;
 
+import android.app.Activity;
 import android.content.Context;
 import android.media.AudioDeviceCallback;
 import android.media.AudioDeviceInfo;
@@ -11,17 +12,20 @@ import java.util.List;
 /** Foreground call ownership only. No service, background capture or automatic resume. */
 final class CallAudioRouter {
     private final AudioManager audio;
+    private final Activity activity;
     private final Handler handler;
     private final Runnable interrupted;
     private boolean active, listening, sco;
     private boolean previousSpeaker;
+    private int previousVolumeStream;
     private final AudioDeviceCallback devices = new AudioDeviceCallback() {
         @Override public void onAudioDevicesAdded(AudioDeviceInfo[] added) { updateRoute(); }
         @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] removed) { updateRoute(); }
     };
 
-    CallAudioRouter(Context context, Handler handler, Runnable interrupted) {
-        audio = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+    CallAudioRouter(Activity activity, Handler handler, Runnable interrupted) {
+        this.activity = activity;
+        audio = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
         this.handler = handler;
         this.interrupted = interrupted;
 
@@ -33,6 +37,7 @@ final class CallAudioRouter {
             // Chromium owns communication mode and audio focus for WebRTC/WebAudio.
             // A second native focus request can suspend that same WebView.
             previousSpeaker = audio.isSpeakerphoneOn();
+            previousVolumeStream = activity.getVolumeControlStream();
             active = true;
             try {
                 audio.registerAudioDeviceCallback(devices, handler);
@@ -57,6 +62,11 @@ final class CallAudioRouter {
     }
 
     private String route() {
+        // Follow the mode the WebView actually owns. WebAudio may still use
+        // media mode; forcing the voice slider then would adjust the wrong
+        // stream. Never change mode, focus, or the user's volume value here.
+        activity.setVolumeControlStream(audio.getMode() == AudioManager.MODE_IN_COMMUNICATION
+            ? AudioManager.STREAM_VOICE_CALL : AudioManager.STREAM_MUSIC);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             List<AudioDeviceInfo> available = audio.getAvailableCommunicationDevices();
             AudioDeviceInfo current = audio.getCommunicationDevice(), target = null, speaker = null;
@@ -94,6 +104,7 @@ final class CallAudioRouter {
         active = false;
         if (listening) { try { audio.unregisterAudioDeviceCallback(devices); } catch (RuntimeException ignored) { } listening = false; }
         if (owned) {
+            try { activity.setVolumeControlStream(previousVolumeStream); } catch (RuntimeException ignored) { }
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) audio.clearCommunicationDevice();
                 else audio.setSpeakerphoneOn(previousSpeaker);

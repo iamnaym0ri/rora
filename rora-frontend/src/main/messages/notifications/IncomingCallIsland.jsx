@@ -153,9 +153,10 @@ export default function IncomingCallIsland() {
     aria-label="Incoming call" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
     <ProtectedImage className="incoming-call-island-avatar" src={shown.avatar || DEFAULT_PFP_URL} alt="" />
     <span className="incoming-call-island-copy" role="status" aria-live="assertive" aria-atomic="true">
-      <strong>{shown.name}</strong><span>{shown.video ? ' is video calling' : ' is calling'}</span>
+      <strong>{shown.name}</strong><span className="incoming-call-island-phrase">{shown.video ? 'is video calling' : 'is calling'}
       {/* A live call: three dots wave after the words (owner, 7 Nov). */}
       <span className="incoming-call-island-dots" aria-hidden="true"><i /><i /><i /></span>
+      </span>
     </span>
     <button className="incoming-call-island-join" type="button" aria-label={`Pick up the ${shown.video ? 'video call' : 'call'} from ${shown.name}`} onClick={join}
       onPointerDown={event => event.stopPropagation()}>

@@ -25,22 +25,22 @@ function fixture(webAudioMix = true) {
 }
 test('participant volume changes only their playback; master scales every participant', () => {
   const f = fixture(), a = f.add('user:a'), b = f.add('user:b'), player = f.start({});
-  near(a.track.volumes.at(-1), .5625); near(b.track.volumes.at(-1), .5625);
+  near(a.track.volumes.at(-1), 1); near(b.track.volumes.at(-1), 1);
   player.update({ output: .75, people: new Map([['user:a', .4]]) });
-  near(a.track.volumes.at(-1), .3); near(b.track.volumes.at(-1), .5625);
+  near(a.track.volumes.at(-1), .3); near(b.track.volumes.at(-1), .75);
   player.update({ output: .5, people: new Map([['user:a', .4]]) });
-  near(a.track.volumes.at(-1), .2); near(b.track.volumes.at(-1), .375);
+  near(a.track.volumes.at(-1), .2); near(b.track.volumes.at(-1), .5);
   assert.equal(a.track.detachCount, 0); player.dispose();
 });
 for (const mix of [false, true]) test(`mute/deafen silence both playback paths; SDK WebAudio muting is preserved (${mix})`, () => {
   const f = fixture(mix), a = f.add('a'), b = f.add('b'), player = f.start({});
   player.update({ output: .8, people: new Map([['a', .5]]), muted: new Set(['a']) });
-  assert.equal(a.track.volumes.at(-1), 0); near(b.track.volumes.at(-1), .6);
+  assert.equal(a.track.volumes.at(-1), 0); near(b.track.volumes.at(-1), .8);
   assert.equal(a.track.el.muted, true); assert.equal(b.track.el.muted, mix);
   player.update({ output: .8, people: new Map([['a', .5]]), deafened: true });
   assert.equal(a.track.volumes.at(-1), 0); assert.equal(b.track.volumes.at(-1), 0);
   player.update({ output: .8, people: new Map([['a', .5]]) });
-  near(a.track.volumes.at(-1), .4); near(b.track.volumes.at(-1), .6);
+  near(a.track.volumes.at(-1), .4); near(b.track.volumes.at(-1), .8);
   assert.equal(a.track.el.muted, mix); player.dispose();
 });
 test('new subscription and reconnected identity inherit gain; local/unknown owners are ignored', () => {
@@ -81,7 +81,7 @@ test('a suspended WebAudio context stays blocked despite HTML play success and r
   assert.equal(states.length, count);
 });
 test('values clamp and zero does not become a default', () => {
-  assert.equal(clampCallVolume(-5), 0); assert.equal(clampCallVolume(100), 1); assert.equal(clampCallVolume(NaN), .75);
+  assert.equal(clampCallVolume(-5), 0); assert.equal(clampCallVolume(100), 1); assert.equal(clampCallVolume(NaN), 1);
   assert.equal(remoteCallVolume({ output: 0 }, 'a'), 0);
   assert.equal(remoteCallVolume({ output: 1, people: new Map([['__proto__', 0]]) }, '__proto__'), 0);
 });

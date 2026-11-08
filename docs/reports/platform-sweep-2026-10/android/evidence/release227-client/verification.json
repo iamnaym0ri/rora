@@ -1,0 +1,93 @@
+{
+  "base": "57a2d0fceeb30beaff9011613ef6f876e0921ff5",
+  "proof": "source/fixture; intermediate contract-request checkpoint",
+  "node": {
+    "pass": 632,
+    "fail": 0,
+    "skipped": 0
+  },
+  "negativeParent": {
+    "expectedFail": 3,
+    "positivePass": 2
+  },
+  "browser": {
+    "pass": 12,
+    "externalRequests": 0,
+    "physical": false
+  },
+  "java": {
+    "tasks": 134,
+    "suites": [
+      {
+        "name": "TEST-com.rorasocial.trial.CallCapturePolicyTest.xml",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0
+      },
+      {
+        "name": "TEST-com.rorasocial.trial.PlayAgeSignalMappingTest.xml",
+        "tests": 5,
+        "failures": 0,
+        "errors": 0
+      }
+    ]
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "phoneAccess": false,
+  "productionMutation": false,
+  "finalCandidate": false,
+  "finalGatesStillOwed": [
+    "remaining227implementation",
+    "full suites",
+    "ordinary mobile build",
+    "exact-head hosted CI"
+  ],
+  "evidence": [
+    {
+      "name": "android-compile.txt",
+      "sha256": "f5c1d53dfcd27b50ccc6fd24227a519b9a237bf906d7377cbf2b646bf12cebe5"
+    },
+    {
+      "name": "binding-delta.json",
+      "sha256": "91cd00783bb7d77b5982f2687ee5971d00856baf13ad4f4c7d3c851bba30934b"
+    },
+    {
+      "name": "focused-node.txt",
+      "sha256": "d3b3dfbe81608dc961b28c94de6eebf0bc65b9ff739d8e3cdbc00279885077f4"
+    },
+    {
+      "name": "incoming-island-browser.json",
+      "sha256": "08b010985789a251cf5abc8177c75166bd1703a4c1b5c281f6be45b8907f7d4d"
+    },
+    {
+      "name": "legal.json",
+      "sha256": "8f7f6edf44ff76727cf5f4a362d86c163ddd5694d70f3b9e241f4555dabf60fd"
+    },
+    {
+      "name": "lint.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "negative-base.txt",
+      "sha256": "afa97b197c2bcd3ecae8e2576b02ccce9a565eb65d65fe51bfa28e48cbc478f2"
+    },
+    {
+      "name": "secret-scan.txt",
+      "sha256": "e27172bb9406530022d61216642324e176666a16533d3c94247ee9b3479ee631"
+    }
+  ],
+  "secretScan": {
+    "files": 28,
+    "findings": 0,
+    "suppressions": 0
+  },
+  "legal": {
+    "bindings": 357,
+    "pass": true,
+    "activationAllowed": false
+  },
+  "logNormalization": "LF line endings; trailing whitespace removed; test outcomes unchanged"
+}

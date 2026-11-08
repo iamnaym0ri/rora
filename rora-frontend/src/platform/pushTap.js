@@ -24,6 +24,11 @@ export function readTapPayload(data) {
 }
 export function createTapJournal({ storage = () => globalThis.localStorage, now = Date.now } = {}) {
   let rows = [], writable = true;
+  // Persisted recovery is not a new OS tap. Only notifications actually tapped
+  // in this document may navigate automatically after auth/connection recovers.
+  // Keep older rows for deduplication and an explicit re-tap, without turning an
+  // ordinary cold open into yesterday's failed notification destination.
+  const requestedHere = new Set();
   try {
     const raw = storage()?.getItem(TAP_STORAGE_KEY);
     if (raw && raw.length <= 24000) {
@@ -44,16 +49,17 @@ export function createTapJournal({ storage = () => globalThis.localStorage, now 
   return {
     get(parsed) { prune(); return rows.find(row => row.e === parsed.eventRef && row.a === parsed.tag); },
     set(parsed, state) {
+      requestedHere.add(`${parsed.tag}:${parsed.eventRef}`);
       const old = this.get(parsed);
       rows = rows.filter(row => row !== old);
       rows.push({ e: parsed.eventRef, a: parsed.tag, s: state, at: old?.at ?? now(),
         until: ['handled','terminal'].includes(state) ? now()+COMPLETED_TTL : old?.until ?? now()+PENDING_TTL });
       persist();
     },
-    pending(tag) { prune(); return rows.filter(row => (!tag || row.a === tag) && !['handled','terminal'].includes(row.s))
+    pending(tag) { prune(); return rows.filter(row => requestedHere.has(`${row.a}:${row.e}`) && (!tag || row.a === tag) && !['handled','terminal'].includes(row.s))
       .map(row => ({ data: { v: '1', e: row.e, a: row.a } })); },
     retainTag(tag) { rows = rows.filter(row => row.a === tag); persist(); },
-    clear() { rows = []; writable = true; try { storage()?.removeItem(TAP_STORAGE_KEY); } catch { /* unavailable */ } },
+    clear() { rows = []; requestedHere.clear(); writable = true; try { storage()?.removeItem(TAP_STORAGE_KEY); } catch { /* unavailable */ } },
   };
 }
 let defaultJournal;

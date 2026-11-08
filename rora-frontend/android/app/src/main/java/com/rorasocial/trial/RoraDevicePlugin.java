@@ -77,7 +77,7 @@ public class RoraDevicePlugin extends Plugin {
             if (!trusted(call)) return;
             boolean active = Boolean.TRUE.equals(call.getBoolean("active", false));
             if (active && !foreground) { call.reject("Call audio requires the foreground"); return; }
-            if (callAudio == null) callAudio = new CallAudioRouter(getContext(), ringHandler,
+            if (callAudio == null) callAudio = new CallAudioRouter(getActivity(), ringHandler,
                 () -> bridge.triggerWindowJSEvent("rora:call-audio-interrupted"));
             try {
                 String route = "system";

@@ -1,0 +1,126 @@
+{
+  "proof": "Chromium fixture; actual JSX/CSS; no device proof",
+  "externalRequests": 0,
+  "cases": [
+    {
+      "width": 280,
+      "rootSize": 16,
+      "text": "is video calling",
+      "wordsFit": true,
+      "dotsFit": true,
+      "copyOverflow": "clip",
+      "phraseOverflow": "clip",
+      "dotCount": 3
+    },
+    {
+      "width": 280,
+      "rootSize": 32,
+      "text": "is video calling",
+      "wordsFit": true,
+      "dotsFit": true,
+      "copyOverflow": "clip",
+      "phraseOverflow": "clip",
+      "dotCount": 3
+    },
+    {
+      "width": 320,
+      "rootSize": 16,
+      "text": "is video calling",
+      "wordsFit": true,
+      "dotsFit": true,
+      "copyOverflow": "clip",
+      "phraseOverflow": "clip",
+      "dotCount": 3
+    },
+    {
+      "width": 320,
+      "rootSize": 32,
+      "text": "is video calling",
+      "wordsFit": true,
+      "dotsFit": true,
+      "copyOverflow": "clip",
+      "phraseOverflow": "clip",
+      "dotCount": 3
+    },
+    {
+      "width": 360,
+      "rootSize": 16,
+      "text": "is video calling",
+      "wordsFit": true,
+      "dotsFit": true,
+      "copyOverflow": "clip",
+      "phraseOverflow": "clip",
+      "dotCount": 3
+    },
+    {
+      "width": 360,
+      "rootSize": 32,
+      "text": "is video calling",
+      "wordsFit": true,
+      "dotsFit": true,
+      "copyOverflow": "clip",
+      "phraseOverflow": "clip",
+      "dotCount": 3
+    },
+    {
+      "width": 390,
+      "rootSize": 16,
+      "text": "is video calling",
+      "wordsFit": true,
+      "dotsFit": true,
+      "copyOverflow": "clip",
+      "phraseOverflow": "clip",
+      "dotCount": 3
+    },
+    {
+      "width": 390,
+      "rootSize": 32,
+      "text": "is video calling",
+      "wordsFit": true,
+      "dotsFit": true,
+      "copyOverflow": "clip",
+      "phraseOverflow": "clip",
+      "dotCount": 3
+    },
+    {
+      "width": 768,
+      "rootSize": 16,
+      "text": "is video calling",
+      "wordsFit": true,
+      "dotsFit": true,
+      "copyOverflow": "clip",
+      "phraseOverflow": "clip",
+      "dotCount": 3
+    },
+    {
+      "width": 768,
+      "rootSize": 32,
+      "text": "is video calling",
+      "wordsFit": true,
+      "dotsFit": true,
+      "copyOverflow": "clip",
+      "phraseOverflow": "clip",
+      "dotCount": 3
+    },
+    {
+      "width": 1280,
+      "rootSize": 16,
+      "text": "is video calling",
+      "wordsFit": true,
+      "dotsFit": true,
+      "copyOverflow": "clip",
+      "phraseOverflow": "clip",
+      "dotCount": 3
+    },
+    {
+      "width": 1280,
+      "rootSize": 32,
+      "text": "is video calling",
+      "wordsFit": true,
+      "dotsFit": true,
+      "copyOverflow": "clip",
+      "phraseOverflow": "clip",
+      "dotCount": 3
+    }
+  ]
+}

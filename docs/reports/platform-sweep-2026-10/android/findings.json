@@ -1546,11 +1546,92 @@
     "evidence": [
       "INSTALLED: release R f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9; preinstall /main/feed, after package update and launcher /verse/broadr/feed with unavailable-work notice. Single observation; cause/reproducibility/relationship to an inherited intent UNKNOWN.",
       "INSTALLED: native Exit Verse then Feed reached /main/feed as account30, no crash observed. Seven drafts/one action/every row unchanged. No feature tests. release226-android-install.md and evidence/release226-install/install-receipt.json; initial/final preservation reads retain routes.",
-      "SOURCE: no cause established or product correction attempted in this install-only task. Main Feed is reachable, but direct Main launch is not verified."
+      "SOURCE: no cause established or product correction attempted in this install-only task. Main Feed is reachable, but direct Main launch is not verified.",
+      "SOURCE/FIXTURE round227: native ordinary /app -> /main/feed; persisted tap recovery cannot auto-navigate a new document, but new intentional taps remain authenticated and recoverable. 632 focused Node cases PASS; parent57a2 launch negative control fails as expected. Historical Reader restoration cause and real phone cold launch remain unverified. release227-client-checkpoint.md; evidence/release227-client/"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Source correction implemented; owner verifies ordinary cold open on the next installed release. Explicit links, current-session push recovery and saved work retained.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-IOS-486",
+    "workstream": "B",
+    "surface": "ios",
+    "title": "iPhone joined muted; default input processing and permission lifecycle can interrupt capture",
+    "criterion": "PLATFORM-SWEEP r4 Part6 (7 Nov 2026), owner round2.2.7 additions and coordinator android-fix-release directive (8 Nov 2026)",
+    "severity": "P1",
+    "evidence": [
+      "SOURCE/FIXTURE: default 0.75 WebAudio input processing replaced the raw SDK mic. Unity now leaves raw mic attached; explicit reduction and zero still work, suspended context must resume before replacement. Hook/processor tests PASS. Historical muted-call cause UNKNOWN. Capacitor iOS willResignActive emits false and shared lifecycle cancels media during native foregroundInactive permission dialogs; iMac diagnosis/fix still required.",
+      "release227-client-checkpoint.md; evidence/release227-client/"
     ],
     "status": "open",
     "supersedes": [],
-    "proposed_fix": "Coordinator source triage of restored launch intent/navigation before any fix; preserve saved work. No extra phone testing or repeat install in this execution.",
+    "proposed_fix": "Finish shared/native prompt lifecycle coordination and admission/retry media-intent tests; owner tests installed iPhone. Do not weaken real background/interruption capture fences.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-487",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Verse Logs lacks the new generic failed/refused posting outcomes",
+    "criterion": "PLATFORM-SWEEP r4 Part6 (7 Nov 2026), owner round2.2.7 additions and coordinator android-fix-release directive (8 Nov 2026)",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE: consumed Command Panel/composer/resource contracts do not publish the owner-only posting-outcome API required by the 8 Nov addition. No speculative client route or log record implemented. release227-contract-request.json requests exact permission, identity, pagination and generic-outcome fixtures.",
+      "release227-client-checkpoint.md; evidence/release227-client/"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Consume server record/API contract; render owner Verse Logs and same generic sender outcome; no scan state or sensitive diagnostics.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-ANDROID-488",
+    "workstream": "B",
+    "surface": "android",
+    "title": "Call output starts attenuated and volume keys lack explicit call-stream ownership",
+    "criterion": "PLATFORM-SWEEP r4 Part6 (7 Nov 2026), owner round2.2.7 additions and coordinator android-fix-release directive (8 Nov 2026)",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE/FIXTURE: master0.75 x per-person0.75 yielded0.5625 default SDK output. Defaults now1 and explicit mute/deafen/volume still pass. Android selects voice-call keys in communication mode, otherwise media keys, and restores previous stream on exit/failure. Guarded Java compile/JVM PASS. Speaker/earpiece perceived loudness and actual WebView stream on A16 not physically verified.",
+      "release227-client-checkpoint.md; evidence/release227-client/"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Owner compares installed call loudness and volume keys on speaker/earpiece/headset; no forced system volume or second focus owner.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-UX-WEB-489",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Incoming call wording and animated dots clip beside the static ellipsis",
+    "criterion": "PLATFORM-SWEEP r4 Part6 (7 Nov 2026), owner round2.2.7 additions and coordinator android-fix-release directive (8 Nov 2026)",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE/FIXTURE: name has its own shortenable line, wording plus3dots use a fitting row without text-overflow ellipsis.12 actual-JSX/CSS Chromium geometry cases PASS at280..1280width and16/32rootfont; zero external requests. Physical phone text sizing unverified.",
+      "release227-client-checkpoint.md; evidence/release227-client/"
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Owner checks the installed incoming island on both phones; preserve untruncated call words and dots.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-490",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Answer opens Messages before the call screen and loses the original return surface",
+    "criterion": "PLATFORM-SWEEP r4 Part6 (7 Nov 2026), owner round2.2.7 additions and coordinator android-fix-release directive (8 Nov 2026)",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE: IncomingCallIsland.join navigates /main/messages with joinCallSession/video; Messages waits for history then joins. No direct-answer fix yet. Canonical call state/history lacks video, and push bridge consumes ordinary destination while discarding actionId. release227-contract-request.json requests explicit authorized call-action fixtures; no generic DM tap may imply consent.",
+      "release227-client-checkpoint.md; evidence/release227-client/"
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Render pending full call admission above the current route, pin original return path, canonical authority/session checks before join, preserve end-card history and explicit media choices; coordinate native notification actions with iMac.",
     "owner_decision_needed": false
   }
 ]

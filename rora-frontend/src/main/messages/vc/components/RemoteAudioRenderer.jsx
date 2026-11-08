@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { createRemoteAudioPlayback } from '../lib/remoteAudioPlayback.js';
+import { DEFAULT_CALL_VOLUME } from '../lib/callAudioLevels.js';
 
-export default function RemoteAudioRenderer({ room, deafened = false, outputVolume = .75, participantVolumes, mutedParticipants, onAutoplayBlocked, onAutoplayOk, onError }) {
+export default function RemoteAudioRenderer({ room, deafened = false, outputVolume = DEFAULT_CALL_VOLUME, participantVolumes, mutedParticipants, onAutoplayBlocked, onAutoplayOk, onError }) {
   const container = useRef(null), playback = useRef(null);
   const settings = useRef(null), callbacks = useRef(null);
   useEffect(() => {
