@@ -1,0 +1,28 @@
+▶ W18 real RPCs and service handlers on disposable PostgreSQL
+  ✔ service-only functions, runtime read, idempotent apply; no new tables (31.257616ms)
+  ✔ 30s ringing then 60s waiting; creator is not answer; Main and Verse group/direct (198.256996ms)
+  ✔ keyed create replays through expiry, conflict does not restart a call (59.388091ms)
+  ✔ failed create rolls back session, host and event; same frozen key recovers once (75.762185ms)
+  ✔ answer latch survives reconnect, suspension and deadline; one participant and answer event (139.587506ms)
+  ✔ expiry wins: late join/token refused, no guest row; one event and deadline timestamp (59.795296ms)
+  ✔ concurrent join/expiry in both lock orderings never resurrects or double-answers (92.67089ms)
+  ✔ concurrent create commits only one conversation call (28.72167ms)
+  ✔ history is durable and paged; no credentials or synthetic messages; authority both ways (105.64105ms)
+  ✔ worker expires without clients; provider retry durable; answered direct/group leave unchanged (170.077962ms)
+  ✔ 744 real handler retries pending receipt after transition failure; no false 401 or success (130.57499ms)
+  ✔ 744 completion-write failure rolls back termination; restart drainer recovers without redelivery (120.404878ms)
+  ✔ 744 concurrent duplicate/different events serialize one terminal timestamp and event (78.556651ms)
+  ✔ 744 pending unanswered/participant/legacy/unknown events retain prior semantics (81.971588ms)
+  ✔ 744 negative control: receipt-existence shortcut falsely completes pending work; restored RPC recovers (80.054624ms)
+  ✔ 39 rollback retains receipts and call data, denies runtime RPC, reapply resumes (57.452053ms)
+  ✔ negative control: removing deadline fence admits expired join; restored fence refuses (95.730855ms)
+  ✔ rollback preserves all session rows and timestamps; runtime function revoked; reapply works (39.817274ms)
+✔ W18 real RPCs and service handlers on disposable PostgreSQL (5313.702395ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5319.759068

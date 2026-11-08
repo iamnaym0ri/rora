@@ -1,0 +1,552 @@
+{
+  "contract": "call-answer-2026-11-08.1",
+  "finding": "PS-FUNC-WEB-490 (android contract-request #2216; owner direct-answer instruction, round 2.2.7)",
+  "owner": "server",
+  "consumers": [
+    "android (incoming island Answer, call screen, reopen)",
+    "imac (native action delivery parity)"
+  ],
+  "extends": [
+    "call-incoming-2026-11-07.1 (unchanged)",
+    "call-lifecycle-225 (the /calls/state and /calls/history cards gain `video`)"
+  ],
+  "push": {
+    "exists": false,
+    "fact": "Rora sends NO push notification for a call today. No inbox event type, no push policy entry (backend-logic/pushArch/pushContract.js PUSH_EVENT_POLICY) and no call writer in roraArch/services/callService.js produce one. A ringing call reaches a phone only through GET /calls/incoming while the app runs (the incoming island).",
+    "consequence": "There is no call notification and no lock-screen surface to answer from, so no notification action identifier exists and none may be inferred: a DM notification (direct_message_received, or the v2 conversation payload) is never an incoming call and never consent to answer one.",
+    "ifTheOwnerWantsOne": "A ringing call on a locked phone needs a new call push (iOS PushKit + CallKit by imac, Android high-priority FCM + CallStyle full-screen notification by android, and a server event, policy and eligibility re-check). That is a new cross-role feature with its own privacy review (the push contract carries no names on the wire), so it is a coordinator/owner decision, not part of this contract. If it is approved, its push resolves through the SAME authenticated path below: the payload would carry only an opaque event id, and the phone reads the call from GET /calls/state with the current session before showing or answering anything."
+  },
+  "paths": {
+    "ring": "GET /rora/main/calls/incoming (call-incoming-2026-11-07.1): sessionId, threadId, callerUserId, startedAt, lifecycle, video. The client names the caller from its own authorized thread list.",
+    "open": "GET /rora/main/calls/state?sessionId=<id> (requireAuth; 180 per 60 s; Cache-Control private, no-store). A plain tap or open (the island body, a deep link, a reopened call screen) reads this and shows the call ringing; it NEVER joins. Ringing is shown only when call.status is 'active', call.lifecycle.state is 'ringing' or 'waiting' and call.canJoin is true.",
+    "answer": "POST /rora/main/calls/join { sessionId } (requireAuth). Only an explicit Answer calls it. The server reads the session from the id and evaluates the CURRENT session account: thread membership, the contact boundary (blocks) against the creator and everyone in the call, and the minor-mode call rule (CS-2 / 16-6b). It never takes an account, thread or scope from the client.",
+    "connect": "POST /rora/main/calls/token { sessionId } after a successful join (unchanged; roraArch/contracts/callSetup.js envelope, tests/callSetup225.test.mjs). Provider credentials only ever come from this authenticated answer, never from a notification."
+  },
+  "rules": [
+    "Answer order: preflight the microphone (and the camera when the user chooses video) BEFORE POST /calls/join. The join marks the call answered for the caller; a permission refusal after it leaves an answered call the user cannot hear.",
+    "`video` (on /calls/incoming, /calls/state and /calls/history) is the call's ORIGINAL intent: true only when the caller's own create recorded call_events 'call_media'. Missing or unreadable reads as false (voice). Use it to choose which permissions to ask for and the default camera state when answering or reopening. It is never the user's current choice: the server stores no mute or camera state, so the user's camera-off and microphone-mute choices stay client state and prevail on reconnect.",
+    "Binding: the session account at the moment of the request decides. A sessionId from another account's context (an account switch, a stale screen) answers 403 call_not_allowed (or 404 call_unknown) for the current account; a native layer that carries an account binding must drop an action whose binding differs from the signed-in account before calling anything.",
+    "Stale or replayed answer: a call that has ended (hang-up, unanswered deadline, provider end) answers 400 { code: 'call_ended' }; show the ended card, never retry. A repeated answer from an account already in the call answers 200 with the same participant (join is idempotent per account: no second row, no second answered event).",
+    "Refusals never retry on their own: 400 call_ended, 403 call_not_allowed, 404 call_unknown are final for that sessionId. Only a transport failure or 503 call_state_unavailable is retried, status-first: GET /calls/state, then join again only if the call is still ringing, waiting or answered and canJoin.",
+    "Hang-up returns to the origin screen; the canonical end card stays in the conversation through GET /calls/history (call-lifecycle-225), now with `video`."
+  ],
+  "codes": {
+    "join": {
+      "200": "{ session (with lifecycle v2), participant }",
+      "503": "provider_not_configured or call_state_unavailable",
+      "400 call_ended": "{ error: 'Call has ended', code: 'call_ended' } (and `session` when the unanswered deadline ended it during this request)",
+      "403 call_not_allowed": "{ error: 'Not authorized to join this call', code: 'call_not_allowed' } (membership or block), or the minor rule's { error: \"This call isn't available.\", code: 'call_not_allowed' }",
+      "404 call_unknown": "{ error: 'Call session not found', code: 'call_unknown' }"
+    },
+    "state": {
+      "200": "{ call: { kind, sessionId, scope, threadId, verseKey, caller, status, lifecycle, startedAt, endedAt, durationSeconds, canJoin, video }, replayAllowed: false }",
+      "403 call_not_allowed": "membership, block or minor rule",
+      "404 call_unknown": "{ code: 'call_unknown', replayAllowed: false }",
+      "503 call_state_unavailable": "{ code: 'call_state_unavailable', replayAllowed: false }"
+    },
+    "change": "Round 2.2.7 adds `code` to the three join refusals (texts unchanged) and `video` to the state and history cards. Both are additive."
+  },
+  "privacy": "Calls are encrypted in transit and not recorded. These routes carry ids, lifecycle and the video intent only: no audio, video, names or content.",
+  "tests": "backend-logic/tests/callAnswer490.test.mjs runs the exact route lines from mainController.js and checks every fixture below against the real handler output (transition_call_v2 is an in-memory stand-in that mirrors migration 38's refresh and join branches; the SQL itself is proven by tests/callLifecycle225.pgproof.mjs).",
+  "fixtures": {
+    "open": {
+      "ringingVideo": {
+        "request": "GET /calls/state?sessionId=10 (account 2)",
+        "status": 200,
+        "body": {
+          "call": {
+            "kind": "call",
+            "sessionId": "10",
+            "scope": "main",
+            "threadId": "42",
+            "verseKey": null,
+            "caller": {
+              "kind": "user",
+              "id": "1"
+            },
+            "status": "active",
+            "lifecycle": {
+              "version": 2,
+              "state": "ringing",
+              "serverNow": "2026-11-08T12:00:00.000Z",
+              "startedAt": "2026-11-08T11:59:50.000Z",
+              "ringingUntil": "2099-01-01T00:00:00.000Z",
+              "unansweredUntil": "2099-01-01T00:00:00.000Z",
+              "answeredAt": null,
+              "endedAt": null,
+              "endReason": null
+            },
+            "startedAt": "2026-11-08T11:59:50.000Z",
+            "endedAt": null,
+            "durationSeconds": null,
+            "canJoin": true,
+            "video": true
+          },
+          "replayAllowed": false
+        }
+      },
+      "ringingVoice": {
+        "request": "GET /calls/state?sessionId=11 (account 2)",
+        "status": 200,
+        "body": {
+          "call": {
+            "kind": "call",
+            "sessionId": "11",
+            "scope": "main",
+            "threadId": "42",
+            "verseKey": null,
+            "caller": {
+              "kind": "user",
+              "id": "1"
+            },
+            "status": "active",
+            "lifecycle": {
+              "version": 2,
+              "state": "ringing",
+              "serverNow": "2026-11-08T12:00:00.000Z",
+              "startedAt": "2026-11-08T11:59:50.000Z",
+              "ringingUntil": "2099-01-01T00:00:00.000Z",
+              "unansweredUntil": "2099-01-01T00:00:00.000Z",
+              "answeredAt": null,
+              "endedAt": null,
+              "endReason": null
+            },
+            "startedAt": "2026-11-08T11:59:50.000Z",
+            "endedAt": null,
+            "durationSeconds": null,
+            "canJoin": true,
+            "video": false
+          },
+          "replayAllowed": false
+        }
+      },
+      "answeredReopen": {
+        "request": "GET /calls/state?sessionId=12 (account 2)",
+        "status": 200,
+        "body": {
+          "call": {
+            "kind": "call",
+            "sessionId": "12",
+            "scope": "main",
+            "threadId": "42",
+            "verseKey": null,
+            "caller": {
+              "kind": "user",
+              "id": "1"
+            },
+            "status": "active",
+            "lifecycle": {
+              "version": 2,
+              "state": "answered",
+              "serverNow": "2026-11-08T12:00:00.000Z",
+              "startedAt": "2026-11-08T11:59:50.000Z",
+              "ringingUntil": "2099-01-01T00:00:00.000Z",
+              "unansweredUntil": "2099-01-01T00:00:00.000Z",
+              "answeredAt": "2026-11-08T11:59:55.000Z",
+              "endedAt": null,
+              "endReason": null
+            },
+            "startedAt": "2026-11-08T11:59:50.000Z",
+            "endedAt": null,
+            "durationSeconds": null,
+            "canJoin": true,
+            "video": false
+          },
+          "replayAllowed": false
+        }
+      },
+      "ended": {
+        "request": "GET /calls/state?sessionId=13 (account 2)",
+        "status": 200,
+        "body": {
+          "call": {
+            "kind": "call",
+            "sessionId": "13",
+            "scope": "main",
+            "threadId": "42",
+            "verseKey": null,
+            "caller": {
+              "kind": "user",
+              "id": "1"
+            },
+            "status": "ended",
+            "lifecycle": {
+              "version": 2,
+              "state": "ended",
+              "serverNow": "2026-11-08T12:00:00.000Z",
+              "startedAt": "2026-11-08T11:59:50.000Z",
+              "ringingUntil": "2099-01-01T00:00:00.000Z",
+              "unansweredUntil": "2099-01-01T00:00:00.000Z",
+              "answeredAt": null,
+              "endedAt": "2026-11-08T11:59:58.000Z",
+              "endReason": "hangup"
+            },
+            "startedAt": "2026-11-08T11:59:50.000Z",
+            "endedAt": "2026-11-08T11:59:58.000Z",
+            "durationSeconds": 8,
+            "canJoin": false,
+            "video": false
+          },
+          "replayAllowed": false
+        }
+      },
+      "blocked": {
+        "request": "GET /calls/state?sessionId=10 (account 2, caller blocked)",
+        "status": 403,
+        "body": {
+          "error": "This call isn't available.",
+          "code": "call_not_allowed"
+        }
+      },
+      "wrongAccount": {
+        "request": "GET /calls/state?sessionId=10 (account 3, not in the thread)",
+        "status": 403,
+        "body": {
+          "error": "This call isn't available.",
+          "code": "call_not_allowed"
+        }
+      },
+      "unknown": {
+        "request": "GET /calls/state?sessionId=999 (account 2)",
+        "status": 404,
+        "body": {
+          "code": "call_unknown",
+          "replayAllowed": false
+        }
+      },
+      "unavailable": {
+        "request": "GET /calls/state?sessionId=10 (read failure)",
+        "status": 503,
+        "body": {
+          "code": "call_state_unavailable",
+          "replayAllowed": false
+        }
+      }
+    },
+    "answer": {
+      "ringing": {
+        "request": "POST /calls/join { sessionId: \"10\" } (account 2)",
+        "status": 200,
+        "body": {
+          "session": {
+            "id": 10,
+            "scope": "main",
+            "thread_id": "42",
+            "verse_key": null,
+            "creator_user_id": 1,
+            "creator_subaccount_id": null,
+            "mode": "vc",
+            "status": "active",
+            "provider": "livekit",
+            "provider_room_id": "rora-call-fixture-10",
+            "created_at": "2026-11-08T11:59:50.000Z",
+            "lifecycle_version": 2,
+            "answered_at": "2026-11-08T12:00:00.000Z",
+            "ringing_until": "2099-01-01T00:00:00.000Z",
+            "unanswered_until": "2099-01-01T00:00:00.000Z",
+            "ended_at": null,
+            "end_reason": null,
+            "lifecycle": {
+              "version": 2,
+              "state": "answered",
+              "serverNow": "2026-11-08T12:00:00.000Z",
+              "startedAt": "2026-11-08T11:59:50.000Z",
+              "ringingUntil": "2099-01-01T00:00:00.000Z",
+              "unansweredUntil": "2099-01-01T00:00:00.000Z",
+              "answeredAt": "2026-11-08T12:00:00.000Z",
+              "endedAt": null,
+              "endReason": null
+            }
+          },
+          "participant": {
+            "id": 505,
+            "session_id": 10,
+            "user_id": 2,
+            "subaccount_id": null,
+            "role": "participant",
+            "joined_at": "2026-11-08T12:00:00.000Z",
+            "left_at": null
+          }
+        }
+      },
+      "repeatedSameAccount": {
+        "request": "POST /calls/join { sessionId: \"10\" } again (account 2)",
+        "status": 200,
+        "body": {
+          "session": {
+            "id": 10,
+            "scope": "main",
+            "thread_id": "42",
+            "verse_key": null,
+            "creator_user_id": 1,
+            "creator_subaccount_id": null,
+            "mode": "vc",
+            "status": "active",
+            "provider": "livekit",
+            "provider_room_id": "rora-call-fixture-10",
+            "created_at": "2026-11-08T11:59:50.000Z",
+            "lifecycle_version": 2,
+            "answered_at": "2026-11-08T12:00:00.000Z",
+            "ringing_until": "2099-01-01T00:00:00.000Z",
+            "unanswered_until": "2099-01-01T00:00:00.000Z",
+            "ended_at": null,
+            "end_reason": null,
+            "lifecycle": {
+              "version": 2,
+              "state": "answered",
+              "serverNow": "2026-11-08T12:00:00.000Z",
+              "startedAt": "2026-11-08T11:59:50.000Z",
+              "ringingUntil": "2099-01-01T00:00:00.000Z",
+              "unansweredUntil": "2099-01-01T00:00:00.000Z",
+              "answeredAt": "2026-11-08T12:00:00.000Z",
+              "endedAt": null,
+              "endReason": null
+            }
+          },
+          "participant": {
+            "id": 505,
+            "session_id": 10,
+            "user_id": 2,
+            "subaccount_id": null,
+            "role": "participant",
+            "joined_at": "2026-11-08T12:00:00.000Z",
+            "left_at": null
+          }
+        }
+      },
+      "ended": {
+        "request": "POST /calls/join { sessionId: \"13\" } (account 2, hung up)",
+        "status": 400,
+        "body": {
+          "error": "Call has ended",
+          "code": "call_ended"
+        }
+      },
+      "deadlinePassed": {
+        "request": "POST /calls/join { sessionId: \"14\" } (account 2, unanswered deadline passed)",
+        "status": 400,
+        "body": {
+          "error": "Call has ended",
+          "code": "call_ended",
+          "session": {
+            "id": 14,
+            "scope": "main",
+            "thread_id": "42",
+            "verse_key": null,
+            "creator_user_id": 1,
+            "creator_subaccount_id": null,
+            "mode": "vc",
+            "status": "ended",
+            "provider": "livekit",
+            "provider_room_id": "rora-call-fixture-14",
+            "created_at": "2026-11-08T11:59:50.000Z",
+            "lifecycle_version": 2,
+            "answered_at": null,
+            "ringing_until": "2026-11-08T11:59:30.000Z",
+            "unanswered_until": "2026-11-08T11:59:30.000Z",
+            "ended_at": "2026-11-08T11:59:30.000Z",
+            "end_reason": "unanswered",
+            "lifecycle": {
+              "version": 2,
+              "state": "ended",
+              "serverNow": "2026-11-08T12:00:00.000Z",
+              "startedAt": "2026-11-08T11:59:50.000Z",
+              "ringingUntil": "2026-11-08T11:59:30.000Z",
+              "unansweredUntil": "2026-11-08T11:59:30.000Z",
+              "answeredAt": null,
+              "endedAt": "2026-11-08T11:59:30.000Z",
+              "endReason": "unanswered"
+            }
+          }
+        }
+      },
+      "wrongAccount": {
+        "request": "POST /calls/join { sessionId: \"10\" } (account 3, not in the thread)",
+        "status": 403,
+        "body": {
+          "error": "Not authorized to join this call",
+          "code": "call_not_allowed"
+        }
+      },
+      "blocked": {
+        "request": "POST /calls/join { sessionId: \"10\" } (account 2, caller blocked)",
+        "status": 403,
+        "body": {
+          "error": "Not authorized to join this call",
+          "code": "call_not_allowed"
+        }
+      },
+      "minorRule": {
+        "request": "POST /calls/join { sessionId: \"10\" } (account 2, minor-mode call rule)",
+        "status": 403,
+        "body": {
+          "error": "This call isn't available.",
+          "code": "call_not_allowed"
+        }
+      },
+      "unknown": {
+        "request": "POST /calls/join { sessionId: \"999\" } (account 2)",
+        "status": 404,
+        "body": {
+          "error": "Call session not found",
+          "code": "call_unknown"
+        }
+      }
+    },
+    "history": {
+      "thread": {
+        "request": "GET /calls/history?scope=main&threadId=42&limit=10 (account 2)",
+        "status": 200,
+        "body": {
+          "calls": [
+            {
+              "kind": "call",
+              "sessionId": "14",
+              "scope": "main",
+              "threadId": "42",
+              "verseKey": null,
+              "caller": {
+                "kind": "user",
+                "id": "1"
+              },
+              "status": "ended",
+              "lifecycle": {
+                "version": 2,
+                "state": "ended",
+                "serverNow": "2026-11-08T12:00:00.000Z",
+                "startedAt": "2026-11-08T11:59:50.000Z",
+                "ringingUntil": "2026-11-08T11:59:30.000Z",
+                "unansweredUntil": "2026-11-08T11:59:30.000Z",
+                "answeredAt": null,
+                "endedAt": "2026-11-08T11:59:30.000Z",
+                "endReason": "unanswered"
+              },
+              "startedAt": "2026-11-08T11:59:50.000Z",
+              "endedAt": "2026-11-08T11:59:30.000Z",
+              "durationSeconds": 0,
+              "canJoin": false,
+              "video": false
+            },
+            {
+              "kind": "call",
+              "sessionId": "13",
+              "scope": "main",
+              "threadId": "42",
+              "verseKey": null,
+              "caller": {
+                "kind": "user",
+                "id": "1"
+              },
+              "status": "ended",
+              "lifecycle": {
+                "version": 2,
+                "state": "ended",
+                "serverNow": "2026-11-08T12:00:00.000Z",
+                "startedAt": "2026-11-08T11:59:50.000Z",
+                "ringingUntil": "2099-01-01T00:00:00.000Z",
+                "unansweredUntil": "2099-01-01T00:00:00.000Z",
+                "answeredAt": null,
+                "endedAt": "2026-11-08T11:59:58.000Z",
+                "endReason": "hangup"
+              },
+              "startedAt": "2026-11-08T11:59:50.000Z",
+              "endedAt": "2026-11-08T11:59:58.000Z",
+              "durationSeconds": 8,
+              "canJoin": false,
+              "video": false
+            },
+            {
+              "kind": "call",
+              "sessionId": "12",
+              "scope": "main",
+              "threadId": "42",
+              "verseKey": null,
+              "caller": {
+                "kind": "user",
+                "id": "1"
+              },
+              "status": "active",
+              "lifecycle": {
+                "version": 2,
+                "state": "answered",
+                "serverNow": "2026-11-08T12:00:00.000Z",
+                "startedAt": "2026-11-08T11:59:50.000Z",
+                "ringingUntil": "2099-01-01T00:00:00.000Z",
+                "unansweredUntil": "2099-01-01T00:00:00.000Z",
+                "answeredAt": "2026-11-08T11:59:55.000Z",
+                "endedAt": null,
+                "endReason": null
+              },
+              "startedAt": "2026-11-08T11:59:50.000Z",
+              "endedAt": null,
+              "durationSeconds": null,
+              "canJoin": true,
+              "video": false
+            },
+            {
+              "kind": "call",
+              "sessionId": "11",
+              "scope": "main",
+              "threadId": "42",
+              "verseKey": null,
+              "caller": {
+                "kind": "user",
+                "id": "1"
+              },
+              "status": "active",
+              "lifecycle": {
+                "version": 2,
+                "state": "ringing",
+                "serverNow": "2026-11-08T12:00:00.000Z",
+                "startedAt": "2026-11-08T11:59:50.000Z",
+                "ringingUntil": "2099-01-01T00:00:00.000Z",
+                "unansweredUntil": "2099-01-01T00:00:00.000Z",
+                "answeredAt": null,
+                "endedAt": null,
+                "endReason": null
+              },
+              "startedAt": "2026-11-08T11:59:50.000Z",
+              "endedAt": null,
+              "durationSeconds": null,
+              "canJoin": true,
+              "video": false
+            },
+            {
+              "kind": "call",
+              "sessionId": "10",
+              "scope": "main",
+              "threadId": "42",
+              "verseKey": null,
+              "caller": {
+                "kind": "user",
+                "id": "1"
+              },
+              "status": "active",
+              "lifecycle": {
+                "version": 2,
+                "state": "ringing",
+                "serverNow": "2026-11-08T12:00:00.000Z",
+                "startedAt": "2026-11-08T11:59:50.000Z",
+                "ringingUntil": "2099-01-01T00:00:00.000Z",
+                "unansweredUntil": "2099-01-01T00:00:00.000Z",
+                "answeredAt": null,
+                "endedAt": null,
+                "endReason": null
+              },
+              "startedAt": "2026-11-08T11:59:50.000Z",
+              "endedAt": null,
+              "durationSeconds": null,
+              "canJoin": true,
+              "video": true
+            }
+          ],
+          "pagination": {
+            "hasMore": false,
+            "nextBefore": null
+          },
+          "available": true
+        }
+      }
+    }
+  }
+}

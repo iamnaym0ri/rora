@@ -319,8 +319,10 @@ export async function joinCall(req, res) {
       .maybeSingle();
 
     if (sessErr) throw sessErr;
-    if (!session) return res.status(404).json({ error: "Call session not found" });
-    if (session.status === "ended") return res.status(400).json({ error: "Call has ended" });
+    // PS-FUNC-WEB-490 (android #2216): every refusal an Answer can meet carries a code (additive; texts unchanged), so a
+    // stale, replayed or wrong-account answer is told apart from a transport failure without reading the text.
+    if (!session) return res.status(404).json({ error: "Call session not found", code: "call_unknown" });
+    if (session.status === "ended") return res.status(400).json({ error: "Call has ended", code: "call_ended" });
     if (session.provider === "livekit" && !isLiveKitConfigured()) {
       return res.status(503).json({
         error: "Voice and video calling is not configured on this deployment.",
@@ -329,7 +331,7 @@ export async function joinCall(req, res) {
     }
 
     const canJoin = await verifyCallAccess(userId, session);
-    if (!canJoin) return res.status(403).json({ error: "Not authorized to join this call" });
+    if (!canJoin) return res.status(403).json({ error: "Not authorized to join this call", code: "call_not_allowed" });
     // CS-2 / 16-6b: the minor-mode rule against everyone already in the call (and its creator).
     if (!(await callPeersAllowed(userId, session))) return res.status(403).json(CALL_NOT_ALLOWED);
 
@@ -995,6 +997,18 @@ function historyCard(session) {
 // the client names the caller from its own authorized thread list.
 const CALL_MEDIA_EVENT = "call_media";
 
+// The call's ORIGINAL video intent: the caller's own `call_media` start event (createCall `video: true` on a new
+// call). Read by /calls/incoming and, since PS-FUNC-WEB-490 (android #2216), by the canonical /calls/state and
+// /calls/history cards, so an answer or a reopen asks for the right permissions. Missing or unreadable reads as voice.
+// It is never the user's current camera or microphone choice: the server keeps no mute or camera state.
+async function videoSessionIds(sessionIds) {
+  const ids = [...new Set(sessionIds.map(String))];
+  if (!ids.length) return new Set();
+  const { data, error } = await supabase.from("call_events").select("session_id")
+    .eq("event_type", CALL_MEDIA_EVENT).in("session_id", ids);
+  return !error && Array.isArray(data) ? new Set(data.map((row) => String(row.session_id))) : new Set();
+}
+
 // PS-FUNC-API-760 (iMac #2152): the recipient's own threads are read FIRST and only their ringing calls are
 // candidates, so unrelated traffic can never push an eligible call out of the bounded candidate list. Memberships are
 // paged (bounded); calls are read per chunk of threads, each chunk newest first, then merged.
@@ -1048,12 +1062,7 @@ export async function getIncomingCalls(req, res) {
           ringingUntil: lifecycle.ringingUntil, unansweredUntil: lifecycle.unansweredUntil } });
     }
     // "is video calling": the caller's own start event. Unreadable reads as voice.
-    let video = new Set();
-    if (calls.length) {
-      const { data: media, error: mediaError } = await supabase.from("call_events").select("session_id")
-        .eq("event_type", CALL_MEDIA_EVENT).in("session_id", calls.map((row) => row.sessionId));
-      if (!mediaError && Array.isArray(media)) video = new Set(media.map((row) => String(row.session_id)));
-    }
+    const video = await videoSessionIds(calls.map((row) => row.sessionId));
     return res.json({ available: true, calls: calls.map((row) => ({ ...row, video: video.has(row.sessionId) })) });
   } catch (err) {
     logger.warn({ context: "getIncomingCalls", code: err.code }, "Incoming calls unavailable");
@@ -1071,7 +1080,8 @@ export async function getCallState(req, res) {
     if (!(await verifyCallAccess(userId, raw)) || !(await callPeersAllowed(userId, raw))) return res.status(403).json(CALL_NOT_ALLOWED);
     const session = raw.lifecycle_version === 2 ? (await transitionCall(raw.id)).session : raw;
     if (!session) throw callStateUnavailable();
-    return res.json({ call: historyCard(session), replayAllowed: false });
+    const video = await videoSessionIds([session.id]);
+    return res.json({ call: { ...historyCard(session), video: video.has(String(session.id)) }, replayAllowed: false });
   } catch (err) {
     logger.warn({ context: 'getCallState', code: err.code }, 'Call state unavailable');
     return res.status(503).json({ code: 'call_state_unavailable', replayAllowed: false });
@@ -1100,7 +1110,8 @@ export async function getCallHistory(req, res) {
       calls.push(historyCard(session));
     }
     const hasMore = data.length > limit;
-    return res.json({ calls, pagination: { hasMore, nextBefore: hasMore ? Buffer.from(String(page.at(-1).id)).toString('base64url') : null }, available: true });
+    const video = await videoSessionIds(calls.map((card) => card.sessionId));
+    return res.json({ calls: calls.map((card) => ({ ...card, video: video.has(card.sessionId) })), pagination: { hasMore, nextBefore: hasMore ? Buffer.from(String(page.at(-1).id)).toString('base64url') : null }, available: true });
   } catch (err) {
     logger.warn({ context: 'getCallHistory', code: err.code }, 'Call history unavailable');
     return res.status(503).json({ code: 'call_history_unavailable', available: false });

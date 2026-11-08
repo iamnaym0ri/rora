@@ -2374,15 +2374,34 @@
     "status": "fixed-unverified",
     "title": "NEW (owner, 8 Nov): Verse Logs shows the Verse's owner when a post to their Verse was not published or was taken down",
     "criterion": "Owner, 8 Nov 2026 (round 2.2.7 additions; walkthrough of release 2.2.6 R f8b758bf)",
-    "proof": "source + fixtures (real writer and reader on in-memory tables); not live",
+    "proof": "source + fixtures (real writer, reader and handler on in-memory tables); not live",
     "supersedes": [],
     "evidence": [
       "Record: verseArch/services/versePostOutcomeLog.js writes rows of the existing owner log verse_owner_audit_events (read by GET /verses/:id/admin/audit, the Verse Logs page). No new table and no migration: the live table has no CHECK on action_type, RLS on, service_role INSERT (audit-role catalog, evidence/round-227/owner-audit-catalog.json)",
       "Wording classes (contract verse-post-outcome-log-2026-11-08.1): verse.post.refused / removed / failed with three generic summaries; metadata only {contract, outcome, surface}; never a matcher, match, hash, reason code or score (a known-content refusal reads like any rule removal)",
       "Hooks: Aesthetic/Verse post and Reader create refused by the publication gate (422) and server-side staged-media failures (5xx); Showcase work create refused (422); a post or work becoming removed through any moderation write (automated decision, async media review, moderator) via moderation/repository.js, at most once per post, fire-and-forget",
-      "tests/versePostOutcomeLog122.test.mjs 5/5 (each class, generic wording, no detection terms, author as actor, dedupe of repeat removals, predefined Verses skipped, writer failures never thrown); client fixtures generated from the real writer and reader: contracts/verse-post-outcome-log-2026-11-08.1.json"
+      "tests/versePostOutcomeLog122.test.mjs 5/5 (each class, generic wording, no detection terms, author as actor, dedupe of repeat removals, predefined Verses skipped, writer failures never thrown); client fixtures generated from the real writer and reader: contracts/verse-post-outcome-log-2026-11-08.1.json",
+      "Contract-request #2216 (android PS-FUNC-WEB-487): superseded by contract verse-post-outcome-log-2026-11-08.2: one entry per author operation and outcome (opaque op_ reference; the raw key never reaches the owner), kind=post_outcomes filter, keyset cursor over (created_at, id), owner-only read proven against members, another Verse's owner and a former owner (tests/verseLogs487.test.mjs, fixtures.owner from the real handler; tests/aestheticStagedCreate117.test.mjs fixtures.author)"
     ],
     "proposed_fix": "Server: done on source. android: render the three action types in the Verse Logs (Activity) page exactly as the summaries say, with the author as the actor; no reason, no detection detail. Known limit: a held work whose image is refused through the database's media-admission refusal (not through moderation_subject_state) is not yet logged; the owner sees it once a moderation removal is written.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-API-123",
+    "workstream": "B",
+    "surface": "api",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "title": "Verse Logs (122, unreleased source 97472765) logged a committed retry as 'failed: nothing was posted'",
+    "criterion": "Owner, 8 Nov 2026 (Verse Logs must tell the owner what happened, generic only); found during development while answering android contract-request #2216",
+    "proof": "source + fixture (real create handler, RED on 97472765, GREEN after); not live; never deployed",
+    "supersedes": [],
+    "evidence": [
+      "createAestheticPost recorded verse.post.failed for every typed 5xx from the staged-media boundary, including media_upload_transient reason attachment_status_required, which is the answer for a stage already published by a committed post (a lost create response, then a retry) or still uploading. The owner would have read 'Nothing was posted' for a post that exists",
+      "RED: tests/aestheticStagedCreate117.test.mjs on the 97472765 tree records ['outcomeLog','failed',null] for the committed retry (evidence/round-227/contract-request-2216-red.txt); GREEN after the fix: no entry for either lost-response answer (503 attachment_status_required, 409 media_upload_already_used)",
+      "The 'failed' text now speaks only about that attempt ('A post didn't go through because of a problem on Rora's side. Nothing was posted that time.'), because a later retry of the same operation may still post; one entry per operation"
+    ],
+    "proposed_fix": "Done on source: skip attachment_status_required; per-operation dedup; wording .2. Never deployed, so no live data to correct.",
+    "owner": "server"
   }
 ]

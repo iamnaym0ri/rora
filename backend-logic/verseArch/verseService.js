@@ -270,7 +270,7 @@ import {
 import { buildOwnerControlOverview, ControlPlaneAuthError, requireVerseOwner } from "./controlPlane/controlOverviewService.js";
 import { buildVerseSupportAttachment } from "./controlPlane/roraSupportCatalog.js";
 import { loadSupportPolicy } from "./controlPlane/supportPolicyStore.js";
-import { listOwnerAuditEvents, recordOwnerAuditEvent, OWNER_AUDIT_ACTIONS } from "./controlPlane/ownerAuditService.js";
+import { decodeOwnerAuditCursor, listOwnerAuditEvents, recordOwnerAuditEvent, OWNER_AUDIT_ACTIONS } from "./controlPlane/ownerAuditService.js";
 import { classifyAdminConfigPatch, shouldBlockPatch } from "./controlPlane/mutationSafety.js";
 import { getVerseMetadata } from "../roraArch/contracts/verseMetadataRegistry.js";
 import { deriveBackerBadgeDisplayState, normalizeBackerBadgeEntitlement } from "../roraArch/contracts/backerBadge.js";
@@ -390,7 +390,7 @@ import {
 } from "./channelHub/context/setupProgress.js";
 import { designStudioService } from "./designStudio/designStudioService.js";
 import { refuseIfContained } from "../verseSupportArch/verseContainmentGate.js";
-import { recordVersePostOutcome } from "./services/versePostOutcomeLog.js";
+import { VERSE_POST_OUTCOME_ACTION_TYPES, recordVersePostOutcome } from "./services/versePostOutcomeLog.js";
 import { ACCESS_CLASS, blockStatesFor } from "../verseSupportArch/verseAccessRegistry.js";
 import { isCanonicalSettingPath, settingPathParts } from "./shared/settingsPath.js";
 
@@ -14250,6 +14250,12 @@ export async function getTextPostOperation(req, res) {
   }
 }
 
+// PS-FUNC-WEB-487: the author operation a Verse Logs outcome belongs to: the composer's operation for a staged create,
+// otherwise the create's Idempotency-Key. The outcome log keeps only an opaque reference to it.
+function postOutcomeOperation(req, stagedMedia) {
+  return stagedMedia?.operationId || req.get?.("Idempotency-Key") || req.headers?.["idempotency-key"] || null;
+}
+
 export async function createAestheticPost(req, res) {
   // A keyed Reader create (VERSE-B6 SR6-01) and its scope; read by the catch below.
   let textOperation = null;
@@ -14427,7 +14433,13 @@ export async function createAestheticPost(req, res) {
         if (stageErr?.attachmentBoundary) return res.status(stageErr.status).json({ ok: false, code: stageErr.code });
         if (sendVerseMediaError(res, stageErr)) {
           // PS-FUNC-API-122: a server-side failure that left nothing posted is shown to the Verse's owner (generic).
-          if (res.statusCode >= 500) void recordVersePostOutcome({ verseId: numericVerseId, userId, personaId: subAcc?.id, outcome: "failed", traceId });
+          // PS-FUNC-API-123: never for `attachment_status_required`: a stage already `published` belongs to a post
+          // that committed (a lost response, then a retry) and a `reserved` one is still uploading, so neither is a
+          // failure. One entry per operation (contract .2).
+          if (res.statusCode >= 500 && stageErr?.reason !== "attachment_status_required") {
+            void recordVersePostOutcome({ verseId: numericVerseId, userId, personaId: subAcc?.id, outcome: "failed",
+              operation: postOutcomeOperation(req, stagedMedia), traceId });
+          }
           return;
         }
         throw stageErr;
@@ -14622,7 +14634,7 @@ export async function createAestheticPost(req, res) {
         "Publication refused by the gate");
       // PS-FUNC-API-122: the Verse's owner sees that a post was not published (generic wording; no reason codes).
       void recordVersePostOutcome({ verseId: numericVerseId, userId, personaId: subAcc?.id, outcome: "refused",
-        surface: readerMeta ? "reader_work" : "post", traceId });
+        surface: readerMeta ? "reader_work" : "post", operation: postOutcomeOperation(req, stagedMedia), traceId });
       if (textOperation) {
         await commitTextPost(textOperation, null);
         return await sendTextPostOutcome(req, res, textOperation);
@@ -19882,10 +19894,22 @@ export async function getVerseOwnerAudit(req, res) {
     const userId = req.user?.id;
     const verseId = Number(req.params.id);
     await requireVerseOwner({ verseId, userId });
+    // PS-FUNC-WEB-487 (android #2216): `kind=post_outcomes` lists only the Verse Logs post outcomes (contract
+    // verse-post-outcome-log-2026-11-08.2); `cursor` pages on the keyset the previous answer's nextCursor gave.
+    const kind = req.query.kind == null || req.query.kind === "" ? "all" : String(req.query.kind);
+    if (!["all", "post_outcomes"].includes(kind)) {
+      return res.status(400).json({ error: "Unknown log kind", code: "invalid_audit_kind", traceId });
+    }
+    const cursor = req.query.cursor == null || req.query.cursor === "" ? null : String(req.query.cursor);
+    if (cursor && !decodeOwnerAuditCursor(cursor)) {
+      return res.status(400).json({ error: "Invalid cursor", code: "invalid_audit_cursor", traceId });
+    }
     const audit = await listOwnerAuditEvents({
       verseId,
       limit: Math.min(Math.max(Number(req.query.limit) || 25, 1), 100),
       offset: Math.max(Number(req.query.offset) || 0, 0),
+      cursor,
+      actionTypes: kind === "post_outcomes" ? VERSE_POST_OUTCOME_ACTION_TYPES : null,
     });
     return res.json({ audit, traceId });
   } catch (err) {

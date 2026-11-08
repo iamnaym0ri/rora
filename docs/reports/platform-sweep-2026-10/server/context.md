@@ -1,31 +1,32 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7 server-source published (117, 120, 122 on source; 118/121 no server part)
+## 1. RESUME HERE — round 2.2.7: server-source for android's contract-request #2216 (487, 490, 123)
 
-- **Task:** `server-fix-release` / exec `server-mw7hotvb-5vgyk`, causation `e6e24385-…` (my release-findings #2207).
-  Report: `round-227.md`. Evidence: `evidence/round-227/`.
-- **Branch:** `server/platform-sweep-227`, from R2.2.6 `f8b758bf` (client and iOS bytes included). The server-source
-  is its head; the handoff names the SHA.
-- **117 (P1):** the staged Aesthetic create misroute is fixed. Text-only is decided by the absence of
-  `meta.stagedMedia`. The test uses the composer's exact payload, red then green.
-- **120:** a non-integer feed-event post id answers 400.
-- **122 (owner feature):** Verse Logs entries (refused, removed, failed) in the existing owner log; contract
-  `verse-post-outcome-log-2026-11-08.1`.
-- **118 video and 121 iPhone muted join:** no server part (android + imac).
-- **Bindings:** 3 bound files refreshed (verseService, showcaseRuntimeService, moderation/repository); 357 bindings;
-  `activationAllowed=false`. No migration.
+- **Last task:** `server-contract-request` / exec `server-mw7ilqou-uce6e`, causation `67171289-…` (android
+  `fe89eb55`). Report: `round-227.md` §7. Evidence: `evidence/round-227/`.
+- **Branch:** `server/platform-sweep-227`. The head is the new server-source; the handoff names the SHA. It sits on
+  `97472765` (117/120/122) + `c835ecd1` (ios-review docs).
+- **487 (Verse Logs):** contract `verse-post-outcome-log-2026-11-08.2`: per-operation dedup (opaque `op_` ref),
+  `kind=post_outcomes`, keyset `cursor`, owner-only proven, fixtures `owner` + `author` checked by the tests.
+- **123 (new, P2, never deployed):** 122 logged a committed retry (`attachment_status_required`) as failed. Fixed;
+  the `failed` wording is now per attempt.
+- **490 (call answer):** contract `call-answer-2026-11-08.1`. `video` was added to `/calls/state` and
+  `/calls/history`; join refusals now carry codes.
+  - **Rora has NO call push.** A lock-screen answer is a new feature for the coordinator/owner (UNRESOLVED).
+- **Bindings:** callService `1d882c8e`, verseService `21f64bff`, showcase `ecb9912a`; 357; `activationAllowed=false`.
+  No migration.
 - **Live:** still R2.2.6 `f8b758bf` (API `bb003461`).
-
-- **Also this round:** ios-review of the iMac's `ba8ca5ca` (766, `RoraCallDevice.setAudio` throws when inactive):
-  **PASS** (`ios-review-ba8ca5ca.md`). Carried condition for android's 765 fix: setCallAudio(true) only after the
+- **Earlier this round:** ios-review of `ba8ca5ca` PASS. Carried 765 condition: `setCallAudio(true)` only after the
   app is active again (bounded), or a native bounded wait.
 
 ## 2. NEXT STEP
 
-1. The iMac reviews this server-source as a delta of `f8b758bf`. android incorporates it into its 2.2.7
-   client-source (118, 119, 485, the 120 client part, the 121 shared-client part, the frozen-draft resend after 117),
-   and imac adds the native parts (118, 121, 485).
-2. Then the 2.2.7 assembly on the coordinator's approval. API deploy only: no migration and no variable.
+1. The iMac reviews this server-source as a delta of `97472765`. android consumes the two contracts (Verse Logs page
+   with `kind=post_outcomes` + cursor; the island/answer path with `/calls/state` `video` and coded join refusals) in
+   its one 2.2.7 client-source.
+2. The coordinator decides on a call push (lock-screen ring/answer). If approved, it is a server event + policy turn,
+   plus android and imac native work.
+3. Then the 2.2.7 assembly on the coordinator's approval: API deploy only, with no migration and no variable.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

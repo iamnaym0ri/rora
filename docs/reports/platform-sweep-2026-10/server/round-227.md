@@ -136,4 +136,102 @@ writes `moderation_subject_state` `removed`, is not logged yet.
   - a Verse Logs read on the owner's Verse lists entries only for real refusals or removals.
 - **Rollback:** the API to the then-current target. The owner-log rows written by 122 are ordinary log rows and stay.
 
+## 7. Contract-request #2216 (android): 487 Verse Logs and 490 call answer
+
+Task `server-contract-request` / exec `server-mw7ilqou-uce6e`, causation `67171289-…` (android `fe89eb55`, request
+`release227-client-contracts-2026-11-08.1`). Same branch, on top of `97472765` + `c835ecd1`. No production action,
+deploy, variable, migration or user email.
+
+### 7.1 PS-FUNC-WEB-487: Verse Logs post outcomes, contract `.2`
+
+The 122 record and route stay; contract **`verse-post-outcome-log-2026-11-08.2`** supersedes `.1` (not consumed by
+any client yet). What changed:
+- **One entry per author operation and outcome.** `metadata.operation` is an opaque `op_` reference (sha-256 of the
+  author id and their composer operation or create key, truncated). The raw key never reaches the owner. A
+  same-operation retry that is refused or fails again adds no row; another outcome, another author or an unkeyed
+  attempt is its own row. Removals stay once per post.
+- **Read:** `GET /verses/:id/admin/audit?kind=post_outcomes` lists only `verse.post.*`. `cursor` pages on an opaque
+  keyset over `(created_at, id)`, newest first, the same design as 904's event log. Offset paging stays and now
+  breaks ties by id.
+- **Owner only**, unchanged and now proven from the real handler: the current `verses.owner_user_id` only. A member,
+  another Verse's owner and a former owner get 403 `NOT_VERSE_OWNER`; signed out 401; unknown 404; invalid 400.
+- **Entry identity:** `entry.id` (the log row). `targetId` is the canonical `rora_posts.id` for all three surfaces
+  (a Showcase work's and a Reader work's id are their post ids). It is null when nothing was posted. Showcase image
+  Resource ids, persona ids and Feed ids never appear.
+- **Not logged:** an upload refused or failed at attach. Nothing was submitted to a Verse, and the stage is scoped by
+  verse type, not one Verse. The composer shows the author that file's outcome.
+- **Author reconciliation** uses the existing receipts, with no parallel protocol:
+  - text-only: the text-post receipt;
+  - staged media: the stage status (`published` = committed);
+  - Showcase: the same `idempotencyKey`.
+  A 422 refusal is final for that content.
+
+**PS-FUNC-API-123 (P2, found while answering; fixed on source, never deployed).** 122 logged `failed: Nothing was
+posted` for the stage answer `attachment_status_required`. That is the answer a retry gets when its stage was already
+published by a committed post (a lost response). Now:
+- `failed` is skipped for that answer;
+- `failed` is recorded once per operation;
+- its text speaks about that attempt only: "A post didn't go through because of a problem on Rora's side. Nothing
+  was posted that time."
+
+**Proof:**
+- `tests/verseLogs487.test.mjs` 6/6: the real handler, writer and reader; 15 owner fixtures.
+- `tests/aestheticStagedCreate117.test.mjs` 8/8: the real create with the composer's exact payload; 5 author fixtures:
+  - lost response then retry: 409 `media_upload_already_used` (stage consumed) and 503 `attachment_status_required`
+    (stage published), with no entry;
+  - stage status `published` + `reconciliationRequired`;
+  - create refused: one `refused` entry;
+  - stage read failure: one `failed` entry.
+- Both files check the contract's fixtures against the real output on every run.
+
+### 7.2 PS-FUNC-WEB-490: incoming-call answer, contract `call-answer-2026-11-08.1`
+
+**Fact:** Rora sends **no push notification for a call**. There is no inbox event type, no push policy entry and no
+call writer. A ringing call reaches a phone only through `GET /calls/incoming` while the app runs. So there is no
+notification or lock-screen surface to answer from, and no action identifier exists. A DM notification is never a
+call and never consent.
+
+A real lock-screen ring is a new cross-role feature: PushKit + CallKit by imac, CallStyle full-screen by android, plus
+a server event, policy and privacy review. That is a coordinator/owner decision (UNRESOLVED in the handoff). If
+approved, it resolves through the same authenticated path below.
+
+**What the contract fixes for the paths that exist:**
+- **open:** `GET /calls/state` shows the call ringing; it never joins.
+- **answer:** `POST /calls/join {sessionId}`, only on an explicit Answer. The server evaluates the current session
+  account: membership, blocks and the minor rule.
+- **connect:** `POST /calls/token`.
+- **order:** preflight permissions, then join.
+
+**Server changes (additive):**
+- `/calls/state` and `/calls/history` cards gain `video`: the caller's original intent, the same `call_media` read as
+  `/calls/incoming`, now one helper. The server keeps no mute or camera state, so the user's choices stay client
+  state.
+- The join refusals gain codes: `call_unknown` 404, `call_ended` 400, `call_not_allowed` 403. The texts are
+  unchanged.
+
+**Proof:**
+- `tests/callAnswer490.test.mjs` 6/6: the exact route lines from `mainController.js`, with 17 fixtures (open: ringing
+  video/voice, answered, ended, blocked, wrong account, unknown, unavailable; answer: ringing, repeated same account,
+  ended, deadline passed, wrong account, blocked, minor rule, unknown; history).
+- `tests/callLifecycle225.pgproof.mjs` 19/19 on disposable PostgreSQL 17, with the real migration 38 SQL and the
+  modified `callService.js`: answer latch, one participant, expiry wins, concurrent join/expiry.
+
+### 7.3 Checks
+
+- **RED** on the unchanged tree (git archive of `c835ecd1`): 13 of the 20 new or extended tests fail, each for the
+  named defect (`evidence/round-227/contract-request-2216-red.txt`). **GREEN** after.
+- Whole vitest (CI placeholder env): **4818/4818**, 310 files, 0 failed (`evidence/round-227/whole-vitest-2216.json`).
+- **Known limit (in the contract):** de-duplication is a read before the write, with no unique constraint and no
+  migration. Sequential retries never add a row. Two requests under one key refused at the same instant can both
+  write.
+- `checkLegalRelease`: exactly the 4 pre-activation issues, with no source mismatch. Three bindings were refreshed:
+  - `callService.js` `7269461c→1d882c8e`;
+  - `verseService.js` `9544c4f3→21f64bff`;
+  - `showcaseRuntimeService.js` `e07a1aa9→ecb9912a`.
+  357 bindings; `activationAllowed=false`. android's checkpoint requested no binding refresh.
+- No migration. The Security Node chain carries (no SQL changed).
+
+**Release entries:** API only, with the same disposition as §6 (no migration, variable or worker change). Add a
+post-deploy read-only check: `/calls/state` answers carry `video`.
+
 MAIN UI TOUCHED: none (server only). SWEEP-SOCIAL ledger delta 0. Skills used: none.
