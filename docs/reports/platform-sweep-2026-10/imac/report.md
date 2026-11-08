@@ -1,5 +1,16 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: CHANGES-REQUIRED on cb5ddce5 (#2247 source), CI disposition only.**
+[server-review-cb5ddce5.md](server-review-cb5ddce5.md): source delta accepted:
+8 exact final binding folds;357/357 match pinned Android23c86837;only the approved
+Logs hook added to freeze, byte-identical to regeneration. Combined freeze9813/9813,
+old control9812/9813. Required CI8/10 pass; Legal Artifact Integrity fails only8
+folded files, Frontend stops only at Logs freeze. Whole4825/4825, PG17 chain33,
+actual evaluateCi=false. The supplied226 exception does not cover this227 head,
+these8 files, the Legal job or freeze. Coordinator disposition needed; no code
+correction requested. Combined client/release must be all-green. No new finding,
+product edit, phone or production action. Prior passes carry.
+
 **Latest server review: REVIEW-PASS on bdb7840f (#2238 source).**
 [server-review-bdb7840f.md](server-review-bdb7840f.md): android 492 canonical
 consumer receipt accepted for Main/Verse post stages; migration47 owner-scoped,

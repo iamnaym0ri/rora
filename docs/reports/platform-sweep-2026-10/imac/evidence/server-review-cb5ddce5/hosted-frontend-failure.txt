@@ -1,0 +1,4 @@
+Source cb5ddce5359a86a4f5e101309b1fff44f6465009
+2026-11-08T10:19:29.1574307Z ✗ [destinations] embedded.logs — `http` changed from {"direct":[{"method":"GET","url":"/verses/:x/admin/audit"}],"viaClient":[],"viaImportedHelper":["auditDisplay","can","useCommandPageBack","useCommandRead","useState","useVerse","useVersePostOutcomes"]} to {"direct":[{"method":"GET","url":"/verses/:x/admin/audit"}],"viaClient":[],"viaImportedHelper":["auditDisplay","can","useCommandPageBack","useCommandRead","useState","useVerse"]}
+2026-11-08T10:19:29.1651037Z Command Panel freeze (Phase 0a) — 9812/9813 passed
+2026-11-08T10:19:29.2017639Z ##[error]Process completed with exit code 1.

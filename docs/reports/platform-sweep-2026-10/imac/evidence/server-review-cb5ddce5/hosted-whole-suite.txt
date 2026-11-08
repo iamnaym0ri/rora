@@ -1,0 +1,4 @@
+Source cb5ddce5359a86a4f5e101309b1fff44f6465009 job128700932040
+2026-11-08T10:23:09.0573424Z  Test Files  310 passed (310)
+2026-11-08T10:23:09.0582979Z       Tests  4825 passed (4825)
+2026-11-08T10:23:09.0597979Z    Duration  234.97s (transform 8.88s, setup 1.23s, import 93.01s, tests 112.42s, environment 20ms)

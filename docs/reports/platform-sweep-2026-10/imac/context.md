@@ -2,73 +2,80 @@
 
 ## 1. RESUME HERE
 
-Phase3 PLATFORM-SWEEP r4, round2.2.7. Task imac-review-server,
-execution imac-mw7m3kw9-pyyh2, causation cf71f166-3ae2-4b13-8810-7e09ed408a8d,
-server-source#2238 bdb7840f89aa1a6c3337fe2edb2416acdc8cbf33 fetched from
-server/platform-sweep-227. Reviewed only delta from3bbac40da93789b631ed4b9cf3172bb4903d8c20
-(last PASS#2234, docs425caae3e2afe50c76477b57e97439101fc748eb).
-Current REVIEW-PASS is prepared in this checkpoint; exact-head CI is final green.
-On retry inspect durable relay receipts and publish only an owed verdict; do not
-redo this completed review/tests/CI. Current docs commit is named in final handoff.
-Report server-review-bdb7840f.md, evidence/server-review-bdb7840f/.
+Phase 3, PLATFORM-SWEEP r4, round 2.2.7. Task imac-review-server,
+execution imac-mw7oiwon-lxmuz, causation 55c8f4d4-154f-42bc-adeb-df158bfd56c2.
+Server-source #2247: cb5ddce5359a86a4f5e101309b1fff44f6465009, fetched from
+server/platform-sweep-227. Reviewed delta from bdb7840f89aa1a6c3337fe2edb2416acdc8cbf33
+(last PASS #2241, docs 1f3f724adadd074945328ade819841f9eb7a56d5).
+Current CHANGES-REQUIRED (CI disposition only) is prepared in this checkpoint.
+Source delta accepted; no new runtime defect. On retry inspect durable relay
+receipts and publish only an owed verdict; do not redo completed checks. Current
+docs commit is named in the final handoff. Report server-review-cb5ddce5.md;
+evidence/server-review-cb5ddce5/.
 
-492 server facet accepted: composer-stage-2026-11-01.3 adds author-only canonical
-parent receipt for Main/Verse post stages, with posted (held included), removed,
-unavailable and unknown states. Every post/unknown terminal, no resend. Read errors
-remain transient, source identity precedes expiry recovery, room/reserved unchanged.
-Migration47 adds bounded owner-scoped service_role-only definer read, fixed path,
-read-only fail-closed verify, function-only rollback retaining consumer rows.
-Sensitive; no new table. No new finding. Android owns492; no duplicate register ID.
+Only eight sourceBindings and one Logs freeze helper changed, plus three report
+files. All 357 bindings match fetched Android 23c868374241387115caf4ffe4044c42475074ce
+after the fold. Other 349 bindings and all non-binding fields are unchanged;
+activationAllowed=false. Android round227Posting old/new pairs and three artifact
+hashes match. Freeze adds only useVersePostOutcomes at
+/embedded/logs/http/viaImportedHelper; generator output is byte-identical.
+Combined freeze 9813/9813; old-baseline control 9812/9813, exactly Logs.
+Combined legal artifact integrity passes; four pre-activation issues remain.
+No API, migration, native, client runtime, guard or workflow edit. 494 server facet
+accepted; no duplicate finding for Android 492/494 or existing CI-055 requirement.
 
-Independent focused Vitest94/94, reviewer15/15, exact migration26/47 proof19 groups
-on local native PostgreSQL18.4. Hosted Security Node128685570971/42466006856 green:
-ciGate11/11, all33 PG17 proof files reached, all47 controls passed. Whole hosted
-Vitest4825/4825 in310files. Baseline42466006796, Secret42466006781, Backend42466006856
-allcompleted/success;10requiredjobs green, actual evaluateCi=true. Nonrequired
-Public Schema Exposure skipped. Five artifact hashes match;18changed paths match
-archive. No bound file changed;357bindings activationAllowed=false.
+Final exact-head CI: 8/10 green. Legal Artifact Integrity job128700931858 fails
+on exactly eight folded client bindings. Frontend job128700931733 fails only at
+prebuild Logs freeze (9812/9813); Vite never reached. All other eight jobs pass.
+Baseline run42470827042 and Backend run42470827080 fail; Secret run42470827117
+passes. Whole Vitest 4825/4825 in310 files; Security job128700932001 passes
+ciGate11/11 and all33 PG17 proof files. Actual evaluateCi=false.
+Existing 226 exception covers a different branch, three old files and Frontend
+only. NO supplied coordinator approval extends it to this head, Legal job, eight
+files or freeze. Server #2247 requests an extension but cannot grant it.
 
 ## 2. Next step
 
-Android consumes composer-stage .3 consumer +15 fixtures to finish492 from its
-checkpoint2a695302833fe0e0d4226f1b617762ec8be13f6c (#2235). Shared client must compare
-all slots' canonical ID and use exact same staged payload/key for allowed retry;
-never caption/newest matching. Client diagnostics go only to existing
-/platform/client-errors; an uncertain outcome is not a definite owner-log failure.
-Coordinator: combined release when final inputs qualify. Migration47 apply + verify
-+ production runtime read belongs to owner's release grant before API deployment.
-Forward9ce11d0d473ccead0306766a3f074aa5e36904476290ea9da7fcd9db210a88b6;
+Coordinator: decide narrow server-only disposition for exact cb5ddce5: Legal job's
+eight binding mismatches and Frontend's Logs freeze (plus same binding guard if
+later reached), every other job green. Send via directive/approval, then route the
+owed server-review. Carry this completed source/CI evidence; no code correction or
+repeated suites needed. Android already incorporating (#2248): consume once,
+guarded ordinary builds, final client-source with EVERY required job green.
+Assembly release also needs all green. No guard weakening or copying another
+role's product files to server. No board polling; next task only as dispatched.
+
+Prior #2241 accepted 492 server canonical receipt and migration47 carry. Android
+#2245 moves492/119 fixed-unverified on source: acknowledged-post backups follow
+7-day/50-row/768KiB retention; observed problems are non-expiring; file bytes need
+reselection after reload. Owner proof remains separate. Migration47 sensitive
+apply/verify/runtime read belongs to the owner's release grant before API:
+forward9ce11d0d473ccead0306766a3f074aa5e36904476290ea9da7fcd9db210a88b6;
 verify03eb24ebeee9378229ee139d8ab33dc4176f060a21740efd51c4d1946d27ff38;
 rollback17e9b1b078c2798bb80ca9949b2e5abeb6fcfbff3aa501325f239457e50ddea6.
-No production apply or live runtime closure claimed; peer catalog prerequisites only.
-No board polling. Next task only as dispatched. All prior passes carry.
+Previous local94+15 receipt checks and19 SQL groups on PG18.4 carry; no new SQL.
 
-Accepted117/120/487/123/490 and767/768/769/124 carry from#2234/#2228. 767/768/769
-remain fixed-unverified pending production release. Use46verify9a900d6f, not95fcdf47.
-Worker active policy pin and exact holds affected remain UNKNOWN until owner-release
-reads; provider/video/Docker proof limits carry. Call push is BACKLOG
-PS-FEAT-CALL-PUSH;490 covers in-app Answer only. No notification/PushKit/CallKit.
-Owner OS-only camera/mic permissions stay; owner tests release phones.
+Accepted117/120/487/123/490 and767/768/769/124 carry. 767/768/769 remain
+fixed-unverified pending release; use46 verify9a900d6f, not95fcdf47. Worker policy
+and affected holds remain UNKNOWN until owner-release reads; provider/video/Docker
+limits carry. PS-FEAT-CALL-PUSH is backlog;490 covers in-app only. OS-only camera
+and microphone permission rule stays; owner tests phones.
+Native ba8ca5cab5db41c1da5a667a869930090ed8da57/#2211, server PASS#2215:766 source
+fix and guarded unsigned Xcode26.3/SDK26.2 build carry; no physical proof.
 
-Nativeba8ca5cab5db41c1da5a667a869930090ed8da57/#2211 has serverPASS#2215.766 inactive
-audio activation throws after cleanup through CALL_AUDIO_UNAVAILABLE;host11/11,
-guarded unsigned Xcode26.3/SDK26.2 build pass, no physical proof. Android lifecycle
-fixes remain shared-client evidence, not iMac phone closure.
-
-Installed iPhone historically R2.2.6f8b758bf, receipt#2204 docs
-d2d437da155584c592e4d503fc3540d1900bad64; ZIPsha256
+Installed iPhone historically R2.2.6 f8b758bf, receipt#2204 docs
+ d2d437da155584c592e4d503fc3540d1900bad64; ZIPsha256
 1c8895be9b96868a61bc43e2df49f35324225f160927be2d1fd58da6e11755d5;
-ordinary Debug1.0.0(1),com.rorasocial.app. Account28 preservation below is historical.
-No fresh phone read/install. Owner walkthrough: iPhone muted join; both phones blank
-video/no camera prompt. Only ios-release installs;owner tests. PhotoDNA/NCMEC OFF
-pending owner setup; deletion reviews owner-pending. No production/env/liveSQL/email/
-social action or owner acceptance claim.
+ordinary Debug1.0.0(1), com.rorasocial.app. Account28 preservation below is
+historical. No fresh phone read/install. Owner walkthrough: iPhone muted join,
+both phones blank video. Only ios-release installs; owner tests. PhotoDNA/NCMEC
+OFF pending owner setup; deletion review owner-pending. No production, env,
+live SQL, email, social action or owner acceptance claim.
 
-Scratch .b6-builds/server-review-bdb7840f/source is exact archive, lockfile-identical
-existing dependencies, no.env. Independent reviewer fixture lives only in own
-reports and imports the archive. Disposable PG18.4 stopped and owned data removed.
-Five inherited untracked paths preserved. No product edit/build/install.
-MAIN UI TOUCHED:none. Skills used:none.
+Scratch .b6-builds/server-review-cb5ddce5/server is the exact server export;
+combined is exact Android23c86837 plus two reviewed files. No .env, lockfile-identical
+backend dependencies; original-freeze control restored. Five inherited untracked
+paths preserved. No product edit/build/install. MAIN UI TOUCHED:none. Skills:none.
 
 ## 3. Other source, open items, binding state and decisions
 

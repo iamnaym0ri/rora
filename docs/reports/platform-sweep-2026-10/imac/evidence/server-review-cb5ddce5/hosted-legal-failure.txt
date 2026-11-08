@@ -1,0 +1,19 @@
+Source cb5ddce5359a86a4f5e101309b1fff44f6465009
+2026-11-08T10:19:21.1488295Z Error: Legal artifact integrity failed:
+2026-11-08T10:19:21.1489972Z - source_mismatch:rora-frontend/src/axios.jsx
+2026-11-08T10:19:21.1490309Z - source_mismatch:rora-frontend/src/main.jsx
+2026-11-08T10:19:21.1490794Z - source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx
+2026-11-08T10:19:21.1491304Z - source_mismatch:rora-frontend/src/platform/composerStages.js
+2026-11-08T10:19:21.1491744Z - source_mismatch:rora-frontend/src/platform/useComposerStages.js
+2026-11-08T10:19:21.1492202Z - source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx
+2026-11-08T10:19:21.1492654Z - source_mismatch:rora-frontend/src/verses/authoredPosts.js
+2026-11-08T10:19:21.1493081Z - source_mismatch:rora-frontend/src/verses/useAuthoredPosts.js
+2026-11-08T10:19:21.1497030Z     'source_mismatch:rora-frontend/src/axios.jsx',
+2026-11-08T10:19:21.1497356Z     'source_mismatch:rora-frontend/src/main.jsx',
+2026-11-08T10:19:21.1497816Z     'source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx',
+2026-11-08T10:19:21.1498306Z     'source_mismatch:rora-frontend/src/platform/composerStages.js',
+2026-11-08T10:19:21.1498734Z     'source_mismatch:rora-frontend/src/platform/useComposerStages.js',
+2026-11-08T10:19:21.1499186Z     'source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx',
+2026-11-08T10:19:21.1499655Z     'source_mismatch:rora-frontend/src/verses/authoredPosts.js',
+2026-11-08T10:19:21.1500060Z     'source_mismatch:rora-frontend/src/verses/useAuthoredPosts.js'
+2026-11-08T10:19:21.1529130Z ##[error]Process completed with exit code 1.

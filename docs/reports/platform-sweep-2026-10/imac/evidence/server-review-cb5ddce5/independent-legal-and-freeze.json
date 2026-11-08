@@ -1,0 +1,22 @@
+{
+  "pass": true,
+  "generatedFreezeByteExact": true,
+  "bound": 357,
+  "activationAllowed": false,
+  "combinedLegalIssues": [
+    "release_prerequisites_unresolved",
+    "terms_selection_mismatch",
+    "privacy_selection_mismatch",
+    "release_evidence_incomplete"
+  ],
+  "serverOnlyIssues": [
+    "source_mismatch:rora-frontend/src/axios.jsx",
+    "source_mismatch:rora-frontend/src/main.jsx",
+    "source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "source_mismatch:rora-frontend/src/platform/composerStages.js",
+    "source_mismatch:rora-frontend/src/platform/useComposerStages.js",
+    "source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+    "source_mismatch:rora-frontend/src/verses/authoredPosts.js",
+    "source_mismatch:rora-frontend/src/verses/useAuthoredPosts.js"
+  ]
+}
