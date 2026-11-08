@@ -1,0 +1,39 @@
+{
+ "at": "2026-11-08 (verify turn)",
+ "http": 200,
+ "status": "ok",
+ "deployedSha": "1813399ec330a78223034c69073ac228effcea32",
+ "workers": 19,
+ "nonOk": {
+  "essential.account_deletion": "failed"
+ },
+ "checks": {
+  "supabase": "healthy",
+  "sessionStore": "healthy",
+  "redis": "healthy"
+ },
+ "knownContent": {
+  "state": "ready",
+  "matchers": [
+   {
+    "provider": "arachnid_shield",
+    "enabled": true
+   },
+   {
+    "provider": "photodna",
+    "enabled": false,
+    "state": "off"
+   }
+  ],
+  "window": {
+   "scans": 43,
+   "successRate": 1,
+   "p50Ms": 170,
+   "p95Ms": 481
+  },
+  "holds": {
+   "not_ready": 0,
+   "matcher_error": 0
+  }
+ }
+}

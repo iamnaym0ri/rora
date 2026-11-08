@@ -1,0 +1,11 @@
+{
+ "deployment": "8934d6d5-f6a4-4e64-90d9-d65919ba91f2",
+ "lines": 19,
+ "moderationDispatch202": 3,
+ "capabilitiesRead": 1,
+ "embeddingJobForPost3523": [
+  "[INFO] Processing job timestamp=\"2026-11-08T21:51:32\" service=\"rora-embed-worker\" job_id=337 post_id=3523 verse_type=\"aesthetic_club\"",
+  "[INFO] Batch complete timestamp=\"2026-11-08T21:51:33\" service=\"rora-embed-worker\" claimed=1 done=1 errors=0 worker_id=\"rora-embed-8508cc7e\" safety_scanned=0 safety_removed=0 safety_flagged=0 safety_er"
+ ],
+ "errorLines": 0
+}

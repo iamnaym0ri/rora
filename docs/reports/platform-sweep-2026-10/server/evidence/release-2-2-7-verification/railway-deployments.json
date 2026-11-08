@@ -1,0 +1,98 @@
+{
+ "api": {
+  "serviceId": "6c69ae7e-7a42-40a1-9cf7-45936d7e298c",
+  "successCount": 1,
+  "recent": [
+   {
+    "id": "ca3c2be1-c489-4b51-badd-8edfcc1c608f",
+    "status": "SKIPPED",
+    "commit": "1813399ec330a78223034c69073ac228effcea32",
+    "createdAt": "2026-11-08T21:53:47.599Z",
+    "hasImageDigest": false
+   },
+   {
+    "id": "3c80867a-7a34-48ec-bb5a-b327c2c5cc7c",
+    "status": "SUCCESS",
+    "commit": "1813399ec330a78223034c69073ac228effcea32",
+    "createdAt": "2026-11-08T21:44:16.415Z",
+    "hasImageDigest": true
+   },
+   {
+    "id": "5f773c46-ab15-41ab-970d-785f432f0d93",
+    "status": "SKIPPED",
+    "commit": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+    "createdAt": "2026-11-07T23:58:51.713Z",
+    "hasImageDigest": false
+   },
+   {
+    "id": "bb003461-1c4b-4507-8c35-89141bb5d0a9",
+    "status": "REMOVED",
+    "commit": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+    "createdAt": "2026-11-07T23:22:35.281Z",
+    "hasImageDigest": true
+   },
+   {
+    "id": "08d0d3e9-cf5e-4e79-9308-aa05c964d85c",
+    "status": "SKIPPED",
+    "commit": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+    "createdAt": "2026-11-06T17:13:58.919Z",
+    "hasImageDigest": false
+   },
+   {
+    "id": "e0edeccd-8900-422e-9cb6-0977bb8891ad",
+    "status": "REMOVED",
+    "commit": "868614a3c9e0fd38f6a840324501eeb134aa8393",
+    "createdAt": "2026-11-06T16:56:22.464Z",
+    "hasImageDigest": true
+   }
+  ]
+ },
+ "worker": {
+  "serviceId": "93baea88-56c5-4451-b0dd-e87c3256c05a",
+  "successCount": 0,
+  "recent": [
+   {
+    "id": "8934d6d5-f6a4-4e64-90d9-d65919ba91f2",
+    "status": "SLEEPING",
+    "commit": "1813399ec330a78223034c69073ac228effcea32",
+    "createdAt": "2026-11-08T21:39:41.925Z",
+    "hasImageDigest": true
+   },
+   {
+    "id": "577d7bc1-b4c8-4cbf-b1f7-10e4aa77bcfb",
+    "status": "REMOVED",
+    "commit": "9f9cb21075d0e6c768a476b542d782cb301e5328",
+    "createdAt": "2026-11-06T06:46:23.394Z",
+    "hasImageDigest": true
+   },
+   {
+    "id": "8cba9d56-433e-4431-b69b-ceab29cd781c",
+    "status": "REMOVED",
+    "commit": "e298456f4e6fdee3d46066e6f6bc922e0e666d42",
+    "createdAt": "2026-11-01T19:59:53.044Z",
+    "hasImageDigest": true
+   },
+   {
+    "id": "00334ee5-02fc-451b-9fb6-76ec2b641ab6",
+    "status": "REMOVED",
+    "commit": "1a3d4bd4c4ca8a4c861b725ea3de61cbe27c542a",
+    "createdAt": "2026-11-01T18:22:47.324Z",
+    "hasImageDigest": true
+   },
+   {
+    "id": "99362cd7-9281-40fe-a4cf-8f6bd88d55db",
+    "status": "REMOVED",
+    "commit": "78a8a6082a7ccdec73fdb8f4ef3a3e542c8904cd",
+    "createdAt": "2026-11-01T00:11:56.532Z",
+    "hasImageDigest": true
+   },
+   {
+    "id": "853c5a44-1dda-4418-b5a8-91d145f9b3ac",
+    "status": "REMOVED",
+    "commit": "85b10e22ccc7936024b58d116487b95e304f324a",
+    "createdAt": "2026-10-31T20:41:20.919Z",
+    "hasImageDigest": true
+   }
+  ]
+ }
+}

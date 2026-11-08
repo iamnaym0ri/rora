@@ -1,33 +1,23 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7: SECOND RE-ASSEMBLED RELEASE-SOURCE R on `server/platform-sweep-227-r` (awaiting the owner's grant)
+## 1. RESUME HERE — round 2.2.7: R 1813399e LIVE and DEPLOY-VERIFIED (awaiting both phone installs)
 
-- **Last task:** `server-assemble` / exec `server-mw8bjw1y-totbk`, causation `21f5390f-…` (iMac PASS #2289 on `7aa8fb40`;
-  coordinator lean review PASS). Proposal: `release-proposal-2-2-7.md` (second re-assembly). Evidence:
-  `evidence/release-2-2-7-assembly/`. Report: `round-227.md` §17.
-- **R = the head of `server/platform-sweep-227-r`** (the handoff names the SHA) = product `7aa8fb40` + one docs commit.
-  It supersedes `54b3f268` (#2264) and `0265966a` (#2279).
-  - `7aa8fb40` = `54b3f268` + `2785748f` (mapping `.2`, 125) + `4e4d2c90` (one-line island, 126) + `8358469a`/`a40fa619`
-    (770–772) + `0265966a` docs + `2548eb28` (V-1 video rule 127, sampler 773) + `7aa8fb40` (774).
-  - `54b3f268` = product `7adcd67c` = android `5a061584` + iOS 766 by path from `ba8ca5ca`; server-source `4204a891`.
-- **Checks on the product export:** vitest 4825/4825; vite build PASS (freeze 9813/9813); island 18 + 1; worker CI 9/9
-  and the iMac probes (image 24 + 21, video 59); legal 357 OK; lockfiles equal live; `backend-logic` identical to
-  `54b3f268` (33 PG17 carry).
-- **Production steps:** P0 (`rel.mjs ci R`), the M-1 read; migrations 46 then 47 (with verifies and D-066 reads); the
-  worker (mapping `.2` for images and videos, rollback `577d7bc1`); the M-1 follow-up (one guarded UPDATE to `.2` only if
-  `10-06.1` or `11-08.1` is pinned); the API (rollback `bb003461`); the web (rollback
-  `dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy`); M-2 class counts for images and videos (the owner releases in the portal); smoke.
-  No variable; no legal document step.
-- **Live:** still R2.2.6 `f8b758bf`.
+- **Last task:** `server-verify-deploy` / exec `server-mw8du9w7-rhwrp`, causation `31ad75d6-…` (owner backend-live #2292).
+  Report: `release-2-2-7-verification.md`; evidence `evidence/release-2-2-7-verification/` (catalog.mjs/json 49/49, web.mjs/json,
+  health, railway, log aggregates).
+- **Live (8 Nov, receipt `6fccd605`):** API `3c80867a` (rollback `bb003461`), worker `8934d6d5` (rollback `577d7bc1`),
+  web `dpl_G2q2ZgYM7fpEfDTcj2VF2WoScd7h` (rollback `dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy`), all on R `1813399e`; migrations 46, 47
+  applied; prod-pin = R; main `b4642c05`; mapping `sfw-2026-11-08.2` (no policy pin).
+- The smoke post 3523's images were screened through the post path (moderation_media_jobs done 1 / skipped 1; state
+  visible/clean; 2 L2 prescreens) — posts do not use media_admissions.
 - This worktree has the local branch `server/platform-sweep-227-r` checked out (tracks origin).
 
 ## 2. NEXT STEP
 
-1. The owner's one-time grant for the server's direct session runs `release-proposal-2-2-7.md` (P0: `rel.mjs ci R`, all 10
-   required jobs on R).
-2. After Backend live: `server-verify-deploy` (read-only), then both phones install R, then `server-verify-release`.
-3. Backlog: PS-SAFE-WORKER-775 (image per-image RPC 7/16), PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH. Owner choice open: setup
-   failures hold under `.2`.
+1. Both phones build and install exactly R (android-release / ios-release), then `server-verify-release` (reconcile both
+   install receipts bound to R; the final 2.2.7 report).
+2. Owner in the portal: 3 class-A held items + 1 class-D; the 2 review-pending deletions.
+3. Backlog: PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

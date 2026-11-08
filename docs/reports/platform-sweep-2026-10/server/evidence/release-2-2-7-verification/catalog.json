@@ -1,0 +1,1548 @@
+{
+  "at": "2026-11-08T22:17:43.082Z",
+  "release": "1813399ec330a78223034c69073ac228effcea32",
+  "receipt": "6fccd605828d1888501095f04277d46cf25162cf",
+  "receipt226": "64d4b3ea57ef6f1bc65a9626140a5eaa1023e89f",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "readOnly": "on",
+  "transaction": "BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY; SET LOCAL statement_timeout=30s; per-query savepoints; ROLLBACK",
+  "queries": [
+    {
+      "label": "44 child_safety_cases cols",
+      "sql": "SELECT a.attname name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null,pg_get_expr(d.adbin,d.adrelid) dflt FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE a.attrelid='public.child_safety_cases'::regclass AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum",
+      "params": []
+    },
+    {
+      "label": "44 child_safety_cases cons",
+      "sql": "SELECT conname name,contype type,pg_get_constraintdef(oid) definition,convalidated validated FROM pg_constraint WHERE conrelid='public.child_safety_cases'::regclass ORDER BY 1",
+      "params": []
+    },
+    {
+      "label": "44 child_safety_cases idx",
+      "sql": "SELECT indexname name,indexdef definition FROM pg_indexes WHERE schemaname='public' AND tablename='child_safety_cases' ORDER BY 1",
+      "params": []
+    },
+    {
+      "label": "44 child_safety_cases rel",
+      "sql": "SELECT relrowsecurity rls,relforcerowsecurity force_rls,pg_get_userbyid(relowner) owner FROM pg_class WHERE oid='public.child_safety_cases'::regclass",
+      "params": []
+    },
+    {
+      "label": "44 child_safety_cases pol",
+      "sql": "SELECT count(*)::int n FROM pg_policy WHERE polrelid='public.child_safety_cases'::regclass",
+      "params": []
+    },
+    {
+      "label": "44 child_safety_cases trg",
+      "sql": "SELECT count(*)::int n FROM pg_trigger WHERE tgrelid='public.child_safety_cases'::regclass AND NOT tgisinternal",
+      "params": []
+    },
+    {
+      "label": "44 child_safety_cases priv",
+      "sql": "SELECT r role,has_table_privilege(r,'public.child_safety_cases','SELECT') select,has_table_privilege(r,'public.child_safety_cases','INSERT') insert,has_table_privilege(r,'public.child_safety_cases','UPDATE') update,has_table_privilege(r,'public.child_safety_cases','DELETE') delete,has_table_privilege(r,'public.child_safety_cases','TRUNCATE') truncate,has_table_privilege(r,'public.child_safety_cases','REFERENCES') references,has_table_privilege(r,'public.child_safety_cases','TRIGGER') trigger FROM unnest(ARRAY['anon','authenticated','service_role']) r ORDER BY 1",
+      "params": []
+    },
+    {
+      "label": "44 functions",
+      "sql": "SELECT p.proname,p.oid::regprocedure::text sig,p.prosecdef definer,p.provolatile vol,array_to_string(p.proconfig,',') config,pg_get_userbyid(p.proowner) owner,\n has_function_privilege('service_role',p.oid,'EXECUTE') svc,has_function_privilege('anon',p.oid,'EXECUTE') anon,has_function_privilege('authenticated',p.oid,'EXECUTE') auth,\n EXISTS(SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee=0 AND a.privilege_type='EXECUTE') public_exec\n FROM pg_proc p WHERE p.pronamespace='public'::regnamespace AND p.proname=ANY(ARRAY['claim_ncmec_report_v1','advance_ncmec_report_v1','list_stale_ncmec_reports_v1']) ORDER BY 1",
+      "params": []
+    },
+    {
+      "label": "45 cloudflare_notice_intakes cols",
+      "sql": "SELECT a.attname name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null,pg_get_expr(d.adbin,d.adrelid) dflt FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE a.attrelid='public.cloudflare_notice_intakes'::regclass AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum",
+      "params": []
+    },
+    {
+      "label": "45 cloudflare_notice_intakes cons",
+      "sql": "SELECT conname name,contype type,pg_get_constraintdef(oid) definition,convalidated validated FROM pg_constraint WHERE conrelid='public.cloudflare_notice_intakes'::regclass ORDER BY 1",
+      "params": []
+    },
+    {
+      "label": "45 cloudflare_notice_intakes idx",
+      "sql": "SELECT indexname name,indexdef definition FROM pg_indexes WHERE schemaname='public' AND tablename='cloudflare_notice_intakes' ORDER BY 1",
+      "params": []
+    },
+    {
+      "label": "45 cloudflare_notice_intakes rel",
+      "sql": "SELECT relrowsecurity rls,relforcerowsecurity force_rls,pg_get_userbyid(relowner) owner FROM pg_class WHERE oid='public.cloudflare_notice_intakes'::regclass",
+      "params": []
+    },
+    {
+      "label": "45 cloudflare_notice_intakes pol",
+      "sql": "SELECT count(*)::int n FROM pg_policy WHERE polrelid='public.cloudflare_notice_intakes'::regclass",
+      "params": []
+    },
+    {
+      "label": "45 cloudflare_notice_intakes trg",
+      "sql": "SELECT count(*)::int n FROM pg_trigger WHERE tgrelid='public.cloudflare_notice_intakes'::regclass AND NOT tgisinternal",
+      "params": []
+    },
+    {
+      "label": "45 cloudflare_notice_intakes priv",
+      "sql": "SELECT r role,has_table_privilege(r,'public.cloudflare_notice_intakes','SELECT') select,has_table_privilege(r,'public.cloudflare_notice_intakes','INSERT') insert,has_table_privilege(r,'public.cloudflare_notice_intakes','UPDATE') update,has_table_privilege(r,'public.cloudflare_notice_intakes','DELETE') delete,has_table_privilege(r,'public.cloudflare_notice_intakes','TRUNCATE') truncate,has_table_privilege(r,'public.cloudflare_notice_intakes','REFERENCES') references,has_table_privilege(r,'public.cloudflare_notice_intakes','TRIGGER') trigger FROM unnest(ARRAY['anon','authenticated','service_role']) r ORDER BY 1",
+      "params": []
+    },
+    {
+      "label": "45 functions",
+      "sql": "SELECT p.proname,p.oid::regprocedure::text sig,p.prosecdef definer,p.provolatile vol,array_to_string(p.proconfig,',') config,pg_get_userbyid(p.proowner) owner,\n has_function_privilege('service_role',p.oid,'EXECUTE') svc,has_function_privilege('anon',p.oid,'EXECUTE') anon,has_function_privilege('authenticated',p.oid,'EXECUTE') auth,\n EXISTS(SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee=0 AND a.privilege_type='EXECUTE') public_exec\n FROM pg_proc p WHERE p.pronamespace='public'::regnamespace AND p.proname=ANY(ARRAY['withhold_media_object_v1','begin_cloudflare_notice_v1','advance_cloudflare_notice_v1','known_content_attempt_recorded_v1']) ORDER BY 1",
+      "params": []
+    },
+    {
+      "label": "44+45 all 7 functions",
+      "sql": "SELECT p.proname,p.oid::regprocedure::text sig,p.prosecdef definer,p.provolatile vol,array_to_string(p.proconfig,',') config,pg_get_userbyid(p.proowner) owner,\n has_function_privilege('service_role',p.oid,'EXECUTE') svc,has_function_privilege('anon',p.oid,'EXECUTE') anon,has_function_privilege('authenticated',p.oid,'EXECUTE') auth,\n EXISTS(SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee=0 AND a.privilege_type='EXECUTE') public_exec\n FROM pg_proc p WHERE p.pronamespace='public'::regnamespace AND p.proname=ANY(ARRAY['claim_ncmec_report_v1','advance_ncmec_report_v1','list_stale_ncmec_reports_v1','withhold_media_object_v1','begin_cloudflare_notice_v1','advance_cloudflare_notice_v1','known_content_attempt_recorded_v1']) ORDER BY 1",
+      "params": []
+    },
+    {
+      "label": "45 existing withhold/known-content constraints",
+      "sql": "SELECT c.relname table_name,k.conname name,pg_get_constraintdef(k.oid) definition FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid WHERE c.relnamespace='public'::regnamespace AND c.relname IN ('media_object_withholds','media_object_withhold_events','child_safety_known_content_evidence','child_safety_known_content_pending') ORDER BY 1,2",
+      "params": []
+    },
+    {
+      "label": "child_safety_cases",
+      "sql": "SELECT sweep_audit.row_count('public.child_safety_cases') AS n",
+      "params": []
+    },
+    {
+      "label": "cloudflare_notice_intakes",
+      "sql": "SELECT sweep_audit.row_count('public.cloudflare_notice_intakes') AS n",
+      "params": []
+    },
+    {
+      "label": "withholds_total",
+      "sql": "SELECT sweep_audit.row_count('public.media_object_withholds') AS n",
+      "params": []
+    },
+    {
+      "label": "withholds_released",
+      "sql": "SELECT sweep_audit.row_count('public.media_object_withholds','released_at','-infinity') AS n",
+      "params": []
+    },
+    {
+      "label": "withhold_events",
+      "sql": "SELECT sweep_audit.row_count('public.media_object_withhold_events') AS n",
+      "params": []
+    },
+    {
+      "label": "recheck_mode",
+      "sql": "SELECT mode FROM public.media_recheck_control",
+      "params": []
+    },
+    {
+      "label": "essential_errors",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts('public.essential_worker_state','error_code')",
+      "params": []
+    },
+    {
+      "label": "deletion_statuses",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts('public.account_deletion_requests','status')",
+      "params": []
+    },
+    {
+      "label": "43 storage triggers",
+      "sql": "SELECT c.relname tbl, t.tgname, t.tgenabled::text enabled, (t.tgtype & 1) = 0 AS statement_level,\n            (t.tgtype & 2) <> 0 AS before, (t.tgtype & 8) <> 0 AS on_delete, p.proname fn, md5(pg_get_triggerdef(t.oid)) def_md5\n       FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_proc p ON p.oid=t.tgfoid\n      WHERE t.tgrelid IN (SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='storage' AND c.relname IN ('buckets','objects')) AND NOT t.tgisinternal ORDER BY 1,2",
+      "params": []
+    },
+    {
+      "label": "43 storage protectDelete",
+      "sql": "SELECT p.proname, l.lanname, p.prosecdef, pg_get_userbyid(p.proowner) owner, md5(p.prosrc) src_md5\n       FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace JOIN pg_language l ON l.oid=p.prolang\n      WHERE n.nspname='storage' AND p.proname='protect_delete'",
+      "params": []
+    },
+    {
+      "label": "43 storage privileges",
+      "sql": "SELECT c.relname tbl, r.rolname,\n            has_table_privilege(r.oid, c.oid, 'SELECT') sel, has_table_privilege(r.oid, c.oid, 'INSERT') ins,\n            has_table_privilege(r.oid, c.oid, 'UPDATE') upd, has_table_privilege(r.oid, c.oid, 'DELETE') del\n       FROM pg_class c CROSS JOIN pg_roles r\n      WHERE c.oid IN (SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='storage' AND c.relname IN ('buckets','objects')) AND r.rolname IN ('postgres','anon','authenticated','service_role') ORDER BY 1,2",
+      "params": []
+    },
+    {
+      "label": "43 storage policies",
+      "sql": "SELECT c.relname tbl, count(p.oid)::int n FROM pg_class c LEFT JOIN pg_policy p ON p.polrelid=c.oid WHERE c.oid IN (SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='storage' AND c.relname IN ('buckets','objects')) GROUP BY 1 ORDER BY 1",
+      "params": []
+    },
+    {
+      "label": "43 storage authenticatorRoles",
+      "sql": "WITH RECURSIVE reach(oid) AS (\n       SELECT m.roleid FROM pg_auth_members m JOIN pg_roles s ON s.oid = m.member\n        WHERE s.rolname IN ('authenticator', 'supabase_storage_admin') AND m.set_option\n       UNION\n       SELECT m.roleid FROM pg_auth_members m JOIN reach x ON m.member = x.oid JOIN pg_roles p ON p.oid = x.oid\n        WHERE m.set_option AND p.rolname <> 'service_role')\n     SELECT g.rolname, g.rolbypassrls, pg_has_role('postgres', g.oid, 'SET') postgres_can_set,\n            has_schema_privilege(g.oid, 'storage'::regnamespace, 'USAGE') storage_usage\n       FROM reach x JOIN pg_roles g ON g.oid = x.oid ORDER BY 1",
+      "params": []
+    },
+    {
+      "label": "43 storage rls",
+      "sql": "SELECT c.relname tbl, c.relrowsecurity rls, c.relforcerowsecurity force_rls FROM pg_class c WHERE c.oid IN (SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='storage' AND c.relname IN ('buckets','objects')) ORDER BY 1",
+      "params": []
+    },
+    {
+      "label": "baseline tables",
+      "sql": "SELECT n.nspname schema,c.relname name,c.relkind kind,pg_get_userbyid(c.relowner) owner,c.relrowsecurity rls,c.relforcerowsecurity force_rls,c.relacl::text acl FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','storage') AND c.relkind IN ('r','p','v','m','S') ORDER BY 1,2",
+      "params": []
+    },
+    {
+      "label": "baseline columns",
+      "sql": "SELECT n.nspname schema,c.relname name,a.attname column_name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null,a.attidentity identity,a.attgenerated generated,md5(pg_get_expr(d.adbin,d.adrelid)) default_md5,a.attacl::text acl FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE n.nspname IN ('public','storage') AND c.relkind IN ('r','p','v','m','S') AND a.attnum>0 AND NOT a.attisdropped ORDER BY n.nspname,c.relname,a.attnum",
+      "params": []
+    },
+    {
+      "label": "baseline constraints",
+      "sql": "SELECT n.nspname schema,c.relname table_name,k.conname name,k.contype type,k.convalidated validated,md5(pg_get_constraintdef(k.oid)) md5 FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','storage') ORDER BY 1,2,3",
+      "params": []
+    },
+    {
+      "label": "baseline indexes",
+      "sql": "SELECT schemaname,tablename,indexname,md5(indexdef) md5 FROM pg_indexes WHERE schemaname IN ('public','storage') ORDER BY 1,2,3",
+      "params": []
+    },
+    {
+      "label": "baseline triggers",
+      "sql": "SELECT n.nspname schema,c.relname table_name,t.tgname name,t.tgenabled enabled,md5(pg_get_triggerdef(t.oid)) md5 FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','storage') AND NOT t.tgisinternal ORDER BY 1,2,3",
+      "params": []
+    },
+    {
+      "label": "baseline policies",
+      "sql": "SELECT n.nspname schema,c.relname table_name,p.polname name,p.polcmd command,p.polpermissive permissive,p.polroles::text roles,md5(pg_get_expr(p.polqual,p.polrelid)) using_md5,md5(pg_get_expr(p.polwithcheck,p.polrelid)) check_md5 FROM pg_policy p JOIN pg_class c ON c.oid=p.polrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname IN ('public','storage') ORDER BY 1,2,3",
+      "params": []
+    },
+    {
+      "label": "31-41 relations",
+      "sql": "SELECT c.relname name,pg_get_userbyid(c.relowner) owner,c.relrowsecurity rls,c.relforcerowsecurity force_rls,c.relacl::text acl FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1) ORDER BY 1",
+      "params": [
+        [
+          "account_cleanup_steps",
+          "account_deletion_requests",
+          "account_deletion_verifications",
+          "admin_record_controls",
+          "admin_retention_rules",
+          "call_sessions",
+          "call_webhook_events",
+          "channel_hub_attachment_stages",
+          "channel_hub_message_attachments",
+          "channel_hub_send_receipts",
+          "dm_messages",
+          "main_messages",
+          "media_admissions",
+          "media_upload_stages",
+          "moderation_media_jobs",
+          "privilege_audit_log",
+          "provider_gif_clearances",
+          "rora",
+          "rora_posts",
+          "user_case_notes",
+          "verse_chat_messages",
+          "verse_text_post_operations",
+          "verses"
+        ]
+      ]
+    },
+    {
+      "label": "31-41 columns",
+      "sql": "SELECT c.relname table_name,a.attname name,format_type(a.atttypid,a.atttypmod) type,a.attnotnull not_null,pg_get_expr(d.adbin,d.adrelid) default_sql FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid JOIN pg_namespace n ON n.oid=c.relnamespace LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE n.nspname='public' AND c.relname=ANY($1) AND a.attnum>0 AND NOT a.attisdropped ORDER BY 1,a.attnum",
+      "params": [
+        [
+          "account_cleanup_steps",
+          "account_deletion_requests",
+          "account_deletion_verifications",
+          "admin_record_controls",
+          "admin_retention_rules",
+          "call_sessions",
+          "call_webhook_events",
+          "channel_hub_attachment_stages",
+          "channel_hub_message_attachments",
+          "channel_hub_send_receipts",
+          "dm_messages",
+          "main_messages",
+          "media_admissions",
+          "media_upload_stages",
+          "moderation_media_jobs",
+          "privilege_audit_log",
+          "provider_gif_clearances",
+          "rora",
+          "rora_posts",
+          "user_case_notes",
+          "verse_chat_messages",
+          "verse_text_post_operations",
+          "verses"
+        ]
+      ]
+    },
+    {
+      "label": "31-41 constraints",
+      "sql": "SELECT c.relname table_name,k.conname name,k.contype type,pg_get_constraintdef(k.oid) definition,k.convalidated validated FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1) ORDER BY 1,2",
+      "params": [
+        [
+          "account_cleanup_steps",
+          "account_deletion_requests",
+          "account_deletion_verifications",
+          "admin_record_controls",
+          "admin_retention_rules",
+          "call_sessions",
+          "call_webhook_events",
+          "channel_hub_attachment_stages",
+          "channel_hub_message_attachments",
+          "channel_hub_send_receipts",
+          "dm_messages",
+          "main_messages",
+          "media_admissions",
+          "media_upload_stages",
+          "moderation_media_jobs",
+          "privilege_audit_log",
+          "provider_gif_clearances",
+          "rora",
+          "rora_posts",
+          "user_case_notes",
+          "verse_chat_messages",
+          "verse_text_post_operations",
+          "verses"
+        ]
+      ]
+    },
+    {
+      "label": "31-41 indexes",
+      "sql": "SELECT tablename table_name,indexname name,indexdef definition FROM pg_indexes WHERE schemaname='public' AND tablename=ANY($1) ORDER BY 1,2",
+      "params": [
+        [
+          "account_cleanup_steps",
+          "account_deletion_requests",
+          "account_deletion_verifications",
+          "admin_record_controls",
+          "admin_retention_rules",
+          "call_sessions",
+          "call_webhook_events",
+          "channel_hub_attachment_stages",
+          "channel_hub_message_attachments",
+          "channel_hub_send_receipts",
+          "dm_messages",
+          "main_messages",
+          "media_admissions",
+          "media_upload_stages",
+          "moderation_media_jobs",
+          "privilege_audit_log",
+          "provider_gif_clearances",
+          "rora",
+          "rora_posts",
+          "user_case_notes",
+          "verse_chat_messages",
+          "verse_text_post_operations",
+          "verses"
+        ]
+      ]
+    },
+    {
+      "label": "31-41 policies",
+      "sql": "SELECT tablename table_name,policyname name,roles,cmd,qual,with_check FROM pg_policies WHERE schemaname='public' AND tablename=ANY($1) ORDER BY 1,2",
+      "params": [
+        [
+          "account_cleanup_steps",
+          "account_deletion_requests",
+          "account_deletion_verifications",
+          "admin_record_controls",
+          "admin_retention_rules",
+          "call_sessions",
+          "call_webhook_events",
+          "channel_hub_attachment_stages",
+          "channel_hub_message_attachments",
+          "channel_hub_send_receipts",
+          "dm_messages",
+          "main_messages",
+          "media_admissions",
+          "media_upload_stages",
+          "moderation_media_jobs",
+          "privilege_audit_log",
+          "provider_gif_clearances",
+          "rora",
+          "rora_posts",
+          "user_case_notes",
+          "verse_chat_messages",
+          "verse_text_post_operations",
+          "verses"
+        ]
+      ]
+    },
+    {
+      "label": "31-41 triggers",
+      "sql": "SELECT c.relname table_name,t.tgname name,t.tgenabled enabled,pg_get_triggerdef(t.oid) definition FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname=ANY($1) AND NOT t.tgisinternal ORDER BY 1,2",
+      "params": [
+        [
+          "account_cleanup_steps",
+          "account_deletion_requests",
+          "account_deletion_verifications",
+          "admin_record_controls",
+          "admin_retention_rules",
+          "call_sessions",
+          "call_webhook_events",
+          "channel_hub_attachment_stages",
+          "channel_hub_message_attachments",
+          "channel_hub_send_receipts",
+          "dm_messages",
+          "main_messages",
+          "media_admissions",
+          "media_upload_stages",
+          "moderation_media_jobs",
+          "privilege_audit_log",
+          "provider_gif_clearances",
+          "rora",
+          "rora_posts",
+          "user_case_notes",
+          "verse_chat_messages",
+          "verse_text_post_operations",
+          "verses"
+        ]
+      ]
+    },
+    {
+      "label": "31-41 functions",
+      "sql": "SELECT p.oid::regprocedure::text signature,p.proname name,pg_get_userbyid(p.proowner) owner,p.prosecdef definer,p.provolatile volatility,p.proconfig config,p.proacl::text acl,md5(pg_get_functiondef(p.oid)) md5,has_function_privilege('anon',p.oid,'EXECUTE') anon,has_function_privilege('authenticated',p.oid,'EXECUTE') authenticated,has_function_privilege('service_role',p.oid,'EXECUTE') service_role,has_function_privilege('rora_media_worker',p.oid,'EXECUTE') rora_media_worker FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname=ANY($1) ORDER BY 1",
+      "params": [
+        [
+          "allocate_hub_provider_gif_stage_v1",
+          "apply_channel_hub_message_send_v2",
+          "apply_channel_hub_message_send",
+          "commit_staged_verse_dm_v1",
+          "commit_verse_text_post_v1",
+          "create_call_v2",
+          "deletion_json_names_subject_v1",
+          "deletion_text_names_subject_v1",
+          "dispose_account_admin_records_v1",
+          "drain_call_webhooks_v2",
+          "expire_unanswered_calls_v2",
+          "finish_account_purge_v2",
+          "hub_provider_gif_proof_valid_v1",
+          "hub_provider_gif_stage_valid_v1",
+          "media_safety_admission_record_v1",
+          "media_safety_apply_automated_decision_v1",
+          "media_safety_assessment_releasable_v1",
+          "media_safety_hub_provider_only_v1",
+          "media_safety_object_identity_v1",
+          "media_safety_provider_gif_only_v1",
+          "media_safety_provider_object_v1",
+          "media_safety_provider_objects_v1",
+          "media_safety_provider_required_v1",
+          "media_safety_provider_result_valid_v1",
+          "media_safety_release_hub_provider_v1",
+          "media_safety_release_v1",
+          "post_counts_for_reader_v1",
+          "process_call_webhook_v2",
+          "provider_gif_clearance_v1",
+          "prune_provider_gif_clearances_v1",
+          "purge_account_database_v2",
+          "read_hub_provider_gif_stage_v1",
+          "record_deletion_verification_v1",
+          "record_provider_gif_clearance_v1",
+          "set_verse_content_policy_v1",
+          "transition_call_v2"
+        ]
+      ]
+    },
+    {
+      "label": "42 functions",
+      "sql": "SELECT p.oid::regprocedure::text signature,md5(pg_get_functiondef(p.oid)) md5,pg_get_userbyid(p.proowner) owner,p.prosecdef,p.proconfig,p.proacl::text acl FROM pg_proc p WHERE p.oid=ANY($1::regprocedure[]) ORDER BY p.proname",
+      "params": [
+        [
+          "canonical_erasure_guard_config_v1()",
+          "canonical_erasure_payload_sensitive_v1(jsonb,bigint,bigint[],text,text,text,text[],text)",
+          "canonical_erasure_subject_v1()",
+          "finalize_deleted_owner_verses(bigint)",
+          "purge_account_database_v2(bigint,uuid,jsonb,text)",
+          "variant_config_guard_builder_config()",
+          "variant_config_reject_mutation()"
+        ]
+      ]
+    },
+    {
+      "label": "46/47 relations",
+      "sql": "SELECT c.relname name,pg_get_userbyid(c.relowner) owner,c.relrowsecurity rls,c.relforcerowsecurity force_rls,c.relacl::text acl FROM pg_class c WHERE c.relnamespace='public'::regnamespace AND c.relname=ANY($1) ORDER BY 1",
+      "params": [
+        [
+          "composer_stage_consumers",
+          "media_upload_stages",
+          "moderation_policy_versions",
+          "moderation_subject_state",
+          "rora_posts",
+          "verse_chat_messages",
+          "verse_owner_audit_events"
+        ]
+      ]
+    },
+    {
+      "label": "46/47 indexes",
+      "sql": "SELECT tablename table_name,indexname name,indexdef definition FROM pg_indexes WHERE schemaname='public' AND tablename=ANY($1) ORDER BY 1,2",
+      "params": [
+        [
+          "composer_stage_consumers",
+          "media_upload_stages",
+          "moderation_policy_versions",
+          "moderation_subject_state",
+          "rora_posts",
+          "verse_chat_messages",
+          "verse_owner_audit_events"
+        ]
+      ]
+    },
+    {
+      "label": "46/47 triggers",
+      "sql": "SELECT c.relname table_name,t.tgname name,t.tgenabled::text enabled,pg_get_triggerdef(t.oid) definition FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid WHERE c.relnamespace='public'::regnamespace AND c.relname=ANY($1) AND NOT t.tgisinternal ORDER BY 1,2",
+      "params": [
+        [
+          "composer_stage_consumers",
+          "media_upload_stages",
+          "moderation_policy_versions",
+          "moderation_subject_state",
+          "rora_posts",
+          "verse_chat_messages",
+          "verse_owner_audit_events"
+        ]
+      ]
+    },
+    {
+      "label": "46/47 tablePrivileges",
+      "sql": "SELECT c.relname tbl,r role,has_table_privilege(r,c.oid,'SELECT') sel,has_table_privilege(r,c.oid,'INSERT') ins,has_table_privilege(r,c.oid,'UPDATE') upd,has_table_privilege(r,c.oid,'DELETE') del FROM pg_class c CROSS JOIN unnest(ARRAY['anon','authenticated','service_role']) r WHERE c.relnamespace='public'::regnamespace AND c.relname=ANY($1) ORDER BY 1,2",
+      "params": [
+        [
+          "composer_stage_consumers",
+          "media_upload_stages",
+          "moderation_policy_versions",
+          "moderation_subject_state",
+          "rora_posts",
+          "verse_chat_messages",
+          "verse_owner_audit_events"
+        ]
+      ]
+    },
+    {
+      "label": "46/47 indexValid",
+      "sql": "SELECT ic.relname name,c.relname tbl,i.indisunique uniq,i.indisvalid valid,i.indisready ready FROM pg_index i JOIN pg_class ic ON ic.oid=i.indexrelid JOIN pg_class c ON c.oid=i.indrelid WHERE ic.relnamespace='public'::regnamespace AND ic.relname LIKE 'verse_owner_audit_post_%' ORDER BY 1",
+      "params": []
+    },
+    {
+      "label": "46/47 fn46",
+      "sql": "SELECT p.oid::regprocedure::text sig,p.prosecdef definer,p.provolatile::text vol,p.proretset retset,array_to_string(p.proconfig,',') config,cardinality(p.proconfig) nconfig,pg_get_userbyid(p.proowner) owner,\n     has_function_privilege('service_role',p.oid,'EXECUTE') svc,has_function_privilege('anon',p.oid,'EXECUTE') anon,has_function_privilege('authenticated',p.oid,'EXECUTE') auth,\n     EXISTS(SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee=0 AND a.privilege_type='EXECUTE') public_exec,p.proacl::text acl,obj_description(p.oid,'pg_proc') comment,\n     md5(pg_get_functiondef(p.oid)) def_md5,pg_get_function_result(p.oid) result FROM pg_proc p WHERE p.oid=$1::regprocedure",
+      "params": [
+        "public.verse_post_outcome_note_removed_v1()"
+      ]
+    },
+    {
+      "label": "46/47 fn47",
+      "sql": "SELECT p.oid::regprocedure::text sig,p.prosecdef definer,p.provolatile::text vol,p.proretset retset,array_to_string(p.proconfig,',') config,cardinality(p.proconfig) nconfig,pg_get_userbyid(p.proowner) owner,\n     has_function_privilege('service_role',p.oid,'EXECUTE') svc,has_function_privilege('anon',p.oid,'EXECUTE') anon,has_function_privilege('authenticated',p.oid,'EXECUTE') auth,\n     EXISTS(SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee=0 AND a.privilege_type='EXECUTE') public_exec,p.proacl::text acl,obj_description(p.oid,'pg_proc') comment,\n     md5(pg_get_functiondef(p.oid)) def_md5,pg_get_function_result(p.oid) result FROM pg_proc p WHERE p.oid=$1::regprocedure",
+      "params": [
+        "public.composer_stage_consumer_v1(bigint,text[])"
+      ]
+    },
+    {
+      "label": "46/47 policies",
+      "sql": "SELECT tablename table_name,policyname name,roles::text roles,cmd FROM pg_policies WHERE schemaname='public' AND tablename=ANY($1) ORDER BY 1,2",
+      "params": [
+        [
+          "composer_stage_consumers",
+          "media_upload_stages",
+          "moderation_policy_versions",
+          "moderation_subject_state",
+          "rora_posts",
+          "verse_chat_messages",
+          "verse_owner_audit_events"
+        ]
+      ]
+    },
+    {
+      "label": "46/47 EXECUTE for PUBLIC/anon/authenticated on both",
+      "sql": "SELECT p.oid::regprocedure::text sig FROM pg_proc p WHERE p.oid IN ('public.verse_post_outcome_note_removed_v1()'::regprocedure,'public.composer_stage_consumer_v1(bigint,text[])'::regprocedure)\n     AND (has_function_privilege('anon',p.oid,'EXECUTE') OR has_function_privilege('authenticated',p.oid,'EXECUTE') OR EXISTS(SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee=0 AND a.privilege_type='EXECUTE'))",
+      "params": []
+    },
+    {
+      "label": "46/47 D-066 grants the runtime reads use",
+      "sql": "SELECT has_table_privilege('service_role','public.verse_owner_audit_events','SELECT') audit_select, has_function_privilege('service_role','public.composer_stage_consumer_v1(bigint,text[])','EXECUTE') consumer_exec",
+      "params": []
+    },
+    {
+      "label": "L1 known-content clearances (cleared_at) since quiet",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.known_content_clearances",
+        "cleared_at",
+        "2026-11-08T21:47:00Z"
+      ]
+    },
+    {
+      "label": "L1 known-content clearances (cleared_at) since from",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.known_content_clearances",
+        "cleared_at",
+        "2026-11-08T21:50:30Z"
+      ]
+    },
+    {
+      "label": "L1 known-content clearances (cleared_at) since to",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.known_content_clearances",
+        "cleared_at",
+        "2026-11-08T21:54:00Z"
+      ]
+    },
+    {
+      "label": "L2 prescreen jobs created since quiet",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_prescreen_jobs",
+        "created_at",
+        "2026-11-08T21:47:00Z"
+      ]
+    },
+    {
+      "label": "L2 prescreen jobs created since from",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_prescreen_jobs",
+        "created_at",
+        "2026-11-08T21:50:30Z"
+      ]
+    },
+    {
+      "label": "L2 prescreen jobs created since to",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_prescreen_jobs",
+        "created_at",
+        "2026-11-08T21:54:00Z"
+      ]
+    },
+    {
+      "label": "L2 prescreen jobs finished since quiet",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_prescreen_jobs",
+        "finished_at",
+        "2026-11-08T21:47:00Z"
+      ]
+    },
+    {
+      "label": "L2 prescreen jobs finished since from",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_prescreen_jobs",
+        "finished_at",
+        "2026-11-08T21:50:30Z"
+      ]
+    },
+    {
+      "label": "L2 prescreen jobs finished since to",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_prescreen_jobs",
+        "finished_at",
+        "2026-11-08T21:54:00Z"
+      ]
+    },
+    {
+      "label": "L2 screening results created since quiet",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_screening_results",
+        "created_at",
+        "2026-11-08T21:47:00Z"
+      ]
+    },
+    {
+      "label": "L2 screening results created since from",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_screening_results",
+        "created_at",
+        "2026-11-08T21:50:30Z"
+      ]
+    },
+    {
+      "label": "L2 screening results created since to",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_screening_results",
+        "created_at",
+        "2026-11-08T21:54:00Z"
+      ]
+    },
+    {
+      "label": "L2 screening results completed since quiet",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_screening_results",
+        "completed_at",
+        "2026-11-08T21:47:00Z"
+      ]
+    },
+    {
+      "label": "L2 screening results completed since from",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_screening_results",
+        "completed_at",
+        "2026-11-08T21:50:30Z"
+      ]
+    },
+    {
+      "label": "L2 screening results completed since to",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_screening_results",
+        "completed_at",
+        "2026-11-08T21:54:00Z"
+      ]
+    },
+    {
+      "label": "moderation media jobs created since quiet",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.moderation_media_jobs",
+        "created_at",
+        "2026-11-08T21:47:00Z"
+      ]
+    },
+    {
+      "label": "moderation media jobs created since from",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.moderation_media_jobs",
+        "created_at",
+        "2026-11-08T21:50:30Z"
+      ]
+    },
+    {
+      "label": "moderation media jobs created since to",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.moderation_media_jobs",
+        "created_at",
+        "2026-11-08T21:54:00Z"
+      ]
+    },
+    {
+      "label": "moderation media jobs updated since quiet",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.moderation_media_jobs",
+        "updated_at",
+        "2026-11-08T21:47:00Z"
+      ]
+    },
+    {
+      "label": "moderation media jobs updated since from",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.moderation_media_jobs",
+        "updated_at",
+        "2026-11-08T21:50:30Z"
+      ]
+    },
+    {
+      "label": "moderation media jobs updated since to",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.moderation_media_jobs",
+        "updated_at",
+        "2026-11-08T21:54:00Z"
+      ]
+    },
+    {
+      "label": "moderation subject states created since quiet",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.moderation_subject_state",
+        "created_at",
+        "2026-11-08T21:47:00Z"
+      ]
+    },
+    {
+      "label": "moderation subject states created since from",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.moderation_subject_state",
+        "created_at",
+        "2026-11-08T21:50:30Z"
+      ]
+    },
+    {
+      "label": "moderation subject states created since to",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.moderation_subject_state",
+        "created_at",
+        "2026-11-08T21:54:00Z"
+      ]
+    },
+    {
+      "label": "media admissions updated since quiet",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_admissions",
+        "updated_at",
+        "2026-11-08T21:47:00Z"
+      ]
+    },
+    {
+      "label": "media admissions updated since from",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_admissions",
+        "updated_at",
+        "2026-11-08T21:50:30Z"
+      ]
+    },
+    {
+      "label": "media admissions updated since to",
+      "sql": "SELECT sweep_audit.row_count($1::regclass,$2::name,$3::timestamptz) AS n",
+      "params": [
+        "public.media_admissions",
+        "updated_at",
+        "2026-11-08T21:54:00Z"
+      ]
+    },
+    {
+      "label": "moderation media jobs status (created in window) since quiet",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.moderation_media_jobs",
+        "status",
+        "created_at",
+        "2026-11-08T21:47:00Z"
+      ]
+    },
+    {
+      "label": "moderation media jobs status (created in window) since from",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.moderation_media_jobs",
+        "status",
+        "created_at",
+        "2026-11-08T21:50:30Z"
+      ]
+    },
+    {
+      "label": "moderation media jobs status (created in window) since to",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.moderation_media_jobs",
+        "status",
+        "created_at",
+        "2026-11-08T21:54:00Z"
+      ]
+    },
+    {
+      "label": "moderation subject states visibility (created in window) since quiet",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.moderation_subject_state",
+        "visibility_state",
+        "created_at",
+        "2026-11-08T21:47:00Z"
+      ]
+    },
+    {
+      "label": "moderation subject states visibility (created in window) since from",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.moderation_subject_state",
+        "visibility_state",
+        "created_at",
+        "2026-11-08T21:50:30Z"
+      ]
+    },
+    {
+      "label": "moderation subject states visibility (created in window) since to",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.moderation_subject_state",
+        "visibility_state",
+        "created_at",
+        "2026-11-08T21:54:00Z"
+      ]
+    },
+    {
+      "label": "moderation subject states decision (created in window) since quiet",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.moderation_subject_state",
+        "decision_state",
+        "created_at",
+        "2026-11-08T21:47:00Z"
+      ]
+    },
+    {
+      "label": "moderation subject states decision (created in window) since from",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.moderation_subject_state",
+        "decision_state",
+        "created_at",
+        "2026-11-08T21:50:30Z"
+      ]
+    },
+    {
+      "label": "moderation subject states decision (created in window) since to",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.moderation_subject_state",
+        "decision_state",
+        "created_at",
+        "2026-11-08T21:54:00Z"
+      ]
+    },
+    {
+      "label": "media admissions state (updated in window) since quiet",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_admissions",
+        "state",
+        "updated_at",
+        "2026-11-08T21:47:00Z"
+      ]
+    },
+    {
+      "label": "media admissions state (updated in window) since from",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_admissions",
+        "state",
+        "updated_at",
+        "2026-11-08T21:50:30Z"
+      ]
+    },
+    {
+      "label": "media admissions state (updated in window) since to",
+      "sql": "SELECT value,row_count FROM sweep_audit.value_counts($1::regclass,$2::name,$3::name,$4::timestamptz)",
+      "params": [
+        "public.media_admissions",
+        "state",
+        "updated_at",
+        "2026-11-08T21:54:00Z"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "label": "44 child_safety_cases cols = operator post-apply receipt",
+      "count": 27,
+      "sha256": "9013ee4db0f3c230a411dd98d2426e0082ae01ee4aa132edb938aeefa391ad2b",
+      "expectedSha256": "9013ee4db0f3c230a411dd98d2426e0082ae01ee4aa132edb938aeefa391ad2b",
+      "pass": true
+    },
+    {
+      "label": "44 child_safety_cases cons = operator post-apply receipt",
+      "count": 19,
+      "sha256": "c8384d208dd607464da4c4b77af9c1492cda1b5c65378599a36eea92581e735b",
+      "expectedSha256": "c8384d208dd607464da4c4b77af9c1492cda1b5c65378599a36eea92581e735b",
+      "pass": true
+    },
+    {
+      "label": "44 child_safety_cases idx = operator post-apply receipt",
+      "count": 4,
+      "sha256": "13ce1ba4779c896115ad2822d656d0e31a8370b693d26ef09aef098848e727b9",
+      "expectedSha256": "13ce1ba4779c896115ad2822d656d0e31a8370b693d26ef09aef098848e727b9",
+      "pass": true
+    },
+    {
+      "label": "44 child_safety_cases rel = operator post-apply receipt",
+      "count": 1,
+      "sha256": "75ae61a458410e77b72336c26f415d9b7264a789452d77736aad69f034fdf109",
+      "expectedSha256": "75ae61a458410e77b72336c26f415d9b7264a789452d77736aad69f034fdf109",
+      "pass": true
+    },
+    {
+      "label": "44 child_safety_cases pol = operator post-apply receipt",
+      "count": 1,
+      "sha256": "36273a43b0daef05b1b22504aaa7a5eb7a24c8e93ab0bfe2f98d8136f08180b6",
+      "expectedSha256": "36273a43b0daef05b1b22504aaa7a5eb7a24c8e93ab0bfe2f98d8136f08180b6",
+      "pass": true
+    },
+    {
+      "label": "44 child_safety_cases trg = operator post-apply receipt",
+      "count": 1,
+      "sha256": "36273a43b0daef05b1b22504aaa7a5eb7a24c8e93ab0bfe2f98d8136f08180b6",
+      "expectedSha256": "36273a43b0daef05b1b22504aaa7a5eb7a24c8e93ab0bfe2f98d8136f08180b6",
+      "pass": true
+    },
+    {
+      "label": "44 child_safety_cases priv = operator post-apply receipt",
+      "count": 3,
+      "sha256": "9fcc9a6cc3ca6a73e66908aaf88f817f49b60dea13f57549a328c82b1d8837b1",
+      "expectedSha256": "9fcc9a6cc3ca6a73e66908aaf88f817f49b60dea13f57549a328c82b1d8837b1",
+      "pass": true
+    },
+    {
+      "label": "44 functions (definer, search_path, owner, EXECUTE) = receipt",
+      "count": 3,
+      "sha256": "61ddba23e44efd58db528d612f4fbd7288db81bf59c0b7dbc297fa6b2b47c29f",
+      "expectedSha256": "61ddba23e44efd58db528d612f4fbd7288db81bf59c0b7dbc297fa6b2b47c29f",
+      "pass": true
+    },
+    {
+      "label": "45 cloudflare_notice_intakes cols = operator post-apply receipt",
+      "count": 17,
+      "sha256": "f8720c7357fa01a785338469249eb40e55ad2c8906401a5c5ca4371eabbb5be9",
+      "expectedSha256": "f8720c7357fa01a785338469249eb40e55ad2c8906401a5c5ca4371eabbb5be9",
+      "pass": true
+    },
+    {
+      "label": "45 cloudflare_notice_intakes cons = operator post-apply receipt",
+      "count": 14,
+      "sha256": "2b304bfd6392c44fd4186cfbc290ac7e5745e1503db541ec47f6f9cdb2b45c93",
+      "expectedSha256": "2b304bfd6392c44fd4186cfbc290ac7e5745e1503db541ec47f6f9cdb2b45c93",
+      "pass": true
+    },
+    {
+      "label": "45 cloudflare_notice_intakes idx = operator post-apply receipt",
+      "count": 2,
+      "sha256": "a0e658d2558b31df69c2960f2635ccc7e7509405a73dab22de69ec0447cbd804",
+      "expectedSha256": "a0e658d2558b31df69c2960f2635ccc7e7509405a73dab22de69ec0447cbd804",
+      "pass": true
+    },
+    {
+      "label": "45 cloudflare_notice_intakes rel = operator post-apply receipt",
+      "count": 1,
+      "sha256": "75ae61a458410e77b72336c26f415d9b7264a789452d77736aad69f034fdf109",
+      "expectedSha256": "75ae61a458410e77b72336c26f415d9b7264a789452d77736aad69f034fdf109",
+      "pass": true
+    },
+    {
+      "label": "45 cloudflare_notice_intakes pol = operator post-apply receipt",
+      "count": 1,
+      "sha256": "36273a43b0daef05b1b22504aaa7a5eb7a24c8e93ab0bfe2f98d8136f08180b6",
+      "expectedSha256": "36273a43b0daef05b1b22504aaa7a5eb7a24c8e93ab0bfe2f98d8136f08180b6",
+      "pass": true
+    },
+    {
+      "label": "45 cloudflare_notice_intakes trg = operator post-apply receipt",
+      "count": 1,
+      "sha256": "36273a43b0daef05b1b22504aaa7a5eb7a24c8e93ab0bfe2f98d8136f08180b6",
+      "expectedSha256": "36273a43b0daef05b1b22504aaa7a5eb7a24c8e93ab0bfe2f98d8136f08180b6",
+      "pass": true
+    },
+    {
+      "label": "45 cloudflare_notice_intakes priv = operator post-apply receipt",
+      "count": 3,
+      "sha256": "9fcc9a6cc3ca6a73e66908aaf88f817f49b60dea13f57549a328c82b1d8837b1",
+      "expectedSha256": "9fcc9a6cc3ca6a73e66908aaf88f817f49b60dea13f57549a328c82b1d8837b1",
+      "pass": true
+    },
+    {
+      "label": "45 functions (definer, search_path, owner, EXECUTE) = receipt",
+      "count": 4,
+      "sha256": "4f2deb9162110dc57c2f9fdb3b9bc3954a0d2cb4c62b3c810d53b95399dc2558",
+      "expectedSha256": "4f2deb9162110dc57c2f9fdb3b9bc3954a0d2cb4c62b3c810d53b95399dc2558",
+      "pass": true
+    },
+    {
+      "label": "all 7 new functions = receipt",
+      "count": 7,
+      "sha256": "61a769d6c86c656e763dccf3735d97e4d29e2d80e7efef71f435b9911ec968ee",
+      "expectedSha256": "61a769d6c86c656e763dccf3735d97e4d29e2d80e7efef71f435b9911ec968ee",
+      "pass": true
+    },
+    {
+      "label": "all 7: SECURITY DEFINER, search_path pg_catalog, public, EXECUTE service_role only",
+      "pass": true
+    },
+    {
+      "label": "existing withhold/known-content constraints = receipt",
+      "count": 31,
+      "sha256": "36226d96c24ca69b5ec2ce517a0546b21b8277569482f5760640e51dc35136c8",
+      "expectedSha256": "36226d96c24ca69b5ec2ce517a0546b21b8277569482f5760640e51dc35136c8",
+      "pass": true
+    },
+    {
+      "label": "43 storage triggers = 7 Nov 22:48Z capture (unchanged by the apply)",
+      "count": 4,
+      "sha256": "bdb9fc999511ae69f8ab1a663b8228348cb63ed3b62cd8df6f1e517a164d369e",
+      "expectedSha256": "bdb9fc999511ae69f8ab1a663b8228348cb63ed3b62cd8df6f1e517a164d369e",
+      "pass": true
+    },
+    {
+      "label": "43 storage protectDelete = 7 Nov 22:48Z capture (unchanged by the apply)",
+      "count": 1,
+      "sha256": "4decf21fc88cddf54b73f81fab52d97a84b32d36ef418a17a10111d6211e7c50",
+      "expectedSha256": "4decf21fc88cddf54b73f81fab52d97a84b32d36ef418a17a10111d6211e7c50",
+      "pass": true
+    },
+    {
+      "label": "43 storage privileges = 7 Nov 22:48Z capture (unchanged by the apply)",
+      "count": 8,
+      "sha256": "ccbf2152c79ea15b9ef8c658ad9137ca521d34812804c9f96df7ebd1329396dc",
+      "expectedSha256": "ccbf2152c79ea15b9ef8c658ad9137ca521d34812804c9f96df7ebd1329396dc",
+      "pass": true
+    },
+    {
+      "label": "43 storage policies = 7 Nov 22:48Z capture (unchanged by the apply)",
+      "count": 2,
+      "sha256": "02f3b04dfa4554b4f8ddbe1aa3b97299087f42d92550f76fdff909181069b204",
+      "expectedSha256": "02f3b04dfa4554b4f8ddbe1aa3b97299087f42d92550f76fdff909181069b204",
+      "pass": true
+    },
+    {
+      "label": "43 storage authenticatorRoles = 7 Nov 22:48Z capture (unchanged by the apply)",
+      "count": 4,
+      "sha256": "93885515f6509a7d03441293ba1ca266eb67efd3f4c260fc22dd7eb34274c811",
+      "expectedSha256": "93885515f6509a7d03441293ba1ca266eb67efd3f4c260fc22dd7eb34274c811",
+      "pass": true
+    },
+    {
+      "label": "43 storage RLS on for buckets and objects",
+      "pass": true,
+      "rows": [
+        {
+          "tbl": "buckets",
+          "rls": true,
+          "force_rls": false
+        },
+        {
+          "tbl": "objects",
+          "rls": true,
+          "force_rls": false
+        }
+      ]
+    },
+    {
+      "label": "05-42 unchanged: 2.2.4 baseline tables preserved, additions named",
+      "baselineRows": 382,
+      "currentRows": 387,
+      "missingNames": [],
+      "addedNames": [
+        "public.account_deletion_verifications",
+        "public.canonical_erasure_context",
+        "public.cloudflare_notice_intakes",
+        "public.provider_gif_clearances",
+        "public.verse_text_post_operations"
+      ],
+      "unexpectedNames": [],
+      "pass": true
+    },
+    {
+      "label": "05-42 unchanged: 2.2.4 baseline columns preserved, additions named",
+      "baselineRows": 3543,
+      "currentRows": 3615,
+      "missingNames": [],
+      "addedNames": [
+        "account_deletion_verifications/request_id",
+        "account_deletion_verifications/completed_at",
+        "account_deletion_verifications/inventory",
+        "account_deletion_verifications/state",
+        "account_deletion_verifications/copy_findings",
+        "account_deletion_verifications/revision",
+        "account_deletion_verifications/verified_by",
+        "account_deletion_verifications/verified_at",
+        "account_deletion_verifications/alerted_at",
+        "call_sessions/lifecycle_version",
+        "call_sessions/ringing_until",
+        "call_sessions/unanswered_until",
+        "call_sessions/answered_at",
+        "call_sessions/end_reason",
+        "call_sessions/create_operation_id",
+        "call_sessions/provider_closed_at",
+        "call_sessions/provider_cleanup_attempted_at",
+        "call_webhook_events/next_attempt_at",
+        "canonical_erasure_context/nonce",
+        "canonical_erasure_context/backend_pid",
+        "canonical_erasure_context/transaction_id",
+        "canonical_erasure_context/request_id",
+        "canonical_erasure_context/subject_id",
+        "canonical_erasure_context/claim_hash",
+        "channel_hub_attachment_stages/provider_gif",
+        "child_safety_cases/ncmec_report_state",
+        "child_safety_cases/ncmec_environment",
+        "child_safety_cases/ncmec_report_id",
+        "child_safety_cases/ncmec_claim_token",
+        "child_safety_cases/ncmec_lease_until",
+        "child_safety_cases/ncmec_detail",
+        "child_safety_cases/ncmec_updated_at",
+        "cloudflare_notice_intakes/intake_id",
+        "cloudflare_notice_intakes/bucket",
+        "cloudflare_notice_intakes/object_key",
+        "cloudflare_notice_intakes/withheld_at",
+        "cloudflare_notice_intakes/state",
+        "cloudflare_notice_intakes/evidence_id",
+        "cloudflare_notice_intakes/case_reference",
+        "cloudflare_notice_intakes/owner_state",
+        "cloudflare_notice_intakes/attempts",
+        "cloudflare_notice_intakes/last_failure",
+        "cloudflare_notice_intakes/claim_token",
+        "cloudflare_notice_intakes/lease_until",
+        "cloudflare_notice_intakes/actor",
+        "cloudflare_notice_intakes/created_at",
+        "cloudflare_notice_intakes/updated_at",
+        "cloudflare_notice_intakes/handling_started_at",
+        "cloudflare_notice_intakes/completed_at",
+        "provider_gif_clearances/stage_id",
+        "provider_gif_clearances/owner_user_id",
+        "provider_gif_clearances/provider",
+        "provider_gif_clearances/provider_id",
+        "provider_gif_clearances/source_sha256",
+        "provider_gif_clearances/sha256",
+        "provider_gif_clearances/mime_type",
+        "provider_gif_clearances/size_bytes",
+        "provider_gif_clearances/matchers",
+        "provider_gif_clearances/cleared_at",
+        "provider_gif_clearances/expires_at",
+        "provider_gif_clearances/recorded_at",
+        "verse_text_post_operations/user_id",
+        "verse_text_post_operations/operation_id",
+        "verse_text_post_operations/persona_id",
+        "verse_text_post_operations/verse_type",
+        "verse_text_post_operations/verse_id",
+        "verse_text_post_operations/request_hash",
+        "verse_text_post_operations/state",
+        "verse_text_post_operations/post_id",
+        "verse_text_post_operations/created_at",
+        "verses/allow_image_save",
+        "verses/content_policy_revision"
+      ],
+      "unexpectedNames": [],
+      "pass": true
+    },
+    {
+      "label": "05-42 unchanged: 2.2.4 baseline constraints preserved, additions named",
+      "baselineRows": 1469,
+      "currentRows": 1520,
+      "missingNames": [],
+      "addedNames": [
+        "account_deletion_verifications/account_deletion_verifications_check",
+        "account_deletion_verifications/account_deletion_verifications_copy_findings_check",
+        "account_deletion_verifications/account_deletion_verifications_inventory_check",
+        "account_deletion_verifications/account_deletion_verifications_pkey",
+        "account_deletion_verifications/account_deletion_verifications_request_id_fkey",
+        "account_deletion_verifications/account_deletion_verifications_revision_check",
+        "account_deletion_verifications/account_deletion_verifications_state_check",
+        "account_deletion_verifications/account_deletion_verifications_verified_by_fkey",
+        "canonical_erasure_context/canonical_erasure_context_backend_pid_transaction_id_key",
+        "canonical_erasure_context/canonical_erasure_context_claim_hash_check",
+        "canonical_erasure_context/canonical_erasure_context_pkey",
+        "canonical_erasure_context/canonical_erasure_context_request_id_fkey",
+        "child_safety_cases/child_safety_cases_ncmec_detail_check",
+        "child_safety_cases/child_safety_cases_ncmec_environment_check",
+        "child_safety_cases/child_safety_cases_ncmec_lease_check",
+        "child_safety_cases/child_safety_cases_ncmec_report_id_check",
+        "child_safety_cases/child_safety_cases_ncmec_state_check",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_actor_check",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_attempts_check",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_bucket_check",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_case_reference_check",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_handling",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_last_failure_check",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_lease",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_manual",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_object_key_check",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_owner_state_check",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_pkey",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_state_check",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_terminal",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_unresolved",
+        "provider_gif_clearances/provider_gif_clearances_check",
+        "provider_gif_clearances/provider_gif_clearances_matchers_check",
+        "provider_gif_clearances/provider_gif_clearances_mime_type_check",
+        "provider_gif_clearances/provider_gif_clearances_owner_user_id_fkey",
+        "provider_gif_clearances/provider_gif_clearances_pkey",
+        "provider_gif_clearances/provider_gif_clearances_provider_check",
+        "provider_gif_clearances/provider_gif_clearances_provider_id_check",
+        "provider_gif_clearances/provider_gif_clearances_sha256_check",
+        "provider_gif_clearances/provider_gif_clearances_size_bytes_check",
+        "provider_gif_clearances/provider_gif_clearances_source_sha256_check",
+        "provider_gif_clearances/provider_gif_clearances_stage_id_fkey",
+        "verse_text_post_operations/verse_text_post_operations_check",
+        "verse_text_post_operations/verse_text_post_operations_persona_id_check",
+        "verse_text_post_operations/verse_text_post_operations_pkey",
+        "verse_text_post_operations/verse_text_post_operations_request_hash_check",
+        "verse_text_post_operations/verse_text_post_operations_state_check",
+        "verse_text_post_operations/verse_text_post_operations_user_id_check",
+        "verse_text_post_operations/verse_text_post_operations_user_id_fkey",
+        "verse_text_post_operations/verse_text_post_operations_verse_type_check",
+        "verses/verse_content_policy_revision_safe"
+      ],
+      "unexpectedNames": [],
+      "pass": true
+    },
+    {
+      "label": "05-42 unchanged: 2.2.4 baseline indexes preserved, additions named",
+      "baselineRows": 919,
+      "currentRows": 936,
+      "missingNames": [],
+      "addedNames": [
+        "account_deletion_verifications/account_deletion_verifications_pending",
+        "account_deletion_verifications/account_deletion_verifications_pkey",
+        "call_sessions/call_cleanup_due_v2",
+        "call_sessions/call_create_sub_operation_v2",
+        "call_sessions/call_create_user_operation_v2",
+        "call_sessions/call_history_v2",
+        "call_sessions/call_unanswered_due_v2",
+        "call_webhook_events/call_webhooks_pending_v2",
+        "canonical_erasure_context/canonical_erasure_context_backend_pid_transaction_id_key",
+        "canonical_erasure_context/canonical_erasure_context_pkey",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_one_per_episode",
+        "cloudflare_notice_intakes/cloudflare_notice_intakes_pkey",
+        "provider_gif_clearances/provider_gif_clearances_expiry",
+        "provider_gif_clearances/provider_gif_clearances_pkey",
+        "verse_owner_audit_events/verse_owner_audit_post_operation_once",
+        "verse_owner_audit_events/verse_owner_audit_post_removed_once",
+        "verse_text_post_operations/verse_text_post_operations_pkey"
+      ],
+      "unexpectedNames": [],
+      "pass": true
+    },
+    {
+      "label": "05-42 unchanged: 2.2.4 baseline triggers preserved, additions named",
+      "baselineRows": 208,
+      "currentRows": 210,
+      "missingNames": [],
+      "addedNames": [
+        "moderation_subject_state/verse_post_outcome_removed",
+        "verse_configs/verse_configs_erasure_actor_only"
+      ],
+      "unexpectedNames": [],
+      "pass": true
+    },
+    {
+      "label": "05-42 unchanged: 2.2.4 baseline policies preserved, additions named",
+      "baselineRows": 164,
+      "currentRows": 164,
+      "missingNames": [],
+      "addedNames": [],
+      "unexpectedNames": [],
+      "pass": true
+    },
+    {
+      "label": "31-41 relations (42 md5 overrides) = 2.2.5 receipts",
+      "count": 23,
+      "sha256": "2728eb8f51dcf909c4a0e00189aac4bd565dc92e5a7addab95b214ac46009aab",
+      "expectedSha256": "2728eb8f51dcf909c4a0e00189aac4bd565dc92e5a7addab95b214ac46009aab",
+      "pass": true
+    },
+    {
+      "label": "31-41 columns (42 md5 overrides) = 2.2.5 receipts",
+      "count": 352,
+      "sha256": "728170a4c57143204c1d4b3e1b01b4e37278a0b449b662be53195c86b3f6e2a3",
+      "expectedSha256": "728170a4c57143204c1d4b3e1b01b4e37278a0b449b662be53195c86b3f6e2a3",
+      "pass": true
+    },
+    {
+      "label": "31-41 constraints (42 md5 overrides) = 2.2.5 receipts",
+      "count": 161,
+      "sha256": "9cac9c8b6b206ef072fd7ae8368aa0cd27d829398ee47ec6198267da6c147fd1",
+      "expectedSha256": "9cac9c8b6b206ef072fd7ae8368aa0cd27d829398ee47ec6198267da6c147fd1",
+      "pass": true
+    },
+    {
+      "label": "31-41 indexes (42 md5 overrides, plus 46's named rows) = 2.2.5 receipts, as a set",
+      "count": 100,
+      "pass": true
+    },
+    {
+      "label": "31-41 policies (42 md5 overrides) = 2.2.5 receipts",
+      "count": 25,
+      "sha256": "09af26ec39bc22a7ef721d8193c8eb9ea4b34c2e7b68104d4f3f88f8f6fb57a1",
+      "expectedSha256": "09af26ec39bc22a7ef721d8193c8eb9ea4b34c2e7b68104d4f3f88f8f6fb57a1",
+      "pass": true
+    },
+    {
+      "label": "31-41 triggers (42 md5 overrides, plus 46's named rows) = 2.2.5 receipts, as a set",
+      "count": 82,
+      "pass": true
+    },
+    {
+      "label": "31-41 functions (42 md5 overrides) = 2.2.5 receipts",
+      "count": 36,
+      "sha256": "7311909ec06972fe9ee2712e454c23ffeae5b8a30ef088f72d320e6989acbe19",
+      "expectedSha256": "7311909ec06972fe9ee2712e454c23ffeae5b8a30ef088f72d320e6989acbe19",
+      "pass": true
+    },
+    {
+      "label": "42 functions = 2.2.5 receipt",
+      "count": 7,
+      "sha256": "3e5749661a5440df599f165f217959a7c50e5c2df8ce9657c32098fca5887230",
+      "expectedSha256": "3e5749661a5440df599f165f217959a7c50e5c2df8ce9657c32098fca5887230",
+      "pass": true
+    },
+    {
+      "label": "46/47 relations = operator post-apply capture (verify-47.json)",
+      "count": 7,
+      "pass": true
+    },
+    {
+      "label": "46/47 indexes = operator post-apply capture (verify-47.json)",
+      "count": 37,
+      "pass": true
+    },
+    {
+      "label": "46/47 triggers = operator post-apply capture (verify-47.json)",
+      "count": 28,
+      "pass": true
+    },
+    {
+      "label": "46/47 tablePrivileges = operator post-apply capture (verify-47.json)",
+      "count": 21,
+      "pass": true
+    },
+    {
+      "label": "46/47 indexValid = operator post-apply capture (verify-47.json)",
+      "count": 2,
+      "pass": true
+    },
+    {
+      "label": "fn46 (definer, search_path, owner, EXECUTE, md5) = operator post-apply capture",
+      "count": 1,
+      "pass": true
+    },
+    {
+      "label": "fn47 (definer, search_path, owner, EXECUTE, md5) = operator post-apply capture",
+      "count": 1,
+      "pass": true
+    },
+    {
+      "label": "46/47 policies (table, name, roles, command) = operator post-apply capture; expressions are covered by C",
+      "count": 8,
+      "pass": true
+    },
+    {
+      "label": "46/47 functions: no EXECUTE for PUBLIC, anon or authenticated",
+      "pass": true,
+      "rows": []
+    },
+    {
+      "label": "46/47 D-066: service_role can SELECT the owner log and EXECUTE composer_stage_consumer_v1 (the runtime reads themselves are the receipt's)",
+      "pass": true,
+      "rows": [
+        {
+          "audit_select": true,
+          "consumer_exec": true
+        }
+      ]
+    }
+  ],
+  "counts": {
+    "child_safety_cases": {
+      "ok": true,
+      "rows": [
+        {
+          "n": "2"
+        }
+      ]
+    },
+    "cloudflare_notice_intakes": {
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ]
+    },
+    "withholds_total": {
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ]
+    },
+    "withholds_released": {
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ]
+    },
+    "withhold_events": {
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ]
+    },
+    "recheck_mode": {
+      "ok": false,
+      "code": "42501"
+    },
+    "essential_errors": {
+      "ok": true,
+      "rows": [
+        {
+          "value": "deletion_review_pending",
+          "row_count": "1"
+        },
+        {
+          "value": null,
+          "row_count": "16"
+        }
+      ]
+    },
+    "deletion_statuses": {
+      "ok": true,
+      "rows": [
+        {
+          "value": "purged",
+          "row_count": "2"
+        }
+      ]
+    },
+    "smokeWindow": {
+      "window": {
+        "quietFrom": "2026-11-08T21:47:00Z",
+        "from": "2026-11-08T21:50:30Z",
+        "to": "2026-11-08T21:54:00Z"
+      },
+      "windowed": {
+        "L1 known-content clearances (cleared_at)": {
+          "quiet": 5,
+          "smoke": 6
+        },
+        "L2 prescreen jobs created": {
+          "quiet": 0,
+          "smoke": 2
+        },
+        "L2 prescreen jobs finished": {
+          "quiet": 0,
+          "smoke": 2
+        },
+        "L2 screening results created": {
+          "quiet": 0,
+          "smoke": 2
+        },
+        "L2 screening results completed": {
+          "quiet": 0,
+          "smoke": 2
+        },
+        "moderation media jobs created": {
+          "quiet": 0,
+          "smoke": 2
+        },
+        "moderation media jobs updated": {
+          "quiet": 0,
+          "smoke": 2
+        },
+        "moderation subject states created": {
+          "quiet": 0,
+          "smoke": 1
+        },
+        "media admissions updated": {
+          "quiet": 0,
+          "smoke": 0
+        },
+        "moderation media jobs status (created in window)": {
+          "quiet": {},
+          "smoke": {
+            "done": 1,
+            "skipped": 1
+          }
+        },
+        "moderation subject states visibility (created in window)": {
+          "quiet": {},
+          "smoke": {
+            "visible": 1
+          }
+        },
+        "moderation subject states decision (created in window)": {
+          "quiet": {},
+          "smoke": {
+            "clean": 1
+          }
+        },
+        "media admissions state (updated in window)": {
+          "quiet": {},
+          "smoke": {}
+        }
+      }
+    }
+  },
+  "pass": true,
+  "runtime": "D-066 for 46 and 47 (service_role READ ONLY reads: the owner-log count 0, composer_stage_consumer_v1 0 rows) carried from the operator receipt 6fccd605; 43-45 from 64d4b3ea5. The audit role cannot switch roles; E checks the service_role grants those reads use."
+}

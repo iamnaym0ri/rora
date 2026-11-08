@@ -1,0 +1,8 @@
+{
+ "deployment": "3c80867a-7a34-48ec-bb5a-b327c2c5cc7c",
+ "lines": 784,
+ "firstLineAt": "Starting Container",
+ "lastLineAt": "2026-11-08T22:19:10.407068051Z",
+ "errorLikeLines": 0,
+ "serverListening": true
+}
