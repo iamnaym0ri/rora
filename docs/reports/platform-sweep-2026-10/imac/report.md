@@ -1,5 +1,15 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: REVIEW-PASS on 3bbac40d (#2230 source).**
+[server-review-3bbac40d.md](server-review-3bbac40d.md): PS-SEC-DB-769 correction
+accepted; NULL function settings and wrong-table indexes are rejected. Independent
+native PG18.4 proof15/15 and reviewer7/7 pass. Hosted PG17/security33-proof chain
+passes, migration4615/15; whole Vitest4818/4818. All10 exact-head jobs green;
+actual evaluateCi=true. Forward/rollback/product/contracts/legal unchanged,
+357bindings activationfalse. Prior767/768/124 and117/120/487/123/490 passes carry.
+769 fixed-unverified pending production post-apply release receipt. No product,
+build, phone or production action. Earlier entries are historical.
+
 **Latest server review: CHANGES-REQUIRED on 04d43b91 (#2226 source).**
 [server-review-04d43b91.md](server-review-04d43b91.md): 767/768 corrections accepted
 on source/disposable DB (13/13 local PG18.4; hosted PG17 proof passes); register

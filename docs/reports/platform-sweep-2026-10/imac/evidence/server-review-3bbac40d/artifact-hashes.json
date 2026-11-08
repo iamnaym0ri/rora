@@ -1,0 +1,27 @@
+[
+  {
+    "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.verify.sql",
+    "sha256": "9a900d6fa6fdb54df1cf6263feaabebe1fd4aaf137770a82f2e58fdb8b567264",
+    "match": true
+  },
+  {
+    "path": "docs/reports/platform-sweep-2026-10/server/round-227.md",
+    "sha256": "284abc39dc06a4f1cddfc28e9af2976590a8910baa6c0af5de73729295e8a99b",
+    "match": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.sql",
+    "sha256": "f68c8987b08fc5166bcf1a006b5512597ef8bc6b1713c379dddc2aad9300f089",
+    "match": true
+  },
+  {
+    "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.rollback.sql",
+    "sha256": "b5a602dd15fecb7cf50f773976072cf0fff5370241c70e5e6d1a2e53dfa48216",
+    "match": true
+  },
+  {
+    "path": "backend-logic/tests/fixtures/migration46-superseded/verify-04d43b91.sql",
+    "sha256": "95fcdf47c9fc76e943feed2e5b6696c47ae24f51558fea66425a302ae022c521",
+    "match": true
+  }
+]

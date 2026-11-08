@@ -1,0 +1,52 @@
+{
+  "source": "3bbac40da93789b631ed4b9cf3172bb4903d8c20",
+  "base": "04d43b917a28967488c997d7e150aa5ffd6ef2a7",
+  "changedPaths": [
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.verify.sql",
+    "backend-logic/tests/fixtures/migration46-superseded/verify-04d43b91.sql",
+    "backend-logic/tests/versePostOutcomeOnce.pgproof.mjs",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/m46-pgproof.txt",
+    "docs/reports/platform-sweep-2026-10/server/round-227.md"
+  ],
+  "identityChecks": [
+    {
+      "path": "shared/legal/release.json",
+      "sha256": "e1545ace983c1ec9cb75be6e3a37c3bbe5714433a3b7128a621a56d409468772",
+      "unchanged": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.sql",
+      "sha256": "f68c8987b08fc5166bcf1a006b5512597ef8bc6b1713c379dddc2aad9300f089",
+      "unchanged": true
+    },
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.rollback.sql",
+      "sha256": "b5a602dd15fecb7cf50f773976072cf0fff5370241c70e5e6d1a2e53dfa48216",
+      "unchanged": true
+    },
+    {
+      "path": "backend-logic/verseArch/services/versePostOutcomeLog.js",
+      "sha256": "90202cc33bd4fe20aeb83c0db712f7e479767924b205aef58e0288f3f2c7f0be",
+      "unchanged": true
+    },
+    {
+      "path": "backend-logic/verseArch/controlPlane/ownerAuditService.js",
+      "sha256": "b4b197a371e7daebdcc2cd1d27a3a35dc94a981a5d4db02669bdfc0d9c709283",
+      "unchanged": true
+    },
+    {
+      "path": "backend-logic/moderationArch/moderation/repository.js",
+      "sha256": "c75ed856d510d4e52953091d93c125b54eee1057df490a88ee5f2b75e5693605",
+      "unchanged": true
+    },
+    {
+      "path": "embed-worker/media_policy.py",
+      "sha256": "e82972a14574ca002fa4a51efce7a925e8e4268d3da87ee880c8eeb3f7dea919",
+      "unchanged": true
+    }
+  ],
+  "bindingCount": 357,
+  "activationAllowed": false,
+  "productDelta": false
+}

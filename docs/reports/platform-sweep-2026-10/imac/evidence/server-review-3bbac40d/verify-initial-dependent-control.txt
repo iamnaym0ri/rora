@@ -1,0 +1,53 @@
+(node:15406) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+postgres (PostgreSQL) 18.4
+Valid forward migration: verifier PASSED
+Invoker function control: verifier REJECTED
+Public execute control: verifier REJECTED
+Corrected: NULL proconfig / no fixed search_path: verifier REJECTED
+Corrected: wrong-table operation index: verifier REJECTED
+node:internal/test_runner/harness:99
+      throw err;
+      ^
+
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /migration_46_verify_trigger/. Input:
+
+'error: migration_46_verify_operation_index (absent from the owner log)'
+
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async verifyReject (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-3bbac40d/source/backend-logic/tests/verify-negative-controls.pgproof.mjs:20:3)
+    at async file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-3bbac40d/source/backend-logic/tests/verify-negative-controls.pgproof.mjs:57:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: error: migration_46_verify_operation_index (absent from the owner log)
+      at /Users/josh/Projects/rora-main-b4/.b6-builds/release-9a2ca7cc/backend-logic/node_modules/pg/lib/client.js:588:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async waitForActual (node:assert:644:5)
+      at async Function.rejects (node:assert:767:25)
+      at async verifyReject (file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-3bbac40d/source/backend-logic/tests/verify-negative-controls.pgproof.mjs:20:3)
+      at async file:///Users/josh/Projects/rora-main-b4/.b6-builds/server-review-3bbac40d/source/backend-logic/tests/verify-negative-controls.pgproof.mjs:57:3 {
+    length: 179,
+    severity: 'ERROR',
+    code: 'P0001',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: 'PL/pgSQL function inline_code_block line 23 at RAISE',
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'pl_exec.c',
+    line: '3923',
+    routine: 'exec_stmt_raise'
+  },
+  expected: /migration_46_verify_trigger/,
+  operator: 'rejects',
+  diff: 'simple'
+}
+
+Node.js v22.23.3

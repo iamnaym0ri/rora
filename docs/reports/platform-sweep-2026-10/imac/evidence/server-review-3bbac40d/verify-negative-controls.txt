@@ -1,0 +1,21 @@
+(node:15451) ExperimentalWarning: Module mocking is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+TAP version 13
+postgres (PostgreSQL) 18.4
+Valid forward migration: verifier PASSED
+Invoker function control: verifier REJECTED
+Public execute control: verifier REJECTED
+Corrected: NULL proconfig / no fixed search_path: verifier REJECTED
+Corrected: wrong-table operation index: verifier REJECTED
+Restored index positive control: verifier PASSED
+Disabled trigger control: verifier REJECTED
+PASS 7/7 reviewer checks (both old defects now rejected)
+1..0
+# tests 0
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2663.033609

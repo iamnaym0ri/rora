@@ -1440,13 +1440,14 @@
     "title": "Migration 46 verifier reports success when required protections are absent",
     "criterion": "PLATFORM-SWEEP r4 Part 1 A3 and Part 6 I-03; round 2.2.7 owner/coordinator scope pinned 2026-11-08; migration46 verifier contract: fixed SECURITY DEFINER search_path and exact owner-log unique indexes",
     "severity": "P2",
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
     "owner_decision_needed": false,
     "evidence": [
       "C/source: backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.verify.sql:26 @ 04d43b917a28967488c997d7e150aa5ffd6ef2a7: NOT membership in NULL proconfig evaluates NULL; IF does not reject an unset search_path.",
       "C/source: same verifier:14-16 checks operation index keys/predicate without indrelid or table name; a same-named index on another table passes.",
-      "I/disposable-DB: evidence/server-review-04d43b91/verify-negative-controls.pgproof.mjs and .txt; native PG18.4, six checks. Missing search_path and wrong-relation index each emit migration_46_verify_passed; latter permits two identical operations on real audit table. Invoker, PUBLIC EXECUTE and disabled trigger controls reject correctly. Forward SQL itself creates correct objects; no live exploit or live drift claimed."
+      "I/disposable-DB: evidence/server-review-04d43b91/verify-negative-controls.pgproof.mjs and .txt; native PG18.4, six checks. Missing search_path and wrong-relation index each emit migration_46_verify_passed; latter permits two identical operations on real audit table. Invoker, PUBLIC EXECUTE and disabled trigger controls reject correctly. Forward SQL itself creates correct objects; no live exploit or live drift claimed.",
+      "C/source + I/disposable-DB @ 3bbac40da93789b631ed4b9cf3172bb4903d8c20: corrected verifier uses IS NOT TRUE, both owner-log index relation OIDs/full definitions, exact public trigger function and fixed path/ACL checks. Supplied real migration proof15/15 independently passes on native PG18.4, including old-verifier red/new-verifier green controls. Independent reviewer7/7 rejects both old false positives, retains invoker/PUBLIC EXECUTE/disabled-trigger rejection and restored-state success. See server-review-3bbac40d.md and evidence/server-review-3bbac40d/. Production post-apply verification remains release-grant work."
     ],
     "proposed_fix": "Server: fail closed for NULL/missing function configuration; bind both index checks to the owner-audit table OID; add both negative controls to the PG17 proof. Preserve accepted forward/rollback/writer behavior and publish one corrected exact-head source with full CI."
   }

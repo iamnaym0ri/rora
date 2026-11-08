@@ -1,0 +1,59 @@
+{
+  "source": "3bbac40da93789b631ed4b9cf3172bb4903d8c20",
+  "run": 42463351309,
+  "job": 128677199517,
+  "conclusion": "success",
+  "proofsReached": 33,
+  "proofs": [
+    "tests/childSafetyL1Evidence.pgproof.mjs",
+    "tests/heldTexts.pgproof.mjs",
+    "tests/accountDeletionReview.pgproof.mjs",
+    "tests/takedownRequests.pgproof.mjs",
+    "tests/leastPrivilegeGrants.pgproof.mjs",
+    "tests/auditReaderRole.pgproof.mjs",
+    "tests/parentLinks.pgproof.mjs",
+    "tests/parentControls.pgproof.mjs",
+    "tests/ageSignalSequences.pgproof.mjs",
+    "tests/migration21OauthIdentities.pgproof.mjs",
+    "tests/rollbackLockFirst.pgproof.mjs",
+    "tests/verseChatOperations.pgproof.mjs",
+    "tests/mediaPrescreen.pgproof.mjs",
+    "tests/mediaRecheck.pgproof.mjs",
+    "tests/hubReceiptTombstones.pgproof.mjs",
+    "tests/composerStageConsumers.pgproof.mjs",
+    "tests/readerWorkFileStages.pgproof.mjs",
+    "tests/roomMediaSeatBinding.pgproof.mjs",
+    "tests/roomOnlyMediaBinding.pgproof.mjs",
+    "tests/resourceDeletionCompletes.pgproof.mjs",
+    "tests/providerGifClearance.pgproof.mjs",
+    "tests/providerGifDelivery.pgproof.mjs",
+    "tests/providerGifMixed.pgproof.mjs",
+    "tests/hubProviderGifStage.pgproof.mjs",
+    "tests/hubProviderGifDelivery.pgproof.mjs",
+    "tests/postCounts.pgproof.mjs",
+    "tests/verseContentPolicy.pgproof.mjs",
+    "tests/automaticAccountDeletion.pgproof.mjs",
+    "tests/canonicalActorErasure.pgproof.mjs",
+    "tests/photoDnaRuntimeBucket.pgproof.mjs",
+    "tests/ncmecReportState.pgproof.mjs",
+    "tests/cloudflareNoticeWithhold.pgproof.mjs",
+    "tests/versePostOutcomeOnce.pgproof.mjs"
+  ],
+  "ciGate": {
+    "pass": 11,
+    "fail": 0
+  },
+  "migration46": {
+    "pass": 15,
+    "total": 15
+  },
+  "method": "Exact-head hosted Security Node job; fail-fast chain reached all 33 PostgreSQL proof files. Supplied migration46 proof requests postgres:17. Separate from local PG18.4.",
+  "selectedLogLines": [
+    "2026-11-08T08:33:39.7930343Z # tests 11",
+    "2026-11-08T08:33:39.7943507Z # pass 11",
+    "2026-11-08T08:33:39.7944029Z # fail 0",
+    "2026-11-08T08:35:04.6437488Z PASS 769 control A: RESET search_path leaves the definer function without a fixed path; the 04d43b91 verify PASSED it, the new verify refuses",
+    "2026-11-08T08:35:04.6550697Z PASS 769 control B: the operation index moved to another table (same name) while the owner log accepts duplicates; the 04d43b91 verify PASSED it, the new verify refuses",
+    "2026-11-08T08:35:04.8789499Z PASS versePostOutcomeOnce.pgproof 15/15"
+  ]
+}
