@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-08T22:29:40.607142+00:00",
+  "release": "1813399ec330a78223034c69073ac228effcea32",
+  "bundleId": "com.rorasocial.app",
+  "pid": 7349,
+  "observed": "Launched directly to Main Feed, account 28 /me 200; no navigation taps or crash observed during launch check. No feature tests.",
+  "entry": "assets/index-BbznL8xi.js",
+  "account": 28,
+  "path": "/main/feed"
+}

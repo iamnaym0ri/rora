@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-08T22:28:44.003Z",
+  "method": "Web Inspector read-only; not touch proof",
+  "path": "/main/feed",
+  "origin": "capacitor://app.rorasocial.com",
+  "entry": [
+    "capacitor://app.rorasocial.com/assets/index-BbznL8xi.js"
+  ],
+  "visibility": "visible",
+  "account": 28,
+  "meStatus": 200,
+  "journalHash": "41c0b5c55fb85ea5b579a5f67ee468072b716adb35b3c8eb63669549ffeb3317",
+  "durable": {
+    "present": true,
+    "recordPresent": true,
+    "matchesWorking": true,
+    "hash": "41c0b5c55fb85ea5b579a5f67ee468072b716adb35b3c8eb63669549ffeb3317"
+  },
+  "counts": {
+    "drafts": 14,
+    "actions": 6,
+    "mutations": 0
+  },
+  "focus": "BODY",
+  "dialogs": 0,
+  "viewport": {
+    "width": 414,
+    "height": 896,
+    "scale": 1,
+    "vvHeight": 896,
+    "offsetTop": 0
+  },
+  "foregroundBundle": "com.rorasocial.app",
+  "fullPrivateReceiptSha256": "3f9d30fae70c34d374c5ddf48369dfa370c04684362a61ffe514163abff7d8e4"
+}

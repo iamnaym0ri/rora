@@ -1,0 +1,19 @@
+{
+  "method": "devicectl app inventory; read-only",
+  "apps": [
+    {
+      "appClip": false,
+      "builtByDeveloper": true,
+      "bundleIdentifier": "com.rorasocial.app",
+      "bundleVersion": "1",
+      "defaultApp": false,
+      "hidden": false,
+      "internalApp": false,
+      "name": "Rora",
+      "removable": true,
+      "url": "file:///private/var/containers/Bundle/Application/80C07B10-CDDE-4F80-8987-6BBFBBE6693F/App.app/",
+      "version": "1.0.0"
+    }
+  ],
+  "outcome": "success"
+}

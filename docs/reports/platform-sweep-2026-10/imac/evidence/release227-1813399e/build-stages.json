@@ -1,0 +1,27 @@
+{
+  "oneSignedXcodeBuild": true,
+  "stages": {
+    "npm-ci": {
+      "exitCode": 0,
+      "sha256": "5c42327eddc1b809c19cae348eff404c606eac88f85ac9e7578132835feb56bc",
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release227-1813399e/source/npm-ci.log"
+    },
+    "mobile-build": {
+      "exitCode": 0,
+      "sha256": "c9a79b44cbeed552cdf22542e2683fb3ec6986aed48470577e504d6c20dbd5bc",
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release227-1813399e/source/mobile-build.log"
+    },
+    "cap-sync": {
+      "exitCode": 0,
+      "sha256": "bedea146e42e58164f9d4020b9857de95dc9a06b7fe18b5da8106abec3c73dee",
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release227-1813399e/source/cap-sync.log"
+    },
+    "xcode-build": {
+      "exitCode": 0,
+      "sha256": "a1afea952e3b484a4f7fdccf7b4ed1014ab9319b4c15270ea2ae8959932f3c9c",
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release227-1813399e/source/xcode-build.log"
+    }
+  },
+  "freeze": "9813/9813",
+  "fixtureOverlay": false
+}

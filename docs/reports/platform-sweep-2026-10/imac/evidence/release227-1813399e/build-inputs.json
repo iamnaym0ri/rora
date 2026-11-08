@@ -1,0 +1,14 @@
+{
+  "release": "1813399ec330a78223034c69073ac228effcea32",
+  "native": "ba8ca5cab5db41c1da5a667a869930090ed8da57",
+  "client": "5a0615840fdc2e9ce0605ba97aa50f62b9d56173",
+  "sourceFileCount": 3769,
+  "sourceManifestSha256": "25ba7d1d9a2d32894bad659bcefb6c8d08e7543724e9792535bee7c3b14e5fa6",
+  "sourceBindings": 357,
+  "activationAllowed": false,
+  "trees": {
+    "rora-frontend/ios": "73143ac596a1883073987b950e98b67c2a9cd398"
+  },
+  "overlay": false,
+  "island": "4e4d2c906efcc3ad629aaf01ece095a7fb55db23"
+}

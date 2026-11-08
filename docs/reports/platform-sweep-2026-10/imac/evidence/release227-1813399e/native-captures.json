@@ -1,0 +1,25 @@
+{
+  "method": "native WDA screenshots, locally inspected; private owner content not published",
+  "captures": {
+    "after-install-before-launch.png": {
+      "sha256": "d811467deb6295b81ce4dc4234c344592b1452f4a05bec55f6c5e3c97899d405",
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release227-1813399e/private/after-install-before-launch.png"
+    },
+    "after-launch.png": {
+      "sha256": "dcb54c02eed28e0071f129c5defe41ec9607fa5a2559a6874952ff3488a43030",
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release227-1813399e/private/after-launch.png"
+    },
+    "before-build.png": {
+      "sha256": "fad3ec4107caf204534cc35a17ffa887e6629ea5d0388072308766378ac4d6e5",
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release227-1813399e/private/before-build.png"
+    },
+    "before-install.png": {
+      "sha256": "05ced50c573f68aefcf8ebfcfb05387d9a30e0eabf24610bb492edfbcc92e2f6",
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release227-1813399e/private/before-install.png"
+    },
+    "launched-screen.png": {
+      "sha256": "e781674672e2585bac67f8b57d6eae7973c01a76c9de9ac1d1b62d7337600c3a",
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release227-1813399e/private/launched-screen.png"
+    }
+  }
+}

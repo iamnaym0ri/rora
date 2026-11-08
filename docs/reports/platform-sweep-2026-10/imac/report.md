@@ -1,5 +1,16 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest iPhone install: release2.2.7 R1813399e installed in place.**
+[ios-release-1813399e.md](ios-release-1813399e.md): one guarded signed Debug build and
+one install, account28 preserved. Main Feed opened directly; no crash observed.
+All20 saved rows (14 drafts,6 actions), working/durable journals and push hashes
+unchanged across four reads. Installed five entry assets match the artifact.
+No feature tests, navigation taps or social actions. WDA stopped. PS-3.11 remains
+in_progress pending reconciliation and owner tests; no owner acceptance claimed.
+Nativeba8ca5ca/client5a061584+island4e4d2c90. ZIP SHA e81b6257cb3ee85f55a855f8459c56e2b3a9e69f927df6dc8eb74308964a2243.
+Earlier entries below are historical.
+
+
 **Latest server review: REVIEW-PASS on 7aa8fb40 (#2287).**
 [server-review-7aa8fb40.md](server-review-7aa8fb40.md): video setup correction774
 independently accepted at source, now fixed-unverified pending release. RPC7/16

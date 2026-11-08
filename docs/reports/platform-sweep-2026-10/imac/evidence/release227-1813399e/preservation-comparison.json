@@ -1,0 +1,25 @@
+{
+  "release": "1813399ec330a78223034c69073ac228effcea32",
+  "phases": {
+    "before-build": "2026-11-08T22:24:29.152Z",
+    "before-install": "2026-11-08T22:27:55.740Z",
+    "after-install": "2026-11-08T22:28:44.003Z",
+    "final": "2026-11-08T22:29:14.907Z"
+  },
+  "unchangedFields": [
+    "account",
+    "origin",
+    "journalHash",
+    "rows",
+    "durable",
+    "push"
+  ],
+  "journalSha256": "41c0b5c55fb85ea5b579a5f67ee468072b716adb35b3c8eb63669549ffeb3317",
+  "rows": 20,
+  "counts": {
+    "drafts": 14,
+    "actions": 6,
+    "mutations": 0
+  },
+  "exactMatch": true
+}

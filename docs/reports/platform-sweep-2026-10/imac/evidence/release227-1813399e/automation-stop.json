@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "stopped": {
+    "wda-runner": 20683,
+    "forward-8100": 20681,
+    "forward-9100": 20682
+  },
+  "uiAutomationToggleNeeded": false,
+  "nativeNavigationTaps": 0
+}

@@ -1,0 +1,35 @@
+{
+  "execution": "imac-mw8ecm3c-1vnyb",
+  "release": "1813399ec330a78223034c69073ac228effcea32",
+  "gates": [
+    {
+      "action": "ios-build",
+      "stage": "npm-ci",
+      "go": true,
+      "reason": "not paused, batch active, action allowed for this task"
+    },
+    {
+      "action": "ios-build",
+      "stage": "mobile-build",
+      "go": true,
+      "reason": "not paused, batch active, action allowed for this task"
+    },
+    {
+      "action": "ios-build",
+      "stage": "cap-sync",
+      "go": true,
+      "reason": "not paused, batch active, action allowed for this task"
+    },
+    {
+      "action": "ios-build",
+      "stage": "xcode-build",
+      "go": true,
+      "reason": "not paused, batch active, action allowed for this task"
+    },
+    {
+      "action": "ios-install",
+      "go": true,
+      "reason": "not paused, batch active, action allowed for this task"
+    }
+  ]
+}
