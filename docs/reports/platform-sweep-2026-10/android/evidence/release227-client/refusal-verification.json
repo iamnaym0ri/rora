@@ -1,0 +1,78 @@
+{
+  "parent": "2a695302833fe0e0d4226f1b617762ec8be13f6c",
+  "execution": "android-mw7kvlfp-jf67i",
+  "proof": "source/isolated fixture, no physical/live claim",
+  "finding": "PS-FUNC-WEB-492 partial/open",
+  "node": {
+    "files": 259,
+    "tests": 2782,
+    "pass": 2778,
+    "fail": 0,
+    "skipped": 4
+  },
+  "lint": {
+    "files": 1954,
+    "errors": 0,
+    "warnings": 137,
+    "failures": []
+  },
+  "browser": {
+    "reload": 6,
+    "aestheticRegression": 6,
+    "showcaseRegression": 5,
+    "externalRequests": 0,
+    "pageErrors": 0,
+    "realCapture": 0
+  },
+  "parentNegativeControls": 3,
+  "legal": {
+    "sourceBindings": 357,
+    "matching": 351,
+    "activationAllowed": false,
+    "boundFilesFinal": false,
+    "refreshRequestedNow": false,
+    "mismatches": [
+      {
+        "file": "rora-frontend/src/axios.jsx",
+        "current": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
+        "required": "c2856d44b2333c6b2940006801ae323952acf0c702a2623f11882e7fa27ab753"
+      },
+      {
+        "file": "rora-frontend/src/main.jsx",
+        "current": "e7cc7a7a88f57c78dad47d7b3a777c87f63a116867bc19caf876457c73bf5245",
+        "required": "fdab3b7117e926c22f27c291751a89ec53bf0aa9031bdc90475011b135e939d8"
+      },
+      {
+        "file": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "current": "fd1559a20325402b04b09541b42b0397fc11b5b708561daa69d619e748d49ab2",
+        "required": "3ae68a387d3f7522c292f3d4b5aa545fbd95613b1f87652819451e749c98b3b5"
+      },
+      {
+        "file": "rora-frontend/src/platform/composerStages.js",
+        "current": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae",
+        "required": "2d317c25267f1190c3390a96095403bf3773ed6f3fe88c183a1315b1c8e8655b"
+      },
+      {
+        "file": "rora-frontend/src/platform/useComposerStages.js",
+        "current": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a",
+        "required": "86f6df79e22da9d76f739ded872b6c64f4ffd347740628a86f9de659b1b3d768"
+      },
+      {
+        "file": "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+        "current": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
+        "required": "d6fc0dfe8cbf7f326e58fb2b1f7595fce57666f236403fda9df419c9c3e0f1f9"
+      }
+    ]
+  },
+  "unchangedEvidence": "Call/Verse Logs/native compile and actual Aesthetic FormData->server117 proof carry",
+  "serverReview": "iMac #2234 PASS exact3bbac40d; no repeat merge",
+  "unresolved": [
+    "R227-492-CANONICAL-POST #2235 exact parent receipt",
+    "async removal/cache reconciliation",
+    "existing metadata-only diagnostic logger clarification",
+    "final fold/build/browser/hosted CI"
+  ],
+  "socialLedgerDelta": 0,
+  "phoneAccess": false,
+  "ownedFixtureProcessStopped": 31392
+}

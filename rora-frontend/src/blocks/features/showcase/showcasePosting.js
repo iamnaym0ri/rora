@@ -1,5 +1,4 @@
 import { describeAttachment, sameAttachmentSource } from '../../../main/messages/lib/mainAttachmentActions.js';
-import { unusableFileError } from '../../../platform/mediaRefusal.js';
 import { reconcileShowcaseSave } from './showcaseOperations.js';
 import { stageShowcaseDraftImage, reconcileShowcaseDraftImage, showcaseImageUnresolved } from './showcaseDraftRecovery.js';
 
@@ -58,9 +57,20 @@ export async function submitShowcasePosting({ store, account, key, live, posting
     return result;
   };
   let row = read();
-  if (row.attempt?.refused || row.fileRefusal) throw refused();
+  if (row.attempt?.refused) throw refused();
+  if (row.fileRefusal) throw Object.assign(unknown(), { response: { status: 400, data: { code: row.fileRefusal } } });
   if (row.attempt) {
-    const checked = await reconcileShowcaseSave({ ...actions, mayReplay: async () => live() && await store.flush() && live() }, row.attempt);
+    let checked;
+    try { checked = await reconcileShowcaseSave({ ...actions, mayReplay: async () => live() && await store.flush() && live() }, row.attempt); }
+    catch (error) {
+      // The explicit same-key replay may be the first response we receive.
+      // Persist its definite refusal just as for the original Create.
+      if (error?.response?.status === 422 && error.response.data?.code === 'content_refused') {
+        row = read(); await save(store, account, key, { ...row, attempt: { ...row.attempt, refused: true } }, live);
+        throw refused();
+      }
+      throw error;
+    }
     guard(live);
     if (!checked.confirmed) throw unknown();
     return settle(checked.result);
@@ -74,12 +84,10 @@ export async function submitShowcasePosting({ store, account, key, live, posting
   if (!media && posting.fileSource) {
     if (!file || !sameAttachmentSource(await describeAttachment(file), posting.fileSource)) throw unknown();
     guard(live);
-    try {
-      media = await stageShowcaseDraftImage({ store, account, key, live, file, uploadId: posting.uploadId,
-        stageMedia: (bytes, id) => actions.stageMedia(bytes, id, { onUploadProgress: event => {
-          if (live() && event.total > 0) progress(90 * event.loaded / event.total);
-        } }) });
-    } catch (error) { if (unusableFileError(error)) throw refused(); throw error; }
+    media = await stageShowcaseDraftImage({ store, account, key, live, file, uploadId: posting.uploadId,
+      stageMedia: (bytes, id) => actions.stageMedia(bytes, id, { onUploadProgress: event => {
+        if (live() && event.total > 0) progress(90 * event.loaded / event.total);
+      } }) });
   }
   row = read();
   const coverResourceId = media?.resourceId || posting.fields.coverResourceId;

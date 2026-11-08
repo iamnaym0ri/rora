@@ -351,6 +351,7 @@ export default function ShowcaseComposer({
       </p>
 
       {saved.attempt?.refused ? <button type="button" className="sw-ghostbtn" onClick={() => {
+        versePostingJobs.dismiss(`${nativeSessionBoundary.account()}:${draftKey}:${saved.posting?.id}`);
         const id = newIdempotencyKey(); attemptRef.current = id;
         setSaved(old => ({ ...old, posting: null, attempt: null, attemptId: id }));
       }}>Edit draft</button> : null}
@@ -538,6 +539,7 @@ export default function ShowcaseComposer({
       {imageLocked && <p className="sw-cmsg" role="status">Your image request is kept until its outcome is confirmed. Closing keeps this draft.</p>}
       {(error || fileRefusalMessage || recovery.notice || (!imageLocked && saved.missingFile && !file && !stagedMedia)) ? <div className="sw-cmsg" id="sw-compose-error" role="alert">{error || fileRefusalMessage || recovery.notice || `Reselect ${saved.missingFile}. Your text was restored.`}</div> : null}
       {saved.fileRefusal ? <button type="button" className="sw-btn" disabled={busy || imageLocked || Boolean(saved.attempt)} onClick={() => {
+        versePostingJobs.dismiss(`${nativeSessionBoundary.account()}:${draftKey}:${saved.posting?.id}`);
         setFile(null); setError(''); setSaved(old => ({ ...old, posting: null, fileRefusal: '', uploadState: 'retired', missingFile: '' }));
       }}>Remove refused image</button> : null}
 

@@ -1672,13 +1672,14 @@
       "FIXTURE: global posting job and island cover the actual Aesthetic/Showcase composers across navigation, real upload fractions, create acknowledgement, explicit keyed retry, final refusal, unknown and account reset. 10 Chromium scenarios pass with zero external requests/page errors. Actual captured Aesthetic payload passes real server117 stage/create under mocked providers and memory tables.",
       "FIXTURE: 692 focused Node cases pass; exact-parent unknown/refused tests fail as expected (error job absent).",
       "PARTIAL: published stage without canonical ID still needs exact author-post reconciliation; final async removal, cross-surface reload/edit UX and client failure logging remain. No closure of server119 claimed.",
-      "SOURCE/FIXTURE: published stages without canonical receipt no longer consume the journal/draft or report Posted. Six Aesthetic browser scenarios include committed/lost response and explicit same-operation status-only retry; exact-parent control fails. Known acknowledged canonical receipt survives reload. Remaining exact parent correlation is a server contract gap: release227-post-receipt-request.json, traced to composerStageStatus, own-list projection and existing migration26 consumer record. Not final client-source."
+      "SOURCE/FIXTURE: published stages without canonical receipt no longer consume the journal/draft or report Posted. Six Aesthetic browser scenarios include committed/lost response and explicit same-operation status-only retry; exact-parent control fails. Known acknowledged canonical receipt survives reload. Remaining exact parent correlation is a server contract gap: release227-post-receipt-request.json, traced to composerStageStatus, own-list projection and existing migration26 consumer record. Not final client-source.",
+      "SOURCE/FIXTURE: release227-refusal-recovery.md. Aesthetic confirmed content/file refusal survives a full document reload and permits explicit Edit draft only; rejected fingerprints stay blocked, unknown/403 retain the fence. Showcase persists a refusal first received during exact-key replay. Plain size errors do not claim a rules violation. 17 browser scenarios pass, 0 external requests/page errors. Three exact-parent regression controls fail as expected. 259 tracked frontend Node files: 2778 pass, 4 platform skips; lint 0 errors/137 inherited warnings. Canonical lost receipt, async removal/cache reconciliation and diagnostic logger contract remain open under #2235."
     ],
     "status": "open",
     "supersedes": [
       "PS-FUNC-APP-119"
     ],
-    "proposed_fix": "Finish the remaining recovery and logging boundaries; then full suites, final binding fold and exact-head green client-source.",
+    "proposed_fix": "Consume R227-492-CANONICAL-POST and logging clarification from #2235, finish author removal/cache/reload reconciliation, then final binding fold/build/browser and exact-head green client-source.",
     "owner_decision_needed": false
   },
   {
@@ -1690,7 +1691,8 @@
     "severity": "P2",
     "evidence": [
       "SOURCE/FIXTURE: release227-posting-checkpoint.md and evidence/release227-client/; no physical/live verification or owner acceptance.",
-      "SOURCE/FIXTURE: Axios stops temporary post coordinates before network/CSRF work, feed observers skip them, legacy comments receive no scope, and Aesthetic focus disables server actions until canonical receipt adoption. Native work/seed contracts remain distinct. Real focus renders local media then adopts501 in the browser success scenario."
+      "SOURCE/FIXTURE: Axios stops temporary post coordinates before network/CSRF work, feed observers skip them, legacy comments receive no scope, and Aesthetic focus disables server actions until canonical receipt adoption. Native work/seed contracts remain distinct. Real focus renders local media then adopts501 in the browser success scenario.",
+      "FIXTURE maintenance: actual PostFocus delete and like-count harnesses now supply the real isLocalPostId dependency introduced by 493. Assertions retained; full tracked frontend Node suite passes. Incoming-island harness similarly binds/asserts account introduced by490."
     ],
     "status": "fixed-unverified",
     "supersedes": [

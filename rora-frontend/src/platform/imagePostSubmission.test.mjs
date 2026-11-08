@@ -21,16 +21,19 @@ function fixture() {
     if (path.endsWith('/status')) return { data: readMode === 'unknown' ? { contract, state: 'reserved' }
       : readMode === 'absent' ? { contract, state: 'absent' } : slots.get(path.slice(0, -7)) || { contract, state: 'absent' } };
     config.onUploadProgress({ loaded: 50, total: 100 });
+    if (mode.startsWith('upload-')) throw Object.assign(Error('private'), { response: {
+      status: mode === 'upload-refused' ? 400 : 403, data: { code: mode === 'upload-refused' ? 'file_too_large_to_check' : 'forbidden' } } });
     const data = { contract, state: 'stored', media: { slot: Number(path.split('/').at(-1)), source: JSON.parse(body.get('source')) }, expiresAt: new Date(Date.now() + 3600000).toISOString() };
     slots.set(path, data); return { data };
   } };
-  const stages = createComposerStages({ store, boundary, http, uuid: () => id });
+  const factory = () => createComposerStages({ store, boundary, http, uuid: () => id });
+  const stages = factory();
   const files = [new File(['generated shapes'], 'shapes.png', { type: 'image/png' })];
   const meta = { verseId: 77, verseType: 'aesthetics', caption: '[fixture] shapes', location: '', mood: '', primaryAesthetic: 'art', vibeTags: [], hashtags: [], visibility: 'public', contentWarning: '', allowComments: true, showLikes: true, allowRemix: true, style: { layout: 'carousel', grain: 20 }, coverIndex: 0, mediaMeta: [{ alt: 'shapes' }] };
   const form = new FormData(); form.append('meta', JSON.stringify(meta)); form.append('media', files[0]);
   const setup = async () => { const reservation = await stages.reserveMedia(30, 'draft', target, files, 'draft bytes'); stages.subscribeProgress(30, 'draft', e => progress.push(e)); return reservation; };
   const post = () => stages.postMedia(30, 'draft', target, id, files, form, '/verses/aesthetic/posts/create', {}, 'draft bytes');
-  return { setup, post, stages, boundary, calls, progress, files, meta, form, store,
+  return { setup, post, stages, factory, boundary, calls, progress, files, meta, form, store,
     row: () => store.get(30, composerStageKey('draft')), mode: value => { mode = value; }, read: value => { readMode = value; },
     creates: () => calls.filter(c => c.path.endsWith('/create')), uploads: () => calls.filter(c => c.body instanceof FormData && !c.path.endsWith('/create')) };
 }
@@ -75,4 +78,38 @@ test('422 is final across repeated Try again; original durable draft and identit
 });
 test('account boundary prevents sending from a retained callback', async () => {
   const h = fixture(); await h.setup(); h.boundary.reset(28); await assert.rejects(h.post()); assert.equal(h.calls.length, 0);
+});
+test('reloaded content refusal is definite, and explicit Edit draft releases only that request without sending', async () => {
+  const h = fixture(); await h.setup(); h.mode('refused'); await assert.rejects(h.post());
+  h.store.put(30, 'draft:draft', { caption: 'newer prose' });
+  const engine = h.factory(), count = h.calls.length;
+  assert.equal((await engine.reconcile(30, 'draft', target)).state, 'media_refused');
+  await assert.rejects(engine.editRefusedMedia(30, 'draft', target, 'stale-id'));
+  await engine.editRefusedMedia(30, 'draft', target, id);
+  assert.equal(h.row(), null); assert.equal(h.calls.length, count);
+  assert.deepEqual(h.store.get(30, 'draft:draft'), { caption: 'newer prose' });
+});
+test('Edit draft after a refused upload keeps the refused fingerprint; same bytes never upload again', async () => {
+  const h = fixture(); await h.setup(); h.mode('upload-refused'); await assert.rejects(h.post());
+  const engine = h.factory(), count = h.calls.length;
+  const result = await engine.reconcile(30, 'draft', target);
+  assert.equal(result.state, 'media_refused'); assert.equal(result.fileRefusal, 'file_too_large_to_check');
+  await engine.editRefusedMedia(30, 'draft', target, id);
+  assert.equal(h.row().posting, false);
+  assert.equal((await engine.reconcile(30, 'draft', target)).state, 'upload_refused');
+  await assert.rejects(engine.select(30, 'draft', target, h.files));
+  assert.equal(h.calls.length, count); assert.equal(h.creates().length, 0);
+  // Changing only the file bytes selects a new slot; the rejected old slot
+  // cannot falsely refuse the new frozen selection.
+  h.mode('ok');
+  const changed = [new File(['new benign bytes'], 'shapes.png', { type: 'image/png' })];
+  await engine.select(30, 'draft', target, changed);
+  await engine.reserveMedia(30, 'draft', target, changed, 'new draft');
+  assert.notEqual((await engine.reconcile(30, 'draft', target)).state, 'media_refused');
+});
+for (const mode of ['lost', 'upload-forbidden']) test(`${mode} never permits Edit draft to retire an uncertain request`, async () => {
+  const h = fixture(); await h.setup(); h.mode(mode); await assert.rejects(h.post());
+  const count = h.calls.length;
+  await assert.rejects(h.factory().editRefusedMedia(30, 'draft', target, id));
+  assert.equal(h.row().id, id); assert.equal(h.calls.length, count);
 });

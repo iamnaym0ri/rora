@@ -95,6 +95,7 @@ for (const [label, body, expected] of [
     const values = [], requests = [], scheduled = [];
     const read = sourceFunction('main/messages/notifications/IncomingCallIsland.jsx', 'read', {
       timer: null, clearTimeout() {}, read() {}, current: () => true, running: false, document: { visibilityState: 'visible' },
+      account: '30',
       setTimeout: (_callback, delay) => scheduled.push(delay), POLL_MS: 5000,
       axios: { get: async path => {
         requests.push(path);
@@ -108,7 +109,7 @@ for (const [label, body, expected] of [
     assert.deepEqual(scheduled, [5000]);
     assert.equal(requests[0], '/rora/main/calls/incoming');
     if (expected === null) { assert.deepEqual(values, [null]); assert.equal(requests.length, 1); }
-    else { assert.equal(values[0].video, expected); assert.equal(values[0].name, '@fixture'); assert.equal(values[0].sessionId, '10'); }
+    else { assert.equal(values[0].video, expected); assert.equal(values[0].name, '@fixture'); assert.equal(values[0].sessionId, '10'); assert.equal(values[0].account, '30'); }
   });
 }
 

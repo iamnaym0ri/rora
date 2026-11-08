@@ -1,5 +1,6 @@
 // The router may unmount the composer; the account still owns its submission.
 // Durable recovery remains in each composer's journal, never in this UI store.
+import { unusableFileError, unusableFileMessage } from './mediaRefusal.js';
 export const POSTING_UNKNOWN = 'Posting could not be confirmed. Your draft is kept. Try again to check the same post.';
 export const POSTING_REFUSED = "A post wasn't published. It didn't meet the rules for posting here.";
 
@@ -29,7 +30,8 @@ export function createPostingJobs({ boundary, url = URL, onPosted = () => {} }) 
       remove(job.view.key); onPosted(); return result;
     }, error => {
       if (live(job)) {
-        job.view = { ...job.view, state: 'error', message: error?.postingRefused ? POSTING_REFUSED : POSTING_UNKNOWN };
+        job.view = { ...job.view, state: 'error', message: unusableFileError(error)
+          ? `${unusableFileMessage(error.response.data.code)} Your draft is kept.` : error?.postingRefused ? POSTING_REFUSED : POSTING_UNKNOWN };
         emit();
       }
       return null;

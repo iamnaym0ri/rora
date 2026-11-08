@@ -27,6 +27,8 @@ const showcaseActions = {
     fixture.upload = { path: '/verses/1/showcase/media', id, size: file.size };
     options.onUploadProgress({ loaded: 50, total: 100 });
     if (fixture.deferUpload) await new Promise(resolve => { fixture.finishUpload = resolve; });
+    if (fixture.mode === 'file-refused') throw Object.assign(Error('private fixture reason'), {
+      response: { status: 400, data: { code: 'file_too_large_to_check' } } });
     return { resourceId: 'fixture_resource' };
   },
   async createWork(request) {
@@ -53,6 +55,8 @@ axios.defaults.adapter = async config => {
     fixture.upload = { path: config.url, source, bytes };
     config.onUploadProgress?.({ loaded: 50, total: 100 });
     if (fixture.deferUpload) await new Promise(resolve => { fixture.finishUpload = resolve; });
+    if (fixture.mode === 'file-refused') throw Object.assign(Error('private fixture reason'), { config,
+      response: { status: 400, config, headers: {}, data: { code: 'file_too_large_to_check' } } });
     const value = { contract: 'composer-stage-2026-11-01.2', state: 'stored', media: { slot: Number(config.url.split('/').at(-1)), source }, expiresAt: new Date(Date.now() + 3600000).toISOString() };
     fixture.stages.set(config.url, value); return ok(value);
   }
@@ -86,6 +90,7 @@ function Fixture() {
   return <AuthContext.Provider value={{ user: { id: 30 } }}><VerseContext.Provider value={ctx}>
     <VersePostingIsland /><Toaster />
     <button onClick={() => navigate('/elsewhere')}>Navigate elsewhere</button>
+    <button onClick={() => navigate('/compose')}>Reopen composer</button>
     <output data-testid="route">{route.pathname}</output>
     <div className="rora-verse-runtime is-phone" data-archetype="aesthetic">
       {route.pathname === '/compose' ? showcase ? <ShowcaseComposer verseId={1} draft={initialShowcase}

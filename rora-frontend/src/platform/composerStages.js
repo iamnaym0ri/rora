@@ -1,6 +1,7 @@
 import { stageTransport, stageFailure, boundedStageTask } from './stageTransport.js';
 import { describeAttachment, sameAttachmentSource } from '../main/messages/lib/mainAttachmentActions.js';
 import { readTextPostReceipt, textPostReceipt, TEXT_POST_RECEIPT_VERSION } from './textPostReceipt.js';
+import { unusableFileError } from './mediaRefusal.js';
 
 export const COMPOSER_STAGE_VERSION = 'composer-stage-2026-11-01.2';
 export const composerStageKey = scope => `composer-stage:${scope}`;
@@ -52,8 +53,21 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
     main_post: '/rora/main/content', verse_post: '/verses/aesthetic/posts', verse_room: '/verses/chat',
   }[target.kind] + `/uploads/${id}/${slot}`);
   const paramsFor = target => target.kind === 'main_post' ? {} : { verseType: target.verseType, verseId: target.verseId };
+  const definiteRefusal = row => {
+    if (row?.createRefused && !row.receipt) return { state: 'media_refused', operationId: row.id, receiptUnavailable: true };
+    // A rejected upload permits editing only before Create was dispatched.
+    // An arbitrary 4xx, or a refusal of an unused slot, says nothing about it.
+    if (!row || row.submitted) return null;
+    const selected = row.posting ? row.submittedItems || [] : row.slots;
+    const refused = selected.map(item => row.slots.find(ref => ref.slot === item.slot))
+      .find(ref => unusableFileError({ response: ref?.refused }));
+    return refused ? { state: row.posting ? 'media_refused' : 'upload_refused', operationId: row.id,
+      fileRefusal: refused.refused.data.code, receiptUnavailable: true } : null;
+  };
   async function inspectFrozen(account, scope, target) {
     const { guard, load, save } = context(account, scope, target), row = load();
+    const refusal = definiteRefusal(row);
+    if (refusal) return refusal;
     if (row?.posting && !row.submitted) return { state: 'unknown', receiptUnavailable: true, operationId: row.id };
     if (!row?.submitted) {
       if (!row?.slots.some(ref => ref.attempted)) return { state: 'none' };
@@ -268,6 +282,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
       const { guard, load, save } = context(account, scope, target);
       const sources = await Promise.all(files.map(describeAttachment)); guard();
       let row = load();
+      if (definiteRefusal(row)?.state === 'media_refused') throw Object.assign(composerRecoveryError(), { postingRefused: true });
       if (row?.posting && row.fields && row.submittedItems?.length === sources.length
         && row.submittedItems.every((item, i) => sameAttachmentSource(item.source, sources[i]))) {
         return { operationId: row.id, items: row.submittedItems, fields: row.fields, resumed: true };
@@ -378,6 +393,22 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
       const { load, save } = context(account, scope, target); const row = load();
       if (!row || row.id !== id) throw failed();
       row.submitted = false; await save(row);
+    },
+    async editRefusedMedia(account, scope, target, expectedId) {
+      const { load, key, guard } = context(account, scope, target);
+      await queues.get(`${account}:${scope}`)?.catch(() => {}); guard();
+      const row = load(), refusal = definiteRefusal(row);
+      if (row?.id !== expectedId || refusal?.state !== 'media_refused'
+        || mediaFlights.has(`${account}:${scope}:${expectedId}`)) throw composerRecoveryError();
+      if (refusal.fileRefusal) {
+        // Keep rejected fingerprints: picking the same file cannot upload it
+        // again. The author can remove/replace it using the normal controls.
+        const editable = { ...row, posting: false };
+        delete editable.submittedItems; delete editable.draftSnapshot;
+        if (!store.put(account, key, editable, 'draft') || !await store.flush()) throw failed();
+        guard();
+      } else await api.consumed(account, scope, target, expectedId);
+      return { operationId: expectedId };
     },
     async consumed(account, scope, target, id) {
       const { key, load, guard } = context(account, scope, target); const row = load();

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { isLocalPostId } from '../src/verses/postIdentity.js';
 import assert from 'node:assert/strict';
 import { PostCountsStore, versePostCountId, acknowledgedVerseLikeCount } from '../src/verses/postCountsStore.js';
 import { sourceFunction } from './contracts/cpSourceHarness.mjs';
@@ -96,6 +97,7 @@ for (const path of ['verses/aestheticPhone/AestheticPhonePostFocus.jsx', 'blocks
     const data = { payload: { liked: true, like_count: value }, counts: value === null ? null : counts('71', value) };
     const update = (setter, read) => value => setter(typeof value === 'function' ? value(read()) : value);
     const toggle = sourceFunction(path, 'toggleLike', {
+      isLocalPostId,
       post, item: post, displayItem: post, data: { id: 71 }, liking: false, busy: false, canInteract: true,
       isSeedAssetPost: false, likedByMe: false, liked: false, likeCount: 3, counts: totals,
       setPost: update(value => { post = value; }, () => post), setCounts: update(value => { totals = value; }, () => totals),

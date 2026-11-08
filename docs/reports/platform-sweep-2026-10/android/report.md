@@ -341,7 +341,7 @@ PS-SAFE-API-011 stays openP0. Common-comment and Main DM canonical edited-item I
 Exact server f8835044 (#1288, contract .4) merged onto client426e65d0. Main profile holds now render heldFields/notApplied, preserve the open editor, discover own holds and check status by heldId without falsely reporting a completed save. PS-SAFE-API-011 stays openP0.17Node and53actual-component browser assertions pass;0external/realAPI requests.7-file lint has0 errors/0 new warnings;1existing geometry-ref warning matches the base. Server cancellation/replay/final-lookup/field-metadata/context defects in#1293 remain; no unsafe native replay or new withdrawal UI was enabled. Reader/Verse profiles, other011renderers and physical/independent/final-release proof remain. Same3legal mismatches; cumulative request unchanged, candidate only. MAIN UI TOUCHED: approved011 Main profile review/read/save handling. Phone/social delta0. See [round2-server-profile.md](round2-server-profile.md), [verification](evidence/round2-server-profile/verification.json) and context.md.
 
 
-## Phase 3 — ChatBlock held DM and room submissions
+## Phase 3 ï¿½ ChatBlock held DM and room submissions
 
 PS-SAFE-API-011 remains open P0. Visible ChatBlock DM, named-room and numeric-channel held acknowledgement/read facet is implemented on exact base7aba1f5fea. The headless edit guard no longer projects a held edit as saved; full Channel Hub review UX remains.19Node/185browser assertions pass, zero external/realAPI requests, four-file lint clean. New server de0dae8a/.5 fetched as context only; not merged. Same3legal mismatches; cumulative request unchanged. MAIN UI TOUCHED:none. Phone/social delta0. See [round2-held-chatblock.md](round2-held-chatblock.md) and [verification](evidence/round2-held-chatblock/verification.json). Remaining recovery/renderers, independent and physical/release proof stay open.
 
@@ -971,3 +971,8 @@ Intermediate client-work from1c224653. New491 and493 proposed fixed-unverified;4
 ## Round2.2.7 contract incorporation (8 Nov2026)
 
 Merged exact3bbac40d once over be555c7b.487 owner Post problems .3 and490 canonical in-app Answer/status-first retry proposed fixed-unverified (source/fixture only).492 published-stage guard preserves draft/journal; final canonical receipt remains a blocking server contract request. See release227-contract-incorporation.md and release227-post-receipt-request.json.730 focused Node+25 real-server contract tests; isolated browser proofs; no phone/prod. Final client-source/build/CI not claimed.
+
+
+## Round 2.2.7 refused-post recovery
+
+PS-FUNC-WEB-492 remains partial/open. Definitive image-post refusals now survive reload with explicit draft editing; unknown operations remain fenced. Showcase records a refusal first received on keyed replay. 259 frontend Node files: 2778 pass/4 platform skips; lint 0 errors/137 inherited warnings; 17 browser scenarios pass. Three exact-parent negative controls reproduce the failures. Six intermediate bindings require the final fold. Exact post receipt/logging still awaits #2235; no final client-source or phone proof. MAIN UI TOUCHED: approved posting-island file-refusal copy. Social delta0; skill Playwright. Full report: [release227-refusal-recovery.md](release227-refusal-recovery.md).

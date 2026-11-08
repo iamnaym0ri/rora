@@ -1,0 +1,122 @@
+{
+  "results": [
+    {
+      "scenario": "success",
+      "pass": true
+    },
+    {
+      "scenario": "retry",
+      "pass": true
+    },
+    {
+      "scenario": "refused",
+      "pass": true
+    },
+    {
+      "scenario": "unknown",
+      "pass": true
+    },
+    {
+      "scenario": "account",
+      "pass": true
+    },
+    {
+      "scenario": "published-lost",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "payloads": [
+    {
+      "create": {
+        "fields": [
+          [
+            "meta",
+            "{\"verseId\":1,\"verseType\":\"aesthetics\",\"caption\":\"Shapes #fixture\",\"location\":\"\",\"mood\":\"\",\"primaryAesthetic\":null,\"vibeTags\":[],\"hashtags\":[\"fixture\"],\"visibility\":\"public\",\"contentWarning\":false,\"allowComments\":true,\"showLikes\":true,\"allowRemix\":true,\"style\":{\"layout\":\"carousel\",\"grain\":20},\"coverIndex\":0,\"mediaMeta\":[{\"id\":\"06b00db5-8a0d-4485-b0b5-8bbbd808c310\",\"kind\":\"image\",\"name\":\"shape.png\",\"size\":68,\"alt\":\"\",\"isCover\":true,\"existing\":false,\"removed\":false,\"url\":null}],\"stagedMedia\":{\"operationId\":\"41c2ff5d-d1e1-4b58-9bd0-0e2d8df2ced9\",\"items\":[{\"slot\":0,\"source\":{\"name\":\"shape.png\",\"type\":\"image/png\",\"size\":68,\"sha256\":\"4a9f1233cdb3ef1d149c559594dd96ad6517a5da1da20f3badee3eceff288b65\"},\"alt\":\"\",\"isCover\":true}]}}"
+          ]
+        ],
+        "key": "41c2ff5d-d1e1-4b58-9bd0-0e2d8df2ced9"
+      },
+      "upload": {
+        "path": "/verses/aesthetic/posts/uploads/41c2ff5d-d1e1-4b58-9bd0-0e2d8df2ced9/0",
+        "source": {
+          "name": "shape.png",
+          "type": "image/png",
+          "size": 68,
+          "sha256": "4a9f1233cdb3ef1d149c559594dd96ad6517a5da1da20f3badee3eceff288b65"
+        },
+        "bytes": [
+          137,
+          80,
+          78,
+          71,
+          13,
+          10,
+          26,
+          10,
+          0,
+          0,
+          0,
+          13,
+          73,
+          72,
+          68,
+          82,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          8,
+          4,
+          0,
+          0,
+          0,
+          181,
+          28,
+          12,
+          2,
+          0,
+          0,
+          0,
+          11,
+          73,
+          68,
+          65,
+          84,
+          120,
+          218,
+          99,
+          252,
+          255,
+          31,
+          0,
+          3,
+          3,
+          2,
+          0,
+          239,
+          154,
+          80,
+          219,
+          0,
+          0,
+          0,
+          0,
+          73,
+          69,
+          78,
+          68,
+          174,
+          66,
+          96,
+          130
+        ]
+      }
+    }
+  ]
+}

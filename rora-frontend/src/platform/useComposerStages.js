@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { unusableFileError } from './mediaRefusal.js';
+import { unusableFileError, unusableFileMessage } from './mediaRefusal.js';
+import { POSTING_REFUSED } from './postingJobs.js';
 import { stageFailure } from './stageTransport.js';
 import axios from '../axios.jsx';
 import { recoveryStore } from './browserRecovery.js';
@@ -67,6 +68,8 @@ export default function useComposerStages({ scope, target, files, enabled = true
   const statusCopy = result => {
     lastStatus.current = result;
     if (result.state === 'upload_stored') return null;
+    if (result.fileRefusal) return `${unusableFileMessage(result.fileRefusal)} Your draft is kept. Remove or replace the file to continue.`;
+    if (result.state === 'media_refused') return `${POSTING_REFUSED} Your draft is kept.`;
     if (result.state?.startsWith('upload_')) return stageFailure(result.state === 'upload_absent').message;
     if (result.state === 'text_refused') return 'This post cannot be published. Your draft is kept.';
     if (result.state === 'text_expired') return 'This submission can no longer be checked. It may have been published. Your draft is kept.';
@@ -125,6 +128,20 @@ export default function useComposerStages({ scope, target, files, enabled = true
     recovery, check,
     canSeparate: lastStatus.current?.textOnly !== true && lastStatus.current?.receiptUnavailable !== true,
     textRefused: lastStatus.current?.state === 'text_refused',
+    mediaRefused: lastStatus.current?.state === 'media_refused',
+    async editRefusedMedia() {
+      if (!enabled || running.current || lastStatus.current?.state !== 'media_refused') return;
+      running.current = true;
+      const current = captureView();
+      try {
+        const result = await composerStages.editRefusedMedia(account, scope, target, lastStatus.current.operationId);
+        if (!current()) return;
+        versePostingJobs.dismiss(`${account}:${scope}:${result.operationId}`);
+        const next = await composerStages.reconcile(account, scope, target);
+        if (current()) setRecovery(statusCopy(next));
+      } catch { if (current()) setRecovery(composerRecoveryError().message); }
+      finally { running.current = false; }
+    },
     async editRefusedText() {
       if (!enabled || running.current || lastStatus.current?.state !== 'text_refused') return;
       running.current = true;
@@ -213,7 +230,7 @@ export default function useComposerStages({ scope, target, files, enabled = true
                 return await recovered(result, presentation.onConfirmed);
               } catch (error) {
                 if (error.postingRefused || unusableFileError(error)) {
-                  refuse(); error.postingRefused = true;
+                  refuse();
                 }
                 throw error;
               } finally { unsubscribe(); }

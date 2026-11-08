@@ -5,6 +5,10 @@ export default function ComposerRecoveryExit({ stages, disabled, className = '',
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const style = { minHeight: 48, minWidth: 48 };
+  if (stages.recovery && stages.mediaRefused) return <button type="button" className={className} style={style} disabled={disabled || busy} onClick={async () => {
+    setBusy(true);
+    try { await stages.editRefusedMedia(); } finally { setBusy(false); }
+  }}>Edit draft</button>;
   if (stages.recovery && stages.textRefused) return <button type="button" className={className} style={style} disabled={disabled || busy} onClick={async () => {
     setBusy(true);
     try { await stages.editRefusedText(); } finally { setBusy(false); }

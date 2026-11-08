@@ -73,6 +73,14 @@ test('final refusal keeps the draft and never resends even on Try again', async 
   await assert.rejects(h.send(posting), e => e.postingRefused); await assert.rejects(h.send(posting), e => e.postingRefused);
   assert.equal(h.calls.filter(c => c[0] === 'create').length, 1); assert.equal(h.row().draft.title, 'Shapes');
 });
+test('definite refusal first received on a same-key replay is durable and prevents another resend', async () => {
+  const h = fixture(), posting = await h.prepare(); h.mode('lost'); await assert.rejects(h.send(posting));
+  h.mode('refused'); await assert.rejects(h.send(posting), error => error.postingRefused);
+  assert.equal(h.row().attempt.refused, true);
+  await assert.rejects(h.send(posting), error => error.postingRefused);
+  assert.equal(h.calls.filter(call => call[0] === 'create').length, 2);
+  assert.equal(h.row().draft.title, 'Shapes');
+});
 test('storage refusal prevents any network mutation', async () => {
   const h = fixture(); h.flush(false); await assert.rejects(h.prepare()); assert.equal(h.calls.length, 0);
 });

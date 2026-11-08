@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sourceFunction } from './cpSourceHarness.mjs';
+import { isLocalPostId } from '../../src/verses/postIdentity.js';
 
 // Execute the real delete callback into the real navigation handler. No HTTP,
 // router, phone or owner data is used; delayed responses are controlled promises.
@@ -22,6 +23,7 @@ function harness({ result = 'success', seed = false, directId = null } = {}) {
     logBestEffortIntentError: (_label, error) => { throw error; },
   });
   const remove = sourceFunction('verses/aestheticPhone/AestheticPhonePostFocus.jsx', 'handleDelete', {
+    isLocalPostId,
     runtime: { userId: 30, subaccountId: 12 }, authoredPosts: { forget() {} },
     post: { id: 997, isSeedAsset: seed }, verseId: 998, verseType: 'aesthetics',
     axios: { delete: (...args) => { requests.push(args); return pending; } },

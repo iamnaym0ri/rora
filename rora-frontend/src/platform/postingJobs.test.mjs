@@ -38,3 +38,9 @@ test('account change drops callbacks, bytes and retry; late success produces no 
   h.boundary.reset(28); pending.resolve({ id: 7 }); await result; await h.jobs.retry('original');
   assert.equal(sends, 1); assert.deepEqual(h.successes, []); assert.deepEqual(h.jobs.snapshot(), []); assert.equal(h.revoked.length, 1);
 });
+test('file-size refusal shows the plain size outcome, never a rules violation or raw server detail', async () => {
+  const h = fixture();
+  await h.start(() => { throw Object.assign(Error('private details'), { response: { status: 400, data: { code: 'file_too_large_to_check' } } }); });
+  assert.equal(h.jobs.snapshot()[0].message, 'This file is too large to check. Your draft is kept.');
+  assert.equal(h.successes.length, 0);
+});

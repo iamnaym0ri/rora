@@ -77,15 +77,15 @@
     },
     "rora-frontend/src/platform/ComposerRecoveryExit.jsx": {
       "current": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
-      "required": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1"
+      "required": "d6fc0dfe8cbf7f326e58fb2b1f7595fce57666f236403fda9df419c9c3e0f1f9"
     },
     "rora-frontend/src/platform/composerStages.js": {
       "current": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae",
-      "required": "7774f611b8bc48b2e4f65ffbff9d779067f27a6736c6757f5181ab33476cbf6a"
+      "required": "2d317c25267f1190c3390a96095403bf3773ed6f3fe88c183a1315b1c8e8655b"
     },
     "rora-frontend/src/platform/useComposerStages.js": {
       "current": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a",
-      "required": "94dda0b44f111de624ce0cece7e21d5522ae5aa55a0e7f4108651faa5d70def7"
+      "required": "86f6df79e22da9d76f739ded872b6c64f4ffd347740628a86f9de659b1b3d768"
     },
     "rora-frontend/src/verseNav.jsx": {
       "current": "ec89ba4916350be4d180a2a99eac422c4c855029547017ed5a3e8afcae4d0d5c",
@@ -726,7 +726,7 @@
     "correctedServer": "b6efd66366ff46a530fce2b16cbb3d2073958bab"
   },
   "round227Posting": {
-    "parent": "1c224653d77ac5ce8a74be5df0f01df4d157f72c",
+    "parent": "2a695302833fe0e0d4226f1b617762ec8be13f6c",
     "boundFilesFinal": false,
     "refreshRequestedNow": false,
     "mismatches": [
@@ -748,14 +748,21 @@
       {
         "file": "rora-frontend/src/platform/composerStages.js",
         "current": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae",
-        "required": "1b195b4cc6d1bb88a1e03fd0321ce74e2e6e8c6093fdbf573e36d9da8640c5c9"
+        "required": "2d317c25267f1190c3390a96095403bf3773ed6f3fe88c183a1315b1c8e8655b"
       },
       {
         "file": "rora-frontend/src/platform/useComposerStages.js",
         "current": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a",
-        "required": "bb5606efb99b7d5ce3933b2b160a01a07c1f0a6ea12b6ba6a7ff75fa40f7d6e4"
+        "required": "86f6df79e22da9d76f739ded872b6c64f4ffd347740628a86f9de659b1b3d768"
+      },
+      {
+        "file": "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+        "current": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
+        "required": "d6fc0dfe8cbf7f326e58fb2b1f7595fce57666f236403fda9df419c9c3e0f1f9"
       }
     ],
-    "note": "Intermediate client-work: accumulate exact bytes. One final fold after remaining 490/122 integration and recovery work. Do not change activationAllowed."
+    "note": "Intermediate client-work. 487/490 are complete at source/fixture scope. Exact author-post receipt and logging clarification await #2235. Final fold only after remaining 492 recovery; activationAllowed stays false.",
+    "matchingBindings": 351,
+    "sourceBindingsTotal": 357
   }
 }

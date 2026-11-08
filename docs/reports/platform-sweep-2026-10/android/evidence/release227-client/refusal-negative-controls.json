@@ -1,0 +1,25 @@
+[
+  {
+    "base": "2a695302833fe0e0d4226f1b617762ec8be13f6c",
+    "module": "src/platform/composerStages.js",
+    "exitCode": 1,
+    "failed": 2,
+    "expectedFailures": 2,
+    "expectedRed": true,
+    "names": [
+      "reloaded content refusal is definite, and explicit Edit draft releases only that request without sending (28.4137ms)",
+      "Edit draft after a refused upload keeps the refused fingerprint; same bytes never upload again (2.4656ms)"
+    ]
+  },
+  {
+    "base": "2a695302833fe0e0d4226f1b617762ec8be13f6c",
+    "module": "src/blocks/features/showcase/showcasePosting.js",
+    "exitCode": 1,
+    "failed": 1,
+    "expectedFailures": 1,
+    "expectedRed": true,
+    "names": [
+      "definite refusal first received on a same-key replay is durable and prevents another resend (10.1074ms)"
+    ]
+  }
+]
