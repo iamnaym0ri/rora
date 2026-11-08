@@ -1,0 +1,4 @@
+RED control (8 Nov): embed-worker of 4aeb6b01 (git archive) + this source's proofs/unchecked_image_contract.py:
+Ran 21 tests in 0.085s
+FAILED (failures=9, errors=47)
+Every failing test is in ReturnedAnswersSurvive (the 770/771 regressions); the 15 earlier tests pass on both trees.

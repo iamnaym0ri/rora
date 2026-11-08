@@ -277,31 +277,47 @@ class VisionSafeSearchAdapter:
                               headers={"x-goog-api-key": self.api_key, "Content-Type": "application/json"})
 
     def annotate(self, renditions: Sequence[mr.Rendition]) -> Dict[str, Any]:
-        """digest → safeSearchAnnotation; raises _ProviderFailure on any batch failure."""
+        """digest → safeSearchAnnotation; raises _ProviderFailure if any rendition went unanswered.
+
+        Every answer Google actually returned is kept, and travels on the failure (`answers`), so a returned
+        refusal is never discarded because another frame or batch failed (iMac #2269, PS-SAFE-WORKER-770). A
+        per-image error does not stop the remaining images or batches; a batch-level failure (transport, HTTP,
+        malformed body) stops further requests. The first failure is the one reported. A malformed per-image
+        error (a string, a list, a non-integer code) is an ordinary per-image error (PS-FUNC-WORKER-771).
+        """
         answers: Dict[str, Any] = {}
+        first: Optional[_ProviderFailure] = None
         for batch in mr.plan_batches(renditions, budget=self.budget, max_images=self.max_batch):
             body = mr.request_body(batch)
             if len(body) > self.budget:  # the plan is exact; this is the belt to its braces
-                raise _ProviderFailure("failed", {"kind": "permanent", "code": "request_over_budget"}, own=True)
+                first = first or _ProviderFailure("failed", {"kind": "permanent", "code": "request_over_budget"},
+                                                  own=True)
+                break
             self.requests_sent.append(len(body))
             try:
                 response = self._post(body)
             except Exception as exc:  # noqa: BLE001
-                raise _ProviderFailure("failed", {"kind": "transient", "code": "transport_error",
-                                                  "reason": type(exc).__name__}) from exc
+                first = first or _ProviderFailure("failed", {"kind": "transient", "code": "transport_error",
+                                                             "reason": type(exc).__name__})
+                break
             payload = _safe_json(response)
             if response.status_code != 200:
                 status, error = classify_http_failure(response.status_code, payload)
-                raise _ProviderFailure(status, error)
-            entries = (payload or {}).get("responses") if isinstance(payload, dict) else None
+                first = first or _ProviderFailure(status, error)
+                break
+            entries = payload.get("responses") if isinstance(payload, dict) else None
             if not isinstance(entries, list) or len(entries) != len(batch):
-                raise _ProviderFailure("failed", {"kind": "transient", "code": "malformed_response"})
+                first = first or _ProviderFailure("failed", {"kind": "transient", "code": "malformed_response"})
+                break
             for rendition, entry in zip(batch, entries):
-                if not isinstance(entry, dict) or entry.get("error"):
-                    code = (entry or {}).get("error", {}).get("code") if isinstance(entry, dict) else None
-                    kind = "transient" if code in _TRANSIENT_RPC else "permanent"
-                    raise _ProviderFailure("failed", {"kind": kind, "code": "image_error", "rpcCode": code})
+                error = entry.get("error") if isinstance(entry, dict) else None
+                if not isinstance(entry, dict) or error:
+                    first = first or _ProviderFailure("failed", _image_error(error))
+                    continue
                 answers[rendition.sha256] = entry.get("safeSearchAnnotation")
+        if first is not None:
+            first.answers = answers
+            raise first
         return answers
 
     def screen(self, data: bytes, *, sha256: str, owner: Optional[int], store: Optional[ScreeningStore],
@@ -338,8 +354,12 @@ class VisionSafeSearchAdapter:
             answers = self.annotate(unique)
         except _ProviderFailure as failure:
             # `visionUnanswered`: the request to Vision, or Vision's own answer, failed for this image (not Rora's
-            # read of the file). sfw-2026-11-08.2 may publish it (media_assessment.apply_unchecked_rule).
+            # read of the file). sfw-2026-11-08.2 may publish it (media_assessment.apply_unchecked_rule), but never
+            # over a refusal Vision did return for another frame: `returned` carries the answered frames' verdict.
             extra = {} if failure.own else {"visionUnanswered": True}
+            returned = _returned_verdict(failure.answers, by_frame, inspection.frames_total, mapping_version)
+            if returned:
+                extra["returned"] = returned
             return capability_result(failure.status, error=failure.error, completed_at=self.clock(), **extra,
                                      **common)
         except mr.DecodeError as exc:
@@ -384,6 +404,34 @@ class _ProviderFailure(Exception):
         self.error = error
         #: True for Rora's own guard (not the provider's answer or the transport to it).
         self.own = own
+        #: digest → safeSearchAnnotation for every rendition Vision did answer before or beside the failure.
+        self.answers: Dict[str, Any] = {}
+
+
+def _image_error(error: Any) -> Dict[str, Any]:
+    """A per-image Vision error, whatever its shape: only an integer RPC code is read (PS-FUNC-WORKER-771)."""
+    code = error.get("code") if isinstance(error, dict) else None
+    code = code if isinstance(code, int) and not isinstance(code, bool) else None
+    return {"kind": "transient" if code in _TRANSIENT_RPC else "permanent", "code": "image_error", "rpcCode": code}
+
+
+def _returned_verdict(answers: Mapping[str, Any], by_frame: Mapping[int, str], frames_total: int,
+                      mapping_version: str) -> Optional[Dict[str, Any]]:
+    """The verdict of the frames Vision did answer when others failed; None when it answered none."""
+    decisions = []
+    for index in range(frames_total):
+        digest = by_frame.get(index)
+        if digest is None or digest not in (answers or {}):
+            continue
+        annotation = answers[digest] if isinstance(answers[digest], dict) else {}
+        decisions.append(mp.decide_suitability({"modality": "image", **{d: annotation.get(d)
+                                                                          for d in ("adult", "racy", "violence")}},
+                                               mapping_version))
+    if not decisions:
+        return None
+    verdict = mp.combine_suitability(decisions)
+    return {"verdict": verdict["verdict"], "reasonCodes": verdict["reasonCodes"], "framesAnswered": len(decisions),
+            "framesTotal": frames_total}
 
 
 # ── suitability.video : Video Intelligence ───────────────────────────────────

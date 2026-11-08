@@ -2432,14 +2432,15 @@
     "status": "fixed-unverified",
     "title": "Owner decision (8 Nov, 2.2.7 final additions): an image Vision could not check publishes (mapping sfw-2026-11-08.2) instead of going to review",
     "criterion": "Owner decisions 8 Nov 2026 (#2265; coordinator note: Vision error or timeout, no SafeSearch result, a missing or UNKNOWN dimension publish; only adult or violence VERY_LIKELY refuse; known-content and child-safety unchanged and fail-closed)",
-    "proof": "source + offline contracts (media_policy_contract 29; new stdlib unchecked_image_contract 15 in the CI set; CI set 8/8); Pillow-dependent proofs updated by reading, not run on rora-Server; not live",
+    "proof": "source + offline contracts (media_policy_contract 29; stdlib unchecked_image_contract 21 in the CI set; CI set 8/8; the iMac #2269 reviewer fixture 21/21); Pillow-dependent proofs updated by reading, not run on rora-Server; not live",
     "supersedes": [],
     "evidence": [
       "embed-worker commit 2785748f: media_policy unchecked_passes for images; safety_providers marks Vision-side failures visionUnanswered; media_assessment.apply_unchecked_rule records a completed pass with an unchecked marker (permanent/timeout/coverage at once, transient after its retries) on both worker paths; media_result keeps the marker",
       "Unchanged: Vision setup failures (no key, 401, 403), Rora's own read (decode, frame limit, digest, unreadable), video, known-content and child-safety capabilities, the .1 and launch mappings",
       "No migration: the database release check needs completed+pass, which the recorded unchecked pass satisfies; the record stays truthful",
       "Legal: embed-worker/rora_embed_worker.py binding refreshed (357, activationAllowed=false)",
-      "round-227.md section 13.1"
+      "round-227.md section 13.1",
+      "iMac #2269 on 4aeb6b01: PS-SAFE-WORKER-770 (a returned refusal was discarded when another frame or batch failed, then published unchecked) and PS-FUNC-WORKER-771 (malformed per-image error shapes crashed the parser) fixed together on source: annotate keeps returned answers; a returned refusal refuses at once under .2; an unchecked pass only when every answered frame passed; any malformed error is an ordinary per-image error. unchecked_image_contract 21/21 (RED 56 on 4aeb6b01); the iMac fixture 21/21 as expected (round-227.md section 13.3)"
     ],
     "proposed_fix": "Done on source (2785748f). Grant: deploy the worker; M-1 pin step only if the active policy pins sfw-2026-10-06.1 (UPDATE to sfw-2026-11-08.2, 1 row)."
   },

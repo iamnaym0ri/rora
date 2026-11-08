@@ -16,6 +16,9 @@ worker's screen_admission (compiled from rora_embed_worker.py through scan_faile
   * The built result validates, records the marker, and satisfies the database's release predicate
     (media_safety_assessment_releasable_v1, mirrored below from MEDIA_SAFETY_2026-10-06_07_release.sql).
   * Both worker paths apply it: screen_admission (admissions) and screen_reference (the per-URL post and message path).
+  * iMac #2269: a refusal Vision returned survives another frame's or batch's failure, in either order and across
+    batches (PS-SAFE-WORKER-770), and a malformed per-image error is an ordinary per-image error through the same
+    rule (PS-FUNC-WORKER-771).
 """
 
 import hashlib
@@ -46,13 +49,18 @@ CERTAIN, LAUNCH = mp.MAPPING_VERSION_CERTAIN_ONLY, mp.MAPPING_VERSION_LAUNCH
 
 
 def fake_render(data, *, frame_limit=mr.ANIMATED_FRAME_LIMIT, budget=mr.REQUEST_BUDGET_BYTES):
-    """media_rendition.render without Pillow: one still frame, or the decoder's own two refusals."""
+    """media_rendition.render without Pillow: one still frame, two distinct frames, or the decoder's two refusals."""
     if data == b"undecodable":
         raise mr.DecodeError("open_failed:UnidentifiedImageError")
+    if data == TWO_FRAMES:
+        return mr.ImageInspection("GIF", 2, 8, 8), [mr.Rendition(0, b"frame one", 8, 8), mr.Rendition(1, b"frame two", 8, 8)]
     inspection = mr.ImageInspection("JPEG", 99 if data == b"too-many-frames" else 1, 8, 8)
     if inspection.frames_total > frame_limit:
         return inspection, None
     return inspection, [mr.Rendition(0, b"rendition:" + data, 8, 8)]
+
+
+TWO_FRAMES = b"two distinct frames"
 
 
 class Response:
@@ -86,6 +94,39 @@ def screen(answer, data=IMAGE, mapping=mp.MAPPING_VERSION, key="synthetic"):
     adapter = sp.VisionSafeSearchAdapter(key, transport=Vision(answer))
     return adapter.screen(data, sha256=hashlib.sha256(data).hexdigest(), owner=30, store=None,
                           mapping_version=mapping)
+
+
+class Batches:
+    """One reply per request, in order: a list of response entries (HTTP 200), a Response, or an exception."""
+
+    def __init__(self, *replies):
+        self.replies, self.calls = list(replies), 0
+
+    def post(self, url, data=None, headers=None, timeout=None):
+        self.calls += 1
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        if isinstance(reply, Response):
+            return reply
+        assert len(reply) == len(json.loads(data)["requests"]), "the fixture answers each request exactly"
+        return Response(200, {"responses": reply})
+
+
+def screen_frames(*replies, batch=16, mapping=mp.MAPPING_VERSION):
+    transport = Batches(*replies)
+    adapter = sp.VisionSafeSearchAdapter("synthetic", transport=transport, max_batch=batch)
+    result = adapter.screen(TWO_FRAMES, sha256=hashlib.sha256(TWO_FRAMES).hexdigest(), owner=30, store=None,
+                            mapping_version=mapping)
+    return result, transport.calls
+
+
+def answer(**dims):
+    return {"safeSearchAnnotation": {**CLEAN, **dims}}
+
+
+MALFORMED_ERRORS = ("malformed", ["malformed"], {"code": []}, {"code": True}, {"code": "13"}, {"code": 13.0},
+                    {"message": "no code"})
 
 
 def image_object(result, required=(mp.CAP_IMAGE,)):
@@ -282,6 +323,104 @@ class TheRule(StubbedRender):
         unmarked = image_object({**failed, "visionUnanswered": None})
         self.assertEqual(ma.apply_unchecked_rule([unmarked], policy=policy_for(), attempt=3), 0)
         self.assertEqual(ma.apply_unchecked_rule([None, "x", {}], policy=policy_for(), attempt=3), 0)
+
+
+class ReturnedAnswersSurvive(StubbedRender):
+    """iMac #2269: PS-SAFE-WORKER-770 (a refusal Vision returned survives any other frame's or batch's failure) and
+    PS-FUNC-WORKER-771 (a malformed per-image error is an ordinary per-image error, through the same rule)."""
+
+    def assert_refused(self, result, code, attempt=1):
+        published, decision, built = decide([image_object(result)], policy_for(), attempt=attempt)
+        self.assertEqual((published, decision["action"], decision["reasonCodes"]), (0, "refuse", [code]))
+        cap = built["capabilities"][mp.CAP_IMAGE]
+        self.assertEqual((cap["status"], cap["outcome"], cap["partial"]["reason"]),
+                         ("completed", "refuse", "vision_partial_answer"))
+        self.assertNotIn("unchecked", cap)
+        self.assertEqual(mres.validate_result(built), [])
+        self.assertFalse(releasable(built, [mp.CAP_IMAGE]))
+
+    def test_same_response_either_order(self):
+        for dimension, code in (("adult", mp.ADULT_POLICY_VIOLATION), ("violence", mp.VIOLENT_IMAGERY)):
+            for error in ({"code": 3}, {"code": 13}) + MALFORMED_ERRORS:
+                for order in ("refusal first", "error first"):
+                    with self.subTest(dimension=dimension, error=error, order=order):
+                        pair = [answer(**{dimension: "VERY_LIKELY"}), {"error": error}]
+                        result, calls = screen_frames(pair if order == "refusal first" else pair[::-1])
+                        self.assertEqual((result["status"], calls), ("failed", 1))
+                        self.assertEqual(result["returned"], {"verdict": "refuse", "reasonCodes": [code],
+                                                              "framesAnswered": 1, "framesTotal": 2})
+                        for attempt in (1, 3):  # a returned refusal needs no retry
+                            self.assert_refused(result, code, attempt)
+
+    def test_across_batches(self):
+        refused, failing = [answer(adult="VERY_LIKELY")], [{"error": {"code": 13}}]
+        cases = {
+            "refusal, then a per-image error": (refused, failing),
+            "a per-image error, then the refusal (the next batch is still asked)": (failing, refused),
+            "refusal, then HTTP 503": (refused, Response(503, {})),
+            "refusal, then a transport error": (refused, ConnectionError("simulated outage")),
+            "refusal, then a malformed body": (refused, Response(200, {"responses": "x"})),
+            "refusal, then HTTP 401 (setup)": (refused, Response(401, {})),
+            "refusal, then HTTP 403 (setup)": (refused, Response(403, {"error": {"status": "SERVICE_DISABLED"}})),
+        }
+        for name, replies in cases.items():
+            with self.subTest(name):
+                result, calls = screen_frames(*replies, batch=1)
+                self.assertEqual(calls, 2)
+                self.assertEqual(result["returned"]["verdict"], "refuse")
+                self.assert_refused(result, mp.ADULT_POLICY_VIOLATION)
+
+    def test_a_batch_level_failure_stops_and_only_returned_answers_count(self):
+        # Google answered nothing for the image yet: the refusal in the unsent batch was never returned.
+        result, calls = screen_frames(Response(503, {}), [answer(adult="VERY_LIKELY")], batch=1)
+        self.assertEqual((calls, result["error"]["code"], result.get("returned")), (1, "http_503", None))
+        self.assertEqual(decide([image_object(result)], policy_for(), attempt=1)[1]["action"], "retry")
+        published, decision, _ = decide([image_object(result)], policy_for(), attempt=3)
+        self.assertEqual((published, decision["action"]), (1, "release"))
+        # One frame answered clean, the other's batch failed: published unchecked, with the count answered.
+        result, _ = screen_frames([answer()], Response(503, {}), batch=1)
+        published, decision, built = decide([image_object(result)], policy_for(), attempt=3)
+        self.assertEqual((published, decision["action"]), (1, "release"))
+        self.assertEqual(built["capabilities"][mp.CAP_IMAGE]["unchecked"],
+                         {"reason": "vision_unanswered", "kind": "transient", "code": "http_503", "framesAnswered": 1,
+                          "framesTotal": 2, "objects": 1})
+
+    def test_malformed_errors_are_ordinary_per_image_errors(self):
+        for error in MALFORMED_ERRORS:
+            with self.subTest(error=error):
+                result = screen(Response(200, {"responses": [{"error": error}]}))
+                self.assertEqual((result["status"], result["error"]), ("failed", {"kind": "permanent", "code": "image_error",
+                                                                                 "rpcCode": None}))
+                self.assertIs(result["visionUnanswered"], True)
+                published, decision, built = decide([image_object(result)], policy_for(), attempt=1)
+                self.assertEqual((published, decision["action"]), (1, "release"))
+                self.assertEqual(built["capabilities"][mp.CAP_IMAGE]["unchecked"]["kind"], "permanent")
+        for entry in ("x", None, 5, []):
+            with self.subTest(entry=entry):
+                result = screen(Response(200, {"responses": [entry]}))
+                self.assertEqual(result["error"]["rpcCode"], None)
+                self.assertEqual(decide([image_object(result)], policy_for(), attempt=1)[1]["action"], "release")
+        transient = screen(Response(200, {"responses": [{"error": {"code": 14}}]}))
+        self.assertEqual(transient["error"], {"kind": "transient", "code": "image_error", "rpcCode": 14})
+
+    def test_the_earlier_mappings_hold_exactly_as_before(self):
+        for mapping in (CERTAIN, LAUNCH):
+            with self.subTest(mapping=mapping):
+                result, _ = screen_frames([answer(adult="VERY_LIKELY"), {"error": {"code": 3}}], mapping=mapping)
+                self.assertEqual(result["returned"]["verdict"], "refuse")  # recorded, not acted on by .1 / launch
+                published, decision, _ = decide([image_object(result)], policy_for(mapping), attempt=3)
+                self.assertEqual((published, decision["action"]), (0, "hold_review"))
+
+    def test_nothing_but_a_returned_pass_or_refusal_is_converted(self):
+        base = screen(Response(400, {}))
+        for returned in ({"verdict": "review", "reasonCodes": ["screening_unavailable"]},
+                         {"verdict": "refuse", "reasonCodes": ["csam_match"]},
+                         {"verdict": "refuse", "reasonCodes": []}, {"verdict": None}):
+            with self.subTest(returned=returned):
+                objects = [image_object({**base, "returned": returned})]
+                published, decision, _ = decide(objects, policy_for(), attempt=3)
+                self.assertEqual((published, decision["action"]), (0, "hold_review"))
+                self.assertEqual(objects[0]["capabilities"][mp.CAP_IMAGE]["status"], "failed")
 
 
 class BothWorkerPaths(StubbedRender):

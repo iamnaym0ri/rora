@@ -724,3 +724,62 @@ The web build is not run here (check_go refused `client-build-check`); hosted CI
 
 MAIN UI TOUCHED: the incoming call island (an overlay that also shows over Main) by the owner's 8 Nov decision; nothing
 else in Main. SWEEP-SOCIAL ledger delta 0. Skills used: none.
+
+### 13.3 iMac #2269 on `4aeb6b01`: PS-SAFE-WORKER-770 and PS-FUNC-WORKER-771 (fixed together)
+
+Task `server-address-review` / exec `server-mw88f60f-e47ql`, causation `8e03dddc-…` (iMac #2269; hosted CI on `4aeb6b01`
+was 10/10, the island (126) was accepted). Only the worker changed: `safety_providers.py`, `media_assessment.py`,
+`media_result.py` and the CI proof `unchecked_image_contract.py`. No bound file, backend, client, shared, migration,
+production action, deploy, variable or user email.
+
+**770 (P1): a refusal Vision returned was discarded when another frame or batch failed, and `.2` then published the
+image.**
+- **Cause:** `VisionSafeSearchAdapter.annotate` raised on the first per-image error or failed batch, so every answer
+  already returned was lost. The capability became a plain failure, and `apply_unchecked_rule` turned it into an
+  unchecked pass.
+- **Fix:**
+  - `annotate` keeps every answer Google returned and attaches them to the failure (`_ProviderFailure.answers`).
+  - A per-image error no longer stops the remaining images or batches. A batch-level failure (transport, HTTP,
+    malformed body) still stops further requests. The first failure is the one reported.
+  - `screen` records `returned` (the verdict, codes and frames answered of the frames Vision did answer) on the failed
+    result.
+  - `apply_unchecked_rule` (only under `.2`): a returned refusal refuses the image at once, on any marked failure kind
+    and any attempt. It carries only the mapping's two refusal codes and a `partial` marker (kept in the stored
+    assessment by `media_result`).
+  - An unchecked pass is now allowed only when every answered frame passed, or Vision answered none. Any other returned
+    verdict, or a refusal without a mapping refusal code, is left failed (it holds).
+- **Under `.1` and the launch mapping nothing changes:** the failure still holds for review, with `returned` recorded.
+  The iMac's controls (`earlier-mapping-error` → `hold_review`) pass.
+
+**771 (P2): a malformed per-image error crashed the parser.** A string or list `error` raised AttributeError, and
+`code: []` raised TypeError. Now `_image_error` reads only an integer RPC code (a boolean, string, float or list is
+`None`). Any malformed error, or a non-object entry, is an ordinary per-image error: transient for an RPC 4/8/10/13/14,
+permanent otherwise. So it goes through the same `.2` rule, and never over a refusal returned for another frame.
+
+**Boundary, stated:** a refusal in a batch that was never sent (an earlier batch failed at batch level) was never
+returned, so it cannot be kept. A transient failure retries the whole image (as before). On the last attempt, the image
+publishes unchecked only if every frame that was answered passed.
+
+**Proofs:**
+- `unchecked_image_contract.py` grows from **15 to 21 tests** (class `ReturnedAnswersSurvive`):
+  - one response, either order: adult and violence × RPC 3, RPC 13 and 7 malformed shapes, at attempts 1 and 3;
+  - across batches: refusal then a per-image error, a per-image error then the refusal, HTTP 503, transport, a
+    malformed body, 401 and 403;
+  - a batch-level stop; a clean frame beside a failed batch (unchecked, with frames answered 1/2);
+  - malformed errors and non-object entries;
+  - the earlier mappings;
+  - nothing but a returned pass or refusal is converted.
+- **RED:** the 4aeb6b01 worker + this proof → 56 failures/errors, all in the new class
+  (`evidence/round-227/unchecked-2269-RED.txt`).
+- **The iMac's own fixture** (`reviewer_vision_boundaries.py` at `c85e352b`) on this tree: **21/21 cases as expected**
+  (12 refusals kept, 6 controls, 3 malformed shapes publish with the unchecked marker)
+  (`evidence/round-227/imac-2269-reviewer-fixture-after.json`). Its final asserts, which assert the old defect, now fail
+  as they should.
+- CI worker set **8/8** (`worker-proofs-ci-2269.txt`). Legal integrity OK (no bound file changed; 357;
+  `activationAllowed=false`).
+- No backend or client byte changed, so whole vitest 4825/4825, freeze 9813/9813 and the island fixture (126, accepted)
+  carry from `4aeb6b01`.
+
+**Not changed (pre-existing, outside the named findings):** the optional supplementary video frame sampler
+(`SupplementaryVideoFrames`) still drops the answers it got when one of its frame requests fails, as before this round.
+It only ever makes a video stricter, and the required Video Intelligence check still decides. Raised as UNRESOLVED.

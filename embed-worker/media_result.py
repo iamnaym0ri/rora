@@ -80,6 +80,10 @@ def aggregate_capabilities(objects: Iterable[Mapping[str, Any]]) -> Dict[str, An
         if unchecked:
             # sfw-2026-11-08.2: how many objects published without a (full) Vision answer, and the first reason.
             entry["unchecked"] = {**unchecked[0], "objects": len(unchecked)}
+        partial = [r.get("partial") for r in results if isinstance(r.get("partial"), dict)]
+        if partial:
+            # iMac #2269: how many objects were refused on a refusal Vision returned beside a failure.
+            entry["partial"] = {**partial[0], "objects": len(partial)}
         if status in ("unavailable_not_required", "not_applicable") and "reason" not in entry:
             entry["reason"] = "not_activated_by_policy" if capability in mp.SPECIALIST_CAPABILITIES else None
         out[capability] = entry
