@@ -273,7 +273,7 @@ Details:
 | File | sha256 |
 |---|---|
 | `PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.sql` | `f68c8987b08fc5166bcf1a006b5512597ef8bc6b1713c379dddc2aad9300f089` |
-| `….verify.sql` (catalog, read-only) | `95fcdf47c9fc76e943feed2e5b6696c47ae24f51558fea66425a302ae022c521` |
+| `….verify.sql` (catalog, read-only; corrected in §9) | `9a900d6fa6fdb54df1cf6263feaabebe1fd4aaf137770a82f2e58fdb8b567264` (was `95fcdf47…`) |
 | `….rollback.sql` (data-preserving) | `b5a602dd15fecb7cf50f773976072cf0fff5370241c70e5e6d1a2e53dfa48216` |
 
 **Sensitivity:** the owner audit log, plus a trigger on the moderation state table. It adds two partial unique indexes
@@ -408,5 +408,42 @@ set, otherwise its default.
    - `/health` `deployedSha`;
    - the worker reports mapping `sfw-2026-11-08.1` (through the authenticated capability route, owner session);
    - a removal of an owner test post writes exactly one Verse Logs entry.
+
+## 9. iMac #2228: PS-SEC-DB-769, migration 46's verify (fails closed now)
+
+Task `server-address-review` / exec `server-mw7kmsmn-n9xee`, causation `2849ed44-…` (iMac #2228 on `04d43b91`). 767,
+768 and 124 were accepted, with all 10 hosted jobs green on `04d43b91`. Only the verify script changes.
+
+**The defect (verify only; the forward SQL creates the right protections):**
+- **NULL setting:** the function check read `NOT (… = ANY (proconfig))`. A function whose search_path had been RESET
+  has `proconfig` NULL, so the condition was NULL, nothing was raised, and the verify printed
+  `migration_46_verify_passed`.
+- **Wrong table:** the operation-index check was not tied to the owner-log table. An index of the same name on another
+  table passed while the owner log accepted duplicates.
+
+**Fix: `….verify.sql`, `95fcdf47…` → `9a900d6fa6fdb54df1cf6263feaabebe1fd4aaf137770a82f2e58fdb8b567264`:**
+- Every condition is written `(<expected>) IS NOT TRUE → raise`, so a missing row or a NULL raises.
+- Both index checks require `indrelid` = the owner log and match the full definition, including its `ON` clause.
+- The trigger's function is bound to `public.verse_post_outcome_note_removed_v1` with no arguments.
+- The function must be SECURITY DEFINER, with exactly one setting, `search_path=pg_catalog, public`, and no PUBLIC
+  EXECUTE (the default ACL counts as PUBLIC).
+- Forward (`f68c8987…`) and rollback (`b5a602dd…`) are **unchanged**.
+
+**Proof:** `tests/versePostOutcomeOnce.pgproof.mjs` **15/15** on PostgreSQL 17 (`evidence/round-227/m46-pgproof.txt`).
+It keeps the 13 accepted checks and adds:
+- **control A:** RESET search_path. The superseded verify (`tests/fixtures/migration46-superseded/verify-04d43b91.sql`)
+  says passed (RED); the new verify raises `migration_46_verify_function`. A different fixed path is refused too, and
+  restoring the path passes.
+- **control B:** the operation index is dropped from the owner log and recreated under the same name on a decoy table.
+  The owner log then takes two identical keyed refusals. The superseded verify says passed (RED); the new one raises
+  `migration_46_verify_operation_index (absent from the owner log)`. The same decoy for the removal index is refused,
+  and the restored indexes pass.
+
+**Carried from `04d43b91` (no product byte changed):**
+- whole vitest 4818/4818;
+- worker CI proofs 7/7;
+- bindings (357, `activationAllowed=false`).
+
+**Release entry:** run the corrected verify after applying 46.
 
 MAIN UI TOUCHED: none (server and worker only). SWEEP-SOCIAL ledger delta 0. Skills used: none.

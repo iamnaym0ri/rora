@@ -24,6 +24,11 @@ const SQL = (name) => readFileSync(new URL(`../scripts/sql/${name}`, import.meta
 const M46 = SQL("PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.sql");
 const M46_VERIFY = SQL("PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.verify.sql");
 const M46_ROLLBACK = SQL("PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.rollback.sql");
+// iMac #2228 (PS-SEC-DB-769): the verify published in 04d43b91, kept to show it passed two broken states.
+const M46_VERIFY_04D43B91 = readFileSync(new URL("./fixtures/migration46-superseded/verify-04d43b91.sql", import.meta.url), "utf8").replace(/\r/g, "");
+const OPERATION_INDEX = /CREATE UNIQUE INDEX verse_owner_audit_post_operation_once[\s\S]*?metadata \? 'operation';/.exec(M46)?.[0];
+const REMOVED_INDEX = /CREATE UNIQUE INDEX verse_owner_audit_post_removed_once[\s\S]*?'verse\.post\.removed';/.exec(M46)?.[0];
+if (!OPERATION_INDEX || !REMOVED_INDEX) throw new Error("migration 46 index statements not found");
 const M27 = SQL("PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql");
 const HOLD_TRIGGER = /CREATE OR REPLACE FUNCTION public\.rora_post_publication_hold_v1\(\)[\s\S]*?\$function\$;/.exec(SQL("TRACK_B_2026-09-23_publication_gate.sql"))?.[0];
 if (!HOLD_TRIGGER) throw new Error("hold trigger definition not found");
@@ -110,6 +115,21 @@ async function refuseFile(file) {
 async function refusesWith(client, sql, pattern) {
   await assert.rejects(client.query(sql), pattern);
   await client.query("ROLLBACK").catch(() => {});
+}
+/** Runs a verify script on `db`: "passed" (its NOTICE) or the exception text. The session stays usable. */
+async function verifyOutcome(sql) {
+  const notices = [];
+  const listen = (n) => notices.push(n.message);
+  db.on("notice", listen);
+  try {
+    await db.query(sql);
+    return notices.includes("migration_46_verify_passed") ? "passed" : `no notice (${notices.join("; ")})`;
+  } catch (e) {
+    await db.query("ROLLBACK").catch(() => {});
+    return e.message;
+  } finally {
+    db.removeListener("notice", listen);
+  }
 }
 const stateOf = async (id) => (await one("SELECT visibility_state v FROM public.moderation_subject_state WHERE subject_type = 'post' AND subject_id = $1", [String(id)])).v;
 /** The REAL API writer, inside session `client`'s own open transaction (as one PostgREST request). */
@@ -220,6 +240,43 @@ try {
     db.removeAllListeners("notice");
     assert.ok(notices.includes("migration_46_verify_passed"), notices.join("; "));
     await refusesWith(db, M46, /migration_46_already_applied/);
+  });
+
+  await step("769 control A: RESET search_path leaves the definer function without a fixed path; the 04d43b91 verify PASSED it, the new verify refuses", async () => {
+    await db.query("ALTER FUNCTION public.verse_post_outcome_note_removed_v1() RESET search_path");
+    assert.equal((await one("SELECT proconfig FROM pg_proc WHERE oid = 'public.verse_post_outcome_note_removed_v1()'::regprocedure")).proconfig, null);
+    assert.equal(await verifyOutcome(M46_VERIFY_04D43B91), "passed", "RED: the old verify accepts a NULL proconfig");
+    assert.match(await verifyOutcome(M46_VERIFY), /^migration_46_verify_function$/);
+    // A different fixed path is refused too (only pg_catalog, public is accepted).
+    await db.query("ALTER FUNCTION public.verse_post_outcome_note_removed_v1() SET search_path TO 'public'");
+    assert.match(await verifyOutcome(M46_VERIFY), /^migration_46_verify_function$/);
+    await db.query("ALTER FUNCTION public.verse_post_outcome_note_removed_v1() SET search_path TO 'pg_catalog', 'public'");
+    assert.equal(await verifyOutcome(M46_VERIFY), "passed");
+  });
+
+  await step("769 control B: the operation index moved to another table (same name) while the owner log accepts duplicates; the 04d43b91 verify PASSED it, the new verify refuses", async () => {
+    await db.query("DROP INDEX public.verse_owner_audit_post_operation_once");
+    await db.query(`CREATE TABLE public.decoy_audit (verse_id bigint, action_type text, metadata jsonb)`);
+    await db.query(OPERATION_INDEX.replace("ON public.verse_owner_audit_events", "ON public.decoy_audit"));
+    // The real owner log now takes two identical keyed refusals.
+    const row = { verseId: VERSE, actionType: "verse.post.refused", metadata: JSON.stringify({ outcome: "refused", operation: "op_decoy" }) };
+    for (let i = 0; i < 2; i += 1) {
+      await db.query("INSERT INTO public.verse_owner_audit_events (verse_id, action_type, metadata) VALUES ($1, $2, $3)", [row.verseId, row.actionType, row.metadata]);
+    }
+    assert.equal(Number((await one("SELECT count(*) n FROM public.verse_owner_audit_events WHERE metadata->>'operation' = 'op_decoy'")).n), 2);
+    assert.equal(await verifyOutcome(M46_VERIFY_04D43B91), "passed", "RED: the old verify accepts the decoy index");
+    assert.match(await verifyOutcome(M46_VERIFY), /^migration_46_verify_operation_index \(absent from the owner log\)$/);
+    // The same decoy for the removal index is refused as well.
+    await db.query("DELETE FROM public.verse_owner_audit_events WHERE metadata->>'operation' = 'op_decoy'");
+    await db.query("DROP INDEX public.verse_owner_audit_post_operation_once");
+    await db.query(OPERATION_INDEX);
+    await db.query("DROP INDEX public.verse_owner_audit_post_removed_once");
+    await db.query("ALTER TABLE public.decoy_audit ADD COLUMN target_id text");
+    await db.query(REMOVED_INDEX.replace("ON public.verse_owner_audit_events", "ON public.decoy_audit"));
+    assert.match(await verifyOutcome(M46_VERIFY), /^migration_46_verify_removed_index \(absent from the owner log\)$/);
+    await db.query("DROP TABLE public.decoy_audit");
+    await db.query(REMOVED_INDEX);
+    assert.equal(await verifyOutcome(M46_VERIFY), "passed");
   });
 
   await step("768: migration 27's SQL removal (file refused) now writes exactly ONE generic entry, the row the contract fixture shows", async () => {

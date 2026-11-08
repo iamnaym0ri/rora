@@ -1,18 +1,25 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7: server-source addressing iMac #2224 (767, 768) + owner moderation decision (124)
+## 1. RESUME HERE — round 2.2.7: server-source for iMac #2228 (PS-SEC-DB-769, migration 46 verify fails closed)
 
-- **Last task:** `server-address-review` / exec `server-mw7jmzq6-1dgdr`, causation `d423f11f-…` (iMac #2224 on
-  `0bbc5f51`). Report: `round-227.md` §8. Evidence: `evidence/round-227/`.
-- **Branch:** `server/platform-sweep-227`. The head is the new server-source; the handoff names the SHA. The same commit
-  is also pushed to `server/platform-sweep-227-r`, so Rora Backend Suites runs on that exact head. It was created this
-  turn from the source head and descends from live R2.2.6 `f8b758bf`.
+- **Last task:** `server-address-review` / exec `server-mw7kmsmn-n9xee`, causation `2849ed44-…` (iMac #2228 on
+  `04d43b91`). Report: `round-227.md` §9.
+- **Change:** only `46 verify.sql`, now `9a900d6f…` (was `95fcdf47`).
+  - Fails closed on NULL/missing.
+  - Both index checks are bound to the owner log (`indrelid`).
+  - Exactly one function setting: `search_path=pg_catalog, public`.
+  - Forward `f68c8987` and rollback `b5a602dd` are unchanged.
+  - Proof 15/15: control A (RESET search_path) and control B (decoy index) are each RED on the old verify
+    (`tests/fixtures/migration46-superseded/verify-04d43b91.sql`) and GREEN on the new one.
+- **Accepted on `04d43b91`** (all 10 hosted jobs green): 767, 768, 124; earlier 117, 120, 122, 487, 123, 490.
+- **Branch:** `server/platform-sweep-227`. The head is the new server-source, also pushed to
+  `server/platform-sweep-227-r` (fast-forward) for Rora Backend Suites.
 - **767/768:** migration 46 (2 partial unique indexes + an AFTER trigger on `moderation_subject_state`).
   - Once-only is the database's guarantee.
   - Every removal path is logged (API, moderator, worker, migration 27 SQL).
   - The API hook was removed: `repository.js` is back to `c75ed856`.
   - Contract `verse-post-outcome-log-2026-11-08.3` (shape unchanged).
-  - Proof `versePostOutcomeOnce.pgproof.mjs` 13/13 (PG17), now in the CI chain.
+  - Proof `versePostOutcomeOnce.pgproof.mjs` now 15/15 (PG17), in the CI chain.
 - **124 (owner decision):** worker mapping `sfw-2026-11-08.1` (certain-only) is the default; the launch mapping stays
   resolvable. Worker deploy needed (rollback `577d7bc1`). Grant steps: M-1 (policy pin check, guarded update if
   pinned) and M-2 (count the holds; release only on the owner's word).
@@ -24,7 +31,7 @@
 
 ## 2. NEXT STEP
 
-1. The iMac reviews this server-source as a delta of `0bbc5f51`. It carries exact-head CI: Backend Suites through the
+1. The iMac reviews this server-source as a delta of `04d43b91` (the verify only). It carries exact-head CI: Backend Suites through the
    `-227-r` push.
 2. android: no client change for Verse Logs (the `.3` shape is unchanged). The 490 in-app answer paths only.
 3. The 2.2.7 assembly on the coordinator's approval. R goes on `server/platform-sweep-227-r` (fast-forward from this
