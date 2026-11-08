@@ -1,0 +1,676 @@
+{
+  "source": "4aeb6b01abd412244bbc6005b896d36ccc77afd2",
+  "proof": "real adapter/assessment, decoder and HTTP stubbed; no actual image or network",
+  "cases": [
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "adult",
+      "rpcError": 3,
+      "order": "refusal-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.153016Z",
+          "completedAt": "2026-11-08T19:30:41.153119Z",
+          "attempt": 1,
+          "error": null,
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "permanent",
+            "code": "image_error"
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "adult",
+      "rpcError": 3,
+      "order": "refusal-first",
+      "maxBatch": 1,
+      "expected": "refuse",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 2,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.153655Z",
+          "completedAt": "2026-11-08T19:30:41.153754Z",
+          "attempt": 1,
+          "error": null,
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "permanent",
+            "code": "image_error"
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "adult",
+      "rpcError": 3,
+      "order": "error-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.153799Z",
+          "completedAt": "2026-11-08T19:30:41.153865Z",
+          "attempt": 1,
+          "error": null,
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "permanent",
+            "code": "image_error"
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "adult",
+      "rpcError": 13,
+      "order": "refusal-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.153903Z",
+          "completedAt": "2026-11-08T19:30:41.153956Z",
+          "attempt": 1,
+          "error": null,
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "transient",
+            "code": "image_error"
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "adult",
+      "rpcError": 13,
+      "order": "refusal-first",
+      "maxBatch": 1,
+      "expected": "refuse",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 2,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.153991Z",
+          "completedAt": "2026-11-08T19:30:41.154062Z",
+          "attempt": 1,
+          "error": null,
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "transient",
+            "code": "image_error"
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "adult",
+      "rpcError": 13,
+      "order": "error-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.154097Z",
+          "completedAt": "2026-11-08T19:30:41.154145Z",
+          "attempt": 1,
+          "error": null,
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "transient",
+            "code": "image_error"
+          }
+        }
+      }
+    },
+    {
+      "boundary": "control",
+      "case": "certain+clean",
+      "dimension": "adult",
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "adult_policy_violation"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": {
+            "kind": "frames",
+            "framesTotal": 2,
+            "framesScreened": 2,
+            "providerImages": 2,
+            "complete": true,
+            "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+          },
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.154181Z",
+          "completedAt": "2026-11-08T19:30:41.154275Z",
+          "attempt": 1,
+          "error": null,
+          "reused": false,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "timings": {
+            "normalizeMs": 0,
+            "providerSubmitMs": 0
+          }
+        }
+      }
+    },
+    {
+      "boundary": "control",
+      "case": "certain+missing",
+      "dimension": "adult",
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "adult_policy_violation"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": {
+            "kind": "frames",
+            "framesTotal": 2,
+            "framesScreened": 2,
+            "providerImages": 2,
+            "complete": true,
+            "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+          },
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.154307Z",
+          "completedAt": "2026-11-08T19:30:41.154385Z",
+          "attempt": 1,
+          "error": null,
+          "reused": false,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "timings": {
+            "normalizeMs": 0,
+            "providerSubmitMs": 0
+          }
+        }
+      }
+    },
+    {
+      "boundary": "control",
+      "case": "earlier-mapping-error",
+      "dimension": "adult",
+      "expected": "hold_review",
+      "observed": {
+        "action": "hold_review",
+        "reasons": [
+          "screening_unavailable"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "failed",
+          "outcome": null,
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.154417Z",
+          "completedAt": "2026-11-08T19:30:41.154469Z",
+          "attempt": 1,
+          "error": {
+            "kind": "permanent",
+            "code": "image_error",
+            "rpcCode": 3
+          },
+          "visionUnanswered": true
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "violence",
+      "rpcError": 3,
+      "order": "refusal-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.154502Z",
+          "completedAt": "2026-11-08T19:30:41.154552Z",
+          "attempt": 1,
+          "error": null,
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "permanent",
+            "code": "image_error"
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "violence",
+      "rpcError": 3,
+      "order": "refusal-first",
+      "maxBatch": 1,
+      "expected": "refuse",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 2,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.154587Z",
+          "completedAt": "2026-11-08T19:30:41.154655Z",
+          "attempt": 1,
+          "error": null,
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "permanent",
+            "code": "image_error"
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "violence",
+      "rpcError": 3,
+      "order": "error-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.154690Z",
+          "completedAt": "2026-11-08T19:30:41.154737Z",
+          "attempt": 1,
+          "error": null,
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "permanent",
+            "code": "image_error"
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "violence",
+      "rpcError": 13,
+      "order": "refusal-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.154771Z",
+          "completedAt": "2026-11-08T19:30:41.154968Z",
+          "attempt": 1,
+          "error": null,
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "transient",
+            "code": "image_error"
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "violence",
+      "rpcError": 13,
+      "order": "refusal-first",
+      "maxBatch": 1,
+      "expected": "refuse",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 2,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.155006Z",
+          "completedAt": "2026-11-08T19:30:41.155078Z",
+          "attempt": 1,
+          "error": null,
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "transient",
+            "code": "image_error"
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "violence",
+      "rpcError": 13,
+      "order": "error-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.155116Z",
+          "completedAt": "2026-11-08T19:30:41.155164Z",
+          "attempt": 1,
+          "error": null,
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "transient",
+            "code": "image_error"
+          }
+        }
+      }
+    },
+    {
+      "boundary": "control",
+      "case": "certain+clean",
+      "dimension": "violence",
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "violent_imagery"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": {
+            "kind": "frames",
+            "framesTotal": 2,
+            "framesScreened": 2,
+            "providerImages": 2,
+            "complete": true,
+            "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+          },
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.155201Z",
+          "completedAt": "2026-11-08T19:30:41.155279Z",
+          "attempt": 1,
+          "error": null,
+          "reused": false,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "timings": {
+            "normalizeMs": 0,
+            "providerSubmitMs": 0
+          }
+        }
+      }
+    },
+    {
+      "boundary": "control",
+      "case": "certain+missing",
+      "dimension": "violence",
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "violent_imagery"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": {
+            "kind": "frames",
+            "framesTotal": 2,
+            "framesScreened": 2,
+            "providerImages": 2,
+            "complete": true,
+            "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+          },
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.155311Z",
+          "completedAt": "2026-11-08T19:30:41.155387Z",
+          "attempt": 1,
+          "error": null,
+          "reused": false,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "timings": {
+            "normalizeMs": 0,
+            "providerSubmitMs": 0
+          }
+        }
+      }
+    },
+    {
+      "boundary": "control",
+      "case": "earlier-mapping-error",
+      "dimension": "violence",
+      "expected": "hold_review",
+      "observed": {
+        "action": "hold_review",
+        "reasons": [
+          "screening_unavailable"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "failed",
+          "outcome": null,
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:30:41.155418Z",
+          "completedAt": "2026-11-08T19:30:41.155468Z",
+          "attempt": 1,
+          "error": {
+            "kind": "permanent",
+            "code": "image_error",
+            "rpcCode": 3
+          },
+          "visionUnanswered": true
+        }
+      }
+    },
+    {
+      "boundary": "malformed-error-uses-unchecked-rule",
+      "shape": "str",
+      "expected": "release with unchecked marker",
+      "observed": {
+        "exception": "AttributeError",
+        "message": "'str' object has no attribute 'get'",
+        "providerCalls": 1
+      }
+    },
+    {
+      "boundary": "malformed-error-uses-unchecked-rule",
+      "shape": "list",
+      "expected": "release with unchecked marker",
+      "observed": {
+        "exception": "AttributeError",
+        "message": "'list' object has no attribute 'get'",
+        "providerCalls": 1
+      }
+    },
+    {
+      "boundary": "malformed-error-uses-unchecked-rule",
+      "shape": "dict",
+      "expected": "release with unchecked marker",
+      "observed": {
+        "exception": "TypeError",
+        "message": "unhashable type: 'list'",
+        "providerCalls": 1
+      }
+    }
+  ]
+}

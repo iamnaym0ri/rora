@@ -1450,5 +1450,43 @@
       "C/source + I/disposable-DB @ 3bbac40da93789b631ed4b9cf3172bb4903d8c20: corrected verifier uses IS NOT TRUE, both owner-log index relation OIDs/full definitions, exact public trigger function and fixed path/ACL checks. Supplied real migration proof15/15 independently passes on native PG18.4, including old-verifier red/new-verifier green controls. Independent reviewer7/7 rejects both old false positives, retains invoker/PUBLIC EXECUTE/disabled-trigger rejection and restored-state success. See server-review-3bbac40d.md and evidence/server-review-3bbac40d/. Production post-apply verification remains release-grant work."
     ],
     "proposed_fix": "Server: fail closed for NULL/missing function configuration; bind both index checks to the owner-audit table OID; add both negative controls to the PG17 proof. Preserve accepted forward/rollback/writer behavior and publish one corrected exact-head source with full CI."
+  },
+  {
+    "workstream": "D",
+    "surface": "embed-worker",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 I-03; owner #2265 and current coordinator scope pinned 2026-11-08: sfw-2026-11-08.2 uncheckable images publish, adult/violence VERY_LIKELY still refuse; known-content and child-safety unchanged and fail closed",
+    "status": "open",
+    "supersedes": [
+      "PS-SAFE-WORKER-125"
+    ],
+    "owner_decision_needed": false,
+    "id": "PS-SAFE-WORKER-770",
+    "severity": "P1",
+    "title": "An error on another animated-image frame erases a certain refusal and permits publication",
+    "evidence": [
+      "C/source @ 4aeb6b01abd412244bbc6005b896d36ccc77afd2: embed-worker/safety_providers.py:339-344 converts an annotate failure into a whole-image failed capability, discarding already returned frame answers; annotate:299-304 raises on any per-image error. New media_assessment.py:194-203 converts that capability to completed/pass.",
+      "I/offline fixture: evidence/server-review-4aeb6b01/reviewer_vision_boundaries.py and reviewer-vision-boundaries.json use the real Vision adapter and assessment with only decoder/HTTP stubs and benign non-image bytes. 12 cases actually return adult or violence VERY_LIKELY plus RPC3 or RPC13 on another frame: same response in either order, or a previous successful batch. All release with no refusal reasons under .2. RPC3 can convert immediately; RPC13 converts after bounded attempts.",
+      "I/controls: four certain+clean/certain+missing cases refuse; two previous .1 mapping error cases hold. The separate-object refusal test in the supplied proof passes but does not cover multiple frames of one object. No actual imagery, provider call, device or production observation."
+    ],
+    "proposed_fix": "Server: retain and evaluate every returned annotation across mixed-success batches before applying the unchecked-image rule. A known adult/violence VERY_LIKELY frame must dominate errors on other frames. Add same-response order permutations, previous-batch refusals and worker-path regression tests; preserve fail-closed known-content/child-safety and .1/launch behavior."
+  },
+  {
+    "workstream": "D",
+    "surface": "embed-worker",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 I-03; owner #2265 and current coordinator scope pinned 2026-11-08: sfw-2026-11-08.2 uncheckable images publish, adult/violence VERY_LIKELY still refuse; known-content and child-safety unchanged and fail closed",
+    "status": "open",
+    "supersedes": [
+      "PS-SAFE-WORKER-125"
+    ],
+    "owner_decision_needed": false,
+    "id": "PS-FUNC-WORKER-771",
+    "severity": "P2",
+    "title": "Malformed Vision error payloads throw before the unchecked-image rule",
+    "evidence": [
+      "C/source @ 4aeb6b01abd412244bbc6005b896d36ccc77afd2: embed-worker/safety_providers.py:301 chains .get on an unvalidated error value; :302 hashes an unvalidated code. screen:339 and :345 catch only _ProviderFailure/DecodeError; these parser exceptions escape instead of producing visionUnanswered.",
+      "I/offline fixture: evidence/server-review-4aeb6b01/reviewer-vision-boundaries.json: HTTP200 responses containing error as a string or list raise AttributeError; error.code=[] raises TypeError. No completed unchecked result reaches the real assessment. The existing bad-JSON and missing-responses tests do not exercise these shapes.",
+      "C/scope: current source claims malformed Vision answers publish under .2. The parser predates this delta; it is a touched-surface gap in the new policy path. Production occurrence is not claimed."
+    ],
+    "proposed_fix": "Server: validate per-image error object and code shapes; convert malformed provider answers into a typed Vision failure with the normal bounded retry/unchecked policy. Preserve any certain refusals from other frames while doing so, and keep own-read/setup/specialist boundaries intact. Add regression controls for these shapes."
   }
 ]

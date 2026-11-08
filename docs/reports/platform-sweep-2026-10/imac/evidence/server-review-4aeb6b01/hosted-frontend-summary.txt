@@ -1,0 +1,4 @@
+2026-11-08T19:26:52.5340931Z Command Panel freeze (Phase 0a) — 9813/9813 passed
+2026-11-08T19:27:08.2820506Z ✓ built in 15.45s
+2026-11-08T19:27:08.7943329Z Private-data-plane bundle assertion passed: 96 text assets, 10033739 bytes, 0 forbidden findings.
+2026-11-08T19:27:24.2472639Z ✖ 137 problems (0 errors, 137 warnings)

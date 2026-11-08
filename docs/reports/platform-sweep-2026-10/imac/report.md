@@ -1,5 +1,17 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: CHANGES-REQUIRED on 4aeb6b01 (#2267).**
+[server-review-4aeb6b01.md](server-review-4aeb6b01.md): new P1
+PS-SAFE-WORKER-770 loses a returned VERY_LIKELY refusal when another image frame
+errors (12 offline reproductions); P2 PS-FUNC-WORKER-771 lets malformed error
+objects throw before the unchecked rule (3 shapes). Six controls pass; supplied
+worker CI subset8/8 passes but misses these boundaries. Island126 accepted on
+source/peer18-case+refit browser evidence; local browser build gate denied, so
+no local rerun or phone claim. Legal357/357, activation false. Prior passes carry.
+The two worker corrections block this source. Exact-head CI10/10 green, evaluateCi=true; hosted whole4825/4825.
+The passing suites omit the reproduced boundaries. No production, phone, migration or product edit.
+Earlier entries below are historical.
+
 **Latest server review: REVIEW-PASS on 4204a891 (#2257 source).**
 [server-review-4204a891.md](server-review-4204a891.md): four corrective bindings
 match Android65ac79cd and1c1bafa7; all353 others unchanged,357/357 combined match,

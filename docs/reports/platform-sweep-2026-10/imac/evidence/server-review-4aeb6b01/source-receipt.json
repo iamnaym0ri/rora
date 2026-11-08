@@ -1,0 +1,68 @@
+{
+  "source": "4aeb6b01abd412244bbc6005b896d36ccc77afd2",
+  "base": "54b3f2682b84de02ed75f6e173a28b24e105e8c8",
+  "commits": [
+    "2785748f25a5823d6e6cc6c8d0a0e765dd55c9a6",
+    "4e4d2c906efcc3ad629aaf01ece095a7fb55db23",
+    "4aeb6b01abd412244bbc6005b896d36ccc77afd2"
+  ],
+  "changedBindings": [
+    "embed-worker/rora_embed_worker.py"
+  ],
+  "other356BindingsUnchanged": true,
+  "nonBindingFieldsUnchanged": true,
+  "islandBound": false,
+  "paths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/freeze-2265.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/island-one-line-RED.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/island-one-line.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/vitest-whole-2265.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/worker-proofs-ci-2265.txt",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/round-227.md",
+    "embed-worker/media_assessment.py",
+    "embed-worker/media_policy.py",
+    "embed-worker/media_result.py",
+    "embed-worker/proofs/media_dispatch_pg.py",
+    "embed-worker/proofs/media_policy_contract.py",
+    "embed-worker/proofs/provider_gif_contract.py",
+    "embed-worker/proofs/run_worker_proofs.py",
+    "embed-worker/proofs/safety_providers_contract.py",
+    "embed-worker/proofs/safety_unanswered_contract.py",
+    "embed-worker/proofs/scan_failed_contract.py",
+    "embed-worker/proofs/unchecked_image_contract.py",
+    "embed-worker/proofs/video_adapter_contract.py",
+    "embed-worker/proofs/video_e2e_pg.py",
+    "embed-worker/proofs/vision_rendition_contract.py",
+    "embed-worker/rora_embed_worker.py",
+    "embed-worker/safety_providers.py",
+    "rora-frontend/src/main/messages/notifications/IncomingCallIsland.jsx",
+    "rora-frontend/src/main/messages/notifications/incoming-call-island.css",
+    "rora-frontend/tests/fixtures/incomingCallOneLine227.browser.mjs",
+    "shared/legal/release.json"
+  ],
+  "peerBrowserEvidence": {
+    "sha256": "a43f8fcd5ad72bc852110471cdec54384993fd9b1e35c4f6b23220c130faaa8e",
+    "cases": 18,
+    "refit": {
+      "from": {
+        "viewportPx": 414,
+        "boxWidth": 248,
+        "fontPx": 8.53
+      },
+      "to": {
+        "viewportPx": 360,
+        "boxWidth": 194,
+        "fontPx": 6.62,
+        "fits": true
+      }
+    },
+    "externalRequests": 0
+  },
+  "localBrowserBuildGate": {
+    "go": false,
+    "action": "client-build-check",
+    "reason": "not in imac-review-server.allowed_side_effects; no browser rerun"
+  }
+}
