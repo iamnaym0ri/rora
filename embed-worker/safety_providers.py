@@ -429,6 +429,19 @@ class _ProviderFailure(Exception):
         self.failures: List["_ProviderFailure"] = [self]
 
 
+#: google.rpc.Code inside an HTTP-200 Video Intelligence answer that means a setup failure (PS-SAFE-WORKER-774).
+_RPC_PERMISSION_DENIED, _RPC_UNAUTHENTICATED = 7, 16
+
+
+def _rpc_setup_failure(code: Optional[int], name: str) -> Optional[Tuple[str, Dict[str, Any]]]:
+    """(capability status, error) for an RPC setup failure, as the HTTP 403 / 401 equivalents; None otherwise."""
+    if code == _RPC_PERMISSION_DENIED:
+        return "unavailable_required", {"kind": "config", "code": name, "rpcCode": code}
+    if code == _RPC_UNAUTHENTICATED:
+        return "failed", {"kind": "auth", "code": name, "rpcCode": code}
+    return None
+
+
 def _video_returned_verdict(results: Any, mapping_version: str) -> Optional[Dict[str, Any]]:
     """The verdict of every frame Video Intelligence returned, in any annotation result; None when none."""
     decisions = []
@@ -813,6 +826,14 @@ class VideoIntelligenceAdapter:
                                      progressPercent=progress, **common)
         if body.get("error"):
             code = body["error"].get("code") if isinstance(body["error"], dict) else None
+            code = code if isinstance(code, int) and not isinstance(code, bool) else None
+            setup = _rpc_setup_failure(code, "operation_error")
+            if setup is not None:
+                # PS-SAFE-WORKER-774: RPC 7 / 16 inside a finished operation is a setup failure (403 / 401): it
+                # retries, then holds; never resubmitted, never an unchecked pass.
+                status, error = setup
+                store.fail(key, error, self.clock())
+                return capability_result(status, operation_ref=name, error=error, completed_at=self.clock(), **common)
             error = {"kind": "transient" if code in _TRANSIENT_RPC else "permanent",
                      "code": "operation_error", "rpcCode": code}
             if error["kind"] == "transient":
@@ -834,6 +855,17 @@ class VideoIntelligenceAdapter:
             # A per-video error means the frames, if any, are partial. Never a pass on them alone.
             rpc = result["error"].get("code") if isinstance(result["error"], dict) else None
             rpc = rpc if isinstance(rpc, int) and not isinstance(rpc, bool) else None
+            setup = _rpc_setup_failure(rpc, "video_error")
+            if setup is not None:
+                # PS-SAFE-WORKER-774: RPC 7 / 16 on the video is a setup failure, except that a certain refusal
+                # Video Intelligence returned beside it still wins (the refusal-first branch of _resubmit_or_fail).
+                status, error = setup
+                if returned is not None and returned.get("verdict") == "refuse" \
+                        and mp.unchecked_passes(context["mapping"], "video"):
+                    return self._resubmit_or_fail(key, store, row, data, context, error, returned)
+                store.fail(key, error, self.clock())
+                return capability_result(status, operation_ref=name, error=error, completed_at=self.clock(),
+                                         **({"returned": returned} if returned else {}), **common)
             return self._resubmit_or_fail(key, store, row, data, context,
                                           {"kind": "coverage", "code": "video_error", "rpcCode": rpc}, returned)
         if not isinstance(frames, list) or not frames:

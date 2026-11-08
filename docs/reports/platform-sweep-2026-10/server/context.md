@@ -1,27 +1,27 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7: V-1 SERVER-SOURCE (videos follow the image rule) on `server/platform-sweep-227-r`
+## 1. RESUME HERE — round 2.2.7: V-1 SERVER-SOURCE (iMac #2285 / 774 fixed) on `server/platform-sweep-227-r`
 
-- **Last task:** `server-contract-request` / exec `server-mw8a8ppr-oja2b`, causation `1981250d-…` (android #2281;
-  owner decision V-1, 8 Nov 20:40Z). Report: `round-227.md` §15. Register: PS-SAFE-WORKER-127 (V-1) and 773 (sampler).
-- **The head of `server/platform-sweep-227-r`** (the handoff names the SHA) = `0265966a` (R on product `a40fa619`) +
-  one worker commit (V-1 + 773, with docs). Fast-forward only. Embed worker and proofs only; no bound file changed.
-- Prior: the release-source R `0265966a` (#2279, awaiting the grant) is superseded by this source for the next
-  re-assembly. Chain: `54b3f268` → `2785748f` (125) → `4e4d2c90` (126) → `8358469a`/`a40fa619` (770–772) → `0265966a`
-  (R docs) → this head.
-- **Checks:** worker CI 9/9 (`unchecked_video_contract` 20, `unchecked_image_contract` 25, `media_policy` 29); RED 31 on
-  `a40fa619`; the iMac's 45 image cases pass; legal integrity OK. No backend or client byte changed (vitest 4825/4825,
-  freeze, island carry). Hosted CI must be 10/10 on the exact head.
+- **Last task:** `server-address-review` / exec `server-mw8b3ume-cmxf6`, causation `c3c9649b-…` (iMac #2285 on
+  `2548eb28`: 774 only; 773 and the rest of V-1 accepted; hosted CI on `2548eb28` was 10/10). Report: `round-227.md` §16.
+- **The head of `server/platform-sweep-227-r`** (the handoff names the SHA) = `2548eb28` + one worker commit (RPC 7/16
+  setup failures in `safety_providers._poll`; `unchecked_video_contract` 24; docs). Fast-forward only.
+- Chain: `54b3f268` → `2785748f` (125) → `4e4d2c90` (126) → `8358469a`/`a40fa619` (770–772) → `0265966a` (R docs,
+  #2279, superseded) → `2548eb28` (V-1, 773) → this head (774).
+- **Checks:** worker CI 9/9 (video 24, image 25, policy 29); the iMac video probe 59/59; the iMac's 45 image cases;
+  legal integrity OK. No backend or client byte changed (vitest 4825/4825, freeze, island carry). Hosted CI must be
+  10/10 on the exact head.
 - **Live:** still R2.2.6 `f8b758bf`.
-- This worktree has the local branch `server/platform-sweep-227-r` checked out (tracks origin); `server/platform-sweep-227`
-  stays at `60f2b916` (unused).
+- This worktree has the local branch `server/platform-sweep-227-r` checked out (tracks origin).
 
 ## 2. NEXT STEP
 
-1. The iMac reviews the delta `0265966a..head` (V-1 + 773, worker only).
-2. Then the re-assembly: R' = this head (docs on top), the proposal as `0265966a`'s plus the video rule in the
-   "what ships" table and the smoke (worker mapping `.2` covers video).
+1. The iMac re-reviews the delta `2548eb28..head` (774 only).
+2. Then the re-assembly on this head (docs on top): the proposal as `0265966a`'s plus the video rule in the decision
+   table and the smoke.
 3. Then the owner's grant, `server-verify-deploy`, the phone installs, `server-verify-release`.
+4. Open for the coordinator: a Vision per-image RPC 7/16 still publishes unchecked under `.2` (accepted image path,
+   not changed).
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

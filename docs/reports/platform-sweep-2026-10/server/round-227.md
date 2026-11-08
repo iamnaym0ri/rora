@@ -941,3 +941,40 @@ and fail-closed, and no layer-one capability is changed.
   is added beyond it.
 
 MAIN UI TOUCHED: none. SWEEP-SOCIAL ledger delta 0. Skills used: none.
+
+## 16. iMac #2285 on `2548eb28`: PS-SAFE-WORKER-774 (RPC 7 / 16 inside an HTTP-200 Video Intelligence answer)
+
+Task `server-address-review` / exec `server-mw8b3ume-cmxf6`, causation `c3c9649b-…`. The iMac accepted 773 (the
+sampler), the rest of V-1, and hosted CI 10/10 on `2548eb28`. Only the worker changed: `safety_providers.py` and the CI
+proof `unchecked_video_contract.py`. No bound, backend, client, SQL, legal or contract file.
+
+**Defect (P2):**
+- A finished operation's `error` (`_poll`) or a per-video result's `error` carrying RPC 7 (PERMISSION_DENIED, the 403
+  equivalent) or 16 (UNAUTHENTICATED, the 401 equivalent) was read as `permanent` or `coverage`.
+- `2548eb28` newly marks every failed video `videoUnanswered`, so `.2` published it unchecked. On `a40fa619` the same
+  inputs held.
+
+**Fix:** `_rpc_setup_failure` maps these to setup failures, as the HTTP equivalents:
+- RPC 16 → `failed`, kind `auth`;
+- RPC 7 → `unavailable_required`, kind `config`;
+- codes `operation_error` / `video_error`, with the `rpcCode`.
+
+They are stored failed, never resubmitted, and the rule's setup branch holds them (retry, then hold). On the per-video
+path, a certain refusal returned beside them still wins: the refusal-first branch of `_resubmit_or_fail`. A non-integer
+operation code is now read as `None`; it used to raise TypeError on a list.
+
+**Proofs:**
+- `unchecked_video_contract.py` grows from 20 to **24** (class `SetupRpcCodes`):
+  - operation and per-video RPC 7 and 16 at attempts 1 (retry) and 3 (hold), with one submission only;
+  - a refusing frame beside them refuses;
+  - clean frames beside them hold;
+  - other and malformed operation codes keep their rule.
+- **The iMac's `reviewer_video_boundaries.py` (`fc5e1475`): 59/59** on this tree; 51/59 on `2548eb28` (exactly the 8
+  RPC 7/16 cases). Evidence: `imac-2285-video-probe-after.json`.
+- **RED** of the new tests on `2548eb28`: 7 (`unchecked-video-2285-RED.txt`).
+- CI set **9/9** (`worker-proofs-ci-2285.txt`). The iMac's 45 image cases still pass (24/24 and 21). Legal integrity
+  OK.
+
+**Not changed (image path accepted at #2277):** a Vision per-image error with RPC 7 / 16 is still an ordinary
+per-image error (`_image_error`: permanent), so under `.2` it publishes unchecked. Rora sends inline image bytes, so a
+per-image permission error is not expected. Raised for the coordinator; it is not changed here.

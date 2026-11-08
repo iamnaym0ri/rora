@@ -13,6 +13,8 @@ in order:
   3. else a transient failure with retries left retries;
   4. else (a missing or UNKNOWN likelihood, a Video Intelligence error or timeout, LIKELY or lower) publishes,
      recorded `unchecked`.
+iMac #2285 (PS-SAFE-WORKER-774): RPC 7 / 16 inside an HTTP-200 finished operation or per-video result are setup
+failures (the 403 / 401 equivalents) under rule 2.
 Proved with the real media_policy, safety_providers (VideoIntelligenceAdapter end to end through a fake session
 and an in-memory operation store; SupplementaryVideoFrames with a fake extractor and the real Vision adapter, its
 image rendering stubbed), media_assessment, media_result, and the worker's screen_admission (compiled from
@@ -288,6 +290,58 @@ class FailurePrecedence(Outcomes):
         for mapping in (CERTAIN, LAUNCH, "sfw-2099-01-01.9"):
             with self.subTest(mapping=mapping):
                 self.assertEqual(self.outcome(result, 3, mapping=mapping), "hold_review")
+
+
+class SetupRpcCodes(Outcomes):
+    """iMac #2285, PS-SAFE-WORKER-774: RPC 7 (PERMISSION_DENIED, the 403 equivalent) and 16 (UNAUTHENTICATED, the 401
+    equivalent) inside an HTTP-200 finished operation or a per-video result are setup failures: retry, then hold;
+    never resubmitted, never an unchecked pass. A certain refusal returned beside them still wins."""
+    required = (mp.CAP_VIDEO, mp.CAP_KNOWN_VIDEO)
+    clear = {mp.CAP_KNOWN_VIDEO: {"status": "completed", "childSafety": "no_match", "reasonCodes": []}}
+
+    def cases(self, entry_levels=FULL):
+        for rpc, status, kind in ((7, "unavailable_required", "config"), (16, "failed", "auth")):
+            yield f"operation RPC {rpc}", rpc, status, kind, "operation_error", done(op_error={"code": rpc})
+            yield f"per-video RPC {rpc}", rpc, status, kind, "video_error", done(result_entry(entry_levels, error={"code": rpc}))
+
+    def test_initial_and_exhausted_attempts_hold(self):
+        for name, rpc, status, kind, code, reply in self.cases():
+            with self.subTest(name):
+                result, session = screen_video([reply, reply])
+                self.assertEqual((result["status"], result["error"]), (status, {"kind": kind, "code": code, "rpcCode": rpc}))
+                self.assertEqual(session.posted, 1, "a setup failure is not resubmitted")
+                self.assertIs(result.get("videoUnanswered"), True)
+                for attempt, expected in ((1, "retry"), (3, "hold_review")):
+                    published, decision, built = decide([video_object(result, self.required, self.clear)],
+                                                        policy_for(required=self.required), attempt=attempt)
+                    self.assertEqual((published, decision["action"]), (0, expected), attempt)
+                    self.assertFalse(releasable(built, list(self.required)))
+
+    def test_a_refusal_returned_beside_them_still_refuses(self):
+        for name, rpc, status, kind, code, reply in self.cases(with_level(4, "VERY_LIKELY")):
+            if code != "video_error":
+                continue  # an operation-level error carries no frames
+            with self.subTest(name):
+                result, session = screen_video([reply])
+                self.assertEqual((result["returned"]["verdict"], session.posted), ("refuse", 1))
+                for attempt in (1, 3):
+                    self.assertEqual(self.outcome(result, attempt, required=self.required, extra=self.clear), "refuse")
+
+    def test_clean_frames_beside_them_still_hold(self):
+        for name, rpc, status, kind, code, reply in self.cases():
+            if code != "video_error":
+                continue
+            with self.subTest(name):
+                result, _ = screen_video([reply])
+                self.assertEqual(result["returned"]["verdict"], "pass")
+                self.assertEqual(self.outcome(result, 3, required=self.required, extra=self.clear), "hold_review")
+
+    def test_other_and_malformed_operation_codes_keep_their_rule(self):
+        for code, expected in ((3, "release"), ([], "release"), (True, "release"), ("16", "release")):
+            with self.subTest(code=code):
+                result, _ = screen_video([done(op_error={"code": code})])
+                self.assertEqual(result["error"]["kind"], "permanent")
+                self.assertEqual(self.outcome(result, 1, required=self.required, extra=self.clear), expected)
 
 
 class LayerOne(Outcomes):

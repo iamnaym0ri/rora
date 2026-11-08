@@ -1,0 +1,3 @@
+RED controls (8 Nov):
+- the iMac's reviewer_video_boundaries.py (fc5e1475) on the 2548eb28 worker: 51/59 (the 8 RPC 7/16 cases: operation and per-video, attempts 1 and 3); on this tree: 59/59.
+- this source's unchecked_video_contract.py on the 2548eb28 worker: FAILED (failures=4, errors=3), all in SetupRpcCodes (initial/exhausted holds 4, clean frames beside them hold 2, a list-shaped operation code no longer crashes 1); the refusal-beside-them test passes on both trees (refusal precedence was already right).

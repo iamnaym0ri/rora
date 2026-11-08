@@ -2487,11 +2487,12 @@
     "status": "fixed-unverified",
     "title": "Owner decision V-1 (8 Nov): videos follow the image rule under sfw-2026-11-08.2 (certain results blocked, uncertain published unchecked, after layer one passed)",
     "criterion": "Owner decision V-1, 8 Nov 2026 20:40Z (coordinator directive; android contract-request #2281)",
-    "proof": "source + stdlib contract unchecked_video_contract 20 in the CI set (RED 31 on a40fa619); media_policy_contract 29; the iMac's 45 image cases unchanged; Pillow/Docker proofs updated by reading; not live",
+    "proof": "source + stdlib contract unchecked_video_contract 24 in the CI set; the iMac #2285 video probe 59/59; media_policy_contract 29; the iMac's 45 image cases unchanged; Pillow/Docker proofs updated by reading; not live",
     "supersedes": [],
     "evidence": [
       "media_policy .2 unchecked_passes image+video; VideoIntelligenceAdapter keeps every returned frame (a returned refusal is final, never resubmitted away), marks videoUnanswered/ownFailure, an incomplete answer passes unchecked; apply_unchecked_rule covers suitability.video in the coordinator's precedence with the layer-one gate; image path unchanged",
-      "round-227.md section 15"
+      "round-227.md section 15",
+      "iMac #2285 on 2548eb28: PS-SAFE-WORKER-774 (RPC 7/16 inside an HTTP-200 finished operation or per-video result read as permanent/coverage, so .2 published the video unchecked) fixed on source: _rpc_setup_failure maps RPC 16 to auth and RPC 7 to config/unavailable_required (retry, then hold; never resubmitted); a returned certain refusal beside them still refuses. unchecked_video_contract 24/24 (RED 7 on 2548eb28); the iMac video probe 59/59 (51/59 on 2548eb28) (round-227.md section 16)"
     ],
     "proposed_fix": "Done on source. Grant: the embed worker deploy (mapping .2) already in the 2.2.7 proposal; the re-assembly carries it."
   }

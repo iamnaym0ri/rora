@@ -1,0 +1,11 @@
+PASS  media_policy_contract                0.1s  Ran 29 tests in 0.039s | OK
+PASS  content_tier_contract                0.2s  23/23 content-tier mirror checks passed
+PASS  database_url_contract                0.0s  Embedding worker database URL contract — passed
+PASS  scan_parts_contract                  0.5s  Ran 24 tests in 0.448s | OK
+PASS  scan_failed_contract                 0.2s  Ran 8 tests in 0.103s | OK
+PASS  prescreen_contract                   0.5s  Ran 10 tests in 0.410s | OK
+PASS  provider_gif_contract                0.5s  Ran 10 tests in 0.422s | OK
+PASS  unchecked_image_contract             0.2s  Ran 25 tests in 0.108s | OK
+PASS  unchecked_video_contract             0.2s  Ran 24 tests in 0.076s | OK
+
+9/9 proof files passed
