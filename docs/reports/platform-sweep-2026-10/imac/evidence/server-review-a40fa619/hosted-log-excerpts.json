@@ -1,0 +1,114 @@
+{
+  "128843880622": {
+    "name": "Embed Worker Proofs",
+    "selectedLines": [
+      "2026-11-08T19:58:28.9208855Z PASS  media_policy_contract                0.8s  Ran 29 tests in 0.050s | OK",
+      "2026-11-08T19:58:28.9210089Z PASS  content_tier_contract                0.5s  23/23 content-tier mirror checks passed",
+      "2026-11-08T19:58:28.9211567Z PASS  database_url_contract                0.0s  Embedding worker database URL contract \u2014 passed",
+      "2026-11-08T19:58:28.9212530Z PASS  scan_parts_contract                  0.7s  Ran 24 tests in 0.582s | OK",
+      "2026-11-08T19:58:28.9213373Z PASS  scan_failed_contract                 0.2s  Ran 8 tests in 0.128s | OK",
+      "2026-11-08T19:58:28.9214261Z PASS  prescreen_contract                   0.6s  Ran 10 tests in 0.554s | OK",
+      "2026-11-08T19:58:28.9215378Z PASS  provider_gif_contract                0.6s  Ran 10 tests in 0.539s | OK",
+      "2026-11-08T19:58:28.9216485Z PASS  unchecked_image_contract             0.2s  Ran 25 tests in 0.107s | OK",
+      "2026-11-08T19:58:28.9217857Z 8/8 proof files passed"
+    ]
+  },
+  "128843880757": {
+    "name": "Legal Artifact Integrity",
+    "selectedLines": [
+      "2026-11-08T19:58:28.7716723Z   console.log(JSON.stringify({ bound: Object.keys(release.sourceBindings || {}).length, activationAllowed: release.activationAllowed }));",
+      "2026-11-08T19:58:28.8471493Z {\"bound\":357,\"activationAllowed\":false}"
+    ]
+  },
+  "128843880873": {
+    "name": "Frontend Lint And Build",
+    "selectedLines": [
+      "2026-11-08T19:58:36.5132310Z Command Panel freeze (Phase 0a) \u2014 9813/9813 passed",
+      "2026-11-08T19:59:25.7573550Z \u2716 137 problems (0 errors, 137 warnings)"
+    ]
+  },
+  "128843880639": {
+    "name": "Security Node Suites",
+    "selectedLines": [
+      "2026-11-08T19:58:34.5714934Z ##[group]Run node --test infra/release/ciGate.test.mjs",
+      "2026-11-08T19:58:34.5715655Z node --test infra/release/ciGate.test.mjs",
+      "2026-11-08T19:58:34.7704280Z # tests 11",
+      "2026-11-08T19:58:34.7704901Z # pass 11",
+      "2026-11-08T19:58:34.7705229Z # fail 0",
+      "2026-11-08T19:58:34.7756355Z   tests/childSafetyL1Evidence.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7756953Z   tests/heldTexts.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7757539Z   tests/accountDeletionReview.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7758162Z   tests/takedownRequests.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7758774Z   tests/leastPrivilegeGrants.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7759376Z   tests/auditReaderRole.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7759936Z   tests/parentLinks.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7760483Z   tests/parentControls.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7761093Z   tests/ageSignalSequences.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7761936Z   tests/migration21OauthIdentities.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7762711Z   tests/rollbackLockFirst.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7763375Z   tests/verseChatOperations.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7763978Z   tests/mediaPrescreen.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7764541Z   tests/mediaRecheck.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7765133Z   tests/hubReceiptTombstones.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7765782Z   tests/composerStageConsumers.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7766423Z   tests/readerWorkFileStages.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7767054Z   tests/roomMediaSeatBinding.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7767665Z   tests/roomOnlyMediaBinding.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7768320Z   tests/resourceDeletionCompletes.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7768983Z   tests/providerGifClearance.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7769854Z   tests/providerGifDelivery.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7770455Z   tests/providerGifMixed.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7771067Z   tests/hubProviderGifStage.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7771700Z   tests/hubProviderGifDelivery.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7772520Z   tests/postCounts.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7773135Z   tests/verseContentPolicy.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7773849Z   tests/automaticAccountDeletion.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7774561Z   tests/canonicalActorErasure.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7775269Z   tests/photoDnaRuntimeBucket.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7775927Z   tests/ncmecReportState.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7776593Z   tests/cloudflareNoticeWithhold.pgproof.mjs \\",
+      "2026-11-08T19:58:34.7777308Z   tests/versePostOutcomeOnce.pgproof.mjs; do",
+      "2026-11-08T19:58:34.7964810Z ##[group]tests/childSafetyL1Evidence.pgproof.mjs",
+      "2026-11-08T19:58:49.6189589Z ##[group]tests/heldTexts.pgproof.mjs",
+      "2026-11-08T19:58:51.6413199Z ##[group]tests/accountDeletionReview.pgproof.mjs",
+      "2026-11-08T19:58:53.2134374Z ##[group]tests/takedownRequests.pgproof.mjs",
+      "2026-11-08T19:58:57.5647034Z ##[group]tests/leastPrivilegeGrants.pgproof.mjs",
+      "2026-11-08T19:58:59.4037454Z ##[group]tests/auditReaderRole.pgproof.mjs",
+      "2026-11-08T19:59:01.0510386Z ##[group]tests/parentLinks.pgproof.mjs",
+      "2026-11-08T19:59:03.0117833Z ##[group]tests/parentControls.pgproof.mjs",
+      "2026-11-08T19:59:05.3348047Z ##[group]tests/ageSignalSequences.pgproof.mjs",
+      "2026-11-08T19:59:07.1402321Z ##[group]tests/migration21OauthIdentities.pgproof.mjs",
+      "2026-11-08T19:59:13.6393358Z ##[group]tests/rollbackLockFirst.pgproof.mjs",
+      "2026-11-08T19:59:15.3143880Z ##[group]tests/verseChatOperations.pgproof.mjs",
+      "2026-11-08T19:59:16.8484713Z ##[group]tests/mediaPrescreen.pgproof.mjs",
+      "2026-11-08T19:59:18.3472760Z ##[group]tests/mediaRecheck.pgproof.mjs",
+      "2026-11-08T19:59:20.0513421Z ##[group]tests/hubReceiptTombstones.pgproof.mjs",
+      "2026-11-08T19:59:21.5365935Z ##[group]tests/composerStageConsumers.pgproof.mjs",
+      "2026-11-08T19:59:23.0997277Z ##[group]tests/readerWorkFileStages.pgproof.mjs",
+      "2026-11-08T19:59:24.8650215Z ##[group]tests/roomMediaSeatBinding.pgproof.mjs",
+      "2026-11-08T19:59:31.5750127Z ##[group]tests/roomOnlyMediaBinding.pgproof.mjs",
+      "2026-11-08T19:59:48.5743952Z ##[group]tests/resourceDeletionCompletes.pgproof.mjs",
+      "2026-11-08T19:59:51.1000669Z ##[group]tests/providerGifClearance.pgproof.mjs",
+      "2026-11-08T19:59:52.6304741Z ##[group]tests/providerGifDelivery.pgproof.mjs",
+      "2026-11-08T19:59:54.3922169Z ##[group]tests/providerGifMixed.pgproof.mjs",
+      "2026-11-08T19:59:56.2561215Z ##[group]tests/hubProviderGifStage.pgproof.mjs",
+      "2026-11-08T19:59:57.8533835Z ##[group]tests/hubProviderGifDelivery.pgproof.mjs",
+      "2026-11-08T19:59:59.8233838Z ##[group]tests/postCounts.pgproof.mjs",
+      "2026-11-08T20:00:02.3447977Z ##[group]tests/verseContentPolicy.pgproof.mjs",
+      "2026-11-08T20:00:04.0664950Z ##[group]tests/automaticAccountDeletion.pgproof.mjs",
+      "2026-11-08T20:00:05.6484030Z ##[group]tests/canonicalActorErasure.pgproof.mjs",
+      "2026-11-08T20:00:07.3594659Z ##[group]tests/photoDnaRuntimeBucket.pgproof.mjs",
+      "2026-11-08T20:00:08.9871726Z ##[group]tests/ncmecReportState.pgproof.mjs",
+      "2026-11-08T20:00:10.5390328Z ##[group]tests/cloudflareNoticeWithhold.pgproof.mjs",
+      "2026-11-08T20:00:12.5003401Z ##[group]tests/versePostOutcomeOnce.pgproof.mjs"
+    ]
+  },
+  "128843880436": {
+    "name": "Backend Vitest (whole suite)",
+    "selectedLines": [
+      "2026-11-08T20:03:49.6785023Z  Test Files  310 passed (310)",
+      "2026-11-08T20:03:49.6854562Z       Tests  4825 passed (4825)",
+      "2026-11-08T20:03:49.6914944Z    Duration  307.74s (transform 12.42s, setup 1.64s, import 133.29s, tests 130.85s, environment 33ms)"
+    ]
+  }
+}

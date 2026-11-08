@@ -1,0 +1,151 @@
+{
+  "sha": "a40fa6192e36c2e03e80941b73edf30e86c68802",
+  "runs": [
+    {
+      "id": 42517585252,
+      "name": "Rora Baseline Checks",
+      "event": "push",
+      "head_sha": "a40fa6192e36c2e03e80941b73edf30e86c68802",
+      "head_branch": "server/platform-sweep-227-r",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-08T19:57:05Z",
+      "updated_at": "2026-11-08T19:59:28Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42517585252"
+    },
+    {
+      "id": 42517585261,
+      "name": "Secret Scan",
+      "event": "push",
+      "head_sha": "a40fa6192e36c2e03e80941b73edf30e86c68802",
+      "head_branch": "server/platform-sweep-227-r",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-08T19:57:05Z",
+      "updated_at": "2026-11-08T20:00:35Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42517585261"
+    },
+    {
+      "id": 42517585260,
+      "name": "Rora Backend Suites",
+      "event": "push",
+      "head_sha": "a40fa6192e36c2e03e80941b73edf30e86c68802",
+      "head_branch": "server/platform-sweep-227-r",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-08T19:57:05Z",
+      "updated_at": "2026-11-08T20:03:53Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42517585260"
+    }
+  ],
+  "jobsByRun": {
+    "42517585260": [
+      {
+        "id": 128843880436,
+        "name": "Backend Vitest (whole suite)",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-08T19:57:08Z",
+        "completed_at": "2026-11-08T20:03:53Z",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42517585260/job/128843880436"
+      },
+      {
+        "id": 128843880622,
+        "name": "Embed Worker Proofs",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-08T19:57:08Z",
+        "completed_at": "2026-11-08T19:58:30Z",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42517585260/job/128843880622"
+      },
+      {
+        "id": 128843880639,
+        "name": "Security Node Suites",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-08T19:57:08Z",
+        "completed_at": "2026-11-08T20:00:16Z",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42517585260/job/128843880639"
+      },
+      {
+        "id": 128843880757,
+        "name": "Legal Artifact Integrity",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-08T19:57:09Z",
+        "completed_at": "2026-11-08T19:58:31Z",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42517585260/job/128843880757"
+      }
+    ],
+    "42517585252": [
+      {
+        "id": 128843880617,
+        "name": "Protected Data Codec",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-08T19:57:08Z",
+        "completed_at": "2026-11-08T19:58:40Z",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42517585252/job/128843880617"
+      },
+      {
+        "id": 128843880863,
+        "name": "Backend Syntax Gate",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-08T19:57:08Z",
+        "completed_at": "2026-11-08T19:58:39Z",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42517585252/job/128843880863"
+      },
+      {
+        "id": 128843880873,
+        "name": "Frontend Lint And Build",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-08T19:57:08Z",
+        "completed_at": "2026-11-08T19:59:27Z",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42517585252/job/128843880873"
+      },
+      {
+        "id": 128843880916,
+        "name": "Admin Control Plane",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-08T19:57:09Z",
+        "completed_at": "2026-11-08T19:58:54Z",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42517585252/job/128843880916"
+      },
+      {
+        "id": 128843882118,
+        "name": "Public Schema Exposure Gate",
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2026-11-08T19:57:06Z",
+        "completed_at": "2026-11-08T19:57:06Z",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42517585252/job/128843882118"
+      }
+    ],
+    "42517585261": [
+      {
+        "id": 128843880789,
+        "name": "Tracked Source Secret Guardrail",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-08T19:57:08Z",
+        "completed_at": "2026-11-08T19:58:55Z",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42517585261/job/128843880789"
+      },
+      {
+        "id": 128843880949,
+        "name": "History Secret Scan",
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-08T19:57:08Z",
+        "completed_at": "2026-11-08T20:00:34Z",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42517585261/job/128843880949"
+      }
+    ]
+  }
+}

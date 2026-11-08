@@ -1,0 +1,31 @@
+{
+  "source": "a40fa6192e36c2e03e80941b73edf30e86c68802",
+  "base": "8358469a9bbcf08f45221cf8a60366a81a1c4657",
+  "changedPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/imac-2273-aggregation-probe-after.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/imac-2273-boundaries-probe-after.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/unchecked-2273-RED.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/worker-proofs-ci-2273.txt",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/round-227.md",
+    "embed-worker/media_assessment.py",
+    "embed-worker/proofs/unchecked_image_contract.py",
+    "embed-worker/safety_providers.py"
+  ],
+  "bindingCount": 357,
+  "unchanged": {
+    "shared/legal/release.json": "84456613bd1fc4649a677a9c09ec78b43f8ddee8",
+    "embed-worker/rora_embed_worker.py": "bef573f5804cfdbbdf5003408560d241ebb15a1d",
+    "embed-worker/media_policy.py": "fac44e150049681691ebd3485fbae9c8479529af",
+    "embed-worker/media_result.py": "0b8fcfb1c9399c2fee1a06dcc9fc30cfb84c537b",
+    "rora-frontend/src/main/messages/notifications/IncomingCallIsland.jsx": "747b47f1cd0265dcdd0b09bd1e8bb56597d9ef3b",
+    "rora-frontend/src/main/messages/notifications/incoming-call-island.css": "f5fdcc3591871134e21db1e95fb4df892a6b5170"
+  },
+  "771_image_error_ast_unchanged": true,
+  "productSha256": {
+    "embed-worker/media_assessment.py": "236f72163a0cbf17162a73bf9442dd8312f66abc90bf74acc080c393aa163e6a",
+    "embed-worker/proofs/unchecked_image_contract.py": "3e8130a137ba3b0cdf2eec0a133ab6bf89e6b744b3d214b86756f87f980f0913",
+    "embed-worker/safety_providers.py": "5d5ef02ad87d91415d5fb98b059407d3ddab8d6df432012c1497f9b54a7dd962"
+  }
+}

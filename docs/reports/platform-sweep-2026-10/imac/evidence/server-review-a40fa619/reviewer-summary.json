@@ -1,0 +1,10 @@
+{
+  "source": "a40fa6192e36c2e03e80941b73edf30e86c68802",
+  "originalCases": 21,
+  "aggregationCases": 24,
+  "passed": 45,
+  "failed": 0,
+  "earlierWrongOutcomes": 14,
+  "earlierEvidence": "server-review-8358469a/reviewer-vision-aggregation.json @6b950bf6fcdd91ca6190d866de9e835069a50827",
+  "proof": "offline, real adapter/policy/assessment; HTTP and decoder stubbed"
+}

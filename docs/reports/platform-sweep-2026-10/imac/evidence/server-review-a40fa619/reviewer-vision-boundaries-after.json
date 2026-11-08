@@ -1,0 +1,1076 @@
+{
+  "source": "a40fa6192e36c2e03e80941b73edf30e86c68802",
+  "proof": "real adapter/assessment, decoder and HTTP stubbed; no actual image or network",
+  "cases": [
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "adult",
+      "rpcError": 3,
+      "order": "refusal-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "adult_policy_violation"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.638566Z",
+          "completedAt": "2026-11-08T19:59:38.638721Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "permanent",
+              "code": "image_error",
+              "rpcCode": 3
+            }
+          ],
+          "visionUnanswered": true,
+          "returned": {
+            "verdict": "refuse",
+            "reasonCodes": [
+              "adult_policy_violation"
+            ],
+            "refusalsReturned": 1,
+            "framesAnswered": 1,
+            "framesTotal": 2
+          },
+          "mappingVersion": "sfw-2026-11-08.2",
+          "partial": {
+            "reason": "vision_partial_answer",
+            "kind": "permanent",
+            "code": "image_error",
+            "framesAnswered": 1,
+            "framesTotal": 2
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "adult",
+      "rpcError": 3,
+      "order": "refusal-first",
+      "maxBatch": 1,
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "adult_policy_violation"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 2,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.639273Z",
+          "completedAt": "2026-11-08T19:59:38.639582Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "permanent",
+              "code": "image_error",
+              "rpcCode": 3
+            }
+          ],
+          "visionUnanswered": true,
+          "returned": {
+            "verdict": "refuse",
+            "reasonCodes": [
+              "adult_policy_violation"
+            ],
+            "refusalsReturned": 1,
+            "framesAnswered": 1,
+            "framesTotal": 2
+          },
+          "mappingVersion": "sfw-2026-11-08.2",
+          "partial": {
+            "reason": "vision_partial_answer",
+            "kind": "permanent",
+            "code": "image_error",
+            "framesAnswered": 1,
+            "framesTotal": 2
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "adult",
+      "rpcError": 3,
+      "order": "error-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "adult_policy_violation"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.639625Z",
+          "completedAt": "2026-11-08T19:59:38.639716Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "permanent",
+              "code": "image_error",
+              "rpcCode": 3
+            }
+          ],
+          "visionUnanswered": true,
+          "returned": {
+            "verdict": "refuse",
+            "reasonCodes": [
+              "adult_policy_violation"
+            ],
+            "refusalsReturned": 1,
+            "framesAnswered": 1,
+            "framesTotal": 2
+          },
+          "mappingVersion": "sfw-2026-11-08.2",
+          "partial": {
+            "reason": "vision_partial_answer",
+            "kind": "permanent",
+            "code": "image_error",
+            "framesAnswered": 1,
+            "framesTotal": 2
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "adult",
+      "rpcError": 13,
+      "order": "refusal-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "adult_policy_violation"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.639761Z",
+          "completedAt": "2026-11-08T19:59:38.639847Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "transient",
+              "code": "image_error",
+              "rpcCode": 13
+            }
+          ],
+          "visionUnanswered": true,
+          "returned": {
+            "verdict": "refuse",
+            "reasonCodes": [
+              "adult_policy_violation"
+            ],
+            "refusalsReturned": 1,
+            "framesAnswered": 1,
+            "framesTotal": 2
+          },
+          "mappingVersion": "sfw-2026-11-08.2",
+          "partial": {
+            "reason": "vision_partial_answer",
+            "kind": "transient",
+            "code": "image_error",
+            "framesAnswered": 1,
+            "framesTotal": 2
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "adult",
+      "rpcError": 13,
+      "order": "refusal-first",
+      "maxBatch": 1,
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "adult_policy_violation"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 2,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.639887Z",
+          "completedAt": "2026-11-08T19:59:38.639993Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "transient",
+              "code": "image_error",
+              "rpcCode": 13
+            }
+          ],
+          "visionUnanswered": true,
+          "returned": {
+            "verdict": "refuse",
+            "reasonCodes": [
+              "adult_policy_violation"
+            ],
+            "refusalsReturned": 1,
+            "framesAnswered": 1,
+            "framesTotal": 2
+          },
+          "mappingVersion": "sfw-2026-11-08.2",
+          "partial": {
+            "reason": "vision_partial_answer",
+            "kind": "transient",
+            "code": "image_error",
+            "framesAnswered": 1,
+            "framesTotal": 2
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "adult",
+      "rpcError": 13,
+      "order": "error-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "adult_policy_violation"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.640030Z",
+          "completedAt": "2026-11-08T19:59:38.640117Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "transient",
+              "code": "image_error",
+              "rpcCode": 13
+            }
+          ],
+          "visionUnanswered": true,
+          "returned": {
+            "verdict": "refuse",
+            "reasonCodes": [
+              "adult_policy_violation"
+            ],
+            "refusalsReturned": 1,
+            "framesAnswered": 1,
+            "framesTotal": 2
+          },
+          "mappingVersion": "sfw-2026-11-08.2",
+          "partial": {
+            "reason": "vision_partial_answer",
+            "kind": "transient",
+            "code": "image_error",
+            "framesAnswered": 1,
+            "framesTotal": 2
+          }
+        }
+      }
+    },
+    {
+      "boundary": "control",
+      "case": "certain+clean",
+      "dimension": "adult",
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "adult_policy_violation"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": {
+            "kind": "frames",
+            "framesTotal": 2,
+            "framesScreened": 2,
+            "providerImages": 2,
+            "complete": true,
+            "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+          },
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.640193Z",
+          "completedAt": "2026-11-08T19:59:38.640294Z",
+          "attempt": 1,
+          "error": null,
+          "reused": false,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "timings": {
+            "normalizeMs": 0,
+            "providerSubmitMs": 0
+          }
+        }
+      }
+    },
+    {
+      "boundary": "control",
+      "case": "certain+missing",
+      "dimension": "adult",
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "adult_policy_violation"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": {
+            "kind": "frames",
+            "framesTotal": 2,
+            "framesScreened": 2,
+            "providerImages": 2,
+            "complete": true,
+            "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+          },
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.640331Z",
+          "completedAt": "2026-11-08T19:59:38.640414Z",
+          "attempt": 1,
+          "error": null,
+          "reused": false,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "timings": {
+            "normalizeMs": 0,
+            "providerSubmitMs": 0
+          }
+        }
+      }
+    },
+    {
+      "boundary": "control",
+      "case": "earlier-mapping-error",
+      "dimension": "adult",
+      "expected": "hold_review",
+      "observed": {
+        "action": "hold_review",
+        "reasons": [
+          "screening_unavailable"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "failed",
+          "outcome": null,
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.640446Z",
+          "completedAt": "2026-11-08T19:59:38.640530Z",
+          "attempt": 1,
+          "error": {
+            "kind": "permanent",
+            "code": "image_error",
+            "rpcCode": 3
+          },
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "permanent",
+              "code": "image_error",
+              "rpcCode": 3
+            }
+          ],
+          "visionUnanswered": true,
+          "returned": {
+            "verdict": "refuse",
+            "reasonCodes": [
+              "adult_policy_violation"
+            ],
+            "refusalsReturned": 1,
+            "framesAnswered": 1,
+            "framesTotal": 2
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "violence",
+      "rpcError": 3,
+      "order": "refusal-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "violent_imagery"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.640563Z",
+          "completedAt": "2026-11-08T19:59:38.640649Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "permanent",
+              "code": "image_error",
+              "rpcCode": 3
+            }
+          ],
+          "visionUnanswered": true,
+          "returned": {
+            "verdict": "refuse",
+            "reasonCodes": [
+              "violent_imagery"
+            ],
+            "refusalsReturned": 1,
+            "framesAnswered": 1,
+            "framesTotal": 2
+          },
+          "mappingVersion": "sfw-2026-11-08.2",
+          "partial": {
+            "reason": "vision_partial_answer",
+            "kind": "permanent",
+            "code": "image_error",
+            "framesAnswered": 1,
+            "framesTotal": 2
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "violence",
+      "rpcError": 3,
+      "order": "refusal-first",
+      "maxBatch": 1,
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "violent_imagery"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 2,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.640702Z",
+          "completedAt": "2026-11-08T19:59:38.640806Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "permanent",
+              "code": "image_error",
+              "rpcCode": 3
+            }
+          ],
+          "visionUnanswered": true,
+          "returned": {
+            "verdict": "refuse",
+            "reasonCodes": [
+              "violent_imagery"
+            ],
+            "refusalsReturned": 1,
+            "framesAnswered": 1,
+            "framesTotal": 2
+          },
+          "mappingVersion": "sfw-2026-11-08.2",
+          "partial": {
+            "reason": "vision_partial_answer",
+            "kind": "permanent",
+            "code": "image_error",
+            "framesAnswered": 1,
+            "framesTotal": 2
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "violence",
+      "rpcError": 3,
+      "order": "error-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "violent_imagery"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.640846Z",
+          "completedAt": "2026-11-08T19:59:38.640928Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "permanent",
+              "code": "image_error",
+              "rpcCode": 3
+            }
+          ],
+          "visionUnanswered": true,
+          "returned": {
+            "verdict": "refuse",
+            "reasonCodes": [
+              "violent_imagery"
+            ],
+            "refusalsReturned": 1,
+            "framesAnswered": 1,
+            "framesTotal": 2
+          },
+          "mappingVersion": "sfw-2026-11-08.2",
+          "partial": {
+            "reason": "vision_partial_answer",
+            "kind": "permanent",
+            "code": "image_error",
+            "framesAnswered": 1,
+            "framesTotal": 2
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "violence",
+      "rpcError": 13,
+      "order": "refusal-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "violent_imagery"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.640967Z",
+          "completedAt": "2026-11-08T19:59:38.641049Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "transient",
+              "code": "image_error",
+              "rpcCode": 13
+            }
+          ],
+          "visionUnanswered": true,
+          "returned": {
+            "verdict": "refuse",
+            "reasonCodes": [
+              "violent_imagery"
+            ],
+            "refusalsReturned": 1,
+            "framesAnswered": 1,
+            "framesTotal": 2
+          },
+          "mappingVersion": "sfw-2026-11-08.2",
+          "partial": {
+            "reason": "vision_partial_answer",
+            "kind": "transient",
+            "code": "image_error",
+            "framesAnswered": 1,
+            "framesTotal": 2
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "violence",
+      "rpcError": 13,
+      "order": "refusal-first",
+      "maxBatch": 1,
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "violent_imagery"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 2,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.641084Z",
+          "completedAt": "2026-11-08T19:59:38.641185Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "transient",
+              "code": "image_error",
+              "rpcCode": 13
+            }
+          ],
+          "visionUnanswered": true,
+          "returned": {
+            "verdict": "refuse",
+            "reasonCodes": [
+              "violent_imagery"
+            ],
+            "refusalsReturned": 1,
+            "framesAnswered": 1,
+            "framesTotal": 2
+          },
+          "mappingVersion": "sfw-2026-11-08.2",
+          "partial": {
+            "reason": "vision_partial_answer",
+            "kind": "transient",
+            "code": "image_error",
+            "framesAnswered": 1,
+            "framesTotal": 2
+          }
+        }
+      }
+    },
+    {
+      "boundary": "certain-refusal-survives-other-frame-error",
+      "dimension": "violence",
+      "rpcError": 13,
+      "order": "error-first",
+      "maxBatch": 16,
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "violent_imagery"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.641224Z",
+          "completedAt": "2026-11-08T19:59:38.641304Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "transient",
+              "code": "image_error",
+              "rpcCode": 13
+            }
+          ],
+          "visionUnanswered": true,
+          "returned": {
+            "verdict": "refuse",
+            "reasonCodes": [
+              "violent_imagery"
+            ],
+            "refusalsReturned": 1,
+            "framesAnswered": 1,
+            "framesTotal": 2
+          },
+          "mappingVersion": "sfw-2026-11-08.2",
+          "partial": {
+            "reason": "vision_partial_answer",
+            "kind": "transient",
+            "code": "image_error",
+            "framesAnswered": 1,
+            "framesTotal": 2
+          }
+        }
+      }
+    },
+    {
+      "boundary": "control",
+      "case": "certain+clean",
+      "dimension": "violence",
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "violent_imagery"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": {
+            "kind": "frames",
+            "framesTotal": 2,
+            "framesScreened": 2,
+            "providerImages": 2,
+            "complete": true,
+            "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+          },
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.641343Z",
+          "completedAt": "2026-11-08T19:59:38.641423Z",
+          "attempt": 1,
+          "error": null,
+          "reused": false,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "timings": {
+            "normalizeMs": 0,
+            "providerSubmitMs": 0
+          }
+        }
+      }
+    },
+    {
+      "boundary": "control",
+      "case": "certain+missing",
+      "dimension": "violence",
+      "expected": "refuse",
+      "observed": {
+        "action": "refuse",
+        "reasons": [
+          "violent_imagery"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": {
+            "kind": "frames",
+            "framesTotal": 2,
+            "framesScreened": 2,
+            "providerImages": 2,
+            "complete": true,
+            "renditionVersion": "r1-jpeg-2048-anim1024-q85"
+          },
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.641456Z",
+          "completedAt": "2026-11-08T19:59:38.641533Z",
+          "attempt": 1,
+          "error": null,
+          "reused": false,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "timings": {
+            "normalizeMs": 0,
+            "providerSubmitMs": 0
+          }
+        }
+      }
+    },
+    {
+      "boundary": "control",
+      "case": "earlier-mapping-error",
+      "dimension": "violence",
+      "expected": "hold_review",
+      "observed": {
+        "action": "hold_review",
+        "reasons": [
+          "screening_unavailable"
+        ],
+        "uncheckedConversions": 0,
+        "providerCalls": 1,
+        "capability": {
+          "status": "failed",
+          "outcome": null,
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.641565Z",
+          "completedAt": "2026-11-08T19:59:38.641644Z",
+          "attempt": 1,
+          "error": {
+            "kind": "permanent",
+            "code": "image_error",
+            "rpcCode": 3
+          },
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "permanent",
+              "code": "image_error",
+              "rpcCode": 3
+            }
+          ],
+          "visionUnanswered": true,
+          "returned": {
+            "verdict": "refuse",
+            "reasonCodes": [
+              "violent_imagery"
+            ],
+            "refusalsReturned": 1,
+            "framesAnswered": 1,
+            "framesTotal": 2
+          }
+        }
+      }
+    },
+    {
+      "boundary": "malformed-error-uses-unchecked-rule",
+      "shape": "str",
+      "expected": "release with unchecked marker",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.641678Z",
+          "completedAt": "2026-11-08T19:59:38.641822Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "permanent",
+              "code": "image_error",
+              "rpcCode": null
+            }
+          ],
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "permanent",
+            "code": "image_error",
+            "failures": 1
+          }
+        }
+      }
+    },
+    {
+      "boundary": "malformed-error-uses-unchecked-rule",
+      "shape": "list",
+      "expected": "release with unchecked marker",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.641867Z",
+          "completedAt": "2026-11-08T19:59:38.641925Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "permanent",
+              "code": "image_error",
+              "rpcCode": null
+            }
+          ],
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "permanent",
+            "code": "image_error",
+            "failures": 1
+          }
+        }
+      }
+    },
+    {
+      "boundary": "malformed-error-uses-unchecked-rule",
+      "shape": "dict",
+      "expected": "release with unchecked marker",
+      "observed": {
+        "action": "release",
+        "reasons": [],
+        "uncheckedConversions": 1,
+        "providerCalls": 1,
+        "capability": {
+          "status": "completed",
+          "outcome": "pass",
+          "reasonCodes": [],
+          "provider": "google.vision",
+          "model": "builtin/stable",
+          "coverage": null,
+          "operationRef": null,
+          "startedAt": "2026-11-08T19:59:38.641964Z",
+          "completedAt": "2026-11-08T19:59:38.642021Z",
+          "attempt": 1,
+          "error": null,
+          "failures": [
+            {
+              "status": "failed",
+              "kind": "permanent",
+              "code": "image_error",
+              "rpcCode": null
+            }
+          ],
+          "visionUnanswered": true,
+          "mappingVersion": "sfw-2026-11-08.2",
+          "unchecked": {
+            "reason": "vision_unanswered",
+            "kind": "permanent",
+            "code": "image_error",
+            "failures": 1
+          }
+        }
+      }
+    }
+  ]
+}

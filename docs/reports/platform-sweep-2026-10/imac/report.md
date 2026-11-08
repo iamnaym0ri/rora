@@ -1,5 +1,17 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: REVIEW-PASS on a40fa619 (#2275).**
+[server-review-a40fa619.md](server-review-a40fa619.md): residual 770 and 772
+corrections independently accepted at source; both fixed-unverified pending
+release. 771 remains accepted. Every returned refusal survives entry errors or
+malformed response counts, and all observed failures determine retry/hold policy.
+Reviewer fixtures 45/45 pass, including the 14 failures from the previous head.
+Worker proofs 8/8, policy 29/29, unchecked-image 25/25. Legal 357/357; activation
+false. Exact-head CI 10/10 green; whole 4825/4825; actual evaluateCi=true. Unchanged island126 and #2260/#2215 passes carry.
+No new finding or product/build/phone/production action. Separate sampler triage
+and owner release/provider/phone evidence remain outside this source verdict.
+Earlier entries below are historical.
+
 **Latest server review: CHANGES-REQUIRED on8358469a (#2271).**
 [server-review-8358469a.md](server-review-8358469a.md): original21 reviewer cases
 now pass;771 fixed-unverified at source.770 partially corrected but remains open:
