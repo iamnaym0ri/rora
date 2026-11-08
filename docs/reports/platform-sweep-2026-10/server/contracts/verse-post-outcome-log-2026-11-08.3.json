@@ -51,9 +51,10 @@
   "author": {
     "note": "The owner log is the OWNER's view. The author reconciles their own operation through the existing receipts; no parallel protocol is added.",
     "textOnly": "keyed text-only create: GET /verses/aesthetic/posts/operations/:operationId (text-post-receipt-225). unknown is never absence.",
-    "stagedMedia": "staged-media create (composer-stage-2026-11-01.2): after a lost response, read each slot's stage status (POST .../uploads/:operationId/:slot/status with the same source). published (reconciliationRequired) = a post committed with that file: reconcile from the author's own posts, never create again. stored = not consumed: Try again with the SAME stagedMedia and the same key; the database gives each stage one consuming parent, so a racing earlier create answers 409 media_upload_key_conflict (reason media_upload_already_used) instead of a second post. absent / 410 media_upload_expired = pick the file again (a new slot).",
+    "stagedMedia": "staged-media create (composer-stage-2026-11-01.3, PS-FUNC-WEB-492): after a lost response, read each slot's stage status (POST .../uploads/:operationId/:slot/status with the same source). consumer.state post names the canonical post (post.id; posted / removed / unavailable): adopt it, never create again. none = not consumed: Try again with the SAME stagedMedia and key (migration 26 refuses a second post from these stages: 409 media_upload_key_conflict reason media_upload_already_used). unknown (published, consumed before migration 26) = committed: never resend. absent / 410 media_upload_expired = pick the file again (a new slot).",
     "showcaseWork": "Showcase work create: retry with the same idempotencyKey; the create is status-first and replays the committed work (VERSE-B6 SC-OP).",
-    "refusal": "422 content_refused is final for that content: never resend the refused bytes, never under a new key. The island shows the generic refusal; the owner's log has one entry."
+    "refusal": "422 content_refused is final for that content: never resend the refused bytes, never under a new key. The island shows the generic refusal; the owner's log has one entry.",
+    "logging": "The client never writes owner-log entries; for its own diagnostics use POST /platform/client-errors (four scalar fields; composer-stage-contract.json consumer.logging)."
   },
   "tests": [
     "backend-logic/tests/versePostOutcomeOnce.pgproof.mjs: migration 46 on PostgreSQL 17 with the real migration 27 SQL and the REAL API writer: concurrent duplicate refusals and removals write one entry; reader_work_file_parent_v1 removal is logged once; the trigger's row equals fixtures.owner's removed entry; rollback keeps every row",
@@ -751,7 +752,14 @@
         "request": "POST /verses/aesthetic/posts/uploads/:operationId/0/status (same source)",
         "body": {
           "state": "published",
-          "reconciliationRequired": true
+          "reconciliationRequired": true,
+          "consumer": {
+            "state": "post",
+            "post": {
+              "id": "1",
+              "state": "posted"
+            }
+          }
         }
       },
       "createRefused": {

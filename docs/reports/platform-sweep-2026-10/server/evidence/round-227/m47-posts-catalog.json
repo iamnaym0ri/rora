@@ -1,0 +1,30 @@
+{
+  "startedAt": "2026-11-08T09:02:41.370Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "lifecycle_columns": {
+      "label": "lifecycle_columns",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "delete_fn_removes_row": {
+      "label": "delete_fn_removes_row",
+      "ok": true,
+      "rows": [
+        {
+          "proname": "delete_owned_verse_post_v1",
+          "deletes_row": true,
+          "updates_row": false
+        }
+      ],
+      "rowCount": 1
+    }
+  },
+  "queries": {
+    "lifecycle_columns": "SELECT a.attname, format_type(a.atttypid, a.atttypmod) AS type FROM pg_attribute a\n    WHERE a.attrelid = 'public.rora_posts'::regclass AND a.attnum > 0 AND NOT a.attisdropped\n      AND (a.attname ~ 'delet|archiv|status|removed|hidden|state') ORDER BY 1",
+    "delete_fn_removes_row": "SELECT p.proname, pg_get_functiondef(p.oid) ~* 'DELETE\\s+FROM\\s+(public\\.)?rora_posts' AS deletes_row,\n    pg_get_functiondef(p.oid) ~* 'UPDATE\\s+(public\\.)?rora_posts' AS updates_row\n    FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname = 'delete_owned_verse_post_v1'"
+  }
+}

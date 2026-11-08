@@ -1,0 +1,20 @@
+# RED: tests/aestheticStagedCreate117.test.mjs (with the 492 receipt tests) on the unchanged server-source tree 3bbac40d (git archive), new test + contract files copied in. 9 of 15 fail: every status answer lacks the consumer receipt.
+   × 123: a lost response after a committed create, then the same retry, is never logged as failed (stage published: 503 attachment_status_required; stage consumed: 409 already used) 33ms
+   × the client contract fixtures (author) are exactly what the create answered 10ms
+   × 492: a lost create response: each slot's status names the ONE consuming post (stored and published), the same post for every slot 12ms
+   × 492: held posts read as posted (no scan state); a moderation removal reads removed; a deleted post is committed-unavailable with its id 6ms
+   × 492: same-content posts from two operations each name their own post; a reused stage stays with its first post (409 for the second) 10ms
+   × 492: another account or another Verse scope learns nothing (absent); a stage no post consumed answers consumer none 4ms
+   × 492: a published stage with no consumer record (consumed before migration 26) is unknown, never none; a failed read is 503; a server without migration 47 answers the .2 shape 3ms
+   × 492: a consumed stage past its window or cleaned answers consumed with its post; an unconsumed expired stage stays 410 8ms
+   × the composer-stage contract's consumer fixtures are exactly what the status route answered 10ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected { state: 'published', …(1) } to deeply equal { state: 'published', …(2) }
+AssertionError: expected { …(4) } to deeply equal { …(5) }
+AssertionError: expected [ 'stored', undefined, undefined ] to deeply equal [ 'stored', …(2) ]
+AssertionError: expected undefined to deeply equal { state: 'post', …(1) }
+AssertionError: expected { …(4) } to match object { state: 'stored', …(1) }
+AssertionError: expected { …(3) } to match object { state: 'published', …(2) }
+AssertionError: expected { code: 'media_upload_expired', …(1) } to deeply equal { …(3) }
+AssertionError: expected {} to deeply equal { lostResponseStored: { …(3) }, …(14) }
+      Tests  9 failed | 6 passed (15)

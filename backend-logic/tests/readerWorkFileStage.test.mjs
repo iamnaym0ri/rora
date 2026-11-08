@@ -364,7 +364,7 @@ describe("contract and CI", () => {
     expect(digest("../scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql")).toBe(contract.migration.sha256);
     expect(digest("../scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.rollback.sql")).toBe(contract.migration.rollbackSha256);
     expect(String(read("../../.github/workflows/backend-suites.yml"))).toMatch(/tests\/readerWorkFileStages\.pgproof\.mjs/);
-    expect(JSON.parse(read("../../docs/reports/platform-sweep-2026-10/server/contracts/composer-stage-contract.json")).version).toBe("composer-stage-2026-11-01.2");
+    expect(JSON.parse(read("../../docs/reports/platform-sweep-2026-10/server/contracts/composer-stage-contract.json")).version).toBe("composer-stage-2026-11-01.3"); // PS-FUNC-WEB-492 (.3, additive consumer receipt)
   });
 });
 

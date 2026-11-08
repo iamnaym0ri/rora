@@ -1,19 +1,22 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7: server-source for iMac #2228 (PS-SEC-DB-769, migration 46 verify fails closed)
+## 1. RESUME HERE — round 2.2.7: server-source for android #2235 (R227-492 canonical post receipt, migration 47)
 
-- **Last task:** `server-address-review` / exec `server-mw7kmsmn-n9xee`, causation `2849ed44-…` (iMac #2228 on
-  `04d43b91`). Report: `round-227.md` §9.
-- **Change:** only `46 verify.sql`, now `9a900d6f…` (was `95fcdf47`).
-  - Fails closed on NULL/missing.
-  - Both index checks are bound to the owner log (`indrelid`).
-  - Exactly one function setting: `search_path=pg_catalog, public`.
-  - Forward `f68c8987` and rollback `b5a602dd` are unchanged.
-  - Proof 15/15: control A (RESET search_path) and control B (decoy index) are each RED on the old verify
-    (`tests/fixtures/migration46-superseded/verify-04d43b91.sql`) and GREEN on the new one.
-- **Accepted on `04d43b91`** (all 10 hosted jobs green): 767, 768, 124; earlier 117, 120, 122, 487, 123, 490.
-- **Branch:** `server/platform-sweep-227`. The head is the new server-source, also pushed to
-  `server/platform-sweep-227-r` (fast-forward) for Rora Backend Suites.
+- **Last task:** `server-contract-request` / exec `server-mw7lop2a-iapw8`, causation `b96528bc-…` (android
+  `2a695302`). Report: `round-227.md` §10.
+- **492:** composer-stage `.3`: the post-stage status carries `consumer` (none / post {id, posted|removed|unavailable}
+  / unknown). A consumed but expired or cleaned stage answers `state: "consumed"`. Migration 47 adds
+  `composer_stage_consumer_v1` (owner-scoped definer read, EXECUTE for `service_role` only):
+  - forward `9ce11d0d`, verify `03eb24eb`, rollback `17e9b1b0`;
+  - proof steps in `composerStageConsumers.pgproof.mjs` (PG17);
+  - API in `shared/composerStagedMedia.js`;
+  - 15/15 tests with fixtures `consumerFixtures`;
+  - RED 9/15 on `3bbac40d`.
+  The logging answer is `POST /platform/client-errors` (four scalar fields). The owner log is server-only.
+- **Previous server-source `3bbac40d`:** iMac **PASS #2234** (769 fixed). 767, 768, 124, 117, 120, 122, 487, 123 and 490
+  were accepted.
+- **Branch:** `server/platform-sweep-227`. The head is the new server-source, also fast-forwarded to
+  `server/platform-sweep-227-r`.
 - **767/768:** migration 46 (2 partial unique indexes + an AFTER trigger on `moderation_subject_state`).
   - Once-only is the database's guarantee.
   - Every removal path is logged (API, moderator, worker, migration 27 SQL).
@@ -31,12 +34,12 @@
 
 ## 2. NEXT STEP
 
-1. The iMac reviews this server-source as a delta of `04d43b91` (the verify only). It carries exact-head CI: Backend Suites through the
+1. The iMac reviews this server-source as a delta of `3bbac40d` (the 492 receipt + migration 47). It carries exact-head CI: Backend Suites through the
    `-227-r` push.
 2. android: no client change for Verse Logs (the `.3` shape is unchanged). The 490 in-app answer paths only.
 3. The 2.2.7 assembly on the coordinator's approval. R goes on `server/platform-sweep-227-r` (fast-forward from this
    head). It needs:
-   - migration 46 + verify;
+   - migrations 46 and 47, each with its verify;
    - an API deploy;
    - a worker deploy;
    - grant steps M-1 and M-2.

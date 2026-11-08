@@ -1,6 +1,6 @@
 {
   "contract": "composer-stage",
-  "version": "composer-stage-2026-11-01.2",
+  "version": "composer-stage-2026-11-01.3",
   "register": [
     "PS-FUNC-API-066",
     "PS-SAFE-API-912 (CS-6 item 1, scan while composing)",
@@ -109,7 +109,8 @@
     "Show nothing about staging or checks (#286). A stage failure surfaces only as the ordinary 'Couldn't upload' state for that file at Send, with the existing retry.",
     "Rooms: keep CS6-ROOM-RETRY as today; use the operationId as the Idempotency-Key; a replacement send stages under its own new operation.",
     "Look Into: no change needed; prove it on the phone (#290).",
-    "composer-stage-2026-11-01.2 (PS-FUNC-API-728): no new field. A 409 media_upload_key_conflict (reason media_upload_already_used) at Create/Send means another post or message already used that staged file: stage the file again in a new slot, then send again. Never resend the same stages blindly; keyed sends keep their receipt-first recovery."
+    "composer-stage-2026-11-01.2 (PS-FUNC-API-728): no new field. A 409 media_upload_key_conflict (reason media_upload_already_used) at Create/Send means another post or message already used that staged file: stage the file again in a new slot, then send again. Never resend the same stages blindly; keyed sends keep their receipt-first recovery.",
+    "composer-stage-2026-11-01.3 (PS-FUNC-WEB-492): after a lost create response, read each slot's stage status. consumer.state post: adopt consumer.post.id as the canonical post (all slots must agree; disagreement = unknown) and settle the journal: posted = Posted (held posts look posted), removed = the generic removal notice, unavailable = committed and gone (terminal, no resend). none: Try again with the same stagedMedia and key. unknown, or state consumed: committed (never resend). 503: retry the status read later. 410 only when no post consumed the stage."
   ],
   "fixtures": "backend-logic/tests/composerStagedMedia.test.mjs (bindings, keys, inspections, consumption) and the handler tests in publicationGateEdits.test.mjs",
   "migration": {
@@ -118,7 +119,285 @@
     "proof": "backend-logic/tests/composerStageConsumers.pgproof.mjs (disposable postgres:17; in CI)"
   },
   "changes": {
-    "composer-stage-2026-11-01.2": "PS-FUNC-API-728: one consuming parent per composer stage, enforced by the database with the parent insert (migration 26); the 409 answer for a raced stage; same-key races replay. No client field changes: the client already treats 409 media_upload_key_conflict as 'stage the file again'."
+    "composer-stage-2026-11-01.2": "PS-FUNC-API-728: one consuming parent per composer stage, enforced by the database with the parent insert (migration 26); the 409 answer for a raced stage; same-key races replay. No client field changes: the client already treats 409 media_upload_key_conflict as 'stage the file again'.",
+    "composer-stage-2026-11-01.3": "PS-FUNC-WEB-492 (android #2235 R227-492-CANONICAL-POST; migration 47): the stage status of a POST stage (verse_post, main_post) names the post that consumed it: `consumer` = {state: none | post | unknown}; post = {id, state: posted | removed | unavailable}. A post stage that is past its window or cleaned but WAS consumed answers 200 state `consumed` with its consumer instead of 410. Additive: no existing field changes; room stages (verse_room) are unchanged."
   },
-  "readerWorkFile": "Reader work FILES (PDF, text, Markdown, CSV, JSON, images up to 12 MiB, via Resource Core) are NOT composer stages: they have their own private stage, reader-work-file-stage-2026-11-01.1 (reader-work-file-stage-contract.json). This contract's version and responses are unchanged."
+  "readerWorkFile": "Reader work FILES (PDF, text, Markdown, CSV, JSON, images up to 12 MiB, via Resource Core) are NOT composer stages: they have their own private stage, reader-work-file-stage-2026-11-01.1 (reader-work-file-stage-contract.json). This contract's version and responses are unchanged.",
+  "consumerFixtures": {
+    "lostResponseStored": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source }, slot 0, after a committed 2-image create whose response was lost",
+      "status": 200,
+      "body": {
+        "contract": "composer-stage-2026-11-01.3",
+        "state": "stored",
+        "media": {
+          "slot": 0,
+          "source": {
+            "name": "square-a.png",
+            "type": "image/png",
+            "size": 30,
+            "sha256": "84489ed7e298596c6875ddfe5a71e747a43cc311b8802ea688a405fde1eea85c"
+          }
+        },
+        "expiresAt": "<timestamp>",
+        "consumer": {
+          "state": "post",
+          "post": {
+            "id": "1",
+            "state": "posted"
+          }
+        }
+      }
+    },
+    "lostResponsePublished": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source }, slot 1, the same post after its checks cleared (stage published)",
+      "status": 200,
+      "body": {
+        "contract": "composer-stage-2026-11-01.3",
+        "state": "published",
+        "reconciliationRequired": true,
+        "consumer": {
+          "state": "post",
+          "post": {
+            "id": "1",
+            "state": "posted"
+          }
+        }
+      }
+    },
+    "heldPending": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source }, the consuming post's moderation visibility is soft_hidden",
+      "status": 200,
+      "body": {
+        "contract": "composer-stage-2026-11-01.3",
+        "state": "stored",
+        "media": {
+          "slot": 0,
+          "source": {
+            "name": "square-a.png",
+            "type": "image/png",
+            "size": 30,
+            "sha256": "84489ed7e298596c6875ddfe5a71e747a43cc311b8802ea688a405fde1eea85c"
+          }
+        },
+        "expiresAt": "<timestamp>",
+        "consumer": {
+          "state": "post",
+          "post": {
+            "id": "1",
+            "state": "posted"
+          }
+        }
+      }
+    },
+    "heldRestricted": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source }, the consuming post's moderation visibility is quarantined",
+      "status": 200,
+      "body": {
+        "contract": "composer-stage-2026-11-01.3",
+        "state": "stored",
+        "media": {
+          "slot": 0,
+          "source": {
+            "name": "square-a.png",
+            "type": "image/png",
+            "size": 30,
+            "sha256": "84489ed7e298596c6875ddfe5a71e747a43cc311b8802ea688a405fde1eea85c"
+          }
+        },
+        "expiresAt": "<timestamp>",
+        "consumer": {
+          "state": "post",
+          "post": {
+            "id": "1",
+            "state": "posted"
+          }
+        }
+      }
+    },
+    "removed": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source }, the consuming post's moderation visibility is removed",
+      "status": 200,
+      "body": {
+        "contract": "composer-stage-2026-11-01.3",
+        "state": "stored",
+        "media": {
+          "slot": 0,
+          "source": {
+            "name": "square-a.png",
+            "type": "image/png",
+            "size": 30,
+            "sha256": "84489ed7e298596c6875ddfe5a71e747a43cc311b8802ea688a405fde1eea85c"
+          }
+        },
+        "expiresAt": "<timestamp>",
+        "consumer": {
+          "state": "post",
+          "post": {
+            "id": "1",
+            "state": "removed"
+          }
+        }
+      }
+    },
+    "deletedParent": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source }, the consuming post was deleted (its row is gone)",
+      "status": 200,
+      "body": {
+        "contract": "composer-stage-2026-11-01.3",
+        "state": "stored",
+        "media": {
+          "slot": 0,
+          "source": {
+            "name": "square-a.png",
+            "type": "image/png",
+            "size": 30,
+            "sha256": "84489ed7e298596c6875ddfe5a71e747a43cc311b8802ea688a405fde1eea85c"
+          }
+        },
+        "expiresAt": "<timestamp>",
+        "consumer": {
+          "state": "post",
+          "post": {
+            "id": "1",
+            "state": "unavailable"
+          }
+        }
+      }
+    },
+    "sameContentOtherOperation": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source }, operation B (same bytes, name and caption as operation A)",
+      "status": 200,
+      "body": {
+        "contract": "composer-stage-2026-11-01.3",
+        "state": "stored",
+        "media": {
+          "slot": 0,
+          "source": {
+            "name": "same.png",
+            "type": "image/png",
+            "size": 30,
+            "sha256": "84489ed7e298596c6875ddfe5a71e747a43cc311b8802ea688a405fde1eea85c"
+          }
+        },
+        "expiresAt": "<timestamp>",
+        "consumer": {
+          "state": "post",
+          "post": {
+            "id": "2",
+            "state": "posted"
+          }
+        }
+      }
+    },
+    "notConsumed": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source }, staged, no create committed with it",
+      "status": 200,
+      "body": {
+        "contract": "composer-stage-2026-11-01.3",
+        "state": "stored",
+        "media": {
+          "slot": 0,
+          "source": {
+            "name": "square-a.png",
+            "type": "image/png",
+            "size": 30,
+            "sha256": "84489ed7e298596c6875ddfe5a71e747a43cc311b8802ea688a405fde1eea85c"
+          }
+        },
+        "expiresAt": "<timestamp>",
+        "consumer": {
+          "state": "none"
+        }
+      }
+    },
+    "otherAccount": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source } by account 31 for account 30's operation and file",
+      "status": 200,
+      "body": {
+        "contract": "composer-stage-2026-11-01.3",
+        "state": "absent"
+      }
+    },
+    "otherVerse": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source } with verseType anime for an aesthetics stage",
+      "status": 200,
+      "body": {
+        "contract": "composer-stage-2026-11-01.3",
+        "state": "absent"
+      }
+    },
+    "legacyNoConsumerRecord": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source }, a stage published before migration 26 recorded consumers",
+      "status": 200,
+      "body": {
+        "contract": "composer-stage-2026-11-01.3",
+        "state": "published",
+        "reconciliationRequired": true,
+        "consumer": {
+          "state": "unknown"
+        }
+      }
+    },
+    "consumerReadUnavailable": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source }, the consumer read fails",
+      "status": 503,
+      "body": {
+        "code": "media_upload_transient",
+        "message": "The upload could not be completed right now. Please retry."
+      }
+    },
+    "consumedPastWindow": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source }, the post is still held and its stage is past the 24 h window",
+      "status": 200,
+      "body": {
+        "contract": "composer-stage-2026-11-01.3",
+        "state": "consumed",
+        "consumer": {
+          "state": "post",
+          "post": {
+            "id": "1",
+            "state": "posted"
+          }
+        }
+      }
+    },
+    "consumedCleanedDeleted": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source }, the post was deleted and its stage cleaned",
+      "status": 200,
+      "body": {
+        "contract": "composer-stage-2026-11-01.3",
+        "state": "consumed",
+        "consumer": {
+          "state": "post",
+          "post": {
+            "id": "1",
+            "state": "unavailable"
+          }
+        }
+      }
+    },
+    "expiredNotConsumed": {
+      "request": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source }, a stage past its window that no post consumed",
+      "status": 410,
+      "body": {
+        "code": "media_upload_expired",
+        "message": "This upload expired. Pick the file again."
+      }
+    }
+  },
+  "consumer": {
+    "route": "POST /verses/aesthetic/posts/uploads/:operationId/:slot/status { source } (and the Main post composer's status route): unchanged authority (requireAuth + the composer authority: an active account holding a persona in that Verse), POST so the private filename stays out of URLs and logs, Cache-Control no-store",
+    "authorOnly": "A stage is (account, kind, Verse type, operation, slot): another account or another Verse type addressing the same operation/file reads `absent`; the consumer read (migration 47 composer_stage_consumer_v1) answers only for the session account's own stages",
+    "states": {
+      "none": "stored and no post consumed it: nothing has been committed with this file yet. Try again with the SAME stagedMedia and key (migration 26 still refuses a second post from these stages).",
+      "post": "a post consumed it. post.id is the canonical rora_posts id (the same for every slot of that create: check it). post.state: posted = the author's own post exists (held posts included; no scan or review state is ever shown, owner rule #286); removed = moderation took it down (show the generic removal notice); unavailable = committed but gone for the author (deleted). Every `post` answer is terminal for the operation: adopt the id, never resend.",
+      "unknown": "published (committed) but no consumer record: a stage consumed before migration 26 (2.2.2). Terminal: a post WAS made with this file; its identity cannot be shown. Never resend; keep the draft for the author to decide."
+    },
+    "consumedState": "state `consumed` (200, with consumer.state post): a post stage past its staging window or cleaned that a post consumed (e.g. a post held longer than the stage lives, or deleted later). Without a consumer the answer stays 410 media_upload_expired.",
+    "failure": "a failed consumer, post or moderation read answers 503 media_upload_transient (Retry-After): unknown is never `none`. Retry the status read; never resend the create.",
+    "withoutMigration47": "a server without migration 47 omits `consumer` (the .2 answer). Treat it like .2: published = committed (reconcile, no resend); stored = Try again with the same stages is safe.",
+    "neverPresent": "no caption, media, signed link, moderation reason, scan state, matcher or another account's post id",
+    "logging": "The owner's failure log (Verse Logs) is written ONLY by the server, for definite outcomes (refused / failed with nothing written / removed; verse-post-outcome-log-2026-11-08.3). The client never writes an owner-log entry, and an unknown transport outcome is not one. For the client's own diagnostics of an unknown transport failure the existing metadata-only endpoint is POST /platform/client-errors (requireAuth, 20 per 60 s per account, always 202): exactly four fields { surface: a route pattern (ids are collapsed server-side), errorClass: an Error class name (letters, digits, underscore), message: sanitized and cut to 200 characters server-side, releaseId: the build id }. Aggregated by (class, surface, release) with a count; no payload, user, stack, caption, media or operation id."
+  }
 }
