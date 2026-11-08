@@ -172,25 +172,36 @@ _UNCHECKED_RETRIED_KINDS = frozenset({"transient"})
 _RETURNED_REFUSAL_CODES = frozenset({mp.ADULT_POLICY_VIOLATION, mp.VIOLENT_IMAGERY})
 
 
+def _observed_failures(result: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """Every failure the Vision adapter observed (PS-SAFE-WORKER-772); the deciding one alone for an older shape."""
+    listed = result.get("failures")
+    if isinstance(listed, list) and listed:
+        return [f if isinstance(f, dict) else {} for f in listed]
+    error = result.get("error") if isinstance(result.get("error"), dict) else {}
+    return [{"status": result.get("status"), **error}]
+
+
 def apply_unchecked_rule(objects: Iterable[Any], *, policy: Mapping[str, Any], attempt: int = 1,
                          max_attempts: int = MAX_ATTEMPTS) -> int:
     """sfw-2026-11-08.2: an image Vision could not check publishes instead of going to review.
 
-    For each object that requires `suitability.image` and whose Vision request or answer failed
-    (`visionUnanswered`, set only by the Vision adapter, never for Rora's own read of the file):
+    For each object that requires `suitability.image` and whose Vision check failed, in this order (the
+    coordinator's precedence for the .2 decision; iMac #2269/#2273):
 
-      * if Vision DID return a refusal for one of its frames (`returned.verdict == "refuse"`, iMac #2269,
-        PS-SAFE-WORKER-770), the image is refused at once, whatever the failure and the attempt, with the
-        returned refusal codes and a `partial` marker naming the failure;
-      * otherwise, if every frame Vision answered passed (or it answered none), and the failure is a
-        permanent, timeout or coverage one, or a transient one whose retries are spent, the capability is
-        recorded as a completed pass with an `unchecked` marker naming the failure;
-      * anything else is left exactly as it is (a setup failure, a returned non-pass that is not a refusal,
-        a transient failure with retries left).
+      1. Vision RETURNED a refusal for any frame (`returned.verdict == "refuse"`, from any annotation it sent back,
+         PS-SAFE-WORKER-770): the image is refused at once, whatever failed and whatever the attempt, with the
+         returned refusal codes and a `partial` marker.
+      2. Any observed failure is a Vision setup failure (no key, 401, 403: `auth` / `config` /
+         `unavailable_required`), or Rora's own (its read of the file, its request guard): left as it is, so it
+         retries and then holds (PS-SAFE-WORKER-772: never masked by another failure).
+      3. Any observed failure is transient and retries remain: left as it is, so it retries.
+      4. Otherwise, if every frame Vision answered cleanly passed (or it answered none) and every failure is one an
+         image publishes through (transient once retried, timeout, permanent, coverage): recorded as a completed pass
+         with an `unchecked` marker naming the deciding failure.
 
     The database's release check and the stored result agree and stay truthful. Every other capability
-    (known-content and child-safety specialists included) and every other mapping are left exactly as they
-    are. Changes `objects` in place; returns how many images it published unchecked.
+    (known-content and child-safety specialists included) and every other mapping are left exactly as they are.
+    Changes `objects` in place; returns how many images it published unchecked.
     """
     mapping = (policy or {}).get("mappingVersion") or mp.MAPPING_VERSION
     if not mp.unchecked_image_passes(mapping):
@@ -201,13 +212,14 @@ def apply_unchecked_rule(objects: Iterable[Any], *, policy: Mapping[str, Any], a
             continue
         capabilities = obj.get("capabilities")
         result = capabilities.get(mp.CAP_IMAGE) if isinstance(capabilities, dict) else None
-        if not isinstance(result, dict) or result.get("visionUnanswered") is not True \
-                or result.get("status") not in ("failed", "unavailable_required"):
+        if not isinstance(result, dict) or result.get("status") not in ("failed", "unavailable_required"):
             continue
         error = result.get("error") if isinstance(result.get("error"), dict) else {}
         kind = error.get("kind")
         returned = result.get("returned") if isinstance(result.get("returned"), dict) else None
-        answered = {key: returned.get(key) for key in ("framesAnswered", "framesTotal")} if returned else {}
+        answered = {key: returned.get(key) for key in ("framesAnswered", "framesTotal") if key in returned} \
+            if returned else {}
+        # 1. a refusal Vision returned wins
         if returned is not None and returned.get("verdict") == "refuse":
             codes = sorted(set(returned.get("reasonCodes") or []) & _RETURNED_REFUSAL_CODES)
             if codes:
@@ -217,14 +229,25 @@ def apply_unchecked_rule(objects: Iterable[Any], *, policy: Mapping[str, Any], a
                                                           "code": error.get("code"), **answered}}
                 refused += 1
             continue
-        if result.get("status") != "failed" or (returned is not None and returned.get("verdict") != "pass"):
+        if result.get("visionUnanswered") is not True or result.get("ownFailure") is True:
+            continue  # not a Vision failure, or Rora's own guard failed too: holds as before
+        failures = _observed_failures(result)
+        kinds = {f.get("kind") for f in failures}
+        # 2. a setup failure holds (retry, then hold)
+        if any(f.get("status") == "unavailable_required" for f in failures) or kinds & {"auth", "config"} \
+                or any(f.get("own") for f in failures):
             continue
-        if kind not in _UNCHECKED_PASS_KINDS or (kind in _UNCHECKED_RETRIED_KINDS and attempt < max_attempts):
+        # 3. a transient failure with retries left retries
+        if kinds & _UNCHECKED_RETRIED_KINDS and attempt < max_attempts:
+            continue
+        # 4. otherwise an unchecked pass, only over clean answers and only through the publishable kinds
+        if result.get("status") != "failed" or (returned is not None and returned.get("verdict") != "pass") \
+                or not kinds <= _UNCHECKED_PASS_KINDS:
             continue
         capabilities[mp.CAP_IMAGE] = {**result, "status": "completed", "outcome": "pass", "reasonCodes": [],
                                       "error": None, "mappingVersion": mapping,
                                       "unchecked": {"reason": "vision_unanswered", "kind": kind,
-                                                    "code": error.get("code"), **answered}}
+                                                    "code": error.get("code"), "failures": len(failures), **answered}}
         count += 1
     if count:
         logger.warning("Images published without a Vision answer", extra={"extra": {

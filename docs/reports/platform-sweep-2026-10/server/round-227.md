@@ -783,3 +783,56 @@ publishes unchecked only if every frame that was answered passed.
 **Not changed (pre-existing, outside the named findings):** the optional supplementary video frame sampler
 (`SupplementaryVideoFrames`) still drops the answers it got when one of its frame requests fails, as before this round.
 It only ever makes a video stricter, and the required Video Intelligence check still decides. Raised as UNRESOLVED.
+
+### 13.4 iMac #2273 on `8358469a`: PS-SAFE-WORKER-770 (residual) and PS-SAFE-WORKER-772 (fixed together)
+
+Task `server-address-review` / exec `server-mw890q7t-tegn1`, causation `bbd45c96-…`. The iMac accepted 771 and the
+original 770 fixes, and confirmed hosted CI on `8358469a` at 10/10. Only the worker changed: `safety_providers.py`,
+`media_assessment.py` and the CI proof `unchecked_image_contract.py`. No bound, backend, client or shared file, and no
+production action, deploy, variable or user email.
+
+**770 residual (P1):**
+- **Annotation beside an error:** `annotate` dropped a `safeSearchAnnotation` that came in the same entry as an
+  `error`. Google's AnnotateImageResponse says filled-in annotations are correct even when `error` is set.
+- **Miscounted responses:** it dropped every annotation of a response whose count did not match the request (short
+  or extra).
+- **Fix:** `annotate` now also collects `observed`, every annotation object Google returned, from any entry of any
+  response. A refusal in any of them refuses the image: every rendition in a request is a frame of the same image, so
+  position doesn't matter for a refusal.
+- **No attributable pass from those entries:** a frame whose entry carried an error, or that sits in a miscounted
+  response, is never counted as an answered pass. Its failure's own rule decides.
+
+**772 (P2): only the first failure was kept, so a later setup failure or transient error was masked.**
+- `annotate` keeps every failure in order (`failures`, stored on the result).
+- The failure raised (and stored as `error`) is the one that decides the retry path, by precedence: setup
+  (`unavailable_required` / `config` / `auth`), then transient, then the rest; within a rank, the first observed.
+- The result marks `visionUnanswered` when any failure is Vision's, and `ownFailure` when any is Rora's own guard.
+- `apply_unchecked_rule` now follows the coordinator's `.2` precedence exactly:
+  1. a refusal Vision returned wins, at once;
+  2. any setup failure, or Rora's own guard, holds (retry, then hold);
+  3. any transient failure with retries left retries;
+  4. else an unchecked pass, only over clean answers and only through the publishable kinds.
+- **Under `.1` and the launch mapping:** the rule never runs, so the failure still holds. With several failures, the
+  deciding one can now be a setup or transient failure, which retries before holding, where the first-observed
+  permanent one held at once. It is never a publish.
+
+**Proofs:**
+- `unchecked_image_contract.py` grows from **21 to 25 tests** (class `EveryAnswerAndFailureCounts`):
+  - an annotation beside an error in the same entry (adult/violence × RPC 3, RPC 13, two malformed errors; attempts
+    1 and 3);
+  - a clean annotation beside an error is not an answered pass;
+  - short / extra responses, with and without a refusal;
+  - every failure order (RPC 3 then 401 / 403 / 503 / RPC 13 / transport / malformed body, and each reversed);
+  - two per-image errors in one response, in both orders;
+  - Rora's own guard beside a Vision failure (holds), and a returned refusal beside it (refuses).
+- **The iMac's `reviewer_vision_aggregation.py` (`6b950bf6`) on this tree: 24/24 cases equal their expected
+  outcome.** On `8358469a` it reproduced 14 wrong ones. `reviewer_vision_boundaries_after.py` still passes (exit 0).
+  Evidence: `imac-2273-aggregation-probe-after.json` and `imac-2273-boundaries-probe-after.json`.
+- **RED** on the `8358469a` worker: 58 failures/errors. 21 are the new behavioural regressions; 37 are two
+  exact-shape assertions extended this turn for the new `refusalsReturned` / `failures` fields
+  (`evidence/round-227/unchecked-2273-RED.txt`).
+- CI worker set **8/8** (`worker-proofs-ci-2273.txt`). Legal integrity OK (no bound file changed).
+- No backend or client byte changed, so whole vitest 4825/4825, freeze 9813/9813 and the island (126) carry from
+  `8358469a`.
+- Unchanged and accepted: 771; known-content and child-safety specialists; the supplementary video frame sampler (it
+  still reports the deciding failure; the coordinator's triage of its dropped answers is open).

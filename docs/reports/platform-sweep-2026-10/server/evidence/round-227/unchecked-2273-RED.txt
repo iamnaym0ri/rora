@@ -1,0 +1,5 @@
+RED control (8 Nov): embed-worker of 8358469a (git archive) + this source's proofs/unchecked_image_contract.py:
+FAILED (failures=38, errors=20)
+EveryAnswerAndFailureCounts (the 770-residual/772 regressions): 21 failures/errors (same-entry annotation 8, miscounted response 3, failure precedence 9, own guard 1).
+ReturnedAnswersSurvive: 37, only the two exact-shape assertions extended this turn for the new 'refusalsReturned' and 'failures' fields (behaviour there unchanged).
+Behavioural before/after: the iMac's reviewer_vision_aggregation.py (6b950bf6) reproduced 14 wrong outcomes on 8358469a; on this tree 24/24 cases equal their expected outcome.

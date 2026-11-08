@@ -19,6 +19,9 @@ worker's screen_admission (compiled from rora_embed_worker.py through scan_faile
   * iMac #2269: a refusal Vision returned survives another frame's or batch's failure, in either order and across
     batches (PS-SAFE-WORKER-770), and a malformed per-image error is an ordinary per-image error through the same
     rule (PS-FUNC-WORKER-771).
+  * iMac #2273: an annotation beside an error or in a miscounted response still counts (770), and every failure
+    counts in the coordinator's precedence (772): a returned refusal wins; then a setup failure (or Rora's own
+    guard) holds; then a transient failure with retries left retries; else an unchecked pass.
 """
 
 import hashlib
@@ -348,7 +351,8 @@ class ReturnedAnswersSurvive(StubbedRender):
                         result, calls = screen_frames(pair if order == "refusal first" else pair[::-1])
                         self.assertEqual((result["status"], calls), ("failed", 1))
                         self.assertEqual(result["returned"], {"verdict": "refuse", "reasonCodes": [code],
-                                                              "framesAnswered": 1, "framesTotal": 2})
+                                                              "refusalsReturned": 1, "framesAnswered": 1,
+                                                              "framesTotal": 2})
                         for attempt in (1, 3):  # a returned refusal needs no retry
                             self.assert_refused(result, code, attempt)
 
@@ -382,8 +386,8 @@ class ReturnedAnswersSurvive(StubbedRender):
         published, decision, built = decide([image_object(result)], policy_for(), attempt=3)
         self.assertEqual((published, decision["action"]), (1, "release"))
         self.assertEqual(built["capabilities"][mp.CAP_IMAGE]["unchecked"],
-                         {"reason": "vision_unanswered", "kind": "transient", "code": "http_503", "framesAnswered": 1,
-                          "framesTotal": 2, "objects": 1})
+                         {"reason": "vision_unanswered", "kind": "transient", "code": "http_503", "failures": 1,
+                          "framesAnswered": 1, "framesTotal": 2, "objects": 1})
 
     def test_malformed_errors_are_ordinary_per_image_errors(self):
         for error in MALFORMED_ERRORS:
@@ -421,6 +425,94 @@ class ReturnedAnswersSurvive(StubbedRender):
                 published, decision, _ = decide(objects, policy_for(), attempt=3)
                 self.assertEqual((published, decision["action"]), (0, "hold_review"))
                 self.assertEqual(objects[0]["capabilities"][mp.CAP_IMAGE]["status"], "failed")
+
+
+class EveryAnswerAndFailureCounts(StubbedRender):
+    """iMac #2273: PS-SAFE-WORKER-770 residual (an annotation beside an error in the same entry, or in a response
+    whose count is wrong, is still Vision's answer) and PS-SAFE-WORKER-772 (every failure counts, in the
+    coordinator's precedence: a returned refusal wins; then a setup failure holds; then a transient one with retries
+    left retries; else an unchecked pass)."""
+
+    def outcome(self, result, attempt):
+        return decide([image_object(result)], policy_for(), attempt=attempt)[1]["action"]
+
+    def test_an_annotation_beside_an_error_in_the_same_entry(self):
+        for dimension, code in (("adult", mp.ADULT_POLICY_VIOLATION), ("violence", mp.VIOLENT_IMAGERY)):
+            for error in ({"code": 3}, {"code": 13}, "malformed", {"code": []}):
+                with self.subTest(dimension=dimension, error=error):
+                    entry = {**answer(**{dimension: "VERY_LIKELY"}), "error": error}
+                    result = screen(Response(200, {"responses": [entry]}))
+                    self.assertEqual((result["returned"]["verdict"], result["returned"]["framesAnswered"]), ("refuse", 0))
+                    for attempt in (1, 3):
+                        self.assertEqual(self.outcome(result, attempt), "refuse")
+        # A clean annotation beside an error is not an answered pass: the error's own rule decides.
+        clean = screen(Response(200, {"responses": [{**answer(), "error": {"code": 3}}]}))
+        self.assertNotIn("returned", clean)
+        self.assertEqual(self.outcome(clean, 1), "release")
+        transient = screen(Response(200, {"responses": [{**answer(), "error": {"code": 13}}]}))
+        self.assertEqual((self.outcome(transient, 1), self.outcome(transient, 3)), ("retry", "release"))
+
+    def test_a_response_whose_count_is_wrong(self):
+        refused = answer(adult="VERY_LIKELY")
+        for name, entries in (("short", [refused]), ("extra", [answer(), refused, answer()]),
+                              ("short, refusal beside an error", [{**refused, "error": {"code": 3}}])):
+            with self.subTest(name):
+                result, calls = screen_frames(Response(200, {"responses": entries}))
+                self.assertEqual((calls, result["error"]["code"]), (1, "malformed_response"))
+                self.assertEqual(result["returned"]["verdict"], "refuse")
+                self.assertEqual(self.outcome(result, 1), "refuse")
+        for entries in ([answer()], [answer(), answer(), answer()]):
+            with self.subTest(clean=len(entries)):
+                result, _ = screen_frames(Response(200, {"responses": entries}))
+                self.assertNotIn("returned", result)  # a miscounted batch gives no attributable pass answers
+                self.assertEqual((self.outcome(result, 1), self.outcome(result, 3)), ("retry", "release"))
+
+    def test_every_failure_counts_in_the_coordinators_precedence(self):
+        permanent = [{"error": {"code": 3}}]
+        later = {"HTTP 401": (Response(401, {}), "setup"), "HTTP 403": (Response(403, {}), "setup"),
+                 "HTTP 503": (Response(503, {}), "transient"), "RPC 13": ([{"error": {"code": 13}}], "transient"),
+                 "transport": (ConnectionError("simulated outage"), "transient"),
+                 "malformed body": (Response(200, {"responses": "x"}), "transient")}
+        expected = {"setup": ("retry", "hold_review"), "transient": ("retry", "release")}
+        for name, (reply, klass) in later.items():
+            with self.subTest(order=f"RPC 3, then {name}"):
+                result, calls = screen_frames(permanent, reply, batch=1)
+                self.assertEqual(calls, 2)
+                self.assertEqual([f["code"] for f in result["failures"]][0], "image_error")
+                self.assertEqual(len(result["failures"]), 2)
+                self.assertEqual((self.outcome(result, 1), self.outcome(result, 3)), expected[klass])
+            with self.subTest(order=f"{name}, then RPC 3"):
+                result, calls = screen_frames(reply, permanent, batch=1)
+                # a per-image reply continues to the next batch; a batch-level failure stops there
+                self.assertEqual(calls, 2 if isinstance(reply, list) else 1)
+                self.assertEqual((self.outcome(result, 1), self.outcome(result, 3)), expected[klass])
+        for pair in ([{"error": {"code": 3}}, {"error": {"code": 13}}], [{"error": {"code": 13}}, {"error": {"code": 3}}]):
+            with self.subTest(same_response=pair):
+                result, _ = screen_frames(pair)
+                self.assertEqual((result["error"]["rpcCode"], [f["rpcCode"] for f in result["failures"]]),
+                                 (13, [pair[0]["error"]["code"], pair[1]["error"]["code"]]))
+                self.assertEqual((self.outcome(result, 1), self.outcome(result, 3)), ("retry", "release"))
+        alone = screen(Response(400, {}))
+        self.assertEqual((self.outcome(alone, 1), alone["failures"]), ("release", [
+            {"status": "failed", "kind": "permanent", "code": "http_400", "reason": None}]))
+
+    def test_roras_own_guard_beside_a_vision_failure_never_publishes(self):
+        original, calls = mr.request_body, {"n": 0}
+
+        def body(batch):
+            calls["n"] += 1
+            return original(batch) if calls["n"] == 1 else b"x" * (mr.REQUEST_BUDGET_BYTES + 1)
+        mr.request_body = body
+        try:
+            mixed, _ = screen_frames([{"error": {"code": 13}}], [answer()], batch=1)
+            calls["n"] = 0
+            refusal, _ = screen_frames([answer(violence="VERY_LIKELY")], [answer()], batch=1)
+        finally:
+            mr.request_body = original
+        self.assertEqual((mixed.get("visionUnanswered"), mixed.get("ownFailure")), (True, True))
+        self.assertEqual([f.get("own") for f in mixed["failures"]], [None, True])
+        self.assertEqual((self.outcome(mixed, 1), self.outcome(mixed, 3)), ("retry", "hold_review"))
+        self.assertEqual(self.outcome(refusal, 1), "refuse", "a returned refusal still wins over Rora's own guard")
 
 
 class BothWorkerPaths(StubbedRender):

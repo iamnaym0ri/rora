@@ -1,25 +1,26 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7 final additions: SERVER-SOURCE (iMac #2269 fixed) on `server/platform-sweep-227-r`
+## 1. RESUME HERE — round 2.2.7 final additions: SERVER-SOURCE (iMac #2273 fixed) on `server/platform-sweep-227-r`
 
-- **Last task:** `server-address-review` / exec `server-mw88f60f-e47ql`, causation `8e03dddc-…` (iMac #2269 on
-  `4aeb6b01`: 770 + 771, worker only; island 126 accepted; hosted CI on `4aeb6b01` was 10/10). Report: `round-227.md`
-  §13.3.
-- **The head of `server/platform-sweep-227-r`** (the handoff names the SHA) = `4aeb6b01` + one worker fix commit
-  (`safety_providers.py` returned answers + `_image_error`; `media_assessment.apply_unchecked_rule` returned refusal
-  first; `media_result` keeps `partial`; `unchecked_image_contract` 21) + docs. Fast-forward only.
-- Before that: `2785748f` mapping `sfw-2026-11-08.2` (125), `4e4d2c90` one-line island (126; owner-directed write in
-  android's territory), on release-source `54b3f268`.
-- **The working branch `server/platform-sweep-227`** stays at `60f2b916` (superseded docs head, unused). This worktree
-  has the local branch `server/platform-sweep-227-r` checked out (tracks origin).
-- **Checks:** worker CI set 8/8; the iMac fixture 21/21 as expected; RED 56 on `4aeb6b01`; legal integrity OK (no bound
-  file changed). Whole vitest 4825/4825, freeze 9813/9813 and the island fixture carry (no backend/client byte
-  changed). Hosted CI must be 10/10 on the exact head.
+- **Last task:** `server-address-review` / exec `server-mw890q7t-tegn1`, causation `bbd45c96-…` (iMac #2273 on
+  `8358469a`: 770 residual + 772, worker only; 771 and island 126 accepted; hosted CI on `8358469a` was 10/10).
+  Report: `round-227.md` §13.4.
+- **The head of `server/platform-sweep-227-r`** (the handoff names the SHA) = `8358469a` + one commit
+  (`safety_providers.annotate` keeps `observed` annotations and all `failures`, deciding failure by precedence;
+  `media_assessment.apply_unchecked_rule` in the coordinator's precedence; `unchecked_image_contract` 25; docs).
+  Fast-forward only.
+- Chain on release-source `54b3f268`: `2785748f` mapping `.2` (125) → `4e4d2c90` island (126) → `4aeb6b01` docs →
+  `8358469a` 770/771 → this head (770 residual/772).
+- **The working branch `server/platform-sweep-227`** stays at `60f2b916` (superseded, unused). This worktree has the
+  local branch `server/platform-sweep-227-r` checked out (tracks origin).
+- **Checks:** worker CI set 8/8; the iMac aggregation probe 24/24 as expected; legal integrity OK (no bound file
+  changed). Whole vitest 4825/4825, freeze 9813/9813 and the island fixture carry. Hosted CI must be 10/10 on the
+  exact head.
 - **Live:** still R2.2.6 `f8b758bf`.
 
 ## 2. NEXT STEP
 
-1. The iMac re-reviews the delta `4aeb6b01..head` (770/771 only).
+1. The iMac re-reviews the delta `8358469a..head` (770 residual / 772 only).
 2. The re-assembly (`server-assemble`): a new release-source on `-227-r` (fast-forward), and the proposal updated from
    `release-proposal-2-2-7.md`:
    - the worker mapping becomes `sfw-2026-11-08.2` (capability report);
