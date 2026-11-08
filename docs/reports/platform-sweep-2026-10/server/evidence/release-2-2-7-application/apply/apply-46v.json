@@ -1,0 +1,24 @@
+{
+  "step": "46v",
+  "at": "2026-11-08T21:38:48.571Z",
+  "completedAt": "2026-11-08T21:38:50.252Z",
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.verify.sql",
+  "sha256": "9a900d6fa6fdb54df1cf6263feaabebe1fd4aaf137770a82f2e58fdb8b567264",
+  "rollbackSha256": null,
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "ended": "ROLLBACK:true",
+  "errors": [],
+  "notices": [
+    {
+      "notice": "NOTICE:  migration_46_verify_passed",
+      "present": true
+    }
+  ],
+  "allNotices": [
+    "NOTICE:  migration_46_verify_passed"
+  ],
+  "warnings": [],
+  "ok": true
+}

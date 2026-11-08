@@ -1,0 +1,126 @@
+{
+  "at": "2026-11-08T21:57:27.831051+00:00",
+  "reusedUnchanged": {
+    "infra/release/rel.mjs (= R blob)": "83ab9619739f1b2fda407d0d4a08cce08b6b7f0606b8b5861fedd7393bbb51be",
+    "infra/release/ciGate.mjs (= R blob)": "91201d7b30bcb869c46f2f0969544d263b951791685815c268b8700e93cb4df2",
+    "release-2-2-5-application/tools/web-read.mjs": "e4ede77b603d1f4cfb27cd25da7dde07b9c9202b091d873c0732805eb64b1d99",
+    "backend-logic/scripts/intelligence/e2eSession.mjs (= R blob)": "9ba62edfdd0eaa5e8d2ff9953cbf7c74cb93e0412a12c42bc5804b39c3296bf9"
+  },
+  "publishedToolsVerified": "all 15 of release-2-2-6-application/tool-hashes.json (at 64d4b3ea), all 36 of release-2-2-5-application/tools/application-tool-hashes-final.json and all 11 of release-2-2-5-canonical-erasure-application/tool-hashes.json matched before reuse",
+  "tools": [
+    {
+      "tool": "tools/apply227.mjs",
+      "sha256": "dc6b5b3d6e22857c60e1fe3bacb782b1501ef540b2f0929079a19bcdcd9f2e75",
+      "retargetedFrom": "release-2-2-6-application/tools/apply226.mjs",
+      "sourceSha256": "2b00df8045ca52803cc88c38ca1207846aef4cd6eef4ae0c52906d77e925de2a"
+    },
+    {
+      "tool": "tools/db.mjs",
+      "sha256": "9098ec06c970ae323e669af81e963c81615a7a943d18345247517ec7ffcf783b",
+      "retargetedFrom": "release-2-2-6-application/tools/db.mjs",
+      "sourceSha256": "05849cdef7b3a8aa30ebc53def04ad534321f101161df34123c5efeccc2e2259"
+    },
+    {
+      "tool": "tools/final-worker-state.mjs",
+      "sha256": "0a8422eead24d6bf02f00a16e8810604db810a8aa7c8dba466391b69a1643c9a",
+      "new": true
+    },
+    {
+      "tool": "tools/m1-record.mjs",
+      "sha256": "488ed48298b111d14a305edec37a9d3786ed9e97f85df80580b2970f59ccad8e",
+      "new": true
+    },
+    {
+      "tool": "tools/m2-counts.mjs",
+      "sha256": "0b5ca71aa7b130e85f868d2a199cc6b83b90a198292d1296d944a3b26b81799b",
+      "new": true
+    },
+    {
+      "tool": "tools/p0-catalog.mjs",
+      "sha256": "1a011eb66db4b5204a974b92786caa4c3c96e0ea96d3f5ea4e030d3af51b4e8b",
+      "retargetedFrom": "release-2-2-6-application/tools/p0-catalog.mjs",
+      "sourceSha256": "a885a88c2fa8cd9dcb58a546526d50cc3797106c4fd1b1b56ce995c204818f97"
+    },
+    {
+      "tool": "tools/pin-deployments-read.mjs",
+      "sha256": "93cd66226620e47c99b513f3f1b4e500075725c61243f0378c36309768e345d2",
+      "retargetedFrom": "release-2-2-6-application/tools/pin-deployments-read.mjs",
+      "sourceSha256": "31d8bff5549c33293c7984ab1db4d08165e4bbad62d67e0c9bcbc378f30d7011"
+    },
+    {
+      "tool": "tools/pin-observe.mjs",
+      "sha256": "8fdaef9ef0e457dddb30d7a0e79e219bb98dc278f8c20344fdc54f6fb49a8147",
+      "new": true
+    },
+    {
+      "tool": "tools/pin227.sh",
+      "sha256": "54a5a1614fa38b7f4026259863fb0dd695795cc6c7e61b102adce4f1ae4ff973",
+      "retargetedFrom": "release-2-2-6-application/tools/pin226.sh",
+      "sourceSha256": "6506eb2e4ac227e27c3cb8cad660675ccf14ce5f88026a4c6d2cae54ceab12ed"
+    },
+    {
+      "tool": "tools/rel-worker.mjs",
+      "sha256": "1ad04dfb76ad5a82d4767847a16653f54fd271db16705e9cf971f573f62778af",
+      "retargetedFrom": "release-2-2-5-application/tools/rel-worker.mjs",
+      "sourceSha256": "636175f069e99a92c77cae8ca96fc02dbe087cf2ab799b329cc0276a08ca638f"
+    },
+    {
+      "tool": "tools/restore-point.py",
+      "sha256": "27ecae9e376dcdc6c5410ac58e81787df380c2e8e54820baa6080b414d65e676",
+      "retargetedFrom": "release-2-2-6-application/tools/restore-point.py",
+      "sourceSha256": "c7e3b8312b6b2748cbc2b85e5dc1088a358a23d81232c79bf19deab89400838b"
+    },
+    {
+      "tool": "tools/scan-publication.mjs",
+      "sha256": "f6e26d40d13e8e9a66dd118fa13e530008b3c10e17f9300f1d64ecf0e35ba6ad",
+      "retargetedFrom": "release-2-2-6-application/tools/scan-publication.mjs",
+      "sourceSha256": "1229d20db3cbf1597f33c529acaec8805e5181289c9816e0fd66fb61a4c03d13"
+    },
+    {
+      "tool": "tools/smoke-residue.mjs",
+      "sha256": "9e7bc7ac18e6e22f02c99bf6ba515ff6b9647b667598bbba9a3184c4796ed8a5",
+      "new": true
+    },
+    {
+      "tool": "tools/smoke227.mjs",
+      "sha256": "22d99fb2fe890408aa7a389d8b4be5a85c438fafca9c442a28387044c6a0ee14",
+      "retargetedFrom": "release-2-2-6-application/tools/smoke226.mjs",
+      "sourceSha256": "db1a5473b872cab37bd305cdd0b918c22d2938ac260c289b3acdc3a29bbff8e3"
+    },
+    {
+      "tool": "tools/source-integrity.mjs",
+      "sha256": "75d1a5f81e019eddb65ed4f54cac27988bee42e8f87ec3c534b4e37c0f25f09e",
+      "retargetedFrom": "release-2-2-6-application/tools/source-integrity.mjs",
+      "sourceSha256": "24d6563bd5d4c76005e93182d05f207edf457459c30c9b525322008e755787b3"
+    },
+    {
+      "tool": "tools/transport.mjs",
+      "sha256": "ab9e8d8b807b70e814bc16fada6721bd39eaf85039233afcb3d5e6fe96137463",
+      "retargetedFrom": "release-2-2-6-application/tools/transport.mjs",
+      "sourceSha256": "6df77013231badb3b2e525eedf7b56ea337478e74d5b55d0457a769763072fcc"
+    },
+    {
+      "tool": "tools/verify227.mjs",
+      "sha256": "42345928a4c52fca7ffa4951ec775347bb024ced8279b8382c112ef07b469c66",
+      "retargetedFrom": "release-2-2-6-application/tools/verify226.mjs",
+      "sourceSha256": "fe0b8d8cb15a8b1c14c70de54e00a14b0461de1fbe82b75d7806e2d631d4bc23"
+    },
+    {
+      "tool": "tools/w1-deploy.mjs",
+      "sha256": "b4decc854aebd5cdab7d68c3d7c687775d953ac996b44c40e6e58d5d04a43738",
+      "retargetedFrom": "release-2-2-6-application/tools/w1-deploy.mjs",
+      "sourceSha256": "18691399837bdbaacbe2e3ca1c4098d09b0a498ffb59848dbab3475a42b2460e"
+    },
+    {
+      "tool": "tools/web-verify227.mjs",
+      "sha256": "37a769ac1e094ddf85ab189b8997b6836ee241f3258c786389b222b600b9a727",
+      "retargetedFrom": "release-2-2-6-application/tools/web-verify226.mjs",
+      "sourceSha256": "6c0502b313587f0782f2dff27620184b064a9953232fc4d53cb307550cff206e"
+    },
+    {
+      "tool": "tools/worker-capabilities.mjs",
+      "sha256": "238bdafa06c927b68099a5df5fa68c76281cb07c2927187ee6df91e005e6dda6",
+      "new": true
+    }
+  ]
+}

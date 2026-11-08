@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-08T21:44:00.561Z",
+  "sql": "SELECT count(*) FILTER (WHERE is_active) AS active,\n       count(*) FILTER (WHERE is_active AND policy_config->'mediaSafety' ? 'mappingVersion') AS active_pinned,\n       max(policy_config->'mediaSafety'->>'mappingVersion') FILTER (WHERE is_active) AS active_mapping\n  FROM public.moderation_policy_versions;",
+  "p0Read": {
+    "active": "1",
+    "active_pinned": "0",
+    "active_mapping": null
+  },
+  "reRead": {
+    "active": "1",
+    "active_pinned": "0",
+    "active_mapping": null
+  },
+  "decision": "no_write_null_pin",
+  "rollbackValue": null,
+  "write": null,
+  "note": "Section 6 step 2: active_mapping NULL (no pin) -> the worker default sfw-2026-11-08.2 applies now; no write. Rollback value NULL: nothing to put back.",
+  "pass": true
+}

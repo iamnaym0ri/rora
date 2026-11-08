@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-08T21:50:55.936Z",
+  "proposalLines": "275-311",
+  "querySha256": "a76334c2783e132f72b0bbb6c41ffa640bfee7fbea05a122e571f0f70e40ddd5",
+  "exit": 0,
+  "began": true,
+  "rolledBack": true,
+  "errors": [],
+  "rows": [
+    {
+      "class": "A likelihood hold (publishes under .2)",
+      "count": 3
+    },
+    {
+      "class": "D stays held: setup (401, 403, RPC 7/16, no key), Rora read or limit, unsupported, other",
+      "count": 1
+    }
+  ],
+  "total": 4,
+  "wouldPublishUnderDot2": 3,
+  "staysHeld": 1,
+  "note": "Indicative classes (proposal section 6 step 5). Nothing released, cleared or re-judged; the owner decides each item in the portal review queue.",
+  "pass": true
+}

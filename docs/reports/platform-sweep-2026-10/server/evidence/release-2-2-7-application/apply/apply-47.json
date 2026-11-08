@@ -1,0 +1,16 @@
+{
+  "step": "47",
+  "at": "2026-11-08T21:39:10.666Z",
+  "completedAt": "2026-11-08T21:39:12.676Z",
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.sql",
+  "sha256": "9ce11d0d473ccead0306766a3f074aa5e36904476290ea9da7fcd9db210a88b6",
+  "rollbackSha256": "17e9b1b078c2798bb80ca9949b2e5abeb6fcfbff3aa501325f239457e50ddea6",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "ended": "COMMIT:true",
+  "errors": [],
+  "allNotices": [],
+  "warnings": [],
+  "ok": true
+}

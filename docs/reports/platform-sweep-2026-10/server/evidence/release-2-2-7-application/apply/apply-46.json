@@ -1,0 +1,16 @@
+{
+  "step": "46",
+  "at": "2026-11-08T21:38:39.179Z",
+  "completedAt": "2026-11-08T21:38:41.498Z",
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.sql",
+  "sha256": "f68c8987b08fc5166bcf1a006b5512597ef8bc6b1713c379dddc2aad9300f089",
+  "rollbackSha256": "b5a602dd15fecb7cf50f773976072cf0fff5370241c70e5e6d1a2e53dfa48216",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "ended": "COMMIT:true",
+  "errors": [],
+  "allNotices": [],
+  "warnings": [],
+  "ok": true
+}

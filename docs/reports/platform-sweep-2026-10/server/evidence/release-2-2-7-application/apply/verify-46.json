@@ -1,0 +1,800 @@
+{
+  "at": "2026-11-08T21:38:59.171Z",
+  "migration": "46",
+  "checks": [
+    {
+      "label": "relations: owner, RLS, forced RLS and ACL unchanged since P0",
+      "pass": true
+    },
+    {
+      "label": "policies unchanged since P0",
+      "pass": true
+    },
+    {
+      "label": "table privileges (anon, authenticated, service_role) unchanged since P0",
+      "pass": true
+    },
+    {
+      "label": "existing indexes unchanged since P0 (excluding the two 46 indexes)",
+      "pass": true
+    },
+    {
+      "label": "existing triggers unchanged since P0 (excluding the 46 trigger)",
+      "pass": true
+    },
+    {
+      "label": "46: verse_owner_audit_post_removed_once on the owner log, exact definition",
+      "pass": true,
+      "details": {
+        "table_name": "verse_owner_audit_events",
+        "name": "verse_owner_audit_post_removed_once",
+        "definition": "CREATE UNIQUE INDEX verse_owner_audit_post_removed_once ON public.verse_owner_audit_events USING btree (verse_id, target_id) WHERE (action_type = 'verse.post.removed'::text)"
+      }
+    },
+    {
+      "label": "46: verse_owner_audit_post_operation_once on the owner log, exact definition",
+      "pass": true,
+      "details": {
+        "table_name": "verse_owner_audit_events",
+        "name": "verse_owner_audit_post_operation_once",
+        "definition": "CREATE UNIQUE INDEX verse_owner_audit_post_operation_once ON public.verse_owner_audit_events USING btree (verse_id, action_type, ((metadata ->> 'operation'::text))) WHERE ((action_type = ANY (ARRAY['verse.post.refused'::text, 'verse.post.failed'::text])) AND (metadata ? 'operation'::text))"
+      }
+    },
+    {
+      "label": "46: both indexes unique, valid, ready, on verse_owner_audit_events (by indrelid)",
+      "pass": true,
+      "details": [
+        {
+          "name": "verse_owner_audit_post_operation_once",
+          "tbl": "verse_owner_audit_events",
+          "uniq": true,
+          "valid": true,
+          "ready": true
+        },
+        {
+          "name": "verse_owner_audit_post_removed_once",
+          "tbl": "verse_owner_audit_events",
+          "uniq": true,
+          "valid": true,
+          "ready": true
+        }
+      ]
+    },
+    {
+      "label": "46: trigger verse_post_outcome_removed on moderation_subject_state, enabled, AFTER INSERT OR UPDATE OF visibility_state, row level",
+      "pass": true,
+      "details": {
+        "table_name": "moderation_subject_state",
+        "name": "verse_post_outcome_removed",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER verse_post_outcome_removed AFTER INSERT OR UPDATE OF visibility_state ON public.moderation_subject_state FOR EACH ROW EXECUTE FUNCTION verse_post_outcome_note_removed_v1()"
+      }
+    },
+    {
+      "label": "46: moderation_subject_state triggers = the 3 existing + verse_post_outcome_removed",
+      "pass": true
+    },
+    {
+      "label": "46: function SECURITY DEFINER, exactly search_path=pg_catalog, public, no PUBLIC EXECUTE, owner postgres",
+      "pass": true,
+      "details": {
+        "sig": "verse_post_outcome_note_removed_v1()",
+        "owner": "postgres",
+        "acl": "{postgres=X/postgres}",
+        "svc": false,
+        "anon": false,
+        "auth": false
+      }
+    },
+    {
+      "label": "46: composer_stage_consumer_v1 not yet present",
+      "pass": true
+    },
+    {
+      "label": "46: new functions = exactly verse_post_outcome_note_removed_v1()",
+      "pass": true
+    },
+    {
+      "label": "D-066: service_role (READ ONLY) SELECT count(*) of verse.post.% owner-log rows answers without error (expected 0)",
+      "pass": true,
+      "details": {
+        "identity": {
+          "role": "service_role",
+          "readonly": "on"
+        },
+        "count": 0
+      }
+    }
+  ],
+  "catalog": {
+    "identity": {
+      "role": "rora_audit_ro",
+      "readonly": "on"
+    },
+    "relations": [
+      {
+        "name": "composer_stage_consumers",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres}"
+      },
+      {
+        "name": "media_upload_stages",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,service_role=r/postgres}"
+      },
+      {
+        "name": "moderation_policy_versions",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=rm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "name": "moderation_subject_state",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=rm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "name": "rora_posts",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=arwdm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "name": "verse_chat_messages",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=arwdm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "name": "verse_owner_audit_events",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=rm/postgres,service_role=arwdDxtm/postgres}"
+      }
+    ],
+    "policies": [
+      {
+        "table_name": "rora_posts",
+        "name": "authenticated_select",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "expr_md5": "257cbcd23e7a7c7f28dc641c874b6334"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "owner_delete",
+        "roles": "{authenticated}",
+        "cmd": "DELETE",
+        "expr_md5": "20ef04c3e97a49cc80dcd8768e6cbc4c"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "owner_insert",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "expr_md5": "aa63773b87b4ea0f85a81ec547ade072"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "owner_update",
+        "roles": "{authenticated}",
+        "cmd": "UPDATE",
+        "expr_md5": "e00cb6500c7653a8e19b0c79eaec5c6a"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "chat_read_member",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "expr_md5": "84da529d479a951d658a59eef680d426"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "owner_delete",
+        "roles": "{authenticated}",
+        "cmd": "DELETE",
+        "expr_md5": "af449423488b28ec58745c1c98bc7e5c"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "owner_insert",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "expr_md5": "c095702ac803dfcbf1de5eff516dbab1"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "owner_update",
+        "roles": "{authenticated}",
+        "cmd": "UPDATE",
+        "expr_md5": "73f494193f4e0261bee7d5fa830698a4"
+      }
+    ],
+    "indexes": [
+      {
+        "table_name": "composer_stage_consumers",
+        "name": "composer_stage_consumers_pkey",
+        "definition": "CREATE UNIQUE INDEX composer_stage_consumers_pkey ON public.composer_stage_consumers USING btree (stage_id)"
+      },
+      {
+        "table_name": "media_upload_stages",
+        "name": "media_upload_expiry",
+        "definition": "CREATE INDEX media_upload_expiry ON public.media_upload_stages USING btree (expires_at) WHERE (status = ANY (ARRAY['reserved'::text, 'stored'::text, 'cleanup'::text]))"
+      },
+      {
+        "table_name": "media_upload_stages",
+        "name": "media_upload_stages_bucket_object_key_key",
+        "definition": "CREATE UNIQUE INDEX media_upload_stages_bucket_object_key_key ON public.media_upload_stages USING btree (bucket, object_key)"
+      },
+      {
+        "table_name": "media_upload_stages",
+        "name": "media_upload_stages_pkey",
+        "definition": "CREATE UNIQUE INDEX media_upload_stages_pkey ON public.media_upload_stages USING btree (id)"
+      },
+      {
+        "table_name": "media_upload_stages",
+        "name": "media_upload_stages_request_key_key",
+        "definition": "CREATE UNIQUE INDEX media_upload_stages_request_key_key ON public.media_upload_stages USING btree (request_key)"
+      },
+      {
+        "table_name": "media_upload_stages",
+        "name": "media_upload_stages_sha256_object_idx",
+        "definition": "CREATE INDEX media_upload_stages_sha256_object_idx ON public.media_upload_stages USING btree (sha256) WHERE (object_id IS NOT NULL)"
+      },
+      {
+        "table_name": "moderation_policy_versions",
+        "name": "idx_mod_policy_active",
+        "definition": "CREATE UNIQUE INDEX idx_mod_policy_active ON public.moderation_policy_versions USING btree (is_active) WHERE (is_active = true)"
+      },
+      {
+        "table_name": "moderation_policy_versions",
+        "name": "moderation_policy_versions_pkey",
+        "definition": "CREATE UNIQUE INDEX moderation_policy_versions_pkey ON public.moderation_policy_versions USING btree (id)"
+      },
+      {
+        "table_name": "moderation_policy_versions",
+        "name": "moderation_policy_versions_version_key",
+        "definition": "CREATE UNIQUE INDEX moderation_policy_versions_version_key ON public.moderation_policy_versions USING btree (version)"
+      },
+      {
+        "table_name": "moderation_subject_state",
+        "name": "idx_mod_subject_decision",
+        "definition": "CREATE INDEX idx_mod_subject_decision ON public.moderation_subject_state USING btree (decision_state) WHERE (decision_state <> 'clean'::text)"
+      },
+      {
+        "table_name": "moderation_subject_state",
+        "name": "idx_mod_subject_owner",
+        "definition": "CREATE INDEX idx_mod_subject_owner ON public.moderation_subject_state USING btree (owner_user_id)"
+      },
+      {
+        "table_name": "moderation_subject_state",
+        "name": "idx_mod_subject_state_assigned_to",
+        "definition": "CREATE INDEX idx_mod_subject_state_assigned_to ON public.moderation_subject_state USING btree (assigned_to) WHERE (assigned_to IS NOT NULL)"
+      },
+      {
+        "table_name": "moderation_subject_state",
+        "name": "idx_mod_subject_unique",
+        "definition": "CREATE UNIQUE INDEX idx_mod_subject_unique ON public.moderation_subject_state USING btree (subject_type, subject_id)"
+      },
+      {
+        "table_name": "moderation_subject_state",
+        "name": "idx_mod_subject_updated",
+        "definition": "CREATE INDEX idx_mod_subject_updated ON public.moderation_subject_state USING btree (updated_at DESC)"
+      },
+      {
+        "table_name": "moderation_subject_state",
+        "name": "idx_mod_subject_visibility",
+        "definition": "CREATE INDEX idx_mod_subject_visibility ON public.moderation_subject_state USING btree (visibility_state) WHERE (visibility_state <> 'visible'::text)"
+      },
+      {
+        "table_name": "moderation_subject_state",
+        "name": "moderation_subject_state_pkey",
+        "definition": "CREATE UNIQUE INDEX moderation_subject_state_pkey ON public.moderation_subject_state USING btree (id)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "idx_rora_posts_scope",
+        "definition": "CREATE INDEX idx_rora_posts_scope ON public.rora_posts USING btree (scope)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "idx_rora_posts_verse_scope",
+        "definition": "CREATE INDEX idx_rora_posts_verse_scope ON public.rora_posts USING btree (scope, verse_type, verse_id)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "idx_rora_posts_verse_subacc",
+        "definition": "CREATE INDEX idx_rora_posts_verse_subacc ON public.rora_posts USING btree (verse_subaccount_id)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_pkey",
+        "definition": "CREATE UNIQUE INDEX rora_posts_pkey ON public.rora_posts USING btree (id)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_recipe_instance_idx",
+        "definition": "CREATE INDEX rora_posts_recipe_instance_idx ON public.rora_posts USING btree (recipe_instance_id)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_verse_created_id_idx",
+        "definition": "CREATE INDEX rora_posts_verse_created_id_idx ON public.rora_posts USING btree (verse_id, created_at DESC, id DESC)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_verse_id_content_family_idx",
+        "definition": "CREATE INDEX rora_posts_verse_id_content_family_idx ON public.rora_posts USING btree (verse_id, content_family)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_verse_type_content_family_idx",
+        "definition": "CREATE INDEX rora_posts_verse_type_content_family_idx ON public.rora_posts USING btree (verse_type, content_family)"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "idx_verse_chat_messages_channel",
+        "definition": "CREATE INDEX idx_verse_chat_messages_channel ON public.verse_chat_messages USING btree (channel_id, created_at DESC)"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "idx_verse_chat_messages_verse_channel_created",
+        "definition": "CREATE INDEX idx_verse_chat_messages_verse_channel_created ON public.verse_chat_messages USING btree (verse_type, channel_key, created_at DESC)"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "vcm_room_time_idx",
+        "definition": "CREATE INDEX vcm_room_time_idx ON public.verse_chat_messages USING btree (verse_type, channel_key, created_at)"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "vcm_sender_time_idx",
+        "definition": "CREATE INDEX vcm_sender_time_idx ON public.verse_chat_messages USING btree (sender_subaccount_id, created_at)"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "verse_chat_messages_channel_visible_idx",
+        "definition": "CREATE INDEX verse_chat_messages_channel_visible_idx ON public.verse_chat_messages USING btree (verse_type, channel_key, visible_at, id)"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "verse_chat_messages_pkey",
+        "definition": "CREATE UNIQUE INDEX verse_chat_messages_pkey ON public.verse_chat_messages USING btree (id)"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "verse_chat_messages_recipe_instance_idx",
+        "definition": "CREATE INDEX verse_chat_messages_recipe_instance_idx ON public.verse_chat_messages USING btree (recipe_instance_id)"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "verse_chat_messages_room_id_idx",
+        "definition": "CREATE INDEX verse_chat_messages_room_id_idx ON public.verse_chat_messages USING btree (room_id)"
+      },
+      {
+        "table_name": "verse_owner_audit_events",
+        "name": "idx_verse_owner_audit_events_actor_created",
+        "definition": "CREATE INDEX idx_verse_owner_audit_events_actor_created ON public.verse_owner_audit_events USING btree (actor_user_id, created_at DESC) WHERE (actor_user_id IS NOT NULL)"
+      },
+      {
+        "table_name": "verse_owner_audit_events",
+        "name": "idx_verse_owner_audit_events_verse_created",
+        "definition": "CREATE INDEX idx_verse_owner_audit_events_verse_created ON public.verse_owner_audit_events USING btree (verse_id, created_at DESC)"
+      },
+      {
+        "table_name": "verse_owner_audit_events",
+        "name": "verse_owner_audit_events_pkey",
+        "definition": "CREATE UNIQUE INDEX verse_owner_audit_events_pkey ON public.verse_owner_audit_events USING btree (id)"
+      },
+      {
+        "table_name": "verse_owner_audit_events",
+        "name": "verse_owner_audit_post_operation_once",
+        "definition": "CREATE UNIQUE INDEX verse_owner_audit_post_operation_once ON public.verse_owner_audit_events USING btree (verse_id, action_type, ((metadata ->> 'operation'::text))) WHERE ((action_type = ANY (ARRAY['verse.post.refused'::text, 'verse.post.failed'::text])) AND (metadata ? 'operation'::text))"
+      },
+      {
+        "table_name": "verse_owner_audit_events",
+        "name": "verse_owner_audit_post_removed_once",
+        "definition": "CREATE UNIQUE INDEX verse_owner_audit_post_removed_once ON public.verse_owner_audit_events USING btree (verse_id, target_id) WHERE (action_type = 'verse.post.removed'::text)"
+      }
+    ],
+    "triggers": [
+      {
+        "table_name": "moderation_subject_state",
+        "name": "media_cache_invalidation",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.moderation_subject_state FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+      },
+      {
+        "table_name": "moderation_subject_state",
+        "name": "media_safety_release_guard",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_safety_release_guard BEFORE UPDATE ON public.moderation_subject_state FOR EACH ROW EXECUTE FUNCTION media_safety_release_guard_v1()"
+      },
+      {
+        "table_name": "moderation_subject_state",
+        "name": "reader_work_file_release_guard",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER reader_work_file_release_guard BEFORE UPDATE ON public.moderation_subject_state FOR EACH ROW EXECUTE FUNCTION reader_work_file_release_guard_v1()"
+      },
+      {
+        "table_name": "moderation_subject_state",
+        "name": "verse_post_outcome_removed",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER verse_post_outcome_removed AFTER INSERT OR UPDATE OF visibility_state ON public.moderation_subject_state FOR EACH ROW EXECUTE FUNCTION verse_post_outcome_note_removed_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "composer_stage_single_parent",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER composer_stage_single_parent AFTER INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION composer_stage_single_parent_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "guard_account_content_write",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('user', 'user_id')"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "media_cache_invalidation",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "media_reference_fence",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "media_reference_index",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "media_upload_finalize",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "record_client_operation",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER record_client_operation AFTER INSERT ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION record_client_operation_v1('main_post', 'user_id')"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_enforced_classification",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER rora_posts_enforced_classification BEFORE INSERT OR UPDATE OF metadata ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION guard_enforced_classification_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_publication_edit_hold",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER rora_posts_publication_edit_hold AFTER UPDATE ON public.rora_posts FOR EACH ROW WHEN (((new.metadata -> 'moderationGate'::text) IS DISTINCT FROM (old.metadata -> 'moderationGate'::text))) EXECUTE FUNCTION rora_post_publication_edit_hold_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_publication_hold",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER rora_posts_publication_hold AFTER INSERT ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION rora_post_publication_hold_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_reader_work_files",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER rora_posts_reader_work_files AFTER INSERT OR UPDATE OF metadata ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION reader_work_file_stage_consume_v1()"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "a_media_admission",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER a_media_admission BEFORE INSERT OR UPDATE ON public.verse_chat_messages FOR EACH ROW EXECUTE FUNCTION media_safety_admission_hold_v1()"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "a_media_admission_record",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER a_media_admission_record AFTER INSERT OR UPDATE ON public.verse_chat_messages FOR EACH ROW EXECUTE FUNCTION media_safety_admission_record_v1()"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "a_thread_commit_order",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER a_thread_commit_order BEFORE INSERT ON public.verse_chat_messages FOR EACH ROW EXECUTE FUNCTION message_commit_order_v1()"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "a_verse_chat_operation_guard",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER a_verse_chat_operation_guard BEFORE INSERT ON public.verse_chat_messages FOR EACH ROW EXECUTE FUNCTION verse_chat_operation_guard_v1()"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "aa_envelope_follows_plaintext",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER aa_envelope_follows_plaintext BEFORE UPDATE ON public.verse_chat_messages FOR EACH ROW EXECUTE FUNCTION protected_envelope_follows_plaintext_v1('content', 'content_enc')"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "composer_stage_single_parent",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER composer_stage_single_parent AFTER INSERT OR UPDATE ON public.verse_chat_messages FOR EACH ROW EXECUTE FUNCTION composer_stage_single_parent_v1()"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "guard_account_content_write",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.verse_chat_messages FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('persona', 'sender_subaccount_id')"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "media_cache_invalidation",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.verse_chat_messages FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "media_reference_fence",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.verse_chat_messages FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "media_reference_index",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.verse_chat_messages FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "media_upload_finalize",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.verse_chat_messages FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "record_verse_chat_operation",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER record_verse_chat_operation AFTER INSERT ON public.verse_chat_messages FOR EACH ROW EXECUTE FUNCTION record_verse_chat_operation_v1()"
+      },
+      {
+        "table_name": "verse_chat_messages",
+        "name": "risk_block_contact",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER risk_block_contact BEFORE INSERT OR UPDATE ON public.verse_chat_messages FOR EACH ROW EXECUTE FUNCTION guard_blocked_contact_v1()"
+      }
+    ],
+    "tablePrivileges": [
+      {
+        "tbl": "composer_stage_consumers",
+        "role": "anon",
+        "sel": false,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "composer_stage_consumers",
+        "role": "authenticated",
+        "sel": false,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "composer_stage_consumers",
+        "role": "service_role",
+        "sel": false,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "media_upload_stages",
+        "role": "anon",
+        "sel": false,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "media_upload_stages",
+        "role": "authenticated",
+        "sel": false,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "media_upload_stages",
+        "role": "service_role",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "moderation_policy_versions",
+        "role": "anon",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "moderation_policy_versions",
+        "role": "authenticated",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "moderation_policy_versions",
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "moderation_subject_state",
+        "role": "anon",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "moderation_subject_state",
+        "role": "authenticated",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "moderation_subject_state",
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "rora_posts",
+        "role": "anon",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "rora_posts",
+        "role": "authenticated",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "rora_posts",
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "verse_chat_messages",
+        "role": "anon",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "verse_chat_messages",
+        "role": "authenticated",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "verse_chat_messages",
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "verse_owner_audit_events",
+        "role": "anon",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "verse_owner_audit_events",
+        "role": "authenticated",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "verse_owner_audit_events",
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      }
+    ],
+    "indexValid": [
+      {
+        "name": "verse_owner_audit_post_operation_once",
+        "tbl": "verse_owner_audit_events",
+        "uniq": true,
+        "valid": true,
+        "ready": true
+      },
+      {
+        "name": "verse_owner_audit_post_removed_once",
+        "tbl": "verse_owner_audit_events",
+        "uniq": true,
+        "valid": true,
+        "ready": true
+      }
+    ],
+    "fn46": [
+      {
+        "sig": "verse_post_outcome_note_removed_v1()",
+        "definer": true,
+        "vol": "v",
+        "retset": false,
+        "config": "search_path=pg_catalog, public",
+        "nconfig": 1,
+        "owner": "postgres",
+        "svc": false,
+        "anon": false,
+        "auth": false,
+        "public_exec": false,
+        "acl": "{postgres=X/postgres}",
+        "comment": null,
+        "def_md5": "e2aae7e56d3fc30516b1d841a571d994",
+        "result": "trigger"
+      }
+    ],
+    "fn47": [],
+    "newFunctions": [
+      {
+        "sig": "verse_post_outcome_note_removed_v1()"
+      }
+    ]
+  },
+  "runtime": {
+    "identity": {
+      "role": "service_role",
+      "readonly": "on"
+    },
+    "count": 0
+  },
+  "pass": true
+}

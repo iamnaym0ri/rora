@@ -1,0 +1,26 @@
+{
+  "at": "2026-11-08T21:53:07.557Z",
+  "postId": 3523,
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "stages": [],
+  "objects": [
+    {
+      "n": 0
+    }
+  ],
+  "posts": [
+    {
+      "n": 0
+    }
+  ],
+  "consumers": [],
+  "heldNow": [
+    {
+      "n": 4
+    }
+  ],
+  "pass": true
+}

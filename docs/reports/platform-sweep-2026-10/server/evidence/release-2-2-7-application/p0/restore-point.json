@@ -1,0 +1,81 @@
+{
+  "at": "2026-11-08T21:21:56.401862+00:00",
+  "status": {
+    "state": "succeeded",
+    "completedAt": "2026-11-08T04:20:37.692460+00:00",
+    "bytes": 278655173,
+    "objects": 528,
+    "point": "rora-recovery-20261108T042012Z.cms",
+    "destinationMode": "same_host",
+    "offhost": {
+      "state": "copied",
+      "point": "rora-recovery-20261108T042012Z.cms",
+      "copiedAt": "2026-11-08T04:21:00.078717+00:00",
+      "bytes": 278655173,
+      "verified": "download",
+      "lastCopiedAt": "2026-11-08T04:21:00.078717+00:00",
+      "lastCopiedPoint": "rora-recovery-20261108T042012Z.cms"
+    },
+    "review": {
+      "required": false,
+      "escalated": false,
+      "reasons": []
+    },
+    "retention": {
+      "keepDaily": 7,
+      "windowStartsAt": "2026-11-02T00:00:00+00:00",
+      "points": 7,
+      "removed": 1,
+      "unrecognized": 0,
+      "newestPointAt": "2026-11-08T04:20:12+00:00",
+      "oldestPointAt": "2026-11-02T04:18:28+00:00",
+      "lastUsablePointPastWindow": false
+    }
+  },
+  "local": {
+    "name": "rora-recovery-20261108T042012Z.cms",
+    "exists": true,
+    "bytes": 278655173
+  },
+  "offsite": {
+    "count": 7,
+    "points": [
+      {
+        "name": "rora-recovery-20261102T041828Z.cms",
+        "bytes": 261965852,
+        "modifiedAt": "2026-11-02T04:18:51.745337754Z"
+      },
+      {
+        "name": "rora-recovery-20261103T041546Z.cms",
+        "bytes": 271239821,
+        "modifiedAt": "2026-11-03T04:16:12.938045135Z"
+      },
+      {
+        "name": "rora-recovery-20261104T041613Z.cms",
+        "bytes": 274420643,
+        "modifiedAt": "2026-11-04T04:16:38.301016068Z"
+      },
+      {
+        "name": "rora-recovery-20261105T041800Z.cms",
+        "bytes": 274584551,
+        "modifiedAt": "2026-11-05T04:18:26.511700226Z"
+      },
+      {
+        "name": "rora-recovery-20261106T041757Z.cms",
+        "bytes": 274747469,
+        "modifiedAt": "2026-11-06T04:18:22.196841137Z"
+      },
+      {
+        "name": "rora-recovery-20261107T042019Z.cms",
+        "bytes": 278125106,
+        "modifiedAt": "2026-11-07T04:20:46.836787789Z"
+      },
+      {
+        "name": "rora-recovery-20261108T042012Z.cms",
+        "bytes": 278655173,
+        "modifiedAt": "2026-11-08T04:20:37.688207405Z"
+      }
+    ]
+  },
+  "pass": true
+}

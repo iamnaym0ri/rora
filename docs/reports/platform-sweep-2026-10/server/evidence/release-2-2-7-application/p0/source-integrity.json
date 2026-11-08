@@ -1,0 +1,592 @@
+{
+  "at": "2026-11-08T21:17:34.090Z",
+  "release": "1813399ec330a78223034c69073ac228effcea32",
+  "commits": {
+    "live": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+    "product": "7aa8fb40e61fa75cc2f15a431712762befeb0f30",
+    "first": "54b3f2682b84de02ed75f6e173a28b24e105e8c8",
+    "prev": "0265966aef150880ea7e57bd4cee3bd84b812f06",
+    "server1": "4204a891255fbe369eaf43c52a6c46fc210389a1",
+    "android": "5a0615840fdc2e9ce0605ba97aa50f62b9d56173",
+    "ios": "ba8ca5cab5db41c1da5a667a869930090ed8da57",
+    "productFirst": "7adcd67c56458fe8b0fc930dbcedd94287b40995",
+    "island": "4e4d2c906efcc3ad629aaf01ece095a7fb55db23",
+    "mapping": "2785748f25a5823d6e6cc6c8d0a0e765dd55c9a6",
+    "docs1": "4aeb6b01abd412244bbc6005b896d36ccc77afd2",
+    "r770": "8358469a9bbcf08f45221cf8a60366a81a1c4657",
+    "r772": "a40fa6192e36c2e03e80941b73edf30e86c68802",
+    "v1": "2548eb28b8d899a0917cda597033fc24bee7aefc"
+  },
+  "checks": [
+    {
+      "label": "exact checkout HEAD = R",
+      "pass": true
+    },
+    {
+      "label": "working tree has no tracked changes",
+      "pass": true
+    },
+    {
+      "label": "R^ = product 7aa8fb40",
+      "pass": true
+    },
+    {
+      "label": "R has one parent",
+      "pass": true
+    },
+    {
+      "label": "live f8b758bf is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "first 54b3f268 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "prev 0265966a is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "product 7aa8fb40 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "server1 4204a891 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "android 5a061584 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "productFirst 7adcd67c is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "island 4e4d2c90 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "mapping 2785748f is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "docs1 4aeb6b01 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "r770 8358469a is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "r772 a40fa619 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "v1 2548eb28 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "fast-forward chain 54b3f268 -> product is linear (first-parent)",
+      "pass": true
+    },
+    {
+      "label": "iOS source ancestry (informational: imported by path)",
+      "pass": true,
+      "details": {
+        "iosIsAncestor": false
+      }
+    },
+    {
+      "label": "R is docs-only over product 7aa8fb40",
+      "pass": true,
+      "details": {
+        "files": 8
+      }
+    },
+    {
+      "label": "since 0265966a only embed-worker changed (and server docs)",
+      "pass": true,
+      "details": [
+        "embed-worker/media_assessment.py",
+        "embed-worker/media_policy.py",
+        "embed-worker/proofs/media_policy_contract.py",
+        "embed-worker/proofs/run_worker_proofs.py",
+        "embed-worker/proofs/safety_unanswered_contract.py",
+        "embed-worker/proofs/unchecked_video_contract.py",
+        "embed-worker/proofs/video_adapter_contract.py",
+        "embed-worker/proofs/video_e2e_pg.py",
+        "embed-worker/safety_providers.py"
+      ]
+    },
+    {
+      "label": "since 54b3f268 only embed-worker, the 3 island files and shared/legal/release.json changed",
+      "pass": true,
+      "details": [
+        "rora-frontend/src/main/messages/notifications/IncomingCallIsland.jsx",
+        "rora-frontend/src/main/messages/notifications/incoming-call-island.css",
+        "rora-frontend/tests/fixtures/incomingCallOneLine227.browser.mjs",
+        "shared/legal/release.json"
+      ]
+    },
+    {
+      "label": "release.json since 54b3f268: only the rora_embed_worker.py binding changed",
+      "pass": true,
+      "details": {
+        "changed": [
+          "embed-worker/rora_embed_worker.py"
+        ],
+        "to": "279a3ef63d2693c6cf22e3b02c339d39a3f8084b3bc5b0831fe0880d8d64e119"
+      }
+    },
+    {
+      "label": "backend-logic tree = first release-source 54b3f268",
+      "pass": true,
+      "details": {
+        "tree": "1d02e2e24c8c3d5c8cd6183c6fda2eb6e8229e99"
+      }
+    },
+    {
+      "label": "infra tree = first release-source 54b3f268",
+      "pass": true,
+      "details": {
+        "tree": "f4f81a22b6cf22473c495468a7701255ccfd9c0a"
+      }
+    },
+    {
+      "label": ".github tree = first release-source 54b3f268",
+      "pass": true,
+      "details": {
+        "tree": "df12f23c2f18e500351ed2dc78a0653ee12cb762"
+      }
+    },
+    {
+      "label": "scripts tree = first release-source 54b3f268",
+      "pass": true,
+      "details": {
+        "tree": "da2e5c608d9d4af508063c8afd51c03c7d389ce3"
+      }
+    },
+    {
+      "label": "rora-admin-portal tree = first release-source 54b3f268",
+      "pass": true,
+      "details": {
+        "tree": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b"
+      }
+    },
+    {
+      "label": "supabase tree = first release-source 54b3f268",
+      "pass": true,
+      "details": {
+        "tree": "6b9d0fe6616e88f8ef640f429e0ff1b6e2d04071"
+      }
+    },
+    {
+      "label": "rora-frontend/ios tree = first release-source 54b3f268",
+      "pass": true,
+      "details": {
+        "tree": "73143ac596a1883073987b950e98b67c2a9cd398"
+      }
+    },
+    {
+      "label": "rora-frontend/android tree = first release-source 54b3f268",
+      "pass": true,
+      "details": {
+        "tree": "f401e01f654cb23d3c95353cf45c78ca41f0dbdc"
+      }
+    },
+    {
+      "label": "backend-logic tree = previous release-source 0265966a",
+      "pass": true,
+      "details": {
+        "tree": "1d02e2e24c8c3d5c8cd6183c6fda2eb6e8229e99"
+      }
+    },
+    {
+      "label": "shared tree = previous release-source 0265966a",
+      "pass": true,
+      "details": {
+        "tree": "3669323a2e7ba9f292a8a217787bba5b0aef317e"
+      }
+    },
+    {
+      "label": "infra tree = previous release-source 0265966a",
+      "pass": true,
+      "details": {
+        "tree": "f4f81a22b6cf22473c495468a7701255ccfd9c0a"
+      }
+    },
+    {
+      "label": ".github tree = previous release-source 0265966a",
+      "pass": true,
+      "details": {
+        "tree": "df12f23c2f18e500351ed2dc78a0653ee12cb762"
+      }
+    },
+    {
+      "label": "scripts tree = previous release-source 0265966a",
+      "pass": true,
+      "details": {
+        "tree": "da2e5c608d9d4af508063c8afd51c03c7d389ce3"
+      }
+    },
+    {
+      "label": "rora-admin-portal tree = previous release-source 0265966a",
+      "pass": true,
+      "details": {
+        "tree": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b"
+      }
+    },
+    {
+      "label": "supabase tree = previous release-source 0265966a",
+      "pass": true,
+      "details": {
+        "tree": "6b9d0fe6616e88f8ef640f429e0ff1b6e2d04071"
+      }
+    },
+    {
+      "label": "rora-frontend tree = previous release-source 0265966a",
+      "pass": true,
+      "details": {
+        "tree": "3ad2defc676c8a2d249bf7fb38db8326271f4831"
+      }
+    },
+    {
+      "label": "embed-worker tree differs from 0265966a (the deployed delta)",
+      "pass": true
+    },
+    {
+      "label": "embed-worker tree = product 7aa8fb40",
+      "pass": true,
+      "details": {
+        "tree": "fdca2863cecf279125150b2aae9b68adbc4fe198"
+      }
+    },
+    {
+      "label": "backend-logic tree = assembly-inputs.json",
+      "pass": true
+    },
+    {
+      "label": "shared tree = assembly-inputs.json",
+      "pass": true
+    },
+    {
+      "label": "embed-worker tree = assembly-inputs.json",
+      "pass": true
+    },
+    {
+      "label": "infra tree = assembly-inputs.json",
+      "pass": true
+    },
+    {
+      "label": ".github tree = assembly-inputs.json",
+      "pass": true
+    },
+    {
+      "label": "scripts tree = assembly-inputs.json",
+      "pass": true
+    },
+    {
+      "label": "rora-admin-portal tree = assembly-inputs.json",
+      "pass": true
+    },
+    {
+      "label": "supabase tree = assembly-inputs.json",
+      "pass": true
+    },
+    {
+      "label": "rora-frontend tree = assembly-inputs.json",
+      "pass": true
+    },
+    {
+      "label": "rora-frontend/ios tree = assembly-inputs.json",
+      "pass": true
+    },
+    {
+      "label": "rora-frontend/android tree = assembly-inputs.json",
+      "pass": true
+    },
+    {
+      "label": "rora-frontend/src tree = assembly-inputs.json",
+      "pass": true
+    },
+    {
+      "label": "infra tree = live",
+      "pass": true
+    },
+    {
+      "label": "scripts tree = live",
+      "pass": true
+    },
+    {
+      "label": "rora-admin-portal tree = live",
+      "pass": true
+    },
+    {
+      "label": "supabase tree = live",
+      "pass": true
+    },
+    {
+      "label": "rora-frontend = android client-source 5a061584 except the iOS file and the 3 island files",
+      "pass": true,
+      "details": [
+        "rora-frontend/ios/App/App/RoraCallDevice.swift",
+        "rora-frontend/src/main/messages/notifications/IncomingCallIsland.jsx",
+        "rora-frontend/src/main/messages/notifications/incoming-call-island.css",
+        "rora-frontend/tests/fixtures/incomingCallOneLine227.browser.mjs"
+      ]
+    },
+    {
+      "label": "RoraCallDevice.swift = ba8ca5ca blob e67322fa",
+      "pass": true
+    },
+    {
+      "label": "package-lock.json = live",
+      "pass": true,
+      "details": {
+        "blob": "b5ef8bea763433dfca95a16a98e7b7ce53997a43"
+      }
+    },
+    {
+      "label": "rora-frontend/package-lock.json = live",
+      "pass": true,
+      "details": {
+        "blob": "ed2197358d455d79f8fb201be304542d65977431"
+      }
+    },
+    {
+      "label": "backend-logic/package-lock.json = live",
+      "pass": true,
+      "details": {
+        "blob": "805cf0e3cab8be324dad8f14941f05dd515b3f43"
+      }
+    },
+    {
+      "label": "rora-admin-portal/package-lock.json = live",
+      "pass": true,
+      "details": {
+        "blob": "ae310da28c1d0374ee159a6f90567b88f85daf25"
+      }
+    },
+    {
+      "label": "embed-worker/requirements.txt = live",
+      "pass": true,
+      "details": {
+        "blob": "4796189a734405f9fb81d8ce68f77447fc9c7917"
+      }
+    },
+    {
+      "label": "priv-portal-dist and rora-admin-portal = live",
+      "pass": true
+    },
+    {
+      "label": "priv-portal-dist/assets/index-YnVuOEgf.js sha256",
+      "pass": true
+    },
+    {
+      "label": "priv-portal-dist/assets/index-CcOtrPp8.css sha256",
+      "pass": true
+    },
+    {
+      "label": "priv-portal-dist/index.html sha256",
+      "pass": true
+    },
+    {
+      "label": "index.html references index-YnVuOEgf.js",
+      "pass": true
+    },
+    {
+      "label": "46 forward PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.sql sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "46 verify PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.verify.sql sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "46 rollback PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.rollback.sql sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "47 forward PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.sql sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "47 verify PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.verify.sql sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "47 rollback PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.rollback.sql sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "worker file media_policy.py sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "worker file media_assessment.py sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "worker file safety_providers.py sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "worker file media_result.py sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "worker file rora_embed_worker.py sha256 (export and git)",
+      "pass": true
+    },
+    {
+      "label": "superseded 46 verify 95fcdf47 is not the sql/ verify",
+      "pass": true
+    },
+    {
+      "label": "superseded 46 verify 95fcdf47 exists only as a test fixture",
+      "pass": true
+    },
+    {
+      "label": "exactly 6 PLATFORM_SWEEP_2026-11-08 files in sql/",
+      "pass": true
+    },
+    {
+      "label": "no migration numbered above 47",
+      "pass": true
+    },
+    {
+      "label": "rora_embed_worker.py binding = file sha256",
+      "pass": true
+    },
+    {
+      "label": "three Vercel deployment guards false",
+      "pass": true,
+      "details": [
+        {
+          "path": "rora-frontend/vercel.json",
+          "enabled": false
+        },
+        {
+          "path": "rora-landing/vercel.json",
+          "enabled": false
+        },
+        {
+          "path": "rora-waitlist/vercel.json",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "label": "R is neither superseded release commit",
+      "pass": true
+    },
+    {
+      "label": "assertLegalArtifactIntegrity passes (verifySources)",
+      "pass": true
+    },
+    {
+      "label": "357 legal bindings",
+      "pass": true
+    },
+    {
+      "label": "legal remains inactive, effective 2026-12-02",
+      "pass": true
+    },
+    {
+      "label": "reviewedFinalDocuments true",
+      "pass": true
+    },
+    {
+      "label": "only four expected readiness issues",
+      "pass": true,
+      "details": [
+        "release_prerequisites_unresolved",
+        "terms_selection_mismatch",
+        "privacy_selection_mismatch",
+        "release_evidence_incomplete"
+      ]
+    }
+  ],
+  "hashed": [
+    {
+      "number": 46,
+      "kind": "forward",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.sql",
+      "sha256": "f68c8987b08fc5166bcf1a006b5512597ef8bc6b1713c379dddc2aad9300f089"
+    },
+    {
+      "number": 46,
+      "kind": "verify",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.verify.sql",
+      "sha256": "9a900d6fa6fdb54df1cf6263feaabebe1fd4aaf137770a82f2e58fdb8b567264"
+    },
+    {
+      "number": 46,
+      "kind": "rollback",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.rollback.sql",
+      "sha256": "b5a602dd15fecb7cf50f773976072cf0fff5370241c70e5e6d1a2e53dfa48216"
+    },
+    {
+      "number": 47,
+      "kind": "forward",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.sql",
+      "sha256": "9ce11d0d473ccead0306766a3f074aa5e36904476290ea9da7fcd9db210a88b6"
+    },
+    {
+      "number": 47,
+      "kind": "verify",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.verify.sql",
+      "sha256": "03eb24ebeee9378229ee139d8ab33dc4176f060a21740efd51c4d1946d27ff38"
+    },
+    {
+      "number": 47,
+      "kind": "rollback",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.rollback.sql",
+      "sha256": "17e9b1b078c2798bb80ca9949b2e5abeb6fcfbff3aa501325f239457e50ddea6"
+    },
+    {
+      "number": "worker",
+      "kind": "file",
+      "path": "embed-worker/media_policy.py",
+      "sha256": "86516d17d83b99f3db6184f90aaa2cdf188deab43b00e42fa3c607085bff30ab"
+    },
+    {
+      "number": "worker",
+      "kind": "file",
+      "path": "embed-worker/media_assessment.py",
+      "sha256": "2e8f81ae25f043415ce5c550b7125296da3bc3b1f959cfa50aef6136a6265a0c"
+    },
+    {
+      "number": "worker",
+      "kind": "file",
+      "path": "embed-worker/safety_providers.py",
+      "sha256": "35141095608dbd8cb786e85aaaa27224d1233f475747d20bef5bac9ecdf746f7"
+    },
+    {
+      "number": "worker",
+      "kind": "file",
+      "path": "embed-worker/media_result.py",
+      "sha256": "b41864cf9cca8f09baa29c4e5d62c6a29d124c6bf253d3084dd0a2014e3cff00"
+    },
+    {
+      "number": "worker",
+      "kind": "file",
+      "path": "embed-worker/rora_embed_worker.py",
+      "sha256": "279a3ef63d2693c6cf22e3b02c339d39a3f8084b3bc5b0831fe0880d8d64e119"
+    }
+  ],
+  "legal": {
+    "bound": 357,
+    "activationAllowed": false,
+    "effectiveDate": "2026-12-02",
+    "reviewedFinalDocuments": true,
+    "issues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "pass": true
+}

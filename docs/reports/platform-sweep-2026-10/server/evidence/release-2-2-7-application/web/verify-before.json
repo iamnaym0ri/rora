@@ -1,0 +1,122 @@
+{
+  "at": "2026-11-08T21:27:34.865Z",
+  "mode": "before",
+  "associations": [
+    {
+      "host": "rorasocial.com",
+      "file": "assetlinks.json",
+      "http": 200,
+      "type": "application/json; charset=utf-8",
+      "location": null,
+      "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "expectedSha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "pass": true
+    },
+    {
+      "host": "rorasocial.com",
+      "file": "apple-app-site-association",
+      "http": 200,
+      "type": "application/json",
+      "location": null,
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "expectedSha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "pass": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "file": "assetlinks.json",
+      "http": 200,
+      "type": "application/json; charset=utf-8",
+      "location": null,
+      "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "expectedSha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "pass": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "file": "apple-app-site-association",
+      "http": 200,
+      "type": "application/json",
+      "location": null,
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "expectedSha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "pass": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "file": "assetlinks.json",
+      "http": 200,
+      "type": "application/json; charset=utf-8",
+      "location": null,
+      "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "expectedSha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "pass": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "file": "apple-app-site-association",
+      "http": 200,
+      "type": "application/json",
+      "location": null,
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "expectedSha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "pass": true
+    }
+  ],
+  "bundles": [
+    {
+      "host": "rorasocial.com",
+      "indexAssets": [
+        "/assets/index-DYfcVJtl.js",
+        "/assets/vendor-CuVLZcNq.js",
+        "/assets/index-eDdFreOu.css"
+      ],
+      "filesRead": 62,
+      "markers": {
+        "incoming-call-island-line": false,
+        "--incoming-call-line-scale": false
+      },
+      "markerFiles": {
+        "incoming-call-island-line": [],
+        "--incoming-call-line-scale": []
+      }
+    },
+    {
+      "host": "app.rorasocial.com",
+      "indexAssets": [
+        "/assets/index-DYfcVJtl.js",
+        "/assets/vendor-CuVLZcNq.js",
+        "/assets/index-eDdFreOu.css"
+      ],
+      "filesRead": 62,
+      "markers": {
+        "incoming-call-island-line": false,
+        "--incoming-call-line-scale": false
+      },
+      "markerFiles": {
+        "incoming-call-island-line": [],
+        "--incoming-call-line-scale": []
+      }
+    },
+    {
+      "host": "www.rorasocial.com",
+      "indexAssets": [
+        "/assets/index-DYfcVJtl.js",
+        "/assets/vendor-CuVLZcNq.js",
+        "/assets/index-eDdFreOu.css"
+      ],
+      "filesRead": 62,
+      "markers": {
+        "incoming-call-island-line": false,
+        "--incoming-call-line-scale": false
+      },
+      "markerFiles": {
+        "incoming-call-island-line": [],
+        "--incoming-call-line-scale": []
+      }
+    }
+  ],
+  "pages": [],
+  "pass": true,
+  "baselineMarkersAbsent": true
+}

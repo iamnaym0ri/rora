@@ -1,0 +1,119 @@
+{
+  "at": "2026-11-08T21:43:35.903Z",
+  "label": "after",
+  "http": 200,
+  "hostIsWorker": true,
+  "ok": true,
+  "workerBootAt": "2026-11-08T21:43:05.473791Z",
+  "mappingVersion": "sfw-2026-11-08.2",
+  "policy": {
+    "active": true,
+    "versionId": "99af5178-4da2-4f09-aeab-fcb7d8028a05",
+    "version": "1.1.0",
+    "mappingVersion": "sfw-2026-11-08.2",
+    "required": [
+      "suitability.image",
+      "suitability.video"
+    ],
+    "unknownRequired": []
+  },
+  "ignoredEnvNames": [],
+  "capabilities": {
+    "suitability.image": {
+      "provider": "google.vision",
+      "model": "builtin/stable",
+      "status": "configured"
+    },
+    "suitability.video": {
+      "provider": "google.videointelligence",
+      "model": "builtin/stable",
+      "status": "configured",
+      "reason": null
+    },
+    "suitability.video_frames_supplementary": {
+      "enabled": false
+    },
+    "child_safety.known_image": {
+      "status": "unavailable_not_required",
+      "reason": "not_activated_by_policy"
+    },
+    "child_safety.known_video": {
+      "status": "unavailable_not_required",
+      "reason": "not_activated_by_policy"
+    },
+    "child_safety.priority": {
+      "status": "unavailable_not_required",
+      "reason": "not_activated_by_policy"
+    }
+  },
+  "unsupportedClasses": [
+    "audio",
+    "pdf",
+    "text"
+  ],
+  "dispatch": {
+    "image": {
+      "concurrency": 2,
+      "inflight": 0,
+      "claimed": 0,
+      "finished": 0,
+      "errors": 0,
+      "maxInflight": 0,
+      "nextDueIn": null
+    },
+    "video": {
+      "concurrency": 2,
+      "inflight": 0,
+      "claimed": 0,
+      "finished": 0,
+      "errors": 0,
+      "maxInflight": 0,
+      "nextDueIn": null
+    }
+  },
+  "admissionLedger": true,
+  "screeningResults": true,
+  "checks": [
+    {
+      "label": "HTTP 200 and ok",
+      "pass": true
+    },
+    {
+      "label": "admission ledger and screening results readable through the worker runtime connection",
+      "pass": true
+    },
+    {
+      "label": "active policy read",
+      "pass": true,
+      "details": {
+        "active": true,
+        "versionId": "99af5178-4da2-4f09-aeab-fcb7d8028a05",
+        "version": "1.1.0",
+        "mappingVersion": "sfw-2026-11-08.2",
+        "required": [
+          "suitability.image",
+          "suitability.video"
+        ],
+        "unknownRequired": []
+      }
+    },
+    {
+      "label": "suitability.image and suitability.video reported",
+      "pass": true
+    },
+    {
+      "label": "worker default mapping = sfw-2026-11-08.2",
+      "pass": true
+    },
+    {
+      "label": "effective (policy) mapping = sfw-2026-11-08.2",
+      "pass": true
+    },
+    {
+      "label": "workerBootAt after 2026-11-08T21:39:41.925Z (this deployment)",
+      "pass": true,
+      "details": "2026-11-08T21:43:05.473791Z"
+    }
+  ],
+  "pass": true
+}

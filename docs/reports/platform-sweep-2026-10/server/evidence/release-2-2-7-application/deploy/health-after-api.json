@@ -1,0 +1,1 @@
+{"at":"2026-11-08T21:47:43.245Z","health":{"httpStatus":200,"status":"ok","deployedSha":"1813399ec330a78223034c69073ac228effcea32","version":"1813399ec330","checks":{"supabase":"healthy","sessionStore":"healthy","redis":"healthy"},"workersAllOk":true,"workers":{}}}

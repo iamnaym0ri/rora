@@ -1,0 +1,35 @@
+{
+  "reads": {
+    "passedAt": "2026-11-08T21:51:16.598Z"
+  },
+  "post": {
+    "target": {
+      "verseType": "aesthetic_club",
+      "verseId": 140
+    },
+    "operationId": "190528a6-01fb-4d8a-8ff7-2a26323f45d8",
+    "sources": [
+      {
+        "name": "sweep-test-generated-0.png",
+        "type": "image/png",
+        "size": 35927,
+        "sha256": "f35f4c2c03d896576ed4c728835a55779c42c4dfd3710dd22746c19908632a65"
+      },
+      {
+        "name": "sweep-test-generated-1.png",
+        "type": "image/png",
+        "size": 33835,
+        "sha256": "e8a624f27817308ec6edbc10078904a42b606b08b1363d3c3f66471f0f487eb6"
+      }
+    ],
+    "createdAt": "2026-11-08T21:51:28.363Z",
+    "stageAttempted": [
+      0,
+      1
+    ],
+    "createAttempted": true,
+    "postId": 3523,
+    "deleted": true,
+    "reversalVerified": true
+  }
+}
