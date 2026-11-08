@@ -2,78 +2,80 @@
 
 ## 1. RESUME HERE
 
-Phase 3, PLATFORM-SWEEP r4, round 2.2.7. Task imac-review-server,
-execution imac-mw7otvi9-tpn8f, causation 0732595d-8ff2-4276-9d9c-0bad1c582dd3.
-Server-source #2252 republishes cb5ddce5359a86a4f5e101309b1fff44f6465009 unchanged
-on server/platform-sweep-227-r; fresh fetch confirms identity. Last handoff #2250
-CHANGES-REQUIRED was CI disposition only, docs79804cae991254f4d6432c25fa1b214ebc8c556c.
-Current REVIEW-PASS is prepared under the explicit coordinator 2.2.7 directive
-in this dispatch. Carry completed #2250 review/evidence; no checks rerun. Current
-docs commit is named in final handoff. On retry inspect relay receipts and publish
-only an owed verdict; do not redo this completed review.
-Report server-review-cb5ddce5.md; evidence/server-review-cb5ddce5/.
+Phase3 PLATFORM-SWEEP r4, round2.2.7. Task imac-review-server,
+execution imac-mw7p56lh-aesjt, causation c64dd2dc-d50d-459a-b622-4da0ca3446a0.
+Server-source#2257 is4204a891255fbe369eaf43c52a6c46fc210389a1 on
+server/platform-sweep-227 (also -227-r); exact remote fetch verified.
+Last published verdict#2254 PASS cb5ddce5359a86a4f5e101309b1fff44f6465009,
+own docs e1cd9cf881c52f81254fe15b0484446bff003cbc. Current REVIEW-PASS prepared
+for4204a891 under the explicit coordinator corrective-fold CI extension in this
+dispatch. Its docs commit is named by the handoff. On retry check relay receipts
+and publish only an owed verdict; this review is complete, do not rerun checks.
+Report server-review-4204a891.md; evidence/server-review-4204a891/.
 
-Only eight sourceBindings and one Logs freeze helper changed, plus three report
-files. All 357 bindings match fetched Android 23c868374241387115caf4ffe4044c42475074ce
-after the fold. Other 349 bindings and all non-binding fields are unchanged;
-activationAllowed=false. Android round227Posting old/new pairs and three artifact
-hashes match. Freeze adds only useVersePostOutcomes at
-/embedded/logs/http/viaImportedHelper; generator output is byte-identical.
-Combined freeze 9813/9813; old-baseline control 9812/9813, exactly Logs.
-Combined legal artifact integrity passes; four pre-activation issues remain.
-No API, migration, native, client runtime, guard or workflow edit. 494 server facet
-accepted; no duplicate finding for Android 492/494 or existing CI-055 requirement.
+Exact non-report delta: only4 hashes in shared/legal/release.json:379,380,384,385
+(composerStages,useComposerStages,authoredPosts,useAuthoredPosts). Each old/new
+pair matches Android#2255 request. New bytes equal fresh Android
+65ac79cd2fbc7b4ae96d4a0f2797438ec6f1362f and prior
+1c1bafa718ea614e8ae6572ae651c153e238d118. Other353 bindings and all non-binding
+fields unchanged. Both artifact hashes match. All357 combined source hashes
+match; actual legal artifact guard passes, activationAllowed=false; only4
+pre-activation release issues. No product/API/SQL/contract/freeze/guard change.
+Combined freeze9813/9813. Local43 unique Vitest tests in7files pass: initial36/37
+had one Mac symlinked-TMPDIR rejection; legalRelease+mediaRuntime18/18 pass with
+process-localTMPDIR=/private/tmp. Original red log retained; no test/source edit.
+Scheduler fixture's disposable PG cleaned itself up. No .env/prod connection.
 
-Final exact-head CI: 8/10 green. Legal Artifact Integrity job128700931858 fails
-on exactly eight folded client bindings. Frontend job128700931733 fails only at
-prebuild Logs freeze (9812/9813); Vite never reached. All other eight jobs pass.
-Baseline run42470827042 and Backend run42470827080 fail; Secret run42470827117
-passes. Whole Vitest 4825/4825 in310 files; Security job128700932001 passes
-ciGate11/11 and all33 PG17 proof files. Actual evaluateCi=false.
-Coordinator has NOW explicitly accepted those two exact failures for this
-server-only SHA: eight folded legal bindings and one Frontend Logs freeze surface.
-Nothing else is covered. Source review PASS; raw CI/evaluateCi remain unchanged.
-Disposition receipt: evidence/server-review-cb5ddce5/disposition-carry.json.
+Final exacthead CI8/10: Legal job128704935127 fails exactly6 folded bindings
+(release.json:271,274,329,379,380,382); Frontend job128704935021 fails only the
+unchanged Logs freeze at destination-behaviour.json:753 (useVersePostOutcomes
+absent in inherited client,9812/9813, beforeVite). All8 other required jobs green.
+Baseline42472068750 andBackend42472068745 fail;Secret42472068770 passes.
+Whole4825/4825 in310files;Security job128704935065 passes33PG17proofs and
+ciGate11/11. Actual evaluateCi=false, unchanged. Explicit coordinator extension
+accepts precisely this4hash correction's folded-client/prebuild failures for
+server-only review. Nothing else covered; combined client/release must10/10.
+No new finding or server correction; previous accepted reviews carry.
 
 ## 2. Next step
 
-Android completes its combined client-source and guarded ordinary builds. All ten
-required hosted jobs must be green on that combined client and the release head,
-without exception. Coordinator can continue assembly when final inputs qualify.
-Server needs no correction for cb5ddce5. No guard weakening or copying another
-role's product files to server. No board polling; next task only as dispatched.
+Android incorporates4204a891 once, completes guarded ordinary builds, publishes
+one combined client-source with all10 required hosted jobs green. Coordinator
+assembles when inputs qualify; release also needs10/10, no inherited exception.
+Only next dispatched task; no board polling. No phone install beforeios-release.
 
-Prior #2241 accepted 492 server canonical receipt and migration47 carry. Android
-#2245 moves492/119 fixed-unverified on source: acknowledged-post backups follow
-7-day/50-row/768KiB retention; observed problems are non-expiring; file bytes need
-reselection after reload. Owner proof remains separate. Migration47 sensitive
-apply/verify/runtime read belongs to the owner's release grant before API:
+Current492 scope supersedes earlier context: Android#2255 reports the coordinator
+cap: posting island ends at acknowledged Posted or dismissable error. Later
+removal/deletion stays on existing surfaces; author cache expiry unchanged.
+Android65ac79cd reverted23c86837's post-ack lifetime additions to1c1bafa7 bytes;
+canonical receipt/refusal/reload recovery remains. No post-ack polling/backup/
+Restore is included. PS-FUNC-WEB-495 is Android's deferred backlog, not227blocker.
+492/119 and494 source fixed-unverified; physical proof is owner's afterrelease.
+
+Prior#2241 accepted492 server canonical receipt and migration47 carry. Sensitive
+47 apply/verify/runtime read belongs to owner's release grant beforeAPI:
 forward9ce11d0d473ccead0306766a3f074aa5e36904476290ea9da7fcd9db210a88b6;
 verify03eb24ebeee9378229ee139d8ab33dc4176f060a21740efd51c4d1946d27ff38;
 rollback17e9b1b078c2798bb80ca9949b2e5abeb6fcfbff3aa501325f239457e50ddea6.
-Previous local94+15 receipt checks and19 SQL groups on PG18.4 carry; no new SQL.
+Previous94+15 receipt checks/19 localPG18.4 groups carry; no newSQL.
+117/120/487/123/490 and767/768/769/124 accepted;767-769 fixed-unverified until
+release. Use46verify9a900d6f, not95fcdf47. Worker policy/affected hold facts remain
+UNKNOWN until owner-release reads; provider/video/Docker limits carry.
+PS-FEAT-CALL-PUSH backlog;490 in-app only. OS-only camera/mic rule; owner tests.
+Native ba8ca5cab5db41c1da5a667a869930090ed8da57/#2211, serverPASS#2215 carries:
+766 source fix plus guarded unsignedXcode26.3/SDK26.2; no physical proof.
 
-Accepted117/120/487/123/490 and767/768/769/124 carry. 767/768/769 remain
-fixed-unverified pending release; use46 verify9a900d6f, not95fcdf47. Worker policy
-and affected holds remain UNKNOWN until owner-release reads; provider/video/Docker
-limits carry. PS-FEAT-CALL-PUSH is backlog;490 covers in-app only. OS-only camera
-and microphone permission rule stays; owner tests phones.
-Native ba8ca5cab5db41c1da5a667a869930090ed8da57/#2211, server PASS#2215:766 source
-fix and guarded unsigned Xcode26.3/SDK26.2 build carry; no physical proof.
-
-Installed iPhone historically R2.2.6 f8b758bf, receipt#2204 docs
+Historical installediPhoneR2.2.6 f8b758bf receipt#2204 docs
  d2d437da155584c592e4d503fc3540d1900bad64; ZIPsha256
 1c8895be9b96868a61bc43e2df49f35324225f160927be2d1fd58da6e11755d5;
-ordinary Debug1.0.0(1), com.rorasocial.app. Account28 preservation below is
-historical. No fresh phone read/install. Owner walkthrough: iPhone muted join,
-both phones blank video. Only ios-release installs; owner tests. PhotoDNA/NCMEC
-OFF pending owner setup; deletion review owner-pending. No production, env,
-live SQL, email, social action or owner acceptance claim.
+ordinaryDebug1.0.0(1),com.rorasocial.app. Account28 preservation below historical;
+no freshphone read or install. Owner saw iPhone muted join/both blank video.
+PhotoDNA/NCMEC OFF pendingowner setup; deletionreview owner-pending. No production,
+env,liveSQL,email,social action or owneracceptance claim.
 
-Scratch .b6-builds/server-review-cb5ddce5/server is the exact server export;
-combined is exact Android23c86837 plus two reviewed files. No .env, lockfile-identical
-backend dependencies; original-freeze control restored. Five inherited untracked
-paths preserved. No product edit/build/install. MAIN UI TOUCHED:none. Skills:none.
+Scratch .b6-builds/server-review-4204a891/combined is Android65ac79cd archive plus
+4204manifest only, lockfile-identical dependencies. Five inherited untrackedpaths
+preserved. No product edit/build/install. MAIN UI TOUCHED:none. Skills:none.
 
 ## 3. Other source, open items, binding state and decisions
 

@@ -1,0 +1,3 @@
+2026-11-08T10:41:31.2101903Z  Test Files  310 passed (310)
+2026-11-08T10:41:31.2181956Z       Tests  4825 passed (4825)
+2026-11-08T10:41:31.2201398Z    Duration  262.41s (transform 10.82s, setup 1.30s, import 108.85s, tests 118.35s, environment 23ms)

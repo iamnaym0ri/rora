@@ -1,0 +1,4 @@
+2026-11-08T10:36:57.7390503Z ✗ [destinations] embedded.logs — `http` changed from {"direct":[{"method":"GET","url":"/verses/:x/admin/audit"}],"viaClient":[],"viaImportedHelper":["auditDisplay","can","useCommandPageBack","useCommandRead","useState","useVerse","useVersePostOutcomes"]} to {"direct":[{"method":"GET","url":"/verses/:x/admin/audit"}],"viaClient":[],"viaImportedHelper":["auditDisplay","can","useCommandPageBack","useCommandRead","useState","useVerse"]}
+2026-11-08T10:36:57.7411683Z Command Panel freeze (Phase 0a) — 9812/9813 passed
+2026-11-08T10:36:57.7752974Z ##[error]Process completed with exit code 1.
+2026-11-08T10:36:57.7929813Z Post job cleanup.

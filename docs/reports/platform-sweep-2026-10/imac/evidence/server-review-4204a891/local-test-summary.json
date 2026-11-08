@@ -1,0 +1,24 @@
+{
+  "uniqueVitestTests": 43,
+  "files": 7,
+  "initial": {
+    "passed": 36,
+    "failed": 1,
+    "total": 37,
+    "files": 6,
+    "reason": "Mac default TMPDIR has a symlink ancestor; private_directory_must_not_use_symlinks at shared/privacyResponse.js:43"
+  },
+  "focusedRerun": {
+    "passed": 18,
+    "failed": 0,
+    "files": 2,
+    "suites": [
+      "legalRelease",
+      "mediaRuntime"
+    ],
+    "processLocalTmpdir": "/private/tmp"
+  },
+  "initialNodeTestFileExcludedByVitest": true,
+  "productAndTestEdits": false,
+  "combinedFreezePassed": 9813
+}

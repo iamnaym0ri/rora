@@ -1,0 +1,14 @@
+2026-11-08T10:36:52.9767583Z Error: Legal artifact integrity failed:
+2026-11-08T10:36:52.9768029Z - source_mismatch:rora-frontend/src/axios.jsx
+2026-11-08T10:36:52.9768564Z - source_mismatch:rora-frontend/src/main.jsx
+2026-11-08T10:36:52.9769248Z - source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx
+2026-11-08T10:36:52.9769974Z - source_mismatch:rora-frontend/src/platform/composerStages.js
+2026-11-08T10:36:52.9770597Z - source_mismatch:rora-frontend/src/platform/useComposerStages.js
+2026-11-08T10:36:52.9771248Z - source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx
+2026-11-08T10:36:52.9776903Z     'source_mismatch:rora-frontend/src/axios.jsx',
+2026-11-08T10:36:52.9777351Z     'source_mismatch:rora-frontend/src/main.jsx',
+2026-11-08T10:36:52.9777986Z     'source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx',
+2026-11-08T10:36:52.9778675Z     'source_mismatch:rora-frontend/src/platform/composerStages.js',
+2026-11-08T10:36:52.9779277Z     'source_mismatch:rora-frontend/src/platform/useComposerStages.js',
+2026-11-08T10:36:52.9779871Z     'source_mismatch:rora-frontend/src/platform/ComposerRecoveryExit.jsx'
+2026-11-08T10:36:52.9817609Z ##[error]Process completed with exit code 1.

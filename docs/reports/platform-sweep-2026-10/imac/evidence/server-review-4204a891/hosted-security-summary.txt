@@ -1,0 +1,37 @@
+2026-11-08T10:37:07.1078048Z ##[group]Run node --test infra/release/ciGate.test.mjs
+2026-11-08T10:37:07.1078594Z [36;1mnode --test infra/release/ciGate.test.mjs[0m
+2026-11-08T10:37:07.3633370Z # tests 11
+2026-11-08T10:37:07.3665035Z # pass 11
+2026-11-08T10:37:07.6616394Z ##[group]tests/childSafetyL1Evidence.pgproof.mjs
+2026-11-08T10:37:29.1805780Z ##[group]tests/heldTexts.pgproof.mjs
+2026-11-08T10:37:30.9004894Z ##[group]tests/accountDeletionReview.pgproof.mjs
+2026-11-08T10:37:32.2554004Z ##[group]tests/takedownRequests.pgproof.mjs
+2026-11-08T10:37:35.6371292Z ##[group]tests/leastPrivilegeGrants.pgproof.mjs
+2026-11-08T10:37:37.3195635Z ##[group]tests/auditReaderRole.pgproof.mjs
+2026-11-08T10:37:38.7296487Z ##[group]tests/parentLinks.pgproof.mjs
+2026-11-08T10:37:40.5622633Z ##[group]tests/parentControls.pgproof.mjs
+2026-11-08T10:37:42.5954399Z ##[group]tests/ageSignalSequences.pgproof.mjs
+2026-11-08T10:37:44.0126800Z ##[group]tests/migration21OauthIdentities.pgproof.mjs
+2026-11-08T10:37:50.3602108Z ##[group]tests/rollbackLockFirst.pgproof.mjs
+2026-11-08T10:37:51.8742668Z ##[group]tests/verseChatOperations.pgproof.mjs
+2026-11-08T10:37:53.2445952Z ##[group]tests/mediaPrescreen.pgproof.mjs
+2026-11-08T10:37:54.5632975Z ##[group]tests/mediaRecheck.pgproof.mjs
+2026-11-08T10:37:56.0413982Z ##[group]tests/hubReceiptTombstones.pgproof.mjs
+2026-11-08T10:37:57.3684809Z ##[group]tests/composerStageConsumers.pgproof.mjs
+2026-11-08T10:37:58.7485192Z ##[group]tests/readerWorkFileStages.pgproof.mjs
+2026-11-08T10:38:00.3858055Z ##[group]tests/roomMediaSeatBinding.pgproof.mjs
+2026-11-08T10:38:06.1856218Z ##[group]tests/roomOnlyMediaBinding.pgproof.mjs
+2026-11-08T10:38:20.4398992Z ##[group]tests/resourceDeletionCompletes.pgproof.mjs
+2026-11-08T10:38:22.6147490Z ##[group]tests/providerGifClearance.pgproof.mjs
+2026-11-08T10:38:23.9424482Z ##[group]tests/providerGifDelivery.pgproof.mjs
+2026-11-08T10:38:25.4303060Z ##[group]tests/providerGifMixed.pgproof.mjs
+2026-11-08T10:38:27.0522237Z ##[group]tests/hubProviderGifStage.pgproof.mjs
+2026-11-08T10:38:28.8551535Z ##[group]tests/hubProviderGifDelivery.pgproof.mjs
+2026-11-08T10:38:30.8320516Z ##[group]tests/postCounts.pgproof.mjs
+2026-11-08T10:38:32.8535242Z ##[group]tests/verseContentPolicy.pgproof.mjs
+2026-11-08T10:38:34.2746030Z ##[group]tests/automaticAccountDeletion.pgproof.mjs
+2026-11-08T10:38:35.6552492Z ##[group]tests/canonicalActorErasure.pgproof.mjs
+2026-11-08T10:38:37.1172274Z ##[group]tests/photoDnaRuntimeBucket.pgproof.mjs
+2026-11-08T10:38:38.4800965Z ##[group]tests/ncmecReportState.pgproof.mjs
+2026-11-08T10:38:39.7906170Z ##[group]tests/cloudflareNoticeWithhold.pgproof.mjs
+2026-11-08T10:38:41.4981187Z ##[group]tests/versePostOutcomeOnce.pgproof.mjs

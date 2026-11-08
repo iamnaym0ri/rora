@@ -1,0 +1,13 @@
+{
+  "source": "4204a891255fbe369eaf43c52a6c46fc210389a1",
+  "rawGateOk": false,
+  "requiredJobsGreen": 8,
+  "requiredJobsTotal": 10,
+  "acceptedForServerReview": true,
+  "authority": "Current dispatch coordinator CI disposition extension: only four corrected round227Posting bindings to Android 1c1bafa7 bytes; folded-client-binding and inherited-client prebuild failures only",
+  "coveredJobs": [
+    "Frontend Lint And Build",
+    "Legal Artifact Integrity"
+  ],
+  "combinedClientAndReleaseRequireAll10": true
+}

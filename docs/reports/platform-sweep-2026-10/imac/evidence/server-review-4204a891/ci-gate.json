@@ -1,0 +1,46 @@
+{
+  "ok": false,
+  "sha": "4204a891255fbe369eaf43c52a6c46fc210389a1",
+  "workflows": [
+    {
+      "workflow": "Rora Baseline Checks",
+      "run": 42472068750,
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": {
+        "Frontend Lint And Build": "failure",
+        "Backend Syntax Gate": "success",
+        "Protected Data Codec": "success",
+        "Admin Control Plane": "success"
+      }
+    },
+    {
+      "workflow": "Secret Scan",
+      "run": 42472068770,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": {
+        "Tracked Source Secret Guardrail": "success",
+        "History Secret Scan": "success"
+      }
+    },
+    {
+      "workflow": "Rora Backend Suites",
+      "run": 42472068745,
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": {
+        "Backend Vitest (whole suite)": "success",
+        "Security Node Suites": "success",
+        "Embed Worker Proofs": "success",
+        "Legal Artifact Integrity": "failure"
+      }
+    }
+  ],
+  "reasons": [
+    "Rora Baseline Checks: run 42472068750 concluded failure",
+    "Rora Baseline Checks: job \"Frontend Lint And Build\" failure",
+    "Rora Backend Suites: run 42472068745 concluded failure",
+    "Rora Backend Suites: job \"Legal Artifact Integrity\" failure"
+  ]
+}

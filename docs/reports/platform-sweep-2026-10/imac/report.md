@@ -1,5 +1,16 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: REVIEW-PASS on 4204a891 (#2257 source).**
+[server-review-4204a891.md](server-review-4204a891.md): four corrective bindings
+match Android65ac79cd and1c1bafa7; all353 others unchanged,357/357 combined match,
+activation false. Combined freeze9813/9813; focused legal43 unique tests pass
+(after correcting local TMPDIR), hosted whole4825/4825. Exact CI8/10 with only
+six folded binding mismatches and unchanged Logs prebuild difference covered by
+the current coordinator extension; every other job green. Actual evaluateCi=false;
+combined client/release must be10/10. No product or SQL changes, no new finding.
+Android492 scope cap/495 backlog supersedes previous acknowledged-backup wording.
+No phone or production action. Earlier entries below are historical.
+
 **Latest server review: REVIEW-PASS on unchanged cb5ddce5 (#2252 republish).**
 [server-review-cb5ddce5.md](server-review-cb5ddce5.md): carried completed #2250
 source/fixture/CI evidence under the coordinator's explicit 2.2.7 disposition.

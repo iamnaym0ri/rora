@@ -1,0 +1,62 @@
+{
+  "source": "4204a891255fbe369eaf43c52a6c46fc210389a1",
+  "base": "cb5ddce5359a86a4f5e101309b1fff44f6465009",
+  "client": "65ac79cd2fbc7b4ae96d4a0f2797438ec6f1362f",
+  "priorClient": "1c1bafa718ea614e8ae6572ae651c153e238d118",
+  "changed": [
+    "rora-frontend/src/platform/composerStages.js",
+    "rora-frontend/src/platform/useComposerStages.js",
+    "rora-frontend/src/verses/authoredPosts.js",
+    "rora-frontend/src/verses/useAuthoredPosts.js"
+  ],
+  "requestPairs": [
+    {
+      "file": "rora-frontend/src/platform/composerStages.js",
+      "current": "e124143ad4b29e6874c7a2f2303a8ca483a78d2c5c72520efb8d33a5c7b04243",
+      "required": "a29d3e36a938c0b88e7415bc7b283a49bec3700804f9c6cb58f1f9dcc4929ffa",
+      "requiredSource": "1c1bafa718ea614e8ae6572ae651c153e238d118"
+    },
+    {
+      "file": "rora-frontend/src/platform/useComposerStages.js",
+      "current": "e1bfe4e41b5281cee48d58da5f39502685ad55b1ca3e8b052e0221355a3ef2fd",
+      "required": "f154bafab4fc68949390f5451a6a69f61807817bc8d51525d1f86d202bf632d5",
+      "requiredSource": "1c1bafa718ea614e8ae6572ae651c153e238d118"
+    },
+    {
+      "file": "rora-frontend/src/verses/authoredPosts.js",
+      "current": "66031a5a2f2179d19b4f20a57d0e7a6d30ea52de0e93fbde0c2d58ed4258ecb9",
+      "required": "552e0ae5c403a4aff9c07dac7e874ddd80d5655c5195bf772e3b1ac1d2b56f65",
+      "requiredSource": "1c1bafa718ea614e8ae6572ae651c153e238d118"
+    },
+    {
+      "file": "rora-frontend/src/verses/useAuthoredPosts.js",
+      "current": "50f8b4eb6b94fec3d8c8f6bc5dacf7635a3a2a6de62abc4962d19e7a2fc5421b",
+      "required": "80fb479ad90af60d15013328e73027aac909b661a23a4ee39f240043d95894b7",
+      "requiredSource": "1c1bafa718ea614e8ae6572ae651c153e238d118"
+    }
+  ],
+  "otherBindingsUnchanged": 353,
+  "bound": 357,
+  "combinedAllHashesMatch": true,
+  "activationAllowed": false,
+  "otherManifestFieldsUnchanged": true,
+  "serverPathsEqualBase": true,
+  "serverMismatch": [
+    "rora-frontend/src/axios.jsx",
+    "rora-frontend/src/main.jsx",
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+    "rora-frontend/src/platform/composerStages.js",
+    "rora-frontend/src/platform/useComposerStages.js",
+    "rora-frontend/src/platform/ComposerRecoveryExit.jsx"
+  ],
+  "artifacts": {
+    "shared/legal/release.json": "8703385d380f6a6b63d75e26ca33caf9de123e7891059804e7cbcf6ca262f56e",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/fold-2255.json": "7bd4bdd9dbf64f056e458353d5f9948d974fb41127b5ab16bccd1a1ae81cec36"
+  },
+  "changedPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/fold-2255.json",
+    "docs/reports/platform-sweep-2026-10/server/round-227.md",
+    "shared/legal/release.json"
+  ]
+}
