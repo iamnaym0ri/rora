@@ -1,5 +1,15 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: REVIEW-PASS on 7aa8fb40 (#2287).**
+[server-review-7aa8fb40.md](server-review-7aa8fb40.md): video setup correction774
+independently accepted at source, now fixed-unverified pending release. RPC7/16
+operation/per-video errors retry then hold; returned refusals retain precedence.
+Unchanged reviewer video59/59 and image45/45 pass, including all8 former failures.
+Supplied worker9/9, video24, image25, policy29. Exact-head CI10/10, actual
+evaluateCi=true; whole4825/4825; legal357/357, activationfalse. No new finding;
+773 and the prior accepted surfaces carry. Coordinator can route re-assembly.
+No product/build/phone/production action. Earlier entries below are historical.
+
 **Latest server review: CHANGES-REQUIRED on 2548eb28 (#2283).**
 [server-review-2548eb28.md](server-review-2548eb28.md): V-1 video rule/sampler delta.
 New P2 PS-SAFE-WORKER-774: embedded RPC7/16 setup failures become unchecked

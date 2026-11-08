@@ -1,0 +1,11 @@
+{
+  "source": "7aa8fb40e61fa75cc2f15a431712762befeb0f30",
+  "bound": 357,
+  "activationAllowed": false,
+  "issues": [
+    "release_prerequisites_unresolved",
+    "terms_selection_mismatch",
+    "privacy_selection_mismatch",
+    "release_evidence_incomplete"
+  ]
+}

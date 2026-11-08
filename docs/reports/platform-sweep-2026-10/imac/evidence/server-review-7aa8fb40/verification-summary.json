@@ -1,0 +1,30 @@
+{
+  "source": "7aa8fb40e61fa75cc2f15a431712762befeb0f30",
+  "base": "2548eb28b8d899a0917cda597033fc24bee7aefc",
+  "reviewerVideo": {
+    "total": 59,
+    "expected": 59,
+    "formerSetupFailuresNowCorrect": 8
+  },
+  "reviewerImages": {
+    "boundaries": 21,
+    "aggregation": 24,
+    "expected": 45
+  },
+  "suppliedWorker": {
+    "filesPassed": 9,
+    "video": 24,
+    "image": 25,
+    "policy": 29
+  },
+  "proof": "C/source + I/offline; fake HTTP, decoder, extractor, store; no media/network/device",
+  "carriedRedEvidence": "fc5e14759015a29b439417e6a254f345a5e752af:docs/reports/platform-sweep-2026-10/imac/evidence/server-review-2548eb28/",
+  "hosted": {
+    "requiredJobs": 10,
+    "passed": 10,
+    "evaluateCi": true,
+    "wholeVitest": 4825,
+    "files": 310,
+    "securityPgProofGroups": 33
+  }
+}

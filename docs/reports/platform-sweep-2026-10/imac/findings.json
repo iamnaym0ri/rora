@@ -1520,7 +1520,7 @@
     "workstream": "D",
     "surface": "embed-worker",
     "severity": "P2",
-    "status": "open",
+    "status": "fixed-unverified",
     "criterion": "PLATFORM-SWEEP r4 Part 6 I-03; owner V-1 / coordinator six-point delta review pinned 2026-11-08: setup failures must not become unchecked video publication under sfw-2026-11-08.2",
     "supersedes": [],
     "owner_decision_needed": false,
@@ -1530,7 +1530,8 @@
       "I/offline: evidence/server-review-2548eb28/reviewer_video_boundaries.py and reviewer-video-boundaries.json: RPC7 and RPC16 inside HTTP200 completed operations or per-video annotation errors, with layer one completed clear, release at both attempts1 and3 (8 wrong outcomes). Built media_result validates, unchecked marker present. Other51 of59 video cases pass. No actual media, provider, DB or phone action.",
       "I/baseline sensitivity: same8 setup inputs on accepted a40fa619 all hold; reviewer-video-setup-before.json. The error classification predates this delta but publication does not; this is a V-1 delta regression, not an out-of-scope pre-existing failure.",
       "C/provider format: Google Video Intelligence google.rpc.Status uses numeric code. Official googleapis/google/rpc/code.proto defines PERMISSION_DENIED=7 (HTTP403) and UNAUTHENTICATED=16 (HTTP401); https://docs.cloud.google.com/video-intelligence/docs/reference/rest/Shared.Types/Status and https://github.com/googleapis/googleapis/blob/master/google/rpc/code.proto .",
-      "C/I limits: no API authorization or layer-one bypass demonstrated. Existing HTTP401/403 envelope controls retry then hold, and layer-one gates remain strict. Image45/45 and supplied worker9/9 pass; exact-head hosted CI10/10 green but omits embedded setup-status cases. See server-review-2548eb28.md."
+      "C/I limits: no API authorization or layer-one bypass demonstrated. Existing HTTP401/403 envelope controls retry then hold, and layer-one gates remain strict. Image45/45 and supplied worker9/9 pass; exact-head hosted CI10/10 green but omits embedded setup-status cases. See server-review-2548eb28.md.",
+      "C/source + I/offline @ 7aa8fb40e61fa75cc2f15a431712762befeb0f30: safety_providers.py:436 normalizes RPC7 to unavailable_required/config and RPC16 to failed/auth; operation :827-836 and per-video :854-868 preserve setup failures without inline resubmission. Per-video returned refusal wins at :863-865. Original8 failing cases now retry at attempt1 and hold at attempt3; unchanged reviewer video59/59 and image45/45 pass. Supplied video24/24 covers both setup codes beside refusing/clean frames and exact normalized states. Correction independently accepted at source; installed/live verification remains open. See server-review-7aa8fb40.md and evidence/server-review-7aa8fb40/."
     ],
     "proposed_fix": "Server: normalize operation and per-video RPC authentication/permission errors into setup-failure classifications before unchecked conversion; preserve actually returned refusal precedence. Add RPC7/RPC16 initial/exhausted controls with clear layer one and refusing frames. Keep allowed unchecked, transient retry, specialist and earlier-mapping behavior intact."
   }

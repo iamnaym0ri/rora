@@ -1,0 +1,31 @@
+{
+  "source": "7aa8fb40e61fa75cc2f15a431712762befeb0f30",
+  "base": "2548eb28b8d899a0917cda597033fc24bee7aefc",
+  "changedPaths": [
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/imac-2285-video-probe-after.json",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/unchecked-video-2285-RED.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-227/worker-proofs-ci-2285.txt",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/round-227.md",
+    "embed-worker/proofs/unchecked_video_contract.py",
+    "embed-worker/safety_providers.py"
+  ],
+  "unchanged": {
+    "shared/legal/release.json": "84456613bd1fc4649a677a9c09ec78b43f8ddee8",
+    "embed-worker/rora_embed_worker.py": "bef573f5804cfdbbdf5003408560d241ebb15a1d",
+    "embed-worker/media_assessment.py": "b6073d35a73f81b8f7c573d6a5312d7c87ffd279",
+    "embed-worker/media_policy.py": "73be7129dc3772393a9e533ab0602ae4d846117a",
+    "embed-worker/media_result.py": "0b8fcfb1c9399c2fee1a06dcc9fc30cfb84c537b",
+    "embed-worker/specialist_providers.py": "02ee6676023bdd33e7a57693d307c8cccf8288e5",
+    "rora-frontend/src/main/messages/notifications/IncomingCallIsland.jsx": "747b47f1cd0265dcdd0b09bd1e8bb56597d9ef3b",
+    "rora-frontend/src/main/messages/notifications/incoming-call-island.css": "f5fdcc3591871134e21db1e95fb4df892a6b5170"
+  },
+  "unchangedAst": {
+    "VisionSafeSearchAdapter": true,
+    "_image_error": true,
+    "_returned_verdict": true,
+    "SupplementaryVideoFrames": true,
+    "_video_returned_verdict": true
+  }
+}

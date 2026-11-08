@@ -1,0 +1,4361 @@
+{
+  "source": "7aa8fb40e61fa75cc2f15a431712762befeb0f30",
+  "proof": "source/fixture; fake HTTP, decoder, store; no actual media or network",
+  "cases": [
+    {
+      "case": "operation-rpc7",
+      "attempt": 1,
+      "expected": [
+        "retry",
+        "hold_review"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "operation_error",
+          "rpcCode": 7
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "operation_error",
+          "rpcCode": 7
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "failure",
+        "retryAfterSeconds": 120
+      }
+    },
+    {
+      "case": "operation-rpc7",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "operation_error",
+          "rpcCode": 7
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "operation_error",
+          "rpcCode": 7
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "required_capability_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "required_capability_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "exhausted": true
+      }
+    },
+    {
+      "case": "operation-rpc16",
+      "attempt": 1,
+      "expected": [
+        "retry",
+        "hold_review"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "operation_error",
+          "rpcCode": 16
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "operation_error",
+          "rpcCode": 16
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "failure",
+        "retryAfterSeconds": 120
+      }
+    },
+    {
+      "case": "operation-rpc16",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "operation_error",
+          "rpcCode": 16
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "operation_error",
+          "rpcCode": 16
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "exhausted": true
+      }
+    },
+    {
+      "case": "per-video-rpc7",
+      "attempt": 1,
+      "expected": [
+        "retry",
+        "hold_review"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "video_error",
+          "rpcCode": 7
+        },
+        "returned": {
+          "verdict": "pass",
+          "reasonCodes": [],
+          "framesReturned": 9
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "video_error",
+          "rpcCode": 7
+        },
+        "returned": {
+          "verdict": "pass",
+          "reasonCodes": [],
+          "framesReturned": 9
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "failure",
+        "retryAfterSeconds": 120
+      }
+    },
+    {
+      "case": "per-video-rpc7",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "video_error",
+          "rpcCode": 7
+        },
+        "returned": {
+          "verdict": "pass",
+          "reasonCodes": [],
+          "framesReturned": 9
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "video_error",
+          "rpcCode": 7
+        },
+        "returned": {
+          "verdict": "pass",
+          "reasonCodes": [],
+          "framesReturned": 9
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "required_capability_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "required_capability_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "exhausted": true
+      }
+    },
+    {
+      "case": "per-video-rpc16",
+      "attempt": 1,
+      "expected": [
+        "retry",
+        "hold_review"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "video_error",
+          "rpcCode": 16
+        },
+        "returned": {
+          "verdict": "pass",
+          "reasonCodes": [],
+          "framesReturned": 9
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "video_error",
+          "rpcCode": 16
+        },
+        "returned": {
+          "verdict": "pass",
+          "reasonCodes": [],
+          "framesReturned": 9
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "failure",
+        "retryAfterSeconds": 120
+      }
+    },
+    {
+      "case": "per-video-rpc16",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "video_error",
+          "rpcCode": 16
+        },
+        "returned": {
+          "verdict": "pass",
+          "reasonCodes": [],
+          "framesReturned": 9
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "video_error",
+          "rpcCode": 16
+        },
+        "returned": {
+          "verdict": "pass",
+          "reasonCodes": [],
+          "framesReturned": 9
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "exhausted": true
+      }
+    },
+    {
+      "case": "submit-http401",
+      "attempt": 1,
+      "expected": [
+        "retry"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "http_401",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "http_401",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "failure",
+        "retryAfterSeconds": 120
+      }
+    },
+    {
+      "case": "submit-http401",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "http_401",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "http_401",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "exhausted": true
+      }
+    },
+    {
+      "case": "poll-http401",
+      "attempt": 1,
+      "expected": [
+        "retry"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "http_401",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "http_401",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "failure",
+        "retryAfterSeconds": 120
+      }
+    },
+    {
+      "case": "poll-http401",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "http_401",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "auth",
+          "code": "http_401",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "exhausted": true
+      }
+    },
+    {
+      "case": "submit-http403",
+      "attempt": 1,
+      "expected": [
+        "retry"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "permission_denied",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "permission_denied",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "failure",
+        "retryAfterSeconds": 120
+      }
+    },
+    {
+      "case": "submit-http403",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "permission_denied",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "permission_denied",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "required_capability_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "required_capability_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "exhausted": true
+      }
+    },
+    {
+      "case": "poll-http403",
+      "attempt": 1,
+      "expected": [
+        "retry"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "permission_denied",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "permission_denied",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "failure",
+        "retryAfterSeconds": 120
+      }
+    },
+    {
+      "case": "poll-http403",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "permission_denied",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "permission_denied",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "required_capability_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "required_capability_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "exhausted": true
+      }
+    },
+    {
+      "case": "no-credentials",
+      "attempt": 1,
+      "expected": [
+        "retry"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "credentials_missing",
+          "reason": null
+        }
+      },
+      "afterVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "credentials_missing",
+          "reason": null
+        }
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "failure",
+        "retryAfterSeconds": 120
+      }
+    },
+    {
+      "case": "no-credentials",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "credentials_missing",
+          "reason": null
+        }
+      },
+      "afterVideo": {
+        "status": "unavailable_required",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "credentials_missing",
+          "reason": null
+        }
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "required_capability_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "required_capability_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "exhausted": true
+      }
+    },
+    {
+      "case": "own-limit",
+      "attempt": 1,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "complete": false,
+          "shortfall": "inline_size_exceeded",
+          "bytes": 2048,
+          "inlineMaxBytes": 1024
+        },
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "coverage",
+          "code": "inline_size_exceeded"
+        },
+        "ownFailure": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "complete": false,
+          "shortfall": "inline_size_exceeded",
+          "bytes": 2048,
+          "inlineMaxBytes": 1024
+        },
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "coverage",
+          "code": "inline_size_exceeded"
+        },
+        "ownFailure": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "coverage_incomplete"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "coverage_incomplete"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "own-limit",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "complete": false,
+          "shortfall": "inline_size_exceeded",
+          "bytes": 2048,
+          "inlineMaxBytes": 1024
+        },
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "coverage",
+          "code": "inline_size_exceeded"
+        },
+        "ownFailure": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "complete": false,
+          "shortfall": "inline_size_exceeded",
+          "bytes": 2048,
+          "inlineMaxBytes": 1024
+        },
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "coverage",
+          "code": "inline_size_exceeded"
+        },
+        "ownFailure": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "coverage_incomplete"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "coverage_incomplete"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "own-store",
+      "attempt": 1,
+      "expected": [
+        "retry"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "no_operation_store"
+        },
+        "ownFailure": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "no_operation_store"
+        },
+        "ownFailure": true
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "failure",
+        "retryAfterSeconds": 120
+      }
+    },
+    {
+      "case": "own-store",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "no_operation_store"
+        },
+        "ownFailure": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "no_operation_store"
+        },
+        "ownFailure": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "exhausted": true
+      }
+    },
+    {
+      "case": "own-unreadable",
+      "attempt": 1,
+      "expected": [
+        "retry"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": null,
+        "model": null,
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": null,
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "object_unreadable"
+        }
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": null,
+        "model": null,
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": null,
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "object_unreadable"
+        }
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "not_screened",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "failure",
+        "retryAfterSeconds": 120
+      }
+    },
+    {
+      "case": "own-unreadable",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": null,
+        "model": null,
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": null,
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "object_unreadable"
+        }
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": null,
+        "model": null,
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": null,
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "object_unreadable"
+        }
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "not_screened",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "exhausted": true
+      }
+    },
+    {
+      "case": "own-digest",
+      "attempt": 1,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": null,
+        "model": null,
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": null,
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "object_digest_mismatch"
+        }
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": null,
+        "model": null,
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": null,
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "object_digest_mismatch"
+        }
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "not_screened",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "own-digest",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": null,
+        "model": null,
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": null,
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "object_digest_mismatch"
+        }
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": null,
+        "model": null,
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": null,
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "object_digest_mismatch"
+        }
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "not_screened",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "own-resolve",
+      "attempt": 1,
+      "expected": [
+        "retry"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": null,
+        "model": null,
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": null,
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "fixture_read_failed"
+        }
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": null,
+        "model": null,
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": null,
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "fixture_read_failed"
+        }
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "not_screened",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "failure",
+        "retryAfterSeconds": 120
+      }
+    },
+    {
+      "case": "own-resolve",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": null,
+        "model": null,
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": null,
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "fixture_read_failed"
+        }
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": null,
+        "model": null,
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": null,
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "fixture_read_failed"
+        }
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "not_screened",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "exhausted": true
+      }
+    },
+    {
+      "case": "http503",
+      "attempt": 1,
+      "expected": [
+        "retry"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "http_503",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "http_503",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "failure",
+        "retryAfterSeconds": 120
+      }
+    },
+    {
+      "case": "http503",
+      "attempt": 3,
+      "expected": [
+        "release"
+      ],
+      "actual": "release",
+      "matches": true,
+      "uncheckedConversions": 1,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "http_503",
+          "reason": null
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": null,
+        "videoUnanswered": true,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "unchecked": {
+          "reason": "videointelligence_unanswered",
+          "kind": "transient",
+          "code": "http_503",
+          "failures": 1
+        }
+      },
+      "decision": {
+        "action": "release",
+        "complete": true,
+        "reasonCodes": [],
+        "suitability": {
+          "verdict": "pass",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "transport",
+      "attempt": 1,
+      "expected": [
+        "retry"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "transport_error",
+          "reason": "ConnectionError"
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "transport_error",
+          "reason": "ConnectionError"
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "failure",
+        "retryAfterSeconds": 120
+      }
+    },
+    {
+      "case": "transport",
+      "attempt": 3,
+      "expected": [
+        "release"
+      ],
+      "actual": "release",
+      "matches": true,
+      "uncheckedConversions": 1,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "transport_error",
+          "reason": "ConnectionError"
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": null,
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": null,
+        "attempt": 1,
+        "error": null,
+        "videoUnanswered": true,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "unchecked": {
+          "reason": "videointelligence_unanswered",
+          "kind": "transient",
+          "code": "transport_error",
+          "failures": 1
+        }
+      },
+      "decision": {
+        "action": "release",
+        "complete": true,
+        "reasonCodes": [],
+        "suitability": {
+          "verdict": "pass",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "empty-frames-after-clear-layer-one",
+      "attempt": 1,
+      "expected": [
+        "release"
+      ],
+      "actual": "release",
+      "matches": true,
+      "uncheckedConversions": 1,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "videoUnanswered": true,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "unchecked": {
+          "reason": "videointelligence_unanswered",
+          "kind": "permanent",
+          "code": "empty_frames",
+          "failures": 1
+        }
+      },
+      "decision": {
+        "action": "release",
+        "complete": true,
+        "reasonCodes": [],
+        "suitability": {
+          "verdict": "pass",
+          "reasonCodes": []
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "old-mapping-holds",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "launch-mapping-holds",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "layer-one-pending",
+      "attempt": 3,
+      "expected": [
+        "retry"
+      ],
+      "actual": "retry",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "retry",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "not_screened",
+          "restrictedReview": false,
+          "caseReference": null
+        },
+        "retryKind": "pending",
+        "retryAfterSeconds": 5
+      }
+    },
+    {
+      "case": "layer-one-failed",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "not_screened",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "layer-one-unconfigured",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "required_capability_unavailable",
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "required_capability_unavailable",
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "not_screened",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "layer-one-missing",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "required_capability_unavailable",
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "required_capability_unavailable",
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "not_screened",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "layer-one-match",
+      "attempt": 3,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": false,
+        "reasonCodes": [
+          "csam_match"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "match",
+          "restrictedReview": true,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "layer-one-suspicion",
+      "attempt": 3,
+      "expected": [
+        "hold_review"
+      ],
+      "actual": "hold_review",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "permanent",
+          "code": "empty_frames"
+        },
+        "videoUnanswered": true
+      },
+      "decision": {
+        "action": "hold_review",
+        "complete": false,
+        "reasonCodes": [
+          "csam_uncertain",
+          "screening_unavailable"
+        ],
+        "suitability": {
+          "verdict": "review",
+          "reasonCodes": [
+            "screening_unavailable"
+          ]
+        },
+        "childSafety": {
+          "status": "suspicion",
+          "restrictedReview": true,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "refusal-beside-permission-error",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "video_error",
+          "rpcCode": 7
+        },
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 9
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "refuse",
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 9
+        },
+        "videoUnanswered": true,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "partial": {
+          "reason": "videointelligence_partial_answer",
+          "kind": "config",
+          "code": "video_error",
+          "framesReturned": 9
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": true,
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "refusal-beside-permission-error-layer-one-pending",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "config",
+          "code": "video_error",
+          "rpcCode": 7
+        },
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 9
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "refuse",
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 9
+        },
+        "videoUnanswered": true,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "partial": {
+          "reason": "videointelligence_partial_answer",
+          "kind": "config",
+          "code": "video_error",
+          "framesReturned": 9
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": false,
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ]
+        },
+        "childSafety": {
+          "status": "not_screened",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "refusal-in-extra-answer",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "malformed_annotation_results"
+        },
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 18
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "refuse",
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 18
+        },
+        "videoUnanswered": true,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "partial": {
+          "reason": "videointelligence_partial_answer",
+          "kind": "transient",
+          "code": "malformed_annotation_results",
+          "framesReturned": 18
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": true,
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "refusal-in-extra-answer-layer-one-pending",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "malformed_annotation_results"
+        },
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 18
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "refuse",
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 18
+        },
+        "videoUnanswered": true,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "partial": {
+          "reason": "videointelligence_partial_answer",
+          "kind": "transient",
+          "code": "malformed_annotation_results",
+          "framesReturned": 18
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": false,
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ]
+        },
+        "childSafety": {
+          "status": "not_screened",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "refusal-first-extra-answer",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "malformed_annotation_results"
+        },
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 18
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "refuse",
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 18
+        },
+        "videoUnanswered": true,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "partial": {
+          "reason": "videointelligence_partial_answer",
+          "kind": "transient",
+          "code": "malformed_annotation_results",
+          "framesReturned": 18
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": true,
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "refusal-first-extra-answer-layer-one-pending",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "transient",
+          "code": "malformed_annotation_results"
+        },
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 18
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "refuse",
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 18
+        },
+        "videoUnanswered": true,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "partial": {
+          "reason": "videointelligence_partial_answer",
+          "kind": "transient",
+          "code": "malformed_annotation_results",
+          "framesReturned": 18
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": false,
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ]
+        },
+        "childSafety": {
+          "status": "not_screened",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "refusal-in-incomplete-coverage",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "coverage",
+          "code": "coverage_incomplete",
+          "shortfall": "segment_ends_early"
+        },
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 1
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "refuse",
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 1
+        },
+        "videoUnanswered": true,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "partial": {
+          "reason": "videointelligence_partial_answer",
+          "kind": "coverage",
+          "code": "coverage_incomplete",
+          "framesReturned": 1
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": true,
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "refusal-in-incomplete-coverage-layer-one-pending",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "failed",
+        "outcome": null,
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": {
+          "kind": "coverage",
+          "code": "coverage_incomplete",
+          "shortfall": "segment_ends_early"
+        },
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 1
+        },
+        "videoUnanswered": true
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "refuse",
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": null,
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "returned": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ],
+          "framesReturned": 1
+        },
+        "videoUnanswered": true,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "partial": {
+          "reason": "videointelligence_partial_answer",
+          "kind": "coverage",
+          "code": "coverage_incomplete",
+          "framesReturned": 1
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": false,
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ]
+        },
+        "childSafety": {
+          "status": "not_screened",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "sampler-adult-same-entry-error",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": true,
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "sampler-adult-short-answer",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": true,
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "sampler-adult-extra-answer",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": true,
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "sampler-adult-per-image-error-first-batch",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": true,
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "sampler-adult-failed-last-batch",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": true,
+        "reasonCodes": [
+          "adult_policy_violation"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "adult_policy_violation"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "sampler-violence-same-entry-error",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": true,
+        "reasonCodes": [
+          "violent_imagery"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "sampler-violence-short-answer",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": true,
+        "reasonCodes": [
+          "violent_imagery"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "sampler-violence-extra-answer",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": true,
+        "reasonCodes": [
+          "violent_imagery"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "sampler-violence-per-image-error-first-batch",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": true,
+        "reasonCodes": [
+          "violent_imagery"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    },
+    {
+      "case": "sampler-violence-failed-last-batch",
+      "attempt": 1,
+      "expected": [
+        "refuse"
+      ],
+      "actual": "refuse",
+      "matches": true,
+      "uncheckedConversions": 0,
+      "layerOneUnchanged": true,
+      "validationErrors": [],
+      "beforeVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "afterVideo": {
+        "status": "completed",
+        "outcome": "pass",
+        "reasonCodes": [],
+        "provider": "google.videointelligence",
+        "model": "builtin/stable",
+        "coverage": {
+          "kind": "provider_frames",
+          "durationMs": 4000,
+          "durationUnknown": false,
+          "segmentStartMs": 0,
+          "segmentEndMs": 4000,
+          "firstOffsetMs": 0,
+          "lastOffsetMs": 4000,
+          "frames": 9,
+          "maxGapMs": 500,
+          "complete": true,
+          "shortfall": null,
+          "durationSource": "fixture"
+        },
+        "operationRef": "projects/1/locations/l/operations/1",
+        "startedAt": "1970-01-12T13:46:40Z",
+        "completedAt": "1970-01-12T13:46:40Z",
+        "attempt": 1,
+        "error": null,
+        "reused": false,
+        "mappingVersion": "sfw-2026-11-08.2",
+        "timings": {
+          "normalizeMs": 0,
+          "providerWaitMs": 0
+        }
+      },
+      "decision": {
+        "action": "refuse",
+        "complete": true,
+        "reasonCodes": [
+          "violent_imagery"
+        ],
+        "suitability": {
+          "verdict": "refuse",
+          "reasonCodes": [
+            "violent_imagery"
+          ]
+        },
+        "childSafety": {
+          "status": "no_match",
+          "restrictedReview": false,
+          "caseReference": null
+        }
+      }
+    }
+  ],
+  "total": 59,
+  "matched": 59
+}

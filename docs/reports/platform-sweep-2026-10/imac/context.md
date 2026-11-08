@@ -2,76 +2,72 @@
 
 ## 1. RESUME HERE
 
-Phase 3, PLATFORM-SWEEP r4, round2.2.7. Task imac-review-server,
-execution imac-mw8am58i-aeijm, causation f0fd07b2-15d6-4f46-8494-335c3d1b5987.
-Current source #2283: 2548eb28b8d899a0917cda597033fc24bee7aefc, freshly fetched
-from server/platform-sweep-227-r. Last published iMac handoff PASS #2277 on
-a40fa6192e36c2e03e80941b73edf30e86c68802; own docs
-871f317d8558c0e86086b32fb12edc0443dbc7a7. Intermediate release0265966aef150880ea7e57bd4cee3bd84b812f06
-is docs only from a40fa619. Current source adds only3 worker product files,
-6 proofs and server docs. CHANGES-REQUIRED prepared in server-review-2548eb28.md
-and evidence/server-review-2548eb28/. On retry read relay receipts and publish
-only an owed handoff; do not repeat completed checks. Handoff names docs commit.
+Phase 3, PLATFORM-SWEEP r4, round 2.2.7. Task imac-review-server,
+execution imac-mw8b7t21-ubhh8, causation 2dd6f07d-c4a5-44b7-a17e-ea07bf12a204.
+Current source #2287: 7aa8fb40e61fa75cc2f15a431712762befeb0f30, freshly fetched
+from server/platform-sweep-227-r. Last published iMac handoff #2285 was
+CHANGES-REQUIRED on 2548eb28b8d899a0917cda597033fc24bee7aefc; own docs
+fc5e14759015a29b439417e6a254f345a5e752af. Current delta: safety_providers.py,
+unchecked_video_contract.py and six server docs/evidence files only.
+REVIEW-PASS prepared; source correction and exact-head CI accepted. Report
+server-review-7aa8fb40.md and evidence/server-review-7aa8fb40/ prepared.
+On retry read relay receipts and publish only an owed handoff; do not redo
+completed checks. The handoff names the docs commit separately from source.
 
-Scope was EXACTLY coordinator's six V-1 points and image45 regression. New P2
-PS-SAFE-WORKER-774 is the sole delta blocker. New videoUnanswered marker at
-safety_providers.py:690-695 plus conversion at media_assessment.py:268-283 turns
-embedded operation/per-video RPC7/16 into unchecked completed/pass releases.
-Existing classifications at safety_providers.py:814-821 (permanent) and :833-838
-(coverage) miss RPC auth/config, although Google maps7/16 to403/401. Eight
-independent cases (both locations/codes, attempts1/3) release with valid results;
-the exact same8 inputs on accepted a40fa619 all hold. This is a NEW release
-regression in V-1, not an out-of-scope inherited finding. Provider docs linked
-in report. No production occurrence or actual DB publication claimed.
+Scope EXACTLY coordinator's three points: VIDEO 774, refusal precedence and
+59 video +45 image regressions. PS-SAFE-WORKER-774 now fixed-unverified:
+independently source-accepted, not installed/live. No new finding.
+safety_providers.py:436 maps RPC7 to unavailable_required/config and16 to
+failed/auth. Operation :827-836 and per-video :854-868 preserve those failures,
+store them and return without inline resubmission. Per-video :863-865 gives
+actually returned refusal precedence. Assessment is unchanged and now receives
+the correct setup classifications; initial attempts retry, exhausted hold.
+Malformed operation codes normalized before membership, typed failure preserved.
 
-59 reviewer video cases =8 failures +51 expected controls. HTTP401/403 on both
-submit/poll, no credentials, own read/digest/resolve/store/limit, retry-left,
-terminal unchecked, earlier mappings, all layer-one states and actual returned
-refusals covered. Layer-one dictionary unchanged in every case. Sampler773
-accepted at source:10 independent adult/violence cases retain refusals beside
-errors or bad counts and across returned batches. No claim for an unreturned
-answer. Server owns773's existing register entry; do not duplicate it.
-Image45/45 expected:21 boundaries (including3 marked unchecked malformed cases)
-+24 aggregation. 770/771/772 remain fixed-unverified, source-accepted.
-Local supplied worker9/9, policy29, image25, video20. All HTTP/decoder/extractor/
-store mocked; benign non-media bytes only. No real images/provider/database/phone.
-Pillow-dependent suites not run on this host. No build/installation needed.
+Unchanged reviewer video59/59 passes; all8 prior failures now retry at1/hold at3.
+Image45/45 (21 boundaries +24 aggregation) passes. Inputs/assertions unchanged;
+video script byte-identical to fc5e1475; image pins updated only. Prior red/baseline
+proof at fc5e1475 carries; no rerun. Supplied worker9/9, video24, image25, policy29.
+Video SetupRpcCodes covers both RPC7/16 beside refusing/clean frames, normalized
+states, attempts1/3 and one provider submission. All HTTP/decoder/extractor/store
+mocked; benign non-media bytes only. No actual media/provider/DB/phone. No build.
+Pillow-dependent suites not run. 773 and remaining V-1 acceptances from#2285 carry;
+770-772 and #2277 pass carry. Coordinator backlog775 is outside this review/release;
+do not assess, raise or implement it. No new image-path policy review.
 
-Exact hosted CI10/10 GREEN on2548, actual evaluateCi=true, no exception.
-Baseline42520962337, Secret42520962351, Backend42520962336 completed success.
-Whole4825/4825 in310files; Security33 disposablePG17 proof groups; worker9/9.
-Nonrequired schema job skipped. CI omits774. Own hosted-ci.json, ci-gate.json and
-filtered hosted-log-excerpts.json bind the evidence; no CI rerun requested.
-Actual legal357/357; activationAllowed=false, four existing preactivation issues.
-Unchanged release.json, worker entrypoint/result/specialists and call-island
-files confirmed. No migration, API, authorization, client, native or binding delta.
+Exact hosted CI 10/10 GREEN, actual evaluateCi=true, no exception.
+Baseline42522430204, Secret42522430163 and Backend42522430191 completed success.
+Whole4825/4825 in310 files; Security33 disposablePG17 proof groups; worker9/9.
+Nonrequired schema job skipped. Own hosted-ci.json, ci-gate.json and filtered
+hosted-log-excerpts.json bind the receipts. No rerun requested.
+Actual legal357/357; activationAllowed=false and four existing preactivation
+issues. Unchanged assessment/mapping/result/entrypoint/specialist/island/manifest
+confirmed by blob identity. Vision adapter/helpers, video returned aggregator and
+sampler unchanged by AST. No SQL, API, client, native, contract or binding delta.
 
 ## 2. Next step
 
-Server: normalize RPC7/16 setup failures at both locations before unchecked
-conversion; preserve any returned refusal first. Cover initial/exhausted attempts,
-clear layer one and refusing-frame controls; publish one new server-source with
-exact-head10/10. Coordinator routes delta re-review then re-assembly. No Android
-implementation change requested. Do not treat R0265966a as containing V-1.
-Scope remains6points; pre-existing unrelated findings are nonblocking notes only.
-No board polling after handoff; no phone install before ios-release. Owner tests.
+Coordinator can route 2.2.7 re-assembly on 7aa8fb40 after this pass.
+Final combined release needs10/10 too. No client implementation change requested.
+No remaining source defect in this corrective delta. No board polling after
+handoff; no phone install before ios-release. Owner tests the installed phones.
+Unchanged island126 #2269, backend#2260 and native#2215 passes carry; no full-client
+or physical-device verdict. MAIN UI TOUCHED: none. Source acceptance grants no
+production action. Deploy/policy/held-count facts, sensitive migrations46/47 and
+D-066 runtime checks stay in owner release grant. PhotoDNA/NCMEC OFF pending
+owner setup; provider/store/deletion facts remain separate and UNKNOWN as needed.
 
-774 blocks source acceptance; no owner action is needed to fix it. 773 accepted
-at source, not installed/live. Unchanged island126 acceptance#2269, backend#2260
-and native#2215 carry; no full-client/physical-device verdict. MAIN UI TOUCHED:none.
-Owner deployment, active policy pin/held counts, migration46/47 sensitive apply/
-verify/runtime D-066 stay in release grant; no action authorized here. Proposal
-uses sfw-2026-11-08.2; no policy UPDATE, hold release, deploy, variable or user email.
-PhotoDNA/NCMEC OFF pending owner setup; provider/store/deletion facts separate.
-
-R0265966a (supersedes54b3f268) contains Android5a061584 and native766 from
-ba8ca5cab5db41c1da5a667a869930090ed8da57 (server PASS#2215). Backend4204#2260
-carries. Client485-494/496 peer evidence carries;492 acknowledges Posted/errors;
-495retention/Restore backlog. PS-FEAT-CALL-PUSH backlog;490in-app Answer only.
+Previous release0265966aef150880ea7e57bd4cee3bd84b812f06 is docs-only atop accepted
+a40fa619, supersedes54b3f268, and predates V-1. Re-assembly must include V-1 and774.
+It includes Android5a061584 and native766 from
+ba8ca5cab5db41c1da5a667a869930090ed8da57 (server PASS#2215); backend4204#2260 carries.
+Client485-494/496 peer evidence carries;492 acknowledges Posted/errors;
+495 retention/Restore backlog. PS-FEAT-CALL-PUSH backlog;490 in-app Answer only.
 47 forward9ce11d0d473ccead0306766a3f074aa5e36904476290ea9da7fcd9db210a88b6,
 verify03eb24ebeee9378229ee139d8ab33dc4176f060a21740efd51c4d1946d27ff38,
 rollback17e9b1b078c2798bb80ca9949b2e5abeb6fcfbff3aa501325f239457e50ddea6.
-46verify9a900d6f, not95fcdf47. Prior117/120/487/123/490/767-769/124passescarry.
+46 verify9a900d6f, not95fcdf47. Prior117/120/487/123/490/767-769/124 passes carry.
+Proposal mapping sfw-2026-11-08.2; no policy UPDATE/hold release/deploy/env/email.
 
 Historical iPhone R2.2.6 f8b758bf receipt#2204, docs
 d2d437da155584c592e4d503fc3540d1900bad64; ZIPsha
@@ -80,10 +76,10 @@ Debug1.0.0(1),com.rorasocial.app,account28. No fresh preservation read/install o
 owner acceptance. Native766 guarded unsigned Xcode26.3/SDK26.2 proof carries.
 Phone/preservation below is historical. No automation started.
 
-Own branch ios/platform-sweep;5inheriteduntracked paths preserved. Exact scoped
-archive .b6-builds/server-review-2548eb28/source has no .env. Writes only own
-reports/register/evidence; no product/production/build/liveSQL/email/social action.
-Skills used:none. PS-3.01/3.26/3.11 remain in_progress; nothing marked done.
+Own branch ios/platform-sweep; five inherited untracked paths preserved. Exact
+scoped archive .b6-builds/server-review-7aa8fb40/source has no .env. Only own
+reports/register/evidence changed. No product/production/build/live SQL/email/
+social action. Skills used: none. PS-3.01/3.26/3.11 remain in_progress, not done.
 
 ## 3. Other source, open items, binding state and decisions
 
