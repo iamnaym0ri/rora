@@ -1,0 +1,76 @@
+{
+  "source": "9747276585adbb842cf1686929c8d9f1abced5aa",
+  "proof": "read-only GitHub Actions API via connector; no rerun/dispatch",
+  "runs": [
+    {
+      "id": 42458871987,
+      "name": "Rora Baseline Checks",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "9747276585adbb842cf1686929c8d9f1abced5aa",
+      "created_at": "2026-11-08T07:27:30Z",
+      "run_attempt": 1,
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42458871987"
+    },
+    {
+      "id": 42458872002,
+      "name": "Secret Scan",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "head_sha": "9747276585adbb842cf1686929c8d9f1abced5aa",
+      "created_at": "2026-11-08T07:27:30Z",
+      "run_attempt": 1,
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42458872002"
+    }
+  ],
+  "jobsByRun": {
+    "42458871987": [
+      {
+        "name": "Protected Data Codec",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42458871987/job/128663639346"
+      },
+      {
+        "name": "Admin Control Plane",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42458871987/job/128663639367"
+      },
+      {
+        "name": "Frontend Lint And Build",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42458871987/job/128663639411"
+      },
+      {
+        "name": "Backend Syntax Gate",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42458871987/job/128663639451"
+      },
+      {
+        "name": "Public Schema Exposure Gate",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42458871987/job/128663640126"
+      }
+    ],
+    "42458872002": [
+      {
+        "name": "History Secret Scan",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42458872002/job/128663639457"
+      },
+      {
+        "name": "Tracked Source Secret Guardrail",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42458872002/job/128663639653"
+      }
+    ]
+  }
+}

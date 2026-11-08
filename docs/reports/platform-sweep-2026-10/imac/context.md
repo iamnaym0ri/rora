@@ -2,58 +2,69 @@
 
 ## 1. RESUME HERE
 
-Phase 3, manifest r4, ROUND 2.2.7. Task imac-fix-release, execution
-imac-mw7hotve-0b5sd, release-findings#2207, causation
-e6e24385-ca1c-4c3d-99ec-51a8a76bcf37. Exact R fetched from remote:
-f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9 (server/platform-sweep-226-r).
-Native baseline2578550de1b7d0d23561d3fc1eb63a6fcbf629f6; client6e479c01.
-Last delivered handoff#2204 was ios-installed on R; docs/install receipt commit
-d2d437da155584c592e4d503fc3540d1900bad64 (this checkpoint's parent).
+Phase3 manifest r4 ROUND2.2.7. Current task imac-review-server, execution
+imac-mw7ig5i8-pka2m, causation0157f464-9622-4adb-a07f-ad72bd9ffd20, server-source#2212.
+Fetched exact9747276585adbb842cf1686929c8d9f1abced5aa from server/platform-sweep-227;
+reviewed delta from releasef8b758bfb2152395ee2bc5f48c903bdf4e7e87b9. CHANGES-REQUIRED
+prepared with this docs checkpoint; check the durable relay receipt if retried,
+then publish only an owed verdict (do not redo completed tests). Last delivered
+handoff#2211 was native ios-sourceba8ca5cab5db41c1da5a667a869930090ed8da57.
+Current review reportserver-review-97472765.md; evidence/server-review-97472765/.
 
-CURRENT CONTRIBUTION: one native file changed, RoraCallDevice.swift. PS-FUNC-IOS-766
-fixed on source: inactive/background audio activation throws after cleanup;
-existing CALL_AUDIO_UNAVAILABLE bridge mapping tells JS to disconnect. No new API.
-Before edit46/46 native files matched2578550d and R. Exact setAudio-body host
-fixture9/11 before (two expected refusal failures),11/11 after; unsigned Debug
-Xcode26.3/SDK26.2 build PASS with exact R public assets/dependencies and native
-patch. Evidence/native227/build-result.json and build-inputs.json. No phone
-interaction/install/test or shared/backend product edits. New source handoff is
-prepared with this checkpoint; if retried, check its durable relay receipt before
-posting. Report native-device-227.md, register764/765/766.
+ACCEPTED source/fixture delta:117 presence-based staged create routing;120 local
+placeholder400;122 fixed generic summaries and enum metadata, owner-only audit
+read (owner200, other user403, absentuser401). No new migration/table/grant/call/
+shared-client/native product changes. Three changed source bindings match their
+bytes;357 bindings, activationAllowed=false. Live catalog evidence is peer read.
+No D-066 new-table obligation arose. Prior server pass1d81fa09/#2196 carries.
 
-Shared findings for Android:764 input-gain processor accepts suspended WebAudio;
-765 appStateChange(false) invalidates capture/admission on transient inactivity.
-Eight isolated JS fixture cases reproduce these boundaries plus controls. Native
-766 does not prove the owner's silent-call root cause;118 remains open. Native
-capture gate unchanged; actual video prompt/local+remote tracks UNKNOWN pending
-owner testing. Cold Feed485, posting island119, direct-answer UI belong to shared.
-Native forwards notification taps/cold URLs; no CallKit/PushKit or answer action.
+OPEN REVIEW DEFECTS (server-owned, both supersede122; neither closes122):
+- PS-FUNC-API-767 P2: versePostOutcomeLog.js:93 read-before-insert duplicates removed
+  entries under concurrency; real module fixture gives2 rows, sequential1.
+- PS-FUNC-API-768 P2: moderation/repository.js:92 hooks miss SQL transitions.
+  Exact reader_work_file_parent_v1 on isolated PGlite18.6: held -> removed, one
+  moderation event, zero owner audit rows. Not a live or native PG17 proof.
+- Exact hosted CI incomplete: Baseline42458871987 four required jobs green;
+  SecretScan42458872002 two green; Backend Suites absent. Actual evaluateCi=false.
+  Server must supply all required hosted jobs on its corrected source. No rerun
+  or workflow change made here; old226 binding exception does not waive absence.
+
+Local supplied68 distinct tests pass (initial67+1missing exported workflow;
+correct exact-file export then affected suite42/42). Reviewer six Vitest cases
+pass incl one explicit duplicate-defect assertion; five SQL assertions reproduce
+missing log. Whole4802/4802 is server-supplied, not independently rerun. Export is
+.b6-builds/server-review-97472765/source, exact fetched bytes plus reviewer-only
+fixtures; no .env, no product edits. No build/phone/prod action this turn.
 
 ## 2. Next step
 
-Server: review ONLY native766 delta from2578550d; prior native passes carry.
-Android: resolve764/765 with118 and its video,485,119,direct-answer items; request
-specific native prompt-lifetime contract if needed, preserve privacy/departure
-guards. Coordinator: assemble the next combined R from reviewed final sources.
-No install until ios-release; owner tests both phones. No claimed end-to-end fix
-or owner acceptance. No need to rerun this build or fixtures without changes.
+Server: correct767/768 together, preserve accepted117/120 and generic/owner-only
+122 behavior, test all touched removal paths and concurrency. Any new migration
+requires disposable/runtime/sensitivity/rollback evidence under batch rules.
+Publish one corrected server-source with exact hosted gates; review its delta
+only. Android: incorporate final accepted server source once alongside227 work.
+Coordinator: assembly after independent reviews; no installation before release.
 
-Bindings: changed RoraCallDevice.swift has no sourceBinding in R; zero refresh
-required, activationAllowed=false. No contract or legal edits. Source/fixtures
-are distinct from owner physical proof. The prior server review baseline1d81fa09
-PASS#2196 and native2578550d serverPASS#2145 carry at their original scope.
+Prior native227 sourceba8ca5cab/#2211 (from native2578550d) remains available:
+RoraCallDevice.swift setAudio(true) rejects inactive/background activation after
+cleanup; existing CALL_AUDIO_UNAVAILABLE tells JS to disconnect. PS-FUNC-IOS-766
+fixed-unverified, no new API. Host exact-method11/11 (old9/11), guarded unsigned
+Xcode26.3/SDK26.2 buildPASS, no phone test. Reportnative-device-227.md and
+native227/evidence. Server native review remains separate; do not rebuild it.
+Shared findings764 suspended WebAudio gain pipeline,765 transient inactivity
+invalidating call admission remain Android work under118/video and121/mutedjoin.
+They do not establish the owner's complete root cause. Native capture gate
+unchanged; no CallKit/PushKit answer path; notification taps/cold URLs forwarded
+to shared client. ColdFeed485, posting119 and direct-answer screen are shared.
+No native binding change; legal activationfalse. No shared code edit here.
 
-Installed phone remains release2.2.6 R f8b758bf as of our last install receipt.
-App ZIP SHA2561c8895be9b96868a61bc43e2df49f35324225f160927be2d1fd58da6e11755d5,
-ordinary signed Debug1.0.0(1), com.rorasocial.app. Report ios-release-f8b758bf.md.
-Initial launch was Profile, then one Feed tap;485 now addresses that observation.
-No feature tests were done then or now. The owner's subsequent walkthrough found
-silent iPhone join, blank video both phones/no prompt; those are owner evidence.
-The14-row preservation receipt below is historical, not a fresh phone read.
-
-Deploy verification#2201 is peer evidence, not a production action here. R live,
-43–45 applied; two purged deletions still require owner review. PhotoDNA and NCMEC
-remainOFF pending owner provider setup. No env, deploy, SQL or user email.
+Installed phone historically R2.2.6 f8b758bf, receipt#2204 docs d2d437da155584c592e4d503fc3540d1900bad64,
+ZIPsha2561c8895be9b96868a61bc43e2df49f35324225f160927be2d1fd58da6e11755d5,
+ordinary Debug1.0.0(1), com.rorasocial.app. Account28 preservation below is historical,
+not refreshed this review. Owner walkthrough: iPhone joined muted, video blank on
+both/no prompts; owner evidence only. Owner tests installed releases this round.
+No call, upload, phone tap, install, production action, env change or user email.
+PhotoDNA/NCMEC OFF pending owner provider setup; deletion reviews owner-pending.
 
 ## 3. Other source, open items, binding state and decisions
 

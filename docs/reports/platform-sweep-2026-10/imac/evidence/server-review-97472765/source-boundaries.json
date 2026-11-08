@@ -1,0 +1,33 @@
+{
+  "source": "9747276585adbb842cf1686929c8d9f1abced5aa",
+  "base": "f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9",
+  "changedBindings": {
+    "backend-logic/verseArch/verseService.js": {
+      "bound": "9544c4f3cf3c9bde95ddfd750383aaccf3a59151c516f4fe08a3a4f99606b46b",
+      "actual": "9544c4f3cf3c9bde95ddfd750383aaccf3a59151c516f4fe08a3a4f99606b46b"
+    },
+    "backend-logic/moderationArch/moderation/repository.js": {
+      "bound": "7d753ea08fabd0f8928dea7ce6e3960f73e5425f5e4c866e8d6abf0645d83688",
+      "actual": "7d753ea08fabd0f8928dea7ce6e3960f73e5425f5e4c866e8d6abf0645d83688"
+    },
+    "backend-logic/verseArch/recipes/showcaseRuntimeService.js": {
+      "bound": "e07a1aa93cab8889136ac56dcff5087449928adbb84b72391f128e01ec0c3c50",
+      "actual": "e07a1aa93cab8889136ac56dcff5087449928adbb84b72391f128e01ec0c3c50"
+    }
+  },
+  "bindingCount": 357,
+  "activationAllowed": false,
+  "nonDocFiles": [
+    "backend-logic/moderationArch/moderation/repository.js",
+    "backend-logic/tests/aestheticStagedCreate117.test.mjs",
+    "backend-logic/tests/versePostOutcomeLog122.test.mjs",
+    "backend-logic/verseArch/recipes/showcaseRuntimeService.js",
+    "backend-logic/verseArch/services/versePostOutcomeLog.js",
+    "backend-logic/verseArch/verseService.js",
+    "shared/legal/release.json"
+  ],
+  "migrationDelta": 0,
+  "callProductDelta": 0,
+  "sharedClientProductDelta": 0,
+  "nativeProductDelta": 0
+}

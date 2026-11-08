@@ -1,5 +1,15 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: CHANGES-REQUIRED on 97472765 (round 2.2.7).**
+[server-review-97472765.md](server-review-97472765.md) accepts the focused117/120
+corrections and owner-only/generic122 projection, but adds767 (concurrent duplicate
+removal logs) and768 (SQL Reader removals omitted). Six reviewer Vitest cases and
+five SQL fixture assertions include defect reproductions;68 distinct supplied
+checks pass after correcting a scratch-export omission. Exact hosted CI:6/10
+required jobs green; Backend Suites absent, repository CI gate false. No product
+edit, build, phone or production action. Native227 sourceba8ca5cab/#2211 carries.
+Earlier summaries below are historical.
+
 **Latest dispatch: client parity a3fd4f77 HELD.**
 [client-parity-a3fd4f77-held.md](client-parity-a3fd4f77-held.md) records the exact
 coordinator hold; no build/install/phone action or new parity verdict. Ten supplied

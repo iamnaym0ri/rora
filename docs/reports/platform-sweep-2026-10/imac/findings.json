@@ -1389,5 +1389,43 @@
       "docs/reports/platform-sweep-2026-10/imac/evidence/native227/"
     ],
     "proposed_fix": "Implemented: inactive/background activation releases prior audio and throws; existing bridge and shared failure handling disconnect. Independent review and owner release testing remain; not established as the cause of the reported muted call."
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "PLATFORM-SWEEP r4 round 2.2.7 owner/coordinator scope pinned 2026-11-08; verse-post-outcome-log-2026-11-08.1 once-per-post and all-removal-path rules",
+    "severity": "P2",
+    "status": "open",
+    "supersedes": [
+      "PS-FUNC-API-122"
+    ],
+    "owner_decision_needed": false,
+    "id": "PS-FUNC-API-767",
+    "title": "Concurrent removal notices duplicate the Verse owner log",
+    "evidence": [
+      "C/source: backend-logic/verseArch/services/versePostOutcomeLog.js:93-97 @ 9747276585adbb842cf1686929c8d9f1abced5aa reads then inserts without an atomic fence.",
+      "I/fixture: evidence/server-review-97472765/additional-boundaries.test.mjs and additional-boundaries.json: concurrent real writer calls insert two target501 rows; sequential control inserts one; owner-only handler control passes.",
+      "Peer catalog: server/evidence/round-227/owner-audit-catalog.json has primary key only, no outcome uniqueness constraint; no new migration."
+    ],
+    "proposed_fix": "Server: atomically deduplicate the generic removed event per post across concurrent writers and retries; add concurrency regression proof; include migration/runtime/rollback evidence if the chosen correction changes schema."
+  },
+  {
+    "workstream": "B",
+    "surface": "api",
+    "criterion": "PLATFORM-SWEEP r4 round 2.2.7 owner/coordinator scope pinned 2026-11-08; verse-post-outcome-log-2026-11-08.1 once-per-post and all-removal-path rules",
+    "severity": "P2",
+    "status": "open",
+    "supersedes": [
+      "PS-FUNC-API-122"
+    ],
+    "owner_decision_needed": false,
+    "id": "PS-FUNC-API-768",
+    "title": "Reader file-verdict removals bypass the new Verse owner log",
+    "evidence": [
+      "C/source: backend-logic/moderationArch/moderation/repository.js:92-96 @ 9747276585adbb842cf1686929c8d9f1abced5aa hooks JS repository writes only.",
+      "C/source: backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-01_27_reader_work_file_stages.sql:135 updates the Reader parent to removed inside SQL; verdict trigger at365; no new owner-log consumer in delta.",
+      "I/fixture-WASM: evidence/server-review-97472765/reader-removal.probe.mjs and reader-removal-result.json execute exact parent function on minimal schema: held -> removed, one auto_removed event, zero owner audit events; five assertions; PGlite18.6, not PG17/live."
+    ],
+    "proposed_fix": "Server: cover durable database removal transitions, including Reader file verdicts and applicable admission/decision paths, with exactly one generic owner entry and no detection detail; keep authorization and fail-closed media behavior unchanged."
   }
 ]

@@ -1,0 +1,29 @@
+
+// Reviewer additions; preceding fixture is exact server source.
+test("reviewer: present malformed stages never enter the text receipt", async () => {
+  for (const stagedMedia of [false, 0, [], {}, "null", "[]"]) {
+    w.calls = [];
+    const res = await invoke(request({ ...composerMeta(randomUUID(), []), stagedMedia }));
+    expect(res.statusCode).toBe(400);
+    expect(w.calls.some(([n]) => n === "commit_verse_text_post_v1")).toBe(false);
+    expect(w.db.tables.rora_posts).toHaveLength(0);
+  }
+});
+test("reviewer: stage not stored gives generic failed log with no post", async () => {
+  const operationId = randomUUID();
+  const sources = [await stage(operationId, 0, "square.png")];
+  w.db.tables.media_upload_stages[0].status = "reserved";
+  const res = await invoke(request(composerMeta(operationId, sources)));
+  expect(res.statusCode).toBe(503);
+  expect(w.calls.filter(([n]) => n === "outcomeLog")).toEqual([["outcomeLog", "failed"]]);
+  expect(w.db.tables.rora_posts).toHaveLength(0);
+});
+test("reviewer: rejected publication gate gives generic refused log with no post", async () => {
+  const operationId = randomUUID();
+  const sources = [await stage(operationId, 0, "square.png")];
+  w.gate = "rejected";
+  const res = await invoke(request(composerMeta(operationId, sources)));
+  expect(res.statusCode).toBe(422);
+  expect(w.calls.filter(([n]) => n === "outcomeLog")).toEqual([["outcomeLog", "refused"]]);
+  expect(w.db.tables.rora_posts).toHaveLength(0);
+});
