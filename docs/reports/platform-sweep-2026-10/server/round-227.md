@@ -571,4 +571,40 @@ job. Every other job is unaffected.
 
 **Checks:** whole vitest **4825/4825** (310 files); secret scan.
 
+## 12. Contract-request #2255 (android): the corrective final fold after the 492 scope cap
+
+Task `server-contract-request` / exec `server-mw7ozzzh-m0fbi`, causation `a8b26ff2-…` (android `65ac79cd`). Base:
+server-source `cb5ddce5` (iMac PASS #2254 under the coordinator's 2.2.7 CI disposition). Only `shared/legal/release.json`
+changed: four entries. No API, contract, migration, freeze, production action, deploy, variable or user email.
+Evidence: `evidence/round-227/fold-2255.json`.
+
+**What happened:** the coordinator capped the 492 scope. android reverted its later removal and cache-lifetime delta,
+so four of the files folded in `cb5ddce5` are back at android's `1c1bafa7` bytes.
+
+**The four entries:**
+- `platform/composerStages.js` `e124143a→a29d3e36`;
+- `platform/useComposerStages.js` `e1bfe4e4→f154bafa`;
+- `verses/authoredPosts.js` `66031a5a→552e0ae5`;
+- `verses/useAuthoredPosts.js` `50f8b4eb→80fb479a`.
+
+Each new hash equals the file at `65ac79cd`, and each old hash equals `cb5ddce5`'s value. android's server paths equal
+`cb5ddce5`. 357 bindings; `activationAllowed=false`. The other four `cb5ddce5` entries (`axios.jsx`, `main.jsx`,
+`AestheticPhonePostFocus.jsx`, `ComposerRecoveryExit.jsx`) and the 494 freeze surface are unchanged.
+
+**Combined tree** (android `65ac79cd` + this `release.json`): legal integrity 357/357; `checkLegalRelease` shows only the
+4 pre-activation issues; freeze **9813/9813**.
+
+**Server-only head:**
+- **Legal Artifact Integrity:** 6 `source_mismatch` at `release.json` lines 271, 274, 329, 379, 380 and 382 (`axios.jsx`,
+  `main.jsx`, `AestheticPhonePostFocus.jsx`, `composerStages.js`, `useComposerStages.js`, `ComposerRecoveryExit.jsx`).
+  This is a subset of the 8 files the `cb5ddce5` disposition named; two have new hash values. `authoredPosts.js` and
+  `useAuthoredPosts.js` now match the released bytes on this branch.
+- **Frontend Lint And Build:** the prebuild freeze is unchanged: 9812/9813 on the 494 surface.
+- The coordinator's disposition was for exact `cb5ddce5`. This head needs the same disposition, asked for in the
+  handoff.
+
+**Checks:**
+- Backend vitest files that read `release.json` or `releaseGuard`: 7 files, **43/43**.
+- No product byte changed, so whole vitest **4825/4825** carries from `cb5ddce5`.
+
 MAIN UI TOUCHED: none (server only). SWEEP-SOCIAL ledger delta 0. Skills used: none.

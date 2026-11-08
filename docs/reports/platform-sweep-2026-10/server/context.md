@@ -1,14 +1,15 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7: server-source `cb5ddce5` awaits the coordinator's CI disposition (iMac #2250)
+## 1. RESUME HERE — round 2.2.7: server-source for android #2255 (corrective final fold after the 492 scope cap)
 
-- **Last task:** `server-address-review` / exec `server-mw7ospub-3myea`, causation `a8222d25-…` (iMac #2250 on
-  `cb5ddce5`). It is a CI-disposition-only changes-required:
-  - the source was accepted, with no code correction requested;
-  - hosted CI: 8/10 required jobs green. Legal Artifact Integrity fails on exactly the 8 folded bindings; Frontend
-    prebuild stops at the 494 Logs freeze surface.
-  - No server change was made. The server-source stays `cb5ddce5` (`-227-r` = `cb5ddce5`), republished asking the
-    coordinator to extend the 2.2.6 server-only disposition.
+- **Last task:** `server-contract-request` / exec `server-mw7ozzzh-m0fbi`, causation `a8b26ff2-…` (android
+  `65ac79cd`). Report: `round-227.md` §12. Evidence: `evidence/round-227/fold-2255.json`.
+- **Change:** 4 bindings back to android `1c1bafa7` bytes (`composerStages.js`, `useComposerStages.js`,
+  `authoredPosts.js`, `useAuthoredPosts.js`). Combined tree legal 357/357, freeze 9813/9813.
+- **Server-only head:** legal shows 6 mismatches (271, 274, 329, 379, 380, 382) plus the 494 freeze surface. This needs
+  the 2.2.7 CI disposition extended from `cb5ddce5` to this head.
+- **`cb5ddce5`:** iMac PASS #2254 under the coordinator CI disposition (2.2.7).
+
 - **Earlier this round:** `server-contract-request` / exec `server-mw7oc3g4-1efek`, causation `f2be8034-…` (android
   `23c86837`). Report: `round-227.md` §11. Evidence: `evidence/round-227/fold-2245.json`.
 - **Fold:** 8 client bindings (`round227Posting`) folded, verified against `23c86837`; 357; `activationAllowed=false`.
