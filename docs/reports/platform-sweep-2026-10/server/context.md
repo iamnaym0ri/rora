@@ -1,39 +1,28 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — release 2.2.6 RE-ASSEMBLED (revision 2); the owner grant is pending
+## 1. RESUME HERE — release 2.2.6 LIVE and DEPLOY-VERIFIED (read-only); phones install next
 
-- **Task:** `server-assemble` / exec `server-mw7081ua-sl16n`, causation `e0b6b450-ca5f-4402-b09b-fb19261edbef`
-  (iMac PASS #2196 on `1d81fa09`).
-- **R** = **`f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9`**, the head of `server/platform-sweep-226-r` (pushed as a fast-forward from `72e9a814`). Do NOT push onto
-  that branch while its grant is pending: P0 requires its head to equal R.
-- **Chain:**
-  - `868614a3` (live);
-  - client `6e479c01`;
-  - `afe55ad9` (iOS by path);
-  - `16d75ba3` (`reviewedFinalDocuments`);
-  - `18b689d1` (portal dist);
-  - `72e9a814` (revision 1 docs, superseded);
-  - **`a5dec546615e49d0a412d42437ab266d3f3b6870`**, the merge of server-source `1d81fa09` (migration 43 verify `fbeb0777`, rollback `fe5c5d52`);
-  - docs (proposal revision 2 and the re-assembly evidence).
-- **Proposal:** `release-proposal-2-2-6.md`, revision 2. Evidence: `evidence/release-2-2-6-reassembly/`.
-- **Server work branch** `server/platform-sweep-226` = `1d81fa09` plus this docs commit `[skip ci]`. It never
-  carries client files.
-- **History:** revision 1's grant stopped in P0, 7 Nov 22:02Z, with nothing applied. PS-SAFE-DB-116 (`1526317c`)
-  and PS-SEC-DB-763 (`1d81fa09`) fixed migration 43. The owner refreshed the Railway CLI login.
+- **Task:** `server-verify-deploy` / exec `server-mw737gq4-1qiem`, causation `9d798e8f-12e1-4b2e-bec9-3294ac5fe446`
+  (owner backend-live #2199). Report: `release-2-2-6-deploy-verification.md`. Evidence:
+  `evidence/release-2-2-6-verification/`.
+- **Live:** R `f8b758bfb2152395ee2bc5f48c903bdf4e7e87b9` = prod-pin; API `bb003461` (rollback `e0edeccd` on
+  `868614a3`); web `dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy` (rollback `dpl_9bKbUgsG…`); worker `577d7bc1` unchanged;
+  migrations 05–45; L10 = r10 (dates unchanged). Receipt `64d4b3ea5` on `server/platform-sweep-226-r`, docs-only
+  over R.
+- **Expected non-ok:** `essential.account_deletion` = `deletion_review_pending` until the owner verifies the 2 purged
+  deletions in the portal.
+- **Server work branch** `server/platform-sweep-226` carries this docs commit `[skip ci]`. It never carries client
+  files.
 
 ## 2. NEXT STEP
 
-1. Wait for the owner's one-time grant for R. The grant session runs the proposal:
-   - P0: `rel.mjs ci R` must show every required job green; `rail`, `dep`; the restore point; the prerequisite
-     reads, including 43's triggers and role closure;
-   - migrations 43, then its verify (expect `migration_43_verify_roles: anon,authenticated,authenticator; delete
-     protection: present`, then `migration_43_verify_passed`), then 44 and 45;
-   - the API (`rel.mjs deploy`), web, L10, smoke, receipt.
-2. Then `server-verify-deploy` (read-only) for R.
-3. Then the phones install R; `server-verify` reconciles both install receipts.
-4. **Rollback targets (receipt-carried; re-read at P0):** API `e0edeccd-8900-422e-9cb6-0977bb8891ad` (`868614a3`),
-   web `dpl_9bKbUgsGzEN8S937oeyaDy6HpXJU`, worker unchanged `577d7bc1`. Never `446995f5`, `79b56524` or
-   `4d2327da`.
+1. Both phones install R `f8b758bf` (android-release / ios-release) under fresh availability and preservation
+   terms; then the install receipts.
+2. `server-verify`: reconcile both install receipts against R; include the post-install polling-cadence check
+   (calls/active, calls/history, calls/incoming per minute, counts only) that the grant could not measure.
+3. **Rollback targets:** API `e0edeccd-8900-422e-9cb6-0977bb8891ad` (`868614a3`), web
+   `dpl_9bKbUgsGzEN8S937oeyaDy6HpXJU`, worker unchanged `577d7bc1`. SQL 45 → 44 → 43 only if reverting schema. Never
+   `446995f5`, `79b56524` or `4d2327da`.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 
