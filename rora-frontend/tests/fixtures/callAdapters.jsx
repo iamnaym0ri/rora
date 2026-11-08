@@ -40,10 +40,13 @@ axios.defaults.adapter = async config => {
   if (config.url === '/rora/main/calls/state') {
     if (window.fixture.deferState) await new Promise(resolve => { window.fixture.finishState = resolve; });
     return ok({ call: { kind: 'call', sessionId: 901, scope: 'main', threadId: window.fixture.wrongThread ? 'bad' : '991',
-      status: 'active', canJoin: true, caller: { kind: 'user', id: 998 }, startedAt: session.created_at } });
+      status: 'active', canJoin: true, video: window.fixture.video !== false, caller: { kind: 'user', id: 998 }, startedAt: session.created_at } });
   }
   if (config.url.endsWith('/calls/create')) { window.fixture.active = session; return ok({ session }); }
-  if (config.url.endsWith('/calls/join')) return ok({ session });
+  if (config.url.endsWith('/calls/join')) {
+    if (window.fixture.joinError) throw Object.assign(Error('fixture terminal'), { response: window.fixture.joinError });
+    return ok({ session });
+  }
   if (config.url.endsWith('/calls/token')) return ok({ status: 'ready', wsUrl: 'fixture-only', token: 'fixture-only', session });
   if (config.url.endsWith('/calls/leave')) { window.fixture.active = null; return ok({ ok: true, callEnded: true, session: { status: 'ended' }, participantsClosed: true, providerRoomClosed: true }); }
   if (config.url === '/rora/main/friends') return ok({ friends: [{ friend_id: 998 }] });
@@ -68,7 +71,8 @@ function Page() {
   window.fixture.call = call;
   window.fixture.state = { route: loc.pathname, session: call.callSession?.id, status: call.roomStatus, open: call.vcOverlayOpen, admission: call.admissionOpen, media: call.mediaState };
   return <><output data-testid="route">{loc.pathname}</output><button onClick={() => nav('/main/feed')}>Feed</button><button onClick={() => nav(-1)}>Back</button>
-    <button onClick={() => call.answerIncomingCall({ sessionId: '901', threadId: '991', video: true, name: 'David' }, { path: loc.pathname })}>Answer fixture video</button>
+    <button onClick={() => call.answerIncomingCall({ account: 999, sessionId: '901', threadId: '991', video: true, name: 'David' }, { path: loc.pathname })}>Answer fixture video</button>
+    <button onClick={() => call.joinCall({ card: { kind: 'call', sessionId: 901, scope: 'main', threadId: '991', status: 'active', canJoin: true, video: false } })}>Answer fixture timeline</button>
     <Routes><Route path="/main/messages" element={<Messages />} /><Route path="*" element={<p>Fixture destination</p>} /></Routes></>;
 }
 createRoot(document.getElementById('root')).render(<MemoryRouter initialEntries={['/main/messages']}><AuthContext.Provider value={{ user: { id: 999, username: 'alex' } }}><CallProvider><Page /></CallProvider></AuthContext.Provider></MemoryRouter>);

@@ -1,0 +1,11 @@
+{
+  "checks": [
+    "actual owner component pages by opaque cursor; overlaps dedup; terminal cursor stops",
+    "unavailable is an in-place error, never empty",
+    "available empty is distinct",
+    "generic summaries only; server authority loss clears old rows",
+    "account/Verse departure rejects late page and removes sensitive rows"
+  ],
+  "errors": [],
+  "external": []
+}

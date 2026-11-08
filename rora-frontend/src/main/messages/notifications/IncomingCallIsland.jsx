@@ -80,7 +80,7 @@ export default function IncomingCallIsland() {
         if (!profile) { setIncoming(null); return; }
         // The local clock only ends ringing early between two reads.
         const offset = (callTimestamp(ringing.lifecycle.serverNow) ?? Date.now()) - Date.now();
-        setIncoming({ sessionId: key(ringing.sessionId), threadId: key(ringing.threadId), ...profile, video: ringing.video === true,
+        setIncoming({ account, sessionId: key(ringing.sessionId), threadId: key(ringing.threadId), ...profile, video: ringing.video === true,
           ringUntil: (callTimestamp(ringing.lifecycle.ringingUntil) ?? Date.now()) - offset });
       } catch {
         if (current()) setIncoming(null);

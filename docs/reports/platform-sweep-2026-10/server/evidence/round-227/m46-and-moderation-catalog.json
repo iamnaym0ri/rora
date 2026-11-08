@@ -1,0 +1,328 @@
+{
+  "startedAt": "2026-11-08T08:04:59.695Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "columns": {
+      "label": "columns",
+      "ok": true,
+      "rows": [
+        {
+          "relname": "moderation_subject_state",
+          "attname": "decision_state",
+          "type": "text",
+          "attnotnull": true
+        },
+        {
+          "relname": "moderation_subject_state",
+          "attname": "id",
+          "type": "uuid",
+          "attnotnull": true
+        },
+        {
+          "relname": "moderation_subject_state",
+          "attname": "subject_id",
+          "type": "text",
+          "attnotnull": true
+        },
+        {
+          "relname": "moderation_subject_state",
+          "attname": "subject_type",
+          "type": "text",
+          "attnotnull": true
+        },
+        {
+          "relname": "moderation_subject_state",
+          "attname": "visibility_state",
+          "type": "text",
+          "attnotnull": true
+        },
+        {
+          "relname": "rora_posts",
+          "attname": "id",
+          "type": "bigint",
+          "attnotnull": true
+        },
+        {
+          "relname": "rora_posts",
+          "attname": "metadata",
+          "type": "jsonb",
+          "attnotnull": false
+        },
+        {
+          "relname": "rora_posts",
+          "attname": "user_id",
+          "type": "integer",
+          "attnotnull": true
+        },
+        {
+          "relname": "rora_posts",
+          "attname": "verse_id",
+          "type": "text",
+          "attnotnull": false
+        },
+        {
+          "relname": "rora_posts",
+          "attname": "verse_subaccount_id",
+          "type": "integer",
+          "attnotnull": false
+        },
+        {
+          "relname": "verse_owner_audit_events",
+          "attname": "action_type",
+          "type": "text",
+          "attnotnull": true
+        },
+        {
+          "relname": "verse_owner_audit_events",
+          "attname": "actor_subaccount_id",
+          "type": "bigint",
+          "attnotnull": false
+        },
+        {
+          "relname": "verse_owner_audit_events",
+          "attname": "actor_user_id",
+          "type": "bigint",
+          "attnotnull": false
+        },
+        {
+          "relname": "verse_owner_audit_events",
+          "attname": "metadata",
+          "type": "jsonb",
+          "attnotnull": true
+        },
+        {
+          "relname": "verse_owner_audit_events",
+          "attname": "target_id",
+          "type": "text",
+          "attnotnull": false
+        },
+        {
+          "relname": "verse_owner_audit_events",
+          "attname": "verse_id",
+          "type": "bigint",
+          "attnotnull": true
+        },
+        {
+          "relname": "verses",
+          "attname": "verse_id",
+          "type": "integer",
+          "attnotnull": true
+        }
+      ],
+      "rowCount": 17
+    },
+    "mss_triggers": {
+      "label": "mss_triggers",
+      "ok": true,
+      "rows": [
+        {
+          "tgname": "media_cache_invalidation",
+          "tgenabled": "O",
+          "after": true,
+          "proname": "media_authority_change_v2"
+        },
+        {
+          "tgname": "media_safety_release_guard",
+          "tgenabled": "O",
+          "after": false,
+          "proname": "media_safety_release_guard_v1"
+        },
+        {
+          "tgname": "reader_work_file_release_guard",
+          "tgenabled": "O",
+          "after": false,
+          "proname": "reader_work_file_release_guard_v1"
+        }
+      ],
+      "rowCount": 3
+    },
+    "audit_indexes": {
+      "label": "audit_indexes",
+      "ok": true,
+      "rows": [
+        {
+          "name": "idx_verse_owner_audit_events_actor_created",
+          "indisunique": false
+        },
+        {
+          "name": "idx_verse_owner_audit_events_verse_created",
+          "indisunique": false
+        },
+        {
+          "name": "verse_owner_audit_events_pkey",
+          "indisunique": true
+        }
+      ],
+      "rowCount": 3
+    },
+    "audit_triggers": {
+      "label": "audit_triggers",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "name_collisions": {
+      "label": "name_collisions",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "index_collisions": {
+      "label": "index_collisions",
+      "ok": true,
+      "rows": [],
+      "rowCount": 0
+    },
+    "audit_rows_by_kind": {
+      "label": "audit_rows_by_kind",
+      "ok": false,
+      "code": "42501",
+      "message": "permission denied for table verse_owner_audit_events"
+    },
+    "mss_visibility": {
+      "label": "mss_visibility",
+      "ok": true,
+      "rows": [
+        {
+          "value": "quarantined",
+          "row_count": "116"
+        },
+        {
+          "value": "removed",
+          "row_count": "10"
+        },
+        {
+          "value": "soft_hidden",
+          "row_count": "3"
+        },
+        {
+          "value": "visible",
+          "row_count": "7540"
+        }
+      ],
+      "rowCount": 4
+    },
+    "mss_decision": {
+      "label": "mss_decision",
+      "ok": true,
+      "rows": [
+        {
+          "value": "actioned",
+          "row_count": "5"
+        },
+        {
+          "value": "clean",
+          "row_count": "7540"
+        },
+        {
+          "value": "pending_review",
+          "row_count": "124"
+        }
+      ],
+      "rowCount": 3
+    },
+    "admission_state": {
+      "label": "admission_state",
+      "ok": true,
+      "rows": [
+        {
+          "value": "awaiting_review",
+          "row_count": "4"
+        },
+        {
+          "value": "cancelled",
+          "row_count": "1"
+        },
+        {
+          "value": "refused",
+          "row_count": "1"
+        },
+        {
+          "value": "released",
+          "row_count": "80"
+        }
+      ],
+      "rowCount": 4
+    },
+    "admission_hold_reason": {
+      "label": "admission_hold_reason",
+      "ok": true,
+      "rows": [
+        {
+          "value": "adult_policy_violation",
+          "row_count": "6"
+        },
+        {
+          "value": "coverage_incomplete",
+          "row_count": "1"
+        },
+        {
+          "value": "screening_unavailable",
+          "row_count": "1"
+        },
+        {
+          "value": "violent_imagery",
+          "row_count": "2"
+        },
+        {
+          "value": null,
+          "row_count": "76"
+        }
+      ],
+      "rowCount": 5
+    },
+    "media_jobs": {
+      "label": "media_jobs",
+      "ok": true,
+      "rows": [
+        {
+          "value": "done",
+          "row_count": "112"
+        },
+        {
+          "value": "skipped",
+          "row_count": "84"
+        }
+      ],
+      "rowCount": 2
+    },
+    "policy_rows": {
+      "label": "policy_rows",
+      "ok": true,
+      "rows": [
+        {
+          "n": "2"
+        }
+      ],
+      "rowCount": 1
+    },
+    "server_version": {
+      "label": "server_version",
+      "ok": true,
+      "rows": [
+        {
+          "v": "170006"
+        }
+      ],
+      "rowCount": 1
+    }
+  },
+  "queries": {
+    "columns": "SELECT c.relname, a.attname, format_type(a.atttypid, a.atttypmod) AS type, a.attnotnull\n              FROM pg_attribute a JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace\n             WHERE n.nspname = 'public' AND a.attnum > 0 AND NOT a.attisdropped\n               AND ((c.relname = 'rora_posts' AND a.attname IN ('id','verse_id','user_id','verse_subaccount_id','metadata'))\n                 OR (c.relname = 'moderation_subject_state' AND a.attname IN ('id','subject_type','subject_id','visibility_state','decision_state'))\n                 OR (c.relname = 'verses' AND a.attname IN ('verse_id'))\n                 OR (c.relname = 'verse_owner_audit_events' AND a.attname IN ('verse_id','action_type','target_id','metadata','actor_user_id','actor_subaccount_id')))\n             ORDER BY 1, 2",
+    "mss_triggers": "SELECT t.tgname, t.tgenabled, pg_get_triggerdef(t.oid) ~ 'AFTER' AS after, p.proname\n                   FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid\n                  WHERE t.tgrelid = 'public.moderation_subject_state'::regclass AND NOT t.tgisinternal ORDER BY 1",
+    "audit_indexes": "SELECT indexrelid::regclass::text AS name, indisunique FROM pg_index WHERE indrelid = 'public.verse_owner_audit_events'::regclass ORDER BY 1",
+    "audit_triggers": "SELECT tgname FROM pg_trigger WHERE tgrelid = 'public.verse_owner_audit_events'::regclass AND NOT tgisinternal",
+    "name_collisions": "SELECT proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace\n                     WHERE n.nspname = 'public' AND proname LIKE 'verse_post_outcome%'",
+    "index_collisions": "SELECT relname FROM pg_class WHERE relname LIKE 'verse_owner_audit_post_%'",
+    "audit_rows_by_kind": "SELECT CASE WHEN action_type LIKE 'verse.post.%' THEN 'verse.post.*' ELSE 'other' END AS kind, count(*) AS n\n                         FROM public.verse_owner_audit_events GROUP BY 1",
+    "mss_visibility": "SELECT value, row_count FROM sweep_audit.value_counts('public.moderation_subject_state', 'visibility_state')",
+    "mss_decision": "SELECT value, row_count FROM sweep_audit.value_counts('public.moderation_subject_state', 'decision_state')",
+    "admission_state": "SELECT value, row_count FROM sweep_audit.value_counts('public.media_admissions', 'state')",
+    "admission_hold_reason": "SELECT value, row_count FROM sweep_audit.value_counts('public.media_admissions', 'hold_reason')",
+    "media_jobs": "SELECT value, row_count FROM sweep_audit.value_counts('public.moderation_media_jobs', 'status')",
+    "policy_rows": "SELECT sweep_audit.row_count('public.moderation_policy_versions') AS n",
+    "server_version": "SELECT current_setting('server_version_num') AS v"
+  }
+}

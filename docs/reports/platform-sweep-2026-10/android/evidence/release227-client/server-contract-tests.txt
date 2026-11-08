@@ -1,0 +1,8 @@
+
+ RUN  v4.1.12 C:/rw/main-b4
+
+
+ Test Files  4 passed (4)
+      Tests  25 passed (25)
+   Start at  02:47:24
+   Duration  11.34s (transform 23.83s, setup 0ms, import 36.21s, tests 928ms, environment 1ms)

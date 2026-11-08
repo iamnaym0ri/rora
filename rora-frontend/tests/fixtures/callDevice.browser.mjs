@@ -26,6 +26,7 @@ async page => {
   await page.evaluate(() => { window.fixture.denyCapture = false; });
   await page.getByRole('button', { name: 'Start fixture call', exact: true }).click();
   await page.getByRole('button', { name: 'Turn on camera', exact: true }).waitFor();
+  await page.waitForFunction(() => window.fixture.state.status === 'connected');
   check('voice preflight stops tracks before normal provider connection', await page.evaluate(() => window.fixture.stoppedTracks === 1 && window.fixture.rooms.length === 1 && window.fixture.state.status === 'connected'));
   await page.evaluate(() => { window.fixture.deferCapture = true; });
   await page.getByRole('button', { name: 'Turn on camera', exact: true }).click();

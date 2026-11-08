@@ -59,6 +59,9 @@ axios.defaults.adapter = async config => {
   if (config.url.endsWith('/posts/create')) {
     fixture.creates.push({ fields: [...body], key: config.headers['Idempotency-Key'], params: config.params });
     if (fixture.deferCreate) await new Promise(resolve => { fixture.finishCreate = resolve; });
+    if (fixture.mode === 'published-lost') for (const key of fixture.stages.keys()) {
+      fixture.stages.set(key, { contract: 'composer-stage-2026-11-01.2', state: 'published', reconciliationRequired: true });
+    }
     if (fixture.mode !== 'ok') throw Object.assign(Error('fixture failure'), { config,
       response: { status: fixture.mode === 'refused' ? 422 : 503, config, headers: {}, data: { code: fixture.mode === 'refused' ? 'content_refused' : 'attachment_status_required' } } });
     return ok({ postId: 501 });

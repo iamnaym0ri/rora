@@ -37,9 +37,13 @@ export default function useComposerStages({ scope, target, files, enabled = true
   const recovered = async (result, onConfirmed) => {
     const current = captureView();
     const generation = nativeSessionBoundary.capture();
+    const canonical = result.receipt?.data;
+    // Published slots prove a committed create, but do not identify its post.
+    // Keep the frozen journal/draft until the authoritative post receipt can
+    // replace the local row. Never report Posted or permit a replacement here.
+    if (!(canonical?.post?.id || canonical?.postId || canonical?.id)) throw composerRecoveryError();
     await composerStages.consumed(account, scope, target, result.operationId);
     if (!nativeSessionBoundary.current(generation)) return null;
-    const canonical = result.receipt?.data;
     const canonicalPost = canonical?.post || (canonical?.operation?.state === 'committed_unavailable'
       ? { id: canonical.postId, moderation: { moderationState: 'removed', viewerVisibility: 'removed_notice' } } : null);
     const settled = (canonicalPost || canonical?.postId || canonical?.id) && authoredPosts.settle(

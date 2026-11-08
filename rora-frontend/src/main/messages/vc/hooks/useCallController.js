@@ -30,6 +30,7 @@ export default function useCallController() {
   const [canonicalCard, setCanonicalCard] = useState(null), [exitReceipt, setExitReceipt] = useState(null);
   const [historyRevision, setHistoryRevision] = useState(0);
   const callSessionRef = useRef(null), callExitRef = useRef(new Map()), callAttemptRef = useRef(0);
+  const pendingJoinRef = useRef(false), admissionMediaRef = useRef(null);
   const callFlightRef = useRef(null), callRefusedRef = useRef(false), callContextRef = useRef('');
   callSessionRef.current = callSession;
   const runtime = useLiveKitRoom();
@@ -57,6 +58,7 @@ export default function useCallController() {
     setCallBusy(false);
     disconnectRoom();
     callSessionRef.current = null;
+    pendingJoinRef.current = false; admissionMediaRef.current = null;
     setCallSession(null);
     setCanonicalCard(null);
     setLkSession({ wsUrl: "", token: "", roomName: "" });
@@ -179,7 +181,8 @@ export default function useCallController() {
   const answerIncomingCall = useCallback(async (incoming, returnTo) => {
     if (callSessionRef.current || callFlightRef.current || admissionRef.current || !isMediaActive()) return;
     const account = nativeSessionBoundary.account();
-    if (!account || !/^[1-9]\d*$/.test(String(incoming?.sessionId)) || !/^[1-9]\d*$/.test(String(incoming?.threadId))) return;
+    if (!account || String(incoming?.account) !== String(account)
+      || !/^[1-9]\d*$/.test(String(incoming?.sessionId)) || !/^[1-9]\d*$/.test(String(incoming?.threadId))) return;
     const scope = { scope: 'main' }, threadId = String(incoming.threadId);
     const next = { key: JSON.stringify([account, scope, threadId]), account, scope, threadId, kind: 'dm',
       title: incoming.name || 'Call', returnTo };
@@ -193,17 +196,20 @@ export default function useCallController() {
       if (!attempt.current()) return;
       const card = callCard(data?.call, { ...scope, threadId }, incoming.sessionId);
       if (!card?.canJoin) { refuseCallAdmission(); return; }
-      const permission = await ensureCallPermissions({ video: incoming.video === true });
+      const video = card.video === true;
+      const permission = await ensureCallPermissions({ video });
       if (!attempt.current()) return;
       if (!permission.ok) { setCallNotice(permission.message); return; }
       const joining = sessionFromCard(card);
       // Keep a known session if the join response is lost: the existing End
       // recovery checks its canonical state instead of silently abandoning it.
       callSessionRef.current = joining; setCallSession(joining); setCanonicalCard(card);
+      pendingJoinRef.current = true; admissionMediaRef.current = { micEnabled: true, camEnabled: video };
       await axios.post('/rora/main/calls/join', { sessionId: joining.id, ...scope });
       if (!attempt.current()) return;
+      pendingJoinRef.current = false;
       setHistoryRevision(value => value + 1);
-      await acquireTokenAndConnect(joining.id, scope, joining, { camEnabled: incoming.video === true, attempt });
+      await acquireTokenAndConnect(joining.id, scope, joining, { camEnabled: video, attempt });
     } catch (error) {
       if (!attempt.current()) return;
       if (isCallAdmissionRefused(error)) { refuseCallAdmission(); return; }
@@ -380,9 +386,12 @@ export default function useCallController() {
       setHistoryRevision(value => value + 1);
       if (session.status === 'ended') { setCallNotice('The earlier call ended.'); setExitReceipt({ sessionId, returnTo: selectionRef.current.returnTo }); return; }
       setCallSession(session);
-
+      callSessionRef.current = session;
+      admissionRef.current = true; setAdmissionOpen(true); setVcOverlayOpen(true);
+      pendingJoinRef.current = true; admissionMediaRef.current = { micEnabled: true, camEnabled };
       await axios.post("/rora/main/calls/join", { sessionId, ...scopeParams });
       if (!attempt.current()) return;
+      pendingJoinRef.current = false;
       await acquireTokenAndConnect(sessionId, scopeParams, session, { camEnabled, attempt });
       if (attempt.current()) await refreshActiveCall(activeCallThreadId, { silent: true });
     } catch (error) {
@@ -402,7 +411,7 @@ export default function useCallController() {
     }
   }, [acquireTokenAndConnect, activeCallThreadId, beginCallAttempt, buildCallScopeParams, refreshActiveCall, refuseCallAdmission]);
 
-  const joinCall = useCallback(async ({ camEnabled = false, card } = {}) => {
+  const joinCall = useCallback(async ({ camEnabled, card } = {}) => {
     if (callRefusedRef.current) return;
     if ((roomStatus === "connected" || roomStatus === "connecting" || roomStatus === "error") && callSession?.id) {
       setVcOverlayOpen(true);
@@ -411,8 +420,8 @@ export default function useCallController() {
     }
     const requested = card ? callCard(card, { ...buildCallScopeParams(), threadId: String(activeCallThreadId) }) : null;
     if (card && !requested?.canJoin) return;
-    const joining = requested ? sessionFromCard(requested) : activeCall;
-    if (!joining?.id) return;
+    const sessionId = requested?.sessionId || activeCall?.id;
+    if (!sessionId || String(selectionRef.current?.account) !== String(nativeSessionBoundary.account())) return;
     const scopeParams = buildCallScopeParams();
     if (!scopeParams) {
       toast.error("Select a verse thread before joining a call.");
@@ -420,17 +429,29 @@ export default function useCallController() {
     }
     const attempt = beginCallAttempt();
     if (!attempt) return;
+    admissionRef.current = true; setAdmissionOpen(true); setVcOverlayOpen(true);
     try {
-      const permission = await ensureCallPermissions({ video: camEnabled });
+      const { data } = await axios.get('/rora/main/calls/state', { params: { sessionId } });
+      if (!attempt.current()) return;
+      const canonical = callCard(data?.call, { ...scopeParams, threadId: String(activeCallThreadId) }, sessionId);
+      if (!canonical?.canJoin) { refuseCallAdmission(); return; }
+      // Timeline Answer follows the caller's canonical video intent. An explicit
+      // video/voice control may choose a different local camera state.
+      const video = typeof camEnabled === 'boolean' ? camEnabled : canonical.video === true;
+      const permission = await ensureCallPermissions({ video });
       if (!attempt.current()) return;
       if (!permission.ok) { setCallNotice(permission.message); return; }
+      const joining = sessionFromCard(canonical);
+      callSessionRef.current = joining; setCallSession(joining); setCanonicalCard(canonical);
+      pendingJoinRef.current = true; admissionMediaRef.current = { micEnabled: true, camEnabled: video };
       await axios.post("/rora/main/calls/join", {
         sessionId: joining.id,
         ...scopeParams,
       });
       if (!attempt.current()) return;
-      setCallSession(joining); setHistoryRevision(value => value + 1);
-      await acquireTokenAndConnect(joining.id, scopeParams, joining, { camEnabled, attempt });
+      pendingJoinRef.current = false;
+      setHistoryRevision(value => value + 1);
+      await acquireTokenAndConnect(joining.id, scopeParams, joining, { camEnabled: video, attempt });
       if (attempt.current()) await refreshActiveCall(activeCallThreadId, { silent: true });
     } catch (error) {
       if (!attempt.current()) return;
@@ -521,10 +542,19 @@ export default function useCallController() {
     if (!attempt) return;
     clearRoomError();
     try {
-      const mediaIntent = runtime.getMediaIntent();
+      const { data } = await axios.get('/rora/main/calls/state', { params: { sessionId } });
+      if (!attempt.current()) return;
+      const card = callCard(data?.call, { ...scopeParams, threadId: String(selectionRef.current?.threadId) }, sessionId);
+      if (!card?.canJoin) { refuseCallAdmission(); return; }
+      const mediaIntent = lkSession.token ? runtime.getMediaIntent() : admissionMediaRef.current || runtime.getMediaIntent();
       const permission = await ensureCallPermissions({ audio: mediaIntent.micEnabled, video: mediaIntent.camEnabled });
       if (!attempt.current()) return;
       if (!permission.ok) { setCallNotice(permission.message); return; }
+      if (pendingJoinRef.current) {
+        await axios.post('/rora/main/calls/join', { sessionId, ...scopeParams });
+        if (!attempt.current()) return;
+        pendingJoinRef.current = false; setHistoryRevision(value => value + 1);
+      }
       const result = await acquireTokenAndConnect(sessionId, scopeParams, callSession || activeCall || null, { ...mediaIntent, attempt });
       if (!attempt.current()) return;
       if (!result?.ok && result?.status === "provider_not_configured") setVcOverlayOpen(false);
@@ -537,7 +567,7 @@ export default function useCallController() {
     } finally {
       attempt.finish();
     }
-  }, [acquireTokenAndConnect, activeCall, beginCallAttempt, buildCallScopeParams, callSession, clearRoomError, refuseCallAdmission, runtime]);
+  }, [acquireTokenAndConnect, activeCall, beginCallAttempt, buildCallScopeParams, callSession, clearRoomError, refuseCallAdmission, runtime, lkSession.token]);
 
   const closeVcOverlay = useCallback(() => {
     setVcOverlayOpen(false);

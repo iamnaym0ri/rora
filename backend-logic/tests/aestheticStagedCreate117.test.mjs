@@ -7,11 +7,12 @@
 // mediaMeta, stagedMedia) and the Idempotency-Key the shared axios interceptor adds to every FormData request.
 import { beforeEach, expect, test, vi } from "vitest";
 import { createHash, randomUUID } from "node:crypto";
+import { readFileSync, writeFileSync } from "node:fs";
 const w = vi.hoisted(() => {
   process.env.DOTENV_CONFIG_PATH = "/nonexistent/aesthetic-117.env"; process.env.SUPABASE_URL = "http://127.0.0.1:9";
   process.env.SUPABASE_SERVICE_ROLE_KEY = "fixture"; process.env.RORA_VERIFIER_KEY_ACTIVE = "test1";
   process.env.RORA_VERIFIER_KEY_TEST1 = Buffer.alloc(32, 7).toString("base64"); delete process.env.EMBED_WORKER_URL;
-  return { db: null, gate: "approved", calls: [] };
+  return { db: null, gate: "approved", calls: [], consumed: new Set() };
 });
 const client = () => ({ from: (...a) => w.db.client.from(...a), rpc: (...a) => w.db.client.rpc(...a) });
 vi.mock("../shared/db.js", () => ({ supabase: { from: (...a) => w.db.client.from(...a), rpc: (...a) => w.db.client.rpc(...a) }, query: () => { throw Error("unexpected SQL"); } }));
@@ -32,10 +33,10 @@ vi.mock("../mediaArch/mediaRestrictions.js", () => ({ recordPostMediaRestriction
 vi.mock("../verseArch/health/healthSignalRecorder.js", async (load) => ({ ...await load(), notePostPublication: async () => {} }));
 vi.mock("../verseArch/operationalTelemetry/contentEventEmitter.js", async (load) => ({ ...await load(), observeContentChange: () => {} }));
 vi.mock("../verseArch/services/versePostOutcomeLog.js", async (load) => ({ ...await load(),
-  recordVersePostOutcome: async (entry) => { w.calls.push(["outcomeLog", entry.outcome]); return null; } }));
+  recordVersePostOutcome: async (entry) => { w.calls.push(["outcomeLog", entry.outcome, entry.operation ?? null]); return null; } }));
 import { createMemoryTables } from "./helpers/memoryTables.mjs";
 import { createAestheticPost } from "../verseArch/verseService.js";
-import { stageComposerMedia } from "../shared/composerStagedMedia.js";
+import { composerStageStatus, stageComposerMedia } from "../shared/composerStagedMedia.js";
 
 const USER = 30;
 const sha = (b) => createHash("sha256").update(b).digest("hex");
@@ -80,10 +81,14 @@ async function invoke(r) {
 }
 
 beforeEach(() => {
-  w.gate = "approved"; w.calls = [];
+  w.gate = "approved"; w.calls = []; w.consumed = new Set();
   w.db = createMemoryTables({ rora_posts: [], verse_text_post_operations: [], media_upload_stages: [], verses: [{ verse_id: 1, is_predefined: true }] }, { rpc: {
     account_is_hidden: () => false,
     create_verse_post: (a, t) => { w.calls.push(["create_verse_post", (a.p_media || []).length]);
+      // Migration 26: each composer stage has exactly one consuming parent, atomically with the parent insert.
+      const paths = (a.p_media || []).map((m) => m.storagePath).filter(Boolean);
+      if (paths.some((path) => w.consumed.has(path))) throw Object.assign(new Error("media_upload_already_used"), { code: "P0001" });
+      for (const path of paths) w.consumed.add(path);
       const post = { id: t.rora_posts.length + 1, user_id: a.p_user_id, verse_subaccount_id: a.p_verse_subaccount_id, verse_id: String(a.p_verse_id),
         verse_type: a.p_verse_type, metadata: a.p_metadata, media: a.p_media, text_content: a.p_caption, visibility: a.p_visibility };
       t.rora_posts.push(post); return post; },
@@ -141,4 +146,71 @@ test("117: a stage that is not this operation's answers the typed stage refusal,
   expect(res.statusCode).toBe(410);
   expect(res.body.code).toBe("media_upload_expired");
   expect(w.calls.filter(([n]) => n === "commit_verse_text_post_v1")).toHaveLength(0);
+});
+
+// ── PS-FUNC-WEB-487 / PS-FUNC-API-123 (android #2216): what the author's create answers, and when the Verse's owner
+// log gets an entry. fixtures.author in contracts/verse-post-outcome-log-2026-11-08.3.json is checked against this
+// real output; RORA_WRITE_VERSE_LOG_FIXTURES=1 rewrites only that key (run this file after verseLogs487).
+const CONTRACT = new URL("../../docs/reports/platform-sweep-2026-10/server/contracts/verse-post-outcome-log-2026-11-08.3.json", import.meta.url);
+const author = {};
+const keepAnswer = (name, req, res, outcomeLog) => { author[name] = { request: req, status: res.statusCode, body: res.body, ownerLogEntry: outcomeLog }; };
+const outcomeCalls = () => w.calls.filter(([n]) => n === "outcomeLog");
+const FIXED_OP = "3c1e5f0a-7b2d-4c9e-8f6a-1d2b3c4e5f60";
+
+test("123: a lost response after a committed create, then the same retry, is never logged as failed (stage published: 503 attachment_status_required; stage consumed: 409 already used)", async () => {
+  const operationId = FIXED_OP;
+  const sources = [await stage(operationId, 0, "square-a.png"), await stage(operationId, 1, "square-b.png")];
+  const key = randomUUID();
+  const first = await invoke(request(composerMeta(operationId, sources), key));
+  expect(first.statusCode).toBe(200);
+  // (a) The stages are still `stored` but consumed (migration 26): the retry's insert is refused, nothing is written.
+  const consumed = await invoke(request(composerMeta(operationId, sources), key));
+  expect([consumed.statusCode, consumed.body.code, consumed.body.reason]).toEqual([409, "media_upload_key_conflict", "media_upload_already_used"]);
+  keepAnswer("lostResponseRetryStageConsumed", "POST /verses/aesthetic/posts/create (same key and stagedMedia, after the first create committed; stages still stored)", consumed, null);
+  // (b) The admission released the post, so its stages are `published`: the stage check answers status-first.
+  for (const row of w.db.tables.media_upload_stages) row.status = "published";
+  const published = await invoke(request(composerMeta(operationId, sources), key));
+  expect([published.statusCode, published.body.code, published.body.reason]).toEqual([503, "media_upload_transient", "attachment_status_required"]);
+  keepAnswer("lostResponseRetryStagePublished", "POST /verses/aesthetic/posts/create (same key and stagedMedia, after the first create committed; stages published)", published, null);
+  const status = await composerStageStatus({ kind: "verse_post", userId: USER, scope: { verseType: "aesthetics" }, operationId, slot: 0, source: JSON.stringify(sources[0]) });
+  expect(status).toEqual({ state: "published", reconciliationRequired: true });
+  author.stageStatusAfterCommit = { request: "POST /verses/aesthetic/posts/uploads/:operationId/0/status (same source)", body: status };
+  expect(w.db.tables.rora_posts).toHaveLength(1);
+  expect(outcomeCalls()).toEqual([]);
+});
+
+test("487: a create refused by the gate is one refused entry for the composer's operation; a stage read failure is one failed entry; neither posts", async () => {
+  const operationId = FIXED_OP;
+  const sources = [await stage(operationId, 0, "square-a.png")];
+  w.gate = "rejected";
+  const refused = await invoke(request(composerMeta(operationId, sources)));
+  expect([refused.statusCode, refused.body.code]).toEqual([422, "content_refused"]);
+  expect(outcomeCalls()).toEqual([["outcomeLog", "refused", operationId]]);
+  keepAnswer("createRefused", "POST /verses/aesthetic/posts/create (stagedMedia; the publication gate refuses)", refused, "verse.post.refused (operation = the composer's operationId, as an opaque reference)");
+  w.gate = "approved"; w.calls = [];
+  const reads = w.db.client.from;
+  w.db.client.from = (name) => (name === "media_upload_stages" ? { select: () => ({ eq: () => ({ in: async () => ({ data: null, error: { message: "fixture read failure" } }) }) }) } : reads(name));
+  const failed = await invoke(request(composerMeta(operationId, sources)));
+  w.db.client.from = reads;
+  expect([failed.statusCode, failed.body.code, failed.body.reason]).toEqual([503, "media_upload_transient", undefined]);
+  expect(outcomeCalls()).toEqual([["outcomeLog", "failed", operationId]]);
+  keepAnswer("createFailed", "POST /verses/aesthetic/posts/create (stagedMedia; the stage read fails on Rora's side)", failed, "verse.post.failed (operation = the composer's operationId, as an opaque reference)");
+  expect(w.db.tables.rora_posts).toHaveLength(0);
+});
+
+test("487: an upload refused at attach writes no owner-log entry (nothing was submitted to a Verse)", async () => {
+  const operationId = randomUUID();
+  const bytes = Buffer.concat([PNG, Buffer.from("sweep-test-generated-refused")]);
+  const source = { name: "refused.png", type: "image/png", size: bytes.length, sha256: sha(bytes) };
+  const upload = async () => { throw Object.assign(new Error("Fixture refusal"), { status: 422, code: "content_refused" }); };
+  await expect(stageComposerMedia({ kind: "verse_post", userId: USER, scope: { verseType: "aesthetics" }, operationId, slot: 0,
+    source: JSON.stringify(source), file: { buffer: bytes, mimetype: "image/png" } }, { upload, prescreen: async () => {} })).rejects.toMatchObject({ code: "content_refused" });
+  expect(outcomeCalls()).toEqual([]);
+});
+
+test("the client contract fixtures (author) are exactly what the create answered", () => {
+  const contract = JSON.parse(readFileSync(CONTRACT, "utf8"));
+  if (process.env.RORA_WRITE_VERSE_LOG_FIXTURES === "1") writeFileSync(CONTRACT, `${JSON.stringify({ ...contract, fixtures: { ...contract.fixtures, author } }, null, 2)}\n`);
+  else expect(author).toEqual(contract.fixtures.author);
+  expect(Object.keys(author).sort()).toEqual(["createFailed", "createRefused", "lostResponseRetryStageConsumed", "lostResponseRetryStagePublished", "stageStatusAfterCommit"]);
 });

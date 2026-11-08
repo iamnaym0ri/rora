@@ -1,0 +1,44 @@
+✔ published frozen slots without canonical receipt retain the fence across reload; no creates/uploads (134.8672ms)
+✔ stored frozen slots: one explicit create uses identical refs and never stages another slot (44.9018ms)
+✔ 400 Create then status-first explicit retry: no automatic create or new slot (29.6187ms)
+✔ 403 Create then status-first explicit retry: no automatic create or new slot (29.4099ms)
+✔ 429 Create then status-first explicit retry: no automatic create or new slot (24.7265ms)
+✔ 409 Create then status-first explicit retry: no automatic create or new slot (20.287ms)
+✔ 503 Create then status-first explicit retry: no automatic create or new slot (22.3863ms)
+✔ lost Create then status-first explicit retry: no automatic create or new slot (17.1998ms)
+✔ published-lost: catch reconciles committed slots without a second create (18.6785ms)
+✔ published-race: catch reconciles committed slots without a second create (25.2064ms)
+✔ mixed: every frozen slot read, fence preserved; zero creates/uploads (19.3925ms)
+✔ 503: every frozen slot read, fence preserved; zero creates/uploads (18.2767ms)
+✔ bare410: every frozen slot read, fence preserved; zero creates/uploads (17.8247ms)
+✔ wrong-contract: every frozen slot read, fence preserved; zero creates/uploads (27.669ms)
+✔ reserved: every frozen slot read, fence preserved; zero creates/uploads (23.6437ms)
+✔ wrong-source: every frozen slot read, fence preserved; zero creates/uploads (18.2767ms)
+✔ absent: read-only Check retires old operation; next explicit Publish stages a new one (13.5399ms)
+✔ expired: read-only Check retires old operation; next explicit Publish stages a new one (15.9171ms)
+✔ only slots frozen for Create are read; removed unused stage does not make a false mixed result (21.2889ms)
+✔ stored read followed by different files cannot allocate slots or bypass a late original Create (20.7871ms)
+✔ reload without local file bytes still exposes read-only Check; no TTL eviction of unresolved submission (21.7267ms)
+✔ text-only create respects the existing fence; disabled edits keep their separate transport (34.1573ms)
+✔ verses/aestheticPhone/AestheticPhoneComposer.jsx: actual Check again callback refreshes only on confirmed publication (1.1262ms)
+✔ blocks/features/overlays/postCuration.jsx: actual Check again callback refreshes only on confirmed publication (1.6492ms)
+✔ blocks/features/collection-atlas/AtlasComposer.jsx: actual Check again callback refreshes only on confirmed publication (1.1717ms)
+✔ blocks/features/discovery-loop/DiscoveryLoopComposer.jsx: actual Check again callback refreshes only on confirmed publication (0.9672ms)
+✔ an account change during the status read cannot acknowledge or consume the old submission (16.0108ms)
+✔ a late Check after unmount cannot refresh or consume the former composer (15.0053ms)
+✔ mount shows the proven stored state without a Create (19.6127ms)
+✔ mount shows the proven published state without a Create (18.282ms)
+✔ mount shows the proven expired state without a Create (16.5335ms)
+✔ mount shows the proven unknown state without a Create (12.7597ms)
+✔ confirmed recovery clears the unchanged submission draft, never a different current draft or legacy unknown snapshot (47.2769ms)
+✔ explicit separate-post choice preserves the uncertain original and allocates new stages only on subsequent Publish (12.7524ms)
+✔ separate choice rechecks publication and rejects stale operation or account, never creates (10.9958ms)
+✔ pick-time stage failure is visible; Check performs no upload/Create, then explicit Publish recovers (20.8615ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1187.9083

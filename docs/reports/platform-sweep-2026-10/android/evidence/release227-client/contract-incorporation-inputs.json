@@ -1,0 +1,21 @@
+{
+  "source": "3bbac40da93789b631ed4b9cf3172bb4903d8c20",
+  "artifacts": [
+    {
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.verify.sql",
+      "sha256": "9a900d6fa6fdb54df1cf6263feaabebe1fd4aaf137770a82f2e58fdb8b567264"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/round-227.md",
+      "sha256": "284abc39dc06a4f1cddfc28e9af2976590a8910baa6c0af5de73729295e8a99b"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/call-answer-2026-11-08.1.json",
+      "sha256": "ffdbcf391497a29716fc37a8d39516d77522f7fe11f5de8d163125dcee1827a9"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/contracts/verse-post-outcome-log-2026-11-08.3.json",
+      "sha256": "5fd1e884bc10d82ca8db50a1b5057b5e697e8c89288bebfaca3ff89bf65c2655"
+    }
+  ]
+}

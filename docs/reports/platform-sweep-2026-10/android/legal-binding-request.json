@@ -1,6 +1,6 @@
 {
   "base": "6e479c01b10db7c0daae4db4b29c202fe7481ef8",
-  "mergedServer": "9747276585adbb842cf1686929c8d9f1abced5aa",
+  "mergedServer": "3bbac40da93789b631ed4b9cf3172bb4903d8c20",
   "activationAllowed": false,
   "files": {
     "rora-frontend/src/Auth.jsx": {
@@ -81,11 +81,11 @@
     },
     "rora-frontend/src/platform/composerStages.js": {
       "current": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae",
-      "required": "1b195b4cc6d1bb88a1e03fd0321ce74e2e6e8c6093fdbf573e36d9da8640c5c9"
+      "required": "7774f611b8bc48b2e4f65ffbff9d779067f27a6736c6757f5181ab33476cbf6a"
     },
     "rora-frontend/src/platform/useComposerStages.js": {
       "current": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a",
-      "required": "bb5606efb99b7d5ce3933b2b160a01a07c1f0a6ea12b6ba6a7ff75fa40f7d6e4"
+      "required": "94dda0b44f111de624ce0cece7e21d5522ae5aa55a0e7f4108651faa5d70def7"
     },
     "rora-frontend/src/verseNav.jsx": {
       "current": "ec89ba4916350be4d180a2a99eac422c4c855029547017ed5a3e8afcae4d0d5c",

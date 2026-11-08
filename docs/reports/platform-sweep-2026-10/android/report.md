@@ -966,3 +966,8 @@ One merge of server97472765 onto fe89eb55. 486 and iMac764/765 source addressed 
 ## Round 2.2.7 posting and temporary post identity
 
 Intermediate client-work from1c224653. New491 and493 proposed fixed-unverified;492 carries server119 as partial/open. Global image posting survives composer/navigation teardown for Aesthetic/shared image-post consumers and Showcase, using exact keyed recovery; temporary IDs stay local; Android asks the native capture permission only on first use. 692 focused Node tests,10 Chromium scenarios,1 real server-handler payload proof and9 JVM tests pass. Five intermediate legal hashes need the final fold. Remaining canonical recovery/logging,490/122 integration, full suites/build/CI are explicit; no final client-source or phone proof. MAIN UI TOUCHED: owner-approved global posting island and call permissions. Socialdelta0; Playwright skill. Details: [release227-posting-checkpoint.md](release227-posting-checkpoint.md).
+
+
+## Round2.2.7 contract incorporation (8 Nov2026)
+
+Merged exact3bbac40d once over be555c7b.487 owner Post problems .3 and490 canonical in-app Answer/status-first retry proposed fixed-unverified (source/fixture only).492 published-stage guard preserves draft/journal; final canonical receipt remains a blocking server contract request. See release227-contract-incorporation.md and release227-post-receipt-request.json.730 focused Node+25 real-server contract tests; isolated browser proofs; no phone/prod. Final client-source/build/CI not claimed.

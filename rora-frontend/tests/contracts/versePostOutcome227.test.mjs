@@ -17,6 +17,7 @@ function fixture(role = 'owner') {
   const component = sourceFunction('blocks/features/commandPanelInsightsSection.jsx', 'CommandPanelVerseLogsSection', {
     React, useVerse: () => ({ verseId: 77, verseActor: actor, rawPayload: {} }),
     useState: initial => [initial, () => {}], useCommandPageBack() {}, can, VERSE_CAPABILITY,
+    useVersePostOutcomes: () => ({ state: 'denied', entries: [] }),
     useCommandRead: (_key, fn, enabled) => { readEnabled = enabled; load = enabled ? fn : null; return { state: 'ready', data: contract.fixtures.audit }; },
     axios: { get: async (url, config) => { reads.push({ url, config }); return { data: { audit: contract.fixtures.audit } }; } },
     auditDisplay, formatAuditTime: value => value, CommandTaskPage: box, CommandTaskState: box,

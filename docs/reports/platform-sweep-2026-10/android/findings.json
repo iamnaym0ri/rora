@@ -1585,11 +1585,12 @@
       "SOURCE: consumed Command Panel/composer/resource contracts do not publish the owner-only posting-outcome API required by the 8 Nov addition. No speculative client route or log record implemented. release227-contract-request.json requests exact permission, identity, pagination and generic-outcome fixtures.",
       "release227-client-checkpoint.md; evidence/release227-client/",
       "SOURCE/FIXTURE: consumed server97472765 contract verse-post-outcome-log-2026-11-08.1. Existing owner-only CommandPanelVerseLogsSection renders the three authored summaries verbatim. Actual component/authority tests2/2 PASS; no extra UI needed. Posting island119 still unfinished.",
-      "CONTRACT/REVIEW: .2 from fetched0bbc5f51 read only; owner pagination/unavailability integration and server findings767/768 remain. The earlier .1 renderer fixture pass does not close those changes."
+      "CONTRACT/REVIEW: .2 from fetched0bbc5f51 read only; owner pagination/unavailability integration and server findings767/768 remain. The earlier .1 renderer fixture pass does not close those changes.",
+      "SOURCE/FIXTURE: merged3bbac40d; verse-post-outcome-log .3 owner Post problems UI consumes kind=post_outcomes, opaque cursor, entry.id dedup, generic summary. Five actual React browser scenarios and eight contract cases prove paging/ties/overlap, available:false, empty, denied and account/Verse departure. Migration46 remains release work, not applied by Android. release227-contract-incorporation.md."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Owner-log rendering ready with server122; shared generic sender outcome will be consumed by posting island119. No log-contract gap remains for the read surface.",
+    "proposed_fix": "Independent review and eventual owner installed observation; backend migration46 application/verification stays in the granted release.",
     "owner_decision_needed": false
   },
   {
@@ -1635,11 +1636,12 @@
       "SOURCE: IncomingCallIsland.join navigates /main/messages with joinCallSession/video; Messages waits for history then joins. No direct-answer fix yet. Canonical call state/history lacks video, and push bridge consumes ordinary destination while discarding actionId. release227-contract-request.json requests explicit authorized call-action fixtures; no generic DM tap may imply consent.",
       "release227-client-checkpoint.md; evidence/release227-client/",
       "SOURCE/FIXTURE: island pickup now opens full global call scene directly over origin, canonical session/thread/scope verification before permission/join, no DM hop; pending read and normal hang-up proven in Chromium. Explicit notification/lock-screen Answer and canonical timeline video still pending contract consumption.",
-      "CONTRACT: call-answer-2026-11-08.1 at fetched0bbc5f51 adds canonical video/final refusals but states no call push/lock-screen Answer exists. DM/timeline integration remains; coordinator disposition needed for the unimplemented native entry surface."
+      "CONTRACT: call-answer-2026-11-08.1 at fetched0bbc5f51 adds canonical video/final refusals but states no call push/lock-screen Answer exists. DM/timeline integration remains; coordinator disposition needed for the unimplemented native entry surface.",
+      "SOURCE/FIXTURE: call-answer .1 consumed. Incoming and timeline Answer use canonical video, render the full call scene before admission, check account/scope/thread, preflight OS capture before join, and stop on typed400/403/404. Old navigation-state autojoin removed. Lost join/token failures retain the session and offer explicit status-first retry with intended camera/mic. Exact-parent negative controls reproduce old voice fallback and stale-account capture. No phone result claimed. Coordinator: notification/lock-screen call push is PS-FEAT-CALL-PUSH backlog, excluded from490 scope."
     ],
-    "status": "open",
+    "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Finish explicit authenticated Answer delivery and canonical video intent. Carry direct island pickup fixture pass; ordinary notification taps never imply answer consent.",
+    "proposed_fix": "Independent source review; owner checks in-app answering on both installed phones. Call push is separately deferred by coordinator.",
     "owner_decision_needed": false
   },
   {
@@ -1669,7 +1671,8 @@
       "SOURCE/FIXTURE: release227-posting-checkpoint.md and evidence/release227-client/; no physical/live verification or owner acceptance.",
       "FIXTURE: global posting job and island cover the actual Aesthetic/Showcase composers across navigation, real upload fractions, create acknowledgement, explicit keyed retry, final refusal, unknown and account reset. 10 Chromium scenarios pass with zero external requests/page errors. Actual captured Aesthetic payload passes real server117 stage/create under mocked providers and memory tables.",
       "FIXTURE: 692 focused Node cases pass; exact-parent unknown/refused tests fail as expected (error job absent).",
-      "PARTIAL: published stage without canonical ID still needs exact author-post reconciliation; final async removal, cross-surface reload/edit UX and client failure logging remain. No closure of server119 claimed."
+      "PARTIAL: published stage without canonical ID still needs exact author-post reconciliation; final async removal, cross-surface reload/edit UX and client failure logging remain. No closure of server119 claimed.",
+      "SOURCE/FIXTURE: published stages without canonical receipt no longer consume the journal/draft or report Posted. Six Aesthetic browser scenarios include committed/lost response and explicit same-operation status-only retry; exact-parent control fails. Known acknowledged canonical receipt survives reload. Remaining exact parent correlation is a server contract gap: release227-post-receipt-request.json, traced to composerStageStatus, own-list projection and existing migration26 consumer record. Not final client-source."
     ],
     "status": "open",
     "supersedes": [

@@ -47,6 +47,8 @@ function startHarness(f, http, { permission = async () => ({ ok: true }), curren
     activeCallThreadId: '991', buildCallScopeParams: () => ({ scope: 'main' }),
     beginCallAttempt: () => ({ current, finish() {} }), nativeSessionBoundary: f.boundary,
     ensureCallPermissions: permission,
+    callSessionRef: { current: null }, admissionRef: { current: false }, pendingJoinRef: { current: false }, admissionMediaRef: { current: null },
+    setAdmissionOpen() {}, setVcOverlayOpen() {},
     intents, axios: http, callCard, sessionFromCard, setCallSession() {}, setHistoryRevision() {},
     setCallNotice: value => notices.push(value), setExitReceipt: value => exited.push(value),
     selectionRef: { current: { returnTo: { path: '/main/messages' } } },

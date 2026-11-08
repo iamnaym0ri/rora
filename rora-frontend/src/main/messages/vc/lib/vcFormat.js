@@ -8,6 +8,8 @@ const FRIENDLY_STATUS = {
 
 const FRIENDLY_ERROR = {
   call_not_allowed: "This call isn't available.",
+  call_ended: "This call has ended.",
+  call_unknown: "This call isn't available.",
   provider_not_configured: "Voice provider not configured.",
   not_participant: "Join the call to get access.",
   membership_failed: "You do not have access to this thread.",
@@ -15,10 +17,12 @@ const FRIENDLY_ERROR = {
   internal_error: "Call service is unavailable right now.",
 };
 
-// Only the published policy refusal ends admission. Provider outages and
-// unrelated 403s retain their existing recovery behavior.
+// Exact typed terminal outcomes only; provider outages and unrelated errors
+// retain their existing recovery behavior.
 export function isCallAdmissionRefused(error) {
-  return error?.response?.status === 403 && error.response.data?.code === 'call_not_allowed';
+  const response = error?.response;
+  return { call_not_allowed: 403, call_ended: 400, call_unknown: 404 }[response?.data?.code] === response?.status
+    && response?.status != null;
 }
 
 export function normalizeCallFailure(error, fallbackMessage = "Call request failed.") {

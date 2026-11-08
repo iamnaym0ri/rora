@@ -1,0 +1,105 @@
+✖ answerIncomingCall: canonical video=true, overlay then state then OS capture then join/token (134.5631ms)
+✖ joinCall: canonical video=true, overlay then state then OS capture then join/token (80.9361ms)
+✖ a displayed Answer bound to a former account does not read or capture (65.2317ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 591.5822
+
+✖ failing tests:
+
+test at src\main\messages\vc\__tests__\callAnswer227.test.mjs:32:3
+✖ answerIncomingCall: canonical video=true, overlay then state then OS capture then join/token (134.5631ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+      'overlay',
+      'state',
+      {
+  +     video: false
+  -     video: true
+      },
+      'join',
+      {
+  +     connectVideo: false
+  -     connectVideo: true
+      }
+    ]
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/messages/vc/__tests__/callAnswer227.test.mjs:36:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'overlay', 'state', { video: false }, 'join', { connectVideo: false } ],
+    expected: [ 'overlay', 'state', { video: true }, 'join', { connectVideo: true } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\main\messages\vc\__tests__\callAnswer227.test.mjs:32:3
+✖ joinCall: canonical video=true, overlay then state then OS capture then join/token (80.9361ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  -   'overlay',
+  -   'state',
+      {
+  +     video: false
+  -     video: true
+      },
+      'join',
+      {
+  +     connectVideo: false
+  -     connectVideo: true
+      },
+  +   'refresh',
+  +   'finished'
+    ]
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/messages/vc/__tests__/callAnswer227.test.mjs:36:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { video: false }, 'join', { connectVideo: false }, 'refresh', 'finished' ],
+    expected: [ 'overlay', 'state', { video: true }, 'join', { connectVideo: true } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at src\main\messages\vc\__tests__\callAnswer227.test.mjs:54:1
+✖ a displayed Answer bound to a former account does not read or capture (65.2317ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + [
+  +   'overlay',
+  +   'state',
+  +   {
+  +     video: false
+  +   },
+  +   'join',
+  +   {
+  +     connectVideo: false
+  +   },
+  +   'finished'
+  + ]
+  - []
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/src/main/messages/vc/__tests__/callAnswer227.test.mjs:57:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'overlay', 'state', { video: false }, 'join', { connectVideo: false }, 'finished' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

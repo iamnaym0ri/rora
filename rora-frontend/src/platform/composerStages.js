@@ -91,6 +91,8 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
       }
       return result;
     }
+    if (row.receipt?.data?.postId) return { state: 'published', receipt: row.receipt,
+      operationId: row.id, draftSnapshot: row.draftSnapshot };
     // Migrate old freezes to non-evictable recovery rows before any read.
     await save(row);
     const items = row.submittedItems || row.slots.map(({ slot, source }) => ({ slot, source }));

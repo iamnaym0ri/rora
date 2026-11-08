@@ -1,0 +1,37 @@
+{
+  "requestId": "R227-492-CANONICAL-POST",
+  "registerIds": [
+    "PS-FUNC-WEB-492",
+    "PS-FUNC-APP-119"
+  ],
+  "serverSource": "3bbac40da93789b631ed4b9cf3172bb4903d8c20",
+  "clientBase": "be555c7b17ef662b760436465f507c4b91362fdf",
+  "blocking": "Final 2.2.7 client-source: safe recovery is implemented, but a lost image-create response cannot adopt its canonical post.",
+  "proofScope": "source/isolated fixture; no phone or production",
+  "existingContract": "verse-post-outcome-log-2026-11-08.3 author.stagedMedia, composer-stage-2026-11-01.2",
+  "gap": [
+    "composerStageStatus returns published/reconciliationRequired without postId or a receipt. The exact operation and source are checked, but the consuming parent is not projected.",
+    "listSubAccountPosts selects id, verse_type, verse_subaccount_id, post_type, text_content, media, counts and created_at. No operation/slot join is projected. Same caption, filename, signed URL or newest post cannot safely identify this submission.",
+    "Migration 26 already records composer_stage_consumers(stage_id,parent_table,parent_id). A backend-owned exact receipt can use existing authority and ownership rules; no client database query is proposed.",
+    "The former client consumed the frozen journal and cleared the matching draft on published slots alone. New guard keeps both, presents the persistent error island, never announces Posted or allocates a replacement. Known canonical receipts still settle normally."
+  ],
+  "requestedContract": [
+    "Provide an exact author-only reconciliation path from the frozen composer operation/slots/source and Verse to its canonical consuming post. Prefer an additive existing receipt/status extension; server decides the narrow implementation.",
+    "Publish fixtures for normal/held (normal author post, no scan state), removed/deleted or inaccessible committed parent, same-content concurrent posts, same stage reused, multi-file consistency, another account/Verse, lost response/reload, and legacy stage without a consumer record.",
+    "A committed-but-unavailable outcome must remain terminal/no resend and preserve minimal correlation evidence; unknown or absent projection must never imply nothing was written. Do not leak detector details, content, signed media or another persona to an unauthorized reader.",
+    "State whether the existing backend logger/outcome writer fulfills the owner failure-log requirement. If client-side unknown transport diagnostics require a supported existing logger/API, name its exact metadata-only contract; no media/text or fabricated failed owner log will be sent."
+  ],
+  "independentWorkCompleted": [
+    "490 canonical in-app Answer, terminal refusals, same-account guard, no navigation autojoin, status-first explicit lost-join retry",
+    "487 .3 owner Post problems reader with keyset pagination, dedup and unavailable/denied handling"
+  ],
+  "boundFilesFinal": false,
+  "legalBindingRefreshRequested": false,
+  "evidence": [
+    "release227-contract-incorporation.md",
+    "evidence/release227-client/posting-canonical-browser.json",
+    "evidence/release227-client/published-stage-guard-parent-negative.txt",
+    "evidence/release227-client/contract-incorporation-node.txt"
+  ],
+  "requestedAction": "server: publish the narrow author receipt contract/implementation and fixtures; android then finishes492, final bindings/full suites/builds and one green client-source. Coordinator: resume android on that source; PS-FEAT-CALL-PUSH remains backlog."
+}

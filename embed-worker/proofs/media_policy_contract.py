@@ -1,6 +1,13 @@
-"""media_policy: the versioned SFW mapping, exhaustively, offline.
+"""media_policy: the versioned SFW mappings, exhaustively, offline.
 
     python3 proofs/media_policy_contract.py
+
+* sfw-2026-11-08.1 (the default; owner decision 8 Nov 2026, certain-only): every
+  image and video combination against its own oracle, and the owner's
+  before/after table row by row (`CertainOnly`).
+* sfw-2026-10-06.1 (the launch mapping, still resolvable): the checks below run
+  with that version named explicitly, so a result or policy that names it keeps
+  its meaning.
 
 * Every bucket combination for images (adult × racy × violence, including
   UNKNOWN, missing and unrecognised values) and for video, against an
@@ -62,7 +69,93 @@ def old_screen_image(adult, racy, violence):
     return "pass"
 
 
+LAUNCH = mp.MAPPING_VERSION_LAUNCH
+
+
+def certain_oracle(adult, racy, violence, modality="image"):
+    """Owner decision 8 Nov 2026: refuse only VERY_LIKELY adult or violence; nothing is held on a likelihood."""
+    dims = {"adult": adult} if modality == "video" else {"adult": adult, "racy": racy, "violence": violence}
+    known = {k: SCORE[v] for k, v in dims.items() if v in SCORE}
+    refuse = set()
+    if known.get("adult", 0) == 5:
+        refuse.add("adult_policy_violation")
+    if known.get("violence", 0) == 5:
+        refuse.add("violent_imagery")
+    if refuse:
+        return "refuse", sorted(refuse)
+    if len(known) < len(dims):  # the fail-closed rule for a missing or unanswered dimension is unchanged
+        return "review", ["screening_unavailable"]
+    return "pass", []
+
+
+class CertainOnly(unittest.TestCase):
+    """sfw-2026-11-08.1, the default."""
+
+    def test_it_is_the_default_and_the_launch_mapping_stays_resolvable(self):
+        self.assertEqual(mp.MAPPING_VERSION, "sfw-2026-11-08.1")
+        self.assertTrue(mp.known_mapping(LAUNCH))
+        self.assertEqual(mp.resolve_policy(None)["mappingVersion"], "sfw-2026-11-08.1")
+        self.assertEqual(mp.resolve_policy(("id", "2", {"mediaSafety": {"mappingVersion": LAUNCH}}))["mappingVersion"], LAUNCH)
+
+    def test_every_image_combination_matches_the_certain_only_oracle(self):
+        count = 0
+        for adult, racy, violence in itertools.product(VALUES, repeat=3):
+            signals = {"modality": "image"}
+            for key, value in (("adult", adult), ("racy", racy), ("violence", violence)):
+                if value is not None:
+                    signals[key] = value
+            got = mp.decide_suitability(signals)
+            self.assertEqual((got["verdict"], got["reasonCodes"]), certain_oracle(adult, racy, violence),
+                             (adult, racy, violence))
+            self.assertEqual(got["mappingVersion"], "sfw-2026-11-08.1")
+            count += 1
+        self.assertEqual(count, 512)
+
+    def test_every_video_combination_matches_the_certain_only_oracle(self):
+        for adult in VALUES:
+            got = mp.decide_suitability({"modality": "video", "adult": adult})
+            self.assertEqual((got["verdict"], got["reasonCodes"]), certain_oracle(adult, None, None, "video"), adult)
+
+    def test_the_owner_table_row_by_row(self):
+        # (dimension, likelihood) -> (launch action, new action); the other dimensions VERY_UNLIKELY.
+        table = {
+            ("adult", "VERY_LIKELY"): ("refuse", "refuse"),
+            ("adult", "LIKELY"): ("refuse", "pass"),
+            ("adult", "POSSIBLE"): ("review", "pass"),
+            ("adult", "UNLIKELY"): ("pass", "pass"),
+            ("adult", "VERY_UNLIKELY"): ("pass", "pass"),
+            ("violence", "VERY_LIKELY"): ("refuse", "refuse"),
+            ("violence", "LIKELY"): ("refuse", "pass"),
+            ("violence", "POSSIBLE"): ("review", "pass"),
+            ("violence", "UNLIKELY"): ("pass", "pass"),
+            ("racy", "VERY_LIKELY"): ("review", "pass"),
+            ("racy", "LIKELY"): ("review", "pass"),
+            ("racy", "POSSIBLE"): ("pass", "pass"),
+            ("adult", "UNKNOWN"): ("review", "review"),
+            ("violence", "UNKNOWN"): ("review", "review"),
+            ("racy", "UNKNOWN"): ("review", "review"),
+        }
+        for (dimension, likelihood), (before, after) in table.items():
+            signals = {"modality": "image", "adult": "VERY_UNLIKELY", "racy": "VERY_UNLIKELY", "violence": "VERY_UNLIKELY",
+                       dimension: likelihood}
+            self.assertEqual(mp.decide_suitability(signals, LAUNCH)["verdict"], before, (dimension, likelihood, "launch"))
+            self.assertEqual(mp.decide_suitability(signals)["verdict"], after, (dimension, likelihood, "certain-only"))
+        for likelihood, (before, after) in {"VERY_LIKELY": ("refuse", "refuse"), "LIKELY": ("refuse", "pass"),
+                                            "POSSIBLE": ("review", "pass"), "UNKNOWN": ("review", "review")}.items():
+            self.assertEqual(mp.decide_suitability({"modality": "video", "adult": likelihood}, LAUNCH)["verdict"], before)
+            self.assertEqual(mp.decide_suitability({"modality": "video", "adult": likelihood})["verdict"], after)
+
+    def test_racy_never_acts_and_certain_wins_over_unknown(self):
+        for racy in ("POSSIBLE", "LIKELY", "VERY_LIKELY"):
+            got = mp.decide_suitability({"modality": "image", "adult": "LIKELY", "racy": racy, "violence": "LIKELY"})
+            self.assertEqual((got["verdict"], got["reasonCodes"]), ("pass", []))
+        got = mp.decide_suitability({"modality": "image", "adult": "VERY_LIKELY", "violence": "UNKNOWN"})
+        self.assertEqual((got["verdict"], got["reasonCodes"]), ("refuse", ["adult_policy_violation"]))
+
+
 class Mapping(unittest.TestCase):
+    """sfw-2026-10-06.1, named explicitly (the launch mapping)."""
+
     def test_every_image_combination_matches_the_oracle(self):
         count = 0
         for adult, racy, violence in itertools.product(VALUES, repeat=3):
@@ -70,7 +163,7 @@ class Mapping(unittest.TestCase):
             for key, value in (("adult", adult), ("racy", racy), ("violence", violence)):
                 if value is not None:
                     signals[key] = value
-            got = mp.decide_suitability(signals, mp.MAPPING_VERSION)
+            got = mp.decide_suitability(signals, LAUNCH)
             self.assertEqual((got["verdict"], got["reasonCodes"]), oracle(adult, racy, violence),
                              (adult, racy, violence))
             count += 1
@@ -78,25 +171,25 @@ class Mapping(unittest.TestCase):
 
     def test_every_video_combination_matches_the_oracle(self):
         for adult in VALUES:
-            got = mp.decide_suitability({"modality": "video", "adult": adult}, mp.MAPPING_VERSION)
+            got = mp.decide_suitability({"modality": "video", "adult": adult}, LAUNCH)
             self.assertEqual((got["verdict"], got["reasonCodes"]), oracle(adult, None, None, "video"), adult)
 
     def test_current_enforcement_is_preserved(self):
         known = [v for v in VALUES if v in SCORE]
         for adult, racy, violence in itertools.product(known, repeat=3):
-            got = mp.decide_suitability({"modality": "image", "adult": adult, "racy": racy, "violence": violence})
+            got = mp.decide_suitability({"modality": "image", "adult": adult, "racy": racy, "violence": violence}, LAUNCH)
             self.assertEqual(got["verdict"], old_screen_image(adult, racy, violence), (adult, racy, violence))
             self.assertNotIn("credible_threat", got["reasonCodes"])
         for adult in known:  # old screen_video: peak >= LIKELY remove, >= POSSIBLE review
-            got = mp.decide_suitability({"modality": "video", "adult": adult})
+            got = mp.decide_suitability({"modality": "video", "adult": adult}, LAUNCH)
             expected = "refuse" if SCORE[adult] >= 4 else "review" if SCORE[adult] >= 3 else "pass"
             self.assertEqual(got["verdict"], expected)
 
     def test_violence_uses_the_imagery_code(self):
         got = mp.decide_suitability({"modality": "image", "adult": "VERY_UNLIKELY", "racy": "VERY_UNLIKELY",
-                                     "violence": "VERY_LIKELY"})
+                                     "violence": "VERY_LIKELY"}, LAUNCH)
         self.assertEqual(got, {"verdict": "refuse", "reasonCodes": ["violent_imagery"],
-                               "mappingVersion": mp.MAPPING_VERSION, "mappingKnown": True})
+                               "mappingVersion": LAUNCH, "mappingKnown": True})
 
     def test_unknown_mapping_version_is_never_a_pass(self):
         got = mp.decide_suitability({"modality": "image", "adult": "VERY_UNLIKELY", "racy": "VERY_UNLIKELY",
@@ -110,10 +203,10 @@ class Mapping(unittest.TestCase):
 
 class ChildSafetyBoundary(unittest.TestCase):
     def test_no_general_signal_yields_a_restricted_code(self):
-        for modality in ("image", "video"):
+        for version, modality in itertools.product(mp.MAPPINGS, ("image", "video")):
             for adult, racy, violence in itertools.product(VALUES, repeat=3):
                 got = mp.decide_suitability({"modality": modality, "adult": adult, "racy": racy,
-                                             "violence": violence})
+                                             "violence": violence}, version)
                 self.assertFalse(set(got["reasonCodes"]) & mp.CHILD_SAFETY_RESTRICTED_CODES)
         rng = random.Random(20261006)
         for _ in range(5000):

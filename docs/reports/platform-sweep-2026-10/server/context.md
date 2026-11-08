@@ -1,27 +1,46 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7 server-source published (117, 120, 122 on source; 118/121 no server part)
+## 1. RESUME HERE — round 2.2.7: server-source for iMac #2228 (PS-SEC-DB-769, migration 46 verify fails closed)
 
-- **Task:** `server-fix-release` / exec `server-mw7hotvb-5vgyk`, causation `e6e24385-…` (my release-findings #2207).
-  Report: `round-227.md`. Evidence: `evidence/round-227/`.
-- **Branch:** `server/platform-sweep-227`, from R2.2.6 `f8b758bf` (client and iOS bytes included). The server-source
-  is its head; the handoff names the SHA.
-- **117 (P1):** the staged Aesthetic create misroute is fixed. Text-only is decided by the absence of
-  `meta.stagedMedia`. The test uses the composer's exact payload, red then green.
-- **120:** a non-integer feed-event post id answers 400.
-- **122 (owner feature):** Verse Logs entries (refused, removed, failed) in the existing owner log; contract
-  `verse-post-outcome-log-2026-11-08.1`.
-- **118 video and 121 iPhone muted join:** no server part (android + imac).
-- **Bindings:** 3 bound files refreshed (verseService, showcaseRuntimeService, moderation/repository); 357 bindings;
-  `activationAllowed=false`. No migration.
-- **Live:** still R2.2.6 `f8b758bf` (API `bb003461`).
+- **Last task:** `server-address-review` / exec `server-mw7kmsmn-n9xee`, causation `2849ed44-…` (iMac #2228 on
+  `04d43b91`). Report: `round-227.md` §9.
+- **Change:** only `46 verify.sql`, now `9a900d6f…` (was `95fcdf47`).
+  - Fails closed on NULL/missing.
+  - Both index checks are bound to the owner log (`indrelid`).
+  - Exactly one function setting: `search_path=pg_catalog, public`.
+  - Forward `f68c8987` and rollback `b5a602dd` are unchanged.
+  - Proof 15/15: control A (RESET search_path) and control B (decoy index) are each RED on the old verify
+    (`tests/fixtures/migration46-superseded/verify-04d43b91.sql`) and GREEN on the new one.
+- **Accepted on `04d43b91`** (all 10 hosted jobs green): 767, 768, 124; earlier 117, 120, 122, 487, 123, 490.
+- **Branch:** `server/platform-sweep-227`. The head is the new server-source, also pushed to
+  `server/platform-sweep-227-r` (fast-forward) for Rora Backend Suites.
+- **767/768:** migration 46 (2 partial unique indexes + an AFTER trigger on `moderation_subject_state`).
+  - Once-only is the database's guarantee.
+  - Every removal path is logged (API, moderator, worker, migration 27 SQL).
+  - The API hook was removed: `repository.js` is back to `c75ed856`.
+  - Contract `verse-post-outcome-log-2026-11-08.3` (shape unchanged).
+  - Proof `versePostOutcomeOnce.pgproof.mjs` now 15/15 (PG17), in the CI chain.
+- **124 (owner decision):** worker mapping `sfw-2026-11-08.1` (certain-only) is the default; the launch mapping stays
+  resolvable. Worker deploy needed (rollback `577d7bc1`). Grant steps: M-1 (policy pin check, guarded update if
+  pinned) and M-2 (count the holds; release only on the owner's word).
+- **Accepted and carried:** 117, 120, 122 projection, 487, 123, 490.
+- **Call push:** coordinator decision: NOT in 2.2.7 (backlog PS-FEAT-CALL-PUSH).
+- **Bindings:** `repository.js` → `c75ed856`; `callService` `1d882c8e`, `verseService` `21f64bff`, `showcase`
+  `ecb9912a` carried; 357; `activationAllowed=false`.
+- **Live:** still R2.2.6 `f8b758bf` (API `bb003461`, worker `577d7bc1`).
 
 ## 2. NEXT STEP
 
-1. The iMac reviews this server-source as a delta of `f8b758bf`. android incorporates it into its 2.2.7
-   client-source (118, 119, 485, the 120 client part, the 121 shared-client part, the frozen-draft resend after 117),
-   and imac adds the native parts (118, 121, 485).
-2. Then the 2.2.7 assembly on the coordinator's approval. API deploy only: no migration and no variable.
+1. The iMac reviews this server-source as a delta of `04d43b91` (the verify only). It carries exact-head CI: Backend Suites through the
+   `-227-r` push.
+2. android: no client change for Verse Logs (the `.3` shape is unchanged). The 490 in-app answer paths only.
+3. The 2.2.7 assembly on the coordinator's approval. R goes on `server/platform-sweep-227-r` (fast-forward from this
+   head). It needs:
+   - migration 46 + verify;
+   - an API deploy;
+   - a worker deploy;
+   - grant steps M-1 and M-2.
+   No new variable.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

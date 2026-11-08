@@ -1,0 +1,783 @@
+{
+  "contract": "verse-post-outcome-log-2026-11-08.3",
+  "supersedes": "verse-post-outcome-log-2026-11-08.2 (server-source 0bbc5f51; same API shape) and .1 (97472765)",
+  "finding": "PS-FUNC-API-122 (owner, 8 Nov) + PS-FUNC-WEB-487 (android #2216) + PS-FUNC-API-123 + PS-FUNC-API-767/768 (iMac #2219/#2224)",
+  "owner": "server",
+  "consumers": [
+    "android (Command Panel Verse Logs)",
+    "imac (parity read)"
+  ],
+  "changes": [
+    ".3 (iMac #2219/#2224, migration 46): once-only is the database's guarantee. Two partial unique indexes keep one `removed` entry per (Verse, post) and one `refused`/`failed` entry per (Verse, outcome, author operation); the API inserts and treats a duplicate (23505) as the existing entry. No read-before-write remains, so concurrent requests cannot both write (PS-FUNC-API-767).",
+    ".3: `removed` is written by the database (a trigger on moderation_subject_state) for every removal path: the API's moderation repository, a moderator, the media worker and SQL functions such as migration 27's reader_work_file_parent_v1 (PS-FUNC-API-768). The API-side hook is gone.",
+    ".3: no API or entry-shape change for clients; metadata.contract reads .3.",
+    "One entry per author operation and outcome: metadata.operation is an opaque reference (op_ + 32 hex) derived from the author's composer operation or create key; the raw key never reaches the owner. A same-operation retry that is refused or fails again adds no row.",
+    "`failed` is recorded only for an attempt that wrote nothing, never for the stage answer attachment_status_required (a stage already published by a committed post, or one still uploading). Its text now speaks about that attempt only.",
+    "The reader pages on an opaque keyset cursor (nextCursor) and can list only these entries (kind=post_outcomes). Offset paging stays and now breaks created_at ties by id."
+  ],
+  "read": {
+    "route": "GET /verses/:id/admin/audit",
+    "verseCoordinate": ":id is the numeric Verse id (verses.verse_id). Predefined Verses without a numeric id have no owner log.",
+    "authority": "requireAuth, then requireVerseOwner: the CURRENT verses.owner_user_id only. Ordinary members, the owner of another Verse and a former owner are refused by the server (403 NOT_VERSE_OWNER); no capability or role widens it.",
+    "rateLimit": "voa: 60 per 60 s per account",
+    "query": {
+      "kind": "'post_outcomes' lists only verse.post.refused / removed / failed; omitted or 'all' lists every owner-log entry (unchanged). Anything else: 400 invalid_audit_kind.",
+      "limit": "1-100, default 25",
+      "cursor": "the previous answer's audit.nextCursor (opaque). Pages newest first on (created_at, id): entries written while the owner pages are never repeated or skipped. A cursor this reader did not issue: 400 invalid_audit_cursor.",
+      "offset": "legacy offset paging (used only when no cursor is sent)"
+    },
+    "response": "{ audit: { available, entries, limit, offset, count, nextCursor }, traceId }. nextCursor is null on the last page.",
+    "entryIdentity": "entry.id (the owner-log row id, a string) identifies an entry; use it to de-duplicate a list. targetType + targetId identify the post: targetId is the canonical post id (rora_posts.id, as a string) for all three surfaces when a post existed (removed). A Showcase work's id and a Reader work's id ARE their rora_posts ids; Showcase image Resource ids, persona ids and Feed event ids never appear here. targetId is null when nothing was posted (refused, failed).",
+    "outcome": "entry.metadata.outcome is refused | removed | failed; entry.metadata.surface is post | showcase_work | reader_work; entry.summary is the generic text below. Render the summary as-is.",
+    "unavailable": "200 { audit: { available: false, entries: [] , reason } }: say the log can't be read now; never show it as empty.",
+    "errors": "400 INVALID_VERSE_ID / invalid_audit_kind / invalid_audit_cursor; 401 UNAUTHORIZED; 403 NOT_VERSE_OWNER; 404 VERSE_NOT_FOUND; 500 only for an unexpected handler failure"
+  },
+  "summaries": {
+    "refused": "A post wasn't published. It didn't meet the rules for posting here.",
+    "removed": "A post was taken down after it was posted. It didn't meet the rules for posting here.",
+    "failed": "A post didn't go through because of a problem on Rora's side. Nothing was posted that time."
+  },
+  "recordedWhen": {
+    "refused": "a create refused by the publication gate before anything is published (Verse post and Reader work: 422 content_refused; Showcase work: 422 content_refused). The keyed text-post receipt replays a refusal without a second entry.",
+    "failed": "a staged-media create that answered a server-side 5xx and wrote nothing, except attachment_status_required.",
+    "removed": "a post or work (moderation subject_type 'post') whose visibility becomes `removed`, by ANY writer: recorded by the database itself (migration 46 trigger), once per post (a later restore and re-removal adds no second entry).",
+    "never": [
+      "an upload refused or failed at attach (stage): nothing was submitted to a Verse yet, the stage is scoped by verse type, not by one Verse, and the composer shows the author that file's outcome at Send",
+      "a create that committed (including a lost response followed by a retry)",
+      "a held post waiting for its checks (scanning stays invisible, owner rule #286)",
+      "any matcher, match, hash, reason code, classifier score, caption, media or provider detail: a known-content refusal reads like any rule removal"
+    ]
+  },
+  "author": {
+    "note": "The owner log is the OWNER's view. The author reconciles their own operation through the existing receipts; no parallel protocol is added.",
+    "textOnly": "keyed text-only create: GET /verses/aesthetic/posts/operations/:operationId (text-post-receipt-225). unknown is never absence.",
+    "stagedMedia": "staged-media create (composer-stage-2026-11-01.2): after a lost response, read each slot's stage status (POST .../uploads/:operationId/:slot/status with the same source). published (reconciliationRequired) = a post committed with that file: reconcile from the author's own posts, never create again. stored = not consumed: Try again with the SAME stagedMedia and the same key; the database gives each stage one consuming parent, so a racing earlier create answers 409 media_upload_key_conflict (reason media_upload_already_used) instead of a second post. absent / 410 media_upload_expired = pick the file again (a new slot).",
+    "showcaseWork": "Showcase work create: retry with the same idempotencyKey; the create is status-first and replays the committed work (VERSE-B6 SC-OP).",
+    "refusal": "422 content_refused is final for that content: never resend the refused bytes, never under a new key. The island shows the generic refusal; the owner's log has one entry."
+  },
+  "tests": [
+    "backend-logic/tests/versePostOutcomeOnce.pgproof.mjs: migration 46 on PostgreSQL 17 with the real migration 27 SQL and the REAL API writer: concurrent duplicate refusals and removals write one entry; reader_work_file_parent_v1 removal is logged once; the trigger's row equals fixtures.owner's removed entry; rollback keeps every row",
+    "backend-logic/tests/verseLogs487.test.mjs: the real GET /verses/:id/admin/audit handler, writer and reader; checks fixtures.owner against real output",
+    "backend-logic/tests/aestheticStagedCreate117.test.mjs: the real create handler with the composer's exact payload; checks fixtures.author against real output",
+    "backend-logic/tests/versePostOutcomeLog122.test.mjs: wording classes, skips, removal once, never throws"
+  ],
+  "fixtures": {
+    "owner": {
+      "ownerReadPostOutcomes": {
+        "request": "GET /verses/77/admin/audit?kind=post_outcomes&limit=25 (owner, account 30)",
+        "status": 200,
+        "body": {
+          "audit": {
+            "available": true,
+            "entries": [
+              {
+                "activity": {
+                  "kind": "authored",
+                  "action": "verse.post.removed",
+                  "actor": {
+                    "kind": "person",
+                    "userId": 28,
+                    "subaccountId": 13
+                  },
+                  "target": {
+                    "type": "post",
+                    "id": "501"
+                  },
+                  "at": "2026-11-08T12:00:01.004Z"
+                },
+                "id": "1004",
+                "verseId": 77,
+                "actorUserId": 28,
+                "actorSubaccountId": 13,
+                "actionType": "verse.post.removed",
+                "targetType": "post",
+                "targetId": "501",
+                "summary": "A post was taken down after it was posted. It didn't meet the rules for posting here.",
+                "beforeState": null,
+                "afterState": null,
+                "impact": null,
+                "metadata": {
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
+                  "outcome": "removed",
+                  "surface": "post"
+                },
+                "traceId": null,
+                "createdAt": "2026-11-08T12:00:01.004Z"
+              },
+              {
+                "activity": {
+                  "kind": "authored",
+                  "action": "verse.post.failed",
+                  "actor": {
+                    "kind": "person",
+                    "userId": 28,
+                    "subaccountId": 13
+                  },
+                  "target": {
+                    "type": "post",
+                    "id": null
+                  },
+                  "at": "2026-11-08T12:00:01.002Z"
+                },
+                "id": "1002",
+                "verseId": 77,
+                "actorUserId": 28,
+                "actorSubaccountId": 13,
+                "actionType": "verse.post.failed",
+                "targetType": "post",
+                "targetId": null,
+                "summary": "A post didn't go through because of a problem on Rora's side. Nothing was posted that time.",
+                "beforeState": null,
+                "afterState": null,
+                "impact": null,
+                "metadata": {
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
+                  "outcome": "failed",
+                  "surface": "post",
+                  "operation": "op_e636554d1db2467a9637713555145cb7"
+                },
+                "traceId": null,
+                "createdAt": "2026-11-08T12:00:01.002Z"
+              },
+              {
+                "activity": {
+                  "kind": "authored",
+                  "action": "verse.post.refused",
+                  "actor": {
+                    "kind": "person",
+                    "userId": 30,
+                    "subaccountId": 12
+                  },
+                  "target": {
+                    "type": "showcase_work",
+                    "id": null
+                  },
+                  "at": "2026-11-08T12:00:01.001Z"
+                },
+                "id": "1001",
+                "verseId": 77,
+                "actorUserId": 30,
+                "actorSubaccountId": 12,
+                "actionType": "verse.post.refused",
+                "targetType": "showcase_work",
+                "targetId": null,
+                "summary": "A post wasn't published. It didn't meet the rules for posting here.",
+                "beforeState": null,
+                "afterState": null,
+                "impact": null,
+                "metadata": {
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
+                  "outcome": "refused",
+                  "surface": "showcase_work",
+                  "operation": "op_1d64270ff00d9ece86b318b3796d7727"
+                },
+                "traceId": null,
+                "createdAt": "2026-11-08T12:00:01.001Z"
+              }
+            ],
+            "limit": 25,
+            "offset": 0,
+            "count": 3,
+            "nextCursor": null
+          },
+          "traceId": "tr-fixture"
+        }
+      },
+      "repeatedOutcomes": {
+        "request": "GET /verses/77/admin/audit?kind=post_outcomes (after 3 identical keyed refusals, a case-changed key, a failed attempt of the same operation, another author's same key, 2 unkeyed refusals and 2 removal notes of one post)",
+        "status": 200,
+        "body": {
+          "audit": {
+            "available": true,
+            "entries": [
+              {
+                "activity": {
+                  "kind": "authored",
+                  "action": "verse.post.removed",
+                  "actor": {
+                    "kind": "person",
+                    "userId": 30,
+                    "subaccountId": 12
+                  },
+                  "target": {
+                    "type": "showcase_work",
+                    "id": "502"
+                  },
+                  "at": "2026-11-08T12:00:01.009Z"
+                },
+                "id": "1009",
+                "verseId": 77,
+                "actorUserId": 30,
+                "actorSubaccountId": 12,
+                "actionType": "verse.post.removed",
+                "targetType": "showcase_work",
+                "targetId": "502",
+                "summary": "A post was taken down after it was posted. It didn't meet the rules for posting here.",
+                "beforeState": null,
+                "afterState": null,
+                "impact": null,
+                "metadata": {
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
+                  "outcome": "removed",
+                  "surface": "showcase_work"
+                },
+                "traceId": null,
+                "createdAt": "2026-11-08T12:00:01.009Z"
+              },
+              {
+                "activity": {
+                  "kind": "authored",
+                  "action": "verse.post.refused",
+                  "actor": {
+                    "kind": "person",
+                    "userId": 28,
+                    "subaccountId": 13
+                  },
+                  "target": {
+                    "type": "post",
+                    "id": null
+                  },
+                  "at": "2026-11-08T12:00:01.008Z"
+                },
+                "id": "1008",
+                "verseId": 77,
+                "actorUserId": 28,
+                "actorSubaccountId": 13,
+                "actionType": "verse.post.refused",
+                "targetType": "post",
+                "targetId": null,
+                "summary": "A post wasn't published. It didn't meet the rules for posting here.",
+                "beforeState": null,
+                "afterState": null,
+                "impact": null,
+                "metadata": {
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
+                  "outcome": "refused",
+                  "surface": "post"
+                },
+                "traceId": null,
+                "createdAt": "2026-11-08T12:00:01.008Z"
+              },
+              {
+                "activity": {
+                  "kind": "authored",
+                  "action": "verse.post.refused",
+                  "actor": {
+                    "kind": "person",
+                    "userId": 28,
+                    "subaccountId": 13
+                  },
+                  "target": {
+                    "type": "post",
+                    "id": null
+                  },
+                  "at": "2026-11-08T12:00:01.007Z"
+                },
+                "id": "1007",
+                "verseId": 77,
+                "actorUserId": 28,
+                "actorSubaccountId": 13,
+                "actionType": "verse.post.refused",
+                "targetType": "post",
+                "targetId": null,
+                "summary": "A post wasn't published. It didn't meet the rules for posting here.",
+                "beforeState": null,
+                "afterState": null,
+                "impact": null,
+                "metadata": {
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
+                  "outcome": "refused",
+                  "surface": "post"
+                },
+                "traceId": null,
+                "createdAt": "2026-11-08T12:00:01.007Z"
+              },
+              {
+                "activity": {
+                  "kind": "authored",
+                  "action": "verse.post.refused",
+                  "actor": {
+                    "kind": "person",
+                    "userId": 28,
+                    "subaccountId": 13
+                  },
+                  "target": {
+                    "type": "post",
+                    "id": null
+                  },
+                  "at": "2026-11-08T12:00:01.006Z"
+                },
+                "id": "1006",
+                "verseId": 77,
+                "actorUserId": 28,
+                "actorSubaccountId": 13,
+                "actionType": "verse.post.refused",
+                "targetType": "post",
+                "targetId": null,
+                "summary": "A post wasn't published. It didn't meet the rules for posting here.",
+                "beforeState": null,
+                "afterState": null,
+                "impact": null,
+                "metadata": {
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
+                  "outcome": "refused",
+                  "surface": "post",
+                  "operation": "op_90e62ffd02cdeca9e513160d81e906a2"
+                },
+                "traceId": null,
+                "createdAt": "2026-11-08T12:00:01.006Z"
+              },
+              {
+                "activity": {
+                  "kind": "authored",
+                  "action": "verse.post.failed",
+                  "actor": {
+                    "kind": "person",
+                    "userId": 30,
+                    "subaccountId": 12
+                  },
+                  "target": {
+                    "type": "post",
+                    "id": null
+                  },
+                  "at": "2026-11-08T12:00:01.005Z"
+                },
+                "id": "1005",
+                "verseId": 77,
+                "actorUserId": 30,
+                "actorSubaccountId": 12,
+                "actionType": "verse.post.failed",
+                "targetType": "post",
+                "targetId": null,
+                "summary": "A post didn't go through because of a problem on Rora's side. Nothing was posted that time.",
+                "beforeState": null,
+                "afterState": null,
+                "impact": null,
+                "metadata": {
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
+                  "outcome": "failed",
+                  "surface": "post",
+                  "operation": "op_1d64270ff00d9ece86b318b3796d7727"
+                },
+                "traceId": null,
+                "createdAt": "2026-11-08T12:00:01.005Z"
+              },
+              {
+                "activity": {
+                  "kind": "authored",
+                  "action": "verse.post.refused",
+                  "actor": {
+                    "kind": "person",
+                    "userId": 30,
+                    "subaccountId": 12
+                  },
+                  "target": {
+                    "type": "showcase_work",
+                    "id": null
+                  },
+                  "at": "2026-11-08T12:00:01.001Z"
+                },
+                "id": "1001",
+                "verseId": 77,
+                "actorUserId": 30,
+                "actorSubaccountId": 12,
+                "actionType": "verse.post.refused",
+                "targetType": "showcase_work",
+                "targetId": null,
+                "summary": "A post wasn't published. It didn't meet the rules for posting here.",
+                "beforeState": null,
+                "afterState": null,
+                "impact": null,
+                "metadata": {
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
+                  "outcome": "refused",
+                  "surface": "showcase_work",
+                  "operation": "op_1d64270ff00d9ece86b318b3796d7727"
+                },
+                "traceId": null,
+                "createdAt": "2026-11-08T12:00:01.001Z"
+              }
+            ],
+            "limit": 25,
+            "offset": 0,
+            "count": 6,
+            "nextCursor": null
+          },
+          "traceId": "tr-fixture"
+        }
+      },
+      "deniedMember": {
+        "request": "GET /verses/77/admin/audit?kind=post_outcomes (account 28, a member of Verse 77)",
+        "status": 403,
+        "body": {
+          "error": "Only the verse owner can access this surface",
+          "code": "NOT_VERSE_OWNER",
+          "traceId": "tr-fixture"
+        }
+      },
+      "deniedOtherVerseOwner": {
+        "request": "GET /verses/77/admin/audit?kind=post_outcomes (account 41, owner of Verse 78)",
+        "status": 403,
+        "body": {
+          "error": "Only the verse owner can access this surface",
+          "code": "NOT_VERSE_OWNER",
+          "traceId": "tr-fixture"
+        }
+      },
+      "deniedFormerOwner": {
+        "request": "GET /verses/79/admin/audit?kind=post_outcomes (account 30, former owner of Verse 79)",
+        "status": 403,
+        "body": {
+          "error": "Only the verse owner can access this surface",
+          "code": "NOT_VERSE_OWNER",
+          "traceId": "tr-fixture"
+        }
+      },
+      "deniedSignedOut": {
+        "request": "GET /verses/77/admin/audit?kind=post_outcomes (no session account)",
+        "status": 401,
+        "body": {
+          "error": "Unauthorized",
+          "code": "UNAUTHORIZED",
+          "traceId": "tr-fixture"
+        }
+      },
+      "unknownVerse": {
+        "request": "GET /verses/4040/admin/audit?kind=post_outcomes (account 30, no such Verse)",
+        "status": 404,
+        "body": {
+          "error": "Verse not found",
+          "code": "VERSE_NOT_FOUND",
+          "traceId": "tr-fixture"
+        }
+      },
+      "invalidVerse": {
+        "request": "GET /verses/abc/admin/audit?kind=post_outcomes (account 30, non-numeric id)",
+        "status": 400,
+        "body": {
+          "error": "Invalid verse id",
+          "code": "INVALID_VERSE_ID",
+          "traceId": "tr-fixture"
+        }
+      },
+      "emptyList": {
+        "request": "GET /verses/78/admin/audit?kind=post_outcomes (owner 41, nothing logged)",
+        "status": 200,
+        "body": {
+          "audit": {
+            "available": true,
+            "entries": [],
+            "limit": 25,
+            "offset": 0,
+            "count": 0,
+            "nextCursor": null
+          },
+          "traceId": "tr-fixture"
+        }
+      },
+      "page1": {
+        "request": "GET /verses/77/admin/audit?kind=post_outcomes&limit=2",
+        "status": 200,
+        "body": {
+          "audit": {
+            "available": true,
+            "entries": [
+              {
+                "activity": {
+                  "kind": "authored",
+                  "action": "verse.post.refused",
+                  "actor": {
+                    "kind": "person",
+                    "userId": 28,
+                    "subaccountId": 13
+                  },
+                  "target": {
+                    "type": "post",
+                    "id": null
+                  },
+                  "at": "2026-11-08T11:58:00.000Z"
+                },
+                "id": "5",
+                "verseId": 77,
+                "actorUserId": 28,
+                "actorSubaccountId": 13,
+                "actionType": "verse.post.refused",
+                "targetType": "post",
+                "targetId": null,
+                "summary": "A post wasn't published. It didn't meet the rules for posting here.",
+                "beforeState": null,
+                "afterState": null,
+                "impact": null,
+                "metadata": {
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
+                  "outcome": "refused",
+                  "surface": "post"
+                },
+                "traceId": null,
+                "createdAt": "2026-11-08T11:58:00.000Z"
+              },
+              {
+                "activity": {
+                  "kind": "authored",
+                  "action": "verse.post.refused",
+                  "actor": {
+                    "kind": "person",
+                    "userId": 28,
+                    "subaccountId": 13
+                  },
+                  "target": {
+                    "type": "post",
+                    "id": null
+                  },
+                  "at": "2026-11-08T11:55:00.000Z"
+                },
+                "id": "4",
+                "verseId": 77,
+                "actorUserId": 28,
+                "actorSubaccountId": 13,
+                "actionType": "verse.post.refused",
+                "targetType": "post",
+                "targetId": null,
+                "summary": "A post wasn't published. It didn't meet the rules for posting here.",
+                "beforeState": null,
+                "afterState": null,
+                "impact": null,
+                "metadata": {
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
+                  "outcome": "refused",
+                  "surface": "post"
+                },
+                "traceId": null,
+                "createdAt": "2026-11-08T11:55:00.000Z"
+              }
+            ],
+            "limit": 2,
+            "offset": 0,
+            "count": 2,
+            "nextCursor": "eyJ2IjoxLCJ0IjoiMjAyNi0xMS0wOFQxMTo1NTowMC4wMDBaIiwiaSI6IjQifQ"
+          },
+          "traceId": "tr-fixture"
+        }
+      },
+      "page2": {
+        "request": "GET /verses/77/admin/audit?kind=post_outcomes&limit=2&cursor=<page1.nextCursor>",
+        "status": 200,
+        "body": {
+          "audit": {
+            "available": true,
+            "entries": [
+              {
+                "activity": {
+                  "kind": "authored",
+                  "action": "verse.post.refused",
+                  "actor": {
+                    "kind": "person",
+                    "userId": 28,
+                    "subaccountId": 13
+                  },
+                  "target": {
+                    "type": "post",
+                    "id": null
+                  },
+                  "at": "2026-11-08T11:55:00.000Z"
+                },
+                "id": "3",
+                "verseId": 77,
+                "actorUserId": 28,
+                "actorSubaccountId": 13,
+                "actionType": "verse.post.refused",
+                "targetType": "post",
+                "targetId": null,
+                "summary": "A post wasn't published. It didn't meet the rules for posting here.",
+                "beforeState": null,
+                "afterState": null,
+                "impact": null,
+                "metadata": {
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
+                  "outcome": "refused",
+                  "surface": "post"
+                },
+                "traceId": null,
+                "createdAt": "2026-11-08T11:55:00.000Z"
+              },
+              {
+                "activity": {
+                  "kind": "authored",
+                  "action": "verse.post.refused",
+                  "actor": {
+                    "kind": "person",
+                    "userId": 28,
+                    "subaccountId": 13
+                  },
+                  "target": {
+                    "type": "post",
+                    "id": null
+                  },
+                  "at": "2026-11-08T11:55:00.000Z"
+                },
+                "id": "2",
+                "verseId": 77,
+                "actorUserId": 28,
+                "actorSubaccountId": 13,
+                "actionType": "verse.post.refused",
+                "targetType": "post",
+                "targetId": null,
+                "summary": "A post wasn't published. It didn't meet the rules for posting here.",
+                "beforeState": null,
+                "afterState": null,
+                "impact": null,
+                "metadata": {
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
+                  "outcome": "refused",
+                  "surface": "post"
+                },
+                "traceId": null,
+                "createdAt": "2026-11-08T11:55:00.000Z"
+              }
+            ],
+            "limit": 2,
+            "offset": 0,
+            "count": 2,
+            "nextCursor": "eyJ2IjoxLCJ0IjoiMjAyNi0xMS0wOFQxMTo1NTowMC4wMDBaIiwiaSI6IjIifQ"
+          },
+          "traceId": "tr-fixture"
+        }
+      },
+      "page3": {
+        "request": "GET /verses/77/admin/audit?kind=post_outcomes&limit=2&cursor=<page2.nextCursor>",
+        "status": 200,
+        "body": {
+          "audit": {
+            "available": true,
+            "entries": [
+              {
+                "activity": {
+                  "kind": "authored",
+                  "action": "verse.post.refused",
+                  "actor": {
+                    "kind": "person",
+                    "userId": 28,
+                    "subaccountId": 13
+                  },
+                  "target": {
+                    "type": "post",
+                    "id": null
+                  },
+                  "at": "2026-11-08T11:51:00.000Z"
+                },
+                "id": "1",
+                "verseId": 77,
+                "actorUserId": 28,
+                "actorSubaccountId": 13,
+                "actionType": "verse.post.refused",
+                "targetType": "post",
+                "targetId": null,
+                "summary": "A post wasn't published. It didn't meet the rules for posting here.",
+                "beforeState": null,
+                "afterState": null,
+                "impact": null,
+                "metadata": {
+                  "contract": "verse-post-outcome-log-2026-11-08.3",
+                  "outcome": "refused",
+                  "surface": "post"
+                },
+                "traceId": null,
+                "createdAt": "2026-11-08T11:51:00.000Z"
+              }
+            ],
+            "limit": 2,
+            "offset": 0,
+            "count": 1,
+            "nextCursor": null
+          },
+          "traceId": "tr-fixture"
+        }
+      },
+      "invalidCursor": {
+        "request": "GET /verses/77/admin/audit?cursor=bm90LWEtY3Vyc29y",
+        "status": 400,
+        "body": {
+          "error": "Invalid cursor",
+          "code": "invalid_audit_cursor",
+          "traceId": "tr-fixture"
+        }
+      },
+      "invalidKind": {
+        "request": "GET /verses/77/admin/audit?kind=matches",
+        "status": 400,
+        "body": {
+          "error": "Unknown log kind",
+          "code": "invalid_audit_kind",
+          "traceId": "tr-fixture"
+        }
+      },
+      "unavailable": {
+        "request": "GET /verses/77/admin/audit?kind=post_outcomes (log read fails)",
+        "status": 200,
+        "body": {
+          "audit": {
+            "available": false,
+            "reason": "Owner audit read failed: fixture read failure",
+            "entries": [],
+            "limit": 25,
+            "offset": 0
+          },
+          "traceId": "tr-fixture"
+        }
+      }
+    },
+    "author": {
+      "lostResponseRetryStageConsumed": {
+        "request": "POST /verses/aesthetic/posts/create (same key and stagedMedia, after the first create committed; stages still stored)",
+        "status": 409,
+        "body": {
+          "code": "media_upload_key_conflict",
+          "message": "This upload key was already used. Start a new upload.",
+          "reason": "media_upload_already_used"
+        },
+        "ownerLogEntry": null
+      },
+      "lostResponseRetryStagePublished": {
+        "request": "POST /verses/aesthetic/posts/create (same key and stagedMedia, after the first create committed; stages published)",
+        "status": 503,
+        "body": {
+          "code": "media_upload_transient",
+          "message": "The upload could not be completed right now. Please retry.",
+          "reason": "attachment_status_required"
+        },
+        "ownerLogEntry": null
+      },
+      "stageStatusAfterCommit": {
+        "request": "POST /verses/aesthetic/posts/uploads/:operationId/0/status (same source)",
+        "body": {
+          "state": "published",
+          "reconciliationRequired": true
+        }
+      },
+      "createRefused": {
+        "request": "POST /verses/aesthetic/posts/create (stagedMedia; the publication gate refuses)",
+        "status": 422,
+        "body": {
+          "ok": false,
+          "error": "Fixture refusal",
+          "code": "content_refused"
+        },
+        "ownerLogEntry": "verse.post.refused (operation = the composer's operationId, as an opaque reference)"
+      },
+      "createFailed": {
+        "request": "POST /verses/aesthetic/posts/create (stagedMedia; the stage read fails on Rora's side)",
+        "status": 503,
+        "body": {
+          "code": "media_upload_transient",
+          "message": "The upload could not be completed right now. Please retry."
+        },
+        "ownerLogEntry": "verse.post.failed (operation = the composer's operationId, as an opaque reference)"
+      }
+    }
+  },
+  "limits": [
+    "Without migration 46 applied (an API deployed alone), refused/failed entries are written but not de-duplicated and removals are not logged; the release applies migration 46 with the API.",
+    "A removal entry stays after an operator restores the post (the owner log records what happened); a restored-then-removed post keeps its one entry.",
+    "A held work refused only by the database's media-admission refusal without moderation state `removed` is not an entry (nothing was taken down); migration 27's removal IS (it writes `removed`)."
+  ]
+}

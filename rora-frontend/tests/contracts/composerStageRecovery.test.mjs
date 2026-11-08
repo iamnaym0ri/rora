@@ -37,6 +37,7 @@ function fixture() {
     const effects = [];
     const use = sourceFunction('platform/useComposerStages.js', 'useComposerStages', {
       composerStages, nativeSessionBoundary, axios, stageFailure, recoveryStore: store, composerRecoveryError: module.composerRecoveryError || (() => Error('unknown')),
+      authoredPosts: { settle: () => null, rememberCanonical() {} },
       useRef: v => ({ current: v }), useState: v => [v, x => { notice = x; }], useEffect: f => effects.push(f),
     });
     return { api: use({ scope, target, files, enabled, ...options }), effects };
@@ -58,11 +59,11 @@ function fixture() {
 const published = () => ({ data: { contract, state: 'published', reconciliationRequired: true } });
 const failStatus = status => () => { throw Object.assign(Error('unreadable'), { response: { status, data: { code: 'unavailable' } } }); };
 
-test('published frozen slots reconcile across reload: zero creates/uploads, consumed once, current draft not sent', async () => {
+test('published frozen slots without canonical receipt retain the fence across reload; no creates/uploads', async () => {
   const h = fixture(), files = [image(), image('two.png')]; await h.stage(files); h.reload(); h.status(published);
   const before = h.reads().length, uploads = h.uploads().length;
-  const res = await h.hook().api.post('/verses/aesthetic/posts/create', h.form([image('new.png')]));
-  assert.equal(res.data.composerRecovered, true); assert.equal(h.row(), null);
+  await assert.rejects(h.hook().api.post('/verses/aesthetic/posts/create', h.form([image('new.png')])));
+  assert.ok(h.row().submitted);
   assert.equal(h.reads().length - before, 2); assert.equal(h.creates().length, 0); assert.equal(h.uploads().length, uploads);
 });
 
@@ -89,8 +90,8 @@ for (const code of ['400','403','429','409','503','lost']) test(`${code} Create 
 
 for (const mode of ['published-lost','published-race']) test(`${mode}: catch reconciles committed slots without a second create`, async () => {
   const h = fixture(), files = [image()]; h.mode(mode);
-  const res = await h.hook().api.post('/verses/aesthetic/posts/create', h.form(files));
-  assert.equal(res.data.composerRecovered, true); assert.equal(h.row(), null); assert.equal(h.creates().length, 1); assert.equal(h.uploads().length, 1);
+  await assert.rejects(h.hook().api.post('/verses/aesthetic/posts/create', h.form(files)));
+  assert.ok(h.row().submitted); assert.equal(h.creates().length, 1); assert.equal(h.uploads().length, 1);
 });
 
 for (const name of ['mixed','503','bare410','wrong-contract','reserved','wrong-source']) test(`${name}: every frozen slot read, fence preserved; zero creates/uploads`, async () => {
@@ -120,7 +121,7 @@ test('only slots frozen for Create are read; removed unused stage does not make 
   const h = fixture(), files = [image(), image('unused.png')]; await h.stage(files, [files[0]]);
   h.status(url => url.endsWith('/0/status') ? published() : { data: { contract, state: 'stored' } });
   const before = h.reads().length; const res = await h.hook().api.check();
-  assert.equal(res.data.composerRecovered, true); assert.equal(h.reads().length - before, 1);
+  assert.equal(res, null); assert.ok(h.row().submitted); assert.equal(h.reads().length - before, 1);
 });
 
 test('stored read followed by different files cannot allocate slots or bypass a late original Create', async () => {
@@ -133,7 +134,7 @@ test('reload without local file bytes still exposes read-only Check; no TTL evic
   const h = fixture(); await h.stage([image()]); h.clock(8*86400000); h.reload(); assert.ok(h.row().submitted);
   h.status(failStatus(503)); const { api, effects } = h.hook([]); effects.forEach(f => f());
   await new Promise(resolve => setImmediate(resolve)); assert.match(h.notice(), /Publication is not confirmed/);
-  h.status(published); assert.equal((await api.check()).data.composerRecovered, true); assert.equal(h.creates().length, 0);
+  h.status(published); assert.equal(await api.check(), null); assert.ok(h.row().submitted); assert.equal(h.creates().length, 0);
 });
 
 test('text-only create respects the existing fence; disabled edits keep their separate transport', async () => {
@@ -186,7 +187,8 @@ for (const state of ['stored', 'published', 'expired', 'unknown']) test(`mount s
 test('confirmed recovery clears the unchanged submission draft, never a different current draft or legacy unknown snapshot', async () => {
   for (const current of ['original', 'changed', undefined]) {
     const h = fixture(); let cleared = 0;
-    await h.stage([image()], undefined, false, 'original'); h.status(published);
+    await h.stage([image()], undefined, false, 'original');
+    h.store.put(999, composerStageKey(scope), { ...h.row(), receipt: { data: { postId: 777 } } }, 'action');
     const result = await h.hook([], true, { draftSnapshot: current, onRecovered: () => { cleared++; } }).api.check();
     assert.equal(result.data.composerRecovered, true);
     assert.equal(cleared, current === 'original' ? 1 : 0);
@@ -207,10 +209,10 @@ test('explicit separate-post choice preserves the uncertain original and allocat
 test('separate choice rechecks publication and rejects stale operation or account, never creates', async () => {
   const h = fixture(), old = await h.stage([image()]);
   const api = h.hook().api; await api.check(); h.status(published);
-  assert.equal((await api.separate()).data.composerRecovered, true); assert.equal(h.creates().length, 0);
+  assert.equal(await api.separate(), null); assert.ok(h.row().submitted); assert.equal(h.creates().length, 0);
   assert.equal(h.store.entries(999, `${composerStageKey(scope)}:unconfirmed:`).length, 0);
-  await assert.rejects(h.factory().separate(999, scope, target, old.operationId));
-  h.status(null); await h.stage([image()]); h.boundary.reset(998);
+  await assert.rejects(h.factory().separate(999, scope, target, '00000000-0000-4000-8000-999999999999'));
+  h.boundary.reset(998);
   await assert.rejects(h.factory().separate(999, scope, target, old.operationId));
 });
 

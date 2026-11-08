@@ -93,7 +93,8 @@ jobs:
       # composer stage, and (release 2.2.3) migration 28's predefined-Verse room media binding (PS-FUNC-IOS-732) and
       # migration 29's resource deletion completion (PS-FUNC-API-070, the 069 settle), and
       # release 2.2.5 migrations 31–37: provider GIF provenance/delivery, current post counts
-      # and owner-controlled image-save policy, and (round 2.2.6) migration 43's private PhotoDNA runtime bucket migration 44's per-case automated report state and migration 45's Cloudflare notice withhold.
+      # and owner-controlled image-save policy, and (round 2.2.6) migration 43's private PhotoDNA runtime bucket migration 44's per-case automated report state and migration 45's Cloudflare notice withhold, and (round 2.2.7)
+      # migration 46's once-only Verse Logs post outcomes.
       # Each includes its runtime and rollback proof.
       - name: Migration and security proofs (disposable PostgreSQL 17)
         working-directory: backend-logic
@@ -131,7 +132,8 @@ jobs:
             tests/canonicalActorErasure.pgproof.mjs \
             tests/photoDnaRuntimeBucket.pgproof.mjs \
             tests/ncmecReportState.pgproof.mjs \
-            tests/cloudflareNoticeWithhold.pgproof.mjs; do
+            tests/cloudflareNoticeWithhold.pgproof.mjs \
+            tests/versePostOutcomeOnce.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"

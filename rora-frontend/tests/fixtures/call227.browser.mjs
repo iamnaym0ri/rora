@@ -57,6 +57,47 @@ async page => {
   await page.waitForFunction(() => window.fixture.calls.some(c => c.url.endsWith('/state')) && !window.fixture.call.callBusy);
   check('mismatched canonical authority refuses before permission or join', await page.evaluate(() => !window.fixture.captureRequests.length && !window.fixture.calls.some(c => c.method === 'post')));
 
+  await open();
+  await page.evaluate(() => { window.fixture.deferState = true; });
+  await page.getByRole('button', { name: 'Answer fixture timeline', exact: true }).click();
+  await page.locator('.call-scene').waitFor();
+  check('timeline answer opens the full connecting scene before state or permissions resolve', await page.evaluate(() => window.fixture.state.admission && !window.fixture.captureRequests.length));
+  await page.evaluate(() => { window.fixture.deferState = false; window.fixture.finishState(); }); await connected();
+  check('timeline stale voice card uses canonical video for both OS preflight and live tiles', await page.evaluate(() => window.fixture.captureRequests[0].video && window.fixture.state.media.camEnabled && window.fixture.state.media.micEnabled));
+
+  await open();
+  await page.evaluate(() => { window.fixture.video = false; });
+  await page.getByRole('button', { name: 'Answer fixture video', exact: true }).click();
+  await page.waitForFunction(() => window.fixture.state.status === 'connected');
+  check('incoming stale video hint cannot override canonical voice intent', await page.evaluate(() => !window.fixture.captureRequests[0].video && !window.fixture.state.media.camEnabled));
+
+  await open();
+  await page.evaluate(() => { window.fixture.joinError = { status: 503, data: { code: 'call_state_unavailable' } }; });
+  await page.getByRole('button', { name: 'Answer fixture timeline', exact: true }).click();
+  await page.getByRole('button', { name: 'Try again', exact: true }).waitFor();
+  const beforeRetry = await page.evaluate(() => window.fixture.calls.length);
+  await page.evaluate(() => { window.fixture.joinError = null; });
+  await page.getByRole('button', { name: 'Try again', exact: true }).click(); await connected();
+  check('lost join explicit retry reads state before repeating join and token, preserves video', await page.evaluate(start => {
+    const calls = window.fixture.calls.slice(start).filter(c => /\/(state|join|token)$/.test(c.url));
+    const join = calls.findIndex(c => c.url.endsWith('/join')), token = calls.findIndex(c => c.url.endsWith('/token'));
+    return join > 0 && token > join && calls.slice(0, join).some(c => c.url.endsWith('/state'))
+      && calls.filter(c => c.url.endsWith('/join')).length === 1
+      && window.fixture.state.media.camEnabled && window.fixture.state.media.micEnabled;
+  }, beforeRetry));
+
+  for (const [status, code] of [[400, 'call_ended'], [403, 'call_not_allowed'], [404, 'call_unknown']]) {
+    await open();
+    await page.evaluate(value => { window.fixture.joinError = value; }, { status, data: { code } });
+    await page.getByRole('button', { name: 'Answer fixture timeline', exact: true }).click();
+    await page.waitForFunction(() => window.fixture.call.callRefused);
+    check(`${code} stops admission without a token or retry`, await page.evaluate(() => !window.fixture.calls.some(c => c.url.endsWith('/token')) && window.fixture.calls.filter(c => c.url.endsWith('/join')).length === 1));
+  }
+
+  await open(); await page.evaluate(() => window.fixture.reset());
+  await page.getByRole('button', { name: 'Answer fixture video', exact: true }).click();
+  check('old-account incoming action cannot capture or join', await page.evaluate(() => !window.fixture.captureRequests.length && !window.fixture.calls.some(c => c.method === 'post')));
+
   for (const departure of ['trueBackground', 'reset', 'navigation']) {
     await open();
     await page.evaluate(() => { window.fixture.deferCapture = true; });

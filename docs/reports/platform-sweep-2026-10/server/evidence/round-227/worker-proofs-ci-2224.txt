@@ -1,0 +1,37 @@
+PASS  media_policy_contract                0.1s  Ran 23 tests in 0.033s | OK
+PASS  content_tier_contract                0.3s  23/23 content-tier mirror checks passed
+PASS  database_url_contract                0.0s  Embedding worker database URL contract — passed
+PASS  scan_parts_contract                  0.5s  Ran 24 tests in 0.459s | OK
+PASS  scan_failed_contract                 0.2s  Ran 8 tests in 0.106s | OK
+PASS  prescreen_contract                   0.5s  Ran 10 tests in 0.424s | OK
+PASS  provider_gif_contract                0.5s  Ran 10 tests in 0.433s | OK
+
+7/7 proof files passed
+test_every_image_combination_matches_the_certain_only_oracle (__main__.CertainOnly.test_every_image_combination_matches_the_certain_only_oracle) ... ok
+test_every_video_combination_matches_the_certain_only_oracle (__main__.CertainOnly.test_every_video_combination_matches_the_certain_only_oracle) ... ok
+test_it_is_the_default_and_the_launch_mapping_stays_resolvable (__main__.CertainOnly.test_it_is_the_default_and_the_launch_mapping_stays_resolvable) ... ok
+test_racy_never_acts_and_certain_wins_over_unknown (__main__.CertainOnly.test_racy_never_acts_and_certain_wins_over_unknown) ... ok
+test_the_owner_table_row_by_row (__main__.CertainOnly.test_the_owner_table_row_by_row) ... ok
+test_adult_very_likely_is_an_adult_refusal_not_csam (__main__.ChildSafetyBoundary.test_adult_very_likely_is_an_adult_refusal_not_csam) ... ok
+test_combine_takes_the_strongest (__main__.ChildSafetyBoundary.test_combine_takes_the_strongest) ... ok
+test_no_general_signal_yields_a_restricted_code (__main__.ChildSafetyBoundary.test_no_general_signal_yields_a_restricted_code) ... ok
+test_the_guard_drops_restricted_codes (__main__.ChildSafetyBoundary.test_the_guard_drops_restricted_codes) ... ok
+test_the_restricted_set_is_the_contract_set (__main__.ChildSafetyBoundary.test_the_restricted_set_is_the_contract_set) ... ok
+test_current_enforcement_is_preserved (__main__.Mapping.test_current_enforcement_is_preserved) ... ok
+test_every_image_combination_matches_the_oracle (__main__.Mapping.test_every_image_combination_matches_the_oracle) ... ok
+test_every_video_combination_matches_the_oracle (__main__.Mapping.test_every_video_combination_matches_the_oracle) ... ok
+test_malformed_signals_are_review (__main__.Mapping.test_malformed_signals_are_review) ... ok
+test_unknown_mapping_version_is_never_a_pass (__main__.Mapping.test_unknown_mapping_version_is_never_a_pass) ... ok
+test_violence_uses_the_imagery_code (__main__.Mapping.test_violence_uses_the_imagery_code) ... ok
+test_a_policy_cannot_remove_the_floor (__main__.Policy.test_a_policy_cannot_remove_the_floor) ... ok
+test_a_policy_may_add_specialists_and_unknowns_are_kept (__main__.Policy.test_a_policy_may_add_specialists_and_unknowns_are_kept) ... ok
+test_classes_from_mime_and_decoder (__main__.Policy.test_classes_from_mime_and_decoder) ... ok
+test_no_active_policy_is_inactive_with_launch_defaults (__main__.Policy.test_no_active_policy_is_inactive_with_launch_defaults) ... ok
+test_no_specialist_code_is_active_at_launch (__main__.Policy.test_no_specialist_code_is_active_at_launch) ... ok
+test_policy_without_a_block_uses_defaults_and_records_identity (__main__.Policy.test_policy_without_a_block_uses_defaults_and_records_identity) ... ok
+test_required_per_class (__main__.Policy.test_required_per_class) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.039s
+
+OK

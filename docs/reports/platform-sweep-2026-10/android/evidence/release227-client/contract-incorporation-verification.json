@@ -1,0 +1,76 @@
+{
+  "clientParent": "be555c7b17ef662b760436465f507c4b91362fdf",
+  "serverParent": "3bbac40da93789b631ed4b9cf3172bb4903d8c20",
+  "proof": "source/isolated-fixture",
+  "incomingForeignTreeExact": true,
+  "node": {
+    "platformRecoveryLogs": 626,
+    "calls": 104,
+    "total": 730,
+    "failures": 0
+  },
+  "serverContracts": {
+    "files": 4,
+    "tests": 25
+  },
+  "browser": {
+    "callPermission": 8,
+    "calls": 22,
+    "ownerLogs": 5,
+    "aestheticPosting": 6,
+    "externalRequests": 0,
+    "pageErrors": 0,
+    "realCapture": false,
+    "RTC": false
+  },
+  "negativeControls": {
+    "base": "be555c7b17ef662b760436465f507c4b91362fdf",
+    "expectedFailures": 4
+  },
+  "lint": {
+    "files": 12,
+    "errors": 0,
+    "warnings": 0
+  },
+  "legal": {
+    "bindings": 357,
+    "matching": 352,
+    "intentionalMismatches": [
+      "rora-frontend/src/axios.jsx",
+      "rora-frontend/src/main.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "rora-frontend/src/platform/composerStages.js",
+      "rora-frontend/src/platform/useComposerStages.js"
+    ],
+    "activationAllowed": false,
+    "boundFilesFinal": false
+  },
+  "deployGuards": [
+    {
+      "path": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "path": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ],
+  "fixtureCleanup": "Owned serve-only Vite38256 parent35356 identity checked and stopped",
+  "request": "R227-492-CANONICAL-POST",
+  "finalClientSource": false,
+  "fullSuites": false,
+  "ordinaryBuild": false,
+  "hostedCI": false,
+  "phoneAccess": false,
+  "productionAction": false,
+  "socialLedgerDelta": 0,
+  "secretScan": {
+    "textFiles": 82,
+    "suppressions": 0,
+    "findings": 0
+  }
+}

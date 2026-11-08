@@ -1,0 +1,30 @@
+# RED: the new 487/490/123 tests run against the unchanged server-source tree (git archive of c835ecd1 = 97472765 product + docs), with only the new tests and the new contract files copied in. 13 of 20 fail, each for the named defect; the 7 that pass are the unchanged 117 cases and the 490 cases whose answers did not change.
+   × open: /calls/state shows the call ringing with its original video intent and never joins 208ms
+   × answer: stale, wrong-account, blocked, minor-rule and unknown answers are coded refusals and write nothing 10ms
+   × history: the end card in the conversation carries the original video intent 13ms
+   × the client contract fixtures are exactly what the routes above answered 10ms
+   × 487: the owner reads the post outcomes (generic, no detection detail); kind=post_outcomes lists only them 15ms
+   × 487: a repeated outcome for one operation is one entry; another outcome, another author or an unkeyed attempt is its own 3ms
+   × 487: only the current owner reads; members, another Verse's owner, a former owner and the signed-out are refused 4ms
+   × 487: the keyset cursor pages a created_at tie group exactly once, newest first, while a new entry arrives 1ms
+   × 487: an unreadable log answers available:false (never an empty list); a failed write never throws 1ms
+   × the client contract fixtures (owner) are exactly what the handler answered 8ms
+   × 123: a lost response after a committed create, then the same retry, is never logged as failed (stage published: 503 attachment_status_required; stage consumed: 409 already used) 22ms
+   × 487: a create refused by the gate is one refused entry for the composer's operation; a stage read failure is one failed entry; neither posts 4ms
+   × the client contract fixtures (author) are exactly what the create answered 3ms
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected [ [ 'outcomeLog', 'failed', null ] ] to deeply equal []
+AssertionError: expected [ [ 'outcomeLog', 'refused', null ] ] to deeply equal [ [ 'outcomeLog', 'refused', …(1) ] ]
+AssertionError: expected { …(3) } to deeply equal { …(5) }
+AssertionError: expected { Object (kind, sessionId, ...) } to match object { sessionId: '10', …(5) }
+AssertionError: expected [ 400, { error: 'Call has ended' } ] to deeply equal [ 400, …(1) ]
+AssertionError: expected { '10': undefined, …(4) } to deeply equal { '10': true, '11': false, …(3) }
+AssertionError: expected { …(2) } to deeply equal { open: { …(8) }, …(2) }
+AssertionError: expected [ Array(4) ] to deeply equal [ Array(3) ]
+AssertionError: expected [ …(9) ] to deeply equal [ …(6) ]
+AssertionError: expected { available: true, entries: [], …(3) } to match object { available: true, entries: [], …(2) }
+AssertionError: expected [ '6', '5' ] to deeply equal [ '5', '4' ]
+AssertionError: expected { verse_id: 77, …(13) } to be null
+AssertionError: expected { deniedMember: { …(3) }, …(6) } to deeply equal { …(15) }
+ Test Files  3 failed (3)
+      Tests  13 failed | 7 passed (20)

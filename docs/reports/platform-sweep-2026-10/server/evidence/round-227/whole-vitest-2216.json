@@ -1,0 +1,16 @@
+{
+  "command": "SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key npx vitest run (backend-logic)",
+  "tree": "server/platform-sweep-227 working tree for this server-source",
+  "numTotalTests": 4818,
+  "numPassedTests": 4818,
+  "numFailedTests": 0,
+  "files": 310,
+  "failedFiles": [],
+  "newOrChanged": {
+    "tests/aestheticStagedCreate117.test.mjs": 8,
+    "tests/callAnswer490.test.mjs": 6,
+    "tests/callIncoming226.test.mjs": 8,
+    "tests/verseLogs487.test.mjs": 6,
+    "tests/versePostOutcomeLog122.test.mjs": 5
+  }
+}

@@ -126,6 +126,7 @@ function clampSummary(summary) {
  * @param {Object|null} [params.impact]
  * @param {Object} [params.metadata]
  * @param {string|null} [params.traceId]
+ * @param {"error"|"ignore"} [params.duplicate] "ignore": a unique-index duplicate (23505) is an existing entry
  * @returns {Promise<Object|null>} inserted row or null on failure
  */
 export async function recordOwnerAuditEvent({
@@ -141,6 +142,9 @@ export async function recordOwnerAuditEvent({
   impact = null,
   metadata = {},
   traceId = null,
+  // PS-FUNC-API-767 (migration 46): "ignore" when a once-only index guards this entry. A duplicate (23505) then
+  // means the entry already exists: null, and nothing is logged as an error.
+  duplicate = "error",
 } = {}) {
   try {
     const numericVerseId = Number(verseId);
@@ -187,6 +191,7 @@ export async function recordOwnerAuditEvent({
       .single();
 
     if (error) {
+      if (duplicate === "ignore" && error.code === "23505") return null;
       logger.error({ err: error, context: "ownerAudit.record" }, "Failed to record owner audit event");
       return null;
     }
@@ -197,36 +202,84 @@ export async function recordOwnerAuditEvent({
   }
 }
 
+// PS-FUNC-WEB-487 (android #2216): a keyset cursor over (created_at, id), newest first, so entries written while the
+// owner pages are never repeated or skipped (rows written in one transaction share created_at). Opaque: base64url of
+// {v:1,t,i}, the last listed entry's instant and id. Offset paging stays for existing callers, now with the id
+// tie-break so a page boundary inside one instant is stable.
+const AUDIT_TIME = /^\d{4}-\d{2}-\d{2}[T ][\d:.]+([Zz]|[+-]\d{2}(:?\d{2})?)?$/;
+const encodeOwnerAuditCursor = (row) => Buffer.from(JSON.stringify({ v: 1, t: String(row.created_at), i: String(row.id) }), "utf8").toString("base64url");
+
+/** The cursor's position, or null when it is not one this reader issued. */
+export function decodeOwnerAuditCursor(cursor) {
+  let c = null;
+  try { c = JSON.parse(Buffer.from(String(cursor), "base64url").toString("utf8")); } catch { c = null; }
+  if (!c || c.v !== 1 || !AUDIT_TIME.test(String(c.t ?? "")) || !/^[1-9][0-9]{0,18}$/.test(String(c.i ?? ""))) return null;
+  return { t: String(c.t), i: String(c.i) };
+}
+
+const AUDIT_COLUMNS = "id, verse_id, actor_user_id, actor_subaccount_id, action_type, target_type, target_id, summary, before_state, after_state, impact, metadata, trace_id, created_at";
+
 /**
  * List recent owner audit events for a verse. Shaped for the owner
  * control-room overview: returns `{ available, entries, ... }`. On read
  * failure returns `{ available: false, reason }` rather than empty
  * entries, so the UI does not lie.
+ *
+ * `actionTypes` (optional) lists only those action types. `cursor` (optional,
+ * from a previous `nextCursor`) pages on the keyset instead of `offset`.
  */
-export async function listOwnerAuditEvents({ verseId, limit = 25, offset = 0 } = {}) {
+export async function listOwnerAuditEvents({ verseId, limit = 25, offset = 0, cursor = null, actionTypes = null } = {}) {
   const numericVerseId = Number(verseId);
   if (!Number.isFinite(numericVerseId) || numericVerseId <= 0) {
     return { available: false, reason: "invalid verseId", entries: [], limit: 0, offset: 0 };
   }
   const safeLimit  = Math.min(Math.max(Number(limit) || 25, 1), 200);
   const safeOffset = Math.max(Number(offset) || 0, 0);
+  const types = Array.isArray(actionTypes) && actionTypes.length ? actionTypes.map(String) : null;
+  let at = cursor ? decodeOwnerAuditCursor(cursor) : null;
+  if (cursor && !at) return { available: false, reason: "invalid cursor", entries: [], limit: safeLimit, offset: 0 };
 
   try {
-    const { data, error } = await supabase
-      .from(TABLE)
-      .select("id, verse_id, actor_user_id, actor_subaccount_id, action_type, target_type, target_id, summary, before_state, after_state, impact, metadata, trace_id, created_at")
-      .eq("verse_id", numericVerseId)
-      .order("created_at", { ascending: false })
-      .range(safeOffset, safeOffset + safeLimit - 1);
-
-    if (error) throw error;
-    const rows = Array.isArray(data) ? data : [];
+    const base = () => {
+      const q = supabase.from(TABLE).select(AUDIT_COLUMNS).eq("verse_id", numericVerseId);
+      return types ? q.in("action_type", types) : q;
+    };
+    const read = async (query) => { const { data, error } = await query; if (error) throw error; return Array.isArray(data) ? data : []; };
+    if (!cursor) {
+      const rows = await read(base().order("created_at", { ascending: false }).order("id", { ascending: false })
+        .range(safeOffset, safeOffset + safeLimit));
+      const page = rows.slice(0, safeLimit);
+      return {
+        available: true,
+        entries: page.map(rowToEntry),
+        limit:   safeLimit,
+        offset:  safeOffset,
+        count:   page.length,
+        nextCursor: rows.length > safeLimit ? encodeOwnerAuditCursor(page[page.length - 1]) : null,
+      };
+    }
+    // Up to n entries strictly after `at` in (created_at desc, id desc): the rest of its instant, then older instants.
+    const after = async (n) => {
+      const ties = await read(base().eq("created_at", at.t).lt("id", at.i).order("id", { ascending: false }).limit(n));
+      if (ties.length) return ties;
+      return read(base().lt("created_at", at.t).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(n));
+    };
+    const page = [];
+    while (page.length < safeLimit) {
+      const got = await after(safeLimit - page.length);
+      if (!got.length) break;
+      page.push(...got);
+      const last = got[got.length - 1];
+      at = { t: String(last.created_at), i: String(last.id) };
+    }
+    const more = page.length === safeLimit && (await after(1)).length > 0;
     return {
       available: true,
-      entries: rows.map(rowToEntry),
+      entries: page.map(rowToEntry),
       limit:   safeLimit,
-      offset:  safeOffset,
-      count:   rows.length,
+      offset:  0,
+      count:   page.length,
+      nextCursor: more ? encodeOwnerAuditCursor(page[page.length - 1]) : null,
     };
   } catch (err) {
     logger.error({ err, verseId: numericVerseId, context: "ownerAudit.list" }, "Failed to list owner audit events");

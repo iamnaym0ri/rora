@@ -120,7 +120,8 @@ export default function CallProvider({ children }) {
       callTitle={initialTitle} startedAt={call.canonicalCard?.startedAt || call.callSession?.created_at}
       lifecycle={call.canonicalCard?.lifecycle || call.callSession?.lifecycle}
       profilesByIdentity={profiles} onGoToProfile={goProfile} onMessage={message} messageNotice={navigationError}
-      errorMessage={call.lastError || callScreenNotice(call.callNotice)} showRetry={!call.callRefused && call.roomStatus === 'error'}
+      errorMessage={call.lastError || callScreenNotice(call.callNotice)} showRetry={!call.callRefused && !call.callBusy && (call.roomStatus === 'error'
+        || call.admissionOpen && !!call.callSession?.id && call.roomStatus !== 'connected' && !!call.callNotice)}
       onRetry={call.retryCallConnection} onClose={call.closeVcOverlay} onRestore={() => call.setVcOverlayOpen(true)}
       onEscRequestClose={call.requestEscOverlayClose} onLeave={() => returnAfterExit(false)} onEnd={() => returnAfterExit(true)}
       onToggleMic={call.toggleMic} onToggleCam={call.toggleCamera} onSendChat={call.sendChat}

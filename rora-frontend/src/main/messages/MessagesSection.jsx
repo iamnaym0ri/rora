@@ -4508,29 +4508,10 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
     lifecycle={card.lifecycle}
     viewerIsCaller={card.caller?.id != null && String(card.caller.id) === String(card.caller?.kind === 'user' ? user?.id : lookIntoSelfSubaccountId)}
     onCallBack={handleVoiceCallClick} callBackDisabled={callBusy || callRefused || !activeCallThreadId}
-    onJoin={() => call.joinCall({ card, camEnabled: false })} />;
+    onJoin={() => call.joinCall({ card })} />;
 
-  // The incoming-call island opens this conversation with the call to join
-  // (IncomingCallIsland.jsx). Join once its card is here and joinable; a stale
-  // history entry (older than 20 s) never joins again.
-  const pendingCallJoinRef = useRef(null);
-  const handledCallJoinKeyRef = useRef(null);
-  useEffect(() => {
-    const sessionId = location.state?.joinCallSession, at = Number(location.state?.joinCallAt);
-    if (!sessionId || handledCallJoinKeyRef.current === location.key) return;
-    handledCallJoinKeyRef.current = location.key;
-    if (!Number.isFinite(at) || Date.now() - at > 20000) return;
-    pendingCallJoinRef.current = { sessionId: String(sessionId), video: location.state?.joinCallVideo === true, until: at + 20000 };
-  }, [location.key, location.state]);
-  useEffect(() => {
-    const pending = pendingCallJoinRef.current;
-    if (!pending) return;
-    if (Date.now() > pending.until) { pendingCallJoinRef.current = null; return; }
-    const card = callHistory.cards.find(row => String(row.sessionId) === pending.sessionId);
-    if (!card || callBusy) return;
-    pendingCallJoinRef.current = null;
-    if (card.canJoin) void call.joinCall({ card, camEnabled: pending.video });
-  }, [callHistory.cards, callBusy, call]);
+  // Navigation (including old joinCallSession state) is never consent to answer.
+  // The island and timeline invoke the global controller from explicit taps.
 
   const tabletCollapsedRailTitle = tabletCollapsedRailMode === "lookInto" ? "LI" : "DM's";
   const tabletCollapsedTargets = tabletCollapsedRailMode === "lookInto" ? collapsedLookIntoRows : collapsedDmTargets;

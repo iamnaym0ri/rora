@@ -21,6 +21,7 @@ import CommandPanelWindowPicker from "./commandPanelWindowPicker.jsx";
 import { can, VERSE_CAPABILITY } from '../../commands/verseAuthority.js';
 import { attentionItems, auditDisplay, quickCreateCommands } from '../../commands/commandInformation.js';
 import useCommandRead from '../../commands/pages/useCommandRead.js';
+import useVersePostOutcomes from '../../commands/pages/useVersePostOutcomes.js';
 import { useCommandPageBack } from '../../commands/pages/commandPageGuard.js';
 import { CommandTaskPage, CommandTaskGroup, CommandTaskRow, CommandTaskState } from '../../commands/pages/CommandTaskPage.jsx';
 import CommandRefreshButton from '../../commands/pages/CommandRefreshButton.jsx';
@@ -269,13 +270,26 @@ function HistoricalTelemetry({ telemetry }) {
 export function CommandPanelVerseLogsSection() {
   const { verseId, verseActor: actor, rawPayload } = useVerse();
   const [technical, setTechnical] = useState(false);
-  useCommandPageBack(technical, () => setTechnical(false));
+  const [postProblems, setPostProblems] = useState(false);
+  useCommandPageBack(technical || postProblems, () => { setTechnical(false); setPostProblems(false); });
   const allowed = can(actor, VERSE_CAPABILITY.SETTINGS_MANAGE);
   const read = useCommandRead(`verse:${verseId}:audit`, async ({ signal }) => {
     const response = await axios.get(`/verses/${encodeURIComponent(String(verseId))}/admin/audit`, { signal, params: { limit: 100 }, roraLocalVerseRead: true });
     return response.data?.audit;
-  }, allowed);
+  }, allowed && !postProblems);
+  const outcomes = useVersePostOutcomes(verseId, allowed && postProblems);
   if (!allowed) return <CommandTaskState state="denied" title="Only the owner can read these changes." />;
+  if (postProblems) return <CommandTaskPage title="Post problems" description="Recorded problems with posts in this Verse."
+    onBack={() => setPostProblems(false)} actions={<CommandRefreshButton label="Refresh post problems" onRefresh={outcomes.refresh} confirmation="Post problems refreshed" />}>
+    {outcomes.state !== 'ready' && <CommandTaskState state={outcomes.state}
+      title={outcomes.state === 'loading' ? 'Loading post problems…' : outcomes.state === 'denied' ? 'Access to these changes was removed.' : 'Post problems could not be loaded.'}
+      onRetry={outcomes.refresh} />}
+    {outcomes.state === 'ready' && !outcomes.entries.length && <CommandTaskState state="empty" title="No recorded post problems" />}
+    <ol className="cp-activity-list">{outcomes.entries.map(entry => <li key={entry.id}>
+      <p>{entry.summary}</p><time dateTime={entry.createdAt || undefined}>{formatAuditTime(entry.createdAt)}</time>
+    </li>)}</ol>
+    {outcomes.nextCursor && <CommandTaskRow label="Load earlier post problems" onOpen={outcomes.loadMore} disabled={outcomes.reading} />}
+  </CommandTaskPage>;
   const entries = (read.data?.entries || []).map(entry => ({ ...auditDisplay(entry, rawPayload?.verse?.members), id: entry.id }));
   const shown = entries.filter(entry => technical ? !entry.authored : entry.authored);
   return <CommandTaskPage verseScoped={!technical} title={technical ? 'Technical activity' : 'Activity'}
@@ -292,7 +306,8 @@ export function CommandPanelVerseLogsSection() {
       </li>)}</ol>
       <p className="cp-task-description">Showing the latest {entries.length} recorded events, up to 100. This is not a complete history.</p>
     </>}
-    {!technical && <CommandTaskRow label="Technical activity" description="System checks and recipe updates" onOpen={() => setTechnical(true)} />}
+    {!technical && <><CommandTaskRow label="Post problems" description="Posts that could not be published or were removed" onOpen={() => setPostProblems(true)} />
+      <CommandTaskRow label="Technical activity" description="System checks and recipe updates" onOpen={() => setTechnical(true)} /></>}
   </CommandTaskPage>;
 }
 

@@ -136,4 +136,314 @@ writes `moderation_subject_state` `removed`, is not logged yet.
   - a Verse Logs read on the owner's Verse lists entries only for real refusals or removals.
 - **Rollback:** the API to the then-current target. The owner-log rows written by 122 are ordinary log rows and stay.
 
-MAIN UI TOUCHED: none (server only). SWEEP-SOCIAL ledger delta 0. Skills used: none.
+## 7. Contract-request #2216 (android): 487 Verse Logs and 490 call answer
+
+Task `server-contract-request` / exec `server-mw7ilqou-uce6e`, causation `67171289-…` (android `fe89eb55`, request
+`release227-client-contracts-2026-11-08.1`). Same branch, on top of `97472765` + `c835ecd1`. No production action,
+deploy, variable, migration or user email.
+
+### 7.1 PS-FUNC-WEB-487: Verse Logs post outcomes, contract `.2`
+
+The 122 record and route stay; contract **`verse-post-outcome-log-2026-11-08.2`** supersedes `.1` (not consumed by
+any client yet). What changed:
+- **One entry per author operation and outcome.** `metadata.operation` is an opaque `op_` reference (sha-256 of the
+  author id and their composer operation or create key, truncated). The raw key never reaches the owner. A
+  same-operation retry that is refused or fails again adds no row; another outcome, another author or an unkeyed
+  attempt is its own row. Removals stay once per post.
+- **Read:** `GET /verses/:id/admin/audit?kind=post_outcomes` lists only `verse.post.*`. `cursor` pages on an opaque
+  keyset over `(created_at, id)`, newest first, the same design as 904's event log. Offset paging stays and now
+  breaks ties by id.
+- **Owner only**, unchanged and now proven from the real handler: the current `verses.owner_user_id` only. A member,
+  another Verse's owner and a former owner get 403 `NOT_VERSE_OWNER`; signed out 401; unknown 404; invalid 400.
+- **Entry identity:** `entry.id` (the log row). `targetId` is the canonical `rora_posts.id` for all three surfaces
+  (a Showcase work's and a Reader work's id are their post ids). It is null when nothing was posted. Showcase image
+  Resource ids, persona ids and Feed ids never appear.
+- **Not logged:** an upload refused or failed at attach. Nothing was submitted to a Verse, and the stage is scoped by
+  verse type, not one Verse. The composer shows the author that file's outcome.
+- **Author reconciliation** uses the existing receipts, with no parallel protocol:
+  - text-only: the text-post receipt;
+  - staged media: the stage status (`published` = committed);
+  - Showcase: the same `idempotencyKey`.
+  A 422 refusal is final for that content.
+
+**PS-FUNC-API-123 (P2, found while answering; fixed on source, never deployed).** 122 logged `failed: Nothing was
+posted` for the stage answer `attachment_status_required`. That is the answer a retry gets when its stage was already
+published by a committed post (a lost response). Now:
+- `failed` is skipped for that answer;
+- `failed` is recorded once per operation;
+- its text speaks about that attempt only: "A post didn't go through because of a problem on Rora's side. Nothing
+  was posted that time."
+
+**Proof:**
+- `tests/verseLogs487.test.mjs` 6/6: the real handler, writer and reader; 15 owner fixtures.
+- `tests/aestheticStagedCreate117.test.mjs` 8/8: the real create with the composer's exact payload; 5 author fixtures:
+  - lost response then retry: 409 `media_upload_already_used` (stage consumed) and 503 `attachment_status_required`
+    (stage published), with no entry;
+  - stage status `published` + `reconciliationRequired`;
+  - create refused: one `refused` entry;
+  - stage read failure: one `failed` entry.
+- Both files check the contract's fixtures against the real output on every run.
+
+### 7.2 PS-FUNC-WEB-490: incoming-call answer, contract `call-answer-2026-11-08.1`
+
+**Fact:** Rora sends **no push notification for a call**. There is no inbox event type, no push policy entry and no
+call writer. A ringing call reaches a phone only through `GET /calls/incoming` while the app runs. So there is no
+notification or lock-screen surface to answer from, and no action identifier exists. A DM notification is never a
+call and never consent.
+
+A real lock-screen ring is a new cross-role feature: PushKit + CallKit by imac, CallStyle full-screen by android, plus
+a server event, policy and privacy review. That is a coordinator/owner decision (UNRESOLVED in the handoff). If
+approved, it resolves through the same authenticated path below.
+
+**What the contract fixes for the paths that exist:**
+- **open:** `GET /calls/state` shows the call ringing; it never joins.
+- **answer:** `POST /calls/join {sessionId}`, only on an explicit Answer. The server evaluates the current session
+  account: membership, blocks and the minor rule.
+- **connect:** `POST /calls/token`.
+- **order:** preflight permissions, then join.
+
+**Server changes (additive):**
+- `/calls/state` and `/calls/history` cards gain `video`: the caller's original intent, the same `call_media` read as
+  `/calls/incoming`, now one helper. The server keeps no mute or camera state, so the user's choices stay client
+  state.
+- The join refusals gain codes: `call_unknown` 404, `call_ended` 400, `call_not_allowed` 403. The texts are
+  unchanged.
+
+**Proof:**
+- `tests/callAnswer490.test.mjs` 6/6: the exact route lines from `mainController.js`, with 17 fixtures (open: ringing
+  video/voice, answered, ended, blocked, wrong account, unknown, unavailable; answer: ringing, repeated same account,
+  ended, deadline passed, wrong account, blocked, minor rule, unknown; history).
+- `tests/callLifecycle225.pgproof.mjs` 19/19 on disposable PostgreSQL 17, with the real migration 38 SQL and the
+  modified `callService.js`: answer latch, one participant, expiry wins, concurrent join/expiry.
+
+### 7.3 Checks
+
+- **RED** on the unchanged tree (git archive of `c835ecd1`): 13 of the 20 new or extended tests fail, each for the
+  named defect (`evidence/round-227/contract-request-2216-red.txt`). **GREEN** after.
+- Whole vitest (CI placeholder env): **4818/4818**, 310 files, 0 failed (`evidence/round-227/whole-vitest-2216.json`).
+- **Known limit (in the contract):** de-duplication is a read before the write, with no unique constraint and no
+  migration. Sequential retries never add a row. Two requests under one key refused at the same instant can both
+  write.
+- `checkLegalRelease`: exactly the 4 pre-activation issues, with no source mismatch. Three bindings were refreshed:
+  - `callService.js` `7269461c→1d882c8e`;
+  - `verseService.js` `9544c4f3→21f64bff`;
+  - `showcaseRuntimeService.js` `e07a1aa9→ecb9912a`.
+  357 bindings; `activationAllowed=false`. android's checkpoint requested no binding refresh.
+- No migration. The Security Node chain carries (no SQL changed).
+
+**Release entries:** API only, with the same disposition as §6 (no migration, variable or worker change). Add a
+post-deploy read-only check: `/calls/state` answers carry `video`.
+
+## 8. iMac #2219/#2224 (767, 768) and the owner's moderation decision (8 Nov)
+
+Task `server-address-review` / exec `server-mw7jmzq6-1dgdr`, causation `d423f11f-…` (iMac #2224 on `0bbc5f51`; #2219
+on `97472765`). 487, 123 and 490 were accepted and are unchanged.
+
+### 8.1 PS-FUNC-API-767: once-only, atomically (migration 46)
+
+The iMac reproduced 2 rows from concurrent calls, for both the removal note and the new operation dedupe. Both
+read before they wrote. The fix makes once-only the **database's** guarantee:
+- `verse_owner_audit_post_removed_once`: a unique index on `(verse_id, target_id)`, where the action is
+  `verse.post.removed`.
+- `verse_owner_audit_post_operation_once`: a unique index on `(verse_id, action_type, metadata->>'operation')`, where
+  the action is refused or failed and an operation exists. Unkeyed attempts stay outside it.
+- The API writer no longer reads first. It inserts with `duplicate: "ignore"`, so a 23505 on these indexes means the
+  entry exists: it returns null and logs no error.
+
+### 8.2 PS-FUNC-API-768: every removal path (migration 46)
+
+An AFTER trigger `verse_post_outcome_removed` on `moderation_subject_state` (INSERT, or UPDATE OF
+`visibility_state`) records a post (subject_type `post`, also Showcase and Reader works) that becomes `removed`, by
+any writer:
+- the API repository;
+- a moderator;
+- the media worker;
+- migration 27's `reader_work_file_parent_v1`.
+
+The API hook in `moderation/repository.js` is removed, and the file is back to its release bytes (`c75ed856`).
+
+Details:
+- The trigger function is SECURITY DEFINER, with a fixed search_path and no EXECUTE for PUBLIC.
+- It writes the generic summary only, and uses `ON CONFLICT DO NOTHING` on the removal index.
+- Any failure is a WARNING (SQLSTATE only) and never fails the removal.
+- It skips predefined-Verse posts (a text key), Verses that no longer exist, and non-post subjects.
+
+### 8.3 Migration 46 (pre-approved; SENSITIVE)
+
+| File | sha256 |
+|---|---|
+| `PLATFORM_SWEEP_2026-11-08_46_verse_post_outcome_once.sql` | `f68c8987b08fc5166bcf1a006b5512597ef8bc6b1713c379dddc2aad9300f089` |
+| `….verify.sql` (catalog, read-only; corrected in §9) | `9a900d6fa6fdb54df1cf6263feaabebe1fd4aaf137770a82f2e58fdb8b567264` (was `95fcdf47…`) |
+| `….rollback.sql` (data-preserving) | `b5a602dd15fecb7cf50f773976072cf0fff5370241c70e5e6d1a2e53dfa48216` |
+
+**Sensitivity:** the owner audit log, plus a trigger on the moderation state table. It adds two partial unique indexes
+and one trigger. No column, constraint, RLS or grant changes; no backfill; no existing row rewritten. No existing row
+is in the indexes' scope: the `verse.post.*` entries were never deployed. The audit role cannot read that table, so
+this was confirmed from the code history.
+
+**Locks:** SHARE on the owner log while the indexes build (about 1,000 rows); SHARE ROW EXCLUSIVE on
+`moderation_subject_state`. `lock_timeout` 5 s.
+
+**Live catalog** (read-only audit role; `evidence/round-227/m46-and-moderation-catalog.*`):
+- PG 17.6;
+- `rora_posts.verse_id` is text, `user_id` integer, `verse_subaccount_id` integer;
+- `verses.verse_id` is integer;
+- the owner log has 3 indexes (PK + 2 non-unique) and no triggers;
+- `moderation_subject_state` has 3 triggers (`media_cache_invalidation` AFTER; `media_safety_release_guard` and
+  `reader_work_file_release_guard` BEFORE), none conflicting;
+- no name collisions.
+
+**D-066:** no table is created. The proof runs the REAL API writer and reader as `service_role`.
+
+**Rollback:** drops the trigger, the function and both indexes. Every owner-log row stays.
+
+**Proof:** `tests/versePostOutcomeOnce.pgproof.mjs` **13/13** on PostgreSQL 17 (`evidence/round-227/m46-pgproof.txt`).
+It uses the REAL migration 27 SQL, the hold and release-guard triggers, and the REAL API writer and reader through
+pgRestSubset:
+- **Negative controls before 46:** 768 (the file is refused, the work is removed, 0 entries) and 767 (concurrent
+  identical refusals give 2 rows).
+- **After 46:**
+  - apply, verify, and a second apply is refused;
+  - migration 27's removal gives exactly 1 entry, equal to the contract fixture's row;
+  - API, INSERT and Showcase removals each give 1 entry, with their surface;
+  - restore then re-remove gives 1;
+  - two sessions removing at once give 1;
+  - concurrent identical refusals: the second waits on the index, answers null and logs no error, giving 1;
+  - sequential and case-changed keys give 1; another outcome, author or unkeyed attempt is its own entry;
+  - a failing log insert is a WARNING and the removal still commits;
+  - skips are as above;
+  - the real reader lists the entries;
+  - rollback keeps every row, re-apply works.
+- Added to the CI security chain (`backend-suites.yml`).
+
+**Contract** `verse-post-outcome-log-2026-11-08.3`: the API shape is unchanged; `metadata.contract` reads `.3`. The
+fixtures are regenerated and checked by the tests.
+
+### 8.4 PS-SAFE-WORKER-124: owner decision, automated NSFW acts only on a certain result
+
+The only mapping from Google's likelihoods to an action is `embed-worker/media_policy.py` (the API has none). A new
+versioned mapping, **`sfw-2026-11-08.1`**, is now the default. The launch mapping `sfw-2026-10-06.1` stays resolvable,
+so results naming it, and any policy pinning it, keep their meaning.
+
+| Category × likelihood | Before (`sfw-2026-10-06.1`) | After (`sfw-2026-11-08.1`) |
+|---|---|---|
+| adult VERY_LIKELY | refuse (`adult_policy_violation`) | **refuse** (unchanged) |
+| adult LIKELY | refuse | **pass** |
+| adult POSSIBLE | review (hold) | **pass** |
+| adult UNLIKELY / VERY_UNLIKELY | pass | pass |
+| violence VERY_LIKELY | refuse (`violent_imagery`) | **refuse** (unchanged) |
+| violence LIKELY | refuse | **pass** |
+| violence POSSIBLE | review (hold) | **pass** |
+| racy LIKELY / VERY_LIKELY | review (hold) | **pass** (racy never acts) |
+| racy POSSIBLE or lower | pass | pass |
+| video adult (pornography) VERY_LIKELY / LIKELY / POSSIBLE | refuse / refuse / review | **refuse** / pass / pass |
+| any required dimension missing / UNKNOWN | review (`screening_unavailable`) | review (**unchanged** fail-closed) |
+
+**Unchanged and strict:**
+- known-content matching (Arachnid Shield, PhotoDNA, the Cloudflare notice), which are separate capabilities;
+- every child-safety code and rule (the restricted set, the floor, restricted review);
+- the Verse content tiers (`content_tier.py` relaxes only reason codes, so it stays consistent).
+
+**No minor-specific rule exists** in the mapping (it has no age input). Minor mode changes distribution (feed and
+discovery), not screening.
+
+**No environment variable** holds a threshold. The worker uses the active policy's `mediaSafety.mappingVersion` if
+set, otherwise its default.
+
+**Proofs:**
+- `proofs/media_policy_contract.py` **23/23**:
+  - all 512 image combinations and every video value against a certain-only oracle;
+  - the owner's table row by row, before (launch mapping) and after;
+  - the launch mapping's exhaustive checks, named explicitly;
+  - no restricted code under either mapping.
+- The CI worker set: **7/7** (`evidence/round-227/worker-proofs-ci-2224.txt`).
+- Updated, but **not run on this host:** `safety_providers_contract` §3/§4, `video_adapter_contract`,
+  `specialist_and_result_contract`, `media_dispatch_pg` and `video_e2e_pg`. They need pillow, google-auth, psycopg and
+  Docker images; `check_go` refused a test venv (`worker-proof-test-venv` is not an allowed side effect). They are not
+  in CI either. `integration_real_migrations_pg` pins the launch mapping in its seeded policy, so its POSSIBLE-hold and
+  LIKELY-refuse checks are unchanged: they show that a pinned policy keeps the old behaviour.
+
+**Holds the new rule would release:**
+- **Live (read-only audit role):** `media_admissions` has 4 rows `awaiting_review`. Hold reasons across all states:
+  `adult_policy_violation` 6, `violent_imagery` 2, `screening_unavailable` 1, `coverage_incomplete` 1.
+  `moderation_subject_state` has 124 `pending_review` across all subject kinds, including text holds.
+- **Exact count UNKNOWN:** by design, the audit role cannot join a hold's state to its reason or read the screening
+  signals. The grant step below counts it.
+
+### 8.5 Release-proposal entries (for the 2.2.7 assembly)
+
+1. **Migration 46:** apply the forward file (sha above), then run `verify.sql` (expect `migration_46_verify_passed`).
+   Apply it with the API deploy. Before 46, the 2.2.7 API writes refused/failed entries without de-duplication and
+   logs no removals.
+2. **API deploy** from R (as in §6).
+3. **Worker deploy** from R (`embed-worker/media_policy.py` changed), by the guarded method used for the worker in
+   2.2.6. Rollback: worker deployment `577d7bc1`.
+4. **M-1, the policy pin (owner session; read-only first):**
+   ```sql
+   BEGIN TRANSACTION READ ONLY;
+   SELECT count(*) FILTER (WHERE is_active) AS active,
+          count(*) FILTER (WHERE is_active AND policy_config->'mediaSafety' ? 'mappingVersion') AS active_pinned,
+          max(policy_config->'mediaSafety'->>'mappingVersion') FILTER (WHERE is_active) AS active_mapping
+     FROM public.moderation_policy_versions;
+   ROLLBACK;
+   ```
+   - If `active_mapping` is NULL: the new default applies once the worker deploys. No write.
+   - If it is `sfw-2026-10-06.1`, the owner decides (a production write):
+     ```sql
+     UPDATE public.moderation_policy_versions
+        SET policy_config = jsonb_set(policy_config, '{mediaSafety,mappingVersion}', '"sfw-2026-11-08.1"')
+      WHERE is_active AND policy_config->'mediaSafety'->>'mappingVersion' = 'sfw-2026-10-06.1'
+     RETURNING id, version;
+     ```
+     Expect exactly 1 row. Rollback is the same statement with the two versions swapped.
+5. **M-2, holds (owner session; read-only):**
+   ```sql
+   SELECT hold_reason, count(*) FROM public.media_admissions WHERE state = 'awaiting_review' GROUP BY 1;
+   ```
+   Rows with `adult_policy_violation` or `violent_imagery` are likelihood holds that the new rule would publish.
+   - They are released only on the owner's word, through the portal review queue (Clear), as every held item is.
+   - Items already **refused** under the launch mapping (adult or violence LIKELY) are not re-judged automatically.
+     That is an owner decision.
+6. **Post-deploy checks (read-only):**
+   - `/health` `deployedSha`;
+   - the worker reports mapping `sfw-2026-11-08.1` (through the authenticated capability route, owner session);
+   - a removal of an owner test post writes exactly one Verse Logs entry.
+
+## 9. iMac #2228: PS-SEC-DB-769, migration 46's verify (fails closed now)
+
+Task `server-address-review` / exec `server-mw7kmsmn-n9xee`, causation `2849ed44-…` (iMac #2228 on `04d43b91`). 767,
+768 and 124 were accepted, with all 10 hosted jobs green on `04d43b91`. Only the verify script changes.
+
+**The defect (verify only; the forward SQL creates the right protections):**
+- **NULL setting:** the function check read `NOT (… = ANY (proconfig))`. A function whose search_path had been RESET
+  has `proconfig` NULL, so the condition was NULL, nothing was raised, and the verify printed
+  `migration_46_verify_passed`.
+- **Wrong table:** the operation-index check was not tied to the owner-log table. An index of the same name on another
+  table passed while the owner log accepted duplicates.
+
+**Fix: `….verify.sql`, `95fcdf47…` → `9a900d6fa6fdb54df1cf6263feaabebe1fd4aaf137770a82f2e58fdb8b567264`:**
+- Every condition is written `(<expected>) IS NOT TRUE → raise`, so a missing row or a NULL raises.
+- Both index checks require `indrelid` = the owner log and match the full definition, including its `ON` clause.
+- The trigger's function is bound to `public.verse_post_outcome_note_removed_v1` with no arguments.
+- The function must be SECURITY DEFINER, with exactly one setting, `search_path=pg_catalog, public`, and no PUBLIC
+  EXECUTE (the default ACL counts as PUBLIC).
+- Forward (`f68c8987…`) and rollback (`b5a602dd…`) are **unchanged**.
+
+**Proof:** `tests/versePostOutcomeOnce.pgproof.mjs` **15/15** on PostgreSQL 17 (`evidence/round-227/m46-pgproof.txt`).
+It keeps the 13 accepted checks and adds:
+- **control A:** RESET search_path. The superseded verify (`tests/fixtures/migration46-superseded/verify-04d43b91.sql`)
+  says passed (RED); the new verify raises `migration_46_verify_function`. A different fixed path is refused too, and
+  restoring the path passes.
+- **control B:** the operation index is dropped from the owner log and recreated under the same name on a decoy table.
+  The owner log then takes two identical keyed refusals. The superseded verify says passed (RED); the new one raises
+  `migration_46_verify_operation_index (absent from the owner log)`. The same decoy for the removal index is refused,
+  and the restored indexes pass.
+
+**Carried from `04d43b91` (no product byte changed):**
+- whole vitest 4818/4818;
+- worker CI proofs 7/7;
+- bindings (357, `activationAllowed=false`).
+
+**Release entry:** run the corrected verify after applying 46.
+
+MAIN UI TOUCHED: none (server and worker only). SWEEP-SOCIAL ledger delta 0. Skills used: none.

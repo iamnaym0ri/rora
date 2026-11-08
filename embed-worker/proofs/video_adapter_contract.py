@@ -261,8 +261,8 @@ class Lifecycle(unittest.TestCase):
         self.assertEqual((taken["status"], len(service.submits)), ("pending", 1))
 
     def test_verdicts(self):
-        for likelihood, verdict, codes in (("VERY_UNLIKELY", "pass", []), ("POSSIBLE", "review", ["adult_policy_violation"]),
-                                           ("LIKELY", "refuse", ["adult_policy_violation"]),
+        # The default mapping sfw-2026-11-08.1 (owner decision 8 Nov): only a certain answer refuses.
+        for likelihood, verdict, codes in (("VERY_UNLIKELY", "pass", []), ("POSSIBLE", "pass", []), ("LIKELY", "pass", []),
                                            ("VERY_LIKELY", "refuse", ["adult_policy_violation"])):
             store, clock = InMemoryScreeningStore(), Clock()
             service = FakeVideoService()
@@ -275,7 +275,7 @@ class Lifecycle(unittest.TestCase):
         store, clock = InMemoryScreeningStore(), Clock()
         service = FakeVideoService()
         frames = [{"timeOffset": f"{t / 2:.1f}s", "pornographyLikelihood": "VERY_UNLIKELY"} for t in range(6)]
-        frames[3]["pornographyLikelihood"] = "LIKELY"
+        frames[3]["pornographyLikelihood"] = "VERY_LIKELY"  # certain-only (sfw-2026-11-08.1); LIKELY no longer refuses
         service.scenarios = [{"frame_override": frames}]
         self.assertEqual(run_to_end(adapter(service, clock), store, clock)["outcome"], "refuse")
 

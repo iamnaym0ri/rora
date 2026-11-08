@@ -5,7 +5,7 @@ const results = [], errors = [], external = [], payloads = [];
 // Generated 1px colour fixture; never a person's image or real account.
 const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aUNsAAAAASUVORK5CYII=', 'base64');
 try {
-  for (const scenario of ['success', 'retry', 'refused', 'unknown', 'account']) {
+  for (const scenario of ['success', 'retry', 'refused', 'unknown', 'account', 'published-lost']) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     page.on('pageerror', error => errors.push({ scenario, message: error.message }));
@@ -20,7 +20,7 @@ try {
       await page.locator('textarea').first().fill('Shapes #fixture');
       await page.locator('input[type=file]').first().setInputFiles({ name: 'shape.png', mimeType: 'image/png', buffer: png });
       await page.waitForFunction(() => !!window.fixture.finishUpload);
-      if (['retry', 'unknown', 'refused'].includes(scenario)) await page.evaluate(mode => { window.fixture.mode = mode === 'refused' ? 'refused' : 'lost'; }, scenario);
+      if (['retry', 'unknown', 'refused', 'published-lost'].includes(scenario)) await page.evaluate(mode => { window.fixture.mode = ['refused', 'published-lost'].includes(mode) ? mode : 'lost'; }, scenario);
       await page.getByRole('button', { name: 'Post', exact: true }).click();
       await expect(page.getByTestId('route')).toHaveText('/feed');
       await expect(page.getByRole('progressbar', { name: 'Posting progress' })).toHaveAttribute('value', '45');
@@ -62,6 +62,10 @@ try {
           await expect(page.getByTestId('route')).toHaveText('/elsewhere');
         } else {
           await expect(page.locator('.verse-posting-island')).toHaveAttribute('data-state', 'error');
+          if (scenario === 'published-lost') {
+            await expect(page.locator('.rora-confirmation-pill')).toHaveCount(0);
+            expect(await page.evaluate(() => window.fixture.drafts().some(row => row.key.startsWith('composer-stage:') && row.value.submitted))).toBe(true);
+          }
           expect(await page.evaluate(() => window.fixture.creates.length)).toBe(1);
           expect(await page.evaluate(() => window.fixture.drafts().length)).toBeGreaterThan(0);
           await page.getByRole('button', { name: 'Dismiss posting error' }).click();
