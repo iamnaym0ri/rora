@@ -60,6 +60,7 @@ def worker_functions(recorder):
     from typing import Any, Dict, List, Optional, Tuple  # noqa: F401
     assessment = types.SimpleNamespace(
         covered_by_parts=ma.covered_by_parts, covered_object=ma.covered_object, decide_subject=ma.decide_subject,
+        apply_unchecked_rule=ma.apply_unchecked_rule,
         legacy_action=ma.legacy_action, MAX_ATTEMPTS=ma.MAX_ATTEMPTS,
         assess_object=lambda resolved, **_k: {**image(recorder["capability"]), "objectId": resolved.get("objectId")})
     namespace = {"Any": Any, "Dict": Dict, "List": List, "Optional": Optional, "Tuple": Tuple,

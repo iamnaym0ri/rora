@@ -83,8 +83,9 @@ IMAGE, CLIP = sm.jpeg(), sm.mjpeg_avi()
 sp._fetch_bytes = lambda url, max_bytes=sp.MAX_INLINE_BYTES: CLIP if "clip" in url else IMAGE
 
 
-def legacy(url, kind, *, attempts=1, max_attempts=1, owner=7):
-    with ma.screening_context(owner=owner, store=store, attempt=attempts, maxAttempts=max_attempts):
+def legacy(url, kind, *, attempts=1, max_attempts=1, owner=7, mapping=None):
+    policy = {**mp.resolve_policy(None), "mappingVersion": mapping} if mapping else None
+    with ma.screening_context(owner=owner, store=store, attempt=attempts, maxAttempts=max_attempts, policy=policy):
         return sp.screen_media(url, kind)
 
 
@@ -106,14 +107,22 @@ check("capability report says video credentials are missing",
 check("no specialist capability is active (unavailable, never a pass)",
       {report["capabilities"][c]["status"] for c in mp.SPECIALIST_CAPABILITIES}, {"unavailable_not_required"})
 
-# ── 2. A provider that errors yields review, never pass ──────────────────────
+# ── 2. A provider that errors: review under .1 and launch; under .2 an image publishes, recorded unchecked ──
 use(vision_key="k")
 vision.fail = True
-check("Vision outage -> review", legacy("u/image.jpg", "image")["action"], "review")
-check("Vision outage carries a reason code", legacy("u/image.jpg", "image")["reasonCodes"], ["screening_unavailable"])
+for earlier in (mp.MAPPING_VERSION_CERTAIN_ONLY, mp.MAPPING_VERSION_LAUNCH):
+    check(f"Vision outage -> review ({earlier})", legacy("u/image.jpg", "image", mapping=earlier)["action"], "review")
+    check(f"Vision outage carries a reason code ({earlier})",
+          legacy("u/image.jpg", "image", mapping=earlier)["reasonCodes"], ["screening_unavailable"])
+outage = legacy("u/image.jpg", "image")
+check("Vision outage on a visible subject -> pass under sfw-2026-11-08.2 (owner, 8 Nov)",
+      (outage["action"], outage["reasonCodes"]), ("pass", []))
+check("  and the record says Vision gave no answer",
+      outage["assessment"]["capabilities"][mp.CAP_IMAGE]["unchecked"]["reason"], "vision_unanswered")
+check("Vision outage on a held post retries first", legacy("u/image.jpg", "image", max_attempts=3)["action"], "retry")
 vision.fail = False
 
-# ── 3. The image decision table (mapping sfw-2026-11-08.1, the default: owner decision 8 Nov, certain-only) ──
+# ── 3. The image decision table (mapping sfw-2026-11-08.2, the default: owner decisions 8 Nov) ──
 table = [
     ({"adult": "VERY_LIKELY", "violence": "UNLIKELY", "racy": "LIKELY"}, "remove", ["adult_policy_violation"]),
     ({"adult": "UNLIKELY", "violence": "VERY_LIKELY", "racy": "UNLIKELY"}, "remove", ["violent_imagery"]),
@@ -123,6 +132,9 @@ table = [
     ({"adult": "UNLIKELY", "violence": "POSSIBLE", "racy": "UNLIKELY"}, "pass", []),
     ({"adult": "LIKELY", "violence": "UNLIKELY", "racy": "VERY_LIKELY"}, "pass", []),
     ({"adult": "VERY_UNLIKELY", "violence": "VERY_UNLIKELY", "racy": "UNLIKELY"}, "pass", []),
+    # sfw-2026-11-08.2: no SafeSearch answer, or an UNKNOWN dimension, publishes (recorded unchecked).
+    (None, "pass", []),
+    ({"adult": "UNKNOWN", "violence": "VERY_UNLIKELY", "racy": "UNLIKELY"}, "pass", []),
 ]
 for annotation, action, codes in table:
     vision.annotation = annotation

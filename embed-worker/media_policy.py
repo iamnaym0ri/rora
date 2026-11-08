@@ -13,7 +13,32 @@ pass / review / refuse. That mapping is data, versioned, and recorded on every
 result, so a later threshold change is a new version rather than an edit that
 silently re-judges history.
 
-`sfw-2026-11-08.1` (the default since PLATFORM-SWEEP round 2.2.7; owner decision
+`sfw-2026-11-08.2` (the default since the PLATFORM-SWEEP 2.2.7 final additions;
+owner decisions 8 Nov 2026): the certain-only rules of `.1`, and an image Vision
+could not check PUBLISHES instead of going to review.
+
+    adult    == VERY_LIKELY        refuse  adult_policy_violation
+    violence == VERY_LIKELY        refuse  violent_imagery
+    everything else                pass
+    an image with a required
+    dimension missing, UNKNOWN or
+    unrecognised (no SafeSearch
+    answer for it)                 pass    (unless a known dimension refuses);
+                                           recorded as `unchecked`
+    a video with a missing or
+    UNKNOWN dimension              review  screening_unavailable (unchanged: the
+                                           decision names images only)
+
+A Vision error or timeout on an image (the request, Google's answer, or Google's
+per-image error) publishes too, once the normal bounded retries of a transient
+failure are spent: `media_assessment.apply_unchecked_rule` records the image
+capability as a completed pass with an `unchecked` marker, so the stored result
+says plainly that Vision gave no answer. Two failures are NOT an image Vision
+could not check, and keep the existing retry-then-hold path: a Vision setup
+failure (no key, 401, 403: no image is being checked at all) and Rora's own read
+of the file (undecodable, over the frame limit, digest mismatch, unreadable).
+
+`sfw-2026-11-08.1` (resolvable, never deployed as a default; owner decision
 8 Nov 2026, "image moderation is too sensitive"): a post is refused, removed or
 held ONLY when the answer is certain.
 
@@ -40,8 +65,9 @@ and a policy that pins it keep their meaning) preserved the enforcement live on
     UNKNOWN or unrecognised        review  screening_unavailable
                                            (unless a known dimension already refuses)
 
-Neither mapping touches known-content matching (Arachnid Shield, PhotoDNA,
-Cloudflare) or any child-safety rule: those are separate capabilities and codes.
+No mapping touches known-content matching (Arachnid Shield, PhotoDNA,
+Cloudflare) or any child-safety rule: those are separate capabilities and codes,
+and they stay fail-closed.
 The mapping has no age input; minor mode changes distribution, not screening.
 
 THE CHILD-SAFETY BOUNDARY
@@ -62,8 +88,10 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 SCHEMA = "rora.media-safety.v1"
 #: The launch mapping (kept resolvable).
 MAPPING_VERSION_LAUNCH = "sfw-2026-10-06.1"
-#: The default: owner decision 8 Nov 2026, certain-only (see the module docstring).
-MAPPING_VERSION = "sfw-2026-11-08.1"
+#: Certain-only (owner decision 8 Nov 2026); kept resolvable.
+MAPPING_VERSION_CERTAIN_ONLY = "sfw-2026-11-08.1"
+#: The default: certain-only, and an image Vision could not check publishes (owner decisions 8 Nov 2026).
+MAPPING_VERSION = "sfw-2026-11-08.2"
 WRITER = "system:media-worker"
 
 LIKELIHOOD_SCORE = {
@@ -186,6 +214,16 @@ def class_for_kind(kind: Optional[str]) -> str:
 #: the per-dimension peak — except that an UNKNOWN frame stays visible.
 MAPPINGS: Dict[str, Dict[str, Any]] = {
     MAPPING_VERSION: {
+        # Owner decisions 8 Nov 2026: refuse only a certain answer; nothing is held for review on a likelihood;
+        # an image Vision could not check publishes (`unchecked_passes`).
+        "rules": (
+            ("adult", "VERY_LIKELY", "refuse", ADULT_POLICY_VIOLATION),
+            ("violence", "VERY_LIKELY", "refuse", VIOLENT_IMAGERY),
+        ),
+        "required_dimensions": {"image": ("adult", "racy", "violence"), "video": ("adult",)},
+        "unchecked_passes": ("image",),
+    },
+    MAPPING_VERSION_CERTAIN_ONLY: {
         # Owner decision 8 Nov 2026: refuse only a certain answer; nothing is held for review on a likelihood.
         "rules": (
             ("adult", "VERY_LIKELY", "refuse", ADULT_POLICY_VIOLATION),
@@ -213,6 +251,11 @@ VERDICT_RANK = {"pass": 0, "review": 1, "refuse": 2}
 
 def known_mapping(mapping_version: Optional[str]) -> bool:
     return mapping_version in MAPPINGS
+
+
+def unchecked_image_passes(mapping_version: Optional[str]) -> bool:
+    """True when this mapping publishes an image Vision could not check (sfw-2026-11-08.2)."""
+    return known_mapping(mapping_version) and "image" in MAPPINGS[mapping_version].get("unchecked_passes", ())
 
 
 def decide_suitability(signals: Mapping[str, Any], mapping_version: str = MAPPING_VERSION) -> Dict[str, Any]:
@@ -252,9 +295,10 @@ def decide_suitability(signals: Mapping[str, Any], mapping_version: str = MAPPIN
         if dimension in scores and scores[dimension] >= LIKELIHOOD_SCORE[minimum]:
             found[verdict].add(reason)
 
+    unchecked_passes = incomplete and modality in mapping.get("unchecked_passes", ())
     if found["refuse"]:
         verdict, reasons = "refuse", found["refuse"]
-    elif incomplete:
+    elif incomplete and not unchecked_passes:
         verdict, reasons = "review", found["review"] | {SCREENING_UNAVAILABLE}
     elif found["review"]:
         verdict, reasons = "review", found["review"]
@@ -262,7 +306,11 @@ def decide_suitability(signals: Mapping[str, Any], mapping_version: str = MAPPIN
         verdict, reasons = "pass", set()
     codes = sorted(reasons)
     assert not set(codes) & CHILD_SAFETY_RESTRICTED_CODES  # the mapping cannot express one
-    return {"verdict": verdict, "reasonCodes": codes, "mappingVersion": mapping_version, "mappingKnown": True}
+    decision = {"verdict": verdict, "reasonCodes": codes, "mappingVersion": mapping_version, "mappingKnown": True}
+    if unchecked_passes and verdict == "pass":
+        # sfw-2026-11-08.2: published without a full answer; the record says so.
+        decision["unchecked"] = True
+    return decision
 
 
 def combine_suitability(decisions: Iterable[Mapping[str, Any]]) -> Dict[str, Any]:

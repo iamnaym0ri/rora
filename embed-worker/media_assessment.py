@@ -7,6 +7,7 @@ exact bytes, under the active policy. Anything else holds it:
     any refusal                          → refuse        (no need to wait for the rest)
     a provider still working             → retry         (job requeued, no attempt spent)
     a provider failing / unconfigured    → retry         (attempt spent; at the limit → review)
+    an image Vision could not check      → release       (sfw-2026-11-08.2, apply_unchecked_rule; recorded)
     review, coverage short, unsupported,
     undecodable, digest mismatch         → hold_review
     all required completed, all pass     → release
@@ -160,6 +161,51 @@ def _run_specialist(adapter, policy, data, sha, mime, attempt) -> Dict[str, Any]
                                 reason_codes=[c for c in codes if c in mp.SPECIALIST_CODES.get(adapter.capability, ())],
                                 started_at=started, completed_at=time.time() if status == "completed" else None,
                                 childSafety=child)
+
+
+#: sfw-2026-11-08.2 (owner decision 8 Nov 2026): the Vision failure kinds an image publishes through. A transient
+#: failure keeps its normal bounded retries first. Not here, so they keep the retry-then-hold path: `auth` and
+#: `config` (a Vision setup failure: no image is being checked at all).
+_UNCHECKED_PASS_KINDS = frozenset({"transient", "timeout", "permanent", "coverage"})
+_UNCHECKED_RETRIED_KINDS = frozenset({"transient"})
+
+
+def apply_unchecked_rule(objects: Iterable[Any], *, policy: Mapping[str, Any], attempt: int = 1,
+                         max_attempts: int = MAX_ATTEMPTS) -> int:
+    """sfw-2026-11-08.2: an image Vision could not check publishes instead of going to review.
+
+    For each object that requires `suitability.image` and whose Vision request or answer failed
+    (`visionUnanswered`, set only by the Vision adapter, never for Rora's own read of the file), the
+    capability is recorded as a completed pass with an `unchecked` marker naming the failure, so the
+    database's release check and the stored result agree and stay truthful. A transient failure is
+    converted only once its retries are spent. Every other capability (known-content and child-safety
+    specialists included), every other failure and every other mapping are left exactly as they are.
+    Changes `objects` in place; returns how many images it published unchecked.
+    """
+    mapping = (policy or {}).get("mappingVersion") or mp.MAPPING_VERSION
+    if not mp.unchecked_image_passes(mapping):
+        return 0
+    count = 0
+    for obj in objects or []:
+        if not isinstance(obj, dict) or mp.CAP_IMAGE not in (obj.get("required") or []):
+            continue
+        capabilities = obj.get("capabilities")
+        result = capabilities.get(mp.CAP_IMAGE) if isinstance(capabilities, dict) else None
+        if not isinstance(result, dict) or result.get("status") != "failed" or result.get("visionUnanswered") is not True:
+            continue
+        error = result.get("error") if isinstance(result.get("error"), dict) else {}
+        kind = error.get("kind")
+        if kind not in _UNCHECKED_PASS_KINDS or (kind in _UNCHECKED_RETRIED_KINDS and attempt < max_attempts):
+            continue
+        capabilities[mp.CAP_IMAGE] = {**result, "status": "completed", "outcome": "pass", "reasonCodes": [],
+                                      "error": None, "mappingVersion": mapping,
+                                      "unchecked": {"reason": "vision_unanswered", "kind": kind,
+                                                    "code": error.get("code")}}
+        count += 1
+    if count:
+        logger.warning("Images published without a Vision answer", extra={"extra": {
+            "objects": count, "mapping": mapping, "attempt": attempt}})
+    return count
 
 
 _CHILD_RANK = {"not_screened": 0, "unknown": 1, "no_match": 1, "suspicion": 2, "match": 3}
@@ -371,10 +417,10 @@ def screen_reference(target: Mapping[str, Any]) -> Dict[str, Any]:
            "declaredClass": declared, "data": data}
     if not mime and declared == "video":
         obj["mime"] = "video/*"
-    assessed = assess_object(obj, policy=policy, owner=ctx.get("owner"), store=ctx.get("store"),
-                             attempt=int(ctx.get("attempt") or 1))
-    decision = decide_subject([assessed], attempt=int(ctx.get("attempt") or 1),
-                              max_attempts=int(ctx.get("maxAttempts") or MAX_ATTEMPTS))
+    attempt, max_attempts = int(ctx.get("attempt") or 1), int(ctx.get("maxAttempts") or MAX_ATTEMPTS)
+    assessed = assess_object(obj, policy=policy, owner=ctx.get("owner"), store=ctx.get("store"), attempt=attempt)
+    apply_unchecked_rule([assessed], policy=policy, attempt=attempt, max_attempts=max_attempts)
+    decision = decide_subject([assessed], attempt=attempt, max_attempts=max_attempts)
     action = legacy_action(decision)
     return {"action": action, "reasonCodes": list(decision["reasonCodes"]) if action != "pass" else [],
             "opensChildSafetyCase": False, "decision": decision, "assessment": assessed, "timings": timings,

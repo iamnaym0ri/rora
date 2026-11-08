@@ -30,7 +30,8 @@ def setup(objects, proven=None, outcome='pass', status='completed', kind='main_d
                 'required': [capability], 'capabilities': {capability: result}}
     ns['resolve_admission_object'] = resolve
     ns['media_assessment'] = types.SimpleNamespace(**{k: getattr(ma, k) for k in
-        ('covered_by_parts', 'covered_object', 'decide_subject', 'legacy_action', 'MAX_ATTEMPTS')}, assess_object=assess)
+        ('covered_by_parts', 'covered_object', 'decide_subject', 'legacy_action', 'MAX_ATTEMPTS',
+         'apply_unchecked_rule')}, assess_object=assess)
     adm = {**admission(copy.deepcopy(objects)), 'subject_type': kind}
     return rec, ns, adm
 

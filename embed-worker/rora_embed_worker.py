@@ -1595,6 +1595,8 @@ def screen_admission(job, admission: Dict[str, Any], *, function_mode: bool = Fa
         assessed.append(record)
     ordinary = [obj for obj in assessed if obj.get("providerGifL1") is not True]
     if ordinary:
+        # sfw-2026-11-08.2: an image Vision could not check publishes (recorded as unchecked in `assessed`).
+        media_assessment.apply_unchecked_rule(ordinary, policy=policy, attempt=attempts, max_attempts=max_attempts)
         decision = media_assessment.decide_subject(ordinary, attempt=attempts, max_attempts=max_attempts)
     else:
         decision = {"action": "hold_review", "complete": False, "reasonCodes": [media_policy.SCREENING_UNAVAILABLE],

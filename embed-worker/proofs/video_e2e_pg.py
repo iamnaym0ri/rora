@@ -258,7 +258,7 @@ class EndToEnd(unittest.TestCase):
         self.assertGreaterEqual(FAKE.polls - polls_before, 1)
         self.assertEqual(q("SELECT state FROM media_admissions WHERE id=%s", (admission,))[0][0], "released")
 
-    # The default mapping sfw-2026-11-08.1 (owner decision 8 Nov 2026): only a certain answer refuses; nothing is held
+    # The default mapping sfw-2026-11-08.2 (owner decisions 8 Nov 2026; video rules as .1): only a certain answer refuses; nothing is held
     # for review on a likelihood (the launch mapping held POSSIBLE and refused LIKELY).
     def test_possible_and_likely_are_released_under_certain_only(self):
         for clip, seed, likelihood in ((82001, 101, "POSSIBLE"), (82006, 601, "LIKELY")):

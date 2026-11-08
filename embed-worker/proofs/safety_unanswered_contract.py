@@ -1,5 +1,10 @@
 """Unanswered provider checks must never approve content. No network or DB.
 
+Except, by the owner's decision of 8 Nov 2026 (mapping sfw-2026-11-08.2, the default): an IMAGE Vision could not
+check publishes, recorded as `unchecked` (media_assessment.apply_unchecked_rule). Proved both ways below: under .2 it
+releases; under .1 and the launch mapping it is held exactly as before. Video, Vision setup failures, Rora's own
+read of the file and every known-content / child-safety specialist are unchanged.
+
 Updated 2026-10-06: providers sit behind capability adapters; the dedicated
 "CSAM provider" HTTP switch was replaced by specialist interfaces that cannot
 activate without a policy, credentials and a vendor protocol.
@@ -57,11 +62,18 @@ class VideoSession:
             "explicitAnnotation": {"frames": self.frames}}]}})
 
 
-def decide_image(answer):
+EARLIER = (mp.MAPPING_VERSION_CERTAIN_ONLY, mp.MAPPING_VERSION_LAUNCH)
+
+
+def decide_image(answer, mapping=mp.MAPPING_VERSION):
+    """The worker's order on the last attempt: screen, apply the mapping's unchecked rule, decide."""
     adapter = safety.VisionSafeSearchAdapter("synthetic", transport=Transport(answer))
-    result = adapter.screen(IMAGE, sha256=hashlib.sha256(IMAGE).hexdigest(), owner=1, store=None)
-    return ma.decide_subject([{"class": "image", "required": [mp.CAP_IMAGE], "capabilities": {mp.CAP_IMAGE: result}}],
-                             attempt=3)
+    result = adapter.screen(IMAGE, sha256=hashlib.sha256(IMAGE).hexdigest(), owner=1, store=None,
+                            mapping_version=mapping)
+    objects = [{"class": "image", "required": [mp.CAP_IMAGE], "capabilities": {mp.CAP_IMAGE: result}}]
+    ma.apply_unchecked_rule(objects, policy={"mappingVersion": mapping}, attempt=3, max_attempts=3)
+    decision = ma.decide_subject(objects, attempt=3)
+    return {**decision, "unchecked": objects[0]["capabilities"][mp.CAP_IMAGE].get("unchecked")}
 
 
 def decide_video(frames):
@@ -80,17 +92,28 @@ def decide_video(frames):
 
 
 class UnansweredScreening(unittest.TestCase):
-    def test_incomplete_image_scores_require_review(self):
+    def test_incomplete_image_scores_require_review_except_under_2(self):
         for answer in ({}, [], "invalid", {"adult": "UNLIKELY"}, {**CLEAN, "adult": "UNKNOWN"},
                        {**CLEAN, "violence": "unexpected"}, None):
             with self.subTest(answer=answer):
-                self.assertEqual(decide_image(answer)["action"], "hold_review")
+                for mapping in EARLIER:
+                    self.assertEqual(decide_image(answer, mapping)["action"], "hold_review")
+                now = decide_image(answer)
+                self.assertEqual((now["action"], now["unchecked"]["reason"]), ("release", "safesearch_incomplete"))
 
-    def test_image_transport_failures_never_pass(self):
+    def test_image_transport_failures_never_pass_except_under_2(self):
         for response in (Response(500, {}), Response(200, {"responses": []}), Response(200, "garbage"),
                          Response(200, {"responses": [{"error": {"code": 13}}]})):
             with self.subTest(status=response.status_code):
-                self.assertNotEqual(decide_image(response)["action"], "release")
+                for mapping in EARLIER:
+                    self.assertNotEqual(decide_image(response, mapping)["action"], "release")
+                now = decide_image(response)
+                self.assertEqual((now["action"], now["unchecked"]["reason"]), ("release", "vision_unanswered"))
+
+    def test_a_vision_setup_failure_never_passes(self):
+        for response in (Response(401, {}), Response(403, {"error": {"status": "SERVICE_DISABLED"}})):
+            with self.subTest(status=response.status_code):
+                self.assertEqual(decide_image(response)["action"], "hold_review")
 
     def test_incomplete_video_scores_require_review(self):
         for frames in ([], {}, "invalid", [{}], [None],

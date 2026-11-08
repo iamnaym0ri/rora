@@ -282,7 +282,7 @@ class VisionSafeSearchAdapter:
         for batch in mr.plan_batches(renditions, budget=self.budget, max_images=self.max_batch):
             body = mr.request_body(batch)
             if len(body) > self.budget:  # the plan is exact; this is the belt to its braces
-                raise _ProviderFailure("failed", {"kind": "permanent", "code": "request_over_budget"})
+                raise _ProviderFailure("failed", {"kind": "permanent", "code": "request_over_budget"}, own=True)
             self.requests_sent.append(len(body))
             try:
                 response = self._post(body)
@@ -337,7 +337,11 @@ class VisionSafeSearchAdapter:
         try:
             answers = self.annotate(unique)
         except _ProviderFailure as failure:
-            return capability_result(failure.status, error=failure.error, completed_at=self.clock(), **common)
+            # `visionUnanswered`: the request to Vision, or Vision's own answer, failed for this image (not Rora's
+            # read of the file). sfw-2026-11-08.2 may publish it (media_assessment.apply_unchecked_rule).
+            extra = {} if failure.own else {"visionUnanswered": True}
+            return capability_result(failure.status, error=failure.error, completed_at=self.clock(), **extra,
+                                     **common)
         except mr.DecodeError as exc:
             return capability_result("failed", error={"kind": "permanent", "code": "decode_failed",
                                                       "reason": str(exc)}, completed_at=self.clock(), **common)
@@ -365,16 +369,21 @@ class VisionSafeSearchAdapter:
             return capability_result("failed", error={"kind": "permanent", "code": "no_frames"},
                                      completed_at=self.clock(), **common)
         verdict = mp.combine_suitability(decisions)
+        unchecked = sum(1 for decision in decisions if decision.get("unchecked"))
+        extra = {"unchecked": {"reason": "safesearch_incomplete", "frames": unchecked}} \
+            if unchecked and verdict["verdict"] == "pass" else {}
         return capability_result("completed", outcome=verdict["verdict"], reason_codes=verdict["reasonCodes"],
                                  coverage=coverage, completed_at=self.clock(), reused=reused,
-                                 mappingVersion=mapping_version, timings=timings, **common)
+                                 mappingVersion=mapping_version, timings=timings, **extra, **common)
 
 
 class _ProviderFailure(Exception):
-    def __init__(self, status: str, error: Dict[str, Any]):
+    def __init__(self, status: str, error: Dict[str, Any], *, own: bool = False):
         super().__init__(error.get("code"))
         self.status = status
         self.error = error
+        #: True for Rora's own guard (not the provider's answer or the transport to it).
+        self.own = own
 
 
 # ── suitability.video : Video Intelligence ───────────────────────────────────

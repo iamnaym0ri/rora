@@ -1,0 +1,329 @@
+"""sfw-2026-11-08.2 (owner decisions 8 Nov 2026): an image Vision could not check PUBLISHES. Offline, stdlib only.
+
+    python3 -I proofs/unchecked_image_contract.py
+
+Proved with the real media_policy, safety_providers (VisionSafeSearchAdapter.screen and annotate; only
+media_rendition.render is stubbed, because Pillow is not in the CI job), media_assessment, media_result and the
+worker's screen_admission (compiled from rora_embed_worker.py through scan_failed_contract's harness):
+
+  * Which Vision failures carry `visionUnanswered` (the request to Vision or Google's answer) and which do not
+    (no key, Rora's decoder, the frame limit, Rora's own request-budget guard).
+  * No SafeSearch answer, or a missing / UNKNOWN / unrecognised dimension: a completed PASS recorded `unchecked`
+    under .2; review under .1 and the launch mapping. A certain answer still refuses.
+  * apply_unchecked_rule: permanent, timeout and coverage failures publish at once; a transient failure after its
+    bounded retries; a Vision setup failure (401 auth, 403 config, no key) never; Rora's own read never; the earlier
+    mappings never; a known-content or child-safety capability never (it stays fail-closed beside a published image).
+  * The built result validates, records the marker, and satisfies the database's release predicate
+    (media_safety_assessment_releasable_v1, mirrored below from MEDIA_SAFETY_2026-10-06_07_release.sql).
+  * Both worker paths apply it: screen_admission (admissions) and screen_reference (the per-URL post and message path).
+"""
+
+import hashlib
+import json
+import logging
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import media_assessment as ma  # noqa: E402
+import media_policy as mp  # noqa: E402
+import media_rendition as mr  # noqa: E402
+import media_result as mres  # noqa: E402
+import safety_providers as sp  # noqa: E402
+from scan_failed_contract import worker_functions  # noqa: E402
+
+logging.getLogger("embed_worker").setLevel(logging.CRITICAL)  # quiet; the warning itself is asserted below
+
+IMAGE = b"\xff\xd8 synthetic image bytes \xff\xd9"
+SHA = hashlib.sha256(IMAGE).hexdigest()
+POLICY_ID = "00000000-0000-4000-8000-000000000208"
+CLEAN = {"adult": "VERY_UNLIKELY", "racy": "UNLIKELY", "violence": "VERY_UNLIKELY"}
+CERTAIN, LAUNCH = mp.MAPPING_VERSION_CERTAIN_ONLY, mp.MAPPING_VERSION_LAUNCH
+
+
+def fake_render(data, *, frame_limit=mr.ANIMATED_FRAME_LIMIT, budget=mr.REQUEST_BUDGET_BYTES):
+    """media_rendition.render without Pillow: one still frame, or the decoder's own two refusals."""
+    if data == b"undecodable":
+        raise mr.DecodeError("open_failed:UnidentifiedImageError")
+    inspection = mr.ImageInspection("JPEG", 99 if data == b"too-many-frames" else 1, 8, 8)
+    if inspection.frames_total > frame_limit:
+        return inspection, None
+    return inspection, [mr.Rendition(0, b"rendition:" + data, 8, 8)]
+
+
+class Response:
+    def __init__(self, status, payload):
+        self.status_code, self._payload = status, payload
+
+    def json(self):
+        if isinstance(self._payload, Exception):
+            raise self._payload
+        return self._payload
+
+
+class Vision:
+    """The images:annotate transport: an answer per request, a Response, or an exception."""
+
+    def __init__(self, answer):
+        self.answer, self.calls = answer, 0
+
+    def post(self, url, data=None, headers=None, timeout=None):
+        self.calls += 1
+        if isinstance(self.answer, Exception):
+            raise self.answer
+        if isinstance(self.answer, Response):
+            return self.answer
+        count = len(json.loads(data)["requests"])
+        entry = {"safeSearchAnnotation": self.answer} if self.answer is not ... else {}
+        return Response(200, {"responses": [entry] * count})
+
+
+def screen(answer, data=IMAGE, mapping=mp.MAPPING_VERSION, key="synthetic"):
+    adapter = sp.VisionSafeSearchAdapter(key, transport=Vision(answer))
+    return adapter.screen(data, sha256=hashlib.sha256(data).hexdigest(), owner=30, store=None,
+                          mapping_version=mapping)
+
+
+def image_object(result, required=(mp.CAP_IMAGE,)):
+    return {"objectId": "o1", "sha256": SHA, "mime": "image/jpeg", "bytes": len(IMAGE), "class": "image",
+            "required": list(required), "capabilities": {mp.CAP_IMAGE: dict(result)}}
+
+
+def policy_for(mapping=mp.MAPPING_VERSION, required=(mp.CAP_IMAGE,)):
+    return {"active": True, "versionId": POLICY_ID, "version": "1.1.0", "mappingVersion": mapping,
+            "required": list(required)}
+
+
+def releasable(result, required):
+    """media_safety_assessment_releasable_v1, mirrored: what the database checks before any automated release."""
+    caps = result.get("capabilities") or {}
+    return (result.get("schema") == "rora.media-safety.v1"
+            and result["decision"].get("action") == "release" and result["decision"].get("complete") is True
+            and result["suitability"].get("verdict") == "pass" and len(required) > 0
+            and all((caps.get(cap) or {}).get("status") == "completed" and (caps.get(cap) or {}).get("outcome") == "pass"
+                    for cap in required))
+
+
+def decide(objects, policy, attempt=1, max_attempts=ma.MAX_ATTEMPTS):
+    published = ma.apply_unchecked_rule(objects, policy=policy, attempt=attempt, max_attempts=max_attempts)
+    decision = ma.decide_subject(objects, attempt=attempt, max_attempts=max_attempts)
+    subject = {"type": "verse_post", "id": "208", "revision": "b" * 64}
+    result = mres.build_result(subject=subject, objects=objects, policy=policy, decision=decision, timings={}, job_id=7)
+    return published, decision, result
+
+
+class StubbedRender(unittest.TestCase):
+    def setUp(self):
+        self._render = mr.render
+        mr.render = fake_render
+
+    def tearDown(self):
+        mr.render = self._render
+
+
+class TheAdapterMarksOnlyVisionFailures(StubbedRender):
+    def test_the_request_or_googles_answer_failing_is_marked(self):
+        cases = {
+            "transport error": (ConnectionError("simulated outage"), "failed", "transient"),
+            "HTTP 503": (Response(503, {}), "failed", "transient"),
+            "HTTP 429": (Response(429, {}), "failed", "transient"),
+            "HTTP 400": (Response(400, {"error": {"status": "INVALID_ARGUMENT"}}), "failed", "permanent"),
+            "HTTP 413": (Response(413, {}), "failed", "coverage"),
+            "HTTP 401": (Response(401, {}), "failed", "auth"),
+            "HTTP 403 disabled": (Response(403, {"error": {"status": "SERVICE_DISABLED"}}), "unavailable_required", "config"),
+            "malformed body": (Response(200, ValueError("not json")), "failed", "transient"),
+            "no responses": (Response(200, {"responses": []}), "failed", "transient"),
+            "per-image INTERNAL": (Response(200, {"responses": [{"error": {"code": 13}}]}), "failed", "transient"),
+            "per-image INVALID_ARGUMENT": (Response(200, {"responses": [{"error": {"code": 3}}]}), "failed", "permanent"),
+        }
+        for name, (answer, status, kind) in cases.items():
+            with self.subTest(name):
+                result = screen(answer)
+                self.assertEqual((result["status"], result["error"]["kind"]), (status, kind))
+                self.assertIs(result.get("visionUnanswered"), True)
+
+    def test_roras_own_read_and_setup_are_not_marked(self):
+        unconfigured = screen(CLEAN, key="")
+        self.assertEqual((unconfigured["status"], unconfigured["error"]["code"]), ("unavailable_required", "credentials_missing"))
+        undecodable = screen(CLEAN, data=b"undecodable")
+        self.assertEqual(undecodable["error"]["code"], "decode_failed")
+        frames = screen(CLEAN, data=b"too-many-frames")
+        self.assertEqual(frames["error"]["code"], "frame_limit_exceeded")
+        original = mr.request_body
+        mr.request_body = lambda batch: b"x" * (mr.REQUEST_BUDGET_BYTES + 1)  # Rora's own budget guard
+        try:
+            over = screen(CLEAN)
+        finally:
+            mr.request_body = original
+        self.assertEqual(over["error"]["code"], "request_over_budget")
+        for result in (unconfigured, undecodable, frames, over):
+            self.assertNotIn("visionUnanswered", result)
+
+    def test_no_safesearch_answer_is_an_unchecked_pass_under_2_only(self):
+        for answer in (..., None, {}, [], "invalid", {"adult": "UNLIKELY"}, {**CLEAN, "adult": "UNKNOWN"},
+                       {**CLEAN, "violence": "unexpected"}):
+            with self.subTest(answer=answer):
+                now = screen(answer)
+                self.assertEqual((now["status"], now["outcome"], now["reasonCodes"]), ("completed", "pass", []))
+                self.assertEqual(now["unchecked"], {"reason": "safesearch_incomplete", "frames": 1})
+                for earlier in (CERTAIN, LAUNCH):
+                    before = screen(answer, mapping=earlier)
+                    self.assertEqual((before["outcome"], before["reasonCodes"]), ("review", ["screening_unavailable"]))
+                    self.assertNotIn("unchecked", before)
+
+    def test_a_certain_answer_still_refuses_and_a_full_answer_is_not_unchecked(self):
+        refused = screen({"adult": "VERY_LIKELY", "racy": "UNKNOWN"})
+        self.assertEqual((refused["outcome"], refused["reasonCodes"]), ("refuse", ["adult_policy_violation"]))
+        self.assertNotIn("unchecked", refused)
+        clean = screen({"adult": "LIKELY", "racy": "VERY_LIKELY", "violence": "POSSIBLE"})
+        self.assertEqual((clean["outcome"], clean.get("unchecked")), ("pass", None))
+
+
+class TheRule(StubbedRender):
+    def test_permanent_timeout_and_coverage_publish_at_once(self):
+        timeout = sp.capability_result("failed", provider="google.vision", error={"kind": "timeout", "code": "read_timeout"},
+                                       visionUnanswered=True)
+        for name, result in (("HTTP 400", screen(Response(400, {}))), ("HTTP 413", screen(Response(413, {}))),
+                             ("per-image error", screen(Response(200, {"responses": [{"error": {"code": 3}}]}))),
+                             ("timeout", timeout)):
+            with self.subTest(name):
+                objects = [image_object(result)]
+                published, decision, built = decide(objects, policy_for(), attempt=1)
+                self.assertEqual((published, decision["action"]), (1, "release"))
+                cap = built["capabilities"][mp.CAP_IMAGE]
+                self.assertEqual((cap["status"], cap["outcome"], cap["unchecked"]["reason"], cap["unchecked"]["objects"]),
+                                 ("completed", "pass", "vision_unanswered", 1))
+                self.assertEqual(cap["unchecked"]["kind"], result["error"]["kind"])
+                self.assertEqual(built["objects"][0]["capabilities"][mp.CAP_IMAGE]["unchecked"]["code"],
+                                 result["error"]["code"])
+                self.assertEqual(mres.validate_result(built), [])
+                self.assertTrue(releasable(built, [mp.CAP_IMAGE]))
+
+    def test_a_transient_failure_keeps_its_retries_then_publishes(self):
+        outage = screen(ConnectionError("simulated outage"))
+        for attempt in (1, 2):
+            published, decision, built = decide([image_object(outage)], policy_for(), attempt=attempt, max_attempts=3)
+            self.assertEqual((published, decision["action"], decision["retryKind"]), (0, "retry", "failure"))
+            self.assertFalse(releasable(built, [mp.CAP_IMAGE]))
+        with self.assertLogs("embed_worker.media_assessment", "WARNING") as logged:
+            published, decision, built = decide([image_object(outage)], policy_for(), attempt=3, max_attempts=3)
+        self.assertEqual([r.getMessage() for r in logged.records], ["Images published without a Vision answer"])
+        self.assertEqual(logged.records[0].extra, {"objects": 1, "mapping": "sfw-2026-11-08.2", "attempt": 3})
+        self.assertEqual((published, decision["action"]), (1, "release"))
+        self.assertNotIn("exhausted", decision)
+        self.assertTrue(releasable(built, [mp.CAP_IMAGE]))
+        # A visible message (maxAttempts 1) is not retried while visible: it publishes on the first failure.
+        self.assertEqual(decide([image_object(outage)], policy_for(), attempt=1, max_attempts=1)[1]["action"], "release")
+
+    def test_a_vision_setup_failure_still_retries_then_holds(self):
+        for answer, code in ((Response(401, {}), mp.SCREENING_UNAVAILABLE),
+                             (Response(403, {"error": {"status": "SERVICE_DISABLED"}}), mp.REQUIRED_CAPABILITY_UNAVAILABLE)):
+            with self.subTest(code=code):
+                result = screen(answer)
+                self.assertEqual(decide([image_object(result)], policy_for(), attempt=1)[1]["action"], "retry")
+                published, decision, built = decide([image_object(result)], policy_for(), attempt=3)
+                self.assertEqual((published, decision["action"], decision["reasonCodes"]), (0, "hold_review", [code]))
+                self.assertFalse(releasable(built, [mp.CAP_IMAGE]))
+        unconfigured = screen(CLEAN, key="")
+        self.assertEqual(decide([image_object(unconfigured)], policy_for(), attempt=3)[1]["action"], "hold_review")
+
+    def test_roras_own_read_still_holds(self):
+        for data in (b"undecodable", b"too-many-frames"):
+            with self.subTest(data=data):
+                published, decision, _ = decide([image_object(screen(CLEAN, data=data))], policy_for(), attempt=3)
+                self.assertEqual((published, decision["action"]), (0, "hold_review"))
+        mismatch = ma.assess_object({"objectId": "o1", "sha256": "0" * 64, "mime": "image/jpeg", "data": IMAGE},
+                                    policy=policy_for(), owner=30, store=None,
+                                    provider_set=sp.ProviderSet(vision=sp.VisionSafeSearchAdapter("k", transport=Vision(CLEAN)),
+                                                                specialists={}))
+        self.assertEqual(mismatch["capabilities"][mp.CAP_IMAGE]["error"]["code"], "object_digest_mismatch")
+        self.assertEqual(decide([mismatch], policy_for(), attempt=3)[1]["action"], "hold_review")
+
+    def test_the_earlier_mappings_never_publish_unchecked(self):
+        failed = screen(Response(400, {}))
+        for mapping in (CERTAIN, LAUNCH, "sfw-2099-01-01.9"):
+            with self.subTest(mapping=mapping):
+                published, decision, _ = decide([image_object(failed)], policy_for(mapping), attempt=3)
+                self.assertEqual((published, decision["action"]), (0, "hold_review"))
+
+    def test_known_content_and_child_safety_stay_fail_closed(self):
+        required = (mp.CAP_IMAGE, mp.CAP_KNOWN_IMAGE)
+        for name, known in (
+                ("known-content unanswered", {"status": "failed", "error": {"kind": "transient", "code": "specialist_error"},
+                                              "visionUnanswered": True}),
+                ("known-content not configured", {"status": "unavailable_required", "error": {"kind": "config"}}),
+                ("known-content match", {"status": "completed", "childSafety": "match", "reasonCodes": ["csam_match"]})):
+            with self.subTest(name):
+                objects = [image_object(screen(Response(400, {})), required=required)]
+                objects[0]["capabilities"][mp.CAP_KNOWN_IMAGE] = dict(known)
+                published, decision, built = decide(objects, policy_for(required=required), attempt=3)
+                self.assertEqual(published, 1, "the Vision half is published unchecked")
+                self.assertNotEqual(decision["action"], "release")
+                self.assertEqual(objects[0]["capabilities"][mp.CAP_KNOWN_IMAGE], known, "never touched")
+                self.assertFalse(releasable(built, list(required)))
+        self.assertEqual(decision["action"], "refuse")
+
+    def test_a_refusal_elsewhere_still_wins(self):
+        refused = sp.capability_result("completed", provider="google.vision", outcome="refuse",
+                                       reason_codes=["violent_imagery"])
+        objects = [image_object(screen(Response(400, {}))), {**image_object(refused), "objectId": "o2"}]
+        published, decision, _ = decide(objects, policy_for(), attempt=1)
+        self.assertEqual((published, decision["action"], decision["reasonCodes"]), (1, "refuse", ["violent_imagery"]))
+
+    def test_only_a_required_image_capability_is_converted(self):
+        failed = screen(Response(400, {}))
+        optional = image_object(failed, required=())
+        self.assertEqual(ma.apply_unchecked_rule([optional], policy=policy_for(), attempt=3), 0)
+        self.assertEqual(optional["capabilities"][mp.CAP_IMAGE]["status"], "failed")
+        unmarked = image_object({**failed, "visionUnanswered": None})
+        self.assertEqual(ma.apply_unchecked_rule([unmarked], policy=policy_for(), attempt=3), 0)
+        self.assertEqual(ma.apply_unchecked_rule([None, "x", {}], policy=policy_for(), attempt=3), 0)
+
+
+class BothWorkerPaths(StubbedRender):
+    ADMISSION = {"id": "00000000-0000-4000-8000-0000000002a8", "state": "checking", "subject_type": "verse_post",
+                 "subject_id": "208", "revision": "b" * 64, "owner_user_id": 30, "required_capabilities": [mp.CAP_IMAGE],
+                 "objects": [{"objectId": "o1", "sha256": SHA, "mime": "image/jpeg", "class": "image"}]}
+
+    def test_screen_admission_hands_the_writer_a_releasable_unchecked_result(self):
+        recorder = {"capability": screen(Response(400, {})), "writer": "released"}
+        out = worker_functions(recorder)["screen_admission"]((7, 1, {}), dict(self.ADMISSION), function_mode=True)
+        applied = recorder["applied"]
+        self.assertEqual(applied["decision"]["action"], "release")
+        self.assertEqual(applied["capabilities"][mp.CAP_IMAGE]["unchecked"]["reason"], "vision_unanswered")
+        self.assertEqual(applied["policy"]["mappingVersion"], "sfw-2026-11-08.2")
+        self.assertEqual(mres.validate_result(applied), [])
+        self.assertTrue(releasable(applied, [mp.CAP_IMAGE]))
+        self.assertNotEqual(out.get("action"), "review")
+
+    def test_screen_admission_keeps_a_setup_failure_held(self):
+        recorder = {"capability": screen(Response(401, {})), "writer": "held_for_review"}
+        out = worker_functions(recorder)["screen_admission"]((7, 8, {}), dict(self.ADMISSION), function_mode=True)
+        self.assertEqual(recorder["applied"]["decision"]["action"], "hold_review")
+        self.assertEqual(out["action"], "review")
+
+    def test_the_per_url_path_publishes_an_unchecked_image(self):
+        original = sp._fetch_bytes
+        sp._fetch_bytes = lambda url, max_bytes=sp.MAX_INLINE_BYTES: IMAGE
+        try:
+            sp.configure_providers(sp.ProviderSet(vision=sp.VisionSafeSearchAdapter("k", transport=Vision(Response(400, {}))),
+                                                  specialists={}))
+            with ma.screening_context(owner=30, store=None, attempt=1, maxAttempts=1, policy=policy_for()):
+                now = sp.screen_media("u/image.jpg", "image")
+            with ma.screening_context(owner=30, store=None, attempt=1, maxAttempts=1, policy=policy_for(CERTAIN)):
+                before = sp.screen_media("u/image.jpg", "image")
+        finally:
+            sp._fetch_bytes = original
+            sp.configure_providers(None)
+        self.assertEqual((now["action"], now["reasonCodes"]), ("pass", []))
+        self.assertEqual(now["detail"]["capabilities"][mp.CAP_IMAGE], {"status": "completed", "outcome": "pass"})
+        self.assertEqual(now["assessment"]["capabilities"][mp.CAP_IMAGE]["unchecked"]["kind"], "permanent")
+        self.assertEqual(before["action"], "review")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

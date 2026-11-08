@@ -82,8 +82,8 @@ def vision(transport, **kw):
     return sp.VisionSafeSearchAdapter("AIzaFixtureKey", transport=transport, endpoint="https://vision.invalid/v1/images:annotate", **kw)
 
 
-def screen(adapter, data, store=None):
-    return adapter.screen(data, sha256=hashlib.sha256(data).hexdigest(), owner=42, store=store)
+def screen(adapter, data, store=None, mapping=mp.MAPPING_VERSION):
+    return adapter.screen(data, sha256=hashlib.sha256(data).hexdigest(), owner=42, store=store, mapping_version=mapping)
 
 
 class Rendition(unittest.TestCase):
@@ -199,11 +199,16 @@ class VisionAdapter(unittest.TestCase):
             sm.jpeg(), sha256="0" * 64, owner=1, store=None)
         self.assertEqual(unconfigured["status"], "unavailable_required")
 
-    def test_unknown_bucket_is_review_and_not_stored(self):
+    def test_unknown_bucket_is_an_unchecked_pass_under_2_review_under_1_and_never_stored(self):
+        # sfw-2026-11-08.2 (owner decision 8 Nov 2026): an image Vision could not fully check publishes, recorded.
         store = InMemoryScreeningStore()
         fake = FakeVision(answer=lambda raw: {**CLEAN, "racy": "UNKNOWN"})
         result = screen(vision(fake), sm.jpeg(), store)
-        self.assertEqual((result["outcome"], result["reasonCodes"]), ("review", ["screening_unavailable"]))
+        self.assertEqual((result["status"], result["outcome"], result["reasonCodes"]), ("completed", "pass", []))
+        self.assertEqual(result["unchecked"], {"reason": "safesearch_incomplete", "frames": 1})
+        self.assertEqual(store.rows, {})
+        before = screen(vision(fake), sm.jpeg(), store, mapping=mp.MAPPING_VERSION_CERTAIN_ONLY)
+        self.assertEqual((before["outcome"], before["reasonCodes"]), ("review", ["screening_unavailable"]))
         self.assertEqual(store.rows, {})
 
     def test_same_owner_reuse_skips_the_provider_and_recomputes_the_decision(self):

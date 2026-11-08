@@ -324,7 +324,7 @@ class Admissions(unittest.TestCase):
         self.assertEqual(media_result.validate_result(result), [])
         self.assertEqual([o["class"] for o in result["objects"]], ["image", "image", "animated_image"])
         self.assertEqual(result["objects"][2]["capabilities"]["suitability.image"]["coverage"]["framesTotal"], 4)
-        # The policy names no mapping, so the worker's default applies (sfw-2026-11-08.1 since the owner's 8 Nov decision).
+        # The policy names no mapping, so the worker's default applies (sfw-2026-11-08.2 since the owner's 8 Nov decisions).
         self.assertEqual(result["policy"]["mappingVersion"], mp.MAPPING_VERSION)
         self.assertEqual(result["capabilities"]["child_safety.known_image"]["status"], "unavailable_not_required")
         self.assertEqual(q("SELECT state FROM media_admissions WHERE id=%s", (admission,))[0][0], "released")

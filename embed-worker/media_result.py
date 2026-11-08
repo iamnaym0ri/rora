@@ -76,6 +76,10 @@ def aggregate_capabilities(objects: Iterable[Mapping[str, Any]]) -> Dict[str, An
         reasons = [r.get("reason") for r in results if r.get("reason")]
         if reasons:
             entry["reason"] = reasons[0]
+        unchecked = [r.get("unchecked") for r in results if isinstance(r.get("unchecked"), dict)]
+        if unchecked:
+            # sfw-2026-11-08.2: how many objects published without a (full) Vision answer, and the first reason.
+            entry["unchecked"] = {**unchecked[0], "objects": len(unchecked)}
         if status in ("unavailable_not_required", "not_applicable") and "reason" not in entry:
             entry["reason"] = "not_activated_by_policy" if capability in mp.SPECIALIST_CAPABILITIES else None
         out[capability] = entry
