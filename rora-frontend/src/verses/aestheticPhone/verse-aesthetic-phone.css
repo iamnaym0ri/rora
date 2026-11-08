@@ -3412,6 +3412,31 @@
   border-color: var(--av-glass-border);
 }
 
+/* PS-FUNC-WEB-497: a publication notice carries its way out: the message on its own line, then
+   Check again and Use draft for a new post (and its confirmation) as the notice's buttons. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-composer__alert--recovery {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-composer__alert--recovery > span,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-composer__alert--recovery > [role="status"],
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-composer__alert--recovery > [role="alertdialog"] {
+  flex: 1 1 100%;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-composer__alert--recovery > [role="alertdialog"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-composer__alert--recovery [role="alertdialog"] p,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-composer__alert--recovery [role="status"] p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-composer__alert button {
   display: inline-flex;
   align-items: center;

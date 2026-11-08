@@ -74,7 +74,8 @@ export default function useComposerStages({ scope, target, files, enabled = true
   };
   const statusCopy = result => {
     lastStatus.current = result;
-    if (result.state === 'upload_stored') return null;
+    // PS-FUNC-WEB-497: an earlier attempt that never posted is released; the draft stays and nothing blocks.
+    if (result.state === 'upload_stored' || result.state === 'not_published') return null;
     if (result.postState === 'removed') return `${POSTING_REMOVED} Your draft is kept.`;
     if (result.postState === 'unavailable') return `${POSTING_UNAVAILABLE} Your draft is kept.`;
     if (result.fileRefusal) return `${unusableFileMessage(result.fileRefusal)} Your draft is kept. Remove or replace the file to continue.`;

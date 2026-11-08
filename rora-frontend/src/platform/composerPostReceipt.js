@@ -25,7 +25,11 @@ export function composerPostSlot(data, item, now) {
   // A server without migration 47 may still omit consumer. The existing
   // database constraint allows only a same-stage/key retry from stored.
   if (published) return { state: 'committed_unknown' };
-  if (stored && Date.parse(data.expiresAt) > now) return { state: 'stored' };
+  if (stored && Date.parse(data.expiresAt) > now) {
+    // composer-stage .3 consumer `none` is the server's own answer that no post consumed this stage.
+    return data.contract === COMPOSER_STAGE_VERSION && data.consumer?.state === 'none'
+      ? { state: 'stored', unconsumed: true } : { state: 'stored' };
+  }
   // Absent also describes a different owner/destination. It is not a receipt
   // proving that a dispatched Create did nothing.
   return { state: 'unknown' };
@@ -37,7 +41,9 @@ export function composerPostReceipt(slots) {
     && slot.postState === slots[0].postState)) {
     return { state: 'published', receipt: { data: { postId: slots[0].id, postState: slots[0].postState } } };
   }
-  if (slots.every(slot => slot.state === 'stored')) return { state: 'stored' };
+  if (slots.every(slot => slot.state === 'stored')) {
+    return slots.every(slot => slot.unconsumed) ? { state: 'stored', unconsumed: true } : { state: 'stored' };
+  }
   // Any proof of consumption fences the whole request, even when another
   // slot is temporarily unreadable or returns a different parent/state.
   if (slots.some(slot => ['post', 'committed_unknown'].includes(slot.state))) {

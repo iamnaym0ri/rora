@@ -802,9 +802,8 @@ export default function AestheticPhoneComposer({ verseName }) {
       ) : null}
 
 
-      <ComposerRecoveryExit stages={postStages} disabled={uploading} onRecovered={() => emitIntent({ type: 'POST_CREATED', payload: { postId: null, mode: 'create' } })} />
       {(postStages.recovery || fileRefusal || uploadError || recovery.notice || missingFiles.length > 0 && !media.some(item => item.file)) ? (
-        <div className="av-phone-composer__alert av-phone-composer__alert--error" role="alert" data-role="composer-upload-error">
+        <div className={`av-phone-composer__alert av-phone-composer__alert--error${postStages.recovery ? " av-phone-composer__alert--recovery" : ""}`} role="alert" data-role="composer-upload-error">
           <span>{postStages.recovery || (fileRefusal ? unusableFileMessage(fileRefusal) : uploadError || recovery.notice || `Reselect your files: ${missingFiles.join(", ")}. Your text and settings were restored.`)}</span>
           {postStages.recovery ? <button type="button" disabled={uploading} style={{ minHeight: 48, minWidth: 48 }} onClick={async () => {
             const res = await postStages.check();
@@ -814,6 +813,8 @@ export default function AestheticPhoneComposer({ verseName }) {
               <RefreshCcw size={14} /> Retry
             </button>
           )}
+          {/* PS-FUNC-WEB-497: the way out sits in the notice itself, styled as its button (it read as a heading). */}
+          {postStages.recovery ? <ComposerRecoveryExit stages={postStages} disabled={uploading} onRecovered={() => emitIntent({ type: 'POST_CREATED', payload: { postId: null, mode: 'create' } })} /> : null}
         </div>
       ) : null}
 

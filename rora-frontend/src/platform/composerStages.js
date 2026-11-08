@@ -9,6 +9,12 @@ export const composerStageKey = scope => `composer-stage:${scope}`;
 const failed = () => Error('Attachment delivery is not confirmed. Your draft is kept.');
 export const composerRecoveryError = () => Object.assign(Error('Publication is not confirmed. Your draft is kept. Check again before posting.'), { composerRecovery: true });
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+// PS-FUNC-WEB-497: how long after its Create was dispatched a frozen post whose every stage the server still
+// reports stored and consumed by no post (composer-stage .3 `none`) is known not to have committed. Only a
+// Create still in flight could consume those stages; none is after this window. Rows frozen before
+// `submittedAt` existed fall back to the operation's start, with a longer window.
+export const UNCOMMITTED_AFTER_MS = 10 * 60_000;
+export const LEGACY_UNCOMMITTED_AFTER_MS = 30 * 60_000;
 
 // Durable slot identities belong to a composing draft. A submission freezes
 // its own exact refs in the existing surface journal before it sends anything.
@@ -37,6 +43,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
         if (reserved.id !== row.id) throw failed();
         row.posting = true;
         if (!row.submitted) row.submittedItems = reserved.submittedItems;
+        if (row.submittedAt == null && reserved.submittedAt != null) row.submittedAt = reserved.submittedAt;
         row.draftSnapshot = reserved.draftSnapshot;
         row.slots = reserved.slots.map(ref => row.slots.find(item => item.slot === ref.slot) || ref);
       }
@@ -144,7 +151,20 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
       }
     }
     if (result.receipt) { row.receipt = result.receipt; await save(row); }
+    if (result.state === 'stored' && result.unconsumed && !current.receipt && createDidNotCommit(account, scope, current)) {
+      // PS-FUNC-WEB-497: the server says no post consumed any of these stages, long after the Create was
+      // dispatched. It did not commit. Release the fence and keep the draft, so an earlier attempt that never
+      // posted cannot block the composer (it never expires on its own: past 24 h the stages read unknown).
+      if (!await store.removeAndFlush(account, composerStageKey(scope))) throw failed(); guard();
+      return { state: 'not_published', operationId: row.id, draftSnapshot: row.draftSnapshot };
+    }
     return { ...result, operationId: row.id, items, draftSnapshot: row.draftSnapshot };
+  }
+  function createDidNotCommit(account, scope, row) {
+    if (mediaFlights.has(`${account}:${scope}:${row.id}`)) return false;
+    const since = Number.isFinite(row.submittedAt) ? row.submittedAt : row.at;
+    const window = Number.isFinite(row.submittedAt) ? UNCOMMITTED_AFTER_MS : LEGACY_UNCOMMITTED_AFTER_MS;
+    return Number.isFinite(since) && now() - since >= window;
   }
   async function ensure(account, scope, target, files, { retry = false, intentId } = {}) {
     const { guard, save, load } = context(account, scope, target);
@@ -157,6 +177,8 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
       if (result.state === 'published') return { ...result, recovered: true };
       if (result.state === 'expired') {
         if (!await store.removeAndFlush(account, composerStageKey(scope))) throw failed(); guard(); row = null;
+      } else if (result.state === 'not_published') {
+        row = null; // the fence is already released; this selection starts a new operation
       } else if (result.state === 'stored') {
         const sources = await Promise.all(files.map(describeAttachment)); guard();
         // A late Create can still race this read. Only the SAME slots can be
@@ -388,7 +410,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
         || items.some((item, i) => item.slot !== frozen[i].slot || !sameAttachmentSource(item.source, frozen[i].source)))) throw failed();
       row.submittedItems = items || row.slots.map(({ slot, source }) => ({ slot, source }));
       if (!row.submitted) row.draftSnapshot = draftSnapshot;
-      row.submitted = true; await save(row);
+      row.submitted = true; row.submittedAt = now(); await save(row);
     },
     async separate(account, scope, target, expectedId) {
       // An explicit user choice, not a retry. Preserve the uncertain original
@@ -401,6 +423,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
       const result = await inspectFrozen(account, scope, target); guard();
       if (result.receipt) return { ...result, state: 'published' };
       if (result.state === 'published') return result;
+      if (result.state === 'not_published') return { state: 'separate' }; // already released; nothing to keep
       if (!store.put(account, `${key}:unconfirmed:${row.id}`, { ...row, separated: true }, 'action')
         || !await store.flush()) throw failed();
       guard();
