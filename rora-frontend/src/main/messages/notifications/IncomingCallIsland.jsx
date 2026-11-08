@@ -15,7 +15,7 @@ import './incoming-call-island.css';
 
 // Incoming call island (owner, 6 Nov): wherever the person is in the app, a
 // ringing call drops in from the top like the message island: picture,
-// "{username} is calling" ("is video calling") and a green pick-up button with a
+// "{username} is calling" ("is video calling") on one line (owner, 8 Nov), and a green pick-up button with a
 // shaking phone. Swiping it up hides it and stops the vibration;
 // the call keeps ringing as usual. It leaves on its own once ringing is over
 // (the caller's last unanswered minute is shown in the conversation instead).
@@ -30,6 +30,49 @@ function callerProfile(thread, callerId) {
   if (!person) return null;
   const username = String(person.username || '').replace(/^@+/, '').trim();
   return { name: username ? `@${username}` : String(person.name || '').trim() || 'Someone', avatar: person.pfp || person.profilePicture || null };
+}
+
+// One line (owner, 8 Nov): "{name} is calling" ("is video calling") and the live
+// dots sit on ONE line inside the island, never wrapped, clipped or cut off with
+// an ellipsis. When the line is wider than the island's text box the type (and
+// the dots with it) shrinks, measured, until it fits; when it fits it is left
+// exactly as styled. Returns the fitted size in px, or null when nothing changed.
+function fitCallLine(box, line) {
+  if (!box || !line) return null;
+  line.style.removeProperty('font-size');
+  line.style.removeProperty('--incoming-call-line-scale');
+  const room = box.getBoundingClientRect().width;
+  let width = line.getBoundingClientRect().width;
+  if (!(room > 0) || !(width > room)) return null;
+  const base = parseFloat(getComputedStyle(line).fontSize);
+  if (!(base > 0)) return null;
+  let scale = room / width, size = base;
+  for (let step = 0; step < 24; step += 1) {
+    size = Math.max(1, Math.floor(base * scale * 100) / 100);
+    line.style.fontSize = `${size}px`;
+    line.style.setProperty('--incoming-call-line-scale', String(size / base));
+    width = line.getBoundingClientRect().width;
+    if (width <= room || size === 1) break;
+    scale = (size / base) * (room / width) - 0.002;
+  }
+  return size;
+}
+
+// The line's ref (React 19 returns the cleanup): fit now, again whenever the
+// text box changes width (rotation, split screen) and once the fonts are ready.
+// The line is keyed by its words, so another caller remounts and refits it. The
+// box's size never depends on the type (fixed line height), so a refit never
+// resizes what it measures.
+function fitCallLineRef(line) {
+  if (!line) return undefined;
+  const box = line.parentElement;
+  let live = true;
+  const fit = () => { if (live) fitCallLine(box, line); };
+  fit();
+  document.fonts?.ready?.then(fit, () => {});
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+  observer?.observe(box);
+  return () => { live = false; observer?.disconnect(); };
 }
 
 export default function IncomingCallIsland() {
@@ -151,9 +194,11 @@ export default function IncomingCallIsland() {
     aria-label="Incoming call" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
     <ProtectedImage className="incoming-call-island-avatar" src={shown.avatar || DEFAULT_PFP_URL} alt="" />
     <span className="incoming-call-island-copy" role="status" aria-live="assertive" aria-atomic="true">
-      <strong>{shown.name}</strong><span className="incoming-call-island-phrase">{shown.video ? 'is video calling' : 'is calling'}
-      {/* A live call: three dots wave after the words (owner, 7 Nov). */}
-      <span className="incoming-call-island-dots" aria-hidden="true"><i /><i /><i /></span>
+      <span className="incoming-call-island-line" key={`${shown.name}\n${shown.video}`} ref={fitCallLineRef}>
+        <strong>{shown.name}</strong>{' '}<span className="incoming-call-island-phrase">{shown.video ? 'is video calling' : 'is calling'}
+        {/* A live call: three dots wave after the words (owner, 7 Nov), on the same line (owner, 8 Nov). */}
+        <span className="incoming-call-island-dots" aria-hidden="true"><i /><i /><i /></span>
+        </span>
       </span>
     </span>
     <button className="incoming-call-island-join" type="button" aria-label={`Pick up the ${shown.video ? 'video call' : 'call'} from ${shown.name}`} onClick={join}
