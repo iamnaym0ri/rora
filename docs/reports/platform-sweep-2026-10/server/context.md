@@ -1,29 +1,35 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7: RELEASE-SOURCE R on `server/platform-sweep-227-r` (awaiting the owner's grant)
+## 1. RESUME HERE — round 2.2.7 final additions: SERVER-SOURCE on `server/platform-sweep-227-r` (awaiting the iMac delta review and the re-assembly)
 
-- **Last task:** `server-assemble` / exec `server-mw7pg5m5-kowt6` (retry a2 after an interruption; the product commit
-  from a1 was re-verified and kept), causation `8c0e719b-…` (iMac PASS #2260). Proposal: `release-proposal-2-2-7.md`.
-  Evidence: `evidence/release-2-2-7-assembly/`.
-- **R = the head of `server/platform-sweep-227-r`** (the handoff names the SHA). It is a docs-only commit on the product
-  commit `7adcd67c` = android client-source `5a061584` + the iOS 766 file `RoraCallDevice.swift` by path from
-  `ba8ca5ca`. `5a061584` contains server-source `4204a891` and live `f8b758bf`.
-- **Checks on R's tree:**
-  - whole vitest 4825/4825 (310 files);
-  - ciGate 11/11; 33/33 pgproofs;
-  - vite build PASS; freeze 9813/9813; worker CI 7/7;
-  - legal 357, `activationAllowed=false`, only the 4 pre-activation issues;
-  - portal and lockfiles equal live.
-- **Production:** migrations 46 (+ verify `9a900d6f`) and 47 (+ verify `03eb24eb`), then the worker (mapping
-  `sfw-2026-11-08.1`, rollback `577d7bc1`), M-1 (policy pin), the API (rollback `bb003461`), the web (rollback
-  `dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy`), M-2 (holds; the owner releases), smoke. No variable; no legal document step.
-- **Live:** still R2.2.6 `f8b758bf` (`/health` 2026-11-08 18:54:54Z ok, 19 workers).
+- **Last task:** `server-owner-input` / exec `server-mw8793sm-ih2vg`, causation `32606c30-…` (owner #2265, 8 Nov):
+  the 2.2.7 final additions on top of release-source `54b3f268` (which is now superseded as the release candidate).
+  Report: `round-227.md` §13.
+- **The head of `server/platform-sweep-227-r`** (the handoff names the SHA) = `54b3f268` + two product commits + one
+  docs commit, fast-forward only:
+  - `2785748f` moderation mapping `sfw-2026-11-08.2` (PS-SAFE-WORKER-125): an image Vision could not check publishes,
+    recorded `unchecked`; setup failures, Rora's own read, video, known-content/child-safety unchanged;
+    `rora_embed_worker.py` binding refreshed (357, `activationAllowed=false`).
+  - `4e4d2c90` the one-line incoming call island (PS-FUNC-WEB-126): `IncomingCallIsland.jsx` + its CSS only (an
+    owner-directed write in android's territory); test `rora-frontend/tests/fixtures/incomingCallOneLine227.browser.mjs`.
+- **The working branch `server/platform-sweep-227`** stays at `60f2b916` (the superseded docs head); it is not used for
+  this source. This worktree now has the local branch `server/platform-sweep-227-r` checked out (tracks origin).
+- **Checks on the head's tree:** worker CI set 8/8 (media_policy 29, unchecked_image 15); island fixture 18 + 1 refit;
+  freeze 9813/9813; eslint 0 errors; legal 357 + integrity OK; whole backend vitest 4825/4825. Web build not
+  run here (check_go refused `client-build-check`); hosted CI must be 10/10 on the exact head.
+- **Live:** still R2.2.6 `f8b758bf`.
 
 ## 2. NEXT STEP
 
-1. The owner's one-time grant for the server's direct session runs `release-proposal-2-2-7.md` (P0 checks
-   `rel.mjs ci R`: all 10 required jobs on R).
-2. After Backend live: `server-verify-deploy` (read-only), then both phones install R, then `server-verify-release`.
+1. The iMac reviews the delta `54b3f268..head` (two product commits).
+2. The re-assembly (`server-assemble`): a new release-source on `-227-r` (fast-forward), and the proposal updated from
+   `release-proposal-2-2-7.md`:
+   - the worker mapping becomes `sfw-2026-11-08.2` (capability report);
+   - M-1 follow-up: the UPDATE sets `"sfw-2026-11-08.2"`;
+   - M-2: `screening_unavailable` holds caused by a Vision failure may now be published too;
+   - the smoke checks the island on one line;
+   - everything else as `54b3f268`'s proposal (migrations 46/47, rollbacks `bb003461` / `577d7bc1` / web).
+3. Then the owner's grant, `server-verify-deploy`, both phones install, `server-verify-release`.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

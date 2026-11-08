@@ -1,0 +1,4 @@
+RED control: tests/fixtures/incomingCallOneLine227.browser.mjs run against the release's island (54b3f268 IncomingCallIsland.jsx + incoming-call-island.css, stashed), 8 Nov:
+page.waitForFunction: Timeout 30000ms exceeded.
+  name: 'TimeoutError'
+exit 1

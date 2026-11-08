@@ -2423,5 +2423,42 @@
     ],
     "proposed_fix": "Worker deploy with the 2.2.7 release (rollback worker 577d7bc1); grant step M-1 checks whether the active policy pins the launch mapping (if so, the owner decides the guarded policy update); M-2 counts the held items for the owner's portal review.",
     "owner": "server"
+  },
+  {
+    "id": "PS-SAFE-WORKER-125",
+    "workstream": "B",
+    "surface": "worker",
+    "severity": "P1",
+    "status": "fixed-unverified",
+    "title": "Owner decision (8 Nov, 2.2.7 final additions): an image Vision could not check publishes (mapping sfw-2026-11-08.2) instead of going to review",
+    "criterion": "Owner decisions 8 Nov 2026 (#2265; coordinator note: Vision error or timeout, no SafeSearch result, a missing or UNKNOWN dimension publish; only adult or violence VERY_LIKELY refuse; known-content and child-safety unchanged and fail-closed)",
+    "proof": "source + offline contracts (media_policy_contract 29; new stdlib unchecked_image_contract 15 in the CI set; CI set 8/8); Pillow-dependent proofs updated by reading, not run on rora-Server; not live",
+    "supersedes": [],
+    "evidence": [
+      "embed-worker commit 2785748f: media_policy unchecked_passes for images; safety_providers marks Vision-side failures visionUnanswered; media_assessment.apply_unchecked_rule records a completed pass with an unchecked marker (permanent/timeout/coverage at once, transient after its retries) on both worker paths; media_result keeps the marker",
+      "Unchanged: Vision setup failures (no key, 401, 403), Rora's own read (decode, frame limit, digest, unreadable), video, known-content and child-safety capabilities, the .1 and launch mappings",
+      "No migration: the database release check needs completed+pass, which the recorded unchecked pass satisfies; the record stays truthful",
+      "Legal: embed-worker/rora_embed_worker.py binding refreshed (357, activationAllowed=false)",
+      "round-227.md section 13.1"
+    ],
+    "proposed_fix": "Done on source (2785748f). Grant: deploy the worker; M-1 pin step only if the active policy pins sfw-2026-10-06.1 (UPDATE to sfw-2026-11-08.2, 1 row)."
+  },
+  {
+    "id": "PS-FUNC-WEB-126",
+    "workstream": "B",
+    "surface": "web",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "title": "Owner decision (8 Nov, 2.2.7 final additions): the incoming call island shows '{name} is (video) calling' and the animated dots on ONE line; the type shrinks until it fits",
+    "criterion": "Owner decision 8 Nov 2026 (#2265; coordinator note: no wrap, ellipsis, clipping or static '...'; measure and shrink, unchanged when it fits; widths at 360/384/414 for a short name and the longest username)",
+    "proof": "source + Chromium fixture rendering the real component (18 cases + 1 refit; RED on the previous island); not a device proof; not live",
+    "supersedes": [],
+    "evidence": [
+      "commit 4e4d2c90: IncomingCallIsland.jsx (fitCallLine, fitCallLineRef, keyed one-line span) and incoming-call-island.css (one line, fixed line height, dots scale with the type)",
+      "evidence/round-227/island-one-line.json (measured widths), island-one-line-RED.txt",
+      "Owner-directed server write in android's territory for this change only; android carries it forward",
+      "round-227.md section 13.2"
+    ],
+    "proposed_fix": "Done on source (4e4d2c90). The owner checks the installed release on both phones."
   }
 ]

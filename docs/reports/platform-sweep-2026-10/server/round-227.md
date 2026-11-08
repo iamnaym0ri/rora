@@ -608,3 +608,119 @@ Each new hash equals the file at `65ac79cd`, and each old hash equals `cb5ddce5`
 - No product byte changed, so whole vitest **4825/4825** carries from `cb5ddce5`.
 
 MAIN UI TOUCHED: none (server only). SWEEP-SOCIAL ledger delta 0. Skills used: none.
+
+## 13. Owner input #2265: the 2.2.7 final additions (moderation `sfw-2026-11-08.2`, the one-line call island)
+
+Task `server-owner-input` / exec `server-mw8793sm-ih2vg`, causation `32606c30-…` (owner #2265, 8 Nov). Base: release-source
+`54b3f268` on `server/platform-sweep-227-r`. Two product commits on top (fast-forward; nothing force-pushed), then this
+docs commit as the head. No migration, production action, deploy, variable or user email.
+
+| Commit | What | Files |
+|---|---|---|
+| `2785748f` | moderation mapping `sfw-2026-11-08.2` (embed worker) | `media_policy.py`, `media_assessment.py`, `safety_providers.py`, `media_result.py`, `rora_embed_worker.py` (2 lines), 11 proof files (1 new), `shared/legal/release.json` (1 binding) |
+| `4e4d2c90` | the incoming call island on one line | `IncomingCallIsland.jsx`, `incoming-call-island.css`, 1 new test fixture |
+
+### 13.1 PS-SAFE-WORKER-125: an image Vision could not check publishes (`sfw-2026-11-08.2`)
+
+The new default mapping keeps the certain-only rules of `.1` (only adult or violence VERY_LIKELY refuses; racy never acts;
+nothing is held on a likelihood). What changes is the image that Vision could not check:
+
+| Image case | launch `sfw-2026-10-06.1` | `.1` (never deployed) | **`.2` (new default)** |
+|---|---|---|---|
+| adult / violence VERY_LIKELY (beside anything, UNKNOWN included) | refuse | refuse | **refuse** |
+| adult or violence LIKELY | refuse | pass | **pass** |
+| adult or violence POSSIBLE; racy LIKELY / VERY_LIKELY | review | pass | **pass** |
+| a dimension UNKNOWN, missing or unrecognised; no SafeSearch answer at all | review | review | **pass, recorded `unchecked`** |
+| Vision timeout, transport error, 5xx/429 (after the normal bounded retries), other 4xx, 413, a per-image error, a malformed answer | retry → review | retry → review | **pass, recorded `unchecked`** |
+| Vision setup failure: no key, 401, 403 (API disabled / permission) | retry → hold | retry → hold | **retry → hold (unchanged)** |
+| Rora's own read: undecodable, over the frame limit, digest mismatch, unreadable, own budget guard | hold | hold | **hold (unchanged)** |
+| Video (Video Intelligence), any case | as launch | `.1` | **= `.1` (unchanged; the decision names images)** |
+| Known-content / child-safety (Arachnid, PhotoDNA, Cloudflare, priority) | fail-closed | fail-closed | **fail-closed (unchanged)** |
+
+**How:**
+- `media_policy.decide_suitability`: the data flag `unchecked_passes: ("image",)` turns an incomplete image answer
+  into a pass with `unchecked: true`. A certain answer still refuses beside an UNKNOWN one.
+- `safety_providers.VisionSafeSearchAdapter.screen`: a failure of the request to Vision, or of Google's answer, carries
+  `visionUnanswered: true`. Rora's own budget guard (`_ProviderFailure(own=True)`), the decoder and a missing key do
+  not. An incomplete answer's completed result carries `unchecked: {reason: safesearch_incomplete, frames}`.
+- `media_assessment.apply_unchecked_rule` (both worker paths: `screen_admission` and `screen_reference`): a marked
+  failure of a required `suitability.image` capability, of kind permanent, timeout or coverage (at once) or transient
+  (only once its retries are spent), becomes a completed pass with `unchecked: {reason: vision_unanswered, kind, code}`.
+  Every other capability and failure, and every other mapping, is untouched. It logs one warning per subject (counts
+  only).
+- The database's release check (`media_safety_assessment_releasable_v1`) needs every required capability `completed`
+  and `pass`. Recording the unchecked image that way is what lets it publish with **no migration**. `media_result`
+  keeps the marker in the stored assessment (per object and aggregated, with the object count), so the record says
+  plainly that Vision gave no answer.
+- Prescreen bookkeeping is unchanged (the prescreen never applies the rule; the screening store keeps only complete
+  answers, so an unchecked image is re-asked at admission).
+
+**Proofs:**
+- `proofs/media_policy_contract.py` **29/29**: all 512 image combinations and every video value against independent
+  oracles for `.2` and `.1`, and the owner's table row by row across launch, `.1` and `.2`.
+- New `proofs/unchecked_image_contract.py` **15/15** (standard library; in the CI set). It runs the real adapter (only
+  Pillow rendering stubbed), the rule, `decide_subject`, `build_result`/`validate_result`, and a mirror of the database
+  release predicate. It covers both worker paths, setup failures and Rora's own read still holding, the earlier
+  mappings, and known-content staying fail-closed beside a published image.
+- CI set `run_worker_proofs.py --ci` **8/8**. `scan_failed_contract` and `provider_gif_contract` stub namespaces now
+  expose the rule.
+- Pillow-dependent proofs (`safety_unanswered`, `safety_providers`, `vision_rendition`) and the comments in the video and
+  PG proofs are updated by reading; **not run on rora-Server** (check_go refused `worker-proof-test-venv`).
+
+**Legal:** `embed-worker/rora_embed_worker.py` is bound; refreshed `8097f1a4→279a3ef6`. 357 bindings;
+`activationAllowed=false`; integrity with sources OK; `checkLegalRelease` shows only the 4 pre-activation issues.
+
+**Owner step for the grant (the policy pin, M-1):** if the active `moderation_policy_versions` row pins
+`mediaSafety.mappingVersion = 'sfw-2026-10-06.1'`, one guarded UPDATE sets it to `"sfw-2026-11-08.2"` (expect 1 row;
+rollback = the same statement with the versions swapped). If it pins nothing, the worker default `.2` applies with no
+write. No environment variable holds a threshold.
+
+**M-2 (holds), for the re-assembly proposal:** `screening_unavailable` holds may now be publishable too, but only those
+caused by a Vision failure; Rora-read failures stay. The owner decides each in the portal. Nothing is re-judged
+automatically.
+
+**Limit (owner choice, not done):** a Vision setup failure (no key, 401, 403) still holds, because it means no image is
+being checked at all. Video is unchanged. Say if either should publish too: it is a one-line data change.
+
+### 13.2 PS-FUNC-WEB-126: the incoming call island on one line
+
+**Owner-directed write.** The owner's #2265 went to the server alone, and the coordinator's note scoped it to exactly
+`IncomingCallIsland.jsx` and its CSS. That is an exception to the single-writer rule for this one change: android owns
+the shared client, so android should carry `4e4d2c90` forward.
+
+**What:** "{name} is calling" / "{name} is video calling", then only the three animated dots, on ONE line inside the
+island. No wrap, ellipsis, clipping or static "...".
+- The line keeps its natural width (max-content, nowrap, fixed 20px line height).
+- `fitCallLine` measures it against the text box. Only when it is wider does it shrink the type until it fits (a
+  proportional first step, then a bounded refinement). The dots shrink with it through `--incoming-call-line-scale`.
+- When the line fits, nothing is written, so the type and the 4px dots are exactly as before.
+- `fitCallLineRef` (React 19 ref cleanup) fits on mount, on a width change of the text box (ResizeObserver), and when
+  the fonts are ready. The line is keyed by its words.
+- The box's size never depends on the type, so a refit never resizes what it measures (no ResizeObserver loop).
+
+**Test:** `rora-frontend/tests/fixtures/incomingCallOneLine227.browser.mjs` (local Chromium; client tests are not in
+CI).
+- It bundles the real component with esbuild and renders it with React 19. The island appears through its own poll;
+  only the data and native seams are stubbed.
+- **18/18 cases + 1 refit (414 → 360); 0 external requests.** RED against the release's island
+  (`evidence/round-227/island-one-line-RED.txt`).
+- Measured widths in `evidence/round-227/island-one-line.json`:
+
+| Viewport | Text box | Short name (`@ana`), voice / video | Longest username (30, realistic), voice / video | Longest (30 × `W`), voice / video |
+|---|---|---|---|---|
+| 360 px | 194 px | fits, unchanged at 12.6 px (natural 119.8 / 158.2) | natural 330.6 / 369.0 → 7.39 / 6.62 px | natural 510.6 / 549.0 → 4.78 / 4.45 px |
+| 384 px | 218 px | fits, unchanged at 13.44 px (126.3 / 167.3) | 351.2 / 392.2 → 8.34 / 7.47 px | 543.3 / 584.3 → 5.39 / 5.01 px |
+| 414 px | 248 px | fits, unchanged at 14.49 px (134.4 / 178.6) | 376.9 / 421.0 → 9.53 / 8.53 px | 583.9 / 628.1 → 6.15 / 5.72 px |
+
+**Limits:**
+- The widths come from desktop Chromium on Linux with its fallback font, not the phones' system fonts. The fit
+  measures at runtime, so on a phone it adapts to the real font. The owner checks the installed release.
+- The owner asked for no floor, so a 30-character name ends up small (about 4.5–9.5 px) on the narrowest phones.
+- android's older `tests/fixtures/incomingCall227.browser.mjs` (not in CI) asserts the superseded two-line layout from
+  static markup, with no `fitCallLineRef` binding. It should be retired in favour of the new fixture.
+
+**Checks:** eslint clean on both files (whole frontend: 0 errors); `sweep226Incorporation` 17/17; freeze **9813/9813**; whole backend vitest **4825/4825** (`evidence/round-227/vitest-whole-2265.json`); worker CI set **8/8** (`worker-proofs-ci-2265.txt`).
+The web build is not run here (check_go refused `client-build-check`); hosted CI builds the exact head.
+
+MAIN UI TOUCHED: the incoming call island (an overlay that also shows over Main) by the owner's 8 Nov decision; nothing
+else in Main. SWEEP-SOCIAL ledger delta 0. Skills used: none.
