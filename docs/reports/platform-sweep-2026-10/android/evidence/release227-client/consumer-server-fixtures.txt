@@ -1,0 +1,8 @@
+
+ RUN  v4.1.12 C:/rw/main-b4/backend-logic
+
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  03:33:19
+   Duration  14.06s (transform 10.03s, setup 64ms, import 13.43s, tests 139ms, environment 0ms)

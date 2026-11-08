@@ -3,8 +3,10 @@
 import { unusableFileError, unusableFileMessage } from './mediaRefusal.js';
 export const POSTING_UNKNOWN = 'Posting could not be confirmed. Your draft is kept. Try again to check the same post.';
 export const POSTING_REFUSED = "A post wasn't published. It didn't meet the rules for posting here.";
+export const POSTING_REMOVED = 'A post was removed.';
+export const POSTING_UNAVAILABLE = 'This post is no longer available.';
 
-export function createPostingJobs({ boundary, url = URL, onPosted = () => {} }) {
+export function createPostingJobs({ boundary, url = URL, onPosted = () => {}, onUnconfirmed = () => {} }) {
   const jobs = new Map(), listeners = new Set();
   let snapshot = [];
   const emit = () => { snapshot = [...jobs.values()].map(job => job.view); listeners.forEach(fn => fn()); };
@@ -31,7 +33,14 @@ export function createPostingJobs({ boundary, url = URL, onPosted = () => {} }) 
     }, error => {
       if (live(job)) {
         job.view = { ...job.view, state: 'error', message: unusableFileError(error)
-          ? `${unusableFileMessage(error.response.data.code)} Your draft is kept.` : error?.postingRefused ? POSTING_REFUSED : POSTING_UNKNOWN };
+          ? `${unusableFileMessage(error.response.data.code)} Your draft is kept.`
+          : error?.postingOutcome === 'removed' ? POSTING_REMOVED
+            : error?.postingOutcome === 'unavailable' ? POSTING_UNAVAILABLE
+              : error?.postingRefused ? POSTING_REFUSED : POSTING_UNKNOWN };
+        if (job.view.message === POSTING_UNKNOWN && !job.reported) {
+          job.reported = true;
+          try { onUnconfirmed(); } catch { /* diagnostics cannot affect recovery */ }
+        }
         emit();
       }
       return null;

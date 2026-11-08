@@ -39,7 +39,7 @@ export const COMPOSER_STAGE_KINDS = Object.freeze({
     folder: ({ userId, scope }) => `verse/${scope.verseType}/chat/staged-v1/${userId}` }),
 });
 
-export const COMPOSER_STAGE_CONTRACT = 'composer-stage-2026-11-01.2';
+export const COMPOSER_STAGE_CONTRACT = 'composer-stage-2026-11-01.3';
 
 function kindOf(kind) {
   const spec = COMPOSER_STAGE_KINDS[kind];
@@ -173,14 +173,63 @@ export async function stageComposerMedia({ kind, userId, scope, operationId, slo
   return { state, media: { slot: target.slot, source }, expiresAt: row.expires_at };
 }
 
+// PS-FUNC-WEB-492 (android #2235 R227-492-CANONICAL-POST; composer-stage .3; migration 47): the author's exact receipt
+// for a staged post whose create response was lost. A post stage names the post that consumed it (migration 26's one
+// consuming parent), read through composer_stage_consumer_v1, which answers only for the caller's own stages.
+// consumer.state:
+//   none     the stage is stored and no post consumed it: nothing committed with it yet (Try again keeps the stages)
+//   post     a post consumed it: post = { id, state } with state
+//              posted       the author's own post exists (held posts too: scanning stays invisible, owner rule #286)
+//              removed      moderation took it down (the author's generic removal notice)
+//              unavailable  committed, but no longer there for the author (deleted). Terminal: never resend.
+//   unknown  committed (published) but no consumer record (consumed before migration 26): never resend
+// A post stage that is past its window or cleaned but WAS consumed answers state `consumed` with its consumer (otherwise
+// 410 media_upload_expired, as before).
+// A failed read answers 503 media_upload_transient (unknown is never `none`). A server without migration 47 omits
+// `consumer` (the .2 answer), where migration 26 still refuses a second post from the same stages.
+const POST_STAGE_KINDS = new Set(['verse_post', 'main_post']);
+const CONSUMER_READ_ABSENT = new Set(['PGRST202', '42883']);
+
+async function postStageConsumer({ db, target, state }) {
+  const { data, error } = await db.rpc('composer_stage_consumer_v1', { p_owner: target.userId, p_request_keys: [target.key] });
+  if (error && CONSUMER_READ_ABSENT.has(error.code)) return undefined;
+  if (error || !Array.isArray(data)) throw mediaError('media_upload_transient');
+  const hit = data.find((row) => row?.request_key === target.key);
+  if (!hit) return state === 'published' ? { state: 'unknown' } : { state: 'none' };
+  if (hit.parent_table !== 'rora_posts' || !/^[1-9][0-9]{0,17}$/.test(String(hit.parent_id))) return { state: 'unknown' };
+  const id = String(hit.parent_id);
+  const { data: post, error: postError } = await db.from('rora_posts').select('id, user_id').eq('id', id).maybeSingle();
+  if (postError) throw mediaError('media_upload_transient');
+  // Only the author's own stage reaches here; a parent row that is gone or not the author's is committed-unavailable.
+  if (!post) return { state: 'post', post: { id, state: 'unavailable' } };
+  if (Number(post.user_id) !== target.userId) return { state: 'post', post: { state: 'unavailable' } };
+  const { data: moderation, error: moderationError } = await db.from('moderation_subject_state').select('visibility_state')
+    .eq('subject_type', 'post').eq('subject_id', id).maybeSingle();
+  if (moderationError) throw mediaError('media_upload_transient');
+  return { state: 'post', post: { id, state: moderation?.visibility_state === 'removed' ? 'removed' : 'posted' } };
+}
+
 /** Read-only status of one stage (a lost stage response is recovered here; nothing is finished or repeated). */
 export async function composerStageStatus({ kind, userId, scope, operationId, slot, source: rawSource }, { db = supabaseAdmin } = {}) {
   const target = composerStageBinding({ kind, userId, scope, operationId, slot });
   const source = sourceIdentity(kind, rawSource);
   const [row] = await readStages([target], db);
-  const state = inspectComposerStage(row, target, source);
-  return { state, ...(state === 'stored' ? { media: { slot: target.slot, source }, expiresAt: row.expires_at } : {}),
+  let state;
+  try {
+    state = inspectComposerStage(row, target, source);
+  } catch (error) {
+    // A post stage past its staging window or cleaned may still have been consumed (a post held longer than the stage
+    // lives, or deleted later): name that post instead of "pick the file again". No consumer: the expiry stands.
+    if (error?.code !== 'media_upload_expired' || !POST_STAGE_KINDS.has(kind)) throw error;
+    const consumer = await postStageConsumer({ db, target, state: 'expired' });
+    if (consumer?.state === 'post') return { state: 'consumed', consumer };
+    throw error;
+  }
+  const answer = { state, ...(state === 'stored' ? { media: { slot: target.slot, source }, expiresAt: row.expires_at } : {}),
     ...(state === 'published' ? { reconciliationRequired: true } : {}) };
+  if (!POST_STAGE_KINDS.has(kind) || !['stored', 'published'].includes(state)) return answer;
+  const consumer = await postStageConsumer({ db, target, state });
+  return consumer === undefined ? answer : { ...answer, consumer };
 }
 
 /**

@@ -9,7 +9,7 @@ import { createSessionBoundary } from './sessionBoundary.js';
 test('client consumes the incorporated server contract version, including the 728 correction', () => {
   const spec = JSON.parse(readFileSync(new URL('../../../docs/reports/platform-sweep-2026-10/server/contracts/composer-stage-contract.json', import.meta.url), 'utf8'));
   assert.equal(contract, spec.version);
-  assert.equal(spec.version, 'composer-stage-2026-11-01.2');
+  assert.equal(spec.version, 'composer-stage-2026-11-01.3');
 });
 
 const image = (name = 'shapes.png', text = 'benign fixture bytes') => new File([text], name, { type: 'image/png' });

@@ -1,0 +1,160 @@
+{
+  "startedAt": "2026-11-08T09:01:37.495Z",
+  "readOnly": "on",
+  "identity": "audit",
+  "sessionRole": "rora_audit_ro",
+  "result": {
+    "consumer_table": {
+      "label": "consumer_table",
+      "ok": true,
+      "rows": [
+        {
+          "relname": "composer_stage_consumers",
+          "relrowsecurity": true
+        }
+      ],
+      "rowCount": 1
+    },
+    "consumer_columns": {
+      "label": "consumer_columns",
+      "ok": true,
+      "rows": [
+        {
+          "attname": "stage_id",
+          "type": "uuid"
+        },
+        {
+          "attname": "parent_table",
+          "type": "text"
+        },
+        {
+          "attname": "parent_id",
+          "type": "text"
+        },
+        {
+          "attname": "consumed_at",
+          "type": "timestamp with time zone"
+        }
+      ],
+      "rowCount": 4
+    },
+    "consumer_privileges": {
+      "label": "consumer_privileges",
+      "ok": true,
+      "rows": [
+        {
+          "role": "anon",
+          "sel": false
+        },
+        {
+          "role": "authenticated",
+          "sel": false
+        },
+        {
+          "role": "service_role",
+          "sel": false
+        }
+      ],
+      "rowCount": 3
+    },
+    "stage_columns": {
+      "label": "stage_columns",
+      "ok": true,
+      "rows": [
+        {
+          "attname": "id",
+          "type": "uuid"
+        },
+        {
+          "attname": "owner_user_id",
+          "type": "bigint"
+        },
+        {
+          "attname": "request_key",
+          "type": "text"
+        },
+        {
+          "attname": "status",
+          "type": "text"
+        }
+      ],
+      "rowCount": 4
+    },
+    "stage_unique_request_key": {
+      "label": "stage_unique_request_key",
+      "ok": true,
+      "rows": [
+        {
+          "name": "media_upload_stages_request_key_key",
+          "indisunique": true
+        }
+      ],
+      "rowCount": 1
+    },
+    "name_collision": {
+      "label": "name_collision",
+      "ok": true,
+      "rows": [
+        {
+          "n": "0"
+        }
+      ],
+      "rowCount": 1
+    },
+    "consumer_trigger": {
+      "label": "consumer_trigger",
+      "ok": true,
+      "rows": [
+        {
+          "tbl": "rora_posts",
+          "tgenabled": "O"
+        },
+        {
+          "tbl": "verse_chat_messages",
+          "tgenabled": "O"
+        }
+      ],
+      "rowCount": 2
+    },
+    "consumer_rows": {
+      "label": "consumer_rows",
+      "ok": true,
+      "rows": [
+        {
+          "n": "20"
+        }
+      ],
+      "rowCount": 1
+    },
+    "stage_status": {
+      "label": "stage_status",
+      "ok": true,
+      "rows": [
+        {
+          "value": "cleaned",
+          "row_count": "7"
+        },
+        {
+          "value": "published",
+          "row_count": "103"
+        },
+        {
+          "value": "stored",
+          "row_count": "4"
+        }
+      ],
+      "rowCount": 3
+    }
+  },
+  "queries": {
+    "consumer_table": "SELECT c.relname, c.relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE n.nspname = 'public' AND c.relname = 'composer_stage_consumers'",
+    "consumer_columns": "SELECT a.attname, format_type(a.atttypid, a.atttypmod) AS type FROM pg_attribute a WHERE a.attrelid = 'public.composer_stage_consumers'::regclass AND a.attnum > 0 AND NOT a.attisdropped ORDER BY a.attnum",
+    "consumer_privileges": "SELECT r AS role, has_table_privilege(r, 'public.composer_stage_consumers', 'SELECT') AS sel FROM unnest(ARRAY['anon','authenticated','service_role']) r",
+    "stage_columns": "SELECT a.attname, format_type(a.atttypid, a.atttypmod) AS type FROM pg_attribute a WHERE a.attrelid = 'public.media_upload_stages'::regclass AND a.attname IN ('id','request_key','owner_user_id','status') ORDER BY 1",
+    "stage_unique_request_key": "SELECT indexrelid::regclass::text AS name, indisunique FROM pg_index WHERE indrelid = 'public.media_upload_stages'::regclass AND pg_get_indexdef(indexrelid) ~ '\\(request_key\\)'",
+    "name_collision": "SELECT count(*) AS n FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'public' AND p.proname = 'composer_stage_consumer_v1'",
+    "consumer_trigger": "SELECT tgrelid::regclass::text AS tbl, tgenabled FROM pg_trigger WHERE tgname = 'composer_stage_single_parent' ORDER BY 1",
+    "consumer_rows": "SELECT sweep_audit.row_count('public.composer_stage_consumers') AS n",
+    "stage_status": "SELECT value, row_count FROM sweep_audit.value_counts('public.media_upload_stages', 'status')"
+  }
+}

@@ -976,3 +976,8 @@ Merged exact3bbac40d once over be555c7b.487 owner Post problems .3 and490 canoni
 ## Round 2.2.7 refused-post recovery
 
 PS-FUNC-WEB-492 remains partial/open. Definitive image-post refusals now survive reload with explicit draft editing; unknown operations remain fenced. Showcase records a refusal first received on keyed replay. 259 frontend Node files: 2778 pass/4 platform skips; lint 0 errors/137 inherited warnings; 17 browser scenarios pass. Three exact-parent negative controls reproduce the failures. Six intermediate bindings require the final fold. Exact post receipt/logging still awaits #2235; no final client-source or phone proof. MAIN UI TOUCHED: approved posting-island file-refusal copy. Social delta0; skill Playwright. Full report: [release227-refusal-recovery.md](release227-refusal-recovery.md).
+
+
+## Round2.2.7 canonical consumer incorporation
+
+Merged reviewed bdb7840f once over701c2366.492 canonical consumer, removal/deletion draft recovery and metadata-only client diagnostics are implemented and fixture-tested.492 remains partial for acknowledgement-to-later-removal/cache lifetime.261Node files2797pass/4skips; finaldelta132pass;22browser/0external;15server+1realpayload;2parentcontrols;lint0errors. Six intermediate bindings await final fold. No phone or production action. MAIN UI TOUCHED: approved posting-island removed/unavailable outcomes. Social0;Playwright. Full report: [release227-consumer-recovery.md](release227-consumer-recovery.md).

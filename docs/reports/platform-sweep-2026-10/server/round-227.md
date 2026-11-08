@@ -446,4 +446,93 @@ It keeps the 13 accepted checks and adds:
 
 **Release entry:** run the corrected verify after applying 46.
 
-MAIN UI TOUCHED: none (server and worker only). SWEEP-SOCIAL ledger delta 0. Skills used: none.
+## 10. Contract-request #2235 (android R227-492-CANONICAL-POST): the author's exact receipt for a lost create
+
+Task `server-contract-request` / exec `server-mw7lop2a-iapw8`, causation `b96528bc-…` (android `2a695302`, request
+`release227-post-receipt-request.json`). Base: server-source `3bbac40d` (iMac PASS #2234). No production action,
+deploy, variable or user email.
+
+**Gap (android):** after a lost image-create response, the stage status said `published` (or `stored`) but never named
+the post. The author's list has no operation join, and caption or newest-row matching cannot identify the exact post.
+Migration 26 already records the one consuming parent (`composer_stage_consumers`), but no API role may read that
+table.
+
+**Answer: composer-stage `2026-11-01.3`, additive.** The status of a POST stage (`verse_post`, `main_post`) now
+carries `consumer`:
+
+| `consumer.state` | Meaning | Client |
+|---|---|---|
+| `none` | stored; no post consumed it | Try again with the same stagedMedia and key (migration 26 still refuses a second post) |
+| `post` | `post = {id, state}`; `id` is the canonical `rora_posts` id, the same for every slot of that create | adopt the id; never resend |
+| ↳ `posted` | the author's own post exists, **held posts included** (no scan or review state; owner rule #286) | Posted |
+| ↳ `removed` | moderation took it down | the generic removal notice |
+| ↳ `unavailable` | committed, then gone (deleted: the live delete removes the row; `rora_posts` has no soft-delete column, read-only catalog) | terminal, no resend |
+| `unknown` | published, but no consumer record (consumed before migration 26) | committed: never resend |
+
+Further cases:
+- A post stage that is past its 24 h window or cleaned, but WAS consumed (for example a post held longer than the
+  stage lives), now answers 200 `state: "consumed"` with its consumer, instead of "pick the file again". Unconsumed: 410
+  as before.
+- **Author-only:** a stage is (account, kind, Verse type, operation, slot). Another account or another Verse type reads
+  `absent`. The read itself is owner-scoped in SQL.
+- **Unknown is never `none`:** a failed consumer, post or moderation read answers 503 `media_upload_transient`.
+- A server without migration 47 omits `consumer` (the `.2` answer), whose rules stay safe.
+- Never present: a caption, media, signed link, reason, scan state, matcher or another account's post id.
+
+**Migration 47 (pre-approved; SENSITIVE: a definer read over a table no API role may read):**
+
+| File | sha256 |
+|---|---|
+| `PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.sql` | `9ce11d0d473ccead0306766a3f074aa5e36904476290ea9da7fcd9db210a88b6` |
+| `….verify.sql` (fail-closed, read-only) | `03eb24ebeee9378229ee139d8ab33dc4176f060a21740efd51c4d1946d27ff38` |
+| `….rollback.sql` (drops the function only) | `17e9b1b078c2798bb80ca9949b2e5abeb6fcfbff3aa501325f239457e50ddea6` |
+
+- `composer_stage_consumer_v1(p_owner, p_request_keys)` is STABLE and SECURITY DEFINER, with a pinned search_path.
+- It returns `(request_key, parent_table, parent_id)` only for stages owned by `p_owner`, for 1–6 keys. Anything else
+  (NULL, non-positive owner, no keys or too many) returns no rows.
+- EXECUTE is granted to `service_role` only. No table, column, RLS or table-grant change; no row written.
+- **Live catalog** (read-only audit role; `evidence/round-227/m47-catalog.*`, `m47-posts-catalog.*`):
+  - `composer_stage_consumers` exists (20 rows, RLS on), and no API role has SELECT;
+  - `media_upload_stages.request_key` is unique and `owner_user_id` is bigint;
+  - stage statuses: published 103, stored 4, cleaned 7;
+  - no name collision;
+  - `delete_owned_verse_post_v1` removes the row.
+- **Proof** (`tests/composerStageConsumers.pgproof.mjs`, in the CI chain; PostgreSQL 17; `evidence/round-227/m47-pgproof.txt`):
+  migration 26's original steps still pass, plus 5 new ones:
+  - apply and verify; a second apply is refused;
+  - D-066: `service_role` reads the one consuming post of its owner's stages, the same post for both files; an
+    unconsumed stage gives no row;
+  - owner scoping and bounds (another owner, NULL, 0, a negative owner, no keys, NULL keys, 7 keys all give no rows);
+    anon and authenticated get 42501;
+  - the verify fails closed on PUBLIC EXECUTE, EXECUTE revoked from `service_role`, or a RESET search_path;
+  - rollback keeps every consumer row, and re-apply works.
+
+**API:** `shared/composerStagedMedia.js` `composerStageStatus` (not legal-bound). Tests are in
+`tests/aestheticStagedCreate117.test.mjs`: the real status route handler, the real composer authority, and the real
+stage and create functions with the composer's exact payload. **15/15.** It produces 15 fixtures under
+`contracts/composer-stage-contract.json` `consumerFixtures`:
+- a lost response, stored and published, with both slots naming the same post;
+- held (soft_hidden and quarantined) reads posted; removed; deleted gives unavailable with its id;
+- same-content posts from another operation;
+- a reused stage (409) stays with its first post;
+- not consumed;
+- another account or Verse reads absent;
+- legacy reads unknown;
+- a read failure is 503;
+- no migration 47 gives the `.2` shape;
+- consumed past its window; consumed, cleaned and deleted; expired and not consumed (410).
+
+**RED** on `3bbac40d`: 9 of 15 fail (`evidence/round-227/r227-492-red.txt`). Whole vitest **4825/4825** (310 files; `evidence/round-227/whole-vitest-2235.json`). `tests/readerWorkFileStage.test.mjs` pins the composer-stage contract version: moved to `.3`.
+
+**Logging disposition (android's question):**
+- The owner's failure log is written only by the server, for definite outcomes (contract
+  `verse-post-outcome-log-2026-11-08.3`). The client never writes an owner-log entry, and an unknown transport outcome
+  is not one.
+- For the client's own diagnostics, the existing metadata-only endpoint is `POST /platform/client-errors`. It takes
+  four scalar fields: `surface` (a route pattern), `errorClass`, `message` (sanitized and cut to 200 characters
+  server-side) and `releaseId`. It is aggregated and always answers 202.
+
+**Release entries:** apply migration 47, run its verify (`migration_47_verify_passed`), then deploy the API. No
+variable; no worker change.
+
+MAIN UI TOUCHED: none (server only). SWEEP-SOCIAL ledger delta 0. Skills used: none.

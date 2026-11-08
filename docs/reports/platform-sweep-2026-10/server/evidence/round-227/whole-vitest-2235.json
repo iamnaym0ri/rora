@@ -1,0 +1,9 @@
+{
+  "command": "SUPABASE_URL=http://127.0.0.1:9 SUPABASE_SERVICE_ROLE_KEY=fixture-key npx vitest run (backend-logic)",
+  "tree": "server/platform-sweep-227 working tree for this server-source (android #2235 R227-492)",
+  "numTotalTests": 4825,
+  "numPassedTests": 4825,
+  "numFailedTests": 0,
+  "files": 310,
+  "failedFiles": []
+}

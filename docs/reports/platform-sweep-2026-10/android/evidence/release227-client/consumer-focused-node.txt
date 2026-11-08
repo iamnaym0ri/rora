@@ -1,0 +1,32 @@
+✔ every server .3 consumer fixture is covered with no invented canonical coordinate (5.7532ms)
+✔ lost two-image response adopts one exact parent, persists across reload, and does not read again or resend (30.0742ms)
+✔ heldPending: author adopts a normal posted receipt even past stage expiry (0.7964ms)
+✔ heldRestricted: author adopts a normal posted receipt even past stage expiry (0.5448ms)
+✔ consumedPastWindow: author adopts a normal posted receipt even past stage expiry (0.4644ms)
+✔ removed: terminal receipt stays with draft; explicit Edit retires it with no send (1.7023ms)
+✔ deletedParent: terminal receipt stays with draft; explicit Edit retires it with no send (0.6832ms)
+✔ consumedCleanedDeleted: terminal receipt stays with draft; explicit Edit retires it with no send (0.7206ms)
+✔ otherAccount: absence/failure/expiry keeps the request and cannot create (0.8259ms)
+✔ otherVerse: absence/failure/expiry keeps the request and cannot create (0.5546ms)
+✔ consumerReadUnavailable: absence/failure/expiry keeps the request and cannot create (0.5444ms)
+✔ expiredNotConsumed: absence/failure/expiry keeps the request and cannot create (1.5725ms)
+✔ legacy committed, mixed parents, mixed outcome and an unreadable sibling retain a non-replayable fence (2.0841ms)
+✔ identical bytes in concurrent operations adopt different exact parent ids (0.4709ms)
+✔ wrong local scope or account and a boundary reset during read cannot adopt a receipt (0.5301ms)
+✔ durability failure and a newer operation prevent adoption (0.5747ms)
+✔ malformed receipts cannot authorize adoption or replay; old .2 remains compatible (0.3896ms)
+✔ posting diagnostics use only the four metadata fields and deduplicate retries, never owner logs (6.0469ms)
+✔ account departure before deferred diagnostics dispatch cancels the request (1.3708ms)
+✔ job survives subscriber/composer teardown; actual progress caps below receipt; success releases thumbnail (3.8173ms)
+✔ failure is persistent, no timer/retry; explicit retry serialized on the same closure (0.6216ms)
+✔ definite refusal uses generic wording; dismiss retires only UI bytes (0.3772ms)
+✔ account change drops callbacks, bytes and retry; late success produces no notice (0.397ms)
+✔ file-size refusal shows the plain size outcome, never a rules violation or raw server detail (0.5317ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 254.3535

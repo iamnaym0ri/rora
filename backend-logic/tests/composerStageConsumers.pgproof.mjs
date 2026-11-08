@@ -13,6 +13,10 @@ import { startDisposablePostgres } from "./helpers/disposablePostgres.mjs";
 const SQL = (name) => readFileSync(new URL(`../scripts/sql/${name}`, import.meta.url), "utf8").replace(/\r/g, "");
 const MIGRATION = SQL("PLATFORM_SWEEP_2026-11-01_26_composer_stage_consumers.sql");
 const ROLLBACK = SQL("PLATFORM_SWEEP_2026-11-01_26_composer_stage_consumers.rollback.sql");
+// Migration 47 (round 2.2.7, PS-FUNC-WEB-492): the API's owner-scoped read of a stage's consuming parent.
+const M47 = SQL("PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.sql");
+const M47_VERIFY = SQL("PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.verify.sql");
+const M47_ROLLBACK = SQL("PLATFORM_SWEEP_2026-11-08_47_composer_stage_consumer_read.rollback.sql");
 const finalizerSource = SQL("2026-09-13_protected_conversations.sql");
 const FINALIZER = /CREATE OR REPLACE FUNCTION public\.finalize_media_upload_reference_v1\(\)[\s\S]*?END \$function\$;/.exec(finalizerSource)?.[0];
 if (!FINALIZER) throw new Error("finalizer definition not found");
@@ -197,6 +201,79 @@ try {
     await db.query("DELETE FROM public.rora_posts WHERE id = $1", [id]);
     await db.query("DELETE FROM public.media_upload_stages WHERE id = $1", [s.id]);
     assert.equal(await count("SELECT count(*) n FROM public.composer_stage_consumers WHERE stage_id = $1", [s.id]), 0);
+  });
+
+  // ── migration 47 (PS-FUNC-WEB-492) ──────────────────────────────────────────────────────────────────────────
+  const requestKey = async (stageId) => (await db.query("SELECT request_key k FROM public.media_upload_stages WHERE id = $1", [stageId])).rows[0].k;
+  const verify47 = async () => {
+    const notices = []; const listen = (n) => notices.push(n.message); db.on("notice", listen);
+    try { await db.query(M47_VERIFY); return notices.includes("migration_47_verify_passed") ? "passed" : notices.join("; "); }
+    catch (e) { await db.query("ROLLBACK").catch(() => {}); return e.message; }
+    finally { db.removeListener("notice", listen); }
+  };
+  const consumerRead = async (role, owner, keys) => {
+    await db.query(`BEGIN; SET LOCAL ROLE ${role};`);
+    try { return await settle(db.query("SELECT request_key, parent_table, parent_id FROM public.composer_stage_consumer_v1($1, $2) ORDER BY 1", [owner, keys])); }
+    finally { await db.query("ROLLBACK"); }
+  };
+
+  await step("47 applies (one STABLE definer read, EXECUTE for service_role only), its verify passes, a second apply refuses", async () => {
+    await db.query(M47);
+    assert.equal(await verify47(), "passed");
+    const again = await settle(db.query(M47));
+    await db.query("ROLLBACK").catch(() => {});
+    assert.match(again.message, /migration_47_already_applied/);
+    for (const [role, expected] of [["anon", false], ["authenticated", false], ["service_role", true]])
+      assert.equal((await db.query("SELECT has_function_privilege($1, 'public.composer_stage_consumer_v1(bigint, text[])', 'EXECUTE') v", [role])).rows[0].v, expected, role);
+    assert.equal((await db.query("SELECT has_table_privilege('service_role', 'public.composer_stage_consumers', 'SELECT') v")).rows[0].v, false);
+  });
+
+  await step("47 D-066: service_role (the API) reads the ONE consuming post of its owner's stages, the same post for every file; an unconsumed stage has no row", async () => {
+    const s1 = await stage(), s2 = await stage(), idle = await stage();
+    const id = await commitOne((c) => post(c, [...s1.media, ...s2.media]));
+    const keys = [await requestKey(s1.id), await requestKey(s2.id), await requestKey(idle.id)];
+    const out = await consumerRead("service_role", ME, keys);
+    assert.equal(out.ok, true, out.message);
+    assert.deepEqual(out.r.rows.map((r) => [r.request_key, r.parent_table, r.parent_id]).sort(),
+      [[keys[0], "rora_posts", String(id)], [keys[1], "rora_posts", String(id)]].sort());
+  });
+
+  await step("47 owner-scoped and bounded: another owner, a NULL or non-positive owner, no keys, NULL keys or more than 6 keys read nothing; anon and authenticated are refused", async () => {
+    const s = await stage();
+    await commitOne((c) => post(c, s.media));
+    const key = await requestKey(s.id);
+    assert.equal((await consumerRead("service_role", ME, [key])).r.rows.length, 1);
+    for (const [owner, keys] of [[31, [key]], [null, [key]], [0, [key]], [-30, [key]], [ME, []], [ME, null], [ME, [key, "a", "b", "c", "d", "e", "f"]]]) {
+      const out = await consumerRead("service_role", owner, keys);
+      assert.equal(out.ok, true, out.message);
+      assert.equal(out.r.rows.length, 0, JSON.stringify([owner, keys?.length]));
+    }
+    for (const role of ["anon", "authenticated"]) assert.equal((await consumerRead(role, ME, [key])).code, "42501", role);
+  });
+
+  await step("47 verify fails closed: PUBLIC EXECUTE, EXECUTE revoked from service_role, or a RESET search_path is refused; restored passes", async () => {
+    const fn = "public.composer_stage_consumer_v1(bigint, text[])";
+    await db.query(`GRANT EXECUTE ON FUNCTION ${fn} TO PUBLIC`);
+    assert.match(await verify47(), /^migration_47_verify_execute$/);
+    await db.query(`REVOKE EXECUTE ON FUNCTION ${fn} FROM PUBLIC`);
+    await db.query(`REVOKE EXECUTE ON FUNCTION ${fn} FROM service_role`);
+    assert.match(await verify47(), /^migration_47_verify_execute$/);
+    await db.query(`GRANT EXECUTE ON FUNCTION ${fn} TO service_role`);
+    await db.query(`ALTER FUNCTION ${fn} RESET search_path`);
+    assert.match(await verify47(), /^migration_47_verify_function/);
+    await db.query(`ALTER FUNCTION ${fn} SET search_path TO 'pg_catalog', 'public'`);
+    assert.equal(await verify47(), "passed");
+  });
+
+  await step("47 rollback drops only the function (every consumer row stays); verify then refuses; re-apply passes; rolled back again for 26's steps", async () => {
+    const before = await count("SELECT count(*) n FROM public.composer_stage_consumers");
+    await db.query(M47_ROLLBACK);
+    assert.equal((await db.query("SELECT to_regprocedure('public.composer_stage_consumer_v1(bigint, text[])') f")).rows[0].f, null);
+    assert.equal(await count("SELECT count(*) n FROM public.composer_stage_consumers"), before);
+    assert.match(await verify47(), /^migration_47_verify_function \(absent\)$/);
+    await db.query(M47);
+    assert.equal(await verify47(), "passed");
+    await db.query(M47_ROLLBACK);
   });
 
   await step("rollback, lock-first: it waits for a consumption in flight, then keeps the table because it holds rows (guard removed)", async () => {

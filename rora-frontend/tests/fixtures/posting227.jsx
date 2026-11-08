@@ -21,6 +21,8 @@ const fixture = window.fixture = { calls: [], stages: new Map(), creates: [], mo
   jobs: () => versePostingJobs.snapshot(), drafts: () => recoveryStore.entries(30, ''),
   resetAccount: () => nativeSessionBoundary.reset(28) };
 const showcase = new URLSearchParams(location.search).has('showcase');
+const consumer = new URLSearchParams(location.search).get('consumer');
+if (consumer && sessionStorage.getItem('consumerFixture')) fixture.stages = new Map(JSON.parse(sessionStorage.getItem('consumerFixture')));
 const initialShowcase = { title: '', statement: '', medium: '', year: '', series: '', credits: '', client: '', location: '', dimensions: '', processNote: '', displayOrder: '', resourceIds: [], coverResourceId: null, visibility: 'members' };
 const showcaseActions = {
   async stageMedia(file, id, options) {
@@ -47,6 +49,7 @@ axios.defaults.adapter = async config => {
   const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
   fixture.calls.push({ url: config.url, method: config.method, params: config.params });
   const ok = data => ({ data, status: 200, config, headers: {} });
+  if (config.url === '/rora/main/platform/client-errors') return { ...ok({ accepted: true }), status: 202 };
   if (config.url.endsWith('/status')) return ok(fixture.readUnknown ? { contract: 'composer-stage-2026-11-01.2', state: 'reserved' }
     : fixture.stages.get(config.url.slice(0, -7)) || { contract: 'composer-stage-2026-11-01.2', state: 'absent' });
   if (/\/uploads\/[^/]+\/\d+$/.test(config.url)) {
@@ -63,6 +66,20 @@ axios.defaults.adapter = async config => {
   if (config.url.endsWith('/posts/create')) {
     fixture.creates.push({ fields: [...body], key: config.headers['Idempotency-Key'], params: config.params });
     if (fixture.deferCreate) await new Promise(resolve => { fixture.finishCreate = resolve; });
+    if (consumer) {
+      const refs = JSON.parse(body.get('meta')).stagedMedia.items;
+      refs.forEach((item, index) => {
+        const path = `/verses/aesthetic/posts/uploads/${JSON.parse(body.get('meta')).stagedMedia.operationId}/${item.slot}`;
+        const previous = fixture.stages.get(path);
+        fixture.stages.set(path, { ...(index ? { state: 'published', reconciliationRequired: true } : previous),
+          contract: 'composer-stage-2026-11-01.3', consumer: consumer === 'legacy' ? { state: 'unknown' }
+            : { state: 'post', post: { id: consumer === 'conflict' && index ? '502' : '501',
+              state: ['removed', 'unavailable'].includes(consumer) ? consumer : 'posted' } } });
+      });
+      if (consumer === 'legacy') for (const [path, value] of fixture.stages) fixture.stages.set(path, { ...value, state: 'published', reconciliationRequired: true });
+      sessionStorage.setItem('consumerFixture', JSON.stringify([...fixture.stages]));
+      throw Error('lost Create response');
+    }
     if (fixture.mode === 'published-lost') for (const key of fixture.stages.keys()) {
       fixture.stages.set(key, { contract: 'composer-stage-2026-11-01.2', state: 'published', reconciliationRequired: true });
     }

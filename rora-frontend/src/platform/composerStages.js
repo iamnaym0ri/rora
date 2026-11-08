@@ -3,7 +3,8 @@ import { describeAttachment, sameAttachmentSource } from '../main/messages/lib/m
 import { readTextPostReceipt, textPostReceipt, TEXT_POST_RECEIPT_VERSION } from './textPostReceipt.js';
 import { unusableFileError } from './mediaRefusal.js';
 
-export const COMPOSER_STAGE_VERSION = 'composer-stage-2026-11-01.2';
+import { COMPOSER_STAGE_VERSION, composerStageVersion, composerPostSlot, composerPostReceipt } from './composerPostReceipt.js';
+export { COMPOSER_STAGE_VERSION };
 export const composerStageKey = scope => `composer-stage:${scope}`;
 const failed = () => Error('Attachment delivery is not confirmed. Your draft is kept.');
 export const composerRecoveryError = () => Object.assign(Error('Publication is not confirmed. Your draft is kept. Check again before posting.'), { composerRecovery: true });
@@ -54,6 +55,9 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
   }[target.kind] + `/uploads/${id}/${slot}`);
   const paramsFor = target => target.kind === 'main_post' ? {} : { verseType: target.verseType, verseId: target.verseId };
   const definiteRefusal = row => {
+    const outcome = row?.receipt?.data?.postState;
+    if (['removed', 'unavailable'].includes(outcome)) return { state: 'media_refused',
+      postState: outcome, receipt: row.receipt, operationId: row.id, receiptUnavailable: true };
     if (row?.createRefused && !row.receipt) return { state: 'media_refused', operationId: row.id, receiptUnavailable: true };
     // A rejected upload permits editing only before Create was dispatched.
     // An arbitrary 4xx, or a refusal of an unused slot, says nothing about it.
@@ -78,16 +82,16 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
           const { data } = await http.post(`${route}/status`, { source: ref.source },
             { params: paramsFor(target), timeout: 30000, headers: { 'Cache-Control': 'no-store' } });
           guard();
-          const stored = data?.contract === COMPOSER_STAGE_VERSION && data.state === 'stored'
-            && data.media?.slot === ref.slot && sameAttachmentSource(data.media?.source, ref.source)
+          const stored = composerStageVersion(data?.contract) && data.state === 'stored'
+            && (!data.consumer || data.consumer.state === 'none') && data.media?.slot === ref.slot && sameAttachmentSource(data.media?.source, ref.source)
             && Date.parse(data.expiresAt) > now();
           ready &&= stored;
-          retry &&= stored || data?.contract === COMPOSER_STAGE_VERSION && data.state === 'absent' && !http.stageInFlight(route);
+          retry &&= stored || composerStageVersion(data?.contract) && data.state === 'absent' && !http.stageInFlight(route);
         } catch { guard(); ready = false; retry = false; }
       }
       return { state: ready ? 'upload_stored' : retry ? 'upload_absent' : 'upload_unknown', operationId: row.id };
     }
-    if (target.kind !== 'verse_post') throw failed();
+    if (!['verse_post', 'main_post'].includes(target.kind)) throw failed();
     if (row.textOnly) {
       if (row.receipt) return { ...textPostReceipt(row.receipt, row, account, { creation: true }),
         operationId: row.id, draftSnapshot: row.draftSnapshot };
@@ -116,20 +120,31 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
         const result = (await http.post(`${path(target, row.id, item.slot)}/status`, { source: item.source },
           { params: paramsFor(target), timeout: 30000, headers: { 'Cache-Control': 'no-store' } })).data;
         guard();
-        if (result?.contract !== COMPOSER_STAGE_VERSION) states.push('unknown');
-        else if (result.state === 'published' && result.reconciliationRequired === true) states.push('published');
-        else if (result.state === 'absent') states.push('expired');
-        else if (result.state === 'stored' && result.media?.slot === item.slot
-          && sameAttachmentSource(result.media?.source, item.source) && Date.parse(result.expiresAt) > now()) states.push('stored');
-        else states.push('unknown');
-      } catch (error) {
+        states.push(composerPostSlot(result, item, now()));
+      } catch {
         guard();
-        states.push(error?.response?.status === 410 && error.response.data?.code === 'media_upload_expired' ? 'expired' : 'unknown');
+        // A 410 has no contract version. An older server can return it for a
+        // consumed stage; it must not erase a dispatched request after reload.
+        states.push({ state: 'unknown' });
       }
     }
     guard();
-    const state = states.length && states.every(value => value === states[0]) ? states[0] : 'unknown';
-    return { state, operationId: row.id, items, draftSnapshot: row.draftSnapshot };
+    const result = composerPostReceipt(states);
+    const current = load();
+    if (current?.id !== row.id || JSON.stringify(current.submittedItems) !== JSON.stringify(row.submittedItems)) throw failed();
+    if (current.receipt) {
+      // A late parallel read cannot overwrite a terminal removal or a receipt
+      // already saved by Create. Conflicting coordinates remain fenced.
+      if (result.receipt && String(current.receipt.data.postId) !== String(result.receipt.data.postId)) {
+        return { state: 'published', receiptUnavailable: true, operationId: row.id };
+      }
+      if (!result.receipt || current.receipt.data.postState !== 'posted'
+        || result.receipt.data.postState === 'posted') {
+        return { state: 'published', receipt: current.receipt, operationId: row.id, draftSnapshot: row.draftSnapshot };
+      }
+    }
+    if (result.receipt) { row.receipt = result.receipt; await save(row); }
+    return { ...result, operationId: row.id, items, draftSnapshot: row.draftSnapshot };
   }
   async function ensure(account, scope, target, files, { retry = false, intentId } = {}) {
     const { guard, save, load } = context(account, scope, target);
@@ -175,7 +190,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
         // authorize a second upload. Only an explicit typed absence can.
         let result = (await http.post(`${route}/status`, { source }, { params, timeout: 30000, headers: { 'Cache-Control': 'no-store' } })).data;
         guard();
-        if (result?.contract === COMPOSER_STAGE_VERSION && result.state === 'absent') {
+        if (composerStageVersion(result?.contract) && result.state === 'absent') {
           if (http.stageInFlight(route) || ref.attempted && !retry) throw stageFailure(!http.stageInFlight(route));
           ref.attempted = true; await save(row);
           const form = new FormData(); form.append('source', JSON.stringify(source)); form.append('file', files[index], source.name);
@@ -187,7 +202,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
               if (event.total > 0) progress(account, scope, row, ref, ref.source.size * event.loaded / event.total);
             } })).data; guard();
         }
-        if (result?.contract !== COMPOSER_STAGE_VERSION || result.state !== 'stored' || result.media?.slot !== ref.slot
+        if (!composerStageVersion(result?.contract) || result.state !== 'stored' || result.consumer && result.consumer.state !== 'none' || result.media?.slot !== ref.slot
           || !sameAttachmentSource(result.media?.source, source) || !(Date.parse(result.expiresAt) > now())) throw failed();
         ref.stored = true; await save(row);
         progress(account, scope, row, ref, ref.source.size);
@@ -265,7 +280,9 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
         // Keep only the canonical coordinate, never transport credentials,
         // signed media links, or the fetched post's content in this journal.
         const receipt = { data: { postId } };
-        row = { ...load(), receipt }; await save(row); guard();
+        const current = load();
+        if (current?.id !== intentId) throw composerRecoveryError();
+        row = { ...current, receipt }; await save(row); guard();
         return { state: 'published', operationId: intentId, draftSnapshot: row.draftSnapshot, receipt };
       } catch (error) {
         guard();
@@ -382,6 +399,7 @@ export function createComposerStages({ store, boundary, http, uuid = () => crypt
       if (row?.textOnly && !row.receipt) throw composerRecoveryError();
       if (!expectedId || row?.id !== expectedId || !row.submitted) throw composerRecoveryError();
       const result = await inspectFrozen(account, scope, target); guard();
+      if (result.receipt) return { ...result, state: 'published' };
       if (result.state === 'published') return result;
       if (!store.put(account, `${key}:unconfirmed:${row.id}`, { ...row, separated: true }, 'action')
         || !await store.flush()) throw failed();

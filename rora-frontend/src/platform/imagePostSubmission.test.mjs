@@ -33,7 +33,7 @@ function fixture() {
   const form = new FormData(); form.append('meta', JSON.stringify(meta)); form.append('media', files[0]);
   const setup = async () => { const reservation = await stages.reserveMedia(30, 'draft', target, files, 'draft bytes'); stages.subscribeProgress(30, 'draft', e => progress.push(e)); return reservation; };
   const post = () => stages.postMedia(30, 'draft', target, id, files, form, '/verses/aesthetic/posts/create', {}, 'draft bytes');
-  return { setup, post, stages, factory, boundary, calls, progress, files, meta, form, store,
+  return { setup, post, stages, factory, boundary, calls, progress, files, meta, form, store, http,
     row: () => store.get(30, composerStageKey('draft')), mode: value => { mode = value; }, read: value => { readMode = value; },
     creates: () => calls.filter(c => c.path.endsWith('/create')), uploads: () => calls.filter(c => c.body instanceof FormData && !c.path.endsWith('/create')) };
 }
@@ -78,6 +78,20 @@ test('422 is final across repeated Try again; original durable draft and identit
 });
 test('account boundary prevents sending from a retained callback', async () => {
   const h = fixture(); await h.setup(); h.boundary.reset(28); await assert.rejects(h.post()); assert.equal(h.calls.length, 0);
+});
+test('late Create receipt cannot overwrite a newer saved operation after an explicit separation', async () => {
+  const h = fixture(); await h.setup();
+  const original = h.http.post; let finish, started;
+  const dispatched = new Promise(resolve => { started = resolve; });
+  h.http.post = async (...args) => {
+    if (args[0].endsWith('/create')) { started(); await new Promise(resolve => { finish = resolve; }); }
+    return original(...args);
+  };
+  const sending = h.post(); await dispatched;
+  const newerId = id.replace('119', '493');
+  h.store.put(30, composerStageKey('draft'), { ...h.row(), id: newerId, draftSnapshot: 'newer' }, 'action');
+  finish(); await assert.rejects(sending);
+  assert.equal(h.row().id, newerId); assert.equal(h.row().receipt, undefined); assert.equal(h.row().draftSnapshot, 'newer');
 });
 test('reloaded content refusal is definite, and explicit Edit draft releases only that request without sending', async () => {
   const h = fixture(); await h.setup(); h.mode('refused'); await assert.rejects(h.post());

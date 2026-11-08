@@ -1,0 +1,150 @@
+{
+  "task": "android-incorporate-server",
+  "execution": "android-mw7m3nzt-57q3d",
+  "base": "701c2366ca61bedc8a1c95f558b8d3db810b194d",
+  "server": "bdb7840f89aa1a6c3337fe2edb2416acdc8cbf33",
+  "serverReview": "#2241",
+  "proof": "source / isolated fixture only",
+  "contract": "composer-stage-2026-11-01.3",
+  "serverConsumerFixtures": 15,
+  "fullNode": {
+    "files": 261,
+    "pass": 2797,
+    "skip": 4,
+    "fail": 0
+  },
+  "finalDeltaNode": {
+    "pass": 132,
+    "fail": 0,
+    "note": "Includes two final late-response guards added after full run; overlap, not additive"
+  },
+  "lint": {
+    "files": 1961,
+    "errors": 0,
+    "warnings": 137,
+    "failures": []
+  },
+  "finalLint": {
+    "files": 6,
+    "errors": 0,
+    "warnings": 0,
+    "failures": []
+  },
+  "browsers": [
+    {
+      "file": "consumer-browser.json",
+      "pass": 10,
+      "errors": 0,
+      "external": 0
+    },
+    {
+      "file": "consumer-posting-regression.json",
+      "pass": 6,
+      "errors": 0,
+      "external": 0
+    },
+    {
+      "file": "consumer-refusal-regression.json",
+      "pass": 6,
+      "errors": 0,
+      "external": 0
+    }
+  ],
+  "negativeControls": [
+    {
+      "scenario": "canonical-consumer-after-lost-response",
+      "parent": "701c2366ca61bedc8a1c95f558b8d3db810b194d",
+      "parentPass": false,
+      "currentPass": true,
+      "expectedRegression": true
+    },
+    {
+      "scenario": "expired-dispatched-request",
+      "parent": "701c2366ca61bedc8a1c95f558b8d3db810b194d",
+      "parentPass": false,
+      "currentPass": true,
+      "expectedRegression": true
+    }
+  ],
+  "serverHandlerTests": 15,
+  "actualBrowserPayloadToServerCreate": 1,
+  "legal": {
+    "parent": "701c2366ca61bedc8a1c95f558b8d3db810b194d",
+    "boundFilesFinal": false,
+    "refreshRequestedNow": false,
+    "mismatches": [
+      {
+        "file": "rora-frontend/src/axios.jsx",
+        "current": "ba92354f09f386dd70bbc33db7b4cd5b82bf3ec85cd93088b546f35204fc46a9",
+        "required": "c2856d44b2333c6b2940006801ae323952acf0c702a2623f11882e7fa27ab753"
+      },
+      {
+        "file": "rora-frontend/src/main.jsx",
+        "current": "e7cc7a7a88f57c78dad47d7b3a777c87f63a116867bc19caf876457c73bf5245",
+        "required": "fdab3b7117e926c22f27c291751a89ec53bf0aa9031bdc90475011b135e939d8"
+      },
+      {
+        "file": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+        "current": "fd1559a20325402b04b09541b42b0397fc11b5b708561daa69d619e748d49ab2",
+        "required": "3ae68a387d3f7522c292f3d4b5aa545fbd95613b1f87652819451e749c98b3b5"
+      },
+      {
+        "file": "rora-frontend/src/platform/composerStages.js",
+        "current": "35395839da8aba6664b51524e0f9ffd6c243a7303e63b41bff500c6919c2a6ae",
+        "required": "a29d3e36a938c0b88e7415bc7b283a49bec3700804f9c6cb58f1f9dcc4929ffa"
+      },
+      {
+        "file": "rora-frontend/src/platform/useComposerStages.js",
+        "current": "7f0a23d46ae8acf7d55796d972e26d0e653db9907dceef17b48c8b0833fbe50a",
+        "required": "f154bafab4fc68949390f5451a6a69f61807817bc8d51525d1f86d202bf632d5"
+      },
+      {
+        "file": "rora-frontend/src/platform/ComposerRecoveryExit.jsx",
+        "current": "c7048a98549187544251e60f0a9e369851f0e58844a8dcc08ce1fcb2414f23e1",
+        "required": "d6fc0dfe8cbf7f326e58fb2b1f7595fce57666f236403fda9df419c9c3e0f1f9"
+      }
+    ],
+    "note": "Intermediate client-work: canonical consumer .3 and metadata-only diagnostics consumed. Remaining492 acknowledgement-to-later-removal/cache-expiry reconciliation is client work. No new server contract request; fold once remaining bound edits are final. activationAllowed=false.",
+    "matchingBindings": 351,
+    "sourceBindingsTotal": 357,
+    "excludedContentCarriedByExactBlobIdentity": [
+      "rora-frontend/tests/visual/parking-repairs.spec.ts"
+    ]
+  },
+  "activationAllowed": false,
+  "guards": [
+    {
+      "file": "rora-frontend/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "file": "rora-landing/vercel.json",
+      "deploymentEnabled": false
+    },
+    {
+      "file": "rora-waitlist/vercel.json",
+      "deploymentEnabled": false
+    }
+  ],
+  "otherTerritoryExactToIncoming": true,
+  "secretScan": {
+    "files": 200,
+    "suppressions": 0,
+    "pass": true,
+    "note": "Cumulative client delta vs incoming server source"
+  },
+  "fixtureServer": {
+    "pid": 28496,
+    "port": 5246,
+    "stopped": true
+  },
+  "phoneAccess": false,
+  "productionAction": false,
+  "migrationsApplied": false,
+  "remaining": [
+    "492 acknowledged post later removal/deletion and author cache lifetime",
+    "final binding fold",
+    "final mobile/Android/browser/hosted CI gates"
+  ],
+  "finalClientSource": false
+}

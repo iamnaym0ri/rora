@@ -1,0 +1,16 @@
+[
+  {
+    "scenario": "canonical-consumer-after-lost-response",
+    "parent": "701c2366ca61bedc8a1c95f558b8d3db810b194d",
+    "parentPass": false,
+    "currentPass": true,
+    "expectedRegression": true
+  },
+  {
+    "scenario": "expired-dispatched-request",
+    "parent": "701c2366ca61bedc8a1c95f558b8d3db810b194d",
+    "parentPass": false,
+    "currentPass": true,
+    "expectedRegression": true
+  }
+]

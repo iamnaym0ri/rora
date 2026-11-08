@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { unusableFileError, unusableFileMessage } from './mediaRefusal.js';
-import { POSTING_REFUSED } from './postingJobs.js';
+import { POSTING_REFUSED, POSTING_REMOVED, POSTING_UNAVAILABLE } from './postingJobs.js';
 import { stageFailure } from './stageTransport.js';
 import axios from '../axios.jsx';
 import { recoveryStore } from './browserRecovery.js';
@@ -43,12 +43,19 @@ export default function useComposerStages({ scope, target, files, enabled = true
     // Keep the frozen journal/draft until the authoritative post receipt can
     // replace the local row. Never report Posted or permit a replacement here.
     if (!(canonical?.post?.id || canonical?.postId || canonical?.id)) throw composerRecoveryError();
-    await composerStages.consumed(account, scope, target, result.operationId);
-    if (!nativeSessionBoundary.current(generation)) return null;
-    const canonicalPost = canonical?.post || (canonical?.operation?.state === 'committed_unavailable'
+    const terminal = ['removed', 'unavailable'].includes(canonical.postState);
+    const canonicalPost = canonical?.post || (terminal || canonical?.operation?.state === 'committed_unavailable'
       ? { id: canonical.postId, moderation: { moderationState: 'removed', viewerVisibility: 'removed_notice' } } : null);
     const settled = (canonicalPost || canonical?.postId || canonical?.id) && authoredPosts.settle(
       { account, verseId: target.verseId }, result.operationId, canonicalPost || { id: canonical.postId || canonical.id });
+    if (terminal) {
+      if (current()) setRecovery(statusCopy({ ...result, state: 'media_refused', postState: canonical.postState }));
+      // Keep both the receipt fence and the original draft. Try again may
+      // check this outcome but cannot recreate a removed/deleted post.
+      throw Object.assign(composerRecoveryError(), { postingOutcome: canonical.postState });
+    }
+    await composerStages.consumed(account, scope, target, result.operationId);
+    if (!nativeSessionBoundary.current(generation)) return null;
     if (!settled && canonical?.operation?.state === 'committed' && canonical.post) {
       authoredPosts.rememberCanonical({ account, verseId: target.verseId, persona: canonical.operation.personaId }, canonical.post);
     }
@@ -68,11 +75,14 @@ export default function useComposerStages({ scope, target, files, enabled = true
   const statusCopy = result => {
     lastStatus.current = result;
     if (result.state === 'upload_stored') return null;
+    if (result.postState === 'removed') return `${POSTING_REMOVED} Your draft is kept.`;
+    if (result.postState === 'unavailable') return `${POSTING_UNAVAILABLE} Your draft is kept.`;
     if (result.fileRefusal) return `${unusableFileMessage(result.fileRefusal)} Your draft is kept. Remove or replace the file to continue.`;
     if (result.state === 'media_refused') return `${POSTING_REFUSED} Your draft is kept.`;
     if (result.state?.startsWith('upload_')) return stageFailure(result.state === 'upload_absent').message;
     if (result.state === 'text_refused') return 'This post cannot be published. Your draft is kept.';
     if (result.state === 'text_expired') return 'This submission can no longer be checked. It may have been published. Your draft is kept.';
+    if (result.state === 'published' && result.receiptUnavailable) return 'The earlier post was published, but its details are unavailable. Your draft is kept.';
     return result.state === 'published' ? 'The earlier post was published. Check again to return to the Verse.'
       : result.state === 'stored' ? 'The earlier post has not been confirmed. You can retry with the same files.'
         : result.state === 'expired' ? 'The earlier upload has expired. Your draft is kept; you can post it.'
@@ -85,7 +95,7 @@ export default function useComposerStages({ scope, target, files, enabled = true
     try {
       const result = await composerStages.reconcile(account, scope, target);
       if (!current()) return null;
-      if (result.state === 'published') {
+      if (result.state === 'published' && result.receipt) {
         const response = await recovered(result);
         return current() ? response : null;
       }
@@ -93,7 +103,7 @@ export default function useComposerStages({ scope, target, files, enabled = true
       if (!current()) return null;
       setRecovery(statusCopy(result));
       return null;
-    } catch { if (current()) setRecovery(composerRecoveryError().message); return null; }
+    } catch (error) { if (current() && !error.postingOutcome) setRecovery(composerRecoveryError().message); return null; }
     finally { running.current = false; }
   };
   // Pick/edit changes start the upload. No scanner state is presented to the

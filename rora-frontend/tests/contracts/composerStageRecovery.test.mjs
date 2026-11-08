@@ -108,13 +108,13 @@ for (const name of ['mixed','503','bare410','wrong-contract','reserved','wrong-s
   assert.equal(h.creates().length, 0); assert.equal(h.uploads().length, 2);
 });
 
-for (const name of ['absent','expired']) test(`${name}: read-only Check retires old operation; next explicit Publish stages a new one`, async () => {
+for (const name of ['absent','expired']) test(name + ': Check keeps a dispatched operation fenced across old/new status responses', async () => {
   const h = fixture(), files = [image()], refs = await h.stage(files); const api = h.hook().api;
   h.status(() => { if(name === 'absent') return { data: { contract, state: 'absent' } }; throw Object.assign(Error('expired'), { response: { status: 410, data: { code: 'media_upload_expired' } } }); });
-  const before = h.calls.length; assert.equal(await api.check(), null); assert.equal(h.row(), null);
+  const before = h.calls.length; assert.equal(await api.check(), null); assert.equal(h.row().id, refs.operationId);
   assert.ok(h.calls.slice(before).every(c => c.url.endsWith('/status'))); assert.equal(h.creates().length, 0);
-  h.status(null); await api.post('/verses/aesthetic/posts/create', h.form(files));
-  assert.notEqual(JSON.parse(h.creates()[0].body.get('meta')).stagedMedia.operationId, refs.operationId); assert.equal(h.creates().length, 1);
+  await assert.rejects(api.post('/verses/aesthetic/posts/create', h.form(files)));
+  assert.equal(h.creates().length, 0); assert.equal(h.uploads().length, 1);
 });
 
 test('only slots frozen for Create are read; removed unused stage does not make a false mixed result', async () => {
@@ -180,7 +180,7 @@ for (const state of ['stored', 'published', 'expired', 'unknown']) test(`mount s
   if (state === 'expired') h.status(() => ({ data: { contract, state: 'absent' } }));
   if (state === 'unknown') h.status(failStatus(503));
   h.hook().effects.forEach(fn => fn()); await new Promise(resolve => setImmediate(resolve));
-  const expected = { stored: /same files/, published: /was published/, expired: /expired/, unknown: /not confirmed/ };
+  const expected = { stored: /same files/, published: /was published/, expired: /not confirmed/, unknown: /not confirmed/ };
   assert.match(h.notice(), expected[state]); assert.equal(h.creates().length, 0);
 });
 
