@@ -1,0 +1,97 @@
+{
+ "startedAt": "2026-11-09T05:44:26.028Z",
+ "readOnly": "on",
+ "identity": "audit",
+ "sessionRole": "rora_audit_ro",
+ "result": {
+  "byKind": {
+   "label": "by kind",
+   "ok": true,
+   "rows": [
+    {
+     "kind": "a",
+     "n": 4
+    },
+    {
+     "kind": "f",
+     "n": 648
+    }
+   ],
+   "rowCount": 2
+  },
+  "extensionMembers": {
+   "label": "extension members",
+   "ok": true,
+   "rows": [
+    {
+     "extname": "pg_trgm",
+     "n": 31
+    },
+    {
+     "extname": "vector",
+     "n": 118
+    }
+   ],
+   "rowCount": 2
+  },
+  "nonExtensionFunctions": {
+   "label": "non-extension, prokind f",
+   "ok": true,
+   "rows": [
+    {
+     "n": 503
+    }
+   ],
+   "rowCount": 1
+  },
+  "nonExtensionAll": {
+   "label": "non-extension, any kind",
+   "ok": true,
+   "rows": [
+    {
+     "n": 503
+    }
+   ],
+   "rowCount": 1
+  },
+  "newestByOid": {
+   "label": "the 8 newest public functions by oid (names only)",
+   "ok": true,
+   "rows": [
+    {
+     "sig": "promote_seed_asset_with_likes_v1(uuid,bigint,bigint,text,text,jsonb,text[],jsonb)",
+     "kind": "f"
+    },
+    {
+     "sig": "carry_seed_asset_likes_v1(uuid)",
+     "kind": "f"
+    },
+    {
+     "sig": "ensure_post_like_v1(bigint,bigint)",
+     "kind": "f"
+    },
+    {
+     "sig": "composer_stage_consumer_v1(bigint,text[])",
+     "kind": "f"
+    },
+    {
+     "sig": "verse_post_outcome_note_removed_v1()",
+     "kind": "f"
+    },
+    {
+     "sig": "known_content_attempt_recorded_v1(uuid)",
+     "kind": "f"
+    },
+    {
+     "sig": "advance_cloudflare_notice_v1(uuid,uuid,text,uuid,text,text,text,integer)",
+     "kind": "f"
+    },
+    {
+     "sig": "begin_cloudflare_notice_v1(text,text,text,integer)",
+     "kind": "f"
+    }
+   ],
+   "rowCount": 8
+  }
+ }
+}

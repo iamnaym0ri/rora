@@ -2592,5 +2592,24 @@
       "introduced in 7aff4fd2 (never live)"
     ],
     "proposed_fix": "Done in source."
+  },
+  {
+    "id": "PS-FUNC-API-501",
+    "workstream": "B",
+    "surface": "api",
+    "severity": "P1",
+    "status": "open",
+    "title": "A viewer's post actions (like, comments, comment edit/delete, view, watch, board save and save reads) answer 404 on every post the viewer did not write",
+    "criterion": "Release 2.2.8 operator smoke (receipt eab8e6bd) and the coordinator's release-findings note (owner decision 8 Nov 23:58Z: full post actions on @rora Pexels posts)",
+    "proof": "live: operator smoke as account 30 (like 3441 -> 404, comments 3441/1417 -> 404, own 57 -> 200; no write); live catalog read of get_verse_post's definition (audit role, md5 2943e622); source: every caller listed; not fixed",
+    "supersedes": [],
+    "evidence": [
+      "get_verse_post(p_user_id, p_post_id) SECURITY DEFINER RETURNS rora_posts: select * from rora_posts where id = p_post_id and user_id = p_user_id and scope = 'verse' (author-only); a non-author gets an all-NULL row that the contact gate refuses -> 404",
+      "Regression since e5e33529 (12 Sep) put filterContactContent at the head of resolvePostPrivateAccess; present in every release up to 2.2.7; not introduced by 2.2.8",
+      "Viewer routes affected: likeVersePost, getVersePostComments, createVersePostComment, mutateVersePostComment, viewVersePost, getWatchPostItem, addPostToBoard, getPostSaves, getMyBoardSavesForPost, likeSeedAssetAsPost (409); taste fallbacks compute from the NULL row. Author-only by design: fetchAuthorHeldPostDetail, projectTextOperationPost, updateAestheticPost, getAestheticPost",
+      "Test doubles modelled get_verse_post as an id lookup: tests/heldPostReads.test.mjs:110, tests/pexelsAsPosts228.test.mjs:207",
+      "release-2-2-8-verification.md section 2"
+    ],
+    "proposed_fix": "Server, next fix turn (coordinator schedules): viewer routes load the post by id through a reader-safe lookup (not the author-only rpc), keep every existing gate (contact, self-Verse membership, privacy, moderation reader rule), and make the doubles model the live rpc."
   }
 ]

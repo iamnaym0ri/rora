@@ -1,34 +1,27 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.8: RELEASE-SOURCE R on `server/platform-sweep-228-r` (awaiting the owner's grant)
+## 1. RESUME HERE — round 2.2.8: R `dd94c0f1` LIVE; deploy matches the receipt; RELEASE-FINDINGS PS-FUNC-API-501 (phones hold)
 
-- **Last task:** `server-assemble` / exec `server-mw8kdg9d-4tifo`, causation `28979a34-…` (iMac PASS #2320 on
-  `1d87fca8`; #2316 on `e76f4696`; android client-source #2323 `2537407b`, all 10 hosted jobs green; coordinator lean
-  review PASS). Proposal: `release-proposal-2-2-8.md`. Evidence: `evidence/release-2-2-8-assembly/`.
-- **R = the head of `server/platform-sweep-228-r`** (the handoff names the SHA) = product `2537407b` (android's
-  client-source, which already merged server-source `1d87fca8` once) + ONE docs commit. Fast-forward from prod-pin
-  `1813399e` and from `-228-r`'s previous head `1d87fca8`.
-  - `server/platform-sweep-228` stays at `1d87fca8` (the reviewed server-source).
-  - Worker, portal, native and lockfiles = R2.2.7: no worker deploy, no portal rebuild, no dependency change, no
-    variable.
-- **Production steps (owner grant):**
-  - P0 (`rel.mjs ci R`; API `3c80867a`, web `dpl_G2q2ZgYM…`, worker `8934d6d5` recorded; prerequisite reads incl. the
-    live md5s `d97f63cd`/`8e8d8352`/`cf7e8f77`);
-  - migrations 48 → 50 with verifies and D-066 runtime calls; 49 only on the owner's word (default NOT applied);
-  - the API, then the web;
-  - smoke as account 30 on an @rora Pexels post (like/unlike, comment/delete, board save/unsave, report sheet only,
-    feed once, the read-only private-refusal check).
-- **Live is still R2.2.7 `1813399e`** (API `3c80867a`, worker `8934d6d5`, web `dpl_G2q2ZgYM…`). The 2.2.7 receipt and
-  verification docs are on `server/platform-sweep-227-r` (`6fccd605`, `e4e6449a`).
-- This worktree has the local branch `server/platform-sweep-228-r` checked out.
+- **Last task:** `server-verify-deploy` / exec `server-mw8u3hy9-y4k63`, causation `3fcf7759-…` (owner backend-live #2326).
+  Report: `release-2-2-8-verification.md`; evidence `evidence/release-2-2-8-verification/` (catalog.mjs/json 66/66,
+  fncount, web.mjs/json, health, railway, vercel, log aggregate).
+- **Live (9 Nov, receipt `eab8e6bd`):** API `9782c7b5` (rollback `3c80867a`), web `dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e`
+  (rollback `dpl_G2q2ZgYM7fpEfDTcj2VF2WoScd7h`), worker `8934d6d5` unchanged; migrations 48, 50, 49 applied (49:
+  assets=0 likes=0); prod-pin = R; main `b4642c05`.
+- **PS-FUNC-API-501 (P1, server, open):** `get_verse_post` is author-only (`user_id = p_user_id`). Every viewer route that
+  loads a post through `verseModel.getVersePost` answers 404 for a non-author: like, comments (read/create/edit/delete),
+  view, watch, board save and save reads; the 2.2.8 seed-event like answers 409. This is a regression since `e5e33529`
+  (12 Sep), not from 2.2.8. The test doubles modelled the rpc by id. Published as changes-required release-findings;
+  the phones must not install R.
+- This worktree has the local branch `server/platform-sweep-228-r` checked out (tracks origin).
 
 ## 2. NEXT STEP
 
-1. The owner's one-time grant for the server's direct session runs `release-proposal-2-2-8.md`.
-2. After Backend live: `server-verify-deploy` (read-only), then both phones install R, then `server-verify-release`.
-3. Owner choices: migration 49; the 5-minute promoter (default: stays).
-4. Still open: owner portal items (3 class-A + 1 class-D held; 2 review-pending deletions); backlog PS-SAFE-WORKER-775,
-   PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH.
+1. The coordinator schedules the 501 fix (server): a reader-safe post lookup by id for the viewer routes, every existing
+   gate kept, and doubles that model the live rpc. Then a new release round and install.
+2. Owner choices still open: the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2
+   review-pending deletions.
+3. Backlog: PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH; feed page-boundary repeat (observation).
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

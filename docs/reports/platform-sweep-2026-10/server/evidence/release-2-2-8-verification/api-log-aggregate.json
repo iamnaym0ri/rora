@@ -1,0 +1,10 @@
+{
+ "deployment": "9782c7b5-bc59-4eb4-b92b-85fadadc9dea",
+ "lines": 3034,
+ "first": "Starting Container",
+ "errorLike": 1,
+ "errorMessages": {
+  "Platform probe observation write failed time=\"2026-11-09T04:26:16.427Z\" service=\"r": 1
+ },
+ "promotionLines": 0
+}
