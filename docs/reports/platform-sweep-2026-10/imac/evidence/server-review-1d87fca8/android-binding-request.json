@@ -1,0 +1,37 @@
+{
+  "base": "1813399ec330a78223034c69073ac228effcea32",
+  "mergedServer": "7aff4fd2d266b57e9ccf953d9ac18d20fe514174",
+  "activationAllowed": false,
+  "boundFilesFinal": true,
+  "files": {
+    "rora-frontend/src/verseNav.jsx": {
+      "current": "ec89ba4916350be4d180a2a99eac422c4c855029547017ed5a3e8afcae4d0d5c",
+      "required": "818eb013cd0d9734abd41d3d72c58b3bd68febff4ed832553025dcc175c67009",
+      "localBinding": "ec89ba4916350be4d180a2a99eac422c4c855029547017ed5a3e8afcae4d0d5c"
+    },
+    "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx": {
+      "current": "3ae68a387d3f7522c292f3d4b5aa545fbd95613b1f87652819451e749c98b3b5",
+      "required": "4bc70e09d8c65d5a231bd367fcf0d7d6f9035df7ecac8c161c75b00123775fce",
+      "localBinding": "3ae68a387d3f7522c292f3d4b5aa545fbd95613b1f87652819451e749c98b3b5"
+    },
+    "rora-frontend/src/platform/composerStages.js": {
+      "current": "a29d3e36a938c0b88e7415bc7b283a49bec3700804f9c6cb58f1f9dcc4929ffa",
+      "required": "e897a9e3a1d130a6d93b576e5bdd48e2d88a25774cd82b7a315d45d5a8d76327",
+      "localBinding": "e897a9e3a1d130a6d93b576e5bdd48e2d88a25774cd82b7a315d45d5a8d76327"
+    },
+    "rora-frontend/src/platform/useComposerStages.js": {
+      "current": "f154bafab4fc68949390f5451a6a69f61807817bc8d51525d1f86d202bf632d5",
+      "required": "e2b998d7a9f048ffc6a66a6abc22ba5a48e763b655d4f07d450f01205f79622d",
+      "localBinding": "e2b998d7a9f048ffc6a66a6abc22ba5a48e763b655d4f07d450f01205f79622d"
+    }
+  },
+  "supersedes": "Earlier round227 requests are fulfilled. These are the cumulative four differences from the current server source.",
+  "imported497": {
+    "patch": "C:/rw/fix227-out/PS-FUNC-WEB-497.patch",
+    "sha256": "58a7189729e1d202e3b0993a3226f7e56c6a36bec7750af48beaa5dd21efec20",
+    "originalCommit": "2da7a2c2fe3c40bb354ac66e2ed07ad789b33e31",
+    "importedCommit": "b4989150b249f035a8d727f6a6a6678a938792d7",
+    "note": "git am applied the authorized seven-path patch cleanly; message amended only for skip-ci. Original commit object is not in this checkout; no whole-tree equality is claimed."
+  },
+  "requestedAction": "Fold these four hashes without changing activationAllowed, plus the single intent bodyHash in round228-final-fold-request.json. No API or contract addition is requested."
+}

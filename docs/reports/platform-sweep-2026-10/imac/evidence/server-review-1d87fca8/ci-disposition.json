@@ -1,0 +1,12 @@
+{
+  "source": "1d87fca820350e6139d3f0ea96f25d1ffcab1e48",
+  "rawGateOk": false,
+  "greenRequiredJobs": 8,
+  "exceptedJobs": [
+    "Frontend Lint And Build",
+    "Legal Artifact Integrity"
+  ],
+  "accepted": true,
+  "authority": "Coordinator note for imac-mw8k0ljf-sxaq0; exact 1d87fca8 server-only head",
+  "limits": "Only four client binding mismatches and /arms/102/bodyHash; combined client and release need10/10; no guard altered"
+}

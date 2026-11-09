@@ -1,0 +1,90 @@
+{
+  "source": "1d87fca820350e6139d3f0ea96f25d1ffcab1e48",
+  "base": "e76f4696a30adc56173ca382cba89ae12d34dee7",
+  "android": "b18d4d5e005403c67dade7a522470d5b98f129bf",
+  "parent": "e76f4696a30adc56173ca382cba89ae12d34dee7",
+  "changedPaths": [
+    "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-228/ci-local-2.txt",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-228/combined-check.txt",
+    "docs/reports/platform-sweep-2026-10/server/round-228.md",
+    "shared/legal/release.json"
+  ],
+  "legalJsonDelta": [
+    "/sourceBindings/rora-frontend~1src~1platform~1composerStages.js",
+    "/sourceBindings/rora-frontend~1src~1platform~1useComposerStages.js",
+    "/sourceBindings/rora-frontend~1src~1verseNav.jsx",
+    "/sourceBindings/rora-frontend~1src~1verses~1aestheticPhone~1AestheticPhonePostFocus.jsx"
+  ],
+  "bindingProof": [
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "androidBlob": "9e38bed2418ab65ccc33091bea854414942a3f41",
+      "sha256": "818eb013cd0d9734abd41d3d72c58b3bd68febff4ed832553025dcc175c67009",
+      "before": "ec89ba4916350be4d180a2a99eac422c4c855029547017ed5a3e8afcae4d0d5c"
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "androidBlob": "d76965fc1855321930187e10174384ad9b522714",
+      "sha256": "4bc70e09d8c65d5a231bd367fcf0d7d6f9035df7ecac8c161c75b00123775fce",
+      "before": "3ae68a387d3f7522c292f3d4b5aa545fbd95613b1f87652819451e749c98b3b5"
+    },
+    {
+      "path": "rora-frontend/src/platform/composerStages.js",
+      "androidBlob": "7e39c2792ba8c3ca11f1bbfd79626692a09cc19a",
+      "sha256": "e897a9e3a1d130a6d93b576e5bdd48e2d88a25774cd82b7a315d45d5a8d76327",
+      "before": "a29d3e36a938c0b88e7415bc7b283a49bec3700804f9c6cb58f1f9dcc4929ffa"
+    },
+    {
+      "path": "rora-frontend/src/platform/useComposerStages.js",
+      "androidBlob": "b2e6f7493d510e6a2b87a7f572ae0455a993f477",
+      "sha256": "e2b998d7a9f048ffc6a66a6abc22ba5a48e763b655d4f07d450f01205f79622d",
+      "before": "f154bafab4fc68949390f5451a6a69f61807817bc8d51525d1f86d202bf632d5"
+    }
+  ],
+  "activationAllowed": false,
+  "bindingCount": 357,
+  "freezeJsonDelta": [
+    "/arms/102/bodyHash"
+  ],
+  "freezeBefore": {
+    "intents": [
+      "OPEN_POST_FOCUS",
+      "OPEN_POST"
+    ],
+    "line": 4630,
+    "sheets": [],
+    "bodyHash": "02185f8b2b5de6f1",
+    "bodyChars": 4562,
+    "destinationShapes": [
+      "navigate"
+    ],
+    "surfacesOutcome": false,
+    "returnsTypedResult": false,
+    "hasOwnerGate": false,
+    "callsAxios": false
+  },
+  "freezeAfter": {
+    "intents": [
+      "OPEN_POST_FOCUS",
+      "OPEN_POST"
+    ],
+    "line": 4630,
+    "sheets": [],
+    "bodyHash": "edc55d0d6ccadd04",
+    "bodyChars": 4562,
+    "destinationShapes": [
+      "navigate"
+    ],
+    "surfacesOutcome": false,
+    "returnsTypedResult": false,
+    "hasOwnerGate": false,
+    "callsAxios": false
+  },
+  "requestSha256": {
+    "docs/reports/platform-sweep-2026-10/android/legal-binding-request.json": "d024e991af91013c78e066960aacfb5541589f0867c38e0395f15053e9125ffd",
+    "docs/reports/platform-sweep-2026-10/android/round228-final-fold-request.json": "7e6af84ea481874a3eb412cbbf82016dc6c3f86fa5734bf86025e4bbccb86713"
+  },
+  "result": "PASS"
+}

@@ -1,0 +1,22 @@
+{
+  "source": "b18d4d5e005403c67dade7a522470d5b98f129bf",
+  "derivation": "exact server intentSurface.extractIntentCases; unmodified android verseNav blob",
+  "arm": {
+    "intents": [
+      "OPEN_POST_FOCUS",
+      "OPEN_POST"
+    ],
+    "line": 4695,
+    "sheets": [],
+    "bodyHash": "edc55d0d6ccadd04",
+    "bodyChars": 4671,
+    "destinationShapes": [
+      "navigate"
+    ],
+    "surfacesOutcome": false,
+    "returnsTypedResult": false,
+    "hasOwnerGate": false,
+    "callsAxios": false
+  },
+  "matches": true
+}

@@ -1,0 +1,46 @@
+{
+  "id": "R228-499-CURATED-POST-ACTIONS",
+  "finding": "PS-FUNC-WEB-499",
+  "server": "7aff4fd2d266b57e9ccf953d9ac18d20fe514174",
+  "path": "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+  "originalSha256": "855dc56240c566e814cbb26bf84f8db6e3facd5906f06e3a246e83f525d4b0c5",
+  "jsonPointer": "/arms/102/bodyHash",
+  "current": "02185f8b2b5de6f1",
+  "required": "edc55d0d6ccadd04",
+  "reason": "Owner-approved Pexels feed comment/save/more controls carry the allowed initialSheet through the Aesthetic phone OPEN_POST_FOCUS branch only. No Main or desktop navigation, authority, return path, stack or scroll behavior changed. Four actual navigation callback cases pass. Mobile prebuild: 9812/9813, only this bodyHash differs.",
+  "oldArm": {
+    "intents": [
+      "OPEN_POST_FOCUS",
+      "OPEN_POST"
+    ],
+    "line": 4630,
+    "sheets": [],
+    "bodyHash": "02185f8b2b5de6f1",
+    "bodyChars": 4562,
+    "destinationShapes": [
+      "navigate"
+    ],
+    "surfacesOutcome": false,
+    "returnsTypedResult": false,
+    "hasOwnerGate": false,
+    "callsAxios": false
+  },
+  "newArm": {
+    "intents": [
+      "OPEN_POST_FOCUS",
+      "OPEN_POST"
+    ],
+    "line": 4695,
+    "sheets": [],
+    "bodyHash": "edc55d0d6ccadd04",
+    "bodyChars": 4671,
+    "destinationShapes": [
+      "navigate"
+    ],
+    "surfacesOutcome": false,
+    "returnsTypedResult": false,
+    "hasOwnerGate": false,
+    "callsAxios": false
+  },
+  "instruction": "Update only /arms/102/bodyHash (identify by OPEN_POST_FOCUS + OPEN_POST); do not regenerate unrelated entries or relax the guard. Return with the four cumulative bindings in ONE server-source."
+}

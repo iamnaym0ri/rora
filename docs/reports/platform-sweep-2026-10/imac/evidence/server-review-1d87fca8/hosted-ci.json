@@ -1,0 +1,144 @@
+{
+  "sha": "1d87fca820350e6139d3f0ea96f25d1ffcab1e48",
+  "runs": [
+    {
+      "id": 42543100753,
+      "name": "Rora Baseline Checks",
+      "head_sha": "1d87fca820350e6139d3f0ea96f25d1ffcab1e48",
+      "head_branch": "server/platform-sweep-228-r",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "created_at": "2026-11-09T00:59:12Z",
+      "updated_at": "2026-11-09T01:01:03Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42543100753"
+    },
+    {
+      "id": 42543100761,
+      "name": "Secret Scan",
+      "head_sha": "1d87fca820350e6139d3f0ea96f25d1ffcab1e48",
+      "head_branch": "server/platform-sweep-228-r",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-09T00:59:12Z",
+      "updated_at": "2026-11-09T01:01:49Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42543100761"
+    },
+    {
+      "id": 42543100748,
+      "name": "Rora Backend Suites",
+      "head_sha": "1d87fca820350e6139d3f0ea96f25d1ffcab1e48",
+      "head_branch": "server/platform-sweep-228-r",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "created_at": "2026-11-09T00:59:12Z",
+      "updated_at": "2026-11-09T01:06:28Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42543100748"
+    },
+    {
+      "id": 42543098190,
+      "name": "Rora Baseline Checks",
+      "head_sha": "1d87fca820350e6139d3f0ea96f25d1ffcab1e48",
+      "head_branch": "server/platform-sweep-228",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_attempt": 1,
+      "created_at": "2026-11-09T00:59:09Z",
+      "updated_at": "2026-11-09T01:01:10Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42543098190"
+    },
+    {
+      "id": 42543098224,
+      "name": "Secret Scan",
+      "head_sha": "1d87fca820350e6139d3f0ea96f25d1ffcab1e48",
+      "head_branch": "server/platform-sweep-228",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-09T00:59:09Z",
+      "updated_at": "2026-11-09T01:03:55Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42543098224"
+    }
+  ],
+  "jobsByRun": {
+    "42543100753": [
+      {
+        "id": 128922184024,
+        "name": "Admin Control Plane",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 128922184144,
+        "name": "Frontend Lint And Build",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 128922184200,
+        "name": "Backend Syntax Gate",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 128922184246,
+        "name": "Protected Data Codec",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 128922185062,
+        "name": "Public Schema Exposure Gate",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "42543100761": [
+      {
+        "id": 128922185048,
+        "name": "History Secret Scan",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 128922185257,
+        "name": "Tracked Source Secret Guardrail",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "42543100748": [
+      {
+        "id": 128922442705,
+        "name": "Security Node Suites",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 128922442870,
+        "name": "Backend Vitest (whole suite)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 128922443009,
+        "name": "Legal Artifact Integrity",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 128922443125,
+        "name": "Embed Worker Proofs",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  }
+}

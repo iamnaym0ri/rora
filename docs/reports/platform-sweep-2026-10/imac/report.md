@@ -1,5 +1,16 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: REVIEW-PASS on 1d87fca8 (#2315), under exact-head CI disposition.**
+[server-review-1d87fca8.md](server-review-1d87fca8.md): four bindings equal android
+b18d4d5e blobs; freeze changes only /arms/102/bodyHash and the unchanged parser
+derives its new value. No backend/SQL/contract change; #2316 acceptance carries.
+Hosted8 required jobs green; Legal Artifact Integrity red only on the four client
+hashes, Frontend prebuild red only on that arm (9812/9813). Raw evaluateCi=false;
+coordinator exception applies to this server-only head. Combined client/release
+still need10/10. No new finding, product/build/phone/production action.
+Evidence: `evidence/server-review-1d87fca8/`. Older entries below are historical.
+
+
 **Latest server review: REVIEW-PASS on e76f4696 (#2312), round2.2.8 corrections.**
 [server-review-e76f4696.md](server-review-e76f4696.md): 778 post authority and779
 atomic promotion/carry independently accepted at source, fixed-unverified pending

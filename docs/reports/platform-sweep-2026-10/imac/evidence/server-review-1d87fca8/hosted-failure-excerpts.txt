@@ -1,0 +1,16 @@
+Job 128922184144
+2026-11-09T01:00:57.2383262Z ✗ [intents] OPEN_POST_FOCUS|OPEN_POST — `bodyHash` changed from edc55d0d6ccadd04 to 02185f8b2b5de6f1
+2026-11-09T01:00:57.2395762Z Command Panel freeze (Phase 0a) — 9812/9813 passed
+2026-11-09T01:00:57.2684452Z ##[error]Process completed with exit code 1.
+
+Job 128922443009
+2026-11-09T01:01:00.8399400Z Error: Legal artifact integrity failed:
+2026-11-09T01:01:00.8400033Z - source_mismatch:rora-frontend/src/verseNav.jsx
+2026-11-09T01:01:00.8400855Z - source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx
+2026-11-09T01:01:00.8401663Z - source_mismatch:rora-frontend/src/platform/composerStages.js
+2026-11-09T01:01:00.8402379Z - source_mismatch:rora-frontend/src/platform/useComposerStages.js
+2026-11-09T01:01:00.8408879Z     'source_mismatch:rora-frontend/src/verseNav.jsx',
+2026-11-09T01:01:00.8409688Z     'source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx',
+2026-11-09T01:01:00.8410443Z     'source_mismatch:rora-frontend/src/platform/composerStages.js',
+2026-11-09T01:01:00.8411191Z     'source_mismatch:rora-frontend/src/platform/useComposerStages.js'
+2026-11-09T01:01:00.8454290Z ##[error]Process completed with exit code 1.
