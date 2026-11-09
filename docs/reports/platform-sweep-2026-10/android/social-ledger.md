@@ -365,3 +365,5 @@ Revision4 A06 source/fixture work only. Social actions0; phone access0; no conte
 
 
 8 Nov 2026 android-mw8ecl1b-53ro1: releaseR1813399e installed once in place; launcher/preservation observation only. Social actions0, uploads0, calls0, posts0, sends0, user emails0; no reversal owed. Account30/nine drafts/two existing saved actions/zero mutations and every row hash preserved. Protected media and account28 untouched. Owner tests phones. See release227-android-install.md.
+
+9 Nov 2026 android-mw8y0ldg-uigwt: exact R4b679c6d installed once in place. Launcher/Main feed/account30 and existing Aesthetic feed loading only; no likes/comments/saves/reports/posts/sends/uploads/calls/useremails. Passive feed/entry telemetry can run during requested loads. No reversal owed. Preservation:8->6drafts through unchanged7-day startup expiry (two exact old row hashes from2Nov);sixretaineddrafts+one savedaction byte-identical,zero mutations. No manual storage edits or replay. See release229-android-install.md and preservation-expiry.json.

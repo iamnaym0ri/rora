@@ -1,0 +1,13 @@
+{
+  "evidence": "observation",
+  "at": "2026-11-09T07:45:47.982Z",
+  "ok": true,
+  "released": {
+    "holder": "android-managed PLATFORM-SWEEP android-mw8y0ldg-uigwt",
+    "purpose": "Exact R2.2.9 preservation, in-place install and read-only launch check",
+    "host": "JOSH-LAPTOP",
+    "pid": 29396,
+    "acquired_at": "2026-11-09T07:33:03.091Z",
+    "expires_at": "2026-11-09T08:03:03.092Z"
+  }
+}

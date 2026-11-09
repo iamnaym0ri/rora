@@ -1,0 +1,13 @@
+Exact source:4b679c6d2d87ff67f0890fc0ebfed2393c2fe747
+Both check_go gates allowed for android-mw8y0ldg-uigwt; original logs retained locally.
+backend-ci.log
+added 301 packages in 2m
+frontend-ci.log
+added 287 packages in 2m
+mobile-build.log
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+Private-data-plane bundle assertion passed: 69 text assets, 9408892 bytes, 0 forbidden findings.
+gradle.log
+BUILD SUCCESSFUL in 2m 5s
+277 actionable tasks: 177 executed, 100 up-to-date

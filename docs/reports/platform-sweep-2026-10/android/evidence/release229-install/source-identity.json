@@ -1,0 +1,32 @@
+{
+  "release": "4b679c6d2d87ff67f0890fc0ebfed2393c2fe747",
+  "clientSource": "2537407b8d0573a6d02376ddb93d2c96f0bdfb76",
+  "frontendTree": "dcfc48bc2b689d986f40aa7154277842472622e8",
+  "clientTreeEqual": true,
+  "exactLockedDependencies": "npm ci for backend and frontend; no lock changes",
+  "deploymentEnabled": false,
+  "activationAllowed": false,
+  "profile": {
+    "channel": "release",
+    "appId": "com.rorasocial.app",
+    "appName": "Rora",
+    "version": "1.0.0",
+    "build": 2,
+    "linkHost": "rorasocial.com",
+    "apiOrigin": "https://api.rorasocial.com",
+    "siteOrigin": "https://app.rorasocial.com",
+    "configured": true,
+    "provisionalIdentity": false,
+    "signing": "configured"
+  },
+  "buildGate": {
+    "execution": "android-mw8y0ldg-uigwt",
+    "action": "android-build",
+    "go": true
+  },
+  "inputs": {
+    "releaseSource": 2334,
+    "deployVerified": 2337,
+    "phonesAvailable": 2122
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "evidence": "observation",
+  "pid": "25869",
+  "stable": true,
+  "firstAt": "2026-11-09T07:42:52.188Z",
+  "lastAt": "2026-11-09T07:45:47.912Z",
+  "boundedCrashBufferNonHeaderLines": 0,
+  "fatalMarkers": 0,
+  "noCrashObserved": true,
+  "note": "Launch and feed-load observation only; no feature or owner-acceptance certification."
+}

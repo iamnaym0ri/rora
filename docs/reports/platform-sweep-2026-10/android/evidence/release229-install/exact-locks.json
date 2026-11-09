@@ -1,0 +1,10 @@
+[
+  {
+    "sha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+    "path": "rora-frontend/package-lock.json"
+  },
+  {
+    "sha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+    "path": "backend-logic/package-lock.json"
+  }
+]

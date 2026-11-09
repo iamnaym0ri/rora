@@ -1,0 +1,74 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-09T07:41:53.564Z",
+  "ok": true,
+  "pid": "8875",
+  "value": {
+    "route": "/verse/aesthetics/feed",
+    "accounts": [
+      30
+    ],
+    "focus": "BODY",
+    "drafts": 8,
+    "actions": 1,
+    "mutations": 0,
+    "journalHash": "2c1b907cd6509577a98a7f91fd39dfd97633570b44210c3c56b2a923150d4a98",
+    "workingHash": "2c1b907cd6509577a98a7f91fd39dfd97633570b44210c3c56b2a923150d4a98",
+    "rows": [
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+        "valueHash": "25d2868cf1895205334a66015bc1ecd04ded390e5cc833b053fe0d6957c133bf"
+      },
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "42e6f98f04b924ca3a39a548b09f5a649e008c1a78f69e607c2df7cd4f570e4a",
+        "valueHash": "ca0f93813b1202f8e1c7e33170f233d08c8d5984c8b2141d298ef4d3d3efa318"
+      },
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "859419f2963985b6a67db4f5e98bdafd609400ec58ea7b1c3278f30464ba92d6",
+        "valueHash": "47abecf7d732501f3f7270cbdf089aff62638efcdd381790cddbbff623e09334"
+      },
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "ca2b92288fa2de5c3f9f871c31c4a09952b17b21b878cfec972235461383c365",
+        "valueHash": "14cee5ddc04e320f875d0f4aa387d905d2e40ed845ce7a721029d132efa39d5a"
+      },
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "87b6aa5ce39f6023da2ece4900525016bb7032c206fed058733036594ee16598",
+        "valueHash": "5a686e6f96cd39e30082f4d5c869f7a1937ec0a5b42a15d1831dacabf6de3e73"
+      },
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "84fceb8a397de22f004253373fd05931e172b0da3909e3a2dbfe6bee07c4f9f8",
+        "valueHash": "4b3ac0b833c24eaac39d24f3eb2fcfea1ed7ddab0fb14d36c177b5e3af642f1a"
+      },
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "7a6277bdb7cf2f43f38b9da2420c8dd4dd420edceaead6a6c008f12372b6980d",
+        "valueHash": "f1a784bb7c899c4fad5dc81580f0c18557cd928355ee9676d124d85487dbd6b7"
+      },
+      {
+        "account": 30,
+        "type": "draft",
+        "keyHash": "27e715f596bde2f6ecb81439a2da26dfb851acda80ba8252f7dcf83a076c609c",
+        "valueHash": "c32db0e158e899d96e0f35005847fd565598019c14f8883d33fa4951b13c3e0c"
+      },
+      {
+        "account": 30,
+        "type": "action",
+        "keyHash": "4f06fbef4a14aca1f3eaf639bfc91dbb86b8b440b16c64b2d93353468c05caf7",
+        "valueHash": "d2a544ab4629d9bf8273b0ca0ea7057ee9e0a7f856400ad7d325f671fe8f33cf"
+      }
+    ]
+  }
+}

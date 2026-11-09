@@ -1,0 +1,37 @@
+{
+  "evidence": "js-inspection",
+  "at": "2026-11-09T07:41:54.061Z",
+  "ok": true,
+  "pid": "8875",
+  "value": {
+    "route": "/verse/aesthetics/feed",
+    "focus": "BODY",
+    "mainFeed": false,
+    "aestheticFeed": true,
+    "feedCards": 47,
+    "feedImagesLoaded": 42,
+    "dialogs": 0,
+    "controls": [
+      {
+        "tag": "BUTTON",
+        "label": "Search the Aesthetic verse",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Exit Aesthetic verse",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Open “A woman in a pink hat hugs a colorful bouquet against a soft background.”",
+        "href": null
+      },
+      {
+        "tag": "BUTTON",
+        "label": "Feed",
+        "href": null
+      }
+    ]
+  }
+}

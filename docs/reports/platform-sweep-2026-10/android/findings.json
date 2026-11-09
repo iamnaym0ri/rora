@@ -1767,11 +1767,12 @@
       "SOURCE: owner patch C:/rw/fix227-out/PS-FUNC-WEB-497.patch SHA25658a7189729e1d202e3b0993a3226f7e56c6a36bec7750af48beaa5dd21efec20 applied cleanly with git am atb4989150b249f035a8d727f6a6a6678a938792d7. Original2da7a2c2f/tree6578073d is owner provenance; original object unavailable locally. round228-client-checkpoint.md.",
       "FIXTURE: six imported recovery tests pass, including in-flight, old consumer-none, legacy window, unknown/old server and consumed cases; draft retained. Included in263file full Node suite2817pass/4skips. No saved action or phone accessed in this execution.",
       "INSTALLED (peer/owner fact): directive and iMac#2301 state the supplied patch tree is already on both phones after direct owner sessions. This execution makes no new installed/physical/owner-acceptance claim.",
-      "SOURCE/BUILD/FIXTURE: final server1d87 incorporated once atef83; client bytes unchanged. Ordinary mobile and Android builds pass;154packaged assets match, no fixture/private-data findings. Post-fold12Pexels+6imported497 tests and5Chromium scenarios pass. round228-client-source.md; independent review/release/owner observation remain."
+      "SOURCE/BUILD/FIXTURE: final server1d87 incorporated once atef83; client bytes unchanged. Ordinary mobile and Android builds pass;154packaged assets match, no fixture/private-data findings. Post-fold12Pexels+6imported497 tests and5Chromium scenarios pass. round228-client-source.md; independent review/release/owner observation remain.",
+      "INSTALLED/OBSERVATION: exact R2.2.9 4b679c6d installed once in place on A16, APK8a939842, account30. Main feed launch and Aesthetic feed load pass; no crash. Owner performs feature tests; no likes/comments/saves/reports/recovery actions exercised. release229-android-install.md distinguishes the existing seven-day expiry of two old draft records from unchanged retained rows."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Imported exactly into round2.2.8; include in final reviewed all-green client-source and combined release. Do not replay recovery or reinstall old227.",
+    "proposed_fix": "Included in client-source2537407b (#2323; hosted10/10) and installed R2.2.9; owner feature observation remains. No automatic recovery replay.",
     "owner_decision_needed": false
   },
   {
@@ -1786,11 +1787,12 @@
       "FIXTURE: twelve new Node cases, seven fail against pre-clientb498 as a callback negative control. Full Node263files2817pass/4skips. Five actual Chromium consumer scenarios pass with success and refusal cases, report payload, no actions on unavailable legacy item, exact links and changed-control height checks. Zero external/API network requests/page errors. No phone certification or deployed-contract assertion.",
       "SOURCE: feed actions carry only comments/save/actions initialSheet through the existing phone navigation arm; actual callback tests retain draft/scroll/return path and reject unknown sheet. Main and desktop navigation unchanged.",
       "SOURCE/FIXTURE: exact server e76f4696 contract .2 read from Git; eight compatibility checks and twelve focused client tests pass. All prior fixture objects and client section6 unchanged. Actual normalizers retain recovered historical likes/counts; actual ordinary like callbacks roll back the published private403 shape without seed-event/retry. round228-contract2-compatibility.md. No new product changes, backend verdict or deployed proof.",
-      "SOURCE/BUILD/FIXTURE: final server1d87 incorporated once atef83; client bytes unchanged. Ordinary mobile and Android builds pass;154packaged assets match, no fixture/private-data findings. Post-fold12Pexels+6imported497 tests and5Chromium scenarios pass. round228-client-source.md; independent review/release/owner observation remain."
+      "SOURCE/BUILD/FIXTURE: final server1d87 incorporated once atef83; client bytes unchanged. Ordinary mobile and Android builds pass;154packaged assets match, no fixture/private-data findings. Post-fold12Pexels+6imported497 tests and5Chromium scenarios pass. round228-client-source.md; independent review/release/owner observation remain.",
+      "INSTALLED/OBSERVATION: exact R2.2.9 4b679c6d installed once in place on A16, APK8a939842, account30. Main feed launch and Aesthetic feed load pass; no crash. Owner performs feature tests; no likes/comments/saves/reports/recovery actions exercised. release229-android-install.md distinguishes the existing seven-day expiry of two old draft records from unchanged retained rows."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Client implementation,499 fold and local builds complete.500 prevents hosted jobs from starting; all10green remain required before client-source. Independent review/release/owner observation remain.",
+    "proposed_fix": "Included in client-source2537407b (#2323; hosted10/10) and installed R2.2.9; owner feature observation remains. No automatic recovery replay.",
     "owner_decision_needed": false
   },
   {
@@ -1821,11 +1823,12 @@
     "evidence": [
       "HOSTED METADATA: candidate2537407b8d0573a6d02376ddb93d2c96f0bdfb76 pushed on android/platform-sweep-226-r. Actual readCi/evaluateCi=false. Runs42544518585,42544518536,42544518495 concluded failure. evidence/round228-final/ci-exact-head.json.",
       "HOSTED ANNOTATIONS: all10required jobs have steps0/runnerId0 and the same account-payments-or-spending-limit failure. No code/test step started; no execution logs. Precise billing state UNKNOWN (owner supplies). evidence/round228-final/ci-annotations.json.",
-      "LOCAL SOURCE/BUILD:357bindings,9813freeze, ordinary mobile/Android,18focused Node and5Chromium pass. Local results cannot substitute for the hosted gate. No billing/workflow/guard change or rerun attempted."
+      "LOCAL SOURCE/BUILD:357bindings,9813freeze, ordinary mobile/Android,18focused Node and5Chromium pass. Local results cannot substitute for the hosted gate. No billing/workflow/guard change or rerun attempted.",
+      "HOSTED: all10required jobs green on attempt2 of the three owner reruns; readCi/evaluateCi ok=true. Archived receipt evidence/release229-install/client228-ci-owner-rerun.json; prior#2323 handoff verified this without source edits."
     ],
-    "status": "open",
+    "status": "verified",
     "supersedes": [],
-    "proposed_fix": "Owner restores GitHub Actions availability and authorizes reruns of the three existing runs on2537407b. Coordinator dispatches exact-head verification; client-source only after all10green. Keep candidate-r pinned; unchanged product needs no rebuild.",
-    "owner_decision_needed": true
+    "proposed_fix": "Closed by owner reruns on exact2537407b: runs42544518585,42544518536,42544518495 attempt2, all10required jobs success; client-source#2323. No workflow or product change.",
+    "owner_decision_needed": false
   }
 ]

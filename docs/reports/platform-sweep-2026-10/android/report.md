@@ -1022,3 +1022,7 @@ Server1d87 merged once atef83; four bindings and frozen field exactly folded.499
 ## Round 2.2.8 hosted CI start blocked — 500
 
 Candidate2537407b pushed on CI ref but withheld. All10required jobs failed before starting:steps0/runnerId0, identical GitHub account-payments/spending-limit annotation. Actual evaluateCi=false; no code steps or logs.500open P1: owner restores Actions availability and authorizes existing3run reruns; coordinator holds continuation. Local builds/tests remain green; no guard/billing/workflow change, automatic rerun or extra CI push. Exact receipts archived in later docs checkpoint; no client-source or install. Skills:gh-fix-ci read-only diagnosis, Playwright. [round228-client-source.md](round228-client-source.md).
+
+## 9 Nov 2026 — Release 2.2.9 Android install
+
+Exact R4b679c6d built and installed once in place; APK8a939842, account30/Main launch and Aesthetic feed load observed, no crash. PS-3.11 Android install facet complete; overall release reconciliation/owner feature tests remain. 497/498 installed but not phone-feature-certified;499 priorfoldpass carries;500 verified closed by the owner CI reruns (#2323). Development signing does not advance PS-4.03. Draft preservation exception8->6 reflects unchanged7-day automatic expiry of two historical rows;allretainedrows+oneaction unchanged. Full evidence and limits: release229-android-install.md, evidence/release229-install/. MAIN UI TOUCHED:none;socialdelta0;skill:rora-android-phone.

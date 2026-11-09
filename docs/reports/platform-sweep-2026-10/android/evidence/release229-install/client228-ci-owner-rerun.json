@@ -1,0 +1,63 @@
+{
+  "ok": true,
+  "sha": "2537407b8d0573a6d02376ddb93d2c96f0bdfb76",
+  "workflows": [
+    {
+      "workflow": "Rora Baseline Checks",
+      "run": 42544518585,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": {
+        "Frontend Lint And Build": "success",
+        "Backend Syntax Gate": "success",
+        "Protected Data Codec": "success",
+        "Admin Control Plane": "success"
+      },
+      "attempt": 2,
+      "head": "2537407b8d0573a6d02376ddb93d2c96f0bdfb76",
+      "branch": "android/platform-sweep-226-r",
+      "event": "push",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42544518585"
+    },
+    {
+      "workflow": "Secret Scan",
+      "run": 42544518536,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": {
+        "Tracked Source Secret Guardrail": "success",
+        "History Secret Scan": "success"
+      },
+      "attempt": 2,
+      "head": "2537407b8d0573a6d02376ddb93d2c96f0bdfb76",
+      "branch": "android/platform-sweep-226-r",
+      "event": "push",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42544518536"
+    },
+    {
+      "workflow": "Rora Backend Suites",
+      "run": 42544518495,
+      "status": "completed",
+      "conclusion": "success",
+      "jobs": {
+        "Backend Vitest (whole suite)": "success",
+        "Security Node Suites": "success",
+        "Embed Worker Proofs": "success",
+        "Legal Artifact Integrity": "success"
+      },
+      "attempt": 2,
+      "head": "2537407b8d0573a6d02376ddb93d2c96f0bdfb76",
+      "branch": "android/platform-sweep-226-r",
+      "event": "push",
+      "url": "https://github.com/iamnaym0ri/rora/actions/runs/42544518495"
+    }
+  ],
+  "reasons": [],
+  "readAt": "2026-11-09T02:57:15.710Z",
+  "urls": [
+    "https://github.com/iamnaym0ri/rora/actions/runs/42544518585",
+    "https://github.com/iamnaym0ri/rora/actions/runs/42544518536",
+    "https://github.com/iamnaym0ri/rora/actions/runs/42544518495"
+  ],
+  "attemptsReadAt": "2026-11-09T02:57:45.771Z"
+}

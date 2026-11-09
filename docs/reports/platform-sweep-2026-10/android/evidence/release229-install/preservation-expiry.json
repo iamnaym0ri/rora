@@ -1,0 +1,36 @@
+{
+  "beforeDrafts": 8,
+  "afterDrafts": 6,
+  "actionsBefore": 1,
+  "actionsAfter": 1,
+  "removed": [
+    {
+      "account": 30,
+      "type": "draft",
+      "keyHash": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8",
+      "valueHash": "25d2868cf1895205334a66015bc1ecd04ded390e5cc833b053fe0d6957c133bf",
+      "earliestIdenticalRow": {
+        "file": "docs/reports/platform-sweep-2026-10/android/evidence\\release222-installed\\preservation-before-room.json",
+        "at": "2026-11-02T05:54:51.530Z",
+        "keyHash": "e775a472d58ed462d7bf58ec2d63cde274a603999d29b472b205d605e3d873b8"
+      },
+      "olderThanSevenDays": true
+    },
+    {
+      "account": 30,
+      "type": "draft",
+      "keyHash": "42e6f98f04b924ca3a39a548b09f5a649e008c1a78f69e607c2df7cd4f570e4a",
+      "valueHash": "ca0f93813b1202f8e1c7e33170f233d08c8d5984c8b2141d298ef4d3d3efa318",
+      "earliestIdenticalRow": {
+        "file": "docs/reports/platform-sweep-2026-10/android/evidence\\release222-installed\\preservation-before-reader.json",
+        "at": "2026-11-02T05:58:35.375Z",
+        "keyHash": "42e6f98f04b924ca3a39a548b09f5a649e008c1a78f69e607c2df7cd4f570e4a"
+      },
+      "olderThanSevenDays": true
+    }
+  ],
+  "changedRetainedRows": [],
+  "explanation": "Existing recoveryStore.js read filters draft rows after seven days; retainAccount persists the filtered set at startup. Identical full-row hashes in historical evidence bound each removed row age without reading draft content.",
+  "automaticExpiry": true,
+  "manualStorageChanges": false
+}
