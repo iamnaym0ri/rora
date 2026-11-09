@@ -1,34 +1,27 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.8: RELEASE-SOURCE R on `server/platform-sweep-228-r` (awaiting the owner's grant)
+## 1. RESUME HERE — round 2.2.9: SERVER-SOURCE for PS-FUNC-API-501 on `server/platform-sweep-229` (from R2.2.8 `dd94c0f1`)
 
-- **Last task:** `server-assemble` / exec `server-mw8kdg9d-4tifo`, causation `28979a34-…` (iMac PASS #2320 on
-  `1d87fca8`; #2316 on `e76f4696`; android client-source #2323 `2537407b`, all 10 hosted jobs green; coordinator lean
-  review PASS). Proposal: `release-proposal-2-2-8.md`. Evidence: `evidence/release-2-2-8-assembly/`.
-- **R = the head of `server/platform-sweep-228-r`** (the handoff names the SHA) = product `2537407b` (android's
-  client-source, which already merged server-source `1d87fca8` once) + ONE docs commit. Fast-forward from prod-pin
-  `1813399e` and from `-228-r`'s previous head `1d87fca8`.
-  - `server/platform-sweep-228` stays at `1d87fca8` (the reviewed server-source).
-  - Worker, portal, native and lockfiles = R2.2.7: no worker deploy, no portal rebuild, no dependency change, no
-    variable.
-- **Production steps (owner grant):**
-  - P0 (`rel.mjs ci R`; API `3c80867a`, web `dpl_G2q2ZgYM…`, worker `8934d6d5` recorded; prerequisite reads incl. the
-    live md5s `d97f63cd`/`8e8d8352`/`cf7e8f77`);
-  - migrations 48 → 50 with verifies and D-066 runtime calls; 49 only on the owner's word (default NOT applied);
-  - the API, then the web;
-  - smoke as account 30 on an @rora Pexels post (like/unlike, comment/delete, board save/unsave, report sheet only,
-    feed once, the read-only private-refusal check).
-- **Live is still R2.2.7 `1813399e`** (API `3c80867a`, worker `8934d6d5`, web `dpl_G2q2ZgYM…`). The 2.2.7 receipt and
-  verification docs are on `server/platform-sweep-227-r` (`6fccd605`, `e4e6449a`).
-- This worktree has the local branch `server/platform-sweep-228-r` checked out.
+- **Last task:** `server-fix-release` / exec `server-mw8udvpz-d7edz`, causation `98ef003d-…` (my release-findings #2328 on
+  R2.2.8). Report: `round-229.md`. Proposal: `release-proposal-2-2-9.md` (API only).
+- **Source = the head of `server/platform-sweep-229`** (also pushed as `-229-r` for Backend Suites; the handoff names the
+  SHA). It is one commit over `dd94c0f1`:
+  - the viewer routes use `loadPostForViewer` (by id + lifecycle), and the reader rule is added where it was missing;
+  - author-only paths and `get_verse_post` are unchanged;
+  - the doubles model the live rpc;
+  - no SQL, no client, web, worker or variable change.
+- **Live is R2.2.8 `dd94c0f1`** (API `9782c7b5`, web `dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e`, worker `8934d6d5`; migrations
+  48/50/49 applied, 49 carried nothing). It is not deploy-verified (501), and the phones have not installed it. The
+  2.2.8 receipt and verification are on `server/platform-sweep-228-r` (`eab8e6bd`, `70220bc5`).
 
 ## 2. NEXT STEP
 
-1. The owner's one-time grant for the server's direct session runs `release-proposal-2-2-8.md`.
-2. After Backend live: `server-verify-deploy` (read-only), then both phones install R, then `server-verify-release`.
-3. Owner choices: migration 49; the 5-minute promoter (default: stays).
-4. Still open: owner portal items (3 class-A + 1 class-D held; 2 review-pending deletions); backlog PS-SAFE-WORKER-775,
-   PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH.
+1. The iMac reviews `dd94c0f1..head` (501 only). Then the assembly of 2.2.9 (R = this source + docs) and the owner's API
+   grant.
+2. After Backend live: verify read-only. Then both phones install R2.2.9 (it carries the 2.2.8 client), then
+   `server-verify-release`.
+3. Owner choices: the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2 review-pending deletions.
+4. Backlog: PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH; feed page-boundary repeat (observation).
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

@@ -12714,7 +12714,7 @@ export async function logFeedEvent(req, res) {
         // Fallback: compute from the post itself if missing
         if (!targetVec) {
           try {
-            const seedPost = await verseModel.getVersePost({ userId, postId: seedPostId });
+            const seedPost = await loadPostForViewer(seedPostId);
             if (seedPost) {
               targetVec = computeAestheticVec(seedPost);
               // best-effort cache
@@ -12748,7 +12748,7 @@ export async function logFeedEvent(req, res) {
       targetVec = feats?.[0]?.aesthetic_vec || null;
 
       if (!targetVec) {
-        const post = await verseModel.getVersePost({ userId, postId });
+        const post = await loadPostForViewer(postId);
         if (post) {
           targetVec = computeAestheticVec(post);
           try {
@@ -12806,7 +12806,7 @@ export async function logFeedEvent(req, res) {
           // Fallback: if no stored embedding yet, embed caption text best-effort
           if (!targetEmb) {
             try {
-              const seedPost = await verseModel.getVersePost({ userId, postId: seedPostId });
+              const seedPost = await loadPostForViewer(seedPostId);
               if (seedPost) {
                 const caption = String(
                   seedPost?.text_content ??
@@ -13116,7 +13116,7 @@ async function likeSeedAssetAsPost({ req, res, traceId, userId, verseType, subAc
   }
   if (!postId) return unavailable();
 
-  const raw = await verseModel.getVersePost({ userId, postId });
+  const raw = await loadPostForViewer(postId);
   const post = Array.isArray(raw) ? raw[0] : raw;
   if (!post || !(await viewerMayReadPost(post, subAcc))) return unavailable();
   const { verseType: postVerseType } = resolvePostRuntime(req.verseCtx, post);
@@ -13178,7 +13178,7 @@ async function applyTasteSignalFromPostInteraction({
 
   let targetVec = feat?.aesthetic_vec || null;
   if (!targetVec) {
-    const rawPost = await verseModel.getVersePost({ userId, postId: pid });
+    const rawPost = await loadPostForViewer(pid);
     const post = Array.isArray(rawPost) ? rawPost[0] : rawPost;
     if (post) {
       targetVec = computeAestheticVec(post);
@@ -13962,7 +13962,7 @@ export async function getWatchPostItem(req, res) {
     const viewerSubAcc = await ensureSubaccount(ctx);
     if (!viewerSubAcc) return sendError(res, traceId, 404, "No subaccount found for verseType");
 
-    const raw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+    const raw = await loadPostForViewer(Number(postId));
     const post = Array.isArray(raw) ? raw[0] : raw;
     if (!post) return sendError(res, traceId, 404, "Post not found");
 
@@ -15397,7 +15397,7 @@ export async function likeVersePost(req, res) {
       return res.status(400).json({ error: "Invalid postId", traceId });
     }
 
-    const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+    const postRaw = await loadPostForViewer(Number(postId));
     const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
     if (!postForAccess) return sendError(res, traceId, 404, "Post not found");
     const { verseType, verseId: numericVerseId } = resolvePostRuntime(ctx, postForAccess);
@@ -15415,6 +15415,8 @@ export async function likeVersePost(req, res) {
       if (postAccess.visibilityDenied) return sendError(res, traceId, 404, "Post not found");
       return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
     }
+    // PS-FUNC-API-501: another viewer never acts on a held, removed, under-review or Only-me post.
+    if (!(await viewerMayReadPost(postForAccess, viewerSubAcc))) return sendError(res, traceId, 404, "Post not found");
 
     const payload = await verseModel.toggleLike({ postId, userId });
     // payload = { liked: boolean, like_count: number }
@@ -15425,7 +15427,7 @@ export async function likeVersePost(req, res) {
         "likeVersePost.activity",
         { verseType, objectId: Number(postId) },
         async () => {
-          const raw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+          const raw = await loadPostForViewer(Number(postId));
           const post = Array.isArray(raw) ? raw[0] : raw;
 
           if (!post) {
@@ -15585,6 +15587,22 @@ async function viewerMayReadPost(post, viewerSubAcc) {
   return (await filterPostItemsForReader([post], { viewerSubAcc })).length > 0;
 }
 
+/**
+ * PS-FUNC-API-501 (round 2.2.9): the post a VIEWER acts on, by id, whoever wrote it. The author-only
+ * get_verse_post (verseModel.getVersePost) answered every other viewer with an all-NULL row, which the contact gate
+ * refused, so a like, comment, view, watch, board save or saves read on anyone else's post answered 404 (since
+ * e5e33529). This reads the row by id (scope 'verse') and drops a post whose author is hidden (pending deletion,
+ * erased, restore-restricted: the lifecycle rule the feed applies). It grants nothing: the caller still applies
+ * resolvePostPrivateAccess (blocks, self-Verse membership, account privacy) and the reader rule (held, removed,
+ * under review, Only-me). Null when there is no readable row.
+ */
+async function loadPostForViewer(postId) {
+  const row = await verseModel.getVersePostById({ postId });
+  if (!row?.id) return null;
+  const [visible] = await filterLifecycleContent([row], "post");
+  return visible || null;
+}
+
 export async function getVersePostComments(req, res) {
   const traceId = getTraceId(req, res);
 
@@ -15599,7 +15617,7 @@ export async function getVersePostComments(req, res) {
       return res.status(400).json({ error: "Invalid postId", traceId });
     }
 
-    const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+    const postRaw = await loadPostForViewer(Number(postId));
     const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
     if (!postForAccess) return sendError(res, traceId, 404, "Post not found");
     const { verseType } = resolvePostRuntime(ctx, postForAccess);
@@ -15662,7 +15680,7 @@ export async function createVersePostComment(req, res) {
       return res.status(400).json({ error: "Invalid parent_comment_id", traceId });
     }
 
-    const raw = await verseModel.getVersePost({ userId, postId });
+    const raw = await loadPostForViewer(postId);
     const post = Array.isArray(raw) ? raw[0] : raw;
     postForComment = post;
     if (!post) return sendError(res, traceId, 404, "Post not found");
@@ -15816,7 +15834,7 @@ async function mutateVersePostComment(req, res, operation) {
       return res.status(400).json({ error: "Invalid comment target", traceId });
     }
 
-    const raw = await verseModel.getVersePost({ userId, postId });
+    const raw = await loadPostForViewer(postId);
     const post = Array.isArray(raw) ? raw[0] : raw;
     if (!post) return sendError(res, traceId, 404, "Comment not found");
     const { verseType } = resolvePostRuntime(ctx, post);
@@ -15825,6 +15843,8 @@ async function mutateVersePostComment(req, res, operation) {
     if (!viewerSubAcc) return sendError(res, traceId, 404, "Comment not found");
     const access = await resolvePostPrivateAccess({ post, viewerSubAcc, verseType });
     if (!access.canView) return sendError(res, traceId, 404, "Comment not found");
+    // PS-FUNC-API-501: never on a post this viewer may not read (held, removed, under review, Only-me).
+    if (!(await viewerMayReadPost(post, viewerSubAcc))) return sendError(res, traceId, 404, "Comment not found");
 
     const mutation = await mutateOwnedComment({
       commentId,
@@ -15874,7 +15894,7 @@ export async function viewVersePost(req, res) {
       return res.status(400).json({ error: "Invalid postId", traceId });
     }
 
-    const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+    const postRaw = await loadPostForViewer(Number(postId));
     const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
     if (!postForAccess) return sendError(res, traceId, 404, "Post not found");
     const { verseType } = resolvePostRuntime(ctx, postForAccess);
@@ -15892,6 +15912,8 @@ export async function viewVersePost(req, res) {
       if (postAccess.visibilityDenied) return sendError(res, traceId, 404, "Post not found");
       return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
     }
+    // PS-FUNC-API-501: a view is recorded only on a post this viewer may read.
+    if (!(await viewerMayReadPost(postForAccess, viewerSubAcc))) return sendError(res, traceId, 404, "Post not found");
 
     const payload = await verseModel.recordPostView({ postId, userId });
     // payload = { viewed: boolean, view_count: number }
@@ -17556,10 +17578,7 @@ export async function addPostToBoard(req, res) {
       return res.status(404).json({ error: "Verse subaccount not found" });
     }
 
-    const postRaw = await verseModel.getVersePost({
-      userId,
-      postId: Number(postId),
-    });
+    const postRaw = await loadPostForViewer(Number(postId));
     const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
     if (!postForAccess) return res.status(404).json({ error: "Post not found" });
     const postRuntime = resolvePostRuntime(ctx, postForAccess);
@@ -17585,6 +17604,8 @@ export async function addPostToBoard(req, res) {
       if (postAccess.visibilityDenied) return res.status(404).json({ error: "Post not found" });
       return res.status(403).json({ error: "Account is private", privacy: postAccess.access });
     }
+    // PS-FUNC-API-501: another viewer never acts on (or reads the saves of) a held, removed or Only-me post.
+    if (!(await viewerMayReadPost(postForAccess, subAcc))) return res.status(404).json({ error: "Post not found" });
 
     const result = await verseModel.addPostToBoard({
       verseType,
@@ -17692,7 +17713,7 @@ export async function getPostSaves(req, res) {
     if (!postId) return res.status(400).json({ error: "postId is required" });
     if (!/^\d+$/.test(String(postId))) return res.status(400).json({ error: "Invalid postId" });
 
-    const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+    const postRaw = await loadPostForViewer(Number(postId));
     const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
     if (!postForAccess) return res.status(404).json({ error: "Post not found" });
     const { verseType } = resolvePostRuntime(ctx, postForAccess);
@@ -17710,6 +17731,8 @@ export async function getPostSaves(req, res) {
       if (postAccess.visibilityDenied) return res.status(404).json({ error: "Post not found" });
       return res.status(403).json({ error: "Account is private", privacy: postAccess.access });
     }
+    // PS-FUNC-API-501: another viewer never acts on (or reads the saves of) a held, removed or Only-me post.
+    if (!(await viewerMayReadPost(postForAccess, viewerSubAcc))) return res.status(404).json({ error: "Post not found" });
 
     const result = await verseModel.getPostSaves({ postId, verseType, limit });
 
@@ -17733,7 +17756,7 @@ export async function getMyBoardSavesForPost(req, res) {
     if (!postId) return res.status(400).json({ error: "postId is required" });
     if (!/^\d+$/.test(postId)) return res.status(400).json({ error: "Invalid postId" });
 
-    const postRaw = await verseModel.getVersePost({ userId, postId: Number(postId) });
+    const postRaw = await loadPostForViewer(Number(postId));
     const postForAccess = Array.isArray(postRaw) ? postRaw[0] : postRaw;
     if (!postForAccess) return res.status(404).json({ error: "Post not found" });
     const { verseType } = resolvePostRuntime(ctx, postForAccess);
@@ -17751,6 +17774,8 @@ export async function getMyBoardSavesForPost(req, res) {
       if (postAccess.visibilityDenied) return res.status(404).json({ error: "Post not found" });
       return res.status(403).json({ error: "Account is private", privacy: postAccess.access });
     }
+    // PS-FUNC-API-501: another viewer never acts on (or reads the saves of) a held, removed or Only-me post.
+    if (!(await viewerMayReadPost(postForAccess, subAcc))) return res.status(404).json({ error: "Post not found" });
 
     const boardIds = await verseModel.getMyBoardSavesForPost({
       postId,

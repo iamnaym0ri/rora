@@ -1970,6 +1970,23 @@ export async function deleteOwnedVersePost({ postId, userId, verseSubaccountId, 
   return { outcome: semantic?.outcome || "not_found", result: semantic?.result || null };
 }
 
+// PS-FUNC-API-501 (round 2.2.9): get_verse_post (live, SECURITY DEFINER) answers ONLY the caller's own post; for anyone
+// else PostgREST returns an all-NULL row. Viewer actions (like, comments, view, watch, boards, saves) need the post
+// by id whoever wrote it: this reads it (scope 'verse', as get_verse_post) and answers null when it does not exist.
+// It decides nothing: every caller keeps its gates (lifecycle, contact, privacy, the reader rule).
+export async function getVersePostById({ postId }) {
+  const id = Number(postId);
+  if (!Number.isSafeInteger(id) || id <= 0) return null;
+  const { data, error } = await supabase
+    .from("rora_posts")
+    .select("*")
+    .eq("id", id)
+    .eq("scope", "verse")
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
 export async function getVersePost({ userId, postId }) {
   return await sharedModels.getVersePost({
     userId: String(userId),

@@ -2592,5 +2592,25 @@
       "introduced in 7aff4fd2 (never live)"
     ],
     "proposed_fix": "Done in source."
+  },
+  {
+    "id": "PS-FUNC-API-501",
+    "workstream": "B",
+    "surface": "api",
+    "severity": "P1",
+    "status": "fixed-unverified",
+    "title": "A viewer's post actions (like, comments, comment edit/delete, view, watch, board save and save reads) answer 404 on every post the viewer did not write",
+    "criterion": "Release 2.2.8 operator smoke (receipt eab8e6bd) and the coordinator's release-findings note (owner decision 8 Nov 23:58Z: full post actions on @rora Pexels posts)",
+    "proof": "source + vitest viewerPostRoutes229 12/12 with the live author-only get_verse_post double (RED 10/12 on R2.2.8); heldPostReads 78/78 and pexelsAsPosts228 24/24 with corrected doubles (RED 4/78 and 9/24 on R2.2.8); not live until the 2.2.9 grant. Found by: live operator smoke (receipt eab8e6bd) and the live catalog read of get_verse_post (md5 2943e622), release-2-2-8-verification.md on server/platform-sweep-228-r at 70220bc5",
+    "supersedes": [],
+    "evidence": [
+      "get_verse_post(p_user_id, p_post_id) SECURITY DEFINER RETURNS rora_posts: select * from rora_posts where id = p_post_id and user_id = p_user_id and scope = 'verse' (author-only); a non-author gets an all-NULL row that the contact gate refuses -> 404",
+      "Regression since e5e33529 (12 Sep) put filterContactContent at the head of resolvePostPrivateAccess; present in every release up to 2.2.7; not introduced by 2.2.8",
+      "Viewer routes affected: likeVersePost, getVersePostComments, createVersePostComment, mutateVersePostComment, viewVersePost, getWatchPostItem, addPostToBoard, getPostSaves, getMyBoardSavesForPost, likeSeedAssetAsPost (409); taste fallbacks compute from the NULL row. Author-only by design: fetchAuthorHeldPostDetail, projectTextOperationPost, updateAestheticPost, getAestheticPost",
+      "Test doubles modelled get_verse_post as an id lookup: tests/heldPostReads.test.mjs:110, tests/pexelsAsPosts228.test.mjs:207",
+      "release-2-2-8-verification.md section 2",
+      "round 2.2.9 (server/platform-sweep-229): viewer routes load the post by id (verseModel.getVersePostById + filterLifecycleContent = loadPostForViewer); resolvePostPrivateAccess kept everywhere; the reader rule (viewerMayReadPost) added to like, comment edit/delete, view, board save and both saves reads; author-only paths and get_verse_post unchanged; round-229.md"
+    ],
+    "proposed_fix": "Done in source (round 2.2.9). API-only release: release-proposal-2-2-9.md."
   }
 ]

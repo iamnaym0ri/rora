@@ -136,7 +136,7 @@ const asset = (id, n, extra = {}) => ({
   license_url: "https://www.pexels.com/license/", attribution_text: `Photo by Photographer ${n} on Pexels`, curated_label: "Curated by Rora",
   caption_raw: `[sweep-test] curated ${n}`, tags_raw: ["grunge"], storage_object_key: null, processed_at: T(1), published_at: T(1),
   updated_at: T(1), created_at: T(1), ...extra });
-const curatedPost = (id, a, created_at) => ({ id, user_id: RORA, verse_subaccount_id: PR, verse_type: "aesthetics", verse_id: "aesthetics",
+const curatedPost = (id, a, created_at) => ({ id, user_id: RORA, verse_subaccount_id: PR, verse_type: "aesthetics", verse_id: "aesthetics", scope: "verse",
   visibility: "public", post_type: "post", text_content: a.caption_raw, hashtags: ["grunge"], created_at,
   media: [{ id: `seed-${a.id}`, kind: "image", isCover: true, url: a.image_url }], like_count: 0, metadata: { contentOrigin: "seed_asset_promotion" } });
 
@@ -151,7 +151,7 @@ const rpc = {
       throw Object.assign(new Error(`Seed asset ${args.p_asset_id} is not eligible for promotion`), { code: "P0001" });
     }
     const id = 9100 + t.rora_posts.length;
-    t.rora_posts.push({ id, user_id: Number(args.p_user_id), verse_subaccount_id: Number(args.p_verse_subaccount_id), verse_type: a.verse_type,
+    t.rora_posts.push({ id, user_id: Number(args.p_user_id), verse_subaccount_id: Number(args.p_verse_subaccount_id), verse_type: a.verse_type, scope: "verse",
       verse_id: args.p_verse_id, visibility: "public", post_type: "post", text_content: args.p_caption, media: args.p_media,
       hashtags: args.p_hashtags, metadata: args.p_metadata, like_count: 0, created_at: T(30) });
     a.promoted_post_id = id;
@@ -204,7 +204,12 @@ const rpc = {
     t.rora_posts.find((p) => p.id === a.promoted_post_id).like_count += n;
     return n;
   },
-  get_verse_post: (args, t) => t.rora_posts.filter((p) => String(p.id) === String(args.p_post_id)),
+  // The LIVE get_verse_post (catalog read 9 Nov, md5 2943e622): author-only. For anyone else PostgREST answers the
+  // NULL composite as a row of NULLs (PS-FUNC-API-501); the 2.2.8 double looked the post up by id and hid that.
+  get_verse_post: (args, t) => {
+    const row = t.rora_posts.find((p) => String(p.id) === String(args.p_post_id) && String(p.user_id) === String(args.p_user_id) && p.scope === "verse");
+    return row || Object.fromEntries(Object.keys(t.rora_posts[0] || { id: null }).map((k) => [k, null]));
+  },
   lifecycle_hidden_subjects: (args, t) => {
     const existing = new Set((args.p_type === "comment" ? t.rora_comments : t.rora_posts).map((p) => String(p.id)));
     return args.p_ids.filter((id) => !existing.has(String(id))).map((subject_id) => ({ subject_id }));
@@ -235,7 +240,7 @@ function seed() {
       { id: "e3", verse_type: "aesthetics", asset_id: S4, subaccount_id: PA, event_type: "hide", metadata: {}, created_at: "2026-05-03T10:00:00.000Z" },
     ],
     rora_posts: [curatedPost(9001, s1, T(10)), curatedPost(9002, s4, T(11)),
-      { id: 5001, user_id: C, verse_subaccount_id: PC, verse_type: "aesthetics", verse_id: "aesthetics", visibility: "public", post_type: "post",
+      { id: 5001, user_id: C, verse_subaccount_id: PC, verse_type: "aesthetics", verse_id: "aesthetics", scope: "verse", visibility: "public", post_type: "post",
         text_content: "[sweep-test] member post", media: [{ url: "verse-posts/9/5001.png", isCover: true }], like_count: 0, created_at: T(12), metadata: {} }],
     rora_post_likes: [], rora_comments: [], moderation_subject_state: [], verse_boards: [
       { id: 91, name: "B saves", description: "", is_private: false, subaccount_id: PB, verse_type: "aesthetics", created_at: T(2), updated_at: T(2) }],

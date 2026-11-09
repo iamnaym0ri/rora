@@ -107,7 +107,12 @@ vi.mock("../shared/db.js", () => {
       const owner = (id) => subjects(args.p_kind).find((p) => String(p.id) === String(id))?.user_id;
       return { data: args.p_ids.filter((id) => !world.blocked.has(`${args.p_viewer}:${owner(id)}`)), error: null };
     }
-    if (name === "get_verse_post") return { data: posts().filter((p) => String(p.id) === String(args.p_post_id)), error: null };
+    // The LIVE get_verse_post (catalog read 9 Nov, md5 2943e622) is author-only: anyone else gets the NULL composite,
+    // which PostgREST answers as a row of NULLs (PS-FUNC-API-501). This double looked the post up by id until 2.2.9.
+    if (name === "get_verse_post") {
+      const row = posts().find((p) => String(p.id) === String(args.p_post_id) && String(p.user_id) === String(args.p_user_id) && p.scope === "verse");
+      return { data: row || Object.fromEntries(Object.keys(posts()[0] || { id: null }).map((k) => [k, null])), error: null };
+    }
     if (name === "all_verse_posts_with_users_and_likes" || name === "all_verse_posts_with_users_and_likes_v2") {
       // The live pool RPCs (catalog read, 2 Nov): the template pool of the viewer persona's versetype, optionally one
       // Verse instance; NO moderation and NO visibility predicate. Their RETURNS TABLE columns only.
@@ -194,7 +199,7 @@ const SA = 7041, SB = 8041, SC = 9041, SD = 1041; // self-Verse 41 personas (SD'
 const T = (n) => `2026-11-02T06:${String(n).padStart(2, "0")}:00.000Z`;
 const persona = (id, user_id, versetype, verse_id = null) => ({ id, user_id, versetype, verse_id, acc_settings: {}, deactivated_at: null });
 const post = (id, user_id, verse_subaccount_id, verse_type, verse_id, visibility, created_at, extra = {}) => ({
-  id, user_id, verse_subaccount_id, verse_type, verse_id, visibility, created_at, post_type: "post",
+  id, user_id, verse_subaccount_id, verse_type, verse_id, visibility, created_at, post_type: "post", scope: "verse",
   text_content: `[sweep-test] post ${id}`, media: [{ url: `verse-posts/${user_id}/${id}.png`, type: "image", isCover: true }],
   like_count: 0, comment_count: 0, view_count: 0, save_count: 0, metadata: {}, ...extra });
 const held = (id, extra = {}) => ({ subject_type: "post", subject_id: String(id), visibility_state: "soft_hidden", decision_state: "pending_review",
@@ -592,7 +597,10 @@ describe("PS-SEC-API-737 audit: every post reader applies the reader rule (self-
     const own = await get(PA, 5002);
     expect(own.statusCode).toBe(200);
     expect(own.body.post.text_content).toBe("[sweep-test] post 5002");
-    expect((await get(PB, 5001)).statusCode).toBe(200);
+    // PS-FUNC-API-501 (2.2.9): this route is the composer's EDIT load (AestheticPhoneComposer, verseNav's edit modal)
+    // and reads through the live author-only get_verse_post, so another account gets 404 even for a public post. It
+    // answered 200 here only because the old double looked the post up by id. Left author-only by design.
+    expect((await get(PB, 5001)).statusCode).toBe(404);
   });
   test("ranked feed on a self-Verse (GET /verses/feed): candidates carry no visibility, the reader rule drops owner_only/archived", async () => {
     world.candidates = true;
