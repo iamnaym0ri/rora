@@ -1,0 +1,82 @@
+{
+  "execution_id": "imac-mw8y0mb7-audi2",
+  "attempt": 3,
+  "gates": [
+    {
+      "stage": "npm-ci",
+      "action": "ios-build",
+      "result": {
+        "go": true,
+        "reason": "not paused, batch active, action allowed for this task"
+      }
+    },
+    {
+      "stage": "mobile-build",
+      "action": "ios-build",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n \"go\": true,\n \"reason\": \"not paused, batch active, action allowed for this task\"\n}"
+          }
+        ],
+        "structuredContent": {
+          "go": true,
+          "reason": "not paused, batch active, action allowed for this task"
+        },
+        "isError": false
+      }
+    },
+    {
+      "stage": "cap-sync",
+      "action": "ios-build",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n \"go\": true,\n \"reason\": \"not paused, batch active, action allowed for this task\"\n}"
+          }
+        ],
+        "structuredContent": {
+          "go": true,
+          "reason": "not paused, batch active, action allowed for this task"
+        },
+        "isError": false
+      }
+    },
+    {
+      "stage": "xcode-build",
+      "action": "ios-build",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n \"go\": true,\n \"reason\": \"not paused, batch active, action allowed for this task\"\n}"
+          }
+        ],
+        "structuredContent": {
+          "go": true,
+          "reason": "not paused, batch active, action allowed for this task"
+        },
+        "isError": false
+      }
+    },
+    {
+      "stage": "install",
+      "action": "ios-install",
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n \"go\": true,\n \"reason\": \"not paused, batch active, action allowed for this task\"\n}"
+          }
+        ],
+        "structuredContent": {
+          "go": true,
+          "reason": "not paused, batch active, action allowed for this task"
+        },
+        "isError": false
+      }
+    }
+  ]
+}

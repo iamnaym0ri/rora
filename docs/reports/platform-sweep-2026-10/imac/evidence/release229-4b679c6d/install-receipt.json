@@ -1,0 +1,28 @@
+{
+  "release": "4b679c6d2d87ff67f0890fc0ebfed2393c2fe747",
+  "execution": "imac-mw8y0mb7-audi2",
+  "attempt": 3,
+  "mode": "ordinary signed Debug, one in-place upgrade",
+  "commandExit": 0,
+  "outcome": "success",
+  "installCount": 1,
+  "attemptRecord": {
+    "at": "2026-11-09T08:02:55.685447+00:00",
+    "release": "4b679c6d2d87ff67f0890fc0ebfed2393c2fe747",
+    "artifactSha256": "a36cce5fc20b765923212714e9982d733ecfd0a6fa403f1c57817f5383769891",
+    "action": "ordinary signed in-place upgrade; no uninstall or data change",
+    "beforeJournalSha256": "578901425457471440dc9b61b123f3b2663668e28a01847d937b9891dced4976"
+  },
+  "metadata": {
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "version": "1.0.0",
+    "builtByDeveloper": true,
+    "name": "Rora"
+  },
+  "privateReceiptSha256": "69fce66a7d82abcb1f14ccde881fa9a6b1d401e79b57606b230ce30b436cd288",
+  "finalActiveApp": {
+    "bundleId": "com.rorasocial.app",
+    "pid": 9358
+  }
+}

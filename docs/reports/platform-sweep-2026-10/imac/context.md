@@ -3,50 +3,40 @@
 ## 1. RESUME HERE
 
 Phase3 PLATFORM-SWEEP r4 / release2.2.9. Task ios-release, execution
-imac-mw8y0mb7-audi2, causation2bbd995c-24be-4f73-847a-dcb3bda5af19 (#2337).
-RETRY2 BLOCKED BEFORE BUILD: phone now unlocked (passcodeRequired=false), but
-native DVT screenshot shows Enter iPhone Passcode for XCTest / Enable UI
-Automation. WDA failed: Timed out while enabling automation mode. No input or
-settings toggle after prompt; starter/runner and USB forwards stopped. No Rora
-build/install, no fresh account/journal/asset read. Installed metadata1.0.0(1)
-was read, but version is reused and does not certify release identity. Existing
-exact-R scratch still has no source/build/install artifact. check_go not called.
-Last handoff#2340 blockedattempt1, docs92de6ba8e301bcb9b2f8d9e8b532cf6e5dcca500.
-Retry2 evidence: evidence/release229-4b679c6d/retry2-blocked-receipt.json; native
-prompt screenshot private under .b6-builds/platform-sweep-release229-4b679c6d/
-private/retry2/. No phone app-data mutation. All prior source identity checks carry.
+imac-mw8y0mb7-audi2, attempt3, causation2bbd995c-24be-4f73-847a-dcb3bda5af19 (#2337).
+DONE: exactR4b679c6d2d87ff67f0890fc0ebfed2393c2fe747 built ONCE and installed ONCE
+in place, then MainFeed/account28/no crash observed and Aesthetic feed loaded.
+Returned MainFeed; WDA/USB forwards stopped. Do NOT rebuild/reinstall on retry.
+If the installed handoff is not on the board, publish only the owed receipt:
+installed / ios-installed / source=R, dedup imac-ios-installed-4b679c6d-attempt3.
+Last completed prior handoff#2342 blockedattempt2, docs88287ee72a139c98ffd0d5e48dfe859104bdebeb;
+this attempt supersedes that device stop. Exact completed install evidence is
+in evidence/release229-4b679c6d/install-receipt.json and ios-release-4b679c6d.md.
 
-Exact target R4b679c6d2d87ff67f0890fc0ebfed2393c2fe747, server/platform-sweep-229-r,
-fetched from origin. R frontend tree dcfc48bc2b689d986f40aa7154277842472622e8
-matches2537407b; native73143ac596a1883073987b950e98b67c2a9cd398 matchesba8ca5ca.
-Delta over reviewedbd44 is five server docs only. Sources#2334/#2335/#2337 plus
-phones-available#2122 authorize the install when safe. No existing exact-R
-artifact/receipt produced by this execution. Report ios-release-4b679c6d.md;
-evidence/release229-4b679c6d/retry2-blocked-receipt.json. One retry2 blocked handoff prepared.
-Last completed handoff#2332: reviewPASSbd44; docs3b8213e7086a97d5d5b46d9c9330c5e26d33c7d4.
+R ref server/platform-sweep-229-r, freshly fetched; later remote documentation
+was NOT built. Frontend tree dcfc48bc2b689d986f40aa7154277842472622e8 equals client
+2537407b8d0573a6d02376ddb93d2c96f0bdfb76; native73143ac596a1883073987b950e98b67c2a9cd398
+equalsba8ca5cab5db41c1da5a667a869930090ed8da57. Exact source matches3068/3068.
+Guards approved each stage with state_verified; freeze9813/9813; bundle0forbidden;
+codesign deep/strict pass. ZIPa36cce5fc20b765923212714e9982d733ecfd0a6fa403f1c57817f5383769891.
+Ordinary Debug1.0.0(1), SDK26.2, newentryindex-DXVIe2ft.js; installed5/5entryassets match.
+357legalbindings, activationAllowedfalse. No product/source/contract edit.
 
 ## 2. Next step
 
-Owner: complete the XCTest Enable UI Automation passcode prompt ON DEVICE,
-leave Rora idle at Main Feed, then run
-relay admin retry imac imac-mw8y0mb7-audi2.
-On retry, read this context and prior attempt evidence; this attempt has0 Rora
-builds and0 installs, so none to repeat. Fresh preservation/account28 and safe
-screen first. check_go ios-build and ios-install with state_verified on retry.
-ONE ordinary signed Debug build of EXACTR and ONE in-place install. Launch at
-Main Feed/account28/no crash, Aesthetic feed loads, return Main Feed. No social
-or feature tests; owner checks likes/comments/saves/report sheet. Stop on lock,
-prompt, call screen or another app. No AppleID/consent/permission tap. Toggle UI
-Automation only for a timeout on an otherwise safe device, as authorized.
+Server reconciles this exactR receipt with android#2343. Owner tests likes,
+comments, saves and report sheet. No social feature testing or owner acceptance
+claimed by this turn. PS-3.11 remains in_progress; PS-4.03 store build not moved.
+All16savedrows(11drafts/5actions/0mutations) exactly unchanged in four fresh reads,
+including durable journal and push hashes; finalMainFeedaccount28/me200.
+Detailed receipt and current phone state below. No phone action needed by this
+execution now. Any future install requires its own dispatch and fresh preservation.
 
-R2.2.9 is DEPLOY-VERIFIED#2337: API3a0d981b onR, worker8934d6d5 and web unchanged;
-server's independent receipt proves the reversed account30 smoke and501 live
-positive paths. Denied cases remain fixture/source proof. No re-review needed.
-Rdd94's prior install hold is superseded ONLY by this exactR2.2.9 install grant.
-PS-3.11 in_progress pending both phone receipts/reconciliation and owner tests.
-Prior reviewer114+6 andCI10/10 onbd44 carry, #2320/#2316/worker/native passes too.
-No source/production change in this turn. Direct497 alreadyDONE#2301: no repeat.
-Skills:rora-iphone. MAIN UI TOUCHED:none. Social ledgerdelta0. Five inherited
+R2.2.9 DEPLOY-VERIFIED#2337: API3a0d981b onR; worker/webunchanged. No agent production
+operation. Prior review#2332 onbd44, source/fixture114+6 and hostedCI10/10 carry.
+#2320/#2316/worker/native passes carry. Direct497 alreadyDONE#2301: no repeat.
+Attempts1/2 were zero-build/zero-install prerequisite stops and are history only.
+Skills:rora-iphone. MAIN UI TOUCHED:none authored. Social ledgerdelta0. Five inherited
 untracked paths preserved; docs-only[skip ci] publication on guardedios/platform-sweep.
 
 ## 3. Other source, open items, binding state and decisions
@@ -88,21 +78,27 @@ significant-change notice; later notices require a newer toolchain/cloud.
 
 ## 4. Phone / preservation
 
-LAST KNOWN installed baseline from completed direct-owner497 informational#2301.
-Retry2 encountered the XCTest UI Automation passcode prompt; account/journal
-not freshly read: exact supplied tree6578073d9b37ab176d55b03adccc7477f0e9389e on baseR1813399e,
-localc104b0ac4fae04972c679e19cfdbad2f1460b083, nativeba8ca5ca unchanged. Debug1.0.0(1),
-entryindex-Be1_DAXr.js; ZIP4ad7c852a765c68cdcd77da82d4703bec813fed00566cbbff34324321a7a8fef.
-Account28, left at Aesthetic composer unlocked; WDA/forwards stopped. Original managed R
-installation#2297 is historical and was subsequently upgraded once by this authorized directfix.
-Direct preservation: beforebuild/install/afterlaunch19rows(13drafts,6actions,0mutations),
-all exact; composer reconciliation removed ONLY composer-stage:aesthetic:1:1:new. After18rows,
-13drafts/5actions/0mutations; every retained row/draft/push unchanged. Stage
-composer-stage:rora:aesthetics:postDraft:grunge-v remains unchanged. No notice on composer.
-Journal afterSHA388301f7120e214fd69442df446ff2d7333bfa6029be11ce990b474d1b666a11.
-No post/send/upload/reaction or prompt/consent/recovery-button tap. No broad feature acceptance.
+CURRENT: exactR4b679c6d installed once on attempt3. Nativeba8ca5ca, client2537407b.
+iPhone11/iOS27, ordinary signedDebug1.0.0(1), entryindex-DXVIe2ft.js.
+ZIPa36cce5fc20b765923212714e9982d733ecfd0a6fa403f1c57817f5383769891.
+Final08:06:16Z MainFeed/account28/me200/no dialog/focusBODY. Native screen
+confirmed, no crash observed. WDA/forwards stopped. Aesthetic feed loaded;
+4 visible images loaded and Pexels attribution present. Only4 navigation taps;
+no feature/social/prompt/consent action. No settings/network/accessibility changes.
+Four preservation reads(beforebuild, beforeinstall, afterlaunch, final):16rows,
+11drafts/5actions/0mutations. Every row/hash and push hash exactly unchanged;
+working/durableSHA578901425457471440dc9b61b123f3b2663668e28a01847d937b9891dced4976.
+Raw row metadata and native captures private under
+.b6-builds/platform-sweep-release229-4b679c6d/private/; sanitized evidence committed.
+No reset, cleanup, resend or draft removal. Existing unknown operations stay untouched.
+Do not restore/replay old journal snapshots: the fresh baseline already had11drafts.
+
+Historical direct497#2301: tree6578073d onR1813399e, entryindex-Be1_DAXr.js,
+ZIP4ad7c852a765c68cdcd77da82d4703bec813fed00566cbbff34324321a7a8fef. That earlier
+turn preserved19rows then composer reconciled ONLY composer-stage:aesthetic:1:1:new,
+leaving18rows(13drafts5actions), SHA388301f7120e214fd69442df446ff2d7333bfa6029be11ce990b474d1b666a11.
+Those counts are historical, NOT the current pre-install baseline.
 Direct report: /Users/josh/Projects/rora-fix497/docs/reports/platform-sweep-2026-10/imac/fix497-iphone-port.md.
-Do not use prior20-row#2297 or14-rowR2.2.6 snapshots as current. No app interaction during current blocked install attempt.
 
 Historical R2.2.6 f8b758bf receipt#2204 /docsd2d437da preserved14rows then;
 do not use that older snapshot as current. Old unknown operations remain

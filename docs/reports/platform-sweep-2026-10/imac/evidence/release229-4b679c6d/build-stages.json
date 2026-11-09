@@ -1,0 +1,38 @@
+{
+  "release": "4b679c6d2d87ff67f0890fc0ebfed2393c2fe747",
+  "ordinarySignedBuildCount": 1,
+  "steps": [
+    {
+      "stage": "npm-ci",
+      "completed": true,
+      "logPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/source/npm-ci.log",
+      "logSha256": "55c7dc1196282ca3b97deffc09136ced9237b7534c78dce5265b1a14dd6371ad"
+    },
+    {
+      "stage": "mobile-build",
+      "completed": true,
+      "logPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/source/mobile-build.log",
+      "logSha256": "9f397516ab371622b7ab7b06684ce3c744eedb20763c6c1e329de8b851fc02b5"
+    },
+    {
+      "stage": "cap-sync",
+      "completed": true,
+      "logPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/source/cap-sync.log",
+      "logSha256": "ac59770502288a64d90814681320cb0016c3e308787fa0d023d7094c9d22c78d"
+    },
+    {
+      "stage": "xcode-build",
+      "completed": true,
+      "logPath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/source/xcode-build.log",
+      "logSha256": "0f441f926097d9c7d4c5bde0e236e18134439b701ea493a8847458445832faaf"
+    }
+  ],
+  "commandPanelFreeze": "9813/9813",
+  "privateDataPlaneBundle": {
+    "textAssets": 69,
+    "forbidden": 0
+  },
+  "codesignDeepStrict": true,
+  "sourceIntegrity": "3068/3068",
+  "fixtureOverlay": false
+}

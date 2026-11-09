@@ -1,0 +1,188 @@
+{
+  "release": "4b679c6d2d87ff67f0890fc0ebfed2393c2fe747",
+  "proof": "installed / DOM read-only; row hashes compared without exporting contents",
+  "allRowsAndDraftsUnchanged": true,
+  "rowCount": 16,
+  "allPhases": [
+    {
+      "phase": "before-build",
+      "at": "2026-11-09T07:56:13.132Z",
+      "method": "Web Inspector read-only; not touch proof",
+      "path": "/main/feed",
+      "origin": "capacitor://app.rorasocial.com",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-Be1_DAXr.js"
+      ],
+      "visibility": "visible",
+      "account": 28,
+      "meStatus": 200,
+      "journalHash": "578901425457471440dc9b61b123f3b2663668e28a01847d937b9891dced4976",
+      "durable": {
+        "present": true,
+        "recordPresent": true,
+        "matchesWorking": true,
+        "hash": "578901425457471440dc9b61b123f3b2663668e28a01847d937b9891dced4976"
+      },
+      "counts": {
+        "drafts": 11,
+        "actions": 5,
+        "mutations": 0
+      },
+      "focus": "BODY",
+      "dialogs": 0,
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "scale": 1,
+        "vvHeight": 896,
+        "offsetTop": 0
+      },
+      "foregroundBundle": "com.rorasocial.app",
+      "rowCount": 16,
+      "comparedToBeforeBuild": {
+        "account": true,
+        "origin": true,
+        "journalHash": true,
+        "rows": true,
+        "durable": true,
+        "push": true
+      },
+      "privateReceiptSha256": "450058adbff14dcb73978358d252f6b9ec307333e2d4d7f1fc51ee91e067a14a"
+    },
+    {
+      "phase": "before-install",
+      "at": "2026-11-09T08:02:38.802Z",
+      "method": "Web Inspector read-only; not touch proof",
+      "path": "/main/feed",
+      "origin": "capacitor://app.rorasocial.com",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-Be1_DAXr.js"
+      ],
+      "visibility": "visible",
+      "account": 28,
+      "meStatus": 200,
+      "journalHash": "578901425457471440dc9b61b123f3b2663668e28a01847d937b9891dced4976",
+      "durable": {
+        "present": true,
+        "recordPresent": true,
+        "matchesWorking": true,
+        "hash": "578901425457471440dc9b61b123f3b2663668e28a01847d937b9891dced4976"
+      },
+      "counts": {
+        "drafts": 11,
+        "actions": 5,
+        "mutations": 0
+      },
+      "focus": "BODY",
+      "dialogs": 0,
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "scale": 1,
+        "vvHeight": 896,
+        "offsetTop": 0
+      },
+      "foregroundBundle": "com.rorasocial.app",
+      "rowCount": 16,
+      "comparedToBeforeBuild": {
+        "account": true,
+        "origin": true,
+        "journalHash": true,
+        "rows": true,
+        "durable": true,
+        "push": true
+      },
+      "privateReceiptSha256": "131380f09ee0d6bf65f2ffd1800d21c10a271e6461b8983b60def130ea96341c"
+    },
+    {
+      "phase": "after-install",
+      "at": "2026-11-09T08:03:57.000Z",
+      "method": "Web Inspector read-only; not touch proof",
+      "path": "/main/feed",
+      "origin": "capacitor://app.rorasocial.com",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-DXVIe2ft.js"
+      ],
+      "visibility": "visible",
+      "account": 28,
+      "meStatus": 200,
+      "journalHash": "578901425457471440dc9b61b123f3b2663668e28a01847d937b9891dced4976",
+      "durable": {
+        "present": true,
+        "recordPresent": true,
+        "matchesWorking": true,
+        "hash": "578901425457471440dc9b61b123f3b2663668e28a01847d937b9891dced4976"
+      },
+      "counts": {
+        "drafts": 11,
+        "actions": 5,
+        "mutations": 0
+      },
+      "focus": "BODY",
+      "dialogs": 0,
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "scale": 1,
+        "vvHeight": 896,
+        "offsetTop": 0
+      },
+      "foregroundBundle": "com.rorasocial.app",
+      "rowCount": 16,
+      "comparedToBeforeBuild": {
+        "account": true,
+        "origin": true,
+        "journalHash": true,
+        "rows": true,
+        "durable": true,
+        "push": true
+      },
+      "privateReceiptSha256": "239f6862dfd96756464bf4015ed70bd19184043c8d444ff6faf0f4d4b25422a2"
+    },
+    {
+      "phase": "final",
+      "at": "2026-11-09T08:06:16.007Z",
+      "method": "Web Inspector read-only; not touch proof",
+      "path": "/main/feed",
+      "origin": "capacitor://app.rorasocial.com",
+      "entry": [
+        "capacitor://app.rorasocial.com/assets/index-DXVIe2ft.js"
+      ],
+      "visibility": "visible",
+      "account": 28,
+      "meStatus": 200,
+      "journalHash": "578901425457471440dc9b61b123f3b2663668e28a01847d937b9891dced4976",
+      "durable": {
+        "present": true,
+        "recordPresent": true,
+        "matchesWorking": true,
+        "hash": "578901425457471440dc9b61b123f3b2663668e28a01847d937b9891dced4976"
+      },
+      "counts": {
+        "drafts": 11,
+        "actions": 5,
+        "mutations": 0
+      },
+      "focus": "BODY",
+      "dialogs": 0,
+      "viewport": {
+        "width": 414,
+        "height": 896,
+        "scale": 1,
+        "vvHeight": 896,
+        "offsetTop": 0
+      },
+      "foregroundBundle": "com.rorasocial.app",
+      "rowCount": 16,
+      "comparedToBeforeBuild": {
+        "account": true,
+        "origin": true,
+        "journalHash": true,
+        "rows": true,
+        "durable": true,
+        "push": true
+      },
+      "privateReceiptSha256": "9bea071eda1bb2198c580bf2a78260c0dbca8c4bdbedcea3cd32548c24371bd8"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "release": "4b679c6d2d87ff67f0890fc0ebfed2393c2fe747",
+  "proof": "I: native WDA screenshots and four navigation taps; DOM inspection supplementary",
+  "mainFeedLaunch": true,
+  "account": 28,
+  "meStatus": 200,
+  "crashObserved": false,
+  "aestheticFeedLoaded": true,
+  "aestheticAt": "2026-11-09T08:05:38.905Z",
+  "aestheticPath": "/verse/aesthetics",
+  "visibleImagesLoaded": 4,
+  "pexelsAttributionPresent": true,
+  "navigation": [
+    "Verse Hub",
+    "Enter already-joined Aesthetic Verse",
+    "Exit Aesthetic verse",
+    "Feed"
+  ],
+  "finalPath": "/main/feed",
+  "socialActions": 0,
+  "permissionOrConsentTaps": 0,
+  "calls": 0,
+  "ownerFeatureTests": "not performed: likes/comments/saves/report sheet",
+  "normalPassiveTelemetry": "Entering the already-joined Verse uses existing emitVerseEnter telemetry; no explicit social mutation",
+  "automationStopped": {
+    "wda-runner": 30240,
+    "forward-8100": 30238,
+    "forward-9100": 30239
+  },
+  "screenshots": [
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/private/aesthetic-arrival.png",
+      "sha256": "3dd5975cc62f0008c113b472a01cc4ff8f2a53d4d42a4b0a6f3df95c7dd8d2a0",
+      "bytes": 49900
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/private/aesthetic-loaded.png",
+      "sha256": "058b1ae59035e1a11fa0612db5b3f024a141fbdabb2d5db4ae167678ab6dbd5e",
+      "bytes": 1336389
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/private/after-aesthetic-exit.png",
+      "sha256": "2c0879e03838195317851424a61086fdabd60f2c88cfd80e86c20dc6e59555d2",
+      "bytes": 1283526
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/private/after-upgrade.png",
+      "sha256": "d6b3a818fb49546633779ce1b00f9c796d932cc4276425c7839394593871baad",
+      "bytes": 1072906
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/private/before-build.png",
+      "sha256": "faf8bc1b6acdf310c3a76ebb8b3848987bf094d32a5f2aa2858510dddad6f71e",
+      "bytes": 1377024
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/private/before-install.png",
+      "sha256": "b62393546fb8786a70cf0b3ba9b8484b896cb2e2325c6f271cad9a3e94a79d7c",
+      "bytes": 1377346
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/private/final-main.png",
+      "sha256": "9261f9508a55759f8d1e98ff19f0b8e13ef54c76b9b618848fc7015a76bd68e8",
+      "bytes": 1377326
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/private/launch.png",
+      "sha256": "4cefc9f8d99597600dc794e8b4b9e0a87c9329050bf6e37663b9e0269ba8a012",
+      "bytes": 180305
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/private/main-loaded.png",
+      "sha256": "d7f38a98c57de76fe7ea9eb01abbffbd2a4afb43d007cc4a466248faed994c52",
+      "bytes": 1377259
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/private/verse-hub-loaded.png",
+      "sha256": "2cf15a87d6b9477d7ecc547bf75d82769b9677e5eef0faa48ecc3b0e412f02ab",
+      "bytes": 1285676
+    },
+    {
+      "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/private/verse-hub.png",
+      "sha256": "f3b0c428138d376c448a3d6c5d31b52fbcc809f6695283289cc0cb774f3a5d5e",
+      "bytes": 265009
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "release": "4b679c6d2d87ff67f0890fc0ebfed2393c2fe747",
+  "client": "2537407b8d0573a6d02376ddb93d2c96f0bdfb76",
+  "native": "ba8ca5cab5db41c1da5a667a869930090ed8da57",
+  "frontendTree": "dcfc48bc2b689d986f40aa7154277842472622e8",
+  "nativeTree": "73143ac596a1883073987b950e98b67c2a9cd398",
+  "sourceFileCount": 3777,
+  "sourceManifestSha256": "9d4b3c75e2b8d56f4549e502549d9c1ceb70d2fab9d83191946e3b216938cf5e",
+  "sourceBindings": 357,
+  "activationAllowed": false,
+  "overlay": false,
+  "fixtureConfiguration": false,
+  "locks": {
+    "rora-frontend/package-lock.json": "ed2197358d455d79f8fb201be304542d65977431",
+    "backend-logic/package-lock.json": "805cf0e3cab8be324dad8f14941f05dd515b3f43"
+  }
+}

@@ -1,12 +1,14 @@
 # PLATFORM-SWEEP — iMac report
 
-**Latest iPhone release attempt: BLOCKED before build/install on R4b679c6d (2.2.9).**
-[ios-release-4b679c6d.md](ios-release-4b679c6d.md): retry2 device unlocked, but native screenshot
-shows the XCTest Enable UI Automation passcode prompt. No fresh account/journal read, Rora build,
-install, tap or launch. WDA and forwards stopped. Owner completes that prompt on-device and leaves Main
-Feed, then `relay admin retry imac imac-mw8y0mb7-audi2`. Exact source fetched;
-client2537407b/nativeba8ca5ca trees match. Historical installed497 baseline remains.
-PS-3.11 in_progress; no owner acceptance. Evidence `evidence/release229-4b679c6d/`.
+**Latest iPhone install: release2.2.9 R4b679c6d installed once in place.**
+[ios-release-4b679c6d.md](ios-release-4b679c6d.md): attempt3 cleared earlier lock/automation
+prerequisites. One guarded ordinary signed Debug build/install, exact client2537407b/nativeba8.
+Main Feed/account28/no crash observed; Aesthetic feed loaded with Pexels attribution; returned Main
+Feed and stopped WDA. All16 rows(11drafts,5actions,0mutations), working/durable journals and push
+hashes unchanged across four reads. Installed5/5entryassets match; newentryindex-DXVIe2ft.js.
+ZIPa36cce5fc20b765923212714e9982d733ecfd0a6fa403f1c57817f5383769891. No social action.
+PS-3.11 in_progress for reconciliation/owner checks; Android receipt#2343. No owner acceptance or
+store build claimed. Evidence `evidence/release229-4b679c6d/`. Older entries below are historical.
 
 **Latest server review: REVIEW-PASS on bd44b3e7 (#2330), round 2.2.9 / 501.**
 [server-review-bd44b3e7.md](server-review-bd44b3e7.md): viewer lookup corrected;

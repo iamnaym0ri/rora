@@ -1,75 +1,110 @@
-# iPhone release 2.2.9: blocked before build
+# iPhone release 2.2.9: installed and launch checked
 
-**Retry 2 update:** the device is unlocked, but XCTest requires its separate
-on-device passcode confirmation for **Enable UI Automation**. A native read-only
-screenshot confirms the prompt. No input, Rora build or install occurred.
-Complete that prompt on the phone, leave Rora idle at Main Feed, then run
-`relay admin retry imac imac-mw8y0mb7-audi2`. Do not send the passcode in chat.
+Exact release **4b679c6d2d87ff67f0890fc0ebfed2393c2fe747** is installed once in
+place on the iPhone. Rora opened directly at Main Feed as account 28, with no
+crash observed. Aesthetic feed loaded with images and Pexels attribution. The
+phone was returned to Main Feed and automation stopped. All 16 saved rows
+remained identical through the build, install, launch and navigation checks.
 
-Remote refs and this execution’s board messages were checked before retry; #2340
-records zero builds/installs and the source workspace still has no build/install
-artifact. Installed metadata remains com.rorasocial.app 1.0.0(1), development
-built; its asset identity and account journal could not be freshly read. Starting
-the existing WDA runner failed with “Timed out while enabling automation mode.”
-The native screenshot was obtained through a temporary read-only DVT userspace
-tunnel. WDA/USB forwards are stopped. No UI Automation toggle or prompt tap was
-attempted after the prompt was observed. The owner-only prerequisite prevents
-the required preservation checks, so both build/install allowances remain unused.
+## Scope and retry reconciliation
 
-Evidence: `evidence/release229-4b679c6d/retry2-blocked-receipt.json`. Raw screenshot
-is private under `.b6-builds/platform-sweep-release229-4b679c6d/private/retry2/`.
+PLATFORM-SWEEP r4, task `ios-release`, execution `imac-mw8y0mb7-audi2`, attempt 3;
+causation `2bbd995c-24be-4f73-847a-dcb3bda5af19` (#2337). Inputs are release #2334,
+owner backend-live #2335, deploy-verified #2337 and phones-available #2122.
+Only launch and Aesthetic feed loading were checked, as the coordinator directed.
+Owner tests of likes, comments, saves and the report sheet remain unperformed.
 
-## Attempt 1 history (superseded lock-screen reason)
+Before any new mutation, checked the remote refs, this execution's board messages,
+the installed entry and app metadata, and the scratch artifacts. Attempts 1 and
+2 (#2340/#2342) each stopped before any build/install: first the phone lock,
+then the XCTest Enable UI Automation passcode prompt. Attempt 3 found the phone
+unlocked, automation ready, and Rora idle at Main Feed. No prompt or permission
+tap was needed. The installed entry was the earlier 497 build, so this release
+required a new artifact. Historical blocked receipts remain beside this receipt.
 
-The iPhone is locked. **No Rora build or install was attempted.** Account 28,
-its journal and the current foreground screen could not be freshly inspected.
-The authorized launch and Aesthetic-feed checks remain unperformed.
+## Exact source and build (C/build)
 
-PLATFORM-SWEEP r4, task `ios-release`, execution `imac-mw8y0mb7-audi2`,
-causation `2bbd995c-24be-4f73-847a-dcb3bda5af19`. Exact release
-`4b679c6d2d87ff67f0890fc0ebfed2393c2fe747`, `server/platform-sweep-229-r`.
-Inputs: release #2334, owner backend-live #2335, deploy-verified #2337 and
-standing phones-available #2122. The coordinator permits one guarded ordinary
-build/install, launch at Main Feed and Aesthetic feed loading only. The owner
-tests social actions and the report sheet.
+Fetched `server/platform-sweep-229-r` and exported the exact R Git objects, not
+its newer documentation tip. No product changes or fixture overlays were made.
+R's frontend tree `dcfc48bc2b689d986f40aa7154277842472622e8` equals android source
+`2537407b8d0573a6d02376ddb93d2c96f0bdfb76`; native tree
+`73143ac596a1883073987b950e98b67c2a9cd398` equals native source
+`ba8ca5cab5db41c1da5a667a869930090ed8da57`. All 3,068 tracked frontend/shared/scripts
+files match R after preparation; sourceBindings=357, activationAllowed=false.
 
-Source preparation completed (C): fetched the remote; exact R has only five
-server documentation paths over reviewed `bd44b3e7` (#2332). R's frontend tree
-`dcfc48bc2b689d986f40aa7154277842472622e8` equals android `2537407b`; native tree
-`73143ac596a1883073987b950e98b67c2a9cd398` equals `ba8ca5ca`. This is new install
-work; the prior direct 497 artifact is historical and is not this release.
+Each stage received `check_go(ios-build)` with retry state evidence, and ran once:
+exact-lockfile `npm ci`, `npm run build:mobile`, Capacitor iOS sync, and signed
+Xcode Debug build. Mobile freeze: 9,813/9,813; private-data-plane bundle: zero
+forbidden findings. Xcode 26.3 / iOS SDK 26.2, ordinary development signing,
+com.rorasocial.app 1.0.0(1), iPhone only. Normal site origin https://rorasocial.com,
+API https://api.rorasocial.com, runtime origin capacitor://app.rorasocial.com.
+No App Store archive, upload or record creation.
 
-Device prerequisite evidence (I/device state, no app-behavior proof): starting
-the existing prebuilt WebDriverAgent runner produced Xcode
-`com.apple.dt.deviceprep Code=-3`, **"Unlock iPhone to Continue"**, at
-2026-11-09T07:33:21Z. Xcode explicitly states it cannot launch the runner because
-the phone is locked. A read-only `devicectl device info lockState` reports
-`passcodeRequired=true`, `unlockedSinceBoot=true`.
+`codesign --verify --deep --strict` passed. Sign in with Apple, Declared Age Range,
+associated domains and required privacy usage descriptions remain present.
+Privacy manifest equals source, SHA256
+`2d81a646a2ad25324215c00129c823d8cf726f6c4e0c7fe5e0bc349c9673d0ee`;
+15 collected types include PhoneNumber. Development get-task-allow=true.
+No parity opt-out marker in bundled JavaScript; build used ordinary configuration.
 
-Stopped the task's waiting starter, WDA runner and both USB forwarding processes;
-the final automation status has no runner or forwards. No UI Automation toggle
-was attempted because the device is locked. No tap, app activation, prompt,
-permission, Apple ID or consent interaction occurred. No source export, dependency
-install, Rora build or install was attempted; build/install guards are not yet
-called. The fresh preservation prerequisite must pass before either action.
+Artifact ZIP SHA256:
+`a36cce5fc20b765923212714e9982d733ecfd0a6fa403f1c57817f5383769891`.
+Executable SHA256:
+`35a2dc2c6e1ace7a5ac17df2f1fe5b89599655e3c18ff2636420a7031bf07d53`.
+Debug dylib SHA256:
+`ff07c37ec19e25ac3e10ac6cc91364605ddd86ac9f42251e72720de38c117e73`.
+Receipt URI: `receipt://imac/4b679c6d2d87ff67f0890fc0ebfed2393c2fe747/com.rorasocial.app`.
 
-The previous account-28 journal baseline (direct 497 #2301: 13 drafts and five
-actions) is retained as history only. It is **not a fresh preservation read**.
-No data clearing, logout, account switch, network/settings change or social
-action occurred. No live deployment, variable, migration or user email action.
-PS-3.11 remains in_progress; no product finding or owner acceptance is claimed.
-Five inherited untracked paths remain preserved. MAIN UI TOUCHED: none.
+## Preservation and install (installed, read-only data evidence)
+
+Four fresh reads: 07:56:13Z before build, 08:02:38Z immediately before install,
+08:03:57Z after launch, and 08:06:16Z after returning from Aesthetic. Each confirms
+account 28 (`/me` 200), 11 drafts, 5 saved actions, zero mutations, BODY focus,
+no dialog and the same origin. All 16 row hashes, row metadata and push-state
+hashes match exactly across all four reads. Working and durable journals match:
+`578901425457471440dc9b61b123f3b2663668e28a01847d937b9891dced4976`.
+No draft, failed action or unknown operation was retried, cleared or edited.
+The older direct497 count of 13 drafts is historical; this install's fresh
+baseline already had 11 drafts before any build or install.
+
+The fresh pre-install native screen showed Main Feed idle with no prompt, call
+or keyboard. `check_go(ios-install)` approved the single in-place upgrade;
+`devicectl` exited 0 and its receipt reports success for com.rorasocial.app.
+No uninstall, data clear, logout, account switch or network change. The version
+number is reused and alone does not identify a release: all five installed entry
+assets (HTML, entry/vendor JS and two CSS files) were hashed and match the signed
+artifact. The new entry is `assets/index-DXVIe2ft.js`.
+
+## Launch observations (I/native; DOM supplementary)
+
+After the upgrade returned to SpringBoard, activated Rora once. Native captures
+show the splash and then populated Main Feed. No crash observed during the check.
+Four native navigation taps, each from a freshly read screen: Verse Hub, Enter
+on the already-joined Aesthetic card, Exit Aesthetic verse, Feed. The Aesthetic
+route `/verse/aesthetics` displayed the feed and its Pexels credit. Supplementary
+DOM inspection found all four images intersecting the viewport loaded, no loading
+indicator and no dialog. This is feed-load evidence, not social-feature acceptance.
+Entering the already-joined Verse uses existing passive entry telemetry.
+
+Final screen is populated Main Feed, account 28. WDA runner 30240 and USB forwards
+30238/30239 stopped. No posts, likes, comments, saves, messages, reports, calls,
+uploads, Apple ID, permission or consent taps. Social ledger delta zero.
+
+## Handoff and remaining scope
+
+PS-3.11 remains in_progress for server reconciliation and owner feature checks;
+android's matching release receipt is #2343. No owner acceptance claimed. This
+ordinary development-signed artifact does not complete PS-4.03 store builds.
+All older open items and preserved operations carry in context.md. No new product
+finding, product code change, migration, deployment, variable or user email.
+MAIN UI TOUCHED: none authored; installed the approved release client unchanged.
+Five inherited untracked paths preserved. Documentation commit uses [skip ci]
+on guarded ios/platform-sweep, with all three deploymentEnabled guards false.
 
 Skills used: [rora-iphone](/Users/josh/.codex/skills/rora-iphone/SKILL.md).
-Its explicit rule is: "If the phone is locked or shows an OS passcode/trust
-prompt, stop and request that one owner prerequisite." This matches the
-coordinator's lock-screen stop condition; there is no new approval requirement.
+Sanitized evidence is committed; raw screenshots, full row metadata and build
+logs remain private under .b6-builds. See launch-observations.json for hashes.
 
-Owner action: unlock the iPhone, leave Rora idle at Main Feed and available,
-then run `relay admin retry imac imac-mw8y0mb7-audi2`. Never send the passcode
-in chat. On retry, re-read the screen, account and all saved/pending work,
-then use `check_go` with the freshly verified state before the one build and
-one install. Stop again if the screen shows a prompt, call or another app.
-
-Report: /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/ios-release-4b679c6d.md
-Evidence: /Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/release229-4b679c6d/blocked-receipt.json
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/ios-release-4b679c6d.md
+/Users/josh/Projects/rora-main-b4/docs/reports/platform-sweep-2026-10/imac/evidence/release229-4b679c6d/
+/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/Rora-4b679c6d.app.zip
