@@ -1,0 +1,14 @@
+✔ a Create that may still be in flight stays fenced (stored, not confirmed) (43.2497ms)
+✔ long after the Create, every stage stored and consumed by no post: released, draft kept, new post allowed (5.194ms)
+✔ a row frozen before submittedAt existed (the phones' 2.2.6 row) releases after the legacy window (3.0869ms)
+✔ never released without the server's own `none`: an older server (no consumer) or an unreadable stage stays fenced (5.2244ms)
+✔ a consumed stage is a published post, never released, whatever the age (1.7238ms)
+✔ Use draft for a new post on a released row needs no unconfirmed copy (1.6921ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 180.7393

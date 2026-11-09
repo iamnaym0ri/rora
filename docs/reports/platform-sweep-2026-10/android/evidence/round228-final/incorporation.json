@@ -1,0 +1,50 @@
+{
+  "server": "1d87fca820350e6139d3f0ea96f25d1ffcab1e48",
+  "before": "e76f4696a30adc56173ca382cba89ae12d34dee7",
+  "client": "b18d4d5e005403c67dade7a522470d5b98f129bf",
+  "merged": "ef83b7cad45c6f2c4220c6bd21aa9478545f00d6",
+  "bindings": [
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "sha256": "818eb013cd0d9734abd41d3d72c58b3bd68febff4ed832553025dcc175c67009"
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "sha256": "4bc70e09d8c65d5a231bd367fcf0d7d6f9035df7ecac8c161c75b00123775fce"
+    },
+    {
+      "path": "rora-frontend/src/platform/composerStages.js",
+      "sha256": "e897a9e3a1d130a6d93b576e5bdd48e2d88a25774cd82b7a315d45d5a8d76327"
+    },
+    {
+      "path": "rora-frontend/src/platform/useComposerStages.js",
+      "sha256": "e2b998d7a9f048ffc6a66a6abc22ba5a48e763b655d4f07d450f01205f79622d"
+    }
+  ],
+  "frozen": {
+    "path": "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+    "pointer": "/arms/102/bodyHash",
+    "value": "edc55d0d6ccadd04"
+  },
+  "legalBindings": 357,
+  "activationAllowed": false,
+  "deploymentEnabled": false,
+  "productClientUnchanged": true,
+  "serverTerritoryEqualsInput": true,
+  "lockCoverage": [
+    {
+      "directory": "rora-frontend",
+      "installedPackages": 287,
+      "sha256": "2105a67b1c584477e8b25bf16dfb16fb092015c6ab4ee78d0340e17a37be631e",
+      "method": "all installed lock package versions match exact unchanged lock; all direct dependencies present; prior release npm ci dependencies reused"
+    },
+    {
+      "directory": "backend-logic",
+      "installedPackages": 301,
+      "sha256": "c71cf5a5f14155e0e848c29566cd8ddcd7fa13d90f7b7161c0d160a3d83e49f5",
+      "method": "all installed lock package versions match exact unchanged lock; all direct dependencies present; prior release npm ci dependencies reused"
+    }
+  ],
+  "independentBackendReview": "#2316 on e76f4696; fold compared exactly here",
+  "installed": false
+}

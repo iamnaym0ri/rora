@@ -1014,3 +1014,7 @@ Imported exact7aff4fd2 once and owner497 patch atb4989150b.498 implements numeri
 ## Round 2.2.8 contract revision .2 compatibility
 
 Fetched e76f4696; read-only Git-object comparison and actual-client callback fixtures pass8checks, focused12/12 pass. Existing client section and fixtures unchanged; no product adjustment needed. The server's778/779 delta awaits iMac review and omits the4bindings/frozen field already requested in#2310 (server started#2311). Reviewed final fold precedes incorporation/builds/all10CI; no duplicate request or known-failing build.497/498 fixed-unverified,499 open; PS-3.11/3.26 in_progress. MAIN UI TOUCHED:none; skills:none this turn; no phone or production action. [round228-contract2-compatibility.md](round228-contract2-compatibility.md).
+
+## Round 2.2.8 final client source
+
+Server1d87 merged once atef83; four bindings and frozen field exactly folded.499 source/build dependency verified closed;357bindings,9813freeze, ordinary mobile/Android builds pass.154packaged assets match; no fixture/private-data findings.12Pexels+6imported497 and5Chromium scenarios pass; unchanged2817Node/4skips and0error lint carry.497/498 remain fixed-unverified pending review/release. Final handoff supplies all10 exact-head hosted verdict; server-only exception does not apply. No install/production action. MAIN UI TOUCHED:none; BOUND FILES FINAL:yes; Playwright. [round228-client-source.md](round228-client-source.md).

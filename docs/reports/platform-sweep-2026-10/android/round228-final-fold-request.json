@@ -42,5 +42,12 @@
     "hasOwnerGate": false,
     "callsAxios": false
   },
-  "instruction": "Update only /arms/102/bodyHash (identify by OPEN_POST_FOCUS + OPEN_POST); do not regenerate unrelated entries or relax the guard. Return with the four cumulative bindings in ONE server-source."
+  "instruction": "Update only /arms/102/bodyHash (identify by OPEN_POST_FOCUS + OPEN_POST); do not regenerate unrelated entries or relax the guard. Return with the four cumulative bindings in ONE server-source.",
+  "fulfillment": {
+    "status": "fulfilled",
+    "server": "1d87fca820350e6139d3f0ea96f25d1ffcab1e48",
+    "incorporated": "ef83b7cad45c6f2c4220c6bd21aa9478545f00d6",
+    "evidence": "evidence/round228-final/incorporation.json",
+    "note": "Original request values retained for provenance. All requested values and ordinary guards pass; do not request again."
+  }
 }

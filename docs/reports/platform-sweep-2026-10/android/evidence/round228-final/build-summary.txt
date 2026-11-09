@@ -1,0 +1,9 @@
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+transforming...
+✓ 3093 modules transformed.
+✓ built in 18.44s
+Private-data-plane bundle assertion passed: 69 text assets, 9408892 bytes, 0 forbidden findings.
+BUILD SUCCESSFUL in 33s
+277 actionable tasks: 11 executed, 266 up-to-date

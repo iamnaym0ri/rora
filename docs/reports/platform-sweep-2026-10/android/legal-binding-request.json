@@ -33,5 +33,12 @@
     "importedCommit": "b4989150b249f035a8d727f6a6a6678a938792d7",
     "note": "git am applied the authorized seven-path patch cleanly; message amended only for skip-ci. Original commit object is not in this checkout; no whole-tree equality is claimed."
   },
-  "requestedAction": "Fold these four hashes without changing activationAllowed, plus the single intent bodyHash in round228-final-fold-request.json. No API or contract addition is requested."
+  "requestedAction": "Fold these four hashes without changing activationAllowed, plus the single intent bodyHash in round228-final-fold-request.json. No API or contract addition is requested.",
+  "fulfillment": {
+    "status": "fulfilled",
+    "server": "1d87fca820350e6139d3f0ea96f25d1ffcab1e48",
+    "incorporated": "ef83b7cad45c6f2c4220c6bd21aa9478545f00d6",
+    "evidence": "evidence/round228-final/incorporation.json",
+    "note": "Original request values retained for provenance. All requested values and ordinary guards pass; do not request again."
+  }
 }

@@ -1,0 +1,20 @@
+✔ feed: canonical curation retains authoritative carried likes despite obsolete seed flags (2.0423ms)
+✔ feed: actual handler unlikes, relikes and rolls back refusal without seed-event (53.7773ms)
+✔ focus: canonical curation retains authoritative carried likes despite obsolete seed flags (0.5524ms)
+✔ focus: actual handler unlikes, relikes and rolls back refusal without seed-event (68.6005ms)
+✔ legacy duplicate seed resolves once, numeric rows never materialize, signal preserved (0.6522ms)
+✔ carried postId resolves numeric focus; unavailable/malformed resolution never enables actions (0.6246ms)
+✔ credit only from versioned curation, URLs kept intact and unsafe schemes omitted (0.2143ms)
+✔ numeric exclusion identity rejects seed, local, native and malformed coordinates (0.1593ms)
+✔ real phone navigation carries only an allowed initial sheet: comments (195.483ms)
+✔ real phone navigation carries only an allowed initial sheet: save (166.0746ms)
+✔ real phone navigation carries only an allowed initial sheet: actions (122.9061ms)
+✔ real phone navigation carries only an allowed initial sheet: untrusted (155.3501ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1735.2039

@@ -1,0 +1,86 @@
+{
+  "source": "ef83b7cad45c6f2c4220c6bd21aa9478545f00d6",
+  "server": "1d87fca820350e6139d3f0ea96f25d1ffcab1e48",
+  "clientProduct": "b18d4d5e005403c67dade7a522470d5b98f129bf",
+  "contract": "pexels-as-posts-2026-11-09.2",
+  "legalBindings": 357,
+  "freeze": "9813/9813",
+  "operations": "18/18",
+  "mobilePrivateDataGuard": {
+    "textAssets": 69,
+    "forbidden": 0
+  },
+  "android": {
+    "tasks": 277,
+    "executed": 11,
+    "upToDate": 266
+  },
+  "artifact": {
+    "sha256": "8a93984241afe4d49236b8b494ebd8863cca93d4fca6104b4785f04e73c2cdb7",
+    "source": "ef83b7cad45c6f2c4220c6bd21aa9478545f00d6",
+    "apk": "C:\\rw\\main-b4\\output\\round228-final\\rora-228-ef83b7ca-debug.apk",
+    "bytes": 25116760,
+    "installed": false,
+    "signing": "ordinary development",
+    "optionalPreviewRestored": true,
+    "matchedWebAssets": 154,
+    "issues": []
+  },
+  "boundary": {
+    "inspectedTextAssets": 69,
+    "forbiddenFixtureOrPreview": [],
+    "previewRestored": 4,
+    "installed": false
+  },
+  "focusedNode": {
+    "pexels": 12,
+    "imported497": 6
+  },
+  "browser": {
+    "results": [
+      {
+        "scenario": "feed",
+        "pass": true
+      },
+      {
+        "scenario": "legacy-feed",
+        "pass": true
+      },
+      {
+        "scenario": "focus",
+        "pass": true
+      },
+      {
+        "scenario": "legacy-focus",
+        "pass": true
+      },
+      {
+        "scenario": "unavailable",
+        "pass": true
+      }
+    ],
+    "errors": [],
+    "external": [],
+    "networkApi": []
+  },
+  "carried": {
+    "node": {
+      "files": 263,
+      "passed": 2817,
+      "skipped": 4,
+      "failed": 0
+    },
+    "lint": {
+      "files": 2181,
+      "errors": 0,
+      "warnings": 349
+    },
+    "evidence": "../round228/verification.json",
+    "reason": "frontend bytes unchanged from b18; focused .2 and browser rechecked after fold"
+  },
+  "hostedCI": {
+    "status": "must pass on final containing commit before client-source; receipt generated after push",
+    "reader": "../release227-client/final-ci-reader.mjs"
+  },
+  "installed": false
+}
