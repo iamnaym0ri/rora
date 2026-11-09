@@ -67,3 +67,10 @@ MAIN UI TOUCHED: none. SWEEP-SOCIAL delta 0.
 - **Proposal:** `release-proposal-2-2-9.md` (API only; no migration).
 - **Evidence:** `evidence/release-2-2-9-assembly/`.
 - **Not done:** nothing deployed, applied or installed.
+
+## 6. Release and deploy verification
+
+- **Live:** the owner's grant applied R2.2.9 `4b679c6d` (receipt `evidence/release-2-2-9-application.md` at
+  `1292cdef`): API `3a0d981b`, prod-pin = R. The smoke passed and was reversed.
+- **Deploy-verified read-only:** `release-2-2-9-verification.md` (`server-verify-deploy` / `server-mw8xp28y-87guj`).
+- PS-FUNC-API-501 → **verified** (live positive paths; refused cases source + fixture).

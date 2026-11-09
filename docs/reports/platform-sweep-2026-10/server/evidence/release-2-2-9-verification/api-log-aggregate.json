@@ -1,0 +1,114 @@
+{
+ "deployment": "3a0d981b-dddb-4acd-8ca7-8295523374ef",
+ "deployLogLines": 1815,
+ "first": "Starting Container",
+ "httpWindow": {
+  "since": "2026-11-09T06:31:00Z",
+  "until": "2026-11-09T06:35:00Z",
+  "rows": 108,
+  "fieldsPresent": [
+   "clientUa",
+   "deploymentId",
+   "deploymentInstanceId",
+   "downstreamProto",
+   "edgeRegion",
+   "host",
+   "httpStatus",
+   "method",
+   "path",
+   "requestId",
+   "responseDetails",
+   "rxBytes",
+   "srcIp",
+   "timestamp",
+   "totalDuration",
+   "txBytes",
+   "upstreamAddress",
+   "upstreamErrors",
+   "upstreamProto",
+   "upstreamRqDuration"
+  ],
+  "postAndBoardRoutes": [
+   {
+    "method": "DELETE",
+    "route": "/verses/boards/:uuid",
+    "status": 200,
+    "n": 1
+   },
+   {
+    "method": "DELETE",
+    "route": "/verses/boards/:uuid/items/:id",
+    "status": 200,
+    "n": 1
+   },
+   {
+    "method": "DELETE",
+    "route": "/verses/posts/:id/comments/:id",
+    "status": 200,
+    "n": 1
+   },
+   {
+    "method": "GET",
+    "route": "/verses/boards",
+    "status": 200,
+    "n": 1
+   },
+   {
+    "method": "POST",
+    "route": "/verses/boards",
+    "status": 201,
+    "n": 1
+   },
+   {
+    "method": "POST",
+    "route": "/verses/boards/:uuid/items",
+    "status": 200,
+    "n": 1
+   },
+   {
+    "method": "POST",
+    "route": "/verses/posts/:id/comments",
+    "status": 200,
+    "n": 1
+   },
+   {
+    "method": "POST",
+    "route": "/verses/posts/:id/like",
+    "status": 200,
+    "n": 2
+   }
+  ],
+  "onTargetPost3441": [
+   {
+    "method": "DELETE",
+    "route": "/verses/posts/:id/comments/:id",
+    "status": 200,
+    "n": 1
+   },
+   {
+    "method": "POST",
+    "route": "/verses/posts/:id/comments",
+    "status": 200,
+    "n": 1
+   },
+   {
+    "method": "POST",
+    "route": "/verses/posts/:id/like",
+    "status": 200,
+    "n": 2
+   }
+  ],
+  "status5xx": 0
+ },
+ "method": "railway logs <deployment> -d -n 5000 and railway logs --http --since/--until --json -n 5000 (read-only, linked API checkout); raw output kept in a mode-700 temp dir and deleted; only route patterns, statuses and counts are kept (no IP, user agent, query string or body).",
+ "levels": {
+  "none": 1,
+  "INFO": 1812,
+  "WARN": 2
+ },
+ "warnOrError": 2,
+ "warnOrErrorMessages": {
+  "activityDebug": 2
+ },
+ "note": "Levels counted from the bracketed level tag; messages are the fixed log text before time= (no ids, values or users)."
+}

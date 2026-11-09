@@ -1,30 +1,32 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.9: RELEASE-SOURCE R on `server/platform-sweep-229-r` (awaiting the owner's API-only grant)
+## 1. RESUME HERE — round 2.2.9: R2.2.9 LIVE and DEPLOY-VERIFIED (phones install next)
 
-- **Last task:** `server-assemble` / exec `server-mw8v7185-43jqk`, causation `1509276a-…` (iMac PASS #2332 on `bd44b3e7`;
-  hosted 10/10 there; coordinator lean review PASS). Proposal: `release-proposal-2-2-9.md`. Evidence:
-  `evidence/release-2-2-9-assembly/`. Report: `round-229.md` §5.
-- **R = the head of `server/platform-sweep-229-r`** (the handoff names the SHA) = product `bd44b3e7` (PS-FUNC-API-501)
-  + one docs commit. Fast-forward from prod-pin `dd94c0f1` and from `bd44b3e7`.
-  - Client, worker, portal, native and lockfiles = R2.2.8.
-- **Production steps (owner grant):**
-  - P0 (`rel.mjs ci R`; API `9782c7b5` rollback; web/worker recorded unchanged);
-  - API deploy only; no migration, no variable;
-  - smoke as account 30 on an @rora post: like/unlike, comment/delete, a `[sweep-test]` board save/unsave then
-    deleted. The report sheet is the owner's on the phones.
-- **Live is R2.2.8 `dd94c0f1`** (API `9782c7b5`, web `dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e`, worker `8934d6d5`; 48/50/49
-  applied). It is not deploy-verified (501); the phones are held. The 2.2.8 receipt and verification are on
-  `server/platform-sweep-228-r` (`eab8e6bd`, `70220bc5`).
+- **Last task:** `server-verify-deploy` / exec `server-mw8xp28y-87guj`, causation `496e7eac-…` (owner backend-live
+  #2335). Verdict: **deploy-verified** (bound to R). Report: `release-2-2-9-verification.md`. Evidence:
+  `evidence/release-2-2-9-verification/` (catalog 66/66 in 79 audit-role queries, web, health, Railway, Vercel, log
+  aggregate).
+- **Live = R2.2.9 `4b679c6d`** (`server/platform-sweep-229-r`; prod-pin = R; main `b4642c05`):
+  - API `3a0d981b` (rollback `9782c7b5` on `dd94c0f1`, canRollback=true per the receipt);
+  - web `dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e` (unchanged; it serves this client);
+  - worker `8934d6d5` (unchanged);
+  - no migration (05–50 as 2.2.8).
+- **Operator receipt:** `evidence/release-2-2-9-application.md` at `1292cdef`. Smoke as account 30 on @rora post 3441:
+  like/unlike, comment/delete, `[sweep-test]` board save/unsave then deleted, all 200 and reversed.
+- **PS-FUNC-API-501: verified** (live positive paths; refused cases source + fixture only).
+- 2.2.8's receipt and verification are on `server/platform-sweep-228-r` (`eab8e6bd`, `70220bc5`).
 
 ## 2. NEXT STEP
 
-1. The owner's one-time grant runs `release-proposal-2-2-9.md`.
-2. After Backend live: `server-verify-deploy` (read-only; 501 smoke). Then both phones install R2.2.9 (it carries the
-   2.2.8 client), then `server-verify-release`.
+1. Both phones install R2.2.9 in place under `phones-available` (it carries the 2.2.8 client). The owner checks the
+   report sheet on the phones.
+2. Then `server-verify-release`: bind both install receipts to R `4b679c6d`, then the release report.
 3. Owner choices: the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2 review-pending
    deletions.
-4. Backlog: PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH; feed page-boundary repeat (observation).
+4. Backlog:
+   - PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH;
+   - the feed page-boundary repeat (observation);
+   - P3 log noise: `activityGuardedWrite` WARNs `…activity.weird` on the intended @rora system-author skip.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 
@@ -71,8 +73,8 @@ Standing rules:
 
 ## 4. PHONE / PRESERVATION STATE
 
-- No server phone action. The phones are as at #2118/#2119: release 2.2.5 is installed in place; A16 account 30,
-  iPhone account 28.
+- No server phone action. The phones run 2.2.7 (installed in place; A16 account 30, iPhone account 28). 2.2.8 was
+  never installed (held by 501); R2.2.9 is the next install.
 - No install before android-release / ios-release; the owner tests the phones.
 - Historical unknowns stay UNKNOWN, with no replay.
 - Photo312/event1917, Video323/event1928 and the closed recovery proof are untouched.
@@ -80,6 +82,8 @@ Standing rules:
 
 ## 5. WHAT NOT TO REDO
 
+- The 2.2.9 deploy verification is done (`release-2-2-9-verification.md`); do not redo it. Next is the install
+  reconciliation.
 - The S-01 catalog read is done (`evidence/round-226/catalog-prereq*.json`).
 - Do not rewrite S-05, S-06, S-08 or S-02: cherry-pick them.
 - No reset, clean or discard of the worktree. No other checkout. No daemon restart. Never use the parking files

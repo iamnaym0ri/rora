@@ -1,0 +1,79 @@
+{
+ "api": [
+  {
+   "id": "f9960f68-32aa-48da-947b-c110f6a1ea4d",
+   "status": "SKIPPED",
+   "sha": "4b679c6d2d87ff67f0890fc0ebfed2393c2fe747",
+   "branch": "prod-pin",
+   "createdAt": "2026-11-09T06:33:36.306Z",
+   "imageDigest": false
+  },
+  {
+   "id": "3a0d981b-dddb-4acd-8ca7-8295523374ef",
+   "status": "SUCCESS",
+   "sha": "4b679c6d2d87ff67f0890fc0ebfed2393c2fe747",
+   "branch": "prod-pin",
+   "createdAt": "2026-11-09T06:27:25.847Z",
+   "imageDigest": true
+  },
+  {
+   "id": "408fe3ab-9dc2-4b8b-971c-f70a7a2152e4",
+   "status": "SKIPPED",
+   "sha": "dd94c0f1dc834523c0decbea4075178ecac20318",
+   "branch": "prod-pin",
+   "createdAt": "2026-11-09T04:40:24.577Z",
+   "imageDigest": false
+  },
+  {
+   "id": "9782c7b5-bc59-4eb4-b92b-85fadadc9dea",
+   "status": "REMOVED",
+   "sha": "dd94c0f1dc834523c0decbea4075178ecac20318",
+   "branch": "prod-pin",
+   "createdAt": "2026-11-09T04:08:35.520Z",
+   "imageDigest": true
+  },
+  {
+   "id": "ca3c2be1-c489-4b51-badd-8edfcc1c608f",
+   "status": "SKIPPED",
+   "sha": "1813399ec330a78223034c69073ac228effcea32",
+   "branch": "prod-pin",
+   "createdAt": "2026-11-08T21:53:47.599Z",
+   "imageDigest": false
+  },
+  {
+   "id": "3c80867a-7a34-48ec-bb5a-b327c2c5cc7c",
+   "status": "REMOVED",
+   "sha": "1813399ec330a78223034c69073ac228effcea32",
+   "branch": "prod-pin",
+   "createdAt": "2026-11-08T21:44:16.415Z",
+   "imageDigest": true
+  }
+ ],
+ "worker": [
+  {
+   "id": "8934d6d5-f6a4-4e64-90d9-d65919ba91f2",
+   "status": "SLEEPING",
+   "sha": "1813399ec330a78223034c69073ac228effcea32",
+   "branch": "main",
+   "createdAt": "2026-11-08T21:39:41.925Z",
+   "imageDigest": true
+  },
+  {
+   "id": "577d7bc1-b4c8-4cbf-b1f7-10e4aa77bcfb",
+   "status": "REMOVED",
+   "sha": "9f9cb21075d0e6c768a476b542d782cb301e5328",
+   "branch": "main",
+   "createdAt": "2026-11-06T06:46:23.394Z",
+   "imageDigest": true
+  },
+  {
+   "id": "8cba9d56-433e-4431-b69b-ceab29cd781c",
+   "status": "REMOVED",
+   "sha": "e298456f4e6fdee3d46066e6f6bc922e0e666d42",
+   "branch": "main",
+   "createdAt": "2026-11-01T19:59:53.044Z",
+   "imageDigest": true
+  }
+ ],
+ "method": "railway deployment list --json (API service 6c69ae7e\u2026, worker service 93baea88\u2026; read-only). canRollback is not in the CLI list: carried from the receipt (re-read 06:37Z)."
+}

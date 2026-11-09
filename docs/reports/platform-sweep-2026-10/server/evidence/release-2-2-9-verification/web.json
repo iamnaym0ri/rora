@@ -1,0 +1,371 @@
+{
+  "at": "2026-11-09T07:28:48.615Z",
+  "release": "4b679c6d2d87ff67f0890fc0ebfed2393c2fe747",
+  "currentPrivacy": "privacy:2026-09-05:067c5d437baa43d7",
+  "noticeIds": [
+    "safety-checks-interim",
+    "release-2-interim",
+    "backups-interim",
+    "provider-gifs-privacy",
+    "deletion-interim",
+    "cloudflare-edge-check"
+  ],
+  "associations": [
+    {
+      "host": "rorasocial.com",
+      "file": "assetlinks.json",
+      "http": 200,
+      "type": "application/json; charset=utf-8",
+      "location": null,
+      "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "expected": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "pass": true
+    },
+    {
+      "host": "rorasocial.com",
+      "file": "apple-app-site-association",
+      "http": 200,
+      "type": "application/json",
+      "location": null,
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "expected": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "pass": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "file": "assetlinks.json",
+      "http": 200,
+      "type": "application/json; charset=utf-8",
+      "location": null,
+      "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "expected": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "pass": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "file": "apple-app-site-association",
+      "http": 200,
+      "type": "application/json",
+      "location": null,
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "expected": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "pass": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "file": "assetlinks.json",
+      "http": 200,
+      "type": "application/json; charset=utf-8",
+      "location": null,
+      "sha256": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "expected": "d73a6d9c4aba05b7230d55bbe6074c370c228e36fd0dcbe6dcb92ab5f95e6171",
+      "pass": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "file": "apple-app-site-association",
+      "http": 200,
+      "type": "application/json",
+      "location": null,
+      "sha256": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "expected": "ef68f6b2683b5288e5ebababb71255df4638daf8bd70bb0bd257a4648c8728e2",
+      "pass": true
+    }
+  ],
+  "pages": [
+    {
+      "host": "rorasocial.com",
+      "path": "/privacy",
+      "http": 200,
+      "finalUrl": "https://rorasocial.com/privacy",
+      "sha256": "64c376ece5a00205a6e528b43d713494bcb2a38fd28c09115ed2dec360177e61",
+      "notices": {
+        "safety-checks-interim": {
+          "present": true,
+          "sha256": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170",
+          "pass": true
+        },
+        "release-2-interim": {
+          "present": true,
+          "sha256": "a555c602913f1f4a8953677f8b65ba28a06d7a4a4e21f7bdd068e1bdcd0405cb",
+          "pass": true
+        },
+        "backups-interim": {
+          "present": true,
+          "sha256": "4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7",
+          "pass": true
+        },
+        "provider-gifs-privacy": {
+          "present": true,
+          "sha256": "99748377b4dd74c0f971f2c79e133c1b0bdb77bad743eaed79a02bd02ee493a3",
+          "pass": true
+        },
+        "deletion-interim": {
+          "present": true,
+          "sha256": "894c96dc5c86f1ff95a2eeb6bfd4a7bd04c4b2b2e2eed4f97657c0db3bdd8f09",
+          "pass": true
+        },
+        "cloudflare-edge-check": {
+          "present": true,
+          "sha256": "3913849ceeced63065a41a402ae642d8e615c536788f91439987b42d3a7ef0f7",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    {
+      "host": "rorasocial.com",
+      "path": "/terms",
+      "http": 200,
+      "finalUrl": "https://rorasocial.com/terms",
+      "sha256": "b07a458f78a318b9926956f2386edeb4a1abb12d4e531d1621169224e9179445",
+      "pass": true
+    },
+    {
+      "host": "rorasocial.com",
+      "path": "/child-safety",
+      "http": 200,
+      "finalUrl": "https://rorasocial.com/child-safety",
+      "sha256": "c86f78bc76d8ad177beb3c9b2f48df8840df1d8f585114f04d4e5a727b12031a",
+      "pass": true
+    },
+    {
+      "host": "rorasocial.com",
+      "path": "/community-guidelines",
+      "http": 200,
+      "finalUrl": "https://rorasocial.com/community-guidelines",
+      "sha256": "97aa3eea1c18d5557e252f14bf6da46446472d781a7077ec45f3feeef67e1fc3",
+      "pass": true
+    },
+    {
+      "host": "rorasocial.com",
+      "path": "/delete-account",
+      "http": 200,
+      "finalUrl": "https://rorasocial.com/delete-account",
+      "sha256": "cb36ea79ce7fb9acc07f85c6bd67b73d8c8a0fe4fdbb2e47b6de3d7ca610eaba",
+      "pass": true
+    },
+    {
+      "host": "rorasocial.com",
+      "path": "/legal/upcoming",
+      "http": 200,
+      "finalUrl": "https://rorasocial.com/legal/upcoming",
+      "sha256": "7ec6c1d6104fea3be4866106409d15b9095d6bb7a162191d795e9854e69d609e",
+      "pass": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "path": "/privacy",
+      "http": 200,
+      "finalUrl": "https://app.rorasocial.com/privacy",
+      "sha256": "64c376ece5a00205a6e528b43d713494bcb2a38fd28c09115ed2dec360177e61",
+      "notices": {
+        "safety-checks-interim": {
+          "present": true,
+          "sha256": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170",
+          "pass": true
+        },
+        "release-2-interim": {
+          "present": true,
+          "sha256": "a555c602913f1f4a8953677f8b65ba28a06d7a4a4e21f7bdd068e1bdcd0405cb",
+          "pass": true
+        },
+        "backups-interim": {
+          "present": true,
+          "sha256": "4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7",
+          "pass": true
+        },
+        "provider-gifs-privacy": {
+          "present": true,
+          "sha256": "99748377b4dd74c0f971f2c79e133c1b0bdb77bad743eaed79a02bd02ee493a3",
+          "pass": true
+        },
+        "deletion-interim": {
+          "present": true,
+          "sha256": "894c96dc5c86f1ff95a2eeb6bfd4a7bd04c4b2b2e2eed4f97657c0db3bdd8f09",
+          "pass": true
+        },
+        "cloudflare-edge-check": {
+          "present": true,
+          "sha256": "3913849ceeced63065a41a402ae642d8e615c536788f91439987b42d3a7ef0f7",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "path": "/terms",
+      "http": 200,
+      "finalUrl": "https://app.rorasocial.com/terms",
+      "sha256": "b07a458f78a318b9926956f2386edeb4a1abb12d4e531d1621169224e9179445",
+      "pass": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "path": "/child-safety",
+      "http": 200,
+      "finalUrl": "https://app.rorasocial.com/child-safety",
+      "sha256": "c86f78bc76d8ad177beb3c9b2f48df8840df1d8f585114f04d4e5a727b12031a",
+      "pass": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "path": "/community-guidelines",
+      "http": 200,
+      "finalUrl": "https://app.rorasocial.com/community-guidelines",
+      "sha256": "97aa3eea1c18d5557e252f14bf6da46446472d781a7077ec45f3feeef67e1fc3",
+      "pass": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "path": "/delete-account",
+      "http": 200,
+      "finalUrl": "https://app.rorasocial.com/delete-account",
+      "sha256": "cb36ea79ce7fb9acc07f85c6bd67b73d8c8a0fe4fdbb2e47b6de3d7ca610eaba",
+      "pass": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "path": "/legal/upcoming",
+      "http": 200,
+      "finalUrl": "https://app.rorasocial.com/legal/upcoming",
+      "sha256": "7ec6c1d6104fea3be4866106409d15b9095d6bb7a162191d795e9854e69d609e",
+      "pass": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "path": "/privacy",
+      "http": 200,
+      "finalUrl": "https://www.rorasocial.com/privacy",
+      "sha256": "64c376ece5a00205a6e528b43d713494bcb2a38fd28c09115ed2dec360177e61",
+      "notices": {
+        "safety-checks-interim": {
+          "present": true,
+          "sha256": "254dba5bdee8eda867ecb48e1546905d02e78b2ca6794790dda6ff23f8633170",
+          "pass": true
+        },
+        "release-2-interim": {
+          "present": true,
+          "sha256": "a555c602913f1f4a8953677f8b65ba28a06d7a4a4e21f7bdd068e1bdcd0405cb",
+          "pass": true
+        },
+        "backups-interim": {
+          "present": true,
+          "sha256": "4d97ea259db0726831fdd96ddece48db0707c50a2e4d60a6996dd02d4d4d80f7",
+          "pass": true
+        },
+        "provider-gifs-privacy": {
+          "present": true,
+          "sha256": "99748377b4dd74c0f971f2c79e133c1b0bdb77bad743eaed79a02bd02ee493a3",
+          "pass": true
+        },
+        "deletion-interim": {
+          "present": true,
+          "sha256": "894c96dc5c86f1ff95a2eeb6bfd4a7bd04c4b2b2e2eed4f97657c0db3bdd8f09",
+          "pass": true
+        },
+        "cloudflare-edge-check": {
+          "present": true,
+          "sha256": "3913849ceeced63065a41a402ae642d8e615c536788f91439987b42d3a7ef0f7",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "path": "/terms",
+      "http": 200,
+      "finalUrl": "https://www.rorasocial.com/terms",
+      "sha256": "b07a458f78a318b9926956f2386edeb4a1abb12d4e531d1621169224e9179445",
+      "pass": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "path": "/child-safety",
+      "http": 200,
+      "finalUrl": "https://www.rorasocial.com/child-safety",
+      "sha256": "c86f78bc76d8ad177beb3c9b2f48df8840df1d8f585114f04d4e5a727b12031a",
+      "pass": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "path": "/community-guidelines",
+      "http": 200,
+      "finalUrl": "https://www.rorasocial.com/community-guidelines",
+      "sha256": "97aa3eea1c18d5557e252f14bf6da46446472d781a7077ec45f3feeef67e1fc3",
+      "pass": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "path": "/delete-account",
+      "http": 200,
+      "finalUrl": "https://www.rorasocial.com/delete-account",
+      "sha256": "cb36ea79ce7fb9acc07f85c6bd67b73d8c8a0fe4fdbb2e47b6de3d7ca610eaba",
+      "pass": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "path": "/legal/upcoming",
+      "http": 200,
+      "finalUrl": "https://www.rorasocial.com/legal/upcoming",
+      "sha256": "7ec6c1d6104fea3be4866106409d15b9095d6bb7a162191d795e9854e69d609e",
+      "pass": true
+    }
+  ],
+  "bundle": [
+    {
+      "host": "rorasocial.com",
+      "http": 200,
+      "entry": [
+        "/assets/index-DwB_9YHx.js",
+        "/assets/vendor-CuVLZcNq.js",
+        "/assets/index-C7yoFcTW.css"
+      ],
+      "assetsRead": 62,
+      "found": {
+        "curated-post-credit": true,
+        "seed_curation_v1": true,
+        "av-phone-composer__alert--recovery": true,
+        "incoming-call-island-line": true
+      },
+      "pass": true
+    },
+    {
+      "host": "app.rorasocial.com",
+      "http": 200,
+      "entry": [
+        "/assets/index-DwB_9YHx.js",
+        "/assets/vendor-CuVLZcNq.js",
+        "/assets/index-C7yoFcTW.css"
+      ],
+      "assetsRead": 62,
+      "found": {
+        "curated-post-credit": true,
+        "seed_curation_v1": true,
+        "av-phone-composer__alert--recovery": true,
+        "incoming-call-island-line": true
+      },
+      "pass": true
+    },
+    {
+      "host": "www.rorasocial.com",
+      "http": 200,
+      "entry": [
+        "/assets/index-DwB_9YHx.js",
+        "/assets/vendor-CuVLZcNq.js",
+        "/assets/index-C7yoFcTW.css"
+      ],
+      "assetsRead": 62,
+      "found": {
+        "curated-post-credit": true,
+        "seed_curation_v1": true,
+        "av-phone-composer__alert--recovery": true,
+        "incoming-call-island-line": true
+      },
+      "pass": true
+    }
+  ],
+  "pass": true
+}
