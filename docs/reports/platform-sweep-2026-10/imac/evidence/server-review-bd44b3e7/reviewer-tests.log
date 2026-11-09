@@ -1,0 +1,805 @@
+
+ RUN  v4.1.11 /Users/josh/Projects/rora-main-b4/.b6-builds/server-review-bd44b3e7/backend-logic
+
+[00:05:13.314] WARN: REDIS_URL not set — rate limiting using in-memory store. This is not suitable for multi-instance deployments. Set REDIS_URL before scaling horizontally.
+    service: "rora-backend"
+    context: "rateLimit"
+[00:05:14.229] WARN: activityDebug
+    service: "rora-backend"
+    traceId: "tr_1794204314225_92018f6f034fe"
+    where: "likeVersePost.activity.getExisting.weird"
+    reason: "write_returned_null"
+    ms: 0
+    ctx: {
+      "verseType": "aesthetics",
+      "recipientSubAccId": 701,
+      "objectId": 5001
+    }
+    ts: "2026-11-09T06:05:14.229Z"
+[00:05:14.243] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314225_92018f6f034fe"
+    event: "compute_started"
+    userId: 8
+    subAccId: 801
+    verseType: "aesthetics"
+    reason: "engagement:like"
+    hadSnapshot: false
+    timezone: "UTC"
+[00:05:14.244] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314225_92018f6f034fe"
+    event: "compute_inputs"
+    userId: 8
+    subAccId: 801
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 0
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[00:05:14.248] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314225_92018f6f034fe"
+    event: "compute_failed"
+    userId: 8
+    verseType: "aesthetics"
+    reason: "engagement:like"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[00:05:14.248] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314225_92018f6f034fe"
+    event: "refresh_after_engagement_failed"
+    userId: 8
+    verseType: "aesthetics"
+    eventType: "like"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[00:05:14.251] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314249_d92e50152520b"
+    event: "compute_started"
+    userId: 8
+    subAccId: 801
+    verseType: "aesthetics"
+    reason: "engagement:comment"
+    hadSnapshot: false
+    timezone: "UTC"
+[00:05:14.251] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314249_d92e50152520b"
+    event: "compute_inputs"
+    userId: 8
+    subAccId: 801
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 0
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[00:05:14.252] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314249_d92e50152520b"
+    event: "compute_failed"
+    userId: 8
+    verseType: "aesthetics"
+    reason: "engagement:comment"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[00:05:14.252] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314249_d92e50152520b"
+    event: "refresh_after_engagement_failed"
+    userId: 8
+    verseType: "aesthetics"
+    eventType: "comment"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[00:05:14.258] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314255_cd8f84a3ef4ae"
+    event: "compute_started"
+    userId: 8
+    subAccId: 801
+    verseType: "aesthetics"
+    reason: "engagement:save"
+    hadSnapshot: false
+    timezone: "UTC"
+[00:05:14.258] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314255_cd8f84a3ef4ae"
+    event: "compute_inputs"
+    userId: 8
+    subAccId: 801
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 0
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[00:05:14.259] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314255_cd8f84a3ef4ae"
+    event: "compute_failed"
+    userId: 8
+    verseType: "aesthetics"
+    reason: "engagement:save"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[00:05:14.259] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314255_cd8f84a3ef4ae"
+    event: "refresh_after_engagement_failed"
+    userId: 8
+    verseType: "aesthetics"
+    eventType: "save"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[00:05:14.286] WARN: activityDebug
+    service: "rora-backend"
+    traceId: "tr_1794204314286_17870e3a4f1b7"
+    where: "likeVersePost.activity.weird"
+    reason: "write_returned_null"
+    ms: 0
+    ctx: {
+      "verseType": "aesthetics",
+      "objectId": 9001
+    }
+    ts: "2026-11-09T06:05:14.286Z"
+[00:05:14.287] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314286_17870e3a4f1b7"
+    event: "compute_started"
+    userId: 8
+    subAccId: 801
+    verseType: "aesthetics"
+    reason: "engagement:like"
+    hadSnapshot: false
+    timezone: "UTC"
+[00:05:14.287] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314286_17870e3a4f1b7"
+    event: "compute_inputs"
+    userId: 8
+    subAccId: 801
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 0
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[00:05:14.288] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314286_17870e3a4f1b7"
+    event: "compute_failed"
+    userId: 8
+    verseType: "aesthetics"
+    reason: "engagement:like"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[00:05:14.288] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314286_17870e3a4f1b7"
+    event: "refresh_after_engagement_failed"
+    userId: 8
+    verseType: "aesthetics"
+    eventType: "like"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[00:05:14.289] WARN: activityDebug
+    service: "rora-backend"
+    traceId: "tr_1794204314288_5bf8859151511"
+    where: "createVersePostComment.activity.weird"
+    reason: "write_returned_null"
+    ms: 0
+    ctx: {
+      "verseType": "aesthetics",
+      "objectId": 9001
+    }
+    ts: "2026-11-09T06:05:14.289Z"
+[00:05:14.289] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314288_5bf8859151511"
+    event: "compute_started"
+    userId: 8
+    subAccId: 801
+    verseType: "aesthetics"
+    reason: "engagement:comment"
+    hadSnapshot: false
+    timezone: "UTC"
+[00:05:14.289] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314288_5bf8859151511"
+    event: "compute_inputs"
+    userId: 8
+    subAccId: 801
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 0
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[00:05:14.290] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314288_5bf8859151511"
+    event: "compute_failed"
+    userId: 8
+    verseType: "aesthetics"
+    reason: "engagement:comment"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[00:05:14.290] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314288_5bf8859151511"
+    event: "refresh_after_engagement_failed"
+    userId: 8
+    verseType: "aesthetics"
+    eventType: "comment"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[00:05:14.292] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314291_40ad46672d811"
+    event: "compute_started"
+    userId: 8
+    subAccId: 801
+    verseType: "aesthetics"
+    reason: "engagement:save"
+    hadSnapshot: false
+    timezone: "UTC"
+[00:05:14.292] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314291_40ad46672d811"
+    event: "compute_inputs"
+    userId: 8
+    subAccId: 801
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 0
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[00:05:14.293] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314291_40ad46672d811"
+    event: "compute_failed"
+    userId: 8
+    verseType: "aesthetics"
+    reason: "engagement:save"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[00:05:14.293] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314291_40ad46672d811"
+    event: "refresh_after_engagement_failed"
+    userId: 8
+    verseType: "aesthetics"
+    eventType: "save"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[00:05:14.489] WARN: activityDebug
+    service: "rora-backend"
+    traceId: "tr_1794204314489_59ff9611d30f8"
+    where: "likeVersePost.activity.weird"
+    reason: "write_returned_null"
+    ms: 0
+    ctx: {
+      "verseType": "aesthetics",
+      "objectId": 5003
+    }
+    ts: "2026-11-09T06:05:14.489Z"
+[00:05:14.490] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314489_59ff9611d30f8"
+    event: "compute_started"
+    userId: 7
+    subAccId: 701
+    verseType: "aesthetics"
+    reason: "engagement:like"
+    hadSnapshot: false
+    timezone: "UTC"
+[00:05:14.491] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314489_59ff9611d30f8"
+    event: "compute_inputs"
+    userId: 7
+    subAccId: 701
+    verseType: "aesthetics"
+    timezone: "UTC"
+    interactionCount: 0
+    shortEvents: 0
+    shortEventsWithFeatures: 0
+    shortEventsWithMeta: 0
+    wave2_coreFromEmb: false
+    wave2_latelyFromEmb: false
+    wave2_latelyEmbEvents: 0
+[00:05:14.491] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314489_59ff9611d30f8"
+    event: "compute_failed"
+    userId: 7
+    verseType: "aesthetics"
+    reason: "engagement:like"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[00:05:14.492] INFO: aestheticTracker
+    service: "rora-backend"
+    traceId: "tr_1794204314489_59ff9611d30f8"
+    event: "refresh_after_engagement_failed"
+    userId: 7
+    verseType: "aesthetics"
+    eventType: "like"
+    err: {
+      "type": "Error",
+      "code": "PGRST202",
+      "message": "no rpc [token omitted]",
+      "frames": []
+    }
+[00:05:14.536] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314508_c770c58a20555"
+    where: "likeVersePost.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.535Z"
+    err: {
+      "type": "Error",
+      "message": "reviewer fixture post read unavailable",
+      "frames": [
+        "at Object.world.mem.client.from (reviewerViewer229.test.mjs:255:65)",
+        "at Object.from (reviewerViewer229.test.mjs:30:48)",
+        "at Proxy.getVersePostById (verseModel.js:2226:6)",
+        "at loadPostForViewer (verseService.js:15600:32)",
+        "at likeVersePost (verseService.js:15400:27)",
+        "at call (reviewerViewer229.test.mjs:148:26)",
+        "at like (reviewerViewer229.test.mjs:151:34)",
+        "at everyMutation (reviewerViewer229.test.mjs:243:28)",
+        "at <anonymous> (reviewerViewer229.test.mjs:256:11)",
+        "at <anonymous> (chunk-artifact.js:302:11)"
+      ]
+    }
+[00:05:14.536] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314536_0653166cd8d8f"
+    where: "createVersePostComment.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.536Z"
+    err: {
+      "type": "Error",
+      "message": "reviewer fixture post read unavailable",
+      "frames": [
+        "at Object.world.mem.client.from (reviewerViewer229.test.mjs:255:65)",
+        "at Object.from (reviewerViewer229.test.mjs:30:48)",
+        "at Proxy.getVersePostById (verseModel.js:2226:6)",
+        "at loadPostForViewer (verseService.js:15600:32)",
+        "at createVersePostComment (verseService.js:15683:23)",
+        "at call (reviewerViewer229.test.mjs:148:26)",
+        "at comment (reviewerViewer229.test.mjs:152:65)",
+        "at everyMutation (reviewerViewer229.test.mjs:243:49)",
+        "at <anonymous> (reviewerViewer229.test.mjs:256:5)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[00:05:14.543] ERROR: Failed to add post to board
+    service: "rora-backend"
+    params: {
+      "boardId": "91"
+    }
+    context: "addPostToBoard"
+    err: {
+      "type": "Error",
+      "message": "reviewer fixture post read unavailable",
+      "frames": [
+        "at Object.world.mem.client.from (reviewerViewer229.test.mjs:255:65)",
+        "at Object.from (reviewerViewer229.test.mjs:30:48)",
+        "at Proxy.getVersePostById (verseModel.js:2226:6)",
+        "at loadPostForViewer (verseService.js:15600:32)",
+        "at addPostToBoard (verseService.js:17581:27)",
+        "at everyMutation (reviewerViewer229.test.mjs:243:67)",
+        "at <anonymous> (reviewerViewer229.test.mjs:256:5)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[00:05:14.543] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314543_283b3f1f2fe09"
+    where: "viewVersePost"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.543Z"
+    err: {
+      "type": "Error",
+      "message": "reviewer fixture post read unavailable",
+      "frames": [
+        "at Object.world.mem.client.from (reviewerViewer229.test.mjs:255:65)",
+        "at Object.from (reviewerViewer229.test.mjs:30:48)",
+        "at Proxy.getVersePostById (verseModel.js:2226:6)",
+        "at loadPostForViewer (verseService.js:15600:32)",
+        "at viewVersePost (verseService.js:15897:27)",
+        "at call (reviewerViewer229.test.mjs:148:26)",
+        "at view (reviewerViewer229.test.mjs:156:34)",
+        "at everyMutation (reviewerViewer229.test.mjs:243:94)",
+        "at <anonymous> (reviewerViewer229.test.mjs:256:5)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[00:05:14.543] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314543_c2d352962f474"
+    where: "mutateVersePostComment.edit"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.543Z"
+    err: {
+      "type": "Error",
+      "message": "reviewer fixture post read unavailable",
+      "frames": [
+        "at Object.world.mem.client.from (reviewerViewer229.test.mjs:255:65)",
+        "at Object.from (reviewerViewer229.test.mjs:30:48)",
+        "at Proxy.getVersePostById (verseModel.js:2226:6)",
+        "at loadPostForViewer (verseService.js:15600:32)",
+        "at mutateVersePostComment (verseService.js:15837:23)",
+        "at editVersePostComment (verseService.js:15876:10)",
+        "at call (reviewerViewer229.test.mjs:148:26)",
+        "at editComment (reviewerViewer229.test.mjs:154:58)",
+        "at everyMutation (reviewerViewer229.test.mjs:244:13)",
+        "at <anonymous> (reviewerViewer229.test.mjs:256:5)"
+      ]
+    }
+[00:05:14.544] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314544_e418921de115a"
+    where: "mutateVersePostComment.delete"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.544Z"
+    err: {
+      "type": "Error",
+      "message": "reviewer fixture post read unavailable",
+      "frames": [
+        "at Object.world.mem.client.from (reviewerViewer229.test.mjs:255:65)",
+        "at Object.from (reviewerViewer229.test.mjs:30:48)",
+        "at Proxy.getVersePostById (verseModel.js:2226:6)",
+        "at loadPostForViewer (verseService.js:15600:32)",
+        "at mutateVersePostComment (verseService.js:15837:23)",
+        "at deleteVersePostComment (verseService.js:15880:10)",
+        "at call (reviewerViewer229.test.mjs:148:26)",
+        "at deleteComment (reviewerViewer229.test.mjs:155:54)",
+        "at everyMutation (reviewerViewer229.test.mjs:244:69)",
+        "at <anonymous> (reviewerViewer229.test.mjs:256:5)"
+      ]
+    }
+[00:05:14.572] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314571_f1a1f6380326a"
+    where: "likeVersePost.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.572Z"
+    err: {
+      "type": "Error",
+      "message": "Content availability cannot be verified",
+      "frames": [
+        "at hiddenSubjectIds (lifecycleVisibility.js:13:36)",
+        "at filterLifecycleContent (lifecycleVisibility.js:21:18)",
+        "at loadPostForViewer (verseService.js:15602:21)",
+        "at likeVersePost (verseService.js:15400:21)",
+        "at everyMutation (reviewerViewer229.test.mjs:243:22)",
+        "at <anonymous> (reviewerViewer229.test.mjs:262:5)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[00:05:14.573] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314572_0e1ed9a20a777"
+    where: "createVersePostComment.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.573Z"
+    err: {
+      "type": "Error",
+      "message": "Content availability cannot be verified",
+      "frames": [
+        "at hiddenSubjectIds (lifecycleVisibility.js:13:36)",
+        "at filterLifecycleContent (lifecycleVisibility.js:21:18)",
+        "at loadPostForViewer (verseService.js:15602:21)",
+        "at createVersePostComment (verseService.js:15683:17)",
+        "at everyMutation (reviewerViewer229.test.mjs:243:43)",
+        "at <anonymous> (reviewerViewer229.test.mjs:262:5)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[00:05:14.573] ERROR: Failed to add post to board
+    service: "rora-backend"
+    params: {
+      "boardId": "91"
+    }
+    context: "addPostToBoard"
+    err: {
+      "type": "Error",
+      "code": "lifecycle_state_unavailable",
+      "message": "Content availability cannot be verified",
+      "frames": [
+        "at hiddenSubjectIds (lifecycleVisibility.js:13:36)",
+        "at filterLifecycleContent (lifecycleVisibility.js:21:18)",
+        "at loadPostForViewer (verseService.js:15602:21)",
+        "at addPostToBoard (verseService.js:17581:21)",
+        "at everyMutation (reviewerViewer229.test.mjs:243:67)",
+        "at <anonymous> (reviewerViewer229.test.mjs:262:5)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[00:05:14.573] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314573_41089d75f496"
+    where: "viewVersePost"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.573Z"
+    err: {
+      "type": "Error",
+      "message": "Content availability cannot be verified",
+      "frames": [
+        "at hiddenSubjectIds (lifecycleVisibility.js:13:36)",
+        "at filterLifecycleContent (lifecycleVisibility.js:21:18)",
+        "at loadPostForViewer (verseService.js:15602:21)",
+        "at viewVersePost (verseService.js:15897:21)",
+        "at everyMutation (reviewerViewer229.test.mjs:243:88)",
+        "at <anonymous> (reviewerViewer229.test.mjs:262:5)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[00:05:14.573] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314573_21b44f2aa1f45"
+    where: "mutateVersePostComment.edit"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.573Z"
+    err: {
+      "type": "Error",
+      "message": "Content availability cannot be verified",
+      "frames": [
+        "at hiddenSubjectIds (lifecycleVisibility.js:13:36)",
+        "at filterLifecycleContent (lifecycleVisibility.js:21:18)",
+        "at loadPostForViewer (verseService.js:15602:21)",
+        "at mutateVersePostComment (verseService.js:15837:17)",
+        "at everyMutation (reviewerViewer229.test.mjs:244:7)",
+        "at <anonymous> (reviewerViewer229.test.mjs:262:5)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[00:05:14.574] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314574_28cd5890e3753"
+    where: "mutateVersePostComment.delete"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.574Z"
+    err: {
+      "type": "Error",
+      "message": "Content availability cannot be verified",
+      "frames": [
+        "at hiddenSubjectIds (lifecycleVisibility.js:13:36)",
+        "at filterLifecycleContent (lifecycleVisibility.js:21:18)",
+        "at loadPostForViewer (verseService.js:15602:21)",
+        "at mutateVersePostComment (verseService.js:15837:17)",
+        "at everyMutation (reviewerViewer229.test.mjs:244:63)",
+        "at <anonymous> (reviewerViewer229.test.mjs:262:5)",
+        "at <anonymous> (chunk-artifact.js:1903:20)"
+      ]
+    }
+[00:05:14.603] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314601_c121fb90b1d13"
+    where: "likeVersePost.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.603Z"
+    err: {
+      "type": "Error",
+      "message": "reviewer fixture moderation unavailable",
+      "frames": [
+        "at Object.world.mem.client.from (reviewerViewer229.test.mjs:266:79)",
+        "at Object.from (reviewerViewer229.test.mjs:30:48)",
+        "at readerHiddenPostIds (postReaderAccess.js:55:8)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:24)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:30)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15587:11)",
+        "at likeVersePost (verseService.js:15419:11)",
+        "at everyMutation (reviewerViewer229.test.mjs:243:22)",
+        "at <anonymous> (reviewerViewer229.test.mjs:267:5)"
+      ]
+    }
+[00:05:14.603] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314603_7f098b2dcab9d"
+    where: "createVersePostComment.unhandled"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.603Z"
+    err: {
+      "type": "Error",
+      "message": "reviewer fixture moderation unavailable",
+      "frames": [
+        "at Object.world.mem.client.from (reviewerViewer229.test.mjs:266:79)",
+        "at Object.from (reviewerViewer229.test.mjs:30:48)",
+        "at readerHiddenPostIds (postReaderAccess.js:55:8)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:24)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:30)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15587:11)",
+        "at createVersePostComment (verseService.js:15705:11)",
+        "at everyMutation (reviewerViewer229.test.mjs:243:43)",
+        "at <anonymous> (reviewerViewer229.test.mjs:267:5)"
+      ]
+    }
+[00:05:14.603] ERROR: Failed to add post to board
+    service: "rora-backend"
+    params: {
+      "boardId": "91"
+    }
+    context: "addPostToBoard"
+    err: {
+      "type": "Error",
+      "message": "reviewer fixture moderation unavailable",
+      "frames": [
+        "at Object.world.mem.client.from (reviewerViewer229.test.mjs:266:79)",
+        "at Object.from (reviewerViewer229.test.mjs:30:48)",
+        "at readerHiddenPostIds (postReaderAccess.js:55:8)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:24)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:30)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15587:11)",
+        "at addPostToBoard (verseService.js:17608:11)",
+        "at everyMutation (reviewerViewer229.test.mjs:243:67)",
+        "at <anonymous> (reviewerViewer229.test.mjs:267:5)"
+      ]
+    }
+[00:05:14.604] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314604_a2e5d9c8d96d4"
+    where: "viewVersePost"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.604Z"
+    err: {
+      "type": "Error",
+      "message": "reviewer fixture moderation unavailable",
+      "frames": [
+        "at Object.world.mem.client.from (reviewerViewer229.test.mjs:266:79)",
+        "at Object.from (reviewerViewer229.test.mjs:30:48)",
+        "at readerHiddenPostIds (postReaderAccess.js:55:8)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:24)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:30)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15587:11)",
+        "at viewVersePost (verseService.js:15916:11)",
+        "at everyMutation (reviewerViewer229.test.mjs:243:88)",
+        "at <anonymous> (reviewerViewer229.test.mjs:267:5)"
+      ]
+    }
+[00:05:14.605] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314604_169d211bf0e48"
+    where: "mutateVersePostComment.edit"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.604Z"
+    err: {
+      "type": "Error",
+      "message": "reviewer fixture moderation unavailable",
+      "frames": [
+        "at Object.world.mem.client.from (reviewerViewer229.test.mjs:266:79)",
+        "at Object.from (reviewerViewer229.test.mjs:30:48)",
+        "at readerHiddenPostIds (postReaderAccess.js:55:8)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:24)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:30)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15587:11)",
+        "at mutateVersePostComment (verseService.js:15847:11)",
+        "at everyMutation (reviewerViewer229.test.mjs:244:7)",
+        "at <anonymous> (reviewerViewer229.test.mjs:267:5)"
+      ]
+    }
+[00:05:14.605] ERROR: verseService error
+    service: "rora-backend"
+    traceId: "tr_1794204314605_f8207898b1b4e"
+    where: "mutateVersePostComment.delete"
+    userId: 8
+    extra: {}
+    ts: "2026-11-09T06:05:14.605Z"
+    err: {
+      "type": "Error",
+      "message": "reviewer fixture moderation unavailable",
+      "frames": [
+        "at Object.world.mem.client.from (reviewerViewer229.test.mjs:266:79)",
+        "at Object.from (reviewerViewer229.test.mjs:30:48)",
+        "at readerHiddenPostIds (postReaderAccess.js:55:8)",
+        "at filterPostRowsForReader (postReaderAccess.js:121:24)",
+        "at readPostItemsForViewer (postReaderAccess.js:136:30)",
+        "at filterPostItemsForReader (postReaderAccess.js:147:11)",
+        "at viewerMayReadPost (verseService.js:15587:11)",
+        "at mutateVersePostComment (verseService.js:15847:11)",
+        "at everyMutation (reviewerViewer229.test.mjs:244:63)",
+        "at <anonymous> (reviewerViewer229.test.mjs:267:5)"
+      ]
+    }
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  00:05:09
+   Duration  4.89s (transform 3.17s, setup 41ms, import 4.20s, tests 412ms, environment 0ms)

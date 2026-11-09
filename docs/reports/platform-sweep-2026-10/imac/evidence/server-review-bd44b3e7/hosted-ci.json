@@ -1,0 +1,145 @@
+{
+  "observedAt": "2026-11-09T06:09:52.010Z",
+  "sha": "bd44b3e76fe75e3ae2eb1d429fcb806795952c93",
+  "runs": [
+    {
+      "id": 42570517801,
+      "name": "Secret Scan",
+      "head_sha": "bd44b3e76fe75e3ae2eb1d429fcb806795952c93",
+      "head_branch": "server/platform-sweep-229-r",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-09T06:00:47Z",
+      "updated_at": "2026-11-09T06:04:08Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42570517801"
+    },
+    {
+      "id": 42570517701,
+      "name": "Rora Backend Suites",
+      "head_sha": "bd44b3e76fe75e3ae2eb1d429fcb806795952c93",
+      "head_branch": "server/platform-sweep-229-r",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-09T06:00:47Z",
+      "updated_at": "2026-11-09T06:06:52Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42570517701"
+    },
+    {
+      "id": 42570517702,
+      "name": "Rora Baseline Checks",
+      "head_sha": "bd44b3e76fe75e3ae2eb1d429fcb806795952c93",
+      "head_branch": "server/platform-sweep-229-r",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-09T06:00:47Z",
+      "updated_at": "2026-11-09T06:03:35Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42570517702"
+    },
+    {
+      "id": 42570514823,
+      "name": "Rora Baseline Checks",
+      "head_sha": "bd44b3e76fe75e3ae2eb1d429fcb806795952c93",
+      "head_branch": "server/platform-sweep-229",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-09T06:00:46Z",
+      "updated_at": "2026-11-09T06:03:39Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42570514823"
+    },
+    {
+      "id": 42570514686,
+      "name": "Secret Scan",
+      "head_sha": "bd44b3e76fe75e3ae2eb1d429fcb806795952c93",
+      "head_branch": "server/platform-sweep-229",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "created_at": "2026-11-09T06:00:46Z",
+      "updated_at": "2026-11-09T06:04:37Z",
+      "html_url": "https://github.com/iamnaym0ri/rora/actions/runs/42570514686"
+    }
+  ],
+  "jobsByRun": {
+    "42570517701": [
+      {
+        "id": 129006571841,
+        "name": "Backend Vitest (whole suite)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 129006571959,
+        "name": "Embed Worker Proofs",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 129006572049,
+        "name": "Legal Artifact Integrity",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 129006572170,
+        "name": "Security Node Suites",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "42570517702": [
+      {
+        "id": 129006571733,
+        "name": "Protected Data Codec",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 129006571935,
+        "name": "Admin Control Plane",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 129006572071,
+        "name": "Frontend Lint And Build",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 129006572075,
+        "name": "Backend Syntax Gate",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 129006573106,
+        "name": "Public Schema Exposure Gate",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "42570517801": [
+      {
+        "id": 129006572665,
+        "name": "Tracked Source Secret Guardrail",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 129006573027,
+        "name": "History Secret Scan",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  }
+}

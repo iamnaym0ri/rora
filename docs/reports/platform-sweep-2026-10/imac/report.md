@@ -1,5 +1,16 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: REVIEW-PASS on bd44b3e7 (#2330), round 2.2.9 / 501.**
+[server-review-bd44b3e7.md](server-review-bd44b3e7.md): viewer lookup corrected;
+Verse scope, lifecycle, privacy/contact/membership, reader and watch age gates
+retained. Author post edit/delete paths and get_verse_post unchanged. No SQL.
+Independent focused114/114 plus6 additional controls (reviewer18/18 includes12
+repeated). Exact hostedCI10/10, unchanged evaluateCi=true; whole4861/312files.
+357 bindings, activationfalse.501 accepted at source, pending API-only release
+and live verification. Rdd94 remains without deploy-verified; no phone install.
+No new finding or product/build/phone/production action. Evidence:
+`evidence/server-review-bd44b3e7/`. Older entries below are historical.
+
 **Latest server review: REVIEW-PASS on 1d87fca8 (#2315), under exact-head CI disposition.**
 [server-review-1d87fca8.md](server-review-1d87fca8.md): four bindings equal android
 b18d4d5e blobs; freeze changes only /arms/102/bodyHash and the unchanged parser

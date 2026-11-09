@@ -2,43 +2,50 @@
 
 ## 1. RESUME HERE
 
-Phase3 PLATFORM-SWEEP r4 / round2.2.8 Pexels as posts. Current task imac-review-server,
-execution imac-mw8k0ljf-sxaq0, causation da5f97e3-5b89-4454-abd0-6a070cbe2f79 (#2315).
-Review COMPLETE: REVIEW-PASS under exact-head coordinator CI disposition on
-1d87fca820350e6139d3f0ea96f25d1ffcab1e48, server/platform-sweep-228 (also -228-r).
-Delta from accepted e76f4696 ONLY: four android binding hashes, /arms/102/bodyHash,
-server docs. Each new hash equals android b18d4d5e005403c67dade7a522470d5b98f129bf
-blob/request; unchanged parser independently derives new arm hash edc55d0d6ccadd04.
-No other JSON field changed.357 bindings, activationfalse. No new finding.
-One handoff prepared in this docs commit; on retry check execution/dedup receipt
-and publish only if owed. Last published review#2316 accepted e76f4696; own docs
-commit d328e42de0a3158c2b3deaa417a665ece700b44c. Earlier #2308 acceptances carry.
+Phase 3 PLATFORM-SWEEP r4 / round 2.2.9, PS-FUNC-API-501 viewer post routes.
+Task imac-review-server, execution imac-mw8usauf-7p7hs, causation
+ a7afc040-79b0-41e8-80e7-0477d2273732 (#2330).
+Review COMPLETE: REVIEW-PASS on bd44b3e76fe75e3ae2eb1d429fcb806795952c93,
+server/platform-sweep-229 (also -229-r), fetched from origin. Delta ONLY from
+R2.2.8 dd94c0f1dc834523c0decbea4075178ecac20318. New viewer lookup preserves
+Verse scope/lifecycle and handler privacy/contact/membership/reader gates;
+author update/delete and get_verse_post paths unchanged. No SQL/contract/client
+change. No new finding; 501 is server-owned and accepted at source, pending live.
 
-Exact hostedCI has8 required greens and2 reds: Legal Artifact Integrity exactly
-four folded client hashes; Frontend Lint And Build exactly the one frozen arm
-(9812/9813). Raw evaluateCi=false; coordinator exception applies ONLY1d87fca8.
-No guard changed. Report server-review-1d87fca8.md and evidence/server-review-1d87fca8/.
-778/779 stay fixed-unverified pending release/live proof. Prior handler28/28,
-hostedPG17 SQL11/11 and supplemental localPG18.4 SQL11/11 carry by unchanged code.
-No new backend implementation, SQL, executable test or API contract change.
-No build, phone, install, production, deploy, variable or email action.
+Independent local focused114/114 (viewer12, held78, Pexels24); reviewer18/18
+includes12 repeated +6 additional controls: Main exclusion; post/lifecycle/
+moderation read failures stop writes; pending-review denial; watch age gate.
+Exact hosted CI10/10; actual unchanged evaluateCi=true, no exception. Whole
+backend job log4861/4861,312files.357 bindings, activationAllowed=false, only
+the two changed backend hashes refreshed and matching. No migration proof
+needed because SQL identical. Earlier accepted2.2.8/worker/native evidence carries.
+Report server-review-bd44b3e7.md; evidence/server-review-bd44b3e7/.
+One review-pass handoff prepared in this docs commit. On retry check execution/
+dedup receipt and publish only if owed. Last published own review#2320 on1d87;
+own docs2d4721aaaa56fd947dd87da5f6c5c4cc36a46224. No product/phone/production work.
 
 ## 2. Next step
 
-Publish review-pass satisfies server-review source1d87fca8 to server+android, then END.
-Android incorporates this reviewed fold once and publishes one combined client-source
-with10/10 required hosted jobs green. The release also requires10/10, no exception.
-Android#2317 compatibility checkpoint65b5c59b consumes contract.2 and needs no product
-adjustment beyond b18; context only, not independently reviewed here.499 fold is
-source-accepted; final combined build and release remain separate. PS-3.01 remains
-in_progress. Owner separately decides sensitive49(backfill, restore point, historical
-unlike limitation);48 precedes50/API. Rollback49,50,48. No production grant in review.
+Publish review-pass satisfies server-review sourcebd44b3e7 to server+android,
+then END. Server assembles2.2.9 and requests the owner's API-only release grant;
+android needs no client or contract change for501. Exact assembled head needs
+all10required hosted jobs green. 501 remains live-unverified until that release.
+PS-3.11 remains in_progress. No grant/deployment/install is created by this review.
 
-Earlier #2316/#2308/workerPASS#2289/#2277/#2269/#2260/#2215 and releases carry.
-Direct497 already DONE#2301: no repeated npmci/build/install/composer work or touching
-/Users/josh/Projects/rora-fix497; its unpushed commit/uncommitted report stay there.
-Skills:none. MAIN UI TOUCHED:none. Ledger delta0. Five inherited untracked paths
-preserved. Docs-only [skip ci] publication on guardedios/platform-sweep.
+Current release facts from combined updates: android client2537407b all10green
+(#2323); assembledR2.2.8 dd94c0f1 (#2325) applied by owner#2326, but verifier#2328
+withheld deploy-verified because viewer like/comment/board routes failed on
+others' posts. DO NOT installRdd94. Server operator receipt eab8e6bd and verifier
+70220bc5 record48/50 and49 applied (49 assets0/likes0); no SQL action here.
+The old context's49 pending-decision note is superseded by those receipts.
+Separate owner portal held-item/deletion decisions and phone testing remain.
+
+Earlier#2320/#2316/#2308/worker#2289/#2277/#2269/#2260/#2215 carries at original
+scope; 1d87's CI exception is historical and does NOT apply tobd44 or releases.
+Direct497 already DONE#2301: no repeated npmci/build/install/composer work or
+other-checkout changes. Current phone baseline remains in section4. Skills:none.
+MAIN UI TOUCHED:none. Social ledger delta0. Five inherited untracked paths kept.
+Docs-only [skip ci] publication on guardedios/platform-sweep.
 
 ## 3. Other source, open items, binding state and decisions
 

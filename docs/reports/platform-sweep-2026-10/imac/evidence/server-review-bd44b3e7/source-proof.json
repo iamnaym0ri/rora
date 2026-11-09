@@ -1,0 +1,52 @@
+{
+  "source": "bd44b3e76fe75e3ae2eb1d429fcb806795952c93",
+  "base": "dd94c0f1dc834523c0decbea4075178ecac20318",
+  "parent": "dd94c0f1dc834523c0decbea4075178ecac20318",
+  "changedPaths": [
+    "backend-logic/tests/heldPostReads.test.mjs",
+    "backend-logic/tests/pexelsAsPosts228.test.mjs",
+    "backend-logic/tests/viewerPostRoutes229.test.mjs",
+    "backend-logic/verseArch/verseModel.js",
+    "backend-logic/verseArch/verseService.js",
+    "docs/reports/platform-sweep-2026-10/server/context.md",
+    "docs/reports/platform-sweep-2026-10/server/evidence/round-229/ci-local.txt",
+    "docs/reports/platform-sweep-2026-10/server/findings.json",
+    "docs/reports/platform-sweep-2026-10/server/release-proposal-2-2-9.md",
+    "docs/reports/platform-sweep-2026-10/server/round-229.md",
+    "shared/legal/release.json"
+  ],
+  "unchangedAuthorFunctions": {
+    "backend-logic/verseArch/verseService.js:fetchAuthorHeldPostDetail": true,
+    "backend-logic/verseArch/verseService.js:projectTextOperationPost": true,
+    "backend-logic/verseArch/verseService.js:updateAestheticPost": true,
+    "backend-logic/verseArch/verseService.js:getAestheticPost": true,
+    "backend-logic/verseArch/verseService.js:deleteAestheticPost": true,
+    "backend-logic/verseArch/verseService.js:resolvePostPrivateAccess": true,
+    "backend-logic/verseArch/verseModel.js:getVersePost": true,
+    "backend-logic/verseArch/verseModel.js:deleteOwnedVersePost": true,
+    "backend-logic/verseArch/verseModel.js:updateVersePost": true
+  },
+  "unchangedTrees": {
+    "rora-frontend": true,
+    "rora-admin-portal": true,
+    "embed-worker": true,
+    "infra/release": true,
+    "backend-logic/scripts/sql": true,
+    "docs/reports/platform-sweep-2026-10/server/contracts": true
+  },
+  "bindingCount": 357,
+  "activationAllowed": false,
+  "changedBindings": {
+    "backend-logic/verseArch/verseModel.js": {
+      "bound": "024ade60185a2e8a193ff2ce4bcd128f2d343ebd62b18b9ac3b644c4d31c6b53",
+      "actual": "024ade60185a2e8a193ff2ce4bcd128f2d343ebd62b18b9ac3b644c4d31c6b53"
+    },
+    "backend-logic/verseArch/verseService.js": {
+      "bound": "bfdb08111fac3467c6ca3a21c01c693e1432404f4e35c71992b4b4afed65cca5",
+      "actual": "bfdb08111fac3467c6ca3a21c01c693e1432404f4e35c71992b4b4afed65cca5"
+    }
+  },
+  "newSql": false,
+  "newMigrationProofRequired": false,
+  "backendLockBlob": "805cf0e3cab8be324dad8f14941f05dd515b3f43"
+}

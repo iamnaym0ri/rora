@@ -1,0 +1,4 @@
+Source: bd44b3e76fe75e3ae2eb1d429fcb806795952c93
+Workflow 42570517701, job 129006571841; GitHub job-log excerpt, ANSI removed.
+2026-11-09T06:06:44.3923048Z  Test Files  312 passed (312)
+2026-11-09T06:06:44.3946849Z       Tests  4861 passed (4861)
