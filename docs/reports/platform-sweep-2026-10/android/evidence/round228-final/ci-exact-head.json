@@ -1,0 +1,61 @@
+{
+  "ok": false,
+  "sha": "2537407b8d0573a6d02376ddb93d2c96f0bdfb76",
+  "workflows": [
+    {
+      "workflow": "Rora Baseline Checks",
+      "run": 42544518585,
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": {
+        "Frontend Lint And Build": "failure",
+        "Backend Syntax Gate": "failure",
+        "Protected Data Codec": "failure",
+        "Admin Control Plane": "failure"
+      }
+    },
+    {
+      "workflow": "Secret Scan",
+      "run": 42544518536,
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": {
+        "Tracked Source Secret Guardrail": "failure",
+        "History Secret Scan": "failure"
+      }
+    },
+    {
+      "workflow": "Rora Backend Suites",
+      "run": 42544518495,
+      "status": "completed",
+      "conclusion": "failure",
+      "jobs": {
+        "Backend Vitest (whole suite)": "failure",
+        "Security Node Suites": "failure",
+        "Embed Worker Proofs": "failure",
+        "Legal Artifact Integrity": "failure"
+      }
+    }
+  ],
+  "reasons": [
+    "Rora Baseline Checks: run 42544518585 concluded failure",
+    "Rora Baseline Checks: job \"Frontend Lint And Build\" failure",
+    "Rora Baseline Checks: job \"Backend Syntax Gate\" failure",
+    "Rora Baseline Checks: job \"Protected Data Codec\" failure",
+    "Rora Baseline Checks: job \"Admin Control Plane\" failure",
+    "Secret Scan: run 42544518536 concluded failure",
+    "Secret Scan: job \"Tracked Source Secret Guardrail\" failure",
+    "Secret Scan: job \"History Secret Scan\" failure",
+    "Rora Backend Suites: run 42544518495 concluded failure",
+    "Rora Backend Suites: job \"Backend Vitest (whole suite)\" failure",
+    "Rora Backend Suites: job \"Security Node Suites\" failure",
+    "Rora Backend Suites: job \"Embed Worker Proofs\" failure",
+    "Rora Backend Suites: job \"Legal Artifact Integrity\" failure"
+  ],
+  "readAt": "2026-11-09T01:14:47.618Z",
+  "urls": [
+    "https://github.com/iamnaym0ri/rora/actions/runs/42544518585",
+    "https://github.com/iamnaym0ri/rora/actions/runs/42544518536",
+    "https://github.com/iamnaym0ri/rora/actions/runs/42544518495"
+  ]
+}

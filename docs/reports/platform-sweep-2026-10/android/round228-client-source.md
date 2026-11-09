@@ -1,6 +1,6 @@
 # Round 2.2.8 — Pexels post actions, final client candidate
 
-Task `android-incorporate-server`, execution `android-mw8k0k4x-dr9wg`, causation `da5f97e3-5b89-4454-abd0-6a070cbe2f79` (#2315). The source handoff names the final containing commit and its exact hosted verdict. This pre-push report alone does not assert hosted CI success.
+Task `android-incorporate-server`, execution `android-mw8k0k4x-dr9wg`, causation `da5f97e3-5b89-4454-abd0-6a070cbe2f79` (#2315). Candidate `2537407b8d0573a6d02376ddb93d2c96f0bdfb76` is pushed but WITHHELD: GitHub prevented all ten required jobs from starting because of account billing/spending limits. This later docs checkpoint records PS-OPS-CI-500; no client-source published.
 
 ## Source and behavior
 
@@ -35,13 +35,21 @@ Four ignored preview assets were temporarily moved within the verified workspace
 
 ## Exact-head gate and remaining limits
 
+**PS-OPS-CI-500 — owner action.** Restore GitHub Actions availability in Billing & plans, then authorize reruns of the existing exact-head runs. GitHub does not distinguish failed payments from the spending limit in its annotation; the precise account fact is UNKNOWN (owner supplies). No billing change, workflow/guard change, automatic rerun or new non-skip-ci push. Local passes cannot replace hosted results.
+
+- Baseline: https://github.com/iamnaym0ri/rora/actions/runs/42544518585
+- Secret Scan: https://github.com/iamnaym0ri/rora/actions/runs/42544518536
+- Backend Suites: https://github.com/iamnaym0ri/rora/actions/runs/42544518495
+
+The actual readCi/evaluateCi verdict is false. All10 required jobs have zero steps and runnerId0; every annotation reports the same account-payments/spending-limit start failure. No code failure or successful hosted execution can be inferred; no execution logs exist. The receipt was generated after candidate2537407b and is archived in this later docs checkpoint, not in253.
+
 The final containing candidate is pushed WITHOUT `[skip ci]` to the existing `android/platform-sweep-226-r` CI ref, a fast-forward from5a061584. The managed local branch remains `android/platform-sweep-226`. One CI ref avoids duplicate hosted runs for the same head. Deployment guards and workflows are unchanged. The server-only CI disposition does not cover this candidate: all ten required jobs and the real `infra/release/ciGate.mjs` evaluation must pass before publishing client-source.
 
-The existing read-only `evidence/release227-client/final-ci-reader.mjs` records the post-push verdict at `evidence/round228-final/ci-exact-head.json`. That local receipt is generated after this commit and is not claimed as a committed blob. Handoff evidence supplies the exact verdict and hosted run URLs. If any required job is unfinished or red, do not publish client-source.
+The existing read-only `evidence/release227-client/final-ci-reader.mjs` records the post-push verdict at `evidence/round228-final/ci-exact-head.json`, archived alongside the annotations in this later checkpoint. Handoff evidence supplies the exact verdict and hosted run URLs. Do not publish client-source while any required job is unfinished or red.
 
-497/498 remain fixed-unverified for independent review/release/owner observation;499 is verified for its source/build dependency only. PS-3.11/PS-3.26 remain in_progress; PS-4.03 is unchanged. Server migrations48/49/50, including the sensitive historical-like decision, remain with the owner-granted release. No migration applied here. Earlier484/other phone findings are not re-certified. Historical browser debt482/483,495 and PS-FEAT-CALL-PUSH remain as previously recorded; these targeted checks do not turn that historical full sweep green. Store/provider facts and legal activation prerequisites remain open; no owner acceptance claimed.
+497/498 remain fixed-unverified for independent review/release/owner observation;499 is verified for its source/build dependency only.500 is open pending owner action. PS-3.11/PS-3.26 remain in_progress; PS-4.03 is unchanged. Server migrations48/49/50, including the sensitive historical-like decision, remain with the owner-granted release. No migration applied here. Prior phone findings are not re-certified. Historical browser debt482/483,495 and PS-FEAT-CALL-PUSH remain as previously recorded; these targeted checks do not turn that historical full sweep green. Store/provider facts and legal activation prerequisites remain open; no owner acceptance claimed.
 
-MAIN UI TOUCHED: none in this round. BOUND FILES FINAL: yes; cumulative request fulfilled. Skills used: Playwright for the authorized isolated Chromium regression checks. No phone/ADB access, install, real media capture, social action, production write/deploy/environment change or user email. Forty inherited untracked status rows preserved; no reset/clean or other checkout changes. A16/account30 and iPhone/account28 remain under the prior owner497 installed-state receipt; no fresh device observation claimed.
+MAIN UI TOUCHED: none in this round. BOUND FILES FINAL: yes; cumulative request fulfilled. Skills used: Playwright for isolated Chromium checks; gh-fix-ci for read-only diagnosis. gh is unavailable; the GitHub connector confirmed no steps/logs, then the existing read credential fetched annotations unavailable through that connector. The stop is GitHub's owner-controlled account gate, not a skill approval flow. No phone/ADB access, install, real media capture, social action, production write/deploy/environment change or user email. Forty inherited untracked status rows preserved; no reset/clean or other checkout changes. A16/account30 and iPhone/account28 remain under the prior owner497 installed-state receipt; no fresh device observation claimed.
 
 CONTEXT FILE: `docs/reports/platform-sweep-2026-10/android/context.md` at this containing commit.
 

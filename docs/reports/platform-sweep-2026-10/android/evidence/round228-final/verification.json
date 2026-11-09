@@ -79,8 +79,17 @@
     "reason": "frontend bytes unchanged from b18; focused .2 and browser rechecked after fold"
   },
   "hostedCI": {
-    "status": "must pass on final containing commit before client-source; receipt generated after push",
-    "reader": "../release227-client/final-ci-reader.mjs"
+    "candidate": "2537407b8d0573a6d02376ddb93d2c96f0bdfb76",
+    "ok": false,
+    "status": "all10 jobs prevented from starting by GitHub account billing/spending gate",
+    "requiredJobs": 10,
+    "executedSteps": 0,
+    "runs": [42544518585, 42544518536, 42544518495],
+    "reader": "../release227-client/final-ci-reader.mjs",
+    "receipt": "ci-exact-head.json",
+    "annotations": "ci-annotations.json",
+    "finding": "PS-OPS-CI-500",
+    "ownerAction": "Restore Actions availability and authorize exact-head reruns; no unchanged product rebuild."
   },
   "installed": false
 }

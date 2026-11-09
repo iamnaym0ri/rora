@@ -1790,7 +1790,7 @@
     ],
     "status": "fixed-unverified",
     "supersedes": [],
-    "proposed_fix": "Client implementation complete;499 server fold precedes guarded mobile/Android builds, all10hosted checks and one client-source. Independent review and release/owner observation remain.",
+    "proposed_fix": "Client implementation,499 fold and local builds complete.500 prevents hosted jobs from starting; all10green remain required before client-source. Independent review/release/owner observation remain.",
     "owner_decision_needed": false
   },
   {
@@ -1810,5 +1810,22 @@
     "supersedes": [],
     "proposed_fix": "Fulfilled by server1d87 and verified on combined ef83; no further fold request. Client-source exact hosted gate remains required separately.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-OPS-CI-500",
+    "workstream": "D",
+    "surface": "ci",
+    "title": "GitHub account billing/spending gate prevents all required candidate jobs from starting",
+    "criterion": "PLATFORM-SWEEP r4 Part6 A-07 and owner round2.2.8 directive: all10 hosted jobs on exact combined client head, no server-only exception",
+    "severity": "P1",
+    "evidence": [
+      "HOSTED METADATA: candidate2537407b8d0573a6d02376ddb93d2c96f0bdfb76 pushed on android/platform-sweep-226-r. Actual readCi/evaluateCi=false. Runs42544518585,42544518536,42544518495 concluded failure. evidence/round228-final/ci-exact-head.json.",
+      "HOSTED ANNOTATIONS: all10required jobs have steps0/runnerId0 and the same account-payments-or-spending-limit failure. No code/test step started; no execution logs. Precise billing state UNKNOWN (owner supplies). evidence/round228-final/ci-annotations.json.",
+      "LOCAL SOURCE/BUILD:357bindings,9813freeze, ordinary mobile/Android,18focused Node and5Chromium pass. Local results cannot substitute for the hosted gate. No billing/workflow/guard change or rerun attempted."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Owner restores GitHub Actions availability and authorizes reruns of the three existing runs on2537407b. Coordinator dispatches exact-head verification; client-source only after all10green. Keep candidate-r pinned; unchanged product needs no rebuild.",
+    "owner_decision_needed": true
   }
 ]

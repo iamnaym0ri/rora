@@ -1018,3 +1018,7 @@ Fetched e76f4696; read-only Git-object comparison and actual-client callback fix
 ## Round 2.2.8 final client source
 
 Server1d87 merged once atef83; four bindings and frozen field exactly folded.499 source/build dependency verified closed;357bindings,9813freeze, ordinary mobile/Android builds pass.154packaged assets match; no fixture/private-data findings.12Pexels+6imported497 and5Chromium scenarios pass; unchanged2817Node/4skips and0error lint carry.497/498 remain fixed-unverified pending review/release. Final handoff supplies all10 exact-head hosted verdict; server-only exception does not apply. No install/production action. MAIN UI TOUCHED:none; BOUND FILES FINAL:yes; Playwright. [round228-client-source.md](round228-client-source.md).
+
+## Round 2.2.8 hosted CI start blocked — 500
+
+Candidate2537407b pushed on CI ref but withheld. All10required jobs failed before starting:steps0/runnerId0, identical GitHub account-payments/spending-limit annotation. Actual evaluateCi=false; no code steps or logs.500open P1: owner restores Actions availability and authorizes existing3run reruns; coordinator holds continuation. Local builds/tests remain green; no guard/billing/workflow change, automatic rerun or extra CI push. Exact receipts archived in later docs checkpoint; no client-source or install. Skills:gh-fix-ci read-only diagnosis, Playwright. [round228-client-source.md](round228-client-source.md).
