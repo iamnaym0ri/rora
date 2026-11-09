@@ -1778,12 +1778,13 @@
     "workstream": "B",
     "surface": "web",
     "title": "Aesthetic phone seed paths retain one-way likes and hide normal post actions and credit",
-    "criterion": "Owner Pexels as posts round2.2.8 (8 Nov 2026); pexels-as-posts-2026-11-09.1 section6; seed_curation_v1",
+    "criterion": "Owner Pexels as posts round2.2.8 (8 Nov 2026); pexels-as-posts-2026-11-09.1 section6, unchanged in .2; seed_curation_v1",
     "severity": "P2",
     "evidence": [
       "SOURCE/FIXTURE: round228-client-checkpoint.md and evidence/round228/. Numeric post identity wins over legacy seed flags; held legacy IDs resolve through the existing focus read before actions. No seed-event likes. Carried liked_by_me/counts support unlike/relike/zero ACK; comments, board save/unsave and curated reports use canonical post routes. Attribution is versioned curation only; numeric exclusions; Verse author persona preferred over Main profile.",
       "FIXTURE: twelve new Node cases, seven fail against pre-clientb498 as a callback negative control. Full Node263files2817pass/4skips. Five actual Chromium consumer scenarios pass with success and refusal cases, report payload, no actions on unavailable legacy item, exact links and changed-control height checks. Zero external/API network requests/page errors. No phone certification or deployed-contract assertion.",
-      "SOURCE: feed actions carry only comments/save/actions initialSheet through the existing phone navigation arm; actual callback tests retain draft/scroll/return path and reject unknown sheet. Main and desktop navigation unchanged."
+      "SOURCE: feed actions carry only comments/save/actions initialSheet through the existing phone navigation arm; actual callback tests retain draft/scroll/return path and reject unknown sheet. Main and desktop navigation unchanged.",
+      "SOURCE/FIXTURE: exact server e76f4696 contract .2 read from Git; eight compatibility checks and twelve focused client tests pass. All prior fixture objects and client section6 unchanged. Actual normalizers retain recovered historical likes/counts; actual ordinary like callbacks roll back the published private403 shape without seed-event/retry. round228-contract2-compatibility.md. No new product changes, backend verdict or deployed proof."
     ],
     "status": "fixed-unverified",
     "supersedes": [],
@@ -1795,11 +1796,12 @@
     "workstream": "B",
     "surface": "web",
     "title": "Approved Pexels phone action handoff needs its frozen intent and legal bindings folded",
-    "criterion": "Owner Pexels as posts round2.2.8 (8 Nov 2026); pexels-as-posts-2026-11-09.1; unchanged Command Panel freeze and legal artifact gates",
+    "criterion": "Owner Pexels as posts round2.2.8 (8 Nov 2026); pexels-as-posts-2026-11-09.1/.2; unchanged Command Panel freeze and legal artifact gates",
     "severity": "P2",
     "evidence": [
       "SOURCE/BUILD: check_go(android-build) go. Ordinary mobile build isolation17 and operations18/18 pass; freeze9812/9813, only OPEN_POST_FOCUS|OPEN_POST.bodyHash changed02185f8b2b5de6f1->edc55d0d6ccadd04. round228-final-fold-request.json specifies frozen intent-surface.json /arms/102/bodyHash only. No baseline or guard edit by android.",
-      "SOURCE: separate legal guard reports exactly verseNav.jsx and AestheticPhonePostFocus.jsx stale locally. Cumulative legal-binding-request.json adds the two imported497 hashes to those two, relative to server7aff4fd2. activationAllowedfalse. No API/contract/migration addition requested."
+      "SOURCE: separate legal guard reports exactly verseNav.jsx and AestheticPhonePostFocus.jsx stale locally. Cumulative legal-binding-request.json adds the two imported497 hashes to those two, relative to server7aff4fd2. activationAllowedfalse. No API/contract/migration addition requested.",
+      "SOURCE: e76f4696 still carries all four old hashes and unchanged /arms/102/bodyHash. Existing #2310 request remains current; server began #2311. No duplicate request, bypass or repeated build. Incorporation awaits reviewed final fold; round228-contract2-compatibility.md and evidence/round228/contract2-compatibility.json."
     ],
     "status": "open",
     "supersedes": [],

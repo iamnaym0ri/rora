@@ -1,0 +1,56 @@
+{
+  "source": "fixture/read-only Git objects; not incorporated, independently accepted, built or deployed",
+  "client": "b18d4d5e005403c67dade7a522470d5b98f129bf",
+  "previous": "7aff4fd2d266b57e9ccf953d9ac18d20fe514174",
+  "published": "e76f4696a30adc56173ca382cba89ae12d34dee7",
+  "contract": "pexels-as-posts-2026-11-09.2",
+  "hashes": {
+    "contract": "9dddfa5a183ea9a36f5e569df9113a7c50efd0ac00a9d92ce02abb41a32672db",
+    "fixtures": "053a080a758da2a1f407d51accc1f59679e15ff84a0dca206b3b6200604821b8",
+    "clientSection6": "85440b4f3cf0ab8eef098cf7ce073a5d6a26961bc3da29327c7142eb1b6a592f"
+  },
+  "checks": [
+    "Identity, attribution, feed and client sections 1/4/5/6 are byte-identical",
+    "All 12 existing fixture objects are unchanged; only two new objects",
+    "feed: actual normalizer keeps recovered historical like/count and attribution",
+    "feed: actual ordinary like callback rolls back published private-403 shape, no retry/seed-event",
+    "focus: actual normalizer keeps recovered historical like/count and attribution",
+    "focus: actual ordinary like callback rolls back published private-403 shape, no retry/seed-event",
+    "Published source still needs exactly the existing four binding hashes and one frozen bodyHash",
+    "Published delta has no frontend/admin/worker or lockfile changes"
+  ],
+  "pendingBindings": [
+    {
+      "path": "rora-frontend/src/verseNav.jsx",
+      "published": "ec89ba4916350be4d180a2a99eac422c4c855029547017ed5a3e8afcae4d0d5c",
+      "required": "818eb013cd0d9734abd41d3d72c58b3bd68febff4ed832553025dcc175c67009"
+    },
+    {
+      "path": "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+      "published": "3ae68a387d3f7522c292f3d4b5aa545fbd95613b1f87652819451e749c98b3b5",
+      "required": "4bc70e09d8c65d5a231bd367fcf0d7d6f9035df7ecac8c161c75b00123775fce"
+    },
+    {
+      "path": "rora-frontend/src/platform/composerStages.js",
+      "published": "a29d3e36a938c0b88e7415bc7b283a49bec3700804f9c6cb58f1f9dcc4929ffa",
+      "required": "e897a9e3a1d130a6d93b576e5bdd48e2d88a25774cd82b7a315d45d5a8d76327"
+    },
+    {
+      "path": "rora-frontend/src/platform/useComposerStages.js",
+      "published": "f154bafab4fc68949390f5451a6a69f61807817bc8d51525d1f86d202bf632d5",
+      "required": "e2b998d7a9f048ffc6a66a6abc22ba5a48e763b655d4f07d450f01205f79622d"
+    }
+  ],
+  "frozenIntent": {
+    "path": "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+    "pointer": "/arms/102/bodyHash",
+    "published": "02185f8b2b5de6f1",
+    "required": "edc55d0d6ccadd04"
+  },
+  "limits": [
+    "No new seed-event consumer: its 409/503 do not add a client API path.",
+    "Recovered historical fields are composed with the unchanged focus fixture.",
+    "Private 403 is injected into the ordinary callback; no backend/DB authority certification.",
+    "Prior full Node/Chromium evidence carries; independent server review and final fold remain pending."
+  ]
+}
