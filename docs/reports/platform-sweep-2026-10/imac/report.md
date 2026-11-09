@@ -1,5 +1,16 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: REVIEW-PASS on e76f4696 (#2312), round2.2.8 corrections.**
+[server-review-e76f4696.md](server-review-e76f4696.md): 778 post authority and779
+atomic promotion/carry independently accepted at source, fixed-unverified pending
+release. Local28/28 handler cases; hostedPG17 and supplemental localPG18.4 SQL11/11;
+exact hostedCI10/10, actualevaluateCi=true, backend4849/311files. Legal357/357,
+activationfalse. Migration50 adds no data change at apply; sensitive49 remains an
+owner release decision. No new finding, product/phone/production action. Prior
+six-point acceptances carry; future client folds need their own exact-head review.
+Evidence: `evidence/server-review-e76f4696/`. Older entries below are historical.
+
+
 **Latest server review: CHANGES REQUIRED on 7aff4fd2 (#2305), round2.2.8 Pexels as posts.**
 Two delta findings: PS-SEC-API-778 (P1, seed-like bypasses ordinary contact/private authority)
 and PS-FUNC-API-779 (P2, failed creation-time carry is permanently lost). Original17 tests

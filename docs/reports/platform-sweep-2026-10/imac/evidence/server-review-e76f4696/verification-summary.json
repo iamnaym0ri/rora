@@ -1,0 +1,32 @@
+{
+  "source": "e76f4696a30adc56173ca382cba89ae12d34dee7",
+  "base": "7aff4fd2d266b57e9ccf953d9ac18d20fe514174",
+  "verdict": "review-pass",
+  "corrected_at_source": [
+    "PS-SEC-API-778",
+    "PS-FUNC-API-779"
+  ],
+  "register_status": "fixed-unverified",
+  "local_handler": {
+    "supplied": 24,
+    "reviewer": 4,
+    "passed": 28
+  },
+  "sql": {
+    "hosted": "PostgreSQL 17, 11/11",
+    "local": "PostgreSQL 18.4, 11/11 supplemental"
+  },
+  "hosted_backend": {
+    "tests": 4849,
+    "files": 311
+  },
+  "required_ci": "10/10; actual evaluateCi ok:true",
+  "legal_source_bindings": 357,
+  "activationAllowed": false,
+  "new_blockers": [],
+  "remaining": "Owner decision on sensitive migration49; separate client binding fold/assembly, installed/live/owner acceptance not reviewed.",
+  "main_ui_touched": "none",
+  "skills_used": [],
+  "production_actions": 0,
+  "phone_actions": 0
+}

@@ -1,0 +1,17 @@
+{
+  "source": "e76f4696a30adc56173ca382cba89ae12d34dee7",
+  "sourceBindings": 357,
+  "mismatches": [],
+  "activationAllowed": false,
+  "unchanged_from_7aff4fd2": {
+    "rora-frontend": true,
+    "rora-admin-portal": true,
+    "embed-worker": true,
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_48_post_like_functions.sql": true,
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_48_post_like_functions.verify.sql": true,
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_48_post_like_functions.rollback.sql": true,
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.sql": true,
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.verify.sql": true,
+    "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.rollback.sql": true
+  }
+}

@@ -3,40 +3,41 @@
 ## 1. RESUME HERE
 
 Phase3 PLATFORM-SWEEP r4 / round2.2.8 Pexels as posts. Current task imac-review-server,
-execution imac-mw8iwkqd-2gs6c, causation e6407e49-a678-4113-bc67-93e8d3784d7c (#2305).
-Review COMPLETE: CHANGES REQUIRED on exact7aff4fd2d266b57e9ccf953d9ac18d20fe514174,
-server/platform-sweep-228 (also -228-r), delta from R1813399ec330a78223034c69073ac228effcea32.
-One handoff is prepared in this docs commit; on retry check receipts by execution/dedup,
-publish only if owed, never rerun completed review. Last managed handoff#2297 installedR,
-docs0eb445a2eb76aec7d10977fbc52f3aec008ca6ad. Last direct-owner informational#2301
-completed497; it is not a source or managed install receipt.
+execution imac-mw8jugpq-80q1h, causation afb50d91-f5b6-4831-bb39-ef57edfb07ae (#2312).
+Review COMPLETE: REVIEW-PASS on exacte76f4696a30adc56173ca382cba89ae12d34dee7,
+server/platform-sweep-228 (also -228-r), corrective delta from7aff4fd2d266b57e9ccf953d9ac18d20fe514174.
+One handoff is prepared in this docs commit; on retry check execution/dedup receipt and
+publish only if owed. Last published review#2308 on7aff4fd2 was changes-required;
+its docs are ef17502495f1e76dc58c084e7eb8c7a1ded95b9c. Its unchanged acceptances carry.
+Last direct-owner informational#2301 completed497; never repeat its stale instructions.
 
-Two OPEN defects: PS-SEC-API-778 P1 seed-like skips contact/private authority; PS-FUNC-API-779
-P2 transient creation-time carry failure is never recovered. Both server-owned. Report
-server-review-7aff4fd2.md, evidence/server-review-7aff4fd2/, register findings.json/report.md.
-Original17tests pass; reviewer3 added assertions fail. Exact hostedCI10/10 actualevaluateCi=true.
-HostedPG17 supplied8/8; independently repeated supplied8/8 on localPG18.4 (do not call localPG17).
-Whole hosted backend4842/311files. All357 legal bindings match; three refreshed, activationfalse.
-No product code edit. Current client/native/worker/portal trees equal R. No new phone action.
+PS-SEC-API-778 and PS-FUNC-API-779 corrections independently accepted at source,
+now fixed-unverified pending release/live proof. Private/contact restrictions precede
+seed-like/taste writes. Migration50 makes promotion+historical carry one transaction;
+a failed carry leaves no post/link, retry carries, existing posts retain later unlikes.
+Report server-review-e76f4696.md, evidence/server-review-e76f4696/, findings.json/report.md.
+Local24supplied+4reviewer =28/28. HostedPG17 SQL11/11; supplemental localPG18.4 SQL11/11.
+Exact hostedCI10/10, actualevaluateCi=true, backend4849/311files. Legal357/357, activationfalse.
+Migrations48/49/client/native/portal/worker unchanged from priorreview. No new blocker.
+No product or phone action. No production migration, deploy, variable or email.
 
 ## 2. Next step
 
-Publish changes-required satisfies server-review source7aff4fd2 to server, then END.
-Server fixes778/779 coherently, tests denied authority/recovered carry without resurrecting
-unlikes, publishes exact corrective source with full hostedCI. Android integrates after review.
-Re-review only corrective delta; accepted identity/concurrency, feed credit/exclusions,
-ordinary comments/boards/reports and supplied SQL controls carry at their documented scope.
-Owner chooses sensitive49 and its disclosed historical unlike limitation; no production grant
-in this task. PS-3.01 remains in_progress. No owner step required to fix the two code defects.
+Publish review-pass satisfies server-review sourcee76f4696 to server+android, then END.
+Server/coordinator route the separate android client fold and next assembly; android
+uses pexels-as-posts-2026-11-09.2 section6. Android#2310 b18d4d5e requests four client
+legal hashes plus frozen arm102 bodyHash fold; this review does not certify that future
+source. Future reviews cover exact delta only. Accepted comments/boards/reports and
+feed attribution/identity carry from#2308. PS-3.01 remains in_progress; no owner action
+is needed for these corrected source defects. Owner separately decides sensitive49
+(backfill, restore point, historical-unlike limitation) in the release proposal;
+48 precedes50/API. Rollback order49,50,48. Never apply to production in review.
 
-Earlier serverPASS#2289 on7aa8fb40, #2277/#2269/#2260/#2215 and releases carry. No repeated
-worker/native tests. Direct497 already DONE#2301: no repeat npmci/build/install/composer work,
-no changes in /Users/josh/Projects/rora-fix497. It stays unpushed, report uncommitted there.
-Do not treat the stale brief's dependency mismatch or passcode stop as open.
-
-Skills this review:none. MAIN UI TOUCHED:none. Ledger delta0. No build/install, production,
-deploy, env, SQL outside disposable fixtures, user email or shared product edit. Five inherited
-untracked paths preserved. Docs-only [skip ci] publication on guardedios/platform-sweep.
+Earlier serverPASS#2289 on7aa8fb40, #2277/#2269/#2260/#2215 and releases carry.
+Direct497 already DONE#2301: no repeat npmci/build/install/composer work or touching
+/Users/josh/Projects/rora-fix497. It remains unpushed, its report uncommitted there.
+Skills:none. MAIN UI TOUCHED:none. Ledger delta0. Five inherited untracked paths
+preserved. Docs-only [skip ci] publication on guardedios/platform-sweep.
 
 ## 3. Other source, open items, binding state and decisions
 
