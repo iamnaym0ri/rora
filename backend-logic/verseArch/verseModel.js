@@ -558,6 +558,17 @@ export async function toggleLike({ postId, userId }) {
   });
 }
 
+// PLATFORM-SWEEP 2.2.8: an idempotent like that can never become an unlike (migration 48), for the seed-event route.
+export async function ensurePostLike({ postId, userId }) {
+  const { data, error } = await supabase.rpc("ensure_post_like_v1", {
+    p_post_id: Number(postId),
+    p_user_id: Number(userId),
+  });
+  if (error) throw error;
+  const row = Array.isArray(data) ? data[0] : data;
+  return { liked: row?.liked === true, inserted: row?.inserted === true };
+}
+
 export async function hasUserLikedPost(postId, userId) {
   const { data, error } = await supabase
     .from("rora_post_likes")

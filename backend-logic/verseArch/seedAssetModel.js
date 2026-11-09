@@ -196,6 +196,31 @@ export async function repairLegacySeedVerseTypes({ from = "aesthetic", to = "aes
   return results;
 }
 
+// PLATFORM-SWEEP 2.2.8 ("Pexels as posts"): the attribution of the posts a page shows, by the authoritative link
+// (verse_seed_assets.promoted_post_id, unique). Only the public credit fields; one indexed read per page.
+export async function listSeedAssetsByPromotedPostIds(postIds = []) {
+  const ids = [...new Set((Array.isArray(postIds) ? postIds : [])
+    .map((value) => Number(value)).filter((value) => Number.isSafeInteger(value) && value > 0))];
+  if (!ids.length) return [];
+  const { data, error } = await supabase
+    .from("verse_seed_assets")
+    .select("id, promoted_post_id, source_platform, source_page_url, creator_name, creator_url, license_type, license_url, attribution_text, curated_label")
+    .in("promoted_post_id", ids);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function listSeedAssetPromotedPostIds(assetIds = []) {
+  const ids = uniqueStrings(assetIds).filter(isUuid);
+  if (!ids.length) return [];
+  const { data, error } = await supabase
+    .from("verse_seed_assets")
+    .select("id, promoted_post_id")
+    .in("id", ids);
+  if (error) throw error;
+  return (data || []).map((row) => Number(row?.promoted_post_id || 0)).filter((value) => value > 0);
+}
+
 export async function listSeedAssetFeatureSources({
   verseType,
   limit = 120,

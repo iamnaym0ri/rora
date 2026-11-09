@@ -1,33 +1,41 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.7: SECOND RE-ASSEMBLED RELEASE-SOURCE R on `server/platform-sweep-227-r` (awaiting the owner's grant)
+## 1. RESUME HERE — round 2.2.8 "Pexels as posts": ONE server-source on `server/platform-sweep-228` (from R `1813399e`)
 
-- **Last task:** `server-assemble` / exec `server-mw8bjw1y-totbk`, causation `21f5390f-…` (iMac PASS #2289 on `7aa8fb40`;
-  coordinator lean review PASS). Proposal: `release-proposal-2-2-7.md` (second re-assembly). Evidence:
-  `evidence/release-2-2-7-assembly/`. Report: `round-227.md` §17.
-- **R = the head of `server/platform-sweep-227-r`** (the handoff names the SHA) = product `7aa8fb40` + one docs commit.
-  It supersedes `54b3f268` (#2264) and `0265966a` (#2279).
-  - `7aa8fb40` = `54b3f268` + `2785748f` (mapping `.2`, 125) + `4e4d2c90` (one-line island, 126) + `8358469a`/`a40fa619`
-    (770–772) + `0265966a` docs + `2548eb28` (V-1 video rule 127, sampler 773) + `7aa8fb40` (774).
-  - `54b3f268` = product `7adcd67c` = android `5a061584` + iOS 766 by path from `ba8ca5ca`; server-source `4204a891`.
-- **Checks on the product export:** vitest 4825/4825; vite build PASS (freeze 9813/9813); island 18 + 1; worker CI 9/9
-  and the iMac probes (image 24 + 21, video 59); legal 357 OK; lockfiles equal live; `backend-logic` identical to
-  `54b3f268` (33 PG17 carry).
-- **Production steps:** P0 (`rel.mjs ci R`), the M-1 read; migrations 46 then 47 (with verifies and D-066 reads); the
-  worker (mapping `.2` for images and videos, rollback `577d7bc1`); the M-1 follow-up (one guarded UPDATE to `.2` only if
-  `10-06.1` or `11-08.1` is pinned); the API (rollback `bb003461`); the web (rollback
-  `dpl_Bsm1i7YR6HSZgJjpsj6QE7oktNJy`); M-2 class counts for images and videos (the owner releases in the portal); smoke.
-  No variable; no legal document step.
-- **Live:** still R2.2.6 `f8b758bf`.
-- This worktree has the local branch `server/platform-sweep-227-r` checked out (tracks origin).
+- **Last task:** `server-contract-request` / exec `server-mw8hmyk1-8f4mf`, causation `fbc8760d-…` (android #2303;
+  owner decision 8 Nov 23:58Z). Report: `round-228.md`. Client contract: `contracts/pexels-as-posts-2026-11-09.md`
+  (+ `.fixtures.json`). Evidence: `evidence/round-228/` (audit-role live reads, local CI).
+- **Source = the head of `server/platform-sweep-228`**, also pushed as `server/platform-sweep-228-r` for Backend Suites
+  (the handoff names the SHA). Fast-forward only.
+- **Live is still R2.2.7 `1813399e`** (API `3c80867a`, worker `8934d6d5`, web `dpl_G2q2ZgYM…`; deploy-verified #2294;
+  installed on both phones #2297/#2298). The 2.2.7 receipt and verification docs are on `server/platform-sweep-227-r`
+  (`6fccd605`, `e4e6449a`), not on this branch.
+- **Key fact (audit mismatch):** every eligible Pexels image is ALREADY a post by @rora (the 5-minute promoter since
+  March; the feed is posts only), so nothing is backfilled. 2.2.8 adds:
+  - the credit (`curation`, `seed_curation_v1`) in the feed and Post Focus;
+  - `seed:` ids routed to the post (lazy on first use; idempotent seed-event like);
+  - no like or comment notification to @rora;
+  - a `seed:` exclude id no longer empties the feed (776);
+  - a truthful promotion job count (777);
+  - migrations 48 (not sensitive) and 49 (SENSITIVE: one-time carry-over of the one-way seed likes).
+- **Checks:**
+  - whole vitest 4842/4842;
+  - the CI pgproof chain 34/34 (`pexelsAsPosts` 8/8);
+  - ciGate OK;
+  - legal 357 bindings with the 4 inherited issues;
+  - secret scan of all 36 changed files.
 
 ## 2. NEXT STEP
 
-1. The owner's one-time grant for the server's direct session runs `release-proposal-2-2-7.md` (P0: `rel.mjs ci R`, all 10
-   required jobs on R).
-2. After Backend live: `server-verify-deploy` (read-only), then both phones install R, then `server-verify-release`.
-3. Backlog: PS-SAFE-WORKER-775 (image per-image RPC 7/16), PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH. Owner choice open: setup
-   failures hold under `.2`.
+1. android implements contract section 6 (one client source). The iMac reviews this server-source.
+2. The release proposal (at assembly) carries:
+   - 48 before the API deploy, with its verify;
+   - 49 only on the owner's word (sensitive: name the restore point; verify; receipt counts);
+   - the API deploy (backend bytes change);
+   - no env change.
+3. Owner choices: migration 49; whether the 5-minute promoter of newly eligible images stays (default: stays).
+4. Still open from 2.2.7: owner portal items (3 class-A held + 1 class-D; 2 review-pending deletions);
+   `server-verify-release` for 2.2.7 if dispatched; backlog PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

@@ -2511,5 +2511,54 @@
       "round-227.md sections 16 and 17"
     ],
     "proposed_fix": "Backlog: map per-image RPC 7 / 16 to setup failures as for video (a one-line change plus tests); not in 2.2.7."
+  },
+  {
+    "id": "PS-FUNC-API-128",
+    "workstream": "B",
+    "surface": "api",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "title": "Owner decision 2.2.8 (8 Nov 23:58Z): the Pexels starter images are full posts by the official @rora account (like and unlike, comments, boards, report through the post code; credit kept; seed likes carried over; no notification to the system account)",
+    "criterion": "Owner decision 8 Nov 2026 23:58Z ('Pexels as posts', coordinator directive); android contract request #2303",
+    "proof": "source + vitest pexelsAsPosts228 17/17 (real handlers; 7 RED with the change removed) + pgproof pexelsAsPosts 8/8 on PostgreSQL 17 (real migrations 48/49, live promote/toggle_like/account_is_hidden bodies); not live; android client work open",
+    "supersedes": [],
+    "evidence": [
+      "Audit mismatch, read-only (audit role, counts only): every eligible image is ALREADY a post (5-minute promoter since March; promotable-missing index 18,911 scans / 354 rows read; feed is posts only), so no backfill; 56 seed events, all before 1 Jun 2026",
+      "feed/focus `curation` (seed_curation_v1); seed:<uuid> -> post (identity map, lazy on first use, one post per asset); seed-event like -> idempotent post like (never an unlike); no like/comment notification to @rora",
+      "migration 48 (not sensitive: two functions) and 49 (SENSITIVE: one-time carry-over of the one-way seed likes; owner decides)",
+      "contracts/pexels-as-posts-2026-11-09.md; round-228.md"
+    ],
+    "proposed_fix": "Done in source (server/platform-sweep-228). Open: android client (contract section 6); owner's decision on migration 49; owner choice whether the 5-minute promoter of newly eligible images stays (default: stays)."
+  },
+  {
+    "id": "PS-FUNC-API-776",
+    "workstream": "B",
+    "surface": "api",
+    "severity": "P3",
+    "status": "fixed-unverified",
+    "title": "One non-numeric feed exclude id (an older client's hidden seed:<uuid>) emptied the whole Verse feed page",
+    "criterion": "Found while building round 2.2.8 (an older client with a seed id must still work or get a clear 4xx)",
+    "proof": "source + vitest pexelsAsPosts228 (the live predicate modelled; negative control: the raw ids give an empty page); not live",
+    "supersedes": [],
+    "evidence": [
+      "verse_feed_candidates_v1 (live md5 f3a872f2) tests `p_exclude_ids IS NULL OR NOT (p.id = ANY(p_exclude_ids))`; Number('seed:...') is NaN, sent as null, so the test is NULL for every row",
+      "resolveFeedExclusions: numeric ids pass, seed:<uuid> becomes its post, the viewer's seed hides/dismisses exclude their posts, anything else is dropped"
+    ],
+    "proposed_fix": "Done in source."
+  },
+  {
+    "id": "PS-FUNC-API-777",
+    "workstream": "B",
+    "surface": "api",
+    "severity": "P3",
+    "status": "fixed-unverified",
+    "title": "The seed promotion job recorded 0 rows on every run (it read a promotedCount the service never returned)",
+    "criterion": "Truthful process receipts (found while building round 2.2.8)",
+    "proof": "source reading (promoteEligibleSeedAssets returns one result per asset); not live",
+    "supersedes": [],
+    "evidence": [
+      "server.js seed_promotion: rowsAffected is now the number of posts the run created"
+    ],
+    "proposed_fix": "Done in source."
   }
 ]
