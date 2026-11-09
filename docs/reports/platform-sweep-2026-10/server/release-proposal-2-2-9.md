@@ -1,8 +1,25 @@
 # Release 2.2.9: owner grant proposal (API only)
 
 PLATFORM-SWEEP r4, round 2.2.9: one server fix, PS-FUNC-API-501 (release finding #2328). **Nothing is deployed,
-applied or installed by the relay.** R is the release-source SHA the assembly names. The product is the server-source
-on `server/platform-sweep-229`, a direct child of live R2.2.8 `dd94c0f1`.
+applied or installed by the relay.**
+
+- **Assembled:** `server-assemble` / `server-mw8v7185-43jqk`, after the iMac's PASS #2332 on `bd44b3e7`, with hosted CI
+  10/10 there (Baseline 42570517702, Secret 42570517801, Backend 42570517701) and the coordinator's lean review PASS.
+- **R** = the head of `server/platform-sweep-229-r` (the handoff names the SHA).
+- **Product:** exactly the server-source `bd44b3e76fe75e3ae2eb1d429fcb806795952c93`, a direct child of live R2.2.8
+  `dd94c0f1`. Only server docs sit above it.
+
+## 0. Assembly
+
+| Input | Exact SHA | State |
+|---|---|---|
+| Live R2.2.8, prod-pin, required ancestor | `dd94c0f1dc834523c0decbea4075178ecac20318` | live (receipt `eab8e6bd`); not deploy-verified because of 501 (#2328); the phones have not installed it |
+| Server-source = product | `bd44b3e76fe75e3ae2eb1d429fcb806795952c93` | iMac PASS #2332; hosted 10/10 on the exact head |
+| Client | `rora-frontend` = android client-source `2537407b` = R2.2.8's | unchanged |
+| Worker, portal (+ `priv-portal-dist`), native iOS/Android, every lockfile | = R2.2.8 | unchanged |
+
+Trees and checks: `evidence/release-2-2-9-assembly/` (`assembly-inputs.json`, `local-checks.txt`). R fast-forwards from `dd94c0f1`
+(prod-pin) and from `bd44b3e7` (`server/platform-sweep-229-r`). No force push, no `main` or prod-pin push.
 
 ## 1. What changes
 
@@ -39,13 +56,14 @@ on `server/platform-sweep-229`, a direct child of live R2.2.8 `dd94c0f1`.
 
 ## 4. Smoke (account 30, on an existing @rora Pexels post in the Aesthetic Verse; every action reversed; no user email)
 
+The report sheet is NOT a session step: the owner checks it on the phones.
+
 | Step | Required evidence |
 |---|---|
 | Health | R served; workers healthy except the expected review-pending |
 | Like, then unlike | `POST /verses/posts/:postId/like` twice: `liked:true`, then `liked:false`; `counts.likeCount` back to its start |
 | Comment, then delete | a benign `[sweep-test]` comment: 200; then `DELETE …/comments/:commentId`: 200 `deleted:true` |
 | Board save, then unsave | account 30 has no Aesthetic board: create a `[sweep-test]` board, save the post, unsave it, delete the board |
-| Report sheet | opened only, never submitted |
 | Refused cases | Not provoked live: that would need another account's held, Only-me or private content. Source-proven by `viewerPostRoutes229` (private 403; Only-me, held, removed, blocked, hidden 404, each with no write) |
 
 ## 5. Rollback

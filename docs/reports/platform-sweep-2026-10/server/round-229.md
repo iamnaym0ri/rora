@@ -58,3 +58,12 @@ another viewer:
 PS-FUNC-API-501: open → **fixed-unverified** (source + fixtures; live after the 2.2.9 grant).
 
 MAIN UI TOUCHED: none. SWEEP-SOCIAL delta 0.
+
+## 5. Assembly (`server-assemble` / `server-mw8v7185-43jqk`)
+
+- **R2.2.9** = server-source `bd44b3e7` (iMac PASS #2332; hosted 10/10) + one docs commit, on
+  `server/platform-sweep-229-r`.
+- **Unchanged from R2.2.8:** the client, worker, portal, native and lockfiles.
+- **Proposal:** `release-proposal-2-2-9.md` (API only; no migration).
+- **Evidence:** `evidence/release-2-2-9-assembly/`.
+- **Not done:** nothing deployed, applied or installed.

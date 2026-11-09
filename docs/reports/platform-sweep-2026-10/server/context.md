@@ -1,26 +1,29 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.9: SERVER-SOURCE for PS-FUNC-API-501 on `server/platform-sweep-229` (from R2.2.8 `dd94c0f1`)
+## 1. RESUME HERE — round 2.2.9: RELEASE-SOURCE R on `server/platform-sweep-229-r` (awaiting the owner's API-only grant)
 
-- **Last task:** `server-fix-release` / exec `server-mw8udvpz-d7edz`, causation `98ef003d-…` (my release-findings #2328 on
-  R2.2.8). Report: `round-229.md`. Proposal: `release-proposal-2-2-9.md` (API only).
-- **Source = the head of `server/platform-sweep-229`** (also pushed as `-229-r` for Backend Suites; the handoff names the
-  SHA). It is one commit over `dd94c0f1`:
-  - the viewer routes use `loadPostForViewer` (by id + lifecycle), and the reader rule is added where it was missing;
-  - author-only paths and `get_verse_post` are unchanged;
-  - the doubles model the live rpc;
-  - no SQL, no client, web, worker or variable change.
-- **Live is R2.2.8 `dd94c0f1`** (API `9782c7b5`, web `dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e`, worker `8934d6d5`; migrations
-  48/50/49 applied, 49 carried nothing). It is not deploy-verified (501), and the phones have not installed it. The
-  2.2.8 receipt and verification are on `server/platform-sweep-228-r` (`eab8e6bd`, `70220bc5`).
+- **Last task:** `server-assemble` / exec `server-mw8v7185-43jqk`, causation `1509276a-…` (iMac PASS #2332 on `bd44b3e7`;
+  hosted 10/10 there; coordinator lean review PASS). Proposal: `release-proposal-2-2-9.md`. Evidence:
+  `evidence/release-2-2-9-assembly/`. Report: `round-229.md` §5.
+- **R = the head of `server/platform-sweep-229-r`** (the handoff names the SHA) = product `bd44b3e7` (PS-FUNC-API-501)
+  + one docs commit. Fast-forward from prod-pin `dd94c0f1` and from `bd44b3e7`.
+  - Client, worker, portal, native and lockfiles = R2.2.8.
+- **Production steps (owner grant):**
+  - P0 (`rel.mjs ci R`; API `9782c7b5` rollback; web/worker recorded unchanged);
+  - API deploy only; no migration, no variable;
+  - smoke as account 30 on an @rora post: like/unlike, comment/delete, a `[sweep-test]` board save/unsave then
+    deleted. The report sheet is the owner's on the phones.
+- **Live is R2.2.8 `dd94c0f1`** (API `9782c7b5`, web `dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e`, worker `8934d6d5`; 48/50/49
+  applied). It is not deploy-verified (501); the phones are held. The 2.2.8 receipt and verification are on
+  `server/platform-sweep-228-r` (`eab8e6bd`, `70220bc5`).
 
 ## 2. NEXT STEP
 
-1. The iMac reviews `dd94c0f1..head` (501 only). Then the assembly of 2.2.9 (R = this source + docs) and the owner's API
-   grant.
-2. After Backend live: verify read-only. Then both phones install R2.2.9 (it carries the 2.2.8 client), then
-   `server-verify-release`.
-3. Owner choices: the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2 review-pending deletions.
+1. The owner's one-time grant runs `release-proposal-2-2-9.md`.
+2. After Backend live: `server-verify-deploy` (read-only; 501 smoke). Then both phones install R2.2.9 (it carries the
+   2.2.8 client), then `server-verify-release`.
+3. Owner choices: the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2 review-pending
+   deletions.
 4. Backlog: PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH; feed page-boundary repeat (observation).
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS

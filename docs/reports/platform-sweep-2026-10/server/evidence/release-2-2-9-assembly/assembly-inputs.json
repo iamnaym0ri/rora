@@ -1,0 +1,33 @@
+{
+ "product": "bd44b3e76fe75e3ae2eb1d429fcb806795952c93",
+ "live": "dd94c0f1dc834523c0decbea4075178ecac20318",
+ "note": "R = the head of server/platform-sweep-229-r = product + one docs-only commit (server docs).",
+ "ancestry": {
+  "dd94c0f1 ancestor of product": true
+ },
+ "changedVsLiveOutsideDocs": [
+  "backend-logic/tests/heldPostReads.test.mjs",
+  "backend-logic/tests/pexelsAsPosts228.test.mjs",
+  "backend-logic/tests/viewerPostRoutes229.test.mjs",
+  "backend-logic/verseArch/verseModel.js",
+  "backend-logic/verseArch/verseService.js",
+  "shared/legal/release.json"
+ ],
+ "trees": {
+  "rora-frontend = android client-source 2537407b (= R2.2.8)": true,
+  "embed-worker, rora-admin-portal, priv-portal-dist, native = live": true,
+  "infra, scripts, .github, supabase = live": true
+ },
+ "lockfilesEqualLive": {
+  "package-lock.json": true,
+  "backend-logic/package-lock.json": true,
+  "rora-frontend/package-lock.json": true,
+  "rora-admin-portal/package-lock.json": true,
+  "embed-worker/requirements.txt": true
+ },
+ "legal": {
+  "bindings": 357,
+  "activationAllowed": false
+ },
+ "hostedCiOnProduct": "10/10 (iMac #2332: Baseline 42570517702, Secret 42570517801, Backend 42570517701)"
+}

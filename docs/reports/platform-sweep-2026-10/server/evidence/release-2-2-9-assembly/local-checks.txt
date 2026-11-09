@@ -1,0 +1,17 @@
+# Release 2.2.9 assembly: local reproduction on the exact product export (rora-Server, 2026-11-09T06:16:34Z)
+Export: git archive bd44b3e76fe75e3ae2eb1d429fcb806795952c93 (lockfiles = R2.2.8, dependency trees linked; nothing committed from the build). check_go client-build-check: go.
+## Frontend Lint And Build
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+Private-data-plane bundle assertion passed: 96 text assets, 10024929 bytes, 0 forbidden findings.
+build exit 0; lint exit 0 (✖ 137 problems (0 errors, 137 warnings))
+## Backend Vitest (whole suite)
+tests 4861 passed 4861 failed 0; test files 312
+## Legal Artifact Integrity
+legal integrity OK
+checkLegalRelease: {"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]} (the 4 pre-activation issues only; activationAllowed=false)
+## Carried (identical backend tree; evidence/round-229/ci-local.txt)
+Security Node Suites 34/34 pgproofs (docker postgres:17), ciGate, Baseline (syntax, protected data, privilege phases 1-4, command-panel phase 2/6), worker 9/9.
+## Hosted CI on bd44b3e7 (the iMac read it; not readable from rora-Server)
+10/10: Baseline 42570517702, Secret 42570517801, Backend 42570517701. The release head runs the full CI again; rel.mjs ci R at the owner's P0 requires every required job green on exactly R.
