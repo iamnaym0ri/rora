@@ -5,7 +5,7 @@
 
 export const DEFAULT_TILE_RATIO = 4 / 5;
 const MIN_RATIO = 0.6; // tallest tile: 3:5
-const MAX_RATIO = 1.4; // widest tile: 7:5
+const MAX_RATIO = 1.25; // widest tile: 5:4, so the tag and caption leave room for the photo
 
 export function clampTileRatio(width, height) {
   const w = Number(width), h = Number(height);

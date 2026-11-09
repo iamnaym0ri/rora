@@ -34,7 +34,7 @@ test('a continuing feed keeps placements; a replaced or reordered one does not',
 
 test('tile shapes are clamped and read from known dimensions', () => {
   assert.equal(clampTileRatio(1000, 4000), 0.6);
-  assert.equal(clampTileRatio(4000, 1000), 1.4);
+  assert.equal(clampTileRatio(4000, 1000), 1.25);
   assert.equal(clampTileRatio(800, 1000), 0.8);
   assert.equal(clampTileRatio(0, 10), null);
   assert.equal(knownTileRatio({ media: JSON.stringify([{ url: 'x', width: 1000, height: 1000 }]) }), 1);

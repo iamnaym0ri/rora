@@ -575,7 +575,7 @@
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card__media {
   position: relative;
-  min-height: 132px;
+  /* No min-height: with aspect-ratio it becomes a min-width wider than the column. */
   aspect-ratio: var(--av-tile-ratio, 4 / 5);
   background: rgba(255, 255, 255, 0.04);
 }
