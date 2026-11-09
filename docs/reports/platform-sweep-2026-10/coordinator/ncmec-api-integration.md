@@ -2,10 +2,10 @@
 
 Owner, 9 Nov 2026: Rora has an NCMEC account with reporting access. Request: read NCMEC's API documentation in full and begin integrating it with Rora, for automatic reporting.
 
-## Status: STEP 1 DONE locally (docs read, code matched to the docs, test tool built); NOT YET RUN AGAINST NCMEC; production reporter still OFF
+## Status: VERIFIED IN NCMEC's TEST ENVIRONMENT (9 Nov 2026, 21:14Z); every XML shape valid against NCMEC's XSD; production reporter still OFF (review, release and switch-on to come)
 
-- Source: worktree `C:\rw\ncmec`, branch `coord/ncmec-api` from R2.2.9 `4b679c6d2` (the live release). Local commit only, not pushed.
-- Nothing was sent to NCMEC. The only requests made were two unauthenticated reads of public pages: the documentation page, and `GET /xsd`, which answered 401 (the schema needs credentials).
+- Source: worktree `C:\rw\ncmec`, branch `coord/ncmec-api` from R2.2.9 `4b679c6d2` (the live release). Local commits only, not pushed.
+- Requests to NCMEC: only the owner's test-environment run (§7), plus the coordinator's unauthenticated reads of the documentation page and of `/status` and `/xsd` (401).
 
 ## 1. NCMEC's API, as documented
 Source: https://report.cybertip.org/ispws/documentation/index.html (page "Last updated 2026-10-07"), read in full.
@@ -137,3 +137,26 @@ Source: https://report.cybertip.org/ispws/documentation/index.html (page "Last u
 6. **Owner, confirm:** `rora-contact@rorasocial.com` is the reporting email you want on every report, and an inbox you read.
 
 **Later, optional (owner's call):** a portal button "Send to NCMEC" for cases a person confirmed (user reports), using the same client, so those reports are no longer filed by hand.
+
+## 7. Test-environment run (owner, 9 Nov 2026)
+- **First attempt (21:05Z):** used the CyberTipline dashboard login, and every call got HTTP 401 with no Request-ID. An unauthenticated probe showed both environments ask for `Basic realm="Realm", charset="UTF-8"`, which is what the client sends, so the scheme was right and the login was wrong. The API credentials were in a separate NCMEC email the owner then found (API username `Rora`, not the dashboard email).
+- **Second attempt (21:14Z), with the API credentials, against `https://exttest.cybertip.org/ispws`** (receipt `C:\Users\Joshua\rora-coordinator\sweep\ncmec\test-run-receipt.json`, PASS; grep for credentials or the status description: 0):
+
+| Step | Result | NCMEC Request-ID |
+|---|---|---|
+| status | 200, code 0, authenticated | f1b3cc21-6a54-49b3-bf53-1e734903fb40 |
+| xsd | saved, 150856 bytes, sha256 `1464d6139428fef0…` (kept outside the repo: `C:\Users\Joshua\rora-coordinator\sweep\ncmec\cybertip.xsd`) | |
+| A submit (no file) | 200, code 0, test report 228067772 | 04526b11-653a-4459-ad61-9da8bbd607ce |
+| A finish (multipart id) | 200, code 0 | 52544786-c65e-4cec-9d1e-ecc5bd26c1d0 |
+| B submit | 200, code 0, test report 228067773 | e180a7b8-47f9-40bc-b92c-2fc4b86cc93c |
+| B upload (generated grey PNG) | 200, code 0, file ca5eccc10073e2f04087e31cbc7bd79a, MD5 matched | 4f4e1020-ac2e-4fdc-ab6c-03c78185c13d |
+| B fileinfo | 200, code 0 | f92235aa-cfc6-4d44-ae34-a9918ecd1973 |
+| B finish | 200, code 0 | 46a76004-581a-4e33-a975-906e9c3a024c |
+| C submit | 200, code 0, test report 228067774 | ec87f2b2-7d83-4907-8694-97a37412ae57 |
+| C retract (multipart id) | 200, code 0 | 0b29cda5-ff14-4dee-8467-c2bf8c8004cc |
+
+- **XSD validation (coordinator, lxml 6.1.3 in a scratch environment):** 12 of 12 valid. These are every shape `buildReportXml` and `buildFileDetailsXml` produce:
+  - reports: full with IPv4; IPv4-mapped IPv6; IPv6; an IP without a time; id only; no reported person; XML escaping; the test note;
+  - file details: full with B1; public; minimal; A1.
+- **This proves:** Rora's real client, XML builders, encodings (text/xml for submit/fileinfo, multipart for upload/finish/retract), MD5 check, response parsing and Request-ID capture all work against NCMEC's test API.
+- **Still unproven:** the production environment and the full server path. That path is a real match → case → claim → report state, and it is covered by unit tests and the migration 44 PG proof, not by NCMEC.

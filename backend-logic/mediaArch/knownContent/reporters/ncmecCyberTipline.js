@@ -1,9 +1,11 @@
-// AUTOMATED NCMEC CYBERTIPLINE REPORTER (round 2.2.6 S-03), OFF by default. UNVERIFIED AGAINST NCMEC.
+// AUTOMATED NCMEC CYBERTIPLINE REPORTER (round 2.2.6 S-03), OFF by default.
 // ============================================================================
-// Built from NCMEC's public documentation of the CyberTipline Reporting API
-// (https://report.cybertip.org/ispws/documentation/index.html, read 7 Nov 2026). It has not been run against
-// NCMEC: the owner's test credentials do not exist yet. Before production, run it against the test environment and
-// validate the XML against GET /xsd.
+// Built from NCMEC's documentation of the CyberTipline Reporting API
+// (https://report.cybertip.org/ispws/documentation/index.html, page dated 2026-10-07; read 7 and 9 Nov 2026).
+// VERIFIED IN NCMEC's TEST ENVIRONMENT on 9 Nov 2026 with scripts/ncmecTestRun.mjs (Rora's own client and builders):
+// status authenticated; a report without a file finished; a report with one benign generated file finished (upload
+// MD5 matched, fileinfo accepted); a report retracted before finish. Every XML shape this file builds validates against
+// NCMEC's XSD (GET /xsd, 150856 bytes, sha256 1464d613...). Not yet run against PRODUCTION.
 //
 //   production https://report.cybertip.org/ispws    test https://exttest.cybertip.org/ispws    HTTP Basic, HTTPS only
 //   POST /submit   (text/xml <report>)          → <reportResponse> responseCode 0 + reportId
