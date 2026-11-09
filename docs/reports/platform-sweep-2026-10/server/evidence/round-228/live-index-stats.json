@@ -1,0 +1,95 @@
+{
+ "identity": "audit",
+ "sessionRole": "rora_audit_ro",
+ "readOnly": "on",
+ "startedAt": "2026-11-09T00:03:49.064Z",
+ "stats": {
+  "label": "index and table reltuples",
+  "ok": true,
+  "rows": [
+   {
+    "relname": "rora_posts",
+    "relkind": "r",
+    "reltuples": "3315",
+    "relpages": 659,
+    "last_vacuum": null,
+    "last_autovacuum": "2026-09-03T18:57:41.993Z",
+    "last_analyze": "2026-09-03T22:44:06.779Z",
+    "last_autoanalyze": "2026-11-02T05:39:10.234Z"
+   },
+   {
+    "relname": "verse_seed_assets",
+    "relkind": "r",
+    "reltuples": "4440",
+    "relpages": 1266,
+    "last_vacuum": null,
+    "last_autovacuum": "2026-09-09T00:20:19.109Z",
+    "last_analyze": "2026-09-03T22:44:06.892Z",
+    "last_autoanalyze": "2026-11-03T00:03:08.068Z"
+   },
+   {
+    "relname": "verse_seed_assets_promotable_idx",
+    "relkind": "i",
+    "reltuples": "2878",
+    "relpages": 32,
+    "last_vacuum": null,
+    "last_autovacuum": null,
+    "last_analyze": null,
+    "last_autoanalyze": null
+   },
+   {
+    "relname": "verse_seed_assets_promoted_post_id_uidx",
+    "relkind": "i",
+    "reltuples": "3188",
+    "relpages": 15,
+    "last_vacuum": null,
+    "last_autovacuum": null,
+    "last_analyze": null,
+    "last_autoanalyze": null
+   }
+  ],
+  "rowCount": 4
+ },
+ "idxScans": {
+  "label": "index scans",
+  "ok": true,
+  "rows": [
+   {
+    "indexrelname": "verse_seed_assets_dedupe_hash_idx",
+    "idx_scan": "0",
+    "idx_tup_read": "0"
+   },
+   {
+    "indexrelname": "verse_seed_assets_feed_idx",
+    "idx_scan": "26",
+    "idx_tup_read": "55416"
+   },
+   {
+    "indexrelname": "verse_seed_assets_pkey",
+    "idx_scan": "33707",
+    "idx_tup_read": "34497"
+   },
+   {
+    "indexrelname": "verse_seed_assets_promotable_idx",
+    "idx_scan": "18911",
+    "idx_tup_read": "354"
+   },
+   {
+    "indexrelname": "verse_seed_assets_promoted_post_id_uidx",
+    "idx_scan": "55",
+    "idx_tup_read": "0"
+   },
+   {
+    "indexrelname": "verse_seed_assets_source_unique",
+    "idx_scan": "2271",
+    "idx_tup_read": "130711"
+   },
+   {
+    "indexrelname": "verse_seed_assets_verse_status_idx",
+    "idx_scan": "149",
+    "idx_tup_read": "52083"
+   }
+  ],
+  "rowCount": 7
+ }
+}

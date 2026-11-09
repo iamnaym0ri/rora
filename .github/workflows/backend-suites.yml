@@ -133,7 +133,8 @@ jobs:
             tests/photoDnaRuntimeBucket.pgproof.mjs \
             tests/ncmecReportState.pgproof.mjs \
             tests/cloudflareNoticeWithhold.pgproof.mjs \
-            tests/versePostOutcomeOnce.pgproof.mjs; do
+            tests/versePostOutcomeOnce.pgproof.mjs \
+            tests/pexelsAsPosts.pgproof.mjs; do
             echo "::group::$proof"
             node "$proof"
             echo "::endgroup::"

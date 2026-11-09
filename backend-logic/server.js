@@ -732,10 +732,12 @@ setInterval(() => {
   retentionJob("seed_promotion", PROMOTION_INTERVAL_MS / 1000, async () => {
     const { promoteEligibleSeedAssets } = await import("./verseArch/seedAssetPromotionService.js");
     const result = await promoteEligibleSeedAssets({ verseType: "aesthetics", limit: 60 });
-    if (result?.promotedCount > 0) {
-      logger.info({ promotedCount: result.promotedCount }, "Background seed promotion completed");
+    // The service answers one result per asset; `promotedCount` never existed on it, so every run recorded 0.
+    const promotedCount = Array.isArray(result) ? result.filter((entry) => entry?.created === true).length : 0;
+    if (promotedCount > 0) {
+      logger.info({ promotedCount }, "Background seed promotion completed");
     }
-    return { rowsAffected: result?.promotedCount ?? 0 };
+    return { rowsAffected: promotedCount };
   });
 }, PROMOTION_INTERVAL_MS);
 

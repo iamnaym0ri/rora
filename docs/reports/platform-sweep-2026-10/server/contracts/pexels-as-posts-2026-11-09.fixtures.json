@@ -1,0 +1,337 @@
+{
+  "contract": "pexels-as-posts-2026-11-09.1",
+  "curation": {
+    "contract": "seed_curation_v1",
+    "seedAssetId": "11111111-1111-4111-8111-111111111111",
+    "seedId": "seed:11111111-1111-4111-8111-111111111111",
+    "curatedBy": {
+      "username": "rora",
+      "official": true
+    },
+    "label": "Curated by Rora",
+    "source": {
+      "platform": "pexels",
+      "pageUrl": "https://www.pexels.com/photo/101/"
+    },
+    "creator": {
+      "name": "Photographer 101",
+      "url": "https://www.pexels.com/@photographer-101"
+    },
+    "license": {
+      "type": "Pexels License",
+      "url": "https://www.pexels.com/license/"
+    },
+    "attributionText": "Photo by Photographer 101 on Pexels"
+  },
+  "feedPage": [
+    {
+      "id": 5001,
+      "user_id": 9,
+      "verse_subaccount_id": 901,
+      "post_type": "post",
+      "text_content": "[sweep-test] member post",
+      "media": [
+        {
+          "url": "verse-posts/9/5001.png",
+          "isCover": true
+        }
+      ],
+      "hashtags": [],
+      "created_at": "2026-11-09T00:12:00.000Z",
+      "like_count": 0,
+      "comment_count": 0,
+      "view_count": 0,
+      "save_count": 0,
+      "liked_by_me": false,
+      "user_profile": {
+        "id": 9,
+        "username": "user9"
+      },
+      "content_family": "image_dominant",
+      "layout_family": "masonry",
+      "focus_mode": "gallery",
+      "score": 1,
+      "reasonTags": [],
+      "contentFamily": "image_dominant",
+      "layoutFamily": "masonry",
+      "focusMode": "gallery",
+      "compositionMode": null,
+      "videoDurationClass": null,
+      "mediaUrls": [
+        "verse-posts/9/5001.png"
+      ],
+      "sensitive": false
+    },
+    {
+      "id": 9001,
+      "user_id": 1,
+      "verse_subaccount_id": 101,
+      "post_type": "post",
+      "text_content": "[sweep-test] curated 101",
+      "media": [
+        {
+          "id": "seed-11111111-1111-4111-8111-111111111111",
+          "kind": "image",
+          "isCover": true,
+          "url": "https://images.pexels.com/photos/101/pexels-photo-101.jpeg"
+        }
+      ],
+      "hashtags": [
+        "grunge"
+      ],
+      "created_at": "2026-11-09T00:10:00.000Z",
+      "like_count": 0,
+      "comment_count": 0,
+      "view_count": 0,
+      "save_count": 0,
+      "liked_by_me": false,
+      "user_profile": {
+        "id": 1,
+        "username": "rora"
+      },
+      "content_family": "image_dominant",
+      "layout_family": "masonry",
+      "focus_mode": "gallery",
+      "score": 1,
+      "reasonTags": [],
+      "contentFamily": "image_dominant",
+      "layoutFamily": "masonry",
+      "focusMode": "gallery",
+      "compositionMode": null,
+      "videoDurationClass": null,
+      "mediaUrls": [
+        "https://images.pexels.com/photos/101/pexels-photo-101.jpeg"
+      ],
+      "sensitive": false,
+      "curation": {
+        "contract": "seed_curation_v1",
+        "seedAssetId": "11111111-1111-4111-8111-111111111111",
+        "seedId": "seed:11111111-1111-4111-8111-111111111111",
+        "curatedBy": {
+          "username": "rora",
+          "official": true
+        },
+        "label": "Curated by Rora",
+        "source": {
+          "platform": "pexels",
+          "pageUrl": "https://www.pexels.com/photo/101/"
+        },
+        "creator": {
+          "name": "Photographer 101",
+          "url": "https://www.pexels.com/@photographer-101"
+        },
+        "license": {
+          "type": "Pexels License",
+          "url": "https://www.pexels.com/license/"
+        },
+        "attributionText": "Photo by Photographer 101 on Pexels"
+      }
+    }
+  ],
+  "focus": {
+    "post": {
+      "id": 9001,
+      "post_type": "post",
+      "text_content": "[sweep-test] curated 101",
+      "caption": "[sweep-test] curated 101",
+      "media": [
+        {
+          "id": "seed-11111111-1111-4111-8111-111111111111",
+          "kind": "image",
+          "isCover": true,
+          "url": "https://images.pexels.com/photos/101/pexels-photo-101.jpeg"
+        }
+      ],
+      "user_id": 1,
+      "verse_subaccount_id": 101,
+      "user_profile": {
+        "id": 1,
+        "username": "rora",
+        "name": "Rora",
+        "pfp": null
+      },
+      "created_at": "2026-11-09T00:10:00.000Z",
+      "like_count": 0,
+      "liked_by_me": false,
+      "comment_count": 0,
+      "view_count": 0,
+      "save_count": 0,
+      "hashtags": [
+        "grunge"
+      ],
+      "content_family": null,
+      "layout_family": null,
+      "focus_mode": null,
+      "composition_mode": null,
+      "video_duration_class": null,
+      "curation": {
+        "contract": "seed_curation_v1",
+        "seedAssetId": "11111111-1111-4111-8111-111111111111",
+        "seedId": "seed:11111111-1111-4111-8111-111111111111",
+        "curatedBy": {
+          "username": "rora",
+          "official": true
+        },
+        "label": "Curated by Rora",
+        "source": {
+          "platform": "pexels",
+          "pageUrl": "https://www.pexels.com/photo/101/"
+        },
+        "creator": {
+          "name": "Photographer 101",
+          "url": "https://www.pexels.com/@photographer-101"
+        },
+        "license": {
+          "type": "Pexels License",
+          "url": "https://www.pexels.com/license/"
+        },
+        "attributionText": "Photo by Photographer 101 on Pexels"
+      },
+      "contentFamily": null,
+      "layoutFamily": null,
+      "focusMode": null,
+      "compositionMode": null,
+      "videoDurationClass": null,
+      "mediaUrls": [
+        "https://images.pexels.com/photos/101/pexels-photo-101.jpeg"
+      ]
+    },
+    "focus": {
+      "contract": "verse_post_detail_v1",
+      "version": 1,
+      "relatedState": "no_semantic_feature",
+      "relatedLimit": 24,
+      "boardMatches": "deferred"
+    }
+  },
+  "unavailableSeed": {
+    "status": 404,
+    "body": {
+      "error": "Curated item not available"
+    }
+  },
+  "seedItem": {
+    "postId": 9001,
+    "assetPostId": 9001
+  },
+  "carriedLikeFocus": {
+    "liked_by_me": true,
+    "like_count": 1
+  },
+  "unlike": {
+    "message": "Post unliked",
+    "payload": {
+      "liked": false,
+      "like_count": 0
+    },
+    "counts": {
+      "postId": "9001",
+      "likeCount": 0,
+      "commentCount": 0,
+      "shareCount": 0,
+      "measuredAt": "2026-11-09T00:00:00.000Z"
+    }
+  },
+  "relike": {
+    "message": "Post liked",
+    "payload": {
+      "liked": true,
+      "like_count": 1
+    },
+    "counts": {
+      "postId": "9001",
+      "likeCount": 1,
+      "commentCount": 0,
+      "shareCount": 0,
+      "measuredAt": "2026-11-09T00:00:00.000Z"
+    }
+  },
+  "seedEventLike": {
+    "body": {
+      "ok": true,
+      "duplicate": true,
+      "traceId": "<trace>",
+      "postId": 9103,
+      "payload": {
+        "liked": true,
+        "like_count": 1
+      },
+      "state": {
+        "likedByMe": true,
+        "savedByMe": false,
+        "hiddenByMe": false,
+        "dismissedByMe": false
+      },
+      "counts": {
+        "postId": "9103",
+        "likeCount": 1,
+        "commentCount": 0,
+        "shareCount": 0,
+        "measuredAt": "2026-11-09T00:00:00.000Z"
+      }
+    }
+  },
+  "seedEventUnavailable": {
+    "status": 409,
+    "body": {
+      "error": "Curated item not available",
+      "code": "seed_asset_unavailable",
+      "postId": null
+    }
+  },
+  "commentCreate": {
+    "request": {
+      "method": "POST",
+      "path": "/verses/posts/9001/comments",
+      "body": {
+        "text": "[sweep-test] nice"
+      }
+    },
+    "status": 200,
+    "body": {
+      "comment": {
+        "id": 99000,
+        "post_id": 9001,
+        "user_id": 8,
+        "text": "[sweep-test] nice",
+        "created_at": "2026-11-09T00:50:00.000Z"
+      },
+      "traceId": "<trace>",
+      "counts": {
+        "postId": "9001",
+        "likeCount": 0,
+        "commentCount": 1,
+        "shareCount": 0,
+        "measuredAt": "2026-11-09T00:00:00.000Z"
+      }
+    }
+  },
+  "boardSave": {
+    "request": {
+      "method": "POST",
+      "path": "/verses/boards/91/items",
+      "body": {
+        "postId": 9001
+      }
+    },
+    "status": 200,
+    "body": {
+      "ok": true,
+      "board": {
+        "id": 91,
+        "name": "B saves",
+        "description": "",
+        "isPrivate": false,
+        "displayImageUrl": null,
+        "ownerSubAccId": 801,
+        "verseType": "aesthetics",
+        "createdAt": "2026-11-09T00:02:00.000Z",
+        "updatedAt": "2026-11-09T00:02:00.000Z",
+        "itemCount": 0,
+        "items": []
+      },
+      "added": true,
+      "postSaveCount": 1
+    }
+  }
+}

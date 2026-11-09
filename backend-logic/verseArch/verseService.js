@@ -47,7 +47,10 @@ import { generateInviteToken, inviteTokenColumns } from "../roraArch/contracts/i
 import * as accountLifecycleModel from "../roraArch/models/accountLifecycleModel.js";
 import * as seedAssetModel from "./seedAssetModel.js";
 import {
+  attachSeedCuration,
   ensureSeedAssetPromotionState,
+  getSeedCurationForPost,
+  isOfficialSystemAuthor,
   promoteEligibleSeedAssets,
 } from "./seedAssetPromotionService.js";
 import { subAccCreation } from "../roraArch/models/identityModel.js";
@@ -1566,6 +1569,12 @@ async function recordCommentActivity({
   }
 
   const recipientSubAccId = ownerSubAccId;
+
+  // PLATFORM-SWEEP 2.2.8 (owner): the official @rora account is never notified (its curated posts).
+  if (await isOfficialSystemAuthor(ownerUserId)) {
+    logActivityDebug(traceId, "info", "recordCommentActivity.skip", { reason: "system_author", ctx: { verseType, postId } });
+    return null;
+  }
 
   if (!recipientSubAccId) {
     logActivityDebug(traceId, "warn", "recordCommentActivity.skip", {
@@ -5426,6 +5435,38 @@ function extractSeedAssetIdFromPostId(postId) {
   if (!match) return null;
   const assetId = String(match[1] || "").trim();
   return isUuidLike(assetId) ? assetId : null;
+}
+
+/**
+ * PLATFORM-SWEEP 2.2.8: the post ids a feed request must leave out. The candidate SQL takes bigint[] and tests
+ * `NOT (p.id = ANY(p_exclude_ids))`, so one non-numeric id (an older client's hidden `seed:<uuid>`, which became
+ * `null` on the wire) made that test NULL for every row and emptied the page. Numeric ids pass; a `seed:<uuid>` becomes
+ * the post the asset is; and a seed asset the viewer hid or dismissed keeps its post out too (taste signals keep
+ * working). Anything else is dropped. A failed seed read leaves only the numeric ids, never an empty page.
+ */
+async function resolveFeedExclusions({ excludeSet, subAcc, verseType, traceId }) {
+  const numeric = [];
+  const seedAssetIds = [];
+  for (const raw of excludeSet || []) {
+    const value = String(raw || "").trim();
+    if (/^\d{1,18}$/.test(value)) numeric.push(Number(value));
+    else {
+      const assetId = extractSeedAssetIdFromPostId(value);
+      if (assetId) seedAssetIds.push(assetId);
+    }
+  }
+  let promoted = [];
+  try {
+    const suppressed = subAcc?.id
+      ? await seedAssetModel.listSuppressedSeedAssetIds({ subAccId: subAcc.id, verseType })
+      : [];
+    const assetIds = [...new Set([...seedAssetIds, ...suppressed])];
+    promoted = assetIds.length ? await seedAssetModel.listSeedAssetPromotedPostIds(assetIds) : [];
+  } catch (err) {
+    logger.warn({ err, context: "serveFeedFromCandidates.exclusions", traceId }, "Seed exclusions unavailable; numeric exclusions only");
+  }
+  const all = [...new Set([...numeric, ...promoted])].filter((id) => Number.isSafeInteger(id) && id > 0);
+  return all.length ? all : null;
 }
 
 function toSeedAssetFeedItem(row, state = {}) {
@@ -12238,7 +12279,7 @@ async function serveFeedFromCandidates({
   // class this reconstruction exists to remove, arriving through the one door
   // nobody had checked.
   const needsSeedProof = selection.mode === "aesthetic" && Boolean(selection.seedKey);
-  const [followedIds, seedRow] = await Promise.all([
+  const [followedIds, seedRow, excludeIds] = await Promise.all([
     obs.track(
       "candidates.followed",
       () => verseModel.getFollowedSubaccountIds(userId, verseType).catch(() => []),
@@ -12251,6 +12292,11 @@ async function serveFeedFromCandidates({
           { roundTrips: 1 },
         )
       : Promise.resolve(null),
+    obs.track(
+      "candidates.exclusions",
+      () => resolveFeedExclusions({ excludeSet, subAcc, verseType, traceId }),
+      { roundTrips: 2 },
+    ),
   ]);
 
   if (needsSeedProof && !seedRow) {
@@ -12288,7 +12334,7 @@ async function serveFeedFromCandidates({
         seedKey: selection.seedKey ?? null,
         seedPostId: selection.seedPostId ?? null,
         queryEmbedding: searchEmbedding,
-        excludeIds: excludeSet.size ? [...excludeSet] : null,
+        excludeIds,
         cursorScore,
         cursorId,
         followedSubaccountIds: followedIds,
@@ -12370,7 +12416,8 @@ async function serveFeedFromCandidates({
   // one who may, so the card's existing blur and `feed.showSensitive` keep
   // working unchanged.
   const access = await applyContentAccess(responseItems, req);
-  const withSensitivity = access.items;
+  // PLATFORM-SWEEP 2.2.8: a curated (Pexels) post carries its credit (`curation`, contract seed_curation_v1).
+  const withSensitivity = await attachSeedCuration(access.items, { traceId });
 
   return {
     items: withSensitivity,
@@ -12912,13 +12959,20 @@ export async function getSeedAssetItem(req, res) {
       seedAssetModel.getSeedAssetEventCounts({ assetId: String(assetId) }),
     ]);
 
+    // PLATFORM-SWEEP 2.2.8: the post this asset already is (null until its first like/comment/save makes it one).
+    // Its likes, comments, saves and counts are the post's: read them with GET /verses/feed/item?postId=<postId>.
+    const postId = Number(asset.promoted_post_id || 0) || null;
     return res.json({
-      asset: buildSeedAssetViewerPayload(
-        asset,
-        features || {},
-        stateMap.get(String(assetId)) || {},
-        counts || {},
-      ),
+      asset: {
+        ...buildSeedAssetViewerPayload(
+          asset,
+          features || {},
+          stateMap.get(String(assetId)) || {},
+          counts || {},
+        ),
+        postId,
+      },
+      postId,
       traceId,
     });
   } catch (err) {
@@ -12961,6 +13015,15 @@ export async function logSeedAssetEvent(req, res) {
       return res.status(404).json({ error: "Seed asset not found", traceId });
     }
 
+    // PLATFORM-SWEEP 2.2.8 (owner): a Pexels image is a post by @rora, so a one-way seed like (an older client that
+    // still holds the seed id) is a like on that post: the first one makes the post (lazy, idempotent, one post per
+    // asset), a repeat changes nothing, and it is never an unlike. Unlike, comments, saves to boards and reports use
+    // the post routes with `postId`. view/open/save/hide/dismiss stay seed signals (taste) and answer `postId` too.
+    if (String(eventType) === "like") {
+      return likeSeedAssetAsPost({ req, res, traceId, userId, verseType, subAcc, asset });
+    }
+    const linkedPostId = Number(asset.promoted_post_id || 0) || null;
+
     if (ONE_WAY_SEED_ASSET_EVENTS.has(String(eventType))) {
       const alreadyLogged = await seedAssetModel.hasSeedAssetEvent({
         subAccId: subAcc.id,
@@ -12977,6 +13040,7 @@ export async function logSeedAssetEvent(req, res) {
           ok: true,
           duplicate: true,
           traceId,
+          postId: linkedPostId,
           state: stateMap.get(String(assetId)) || {
             likedByMe: false,
             savedByMe: false,
@@ -13014,6 +13078,7 @@ export async function logSeedAssetEvent(req, res) {
     return res.json({
       ok: true,
       traceId,
+      postId: linkedPostId,
       state: stateMap.get(String(assetId)) || {
         likedByMe: false,
         savedByMe: false,
@@ -13025,6 +13090,54 @@ export async function logSeedAssetEvent(req, res) {
     logger.error({ err, context: "logSeedAssetEvent", traceId }, "Failed to log seed asset event");
     return res.status(500).json({ error: "Failed to log seed asset event", traceId });
   }
+}
+
+/**
+ * PLATFORM-SWEEP 2.2.8: the seed-event like of an older client, as a like on the post the asset is. The post is made
+ * on the first like if it does not exist yet (promote_seed_asset_to_post: the asset row is locked FOR UPDATE, so two
+ * first likes make one post). The viewer must be able to read that post (the reader rule every post read uses). The
+ * like itself is ensure_post_like_v1 (migration 48): idempotent, never an unlike. Counts are the post's, read after
+ * the commit as on the like route. No notification: the author is the official account.
+ */
+async function likeSeedAssetAsPost({ req, res, traceId, userId, verseType, subAcc, asset }) {
+  const unavailable = () => res.status(409).json({
+    error: "Curated item not available", code: "seed_asset_unavailable", postId: null, traceId,
+  });
+  let postId = null;
+  try {
+    const promotion = await ensureSeedAssetPromotionState({ assetRow: asset });
+    postId = Number(promotion?.postId || 0) || null;
+  } catch (err) {
+    logger.error({ err, context: "logSeedAssetEvent.materialize", traceId, assetId: asset?.id }, "Curated item could not become a post");
+    return res.status(503).json({ error: "Curated item unavailable", code: "seed_post_unavailable", postId: null, traceId });
+  }
+  if (!postId) return unavailable();
+
+  const raw = await verseModel.getVersePost({ userId, postId });
+  const post = Array.isArray(raw) ? raw[0] : raw;
+  if (!post || !(await viewerMayReadPost(post, subAcc))) return unavailable();
+
+  let result;
+  try {
+    result = await verseModel.ensurePostLike({ postId, userId });
+  } catch (err) {
+    logger.error({ err, context: "logSeedAssetEvent.like", traceId, postId }, "Curated post like failed");
+    return res.status(503).json({ error: "Like unavailable", code: "seed_like_unavailable", postId, traceId });
+  }
+  if (result.inserted) {
+    applyTasteSignalFromPostInteraction({ userId, verseType, postId, eventType: "like", traceId, refreshTracker: true })
+      .catch((err) => logger.warn({ err, context: "logSeedAssetEvent.taste", traceId, postId }, "Taste signal after a curated like failed"));
+  }
+  const stateMap = await seedAssetModel.getSeedAssetViewerState({ subAccId: subAcc.id, assetIds: [String(asset.id)] });
+  const seedState = stateMap.get(String(asset.id)) || { savedByMe: false, hiddenByMe: false, dismissedByMe: false };
+  return res.json(await withPostMutationCounts({
+    ok: true,
+    duplicate: !result.inserted,
+    traceId,
+    postId,
+    payload: { liked: true, like_count: null },
+    state: { ...seedState, likedByMe: true },
+  }, postId, userId, req.viewerEligibility));
 }
 
 async function applyTasteSignalFromPostInteraction({
@@ -13507,7 +13620,7 @@ async function servePostFocusFromPrimitives({
   // If the viewer turns out to be unauthorized we discard the related result
   // and return notFound, exactly as before. That wastes one query on a 404,
   // which is the rare path; the common path is one round trip shorter.
-  const [authorized, relatedResult] = await Promise.all([
+  const [authorized, relatedResult, curation] = await Promise.all([
     obs.track(
       FEED_STAGES.VISIBILITY,
       // PS-SEC-API-737 audit: the reader rule first (on a self-Verse the detail RPC applies no visibility).
@@ -13517,6 +13630,8 @@ async function servePostFocusFromPrimitives({
     fetchBoundedRelated({
       userId, subAcc, verseType, verseId, postId, limit: relatedLimit, detail, traceId, obs,
     }),
+    // PLATFORM-SWEEP 2.2.8: the credit of a curated post; never a gate (null when absent or unreadable).
+    getSeedCurationForPost(postId, { traceId }),
   ]);
   if (!authorized.length) return { notFound: true };
 
@@ -13567,6 +13682,7 @@ async function servePostFocusFromPrimitives({
       video_duration_class: post.video_duration_class ?? null,
       // Only on the author's own held post (fetchAuthorHeldPostDetail): the read filter's owner annotation.
       ...(post._moderation ? { _moderation: post._moderation } : {}),
+      ...(curation ? { curation } : {}),
     }),
     breakdown,
     related: related.map((row) => projectVersePostForResponse(projectRelatedItem(row))),
@@ -15308,6 +15424,12 @@ export async function likeVersePost(req, res) {
               reason: "post_missing",
               postId: Number(postId),
             });
+            return null;
+          }
+
+          // PLATFORM-SWEEP 2.2.8 (owner): the official @rora account is never notified (its curated posts).
+          if (await isOfficialSystemAuthor(post?.user_id ?? post?.userId)) {
+            logActivityDebug(traceId, "info", "likeVersePost.activity.skip", { reason: "system_author", postId: Number(postId) });
             return null;
           }
 

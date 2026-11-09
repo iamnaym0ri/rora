@@ -10,6 +10,11 @@ const OFFICIAL_RORA_USERNAME = "rora";
 const OFFICIAL_RORA_NAME = "Rora";
 const PROMOTION_CONTENT_ORIGIN = "seed_asset_promotion";
 const authorCache = new Map();
+// PLATFORM-SWEEP 2.2.8: the official account's user id, for "no notification to the system author". Cached briefly; a
+// failed lookup is not cached as an answer.
+const OFFICIAL_USER_TTL_MS = 10 * 60 * 1000;
+let officialUserCache = { id: null, at: 0 };
+export const SEED_CURATION_CONTRACT = "seed_curation_v1";
 
 function normalizeText(value) {
   return String(value || "").trim();
@@ -458,6 +463,10 @@ export async function promoteSeedAssetToPost({ assetId, assetRow = null } = {}) 
 
   asset = await seedAssetModel.getSeedAssetById(asset.id) || { ...asset, promoted_post_id: postId };
 
+  // PLATFORM-SWEEP 2.2.8: the post this call CREATED inherits the asset's one-way seed likes (one per person, dated
+  // at the first seed like; migration 48). Only on creation: an existing post was carried by migration 49 or here.
+  if (rpcRow?.created) await carrySeedLikesForAsset(asset.id);
+
   await upsertPromotedPostFeatureProjection({ asset, postId });
   await syncPromotedPostModerationState({ asset, promotedPostId: postId });
 
@@ -554,4 +563,96 @@ export function buildPromotedSeedFallbackPayload(asset) {
     media: buildPromotedMedia(asset),
     metadata: buildPromotedMetadata(asset),
   };
+}
+
+// ── PLATFORM-SWEEP 2.2.8 "Pexels as posts" ──────────────────────────────────────────────────────────────────────────
+// The Pexels starter images are posts by the official @rora account (this service has promoted every eligible one since
+// March: the feed lists posts only). What follows makes them full posts for the person in front of them: the credit
+// travels with the post (feed and Post Focus `curation`), the account gets no notifications, and a one-way seed like
+// becomes a like on the post.
+
+async function getOfficialRoraUserId() {
+  const now = Date.now();
+  if (officialUserCache.at && now - officialUserCache.at < OFFICIAL_USER_TTL_MS) return officialUserCache.id;
+  const user = await fetchOfficialRoraUser();
+  officialUserCache = { id: Number(user?.id || 0) || null, at: now };
+  return officialUserCache.id;
+}
+
+/** True only when the user is positively the official @rora account (a failed lookup answers false, as before). */
+export async function isOfficialSystemAuthor(userId) {
+  const id = Number(userId);
+  if (!Number.isSafeInteger(id) || id <= 0) return false;
+  try {
+    return (await getOfficialRoraUserId()) === id;
+  } catch (err) {
+    logger.warn({ err, context: "seedAssetPromotion.officialAuthor" }, "Official account lookup failed; notification rules unchanged");
+    return false;
+  }
+}
+
+export function resetOfficialAuthorCacheForTests() {
+  officialUserCache = { id: null, at: 0 };
+  authorCache.clear();
+}
+
+function linkOrNull(value) {
+  const text = normalizeText(value);
+  return /^https?:\/\/[^\s]+$/i.test(text) ? text : null;
+}
+
+/** The credit of one curated post (contract seed_curation_v1; public fields only). */
+export function buildSeedCuration(asset) {
+  if (!asset?.id) return null;
+  return {
+    contract: SEED_CURATION_CONTRACT,
+    seedAssetId: String(asset.id),
+    seedId: `seed:${asset.id}`,
+    curatedBy: { username: OFFICIAL_RORA_USERNAME, official: true },
+    label: normalizeText(asset.curated_label) || "Curated by Rora",
+    source: { platform: normalizeText(asset.source_platform).toLowerCase() || null, pageUrl: linkOrNull(asset.source_page_url) },
+    creator: { name: normalizeText(asset.creator_name) || null, url: linkOrNull(asset.creator_url) },
+    license: { type: normalizeText(asset.license_type) || null, url: linkOrNull(asset.license_url) },
+    attributionText: normalizeText(asset.attribution_text) || null,
+  };
+}
+
+/**
+ * Adds `curation` to every item that is a curated post; every other item is returned as it was. The credit is an
+ * addition, never a gate: an unreadable link logs and leaves the items unchanged.
+ */
+export async function attachSeedCuration(items, { traceId = null } = {}) {
+  const list = Array.isArray(items) ? items : [];
+  const ids = list.map((item) => Number(item?.id)).filter((id) => Number.isSafeInteger(id) && id > 0);
+  if (!ids.length) return list;
+  let rows;
+  try {
+    rows = await seedAssetModel.listSeedAssetsByPromotedPostIds(ids);
+  } catch (err) {
+    logger.warn({ err, context: "seedAssetPromotion.curation", traceId }, "Curated post credit unavailable; items served without it");
+    return list;
+  }
+  if (!rows.length) return list;
+  const byPost = new Map(rows.map((row) => [String(row.promoted_post_id), buildSeedCuration(row)]));
+  return list.map((item) => (byPost.has(String(item?.id)) ? { ...item, curation: byPost.get(String(item.id)) } : item));
+}
+
+/** The credit of one post (Post Focus), or null when it is not a curated post or the link cannot be read. */
+export async function getSeedCurationForPost(postId, { traceId = null } = {}) {
+  const [item] = await attachSeedCuration([{ id: postId }], { traceId });
+  return item?.curation || null;
+}
+
+/** Carries one asset's one-way seed likes onto its post (migration 48). Never fails the promotion that called it. */
+export async function carrySeedLikesForAsset(assetId) {
+  try {
+    const { data, error } = await supabase.rpc("carry_seed_asset_likes_v1", { p_asset_id: assetId });
+    if (error) throw error;
+    const carried = Number(Array.isArray(data) ? data[0] : data) || 0;
+    if (carried) logger.info({ context: "seedAssetPromotion.carryLikes", assetId, carried }, "Seed likes carried onto the new post");
+    return carried;
+  } catch (err) {
+    logger.warn({ err, context: "seedAssetPromotion.carryLikes", assetId }, "Seed likes not carried onto the new post");
+    return null;
+  }
 }
