@@ -13,7 +13,9 @@ export default function useCallDeafen(room) {
     const publish = async () => {
       if (!session.live || !room?.localParticipant?.sid) return;
       try { await room.localParticipant.publishData(encodeCallState(session.seq++, session.deafened), { reliable: true, topic: CALL_STATE_TOPIC }); }
-      catch { paint('Your audio is controlled locally. Your call status could not be shared.'); }
+      // No banner (owner, 9 Nov 2026): deafen works on this phone either way,
+      // and the state is sent again on the next change or reconnect.
+      catch { /* Others may briefly see the previous deafen state. */ }
     };
     session.paint = paint; session.publish = publish; paint();
     if (!room) return () => { session.live = false; };

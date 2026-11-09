@@ -122,7 +122,7 @@ export default function CallProvider({ children }) {
       profilesByIdentity={profiles} onGoToProfile={goProfile} onMessage={message} messageNotice={navigationError}
       errorMessage={call.lastError || callScreenNotice(call.callNotice)} showRetry={!call.callRefused && !call.callBusy && (call.roomStatus === 'error'
         || call.admissionOpen && !!call.callSession?.id && call.roomStatus !== 'connected' && !!call.callNotice)}
-      onRetry={call.retryCallConnection} onClose={call.closeVcOverlay} onRestore={() => call.setVcOverlayOpen(true)}
+      onRetry={call.retryCallConnection} onDismissError={call.dismissCallNotice} onClose={call.closeVcOverlay} onRestore={() => call.setVcOverlayOpen(true)}
       onEscRequestClose={call.requestEscOverlayClose} onLeave={() => returnAfterExit(false)} onEnd={() => returnAfterExit(true)}
       onToggleMic={call.toggleMic} onToggleCam={call.toggleCamera} onSendChat={call.sendChat}
       onReport={openReport} reportContext={{ sessionId, scope: selection?.scope?.scope, viewerId: user?.id,

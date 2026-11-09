@@ -10,6 +10,7 @@ import { createCallIntents } from '../lib/callIntent.js';
 import { callCard, sessionFromCard } from '../lib/callLifecycle.js';
 import { isCallAdmissionRefused, normalizeCallFailure, noticeFromTokenStatus } from '../lib/vcFormat.js';
 import { ensureCallPermissions } from '../lib/callDevice.js';
+import { keepsCallInBackground } from '../lib/callBackground.js';
 
 const intents = createCallIntents({ store: recoveryStore, boundary: nativeSessionBoundary, ready: recoveryReady });
 
@@ -35,6 +36,8 @@ export default function useCallController() {
   callSessionRef.current = callSession;
   const runtime = useLiveKitRoom();
   const { roomStatus, lastError: roomError, connectRoom, disconnectRoom, clearError: clearRoomError } = runtime;
+  const liveRoomRef = useRef(null);
+  liveRoomRef.current = runtime.room;
   const configure = useCallback(next => {
     latest.current = next;
     if (callSessionRef.current || callFlightRef.current || admissionRef.current) return;
@@ -68,7 +71,10 @@ export default function useCallController() {
 
   useEffect(() => {
     const attempts = callAttemptRef;
-    const stopMedia = observeMediaActivity(active => { if (!active) clearVcRoomState(); });
+    const stopMedia = observeMediaActivity(active => {
+      if (active || keepsCallInBackground({ session: callSessionRef.current, room: liveRoomRef.current, flight: callFlightRef.current })) return;
+      clearVcRoomState();
+    });
     const stopAccount = nativeSessionBoundary.onReset(() => { clearVcRoomState(); setExitReceipt(null); latest.current = null; selectionRef.current = null; setSelection(null); });
     return () => { attempts.current++; stopMedia(); stopAccount(); };
   }, [clearVcRoomState]);
@@ -581,10 +587,12 @@ export default function useCallController() {
     if (!roomError) return;
     setCallNotice(roomError);
   }, [roomError]);
+  // Swiping the call's notice island away clears what it showed.
+  const dismissCallNotice = useCallback(() => { clearRoomError(); setCallNotice(''); }, [clearRoomError]);
 
 
   return { ...runtime, selection, configure, activeCall, callNotice, callBusy, callRefused, callSession, lkSession, canonicalCard, exitReceipt, historyRevision,
     admissionOpen, answerIncomingCall, dismissAdmission,
     vcOverlayOpen, setVcOverlayOpen, handleVoiceCallClick, handleVideoCallClick, joinCall, cancelCall,
-    leaveCurrentCall, retryCallConnection, refreshActiveCall, closeVcOverlay, requestEscOverlayClose };
+    leaveCurrentCall, retryCallConnection, refreshActiveCall, closeVcOverlay, requestEscOverlayClose, dismissCallNotice };
 }

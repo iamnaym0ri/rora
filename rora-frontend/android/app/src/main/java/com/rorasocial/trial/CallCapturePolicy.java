@@ -7,10 +7,6 @@ final class CallCapturePolicy {
     static final String AUDIO = "android.webkit.resource.AUDIO_CAPTURE";
     static final String VIDEO = "android.webkit.resource.VIDEO_CAPTURE";
 
-    // The OS grant is authoritative. Once asked/observed, a revoked or denied
-    // permission is repaired in Settings, never by another per-call prompt.
-    static boolean mayPrompt(boolean granted, boolean asked) { return !granted && !asked; }
-
     static boolean trusted(String value) {
         try {
             URI uri = URI.create(value);

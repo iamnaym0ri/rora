@@ -2,8 +2,6 @@ package com.rorasocial.trial;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
-import android.content.Context;
-import android.content.SharedPreferences;
 import android.webkit.PermissionRequest;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -17,7 +15,6 @@ import java.util.List;
 final class RoraWebChromeClient extends BridgeWebChromeClient {
     private final Bridge rora;
     private final ActivityResultLauncher<String[]> permissions;
-    private final SharedPreferences capturePermissions;
     private PermissionRequest pending;
     private String[] approvedResources;
     private boolean permissionDialog;
@@ -25,7 +22,9 @@ final class RoraWebChromeClient extends BridgeWebChromeClient {
     RoraWebChromeClient(Bridge bridge) {
         super(bridge);
         rora = bridge;
-        capturePermissions = bridge.getContext().getSharedPreferences("rora-call-capture", Context.MODE_PRIVATE);
+        // The "asked once" record that blocked every later prompt (owner, 9 Nov
+        // 2026: "Ask every time" never asked). It held no user data.
+        bridge.getContext().deleteSharedPreferences("rora-call-capture");
         permissions = bridge.registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
             permissionDialog = false;
             PermissionRequest request = pending;
@@ -66,23 +65,15 @@ final class RoraWebChromeClient extends BridgeWebChromeClient {
             request.deny();
             return;
         }
-        String[] names = systemPermissions(resources);
-        SharedPreferences.Editor history = capturePermissions.edit();
-        for (String name : names) {
-            boolean granted = ContextCompat.checkSelfPermission(rora.getContext(), name) == PackageManager.PERMISSION_GRANTED;
-            if (!granted && !CallCapturePolicy.mayPrompt(false, capturePermissions.getBoolean(name, false))) {
-                request.deny(); return;
-            }
-            history.putBoolean(name, true);
-        }
-        // Commit before opening the OS dialog. No secret, grant or user data
-        // is stored here: only whether that system permission was requested.
-        if (!history.commit()) { request.deny(); return; }
         if (hasSystemPermissions(resources)) { request.grant(resources); return; }
+        // Not granted: always ask Android, which decides whether a dialog shows
+        // (first use, "Ask every time", access turned back to Ask). After two
+        // refusals Android answers "denied" without one, and the call screen
+        // offers Rora's Settings page instead (owner, 9 Nov 2026).
         pending = request;
         approvedResources = resources;
         permissionDialog = true;
-        permissions.launch(names);
+        permissions.launch(systemPermissions(resources));
     }
 
     @Override public void onPermissionRequestCanceled(PermissionRequest request) {

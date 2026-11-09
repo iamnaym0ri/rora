@@ -40,6 +40,11 @@
             android:name=".ConversationEnrichJob"
             android:permission="android.permission.BIND_JOB_SERVICE"
             android:exported="false" />
+        <!-- Keeps an ongoing call running in the background (CallService). -->
+        <service
+            android:name=".CallService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
 
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
@@ -141,6 +146,10 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- Legacy (API 24-30) call headset routing; no Bluetooth discovery. -->
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <!-- An ongoing call continues in the background (owner, 9 Nov 2026): a
+         microphone foreground service with an ongoing-call notification. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <!-- The incoming-call ring vibrates (RoraDevicePlugin.setIncomingRing). -->
     <uses-permission android:name="android.permission.VIBRATE" />
 

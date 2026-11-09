@@ -12,6 +12,10 @@
         <string>twitter</string>
         <string>discord</string>
     </array>
+    <!-- An ongoing call continues in the background (owner, 9 Nov 2026): the
+         call's audio keeps playing and the microphone stays on. The camera
+         pauses until Rora is back on screen. -->
+    <key>UIBackgroundModes</key><array><string>audio</string></array>
     <key>NSCameraUsageDescription</key><string>Use your camera when you take a photo to share, join a video call, or turn on your camera in a call.</string>
     <key>NSMicrophoneUsageDescription</key><string>Use your microphone so others can hear you when you join a voice or video call or unmute.</string>
     <key>NSPhotoLibraryAddUsageDescription</key><string>Save a photo only when you choose to export it.</string>

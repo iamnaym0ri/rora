@@ -49,7 +49,8 @@ test('peer reconnect reconciles state; disconnected/replaced SID loses its old s
   p.room.remoteParticipants.set(peer.identity,{...peer,sid:'peer-2'});p.room.emit(RoomEvent.Reconnected);
   assert.equal(h.read().peers.size,0);assert.equal(p.packets.length,2);h.unmount();
 });
-test('data publish failure retains effective local deafen and reports uncertainty in place',async()=>{
+// Owner, 9 Nov 2026: no "controlled locally ... could not be shared" banner.
+test('data publish failure retains effective local deafen without a banner',async()=>{
   const p=provider(),h=mount(p.room);p.room.localParticipant.publishData=async()=>{throw Error('offline')};
-  await h.read().toggle();assert.equal(h.read().deafened,true);assert.match(h.read().error,/could not be shared/);h.unmount();
+  await h.read().toggle();assert.equal(h.read().deafened,true);assert.equal(h.read().error,'');h.unmount();
 });

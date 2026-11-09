@@ -9,7 +9,7 @@ import android.os.Build;
 import android.os.Handler;
 import java.util.List;
 
-/** Foreground call ownership only. No service, background capture or automatic resume. */
+/** Call audio routing. It stays up while a call continues in the background (CallService); no automatic resume. */
 final class CallAudioRouter {
     private final AudioManager audio;
     private final Activity activity;

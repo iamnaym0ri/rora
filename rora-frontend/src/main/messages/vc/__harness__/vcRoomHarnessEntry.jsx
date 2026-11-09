@@ -46,6 +46,9 @@ const PARTICIPANTS = [
 
 function VcRoomHarness() {
   const [mediaState, setMediaState] = useState({ micEnabled: true, camEnabled: false });
+  // ?error=<text>&retry=1 shows the call notice island (CallNoticeIsland.jsx).
+  const query = new URLSearchParams(window.location.search);
+  const [errorMessage, setErrorMessage] = useState(query.get("error") || "");
   return (
     <main data-role="vc-room-harness">
       <VcRoomOverlay
@@ -61,6 +64,10 @@ function VcRoomHarness() {
         callTitle="Voice Call — Late night boards"
         profilesByIdentity={PROFILES}
         backdropUrl={PROFILES["user:2001"].banner}
+        errorMessage={errorMessage}
+        showRetry={query.get("retry") === "1"}
+        onRetry={() => setErrorMessage("")}
+        onDismissError={() => setErrorMessage("")}
         onClose={() => {}}
         onEscRequestClose={() => {}}
         onLeave={() => {}}

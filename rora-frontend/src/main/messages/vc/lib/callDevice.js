@@ -15,23 +15,31 @@ export function callCaptureMessage(error, { video = false, audio = true } = {}) 
     : "Couldn't start the microphone. Close any other app using it, then try again.";
 }
 
-// Native preflight uses the same WebView capture gate as LiveKit. It asks for
-// microphone before voice admission and both permissions before video admission.
-// Nothing is published: every temporary track is stopped, even after departure.
+const ACCESS_OFF = [CAMERA_OFF_MESSAGE, MICROPHONE_OFF_MESSAGE,
+  "Camera or microphone access is off for Rora. Turn both on in your phone's Settings, then try again."];
+// The call screen offers Rora's Settings page with these (owner, 9 Nov 2026).
+export const isCaptureAccessOff = message => ACCESS_OFF.includes(message);
+
+// Native preflight asks for the microphone only, before admission, through the
+// same WebView capture gate as LiveKit. It never opens the camera just to ask:
+// on the A16 (9 Nov 2026) a preflight camera stopped and reopened at once gave
+// LiveKit a track with no frames, so video calls showed a blank feed. Turning
+// the camera on is itself the camera's permission request. Nothing is
+// published here, and the temporary microphone track is always stopped.
 // Browsers ask at SDK capture; they keep their browser-specific permission UI.
-export async function ensureCallPermissions({ video = false, audio = true, native = Capacitor.isNativePlatform(),
+export async function ensureCallPermissions({ audio = true, native = Capacitor.isNativePlatform(),
   mediaDevices = globalThis.navigator?.mediaDevices } = {}) {
-  if (!native || (!audio && !video)) return { ok: true };
+  if (!native || !audio) return { ok: true };
   try {
     await runCallCapture(async () => {
-      const stream = await mediaDevices.getUserMedia({ audio, video });
+      const stream = await mediaDevices.getUserMedia({ audio: true, video: false });
       // Permission is the only result: stop preflight tracks before waiting for
       // foreground, including when the user answered after cancellation.
       for (const track of stream?.getTracks() || []) { try { track.stop(); } catch { /* Release remaining tracks. */ } }
     }, { native });
     return { ok: true };
   } catch (error) {
-    return { ok: false, message: callCaptureMessage(error, { audio, video }) };
+    return { ok: false, message: callCaptureMessage(error) };
   }
 }
 

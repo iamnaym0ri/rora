@@ -1,9 +1,12 @@
 import useSharedCallTitle from './hooks/useSharedCallTitle.js';
 import useCallInputGain from './hooks/useCallInputGain.js';
 import CallBubble from './components/CallBubble.jsx';
-import { useCallback, useEffect, useState } from "react";
-import { Volume2 } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Capacitor } from '@capacitor/core';
 import CallScene from "./components/CallScene.jsx";
+import CallNoticeIsland from './components/CallNoticeIsland.jsx';
+import { isCaptureAccessOff } from './lib/callDevice.js';
+import { RoraDevice } from '../../../platform/roraDevice.js';
 import useCallAudioLevels from "./hooks/useCallAudioLevels.js";
 import useCallDeafen from "./hooks/useCallDeafen.js";
 import VcChatPanel from "./components/VcChatPanel.jsx";
@@ -26,6 +29,7 @@ export default function VcRoomOverlay({
   errorMessage = "",
   showRetry = false,
   onRetry,
+  onDismissError,
   onClose,
   onEscRequestClose,
   onLeave,
@@ -70,6 +74,23 @@ export default function VcRoomOverlay({
     }
   }, [room]);
 
+  // One island for the call's errors (owner, 9 Nov 2026), like the message
+  // island: swiped up to go away. Turned-off camera or microphone access
+  // offers Rora's page in the phone's Settings, the only place to turn it on.
+  const errorText = errorMessage || deafen.error || audioError || input.error;
+  const notice = useMemo(() => {
+    if (audioGate === "blocked" && !deafen.deafened) {
+      return { key: 'autoplay', text: 'Audio is blocked by your browser.', action: { label: 'Enable audio', run: handleEnableAudio } };
+    }
+    if (!errorText) return null;
+    const retry = errorText === errorMessage && showRetry && onRetry;
+    const settings = !retry && Capacitor.isNativePlatform() && isCaptureAccessOff(errorText);
+    return { key: 'error', text: errorText,
+      action: retry ? { label: 'Try again', run: onRetry, disabled: busy }
+        : settings ? { label: 'Settings', run: () => { void Promise.resolve().then(() => RoraDevice.openSettings()).catch(() => {}); } } : null,
+      onDismiss: errorText === errorMessage ? onDismissError : errorText === audioError ? () => setAudioError('') : undefined };
+  }, [audioGate, audioError, busy, deafen.deafened, errorMessage, errorText, handleEnableAudio, onDismissError, onRetry, showRetry]);
+
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (event) => {
@@ -96,16 +117,14 @@ export default function VcRoomOverlay({
         inputVolume={input.level} onInputVolume={input.set} onGoToProfile={onGoToProfile} onMessage={onMessage} messageNotice={messageNotice}
         volume={levels.output} onVolume={levels.setOutput} participantVolumes={levels.people}
         mutedParticipants={levels.muted} onParticipantVolume={levels.setPerson} onParticipantMute={levels.togglePerson}
-        error={errorMessage || deafen.error || audioError || input.error} onRetry={showRetry ? onRetry : undefined}
         onMic={onToggleMic} onCamera={onToggleCam} onDeafen={deafen.toggle}
         onEnd={onLeave} onMinimize={onClose} onReport={onReport} reportContext={reportContext}>
         {canEnd ? <button disabled={busy} onClick={onEnd}>End for everyone</button> : null}
         <button onClick={() => setChatOpen(value => !value)}>Chat</button>
         <VcChatPanel open={chatOpen} messages={chatMessages} canChat={canChat} busy={busy} onSend={onSendChat} />
       </CallScene>
-      {audioGate === "blocked" && !deafen.deafened ? <div className="call-error"><Volume2 size={14} /><span>Audio is blocked by your browser.</span><button onClick={handleEnableAudio}>Enable audio</button></div> : null}
-
     </div>
+      {open ? <CallNoticeIsland notice={notice} /> : null}
       {!open && room ? <CallBubble participants={people} profilesByIdentity={profilesByIdentity} onRestore={onRestore} /> : null}
       <RemoteAudioRenderer
         room={room}

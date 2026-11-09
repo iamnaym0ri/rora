@@ -81,7 +81,9 @@ public class RoraDevicePlugin extends Plugin {
                 () -> bridge.triggerWindowJSEvent("rora:call-audio-interrupted"));
             try {
                 String route = "system";
-                if (active) route = callAudio.start(); else callAudio.stop();
+                // The call service keeps the call going in the background (CallService).
+                if (active) { route = callAudio.start(); CallService.start(getContext()); }
+                else { callAudio.stop(); CallService.stop(getContext()); }
                 JSObject result = new JSObject();
                 result.put("route", route);
                 result.put("active", active);
@@ -327,7 +329,7 @@ public class RoraDevicePlugin extends Plugin {
 
     @Override protected void handleOnPause() {
         foreground = false;
-        if (callAudio != null) callAudio.stop();
+        // An ongoing call keeps its audio route in the background (owner, 9 Nov 2026).
         ConversationNotifications.setForeground(false);
         stopIncomingRing();
     }
@@ -335,6 +337,7 @@ public class RoraDevicePlugin extends Plugin {
     @Override protected void handleOnDestroy() {
         foreground = false;
         if (callAudio != null) callAudio.stop();
+        CallService.stop(getContext());
         stopIncomingRing();
     }
 

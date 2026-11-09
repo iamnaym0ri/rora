@@ -5,8 +5,10 @@ import UIKit
 
 private enum RoraCallAudioError: Error { case inactive }
 
-/// Main-queue, foreground-only device effects. No call signalling or media
-/// capture lives here; the existing shared call controller owns those lifetimes.
+/// Main-queue device effects. No call signalling or media capture lives here;
+/// the existing shared call controller owns those lifetimes. A call's audio
+/// session starts only in the foreground and stays up in the background, so
+/// the call continues there (owner, 9 Nov 2026; UIBackgroundModes audio).
 final class RoraCallDevice {
     private var engine: CHHapticEngine?
     private var player: CHHapticPatternPlayer?
@@ -18,7 +20,7 @@ final class RoraCallDevice {
 
     init() {
         observe(UIApplication.willResignActiveNotification) { $0.stopRing() }
-        observe(UIApplication.didEnterBackgroundNotification) { $0.stop() }
+        observe(UIApplication.didEnterBackgroundNotification) { $0.stopRing() }
         observe(UIApplication.willTerminateNotification) { $0.stop() }
         observe(AVAudioSession.mediaServicesWereResetNotification) { $0.stop() }
         observers.append(NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification,
@@ -30,7 +32,6 @@ final class RoraCallDevice {
         observers.append(NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification,
             object: session, queue: .main) { [weak self] _ in
                 guard let self, self.audioActive else { return }
-                guard UIApplication.shared.applicationState == .active else { self.stop(); return }
                 // WebRTC can change category when a track starts. Restore only
                 // the routing policy, without forcing a connected accessory off.
                 do { try self.configureAudio() }

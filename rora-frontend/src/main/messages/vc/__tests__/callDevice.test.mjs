@@ -5,12 +5,15 @@ import { createIncomingRing } from '../lib/incomingRing.js';
 import { sourceFunction } from '../../../../../tests/contracts/cpSourceHarness.mjs';
 import { takeCallMediaLock } from '../lib/callMediaLock.js';
 
-test('native voice requests only microphone; video requests both and releases every temporary track', async () => {
+test('native preflight asks for the microphone only, never opens the camera, and releases every temporary track', async () => {
   const calls = [], stopped = [];
   const mediaDevices = { getUserMedia: async args => { calls.push(args); return { getTracks: () => [1, 2].map(id => ({ stop: () => stopped.push(id) })) }; } };
   assert.deepEqual(await ensureCallPermissions({ native: true, mediaDevices }), { ok: true });
   assert.deepEqual(await ensureCallPermissions({ native: true, video: true, mediaDevices }), { ok: true });
-  assert.deepEqual(calls, [{ audio: true, video: false }, { audio: true, video: true }]);
+  assert.deepEqual(await ensureCallPermissions({ native: true, video: true, audio: false, mediaDevices }), { ok: true });
+  // A16, 9 Nov 2026: a preflight camera stopped and reopened at once left
+  // LiveKit's camera track without frames (blank video).
+  assert.deepEqual(calls, [{ audio: true, video: false }, { audio: true, video: false }]);
   assert.deepEqual(stopped, [1, 2, 1, 2]);
 });
 test('denied, missing and busy capture fail closed with plain copy, never raw provider text', async () => {
@@ -46,18 +49,20 @@ test('ring is bounded once per session; poll gaps, background and resume never r
   ring.reset(); ring.update(a); ring.stop(); assert.equal(calls.length, 6);
 });
 
-test('actual camera callback cannot publish after a late permission grant', async () => {
-  let finish, current = true, publications = 0;
-  const permission = new Promise(resolve => { finish = resolve; });
-  const room = { localParticipant: { isCameraEnabled: false, setCameraEnabled: async () => { publications++; return {}; } } };
+test('turning the camera on is its own permission request; a capture finished after the call is released', async () => {
+  let current = true, preflights = 0, stopped = 0;
+  const track = { stop: () => { stopped++; } };
+  const room = { localParticipant: { isCameraEnabled: false, trackPublications: new Map(),
+    setCameraEnabled: async () => { current = false; return { track, isMuted: false }; } } };
   const toggle = sourceFunction('main/messages/vc/hooks/useLiveKitRoom.js', 'toggleCamera', {
-    roomRef: { current: room }, lifetimeRef: { current: { capture: () => 1, valid: () => current } },
-    mediaState: { camEnabled: false }, takeCallMediaLock,
-    ensureCallPermissions: () => permission, ensureCallCamera: async () => { await permission; return 'granted'; },
+    roomRef: { current: room }, takeCallMediaLock, mediaIntentRef: { current: {} },
+    lifetimeRef: { current: { capture: () => 1, valid: (_room, _ticket, publication) => { if (!current) publication?.track?.stop(); return current; } } },
+    ensureCallPermissions: () => { preflights++; return { ok: true }; }, runCallCapture: operation => operation(),
     setLastError() {}, setMediaState() {}, refreshParticipants() {}, callCaptureMessage,
   });
-  const pending = toggle(); current = false; finish({ ok: true }); await pending;
-  assert.equal(publications, 0);
+  assert.equal((await toggle()).reason, 'interrupted');
+  assert.equal(preflights, 0, 'no camera preflight');
+  assert.equal(stopped, 1, 'the late camera track is stopped');
   assert.equal(typeof takeCallMediaLock(room), 'function', 'camera operation released its lock');
 });
 
@@ -81,13 +86,14 @@ test('755: actual teardown releases native audio even without a connected room',
   const events = [], roomRef = { current: {} }, connectArgsRef = { current: {} };
   const disconnect = sourceFunction('main/messages/vc/hooks/useLiveKitRoom.js', 'disconnectRoom', {
     roomRef, connectArgsRef, unbindRef: { current: () => events.push('unbind') },
+    backgroundCameraRef: { current: { forget: () => events.push('forget') } },
     lifetimeRef: { current: { release: () => events.push('release') } },
     setCallAudioActive: active => events.push(active), setRoomInstance() {}, setParticipants() {},
     setChatMessages() {}, setCanChat() {}, setMediaState() {}, setRoomStatus() {},
   });
   disconnect(); disconnect();
   assert.equal(roomRef.current, null); assert.equal(connectArgsRef.current, null);
-  assert.deepEqual(events, ['unbind', 'release', false, 'release', false]);
+  assert.deepEqual(events, ['unbind', 'forget', 'release', false, 'forget', 'release', false]);
 });
 
 test('754: initial SDK microphone denial uses the same plain message', async () => {
