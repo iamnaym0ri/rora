@@ -1,6 +1,3 @@
-import { acknowledgedVerseLikeCount } from "../postCountsStore.js";
-import { withVersePostCounts } from "../versePostCountClient.js";
-import VersePostCount from "../VersePostCount.jsx";
 import { PostImage, PostVideo } from "../../main/feed/PostMedia.jsx";
 import { postMediaView } from "../../main/contracts/postAdmission.js";
 import VersePostNotice from "../VersePostNotice.jsx";
@@ -8,9 +5,8 @@ import useProfilePullRefresh from '../../main/mobile/useProfilePullRefresh.js';
 import useAuthoredPosts from '../useAuthoredPosts.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { Bookmark, Columns2, EyeOff, Heart, MessageCircle, MoreHorizontal, Search, X } from "lucide-react";
+import { Columns2, EyeOff, Search, X } from "lucide-react";
 import { canonicalAestheticPostId, resolveAestheticFeedItems } from './curatedPosts.js';
-import CuratedPostCredit from './CuratedPostCredit.jsx';
 import axios from "../../axios.jsx";
 import {
   getPacketAuthorUsername,
@@ -548,38 +544,6 @@ export default function AestheticPhoneFeed({
     });
   }, [emitIntent]);
 
-  const toggleLike = useCallback(
-    async (item) => {
-      if (!canonicalAestheticPostId(item?.id)) return;
-      const previous = { likedByMe: item.likedByMe, likeCount: item.likeCount };
-      const nextLiked = !item.likedByMe;
-      const nextCount = Math.max(0, Number(item.likeCount || 0) + (nextLiked ? 1 : -1));
-      setItems((prev) => prev.map((row) => (
-        row.id === item.id ? { ...row, likedByMe: nextLiked, likeCount: nextCount } : row
-      )));
-
-      try {
-        const response = await withVersePostCounts(item.id, "likeCount", () => axios.post(`/verses/posts/${item.id}/like`, { verseType, verseId }));
-        const payload = response.data?.payload || response.data || {};
-        setItems((prev) => prev.map((row) => (
-          row.id === item.id
-            ? {
-                ...row,
-                likedByMe: typeof payload.liked === "boolean" ? payload.liked : nextLiked,
-                likeCount: acknowledgedVerseLikeCount(response.data, item.id, previous.likeCount),
-              }
-            : row
-        )));
-      } catch {
-        setItems((prev) => prev.map((row) => (
-          row.id === item.id ? { ...row, ...previous } : row
-        )));
-        toast.error("Your like could not be saved.");
-      }
-    },
-    [verseId, verseType]
-  );
-
   return (
     <section
       ref={rootRef}
@@ -692,7 +656,6 @@ export default function AestheticPhoneFeed({
               hideMode={hideMode}
               onOpen={openItem}
               onHide={hideItem}
-              onLike={toggleLike}
               onOpenAuthor={openAuthor}
             />
           ))}
@@ -714,7 +677,7 @@ function FeedSkeleton({ compact = false }) {
   );
 }
 
-function FeedCard({ item, index, hideMode, onOpen, onHide, onLike, onOpenAuthor }) {
+function FeedCard({ item, index, hideMode, onOpen, onHide, onOpenAuthor }) {
   const author = item.author.displayName || `@${item.author.username}`;
   const authorSubAccId = item.verseSubaccountId || null;
   const mediaUrl = resolveMediaUrl(item.coverUrl, BASE_URL);
@@ -765,40 +728,12 @@ function FeedCard({ item, index, hideMode, onOpen, onHide, onLike, onOpenAuthor 
           )}
           {item.boardTitle ? <span className="av-phone-card__board">{item.boardTitle}</span> : null}
         </div>
-        <div className="av-phone-card__stats av-phone-card__stats--top">
-          <button
-            type="button"
-            className={item.likedByMe ? "is-liked" : ""}
-            onClick={(event) => {
-              event.stopPropagation();
-              void onLike(item);
-            }}
-            aria-label={`${item.likedByMe ? "Unlike" : "Like"} post`}
-            disabled={!canonicalAestheticPostId(item.id) || hideMode}
-            aria-pressed={item.likedByMe}
-          >
-            <Heart size={15} fill={item.likedByMe ? "currentColor" : "none"} />
-            <VersePostCount item={item} field="likeCount" value={item.likeCount} />
-          </button>
-          <button type="button" aria-label="Open comments" disabled={!canonicalAestheticPostId(item.id) || hideMode}
-            onClick={() => onOpen(item, 'comments')}>
-            <MessageCircle size={15} aria-hidden="true" />
-            <VersePostCount item={item} field="commentCount" value={item.commentCount} />
-          </button>
-        </div>
         {item.text ? (
           <p className="av-phone-card__caption">
             <span className="av-phone-card__captionText">{item.text}</span>
           </p>
         ) : null}
         {hideMode ? <span className="av-phone-card__hide">Hide</span> : null}
-      </div>
-      <CuratedPostCredit post={item.raw} />
-      <div className="av-phone-card__postActions">
-        <button type="button" aria-label="Save to board" disabled={!canonicalAestheticPostId(item.id) || hideMode}
-          onClick={() => onOpen(item, 'save')}><Bookmark size={16} /> Save</button>
-        <button type="button" aria-label="Post actions" disabled={!canonicalAestheticPostId(item.id) || hideMode}
-          onClick={() => onOpen(item, 'actions')}><MoreHorizontal size={16} /> More</button>
       </div>
     </article>
   );

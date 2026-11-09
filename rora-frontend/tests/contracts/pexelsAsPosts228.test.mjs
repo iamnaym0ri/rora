@@ -25,7 +25,8 @@ for (const [name, normalize] of [['feed', normalizeFeed], ['focus', normalizeFoc
     assert.equal(row.verseSubaccountId, 101);
     assert.equal(curatedPostCredit(row.raw).label, 'Curated by Rora');
   });
-  test(`${name}: actual handler unlikes, relikes and rolls back refusal without seed-event`, async () => {
+  // Owner 2026-11-09 (2.2.10): feed tiles carry no like control; the focus handler is the only one.
+  if (name === 'focus') test(`${name}: actual handler unlikes, relikes and rolls back refusal without seed-event`, async () => {
     let row = normalize({ ...fixtures.focus.post, ...fixtures.carriedLikeFocus });
     const paths = []; let response = fixtures.unlike, refuse = false;
     const bindings = { canonicalAestheticPostId, isLocalPostId, verseType: 'aesthetics', verseId: 81,

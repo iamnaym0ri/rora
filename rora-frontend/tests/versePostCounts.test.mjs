@@ -77,21 +77,6 @@ test('seeds, noncanonical IDs and identity-only coordinates never become post ID
   assert.equal(versePostCountId({ id: 71 }), '71');
 });
 
-import { canonicalAestheticPostId } from '../src/verses/aestheticPhone/curatedPosts.js';
-// Execute the actual phone Feed callback on the exact previous source as the
-// negative control, with the same assertions and isolated transport.
-for (const value of [0, 17, null]) test(`actual phone Feed ACK ${value} preserves count contract`, async () => {
-  let items = [{ id: 71, likedByMe: false, likeCount: 3 }], writes = 0;
-  const data = { payload: { liked: true, like_count: value }, counts: value === null ? null : counts('71', value) };
-  const toggle = sourceFunction('verses/aestheticPhone/AestheticPhoneFeed.jsx', 'toggleLike', {
-    canonicalAestheticPostId,
-    setItems: update => { items = update(items); }, axios: { post: async () => { writes++; return { data }; } },
-    withVersePostCounts: (_, __, write) => write(), acknowledgedVerseLikeCount,
-    verseType: 'aesthetics', verseId: 1, toast: { error: () => assert.fail('no action error') },
-  });
-  await toggle(items[0]); assert.equal(items[0].likeCount, value ?? 3); assert.equal(items[0].likedByMe, true); assert.equal(writes, 1);
-});
-
 for (const path of ['verses/aestheticPhone/AestheticPhonePostFocus.jsx', 'blocks/features/grunge/postFocusBlock.jsx',
   'blocks/features/grunge/aestheticProfileSharedView.jsx', 'blocks/features/grunge/AestheticProfileExpandedBlock.jsx', 'blocks/features/postBlock.jsx']) {
   for (const value of [0, 17, null]) test(`actual ${path} ACK ${value}`, async () => {

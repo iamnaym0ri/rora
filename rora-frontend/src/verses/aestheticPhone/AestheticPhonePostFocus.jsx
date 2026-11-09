@@ -15,8 +15,8 @@ import HeldComments from "../../components/discussion/HeldComments.jsx";
 import { PostImage, PostVideo, PostEmptyMedia } from "../../main/feed/PostMedia.jsx";
 import { postMediaView } from "../../main/contracts/postAdmission.js";
 import VersePostNotice from "../VersePostNotice.jsx";
-import { canonicalAestheticPostId } from './curatedPosts.js';
-import CuratedPostCredit from './CuratedPostCredit.jsx';
+import { canonicalAestheticPostId, curatedPostCredit } from './curatedPosts.js';
+import { CuratedPostInfo } from './CuratedPostCredit.jsx';
 import ReportUserModal from '../../main/moderation/ReportUserModal.jsx';
 import '../../main/moderation/moderation.css';
 // AESTHETIC PHONE — Phase 3 full-screen Post Focus surface.
@@ -76,6 +76,7 @@ import {
   Lock,
   EyeOff,
   Flag,
+  Info,
   Edit3,
   Link as LinkIcon,
   ScrollText,
@@ -1092,8 +1093,6 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
               </p>
             ) : null}
 
-            <CuratedPostCredit post={post.raw} />
-
             <div className="av-phone-postFocus__actionBar" data-role="post-focus-actions">
               <button
                 type="button"
@@ -1229,6 +1228,9 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
       ) : null}
 
       {/* Comments bottom sheet */}
+      {activeSheet === 'info' ? (
+        <CuratedPostInfo post={post?.raw} onClose={() => setActiveSheet(null)} />
+      ) : null}
       {activeSheet === 'report' && canonicalAestheticPostId(post?.id) ? (
         <ReportUserModal subject={{ subjectType: 'post', subjectId: post.id,
           originArchitecture: 'verse', verseType, subaccountId: currentUserSubAccId }}
@@ -1304,6 +1306,8 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
             handleShare();
           }}
           onSave={() => setActiveSheet("save")}
+          hasInfo={Boolean(curatedPostCredit(post?.raw))}
+          onInfo={() => setActiveSheet("info")}
           onReport={handleReport}
           onEdit={() => {
             // Phase 4 — owner-only entry. Routes through the existing
@@ -1901,7 +1905,7 @@ function SaveSheet({ open, postId, verseType, verseId, subAccId, onClose, onSave
   );
 }
 
-function PostActionsSheet({ open, post, isOwner, isSeedAsset, onClose, onHide, onCopyLink, onShare, onSave, onReport, onEdit, onDelete }) {
+function PostActionsSheet({ open, post, isOwner, isSeedAsset, onClose, onHide, onCopyLink, onShare, onSave, hasInfo, onInfo, onReport, onEdit, onDelete }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   return (
     <BottomSheet open={open} ariaLabel="Post actions" onClose={onClose} role="dialog" dataRole="actions-sheet">
@@ -1930,6 +1934,14 @@ function PostActionsSheet({ open, post, isOwner, isSeedAsset, onClose, onHide, o
             <span>Copy link</span>
           </button>
         </li>
+        {hasInfo ? (
+          <li>
+            <button type="button" onClick={onInfo} data-action="info">
+              <Info size={16} />
+              <span>Info</span>
+            </button>
+          </li>
+        ) : null}
         {!isSeedAsset ? (
           <li>
             <button type="button" onClick={onSave} data-action="save-shortcut">
