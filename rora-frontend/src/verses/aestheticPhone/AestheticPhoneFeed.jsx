@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { Columns2, EyeOff, Search, X } from "lucide-react";
 import { canonicalAestheticPostId, resolveAestheticFeedItems } from './curatedPosts.js';
+import { DEFAULT_TILE_RATIO, clampTileRatio, continuesFeed, knownTileRatio, placeMasonry } from './feedMasonry.js';
 import axios from "../../axios.jsx";
 import {
   getPacketAuthorUsername,
@@ -236,6 +237,8 @@ export default function AestheticPhoneFeed({
   const [hasMore, setHasMore] = useState(true);
   const [hideMode, setHideMode] = useState(false);
   const [compactLayout, setCompactLayout] = useState(false);
+  const [tileRatios, setTileRatios] = useState({});
+  const masonryRef = useRef({ items: [], compact: false, placed: new Map() });
 
   const verseId = runtime.verseId;
   const verseType = normalizeVerseAvailabilityKey(runtime.verseType) || "aesthetics";
@@ -250,6 +253,24 @@ export default function AestheticPhoneFeed({
     [hiddenSet, authored, items]
   );
   const feedSeedChipStyle = useMemo(() => searchChipStyle(feedSeed), [feedSeed]);
+  const tileRatioOf = useCallback(
+    (item) => (compactLayout ? 1 : tileRatios[item.id] || knownTileRatio(item.raw) || DEFAULT_TILE_RATIO),
+    [compactLayout, tileRatios]
+  );
+  // Placed tiles keep their column while the feed only grows; a replaced feed
+  // or a layout switch places everything again.
+  const masonryColumns = useMemo(() => {
+    const state = masonryRef.current;
+    if (state.compact !== compactLayout || !continuesFeed(state.items, visibleItems)) state.placed = new Map();
+    state.items = visibleItems;
+    state.compact = compactLayout;
+    return placeMasonry(visibleItems, tileRatioOf, state.placed);
+  }, [compactLayout, tileRatioOf, visibleItems]);
+  const rememberTileRatio = useCallback((id, width, height) => {
+    const ratio = clampTileRatio(width, height);
+    if (!id || !ratio) return;
+    setTileRatios((prev) => (Math.abs((prev[id] || 0) - ratio) < 0.001 ? prev : { ...prev, [id]: ratio }));
+  }, []);
 
   const requestKey = useMemo(
     () => JSON.stringify({
@@ -648,16 +669,22 @@ export default function AestheticPhoneFeed({
 
       {visibleItems.length > 0 ? (
         <div className="av-phone-masonry" data-role="feed-masonry">
-          {visibleItems.map((item, index) => (
-            <FeedCard
-              key={item.id}
-              item={item}
-              index={index}
-              hideMode={hideMode}
-              onOpen={openItem}
-              onHide={hideItem}
-              onOpenAuthor={openAuthor}
-            />
+          {masonryColumns.map((column, columnIndex) => (
+            <div className="av-phone-masonry__column" key={`masonry-column-${columnIndex}`}>
+              {column.map(({ item, index }) => (
+                <FeedCard
+                  key={item.id}
+                  item={item}
+                  index={index}
+                  ratio={tileRatioOf(item)}
+                  hideMode={hideMode}
+                  onOpen={openItem}
+                  onHide={hideItem}
+                  onOpenAuthor={openAuthor}
+                  onMediaSize={rememberTileRatio}
+                />
+              ))}
+            </div>
           ))}
         </div>
       ) : null}
@@ -677,7 +704,7 @@ function FeedSkeleton({ compact = false }) {
   );
 }
 
-function FeedCard({ item, index, hideMode, onOpen, onHide, onOpenAuthor }) {
+function FeedCard({ item, index, ratio, hideMode, onOpen, onHide, onOpenAuthor, onMediaSize }) {
   const author = item.author.displayName || `@${item.author.username}`;
   const authorSubAccId = item.verseSubaccountId || null;
   const mediaUrl = resolveMediaUrl(item.coverUrl, BASE_URL);
@@ -697,11 +724,13 @@ function FeedCard({ item, index, hideMode, onOpen, onHide, onOpenAuthor }) {
       data-feed-entity-id={item.entityKind === "seed_asset" ? item.seedAssetId : item.id}
       data-feed-entity-kind={item.entityKind}
     >
-      <div className="av-phone-card__media">
+      <div className="av-phone-card__media" style={{ "--av-tile-ratio": ratio }}>
         {isVideo ? (
-          <PostVideo post={item} src={mediaUrl} muted loop playsInline preload="metadata" />
+          <PostVideo post={item} src={mediaUrl} muted loop playsInline preload="metadata"
+            onLoadedMetadata={(event) => onMediaSize?.(item.id, event.currentTarget.videoWidth, event.currentTarget.videoHeight)} />
         ) : (
-          <PostImage post={item} src={mediaUrl} alt={item.text || ""} loading="lazy" />
+          <PostImage post={item} src={mediaUrl} alt={item.text || ""} loading="lazy"
+            onLoad={(event) => onMediaSize?.(item.id, event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)} />
         )}
         <button
           type="button"

@@ -520,10 +520,22 @@
   color: var(--av-ink-mute);
 }
 
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-masonry,
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-result-grid {
   column-count: 2;
   column-gap: 10px;
+}
+
+/* Owner 2026-11-09: real masonry. Tiles are placed into two columns by the
+   feed (feedMasonry.js); each tile takes its media's shape. */
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-masonry {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-masonry__column {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card,
@@ -564,6 +576,7 @@
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card__media {
   position: relative;
   min-height: 132px;
+  aspect-ratio: var(--av-tile-ratio, 4 / 5);
   background: rgba(255, 255, 255, 0.04);
 }
 
@@ -592,22 +605,6 @@
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card__openSurface:focus-visible {
   outline: none;
-}
-
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card--0 .av-phone-card__media {
-  aspect-ratio: 4 / 5;
-}
-
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card--1 .av-phone-card__media {
-  aspect-ratio: 1 / 1;
-}
-
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card--2 .av-phone-card__media {
-  aspect-ratio: 3 / 4;
-}
-
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card--3 .av-phone-card__media {
-  aspect-ratio: 5 / 7;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-feed.is-compact .av-phone-card__media {
