@@ -1,0 +1,60 @@
+# Release 2.2.8 assembly: local reproduction of every required job on the exact product export (rora-Server, 2026-11-09T03:07:42Z)
+Export: git archive 2537407b8d0573a6d02376ddb93d2c96f0bdfb76 (lockfiles = R2.2.7, dependency trees linked; nothing committed from the build). check_go client-build-check: go.
+## Frontend Lint And Build
+Command Panel operations isolation — 17 files clean; resources are contract-driven and member accounts are recipe-neutral
+Command Panel operations contract — 18/18 checks passed
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+Private-data-plane bundle assertion passed: 96 text assets, 10024929 bytes, 0 forbidden findings.
+build exit 0; lint: 
+## Backend Vitest (whole suite)
+tests 4849 passed 4849 failed 0; test files 311
+## Security Node Suites (every tests/*.pgproof.mjs in backend-suites.yml, docker postgres:17) + ciGate
+== tests/childSafetyL1Evidence.pgproof.mjs exit=0 pass=28 fail=0
+== tests/heldTexts.pgproof.mjs exit=0 pass=20 fail=0
+== tests/accountDeletionReview.pgproof.mjs exit=0 pass=11 fail=0
+== tests/takedownRequests.pgproof.mjs exit=0 pass=16 fail=0
+== tests/leastPrivilegeGrants.pgproof.mjs exit=0 pass=10 fail=0
+== tests/auditReaderRole.pgproof.mjs exit=0 pass=19 fail=0
+== tests/parentLinks.pgproof.mjs exit=0 pass=19 fail=0
+== tests/parentControls.pgproof.mjs exit=0 pass=30 fail=0
+== tests/ageSignalSequences.pgproof.mjs exit=0 pass=11 fail=0
+== tests/migration21OauthIdentities.pgproof.mjs exit=0 pass=16 fail=0
+== tests/rollbackLockFirst.pgproof.mjs exit=0 pass=33 fail=0
+== tests/verseChatOperations.pgproof.mjs exit=0 pass=23 fail=0
+== tests/mediaPrescreen.pgproof.mjs exit=0 pass=10 fail=0
+== tests/mediaRecheck.pgproof.mjs exit=0 pass=16 fail=0
+== tests/hubReceiptTombstones.pgproof.mjs exit=0 pass=9 fail=0
+== tests/composerStageConsumers.pgproof.mjs exit=0 pass=19 fail=0
+== tests/readerWorkFileStages.pgproof.mjs exit=0 pass=32 fail=0
+== tests/roomMediaSeatBinding.pgproof.mjs exit=0 pass=10 fail=0
+== tests/roomOnlyMediaBinding.pgproof.mjs exit=0 pass=10 fail=0
+== tests/resourceDeletionCompletes.pgproof.mjs exit=0 pass=9 fail=0
+== tests/providerGifClearance.pgproof.mjs exit=0 pass=14 fail=0
+== tests/providerGifDelivery.pgproof.mjs exit=0 pass=22 fail=0
+== tests/providerGifMixed.pgproof.mjs exit=0 pass=15 fail=0
+== tests/hubProviderGifStage.pgproof.mjs exit=0 pass=16 fail=0
+== tests/hubProviderGifDelivery.pgproof.mjs exit=0 pass=18 fail=0
+== tests/postCounts.pgproof.mjs exit=0 pass=16 fail=0
+== tests/verseContentPolicy.pgproof.mjs exit=0 pass=9 fail=0
+== tests/automaticAccountDeletion.pgproof.mjs exit=0 pass=9 fail=0
+== tests/canonicalActorErasure.pgproof.mjs exit=0 pass=14 fail=0
+== tests/photoDnaRuntimeBucket.pgproof.mjs exit=0 pass=21 fail=0
+== tests/ncmecReportState.pgproof.mjs exit=0 pass=11 fail=0
+== tests/cloudflareNoticeWithhold.pgproof.mjs exit=0 pass=15 fail=0
+== tests/versePostOutcomeOnce.pgproof.mjs exit=0 pass=16 fail=0
+== tests/pexelsAsPosts.pgproof.mjs exit=0 pass=11 fail=0
+ciGate exit 0
+## Baseline: Backend Syntax Gate, Protected Data Codec, Admin Control Plane
+check:syntax exit 0
+test:protected-data exit 0
+test:privilege:phase1 exit 0
+test:privilege:phase2 exit 0
+test:privilege:phase3 exit 0
+test:privilege:phase4 exit 0
+test:privilege exit 0
+test:command-panel-phase6 exit 0
+## Embed Worker Proofs (--ci)
+worker exit 0 9/9 proof files passed
+## Legal Artifact Integrity
+legal integrity OK
+checkLegalRelease: {"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}

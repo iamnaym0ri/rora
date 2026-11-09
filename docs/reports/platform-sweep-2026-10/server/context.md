@@ -1,38 +1,34 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.8 "Pexels as posts": SERVER-SOURCE with android's final fold on `server/platform-sweep-228`
+## 1. RESUME HERE — round 2.2.8: RELEASE-SOURCE R on `server/platform-sweep-228-r` (awaiting the owner's grant)
 
-- **Last task:** `server-contract-request` / exec `server-mw8jsbro-funzj`, causation `eca8097e-…` (android #2310: the
-  final client fold, 4 bindings + `/arms/102/bodyHash`; `round-228.md` §8).
-- **Before it:** the retried address-review `server-mw8je855-8pzpc` published `e76f4696` (778/779; iMac #2308) as
-  server-source #2312; `round-228.md` §7. Contract `contracts/pexels-as-posts-2026-11-09.md` `.2` + `.fixtures.json`.
-- **Source = the head of `server/platform-sweep-228`** (also pushed as `-228-r`; the handoff names the SHA) =
-  `e76f4696` + ONE fold commit, fast-forward. On this server-only head, Legal Artifact Integrity and Frontend Lint And
-  Build are red only on the 4 folded client files and the bodyHash (combined tree with android `b18d4d5e` green:
-  `evidence/round-228/combined-check.txt`).
-  - 778: `likeSeedAssetAsPost` applies the like route's `resolvePostPrivateAccess` after the reader check, before any
-    write.
-  - 779: migration 50 `promote_seed_asset_with_likes_v1` (promote + carry in one transaction); the separate carry call
-    is removed.
-- **Accepted at #2308 and unchanged:** materialization lock/identity, migrations 48 and 49 (byte-identical), comments,
-  boards and reports, the nested `curation`, the numeric exclusions. Hosted CI was 10/10 on `7aff4fd2` (iMac).
-- **Live is still R2.2.7 `1813399e`** (deploy-verified #2294; installed #2297/#2298). The 2.2.7 receipt and
+- **Last task:** `server-assemble` / exec `server-mw8kdg9d-4tifo`, causation `28979a34-…` (iMac PASS #2320 on
+  `1d87fca8`; #2316 on `e76f4696`; android client-source #2323 `2537407b`, all 10 hosted jobs green; coordinator lean
+  review PASS). Proposal: `release-proposal-2-2-8.md`. Evidence: `evidence/release-2-2-8-assembly/`.
+- **R = the head of `server/platform-sweep-228-r`** (the handoff names the SHA) = product `2537407b` (android's
+  client-source, which already merged server-source `1d87fca8` once) + ONE docs commit. Fast-forward from prod-pin
+  `1813399e` and from `-228-r`'s previous head `1d87fca8`.
+  - `server/platform-sweep-228` stays at `1d87fca8` (the reviewed server-source).
+  - Worker, portal, native and lockfiles = R2.2.7: no worker deploy, no portal rebuild, no dependency change, no
+    variable.
+- **Production steps (owner grant):**
+  - P0 (`rel.mjs ci R`; API `3c80867a`, web `dpl_G2q2ZgYM…`, worker `8934d6d5` recorded; prerequisite reads incl. the
+    live md5s `d97f63cd`/`8e8d8352`/`cf7e8f77`);
+  - migrations 48 → 50 with verifies and D-066 runtime calls; 49 only on the owner's word (default NOT applied);
+  - the API, then the web;
+  - smoke as account 30 on an @rora Pexels post (like/unlike, comment/delete, board save/unsave, report sheet only,
+    feed once, the read-only private-refusal check).
+- **Live is still R2.2.7 `1813399e`** (API `3c80867a`, worker `8934d6d5`, web `dpl_G2q2ZgYM…`). The 2.2.7 receipt and
   verification docs are on `server/platform-sweep-227-r` (`6fccd605`, `e4e6449a`).
-- **Key fact:** every eligible Pexels image is already an @rora post (the 5-minute promoter since March; the feed is
-  posts only); no backfill.
+- This worktree has the local branch `server/platform-sweep-228-r` checked out.
 
 ## 2. NEXT STEP
 
-1. The iMac reviews `e76f4696` (#2312: 778/779) and the fold commit on top. android incorporates the head once and
-   publishes ONE all-10-green client-source.
-2. The release proposal (at assembly):
-   - 48, then 50, before the API deploy, with their verifies;
-   - 49 only on the owner's word (sensitive: name the restore point; verify; receipt counts);
-   - rollback order 49 → 50 → 48;
-   - the API deploy; no env change.
-3. Owner choices: migration 49; whether the 5-minute promoter stays (default: stays).
-4. Still open from 2.2.7: owner portal items (3 class-A + 1 class-D held; 2 review-pending deletions); backlog
-   PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH.
+1. The owner's one-time grant for the server's direct session runs `release-proposal-2-2-8.md`.
+2. After Backend live: `server-verify-deploy` (read-only), then both phones install R, then `server-verify-release`.
+3. Owner choices: migration 49; the 5-minute promoter (default: stays).
+4. Still open: owner portal items (3 class-A + 1 class-D held; 2 review-pending deletions); backlog PS-SAFE-WORKER-775,
+   PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

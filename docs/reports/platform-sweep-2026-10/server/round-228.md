@@ -205,3 +205,11 @@ as ONE commit (`server/platform-sweep-228`, fast-forward).
   Frontend Lint And Build (the Vite legal guard and the freeze prebuild) are red SOLELY on these four client files and
   this one bodyHash. Their bytes are on android's branch, and the server branch never carries client files. The
   combined tree (`git merge-tree` of this head with android `b18d4d5e`) passes both: `evidence/round-228/combined-check.txt`.
+
+## 9. Assembly (`server-assemble` / `server-mw8kdg9d-4tifo`)
+
+- **Release 2.2.8 R** = android client-source `2537407b` (all 10 hosted jobs green, #2323), which already contains R2.2.7
+  and the reviewed server-source `1d87fca8`, + one docs commit, on `server/platform-sweep-228-r`.
+- **Proposal:** `release-proposal-2-2-8.md`.
+- **Evidence:** `evidence/release-2-2-8-assembly/` (`assembly-inputs.json`, `local-checks.txt`, `migration-hashes.txt`).
+- **Not done:** nothing deployed, applied or installed.

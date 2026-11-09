@@ -1,0 +1,83 @@
+{
+ "product": "2537407b8d0573a6d02376ddb93d2c96f0bdfb76",
+ "note": "The product is android client-source 2537407b exactly; the release-source R is one docs-only commit on top (server docs only).",
+ "inputs": {
+  "live_R2.2.7_prod_pin": "1813399ec330a78223034c69073ac228effcea32",
+  "server_source_final": "1d87fca820350e6139d3f0ea96f25d1ffcab1e48",
+  "server_reviews": [
+   "imac #2316 PASS e76f4696 (778/779)",
+   "imac #2320 PASS 1d87fca8 (fold, under the coordinator CI disposition)"
+  ],
+  "client_source_final": "2537407b8d0573a6d02376ddb93d2c96f0bdfb76",
+  "client_source_ci": "android #2323: all 10 required hosted jobs green on 2537407b (attempt 2 of the owner reruns; PS-OPS-CI-500 resolved)",
+  "ios": "unchanged: rora-frontend/ios equals R (and equals ios/platform-sweep 2d4721aaaa56fd947dd87da5f6c5c4cc36a46224)"
+ },
+ "ancestry": {
+  "1813399e ancestor of product": true,
+  "1d87fca8 ancestor of product": true,
+  "b18d4d5e ancestor of product": true
+ },
+ "trees": {
+  "backend-logic+shared+infra+scripts+.github = server-source 1d87fca8": true,
+  "server docs = 1d87fca8": true,
+  "rora-frontend = android b18d4d5e (the client the fold was taken from)": true,
+  "embed-worker = R (no worker deploy)": true,
+  "rora-admin-portal + backend-logic/priv-portal-dist = R (no portal rebuild)": true,
+  "native rora-frontend/ios + rora-frontend/android = R": true,
+  "native ios = ios/platform-sweep head": true
+ },
+ "lockfiles_equal_R": {
+  "package-lock.json": true,
+  "backend-logic/package-lock.json": true,
+  "rora-frontend/package-lock.json": true,
+  "rora-admin-portal/package-lock.json": true,
+  "embed-worker/requirements.txt": true
+ },
+ "changed_paths_R_to_product_outside_docs": [
+  ".github/workflows/backend-suites.yml",
+  "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_48_post_like_functions.rollback.sql",
+  "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_48_post_like_functions.sql",
+  "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_48_post_like_functions.verify.sql",
+  "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.rollback.sql",
+  "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.sql",
+  "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.verify.sql",
+  "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes.rollback.sql",
+  "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes.sql",
+  "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes.verify.sql",
+  "backend-logic/server.js",
+  "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+  "backend-logic/tests/fixtures/pexelsAsPostsLive-2026-11-09.json",
+  "backend-logic/tests/pexelsAsPosts.pgproof.mjs",
+  "backend-logic/tests/pexelsAsPosts228.test.mjs",
+  "backend-logic/verseArch/seedAssetModel.js",
+  "backend-logic/verseArch/seedAssetPromotionService.js",
+  "backend-logic/verseArch/verseModel.js",
+  "backend-logic/verseArch/verseService.js",
+  "rora-frontend/src/platform/composerPostReceipt.js",
+  "rora-frontend/src/platform/composerStages.js",
+  "rora-frontend/src/platform/composerStagesUncommitted.test.mjs",
+  "rora-frontend/src/platform/useComposerStages.js",
+  "rora-frontend/src/verseNav.jsx",
+  "rora-frontend/src/verses/aestheticPhone/AestheticPhoneComposer.jsx",
+  "rora-frontend/src/verses/aestheticPhone/AestheticPhoneFeed.jsx",
+  "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+  "rora-frontend/src/verses/aestheticPhone/CuratedPostCredit.jsx",
+  "rora-frontend/src/verses/aestheticPhone/curatedPosts.js",
+  "rora-frontend/src/verses/aestheticPhone/verse-aesthetic-phone.css",
+  "rora-frontend/tests/contracts/cs6NativePostProjection.test.mjs",
+  "rora-frontend/tests/contracts/pexelsAsPosts228.test.mjs",
+  "rora-frontend/tests/contracts/release223HeldReads.test.mjs",
+  "rora-frontend/tests/contracts/sweep225AestheticNavigation.test.mjs",
+  "rora-frontend/tests/contracts/sweep226Incorporation.test.mjs",
+  "rora-frontend/tests/fixtures/pexels228.html",
+  "rora-frontend/tests/fixtures/pexels228.jsx",
+  "rora-frontend/tests/fixtures/pexels228.vite.mjs",
+  "rora-frontend/tests/fixtures/runPexels228.mjs",
+  "rora-frontend/tests/versePostCounts.test.mjs",
+  "shared/legal/release.json"
+ ],
+ "legal": {
+  "bindings": 357,
+  "activationAllowed": false
+ }
+}
