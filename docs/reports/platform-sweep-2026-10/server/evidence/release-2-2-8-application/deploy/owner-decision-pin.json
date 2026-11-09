@@ -1,0 +1,8 @@
+{
+  "at": "2026-11-09T04:40:08.153343+00:00",
+  "decision": "owner, 9 Nov, after the stop at step 6: \"Move prod-pin to R2.2.8 now (step 8 exactly as written) and push the receipt (step 9). Record the smoke as: health, legal, private-account check and feed PASS; like FAIL 404, a defect that predates this release (get_verse_post is author-only, the same in 2.2.7), tracked as PS-FUNC-API-501; comment and board save NOT RUN (same lookup). No rollback, no gate, no phones.\"",
+  "gatesRechecked": "CI on R; P0 (source integrity, catalog, restore points, transport, variable names); migrations 48/50/49 applied and verified; API deploy PASS on R with its rollback target canRollback=true; web verification; worker unchanged; final transport; smoke residue; no rollback recorded; HEAD = R; only server docs changed locally; SSH ED25519",
+  "smokeGateOverriddenByOwner": true,
+  "pin228.sh": "not run (its smoke gates encode the pre-decision criterion); the grant step 8 commands are run as written",
+  "railwayTokenExpiresAt": "2026-11-09T05:06:43+00:00"
+}

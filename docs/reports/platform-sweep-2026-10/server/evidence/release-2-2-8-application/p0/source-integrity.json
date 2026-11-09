@@ -1,0 +1,485 @@
+{
+  "at": "2026-11-09T03:40:28.078Z",
+  "release": "dd94c0f1dc834523c0decbea4075178ecac20318",
+  "commits": {
+    "live": "1813399ec330a78223034c69073ac228effcea32",
+    "product": "2537407b8d0573a6d02376ddb93d2c96f0bdfb76",
+    "server": "1d87fca820350e6139d3f0ea96f25d1ffcab1e48",
+    "server778": "e76f4696a30adc56173ca382cba89ae12d34dee7",
+    "server1": "7aff4fd2d266b57e9ccf953d9ac18d20fe514174",
+    "androidFold": "b18d4d5e005403c67dade7a522470d5b98f129bf",
+    "merge": "ef83b7cad45c6f2c4220c6bd21aa9478545f00d6",
+    "ios": "2d4721aaaa56fd947dd87da5f6c5c4cc36a46224"
+  },
+  "checks": [
+    {
+      "label": "exact checkout HEAD = R",
+      "pass": true
+    },
+    {
+      "label": "working tree has no tracked changes",
+      "pass": true
+    },
+    {
+      "label": "R^ = product 2537407b",
+      "pass": true
+    },
+    {
+      "label": "R has one parent",
+      "pass": true
+    },
+    {
+      "label": "assembly-inputs.json names product 2537407b",
+      "pass": true
+    },
+    {
+      "label": "live 1813399e is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "server 1d87fca8 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "server778 e76f4696 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "server1 7aff4fd2 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "androidFold b18d4d5e is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "merge ef83b7ca is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "product 2537407b is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "live 1813399e fast-forwards to R (prod-pin move is a fast-forward)",
+      "pass": true
+    },
+    {
+      "label": "iOS ios/platform-sweep head 2d4721aa fetched (informational ancestry)",
+      "pass": true,
+      "details": {
+        "iosIsAncestor": false
+      }
+    },
+    {
+      "label": "R is docs-only over product 2537407b (server docs)",
+      "pass": true,
+      "details": {
+        "files": [
+          "docs/reports/platform-sweep-2026-10/server/context.md",
+          "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-8-assembly/assembly-inputs.json",
+          "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-8-assembly/local-checks.txt",
+          "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-8-assembly/migration-hashes.txt",
+          "docs/reports/platform-sweep-2026-10/server/release-proposal-2-2-8.md",
+          "docs/reports/platform-sweep-2026-10/server/round-228.md"
+        ]
+      }
+    },
+    {
+      "label": "changed paths live -> product outside docs = assembly-inputs.json list",
+      "pass": true,
+      "details": {
+        "count": 41
+      }
+    },
+    {
+      "label": "no embed-worker, portal, native, lockfile or infra path among them",
+      "pass": true
+    },
+    {
+      "label": "backend-logic tree = server-source 1d87fca8",
+      "pass": true,
+      "details": {
+        "tree": "1f7054b03c7669c38ef1c36a2681cb50b3aa8560"
+      }
+    },
+    {
+      "label": "shared tree = server-source 1d87fca8",
+      "pass": true,
+      "details": {
+        "tree": "df58db43f27b5579cfbef527e71fd2ac2cef6ea8"
+      }
+    },
+    {
+      "label": "infra tree = server-source 1d87fca8",
+      "pass": true,
+      "details": {
+        "tree": "f4f81a22b6cf22473c495468a7701255ccfd9c0a"
+      }
+    },
+    {
+      "label": "scripts tree = server-source 1d87fca8",
+      "pass": true,
+      "details": {
+        "tree": "da2e5c608d9d4af508063c8afd51c03c7d389ce3"
+      }
+    },
+    {
+      "label": ".github tree = server-source 1d87fca8",
+      "pass": true,
+      "details": {
+        "tree": "85878a5f498da9ece77211659c076800231763d0"
+      }
+    },
+    {
+      "label": "server docs of the product = 1d87fca8",
+      "pass": true
+    },
+    {
+      "label": "rora-frontend tree = android b18d4d5e",
+      "pass": true,
+      "details": {
+        "tree": "dcfc48bc2b689d986f40aa7154277842472622e8"
+      }
+    },
+    {
+      "label": "embed-worker tree = live 1813399e",
+      "pass": true,
+      "details": {
+        "tree": "fdca2863cecf279125150b2aae9b68adbc4fe198"
+      }
+    },
+    {
+      "label": "rora-admin-portal tree = live 1813399e",
+      "pass": true,
+      "details": {
+        "tree": "21de01d941e6cdb2e8d8971bd55ef9ce1b19522b"
+      }
+    },
+    {
+      "label": "backend-logic/priv-portal-dist tree = live 1813399e",
+      "pass": true,
+      "details": {
+        "tree": "1c66ff8865687bea1df8551460c3401963e2236b"
+      }
+    },
+    {
+      "label": "rora-frontend/ios tree = live 1813399e",
+      "pass": true,
+      "details": {
+        "tree": "73143ac596a1883073987b950e98b67c2a9cd398"
+      }
+    },
+    {
+      "label": "rora-frontend/android tree = live 1813399e",
+      "pass": true,
+      "details": {
+        "tree": "f401e01f654cb23d3c95353cf45c78ca41f0dbdc"
+      }
+    },
+    {
+      "label": "supabase tree = live 1813399e",
+      "pass": true,
+      "details": {
+        "tree": "6b9d0fe6616e88f8ef640f429e0ff1b6e2d04071"
+      }
+    },
+    {
+      "label": "infra tree = live 1813399e",
+      "pass": true,
+      "details": {
+        "tree": "f4f81a22b6cf22473c495468a7701255ccfd9c0a"
+      }
+    },
+    {
+      "label": "scripts tree = live 1813399e",
+      "pass": true,
+      "details": {
+        "tree": "da2e5c608d9d4af508063c8afd51c03c7d389ce3"
+      }
+    },
+    {
+      "label": "rora-frontend/ios tree = ios/platform-sweep 2d4721aa",
+      "pass": true
+    },
+    {
+      "label": "assembly-inputs.json trees: backend-logic+shared+infra+scripts+.github = server-source 1d87fca8",
+      "pass": true
+    },
+    {
+      "label": "assembly-inputs.json trees: server docs = 1d87fca8",
+      "pass": true
+    },
+    {
+      "label": "assembly-inputs.json trees: rora-frontend = android b18d4d5e (the client the fold was taken from)",
+      "pass": true
+    },
+    {
+      "label": "assembly-inputs.json trees: embed-worker = R (no worker deploy)",
+      "pass": true
+    },
+    {
+      "label": "assembly-inputs.json trees: rora-admin-portal + backend-logic/priv-portal-dist = R (no portal rebuild)",
+      "pass": true
+    },
+    {
+      "label": "assembly-inputs.json trees: native rora-frontend/ios + rora-frontend/android = R",
+      "pass": true
+    },
+    {
+      "label": "assembly-inputs.json trees: native ios = ios/platform-sweep head",
+      "pass": true
+    },
+    {
+      "label": "assembly-inputs.json ancestry: 1813399e ancestor of product",
+      "pass": true
+    },
+    {
+      "label": "assembly-inputs.json ancestry: 1d87fca8 ancestor of product",
+      "pass": true
+    },
+    {
+      "label": "assembly-inputs.json ancestry: b18d4d5e ancestor of product",
+      "pass": true
+    },
+    {
+      "label": "package-lock.json = live",
+      "pass": true,
+      "details": {
+        "blob": "b5ef8bea763433dfca95a16a98e7b7ce53997a43"
+      }
+    },
+    {
+      "label": "rora-frontend/package-lock.json = live",
+      "pass": true,
+      "details": {
+        "blob": "ed2197358d455d79f8fb201be304542d65977431"
+      }
+    },
+    {
+      "label": "backend-logic/package-lock.json = live",
+      "pass": true,
+      "details": {
+        "blob": "805cf0e3cab8be324dad8f14941f05dd515b3f43"
+      }
+    },
+    {
+      "label": "rora-admin-portal/package-lock.json = live",
+      "pass": true,
+      "details": {
+        "blob": "ae310da28c1d0374ee159a6f90567b88f85daf25"
+      }
+    },
+    {
+      "label": "embed-worker/requirements.txt = live",
+      "pass": true,
+      "details": {
+        "blob": "4796189a734405f9fb81d8ce68f77447fc9c7917"
+      }
+    },
+    {
+      "label": "priv-portal-dist and rora-admin-portal = live (no diff)",
+      "pass": true
+    },
+    {
+      "label": "priv-portal-dist/assets/index-YnVuOEgf.js sha256",
+      "pass": true
+    },
+    {
+      "label": "priv-portal-dist/assets/index-CcOtrPp8.css sha256",
+      "pass": true
+    },
+    {
+      "label": "priv-portal-dist/index.html sha256",
+      "pass": true
+    },
+    {
+      "label": "index.html references index-YnVuOEgf.js",
+      "pass": true
+    },
+    {
+      "label": "48 forward PLATFORM_SWEEP_2026-11-09_48_post_like_functions.sql sha256 (export, git and migration-hashes.txt)",
+      "pass": true
+    },
+    {
+      "label": "48 verify PLATFORM_SWEEP_2026-11-09_48_post_like_functions.verify.sql sha256 (export, git and migration-hashes.txt)",
+      "pass": true
+    },
+    {
+      "label": "48 rollback PLATFORM_SWEEP_2026-11-09_48_post_like_functions.rollback.sql sha256 (export, git and migration-hashes.txt)",
+      "pass": true
+    },
+    {
+      "label": "50 forward PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes.sql sha256 (export, git and migration-hashes.txt)",
+      "pass": true
+    },
+    {
+      "label": "50 verify PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes.verify.sql sha256 (export, git and migration-hashes.txt)",
+      "pass": true
+    },
+    {
+      "label": "50 rollback PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes.rollback.sql sha256 (export, git and migration-hashes.txt)",
+      "pass": true
+    },
+    {
+      "label": "49 forward PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.sql sha256 (export, git and migration-hashes.txt)",
+      "pass": true
+    },
+    {
+      "label": "49 verify PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.verify.sql sha256 (export, git and migration-hashes.txt)",
+      "pass": true
+    },
+    {
+      "label": "49 rollback PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.rollback.sql sha256 (export, git and migration-hashes.txt)",
+      "pass": true
+    },
+    {
+      "label": "migration-hashes.txt lists exactly these 9 files",
+      "pass": true
+    },
+    {
+      "label": "exactly 9 PLATFORM_SWEEP_2026-11-09 files in sql/",
+      "pass": true
+    },
+    {
+      "label": "no migration numbered above 50",
+      "pass": true
+    },
+    {
+      "label": "the 46/47 files are unchanged from live",
+      "pass": true
+    },
+    {
+      "label": "three Vercel deployment guards false",
+      "pass": true,
+      "details": [
+        {
+          "path": "rora-frontend/vercel.json",
+          "enabled": false
+        },
+        {
+          "path": "rora-landing/vercel.json",
+          "enabled": false
+        },
+        {
+          "path": "rora-waitlist/vercel.json",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "label": "R is none of the reviewed inputs (7aff4fd2, e76f4696, 1d87fca8, b18d4d5e, ef83b7ca, 2537407b)",
+      "pass": true
+    },
+    {
+      "label": "release.json since live: only source bindings of changed paths changed, nothing else",
+      "pass": true,
+      "details": {
+        "changed": [
+          "backend-logic/server.js",
+          "backend-logic/verseArch/verseModel.js",
+          "backend-logic/verseArch/verseService.js",
+          "rora-frontend/src/verseNav.jsx",
+          "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx",
+          "rora-frontend/src/platform/composerStages.js",
+          "rora-frontend/src/platform/useComposerStages.js"
+        ]
+      }
+    },
+    {
+      "label": "assertLegalArtifactIntegrity passes (verifySources)",
+      "pass": true
+    },
+    {
+      "label": "357 legal bindings",
+      "pass": true
+    },
+    {
+      "label": "legal remains inactive, effective 2026-12-02",
+      "pass": true
+    },
+    {
+      "label": "reviewedFinalDocuments true",
+      "pass": true
+    },
+    {
+      "label": "only four expected readiness issues",
+      "pass": true,
+      "details": [
+        "release_prerequisites_unresolved",
+        "terms_selection_mismatch",
+        "privacy_selection_mismatch",
+        "release_evidence_incomplete"
+      ]
+    }
+  ],
+  "hashed": [
+    {
+      "number": 48,
+      "kind": "forward",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_48_post_like_functions.sql",
+      "sha256": "160c9db4efa09a10f468da14d48539467e7769b98efd68f315df1d40e6c0024d"
+    },
+    {
+      "number": 48,
+      "kind": "verify",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_48_post_like_functions.verify.sql",
+      "sha256": "631042d063436726f98d6815b5642c0161fde77cd49ea4f2ce5c59a1a43c7723"
+    },
+    {
+      "number": 48,
+      "kind": "rollback",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_48_post_like_functions.rollback.sql",
+      "sha256": "d4b9b2aac871aed44f39e1816a473c71c875b515f99c925273ddfaa01df63af9"
+    },
+    {
+      "number": 50,
+      "kind": "forward",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes.sql",
+      "sha256": "2fc27f177f46f23db74120452891bee79c1ac1b3a55116da10739dd0d78a4617"
+    },
+    {
+      "number": 50,
+      "kind": "verify",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes.verify.sql",
+      "sha256": "41a659bf5b641188c01b188e035992e04142e3e97f000b4e268d21c1066ac7ef"
+    },
+    {
+      "number": 50,
+      "kind": "rollback",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes.rollback.sql",
+      "sha256": "e52888e4a787c98985da21d21032eafca085980c45d593aa32227606c74deb78"
+    },
+    {
+      "number": 49,
+      "kind": "forward",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.sql",
+      "sha256": "54af962f9eda01398645c39e717acd4d0bd2fdda7c9c55d7755110025e8eec45"
+    },
+    {
+      "number": 49,
+      "kind": "verify",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.verify.sql",
+      "sha256": "fd4d6b838c83532bc86b669d344ef5fa91fc89dafaba05bd2e4556cc63353246"
+    },
+    {
+      "number": 49,
+      "kind": "rollback",
+      "path": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.rollback.sql",
+      "sha256": "ceebb012462c7d91eb470e734ecca239ee2b65595de8bd7158c7858d5900b197"
+    }
+  ],
+  "legal": {
+    "bound": 357,
+    "activationAllowed": false,
+    "effectiveDate": "2026-12-02",
+    "reviewedFinalDocuments": true,
+    "issues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "pass": true
+}

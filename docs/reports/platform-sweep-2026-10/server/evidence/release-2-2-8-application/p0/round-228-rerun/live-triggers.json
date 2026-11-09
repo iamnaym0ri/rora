@@ -1,0 +1,85 @@
+{
+ "identity": "audit",
+ "sessionRole": "rora_audit_ro",
+ "readOnly": "on",
+ "startedAt": "2026-11-09T03:40:57.089Z",
+ "triggers": [
+  {
+   "tbl": "rora_posts",
+   "tgname": "composer_stage_single_parent",
+   "def": "CREATE TRIGGER composer_stage_single_parent AFTER INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION composer_stage_single_parent_v1()",
+   "fn": "composer_stage_single_parent_v1()",
+   "fn_md5": "96a37982ceba641fb67f7b1cf5634fa9"
+  },
+  {
+   "tbl": "rora_posts",
+   "tgname": "guard_account_content_write",
+   "def": "CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('user', 'user_id')",
+   "fn": "guard_account_content_write()",
+   "fn_md5": "e9b00b7ed3eaa571d0db7ec0e49f911f"
+  },
+  {
+   "tbl": "rora_posts",
+   "tgname": "media_cache_invalidation",
+   "def": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()",
+   "fn": "media_authority_change_v2()",
+   "fn_md5": "f53600c68fe32a0cd9070a7630e4ef91"
+  },
+  {
+   "tbl": "rora_posts",
+   "tgname": "media_reference_fence",
+   "def": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()",
+   "fn": "media_reference_guard_v1()",
+   "fn_md5": "d342a0c9f854356cc47dfe63a84e3fcc"
+  },
+  {
+   "tbl": "rora_posts",
+   "tgname": "media_reference_index",
+   "def": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()",
+   "fn": "media_reference_write_v1()",
+   "fn_md5": "aad9074328b81ec4dc414359c0f3218e"
+  },
+  {
+   "tbl": "rora_posts",
+   "tgname": "media_upload_finalize",
+   "def": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()",
+   "fn": "finalize_media_upload_reference_v1()",
+   "fn_md5": "f6987f7140d9688f2ddcae112616e62a"
+  },
+  {
+   "tbl": "rora_posts",
+   "tgname": "record_client_operation",
+   "def": "CREATE TRIGGER record_client_operation AFTER INSERT ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION record_client_operation_v1('main_post', 'user_id')",
+   "fn": "record_client_operation_v1()",
+   "fn_md5": "c71d5b2d46dbbc2e06eb5dffd24abbce"
+  },
+  {
+   "tbl": "rora_posts",
+   "tgname": "rora_posts_enforced_classification",
+   "def": "CREATE TRIGGER rora_posts_enforced_classification BEFORE INSERT OR UPDATE OF metadata ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION guard_enforced_classification_v1()",
+   "fn": "guard_enforced_classification_v1()",
+   "fn_md5": "8880c7a1ad6789b0d39426030e606acc"
+  },
+  {
+   "tbl": "rora_posts",
+   "tgname": "rora_posts_publication_edit_hold",
+   "def": "CREATE TRIGGER rora_posts_publication_edit_hold AFTER UPDATE ON public.rora_posts FOR EACH ROW WHEN (((new.metadata -> 'moderationGate'::text) IS DISTINCT FROM (old.metadata -> 'moderationGate'::text))) EXECUTE FUNCTION rora_post_publication_edit_hold_v1()",
+   "fn": "rora_post_publication_edit_hold_v1()",
+   "fn_md5": "05bc9ee26256fa8330da16f5420870d2"
+  },
+  {
+   "tbl": "rora_posts",
+   "tgname": "rora_posts_publication_hold",
+   "def": "CREATE TRIGGER rora_posts_publication_hold AFTER INSERT ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION rora_post_publication_hold_v1()",
+   "fn": "rora_post_publication_hold_v1()",
+   "fn_md5": "5a723672a9463798747dc3ea1b19248a"
+  },
+  {
+   "tbl": "rora_posts",
+   "tgname": "rora_posts_reader_work_files",
+   "def": "CREATE TRIGGER rora_posts_reader_work_files AFTER INSERT OR UPDATE OF metadata ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION reader_work_file_stage_consume_v1()",
+   "fn": "reader_work_file_stage_consume_v1()",
+   "fn_md5": "43640a228c287b1369cb9e94294b3025"
+  }
+ ]
+}

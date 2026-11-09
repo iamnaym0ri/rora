@@ -1,0 +1,89 @@
+{
+  "at": "2026-11-09T04:15:45.314Z",
+  "runs": [
+    {
+      "run": 0,
+      "pages": [
+        48,
+        48,
+        48
+      ],
+      "withinPageRepeats": [
+        {
+          "ids": 0,
+          "covers": 0,
+          "seeds": 0
+        },
+        {
+          "ids": 0,
+          "covers": 0,
+          "seeds": 0
+        },
+        {
+          "ids": 0,
+          "covers": 0,
+          "seeds": 0
+        }
+      ],
+      "repeatedAcrossPages": [
+        {
+          "postId": "3349",
+          "at": [
+            {
+              "page": 1,
+              "position": 47
+            },
+            {
+              "page": 2,
+              "position": 0
+            }
+          ]
+        }
+      ],
+      "distinctPostsSharingCover": 0,
+      "distinctPostsSharingSeed": 0
+    },
+    {
+      "run": 1,
+      "pages": [
+        48,
+        48,
+        48
+      ],
+      "withinPageRepeats": [
+        {
+          "ids": 0,
+          "covers": 0,
+          "seeds": 0
+        },
+        {
+          "ids": 0,
+          "covers": 0,
+          "seeds": 0
+        },
+        {
+          "ids": 0,
+          "covers": 0,
+          "seeds": 0
+        }
+      ],
+      "repeatedAcrossPages": [
+        {
+          "postId": "3349",
+          "at": [
+            {
+              "page": 1,
+              "position": 47
+            },
+            {
+              "page": 2,
+              "position": 0
+            }
+          ]
+        }
+      ],
+      "distinctPostsSharingCover": 0,
+      "distinctPostsSharingSeed": 0
+    }
+  ]
+}

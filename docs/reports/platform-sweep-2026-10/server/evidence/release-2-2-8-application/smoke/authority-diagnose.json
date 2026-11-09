@@ -1,0 +1,27 @@
+{
+  "at": "2026-11-09T04:19:43.800Z",
+  "getVersePostFindsTargetForViewer": false,
+  "reads": [
+    {
+      "label": "official_target",
+      "postId": 3441,
+      "http": 404,
+      "error": "Post not found",
+      "comments": null
+    },
+    {
+      "label": "other_member_public",
+      "postId": 1417,
+      "http": 404,
+      "error": "Post not found",
+      "comments": null
+    },
+    {
+      "label": "own_control",
+      "postId": 57,
+      "http": 200,
+      "error": null,
+      "comments": 4
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "step": "48v",
+  "at": "2026-11-09T04:08:02.625Z",
+  "completedAt": "2026-11-09T04:08:04.259Z",
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_48_post_like_functions.verify.sql",
+  "sha256": "631042d063436726f98d6815b5642c0161fde77cd49ea4f2ce5c59a1a43c7723",
+  "rollbackSha256": null,
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "ended": "ROLLBACK:true",
+  "errors": [],
+  "notice": {
+    "pattern": "/^(?:psql:\\S+ )?NOTICE:  migration_48_verify_passed$/m",
+    "present": true,
+    "line": "NOTICE:  migration_48_verify_passed",
+    "last": "NOTICE:  migration_48_verify_passed",
+    "isLast": true
+  },
+  "allNotices": [
+    "NOTICE:  migration_48_verify_passed"
+  ],
+  "warnings": [],
+  "ok": true
+}

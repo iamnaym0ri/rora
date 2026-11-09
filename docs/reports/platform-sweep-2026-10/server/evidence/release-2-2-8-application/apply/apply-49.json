@@ -1,0 +1,29 @@
+{
+  "step": "49",
+  "at": "2026-11-09T04:14:43.562Z",
+  "completedAt": "2026-11-09T04:14:45.586Z",
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.sql",
+  "sha256": "54af962f9eda01398645c39e717acd4d0bd2fdda7c9c55d7755110025e8eec45",
+  "rollbackSha256": "ceebb012462c7d91eb470e734ecca239ee2b65595de8bd7158c7858d5900b197",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "ended": "COMMIT:true",
+  "errors": [],
+  "notice": {
+    "pattern": "/^(?:psql:\\S+ )?NOTICE:  migration_49 assets=(\\d+) likes_inserted=(\\d+)$/m",
+    "present": true,
+    "line": "NOTICE:  migration_49 assets=0 likes_inserted=0",
+    "last": "NOTICE:  migration_49 assets=0 likes_inserted=0",
+    "isLast": true
+  },
+  "counts": {
+    "assets": 0,
+    "likes_inserted": 0
+  },
+  "allNotices": [
+    "NOTICE:  migration_49 assets=0 likes_inserted=0"
+  ],
+  "warnings": [],
+  "ok": true
+}

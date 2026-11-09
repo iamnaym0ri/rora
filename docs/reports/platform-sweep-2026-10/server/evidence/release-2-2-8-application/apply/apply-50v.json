@@ -1,0 +1,25 @@
+{
+  "step": "50v",
+  "at": "2026-11-09T04:08:16.576Z",
+  "completedAt": "2026-11-09T04:08:18.187Z",
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes.verify.sql",
+  "sha256": "41a659bf5b641188c01b188e035992e04142e3e97f000b4e268d21c1066ac7ef",
+  "rollbackSha256": null,
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "ended": "ROLLBACK:true",
+  "errors": [],
+  "notice": {
+    "pattern": "/^(?:psql:\\S+ )?NOTICE:  migration_50_verify_passed$/m",
+    "present": true,
+    "line": "NOTICE:  migration_50_verify_passed",
+    "last": "NOTICE:  migration_50_verify_passed",
+    "isLast": true
+  },
+  "allNotices": [
+    "NOTICE:  migration_50_verify_passed"
+  ],
+  "warnings": [],
+  "ok": true
+}

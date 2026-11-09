@@ -1,0 +1,19 @@
+{
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "deletionWorker": [
+    {
+      "name": "essential.account_deletion",
+      "error_code": "deletion_review_pending"
+    }
+  ],
+  "verifications": [
+    {
+      "state": "pending",
+      "n": 2,
+      "completed": 2
+    }
+  ]
+}

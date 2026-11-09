@@ -1,0 +1,1231 @@
+{
+ "identity": "audit",
+ "sessionRole": "rora_audit_ro",
+ "readOnly": "on",
+ "startedAt": "2026-11-09T03:40:47.198Z",
+ "tables": {
+  "label": "tables present",
+  "ok": true,
+  "rows": [
+   {
+    "relname": "moderation_media_jobs",
+    "relkind": "r",
+    "rls": true
+   },
+   {
+    "relname": "moderation_subject_state",
+    "relkind": "r",
+    "rls": true
+   },
+   {
+    "relname": "rora_post_likes",
+    "relkind": "r",
+    "rls": true
+   },
+   {
+    "relname": "rora_posts",
+    "relkind": "r",
+    "rls": true
+   },
+   {
+    "relname": "verse_board_items",
+    "relkind": "r",
+    "rls": true
+   },
+   {
+    "relname": "verse_boards",
+    "relkind": "r",
+    "rls": true
+   },
+   {
+    "relname": "verse_seed_asset_events",
+    "relkind": "r",
+    "rls": true
+   },
+   {
+    "relname": "verse_seed_assets",
+    "relkind": "r",
+    "rls": true
+   }
+  ],
+  "rowCount": 8
+ },
+ "columns": {
+  "label": "columns",
+  "ok": true,
+  "rows": [
+   {
+    "tbl": "rora_post_likes",
+    "attnum": 1,
+    "attname": "post_id",
+    "typ": "bigint",
+    "nn": true,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_post_likes",
+    "attnum": 2,
+    "attname": "user_id",
+    "typ": "bigint",
+    "nn": true,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_post_likes",
+    "attnum": 3,
+    "attname": "created_at",
+    "typ": "timestamp with time zone",
+    "nn": false,
+    "dflt": "now()"
+   },
+   {
+    "tbl": "rora_post_likes",
+    "attnum": 4,
+    "attname": "verse_subaccount_id",
+    "typ": "integer",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 1,
+    "attname": "id",
+    "typ": "bigint",
+    "nn": true,
+    "dflt": "nextval('rora_posts_id_seq'::regclass)"
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 2,
+    "attname": "user_id",
+    "typ": "integer",
+    "nn": true,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 3,
+    "attname": "verse_subaccount_id",
+    "typ": "integer",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 4,
+    "attname": "post_type",
+    "typ": "text",
+    "nn": true,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 5,
+    "attname": "text_content",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 6,
+    "attname": "media",
+    "typ": "jsonb",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 7,
+    "attname": "hashtags",
+    "typ": "text[]",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 8,
+    "attname": "mentions",
+    "typ": "integer[]",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 9,
+    "attname": "post_location",
+    "typ": "jsonb",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 10,
+    "attname": "visibility",
+    "typ": "text",
+    "nn": true,
+    "dflt": "'public'::text"
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 11,
+    "attname": "metadata",
+    "typ": "jsonb",
+    "nn": false,
+    "dflt": "'{}'::jsonb"
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 12,
+    "attname": "created_at",
+    "typ": "timestamp without time zone",
+    "nn": false,
+    "dflt": "CURRENT_TIMESTAMP"
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 13,
+    "attname": "updated_at",
+    "typ": "timestamp without time zone",
+    "nn": false,
+    "dflt": "CURRENT_TIMESTAMP"
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 14,
+    "attname": "like_count",
+    "typ": "bigint",
+    "nn": false,
+    "dflt": "0"
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 15,
+    "attname": "comment_count",
+    "typ": "bigint",
+    "nn": false,
+    "dflt": "0"
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 16,
+    "attname": "share_count",
+    "typ": "bigint",
+    "nn": false,
+    "dflt": "0"
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 17,
+    "attname": "scope",
+    "typ": "text",
+    "nn": true,
+    "dflt": "'shell'::text"
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 18,
+    "attname": "verse_type",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 19,
+    "attname": "verse_id",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 20,
+    "attname": "view_count",
+    "typ": "integer",
+    "nn": true,
+    "dflt": "0"
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 21,
+    "attname": "save_count",
+    "typ": "integer",
+    "nn": true,
+    "dflt": "0"
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 22,
+    "attname": "content_family",
+    "typ": "text",
+    "nn": true,
+    "dflt": "'image_dominant'::text"
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 23,
+    "attname": "layout_family",
+    "typ": "text",
+    "nn": true,
+    "dflt": "'masonry'::text"
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 24,
+    "attname": "focus_mode",
+    "typ": "text",
+    "nn": true,
+    "dflt": "'gallery'::text"
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 25,
+    "attname": "composition_mode",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 26,
+    "attname": "video_duration_class",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 27,
+    "attname": "recipe_instance_id",
+    "typ": "uuid",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 28,
+    "attname": "client_operation_id",
+    "typ": "uuid",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "rora_posts",
+    "attnum": 29,
+    "attname": "client_request_hash",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_board_items",
+    "attnum": 1,
+    "attname": "id",
+    "typ": "uuid",
+    "nn": true,
+    "dflt": "gen_random_uuid()"
+   },
+   {
+    "tbl": "verse_board_items",
+    "attnum": 2,
+    "attname": "board_id",
+    "typ": "uuid",
+    "nn": true,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_board_items",
+    "attnum": 3,
+    "attname": "added_by_subaccount_id",
+    "typ": "bigint",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_board_items",
+    "attnum": 4,
+    "attname": "note",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_board_items",
+    "attnum": 5,
+    "attname": "sort_index",
+    "typ": "integer",
+    "nn": true,
+    "dflt": "0"
+   },
+   {
+    "tbl": "verse_board_items",
+    "attnum": 6,
+    "attname": "added_at",
+    "typ": "timestamp with time zone",
+    "nn": true,
+    "dflt": "now()"
+   },
+   {
+    "tbl": "verse_board_items",
+    "attnum": 7,
+    "attname": "post_id",
+    "typ": "bigint",
+    "nn": true,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_board_items",
+    "attnum": 8,
+    "attname": "recipe_instance_id",
+    "typ": "uuid",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "attnum": 1,
+    "attname": "id",
+    "typ": "uuid",
+    "nn": true,
+    "dflt": "gen_random_uuid()"
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "attnum": 2,
+    "attname": "verse_type",
+    "typ": "text",
+    "nn": true,
+    "dflt": "'aesthetics'::text"
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "attnum": 3,
+    "attname": "asset_id",
+    "typ": "uuid",
+    "nn": true,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "attnum": 4,
+    "attname": "subaccount_id",
+    "typ": "bigint",
+    "nn": true,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "attnum": 5,
+    "attname": "event_type",
+    "typ": "text",
+    "nn": true,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "attnum": 6,
+    "attname": "event_value",
+    "typ": "double precision",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "attnum": 7,
+    "attname": "metadata",
+    "typ": "jsonb",
+    "nn": true,
+    "dflt": "'{}'::jsonb"
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "attnum": 8,
+    "attname": "created_at",
+    "typ": "timestamp with time zone",
+    "nn": true,
+    "dflt": "now()"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 1,
+    "attname": "id",
+    "typ": "uuid",
+    "nn": true,
+    "dflt": "gen_random_uuid()"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 2,
+    "attname": "verse_type",
+    "typ": "text",
+    "nn": true,
+    "dflt": "'aesthetics'::text"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 3,
+    "attname": "source_platform",
+    "typ": "text",
+    "nn": true,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 4,
+    "attname": "source_asset_id",
+    "typ": "text",
+    "nn": true,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 5,
+    "attname": "source_url",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 6,
+    "attname": "source_page_url",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 7,
+    "attname": "creator_name",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 8,
+    "attname": "creator_url",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 9,
+    "attname": "license_type",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 10,
+    "attname": "license_url",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 11,
+    "attname": "attribution_text",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 12,
+    "attname": "can_store_binary",
+    "typ": "boolean",
+    "nn": true,
+    "dflt": "false"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 13,
+    "attname": "hotlink_only",
+    "typ": "boolean",
+    "nn": true,
+    "dflt": "false"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 14,
+    "attname": "storage_object_key",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 15,
+    "attname": "image_url",
+    "typ": "text",
+    "nn": true,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 16,
+    "attname": "thumb_url",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 17,
+    "attname": "width",
+    "typ": "integer",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 18,
+    "attname": "height",
+    "typ": "integer",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 19,
+    "attname": "caption_raw",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 20,
+    "attname": "tags_raw",
+    "typ": "text[]",
+    "nn": true,
+    "dflt": "'{}'::text[]"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 21,
+    "attname": "source_payload",
+    "typ": "jsonb",
+    "nn": true,
+    "dflt": "'{}'::jsonb"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 22,
+    "attname": "status",
+    "typ": "text",
+    "nn": true,
+    "dflt": "'discovered'::text"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 23,
+    "attname": "dedupe_hash",
+    "typ": "text",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 24,
+    "attname": "feed_eligible",
+    "typ": "boolean",
+    "nn": true,
+    "dflt": "false"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 25,
+    "attname": "curated_label",
+    "typ": "text",
+    "nn": true,
+    "dflt": "'Curated by Rora'::text"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 26,
+    "attname": "moderation_status",
+    "typ": "text",
+    "nn": true,
+    "dflt": "'approved'::text"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 27,
+    "attname": "processed_at",
+    "typ": "timestamp with time zone",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 28,
+    "attname": "published_at",
+    "typ": "timestamp with time zone",
+    "nn": false,
+    "dflt": null
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 29,
+    "attname": "created_at",
+    "typ": "timestamp with time zone",
+    "nn": true,
+    "dflt": "now()"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 30,
+    "attname": "updated_at",
+    "typ": "timestamp with time zone",
+    "nn": true,
+    "dflt": "now()"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "attnum": 31,
+    "attname": "promoted_post_id",
+    "typ": "bigint",
+    "nn": false,
+    "dflt": null
+   }
+  ],
+  "rowCount": 80
+ },
+ "constraints": {
+  "label": "constraints",
+  "ok": true,
+  "rows": [
+   {
+    "tbl": "rora_post_likes",
+    "conname": "rora_post_likes_pkey",
+    "contype": "p",
+    "def": "PRIMARY KEY (post_id, user_id)"
+   },
+   {
+    "tbl": "rora_post_likes",
+    "conname": "rora_post_likes_post_id_fkey",
+    "contype": "f",
+    "def": "FOREIGN KEY (post_id) REFERENCES rora_posts(id) ON DELETE CASCADE"
+   },
+   {
+    "tbl": "rora_post_likes",
+    "conname": "rora_post_likes_user_id_fkey",
+    "contype": "f",
+    "def": "FOREIGN KEY (user_id) REFERENCES rora(id) ON DELETE CASCADE"
+   },
+   {
+    "tbl": "rora_post_likes",
+    "conname": "rora_post_likes_verse_subaccount_id_fkey",
+    "contype": "f",
+    "def": "FOREIGN KEY (verse_subaccount_id) REFERENCES verse_sub_accounts(id)"
+   },
+   {
+    "tbl": "rora_post_likes",
+    "conname": "uq_rora_post_likes_post_user",
+    "contype": "u",
+    "def": "UNIQUE (post_id, user_id)"
+   },
+   {
+    "tbl": "verse_board_items",
+    "conname": "verse_board_items_added_by_fk",
+    "contype": "f",
+    "def": "FOREIGN KEY (added_by_subaccount_id) REFERENCES verse_sub_accounts(id) ON DELETE SET NULL"
+   },
+   {
+    "tbl": "verse_board_items",
+    "conname": "verse_board_items_board_fk",
+    "contype": "f",
+    "def": "FOREIGN KEY (board_id) REFERENCES verse_boards(id) ON DELETE CASCADE"
+   },
+   {
+    "tbl": "verse_board_items",
+    "conname": "verse_board_items_board_post_unique",
+    "contype": "u",
+    "def": "UNIQUE (board_id, post_id)"
+   },
+   {
+    "tbl": "verse_board_items",
+    "conname": "verse_board_items_pkey",
+    "contype": "p",
+    "def": "PRIMARY KEY (id)"
+   },
+   {
+    "tbl": "verse_board_items",
+    "conname": "verse_board_items_post_id_fkey",
+    "contype": "f",
+    "def": "FOREIGN KEY (post_id) REFERENCES rora_posts(id) ON DELETE CASCADE"
+   },
+   {
+    "tbl": "verse_board_items",
+    "conname": "verse_board_items_recipe_instance_id_fkey",
+    "contype": "f",
+    "def": "FOREIGN KEY (recipe_instance_id) REFERENCES verse_recipe_instances(id) ON DELETE SET NULL"
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "conname": "verse_seed_asset_events_asset_id_fkey",
+    "contype": "f",
+    "def": "FOREIGN KEY (asset_id) REFERENCES verse_seed_assets(id) ON DELETE CASCADE"
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "conname": "verse_seed_asset_events_pkey",
+    "contype": "p",
+    "def": "PRIMARY KEY (id)"
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "conname": "verse_seed_asset_events_subaccount_id_fkey",
+    "contype": "f",
+    "def": "FOREIGN KEY (subaccount_id) REFERENCES verse_sub_accounts(id) ON DELETE CASCADE"
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "conname": "verse_seed_asset_events_type_check",
+    "contype": "c",
+    "def": "CHECK ((event_type = ANY (ARRAY['view'::text, 'open'::text, 'like'::text, 'save'::text, 'hide'::text, 'dismiss'::text])))"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "conname": "verse_seed_assets_moderation_check",
+    "contype": "c",
+    "def": "CHECK ((moderation_status = ANY (ARRAY['approved'::text, 'review'::text, 'blocked'::text])))"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "conname": "verse_seed_assets_pkey",
+    "contype": "p",
+    "def": "PRIMARY KEY (id)"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "conname": "verse_seed_assets_promoted_post_id_fkey",
+    "contype": "f",
+    "def": "FOREIGN KEY (promoted_post_id) REFERENCES rora_posts(id) ON DELETE SET NULL"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "conname": "verse_seed_assets_source_unique",
+    "contype": "u",
+    "def": "UNIQUE (source_platform, source_asset_id)"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "conname": "verse_seed_assets_status_check",
+    "contype": "c",
+    "def": "CHECK ((status = ANY (ARRAY['discovered'::text, 'queued'::text, 'processing'::text, 'processed'::text, 'error'::text])))"
+   }
+  ],
+  "rowCount": 20
+ },
+ "indexes": {
+  "label": "indexes",
+  "ok": true,
+  "rows": [
+   {
+    "tbl": "rora_post_likes",
+    "idx": "idx_post_likes_user",
+    "uniq": false,
+    "valid": true,
+    "def": "CREATE INDEX idx_post_likes_user ON public.rora_post_likes USING btree (user_id)"
+   },
+   {
+    "tbl": "rora_post_likes",
+    "idx": "idx_rora_post_likes_post_user",
+    "uniq": false,
+    "valid": true,
+    "def": "CREATE INDEX idx_rora_post_likes_post_user ON public.rora_post_likes USING btree (post_id, user_id)"
+   },
+   {
+    "tbl": "rora_post_likes",
+    "idx": "rora_post_likes_pkey",
+    "uniq": true,
+    "valid": true,
+    "def": "CREATE UNIQUE INDEX rora_post_likes_pkey ON public.rora_post_likes USING btree (post_id, user_id)"
+   },
+   {
+    "tbl": "rora_post_likes",
+    "idx": "uq_post_likes_subaccount",
+    "uniq": true,
+    "valid": true,
+    "def": "CREATE UNIQUE INDEX uq_post_likes_subaccount ON public.rora_post_likes USING btree (post_id, verse_subaccount_id) WHERE (verse_subaccount_id IS NOT NULL)"
+   },
+   {
+    "tbl": "rora_post_likes",
+    "idx": "uq_rora_post_likes_post_user",
+    "uniq": true,
+    "valid": true,
+    "def": "CREATE UNIQUE INDEX uq_rora_post_likes_post_user ON public.rora_post_likes USING btree (post_id, user_id)"
+   },
+   {
+    "tbl": "verse_board_items",
+    "idx": "idx_verse_board_items_board",
+    "uniq": false,
+    "valid": true,
+    "def": "CREATE INDEX idx_verse_board_items_board ON public.verse_board_items USING btree (board_id, sort_index, added_at DESC)"
+   },
+   {
+    "tbl": "verse_board_items",
+    "idx": "verse_board_items_board_post_unique",
+    "uniq": true,
+    "valid": true,
+    "def": "CREATE UNIQUE INDEX verse_board_items_board_post_unique ON public.verse_board_items USING btree (board_id, post_id)"
+   },
+   {
+    "tbl": "verse_board_items",
+    "idx": "verse_board_items_pkey",
+    "uniq": true,
+    "valid": true,
+    "def": "CREATE UNIQUE INDEX verse_board_items_pkey ON public.verse_board_items USING btree (id)"
+   },
+   {
+    "tbl": "verse_board_items",
+    "idx": "verse_board_items_recipe_instance_idx",
+    "uniq": false,
+    "valid": true,
+    "def": "CREATE INDEX verse_board_items_recipe_instance_idx ON public.verse_board_items USING btree (recipe_instance_id)"
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "idx": "verse_seed_asset_events_asset_idx",
+    "uniq": false,
+    "valid": true,
+    "def": "CREATE INDEX verse_seed_asset_events_asset_idx ON public.verse_seed_asset_events USING btree (asset_id, created_at DESC)"
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "idx": "verse_seed_asset_events_pkey",
+    "uniq": true,
+    "valid": true,
+    "def": "CREATE UNIQUE INDEX verse_seed_asset_events_pkey ON public.verse_seed_asset_events USING btree (id)"
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "idx": "verse_seed_asset_events_subaccount_idx",
+    "uniq": false,
+    "valid": true,
+    "def": "CREATE INDEX verse_seed_asset_events_subaccount_idx ON public.verse_seed_asset_events USING btree (subaccount_id, verse_type, created_at DESC)"
+   },
+   {
+    "tbl": "verse_seed_asset_events",
+    "idx": "verse_seed_asset_events_type_idx",
+    "uniq": false,
+    "valid": true,
+    "def": "CREATE INDEX verse_seed_asset_events_type_idx ON public.verse_seed_asset_events USING btree (event_type, created_at DESC)"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "idx": "verse_seed_assets_dedupe_hash_idx",
+    "uniq": false,
+    "valid": true,
+    "def": "CREATE INDEX verse_seed_assets_dedupe_hash_idx ON public.verse_seed_assets USING btree (dedupe_hash) WHERE (dedupe_hash IS NOT NULL)"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "idx": "verse_seed_assets_feed_idx",
+    "uniq": false,
+    "valid": true,
+    "def": "CREATE INDEX verse_seed_assets_feed_idx ON public.verse_seed_assets USING btree (verse_type, feed_eligible, published_at DESC, created_at DESC)"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "idx": "verse_seed_assets_pkey",
+    "uniq": true,
+    "valid": true,
+    "def": "CREATE UNIQUE INDEX verse_seed_assets_pkey ON public.verse_seed_assets USING btree (id)"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "idx": "verse_seed_assets_promotable_idx",
+    "uniq": false,
+    "valid": true,
+    "def": "CREATE INDEX verse_seed_assets_promotable_idx ON public.verse_seed_assets USING btree (verse_type, promoted_post_id, published_at DESC, created_at DESC) WHERE ((status = 'processed'::text) AND (moderation_status = 'approved'::text) AND (feed_eligible = true))"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "idx": "verse_seed_assets_promoted_post_id_uidx",
+    "uniq": true,
+    "valid": true,
+    "def": "CREATE UNIQUE INDEX verse_seed_assets_promoted_post_id_uidx ON public.verse_seed_assets USING btree (promoted_post_id) WHERE (promoted_post_id IS NOT NULL)"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "idx": "verse_seed_assets_source_unique",
+    "uniq": true,
+    "valid": true,
+    "def": "CREATE UNIQUE INDEX verse_seed_assets_source_unique ON public.verse_seed_assets USING btree (source_platform, source_asset_id)"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "idx": "verse_seed_assets_verse_status_idx",
+    "uniq": false,
+    "valid": true,
+    "def": "CREATE INDEX verse_seed_assets_verse_status_idx ON public.verse_seed_assets USING btree (verse_type, status, created_at DESC)"
+   }
+  ],
+  "rowCount": 20
+ },
+ "triggers": {
+  "label": "triggers",
+  "ok": true,
+  "rows": [
+   {
+    "tbl": "rora_posts",
+    "tgname": "composer_stage_single_parent",
+    "tgenabled": "O",
+    "fn": "composer_stage_single_parent_v1()"
+   },
+   {
+    "tbl": "rora_posts",
+    "tgname": "guard_account_content_write",
+    "tgenabled": "O",
+    "fn": "guard_account_content_write()"
+   },
+   {
+    "tbl": "rora_posts",
+    "tgname": "media_cache_invalidation",
+    "tgenabled": "O",
+    "fn": "media_authority_change_v2()"
+   },
+   {
+    "tbl": "rora_posts",
+    "tgname": "media_reference_fence",
+    "tgenabled": "O",
+    "fn": "media_reference_guard_v1()"
+   },
+   {
+    "tbl": "rora_posts",
+    "tgname": "media_reference_index",
+    "tgenabled": "O",
+    "fn": "media_reference_write_v1()"
+   },
+   {
+    "tbl": "rora_posts",
+    "tgname": "media_upload_finalize",
+    "tgenabled": "O",
+    "fn": "finalize_media_upload_reference_v1()"
+   },
+   {
+    "tbl": "rora_posts",
+    "tgname": "record_client_operation",
+    "tgenabled": "O",
+    "fn": "record_client_operation_v1()"
+   },
+   {
+    "tbl": "rora_posts",
+    "tgname": "rora_posts_enforced_classification",
+    "tgenabled": "O",
+    "fn": "guard_enforced_classification_v1()"
+   },
+   {
+    "tbl": "rora_posts",
+    "tgname": "rora_posts_publication_edit_hold",
+    "tgenabled": "O",
+    "fn": "rora_post_publication_edit_hold_v1()"
+   },
+   {
+    "tbl": "rora_posts",
+    "tgname": "rora_posts_publication_hold",
+    "tgenabled": "O",
+    "fn": "rora_post_publication_hold_v1()"
+   },
+   {
+    "tbl": "rora_posts",
+    "tgname": "rora_posts_reader_work_files",
+    "tgenabled": "O",
+    "fn": "reader_work_file_stage_consume_v1()"
+   },
+   {
+    "tbl": "verse_board_items",
+    "tgname": "trg_sync_board_item_count",
+    "tgenabled": "O",
+    "fn": "fn_sync_board_item_count()"
+   },
+   {
+    "tbl": "verse_board_items",
+    "tgname": "trg_sync_post_save_count",
+    "tgenabled": "O",
+    "fn": "fn_sync_post_save_count()"
+   },
+   {
+    "tbl": "verse_seed_assets",
+    "tgname": "trg_verse_seed_assets_updated_at",
+    "tgenabled": "O",
+    "fn": "set_updated_at()"
+   }
+  ],
+  "rowCount": 14
+ },
+ "funcs": {
+  "label": "function definitions",
+  "ok": true,
+  "rows": [
+   {
+    "sig": "promote_seed_asset_to_post(uuid,bigint,bigint,text,text,jsonb,text[],jsonb)",
+    "secdef": true,
+    "cfg": [
+     "search_path=public"
+    ],
+    "owner": "postgres",
+    "md5": "d97f63cd138d9c3814a245c1f5f9dd21"
+   },
+   {
+    "sig": "toggle_like(bigint,bigint)",
+    "secdef": false,
+    "cfg": null,
+    "owner": "postgres",
+    "md5": "8e8d8352773db07c6bee24576e52cf35"
+   },
+   {
+    "sig": "verse_feed_candidates_v1(integer,integer,text,text,text,integer,integer,vector,text,bigint,bigint[],double precision,bigint,double precision,integer,integer,integer[],text)",
+    "secdef": false,
+    "cfg": [
+     "plan_cache_mode=force_custom_plan"
+    ],
+    "owner": "postgres",
+    "md5": "f3a872f25491dcf01b0ed7429884a8e4"
+   },
+   {
+    "sig": "verse_post_detail_v1(bigint,integer,text,text)",
+    "secdef": false,
+    "cfg": null,
+    "owner": "postgres",
+    "md5": "d1af9fb00cf1ff7d734dff308efcaabf"
+   }
+  ],
+  "rowCount": 4
+ },
+ "funcGrants": {
+  "label": "function EXECUTE grants",
+  "ok": true,
+  "rows": [
+   {
+    "sig": "promote_seed_asset_to_post(uuid,bigint,bigint,text,text,jsonb,text[],jsonb)",
+    "execs": "{postgres,service_role}"
+   },
+   {
+    "sig": "toggle_like(bigint,bigint)",
+    "execs": "{PUBLIC,anon,authenticated,postgres,service_role}"
+   },
+   {
+    "sig": "verse_feed_candidates_v1(integer,integer,text,text,text,integer,integer,vector,text,bigint,bigint[],double precision,bigint,double precision,integer,integer,integer[],text)",
+    "execs": "{postgres,service_role}"
+   },
+   {
+    "sig": "verse_post_detail_v1(bigint,integer,text,text)",
+    "execs": "{postgres,service_role}"
+   }
+  ],
+  "rowCount": 4
+ },
+ "seedReaders": {
+  "label": "functions whose source names the seed tables",
+  "ok": true,
+  "rows": [
+   {
+    "sig": "promote_seed_asset_to_post(uuid,bigint,bigint,text,text,jsonb,text[],jsonb)"
+   },
+   {
+    "sig": "purge_account_database_v2(bigint,uuid,jsonb,text)"
+   }
+  ],
+  "rowCount": 2
+ },
+ "tablePrivs": {
+  "label": "table privileges",
+  "ok": true,
+  "rows": [],
+  "rowCount": 0
+ },
+ "count": {
+  "verse_seed_assets": {
+   "label": "row_count verse_seed_assets",
+   "ok": true,
+   "rows": [
+    {
+     "n": "4560"
+    }
+   ],
+   "rowCount": 1
+  },
+  "verse_seed_asset_events": {
+   "label": "row_count verse_seed_asset_events",
+   "ok": true,
+   "rows": [
+    {
+     "n": "56"
+    }
+   ],
+   "rowCount": 1
+  },
+  "rora_post_likes": {
+   "label": "row_count rora_post_likes",
+   "ok": true,
+   "rows": [
+    {
+     "n": "119"
+    }
+   ],
+   "rowCount": 1
+  }
+ },
+ "values": {
+  "verse_seed_assets.status": {
+   "label": "value_counts verse_seed_assets.status",
+   "ok": false,
+   "code": "42501",
+   "message": "sweep_audit: the column is not an enum, a boolean or a listed status column"
+  },
+  "verse_seed_assets.moderation_status": {
+   "label": "value_counts verse_seed_assets.moderation_status",
+   "ok": false,
+   "code": "42501",
+   "message": "sweep_audit: the column is not an enum, a boolean or a listed status column"
+  },
+  "verse_seed_assets.feed_eligible": {
+   "label": "value_counts verse_seed_assets.feed_eligible",
+   "ok": true,
+   "rows": [
+    {
+     "value": "false",
+     "row_count": "1711"
+    },
+    {
+     "value": "true",
+     "row_count": "2849"
+    }
+   ],
+   "rowCount": 2
+  },
+  "verse_seed_assets.verse_type": {
+   "label": "value_counts verse_seed_assets.verse_type",
+   "ok": false,
+   "code": "42501",
+   "message": "sweep_audit: the column is not an enum, a boolean or a listed status column"
+  },
+  "verse_seed_assets.source_platform": {
+   "label": "value_counts verse_seed_assets.source_platform",
+   "ok": false,
+   "code": "42501",
+   "message": "sweep_audit: the column is not an enum, a boolean or a listed status column"
+  },
+  "verse_seed_asset_events.event_type": {
+   "label": "value_counts verse_seed_asset_events.event_type",
+   "ok": false,
+   "code": "42501",
+   "message": "sweep_audit: the column is not an enum, a boolean or a listed status column"
+  },
+  "verse_seed_asset_events.verse_type": {
+   "label": "value_counts verse_seed_asset_events.verse_type",
+   "ok": false,
+   "code": "42501",
+   "message": "sweep_audit: the column is not an enum, a boolean or a listed status column"
+  }
+ }
+}

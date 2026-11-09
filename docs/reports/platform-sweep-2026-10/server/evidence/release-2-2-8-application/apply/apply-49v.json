@@ -1,0 +1,28 @@
+{
+  "step": "49v",
+  "at": "2026-11-09T04:14:48.545Z",
+  "completedAt": "2026-11-09T04:14:49.450Z",
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.verify.sql",
+  "sha256": "fd4d6b838c83532bc86b669d344ef5fa91fc89dafaba05bd2e4556cc63353246",
+  "rollbackSha256": null,
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "ended": "ROLLBACK:true",
+  "errors": [],
+  "notice": {
+    "pattern": "/^(?:psql:\\S+ )?NOTICE:  migration_49_verify_passed carried_likes_with_marker=(\\d+)$/m",
+    "present": true,
+    "line": "NOTICE:  migration_49_verify_passed carried_likes_with_marker=0",
+    "last": "NOTICE:  migration_49_verify_passed carried_likes_with_marker=0",
+    "isLast": true
+  },
+  "counts": {
+    "carried_likes_with_marker": 0
+  },
+  "allNotices": [
+    "NOTICE:  migration_49_verify_passed carried_likes_with_marker=0"
+  ],
+  "warnings": [],
+  "ok": true
+}

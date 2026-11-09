@@ -1,0 +1,1116 @@
+{
+  "at": "2026-11-09T04:08:10.889Z",
+  "migration": "48",
+  "checks": [
+    {
+      "label": "relations: owner, RLS, forced RLS and ACL unchanged since P0",
+      "pass": true
+    },
+    {
+      "label": "policies unchanged since P0",
+      "pass": true
+    },
+    {
+      "label": "table privileges (anon, authenticated, service_role) unchanged since P0",
+      "pass": true
+    },
+    {
+      "label": "indexes on the target relations unchanged since P0",
+      "pass": true
+    },
+    {
+      "label": "triggers on the target relations unchanged since P0",
+      "pass": true
+    },
+    {
+      "label": "public functions: exactly the expected new ones added, none removed, every other function byte-identical (md5, ACL, SECURITY, config) since P0",
+      "pass": true,
+      "details": {
+        "added": [
+          "carry_seed_asset_likes_v1(uuid)",
+          "ensure_post_like_v1(bigint,bigint)"
+        ],
+        "removed": [],
+        "changed": [],
+        "total": 647
+      }
+    },
+    {
+      "label": "the new functions exist only in public",
+      "pass": true,
+      "details": [
+        {
+          "sig": "carry_seed_asset_likes_v1(uuid)",
+          "schema": "public"
+        },
+        {
+          "sig": "ensure_post_like_v1(bigint,bigint)",
+          "schema": "public"
+        }
+      ]
+    },
+    {
+      "label": "48 ensure_post_like_v1(bigint, bigint): SECURITY INVOKER, VOLATILE, exactly search_path=pg_catalog, public, owner postgres, result TABLE(liked boolean, inserted boolean)",
+      "pass": true,
+      "details": {
+        "sig": "ensure_post_like_v1(bigint,bigint)",
+        "definer": false,
+        "vol": "v",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "result": "TABLE(liked boolean, inserted boolean)"
+      }
+    },
+    {
+      "label": "48 ensure_post_like_v1(bigint, bigint): EXECUTE for service_role only (not PUBLIC, anon, authenticated)",
+      "pass": true,
+      "details": {
+        "acl": "{postgres=X/postgres,service_role=X/postgres}"
+      }
+    },
+    {
+      "label": "48 ensure_post_like_v1(bigint, bigint): comment present (PLATFORM-SWEEP 2.2.8)",
+      "pass": true
+    },
+    {
+      "label": "48 carry_seed_asset_likes_v1(uuid): SECURITY INVOKER, VOLATILE, exactly search_path=pg_catalog, public, owner postgres, result integer",
+      "pass": true,
+      "details": {
+        "sig": "carry_seed_asset_likes_v1(uuid)",
+        "definer": false,
+        "vol": "v",
+        "config": "search_path=pg_catalog, public",
+        "owner": "postgres",
+        "result": "integer"
+      }
+    },
+    {
+      "label": "48 carry_seed_asset_likes_v1(uuid): EXECUTE for service_role only (not PUBLIC, anon, authenticated)",
+      "pass": true,
+      "details": {
+        "acl": "{postgres=X/postgres,service_role=X/postgres}"
+      }
+    },
+    {
+      "label": "48 carry_seed_asset_likes_v1(uuid): comment present (PLATFORM-SWEEP 2.2.8)",
+      "pass": true
+    },
+    {
+      "label": "50 function not yet present",
+      "pass": true
+    },
+    {
+      "label": "49 not applied yet (no applied record)",
+      "pass": true
+    },
+    {
+      "label": "D-066: service_role SELECT * FROM ensure_post_like_v1(0, 0) raises 22023 ensure_post_like_invalid",
+      "pass": true,
+      "details": {
+        "label": "ensure_post_like_v1(0, 0)",
+        "ok": false,
+        "code": "22023",
+        "message": "ensure_post_like_invalid"
+      }
+    },
+    {
+      "label": "D-066: service_role carry_seed_asset_likes_v1('00000000-0000-4000-8000-000000000000') answers 0",
+      "pass": true,
+      "details": {
+        "label": "carry_seed_asset_likes_v1('00000000-0000-4000-8000-000000000000')",
+        "ok": true,
+        "rows": [
+          {
+            "carried": 0
+          }
+        ]
+      }
+    },
+    {
+      "label": "D-066: nothing written (no transaction id was ever assigned; the transaction was rolled back)",
+      "pass": true,
+      "details": {
+        "xidAssigned": null,
+        "readonly": "off"
+      }
+    }
+  ],
+  "catalog": {
+    "identity": {
+      "role": "rora_audit_ro",
+      "readonly": "on"
+    },
+    "relations": [
+      {
+        "name": "rora_post_likes",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=ardm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "name": "rora_posts",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=arwdm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "name": "verse_activity_events",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=arm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "name": "verse_board_items",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=ardm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "name": "verse_boards",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=arwdm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "name": "verse_seed_asset_events",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=arm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "name": "verse_seed_assets",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=rm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "name": "verse_sub_accounts",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=arwm/postgres,service_role=arwdDxtm/postgres}"
+      },
+      {
+        "name": "verse_user_settings",
+        "owner": "postgres",
+        "rls": true,
+        "force_rls": false,
+        "acl": "{postgres=arwdDxtm/postgres,anon=rm/postgres,authenticated=arwm/postgres,service_role=arwdDxtm/postgres}"
+      }
+    ],
+    "policies": [
+      {
+        "table_name": "rora_post_likes",
+        "name": "authenticated_select",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "expr_md5": "9ad51c90fd4c78efdb1ecf6edaf36cba"
+      },
+      {
+        "table_name": "rora_post_likes",
+        "name": "owner_delete",
+        "roles": "{authenticated}",
+        "cmd": "DELETE",
+        "expr_md5": "20ef04c3e97a49cc80dcd8768e6cbc4c"
+      },
+      {
+        "table_name": "rora_post_likes",
+        "name": "owner_insert",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "expr_md5": "aa63773b87b4ea0f85a81ec547ade072"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "authenticated_select",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "expr_md5": "257cbcd23e7a7c7f28dc641c874b6334"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "owner_delete",
+        "roles": "{authenticated}",
+        "cmd": "DELETE",
+        "expr_md5": "20ef04c3e97a49cc80dcd8768e6cbc4c"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "owner_insert",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "expr_md5": "aa63773b87b4ea0f85a81ec547ade072"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "owner_update",
+        "roles": "{authenticated}",
+        "cmd": "UPDATE",
+        "expr_md5": "e00cb6500c7653a8e19b0c79eaec5c6a"
+      },
+      {
+        "table_name": "verse_activity_events",
+        "name": "actor_insert",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "expr_md5": "0d008418c494e067c21b701dba96a7c7"
+      },
+      {
+        "table_name": "verse_activity_events",
+        "name": "recipient_select",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "expr_md5": "efba0cdd21ad352f9f8720de1d7dfce6"
+      },
+      {
+        "table_name": "verse_board_items",
+        "name": "board_owner_delete",
+        "roles": "{authenticated}",
+        "cmd": "DELETE",
+        "expr_md5": "8d10a05f9dac3879f1cf7d6041bcd9e4"
+      },
+      {
+        "table_name": "verse_board_items",
+        "name": "board_owner_insert",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "expr_md5": "ec8f858476c75d3918da244862baef90"
+      },
+      {
+        "table_name": "verse_board_items",
+        "name": "board_visible_select",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "expr_md5": "df2fd2ee0d37204e1635d79396f67d45"
+      },
+      {
+        "table_name": "verse_boards",
+        "name": "owner_delete",
+        "roles": "{authenticated}",
+        "cmd": "DELETE",
+        "expr_md5": "773955b551736688265f1425bdf8c1c4"
+      },
+      {
+        "table_name": "verse_boards",
+        "name": "owner_insert",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "expr_md5": "970ee8be9f4368df6e40718928d5aeeb"
+      },
+      {
+        "table_name": "verse_boards",
+        "name": "owner_update",
+        "roles": "{authenticated}",
+        "cmd": "UPDATE",
+        "expr_md5": "2b9acd9d7c9c6c628ca68ac397c54d0a"
+      },
+      {
+        "table_name": "verse_boards",
+        "name": "public_or_owner_select",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "expr_md5": "d65a963b055fbd36fd4dac4f82f9ad03"
+      },
+      {
+        "table_name": "verse_seed_asset_events",
+        "name": "own_select",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "expr_md5": "6ad0dc50576458e908b963a358b36c8f"
+      },
+      {
+        "table_name": "verse_seed_asset_events",
+        "name": "owner_insert",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "expr_md5": "fa912a3d76f98b5e900b5b65a79eb4ad"
+      },
+      {
+        "table_name": "verse_seed_assets",
+        "name": "approved_select",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "expr_md5": "49735c310b2856a2c25d482799ce7e27"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "owner_insert",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "expr_md5": "aa63773b87b4ea0f85a81ec547ade072"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "owner_or_member_select",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "expr_md5": "53138f3b7371ddef17845942bb24a6d0"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "owner_update",
+        "roles": "{authenticated}",
+        "cmd": "UPDATE",
+        "expr_md5": "e00cb6500c7653a8e19b0c79eaec5c6a"
+      },
+      {
+        "table_name": "verse_user_settings",
+        "name": "owner_insert",
+        "roles": "{authenticated}",
+        "cmd": "INSERT",
+        "expr_md5": "aa63773b87b4ea0f85a81ec547ade072"
+      },
+      {
+        "table_name": "verse_user_settings",
+        "name": "owner_select",
+        "roles": "{authenticated}",
+        "cmd": "SELECT",
+        "expr_md5": "20ef04c3e97a49cc80dcd8768e6cbc4c"
+      },
+      {
+        "table_name": "verse_user_settings",
+        "name": "owner_update",
+        "roles": "{authenticated}",
+        "cmd": "UPDATE",
+        "expr_md5": "e00cb6500c7653a8e19b0c79eaec5c6a"
+      }
+    ],
+    "indexes": [
+      {
+        "table_name": "rora_post_likes",
+        "name": "idx_post_likes_user",
+        "definition": "CREATE INDEX idx_post_likes_user ON public.rora_post_likes USING btree (user_id)"
+      },
+      {
+        "table_name": "rora_post_likes",
+        "name": "idx_rora_post_likes_post_user",
+        "definition": "CREATE INDEX idx_rora_post_likes_post_user ON public.rora_post_likes USING btree (post_id, user_id)"
+      },
+      {
+        "table_name": "rora_post_likes",
+        "name": "rora_post_likes_pkey",
+        "definition": "CREATE UNIQUE INDEX rora_post_likes_pkey ON public.rora_post_likes USING btree (post_id, user_id)"
+      },
+      {
+        "table_name": "rora_post_likes",
+        "name": "uq_post_likes_subaccount",
+        "definition": "CREATE UNIQUE INDEX uq_post_likes_subaccount ON public.rora_post_likes USING btree (post_id, verse_subaccount_id) WHERE (verse_subaccount_id IS NOT NULL)"
+      },
+      {
+        "table_name": "rora_post_likes",
+        "name": "uq_rora_post_likes_post_user",
+        "definition": "CREATE UNIQUE INDEX uq_rora_post_likes_post_user ON public.rora_post_likes USING btree (post_id, user_id)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "idx_rora_posts_scope",
+        "definition": "CREATE INDEX idx_rora_posts_scope ON public.rora_posts USING btree (scope)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "idx_rora_posts_verse_scope",
+        "definition": "CREATE INDEX idx_rora_posts_verse_scope ON public.rora_posts USING btree (scope, verse_type, verse_id)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "idx_rora_posts_verse_subacc",
+        "definition": "CREATE INDEX idx_rora_posts_verse_subacc ON public.rora_posts USING btree (verse_subaccount_id)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_pkey",
+        "definition": "CREATE UNIQUE INDEX rora_posts_pkey ON public.rora_posts USING btree (id)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_recipe_instance_idx",
+        "definition": "CREATE INDEX rora_posts_recipe_instance_idx ON public.rora_posts USING btree (recipe_instance_id)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_verse_created_id_idx",
+        "definition": "CREATE INDEX rora_posts_verse_created_id_idx ON public.rora_posts USING btree (verse_id, created_at DESC, id DESC)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_verse_id_content_family_idx",
+        "definition": "CREATE INDEX rora_posts_verse_id_content_family_idx ON public.rora_posts USING btree (verse_id, content_family)"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_verse_type_content_family_idx",
+        "definition": "CREATE INDEX rora_posts_verse_type_content_family_idx ON public.rora_posts USING btree (verse_type, content_family)"
+      },
+      {
+        "table_name": "verse_activity_events",
+        "name": "idx_verse_activity_events_recipient_verse",
+        "definition": "CREATE INDEX idx_verse_activity_events_recipient_verse ON public.verse_activity_events USING btree (recipient_sub_acc_id, verse_type)"
+      },
+      {
+        "table_name": "verse_activity_events",
+        "name": "verse_activity_dedupe_uq",
+        "definition": "CREATE UNIQUE INDEX verse_activity_dedupe_uq ON public.verse_activity_events USING btree (verse_type, recipient_sub_acc_id, dedupe_key) WHERE (dedupe_key IS NOT NULL)"
+      },
+      {
+        "table_name": "verse_activity_events",
+        "name": "verse_activity_events_dedupe_uq",
+        "definition": "CREATE UNIQUE INDEX verse_activity_events_dedupe_uq ON public.verse_activity_events USING btree (verse_type, recipient_sub_acc_id, dedupe_key)"
+      },
+      {
+        "table_name": "verse_activity_events",
+        "name": "verse_activity_events_pkey",
+        "definition": "CREATE UNIQUE INDEX verse_activity_events_pkey ON public.verse_activity_events USING btree (id)"
+      },
+      {
+        "table_name": "verse_activity_events",
+        "name": "verse_activity_recipient_idx",
+        "definition": "CREATE INDEX verse_activity_recipient_idx ON public.verse_activity_events USING btree (verse_type, recipient_sub_acc_id, created_at DESC, id DESC)"
+      },
+      {
+        "table_name": "verse_activity_events",
+        "name": "verse_activity_unread_idx",
+        "definition": "CREATE INDEX verse_activity_unread_idx ON public.verse_activity_events USING btree (verse_type, recipient_sub_acc_id, is_read, created_at DESC)"
+      },
+      {
+        "table_name": "verse_board_items",
+        "name": "idx_verse_board_items_board",
+        "definition": "CREATE INDEX idx_verse_board_items_board ON public.verse_board_items USING btree (board_id, sort_index, added_at DESC)"
+      },
+      {
+        "table_name": "verse_board_items",
+        "name": "verse_board_items_board_post_unique",
+        "definition": "CREATE UNIQUE INDEX verse_board_items_board_post_unique ON public.verse_board_items USING btree (board_id, post_id)"
+      },
+      {
+        "table_name": "verse_board_items",
+        "name": "verse_board_items_pkey",
+        "definition": "CREATE UNIQUE INDEX verse_board_items_pkey ON public.verse_board_items USING btree (id)"
+      },
+      {
+        "table_name": "verse_board_items",
+        "name": "verse_board_items_recipe_instance_idx",
+        "definition": "CREATE INDEX verse_board_items_recipe_instance_idx ON public.verse_board_items USING btree (recipe_instance_id)"
+      },
+      {
+        "table_name": "verse_boards",
+        "name": "idx_verse_boards_subaccount",
+        "definition": "CREATE INDEX idx_verse_boards_subaccount ON public.verse_boards USING btree (subaccount_id)"
+      },
+      {
+        "table_name": "verse_boards",
+        "name": "idx_verse_boards_subaccount_sort",
+        "definition": "CREATE INDEX idx_verse_boards_subaccount_sort ON public.verse_boards USING btree (subaccount_id, sort_index, created_at DESC)"
+      },
+      {
+        "table_name": "verse_boards",
+        "name": "idx_verse_boards_verse_type",
+        "definition": "CREATE INDEX idx_verse_boards_verse_type ON public.verse_boards USING btree (verse_type)"
+      },
+      {
+        "table_name": "verse_boards",
+        "name": "verse_boards_pkey",
+        "definition": "CREATE UNIQUE INDEX verse_boards_pkey ON public.verse_boards USING btree (id)"
+      },
+      {
+        "table_name": "verse_boards",
+        "name": "verse_boards_recipe_instance_idx",
+        "definition": "CREATE INDEX verse_boards_recipe_instance_idx ON public.verse_boards USING btree (recipe_instance_id)"
+      },
+      {
+        "table_name": "verse_seed_asset_events",
+        "name": "verse_seed_asset_events_asset_idx",
+        "definition": "CREATE INDEX verse_seed_asset_events_asset_idx ON public.verse_seed_asset_events USING btree (asset_id, created_at DESC)"
+      },
+      {
+        "table_name": "verse_seed_asset_events",
+        "name": "verse_seed_asset_events_pkey",
+        "definition": "CREATE UNIQUE INDEX verse_seed_asset_events_pkey ON public.verse_seed_asset_events USING btree (id)"
+      },
+      {
+        "table_name": "verse_seed_asset_events",
+        "name": "verse_seed_asset_events_subaccount_idx",
+        "definition": "CREATE INDEX verse_seed_asset_events_subaccount_idx ON public.verse_seed_asset_events USING btree (subaccount_id, verse_type, created_at DESC)"
+      },
+      {
+        "table_name": "verse_seed_asset_events",
+        "name": "verse_seed_asset_events_type_idx",
+        "definition": "CREATE INDEX verse_seed_asset_events_type_idx ON public.verse_seed_asset_events USING btree (event_type, created_at DESC)"
+      },
+      {
+        "table_name": "verse_seed_assets",
+        "name": "verse_seed_assets_dedupe_hash_idx",
+        "definition": "CREATE INDEX verse_seed_assets_dedupe_hash_idx ON public.verse_seed_assets USING btree (dedupe_hash) WHERE (dedupe_hash IS NOT NULL)"
+      },
+      {
+        "table_name": "verse_seed_assets",
+        "name": "verse_seed_assets_feed_idx",
+        "definition": "CREATE INDEX verse_seed_assets_feed_idx ON public.verse_seed_assets USING btree (verse_type, feed_eligible, published_at DESC, created_at DESC)"
+      },
+      {
+        "table_name": "verse_seed_assets",
+        "name": "verse_seed_assets_pkey",
+        "definition": "CREATE UNIQUE INDEX verse_seed_assets_pkey ON public.verse_seed_assets USING btree (id)"
+      },
+      {
+        "table_name": "verse_seed_assets",
+        "name": "verse_seed_assets_promotable_idx",
+        "definition": "CREATE INDEX verse_seed_assets_promotable_idx ON public.verse_seed_assets USING btree (verse_type, promoted_post_id, published_at DESC, created_at DESC) WHERE ((status = 'processed'::text) AND (moderation_status = 'approved'::text) AND (feed_eligible = true))"
+      },
+      {
+        "table_name": "verse_seed_assets",
+        "name": "verse_seed_assets_promoted_post_id_uidx",
+        "definition": "CREATE UNIQUE INDEX verse_seed_assets_promoted_post_id_uidx ON public.verse_seed_assets USING btree (promoted_post_id) WHERE (promoted_post_id IS NOT NULL)"
+      },
+      {
+        "table_name": "verse_seed_assets",
+        "name": "verse_seed_assets_source_unique",
+        "definition": "CREATE UNIQUE INDEX verse_seed_assets_source_unique ON public.verse_seed_assets USING btree (source_platform, source_asset_id)"
+      },
+      {
+        "table_name": "verse_seed_assets",
+        "name": "verse_seed_assets_verse_status_idx",
+        "definition": "CREATE INDEX verse_seed_assets_verse_status_idx ON public.verse_seed_assets USING btree (verse_type, status, created_at DESC)"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "idx_verse_sub_accounts_purge",
+        "definition": "CREATE INDEX idx_verse_sub_accounts_purge ON public.verse_sub_accounts USING btree (purge_after) WHERE ((deactivated_at IS NOT NULL) AND (purged_at IS NULL))"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "idx_verse_sub_accounts_verse_id",
+        "definition": "CREATE INDEX idx_verse_sub_accounts_verse_id ON public.verse_sub_accounts USING btree (verse_id)"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "verse_sub_accounts_legacy_unique",
+        "definition": "CREATE UNIQUE INDEX verse_sub_accounts_legacy_unique ON public.verse_sub_accounts USING btree (user_id, versetype) WHERE (verse_id IS NULL)"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "verse_sub_accounts_pkey",
+        "definition": "CREATE UNIQUE INDEX verse_sub_accounts_pkey ON public.verse_sub_accounts USING btree (id)"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "verse_sub_accounts_self_verse_unique",
+        "definition": "CREATE UNIQUE INDEX verse_sub_accounts_self_verse_unique ON public.verse_sub_accounts USING btree (user_id, verse_id) WHERE (verse_id IS NOT NULL)"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "verse_sub_accounts_user_verse_uniq",
+        "definition": "CREATE UNIQUE INDEX verse_sub_accounts_user_verse_uniq ON public.verse_sub_accounts USING btree (user_id, verse_id) WHERE (verse_id IS NOT NULL)"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "verse_sub_accounts_user_versetype_legacy_uniq",
+        "definition": "CREATE UNIQUE INDEX verse_sub_accounts_user_versetype_legacy_uniq ON public.verse_sub_accounts USING btree (user_id, versetype) WHERE (verse_id IS NULL)"
+      },
+      {
+        "table_name": "verse_user_settings",
+        "name": "idx_verse_user_settings_user_id",
+        "definition": "CREATE INDEX idx_verse_user_settings_user_id ON public.verse_user_settings USING btree (user_id)"
+      },
+      {
+        "table_name": "verse_user_settings",
+        "name": "verse_user_settings_pkey",
+        "definition": "CREATE UNIQUE INDEX verse_user_settings_pkey ON public.verse_user_settings USING btree (id)"
+      },
+      {
+        "table_name": "verse_user_settings",
+        "name": "verse_user_settings_user_id_verse_type_key",
+        "definition": "CREATE UNIQUE INDEX verse_user_settings_user_id_verse_type_key ON public.verse_user_settings USING btree (user_id, verse_type)"
+      }
+    ],
+    "triggers": [
+      {
+        "table_name": "rora_posts",
+        "name": "composer_stage_single_parent",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER composer_stage_single_parent AFTER INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION composer_stage_single_parent_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "guard_account_content_write",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('user', 'user_id')"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "media_cache_invalidation",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "media_reference_fence",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "media_reference_index",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "media_upload_finalize",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "record_client_operation",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER record_client_operation AFTER INSERT ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION record_client_operation_v1('main_post', 'user_id')"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_enforced_classification",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER rora_posts_enforced_classification BEFORE INSERT OR UPDATE OF metadata ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION guard_enforced_classification_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_publication_edit_hold",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER rora_posts_publication_edit_hold AFTER UPDATE ON public.rora_posts FOR EACH ROW WHEN (((new.metadata -> 'moderationGate'::text) IS DISTINCT FROM (old.metadata -> 'moderationGate'::text))) EXECUTE FUNCTION rora_post_publication_edit_hold_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_publication_hold",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER rora_posts_publication_hold AFTER INSERT ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION rora_post_publication_hold_v1()"
+      },
+      {
+        "table_name": "rora_posts",
+        "name": "rora_posts_reader_work_files",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER rora_posts_reader_work_files AFTER INSERT OR UPDATE OF metadata ON public.rora_posts FOR EACH ROW EXECUTE FUNCTION reader_work_file_stage_consume_v1()"
+      },
+      {
+        "table_name": "verse_activity_events",
+        "name": "aa_envelope_follows_plaintext",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER aa_envelope_follows_plaintext BEFORE UPDATE ON public.verse_activity_events FOR EACH ROW EXECUTE FUNCTION activity_preview_envelope_follows_v1()"
+      },
+      {
+        "table_name": "verse_activity_events",
+        "name": "risk_block_contact",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER risk_block_contact BEFORE INSERT ON public.verse_activity_events FOR EACH ROW EXECUTE FUNCTION guard_blocked_contact_v1()"
+      },
+      {
+        "table_name": "verse_activity_events",
+        "name": "trg_set_updated_at_verse_activity_events",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER trg_set_updated_at_verse_activity_events BEFORE UPDATE ON public.verse_activity_events FOR EACH ROW EXECUTE FUNCTION tg_set_updated_at()"
+      },
+      {
+        "table_name": "verse_board_items",
+        "name": "trg_sync_board_item_count",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER trg_sync_board_item_count AFTER INSERT OR DELETE ON public.verse_board_items FOR EACH ROW EXECUTE FUNCTION fn_sync_board_item_count()"
+      },
+      {
+        "table_name": "verse_board_items",
+        "name": "trg_sync_post_save_count",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER trg_sync_post_save_count AFTER INSERT OR DELETE ON public.verse_board_items FOR EACH ROW EXECUTE FUNCTION fn_sync_post_save_count()"
+      },
+      {
+        "table_name": "verse_boards",
+        "name": "media_cache_invalidation",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.verse_boards FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+      },
+      {
+        "table_name": "verse_boards",
+        "name": "media_reference_fence",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.verse_boards FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()"
+      },
+      {
+        "table_name": "verse_boards",
+        "name": "media_reference_index",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.verse_boards FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()"
+      },
+      {
+        "table_name": "verse_boards",
+        "name": "media_upload_finalize",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.verse_boards FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()"
+      },
+      {
+        "table_name": "verse_seed_assets",
+        "name": "trg_verse_seed_assets_updated_at",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER trg_verse_seed_assets_updated_at BEFORE UPDATE ON public.verse_seed_assets FOR EACH ROW EXECUTE FUNCTION set_updated_at()"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "apply_self_verse_learning_reset",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER apply_self_verse_learning_reset BEFORE UPDATE OF acc_settings ON public.verse_sub_accounts FOR EACH ROW EXECUTE FUNCTION apply_self_verse_learning_reset()"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "guard_account_content_write",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER guard_account_content_write BEFORE INSERT OR UPDATE ON public.verse_sub_accounts FOR EACH ROW EXECUTE FUNCTION guard_account_content_write('user', 'user_id')"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "media_cache_invalidation",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.verse_sub_accounts FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "media_reference_fence",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_reference_fence BEFORE INSERT OR DELETE OR UPDATE ON public.verse_sub_accounts FOR EACH ROW EXECUTE FUNCTION media_reference_guard_v1()"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "media_reference_index",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_reference_index AFTER INSERT OR DELETE OR UPDATE ON public.verse_sub_accounts FOR EACH ROW EXECUTE FUNCTION media_reference_write_v1()"
+      },
+      {
+        "table_name": "verse_sub_accounts",
+        "name": "media_upload_finalize",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_upload_finalize AFTER INSERT OR UPDATE ON public.verse_sub_accounts FOR EACH ROW EXECUTE FUNCTION finalize_media_upload_reference_v1()"
+      },
+      {
+        "table_name": "verse_user_settings",
+        "name": "apply_verse_learning_reset",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER apply_verse_learning_reset BEFORE UPDATE ON public.verse_user_settings FOR EACH ROW EXECUTE FUNCTION apply_verse_learning_reset()"
+      },
+      {
+        "table_name": "verse_user_settings",
+        "name": "media_cache_invalidation",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER media_cache_invalidation AFTER INSERT OR DELETE OR UPDATE ON public.verse_user_settings FOR EACH ROW EXECUTE FUNCTION media_authority_change_v2()"
+      },
+      {
+        "table_name": "verse_user_settings",
+        "name": "trg_verse_user_settings_updated_at",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER trg_verse_user_settings_updated_at BEFORE UPDATE ON public.verse_user_settings FOR EACH ROW EXECUTE FUNCTION update_verse_user_settings_updated_at()"
+      }
+    ],
+    "tablePrivileges": [
+      {
+        "tbl": "rora_post_likes",
+        "role": "anon",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "rora_post_likes",
+        "role": "authenticated",
+        "sel": true,
+        "ins": true,
+        "upd": false,
+        "del": true
+      },
+      {
+        "tbl": "rora_post_likes",
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "rora_posts",
+        "role": "anon",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "rora_posts",
+        "role": "authenticated",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "rora_posts",
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "verse_activity_events",
+        "role": "anon",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "verse_activity_events",
+        "role": "authenticated",
+        "sel": true,
+        "ins": true,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "verse_activity_events",
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "verse_board_items",
+        "role": "anon",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "verse_board_items",
+        "role": "authenticated",
+        "sel": true,
+        "ins": true,
+        "upd": false,
+        "del": true
+      },
+      {
+        "tbl": "verse_board_items",
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "verse_boards",
+        "role": "anon",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "verse_boards",
+        "role": "authenticated",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "verse_boards",
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "verse_seed_asset_events",
+        "role": "anon",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "verse_seed_asset_events",
+        "role": "authenticated",
+        "sel": true,
+        "ins": true,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "verse_seed_asset_events",
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "verse_seed_assets",
+        "role": "anon",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "verse_seed_assets",
+        "role": "authenticated",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "verse_seed_assets",
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "verse_sub_accounts",
+        "role": "anon",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "verse_sub_accounts",
+        "role": "authenticated",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": false
+      },
+      {
+        "tbl": "verse_sub_accounts",
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      },
+      {
+        "tbl": "verse_user_settings",
+        "role": "anon",
+        "sel": true,
+        "ins": false,
+        "upd": false,
+        "del": false
+      },
+      {
+        "tbl": "verse_user_settings",
+        "role": "authenticated",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": false
+      },
+      {
+        "tbl": "verse_user_settings",
+        "role": "service_role",
+        "sel": true,
+        "ins": true,
+        "upd": true,
+        "del": true
+      }
+    ],
+    "anywhere": [
+      {
+        "sig": "carry_seed_asset_likes_v1(uuid)",
+        "schema": "public"
+      },
+      {
+        "sig": "ensure_post_like_v1(bigint,bigint)",
+        "schema": "public"
+      }
+    ],
+    "ensure": [
+      {
+        "sig": "ensure_post_like_v1(bigint,bigint)",
+        "definer": false,
+        "vol": "v",
+        "retset": true,
+        "config": "search_path=pg_catalog, public",
+        "nconfig": 1,
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false,
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "comment": "PLATFORM-SWEEP 2.2.8: idempotent like (never an unlike) for the seed-event route (API only).",
+        "def_md5": "be9435e2b65dfc8086f37961c739698e",
+        "result": "TABLE(liked boolean, inserted boolean)"
+      }
+    ],
+    "carry": [
+      {
+        "sig": "carry_seed_asset_likes_v1(uuid)",
+        "definer": false,
+        "vol": "v",
+        "retset": false,
+        "config": "search_path=pg_catalog, public",
+        "nconfig": 1,
+        "owner": "postgres",
+        "svc": true,
+        "anon": false,
+        "auth": false,
+        "public_exec": false,
+        "acl": "{postgres=X/postgres,service_role=X/postgres}",
+        "comment": "PLATFORM-SWEEP 2.2.8: carries one seed asset's one-way likes onto its post (API only; one like per person, dated at the first seed like).",
+        "def_md5": "41c1c1c59e2105bcb15e434bcbb50cbc",
+        "result": "integer"
+      }
+    ],
+    "promote": [],
+    "functionCount": 647,
+    "added": [
+      "carry_seed_asset_likes_v1(uuid)",
+      "ensure_post_like_v1(bigint,bigint)"
+    ],
+    "removed": [],
+    "changed": []
+  },
+  "runtime": {
+    "identity": {
+      "role": "service_role",
+      "readonly": "off"
+    },
+    "results": [
+      {
+        "label": "ensure_post_like_v1(0, 0)",
+        "ok": false,
+        "code": "22023",
+        "message": "ensure_post_like_invalid"
+      },
+      {
+        "label": "carry_seed_asset_likes_v1('00000000-0000-4000-8000-000000000000')",
+        "ok": true,
+        "rows": [
+          {
+            "carried": 0
+          }
+        ]
+      }
+    ],
+    "xidAssigned": null,
+    "ended": "ROLLBACK"
+  },
+  "counts": null,
+  "pass": true
+}

@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-09T04:43:59.051017+00:00",
+  "rows": [
+    {
+      "smoke": "Health, legal",
+      "result": "PASS",
+      "detail": "/health 200 ok on R; only essential.account_deletion non-ok (deletion_review_pending); photodna off; 357 bindings and activationAllowed=false (source integrity)"
+    },
+    {
+      "smoke": "Feed",
+      "result": "PASS",
+      "detail": "3 pages x 48 as account 30: 143 distinct posts, all @rora Pexels with seed_curation_v1 credit, creator and licence links, label; no seed: id; no top-level seed field; no two distinct posts share a cover or seedAssetId; no page repeats anything. Observation: post 3349 repeats at the page 2/3 boundary (pre-existing strict cursor vs now()-decayed score in the unchanged feed SQL; the client merges pages by id). First run counted that repeat; criterion corrected (ledgered)."
+    },
+    {
+      "smoke": "Like, then unlike",
+      "result": "FAIL",
+      "detail": "POST /verses/posts/3441/like as account 30 -> 404; nothing written (0 like rows). Cause (read-only): the post routes look the post up with rpc get_verse_post(viewer, post), which returns only the viewer's OWN post, so resolvePostPrivateAccess denies every post the viewer did not author (3441 @rora 404, 1417 other member 404, 57 own 200). Identical in 2.2.7 (1813399e): not a 2.2.8 regression.",
+      "classification": "404, a defect that predates this release (get_verse_post is author-only, the same in 2.2.7), tracked as PS-FUNC-API-501 (owner, 9 Nov)"
+    },
+    {
+      "smoke": "Comment, then delete",
+      "result": "NOT RUN",
+      "detail": "stopped after the like failure (grant stop rule); the same lookup answers GET /verses/posts/3441/comments 404",
+      "classification": "same lookup (owner, 9 Nov)"
+    },
+    {
+      "smoke": "Board save, then unsave",
+      "result": "NOT RUN",
+      "detail": "stopped after the like failure; addPostToBoard uses the same author-only getVersePost lookup. No board was created.",
+      "classification": "same lookup (owner, 9 Nov)"
+    },
+    {
+      "smoke": "Private-account check (read-only)",
+      "result": "PASS",
+      "detail": "deployedSha = R; official account private personas 0"
+    },
+    {
+      "smoke": "Migrations",
+      "result": "PASS",
+      "detail": "48, 50, 49 applied; verifies passed; D-066 for 48 and 50"
+    }
+  ],
+  "pass": false,
+  "stoppedAt": "grant step 6 (smoke: like)",
+  "ownerDecision": "9 Nov: record health, legal, private-account check and feed PASS; like FAIL 404 (PS-FUNC-API-501, predates this release); comment and board save NOT RUN (same lookup); move prod-pin (step 8) and push the receipt (step 9); no rollback, no gate, no phones."
+}

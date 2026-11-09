@@ -1,0 +1,26 @@
+{
+  "step": "48v",
+  "at": "2026-11-09T04:07:29.374Z",
+  "completedAt": "2026-11-09T04:07:31.110Z",
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_48_post_like_functions.verify.sql",
+  "sha256": "631042d063436726f98d6815b5642c0161fde77cd49ea4f2ce5c59a1a43c7723",
+  "rollbackSha256": null,
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "ended": "ROLLBACK:true",
+  "errors": [],
+  "notice": {
+    "pattern": "/^NOTICE:  migration_48_verify_passed$/m",
+    "present": false,
+    "line": null,
+    "last": "NOTICE:  migration_48_verify_passed",
+    "isLast": false
+  },
+  "allNotices": [
+    "NOTICE:  migration_48_verify_passed"
+  ],
+  "warnings": [],
+  "ok": false,
+  "disposition": "Tool pattern miss, not a verification failure: the verify script exited 0, ended ROLLBACK, printed migration_48_verify_passed as its last notice; apply228.mjs anchored the notice at the line start and psql prefixes it with \"psql:<file>:<line>: \". Pattern corrected; the read-only verify was then run once more (apply-48v.json)."
+}

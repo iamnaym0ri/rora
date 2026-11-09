@@ -1,0 +1,38 @@
+{
+  "at": "2026-11-09T03:48:46.772031+00:00",
+  "http": 200,
+  "status": "ok",
+  "deployedSha": "1813399ec330a78223034c69073ac228effcea32",
+  "workers": 19,
+  "nonOk": [
+    [
+      "essential.account_deletion",
+      "failed",
+      null
+    ]
+  ],
+  "knownContent": {
+    "state": "ready",
+    "matchers": [
+      {
+        "provider": "arachnid_shield",
+        "enabled": true,
+        "state": null
+      },
+      {
+        "provider": "photodna",
+        "enabled": false,
+        "state": "off"
+      }
+    ]
+  },
+  "keys": [
+    "checks",
+    "deployedSha",
+    "knownContent",
+    "status",
+    "variantLayer",
+    "version",
+    "workers"
+  ]
+}

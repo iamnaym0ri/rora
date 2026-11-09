@@ -1,0 +1,117 @@
+{
+  "at": "2026-11-09T04:43:59.051912+00:00",
+  "reusedUnchanged": {
+    "infra/release/rel.mjs (= R blob)": "83ab9619739f1b2fda407d0d4a08cce08b6b7f0606b8b5861fedd7393bbb51be",
+    "infra/release/ciGate.mjs (= R blob)": "91201d7b30bcb869c46f2f0969544d263b951791685815c268b8700e93cb4df2",
+    "release-2-2-5-application/tools/web-read.mjs (in R)": "e4ede77b603d1f4cfb27cd25da7dde07b9c9202b091d873c0732805eb64b1d99",
+    "backend-logic/scripts/intelligence/e2eSession.mjs (= R blob)": "9ba62edfdd0eaa5e8d2ff9953cbf7c74cb93e0412a12c42bc5804b39c3296bf9",
+    "evidence/round-228/live-read.mjs, live-runtime.mjs, live-triggers.mjs, evidence/catalog/ro-client.mjs (= R blobs, rerun unedited from a scratch copy)": {
+      "live-read.mjs": "c6970111b4f3c47ea84ba1a94f14bb5a269ed89a75c2d31fb71f180f41b6352d",
+      "live-runtime.mjs": "9f50e7bdd34842155985e562370a543fca3e2954c49d7b52879c65e79f3585c2",
+      "live-triggers.mjs": "c0c1d1636b63cd0fb29834c03ae439baf8240267fcf60b6fb70de4669f10e0d0",
+      "ro-client.mjs": "e93faab6062477fe9744088a87fb88ebf1682f69467a7062eebdb3a00dd5c71f"
+    }
+  },
+  "publishedToolsVerified": "all 20 of release-2-2-7-application/tool-hashes.json (at 6fccd605) matched before retargeting",
+  "tools": [
+    {
+      "tool": "tools/apply228.mjs",
+      "sha256": "d496d5820a2d350d45b1535ccf003358d182f86dc9c8390bd8fb5c75df663c66",
+      "from": "release-2-2-7-application/tools/apply227.mjs dc6b5b3d",
+      "beforeFirstUse": "86f10e47e3f37e8b19d6bebd79be944a67ff01b75694718a9fa8e3775da27781",
+      "note": "notice pattern corrected after the first 48v evaluation: psql prefixes a NOTICE with \"psql:<file>:<line>: \" (apply/apply-48v.pattern-miss.json); the read-only verify was run once more"
+    },
+    {
+      "tool": "tools/authority-diagnose.mjs",
+      "sha256": "8aafef0062fc432e8d63a2af5d4f0a0c26ed214c9fcb463f51b8fed834aba2c4",
+      "from": "(new)"
+    },
+    {
+      "tool": "tools/db.mjs",
+      "sha256": "180e4b712a3ca0b88939bcf245cc0cd855466caf4da0cd5af71a721de8ffa757",
+      "from": "release-2-2-7-application/tools/db.mjs 9098ec06"
+    },
+    {
+      "tool": "tools/feed-diagnose.mjs",
+      "sha256": "1d41051ada51d9b229474f1df117442558489f3215096ca1038c9bc751cc30f9",
+      "from": "(new)"
+    },
+    {
+      "tool": "tools/final-state.mjs",
+      "sha256": "5c45b74319465de6d6e7cf0b52d63bd728d67c686f200e93dad3f91c1b6a6f26",
+      "from": "release-2-2-7-application/tools/final-worker-state.mjs 0a8422ee"
+    },
+    {
+      "tool": "tools/p0-catalog.mjs",
+      "sha256": "b9210bb4ad58da5fcf583719feefbbf3b4cad4625dfe5ff3ec10546b8eeae275",
+      "from": "release-2-2-7-application/tools/p0-catalog.mjs 1a011eb6"
+    },
+    {
+      "tool": "tools/pin-deployments-read.mjs",
+      "sha256": "b6a873c8e97eae311fee9bb3a070471c9c77caa0810b565cd6cb1313d0dd0def",
+      "from": "release-2-2-7-application/tools/pin-deployments-read.mjs 93cd6622",
+      "note": "run after the prod-pin push (deploy/pin-trigger-observations.jsonl)"
+    },
+    {
+      "tool": "tools/pin-observe.mjs",
+      "sha256": "0d2335a18f8ad2131641d30fb3975323dcad3db6cfca01cddb5ab59f8ebeafbd",
+      "from": "release-2-2-7-application/tools/pin-observe.mjs 8fdaef9e",
+      "note": "run after the prod-pin push (deploy/pin-trigger-observations.jsonl)"
+    },
+    {
+      "tool": "tools/pin228.sh",
+      "sha256": "89e261c42e5acbba22e1279fd8f6a40e46b805a4dcb611613c4fae38018e8107",
+      "from": "release-2-2-7-application/tools/pin227.sh 54a5a161",
+      "note": "prepared, not run: its smoke gates encode the pre-decision criterion; after the owner decision the grant step 8 commands were run as written (deploy/owner-decision-pin.json, deploy/prod-pin-check.txt, deploy/prod-pin-push.txt)"
+    },
+    {
+      "tool": "tools/restore-point.py",
+      "sha256": "39caa03d72c16927c55d117d2665fa0f2cb6f9a127a1d6ea996d3bb4e5de9fd7",
+      "from": "release-2-2-7-application/tools/restore-point.py 27ecae9e"
+    },
+    {
+      "tool": "tools/scan-publication.mjs",
+      "sha256": "4c8ec59df21b4640bdf0dbadea611ef1322f00e68e151ad3e8db3cfe1ac0a84a",
+      "from": "release-2-2-7-application/tools/scan-publication.mjs f6e26d40",
+      "note": "run on the publication before the receipt commit"
+    },
+    {
+      "tool": "tools/smoke-residue.mjs",
+      "sha256": "42d2423b7800ecd9b3ebdf54adec6cb5135cc4203b4e3eaf6d9a383cd32132f4",
+      "from": "release-2-2-7-application/tools/smoke-residue.mjs 9e7bc7ac (rewritten)",
+      "note": "not run; the residue read at the stop is inline (smoke/residue.json)"
+    },
+    {
+      "tool": "tools/smoke228.mjs",
+      "sha256": "230c59d794442ef60114c48491e7b400854ff8638b1e213e19c37b49f1610ed6",
+      "from": "release-2-2-7-application/tools/smoke227.mjs 22d99fb2 (rewritten)",
+      "beforeFirstUse": "a18cf1b78c0c5c36acd1809f00dd8d5c33d4539d7f7c9f1ad3bc09ad7a6fb1cc",
+      "note": "feed criterion corrected after the first reads run: distinct posts sharing a cover or seedAssetId (the grant criterion) and per-page repeats, the cross-page boundary repeat recorded; reads rerun (read-only)"
+    },
+    {
+      "tool": "tools/source-integrity.mjs",
+      "sha256": "33e4ec16398bfb58d5241ec3b50d75bd1ce9f5d421c331ba21ed502319895402",
+      "from": "release-2-2-7-application/tools/source-integrity.mjs 75d1a5f8"
+    },
+    {
+      "tool": "tools/transport.mjs",
+      "sha256": "7a7b9db41619d8ab98aa57a4b56e3d1809a1666db3da3aacf2b8089b7940b139",
+      "from": "release-2-2-7-application/tools/transport.mjs ab9e8d8b"
+    },
+    {
+      "tool": "tools/verify228.mjs",
+      "sha256": "847a9297ef759da8c43d13d78aeb7d7c4263c4bb0471b6f899a0bed88a7142ae",
+      "from": "release-2-2-7-application/tools/verify227.mjs 42345928"
+    },
+    {
+      "tool": "tools/w1-deploy.mjs",
+      "sha256": "4b16cedd0128afb9cc14d95684a579d525aa46d54066076cb82b3b00c4477150",
+      "from": "release-2-2-7-application/tools/w1-deploy.mjs b4decc85"
+    },
+    {
+      "tool": "tools/web-verify228.mjs",
+      "sha256": "be79f8d4f5db15551b80b5c4570a79d288a05fe49b6358a676d35d28b897801f",
+      "from": "release-2-2-7-application/tools/web-verify227.mjs 37a769ac"
+    }
+  ]
+}

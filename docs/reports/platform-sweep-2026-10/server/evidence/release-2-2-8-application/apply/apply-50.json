@@ -1,0 +1,16 @@
+{
+  "step": "50",
+  "at": "2026-11-09T04:08:14.309Z",
+  "completedAt": "2026-11-09T04:08:16.510Z",
+  "file": "backend-logic/scripts/sql/PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes.sql",
+  "sha256": "2fc27f177f46f23db74120452891bee79c1ac1b3a55116da10739dd0d78a4617",
+  "rollbackSha256": "e52888e4a787c98985da21d21032eafca085980c45d593aa32227606c74deb78",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "ended": "COMMIT:true",
+  "errors": [],
+  "allNotices": [],
+  "warnings": [],
+  "ok": true
+}

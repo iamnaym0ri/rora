@@ -1,0 +1,50 @@
+{
+  "reads": {
+    "passedAt": "2026-11-09T04:16:58.882Z",
+    "feed": {
+      "itemsServed": 144,
+      "distinctPosts": 143,
+      "boundaryRepeats": 1,
+      "withinPageRepeats": 0,
+      "pages": [
+        {
+          "http": 200,
+          "items": 48,
+          "nextCursor": true
+        },
+        {
+          "http": 200,
+          "items": 48,
+          "nextCursor": true
+        },
+        {
+          "http": 200,
+          "items": 48,
+          "nextCursor": true
+        }
+      ],
+      "officialItems": 143,
+      "officialWithCuration": 143,
+      "officialPexels": 143,
+      "officialCreatorLink": 143,
+      "officialLicenseLink": 143,
+      "officialLabel": 143,
+      "officialSeedIdMatches": 143,
+      "officialTopLevelSeedFields": 0,
+      "nonOfficialWithCuration": 0,
+      "seedIds": 0,
+      "duplicateCovers": 0,
+      "duplicateSeedAssetIds": 0
+    },
+    "target": {
+      "postId": 3441,
+      "startLikeCount": 1,
+      "startCommentCount": 0,
+      "seedAssetId": "50700691-c6f5-48c9-a681-ae2a1c54db7c"
+    },
+    "officialActivityBefore": 0
+  },
+  "like": {
+    "attempted": true
+  }
+}
