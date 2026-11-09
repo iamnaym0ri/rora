@@ -442,7 +442,11 @@ export async function promoteSeedAssetToPost({ assetId, assetRow = null } = {}) 
     };
   }
 
-  const { data, error } = await supabase.rpc("promote_seed_asset_to_post", {
+  // PLATFORM-SWEEP 2.2.8 (iMac #2308, 779): the post and the carry of the asset's one-way seed likes commit together
+  // (migration 50 wraps the live promote_seed_asset_to_post). A failing carry rolls the whole call back, so the next
+  // call makes the post and carries again; an existing post (created=false) is never carried again, so a later unlike
+  // stays an unlike.
+  const { data, error } = await supabase.rpc("promote_seed_asset_with_likes_v1", {
     p_asset_id: asset.id,
     p_user_id: author.userId,
     p_verse_subaccount_id: author.subAccId,
@@ -463,10 +467,6 @@ export async function promoteSeedAssetToPost({ assetId, assetRow = null } = {}) 
 
   asset = await seedAssetModel.getSeedAssetById(asset.id) || { ...asset, promoted_post_id: postId };
 
-  // PLATFORM-SWEEP 2.2.8: the post this call CREATED inherits the asset's one-way seed likes (one per person, dated
-  // at the first seed like; migration 48). Only on creation: an existing post was carried by migration 49 or here.
-  if (rpcRow?.created) await carrySeedLikesForAsset(asset.id);
-
   await upsertPromotedPostFeatureProjection({ asset, postId });
   await syncPromotedPostModerationState({ asset, promotedPostId: postId });
 
@@ -476,6 +476,7 @@ export async function promoteSeedAssetToPost({ assetId, assetRow = null } = {}) 
       assetId: asset.id,
       postId,
       created: Boolean(rpcRow?.created),
+      carriedLikes: Number(rpcRow?.carried || 0),
       verseType: asset.verse_type,
     },
     "Seed asset promoted to real verse post"
@@ -643,16 +644,3 @@ export async function getSeedCurationForPost(postId, { traceId = null } = {}) {
   return item?.curation || null;
 }
 
-/** Carries one asset's one-way seed likes onto its post (migration 48). Never fails the promotion that called it. */
-export async function carrySeedLikesForAsset(assetId) {
-  try {
-    const { data, error } = await supabase.rpc("carry_seed_asset_likes_v1", { p_asset_id: assetId });
-    if (error) throw error;
-    const carried = Number(Array.isArray(data) ? data[0] : data) || 0;
-    if (carried) logger.info({ context: "seedAssetPromotion.carryLikes", assetId, carried }, "Seed likes carried onto the new post");
-    return carried;
-  } catch (err) {
-    logger.warn({ err, context: "seedAssetPromotion.carryLikes", assetId }, "Seed likes not carried onto the new post");
-    return null;
-  }
-}

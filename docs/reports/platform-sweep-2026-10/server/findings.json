@@ -2560,5 +2560,37 @@
       "server.js seed_promotion: rowsAffected is now the number of posts the run created"
     ],
     "proposed_fix": "Done in source."
+  },
+  {
+    "id": "PS-SEC-API-778",
+    "workstream": "A",
+    "surface": "api",
+    "severity": "P1",
+    "status": "fixed-unverified",
+    "title": "The 2.2.8 seed-event like wrote a post like without the like route's contact/private-account authority (iMac's ID)",
+    "criterion": "iMac changes-required #2308 on server-source 7aff4fd2 (owner decision 8 Nov 23:58Z: post actions through the EXISTING post code)",
+    "proof": "source + vitest pexelsAsPosts228 (private 403 / block 409 / held 409, each with no like and no taste write; RED on 7aff4fd2); not live",
+    "supersedes": [],
+    "evidence": [
+      "likeSeedAssetAsPost: viewerMayReadPost (kept) then resolvePostPrivateAccess, the like route's gate, before ensurePostLike; a contact/visibility denial answers like an unavailable item, a private account answers the like route's 403",
+      "introduced in 7aff4fd2 (never live)"
+    ],
+    "proposed_fix": "Done in source."
+  },
+  {
+    "id": "PS-FUNC-API-779",
+    "workstream": "B",
+    "surface": "api",
+    "severity": "P2",
+    "status": "fixed-unverified",
+    "title": "A failed creation-time carry of seed likes was never retried (the post committed first, later calls found it and skipped the carry) (iMac's ID)",
+    "criterion": "iMac changes-required #2308 on server-source 7aff4fd2",
+    "proof": "source + migration 50 + pgproof pexelsAsPosts 11/11 on PostgreSQL 17 (a carry that raises inside commits nothing; the retry makes the post and carries; no re-carry after an unlike; the race carries once) + vitest; not live",
+    "supersedes": [],
+    "evidence": [
+      "promote_seed_asset_with_likes_v1 (migration 50, not sensitive) calls the live promote_seed_asset_to_post and, only when it created the post, carry_seed_asset_likes_v1 in the same transaction",
+      "introduced in 7aff4fd2 (never live)"
+    ],
+    "proposed_fix": "Done in source."
   }
 ]

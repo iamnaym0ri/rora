@@ -13094,10 +13094,13 @@ export async function logSeedAssetEvent(req, res) {
 
 /**
  * PLATFORM-SWEEP 2.2.8: the seed-event like of an older client, as a like on the post the asset is. The post is made
- * on the first like if it does not exist yet (promote_seed_asset_to_post: the asset row is locked FOR UPDATE, so two
- * first likes make one post). The viewer must be able to read that post (the reader rule every post read uses). The
- * like itself is ensure_post_like_v1 (migration 48): idempotent, never an unlike. Counts are the post's, read after
- * the commit as on the like route. No notification: the author is the official account.
+ * on the first like if it does not exist yet (promote_seed_asset_with_likes_v1: the asset row is locked FOR UPDATE, so
+ * two first likes make one post, and its seed likes are carried in the same transaction). Before any write, the SAME
+ * authority as POST /verses/posts/:postId/like plus the reader rule (iMac #2308, 778): the post's moderation/reader
+ * rule (viewerMayReadPost), then contact blocks, self-Verse membership and account privacy (resolvePostPrivateAccess).
+ * A contact or visibility denial answers like an unavailable item (409); a private account answers the like route's
+ * 403. The like itself is ensure_post_like_v1 (migration 48): idempotent, never an unlike. Counts are the post's, read
+ * after the commit as on the like route. No notification: the author is the official account.
  */
 async function likeSeedAssetAsPost({ req, res, traceId, userId, verseType, subAcc, asset }) {
   const unavailable = () => res.status(409).json({
@@ -13116,6 +13119,12 @@ async function likeSeedAssetAsPost({ req, res, traceId, userId, verseType, subAc
   const raw = await verseModel.getVersePost({ userId, postId });
   const post = Array.isArray(raw) ? raw[0] : raw;
   if (!post || !(await viewerMayReadPost(post, subAcc))) return unavailable();
+  const { verseType: postVerseType } = resolvePostRuntime(req.verseCtx, post);
+  const postAccess = await resolvePostPrivateAccess({ post, viewerSubAcc: subAcc, verseType: postVerseType || verseType });
+  if (!postAccess.canView) {
+    if (postAccess.visibilityDenied) return unavailable();
+    return res.status(403).json({ error: "Account is private", traceId, privacy: postAccess.access });
+  }
 
   let result;
   try {
