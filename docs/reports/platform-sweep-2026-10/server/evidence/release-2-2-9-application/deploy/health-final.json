@@ -1,0 +1,10 @@
+{
+  "at": "2026-11-09T06:37:41.793145+00:00",
+  "status": "ok",
+  "deployedSha": "4b679c6d2d87ff67f0890fc0ebfed2393c2fe747",
+  "workers": 18,
+  "nonOk": [
+    "essential.account_deletion"
+  ],
+  "pass": true
+}

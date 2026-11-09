@@ -1,0 +1,68 @@
+{
+  "at": "2026-11-09T06:33:20.580598+00:00",
+  "target": 3441,
+  "rows": [
+    {
+      "smoke": "Health",
+      "result": "PASS",
+      "http": 200,
+      "detail": "R served; only essential.account_deletion non-ok; photodna off"
+    },
+    {
+      "smoke": "Like",
+      "result": "PASS",
+      "http": 200,
+      "detail": "liked:true, likeCount 1 -> 2"
+    },
+    {
+      "smoke": "Unlike",
+      "result": "PASS",
+      "http": 200,
+      "detail": "liked:false, likeCount back to 1; like rows 1 -> 0; official activity 0 -> 0"
+    },
+    {
+      "smoke": "Comment",
+      "result": "PASS",
+      "http": 200,
+      "detail": "[sweep-test] comment 164, commentCount 1"
+    },
+    {
+      "smoke": "Comment delete (author)",
+      "result": "PASS",
+      "http": 200,
+      "detail": "deleted:true, commentCount 0; row gone; official activity unchanged"
+    },
+    {
+      "smoke": "Board create ([sweep-test], private)",
+      "result": "PASS",
+      "http": 201,
+      "detail": "fcab35fb-76b7-4c19-ad77-a734b271e8b6"
+    },
+    {
+      "smoke": "Board save",
+      "result": "PASS",
+      "http": 200,
+      "detail": "added:true, postSaveCount 1"
+    },
+    {
+      "smoke": "Board unsave",
+      "result": "PASS",
+      "http": 200,
+      "detail": "removed:true, postSaveCount 0"
+    },
+    {
+      "smoke": "Board delete",
+      "result": "PASS",
+      "http": 200,
+      "detail": "ok; 0 board and 0 item rows remain"
+    }
+  ],
+  "residuePass": true,
+  "sessions": {
+    "minted": 4,
+    "dropped": 4,
+    "dropFailures": 0,
+    "errors": 0
+  },
+  "pass": true
+}

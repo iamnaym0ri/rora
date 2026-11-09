@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-09T06:33:20.524Z",
+  "postId": 3441,
+  "commentId": 164,
+  "boardId": "fcab35fb-76b7-4c19-ad77-a734b271e8b6",
+  "boardCreatedBySmoke": true,
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "likeRows": [
+    {
+      "n": 0
+    }
+  ],
+  "commentRows": [
+    {
+      "n": 0
+    }
+  ],
+  "sweepTestComments": [
+    {
+      "n": 0
+    }
+  ],
+  "boardItems": [
+    {
+      "n": 0
+    }
+  ],
+  "targetSaves": [
+    {
+      "n": 0
+    }
+  ],
+  "smokeBoard": [
+    {
+      "n": 0
+    }
+  ],
+  "officialActivity": [
+    {
+      "n": 0
+    }
+  ],
+  "pass": true
+}

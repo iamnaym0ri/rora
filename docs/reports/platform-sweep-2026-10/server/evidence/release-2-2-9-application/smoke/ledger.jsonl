@@ -1,0 +1,32 @@
+{"at":"2026-11-09T06:32:17.438Z","step":"health","http":200,"status":"ok","deployedSha":"4b679c6d2d87ff67f0890fc0ebfed2393c2fe747","workers":18,"nonOk":["essential.account_deletion"],"knownContent":"ready","photodna":{"enabled":false,"state":"off"}}
+{"at":"2026-11-09T06:32:17.892Z","step":"legal_catalog","http":200,"current":{"terms":"terms:2026-03-12:0fd2e027afe65b6a","privacy":"privacy:2026-09-05:067c5d437baa43d7"},"upcoming":{"terms":"terms:2026-11-07.r10:061447ce159b0e4f","privacy":"privacy:2026-11-07.r10:d9d31006a4682a3d","effectiveDate":"2026-12-02"},"activationAllowed":null}
+{"at":"2026-11-09T06:32:18.106Z","step":"feed_unauthenticated","http":401}
+{"at":"2026-11-09T06:32:18.930Z","step":"session_minted","account":30,"ttlMinutes":30}
+{"at":"2026-11-09T06:32:19.431Z","step":"session_verified","account":30,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-09T06:32:22.958Z","step":"feed","account":30,"itemsServed":144,"distinctPosts":143,"boundaryRepeats":1,"withinPageRepeats":0,"pages":[{"http":200,"items":48,"nextCursor":true},{"http":200,"items":48,"nextCursor":true},{"http":200,"items":48,"nextCursor":true}],"officialItems":143,"officialWithCuration":143,"officialPexels":143,"officialCreatorLink":143,"officialLicenseLink":143,"officialLabel":143,"officialSeedIdMatches":143,"officialTopLevelSeedFields":0,"nonOfficialWithCuration":0,"seedIds":0,"duplicateCovers":0,"duplicateSeedAssetIds":0}
+{"at":"2026-11-09T06:32:23.724Z","step":"target_focus","postId":3441,"http":200,"author":54,"likedByMe":false,"likeCount":1,"commentCount":0,"curation":{"contract":"seed_curation_v1","seedId":"seed:50700691-c6f5-48c9-a681-ae2a1c54db7c","seedAssetId":"50700691-c6f5-48c9-a681-ae2a1c54db7c","platform":"pexels","creatorUrl":true,"licenseUrl":true,"label":"Curated by Rora"}}
+{"at":"2026-11-09T06:32:26.516Z","step":"private_account_refusal_readonly","deployedSha":"4b679c6d2d87ff67f0890fc0ebfed2393c2fe747","officialPrivatePersonas":0,"note":"778 gate test-proven at R (pexelsAsPosts228); no live private seed post exists"}
+{"at":"2026-11-09T06:32:26.517Z","step":"target_selected","postId":3441,"startLikeCount":1,"startCommentCount":0,"seedAssetId":"50700691-c6f5-48c9-a681-ae2a1c54db7c","officialActivityRows":0}
+{"at":"2026-11-09T06:32:27.114Z","step":"session_dropped","account":30}
+{"at":"2026-11-09T06:32:30.020Z","step":"session_minted","account":30,"ttlMinutes":30}
+{"at":"2026-11-09T06:32:30.668Z","step":"session_verified","account":30,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-09T06:32:34.007Z","step":"like","postId":3441,"http":200,"liked":true,"likeCount":2,"payloadLikeCount":2,"start":1}
+{"at":"2026-11-09T06:32:36.340Z","step":"unlike","postId":3441,"http":200,"liked":false,"likeCount":1,"payloadLikeCount":1,"start":1}
+{"at":"2026-11-09T06:32:39.329Z","step":"like_reversal_verified","postId":3441,"likeRowsAfterLike":1,"likeRowsAfterUnlike":0,"officialActivityBefore":0,"officialActivityAfter":0,"likedByMe":false,"likeCount":1}
+{"at":"2026-11-09T06:32:39.980Z","step":"session_dropped","account":30}
+{"at":"2026-11-09T06:32:44.252Z","step":"session_minted","account":30,"ttlMinutes":30}
+{"at":"2026-11-09T06:32:44.930Z","step":"session_verified","account":30,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-09T06:32:48.158Z","step":"comment_create","postId":3441,"http":200,"commentId":164,"counts":{"likeCount":1,"commentCount":1},"code":null,"error":null}
+{"at":"2026-11-09T06:32:49.608Z","step":"comment_delete","postId":3441,"commentId":164,"http":200,"deleted":true,"commentCount":0}
+{"at":"2026-11-09T06:32:51.516Z","step":"comment_reversal_verified","commentId":164,"commentRows":0,"officialActivityBefore":0,"officialActivityAfter":0,"commentCountBackToStart":true}
+{"at":"2026-11-09T06:32:52.114Z","step":"session_dropped","account":30}
+{"at":"2026-11-09T06:32:55.972Z","step":"session_minted","account":30,"ttlMinutes":30}
+{"at":"2026-11-09T06:32:56.623Z","step":"session_verified","account":30,"csrf":200,"me":200,"identityMatches":true}
+{"at":"2026-11-09T06:32:57.342Z","step":"boards_list","http":200,"boards":0}
+{"at":"2026-11-09T06:32:58.251Z","step":"boards_owned_by_account","account":30,"verseType":"aesthetics","boards":0}
+{"at":"2026-11-09T06:32:58.804Z","step":"board_create","http":201,"boardId":"fcab35fb-76b7-4c19-ad77-a734b271e8b6","isPrivate":true,"error":null}
+{"at":"2026-11-09T06:33:00.188Z","step":"board_save","boardId":"fcab35fb-76b7-4c19-ad77-a734b271e8b6","postId":3441,"http":200,"ok":true,"added":true,"postSaveCount":1,"error":null}
+{"at":"2026-11-09T06:32:59.922Z","step":"board_unsave","boardId":"fcab35fb-76b7-4c19-ad77-a734b271e8b6","postId":3441,"http":200,"ok":true,"removed":true,"postSaveCount":0}
+{"at":"2026-11-09T06:33:00.521Z","step":"board_delete","boardId":"fcab35fb-76b7-4c19-ad77-a734b271e8b6","http":200,"ok":true}
+{"at":"2026-11-09T06:33:01.515Z","step":"board_reversal_verified","boardId":"fcab35fb-76b7-4c19-ad77-a734b271e8b6","itemRows":0,"boardRows":0,"boardCreatedBySmoke":true}
+{"at":"2026-11-09T06:33:02.142Z","step":"session_dropped","account":30}

@@ -324,3 +324,281 @@ Action/reversal detail: `evidence/release-2-2-4-application/smoke/ledger.jsonl` 
 - R2.2.5 operator: `{"at":"2026-11-06T10:32:38.046Z","step":"session_dropped","actor":28}`
 
 - R2.2.5 operator: `{"at":"2026-11-06T10:32:38.650Z","step":"session_dropped","actor":30}`
+
+
+## Release 2.2.6 operator smoke (7 Nov 2026 UTC, owner grant step 5)
+
+Owner-controlled fixtures only: account 50 (generated 96x96 PNG in its existing Verse 293 / room 164 / channel 225, deleted after; read-only incoming-call reads), account 28 (read-only incoming-call and call-history reads on its existing owner thread 2), accounts 28 and 30 (read-only refusal checks on the fixture image) and unauthenticated requests. Fresh transient sessions through R2.2.6 `e2eSession.mjs`, each dropped after. No call placed, joined, answered or hung up; no Cloudflare notice or report submitted; no membership changed. Action/reversal detail: `evidence/release-2-2-6-application/smoke/ledger.jsonl`.
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:38.208Z","step":"call_prerequisite","liveRingingV2":0,"sessions":13,"events":39}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:38.949Z","step":"session_minted","account":50,"ttlMinutes":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:39.664Z","step":"session_verified","account":50,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:40.397Z","step":"session_minted","account":28,"ttlMinutes":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:40.867Z","step":"session_verified","account":28,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:41.280Z","step":"calls_incoming_read","account":50,"http":200,"available":true,"calls":0}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:41.790Z","step":"calls_incoming_read","account":28,"http":200,"available":true,"calls":0}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:41.979Z","step":"calls_incoming_unauthenticated","http":401}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:43.702Z","step":"call_history_read","account":28,"threadId":2,"http":200,"available":true,"count":8}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:44.834Z","step":"call_postcondition","liveRingingV2":0,"sessions":13,"events":39,"unchanged":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:45.434Z","step":"session_dropped","account":50}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:46.046Z","step":"session_dropped","account":28}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:54.188Z","step":"session_minted","account":50,"ttlMinutes":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:55.014Z","step":"session_verified","account":50,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:56.511Z","step":"image_stage","operationId":"5e5c1f97-74d1-480f-9ad1-f8ee36d16bdd","sha256":"24e22d28583eb44461179f47530f0b0087d6120c9a3ccf6aa5536942ed400010","http":201,"state":"stored","elapsedMs":1475,"code":null}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:57.006Z","step":"image_stored_stage_confirmed","operationId":"5e5c1f97-74d1-480f-9ad1-f8ee36d16bdd","http":200,"state":"stored"}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:58.084Z","step":"image_send","http":200,"messageId":"be71ac5f-7e48-47af-823b-a42e287d8485","code":null}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:30:59.264Z","step":"image_admission","messageId":"be71ac5f-7e48-47af-823b-a42e287d8485","moderation":[{"visibility_state":"soft_hidden"}],"admissions":[{"id":"13a7f437-385f-4188-898e-dd26c5879269","state":"checking"}]}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:04.479Z","step":"image_admission","messageId":"be71ac5f-7e48-47af-823b-a42e287d8485","moderation":[{"visibility_state":"visible"}],"admissions":[{"id":"13a7f437-385f-4188-898e-dd26c5879269","state":"released"}]}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:06.554Z","step":"image_known_content_clearance","rows":1,"matchers":"v1:arachnid_shield","arachnid":true,"photodna":false}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:06.554Z","step":"image_fixture_ready","messageId":"be71ac5f-7e48-47af-823b-a42e287d8485","mediaId":"76b7ad93-b160-4372-bbb3-ee567af6c6d7","roomId":164,"channelId":225}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:07.143Z","step":"session_dropped","account":50}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:17.808Z","step":"session_minted","account":50,"ttlMinutes":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:18.476Z","step":"session_verified","account":50,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:19.812Z","step":"session_minted","account":28,"ttlMinutes":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:20.242Z","step":"session_verified","account":28,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:21.399Z","step":"session_minted","account":30,"ttlMinutes":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:21.845Z","step":"session_verified","account":30,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:22.461Z","step":"image_delivery_and_audience","label":"after-deploy","messageId":"be71ac5f-7e48-47af-823b-a42e287d8485","mediaId":"76b7ad93-b160-4372-bbb3-ee567af6c6d7","runtime":[{"viewer":"50","allowed":true},{"viewer":"28","allowed":false},{"viewer":"30","allowed":false},{"viewer":null,"allowed":false}],"http":{"28":{"http":404,"image":false,"sha256":null,"dimensions":null,"pass":true},"30":{"http":404,"image":false,"sha256":null,"dimensions":null,"pass":true},"50":{"http":200,"image":true,"sha256":"ee4983449faa87241bce334fe195e1235e5569eba480d12bb319b6443486a312","dimensions":{"width":96,"height":96},"pass":true},"anonymous":{"http":404,"image":false,"sha256":null,"dimensions":null,"pass":true}},"pass":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:23.052Z","step":"session_dropped","account":50}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:23.669Z","step":"session_dropped","account":28}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:24.224Z","step":"session_dropped","account":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:25.180Z","step":"session_minted","account":50,"ttlMinutes":30}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:25.826Z","step":"session_verified","account":50,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:26.678Z","step":"image_delete","messageId":"be71ac5f-7e48-47af-823b-a42e287d8485","http":200,"deleted":true}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:28.122Z","step":"image_reversal_verified","messageId":"be71ac5f-7e48-47af-823b-a42e287d8485","mediaHttp":404,"messages":0,"objects":0}`
+
+- R2.2.6 operator: `{"at":"2026-11-07T23:31:28.733Z","step":"session_dropped","account":50}`
+
+
+## Release 2.2.7 operator smoke (8 Nov 2026 UTC, owner grant step 7)
+
+Owner-controlled fixture only: account 28 (the proposal's "Account 30 (or 28)"; account 30 owns no plain Aesthetic Verse). One `[sweep-test]` post of 2 generated benign PNG squares to account 28's own existing plain Aesthetic Verse 140 (invite-only, fixture members only), with the composer's "Only me" visibility, deleted by its author after the stage-consumer check; read-only incoming-call and Verse Logs reads; unauthenticated reads. No call placed, no refusal provoked, no membership change. Fresh sessions through R2.2.7's `e2eSession.mjs`, dropped after. The 2.2.6 section above is carried verbatim from `64d4b3ea` (the 2.2.6 receipt commit), which is not an ancestor of R2.2.7.
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:11.667Z","step":"health","http":200,"status":"ok","deployedSha":"1813399ec330a78223034c69073ac228effcea32","workers":18,"nonOk":["essential.account_deletion"],"knownContent":"ready","photodna":{"enabled":false,"state":"off"},"arachnid":true}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:12.012Z","step":"legal_catalog","http":200,"current":{"terms":"terms:2026-03-12:0fd2e027afe65b6a","privacy":"privacy:2026-09-05:067c5d437baa43d7"},"upcoming":{"terms":"terms:2026-11-07.r10:061447ce159b0e4f","privacy":"privacy:2026-11-07.r10:d9d31006a4682a3d","effectiveDate":"2026-12-02"},"activationAllowed":null}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:13.102Z","step":"call_prerequisite","liveRingingV2":0,"sessions":18,"events":58}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:13.867Z","step":"session_minted","account":28,"ttlMinutes":30}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:14.372Z","step":"session_verified","account":28,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:14.864Z","step":"calls_incoming_read","account":28,"http":200,"available":true,"calls":0}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:15.092Z","step":"calls_incoming_unauthenticated","http":401}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:16.147Z","step":"call_postcondition","liveRingingV2":0,"sessions":18,"events":58,"unchanged":true}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:16.598Z","step":"verse_logs_post_outcomes","account":28,"verseId":140,"http":200,"available":true,"entries":0,"code":null}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:17.217Z","step":"session_dropped","account":28}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:27.673Z","step":"session_minted","account":28,"ttlMinutes":30}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:28.324Z","step":"session_verified","account":28,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:29.837Z","step":"post_stage","operationId":"190528a6-01fb-4d8a-8ff7-2a26323f45d8","slot":0,"sha256":"f35f4c2c03d896576ed4c728835a55779c42c4dfd3710dd22746c19908632a65","http":201,"contract":"composer-stage-2026-11-01.3","state":"stored","code":null,"elapsedMs":1461}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:30.381Z","step":"post_stage_status_before_create","operationId":"190528a6-01fb-4d8a-8ff7-2a26323f45d8","slot":0,"http":200,"contract":"composer-stage-2026-11-01.3","state":"stored","consumer":{"state":"none"}}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:31.518Z","step":"post_stage","operationId":"190528a6-01fb-4d8a-8ff7-2a26323f45d8","slot":1,"sha256":"e8a624f27817308ec6edbc10078904a42b606b08b1363d3c3f66471f0f487eb6","http":201,"contract":"composer-stage-2026-11-01.3","state":"stored","code":null,"elapsedMs":1136}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:32.062Z","step":"post_stage_status_before_create","operationId":"190528a6-01fb-4d8a-8ff7-2a26323f45d8","slot":1,"http":200,"contract":"composer-stage-2026-11-01.3","state":"stored","consumer":{"state":"none"}}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:32.844Z","step":"post_create","operationId":"190528a6-01fb-4d8a-8ff7-2a26323f45d8","http":200,"postId":3523,"ok":true,"responseMedia":2,"code":null,"elapsedMs":781}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:34.038Z","step":"post_row","postId":3523,"rows":1,"verseId":"140","author":28,"visibility":"private","media":2}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:34.608Z","step":"post_stage_status_after_create","operationId":"190528a6-01fb-4d8a-8ff7-2a26323f45d8","slot":null,"http":200,"contract":"composer-stage-2026-11-01.3","state":"published","consumer":{"state":"post","post":{"id":"3523","state":"posted"}}}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:35.165Z","step":"post_stage_status_after_create","operationId":"190528a6-01fb-4d8a-8ff7-2a26323f45d8","slot":null,"http":200,"contract":"composer-stage-2026-11-01.3","state":"published","consumer":{"state":"post","post":{"id":"3523","state":"posted"}}}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:51:36.419Z","step":"post_admission","postId":3523,"moderation":[{"visibility_state":"visible","decision_state":"clean"}],"admissions":[]}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:52:37.585Z","step":"post_fixture_ready","postId":3523,"operationId":"190528a6-01fb-4d8a-8ff7-2a26323f45d8","outcomeLogEntries":[]}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:52:38.169Z","step":"session_dropped","account":28}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:52:47.482Z","step":"session_minted","account":28,"ttlMinutes":30}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:52:48.209Z","step":"session_verified","account":28,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:52:48.956Z","step":"post_delete","postId":3523,"http":200,"ok":true,"code":null}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:52:51.228Z","step":"post_reversal_verified","postId":3523,"postRows":0,"stageStatus":[{"slot":null,"http":200,"state":"published","consumer":{"state":"post","post":{"id":"3523","state":"unavailable"}}},{"slot":null,"http":200,"state":"published","consumer":{"state":"post","post":{"id":"3523","state":"unavailable"}}}],"outcomeLogEntries":[]}`
+
+- R2.2.7 operator: `{"at":"2026-11-08T21:52:51.822Z","step":"session_dropped","account":28}`
+
+## Release 2.2.8 operator smoke (9 Nov 2026 UTC, owner grant step 6)
+
+Owner-controlled fixture account 30 on existing @rora Pexels posts in the Aesthetic Verse; every action reversed. No username recorded (the official account is its id). Machine lines from `evidence/release-2-2-8-application/smoke/ledger.jsonl`.
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:15:01.050Z","step":"health","http":200,"status":"ok","deployedSha":"dd94c0f1dc834523c0decbea4075178ecac20318","workers":18,"nonOk":["essential.account_deletion"],"knownContent":"ready","photodna":{"enabled":false,"state":"off"}}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:15:01.366Z","step":"legal_catalog","http":200,"current":{"terms":"terms:2026-03-12:0fd2e027afe65b6a","privacy":"privacy:2026-09-05:067c5d437baa43d7"},"upcoming":{"terms":"terms:2026-11-07.r10:061447ce159b0e4f","privacy":"privacy:2026-11-07.r10:d9d31006a4682a3d","effectiveDate":"2026-12-02"},"activationAllowed":null}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:15:01.541Z","step":"feed_unauthenticated","http":401}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:15:02.382Z","step":"session_minted","account":30,"ttlMinutes":30}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:15:02.831Z","step":"session_verified","account":30,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:15:06.012Z","step":"feed","account":30,"items":144,"pages":[{"http":200,"items":48,"nextCursor":true},{"http":200,"items":48,"nextCursor":true},{"http":200,"items":48,"nextCursor":true}],"officialItems":144,"officialWithCuration":144,"officialPexels":144,"officialCreatorLink":144,"officialLicenseLink":144,"officialLabel":144,"officialSeedIdMatches":144,"officialTopLevelSeedFields":0,"nonOfficialWithCuration":0,"seedIds":0,"duplicateIds":1,"duplicateCovers":1,"duplicateSeedAssetIds":1}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:15:06.013Z","step":"ERROR","code":null,"message":"feed identity check failed"}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:15:06.676Z","step":"session_dropped","account":30}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:15:39.339Z","step":"diagnose_session_minted","account":30,"ttlMinutes":15}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:15:42.391Z","step":"feed_diagnose","run":0,"pages":[48,48,48],"withinPageRepeats":[{"ids":0,"covers":0,"seeds":0},{"ids":0,"covers":0,"seeds":0},{"ids":0,"covers":0,"seeds":0}],"repeatedAcrossPages":[{"postId":"3349","at":[{"page":1,"position":47},{"page":2,"position":0}]}],"distinctPostsSharingCover":0,"distinctPostsSharingSeed":0}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:15:45.314Z","step":"feed_diagnose","run":1,"pages":[48,48,48],"withinPageRepeats":[{"ids":0,"covers":0,"seeds":0},{"ids":0,"covers":0,"seeds":0},{"ids":0,"covers":0,"seeds":0}],"repeatedAcrossPages":[{"postId":"3349","at":[{"page":1,"position":47},{"page":2,"position":0}]}],"distinctPostsSharingCover":0,"distinctPostsSharingSeed":0}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:15:45.908Z","step":"diagnose_session_dropped","account":30}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:16:51.082Z","step":"health","http":200,"status":"ok","deployedSha":"dd94c0f1dc834523c0decbea4075178ecac20318","workers":18,"nonOk":["essential.account_deletion"],"knownContent":"ready","photodna":{"enabled":false,"state":"off"}}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:16:51.442Z","step":"legal_catalog","http":200,"current":{"terms":"terms:2026-03-12:0fd2e027afe65b6a","privacy":"privacy:2026-09-05:067c5d437baa43d7"},"upcoming":{"terms":"terms:2026-11-07.r10:061447ce159b0e4f","privacy":"privacy:2026-11-07.r10:d9d31006a4682a3d","effectiveDate":"2026-12-02"},"activationAllowed":null}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:16:51.614Z","step":"feed_unauthenticated","http":401}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:16:52.461Z","step":"session_minted","account":30,"ttlMinutes":30}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:16:52.907Z","step":"session_verified","account":30,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:16:55.098Z","step":"feed","account":30,"itemsServed":144,"distinctPosts":143,"boundaryRepeats":1,"withinPageRepeats":0,"pages":[{"http":200,"items":48,"nextCursor":true},{"http":200,"items":48,"nextCursor":true},{"http":200,"items":48,"nextCursor":true}],"officialItems":143,"officialWithCuration":143,"officialPexels":143,"officialCreatorLink":143,"officialLicenseLink":143,"officialLabel":143,"officialSeedIdMatches":143,"officialTopLevelSeedFields":0,"nonOfficialWithCuration":0,"seedIds":0,"duplicateCovers":0,"duplicateSeedAssetIds":0}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:16:55.860Z","step":"target_focus","postId":3441,"http":200,"author":54,"likedByMe":false,"likeCount":1,"commentCount":0,"curation":{"contract":"seed_curation_v1","seedId":"seed:50700691-c6f5-48c9-a681-ae2a1c54db7c","seedAssetId":"50700691-c6f5-48c9-a681-ae2a1c54db7c","platform":"pexels","creatorUrl":true,"licenseUrl":true,"label":"Curated by Rora"}}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:16:58.881Z","step":"private_account_refusal_readonly","deployedSha":"dd94c0f1dc834523c0decbea4075178ecac20318","officialPrivatePersonas":0,"note":"778 gate test-proven at R (pexelsAsPosts228); no live private seed post exists"}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:16:58.883Z","step":"target_selected","postId":3441,"startLikeCount":1,"startCommentCount":0,"seedAssetId":"50700691-c6f5-48c9-a681-ae2a1c54db7c","officialActivityRows":0}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:16:59.501Z","step":"session_dropped","account":30}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:17:04.830Z","step":"session_minted","account":30,"ttlMinutes":30}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:17:05.576Z","step":"session_verified","account":30,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:17:07.767Z","step":"like","postId":3441,"http":404,"liked":null,"likeCount":null,"payloadLikeCount":null,"start":1}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:17:07.768Z","step":"ERROR","code":null,"message":"like failed"}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:17:08.409Z","step":"session_dropped","account":30}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:19:43.799Z","step":"authority_session_minted","account":30,"ttlMinutes":10}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:19:44.571Z","step":"authority_read","label":"official_target","postId":3441,"http":404,"error":"Post not found","comments":null}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:19:45.030Z","step":"authority_read","label":"other_member_public","postId":1417,"http":404,"error":"Post not found","comments":null}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:19:45.631Z","step":"authority_read","label":"own_control","postId":57,"http":200,"error":null,"comments":4}`
+
+- R2.2.8 operator: `{"at":"2026-11-09T04:19:46.262Z","step":"authority_session_dropped","account":30}`
+
+- R2.2.8 operator (owner classification, 9 Nov): health, legal, private-account check and feed PASS; like FAIL 404 (nothing written), a defect that predates this release (get_verse_post is author-only, the same in 2.2.7), tracked as PS-FUNC-API-501; comment and board save NOT RUN (same lookup). Every smoke action reversed or refused; residue 0.
+
+## Release 2.2.9 operator smoke (9 Nov 2026 UTC, owner grant step 3)
+
+Owner-controlled fixture account 30 on an existing @rora Pexels post in the Aesthetic Verse that it has not liked; every action reversed. No username recorded (the official account is its id). Machine lines from `evidence/release-2-2-9-application/smoke/ledger.jsonl`.
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:17.438Z","step":"health","http":200,"status":"ok","deployedSha":"4b679c6d2d87ff67f0890fc0ebfed2393c2fe747","workers":18,"nonOk":["essential.account_deletion"],"knownContent":"ready","photodna":{"enabled":false,"state":"off"}}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:17.892Z","step":"legal_catalog","http":200,"current":{"terms":"terms:2026-03-12:0fd2e027afe65b6a","privacy":"privacy:2026-09-05:067c5d437baa43d7"},"upcoming":{"terms":"terms:2026-11-07.r10:061447ce159b0e4f","privacy":"privacy:2026-11-07.r10:d9d31006a4682a3d","effectiveDate":"2026-12-02"},"activationAllowed":null}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:18.106Z","step":"feed_unauthenticated","http":401}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:18.930Z","step":"session_minted","account":30,"ttlMinutes":30}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:19.431Z","step":"session_verified","account":30,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:22.958Z","step":"feed","account":30,"itemsServed":144,"distinctPosts":143,"boundaryRepeats":1,"withinPageRepeats":0,"pages":[{"http":200,"items":48,"nextCursor":true},{"http":200,"items":48,"nextCursor":true},{"http":200,"items":48,"nextCursor":true}],"officialItems":143,"officialWithCuration":143,"officialPexels":143,"officialCreatorLink":143,"officialLicenseLink":143,"officialLabel":143,"officialSeedIdMatches":143,"officialTopLevelSeedFields":0,"nonOfficialWithCuration":0,"seedIds":0,"duplicateCovers":0,"duplicateSeedAssetIds":0}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:23.724Z","step":"target_focus","postId":3441,"http":200,"author":54,"likedByMe":false,"likeCount":1,"commentCount":0,"curation":{"contract":"seed_curation_v1","seedId":"seed:50700691-c6f5-48c9-a681-ae2a1c54db7c","seedAssetId":"50700691-c6f5-48c9-a681-ae2a1c54db7c","platform":"pexels","creatorUrl":true,"licenseUrl":true,"label":"Curated by Rora"}}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:26.516Z","step":"private_account_refusal_readonly","deployedSha":"4b679c6d2d87ff67f0890fc0ebfed2393c2fe747","officialPrivatePersonas":0,"note":"778 gate test-proven at R (pexelsAsPosts228); no live private seed post exists"}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:26.517Z","step":"target_selected","postId":3441,"startLikeCount":1,"startCommentCount":0,"seedAssetId":"50700691-c6f5-48c9-a681-ae2a1c54db7c","officialActivityRows":0}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:27.114Z","step":"session_dropped","account":30}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:30.020Z","step":"session_minted","account":30,"ttlMinutes":30}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:30.668Z","step":"session_verified","account":30,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:34.007Z","step":"like","postId":3441,"http":200,"liked":true,"likeCount":2,"payloadLikeCount":2,"start":1}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:36.340Z","step":"unlike","postId":3441,"http":200,"liked":false,"likeCount":1,"payloadLikeCount":1,"start":1}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:39.329Z","step":"like_reversal_verified","postId":3441,"likeRowsAfterLike":1,"likeRowsAfterUnlike":0,"officialActivityBefore":0,"officialActivityAfter":0,"likedByMe":false,"likeCount":1}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:39.980Z","step":"session_dropped","account":30}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:44.252Z","step":"session_minted","account":30,"ttlMinutes":30}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:44.930Z","step":"session_verified","account":30,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:48.158Z","step":"comment_create","postId":3441,"http":200,"commentId":164,"counts":{"likeCount":1,"commentCount":1},"code":null,"error":null}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:49.608Z","step":"comment_delete","postId":3441,"commentId":164,"http":200,"deleted":true,"commentCount":0}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:51.516Z","step":"comment_reversal_verified","commentId":164,"commentRows":0,"officialActivityBefore":0,"officialActivityAfter":0,"commentCountBackToStart":true}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:52.114Z","step":"session_dropped","account":30}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:55.972Z","step":"session_minted","account":30,"ttlMinutes":30}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:56.623Z","step":"session_verified","account":30,"csrf":200,"me":200,"identityMatches":true}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:57.342Z","step":"boards_list","http":200,"boards":0}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:58.251Z","step":"boards_owned_by_account","account":30,"verseType":"aesthetics","boards":0}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:58.804Z","step":"board_create","http":201,"boardId":"fcab35fb-76b7-4c19-ad77-a734b271e8b6","isPrivate":true,"error":null}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:33:00.188Z","step":"board_save","boardId":"fcab35fb-76b7-4c19-ad77-a734b271e8b6","postId":3441,"http":200,"ok":true,"added":true,"postSaveCount":1,"error":null}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:32:59.922Z","step":"board_unsave","boardId":"fcab35fb-76b7-4c19-ad77-a734b271e8b6","postId":3441,"http":200,"ok":true,"removed":true,"postSaveCount":0}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:33:00.521Z","step":"board_delete","boardId":"fcab35fb-76b7-4c19-ad77-a734b271e8b6","http":200,"ok":true}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:33:01.515Z","step":"board_reversal_verified","boardId":"fcab35fb-76b7-4c19-ad77-a734b271e8b6","itemRows":0,"boardRows":0,"boardCreatedBySmoke":true}`
+
+- R2.2.9 operator: `{"at":"2026-11-09T06:33:02.142Z","step":"session_dropped","account":30}`

@@ -1,0 +1,62 @@
+{
+  "at": "2026-11-09T06:37:58.925027+00:00",
+  "reusedUnchanged": {
+    "infra/release/rel.mjs (= R blob)": "83ab9619739f1b2fda407d0d4a08cce08b6b7f0606b8b5861fedd7393bbb51be",
+    "infra/release/ciGate.mjs (= R blob)": "91201d7b30bcb869c46f2f0969544d263b951791685815c268b8700e93cb4df2",
+    "release-2-2-5-application/tools/web-read.mjs (in R)": "e4ede77b603d1f4cfb27cd25da7dde07b9c9202b091d873c0732805eb64b1d99",
+    "backend-logic/scripts/intelligence/e2eSession.mjs (= R blob)": "9ba62edfdd0eaa5e8d2ff9953cbf7c74cb93e0412a12c42bc5804b39c3296bf9"
+  },
+  "publishedToolsVerified": "all 18 of release-2-2-8-application/tool-hashes.json (at eab8e6bd) matched before retargeting",
+  "tools": [
+    {
+      "tool": "tools/db.mjs",
+      "sha256": "78096988ef664b26eea23bfc301182a536b99f43bed2753cc36ffe315ae9cf17",
+      "from": "release-2-2-8-application/tools/db.mjs 180e4b71 (path, application_name)"
+    },
+    {
+      "tool": "tools/final-state.mjs",
+      "sha256": "bbc8067b7a9aa51dfe30378ab418253afef0f2d8165799680317b6a52916bca4",
+      "from": "release-2-2-8-application/tools/final-state.mjs 5c45b743 (header only)"
+    },
+    {
+      "tool": "tools/pin-deployments-read.mjs",
+      "sha256": "61f410be319c847a34e36ff8d44bee75b26240f096a718fe6e983ebe3607ada4",
+      "from": "release-2-2-8-application/tools/pin-deployments-read.mjs b6a873c8 (header only)"
+    },
+    {
+      "tool": "tools/pin-observe.mjs",
+      "sha256": "eda7209d1676c0d4b597d7d60f869b3db6e01d4bd38deb9332bb3e4a947b0699",
+      "from": "release-2-2-8-application/tools/pin-observe.mjs 0d2335a1 (header only)"
+    },
+    {
+      "tool": "tools/restore-point.py",
+      "sha256": "2467086d678d27a1a17896766aed9e9c4d8a72d3b112d9cb9a282c3401439f58",
+      "from": "release-2-2-8-application/tools/restore-point.py 39caa03d (path)"
+    },
+    {
+      "tool": "tools/scan-publication.mjs",
+      "sha256": "4bfead48340eeb08114420d728b62026e1c4c355fe2101c0df5b299e8e5cf2a7",
+      "from": "release-2-2-8-application/tools/scan-publication.mjs 4c8ec59d (targets)"
+    },
+    {
+      "tool": "tools/smoke-residue.mjs",
+      "sha256": "cb3244fa832bcadbfc30e3ffd57d9e73213992b6d2fad14e9c19c9c69227d095",
+      "from": "release-2-2-8-application/tools/smoke-residue.mjs 42d2423b (header only)"
+    },
+    {
+      "tool": "tools/smoke229.mjs",
+      "sha256": "941c10f5141a3250abbdcce57974fe4cfd77f0ea942e6f000d44d82a18a665e0",
+      "from": "release-2-2-8-application/tools/smoke228.mjs 230c59d7 (R, ledger label, user agent)"
+    },
+    {
+      "tool": "tools/source-integrity.mjs",
+      "sha256": "243de6b0821a9be1126f50012ca80f2600bafdb63531dd6f821f54a6cfb2780a",
+      "from": "release-2-2-8-application/tools/source-integrity.mjs 33e4ec16 (rewritten for the 2.2.9 delta)"
+    },
+    {
+      "tool": "tools/transport.mjs",
+      "sha256": "acc1df1936a6adc23f400aa90be955ad2b775b9a2f63fafffdaa4cad5fcb272e",
+      "from": "release-2-2-8-application/tools/transport.mjs 7a7b9db4 (old = dd94c0f1, release = R2.2.9)"
+    }
+  ]
+}

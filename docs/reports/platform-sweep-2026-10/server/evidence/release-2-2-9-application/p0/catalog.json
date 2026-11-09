@@ -1,0 +1,38 @@
+{
+  "at": "2026-11-09T06:31:57.872Z",
+  "identity": {
+    "role": "postgres",
+    "readonly": "on"
+  },
+  "operator": {
+    "identity": {
+      "role": "postgres",
+      "readonly": "on"
+    },
+    "official": {
+      "matches": 1,
+      "id": "54"
+    },
+    "officialActivity": [
+      {
+        "n": 0
+      }
+    ],
+    "account30Aesthetic": [
+      {
+        "n": 1
+      }
+    ],
+    "account30AestheticBoards": [
+      {
+        "n": 0
+      }
+    ],
+    "likesBy30OnOfficial": [
+      {
+        "n": 5
+      }
+    ]
+  },
+  "pass": true
+}
