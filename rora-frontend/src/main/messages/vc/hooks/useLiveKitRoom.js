@@ -3,6 +3,7 @@ import { nativeSessionBoundary } from '../../../../platform/sessionBoundary.js';
 import { observeMediaActivity, isMediaActive } from '../../../../platform/mediaLifecycle.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataPacket_Kind, Room, RoomEvent, Track } from "livekit-client";
+import { Capacitor } from '@capacitor/core';
 import { takeCallMediaLock } from '../lib/callMediaLock.js';
 import { createBackgroundCamera } from '../lib/callBackground.js';
 import { CALL_AUDIO_MESSAGE, callCaptureMessage, configureCallAudio, ensureCallPermissions, runCallCapture, setCallAudioActive } from '../lib/callDevice.js';
@@ -202,7 +203,10 @@ export default function useLiveKitRoom() {
     const room = new Room({
       adaptiveStream: true,
       dynacast: true,
-      webAudioMix: true,
+      // Android: WebAudio output is MEDIA playback (music volume), so a call played through it ignored the call volume
+      // the phone's buttons set; on the A16 (9 Nov 2026) call volume was 15/15 and media 1/15: "very low despite max".
+      // Plain <audio> playback of WebRTC audio is a voice call there (remoteAudioPlayback.js handles both modes).
+      webAudioMix: Capacitor.getPlatform() !== 'android',
     });
     const ticket = lifetimeRef.current.adopt(room);
     const valid = publication => lifetimeRef.current.valid(room, ticket, publication);

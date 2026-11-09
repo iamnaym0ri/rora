@@ -76,3 +76,19 @@ test('island: a tap reaches Try again / Settings (pointer taken only by a real s
   assert.match(read('src/main/messages/vc/VcRoomOverlay.jsx'), /label: 'Settings', closes: true/);
   assert.doesNotMatch(read('src/main/messages/vc/VcRoomOverlay.jsx'), /label: 'Try again', closes/);
 });
+
+// A16 live trace 9 Nov 2026 23:26Z: both videos played (local 720 wide, remote decoded 180x320 at ~20 fps) inside call
+// tiles 0px wide: the <button> grid item was not stretched across its 384px track by Android WebView 157.
+test('call tiles are sized explicitly, never left to grid stretching of a button', () => {
+  const css = read('src/main/messages/vc/components/callScene.css');
+  const rule = /\.call-grid-cell\{([^}]*)\}/.exec(css)?.[1] || '';
+  for (const decl of ['width:100%', 'height:100%', 'justify-self:stretch', 'align-self:stretch', 'display:block', 'min-width:0']) assert.ok(rule.includes(decl), decl);
+  assert.match(css, /\.call-mini-video\{[^}]*width:144px/, 'the minimized bubble already has a fixed width');
+});
+
+// A16 9 Nov 2026: call volume 15/15, media 1/15; WebAudio playback is media on Android, so calls were "very low despite max".
+test('Android plays call audio as a voice call (no WebAudio mix); other platforms keep it', () => {
+  const hook = read('src/main/messages/vc/hooks/useLiveKitRoom.js');
+  assert.match(hook, /webAudioMix: Capacitor\.getPlatform\(\) !== 'android',/);
+  assert.match(read('src/main/messages/vc/lib/remoteAudioPlayback.js'), /entry\.el\.muted = Boolean\(room\.options\?\.webAudioMix\) \|\| volume === 0;/, 'without the mix the <audio> element itself plays');
+});
