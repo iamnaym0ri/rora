@@ -1,0 +1,14 @@
+{
+  "source": "7aff4fd2d266b57e9ccf953d9ac18d20fe514174",
+  "base": "1813399ec330a78223034c69073ac228effcea32",
+  "bindings": 357,
+  "allMatch": true,
+  "mismatch": [],
+  "changed": [
+    "backend-logic/server.js",
+    "backend-logic/verseArch/verseModel.js",
+    "backend-logic/verseArch/verseService.js"
+  ],
+  "activationAllowed": false,
+  "documentHashes": "not checked; forbidden parking file contents not read"
+}

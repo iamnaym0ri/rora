@@ -1,0 +1,18 @@
+Security Node Suites job128913045465; exact source7aff4fd2; proof selects docker postgres:17.
+##[group]tests/pexelsAsPosts.pgproof.mjs
+2026-11-09T00:28:49.7554554Z PASS verify 48 fails closed before the apply; migration 48 applies once and its verify passes
+2026-11-09T00:28:49.7569917Z PASS execute rights: service_role only; anon and authenticated are refused (42501)
+2026-11-09T00:28:49.7776228Z PASS materialize race: two first promotions of one asset make ONE post; the second answers it with created=false
+2026-11-09T00:28:49.7935292Z PASS ensure_post_like_v1: a like, never an unlike; a concurrent double like inserts and counts once
+2026-11-09T00:28:49.8024781Z PASS carry: one like per person at the first seed like; hidden, already-liked, other kinds and not-yet-post skipped
+2026-11-09T00:28:49.8147766Z PASS migration 49: carries every carryable like once, records itself, refuses a second run; verify passes
+2026-11-09T00:28:49.8219579Z PASS rollback 49 removes exactly the carried likes (a post-route like stays), restores the counter, allows a re-run
+2026-11-09T00:28:49.8265477Z PASS rollback 48 drops both functions (rollback 49 first, which needs neither); verify 48 then fails closed
+2026-11-09T00:28:49.9673154Z
+2026-11-09T00:28:49.9674108Z pexelsAsPosts.pgproof: all checks passed
+2026-11-09T00:28:49.9721223Z ##[endgroup]
+2
+Backend Vitest job128913045459:
+2026-11-09T00:27:58.2542968Z  ✓ tests/pexelsAsPosts228.test.mjs (17 tests) 98ms
+2026-11-09T00:31:10.1659651Z  Test Files  311 passed (311)
+2026-11-09T00:31:10.1735776Z       Tests  4842 passed (4842)

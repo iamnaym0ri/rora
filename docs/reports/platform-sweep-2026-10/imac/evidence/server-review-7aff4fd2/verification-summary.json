@@ -1,0 +1,44 @@
+{
+  "source": "7aff4fd2d266b57e9ccf953d9ac18d20fe514174",
+  "base": "1813399ec330a78223034c69073ac228effcea32",
+  "verdict": "changes-required",
+  "findings": [
+    "PS-SEC-API-778",
+    "PS-FUNC-API-779"
+  ],
+  "original_fixture_tests": {
+    "pass": 17,
+    "fail": 0
+  },
+  "reviewer_extended_tests": {
+    "pass": 17,
+    "fail": 3
+  },
+  "hosted_ci_required": {
+    "pass": 10,
+    "gate": true
+  },
+  "hosted_pg17_steps": {
+    "pass": 8,
+    "fail": 0
+  },
+  "local_pg18_4_steps": {
+    "pass": 8,
+    "fail": 0
+  },
+  "production_actions": 0,
+  "phone_actions": 0,
+  "skills": [],
+  "evidence_sha256": {
+    "README.md": "9399c9cd2da25866efe2c65d1cc8f339a4fc20fb8a6f6415764bd32e458e473c",
+    "bindings.json": "f8ceb6ca06d1d4514bfce0281656d7f6740c9fa237ece03d788acb61cd8ae42f",
+    "ci-gate.json": "4b6c94b4ed8d0b04d08c57c870c0e4de4245fe5ac8c8bcbe68812a9f774e81f4",
+    "focused-tests.log": "954cccfc613986fb53b9246eb43e05837025faebf10249b3c36920d8c2eae85d",
+    "hosted-ci.json": "cb9c1820766a854dfa5703688c0a465c4c0ce3e0ae0c19a87775918cefb87da2",
+    "hosted-proof-excerpts.txt": "b27becc9d784303a436df73f7e5ef170325c1b85804b2f9796619f5719e03ae6",
+    "pgproof-local.mjs": "2d6f4c4b7d3a4d02292e77e88ac67f0f4fe9af2e5f0b9816d6695811f49b689f",
+    "pgproof.log": "a68f43d1206e88925ad75e8426c1daf305406e6003b619c5a7cac8cd82627514",
+    "reviewer-extra.test.inc": "f3f281782717a48703715b981d4fb52ee6d003190f41218ac221a270099badd2",
+    "reviewer-tests.log": "0df7191d2f8193afabcc561f5dd126a0467973d7170f9bd15c85714bb277a34c"
+  }
+}

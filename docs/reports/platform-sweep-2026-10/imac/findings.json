@@ -1534,5 +1534,39 @@
       "C/source + I/offline @ 7aa8fb40e61fa75cc2f15a431712762befeb0f30: safety_providers.py:436 normalizes RPC7 to unavailable_required/config and RPC16 to failed/auth; operation :827-836 and per-video :854-868 preserve setup failures without inline resubmission. Per-video returned refusal wins at :863-865. Original8 failing cases now retry at attempt1 and hold at attempt3; unchanged reviewer video59/59 and image45/45 pass. Supplied video24/24 covers both setup codes beside refusing/clean frames and exact normalized states. Correction independently accepted at source; installed/live verification remains open. See server-review-7aa8fb40.md and evidence/server-review-7aa8fb40/."
     ],
     "proposed_fix": "Server: normalize operation and per-video RPC authentication/permission errors into setup-failure classifications before unchecked conversion; preserve actually returned refusal precedence. Add RPC7/RPC16 initial/exhausted controls with clear layer one and refusing frames. Keep allowed unchecked, transient retry, specialist and earlier-mapping behavior intact."
+  },
+  {
+    "id": "PS-SEC-API-778",
+    "workstream": "A",
+    "surface": "api",
+    "title": "Legacy seed-like adapter bypasses contact and private-account authority",
+    "criterion": "OWASP ASVS 5.0.0 L2 authorization; PLATFORM-SWEEP r4 Part 6 I-03; owner 2026-11-08 23:58Z / coordinator six-point round2.2.8 delta review; pexels-as-posts-2026-11-09.1",
+    "severity": "P1",
+    "status": "open",
+    "supersedes": [],
+    "owner_decision_needed": false,
+    "evidence": [
+      "C/source @ 7aff4fd2d266b57e9ccf953d9ac18d20fe514174: backend-logic/verseArch/verseService.js:13116-13122 checks viewerMayReadPost only before ensurePostLike; normal likeVersePost applies resolvePostPrivateAccess, including contact filtering and account privacy. services/postReaderAccess.js explicitly leaves those gates to its caller.",
+      "I/isolated: evidence/server-review-7aff4fd2/reviewer-extra.test.inc and reviewer-tests.log. Same post/actor: private persona ordinary like403 vs seed-like200; denied contact ordinary404 vs seed-like200. Each seed path inserts one like. Two failed assertions, original17 pass. No live requests.",
+      "C/delta: the new adapter introduces this post-table write; the previous seed-event path did not mutate post likes. Exact CI10/10 does not cover these boundaries. See server-review-7aff4fd2.md."
+    ],
+    "proposed_fix": "Server: apply the ordinary post mutation contact/private authority before the idempotent seed-like write, retaining reader/moderation checks. Prove denied private and contact cases write no like/taste mutation plus allowed/held controls."
+  },
+  {
+    "id": "PS-FUNC-API-779",
+    "workstream": "B",
+    "surface": "api",
+    "title": "Transient creation-time seed-like carry failure is permanently abandoned",
+    "criterion": "PLATFORM-SWEEP r4 Part 6 I-03; owner 2026-11-08 23:58Z / coordinator six-point round2.2.8 delta review; pexels-as-posts-2026-11-09.1 section 3 historical likes and reliable outcomes",
+    "severity": "P2",
+    "status": "open",
+    "supersedes": [],
+    "owner_decision_needed": false,
+    "evidence": [
+      "C/source @ 7aff4fd2d266b57e9ccf953d9ac18d20fe514174: backend-logic/verseArch/seedAssetPromotionService.js:468 carries only on created=true; :647-657 catches errors and returns null; :417-426 returns already_promoted on subsequent requests. The promotion RPC committed before the failed separate carry RPC.",
+      "I/isolated: reviewer-extra.test.inc synthetic historical A like, B first materialization; only carry RPC fails once. First and repeat seed-like200; later A focus liked_by_me=false,count1(B only); carryCalls=1. Third reviewer assertion fails while original17 pass. No production mutation.",
+      "C/contract: pexels-as-posts-2026-11-09.1 section3 promises new posts carry historical likes. Optional one-time49 cannot repair future failed carries after it runs. See server-review-7aff4fd2.md."
+    ],
+    "proposed_fix": "Server: transactionally finish carry with materialization, or persist completion/pending state and recover until success. Do not blindly repeat carry on reads and resurrect later explicit unlikes. Add failed-carry recovery and unlike-preservation tests."
   }
 ]

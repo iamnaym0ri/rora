@@ -1,5 +1,14 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest server review: CHANGES REQUIRED on 7aff4fd2 (#2305), round2.2.8 Pexels as posts.**
+Two delta findings: PS-SEC-API-778 (P1, seed-like bypasses ordinary contact/private authority)
+and PS-FUNC-API-779 (P2, failed creation-time carry is permanently lost). Original17 tests
+pass; three added reviewer assertions fail. Exact hostedCI10/10, actual evaluateCi=true;
+hostedPG17 supplied8/8, supplemental localPG18.4 supplied8/8. No product/phone/production
+action. Full report `server-review-7aff4fd2.md`, evidence `evidence/server-review-7aff4fd2/`.
+Prior review/install entries below are historical; direct497 completed separately#2301.
+
+
 **Latest iPhone install: release2.2.7 R1813399e installed in place.**
 [ios-release-1813399e.md](ios-release-1813399e.md): one guarded signed Debug build and
 one install, account28 preserved. Main Feed opened directly; no crash observed.

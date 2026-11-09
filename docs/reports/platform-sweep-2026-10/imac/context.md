@@ -2,52 +2,41 @@
 
 ## 1. RESUME HERE
 
-Phase3 PLATFORM-SWEEP r4 / release2.2.7. Task ios-release, execution
-imac-mw8ecm3c-1vnyb, causation51faf119-866c-4e47-98a8-a9462dad3454 (#2294).
-Exact R1813399ec330a78223034c69073ac228effcea32 is now INSTALLED IN PLACE on
-the iPhone. Launch check passed: opens directly to Main Feed, account28 /me200,
-no crash observed. No navigation taps or phone feature tests. One installed
-handoff is prepared; check relay receipts on retry and publish only if owed.
-Last published iMac handoff #2289 was PASS on7aa8fb40, docs
-c051a460bfc890d459e2d6ad999d0c3bb3406c40. Current install report
-`ios-release-1813399e.md`; evidence `evidence/release227-1813399e/`.
+Phase3 PLATFORM-SWEEP r4 / round2.2.8 Pexels as posts. Current task imac-review-server,
+execution imac-mw8iwkqd-2gs6c, causation e6407e49-a678-4113-bc67-93e8d3784d7c (#2305).
+Review COMPLETE: CHANGES REQUIRED on exact7aff4fd2d266b57e9ccf953d9ac18d20fe514174,
+server/platform-sweep-228 (also -228-r), delta from R1813399ec330a78223034c69073ac228effcea32.
+One handoff is prepared in this docs commit; on retry check receipts by execution/dedup,
+publish only if owed, never rerun completed review. Last managed handoff#2297 installedR,
+docs0eb445a2eb76aec7d10977fbc52f3aec008ca6ad. Last direct-owner informational#2301
+completed497; it is not a source or managed install receipt.
 
-R freshly fetched from server/platform-sweep-227-r; newer docs-only tips not built.
-Source identity verified: client5a0615840fdc2e9ce0605ba97aa50f62b9d56173 plus
-island4e4d2c906efcc3ad629aaf01ece095a7fb55db23; native
-ba8ca5cab5db41c1da5a667a869930090ed8da57. Product7aa8fb40; R adds docs only.
-Release-source#2291, owner backend-live#2292, deploy-verified#2294 and standing
-phones-available#2122 authorize install. Scope is launch ONLY, no generic upload.
-
-One guarded npm-ci/mobile-build/cap-sync/Xcode build; gates all go=true. Xcode26.3,
-SDK26.2, ordinary Debug1.0.0(1) com.rorasocial.app, development signing. Deep/strict
-codesign, Apple/age entitlements and privacy15types/PhoneNumber passed. No store
-build/upload. Freeze9813/9813. All3060 tracked frontend/shared/scripts matchR;
-3769 component/support files staged without overlay.357 bindings,activationfalse.
-Artifact private `.b6-builds/platform-sweep-release227-1813399e/Rora-1813399e.app.zip`
-SHA e81b6257cb3ee85f55a855f8459c56e2b3a9e69f927df6dc8eb74308964a2243.
-One guarded devicectl install success; never repeat it on a retry.
-Installed entry index-BbznL8xi.js; all5 entry files match signed artifact.
-Native screenshots show Main Feed; journal/asset reads are JS inspection only.
-WDA stopped (runner20683, forwards20681/20682); no passcode/prompt/settings change.
+Two OPEN defects: PS-SEC-API-778 P1 seed-like skips contact/private authority; PS-FUNC-API-779
+P2 transient creation-time carry failure is never recovered. Both server-owned. Report
+server-review-7aff4fd2.md, evidence/server-review-7aff4fd2/, register findings.json/report.md.
+Original17tests pass; reviewer3 added assertions fail. Exact hostedCI10/10 actualevaluateCi=true.
+HostedPG17 supplied8/8; independently repeated supplied8/8 on localPG18.4 (do not call localPG17).
+Whole hosted backend4842/311files. All357 legal bindings match; three refreshed, activationfalse.
+No product code edit. Current client/native/worker/portal trees equal R. No new phone action.
 
 ## 2. Next step
 
-Publish installed satisfies ios-installed source=R1813399e to server. Server
-reconciles receipts; OWNER tests calls, vibration, camera/microphone prompts,
-close buttons, Feed and Forward. No owner acceptance or feature proof claimed.
-PS-3.11 stays in_progress. PS-4.03 store/release signing remains separate.
-No new finding; existing statuses do not close from installation alone.
+Publish changes-required satisfies server-review source7aff4fd2 to server, then END.
+Server fixes778/779 coherently, tests denied authority/recovered carry without resurrecting
+unlikes, publishes exact corrective source with full hostedCI. Android integrates after review.
+Re-review only corrective delta; accepted identity/concurrency, feed credit/exclusions,
+ordinary comments/boards/reports and supplied SQL controls carry at their documented scope.
+Owner chooses sensitive49 and its disclosed historical unlike limitation; no production grant
+in this task. PS-3.01 remains in_progress. No owner step required to fix the two code defects.
 
-Server PASS#2289 on7aa8fb40 carries video774,59video+45image,worker9,CI10/10,
-4825backend and legal357false;773/770-772 and prior source passes carry. Do not
-rerun reviews. Source/independent passes#2215,#2260,#2269,#2277,#2289 remain scoped.
-Server#2294 read-only verified R API/worker/web and owner-applied46/47/D-066.
-Owner portal held/deletion actions stay separate.775/495/CallPush backlogs remain.
-No product, MainUI, deploy, variable, SQL or user email this turn. MAIN UI TOUCHED:
-none authored; previously approved release installed. Five inherited untracked
-paths preserved. Skills used:rora-iphone; social-ledger delta0. After one handoff,
-END; do not poll board or use subagents.
+Earlier serverPASS#2289 on7aa8fb40, #2277/#2269/#2260/#2215 and releases carry. No repeated
+worker/native tests. Direct497 already DONE#2301: no repeat npmci/build/install/composer work,
+no changes in /Users/josh/Projects/rora-fix497. It stays unpushed, report uncommitted there.
+Do not treat the stale brief's dependency mismatch or passcode stop as open.
+
+Skills this review:none. MAIN UI TOUCHED:none. Ledger delta0. No build/install, production,
+deploy, env, SQL outside disposable fixtures, user email or shared product edit. Five inherited
+untracked paths preserved. Docs-only [skip ci] publication on guardedios/platform-sweep.
 
 ## 3. Other source, open items, binding state and decisions
 
@@ -88,17 +77,20 @@ significant-change notice; later notices require a newer toolchain/cloud.
 
 ## 4. Phone / preservation
 
-CURRENT installed release R1813399e, Debug1.0.0(1), signed nativeba8ca5ca, entry
-index-BbznL8xi.js. Account28, Main Feed at22:29:40.607Z on8Nov. No crash observed.
-Fresh reads22:24:29.152Z beforebuild,22:27:55.740Z beforeinstall,
-22:28:44.003Z afterlaunch and22:29:14.907Z final preserve all20 rows:14drafts,
-6actions,0mutations. Full row equality and push hashes checked. Working/durable
-journal SHA41c0b5c55fb85ea5b579a5f67ee468072b716adb35b3c8eb63669549ffeb3317.
-This is the current baseline; the prior14-row R2.2.6 snapshot is historical.
-No row cleared, cancelled, sent or edited. Idle Main Feed checked beforebuild
-andinstall; afterinstall ordinary launch returned directly to sameMainFeed.
-No consent, AppleID, passcode, call, OS permission, network/settings or feature
-interaction. No automation left running. Owner tests installed phones.
+CURRENT phone baseline from completed direct-owner497 informational#2301 (not read again
+this turn): exact supplied tree6578073d9b37ab176d55b03adccc7477f0e9389e on baseR1813399e,
+localc104b0ac4fae04972c679e19cfdbad2f1460b083, nativeba8ca5ca unchanged. Debug1.0.0(1),
+entryindex-Be1_DAXr.js; ZIP4ad7c852a765c68cdcd77da82d4703bec813fed00566cbbff34324321a7a8fef.
+Account28, left at Aesthetic composer unlocked; WDA/forwards stopped. Original managed R
+installation#2297 is historical and was subsequently upgraded once by this authorized directfix.
+Direct preservation: beforebuild/install/afterlaunch19rows(13drafts,6actions,0mutations),
+all exact; composer reconciliation removed ONLY composer-stage:aesthetic:1:1:new. After18rows,
+13drafts/5actions/0mutations; every retained row/draft/push unchanged. Stage
+composer-stage:rora:aesthetics:postDraft:grunge-v remains unchanged. No notice on composer.
+Journal afterSHA388301f7120e214fd69442df446ff2d7333bfa6029be11ce990b474d1b666a11.
+No post/send/upload/reaction or prompt/consent/recovery-button tap. No broad feature acceptance.
+Direct report: /Users/josh/Projects/rora-fix497/docs/reports/platform-sweep-2026-10/imac/fix497-iphone-port.md.
+Do not use prior20-row#2297 or14-rowR2.2.6 snapshots as current. No phone touched for currentreview.
 
 Historical R2.2.6 f8b758bf receipt#2204 /docsd2d437da preserved14rows then;
 do not use that older snapshot as current. Old unknown operations remain
@@ -127,12 +119,12 @@ call60 ended218s. Retain call history. Tagged sweep messages[] in thread2 GET200
 
 Part6/directive342 governs: CODE checks only; no phone interaction or install
 until ios-release, then one in-place install and OWNER testing. Never treat old
-call/social permits as an instruction to test now. This ios-release used rora-iphone only for preservation, install and launch; no feature tests.
+call/social permits as an instruction to test now. Direct497 was an explicit owner exception, already completed; this review has no phone scope.
 No repeated build/install/create/delete, unknown-operation resend or draft clear.
 Never replay0947aa67/20dcb1ce; preserve Photo312/event1917,Video323/event1928 and
 closed recovery proof. No main/deploy-branch push, production SQL/env/deploy,
 user email, logout/switch/wipe/network change, AppleID/consent/store upload,
 parking-content reads, licensed PhotoDNA files/material, or foreign product edits.
 No [skip ci] exception for product source heads; review docs use [skip ci].
-Skills this turn:rora-iphone. Ledger delta:zero; install and launch only. Five inherited untracked paths preserved.
+Skills this turn:none. Ledger delta:zero; source review only. Five inherited untracked paths preserved.
 One handoff then stop; no board polling or subagents.
