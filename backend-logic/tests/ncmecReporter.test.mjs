@@ -97,11 +97,16 @@ test("configuration: OFF and partial use the manual reporter unchanged; all thre
 test("XML: documented element order, escaping, a past ISO time with Z, nobody viewed the file", () => {
   const report = n.buildReportXml({ incidentDateTime: n.ncmecDateTime("2026-11-07T11:59:00.123Z", new Date("2026-11-07T12:00:00Z")), reported: { espIdentifier: "77", screenName: "a<b&c", ipAddress: "203.0.113.9", ipDateTime: "2026-11-07T11:58:59Z" } });
   assert.match(report, /^<\?xml version="1.0" encoding="UTF-8"\?><report [^>]*xsi:noNamespaceSchemaLocation="https:\/\/report.cybertip.org\/ispws\/xsd">/);
-  const order = ["<incidentSummary>", "<incidentType>Child Pornography (possession, manufacture, and distribution)</incidentType>", "<incidentDateTime>2026-11-07T11:59:00Z</incidentDateTime>",
-    "<reporter><reportingPerson><email>rora-contact@rorasocial.com</email></reportingPerson></reporter>", "<personOrUserReported><espIdentifier>77</espIdentifier><screenName>a&lt;b&amp;c</screenName>",
-    "<ipCaptureEvent><ipAddress>203.0.113.9</ipAddress><eventName>Upload</eventName><dateTime>2026-11-07T11:58:59Z</dateTime></ipCaptureEvent>"];
+  const order = ["<incidentSummary>", "<incidentType>Child Pornography (possession, manufacture, and distribution)</incidentType>", "<platform>Rora</platform>", "<incidentDateTime>2026-11-07T11:59:00Z</incidentDateTime>",
+    "<reporter><reportingPerson><email>rora-contact@rorasocial.com</email></reportingPerson></reporter>", "<personOrUserReported><espIdentifier>77</espIdentifier><espService>Rora</espService><screenName>a&lt;b&amp;c</screenName>",
+    "<ipCaptureEvent><ipAddress>203.0.113.9</ipAddress><eventName>Upload</eventName><dateTime>2026-11-07T11:58:59Z</dateTime></ipCaptureEvent>", "</personOrUserReported></report>"];
   let at = -1; for (const piece of order) { const i = report.indexOf(piece); assert.ok(i > at, piece); at = i; }
-  assert.equal(n.ncmecDateTime("2099-01-01T00:00:00Z", new Date("2026-11-07T12:00:00Z")), "2026-11-07T12:00:00Z", "never in the future");
+  assert.doesNotMatch(report, /additionalInfo/, "a production report carries no additional note");
+  assert.match(n.buildReportXml({ incidentDateTime: "2026-11-07T11:59:00Z", additionalInfo: "TEST <only>" }), /<\/reporter><additionalInfo>TEST &lt;only&gt;<\/additionalInfo><\/report>$/);
+  // Docs §7.3 + "must be in the past": whole seconds, Z, and at least NCMEC_PAST_MARGIN_MS behind Rora's clock.
+  assert.equal(n.ncmecDateTime("2099-01-01T00:00:00Z", new Date("2026-11-07T12:00:00Z")), "2026-11-07T11:59:55Z", "never in the future");
+  assert.equal(n.ncmecDateTime("2026-11-07T11:59:58.500Z", new Date("2026-11-07T12:00:00Z")), "2026-11-07T11:59:55Z", "a moment ago is kept safely in the past");
+  assert.equal(n.ncmecDateTime("not a date", new Date("2026-11-07T12:00:00Z")), "2026-11-07T11:59:55Z");
   const details = n.buildFileDetailsXml({ reportId: "4242", fileId: "f-77", publiclyAvailable: false, industryClassification: "B1" });
   assert.match(details, /<reportId>4242<\/reportId><fileId>f-77<\/fileId><fileViewedByEsp>false<\/fileViewedByEsp><exifViewedByEsp>false<\/exifViewedByEsp><publiclyAvailable>false<\/publiclyAvailable><industryClassification>B1<\/industryClassification><\/fileDetails>$/);
   assert.doesNotMatch(n.buildFileDetailsXml({ reportId: "1", fileId: "2", industryClassification: "Z9" }), /industryClassification/);
@@ -119,7 +124,10 @@ test("happy path: submit, upload (MD5 checked), fileinfo, finish, in order, with
   const form = calls[1].init.body; assert.equal(form.get("id"), "4242");
   assert.deepEqual(Buffer.from(await form.get("file").arrayBuffer()), BYTES);
   assert.match(calls[2].init.body, /<reportId>4242<\/reportId><fileId>f-77<\/fileId>.*<fileViewedByEsp>false<\/fileViewedByEsp>/);
-  assert.equal(calls[3].init.body, "id=4242");
+  assert.match(calls[2].init.body, /<uploadedToEspTimestamp>2026-11-07T11:58:59Z<\/uploadedToEspTimestamp>/, "the upload time in the same format as every other time");
+  // Docs §6.4: /finish takes the id as a multipart form field (curl --form), like /upload; fetch sets the boundary.
+  assert.ok(calls[3].init.body instanceof FormData); assert.equal(calls[3].init.body.get("id"), "4242");
+  assert.equal(calls[3].init.headers["Content-Type"], undefined);
   assert.equal(state.rows[CASE].ncmec_report_state, "finished"); assert.equal(state.rows[CASE].ncmec_report_id, "4242");
   assert.equal(state.rows[CASE].external_report_status, "not_reported", "a TEST report does not record a real report");
   assert.equal(state.rows[CASE].ncmec_detail.md5, MD5); assert.deepEqual(alerts, []);
@@ -407,4 +415,58 @@ test("R2 (iMac #2163): 5102 (or 0) WITHOUT the report id is not completion: the 
   // A refusal (not a completion code) without an id stays a definite refusal.
   const refusal = n.createNcmecClient({ base: "https://fixture.invalid", authorization: "fixture", fetchImpl: async () => ({ status: 200, text: async () => "<reportResponse><responseCode>4100</responseCode></reportResponse>" }) });
   assert.deepEqual([(await refusal.fileinfo("<fileDetails/>", "4242")).ok, (await refusal.fileinfo("<fileDetails/>", "4242")).code], [false, 4100]);
+});
+
+// Owner, 9 Nov 2026 (NCMEC access granted): the client matched against the documentation before the first
+// test-environment run (docs §6.4/6.5 multipart id, §7.1 /status, §7.5 Request-ID).
+const withRid = (answer, id) => ({ ...answer, headers: new Headers({ "Request-ID": id }) });
+
+test("Request-ID: every step's id is kept in the case's report detail and in the logs", async () => {
+  const answers = { "/submit": withRid(ok({ reportId: "4242" }), "rq-submit-1"), "/upload": withRid(ok({ reportId: "4242", fileId: "f-77", hash: MD5 }), "rq-upload-2"),
+    "/fileinfo": withRid(ok({ reportId: "4242" }), "rq-info-3"), "/finish": withRid(done(0), "rq-finish-4") };
+  const { r, state, logs } = reporter({ answers });
+  await r.file(record());
+  const d = state.rows[CASE].ncmec_detail;
+  assert.deepEqual([d.submitRequestId, d.uploadRequestId, d.fileinfoRequestId, d.finishRequestId], ["rq-submit-1", "rq-upload-2", "rq-info-3", "rq-finish-4"]);
+  assert.ok(logs.some(([fields]) => fields?.requestId === "rq-finish-4"));
+  const junk = reporter({ answers: { ...happy(), "/submit": withRid(code(4100), "bad id <script>") } });
+  await junk.r.file(record());
+  assert.equal(junk.state.rows[CASE].ncmec_detail.failureRequestId, undefined, "a malformed header is never stored");
+});
+
+test("a refused step keeps its Request-ID; the retract is multipart too and keeps its own", async () => {
+  const answers = { ...happy(), "/fileinfo": withRid(code(4100), "rq-refused"), "/retract": withRid(ok({ reportId: "4242" }), "rq-retract") };
+  const { r, calls, state } = reporter({ answers });
+  await r.file(record());
+  const d = state.rows[CASE].ncmec_detail;
+  assert.equal(d.failure, "fileinfo_refused_4100"); assert.equal(d.failureRequestId, "rq-refused");
+  assert.equal(d.retract, "retracted"); assert.equal(d.retractRequestId, "rq-retract");
+  const retract = calls.find((c) => c.path === "/retract");
+  assert.ok(retract.init.body instanceof FormData); assert.equal(retract.init.body.get("id"), "4242");
+});
+
+test("recovery from 'uploaded' sends the stored upload time, in the documented format", async () => {
+  const st = stateDb();
+  await reporter({ state: st }).r.file(record());
+  assert.equal(st.rows[CASE].ncmec_detail.uploadedAt, "2026-11-07T11:58:59.000Z", "kept with the opened report");
+  // A report stopped after its upload (a crash): recovery describes and finishes it with the same upload time.
+  const stopped = stateDb({ cases: { [CASE]: { ncmec_report_state: "uploaded", ncmec_environment: "test", ncmec_report_id: "4242",
+    ncmec_detail: { fileId: "f-77", md5: MD5, uploadedAt: "2026-11-07T11:58:59.000Z" }, lease: -1 } } });
+  const later = reporter({ answers: { "/fileinfo": ok({ reportId: "4242" }), "/finish": done(0) }, state: stopped });
+  assert.deepEqual(await later.r.recover(), { finished: 1, manual: 0, pending: 0 });
+  assert.match(later.calls[0].init.body, /<uploadedToEspTimestamp>2026-11-07T11:58:59Z<\/uploadedToEspTimestamp>/);
+});
+
+test("GET /status: authenticated or not, and the description (username, IP address) is never returned", async () => {
+  const description = "Remote User : fixture-ncmec-user, Remote Ip : 198.51.100.7";
+  const f = npcFetch({ "/status": withRid({ status: 200, text: async () => xml("reportResponse", { responseCode: 0, responseDescription: description }) }, "rq-status") });
+  const client = n.createNcmecClient({ base: "https://exttest.cybertip.org/ispws", authorization: BASIC, fetchImpl: f.fetchImpl });
+  const s = await client.status();
+  assert.deepEqual(s, { ok: true, code: 0, httpStatus: 200, requestId: "rq-status" });
+  assert.equal(f.calls[0].init.method, "GET"); assert.equal(f.calls[0].init.headers.Authorization, BASIC);
+  assert.doesNotMatch(JSON.stringify(s), /fixture-ncmec-user|198\.51/);
+  const denied = n.createNcmecClient({ base: "https://exttest.cybertip.org/ispws", authorization: BASIC, fetchImpl: npcFetch({ "/status": { status: 401, text: async () => "" } }).fetchImpl });
+  assert.deepEqual(await denied.status(), { ok: false, code: null, httpStatus: 401, requestId: null });
+  const down = n.createNcmecClient({ base: "https://exttest.cybertip.org/ispws", authorization: BASIC, fetchImpl: npcFetch({ "/status": new TypeError("fetch failed") }).fetchImpl });
+  assert.deepEqual(await down.status(), { ok: false, unknown: true, reason: "network_error", requestId: null });
 });
