@@ -4,12 +4,17 @@
 
 Phase3 PLATFORM-SWEEP r4 / release2.2.9. Task ios-release, execution
 imac-mw8y0mb7-audi2, causation2bbd995c-24be-4f73-847a-dcb3bda5af19 (#2337).
-BLOCKED BEFORE BUILD: iPhone locked. Xcode at2026-11-09T07:33:21Z reports
-com.apple.dt.deviceprep Code=-3, Unlock iPhone to Continue; devicectl lockState
-passcodeRequired=true, unlockedSinceBoot=true. No fresh account/journal/screen
-read, no Rora build/install, no tap or app launch. WDA starter/runner and both
-USB forwards stopped, final status confirms none. No UI Automation toggle on
-a locked phone. Build/install gates not called; preservation must precede them.
+RETRY2 BLOCKED BEFORE BUILD: phone now unlocked (passcodeRequired=false), but
+native DVT screenshot shows Enter iPhone Passcode for XCTest / Enable UI
+Automation. WDA failed: Timed out while enabling automation mode. No input or
+settings toggle after prompt; starter/runner and USB forwards stopped. No Rora
+build/install, no fresh account/journal/asset read. Installed metadata1.0.0(1)
+was read, but version is reused and does not certify release identity. Existing
+exact-R scratch still has no source/build/install artifact. check_go not called.
+Last handoff#2340 blockedattempt1, docs92de6ba8e301bcb9b2f8d9e8b532cf6e5dcca500.
+Retry2 evidence: evidence/release229-4b679c6d/retry2-blocked-receipt.json; native
+prompt screenshot private under .b6-builds/platform-sweep-release229-4b679c6d/
+private/retry2/. No phone app-data mutation. All prior source identity checks carry.
 
 Exact target R4b679c6d2d87ff67f0890fc0ebfed2393c2fe747, server/platform-sweep-229-r,
 fetched from origin. R frontend tree dcfc48bc2b689d986f40aa7154277842472622e8
@@ -17,12 +22,13 @@ matches2537407b; native73143ac596a1883073987b950e98b67c2a9cd398 matchesba8ca5ca.
 Delta over reviewedbd44 is five server docs only. Sources#2334/#2335/#2337 plus
 phones-available#2122 authorize the install when safe. No existing exact-R
 artifact/receipt produced by this execution. Report ios-release-4b679c6d.md;
-evidence/release229-4b679c6d/blocked-receipt.json. One blocked handoff prepared.
+evidence/release229-4b679c6d/retry2-blocked-receipt.json. One retry2 blocked handoff prepared.
 Last completed handoff#2332: reviewPASSbd44; docs3b8213e7086a97d5d5b46d9c9330c5e26d33c7d4.
 
 ## 2. Next step
 
-Owner: unlock iPhone, leave Rora idle at Main Feed, then run
+Owner: complete the XCTest Enable UI Automation passcode prompt ON DEVICE,
+leave Rora idle at Main Feed, then run
 relay admin retry imac imac-mw8y0mb7-audi2.
 On retry, read this context and prior attempt evidence; this attempt has0 Rora
 builds and0 installs, so none to repeat. Fresh preservation/account28 and safe
@@ -83,7 +89,8 @@ significant-change notice; later notices require a newer toolchain/cloud.
 ## 4. Phone / preservation
 
 LAST KNOWN installed baseline from completed direct-owner497 informational#2301.
-Current attempt encountered a locked phone; account/journal not freshly read: exact supplied tree6578073d9b37ab176d55b03adccc7477f0e9389e on baseR1813399e,
+Retry2 encountered the XCTest UI Automation passcode prompt; account/journal
+not freshly read: exact supplied tree6578073d9b37ab176d55b03adccc7477f0e9389e on baseR1813399e,
 localc104b0ac4fae04972c679e19cfdbad2f1460b083, nativeba8ca5ca unchanged. Debug1.0.0(1),
 entryindex-Be1_DAXr.js; ZIP4ad7c852a765c68cdcd77da82d4703bec813fed00566cbbff34324321a7a8fef.
 Account28, left at Aesthetic composer unlocked; WDA/forwards stopped. Original managed R

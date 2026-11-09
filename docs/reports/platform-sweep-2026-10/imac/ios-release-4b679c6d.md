@@ -1,5 +1,26 @@
 # iPhone release 2.2.9: blocked before build
 
+**Retry 2 update:** the device is unlocked, but XCTest requires its separate
+on-device passcode confirmation for **Enable UI Automation**. A native read-only
+screenshot confirms the prompt. No input, Rora build or install occurred.
+Complete that prompt on the phone, leave Rora idle at Main Feed, then run
+`relay admin retry imac imac-mw8y0mb7-audi2`. Do not send the passcode in chat.
+
+Remote refs and this execution’s board messages were checked before retry; #2340
+records zero builds/installs and the source workspace still has no build/install
+artifact. Installed metadata remains com.rorasocial.app 1.0.0(1), development
+built; its asset identity and account journal could not be freshly read. Starting
+the existing WDA runner failed with “Timed out while enabling automation mode.”
+The native screenshot was obtained through a temporary read-only DVT userspace
+tunnel. WDA/USB forwards are stopped. No UI Automation toggle or prompt tap was
+attempted after the prompt was observed. The owner-only prerequisite prevents
+the required preservation checks, so both build/install allowances remain unused.
+
+Evidence: `evidence/release229-4b679c6d/retry2-blocked-receipt.json`. Raw screenshot
+is private under `.b6-builds/platform-sweep-release229-4b679c6d/private/retry2/`.
+
+## Attempt 1 history (superseded lock-screen reason)
+
 The iPhone is locked. **No Rora build or install was attempted.** Account 28,
 its journal and the current foreground screen could not be freshly inspected.
 The authorized launch and Aesthetic-feed checks remain unperformed.

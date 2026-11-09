@@ -1,0 +1,40 @@
+{
+  "at": "2026-11-09T07:50:40.442709+00:00",
+  "execution": "imac-mw8y0mb7-audi2",
+  "attempt": 2,
+  "release": "4b679c6d2d87ff67f0890fc0ebfed2393c2fe747",
+  "state": "blocked-XCTest-passcode-before-build",
+  "priorAttempt": "#2340, zero builds and installs",
+  "remoteBefore": {
+    "ios/platform-sweep": "92de6ba8e301bcb9b2f8d9e8b532cf6e5dcca500",
+    "server/platform-sweep-229-r": "a117c860c2df25d2dee7131a4e87015f34756655"
+  },
+  "deviceLockBefore": {
+    "passcodeRequired": false,
+    "unlockedSinceBoot": true
+  },
+  "installedMetadata": {
+    "bundleIdentifier": "com.rorasocial.app",
+    "bundleVersion": "1",
+    "version": "1.0.0",
+    "builtByDeveloper": true
+  },
+  "installedAssetIdentity": "not freshly verified; version alone is insufficient",
+  "xcodeError": "The test runner failed to initialize for UI testing. (Underlying Error: Timed out while enabling automation mode.)",
+  "nativeCapture": {
+    "method": "read-only DVT screenshot over temporary userspace tunnel; no input",
+    "privatePath": "/Users/josh/Projects/rora-main-b4/.b6-builds/platform-sweep-release229-4b679c6d/private/retry2/ui-automation-prompt.png",
+    "sha256": "ad45c875095a432d91e6531f6f9e8f8b2471c66d7699be327596a8f2ed358bdd",
+    "visibleText": [
+      "Enter iPhone Passcode for XCTest",
+      "Enable UI Automation"
+    ]
+  },
+  "freshAccountAndJournalRead": false,
+  "roraBuildCount": 0,
+  "roraInstallCount": 0,
+  "phoneTaps": 0,
+  "settingsChanges": 0,
+  "automationStopped": true,
+  "ownerAction": "Complete the XCTest Enable UI Automation passcode prompt ON THE IPHONE, leave Rora idle at Main Feed, then relay admin retry imac imac-mw8y0mb7-audi2."
+}
