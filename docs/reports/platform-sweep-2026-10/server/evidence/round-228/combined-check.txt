@@ -1,0 +1,11 @@
+# Combined-tree check for android #2310's fold (server-contract-request server-mw8jsbro-funzj)
+The fold commit (e76f4696 + the fold; this file was added to that commit afterwards, docs only) merged with android b18d4d5e by git merge-tree: tree 9c0860f2cebf203c442db2b9040b08395ff4c76b, no conflict; its rora-frontend/ios/android = android's, its backend-logic/shared = the server head's.
+## node tests/commandPanelFreeze.contract.mjs (the Frontend prebuild's freeze check) on the combined tree
+Command Panel freeze (Phase 0a) — 9813/9813 passed
+exit 0
+## assertLegalArtifactIntegrity({verifySources:true}) on the combined tree (Legal Artifact Integrity; the Vite legal guard)
+OK
+## checkLegalRelease on the combined tree
+{"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]}
+## npm run test:command-panel-phase2 (the whole Frontend prebuild chain) on the combined tree: exit 0; PASS declared attachment transports preserve both live routes Command Panel operations contract — 18/18 checks passed Command Panel freeze (Phase 0a) — 9813/9813 passed 
+## The server-only head for contrast: freeze 9812/9813 (only /arms/102/bodyHash, whose bytes are android's verseNav.jsx); checkLegalRelease adds exactly source_mismatch on the 4 folded client files

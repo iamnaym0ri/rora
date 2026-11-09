@@ -1,41 +1,38 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.8 "Pexels as posts": ONE server-source on `server/platform-sweep-228` (from R `1813399e`)
+## 1. RESUME HERE — round 2.2.8 "Pexels as posts": SERVER-SOURCE with android's final fold on `server/platform-sweep-228`
 
-- **Last task:** `server-contract-request` / exec `server-mw8hmyk1-8f4mf`, causation `fbc8760d-…` (android #2303;
-  owner decision 8 Nov 23:58Z). Report: `round-228.md`. Client contract: `contracts/pexels-as-posts-2026-11-09.md`
-  (+ `.fixtures.json`). Evidence: `evidence/round-228/` (audit-role live reads, local CI).
-- **Source = the head of `server/platform-sweep-228`**, also pushed as `server/platform-sweep-228-r` for Backend Suites
-  (the handoff names the SHA). Fast-forward only.
-- **Live is still R2.2.7 `1813399e`** (API `3c80867a`, worker `8934d6d5`, web `dpl_G2q2ZgYM…`; deploy-verified #2294;
-  installed on both phones #2297/#2298). The 2.2.7 receipt and verification docs are on `server/platform-sweep-227-r`
-  (`6fccd605`, `e4e6449a`), not on this branch.
-- **Key fact (audit mismatch):** every eligible Pexels image is ALREADY a post by @rora (the 5-minute promoter since
-  March; the feed is posts only), so nothing is backfilled. 2.2.8 adds:
-  - the credit (`curation`, `seed_curation_v1`) in the feed and Post Focus;
-  - `seed:` ids routed to the post (lazy on first use; idempotent seed-event like);
-  - no like or comment notification to @rora;
-  - a `seed:` exclude id no longer empties the feed (776);
-  - a truthful promotion job count (777);
-  - migrations 48 (not sensitive) and 49 (SENSITIVE: one-time carry-over of the one-way seed likes).
-- **Checks:**
-  - whole vitest 4842/4842;
-  - the CI pgproof chain 34/34 (`pexelsAsPosts` 8/8);
-  - ciGate OK;
-  - legal 357 bindings with the 4 inherited issues;
-  - secret scan of all 36 changed files.
+- **Last task:** `server-contract-request` / exec `server-mw8jsbro-funzj`, causation `eca8097e-…` (android #2310: the
+  final client fold, 4 bindings + `/arms/102/bodyHash`; `round-228.md` §8).
+- **Before it:** the retried address-review `server-mw8je855-8pzpc` published `e76f4696` (778/779; iMac #2308) as
+  server-source #2312; `round-228.md` §7. Contract `contracts/pexels-as-posts-2026-11-09.md` `.2` + `.fixtures.json`.
+- **Source = the head of `server/platform-sweep-228`** (also pushed as `-228-r`; the handoff names the SHA) =
+  `e76f4696` + ONE fold commit, fast-forward. On this server-only head, Legal Artifact Integrity and Frontend Lint And
+  Build are red only on the 4 folded client files and the bodyHash (combined tree with android `b18d4d5e` green:
+  `evidence/round-228/combined-check.txt`).
+  - 778: `likeSeedAssetAsPost` applies the like route's `resolvePostPrivateAccess` after the reader check, before any
+    write.
+  - 779: migration 50 `promote_seed_asset_with_likes_v1` (promote + carry in one transaction); the separate carry call
+    is removed.
+- **Accepted at #2308 and unchanged:** materialization lock/identity, migrations 48 and 49 (byte-identical), comments,
+  boards and reports, the nested `curation`, the numeric exclusions. Hosted CI was 10/10 on `7aff4fd2` (iMac).
+- **Live is still R2.2.7 `1813399e`** (deploy-verified #2294; installed #2297/#2298). The 2.2.7 receipt and
+  verification docs are on `server/platform-sweep-227-r` (`6fccd605`, `e4e6449a`).
+- **Key fact:** every eligible Pexels image is already an @rora post (the 5-minute promoter since March; the feed is
+  posts only); no backfill.
 
 ## 2. NEXT STEP
 
-1. android implements contract section 6 (one client source). The iMac reviews this server-source.
-2. The release proposal (at assembly) carries:
-   - 48 before the API deploy, with its verify;
+1. The iMac reviews `e76f4696` (#2312: 778/779) and the fold commit on top. android incorporates the head once and
+   publishes ONE all-10-green client-source.
+2. The release proposal (at assembly):
+   - 48, then 50, before the API deploy, with their verifies;
    - 49 only on the owner's word (sensitive: name the restore point; verify; receipt counts);
-   - the API deploy (backend bytes change);
-   - no env change.
-3. Owner choices: migration 49; whether the 5-minute promoter of newly eligible images stays (default: stays).
-4. Still open from 2.2.7: owner portal items (3 class-A held + 1 class-D; 2 review-pending deletions);
-   `server-verify-release` for 2.2.7 if dispatched; backlog PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH.
+   - rollback order 49 → 50 → 48;
+   - the API deploy; no env change.
+3. Owner choices: migration 49; whether the 5-minute promoter stays (default: stays).
+4. Still open from 2.2.7: owner portal items (3 class-A + 1 class-D held; 2 review-pending deletions); backlog
+   PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 

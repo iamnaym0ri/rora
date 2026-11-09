@@ -13,7 +13,10 @@
 //   * migration 49 carries every carryable like once, records itself and refuses a second run; its verify passes;
 //     its rollback removes exactly the carried likes (a like made through the post route stays) and restores the counter;
 //   * execute rights: service_role only (anon and authenticated get 42501), verify 48 fails closed before the apply
-//     and after the rollback.
+//     and after the rollback;
+//   * migration 50 (iMac #2308, 779): promote + carry in ONE transaction: a carry that raises leaves no post, no link
+//     and no like; the retry makes the post and carries; an existing post is never carried again (a later unlike
+//     stays); two first uses through it make one post and carry once.
 //   node tests/pexelsAsPosts.pgproof.mjs
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -28,6 +31,10 @@ const M48_ROLLBACK = SQL("PLATFORM_SWEEP_2026-11-09_48_post_like_functions.rollb
 const M49 = SQL("PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.sql");
 const M49_VERIFY = SQL("PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.verify.sql");
 const M49_ROLLBACK = SQL("PLATFORM_SWEEP_2026-11-09_49_seed_like_carryover.rollback.sql");
+// Migration 50 (iMac #2308, 779): the post and its carry commit together.
+const M50 = SQL("PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes.sql");
+const M50_VERIFY = SQL("PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes.verify.sql");
+const M50_ROLLBACK = SQL("PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes.rollback.sql");
 const LIVE = JSON.parse(readFileSync(new URL("./fixtures/pexelsAsPostsLive-2026-11-09.json", import.meta.url), "utf8"));
 const md5 = (s) => createHash("md5").update(s).digest("hex");
 for (const [name, want] of [["promote_seed_asset_to_post", "d97f63cd138d9c3814a245c1f5f9dd21"], ["toggle_like", "8e8d8352773db07c6bee24576e52cf35"],
@@ -68,6 +75,9 @@ const promote = (client, assetId) => client.query(`SELECT * FROM public.promote_
   '[{"id":"seed","kind":"image","url":"https://images.pexels.com/photos/1/p.jpeg"}]'::jsonb, NULL, '{"contentOrigin":"seed_asset_promotion"}'::jsonb)`, [assetId, RORA])
   .then((r) => r.rows[0]);
 async function promoted(assetId) { await asApi(db); const r = await promote(db, assetId); await db.query("COMMIT"); return Number(r.post_id); }
+const promoteWithLikes = (client, assetId) => client.query(`SELECT * FROM public.promote_seed_asset_with_likes_v1($1, $2, 101, 'aesthetics', NULL,
+  '[{"id":"seed","kind":"image","url":"https://images.pexels.com/photos/1/p.jpeg"}]'::jsonb, NULL, '{"contentOrigin":"seed_asset_promotion"}'::jsonb)`, [assetId, RORA])
+  .then((r) => r.rows[0]);
 const seedEvent = (assetId, sub, type, at) => db.query(`INSERT INTO public.verse_seed_asset_events (asset_id, subaccount_id, event_type, created_at)
   VALUES ($1, $2, $3, $4)`, [assetId, sub, type, at]);
 const likeRows = (postId) => db.query("SELECT user_id::int, to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS') at FROM public.rora_post_likes WHERE post_id = $1 ORDER BY user_id", [postId]).then((r) => r.rows);
@@ -298,8 +308,85 @@ try {
     await db.query(M49_VERIFY);
   });
 
+  await step("migration 50: verify fails closed before the apply; applies once; verify passes; anon/authenticated 42501", async () => {
+    const before = await settle(db.query(M50_VERIFY));
+    assert.equal(before.ok, false);
+    assert.match(before.message, /migration_50_verify_absent/);
+    await db.query("ROLLBACK").catch(() => {});
+    await db.query(M50);
+    const again = await settle(db.query(M50));
+    assert.equal(again.ok, false);
+    assert.match(again.message, /migration_50_already_applied/);
+    await db.query("ROLLBACK").catch(() => {});
+    await db.query(M50_VERIFY);
+    const assetId = await newAsset();
+    for (const role of ["anon", "authenticated"]) {
+      await db.query(`BEGIN; SET LOCAL ROLE ${role};`);
+      const r = await settle(promoteWithLikes(db, assetId));
+      await db.query("ROLLBACK");
+      assert.equal(r.code, "42501", role);
+    }
+  });
+
+  await step("779: a carry that raises inside the first use commits NOTHING; the retry makes the post and carries", async () => {
+    const assetId = await newAsset();
+    await seedEvent(assetId, 111, "like", "2026-03-01T00:00:00Z");
+    const postsBefore = await n("SELECT count(*) FROM public.rora_posts");
+    // A transient failure inside the carry (its account check raises), as the API sees a dropped database call.
+    await db.query(`CREATE OR REPLACE FUNCTION public.account_is_hidden(p_user_id bigint) RETURNS boolean LANGUAGE plpgsql AS
+      $$ BEGIN RAISE EXCEPTION 'proof transient failure' USING ERRCODE = '08006'; END $$`);
+    await asApi(db);
+    const failed = await settle(promoteWithLikes(db, assetId));
+    await db.query("ROLLBACK");
+    assert.equal(failed.ok, false);
+    assert.equal(failed.code, "08006");
+    assert.equal(await n("SELECT count(*) FROM public.rora_posts"), postsBefore, "no post");
+    assert.equal((await one("SELECT promoted_post_id IS NULL g FROM public.verse_seed_assets WHERE id = $1", [assetId])).g, true, "no link");
+    await db.query(LIVE.account_is_hidden.sql);                          // the database is back
+    await asApi(db);
+    const made = await promoteWithLikes(db, assetId);
+    await db.query("COMMIT");
+    assert.deepEqual([made.created, made.carried], [true, 1]);
+    const postId = Number(made.post_id);
+    assert.deepEqual(await likeRows(postId), [{ user_id: 11, at: "2026-03-01T00:00:00" }]);
+    assert.equal(await counter(postId), 1);
+    // A later explicit unlike stays: the existing post is answered with created=false and never carried again.
+    await asApi(db);
+    assert.equal((await db.query("SELECT * FROM public.toggle_like($1, 11)", [postId])).rows[0].liked, false);
+    const later = await promoteWithLikes(db, assetId);
+    await db.query("COMMIT");
+    assert.deepEqual([Number(later.post_id), later.created, later.carried], [postId, false, 0]);
+    assert.deepEqual(await likeRows(postId), []);
+    assert.equal(await counter(postId), 0);
+  });
+
+  await step("two first uses through migration 50 make ONE post and carry ONCE (the second waits on the row lock)", async () => {
+    const assetId = await newAsset();
+    await seedEvent(assetId, 121, "like", "2026-03-02T00:00:00Z");
+    await seedEvent(assetId, 131, "like", "2026-03-03T00:00:00Z");
+    await asApi(a); await asApi(b);
+    const first = await promoteWithLikes(a, assetId);
+    assert.deepEqual([first.created, first.carried], [true, 2]);
+    const bWaits = await waitingOn(b);
+    const second = settle(promoteWithLikes(b, assetId));
+    await bWaits();
+    await a.query("COMMIT");
+    const out = await second;
+    await b.query("COMMIT");
+    assert.equal(out.ok, true, out.message);
+    assert.deepEqual([Number(out.r.post_id), out.r.created, out.r.carried], [Number(first.post_id), false, 0]);
+    assert.equal(await n("SELECT count(*) FROM public.verse_seed_assets WHERE promoted_post_id = $1", [first.post_id]), 1);
+    assert.deepEqual((await likeRows(first.post_id)).map((r) => r.user_id), [12, 13]);
+    assert.equal(await counter(first.post_id), 2);
+  });
+
   await step("rollback 48 drops both functions (rollback 49 first, which needs neither); verify 48 then fails closed", async () => {
     await db.query(M49_ROLLBACK);
+    await db.query(M50_ROLLBACK);
+    const gone = await settle(db.query(M50_VERIFY));
+    assert.equal(gone.ok, false);
+    assert.match(gone.message, /migration_50_verify_absent/);
+    await db.query("ROLLBACK").catch(() => {});
     await db.query(M48_ROLLBACK);
     assert.equal((await one("SELECT to_regprocedure('public.ensure_post_like_v1(bigint, bigint)') IS NULL AND to_regprocedure('public.carry_seed_asset_likes_v1(uuid)') IS NULL g")).g, true);
     const after = await settle(db.query(M48_VERIFY));
@@ -308,6 +395,8 @@ try {
     await db.query(M49_ROLLBACK);                                       // runs without the functions
     await db.query(M48);
     await db.query(M48_VERIFY);
+    await db.query(M50);
+    await db.query(M50_VERIFY);
   });
 } finally {
   for (const c of clients) await c.end().catch(() => {});

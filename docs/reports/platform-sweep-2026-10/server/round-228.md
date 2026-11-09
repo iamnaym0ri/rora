@@ -108,14 +108,100 @@ The coordinator's proof list maps as follows:
 | PS-FUNC-API-128 (owner decision 2.2.8) | fixed-unverified: server source + contract; android client work and the owner's 49 decision open |
 | PS-FUNC-API-776 (`seed:` exclude id emptied the feed page) | fixed-unverified |
 | PS-FUNC-API-777 (promotion job recorded 0 rows every run) | fixed-unverified |
+| PS-SEC-API-778 (iMac's ID; seed-event like skipped the like route's authority) | fixed-unverified (§7) |
+| PS-FUNC-API-779 (iMac's ID; a failed creation-time carry was never retried) | fixed-unverified (§7) |
 
 ## 6. Release notes for the proposal (when assembled)
 
-- Apply 48 before the API deploy; run its verify.
+- Apply 48, then 50 (§7), before the API deploy; run both verifies.
 - 49 only on the owner's word. It is sensitive: name the restore point; run it and its verify; the receipt records the
   NOTICE counts.
-- The API deploy needs 48. Without it, the seed-event like answers 503 and a new promotion logs "not carried". No env
-  change.
+- The API deploy needs 48 and 50. Without them, the seed-event like answers 503 and NO new post is made from a seed
+  asset (fail-closed: never a post without its carry); existing posts are unaffected. No env change.
+- Rollback order: 49 (if applied), then 50, then 48.
 - Live check after: `/health`; a feed page carries `curation` on @rora posts. Read-only, as in earlier verifications.
 
 MAIN UI TOUCHED: none. SWEEP-SOCIAL delta 0: no real like, comment, save, report or post was made.
+
+## 7. iMac #2308 on 7aff4fd2: 778 and 779 (`server-address-review` / `server-mw8je855-8pzpc`)
+
+The coordinator's scope: only these two findings. Everything accepted at #2308 is unchanged:
+- materialization identity and locking;
+- migrations 48 and 49, byte-identical;
+- comments, boards and reports;
+- the nested credit and the numeric exclusions.
+
+### 778 (P1): the seed-event like skipped the like route's authority
+
+- **Cause:** `likeSeedAssetAsPost` checked only `viewerMayReadPost` (moderation and the reader rule). That helper leaves
+  contact blocks and account privacy to its caller. The like route applies them in `resolvePostPrivateAccess`.
+- **Fix:** after the reader check and before any write, the same `resolvePostPrivateAccess` call the like route makes
+  (contact blocks, self-Verse membership, account privacy).
+  - A contact or visibility denial answers like an unavailable item (409 `seed_asset_unavailable`).
+  - A private account answers exactly the like route's 403 (`Account is private`, `privacy`).
+  - No like, no taste signal and no carry for that viewer.
+- **Not changed:** the post's own creation (lazy, on an eligible asset) can still happen before the check, because the
+  check needs the post. It is the same write the 5-minute promoter makes for every eligible asset, and it is not
+  attributable to the viewer.
+
+### 779 (P2): a failed creation-time carry was never retried
+
+- **Cause:** promotion (one transaction) and carry (a second one) were separate calls. A carry that failed after the
+  post committed was logged and dropped. Every later call found the post (`created=false`) and skipped it.
+- **Fix:** migration 50, `promote_seed_asset_with_likes_v1` (NOT sensitive: one new INVOKER function, service_role
+  only).
+  - It calls the live `promote_seed_asset_to_post` unchanged and, only when that call created the post,
+    `carry_seed_asset_likes_v1`, in the same transaction.
+  - A carry that raises rolls everything back (no post, no link, no like). The next use or the promoter makes both.
+  - A carry only runs on a post that did not exist a moment before, so a later explicit unlike is never undone.
+  - The API's separate carry call is removed.
+- **Files:** `PLATFORM_SWEEP_2026-11-09_50_seed_promotion_with_likes{,.verify,.rollback}.sql`.
+- **Rollback:** drops the function. The API then makes no new seed post (fail-closed). Roll back 49, then 50, then 48.
+
+### Proofs on the new head
+
+| Proof | Result |
+|---|---|
+| `pexelsAsPosts.pgproof.mjs` (PostgreSQL 17) | **11/11**: the 8 accepted steps, plus 50's verify (fails closed before the apply and after the rollback), single apply and 42501 for anon/authenticated. A carry that raises inside the first use (transient 08006) leaves no post, no link and no like; the retry makes the post and carries; a later `toggle_like` unlike stays (`created=false`, `carried=0`). Two first uses through 50: one post, carried once, the second waits on the row lock |
+| `pexelsAsPosts228.test.mjs` | **24/24**: the 17 accepted cases plus 7 new ones. Allowed-like control (like and taste written). Private 403 = the like route's body keys, with no like row, no like write and no taste write. Block 409 vs the like route's 404, with no write. Held post 409, with no write. Failed carry → 503, nothing made → retry 200 with the historical liker carried (`liked_by_me` true, count 2). Unlike preserved across later seed traffic. The iMac's probe as written passes. Stable over 4 runs |
+| Negative control | the two 7aff4fd2 service files put back: **5 fail** (the two 778 denials, the 779 recovery, the iMac's probe, the fixtures). The held-post and unlike cases pass on both (controls) |
+| Whole backend vitest, CI pgproof chain, ciGate, syntax, codec, control plane, worker, legal, secret scan | `evidence/round-228/ci-local-2.txt` |
+
+**Test harness note:** the two-first-likes case asserted each response's own after-commit count. vitest's module mock
+can resolve the lazy `import('./postCountsService.js')` to the real module when two requests import it at the same
+moment, so that line was timing-dependent. It passed at 7aff4fd2 by timing; production Node caches the import. It now
+reads the authoritative count sequentially.
+
+**Contract:** `pexels-as-posts-2026-11-09.2`, which adds §2 seed-event authority and refusals and §3 the
+same-transaction carry. The fixtures gain `seedEventPrivate` and `carryRecovered`; nothing else changed.
+
+**Legal:** `verseService.js` binding refreshed; `activationAllowed=false`; only the 4 inherited issues remain.
+
+## 8. android #2310: the final client fold (`server-contract-request` / `server-mw8jsbro-funzj`)
+
+The retried address-review published §7 as `e76f4696` (server-source #2312). This turn adds ONLY android's fold on top,
+as ONE commit (`server/platform-sweep-228`, fast-forward).
+
+- **Request** (android `b18d4d5e`, files sha256 = the dispatch's: `legal-binding-request.json` `d024e991…`,
+  `round228-final-fold-request.json` `7e6af84e…`): four bound client files and one frozen intent `bodyHash`. No API,
+  contract or migration change was asked.
+- **Folded exactly:** each required hash equals the sha256 of android's blob at `b18d4d5e`, and each current hash
+  equals ours.
+
+| Bound file | From | To |
+|---|---|---|
+| `rora-frontend/src/verseNav.jsx` | `ec89ba49` | `818eb013` |
+| `rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx` | `3ae68a38` | `4bc70e09` |
+| `rora-frontend/src/platform/composerStages.js` | `a29d3e36` | `e897a9e3` (the owner-authorized 497 patch; android's tree already binds it) |
+| `rora-frontend/src/platform/useComposerStages.js` | `f154bafa` | `e2b998d7` (same) |
+
+- **Freeze:** `backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json`.
+  - Before: sha256 = the request's `855dc562…`.
+  - The fold changes only `/arms/102/bodyHash` (`OPEN_POST_FOCUS`+`OPEN_POST`, the only arm with that intent):
+    `02185f8b2b5de6f1` → `edc55d0d6ccadd04`.
+  - Checked as JSON: every other value is identical, and `line`/`bodyChars` stay as the request instructs.
+- **Unchanged:** `activationAllowed=false`; 357 bindings; no guard touched.
+- **Expected on this server-only head** (same class as the earlier fold dispositions): Legal Artifact Integrity and
+  Frontend Lint And Build (the Vite legal guard and the freeze prebuild) are red SOLELY on these four client files and
+  this one bodyHash. Their bytes are on android's branch, and the server branch never carries client files. The
+  combined tree (`git merge-tree` of this head with android `b18d4d5e`) passes both: `evidence/round-228/combined-check.txt`.

@@ -34,7 +34,7 @@ const world = vi.hoisted(() => {
   process.env.SUPABASE_SERVICE_ROLE_KEY ||= "pexels-as-posts-not-a-real-key";
   process.env.RORA_PUBLIC_MEDIA_ORIGIN = "https://api.pexels-as-posts.invalid";
   process.env.RORA_MEDIA_REFERENCE_SECRET = "pexels-as-posts-reference-secret";
-  return { mem: null, activity: [], boardWrites: [], candidateCalls: [], rpcCalls: [] };
+  return { mem: null, activity: [], boardWrites: [], candidateCalls: [], rpcCalls: [], taste: [], carryFailures: 0 };
 });
 
 vi.mock("../shared/db.js", () => ({
@@ -105,6 +105,12 @@ vi.mock("../verseArch/verseModel.js", async (importOriginal) => {
     addPostToBoard: vi.fn(async ({ boardId, postId }) => { world.boardWrites.push({ boardId: String(boardId), postId: Number(postId) }); return { added: true, postSaveCount: 1 }; }),
     batchInsertImpressions: vi.fn(async () => {}),
     upsertEmbeddingJob: vi.fn(async () => {}),
+    // Every taste write the like path can make (applyTasteSignalFromPostInteraction), recorded.
+    upsertFeedPostFeatures: vi.fn(async (row) => { world.taste.push(["postFeatures", row?.postId]); }),
+    upsertFeedUserTasteEmb: vi.fn(async () => { world.taste.push(["tasteEmb"]); }),
+    upsertFeedUserProfile: vi.fn(async () => { world.taste.push(["profile"]); }),
+    insertFeedEvent: vi.fn(async () => { world.taste.push(["event"]); }),
+    insertTasteUpdateTripwire: vi.fn(async () => { world.taste.push(["tripwire"]); }),
   };
 });
 
@@ -151,6 +157,22 @@ const rpc = {
     a.promoted_post_id = id;
     world.promotions = (world.promotions || 0) + 1;
     return [{ post_id: id, created: true }];
+  },
+  // Migration 50: promote and, only when it created the post, carry, in ONE transaction. A carry that raises rolls the
+  // whole call back (no post, no link), as PostgreSQL does for the RPC's transaction.
+  promote_seed_asset_with_likes_v1: (args, t) => {
+    const before = { posts: t.rora_posts.length, link: t.verse_seed_assets.find((x) => x.id === args.p_asset_id)?.promoted_post_id ?? null, promotions: world.promotions };
+    const [row] = rpc.promote_seed_asset_to_post(args, t);
+    if (!row.created) return [{ ...row, carried: 0 }];
+    try {
+      if (world.carryFailures > 0) { world.carryFailures -= 1; throw Object.assign(new Error("fixture transient failure inside the carry"), { code: "08006" }); }
+      return [{ ...row, carried: rpc.carry_seed_asset_likes_v1({ p_asset_id: args.p_asset_id }, t) }];
+    } catch (err) {
+      t.rora_posts.length = before.posts;
+      t.verse_seed_assets.find((x) => x.id === args.p_asset_id).promoted_post_id = before.link;
+      world.promotions = before.promotions;
+      throw err;
+    }
   },
   toggle_like: (args, t) => {
     const existing = t.rora_post_likes.find((l) => String(l.post_id) === String(args.p_post_id) && String(l.user_id) === String(args.p_user_id));
@@ -220,6 +242,7 @@ function seed() {
     verse_board_items: [], verse_seed_asset_features: [], verse_feed_post_features: [], content_reports: [],
   }, { rpc });
   world.activity = []; world.boardWrites = []; world.candidateCalls = []; world.rpcCalls = []; world.promotions = 0;
+  world.taste = []; world.carryFailures = 0;
   promotion.resetOfficialAuthorCacheForTests();
 }
 
@@ -382,7 +405,10 @@ describe("an older client's seed-event like: the post is made on first use, like
     expect(x.body.postId).toBe(y.body.postId);
     expect(tables().rora_posts.filter((p) => p.media?.[0]?.id === `seed-${S5}`).length).toBe(1);
     expect(likes(x.body.postId).map((l) => l.user_id).sort()).toEqual([A, B]);
-    expect(y.body.counts.likeCount).toBe(2);
+    // The authoritative count, read sequentially. (Each response's own after-commit counts come from a lazy dynamic
+    // import that vitest's module mock can resolve to the real module when two requests import it at the same moment,
+    // which made this assertion timing-dependent; Node caches the import in production.)
+    expect((await focus(PB, x.body.postId)).body.post.like_count).toBe(2);
   });
 
   test("an asset that cannot be a post answers 409 seed_asset_unavailable and makes nothing", async () => {
@@ -438,9 +464,113 @@ describe("comments, boards, reports: the curated post's id, like any post; the o
   });
 });
 
+describe("iMac #2308: the seed-event like keeps the like route's authority (778) and never loses a carry (779)", () => {
+  const writesTo = (table) => world.mem.writes.filter((w) => w.table === table && w.op !== "select").length;
+  test("control: an allowed seed-event like writes the like and its taste signal", async () => {
+    const r = await seedEvent(PB, S1, "like");
+    await settle();
+    expect(r.statusCode).toBe(200);
+    expect(likes(9001).map((l) => l.user_id)).toEqual([B]);
+    expect(world.taste.length).toBeGreaterThan(0);
+  });
+
+  test("778: a private official account denies the seed like exactly like the like route (403), with no write", async () => {
+    const m = await import("../verseArch/verseModel.js");
+    m.getVerseSettingsForSubAccId.mockImplementation(async ({ subAccId }) => (Number(subAccId) === PR ? { privacy: { accountPrivate: true } } : {}));
+    try {
+      const ordinary = await like(PB, 9001);
+      const seed = await seedEvent(PB, S1, "like");
+      await settle();
+      expect([ordinary.statusCode, seed.statusCode]).toEqual([403, 403]);
+      expect(seed.body).toMatchObject({ error: "Account is private" });
+      expect(Object.keys(seed.body).sort()).toEqual(Object.keys(ordinary.body).sort());
+      expect(likes(9001)).toEqual([]);
+      expect(writesTo("rora_post_likes")).toBe(0);
+      expect(world.taste).toEqual([]);
+      fixture.seedEventPrivate = { status: seed.statusCode, body: { error: seed.body.error, privacy: seed.body.privacy } };
+    } finally {
+      m.getVerseSettingsForSubAccId.mockImplementation(async () => ({}));
+    }
+  });
+
+  test("778: a contact denial (block) denies the seed like as unavailable (409), with no write", async () => {
+    const original = world.mem.client.rpc;
+    world.mem.client.rpc = (name, args) => (name === "allowed_contact_content_v1" ? Promise.resolve({ data: [], error: null }) : original(name, args));
+    try {
+      const ordinary = await like(PB, 9001);
+      const seed = await seedEvent(PB, S1, "like");
+      await settle();
+      expect([ordinary.statusCode, seed.statusCode]).toEqual([404, 409]);
+      expect(seed.body).toMatchObject({ code: "seed_asset_unavailable", postId: null });
+      expect(likes(9001)).toEqual([]);
+      expect(world.taste).toEqual([]);
+    } finally {
+      world.mem.client.rpc = original;
+    }
+  });
+
+  test("778: a held curated post denies the seed like as unavailable (409), with no write", async () => {
+    tables().moderation_subject_state.push({ subject_type: "post", subject_id: "9001", visibility_state: "quarantined", decision_state: "pending_review", owner_user_id: RORA, metadata: {} });
+    const seed = await seedEvent(PB, S1, "like");
+    await settle();
+    expect(seed.statusCode).toBe(409);
+    expect(likes(9001)).toEqual([]);
+    expect(world.taste).toEqual([]);
+  });
+
+  test("779: a carry that fails inside the first use commits nothing; the retry makes the post AND carries", async () => {
+    world.carryFailures = 1;
+    const first = await seedEvent(PB, S2, "like");
+    expect(first.statusCode).toBe(503);
+    expect(first.body).toMatchObject({ code: "seed_post_unavailable", postId: null });
+    expect(tables().verse_seed_assets.find((a) => a.id === S2).promoted_post_id).toBeNull();
+    expect(tables().rora_posts.filter((p) => p.media?.[0]?.id === `seed-${S2}`)).toEqual([]);
+    expect(tables().rora_post_likes).toEqual([]);
+    const retry = await seedEvent(PB, S2, "like");
+    expect(retry.statusCode).toBe(200);
+    const postId = retry.body.postId;
+    expect(likes(postId).map((l) => [l.user_id, l.created_at])).toEqual([[A, "2026-05-02T10:00:00.000Z"], [B, T(41)]]);
+    const opened = await focus(PA, `seed:${S2}`);
+    expect(opened.body.post).toMatchObject({ liked_by_me: true, like_count: 2 });
+    fixture.carryRecovered = { first: { status: first.statusCode, body: { error: first.body.error, code: first.body.code, postId: first.body.postId } },
+      retry: { status: retry.statusCode, postId: retry.body.postId, counts: retry.body.counts }, historicalLiker: { liked_by_me: true, like_count: 2 } };
+  });
+
+  test("779: a later explicit unlike stays an unlike: an existing post is never carried again", async () => {
+    const made = await seedEvent(PB, S2, "like");
+    const postId = made.body.postId;
+    expect(likedBy(postId, A)).toBe(true);                          // carried at creation
+    expect((await like(PA, postId)).body.payload.liked).toBe(false); // A unlikes through the post route
+    for (const viewer of [PB, PA]) await seedEvent(viewer, S2, "save"); // later seed traffic
+    await seedEvent(PB, S2, "like");                                // a repeat first-use call: created=false
+    await focus(PB, `seed:${S2}`);
+    expect(likedBy(postId, A)).toBe(false);
+    expect((await focus(PA, postId)).body.post).toMatchObject({ liked_by_me: false, like_count: 1 });
+    expect(world.promotions).toBe(1);
+  });
+
+  test("reviewer #2308 probe, as written: carry failures can no longer strand a historical liker", async () => {
+    // The iMac's third probe injected a failure into a separate carry RPC. The API no longer calls one (the carry is
+    // inside promote_seed_asset_with_likes_v1), so the injection never fires and the liker is carried.
+    const original = world.mem.client.rpc; let failures = 1, carries = 0;
+    world.mem.client.rpc = (name, args) => {
+      if (name === "carry_seed_asset_likes_v1") { carries++; if (failures-- > 0) return Promise.resolve({ data: null, error: { code: "08006", message: "fixture transient failure" } }); }
+      return original(name, args);
+    };
+    try {
+      await seedEvent(PB, S2, "like"); await seedEvent(PB, S2, "like");
+      const opened = await focus(PA, `seed:${S2}`);
+      expect(opened.body.post.liked_by_me).toBe(true);
+      expect(carries).toBe(0);
+    } finally {
+      world.mem.client.rpc = original;
+    }
+  });
+});
+
 test("android contract fixtures (RORA_WRITE_FIXTURE=1 rewrites them)", () => {
   const scrub = (v) => JSON.parse(JSON.stringify(v, (k, x) => (k === "traceId" ? "<trace>" : x)));
-  const body = `${JSON.stringify(scrub({ contract: "pexels-as-posts-2026-11-09.1", curation: CURATION_S1, ...fixture }), null, 2)}\n`;
+  const body = `${JSON.stringify(scrub({ contract: "pexels-as-posts-2026-11-09.2", curation: CURATION_S1, ...fixture }), null, 2)}\n`;
   if (process.env.RORA_WRITE_FIXTURE === "1") fs.writeFileSync(FIXTURE, body);
   expect(fs.readFileSync(FIXTURE, "utf8")).toBe(body);
 });

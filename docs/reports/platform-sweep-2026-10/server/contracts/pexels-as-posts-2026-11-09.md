@@ -1,4 +1,8 @@
-# Client contract `pexels-as-posts-2026-11-09.1`: Pexels images are posts by @rora
+# Client contract `pexels-as-posts-2026-11-09.2`: Pexels images are posts by @rora
+
+`.2` (iMac #2308): the seed-event like now answers the like route's private-account 403, a block answers the
+unavailable 409, and a post made from a seed carries its earlier seed likes in the same transaction (a failed carry
+makes nothing and answers 503; the retry makes the post and carries). Every other line of `.1` is unchanged.
 
 Round 2.2.8, owner decision 8 Nov 23:58Z. This answers android's contract request #2303 (points 1-4). Server source:
 `server/platform-sweep-228`. Fixtures: `pexels-as-posts-2026-11-09.fixtures.json` (beside this file). They are the real
@@ -55,9 +59,16 @@ Use the numeric `postId` everywhere. Nothing is curated-specific.
   - the like is idempotent and can never become an unlike (`ensure_post_like_v1`);
   - the answer is `{ok, duplicate, postId, payload:{liked:true, like_count}, state:{likedByMe:true, savedByMe, hiddenByMe, dismissedByMe}, counts}`
     (fixture `seedEventLike`).
+- **seed-event authority:** the same as `POST /verses/posts/:postId/like`, plus the post's reader rule. Nothing is written
+  (no like, no taste signal) when it refuses.
 - **seed-event refusals:**
-  - `409 {"error":"Curated item not available","code":"seed_asset_unavailable","postId":null}` (fixture `seedEventUnavailable`);
-  - `503` `seed_post_unavailable` or `seed_like_unavailable` (try again later).
+  - `409 {"error":"Curated item not available","code":"seed_asset_unavailable","postId":null}` (fixture
+    `seedEventUnavailable`): the item cannot be a post, the post is held or removed, or a block or Verse membership
+    denies it. These look the same on purpose.
+  - `403 {"error":"Account is private","privacy":{…}}` (fixture `seedEventPrivate`): exactly the like route's answer
+    when the author's account is private to this viewer.
+  - `503` `seed_post_unavailable` (the post could not be made; nothing was made: try again, fixture `carryRecovered`) or
+    `seed_like_unavailable` (try again later).
 - **Other seed events** (`view`, `open`, `save`, `hide`, `dismiss`) stay seed taste signals and now answer `postId`. For
   a post, use `/verses/feed/event` as for any post.
 - **Notifications:** none to @rora for likes or comments on its posts. Other authors are notified exactly as before.
@@ -75,7 +86,10 @@ All are counted from like rows (`count(DISTINCT user_id)`), never from a stored 
 - A person who seed-liked an image gets one like on its post, dated at their first seed like.
 - So `liked_by_me` is true and the count includes it (fixture `carriedLikeFocus`: `{liked_by_me:true, like_count:1}`).
 - Unlike through the toggle removes it (`unlike`: `liked:false`, `likeCount:0`). Like again adds it back (`relike`).
-- A post made from now on (first use) carries its seed likes when it is made.
+- A post made from now on (first use or the 5-minute promoter) carries its seed likes in the SAME transaction
+  (migration 50): either the post and the carried likes exist, or neither does and the next use makes both. A carry
+  only ever runs on a post that did not exist a moment before, so it never undoes a later unlike (fixture
+  `carryRecovered`).
 
 **Not carried:**
 - Without migration 49, posts that already exist do not carry the old one-way likes. Those stay seed events only.
