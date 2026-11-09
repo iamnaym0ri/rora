@@ -6,13 +6,21 @@ export const CAMERA_OFF_MESSAGE = "Camera access is off for Rora. Turn it on in 
 export const MICROPHONE_OFF_MESSAGE = "Microphone access is off for Rora. Turn it on in your phone's Settings, then try again.";
 export const CALL_AUDIO_MESSAGE = "Call audio isn't available. Close any other call, then try again.";
 
+// Only a device the phone reports as busy is blamed on another app; an interrupted or unknown failure says only what
+// happened (owner, 9 Nov 2026: "another app is using the mic", which was inaccurate: the request had been cancelled).
+const DEVICE_BUSY = ['NotReadableError', 'TrackStartError'];
+const DEVICE_MISSING = ['NotFoundError', 'DevicesNotFoundError', 'OverconstrainedError'];
 export function callCaptureMessage(error, { video = false, audio = true } = {}) {
   if (['NotAllowedError', 'PermissionDeniedError', 'SecurityError'].includes(error?.name)) {
     if (video && audio) return "Camera or microphone access is off for Rora. Turn both on in your phone's Settings, then try again.";
     return video ? CAMERA_OFF_MESSAGE : MICROPHONE_OFF_MESSAGE;
   }
-  return video ? "Couldn't start the camera. Close any other app using it, then try again."
-    : "Couldn't start the microphone. Close any other app using it, then try again.";
+  if (DEVICE_BUSY.includes(error?.name)) {
+    return video ? "Couldn't start the camera. Close any other app using it, then try again."
+      : "Couldn't start the microphone. Close any other app using it, then try again.";
+  }
+  if (DEVICE_MISSING.includes(error?.name)) return video ? "No camera is available on this phone." : "No microphone is available on this phone.";
+  return video ? "The camera didn't start. Try again." : "The microphone didn't start. Try again.";
 }
 
 const ACCESS_OFF = [CAMERA_OFF_MESSAGE, MICROPHONE_OFF_MESSAGE,

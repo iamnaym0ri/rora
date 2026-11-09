@@ -125,7 +125,11 @@ export default function NativePlatformBridge() {
   // over it, the opening is over and later waits are spinners (appOpening.js).
   useEffect(() => { openingCommitted(); }, []);
   useEffect(() => () => { if (isNativeTrial()) finishDeviceTransfer(); }, [location.key]);
-  useEffect(() => () => { callPermissionActivity.cancel(); }, [location.key]);
+  // Leaving a page cancels a call's camera/microphone request still in flight. A state-only update of the SAME page
+  // is not leaving it. On the A16 (9 Nov 2026) a call tap produced a replace of /main/messages 34 ms before the
+  // call's microphone check began; cancelling on that new location key killed the check a moment after it started
+  // (the microphone opened fine), so calls failed with "Couldn't start the microphone" on both phones.
+  useEffect(() => () => { callPermissionActivity.cancel(); }, [location.pathname]);
   useEffect(() => { if (isNativeTrial() && auth.user?.id) void recoveryRef.current?.resume(); }, [auth.user?.id]);
   useEffect(() => {
     if (!isNativeTrial()) return undefined;

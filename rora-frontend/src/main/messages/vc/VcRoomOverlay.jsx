@@ -87,7 +87,7 @@ export default function VcRoomOverlay({
     const settings = !retry && Capacitor.isNativePlatform() && isCaptureAccessOff(errorText);
     return { key: 'error', text: errorText,
       action: retry ? { label: 'Try again', run: onRetry, disabled: busy }
-        : settings ? { label: 'Settings', run: () => { void Promise.resolve().then(() => RoraDevice.openSettings()).catch(() => {}); } } : null,
+        : settings ? { label: 'Settings', closes: true, run: () => { void Promise.resolve().then(() => RoraDevice.openSettings()).catch(() => {}); } } : null,
       onDismiss: errorText === errorMessage ? onDismissError : errorText === audioError ? () => setAudioError('') : undefined };
   }, [audioGate, audioError, busy, deafen.deafened, errorMessage, errorText, handleEnableAudio, onDismissError, onRetry, showRetry]);
 

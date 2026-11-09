@@ -21,20 +21,32 @@ async page => {
   await page.getByTestId('call-notice').filter({ hasText: 'Microphone access is off' }).waitFor();
   check('denied voice: no create/join/token/provider', await page.evaluate(() => !window.fixture.calls.some(c => c.method === 'post') && !window.fixture.rooms.length));
   await page.getByRole('button', { name: 'Start fixture video', exact: true }).click();
-  await page.getByTestId('call-notice').filter({ hasText: 'Camera or microphone access is off' }).waitFor();
-  check('video checks camera plus microphone', await page.evaluate(() => window.fixture.captureRequests.at(-1).audio && window.fixture.captureRequests.at(-1).video));
+  await page.waitForFunction(() => window.fixture.captureRequests.length === 2);
+  await page.getByTestId('call-notice').filter({ hasText: 'Microphone access is off' }).waitFor();
+  // Owner, 9 Nov 2026 (2.2.11): the preflight never opens the camera; turning the camera on is its own request.
+  check('video preflight asks for the microphone only', await page.evaluate(() => window.fixture.captureRequests.at(-1).audio && !window.fixture.captureRequests.at(-1).video));
+  // 2.2.12: a call problem off the call screen shows in the call's island (it stays: Settings is offered). A person
+  // swipes it up to get to the controls under it; so does this fixture.
+  const island = page.locator('[data-role="call-notice-island"]');
+  await island.waitFor();
+  await page.waitForTimeout(900); // let it finish dropping in (the message island's entrance)
+  const box = await island.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 - 70, { steps: 6 }); await page.mouse.up();
+  await island.waitFor({ state: 'detached' });
+  check('call island off the call screen: swiped up, it goes', true);
   await page.evaluate(() => { window.fixture.denyCapture = false; });
   await page.getByRole('button', { name: 'Start fixture call', exact: true }).click();
   await page.getByRole('button', { name: 'Turn on camera', exact: true }).waitFor();
   await page.waitForFunction(() => window.fixture.state.status === 'connected');
   check('voice preflight stops tracks before normal provider connection', await page.evaluate(() => window.fixture.stoppedTracks === 1 && window.fixture.rooms.length === 1 && window.fixture.state.status === 'connected'));
-  await page.evaluate(() => { window.fixture.deferCapture = true; });
-  await page.getByRole('button', { name: 'Turn on camera', exact: true }).click();
-  await page.waitForFunction(() => !!window.fixture.finishCapture);
-  await page.evaluate(() => { window.fixture.background(); window.fixture.finishCapture(); });
-  await page.waitForFunction(() => !window.fixture.state.session);
-  check('late camera permission after background never enables camera', await page.evaluate(() => window.fixture.stoppedTracks === 2 && window.fixture.rooms.every(r => !r.localParticipant.isCameraEnabled)));
-  check('background detaches provider and overlay', await page.evaluate(() => window.fixture.disconnects > 0 && !document.querySelector('.call-scene')));
+  // 2.2.11: turning the camera on is its own capture (no preflight to defer); a capture interrupted by the background
+  // is released by the owned-capture gate (callPermissionActivity.test.mjs). Here: the call itself survives.
+  await page.evaluate(() => window.fixture.background());
+  await page.waitForTimeout(300);
+  check('background never turns the camera on', await page.evaluate(() => window.fixture.rooms.every(r => !r.localParticipant.isCameraEnabled)));
+  // Owner, 9 Nov 2026 (2.2.11): a connected call keeps running in the background.
+  check('background keeps the connected call', await page.evaluate(() => window.fixture.state.status === 'connected' && !!window.fixture.state.session && window.fixture.disconnects === 0));
   await open();
   await page.evaluate(() => { window.fixture.deferCapture = true; });
   await page.getByRole('button', { name: 'Start fixture video', exact: true }).click();

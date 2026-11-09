@@ -53,7 +53,12 @@ export default function CallNoticeIsland({ notice }) {
   const onPointerMove = event => {
     if (!dragStart.current || dragStart.current.id !== event.pointerId) return;
     const moved = event.clientY - dragStart.current.y;
-    if (Math.abs(moved) > TAP_SLOP_PX) dragged.current = true;
+    if (Math.abs(moved) > TAP_SLOP_PX && !dragged.current) {
+      dragged.current = true;
+      // Only a real swipe takes the pointer (a mouse leaves the island mid-swipe; a finger does not). Taking it on
+      // press would send a tap on Try again / Settings to the island instead of the button.
+      try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch { /* touch keeps it already */ }
+    }
     setDrag(Math.min(0, moved));
   };
   const onPointerEnd = event => {
@@ -78,6 +83,9 @@ export default function CallNoticeIsland({ notice }) {
         onClick={() => {
           if (dragged.current) { dragged.current = false; return; }
           shown.action.run();
+          // An action that hands off (Settings) closes the island: left up, it sat over the screen's top controls on
+          // return. Try again keeps it, so the same failure again stays visible.
+          if (shown.action.closes) dismiss();
         }}>{shown.action.label}</button> : null}
     </div>
   </aside>, document.body);

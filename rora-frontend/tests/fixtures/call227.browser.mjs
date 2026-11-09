@@ -22,8 +22,9 @@ async page => {
   await page.waitForFunction(() => !!window.fixture.finishCapture);
   await page.evaluate(() => { window.fixture.inactivePrompt(); window.fixture.finishCapture(); });
   await page.waitForFunction(() => window.fixture.stoppedTracks === 1);
-  check('video intent reaches preflight with both permissions; no admission while inactive', await page.evaluate(() => {
-    const f = window.fixture; return f.captureRequests[0].audio && f.captureRequests[0].video && !f.calls.some(c => c.method === 'post');
+  // Owner, 9 Nov 2026 (2.2.11): the preflight asks for the microphone only; the camera's own capture is its request.
+  check('video intent reaches the microphone-only preflight; no admission while inactive', await page.evaluate(() => {
+    const f = window.fixture; return f.captureRequests[0].audio && !f.captureRequests[0].video && !f.calls.some(c => c.method === 'post');
   }));
   await page.evaluate(() => window.fixture.foreground()); await connected();
   check('owned iOS prompt survives: video create, unmuted mic and enabled camera', await page.evaluate(() => window.fixture.calls.find(c => c.url.endsWith('/create'))?.body.video === true && window.fixture.state.media.micEnabled));
@@ -37,7 +38,7 @@ async page => {
   await page.getByRole('button', { name: 'Start fixture call', exact: true }).click();
   await page.waitForFunction(() => window.fixture.state.status === 'connected');
   await page.evaluate(() => window.fixture.call.handleVideoCallClick()); await connected();
-  check('Video in an existing voice call requests camera and enables capture', await page.evaluate(() => window.fixture.captureRequests.at(-1).video === true && window.fixture.captureRequests.at(-1).audio === false));
+  check('Video in an existing voice call turns the camera on through its own capture (no camera preflight)', await page.evaluate(() => window.fixture.state.media.camEnabled && window.fixture.captureRequests.every(r => !r.video)));
 
   await open();
   await page.getByRole('button', { name: 'Feed', exact: true }).click();
@@ -46,7 +47,7 @@ async page => {
   await page.locator('.call-scene').waitFor();
   check('pickup renders full call scene over original Feed while canonical read is pending', await page.evaluate(() => window.fixture.state.route === '/main/feed' && window.fixture.state.admission && !window.fixture.state.session));
   await page.evaluate(() => { window.fixture.deferState = false; window.fixture.finishState(); }); await connected();
-  check('direct pickup keeps video and never navigates through DM', await page.evaluate(() => window.fixture.state.route === '/main/feed' && window.fixture.captureRequests[0].video));
+  check('direct pickup keeps video and never navigates through DM', await page.evaluate(() => window.fixture.state.route === '/main/feed' && window.fixture.state.media.camEnabled && window.fixture.captureRequests.every(r => !r.video)));
   await page.getByRole('button', { name: 'End call', exact: true }).click();
   await page.waitForFunction(() => !window.fixture.state.session && !window.fixture.state.admission);
   check('hang-up leaves original Feed in place and sends authoritative leave', await page.evaluate(() => window.fixture.state.route === '/main/feed' && window.fixture.calls.some(c => c.url.endsWith('/leave'))));
@@ -63,13 +64,13 @@ async page => {
   await page.locator('.call-scene').waitFor();
   check('timeline answer opens the full connecting scene before state or permissions resolve', await page.evaluate(() => window.fixture.state.admission && !window.fixture.captureRequests.length));
   await page.evaluate(() => { window.fixture.deferState = false; window.fixture.finishState(); }); await connected();
-  check('timeline stale voice card uses canonical video for both OS preflight and live tiles', await page.evaluate(() => window.fixture.captureRequests[0].video && window.fixture.state.media.camEnabled && window.fixture.state.media.micEnabled));
+  check('timeline stale voice card uses canonical video for the camera capture and live tiles', await page.evaluate(() => window.fixture.captureRequests.every(r => !r.video) && window.fixture.state.media.camEnabled && window.fixture.state.media.micEnabled));
 
   await open();
   await page.evaluate(() => { window.fixture.video = false; });
   await page.getByRole('button', { name: 'Answer fixture video', exact: true }).click();
   await page.waitForFunction(() => window.fixture.state.status === 'connected');
-  check('incoming stale video hint cannot override canonical voice intent', await page.evaluate(() => !window.fixture.captureRequests[0].video && !window.fixture.state.media.camEnabled));
+  check('incoming stale video hint cannot override canonical voice intent', await page.evaluate(() => !window.fixture.captureRequests.some(r => r.video) && !window.fixture.state.media.camEnabled));
 
   await open();
   await page.evaluate(() => { window.fixture.joinError = { status: 503, data: { code: 'call_state_unavailable' } }; });

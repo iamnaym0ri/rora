@@ -14,3 +14,9 @@ export function callNoticeTopic(text) {
 // message island does.
 export const CALL_NOTICE_MS = 8000;
 export const callNoticeStays = notice => Boolean(notice?.action);
+
+// The island's Settings action for access that is off (native phones only): opens Rora's page in Settings.
+export function accessSettingsAction(text, { native, isAccessOff, openSettings }) {
+  if (!native || !isAccessOff(text)) return null;
+  return { label: 'Settings', closes: true, run: () => { void Promise.resolve().then(() => openSettings()).catch(() => {}); } };
+}

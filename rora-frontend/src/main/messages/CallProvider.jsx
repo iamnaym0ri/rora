@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import toast from 'react-hot-toast';
 import axios from '../../axios.jsx';
@@ -7,6 +7,11 @@ import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { CallContext } from './CallContext.js';
 import useCallController from './vc/hooks/useCallController.js';
 import VcRoomOverlay from './vc/VcRoomOverlay.jsx';
+import CallNoticeIsland from './vc/components/CallNoticeIsland.jsx';
+import { isCaptureAccessOff } from './vc/lib/callDevice.js';
+import { accessSettingsAction } from './vc/lib/callNotice.js';
+import { RoraDevice } from '../../platform/roraDevice.js';
+import { Capacitor } from '@capacitor/core';
 import { defaultCallTitle } from './vc/lib/callTitle.js';
 import { useUserModeration } from '../moderation/userModerationContext.js';
 
@@ -27,11 +32,12 @@ export default function CallProvider({ children }) {
   const excursion = useRef(null), current = useRef(call); current.current = call;
   const returnedReceipt = useRef(null);
   const { setVcOverlayOpen } = call;
+  // Outcomes ("Call ended.") stay a passing notice. Problems show in the call's island (owner, 9 Nov 2026: like the
+  // message island, from the top, swiped up), on the call screen when it is open and here otherwise, e.g. a call
+  // that failed before its screen opened or a minimized call.
   useEffect(() => {
     const text = call.callNotice;
-    if (!text || CALL_QUIET.has(text)) return;
-    if (CALL_INFO.has(text)) toast(text.replace(/\.$/, ''), { id: 'call-notice', duration: 2500 });
-    else toast.error(text, { id: 'call-notice', duration: 5000 });
+    if (text && CALL_INFO.has(text)) toast(text.replace(/\.$/, ''), { id: 'call-notice', duration: 2500 });
   }, [call.callNotice]);
   const selection = call.selection, sessionId = call.callSession?.id;
   const participantKey = call.participants.map(person => person.identity).sort().join('|');
@@ -113,7 +119,14 @@ export default function CallProvider({ children }) {
     const ended = endForAll ? await call.cancelCall() : await call.leaveCurrentCall();
     if (back && ended) navigate(back.path, { state: back.state });
   };
+  const callScreenShown = Boolean((sessionId || call.admissionOpen) && call.vcOverlayOpen);
+  const offScreenText = callScreenShown ? '' : callScreenNotice(call.callNotice) || call.lastError || '';
+  const { dismissCallNotice } = call;
+  const offScreenNotice = useMemo(() => (offScreenText ? { key: 'call-off-screen', text: offScreenText, onDismiss: dismissCallNotice,
+    action: accessSettingsAction(offScreenText, { native: Capacitor.isNativePlatform(), isAccessOff: isCaptureAccessOff, openSettings: () => RoraDevice.openSettings() }) } : null),
+  [offScreenText, dismissCallNotice]);
   return <CallContext.Provider value={call}>{children}
+    {offScreenNotice ? <CallNoticeIsland notice={offScreenNotice} /> : null}
     {sessionId || call.admissionOpen ? <VcRoomOverlay open={call.vcOverlayOpen} busy={call.callBusy}
       canEnd={Boolean(sessionId) && String(hostId) === String(user?.id)} room={call.room} roomStatus={call.callBusy && !call.room ? 'connecting' : call.roomStatus}
       participants={call.participants} mediaState={call.mediaState} chatMessages={call.chatMessages} canChat={call.canChat}
