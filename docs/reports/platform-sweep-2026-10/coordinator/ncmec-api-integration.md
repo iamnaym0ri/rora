@@ -110,10 +110,10 @@ Source: https://report.cybertip.org/ispws/documentation/index.html (page "Last u
   - Encodings seen: submit and fileinfo as text/xml; upload, finish and retract as multipart.
   - The test file is a valid PNG (16×16, greyscale, CRCs correct).
   - The receipt contains no credentials, username or IP address (checked with grep, 0 hits).
-- **Not yet verified:** anything against NCMEC itself, and XSD validation. The schema needs credentials, so this waits for step 6.1.
+- Against NCMEC itself and against its XSD: DONE afterwards (section 7). After the iMac review fix (section 8): `ncmecReporter` **30/30**, related suites 46/46.
 
 ## 6. Next steps
-1. **Owner, laptop: test run.** In your own PowerShell window (not in the Claude chat), with the credentials for NCMEC's TEST environment:
+1. **DONE (section 7): owner test run.** For a re-run, in your own PowerShell window (not in the Claude chat), with the API credentials:
    ```powershell
    $env:NCMEC_CYBERTIP_USERNAME = Read-Host "NCMEC username"
    $env:NCMEC_CYBERTIP_PASSWORD = Read-Host "NCMEC password" -MaskInput
@@ -123,9 +123,12 @@ Source: https://report.cybertip.org/ispws/documentation/index.html (page "Last u
    node scripts/ncmecTestRun.mjs submit --receipt C:\Users\Joshua\rora-coordinator\sweep\ncmec\test-run-receipt.json
    Remove-Item Env:NCMEC_CYBERTIP_USERNAME, Env:NCMEC_CYBERTIP_PASSWORD
    ```
-   If `status` says NOT AUTHENTICATED, the credentials may be for production only. NCMEC usually issues test-environment access first; ask them for exttest access before anything touches production.
-2. **Coordinator:** validate the sample XML against the downloaded XSD, read the receipt, and fix whatever NCMEC refused. Re-run until A, B and C pass.
-3. **Review and release:** the iMac delta-reviews `coord/ncmec-api` (child-safety code has always had an independent review). It then goes into the next server release; the server deploys it.
+   The dashboard email login gets NOT AUTHENTICATED; the API login "Rora" works on both test and production (owner's browser check of production `/status`, 21:50Z).
+2. **DONE (section 7): coordinator.** The XSD validated 12/12 and the receipt was read; NCMEC refused nothing.
+3. **Review and release:**
+   - The iMac delta review (#2352) found CHANGES REQUIRED, one P2. It is fixed in section 8.
+   - Next: the iMac carries or re-checks the fix (a small delta).
+   - It then goes into the next server release; the server deploys it.
 4. **Owner, switch-on in production:**
    - Railway variables `NCMEC_CYBERTIP_USERNAME`, `NCMEC_CYBERTIP_PASSWORD`, `NCMEC_CYBERTIP_ENVIRONMENT=production`, applied the usual way before the guarded deploy.
    - **Never set `NCMEC_CYBERTIP_ENVIRONMENT=test` on the production server.** A real match would then upload the real file to NCMEC's test system and file no real report.
@@ -160,3 +163,21 @@ Source: https://report.cybertip.org/ispws/documentation/index.html (page "Last u
   - file details: full with B1; public; minimal; A1.
 - **This proves:** Rora's real client, XML builders, encodings (text/xml for submit/fileinfo, multipart for upload/finish/retract), MD5 check, response parsing and Request-ID capture all work against NCMEC's test API.
 - **Still unproven:** the production environment and the full server path. That path is a real match → case → claim → report state, and it is covered by unit tests and the migration 44 PG proof, not by NCMEC.
+
+## 8. iMac review (relay #2352, 9 Nov 21:55Z) and fix
+- **Verdict:** CHANGES REQUIRED, one P2 **PS-MON-API-780**, on e2afcd62d. Everything else was accepted:
+  - multipart finish/retract; the status description omitted; strict ID format;
+  - times whole seconds and in the past, and the upload time kept for recovery;
+  - the "Rora" fields, and no `additionalInfo` in production; the tool fixed to the test environment;
+  - the lease, identity, manual fallback, vendor-test and test/production guards unchanged;
+  - 28/28.
+- **780:** an uncertain `/finish` (e.g. two HTTP 502 answers) leaves the case `described` for recovery, as intended, but both answers' Request-IDs were lost. They were not in the detail (migration 44 has no same-state write) and not in the logs. Successful submit/upload/fileinfo Request-IDs were stored but not logged.
+- **Fix** (`ncmecCyberTipline.js`):
+  - Every NCMEC step that answers is logged as `NCMEC step answered` with step, ok, reason and Request-ID. This covers submit, upload and fileinfo on success, and each uncertain finish attempt.
+  - The final "finish outcome unknown" error lists every attempt (number, reason, HTTP status, Request-ID).
+  - The state handling is unchanged: still `described`, the lease still expires, and recovery still finishes it.
+- **Tests:** 2 new.
+  - Two 502 finishes with distinct Request-IDs: the state stays `described`, there is no owner hand-off, and both ids are in the final error and the step logs.
+  - Every successful step is logged with its id, and credentials never reach a log.
+  - Result: `ncmecReporter` 30/30; related suites 46/46.
+- The report sections 5 and 6 that were stale have been reconciled with section 7.

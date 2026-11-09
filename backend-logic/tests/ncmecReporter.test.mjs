@@ -470,3 +470,27 @@ test("GET /status: authenticated or not, and the description (username, IP addre
   const down = n.createNcmecClient({ base: "https://exttest.cybertip.org/ispws", authorization: BASIC, fetchImpl: npcFetch({ "/status": new TypeError("fetch failed") }).fetchImpl });
   assert.deepEqual(await down.status(), { ok: false, unknown: true, reason: "network_error", requestId: null });
 });
+
+// PS-MON-API-780 (iMac #2352): an uncertain finish keeps the report recoverable AND its Request-IDs; every step
+// that answered is logged with its id.
+test("uncertain finishes: both attempts' Request-IDs are logged; the report stays recoverable", async () => {
+  const bad = (id) => withRid({ status: 502, text: async () => "<html>bad gateway</html>" }, id);
+  const { r, state, logs, alerts } = reporter({ answers: { ...happy(), "/finish": [bad("rq-fin-a"), bad("rq-fin-b")] } });
+  await r.file(record());
+  assert.equal(state.rows[CASE].ncmec_report_state, "described", "never finished, never handed over as unreported");
+  assert.deepEqual(alerts, []);
+  const final = logs.find(([, msg]) => /finish outcome unknown/.test(msg));
+  assert.deepEqual(final[0].attempts.map((a) => [a.attempt, a.reason, a.httpStatus, a.requestId]), [[1, "http_502", 502, "rq-fin-a"], [2, "http_502", 502, "rq-fin-b"]]);
+  const steps = logs.filter(([, msg]) => msg === "NCMEC step answered").map(([f]) => [f.step, f.ok, f.requestId]);
+  assert.deepEqual(steps.filter(([s]) => s === "finish"), [["finish", false, "rq-fin-a"], ["finish", false, "rq-fin-b"]]);
+});
+
+test("every successful step is logged with its Request-ID (submit, upload, fileinfo; finish in the finished line)", async () => {
+  const answers = { "/submit": withRid(ok({ reportId: "4242" }), "rq-s"), "/upload": withRid(ok({ reportId: "4242", fileId: "f-77", hash: MD5 }), "rq-u"),
+    "/fileinfo": withRid(ok({ reportId: "4242" }), "rq-i"), "/finish": withRid(done(0), "rq-f") };
+  const { r, logs } = reporter({ answers });
+  await r.file(record());
+  assert.deepEqual(logs.filter(([, msg]) => msg === "NCMEC step answered").map(([f]) => [f.step, f.ok, f.requestId]), [["submit", true, "rq-s"], ["upload", true, "rq-u"], ["fileinfo", true, "rq-i"]]);
+  assert.ok(logs.some(([f, msg]) => /report finished/.test(msg) && f.requestId === "rq-f"));
+  assert.doesNotMatch(JSON.stringify(logs), /fixture-ncmec-PASSWORD|Basic /, "credentials never reach a log");
+});

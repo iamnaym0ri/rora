@@ -418,7 +418,13 @@ export function createNcmecReporter({
     return "manual";
   }
 
+  // Every NCMEC step that answered is logged with its Request-ID (docs §7.5), success or not, so a report can be
+  // traced with NCMEC even when its state could not record the id (PS-MON-API-780, iMac #2352).
+  const stepLog = (caseReference, step, answer, extra = {}) => log.info({ context: "knownContent.ncmec", caseReference, step,
+    ok: answer?.ok === true, ...(answer?.unknown ? { reason: answer.reason } : {}), requestId: answer?.requestId || null, ...extra }, "NCMEC step answered");
+
   async function finish(caseReference, token, reportId) {
+    const uncertain = [];
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const r = await api.finish(reportId);
       if (r.ok || r.code === NCMEC_CODES.ALREADY_FINISHED) {
@@ -427,11 +433,15 @@ export function createNcmecReporter({
         return "finished";
       }
       if (!r.unknown) return toManual(caseReference, token, `finish_refused_${r.code ?? r.httpStatus}`, reportId, r);
+      // An uncertain answer keeps the report recoverable; its Request-ID is what NCMEC needs to say what happened.
+      uncertain.push({ attempt: attempt + 1, reason: r.reason, httpStatus: r.httpStatus ?? null, requestId: r.requestId || null });
+      stepLog(caseReference, "finish", r, { attempt: attempt + 1 });
       await sleepImpl(1000);
     }
     // The report may have finished: never hand it to the owner as unreported. The lease expires and recovery
-    // finishes it again (5102 then counts as finished).
-    log.error({ context: "knownContent.ncmec", caseReference }, "Automated report finish outcome unknown; recovery retries it");
+    // finishes it again (5102 then counts as finished). The state stays `described` (migration 44 has no same-state
+    // write), so the attempts' Request-IDs live in this log line.
+    log.error({ context: "knownContent.ncmec", caseReference, attempts: uncertain }, "Automated report finish outcome unknown; recovery retries it");
     return "described";
   }
 
@@ -440,6 +450,7 @@ export function createNcmecReporter({
       uploadedToEspTimestamp: facts.uploadedAt ? ncmecDateTime(facts.uploadedAt, now()) : null,
       publiclyAvailable: facts.publiclyAvailable === true, industryClassification: facts.industryClassification || null }), reportId);
     if (!r.ok) return toManual(caseReference, token, r.unknown ? "fileinfo_unknown" : `fileinfo_refused_${r.code ?? r.httpStatus}`, reportId, r);
+    stepLog(caseReference, "fileinfo", r);
     await advance(caseReference, token, "described", { reportId, detail: rid("fileinfo", r) });
     return finish(caseReference, token, reportId);
   }
@@ -450,12 +461,14 @@ export function createNcmecReporter({
       const opened = await api.submit(xml);
       if (!opened.ok || !opened.reportId) return toManual(caseReference, token, opened.unknown ? "submit_unknown" : `submit_refused_${opened.code ?? opened.httpStatus}`, null, opened);
       const reportId = String(opened.reportId);
+      stepLog(caseReference, "submit", opened, { reportId });
       await advance(caseReference, token, "opened", { reportId, detail: { openedAt: now().toISOString(), publiclyAvailable: facts.publiclyAvailable === true,
         ...(facts.industryClassification ? { industryClassification: facts.industryClassification } : {}), ...(facts.uploadedAt ? { uploadedAt: facts.uploadedAt } : {}), ...rid("submit", opened) } });
       const md5 = crypto.createHash("md5").update(facts.bytes).digest("hex");
       const up = await api.upload(reportId, facts.bytes, { fileName: facts.fileName, mime: facts.mime });
       if (!up.ok || !up.fileId) return toManual(caseReference, token, up.unknown ? "upload_unknown" : `upload_refused_${up.code ?? up.httpStatus}`, reportId, up);
       if (String(up.hash || "").toLowerCase() !== md5) return toManual(caseReference, token, "upload_hash_mismatch", reportId, up);
+      stepLog(caseReference, "upload", up);
       await advance(caseReference, token, "uploaded", { reportId, detail: { fileId: String(up.fileId), md5, ...rid("upload", up) } });
       return describe(caseReference, token, reportId, String(up.fileId), facts);
     } catch (error) {
