@@ -1,0 +1,200 @@
+✖ feed: canonical curation retains authoritative carried likes despite obsolete seed flags (2.3217ms)
+✔ feed: actual handler unlikes, relikes and rolls back refusal without seed-event (218.0553ms)
+✖ focus: canonical curation retains authoritative carried likes despite obsolete seed flags (0.6571ms)
+✔ focus: actual handler unlikes, relikes and rolls back refusal without seed-event (200.8904ms)
+✔ legacy duplicate seed resolves once, numeric rows never materialize, signal preserved (0.5948ms)
+✖ carried postId resolves numeric focus; unavailable/malformed resolution never enables actions (1.4185ms)
+✔ credit only from versioned curation, URLs kept intact and unsafe schemes omitted (0.2903ms)
+✔ numeric exclusion identity rejects seed, local, native and malformed coordinates (0.1174ms)
+✖ real phone navigation carries only an allowed initial sheet: comments (233.3731ms)
+✖ real phone navigation carries only an allowed initial sheet: save (166.6287ms)
+✖ real phone navigation carries only an allowed initial sheet: actions (133.1581ms)
+✖ real phone navigation carries only an allowed initial sheet: untrusted (143.2114ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 5
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2023.1114
+
+✖ failing tests:
+
+test at tests\contracts\pexelsAsPosts228.test.mjs:20:3
+✖ feed: canonical curation retains authoritative carried likes despite obsolete seed flags (2.3217ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'obsolete' !== null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/pexelsAsPosts228.test.mjs:23:50)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'obsolete',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\pexelsAsPosts228.test.mjs:20:3
+✖ focus: canonical curation retains authoritative carried likes despite obsolete seed flags (0.6571ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/pexelsAsPosts228.test.mjs:24:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\pexelsAsPosts228.test.mjs:51:1
+✖ carried postId resolves numeric focus; unavailable/malformed resolution never enables actions (1.4185ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   attributionText: null,
+  +   author: {
+  +     displayName: '@rora',
+  +     id: null,
+  +     pfp: null,
+  +     username: 'rora'
+  +   },
+  +   commentCount: 0,
+  +   createdAt: null,
+  +   hashtags: [],
+  +   id: 'seed:11111111-1111-4111-8111-111111111111',
+  +   isOwner: false,
+  +   isSeedAsset: true,
+  +   likeCount: 0,
+  +   likedByMe: false,
+  +   media: undefined,
+  +   moderation: undefined,
+  +   raw: {
+  +     id: 'seed:11111111-1111-4111-8111-111111111111'
+  +   },
+  +   saveCount: 0,
+  +   seedAssetId: null,
+  +   sourceUrl: null,
+  +   text: '',
+  +   verseSubaccountId: null,
+  +   viewCount: 0
+  + }
+  - null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/pexelsAsPosts228.test.mjs:59:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { id: 'seed:11111111-1111-4111-8111-111111111111', text: '', author: { id: null, username: 'rora', displayName: '@rora', pfp: null }, media: undefined, hashtags: [], likeCount: 0, commentCount: 0, saveCount: 0, viewCount: 0, likedByMe: false, isSeedAsset: true, seedAssetId: null, createdAt: null, verseSubaccountId: null, isOwner: false, sourceUrl: null, attributionText: null, moderation: undefined, raw: { id: 'seed:11111111-1111-4111-8111-111111111111' } },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\pexelsAsPosts228.test.mjs:71:67
+✖ real phone navigation carries only an allowed initial sheet: comments (233.3731ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'comments'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/pexelsAsPosts228.test.mjs:81:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'comments',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\pexelsAsPosts228.test.mjs:71:67
+✖ real phone navigation carries only an allowed initial sheet: save (166.6287ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'save'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/pexelsAsPosts228.test.mjs:81:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'save',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\pexelsAsPosts228.test.mjs:71:67
+✖ real phone navigation carries only an allowed initial sheet: actions (133.1581ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'actions'
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/pexelsAsPosts228.test.mjs:81:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'actions',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\contracts\pexelsAsPosts228.test.mjs:71:67
+✖ real phone navigation carries only an allowed initial sheet: untrusted (143.2114ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - null
+
+      at TestContext.<anonymous> (file:///C:/rw/main-b4/rora-frontend/tests/contracts/pexelsAsPosts228.test.mjs:81:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

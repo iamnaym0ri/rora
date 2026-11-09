@@ -15,6 +15,10 @@ import HeldComments from "../../components/discussion/HeldComments.jsx";
 import { PostImage, PostVideo, PostEmptyMedia } from "../../main/feed/PostMedia.jsx";
 import { postMediaView } from "../../main/contracts/postAdmission.js";
 import VersePostNotice from "../VersePostNotice.jsx";
+import { canonicalAestheticPostId } from './curatedPosts.js';
+import CuratedPostCredit from './CuratedPostCredit.jsx';
+import ReportUserModal from '../../main/moderation/ReportUserModal.jsx';
+import '../../main/moderation/moderation.css';
 // AESTHETIC PHONE — Phase 3 full-screen Post Focus surface.
 // Blueprint: docs/parking3.md §AUTHORITATIVE BLUEPRINT REQUIREMENTS FOR POST FOCUS.
 // Owner: Verse runtime. Mounts ONLY inside the Aesthetic phone shell;
@@ -35,7 +39,6 @@ import VersePostNotice from "../VersePostNotice.jsx";
 // Endpoints reused (no backend / payload changes):
 //   - GET  /verses/feed/item
 //   - POST /verses/feed/event           (open / view events)
-//   - POST /verses/feed/seed-event      (seed asset like / view)
 //   - POST /verses/posts/:id/like
 //   - GET  /verses/posts/:id/comments
 //   - POST /verses/posts/:id/comments
@@ -114,6 +117,7 @@ function resolveMediaUrl(url, baseUrl = "") {
 
 function isSeedAssetLikePost(post) {
   if (!post || typeof post !== "object") return false;
+  if (canonicalAestheticPostId(post.id)) return false;
   return (
     asText(post?.contentOrigin || post?.content_origin).toLowerCase() === SEED_ASSET_CONTENT_ORIGIN
     || asText(post?.postType || post?.post_type).toLowerCase() === "editorial_seed"
@@ -275,6 +279,8 @@ function extractMedia(post) {
 }
 
 function normalizePost(rawPost, fallbackId) {
+  // A legacy seed is resolved by the focus read before actions are enabled.
+  if (rawPost && !canonicalAestheticPostId(rawPost.id) && !isLocalPostId(rawPost.id)) return null;
   if (!rawPost) {
     return fallbackId
       ? {
@@ -324,12 +330,10 @@ function normalizePost(rawPost, fallbackId) {
     viewCount: Number(seedAsset ? rawPost.viewCount ?? rawPost.view_count : counts?.views) || 0,
     likedByMe: Boolean(seedAsset ? rawPost.likedByMe : getPacketLikedByMe(rawPost)),
     isSeedAsset: seedAsset,
-    seedAssetId: extractSeedAssetId(rawPost),
+    seedAssetId: seedAsset ? extractSeedAssetId(rawPost) : null,
     createdAt: rawPost.createdAt || rawPost.created_at || null,
     verseSubaccountId: seedAsset ? null : getPacketSubaccountId(rawPost, author),
     isOwner: Boolean(rawPost.isOwner),
-    sourceUrl: rawPost.sourcePageUrl || rawPost.source_page_url || rawPost.sourceUrl || rawPost.source_url || null,
-    attributionText: rawPost.attributionText || rawPost.attribution_text || null,
     moderation: rawPost.moderation || rawPost._moderation,
     raw: rawPost,
   };
@@ -368,10 +372,14 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
   useEffect(() => { if (ownPost) setPost(normalizePost(ownPost, ownPost.id)); }, [ownPost]);
   const [related, setRelated] = useState([]);
   const [breakdown, setBreakdown] = useState(null);
-  const [loading, setLoading] = useState(!initialPost);
+  const [loading, setLoading] = useState(!initialPost || !canonicalAestheticPostId(initialPost.id));
   const [error, setError] = useState("");
   const [activeMedia, setActiveMedia] = useState(0);
-  const [activeSheet, setActiveSheet] = useState(null); // 'comments' | 'save' | 'actions' | 'breakdown' | null
+  const [activeSheet, setActiveSheet] = useState(() => {
+    const focus = routeState?.postFocus;
+    return String(focus?.postId) === String(postId) && ['comments', 'save', 'actions'].includes(focus?.initialSheet)
+      ? focus.initialSheet : null;
+  }); // 'comments' | 'save' | 'actions' | 'breakdown' | null
   const [presentSheet, setPresentSheet] = useState(null);
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerPresent, setViewerPresent] = useState(false);
@@ -462,7 +470,7 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
 
     // If post was prefetched and has stable id matching, still fetch to
     // freshen counts and related — but don't show the loader.
-    const initialMatch = initialPost && asText(initialPost.id) === asText(postId);
+    const initialMatch = initialPost && canonicalAestheticPostId(initialPost.id) && asText(initialPost.id) === asText(postId);
     if (!initialMatch) setLoading(true);
     setError("");
 
@@ -476,6 +484,7 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
         const payloadPost =
           data.post || data.item?.post || data.item || data;
         const next = normalizePost(payloadPost, postId);
+        if (!next) throw new Error('Curated item not available');
         if (next) {
           // Keep any hashtags we already had (e.g. from the feed-list payload
           // that opened this post) if the fresh fetch came back without them,
@@ -506,32 +515,20 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
     };
   }, [postId, verseId, verseType, initialPost]);
 
-  // Fire view event exactly once per postId.
+  // Fire once after the focus read supplies a canonical post, including a
+  // legacy seed link. Never send a seed ID to a post event endpoint.
   useEffect(() => {
-    if (!postId || isLocalPostId(postId) || viewedRef.current) return;
+    if (!canonicalAestheticPostId(post?.id) || viewedRef.current) return;
     viewedRef.current = true;
-    const seedAssetId = extractSeedAssetId({ id: postId }) || post?.seedAssetId;
-    if (isSeedAsset && seedAssetId) {
-      axios
-        .post(FEED_SEED_EVENT_ENDPOINT, {
-          verseType,
-          verseId,
-          assetId: seedAssetId,
-          eventType: "view",
-          metadata: { surface: "phone_post_focus" },
-        })
-        .catch(() => {});
-      return;
-    }
     axios
       .post(FEED_EVENT_ENDPOINT, {
         verseType,
         verseId,
-        postId,
+        postId: post.id,
         eventType: "view",
       })
       .catch(() => {});
-  }, [postId, isSeedAsset, post?.seedAssetId, verseId, verseType]);
+  }, [post?.id, verseId, verseType]);
 
   // Keyboard-safe sheets: read `--mobile-keyboard-inset` published by
   // the runtime hook so the comments composer can lift above the OS
@@ -680,28 +677,6 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
     const prevLiked = !!post.likedByMe;
     const prevCount = Number(post.likeCount || 0);
 
-    if (post.isSeedAsset) {
-      if (prevLiked || !post.seedAssetId) return;
-      const optimistic = Math.max(1, prevCount + 1);
-      setPost((p) => (p ? { ...p, likedByMe: true, likeCount: optimistic } : p));
-      try {
-        const res = await axios.post(FEED_SEED_EVENT_ENDPOINT, {
-          verseType,
-          verseId,
-          assetId: post.seedAssetId,
-          eventType: "like",
-          metadata: { surface: "phone_post_focus" },
-        });
-        const state = res?.data?.state || {};
-        setPost((p) =>
-          p ? { ...p, likedByMe: state?.likedByMe === true, likeCount: state?.likedByMe === true ? Math.max(optimistic, 1) : prevCount } : p
-        );
-      } catch {
-        setPost((p) => (p ? { ...p, likedByMe: prevLiked, likeCount: prevCount } : p));
-      }
-      return;
-    }
-
     const nextLiked = !prevLiked;
     const nextCount = Math.max(0, prevCount + (nextLiked ? 1 : -1));
     setPost((p) => (p ? { ...p, likedByMe: nextLiked, likeCount: nextCount } : p));
@@ -732,7 +707,7 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
   }, [emitIntent, post, verseType]);
 
   // Author byline → aesthetic profile.
-  const authorSubAccId = post?.author?.id || post?.verseSubaccountId || null;
+  const authorSubAccId = post?.verseSubaccountId || post?.author?.id || null;
   const openAuthorProfile = useCallback(() => {
     if (!authorSubAccId) return;
     emitIntent({
@@ -815,6 +790,10 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
 
   const handleReport = useCallback(() => {
     if (!post?.id || isLocalPostId(post.id)) return;
+    if (post.raw?.curation?.contract === 'seed_curation_v1') {
+      setActiveSheet('report');
+      return;
+    }
     emitIntent({
       type: "OPEN_REPORT_TARGET_SHEET",
       from: "AestheticPhonePostFocus",
@@ -1113,6 +1092,8 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
               </p>
             ) : null}
 
+            <CuratedPostCredit post={post.raw} />
+
             <div className="av-phone-postFocus__actionBar" data-role="post-focus-actions">
               <button
                 type="button"
@@ -1121,7 +1102,7 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
                 data-action="like"
                 disabled={localPost}
                 aria-pressed={post.likedByMe ? "true" : "false"}
-                aria-label="Like post"
+                aria-label={post.likedByMe ? 'Unlike post' : 'Like post'}
               >
                 <Heart size={18} fill={post.likedByMe ? "currentColor" : "none"} />
                 <span><VersePostCount item={post} field="likeCount" value={post.likeCount} /></span>
@@ -1162,17 +1143,6 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
                   <Bookmark size={18} />
                   <span>{post.saveCount}</span>
                 </button>
-              ) : post.sourceUrl ? (
-                <a
-                  className="av-phone-postFocus__action"
-                  data-action="source"
-                  href={post.sourceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <LinkIcon size={18} />
-                  <span>Source</span>
-                </a>
               ) : null}
             </div>
 
@@ -1259,6 +1229,11 @@ export default function AestheticPhonePostFocus({ postId: requestedPostId, verse
       ) : null}
 
       {/* Comments bottom sheet */}
+      {activeSheet === 'report' && canonicalAestheticPostId(post?.id) ? (
+        <ReportUserModal subject={{ subjectType: 'post', subjectId: post.id,
+          originArchitecture: 'verse', verseType, subaccountId: currentUserSubAccId }}
+          onClose={() => setActiveSheet(null)} />
+      ) : null}
       {presentSheet === "breakdown" ? (
         <BreakdownSheet
           open={activeSheet === "breakdown"}

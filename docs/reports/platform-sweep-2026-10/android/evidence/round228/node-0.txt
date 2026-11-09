@@ -1,0 +1,1223 @@
+✔ connected builds need explicit isolated HTTPS origins; preparation stays inert (3.7704ms)
+✔ association resources bind exact identities and reject placeholders/production host (1.4033ms)
+✔ release links cover the app host and existing website links without claiming marketing paths (2.5701ms)
+✔ association requests bypass the SPA fallback, including when the file is absent (5.9001ms)
+✔ W06 Android www alias uses verified website product paths and keeps single-task delivery (3.4955ms)
+✔ Android-only association equals the full generator's Android entry and still validates fingerprints (0.6783ms)
+﹣ iOS network-path observation: conservative mapping, deadline, races and cleanup (1.2981ms) # requires macOS with Xcode; native evidence remains unverified
+﹣ iOS notification extension: payload, details, avatar and credential fixtures (1.3582ms) # needs macOS with Xcode (xcrun swiftc)
+﹣ iOS notification store: the app and the extension in every interleaving (D4b, D4c) (0.2119ms) # needs macOS with Xcode (xcrun swiftc)
+﹣ iOS notification extension: reads stop at their byte limit (D5) (1.0721ms) # needs macOS with Xcode (xcrun swiftc)
+✔ a complete release profile resolves, and prints nothing secret (3.6737ms)
+✔ a release refuses every value it would otherwise have to invent (1.3869ms)
+✔ the trial identity cannot be released by accident (0.3481ms)
+✔ an app id must be a reverse-DNS identifier a store will accept (0.3038ms)
+✔ a build number is an integer that goes up, and a version is readable (0.5327ms)
+✔ an origin must be somewhere a phone can actually reach over TLS (0.2781ms)
+✔ signing is all four inputs or none, and required means required (0.5585ms)
+✔ the trial channel keeps its own rules, including refusing production (0.706ms)
+✔ an unknown channel is refused rather than treated as a trial (0.3625ms)
+Error:   Failed to scan for dependencies from entries:
+  C:/rw/main-b4/rora-frontend/channel-hub-layouts-harness.html
+C:/rw/main-b4/rora-frontend/channel-hub-setup-harness.html
+C:/rw/main-b4/rora-frontend/command-execution-harness.html
+C:/rw/main-b4/rora-frontend/designStudioHarness.html
+C:/rw/main-b4/rora-frontend/index.html
+C:/rw/main-b4/rora-frontend/operational-telemetry-harness.html
+C:/rw/main-b4/rora-frontend/profile-harness.html
+C:/rw/main-b4/rora-frontend/share-sheet-invite-harness.html
+C:/rw/main-b4/rora-frontend/switchboard-composer-harness.html
+C:/rw/main-b4/rora-frontend/switchboard-context-harness.html
+C:/rw/main-b4/rora-frontend/switchboard-harness.html
+C:/rw/main-b4/rora-frontend/switchboard-integration-harness.html
+C:/rw/main-b4/rora-frontend/vc-room-harness.html
+C:/rw/main-b4/rora-frontend/dist-mobile/index.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch4-report-overview.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-comments.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-links.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-media-sections.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-owner-extras.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-post-chrome.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-release-fix.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round2-cards.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round2-engagement.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round2-labels.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round2-links.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round2-share.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round3-cards.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round3-contracts.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round3-overlays.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-round3-saved.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/batch5-share.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/call-adapters.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/call-audio-check.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/call-ui-preview.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/canonical-author.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/focus-parity.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/pexels228.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/phase4-device.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/phase6-recovery.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-age-recovery.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-auth.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-birthday.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-call-admission.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-call-report.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-channel-retry.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs1-aesthetic.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs1-desktop.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs1-main-composer.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs1-reader-visuals.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs1-showcase.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs1.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs5.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs6-hub.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs6-native-post.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs6-observation.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs6-post-cp.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-cs6-post-view.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-f.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-grooming-report.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-chatblock.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-comments.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-hub.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-legacy-comments.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-lookinto.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-messages.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-profile.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-held-verse.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-lookinto-channel-retry.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-minor-settings.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-native-retry.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-parent-link.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-parent-time.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-profile-refusal.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-reader-profile.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-release223.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-room-remove.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-security.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-settings-keyboard.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-settings-review.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-showcase.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-signin-region.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-signup-gates.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-update.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-verse-dm-retry.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/platform-sweep-verse-report.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/posting227.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/service-notice.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-aesthetic.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-counts.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-entry.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-feed.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-images.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-island.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-keyboard.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-library-counts.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-main-images.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-main-profile.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-notices.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-overview.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-post-images.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-preview.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-profile-counts.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-room-composer.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-scroll.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-send.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-sharing.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-showcase.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-tracker.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-unread.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-verse-counts.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/sweep225-work-images.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/text-receipt.html
+C:/rw/main-b4/rora-frontend/tests/fixtures/verse-logs227.html
+C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-attachments/index.html
+C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-comments/caret.html
+C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-comments/index.html
+C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-comments/native.html
+C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-comments/profile.html
+C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-create/index.html
+C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-look/index.html
+C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-look-discussion/index.html
+C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-native-avatars/index.html
+C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-preview/index.html
+C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-replies/feed.html
+C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-replies/native.html
+C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-replies/sheet.html
+C:/rw/main-b4/rora-frontend/output/playwright/main-batch4-share-search/index.html
+C:/rw/main-b4/rora-frontend/android/build/reports/problems/problems-report.html
+C:/rw/main-b4/rora-frontend/android/app/build/reports/tests/testDebugUnitTest/index.html
+C:/rw/main-b4/rora-frontend/android/app/src/main/assets/public/index.html
+C:/rw/main-b4/rora-frontend/android/app/build/reports/tests/testDebugUnitTest/classes/com.rorasocial.trial.CallCapturePolicyTest.html
+C:/rw/main-b4/rora-frontend/android/app/build/reports/tests/testDebugUnitTest/classes/com.rorasocial.trial.PlayAgeSignalMappingTest.html
+C:/rw/main-b4/rora-frontend/android/app/build/reports/tests/testDebugUnitTest/packages/com.rorasocial.trial.html
+C:/rw/main-b4/rora-frontend/android/app/build/intermediates/assets/debug/mergeDebugAssets/public/index.html
+C:/rw/main-b4/rora-frontend/android/app/build/intermediates/assets/release/mergeReleaseAssets/public/index.html
+
+  [31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1213:28)
+    at handleRequest (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:626:17)
+    at handleIncomingPacket (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:651:7)
+    at Socket.readFromStdout (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:579:7)
+    at Socket.emit (node:events:514:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1137:21)
+    at buildOrContextImpl (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:852:5)
+    at Object.buildOrContext (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:678:5)
+    at C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:27)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1872:58)
+    at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    rora-frontend/src/main/MainShell.jsx:73:54:
+[37m      73 │ ...t, { MAIN_SEARCH_FOCUS_EVENT } from [32m"./tutorial/TutorialHost.jsx"[37m;
+         ╵                                        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1213:28)
+    at handleRequest (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:626:17)
+    at handleIncomingPacket (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:651:7)
+    at Socket.readFromStdout (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:579:7)
+    at Socket.emit (node:events:514:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1137:21)
+    at buildOrContextImpl (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:852:5)
+    at Object.buildOrContext (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:678:5)
+    at C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:27)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1872:58)
+    at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    rora-frontend/src/designStudio/runtime/DesignStudioRuntime.jsx:6:7:
+[37m      6 │ } from [32m"../core/registryCatalog.mjs"[37m;
+        ╵        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1213:28)
+    at handleRequest (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:626:17)
+    at handleIncomingPacket (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:651:7)
+    at Socket.readFromStdout (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:579:7)
+    at Socket.emit (node:events:514:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1137:21)
+    at buildOrContextImpl (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:852:5)
+    at Object.buildOrContext (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:678:5)
+    at C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:27)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1872:58)
+    at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    rora-frontend/src/blocks/features/discoveryLoopBlock.jsx:47:32:
+[37m      47 │ ...scoveryLoopDetail from [32m"./discovery-loop/DiscoveryLoopDetail.jsx"[37m;
+         ╵                           [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1213:28)
+    at handleRequest (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:626:17)
+    at handleIncomingPacket (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:651:7)
+    at Socket.readFromStdout (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:579:7)
+    at Socket.emit (node:events:514:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1137:21)
+    at buildOrContextImpl (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:852:5)
+    at Object.buildOrContext (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:678:5)
+    at C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:27)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1872:58)
+    at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    rora-frontend/src/blocks/features/readerArchiveBlock.jsx:41:36:
+[37m      41 │ ...aderLayout } from [32m"./reader/presentation/readerLayoutRegistry.js"[37m;
+         ╵                      [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1213:28)
+    at handleRequest (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:626:17)
+    at handleIncomingPacket (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:651:7)
+    at Socket.readFromStdout (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:579:7)
+    at Socket.emit (node:events:514:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1137:21)
+    at buildOrContextImpl (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:852:5)
+    at Object.buildOrContext (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:678:5)
+    at C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:27)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1872:58)
+    at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    rora-frontend/src/main/messages/MessagesSection.jsx:107:37:
+[37m      107 │ ...tDeepLinkPrompt from [32m"./components/SharedPostDeepLinkPrompt.jsx"[37m;
+          ╵                         [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1213:28)
+    at handleRequest (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:626:17)
+    at handleIncomingPacket (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:651:7)
+    at Socket.readFromStdout (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:579:7)
+    at Socket.emit (node:events:514:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1137:21)
+    at buildOrContextImpl (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:852:5)
+    at Object.buildOrContext (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:678:5)
+    at C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:27)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1872:58)
+    at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    rora-frontend/src/blocks/features/collectionAtlasBlock.jsx:43:29:
+[37m      43 │ ...t AtlasEntryLedger from [32m"./collection-atlas/AtlasEntryLedger.jsx"[37m;
+         ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1213:28)
+    at handleRequest (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:626:17)
+    at handleIncomingPacket (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:651:7)
+    at Socket.readFromStdout (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:579:7)
+    at Socket.emit (node:events:514:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1137:21)
+    at buildOrContextImpl (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:852:5)
+    at Object.buildOrContext (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:678:5)
+    at C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:27)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1872:58)
+    at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    rora-frontend/src/designStudio/runtime/DesignStudioRuntime.jsx:9:7:
+[37m      9 │ } from [32m"../core/logic/shapeContractSchema.mjs"[37m;
+        ╵        [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1213:28)
+    at handleRequest (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:626:17)
+    at handleIncomingPacket (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:651:7)
+    at Socket.readFromStdout (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:579:7)
+    at Socket.emit (node:events:514:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1137:21)
+    at buildOrContextImpl (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:852:5)
+    at Object.buildOrContext (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:678:5)
+    at C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:27)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1872:58)
+    at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    rora-frontend/src/blocks/features/discoveryLoopBlock.jsx:48:34:
+[37m      48 │ ...eryLoopComposer from [32m"./discovery-loop/DiscoveryLoopComposer.jsx"[37m;
+         ╵                         [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1213:28)
+    at handleRequest (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:626:17)
+    at handleIncomingPacket (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:651:7)
+    at Socket.readFromStdout (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:579:7)
+    at Socket.emit (node:events:514:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1137:21)
+    at buildOrContextImpl (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:852:5)
+    at Object.buildOrContext (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:678:5)
+    at C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:27)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1872:58)
+    at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    rora-frontend/src/main/messages/MessagesSection.jsx:108:27:
+[37m      108 │ import JoinVerseModal from [32m"./components/JoinVerseModal.jsx"[37m;
+          ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1213:28)
+    at handleRequest (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:626:17)
+    at handleIncomingPacket (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:651:7)
+    at Socket.readFromStdout (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:579:7)
+    at Socket.emit (node:events:514:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1137:21)
+    at buildOrContextImpl (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:852:5)
+    at Object.buildOrContext (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:678:5)
+    at C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:27)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1872:58)
+    at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    rora-frontend/src/main/MainShell.jsx:74:42:
+[37m      74 │ ...{ announceFirstStepProgress } from [32m"./tutorial/tutorialEvents.js"[37m;
+         ╵                                       [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1213:28)
+    at handleRequest (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:626:17)
+    at handleIncomingPacket (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:651:7)
+    at Socket.readFromStdout (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:579:7)
+    at Socket.emit (node:events:514:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1137:21)
+    at buildOrContextImpl (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:852:5)
+    at Object.buildOrContext (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:678:5)
+    at C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:27)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1872:58)
+    at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    rora-frontend/src/blocks/features/collectionAtlasBlock.jsx:44:26:
+[37m      44 │ import AtlasComposer from [32m"./collection-atlas/AtlasComposer.jsx"[37m;
+         ╵                           [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mThe server is being restarted or closed. Request is outdated[0m [1m[35m[plugin vite:dep-scan][0m
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1213:27:
+[37m      1213 │         let result = await [32m[37mcallback({
+           ╵                            [32m^[0m
+
+    at throwClosedServerError (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42185:15)
+    at EnvironmentPluginContainer.resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:42364:9)
+    at resolveId (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14314:40)
+    at resolve (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14325:28)
+    at file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14534:34
+    at requestCallbacks.on-resolve (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1213:28)
+    at handleRequest (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:626:17)
+    at handleIncomingPacket (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:651:7)
+    at Socket.readFromStdout (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:579:7)
+    at Socket.emit (node:events:514:28)
+
+  This error came from the "onResolve" callback registered here:
+
+    rora-frontend/node_modules/esbuild/lib/main.js:1137:20:
+[37m      1137 │       let promise = [32m[37msetup({
+           ╵                     [32m^[0m
+
+    at setup (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14529:13)
+    at handlePlugins (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1137:21)
+    at buildOrContextImpl (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:852:5)
+    at Object.buildOrContext (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:678:5)
+    at C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:2030:27)
+    at Object.context (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1872:58)
+    at prepareEsbuildScanner (file:///C:/rw/main-b4/rora-frontend/node_modules/vite/dist/node/chunks/dep-Dm0c1Wj2.js:14266:24)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    rora-frontend/src/designStudio/runtime/DesignStudioRuntime.jsx:10:36:
+[37m      10 │ import { DesignStudioOverlay } from [32m"../DesignStudioOverlay.jsx"[37m;
+         ╵                                     [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+    at failureErrorWithLog (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1463:15)
+    at C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:924:25
+    at runOnEndCallbacks (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:1303:45)
+    at buildResponseToResult (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:922:7)
+    at C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:934:9
+    at new Promise (<anonymous>)
+    at requestCallbacks.on-end (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:933:54)
+    at handleRequest (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:626:17)
+    at handleIncomingPacket (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:651:7)
+    at Socket.readFromStdout (C:\rw\main-b4\rora-frontend\node_modules\esbuild\lib\main.js:579:7)
+✔ public documents render every section without account state or a network request (3750.9319ms)
+✔ public routes preserve safe return origins without widening protected routes (0.3972ms)
+✔ hosting resolves every generated document before the SPA fallback and retains deploy guard (6.9166ms)
+✔ security response headers cover every path without changing deploy authorization (1.4379ms)
+✔ executable content is same-origin; inline handlers, eval, framing and base rewriting stay denied (1.4644ms)
+✔ network allowances are constrained to application transports, never arbitrary HTTPS scripts or connections (0.4208ms)
+✔ association content types and legal/share routing retain their existing responsibilities (0.4763ms)
+✔ canonical share types, slugs and approved alternate web origin keep the non-looping handoff (8.6721ms)
+✔ share metadata cannot redirect to foreign, active, credentialed, non-share or looping destinations (13.4977ms)
+✔ server responses outrank offline hints; auth/permission/validation/limit stay distinct (1.516ms)
+✔ native/browser flag alone, DNS and unqualified WK errors stay uncertain (0.2922ms)
+✔ Reader uses the central service/uncertain copy and preserves permission denials (0.2689ms)
+✔ cancellation and suspended requests never become outage notices (0.1435ms)
+✔ simultaneous failures form one incident; Close survives subsequent failures (0.5282ms)
+✔ Close does not execute reads or settle pending work; page change permits a fresh incident (1.3428ms)
+✔ unrelated or older success cannot dismiss a failed read (0.2654ms)
+✔ late failure after a newer matching success is ignored (0.176ms)
+✔ query-specific unknown reads do not clear each other (0.4005ms)
+✔ retry uses current read owner and clears only its own successful completion (0.723ms)
+✔ action failures can invoke only connection check; no captured mutation replay (0.3192ms)
+✔ failed connection check preserves incident and Close; no automatic retry loop (0.4636ms)
+✔ connection check cannot clear a newer action failure (0.4135ms)
+✔ failed safe check updates current evidence without reviving dismissed or newer failures (0.3934ms)
+✔ retry coalesces repeated taps and concurrent events (0.3078ms)
+✔ unmounted and replaced owners cannot be retried or publish late results (0.4278ms)
+✔ session reset retires outstanding checks and old failures (0.2811ms)
+✔ successful health check never certifies a still-failing owned authority (0.281ms)
+✔ same-ID receipt retires only its action notice and late failure, never another operation (0.3186ms)
+✔ a terminal response cannot retire a newer outage or an unrelated query (3.2116ms)
+✔ cancel/no-response/timeout do not count as a definitive refusal (2.0676ms)
+✔ terminal GET/HEAD/OPTIONS settles only its own notice, never action evidence (1.2761ms)
+✔ unmounted/replaced owners and prior sessions cannot settle the current outage (0.3355ms)
+✔ resource policy refuses unsafe URL case 1 at projection and navigation (4.432ms)
+✔ resource policy refuses unsafe URL case 2 at projection and navigation (0.241ms)
+✔ resource policy refuses unsafe URL case 3 at projection and navigation (0.1496ms)
+✔ resource policy refuses unsafe URL case 4 at projection and navigation (0.1358ms)
+✔ resource policy refuses unsafe URL case 5 at projection and navigation (0.1719ms)
+✔ resource policy refuses unsafe URL case 6 at projection and navigation (0.1412ms)
+✔ resource policy refuses unsafe URL case 7 at projection and navigation (0.1602ms)
+✔ resource policy refuses unsafe URL case 8 at projection and navigation (0.3175ms)
+✔ resource policy refuses unsafe URL case 9 at projection and navigation (0.2161ms)
+✔ resource policy refuses unsafe URL case 10 at projection and navigation (1.0436ms)
+✔ resource policy refuses unsafe URL case 11 at projection and navigation (0.219ms)
+✔ resource policy refuses unsafe URL case 12 at projection and navigation (0.1185ms)
+✔ resource policy refuses unsafe URL case 13 at projection and navigation (0.2683ms)
+✔ resource policy refuses unsafe URL case 14 at projection and navigation (0.1853ms)
+✔ resource policy refuses unsafe URL case 15 at projection and navigation (0.1265ms)
+✔ resource policy refuses unsafe URL case 16 at projection and navigation (0.2013ms)
+✔ resource policy refuses unsafe URL case 17 at projection and navigation (0.1612ms)
+✔ resource policy refuses unsafe URL case 18 at projection and navigation (0.1112ms)
+✔ new links fail before transport; HTTP(S) retains exact cleaned request identity (2.0737ms)
+✔ private files still require fresh authorized access; unsafe public bytes never become a direct target (0.3177ms)
+✔ signed-response navigation validates again and opens with no opener or referrer (0.3414ms)
+✔ content_refused: real transport/controller preserve draft, revision, identity and truthful feedback (14.2839ms)
+✔ text_screening_unavailable: real transport/controller preserve draft, revision, identity and truthful feedback (1.4439ms)
+✔ 202/malformed fulfilment does not clear the profile draft or claim saved (1.7251ms)
+✔ wrong status/code or already committed results never become a text refusal (0.6958ms)
+✔ accepted normal and replay receipts still clear the draft (1.7366ms)
+✔ checking: own content survives without raw provider state (4.4861ms)
+✔ awaitingReview: own content survives without raw provider state (0.3445ms)
+✔ released: own content survives without raw provider state (0.29ms)
+✔ refused: strip removed body, bytes and reply; scrub current quotes (0.4634ms)
+✔ refusedChildSafety: strip removed body, bytes and reply; scrub current quotes (0.2169ms)
+✔ private malformed reason and non-owner projections cannot add display authority (0.3137ms)
+✔ preview 404: only a missing byte object carries the bounded notReady hint (2.3953ms)
+✔ preview 403: only a missing byte object carries the bounded notReady hint (0.3939ms)
+✔ preview 500: only a missing byte object carries the bounded notReady hint (0.3947ms)
+✔ row removal aborts access and rejects its late receipt; replacement access remains independent (0.8895ms)
+✔ removed preview revokes its local object URL and drops a late blob (0.6917ms)
+✔ committed-deleted send keeps a terminal replacement without deleting or retrying (56.2043ms)
+✔ released held replacement resolves canonical receipt and flushes before original removal (8.6846ms)
+✔ held without a canonical receipt cannot remove original (3.37ms)
+✔ refused without a canonical receipt cannot remove original (2.487ms)
+✔ released without a canonical receipt cannot remove original (2.0338ms)
+✔ a bare committed boolean cannot enable manual removal (0.3094ms)
+✔ replacement keeps original body/reply, saves before writes, exact UUID delete after receipt (3.6376ms)
+✔ fresh denied never uploads or sends (0.729ms)
+✔ fresh routing never uploads or sends (0.4867ms)
+✔ fresh missing never uploads or sends (0.4763ms)
+✔ released is not a terminal failure (0.5236ms)
+✔ checking is not a terminal failure (0.3116ms)
+✔ awaiting_review is not a terminal failure (0.2432ms)
+✔ refused is not a terminal failure (0.208ms)
+✔ foreign sender is not eligible (0.2848ms)
+✔ empty filtered page follows exact opaque cursor (4.268ms)
+✔ picker rechecks state and original text before writes (0.9997ms)
+✔ wrong source descriptors are rejected (0.943ms)
+✔ lost stage reuses action and slot, exact bytes required after reload (2.1471ms)
+✔ lost send: absent receipt remains unknown on repeated checks; no resend, upload or cleanup (1.9624ms)
+✔ readUnknown never means absent (1.3328ms)
+✔ bare404 never means absent (2.5476ms)
+✔ deleteLost keeps accepted receipt and only repeats cleanup (1.7143ms)
+✔ badDelete keeps accepted receipt and only repeats cleanup (1.7453ms)
+✔ delete404 keeps accepted receipt and only repeats cleanup (2.0799ms)
+✔ late acceptance saves receipt without cleanup in a new context (2.9611ms)
+✔ account boundary during pick causes no write (0.3741ms)
+✔ durability failure before upload stops all writes (0.8866ms)
+✔ parallel taps share one operation (1.0216ms)
+✔ same source/result ID never permits removal (0.8811ms)
+✔ refusal retained and never resent (0.8539ms)
+✔ contentRefused retained and never resent (0.9975ms)
+✔ known text held fences resend and cleanup without canonical receipt (2.2689ms)
+✔ known text released fences resend and cleanup without canonical receipt (1.8683ms)
+✔ known text refused fences resend and cleanup without canonical receipt (1.5553ms)
+✔ Remove only uses native owned delete, no replacement (0.3121ms)
+✔ legacy room identity cannot be sent through Hub (0.2384ms)
+✔ saved action target cannot drift before cleanup (2.1938ms)
+✔ receipt disk acknowledgement failure forbids delete until flush succeeds (1.8185ms)
+✔ expired retry does not upload or send (1.1779ms)
+✔ 202 keeps text and operation, offers review, never same-key resend or local abandon (7.1497ms)
+✔ lost held ACK recovers by exact scope/id before any retry; restart keeps it (4.7542ms)
+✔ refused preserves text, explicit revise uses a new id (2.2508ms)
+✔ expired preserves text, explicit revise uses a new id (1.4583ms)
+✔ release_failed preserves text, explicit revise uses a new id (1.3886ms)
+✔ cancelled preserves text, explicit revise uses a new id (0.9475ms)
+✔ released cannot be revised or resent (0.644ms)
+✔ unresolved cannot be revised or resent (0.6515ms)
+✔ refused: truthful copy, text survives restart (0.7445ms)
+✔ unavailable: truthful copy, text survives restart (0.6979ms)
+✔ a newer draft is never overwritten while deciding or revising the original (1.4144ms)
+✔ withdraw committed-race: never locally claims cancellation (2.0906ms)
+✔ withdraw held: never locally claims cancellation (0.7363ms)
+✔ withdraw withdraw-unknown: never locally claims cancellation (0.6076ms)
+✔ a known held operation disappearing or an unavailable read never authorizes resend (0.6541ms)
+✔ mismatched held receipt is unknown, never accepted; malformed recovery cannot replace it (0.4717ms)
+✔ an absent ordinary receipt cannot authorize a repeat write, including after restart (0.9031ms)
+✔ late read cannot leak text across account, Verse, room or channel (1.4911ms)
+✔ restored terminal hold is re-read; a late send cannot become the next channel hold (1.5318ms)
+✔ read errors never trigger a POST, and missing recovery API cannot blindly retry (4.4827ms)
+✔ denied review read removes server rows while keeping the local author draft (0.4816ms)
+✔ withdraw rejects a foreign channel item before writing (1.3453ms)
+✔ bounded unresponsive review read leaves the operation pending and ignores its late result (35.8322ms)
+✔ unknown on POST cannot authorize a fresh send (0.9418ms)
+✔ conflict on POST cannot authorize a fresh send (1.3373ms)
+✔ unknown normal write never reaches a later attempt or permits revision (0.6998ms)
+✔ Look Into stage refusal can be dismissed without touching the current draft (20.7298ms)
+✔ actual held submissions and in-flight sends cannot be terminal-dismissed (11.3905ms)
+✔ native terminal committed_unavailable: explicit local Dismiss, then a fresh key and re-staged attachments (5.5754ms)
+✔ Look Into terminal committed_unavailable: local Dismiss restores only unsent text and frees new media send (4.2667ms)
+✔ replacement terminal committed_unavailable: Dismiss unlocks manual original Remove and a new replacement (3.5602ms)
+✔ native terminal cancelled: explicit local Dismiss, then a fresh key and re-staged attachments (3.7565ms)
+✔ Look Into terminal cancelled: local Dismiss restores only unsent text and frees new media send (1.8414ms)
+✔ replacement terminal cancelled: Dismiss unlocks manual original Remove and a new replacement (2.9005ms)
+✔ native terminal refused: explicit local Dismiss, then a fresh key and re-staged attachments (2.8775ms)
+✔ Look Into terminal refused: local Dismiss restores only unsent text and frees new media send (2.6378ms)
+✔ replacement terminal refused: Dismiss unlocks manual original Remove and a new replacement (2.6017ms)
+✔ native terminal content_refused: explicit local Dismiss, then a fresh key and re-staged attachments (3.3261ms)
+✔ Look Into terminal content_refused: local Dismiss restores only unsent text and frees new media send (3.2792ms)
+✔ replacement terminal content_refused: Dismiss unlocks manual original Remove and a new replacement (2.019ms)
+✔ native terminal refusal: explicit local Dismiss, then a fresh key and re-staged attachments (4.2036ms)
+✔ Look Into terminal refusal: local Dismiss restores only unsent text and frees new media send (1.3307ms)
+✔ replacement terminal refusal: Dismiss unlocks manual original Remove and a new replacement (2.0052ms)
+✔ terminal Dismiss refuses unknown on all Hub surfaces (3.4507ms)
+✔ terminal Dismiss refuses held on all Hub surfaces (3.3094ms)
+✔ terminal Dismiss refuses committed on all Hub surfaces (3.8354ms)
+✔ terminal dismiss preserves native record on disk (1.2804ms)
+✔ terminal dismiss preserves native record on newer-draft (0.6714ms)
+✔ terminal dismiss preserves native record on scope (0.6732ms)
+✔ media terminal dismissal negative control disk (3.0414ms)
+✔ media terminal dismissal negative control draft (1.3886ms)
+✔ media terminal dismissal negative control account (1.6418ms)
+✔ replacement terminal dismissal negative control disk (1.6938ms)
+✔ replacement terminal dismissal negative control draft (1.3607ms)
+✔ replacement terminal dismissal negative control account (1.0574ms)
+✔ native Hub explicit discard survives reload=false, unlocks composer, and re-stages under a new key (3.3699ms)
+✔ native Hub explicit discard survives reload=true, unlocks composer, and re-stages under a new key (2.7355ms)
+✔ native late receipt settles the original; discard does not restore or send a duplicate (1.0833ms)
+✔ native discard negative control: disk (0.4814ms)
+✔ native discard negative control: newer-draft (0.3561ms)
+✔ native discard negative control: terminal (0.3406ms)
+✔ native discard negative control: scope (0.5454ms)
+✔ Look Into unknown media exits only by explicit discard, keeps text and re-stages a new action (2.4748ms)
+✔ Look Into discard negative control: late-commit (1.0367ms)
+✔ Look Into discard negative control: draft-failed (0.9379ms)
+✔ Look Into discard negative control: disk-failed (1.3856ms)
+✔ Look Into discard negative control: account (0.9042ms)
+✔ Look Into discard negative control: terminal (0.8831ms)
+✔ Look Into cannot discard while send is still in flight (3.2181ms)
+✔ replacement discard restores draft, enables manual original removal, and never auto-deletes (2.3574ms)
+✔ replacement new send after explicit discard gets a new key and new stages (2.7214ms)
+✔ replacement discard negative control: late-commit (1.711ms)
+✔ replacement discard negative control: draft-failed (1.4977ms)
+✔ replacement discard negative control: disk-failed (1.507ms)
+✔ replacement discard negative control: scope (1.1306ms)
+✔ replacement discard negative control: terminal (1.6846ms)
+✔ native replacement draft restoration clears only already-committed attachments (3.4791ms)
+✔ rapid forward input advances from the requested target, not an intermediate observation (2.4499ms)
+✔ rapid reverse input cancels the intended forward move in one press (0.3073ms)
+✔ manual scrolling rebases target and a settle synchronizes all cursor positions (0.2228ms)
+✔ wrapping is explicit and count changes clamp every cursor position (0.3335ms)
+✔ index clamping tolerates empty, fractional, and invalid inputs (0.2648ms)
+✔ reduced-motion preference is read from the supplied window (0.3423ms)
+✔ confirmed profile and favourite writes retain their separate canonical values (3.1342ms)
+✔ a 202, wrong owner, missing projection, or unacknowledged success cannot clear edits (0.6104ms)
+✔ unknown favourite outcomes cannot turn into an empty canonical list (0.5851ms)
+✔ only the exact refused contract gets fixed safe copy and local guidelines (0.7525ms)
+✔ screening outage and transport uncertainty remain distinct (0.4007ms)
+✔ Retry-After seconds and dates are respected without granting resend (1.7307ms)
+✔ only definite typed noncommit permits correcting a rejected upload (0.4446ms)
+✔ long publication retains exact draft/payload once and outlives draft expiry (7.4161ms)
+✔ legacy drafts and nonmatching captions are retained without conversion (0.2289ms)
+✔ only pinned pre-write validation/rate refusal allows an explicit corrected save (1.7377ms)
+✔ Reader holds every sent text field, including clears, and excludes even an avatar clear (4.6851ms)
+✔ wrong namespace, place, operation, missing clears or unsupported fields cannot clear the draft (7.9098ms)
+✔ Reader list isolates settings holds and retains legacy unkeyed Reader metadata (0.9409ms)
+✔ canonical proof needs the requested persona; recovery stores only author input and stable media IDs (1.0619ms)
+✔ Reader stage consumes the incorporated .2 wire contract (2.6755ms)
+✔ pick persists before upload; pending file publishes as a reference, no multipart file or client claim (58.7216ms)
+✔ lost response plus reload reads status, reuses resource, never uploads again (3.7888ms)
+✔ absent: only same saved bytes replay under the same id (7.6525ms)
+✔ in_flight cannot authorize upload or publish (1.7712ms)
+✔ reserved cannot authorize upload or publish (7.9234ms)
+✔ unknown cannot authorize upload or publish (1.2784ms)
+✔ expired cannot authorize upload or publish (1.6977ms)
+✔ discarded cannot authorize upload or publish (1.7901ms)
+✔ 503, missing contract and wrong identity never mean absent (3.0217ms)
+✔ rollback route errors preserve the exact stage identity and bytes; recovery reads first (8.4637ms)
+✔ a .1 answer or unknown future version cannot authorize a stage or publication (1.4819ms)
+✔ consumed status reconciles workId and cannot DELETE or upload (1.1245ms)
+✔ discard checks status first; incomplete cleanup keeps identity for idempotent removal (1.4271ms)
+✔ refusal is per-file, generic; pending is never a refusal (2.6311ms)
+✔ disk failure or changed session makes no network request (1.3784ms)
+✔ overlapping pick and Publish share one upload (1.5038ms)
+✔ edit pending waits quietly for clear then retries the exact send once (1.7464ms)
+✔ edit read failure is bounded and never permits another PATCH (2.1735ms)
+✔ edit unknown PATCH, other 409 and failed clear retry are never blindly resent (0.4372ms)
+✔ Showcase freezes the actual request, stages bytes, publishes once and retires only the original draft (19.7471ms)
+✔ late success keeps newer prose while retaining its canonical receipt (3.0333ms)
+✔ ambiguous create only reads; explicit retry checks receipt and fresh capability, exact key/payload, one upload (2.9977ms)
+✔ unknown never authorizes a second Showcase create (1.8254ms)
+✔ no_replay never authorizes a second Showcase create (2.609ms)
+✔ a lost create receipt recovers the canonical native work without a resend (3.1393ms)
+✔ final refusal keeps the draft and never resends even on Try again (4.4407ms)
+✔ definite refusal first received on a same-key replay is durable and prevents another resend (2.4601ms)
+✔ storage refusal prevents any network mutation (1.6361ms)
+✔ account departure during upload cannot publish or retire another account draft (2.3478ms)
+✔ reload recovery of an uncertain upload reads the exact coordinate before publishing (2.6536ms)
+✔ saved posting cannot be discarded while its outcome is unresolved (1.8236ms)
+✔ Verse writing depends on server access, and refresh keeps that decision (4.2814ms)
+✔ Q5 Main mute survives refresh; old and Main-native API responses stay writable (0.6387ms)
+✔ comment ages cross each boundary and remain weeks through week four (2.051ms)
+✔ background reread preserves the opened root/reply window and current continuation (5.71ms)
+✔ a closed/replaced resource retires reads before more pages and no partial data publishes (0.417ms)
+✔ denial in a reply continuation rejects the whole refresh, not a partial authorized cache (1.2723ms)
+✔ generic/Profile reads keep their own normalizer and return a fresh collection for deletion reconciliation (0.5902ms)
+✔ ordinary installed cold open always lands at Feed while the start screen covers the redirect (201.1923ms)
+✔ website tutorial and returning-profile destinations keep their existing behavior (47.6575ms)
+✔ the message actions trigger is hidden from sight, never from the accessibility tree (2.4966ms)
+✔ focus from a key or assistive technology reveals the trigger; focus after a tap does not (1.5151ms)
+✔ a message row carries no aria-selected and reads its message before its actions (0.3088ms)
+✔ an overlay gives focus back to what had it, while that is still there (0.645ms)
+✔ when it has gone, focus falls back to the menu's trigger or the nearest surviving control (1.4935ms)
+✔ focus never goes back into a region another overlay has made inert, and nothing is invented (0.6708ms)
+✔ the message menu keeps focus on its own items and leaves a text field alone (0.6888ms)
+✔ the message menu is on the back stack and hands focus back before an item runs (0.3071ms)
+✔ a delete confirmation takes focus and says what it confirms; its visible text is unchanged (1.5288ms)
+✔ a tap on a control inside a clickable row belongs to that control, never to the row (1.1406ms)
+✔ a Verse chat row is not a button; its avatar opens the profile (0.8098ms)
+✔ the Feed's phone comments sheet is a dialog only while it is open (0.4652ms)
+✔ an unresolved probe renders a loading state, never content and never login (2.3946ms)
+✔ an active account renders the route with no banner (0.1946ms)
+✔ a COLD START that cannot reach the backend is an offline screen, not a sign-out (0.2506ms)
+✔ a WARM session that loses the backend keeps its screen and gets an inline retry (0.1535ms)
+✔ a 5xx and a 429 are both unavailable, not restrictions (0.2428ms)
+✔ no session redirects to sign-in and carries the destination (0.1399ms)
+✔ an expired session says so on the way to sign-in (0.1816ms)
+✔ a session that names a deleted account goes to sign-in, not to an offline screen (0.1583ms)
+✔ a pending OAuth intent redirects with the guard bucket and asks for the intent to be cleared (0.5189ms)
+✔ every named restriction becomes a restricted screen that keeps its code (0.6788ms)
+✔ a two-factor challenge or an unfinished signup is not protected content (0.3253ms)
+✔ an unreachable backend is not a logout (3.0396ms)
+✔ a connection that drops mid-session does not blank the screen (0.2512ms)
+✔ the server's own unavailable code maps to the same retryable state (0.1776ms)
+✔ only an actual 401 signs the account out (0.2308ms)
+✔ a 5xx or a rate limit is never mistaken for a sign-out (0.2465ms)
+✔ an unrecognised restriction is a restriction, not a logout (0.1767ms)
+✔ each restriction code keeps its own identity and payload (0.6083ms)
+✔ a pending challenge is never an authenticated session (0.2656ms)
+✔ an unfinished signup does not reach protected content (0.4089ms)
+✔ gates are read from the server's answer, in the order requireAuth applies them (0.5232ms)
+✔ an outstanding legal answer is not evidence that acceptance is missing (0.2517ms)
+✔ only a fully cleared account renders protected content (0.2419ms)
+✔ an unsettled probe reveals nothing (0.2138ms)
+✔ classifyAuthFailure separates transport from verdict (0.2527ms)
+✔ the client's lists are the server's, verbatim (reads multer.js, or the server's media table) (8.3918ms)
+✔ a DM takes the server's types and refuses the rest at the pick (1.8194ms)
+✔ a specific type decides; only a missing or generic one falls back to the extension (0.7639ms)
+✔ the server's spelling of the same formats (0.3118ms)
+✔ HEIC, empty and oversized files are left out with their own reason (0.5106ms)
+✔ the picker offers the surface's types and extensions, nothing wider (0.7129ms)
+✔ the composer's line says why each file was left out, in the surface's limits (0.5194ms)
+✔ the composer's picker takes the surface's list, not the old wide one (0.5298ms)
+✔ a pick is checked file by file against its surface, in place (no toast) (0.3124ms)
+✔ default release enables the authorized threshold, aggregate bounds and timeout (0.4497ms)
+✔ released surfaces have one inclusive decimal threshold without widening counts or types (0.445ms)
+✔ Hub receipt parsing keeps valid 50 MB receipts readable after the local gate closes (4.8651ms)
+✔ the frontend flag permits showing a provider; it never establishes readiness (2.8577ms)
+✔ an unresolved server answer offers only the providers live by default; Apple waits (3.225ms)
+✔ a provider the server reports unavailable is withheld even when live by default (0.2918ms)
+✔ the projection is one boolean per known provider and ignores anything else (2.032ms)
+✔ the Messages badge re-reads when this device reads a conversation (2.0101ms)
+✔ (edited) ends the message's words, never a line of its own above them (0.9129ms)
+✔ the edit is black; Save a subtle green, Cancel a subtle red (1.5085ms)
+✔ the down button: one smooth scroll all the way down, centred (2.3809ms)
+✔ inbox: a section's scroll place waits for its own rows (0.5945ms)
+✔ DM pictures, their viewer and Look Into pictures go through ProtectedImage (1.8811ms)
+✔ DM videos play in the conversation through ProtectedVideo, not as a file link (0.9767ms)
+✔ the launcher button opens the panel from its own click (2.0195ms)
+✔ a press is never opened twice: pointerup only ends a drag, keyboard uses the button's native click (0.6492ms)
+✔ only the click that follows a real drag is swallowed, briefly (1.5793ms)
+✔ the launcher keeps its accessible name and dialog semantics (0.412ms)
+✔ pick uploads immediately, creates no message; edit/reorder uses original slots and freezes only at Send (67.6104ms)
+✔ removed slot is not reused for new bytes; exhausted slots roll the composing operation (13.1217ms)
+✔ lost upload reply then reload checks status and never repeats a stored upload (2.8427ms)
+✔ bare 404, storage failure and account change never authorize an upload (2.2184ms)
+✔ definite refusal keeps draft identity, removes only rejected file and never auto-retries it (1.9736ms)
+✔ Look Into stages only its scoped native route and preserves instance identity (2.0865ms)
+✔ identical files occupy distinct immutable slots (1.5305ms)
+✔ Look Into text-only Hub uses the durable action without inventing an attachment (7.3037ms)
+✔ Look Into text-only Hub lost ACK survives restart and never sends again on unknown (1.7962ms)
+✔ Look Into Hub stages at pick; Send edits text without uploading again (20.7474ms)
+✔ Look Into Hub lost commit reads saved action receipt on reload; never reuploads or resends (3.6309ms)
+✔ Look Into Hub unproven absence preserves the exact saved draft across repeated recovery without another send (2.9984ms)
+✔ Look Into Hub terminal status stops even a later absent answer (3.9097ms)
+✔ Look Into Hub terminal send stops even a later absent answer (2.242ms)
+✔ a lost or acknowledged Hub send cannot consume a changed composer (3.2868ms)
+✔ native Hub persists pick identity and stage receipt; restart sends that stage without files (8.2559ms)
+✔ native Hub disk failure prevents stage dispatch (1.9763ms)
+✔ the conversation open last comes back with every loaded page, its paging and its since cursor (3.1478ms)
+✔ a legacy timestamp cursor is kept as it came (cursors are opaque here) (0.4148ms)
+✔ opening another conversation leaves the previous one its newest page and no paging (1.4266ms)
+✔ only the server's rows are remembered; two identical messages stay two (0.5409ms)
+✔ another account never reads it, and remembering for another account forgets the first (0.5504ms)
+✔ a session reset (logout, account change, session end) forgets everything (0.8384ms)
+✔ memory is bounded: twelve conversations, the least recent out first (1.0881ms)
+✔ the reread after coming back covers what is shown and keeps every page (0.6732ms)
+✔ the anchor is the first message at least partly in view, with its offset (0.449ms)
+✔ the scroll offset that puts the anchor back (0.4113ms)
+✔ the device defect: 80 loaded, parked at 500, back on the newest 40 lands at the top (2.5788ms)
+✔ back whole: the anchor puts the message being read exactly where it was (0.6153ms)
+✔ back whole with messages that arrived meanwhile: the anchor holds, a distance alone does not (0.5169ms)
+✔ an anchor message that left the list (unsent meanwhile) restores nothing (0.4446ms)
+✔ Messages keeps its memory in conversationMemory.js and no copy of its own (0.7697ms)
+✔ a conversation back whole holds its rows, its older cursor and its since cursor, and its load rereads them (0.5904ms)
+✔ the way to a profile carries the reading anchor, and the way back hands it to the scroll (0.6458ms)
+✔ the scroll restores by the anchor, holds it while settling, and incoming arrivals respect the current reading position (0.2858ms)
+✔ Look Into detours retain only the exact account/token and forget on session reset (0.51ms)
+✔ Overview: the glance subtitle wraps at its own size instead of ending in an ellipsis (2.674ms)
+✔ Overview: the Aesthetics script title gets room past its line box without moving anything (0.8563ms)
+✔ Profile: a button label takes a second line, and a deck tab is never narrower than its label (0.9927ms)
+✔ Settings: the phone index scrolls at every text size (2.1175ms)
+✔ a 200 without review is visible; only the contract's status is held (2.7521ms)
+✔ a refusal by the rules keeps the draft and says what to do (0.6957ms)
+✔ a 422 for another reason is an ordinary failure, not a refusal by the rules (0.3855ms)
+✔ a re-save sends back exactly the stored caption (0.3776ms)
+✔ Reader words a refusal in its own copy table, never as a raw server line (1.3959ms)
+✔ phone composer: a refused post or edit keeps the draft; no Retry or Save until it changes (0.6499ms)
+✔ Atlas composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change (0.3975ms)
+✔ Discovery Loop composer: tells its block the outcome of a post or edit; a refusal keeps the fields and waits for a change (0.2675ms)
+✔ Showcase: the runtime hands the composer the answer's review, not just the work (0.3666ms)
+✔ Showcase: a held work or edit is announced as in review, never as saved (0.6151ms)
+✔ Showcase: a refusal keeps the draft and the staged image, says what to do, and waits for a change (0.9416ms)
+✔ the in-app rule holds: these surfaces raise no toasts of their own (0.587ms)
+✔ the A16 case: a text refused with 413 stays through another conversation, Messages left and a restart, and is never posted by itself (57.2611ms)
+✔ the owner's case: a refused video does not hold back the text after it, and both stay where they were sent (5.8281ms)
+✔ a refusal the journal keeps (409) says Not sent after a restart, is never posted by itself, holds nothing back, and a delete cancels it (6.2488ms)
+✔ a stopped message whose outcome is unknown, removed from this phone: committed shows as sent, never "recalled" (4.1402ms)
+✔ a kept refusal retried by its tap goes under its own operation, so it can never arrive twice (1.934ms)
+✔ an unknown outcome stays visible, and after a restart it is checked and resumed once under the same operation (2.2375ms)
+✔ an answer lost after the server stored it: the resume finds it by its operation and posts nothing (1.6616ms)
+✔ rows of sends still on their way or stopped come back whenever their conversation's rows are replaced (6.9038ms)
+✔ another run of the same operation settled it (Messages left mid-send): this run's row stands for nothing, and the kept row shows once (2.8484ms)
+✔ account boundaries: another account never reads a kept message, and a switch forgets it (1.567ms)
+✔ a conversation keeps its latest stopped messages, one per operation (2.9783ms)
+✔ what is kept: words, reply, GIF and file names, and a GIF or text message is sent again as it was (0.5982ms)
+✔ a text sent by a real tap is one row while it is saved: the recovery effect leaves this screen's own new submission alone (1.2347ms)
+✔ a kept refusal retried by a real tap is one row while its new submission is saved (2.6469ms)
+✔ a full load and a conversation coming back from memory both give back its sends' rows (0.6105ms)
+✔ a run whose operation another run settled says nothing of its own (0.4085ms)
+✔ a stopped message is deleted by one action: nothing is sent, and one the journal holds is cancelled on the server first (0.6654ms)
+✔ published Hub receipt states are read-only and never permit exact replay (5.0525ms)
+✔ wrong operation or canonical destination remains unknown to the Hub client (1.0827ms)
+✔ reserved not_received or any claimed replay permission is rejected under receipt .3 (0.5027ms)
+✔ deleted receipt lookup remains terminal through reload and never resends (7.1847ms)
+✔ send 410 remains terminal through reload and never resends (1.0892ms)
+✔ unreadable tombstones and unknown receipt versions never authorize native Hub replay (1.5714ms)
+✔ ack: actual closure refreshes expiry without fresh-token replay (5.6533ms)
+✔ read: actual closure refreshes expiry without fresh-token replay (1.2119ms)
+✔ read-all: actual closure refreshes expiry without fresh-token replay (0.6707ms)
+✔ dismiss: actual closure refreshes expiry without fresh-token replay (0.4961ms)
+✔ b864faaa hidden-message counterexample: unchanged visible rows/counts cannot cause replay (1.8637ms)
+✔ mixed snapshots keep their original tokens and stop after rejection (0.6114ms)
+✔ dismissal animation preserves the clicked snapshot when rows refresh while exiting (0.9853ms)
+✔ partial-batch expiry explains the first group succeeded without claiming nothing changed (0.8278ms)
+✔ account switch stops remaining groups and discards a late action result (0.6477ms)
+✔ batch dismissal captures displayed rows before its exit timer (1.3101ms)
+✔ a captured dismissal never starts after an account switch during its exit timer (0.8624ms)
+✔ batch expiry preserves selection for an explicit renewed action (0.8846ms)
+✔ v2: the list, its cursor and its filter go to /inbox/v2; the answer is checked against the account (5.2827ms)
+✔ v2: counts come from /inbox/v2/unread-count, for this account only (0.8758ms)
+✔ v2: actions carry the snapshot token and the row ids; Mark all read carries only the token (1.4108ms)
+✔ v2 errors reach the caller (an expired token is the hook's to renew, never retried here) (0.5492ms)
+✔ a server without v2 (404): the legacy routes, from the top, with their event-only meanings (1.5077ms)
+✔ an answer is never accepted without an account to check it against (0.3941ms)
+✔ a v2 answer for this account becomes rows, counts and the action token (3.9972ms)
+✔ an answer naming another account, or not v2, is dropped (late reply across an account switch) (0.6176ms)
+✔ counts are the server's (count is activity + messages, never a row count) (0.3385ms)
+✔ 1, 2 and 10 messages read as one row with 1, 2 and 9+ (0.915ms)
+✔ a direct message names its authorized peer with their picture; no message text anywhere (0.4869ms)
+✔ a group names itself and its authorized senders, never crediting the last sender with every message (0.4682ms)
+✔ an unavailable identity says so, with the default avatar and no profile to open (0.4351ms)
+✔ the server's order: activity time to the microsecond, then activity id, newest first (0.8713ms)
+✔ pages and re-reads merge to one row per conversation, the newer answer winning and moving up (0.441ms)
+✔ request actions keep the numeric event id; conversations have none (0.4596ms)
+✔ a tap acknowledges: an event is read, a conversation keeps its unread messages (1.3913ms)
+✔ explicit Mark read reads a conversation (to the message seen) and leaves requests actionable (0.2804ms)
+✔ an expired or rejected snapshot is recognised; other failures are not (0.4291ms)
+✔ every row keeps the snapshot it was shown from; an action is sent per snapshot, never under a newer one (1.1175ms)
+✔ server counterexample b864faaa-expiry-review: an expired Mark all read is never resent under a fresh snapshot (1.8533ms)
+✔ a legacy answer (no v2 on the server) keeps the same row ids, event-only (0.5562ms)
+✔ the hook: one account's answers, tokens and counts never reach another; late answers never replace the section shown (1.1993ms)
+✔ the shell: a tap acknowledges and navigates; the explicit button reads (1.7385ms)
+✔ left brings the next section, right the previous one, and the ends stop (1.5623ms)
+✔ a swipe never starts in the strips the back gestures own (0.4929ms)
+✔ the list follows the finger, and only a little past the first or last section (0.4242ms)
+✔ with Reduce Motion nothing slides, but a long swipe still changes section (1.5486ms)
+✔ a short slow swipe settles back; a long one or a flick changes section (0.4449ms)
+✔ swiping past either end changes nothing (0.2663ms)
+✔ the tabs answer arrow keys, Home and End without swiping (0.363ms)
+✔ the overlay swipes through the shared sideways tracker and keeps the tabs as tabs (0.4153ms)
+✔ Reduce Motion: no slide in the script or the styles (0.7862ms)
+✔ the keys Reader, Showcase and Channel Hub Verses are stored with are supported by the app (4.5996ms)
+✔ creation-retired recipes stay unsupported in the app (0.3514ms)
+✔ the header this build sends is read by the server's own parser to the same verdicts (1.1704ms)
+✔ the web build declares nothing and supports everything (0.2076ms)
+✔ a bundled build supports exactly the families it shipped, by family or exact key (0.2967ms)
+✔ a Verse with no recipe key (predefined, legacy) is always supported (0.2641ms)
+✔ a server verdict wins over the build's own reading, and never widens mutations (0.2553ms)
+✔ legacy: newer denial cannot be undone by older successful refresh (3.4532ms)
+✔ legacy: session reset retires an in-flight restore (1.5409ms)
+✔ legacy: same thread identifier in another Verse cannot receive stale rows (1.7966ms)
+✔ legacy: refresh 403 feedback and authorization gate (3.4797ms)
+✔ legacy: refresh 404 feedback and authorization gate (2.3437ms)
+✔ legacy: refresh 500 feedback and authorization gate (1.994ms)
+✔ legacy: navigation retires stale failure and current successful refresh unlocks (2.2522ms)
+✔ legacy: poll cannot supersede a full restore, then polling resumes (2.1744ms)
+✔ legacy: unmount retires a late error without clearing a newer return memory (2.1001ms)
+✔ legacy: account change retires stale denied response (1.7039ms)
+✔ native: newer denial cannot be undone by older successful refresh (1.3583ms)
+✔ native: session reset retires an in-flight restore (1.2937ms)
+✔ native: same thread identifier in another Verse cannot receive stale rows (1.2134ms)
+✔ native: refresh 403 feedback and authorization gate (2.583ms)
+✔ native: refresh 404 feedback and authorization gate (2.0088ms)
+✔ native: refresh 500 feedback and authorization gate (1.8367ms)
+✔ native: navigation retires stale failure and current successful refresh unlocks (1.8272ms)
+✔ native: poll cannot supersede a full restore, then polling resumes (1.9567ms)
+✔ native: unmount retires a late error without clearing a newer return memory (2.5064ms)
+✔ native: account change retires stale denied response (1.4218ms)
+✔ actual send/edit/delete handlers perform no mutation before return validation (4.4732ms)
+✔ canonical coordinates use explicit native ids and supported recipe only (2.2084ms)
+✔ mismatched work or explicit Verse cannot render media (0.4949ms)
+✔ Showcase preserves canonical image descriptor and metadata without inventing a resource URL (1.0013ms)
+✔ Reader preserves authorized media and text projection without inferring cover URLs (1.0853ms)
+✔ closed release gate preserves current transport and makes no journal or network change (5.7637ms)
+✔ server capacity refusal at staging stops commit without legacy fallback or lost journal (59.4132ms)
+✔ three sequential stages commit one message with the original name, order, payload and ID (10.3766ms)
+✔ five mixed attachments retain their order and ID after a definite first refusal (8.8305ms)
+✔ all current size/count/type/name checks precede file hashing (1.1626ms)
+✔ hashes an immutable local File once, canonicalizes jpg and supports numeric Main IDs (2.3581ms)
+✔ durable checkpoint failure prevents uploads and preserves the original snapshot (1.8046ms)
+✔ lost upload response recovers stored status without the file bytes or another upload (2.2897ms)
+✔ lost commit resolves through operation receipt before expired stages, absent files or rollback gate (1.6067ms)
+✔ absent/reserved stages require the exact original bytes and filename, never a new operation (5.6927ms)
+✔ published stage and committed-race response reconcile; a missing receipt remains unknown (6.6374ms)
+✔ 404/503 on dedicated commit never falls back; later refusal cannot erase an uncertain send (4.5041ms)
+✔ account reset during a status read stops the upload and cannot recreate the former journal (1.5755ms)
+✔ local stop during upload keeps uncertain operation and prevents commit even after late success (2.8409ms)
+✔ invalid stage response, wrong source or expiry cannot authorize a commit (3.8089ms)
+✔ explicit cancellation remains available after release rollback (4.5834ms)
+✔ Main adapter refuses legacy, Look Into and native-comment operation rows (0.8276ms)
+✔ existing composer form preserves ordered attachments/reply/GIF and rejects duplicate or unexpected fields (0.847ms)
+✔ rollback with no operation receipt keeps saved identity and stops rather than retrying a closed release (4.6942ms)
+✔ saved slot gaps preserve array order and do not choose files by slot number (21.559ms)
+✔ an unrelated pending snapshot cannot be overwritten or trigger another file read (1.5818ms)
+✔ existing Main handles still prepare/send through legacy transport (60.49ms)
+✔ staged journal reached through old conversation handle reconciles before any transport and keeps its ID (6.1546ms)
+✔ unresolved staged journal never rebuilds multipart or falls back through an old handle (2.8944ms)
+✔ explicit staged handle cannot activate a rolled-back gate (1.0852ms)
+✔ released handle selection stages Main files and routes native journals without affecting text sends (25.6453ms)
+✔ pinch keeps the image point under the moving midpoint, away from page origin (1.7864ms)
+✔ authoritative library shelf wins over generation and admission remains unchanged (1.5863ms)
+✔ owner and dormant controls fail closed and persona error codes stay friendly (0.8338ms)
+✔ private-author send refusal is explicit (0.2912ms)
+✔ attachment reorder preserves the exact file objects and fails closed for missing IDs (0.4336ms)
+✔ server-assigned catalog shelves are alphabetic without inventing placement or admission (21.5572ms)
+✔ all accepted Main holds are normal posts, with no review or Done branch (2.338ms)
+✔ list swipe order has one destination per gesture and no wrap (2.647ms)
+✔ history recognizes actual Main pages and excludes route-backed detours (0.6893ms)
+✔ Settings, preview and profile returns do not replace the previous actual page (1.787ms)
+✔ Main query/state snapshots survive the return and overlay state is not captured (0.3194ms)
+✔ known POP retires forward entries before a new Messages visit (0.2714ms)
+✔ fresh Messages uses the safe home and replacing return does not add a back loop (0.25ms)
+✔ actual own Profile is a valid previous page (0.2287ms)
+✔ account changes and absent user cannot expose another account history (0.2741ms)
+✔ session boundary clears module history, including same-account reauthentication (0.4579ms)
+✔ long sessions retain only the latest 24 pages (0.4817ms)
+✔ only the author of a Main post is offered Delete (2.2919ms)
+✔ a Verse post or recipe work is never a Main post (0.3827ms)
+✔ a 200 removes it, by the Main route (1.9652ms)
+✔ a 404 after a lost answer is gone, not a failure (0.4578ms)
+✔ anything else keeps the post, with words to act on (1.458ms)
+✔ no id, no request (0.4331ms)
+✔ the confirmation removes only after the server, and cannot be dismissed halfway (1.5394ms)
+✔ a modal under another one leaves Tab and Escape to the top one (0.2379ms)
+✔ list tabs retain separate identity anchors without changing conversation contents (2.0938ms)
+✔ only the two tab keys are stored and only position metadata is retained (1.3449ms)
+✔ saved snapshots and returned anchors do not share mutable references (0.3773ms)
+✔ another account never inherits tab position and claiming it retires prior memory (0.257ms)
+✔ same-account session reset, logout and explicit forget clear both tab positions (0.421ms)
+✔ loadThread is where this file says it is (1.6457ms)
+✔ a superseded full load's answer is dropped (0.3892ms)
+✔ only the newest full load ends the conversation's loading state (0.3425ms)
+✔ a conversation opened with nothing remembered is loading from its first paint (1.1996ms)
+✔ a superseded full load shows no error over the newer one (0.4424ms)
+✔ a load showing one of ours asks by operation ID, never by text (1.3177ms)
+✔ only a send that has started (or waits to retry), or one stopped unconfirmed, is asked about (1.4007ms)
+✔ found committed: a waiting retry wakes, a hung request is let go, a stopped send finishes its journal (0.4253ms)
+✔ the retry wait can be cut short, and a confirmed send retries once at once (the retry checks first) (0.5523ms)
+✔ loads report our newly shown messages, and a full load keeps only live pending rows (0.5216ms)
+✔ every send's actions carry peek and cancel (one journal entry per submission) (0.8033ms)
+✔ the composer is cleared only after the submission is saved; an unsaved one keeps the draft (0.4401ms)
+✔ native three-file sequential staging binds Verse/thread/operation/source and commits one exact JSON (52.3597ms)
+✔ CS1 typed file refusals stop retries across restart but preserve unknown operations and exact status reads (13.67ms)
+✔ CS1 body-limit, capacity and network failures retain existing status-first recovery (5.199ms)
+✔ CS6 only an exact definite native L1 refusal removes the sender display across restart without resend (8.7293ms)
+✔ native five-file order survives restart and an uncertain commit without a second send (3.3637ms)
+✔ closed gate and persistence failures prevent dispatch and keep the saved text (1.0476ms)
+✔ lost commit is recovered with the exact body before stages/files, even after rollback (1.4829ms)
+✔ lost upload recovery checks operation then stored stage without reuploading bytes (1.2907ms)
+✔ status absence is read-only and keeps uncertainty; explicit retry cannot replace original file or text (3.7111ms)
+✔ 404/503/403/409/410 never fallback or erase native evidence (5.6135ms)
+✔ server capacity refusal at native staging keeps the original journal and never commits (1.567ms)
+✔ network 404 is never converted into absence or permission to retry (1.3305ms)
+✔ published stage requires the native committed receipt and cannot trigger another send (1.1404ms)
+✔ wrong target and malformed acknowledgment fail closed (4.5478ms)
+✔ account reset during stage read prevents upload/commit; attempted local remove keeps evidence and never calls cancel (3.336ms)
+✔ expired or foreign stored stages cannot authorize commit (3.5124ms)
+✔ size, count and MIME rejection precede hashing all files (0.5934ms)
+✔ within about a screen of the top, the next older page is asked for (2.2774ms)
+✔ never twice at once, never while the view is held, never when there is nothing older (0.3048ms)
+✔ the message being read is put back only when it actually moved (0.2213ms)
+✔ no Load older button in a conversation (1.9366ms)
+✔ an older page that fails keeps the conversation on screen (3.2352ms)
+✔ the hook asks with the message being read remembered, and puts it back when the page lands (0.9294ms)
+✔ the phone menu offers no tweet or post composer (1.64ms)
+✔ the phone menu has no Log out; signing out stays in Settings (1.4212ms)
+✔ no top-bar Create and no tablet pill opens the composer (0.6175ms)
+✔ post create/edit and native Showcase: machine (2.0583ms)
+✔ post create/edit and native Showcase: human (0.2739ms)
+✔ post create/edit and native Showcase: legacy (0.2307ms)
+✔ post create/edit and native Showcase: missing stage (0.1842ms)
+✔ post create/edit and native Showcase: conflicting stage (0.195ms)
+✔ post create/edit and native Showcase: conflicting admission (0.1744ms)
+✔ post create/edit and native Showcase: visible (0.1504ms)
+✔ unknown review remains unknown after a status-first Showcase recovery (0.2197ms)
+✔ the real feed appeal selector is quiet only for an explicit machine post hold (130.3281ms)
+✔ post byte fallback only follows the server machine hold; packet and row projections agree (1.2749ms)
+✔ removal takes precedence over stale machine media; only public adult policy adds a link (0.2404ms)
+✔ actual ProtectedImage: post fallback respects known native denial and legacy boolean callers (18.7423ms)
+ℹ tests 588
+ℹ suites 0
+ℹ pass 584
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 4
+ℹ todo 0
+ℹ duration_ms 4404.2698

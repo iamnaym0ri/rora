@@ -1,0 +1,40 @@
+{
+  "path": "backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json",
+  "jsonPointer": "/arms/102/bodyHash",
+  "current": "02185f8b2b5de6f1",
+  "required": "edc55d0d6ccadd04",
+  "oldArm": {
+    "intents": [
+      "OPEN_POST_FOCUS",
+      "OPEN_POST"
+    ],
+    "line": 4630,
+    "sheets": [],
+    "bodyHash": "02185f8b2b5de6f1",
+    "bodyChars": 4562,
+    "destinationShapes": [
+      "navigate"
+    ],
+    "surfacesOutcome": false,
+    "returnsTypedResult": false,
+    "hasOwnerGate": false,
+    "callsAxios": false
+  },
+  "newArm": {
+    "intents": [
+      "OPEN_POST_FOCUS",
+      "OPEN_POST"
+    ],
+    "line": 4695,
+    "sheets": [],
+    "bodyHash": "edc55d0d6ccadd04",
+    "bodyChars": 4671,
+    "destinationShapes": [
+      "navigate"
+    ],
+    "surfacesOutcome": false,
+    "returnsTypedResult": false,
+    "hasOwnerGate": false,
+    "callsAxios": false
+  }
+}

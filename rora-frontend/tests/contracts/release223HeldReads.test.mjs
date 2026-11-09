@@ -7,12 +7,14 @@ import * as packet from '../../src/main/contracts/contentPacket.js';
 import { postMediaView } from '../../src/main/contracts/postAdmission.js';
 import { createAuthoredPosts } from '../../src/verses/authoredPosts.js';
 import { createSessionBoundary } from '../../src/platform/sessionBoundary.js';
+import { canonicalAestheticPostId } from '../../src/verses/aestheticPhone/curatedPosts.js';
+import { isLocalPostId } from '../../src/verses/postIdentity.js';
 
 // Published server-handler fixture, not a deployed contract or a live account.
 const bytes = readFileSync(new URL('../../../backend-logic/tests/fixtures/heldPostReads-2026-11-02.json', import.meta.url));
 const samples = JSON.parse(bytes);
 const focusFile = 'verses/aestheticPhone/AestheticPhonePostFocus.jsx';
-const common = { ...packet, SEED_ASSET_CONTENT_ORIGIN: 'editorial_seed', asText: value => String(value || '').trim() };
+const common = { ...packet, canonicalAestheticPostId, isLocalPostId, SEED_ASSET_CONTENT_ORIGIN: 'editorial_seed', asText: value => String(value || '').trim() };
 const helpers = Object.fromEntries(['isSeedAssetLikePost', 'extractSeedAssetId', 'extractMedia', 'extractHashtags']
   .map(name => [name, sourceFunction(focusFile, name, common)]));
 const normalizeFocus = sourceFunction(focusFile, 'normalizePost', { ...common, ...helpers });

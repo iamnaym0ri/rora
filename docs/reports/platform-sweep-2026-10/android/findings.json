@@ -1755,5 +1755,55 @@
     "supersedes": [],
     "proposed_fix": "Static property lookup implemented and production bundle regression proved; exact corrected-head hosted verdict in client-source handoff, then independent review.",
     "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-497",
+    "workstream": "B",
+    "surface": "web",
+    "title": "An old staged post whose Create never committed keeps the composer fenced",
+    "criterion": "PLATFORM-SWEEP r4; owner round2.2.8 directive (8 Nov 2026) explicitly carrying PS-FUNC-WEB-497 patch; composer-stage .3 consumer contract",
+    "severity": "P1",
+    "evidence": [
+      "SOURCE: owner patch C:/rw/fix227-out/PS-FUNC-WEB-497.patch SHA25658a7189729e1d202e3b0993a3226f7e56c6a36bec7750af48beaa5dd21efec20 applied cleanly with git am atb4989150b249f035a8d727f6a6a6678a938792d7. Original2da7a2c2f/tree6578073d is owner provenance; original object unavailable locally. round228-client-checkpoint.md.",
+      "FIXTURE: six imported recovery tests pass, including in-flight, old consumer-none, legacy window, unknown/old server and consumed cases; draft retained. Included in263file full Node suite2817pass/4skips. No saved action or phone accessed in this execution.",
+      "INSTALLED (peer/owner fact): directive and iMac#2301 state the supplied patch tree is already on both phones after direct owner sessions. This execution makes no new installed/physical/owner-acceptance claim."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Imported exactly into round2.2.8; include in final reviewed all-green client-source and combined release. Do not replay recovery or reinstall old227.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-498",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Aesthetic phone seed paths retain one-way likes and hide normal post actions and credit",
+    "criterion": "Owner Pexels as posts round2.2.8 (8 Nov 2026); pexels-as-posts-2026-11-09.1 section6; seed_curation_v1",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE/FIXTURE: round228-client-checkpoint.md and evidence/round228/. Numeric post identity wins over legacy seed flags; held legacy IDs resolve through the existing focus read before actions. No seed-event likes. Carried liked_by_me/counts support unlike/relike/zero ACK; comments, board save/unsave and curated reports use canonical post routes. Attribution is versioned curation only; numeric exclusions; Verse author persona preferred over Main profile.",
+      "FIXTURE: twelve new Node cases, seven fail against pre-clientb498 as a callback negative control. Full Node263files2817pass/4skips. Five actual Chromium consumer scenarios pass with success and refusal cases, report payload, no actions on unavailable legacy item, exact links and changed-control height checks. Zero external/API network requests/page errors. No phone certification or deployed-contract assertion.",
+      "SOURCE: feed actions carry only comments/save/actions initialSheet through the existing phone navigation arm; actual callback tests retain draft/scroll/return path and reject unknown sheet. Main and desktop navigation unchanged."
+    ],
+    "status": "fixed-unverified",
+    "supersedes": [],
+    "proposed_fix": "Client implementation complete;499 server fold precedes guarded mobile/Android builds, all10hosted checks and one client-source. Independent review and release/owner observation remain.",
+    "owner_decision_needed": false
+  },
+  {
+    "id": "PS-FUNC-WEB-499",
+    "workstream": "B",
+    "surface": "web",
+    "title": "Approved Pexels phone action handoff needs its frozen intent and legal bindings folded",
+    "criterion": "Owner Pexels as posts round2.2.8 (8 Nov 2026); pexels-as-posts-2026-11-09.1; unchanged Command Panel freeze and legal artifact gates",
+    "severity": "P2",
+    "evidence": [
+      "SOURCE/BUILD: check_go(android-build) go. Ordinary mobile build isolation17 and operations18/18 pass; freeze9812/9813, only OPEN_POST_FOCUS|OPEN_POST.bodyHash changed02185f8b2b5de6f1->edc55d0d6ccadd04. round228-final-fold-request.json specifies frozen intent-surface.json /arms/102/bodyHash only. No baseline or guard edit by android.",
+      "SOURCE: separate legal guard reports exactly verseNav.jsx and AestheticPhonePostFocus.jsx stale locally. Cumulative legal-binding-request.json adds the two imported497 hashes to those two, relative to server7aff4fd2. activationAllowedfalse. No API/contract/migration addition requested."
+    ],
+    "status": "open",
+    "supersedes": [],
+    "proposed_fix": "Server returns one source with four cumulative bindings and only the intended frozen bodyHash. Android then incorporates once and completes ordinary mobile/Android builds and all10hosted gates before client-source.",
+    "owner_decision_needed": false
   }
 ]

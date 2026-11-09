@@ -1,0 +1,27 @@
+{
+  "results": [
+    {
+      "scenario": "feed",
+      "pass": true
+    },
+    {
+      "scenario": "legacy-feed",
+      "pass": true
+    },
+    {
+      "scenario": "focus",
+      "pass": true
+    },
+    {
+      "scenario": "legacy-focus",
+      "pass": true
+    },
+    {
+      "scenario": "unavailable",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "external": [],
+  "networkApi": []
+}

@@ -8,7 +8,9 @@ import useProfilePullRefresh from '../../main/mobile/useProfilePullRefresh.js';
 import useAuthoredPosts from '../useAuthoredPosts.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { Columns2, EyeOff, Heart, MessageCircle, Search, X } from "lucide-react";
+import { Bookmark, Columns2, EyeOff, Heart, MessageCircle, MoreHorizontal, Search, X } from "lucide-react";
+import { canonicalAestheticPostId, resolveAestheticFeedItems } from './curatedPosts.js';
+import CuratedPostCredit from './CuratedPostCredit.jsx';
 import axios from "../../axios.jsx";
 import {
   getPacketAuthorUsername,
@@ -74,6 +76,7 @@ function pickMediaUrl(item) {
 }
 
 function isSeedAsset(item) {
+  if (canonicalAestheticPostId(item?.id)) return false;
   const entityType = asText(item?.entity_type || item?.entityType).toLowerCase();
   const origin = asText(item?.contentOrigin || item?.content_origin).toLowerCase();
   const postType = asText(item?.postType || item?.post_type).toLowerCase();
@@ -115,7 +118,7 @@ function normalizeItem(item) {
   return {
     id: item?.id || (seedAssetId ? `seed:${seedAssetId}` : null),
     entityKind: seedAsset ? "seed_asset" : "post",
-    seedAssetId,
+    seedAssetId: seedAsset ? seedAssetId : null,
     contentOrigin: seedAsset ? SEED_ASSET_CONTENT_ORIGIN : "post",
     postType: seedAsset ? "editorial_seed" : getPacketPostType(item),
     text: seedAsset
@@ -294,14 +297,18 @@ export default function AestheticPhoneFeed({
             cursor: reset ? null : cursorRef.current,
             aestheticId: activeAestheticId || undefined,
             lane: verseSettings?.feed?.defaultLane || undefined,
-            excludeIds: hiddenIds.length ? hiddenIds.join(",") : undefined,
+            excludeIds: hiddenIds.filter(canonicalAestheticPostId).join(",") || undefined,
             ...buildSeedParams(feedSeed),
           },
           signal: controller.signal,
         });
         if (requestScopeRef.current !== requestKey || requestId !== requestSequenceRef.current || controller.signal.aborted) return;
         const rows = Array.isArray(response.data?.items) ? response.data.items : [];
-        const normalized = rows.map(normalizeItem).filter(Boolean);
+        const resolved = await resolveAestheticFeedItems(rows, axios, {
+          params: { verseId, verseType }, signal: controller.signal,
+        });
+        if (requestScopeRef.current !== requestKey || requestId !== requestSequenceRef.current || controller.signal.aborted) return;
+        const normalized = resolved.map(normalizeItem).filter(Boolean);
         cursorRef.current = response.data?.nextCursor || null;
         setHasMore(Boolean(cursorRef.current) && normalized.length > 0);
         setItems((prev) => {
@@ -471,7 +478,7 @@ export default function AestheticPhoneFeed({
   );
 
   const openItem = useCallback(
-    (item) => {
+    (item, initialSheet = null) => {
       if (!item?.id) return;
       // Phase 3 — capture feed scroll position BEFORE navigating so
       // CLOSE_POST_FOCUS can restore it. Use the shell-owned scroll
@@ -498,6 +505,7 @@ export default function AestheticPhoneFeed({
           verseType,
           post: item.raw || item,
           feedScrollTop,
+          initialSheet,
         },
         meta: { source: "phone_feed" },
       });
@@ -542,25 +550,15 @@ export default function AestheticPhoneFeed({
 
   const toggleLike = useCallback(
     async (item) => {
-      if (!item?.id) return;
+      if (!canonicalAestheticPostId(item?.id)) return;
       const previous = { likedByMe: item.likedByMe, likeCount: item.likeCount };
-      const nextLiked = item.entityKind === "seed_asset" ? true : !item.likedByMe;
+      const nextLiked = !item.likedByMe;
       const nextCount = Math.max(0, Number(item.likeCount || 0) + (nextLiked ? 1 : -1));
       setItems((prev) => prev.map((row) => (
         row.id === item.id ? { ...row, likedByMe: nextLiked, likeCount: nextCount } : row
       )));
 
       try {
-        if (item.entityKind === "seed_asset") {
-          await axios.post(FEED_SEED_EVENT_ENDPOINT, {
-            verseType,
-            verseId,
-            assetId: item.seedAssetId,
-            eventType: "like",
-            metadata: { surface: "phone_feed" },
-          });
-          return;
-        }
         const response = await withVersePostCounts(item.id, "likeCount", () => axios.post(`/verses/posts/${item.id}/like`, { verseType, verseId }));
         const payload = response.data?.payload || response.data || {};
         setItems((prev) => prev.map((row) => (
@@ -776,16 +774,17 @@ function FeedCard({ item, index, hideMode, onOpen, onHide, onLike, onOpenAuthor 
               void onLike(item);
             }}
             aria-label={`${item.likedByMe ? "Unlike" : "Like"} post`}
+            disabled={!canonicalAestheticPostId(item.id) || hideMode}
+            aria-pressed={item.likedByMe}
           >
             <Heart size={15} fill={item.likedByMe ? "currentColor" : "none"} />
             <VersePostCount item={item} field="likeCount" value={item.likeCount} />
           </button>
-          <span>
+          <button type="button" aria-label="Open comments" disabled={!canonicalAestheticPostId(item.id) || hideMode}
+            onClick={() => onOpen(item, 'comments')}>
             <MessageCircle size={15} aria-hidden="true" />
             <VersePostCount item={item} field="commentCount" value={item.commentCount} />
-            {/* The number alone said nothing to a screen reader. */}
-            <span className="rora-sr-only"> {Number(item.commentCount) === 1 ? "comment" : "comments"}</span>
-          </span>
+          </button>
         </div>
         {item.text ? (
           <p className="av-phone-card__caption">
@@ -793,6 +792,13 @@ function FeedCard({ item, index, hideMode, onOpen, onHide, onLike, onOpenAuthor 
           </p>
         ) : null}
         {hideMode ? <span className="av-phone-card__hide">Hide</span> : null}
+      </div>
+      <CuratedPostCredit post={item.raw} />
+      <div className="av-phone-card__postActions">
+        <button type="button" aria-label="Save to board" disabled={!canonicalAestheticPostId(item.id) || hideMode}
+          onClick={() => onOpen(item, 'save')}><Bookmark size={16} /> Save</button>
+        <button type="button" aria-label="Post actions" disabled={!canonicalAestheticPostId(item.id) || hideMode}
+          onClick={() => onOpen(item, 'actions')}><MoreHorizontal size={16} /> More</button>
       </div>
     </article>
   );

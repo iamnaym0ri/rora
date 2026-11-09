@@ -4762,6 +4762,7 @@ export default function VerseNav() {
 	                post: payload?.post || null,
 	                openedAt: Date.now(),
 	                transitionDirection: currentPostFocusOpen ? "forward" : "up",
+	                initialSheet: ['comments', 'save', 'actions'].includes(payload?.initialSheet) ? payload.initialSheet : null,
 	              },
 	              postFocusStack,
 	              postFocusReturnTo,

@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { sourceFunction } from './cpSourceHarness.mjs';
 import * as packet from '../../src/main/contracts/contentPacket.js';
 import { postMediaView } from '../../src/main/contracts/postAdmission.js';
+import { canonicalAestheticPostId } from '../../src/verses/aestheticPhone/curatedPosts.js';
+import { isLocalPostId } from '../../src/verses/postIdentity.js';
 const phoneFeed = 'verses/aestheticPhone/AestheticPhoneFeed.jsx';
 const phoneFocus = 'verses/aestheticPhone/AestheticPhonePostFocus.jsx';
 const feed = 'blocks/features/feedBlock.jsx', focus = 'blocks/features/grunge/postFocusBlock.jsx';
-const common = { ...packet, SEED_ASSET_CONTENT_ORIGIN: 'editorial_seed', RORA_EDITORIAL_NAME: 'Rora', RORA_EDITORIAL_USERNAME: 'rora',
+const common = { ...packet, canonicalAestheticPostId, isLocalPostId, SEED_ASSET_CONTENT_ORIGIN: 'editorial_seed', RORA_EDITORIAL_NAME: 'Rora', RORA_EDITORIAL_USERNAME: 'rora',
   asText: value => String(value || '').trim() };
 const helpers = (file, names, bindings = common) => Object.fromEntries(names.map(name => [name, sourceFunction(file, name, bindings)]));
 const phoneFeedHelpers = helpers(phoneFeed, ['isSeedAsset', 'pickMediaUrl', 'pickAuthorSubaccountId']);

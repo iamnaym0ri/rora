@@ -1,0 +1,3 @@
+Legal artifact integrity failed:
+- source_mismatch:rora-frontend/src/verseNav.jsx
+- source_mismatch:rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx

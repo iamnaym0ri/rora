@@ -1,0 +1,74 @@
+{
+  "server": "7aff4fd2d266b57e9ccf953d9ac18d20fe514174",
+  "mergedOnce": "5799636e1502dd280e3eca4d8fafe259a1c91718",
+  "patch": {
+    "patch": "C:/rw/fix227-out/PS-FUNC-WEB-497.patch",
+    "sha256": "58a7189729e1d202e3b0993a3226f7e56c6a36bec7750af48beaa5dd21efec20",
+    "originalCommit": "2da7a2c2fe3c40bb354ac66e2ed07ad789b33e31",
+    "importedCommit": "b4989150b249f035a8d727f6a6a6678a938792d7",
+    "note": "git am applied the authorized seven-path patch cleanly; message amended only for skip-ci. Original commit object is not in this checkout; no whole-tree equality is claimed."
+  },
+  "contract": "pexels-as-posts-2026-11-09.1",
+  "fixtureSha256": "28749e682f54f5b20c54a77771494a488e1f2e145f75a577e91ea4f6aa5324cd",
+  "node": {
+    "files": 263,
+    "pass": 2817,
+    "fail": 0,
+    "skipped": 4,
+    "allBatchesExitZero": true
+  },
+  "browser": {
+    "scenarios": [
+      {
+        "scenario": "feed",
+        "pass": true
+      },
+      {
+        "scenario": "legacy-feed",
+        "pass": true
+      },
+      {
+        "scenario": "focus",
+        "pass": true
+      },
+      {
+        "scenario": "legacy-focus",
+        "pass": true
+      },
+      {
+        "scenario": "unavailable",
+        "pass": true
+      }
+    ],
+    "errors": 0,
+    "external": 0,
+    "networkApi": 0
+  },
+  "lint": {
+    "files": 2181,
+    "errors": 0,
+    "warnings": 349
+  },
+  "checkGo": {
+    "client-build-check": "denied: action name not allowed for task; no build attempted under it",
+    "android-build": "go: true; ordinary mobile build attempted"
+  },
+  "build": {
+    "status": "stopped at unchanged Command Panel freeze: 9812/9813",
+    "operations": "18/18",
+    "isolation": "17 files clean",
+    "staleLocalBindings": [
+      "rora-frontend/src/verseNav.jsx",
+      "rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx"
+    ],
+    "androidArtifact": null,
+    "install": false
+  },
+  "sourceBoundaries": {
+    "serverPathsChanged": "",
+    "lockfilesChanged": "",
+    "activationAllowed": false,
+    "vercelDeployGuard": false
+  },
+  "hostedCI": "Not requested for this intermediate skip-ci contract request. All10 required on later client-source; no exception."
+}

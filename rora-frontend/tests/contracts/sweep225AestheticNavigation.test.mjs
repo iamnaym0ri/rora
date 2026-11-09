@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sealAestheticBack } from '../../src/verses/aestheticPhone/aestheticBackBoundary.js';
 import { sourceFunction, stateStore } from './cpSourceHarness.mjs';
+import { canonicalAestheticPostId, resolveAestheticFeedItems } from '../../src/verses/aestheticPhone/curatedPosts.js';
 
 function boundary() {
   const listeners = new Map(), pushes = [];
@@ -30,7 +31,7 @@ function feedHarness(status, hold=false){
   const bindings={verseId:81,verseType:'aesthetics',activeAestheticId:null,verseSettings:{},hiddenIds:[],feedSeed:null,
     requestControllerRef:controller,requestSequenceRef:{current:0},requestKey:'scope-a',requestScopeRef:scope,cursorRef:{current:null},
     axios:{get:async()=>hold?new Promise(r=>{resolve=r;}):Promise.reject({response:{status}})},
-    buildSeedParams:()=>({}),normalizeItem:x=>x,
+    buildSeedParams:()=>({}),normalizeItem:x=>x,canonicalAestheticPostId,resolveAestheticFeedItems,
     ...Object.fromEntries(['items','error','loading','loadingMore','hasMore'].map(key=>['set'+key[0].toUpperCase()+key.slice(1),store.set(key)]))};
   return {state:store.state,scope,controller,release:()=>resolve({data:{items:[{id:99}]}}),load:sourceFunction('verses/aestheticPhone/AestheticPhoneFeed.jsx','fetchPage',bindings)};
 }

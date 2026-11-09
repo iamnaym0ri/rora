@@ -113,6 +113,7 @@ for (const [label, body, expected] of [
   });
 }
 
+import { canonicalAestheticPostId, resolveAestheticFeedItems } from '../../src/verses/aestheticPhone/curatedPosts.js';
 test('S10 Feed read reaches the adapter, exits a timeout and accepts an explicit retry', async () => {
   const state = {}, requests = [], sequence = { current: 0 };
   let fail = true;
@@ -122,7 +123,7 @@ test('S10 Feed read reaches the adapter, exits a timeout and accepts an explicit
     activeAestheticId: null, verseSettings: {}, hiddenIds: [], feedSeed: null, buildSeedParams: () => ({}),
     setLoading: v => { state.loading = v; }, setLoadingMore: v => { state.more = v; }, setError: v => { state.error = v; },
     setHasMore: v => { state.hasMore = v; }, setItems: fn => { state.items = typeof fn === 'function' ? fn([]) : fn; },
-    normalizeItem: v => v,
+    normalizeItem: v => v, canonicalAestheticPostId, resolveAestheticFeedItems,
     axios: { get: async (...args) => { requests.push(args); if (fail) throw Object.assign(Error('timeout'), { code: 'ECONNABORTED' }); return { data: { items: [] } }; } },
   });
   await read({ reset: true });

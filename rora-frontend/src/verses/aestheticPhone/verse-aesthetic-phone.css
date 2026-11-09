@@ -667,12 +667,12 @@
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card__stats--top {
-  top: 7px;
+  top: 45px;
   right: 7px;
 }
 
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card__stats button,
-.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card__stats span {
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card__stats > button,
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card__stats > span {
   min-height: 28px;
   display: inline-flex;
   align-items: center;
@@ -687,6 +687,52 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   pointer-events: auto;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card__stats button {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card__postActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 8px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card__postActions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1 1 48%;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8rem;
+  padding: 4px;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-curatedCredit {
+  display: grid;
+  gap: 4px;
+  padding: 8px 12px;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-curatedCredit a {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-curatedCredit > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .rora-verse-runtime.is-phone[data-archetype="aesthetic"] .av-phone-card__stats button.is-liked {
