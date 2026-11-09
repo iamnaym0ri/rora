@@ -1,12 +1,15 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.8 "Pexels as posts": corrected SERVER-SOURCE on `server/platform-sweep-228` (iMac #2308 fixed)
+## 1. RESUME HERE — round 2.2.8 "Pexels as posts": SERVER-SOURCE with android's final fold on `server/platform-sweep-228`
 
-- **Last task:** `server-address-review` / exec `server-mw8je855-8pzpc`, causation `06ff1947-…` (iMac changes-required
-  #2308 on `7aff4fd2`: 778 + 779). Report: `round-228.md` §7. Contract: `contracts/pexels-as-posts-2026-11-09.md` (now
-  `.2`) + `.fixtures.json`.
+- **Last task:** `server-contract-request` / exec `server-mw8jsbro-funzj`, causation `eca8097e-…` (android #2310: the
+  final client fold, 4 bindings + `/arms/102/bodyHash`; `round-228.md` §8).
+- **Before it:** the retried address-review `server-mw8je855-8pzpc` published `e76f4696` (778/779; iMac #2308) as
+  server-source #2312; `round-228.md` §7. Contract `contracts/pexels-as-posts-2026-11-09.md` `.2` + `.fixtures.json`.
 - **Source = the head of `server/platform-sweep-228`** (also pushed as `-228-r`; the handoff names the SHA) =
-  `7aff4fd2` + one commit, fast-forward.
+  `e76f4696` + ONE fold commit, fast-forward. On this server-only head, Legal Artifact Integrity and Frontend Lint And
+  Build are red only on the 4 folded client files and the bodyHash (combined tree with android `b18d4d5e` green:
+  `evidence/round-228/combined-check.txt`).
   - 778: `likeSeedAssetAsPost` applies the like route's `resolvePostPrivateAccess` after the reader check, before any
     write.
   - 779: migration 50 `promote_seed_asset_with_likes_v1` (promote + carry in one transaction); the separate carry call
@@ -20,7 +23,8 @@
 
 ## 2. NEXT STEP
 
-1. The iMac reviews the delta `7aff4fd2..head` (778/779 only). android implements contract section 6.
+1. The iMac reviews `e76f4696` (#2312: 778/779) and the fold commit on top. android incorporates the head once and
+   publishes ONE all-10-green client-source.
 2. The release proposal (at assembly):
    - 48, then 50, before the API deploy, with their verifies;
    - 49 only on the owner's word (sensitive: name the restore point; verify; receipt counts);

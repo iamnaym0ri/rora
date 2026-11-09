@@ -176,3 +176,32 @@ reads the authoritative count sequentially.
 same-transaction carry. The fixtures gain `seedEventPrivate` and `carryRecovered`; nothing else changed.
 
 **Legal:** `verseService.js` binding refreshed; `activationAllowed=false`; only the 4 inherited issues remain.
+
+## 8. android #2310: the final client fold (`server-contract-request` / `server-mw8jsbro-funzj`)
+
+The retried address-review published §7 as `e76f4696` (server-source #2312). This turn adds ONLY android's fold on top,
+as ONE commit (`server/platform-sweep-228`, fast-forward).
+
+- **Request** (android `b18d4d5e`, files sha256 = the dispatch's: `legal-binding-request.json` `d024e991…`,
+  `round228-final-fold-request.json` `7e6af84e…`): four bound client files and one frozen intent `bodyHash`. No API,
+  contract or migration change was asked.
+- **Folded exactly:** each required hash equals the sha256 of android's blob at `b18d4d5e`, and each current hash
+  equals ours.
+
+| Bound file | From | To |
+|---|---|---|
+| `rora-frontend/src/verseNav.jsx` | `ec89ba49` | `818eb013` |
+| `rora-frontend/src/verses/aestheticPhone/AestheticPhonePostFocus.jsx` | `3ae68a38` | `4bc70e09` |
+| `rora-frontend/src/platform/composerStages.js` | `a29d3e36` | `e897a9e3` (the owner-authorized 497 patch; android's tree already binds it) |
+| `rora-frontend/src/platform/useComposerStages.js` | `f154bafa` | `e2b998d7` (same) |
+
+- **Freeze:** `backend-logic/tests/commandPanelFreeze/frozen/intent-surface.json`.
+  - Before: sha256 = the request's `855dc562…`.
+  - The fold changes only `/arms/102/bodyHash` (`OPEN_POST_FOCUS`+`OPEN_POST`, the only arm with that intent):
+    `02185f8b2b5de6f1` → `edc55d0d6ccadd04`.
+  - Checked as JSON: every other value is identical, and `line`/`bodyChars` stay as the request instructs.
+- **Unchanged:** `activationAllowed=false`; 357 bindings; no guard touched.
+- **Expected on this server-only head** (same class as the earlier fold dispositions): Legal Artifact Integrity and
+  Frontend Lint And Build (the Vite legal guard and the freeze prebuild) are red SOLELY on these four client files and
+  this one bodyHash. Their bytes are on android's branch, and the server branch never carries client files. The
+  combined tree (`git merge-tree` of this head with android `b18d4d5e`) passes both: `evidence/round-228/combined-check.txt`.
