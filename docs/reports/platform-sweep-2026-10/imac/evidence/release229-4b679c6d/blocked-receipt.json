@@ -1,0 +1,33 @@
+{
+  "release": "4b679c6d2d87ff67f0890fc0ebfed2393c2fe747",
+  "execution": "imac-mw8y0mb7-audi2",
+  "task": "ios-release",
+  "state": "blocked-before-build",
+  "device": "iPhone 11; device identifier ending 43FB9",
+  "at": "2026-11-09T07:33:21Z",
+  "xcodeError": "com.apple.dt.deviceprep Code=-3: Unlock iPhone to Continue; Xcode cannot launch WebDriverAgentRunner on iPhone because the device is locked.",
+  "lockState": {
+    "passcodeRequired": true,
+    "unlockedSinceBoot": true
+  },
+  "freshAccountRead": false,
+  "freshJournalRead": false,
+  "roraBuildCount": 0,
+  "roraInstallCount": 0,
+  "phoneTaps": 0,
+  "automationStopped": {
+    "runner": true,
+    "usb8100": true,
+    "usb9100": true
+  },
+  "sourceCheck": {
+    "fetchedRef": "server/platform-sweep-229-r",
+    "frontendTree": "dcfc48bc2b689d986f40aa7154277842472622e8",
+    "frontendEquals": "2537407b8d0573a6d02376ddb93d2c96f0bdfb76",
+    "nativeTree": "73143ac596a1883073987b950e98b67c2a9cd398",
+    "nativeEquals": "ba8ca5cab5db41c1da5a667a869930090ed8da57",
+    "deltaFromReviewedBd44": "five server documentation paths only"
+  },
+  "buildAndInstallGates": "not called: device preservation prerequisite failed before either action",
+  "ownerStep": "Unlock the iPhone and leave Rora idle at Main Feed; then admin retry imac imac-mw8y0mb7-audi2."
+}

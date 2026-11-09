@@ -1,5 +1,13 @@
 # PLATFORM-SWEEP — iMac report
 
+**Latest iPhone release attempt: BLOCKED before build/install on R4b679c6d (2.2.9).**
+[ios-release-4b679c6d.md](ios-release-4b679c6d.md): device locked; Xcode asks for
+unlock, devicectl passcodeRequired=true. No fresh account/journal read, Rora build,
+install, tap or launch. WDA and forwards stopped. Owner unlocks and leaves Main
+Feed, then `relay admin retry imac imac-mw8y0mb7-audi2`. Exact source fetched;
+client2537407b/nativeba8ca5ca trees match. Historical installed497 baseline remains.
+PS-3.11 in_progress; no owner acceptance. Evidence `evidence/release229-4b679c6d/`.
+
 **Latest server review: REVIEW-PASS on bd44b3e7 (#2330), round 2.2.9 / 501.**
 [server-review-bd44b3e7.md](server-review-bd44b3e7.md): viewer lookup corrected;
 Verse scope, lifecycle, privacy/contact/membership, reader and watch age gates
