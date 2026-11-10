@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-10T02:33:13.410Z",
+  "label": "after-vars",
+  "expect": "present",
+  "names": {
+    "NCMEC_CYBERTIP_USERNAME": true,
+    "NCMEC_CYBERTIP_PASSWORD": true,
+    "NCMEC_CYBERTIP_ENVIRONMENT": true
+  },
+  "namesPass": true,
+  "logs": {
+    "deploymentId": "108e1616-ca80-46c4-91a8-d2084d550821",
+    "lines": 97,
+    "first": "2026-11-10T02:32:27.778986974Z",
+    "last": "2026-11-10T02:33:10.304645933Z",
+    "partlyConfigured": 0,
+    "ncmecLines": 0
+  },
+  "pass": true
+}

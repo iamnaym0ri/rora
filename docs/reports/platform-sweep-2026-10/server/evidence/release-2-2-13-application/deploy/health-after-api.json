@@ -1,0 +1,19 @@
+{
+  "at": "2026-11-10T02:00:49.530Z",
+  "polls": 3,
+  "status": "ok",
+  "deployedSha": "c1e0562f607591bb36cc0bd63363f01a8894f86e",
+  "workers": 18,
+  "nonOk": [
+    [
+      "essential.account_deletion",
+      "failed"
+    ]
+  ],
+  "knownContent": "ready",
+  "photodna": {
+    "enabled": false,
+    "state": "off"
+  },
+  "pass": true
+}

@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-10T02:14:36.474Z",
+  "mode": "l11",
+  "associations": [],
+  "bundles": [],
+  "pages": [
+    {
+      "url": "https://rorasocial.com/privacy",
+      "http": 200,
+      "upcomingLinks": [
+        "/legal/upcoming?document=privacy:2026-11-10.r11:d28d9ff3fd6170fe"
+      ],
+      "linksR11": true,
+      "pass": true
+    },
+    {
+      "url": "https://app.rorasocial.com/privacy",
+      "http": 200,
+      "upcomingLinks": [
+        "/legal/upcoming?document=privacy:2026-11-10.r11:d28d9ff3fd6170fe"
+      ],
+      "linksR11": true,
+      "pass": true
+    },
+    {
+      "url": "https://www.rorasocial.com/privacy",
+      "http": 200,
+      "upcomingLinks": [
+        "/legal/upcoming?document=privacy:2026-11-10.r11:d28d9ff3fd6170fe"
+      ],
+      "linksR11": true,
+      "pass": true
+    }
+  ],
+  "apiUpcoming": {
+    "terms": "terms:2026-11-07.r10:061447ce159b0e4f",
+    "privacy": "privacy:2026-11-10.r11:d28d9ff3fd6170fe",
+    "path": "/legal/upcoming",
+    "noticeIntervalDays": 31,
+    "publishedAt": "2026-10-31T15:47:40+00:00",
+    "notifiedAt": "2026-10-31T15:49:18+00:00",
+    "effectiveDate": "2026-12-02"
+  },
+  "apiUpcomingPass": true,
+  "upcomingR11": {
+    "url": "https://rorasocial.com/legal/upcoming?document=privacy%3A2026-11-10.r11%3Ad28d9ff3fd6170fe",
+    "http": 200,
+    "version": true,
+    "paragraph": false,
+    "changelog": false,
+    "pass": false
+  },
+  "pass": false,
+  "disposition": "Check-placement miss, not an L11 failure: the r11 page shows one section at a time; the new paragraph (section 09) and the changelog line (section 24) were present in the DOM. The check now opens those sections before reading the visible text (web-verify2213.mjs corrected; rerun -> web/l11-verification.json)."
+}

@@ -1,0 +1,263 @@
+{
+  "at": "2026-11-10T01:34:25.096Z",
+  "release": "c1e0562f607591bb36cc0bd63363f01a8894f86e",
+  "commits": {
+    "live": "4b679c6d2d87ff67f0890fc0ebfed2393c2fe747",
+    "flag": "a1a7fe9e68e4b9a29563ea9fab1d19a6acf13370",
+    "server": "17f1aea16cd4dfcb7eca9b00d20f5b6139bd3dbc",
+    "candidate": "b2c2bd95bce1ae3a76b5e4a0fef67649bf3c112e",
+    "d782": "4322fbc4",
+    "r11": "ca52807d16dd0fc2e294c2b443a4675d415a5523",
+    "ncmec": "4eed3a5fca6aced1cedeb9d91324f7053853d2c6",
+    "calls": "f5b4c195afc0db3b2cf9ce757cca710ed30e6662"
+  },
+  "checks": [
+    {
+      "label": "exact checkout HEAD = R",
+      "pass": true
+    },
+    {
+      "label": "working tree has no tracked changes",
+      "pass": true
+    },
+    {
+      "label": "R^ = the r11 flag commit a1a7fe9e, whose parent is server-source 17f1aea1",
+      "pass": true
+    },
+    {
+      "label": "assembly-inputs.json names live, server-source, flag commit and candidate",
+      "pass": true
+    },
+    {
+      "label": "live 4b679c6d is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "server 17f1aea1 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "candidate b2c2bd95 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "d782 4322fbc4 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "r11 ca52807d is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "ncmec 4eed3a5f is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "calls f5b4c195 is ancestor of R",
+      "pass": true
+    },
+    {
+      "label": "R is docs-only over a1a7fe9e (server docs)",
+      "pass": true,
+      "details": {
+        "files": [
+          "docs/reports/platform-sweep-2026-10/server/context.md",
+          "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-13-assembly/assembly-inputs.json",
+          "docs/reports/platform-sweep-2026-10/server/evidence/release-2-2-13-assembly/local-checks.txt",
+          "docs/reports/platform-sweep-2026-10/server/findings.json",
+          "docs/reports/platform-sweep-2026-10/server/release-proposal-2-2-13.md",
+          "docs/reports/platform-sweep-2026-10/server/round-2213.md"
+        ]
+      }
+    },
+    {
+      "label": "a1a7fe9e over 17f1aea1 outside docs = release.json and legalR11Correction.test.mjs only (= changedVsReviewedSourceOutsideDocs)",
+      "pass": true,
+      "details": [
+        "backend-logic/tests/legalR11Correction.test.mjs",
+        "shared/legal/release.json"
+      ]
+    },
+    {
+      "label": "the flag commit changes release.json only in reviewedFinalDocuments (false -> true)",
+      "pass": true
+    },
+    {
+      "label": "R vs live 4b679c6d outside docs = assembly-inputs.json changedVsLiveOutsideDocs (proposal section 1)",
+      "pass": true,
+      "details": {
+        "count": 51
+      }
+    },
+    {
+      "label": "every changed path is in a proposal section 1 area (reporter, test-run script, backend tests, rora-frontend src/tests/android/ios, shared/legal catalog/release)",
+      "pass": true
+    },
+    {
+      "label": "no SQL migration and no supabase change",
+      "pass": true
+    },
+    {
+      "label": "embed-worker tree = live 4b679c6d",
+      "pass": true
+    },
+    {
+      "label": "rora-admin-portal tree = live 4b679c6d",
+      "pass": true
+    },
+    {
+      "label": "backend-logic/priv-portal-dist tree = live 4b679c6d",
+      "pass": true
+    },
+    {
+      "label": "infra tree = live 4b679c6d",
+      "pass": true
+    },
+    {
+      "label": "scripts tree = live 4b679c6d",
+      "pass": true
+    },
+    {
+      "label": ".github tree = live 4b679c6d",
+      "pass": true
+    },
+    {
+      "label": "supabase tree = live 4b679c6d",
+      "pass": true
+    },
+    {
+      "label": "backend-logic/scripts/sql tree = live 4b679c6d",
+      "pass": true
+    },
+    {
+      "label": "rora-frontend/ios tree = candidate b2c2bd95",
+      "pass": true
+    },
+    {
+      "label": "rora-frontend/android tree = candidate b2c2bd95",
+      "pass": true
+    },
+    {
+      "label": "rora-frontend = candidate b2c2bd95 except the UpcomingPolicy.test.mjs r11 pin",
+      "pass": true,
+      "details": [
+        "rora-frontend/src/pages/legal/UpcomingPolicy.test.mjs"
+      ]
+    },
+    {
+      "label": "package-lock.json = live",
+      "pass": true
+    },
+    {
+      "label": "rora-frontend/package-lock.json = live",
+      "pass": true
+    },
+    {
+      "label": "backend-logic/package-lock.json = live",
+      "pass": true
+    },
+    {
+      "label": "rora-admin-portal/package-lock.json = live",
+      "pass": true
+    },
+    {
+      "label": "embed-worker/requirements.txt = live",
+      "pass": true
+    },
+    {
+      "label": "priv-portal-dist/assets/index-YnVuOEgf.js sha256 (= the committed dist, unchanged)",
+      "pass": true
+    },
+    {
+      "label": "priv-portal-dist/assets/index-CcOtrPp8.css sha256 (= the committed dist, unchanged)",
+      "pass": true
+    },
+    {
+      "label": "priv-portal-dist/index.html sha256 (= the committed dist, unchanged)",
+      "pass": true
+    },
+    {
+      "label": "legal-r11-notice.sql sha256 (export and git) = the grant",
+      "pass": true
+    },
+    {
+      "label": "legal-r11-notice.rollback.sql sha256 (export and git) = the grant",
+      "pass": true
+    },
+    {
+      "label": "three Vercel deployment guards false",
+      "pass": true,
+      "details": [
+        {
+          "path": "rora-frontend/vercel.json",
+          "enabled": false
+        },
+        {
+          "path": "rora-landing/vercel.json",
+          "enabled": false
+        },
+        {
+          "path": "rora-waitlist/vercel.json",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "label": "assertLegalArtifactIntegrity passes (verifySources)",
+      "pass": true
+    },
+    {
+      "label": "357 legal bindings",
+      "pass": true
+    },
+    {
+      "label": "legal remains inactive, effective 2026-12-02",
+      "pass": true
+    },
+    {
+      "label": "reviewedFinalDocuments true (owner confirmed r11, 10 Nov)",
+      "pass": true
+    },
+    {
+      "label": "only the four expected pre-activation issues",
+      "pass": true,
+      "details": [
+        "release_prerequisites_unresolved",
+        "terms_selection_mismatch",
+        "privacy_selection_mismatch",
+        "release_evidence_incomplete"
+      ]
+    },
+    {
+      "label": "catalog: r11 privacy document present, sha256 d28d9ff3…893a, effective 2026-12-02; catalog upcoming = r10 terms + r11 privacy",
+      "pass": true
+    }
+  ],
+  "hashed": [
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-13/legal-r11-notice.sql",
+      "sha256": "8087719c28f9308202440dce9667686b563b22e75ae28ad2dccf84fc129983ec"
+    },
+    {
+      "path": "docs/reports/platform-sweep-2026-10/server/release-2-2-13/legal-r11-notice.rollback.sql",
+      "sha256": "a839188515ca5d0cf25ba0e9180f651ed3f738de9c918c2cac4909efbb3cf990"
+    }
+  ],
+  "legal": {
+    "bound": 357,
+    "activationAllowed": false,
+    "effectiveDate": "2026-12-02",
+    "reviewedFinalDocuments": true,
+    "intendedSelection": {
+      "terms": "terms:2026-11-07.r10:061447ce159b0e4f",
+      "privacy": "privacy:2026-11-10.r11:d28d9ff3fd6170fe"
+    },
+    "issues": [
+      "release_prerequisites_unresolved",
+      "terms_selection_mismatch",
+      "privacy_selection_mismatch",
+      "release_evidence_incomplete"
+    ]
+  },
+  "pass": true
+}

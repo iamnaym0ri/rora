@@ -1,0 +1,26 @@
+{
+  "step": "L11",
+  "at": "2026-11-10T02:14:26.143Z",
+  "completedAt": "2026-11-10T02:14:29.286Z",
+  "file": "docs/reports/platform-sweep-2026-10/server/release-2-2-13/legal-r11-notice.sql",
+  "sha256": "8087719c28f9308202440dce9667686b563b22e75ae28ad2dccf84fc129983ec",
+  "rollbackSha256": "a839188515ca5d0cf25ba0e9180f651ed3f738de9c918c2cac4909efbb3cf990",
+  "exit": 0,
+  "signal": null,
+  "errorCode": null,
+  "ended": "COMMIT:true",
+  "errors": [],
+  "closingRow": "terms:2026-11-07.r10:061447ce159b0e4f | privacy:2026-11-10.r11:d28d9ff3fd6170fe | 31 | 2026-10-31 15:47:40+00 | 2026-10-31 15:49:18+00 | 2026-12-02",
+  "commandTags": [
+    "BEGIN",
+    "SET",
+    "SET",
+    "DO",
+    "INSERT 0 1",
+    "DO",
+    "UPDATE 1",
+    "DO",
+    "COMMIT"
+  ],
+  "ok": true
+}

@@ -1,0 +1,28 @@
+{
+  "at": "2026-11-10T02:14:20.120389+00:00",
+  "finding": "www.rorasocial.com: the API answers the signed-out /rora/main/me with no Access-Control-Allow-Origin for https://www.rorasocial.com, so the browser blocks it (net::ERR_FAILED, 4/4 loads) and the app shows the service notice \"Can\u2019t reach Rora. The connection timed out.\" over public pages. rorasocial.com and app. get the normal 401 (0/8 notices).",
+  "corsByOrigin": {
+    "https://rorasocial.com": {
+      "status": "HTTP/2 401",
+      "allowOrigin": "https://rorasocial.com"
+    },
+    "https://www.rorasocial.com": {
+      "status": "HTTP/2 401",
+      "allowOrigin": null
+    },
+    "https://app.rorasocial.com": {
+      "status": "HTTP/2 401",
+      "allowOrigin": "https://app.rorasocial.com"
+    }
+  },
+  "cause": "backend-logic/server.js builds the CORS allowlist from FRONTEND_URL, FRONTEND_ORIGIN and FRONTEND_ALLOWED_ORIGINS; none includes the www origin. server.js and the variables (fingerprint 9606481ce9f8bc4e) are unchanged by this release; the client service-notice code is unchanged since the live web dd94c0f1.",
+  "classification": "pre-existing, not caused by R2.2.13; the fix is a variable (or code) change: outside this grant, for the owner",
+  "effectOnTheChecks": "none on identity, /.well-known, /privacy or the markers; /child-safety on www shows the sentence after the notice is closed with its own Close button (web/verification.json)",
+  "resolution": {
+    "by": "the owner (10 Nov, ~02:28Z): FRONTEND_ALLOWED_ORIGINS on the API service edited to add https://www.rorasocial.com, applied in the same staged change as the three NCMEC variables (deployment 108e1616 on R)",
+    "verifiedAt": "2026-11-10T02:33-02:34Z",
+    "apiHeader": "/rora/main/me with Origin https://www.rorasocial.com -> 401 with access-control-allow-origin: https://www.rorasocial.com (rorasocial.com and app. unchanged)",
+    "page": "www /child-safety: no service notice (0 layers); the sentence shows after opening section 03 (web/verification.json, the step-7 run)",
+    "sessionAction": "none: the session only advised the variable name and format; it never read, set or printed a value"
+  }
+}

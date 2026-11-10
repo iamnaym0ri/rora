@@ -1,0 +1,9 @@
+{
+ "at": "2026-11-10T01:38:47.289416+00:00",
+ "read": "RAIL_TOKEN=cli node infra/release/rel.mjs rail (read-only)",
+ "answer": "Railway request failed: Not Authorized",
+ "cliTokenExpiresAt": "2026-11-09T08:24:15Z",
+ "writesBefore": 0,
+ "refreshTokenUsed": false,
+ "action": "stopped before any write; read-only P0 done; the owner is asked to refresh the login"
+}
