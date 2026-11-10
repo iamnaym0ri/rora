@@ -37,3 +37,13 @@ src/pages/legal CurrentPolicy + UpcomingPolicy: 7/8. The 1 failure is UpcomingPo
 run 1: callDevice 9 passed; call227 failed on an empty page: Vite's one-time 'new dependencies optimized ... reloading' on a cold start (vite log 4:42:25 PM)
 run 2 (same server, no change): callDevice.browser.mjs 9 passed; call227.browser.mjs 25 passed (evidence/round-2213/call-browser.json)
 ## Frontend Lint And Build: NOT run here. check_go client-build-check is refused in server-fix-release (allowed: backend-dependency-update, admin-portal-build). Its legal guard is the same assertLegalArtifactIntegrity (OK above); its prebuild test:command-panel-phase2 passes above. The hosted job on the exact head is the proof.
+
+# Re-run after the PS-REL-SOURCE-784 merge (server-address-review / server-mw9zdg0n-n7evj, 2026-11-10T01:00:15Z)
+Tree: ca52807d + merge of coord/release-2213 b2c2bd95 (4322fbc4: 5 client files) + UpcomingPolicy.test.mjs:53 pin to r11. backend-logic, shared, embed-worker, infra, scripts, .github, portal: byte-identical to ca52807d.
+Backend whole vitest (CI env): tests 4874 passed 4874 failed 0; 313 files; ncmecReporter 30/30, legalR11Correction 7/7, legalR10Correction 9/9, legalInterimNotices 7/7
+node:test legalArtifactGuard 2/2; legal integrity OK 357 bound activationAllowed=false; checkLegalRelease = the 4 pre-activation issues only
+Carried unchanged (identical backend tree): syntax, protected data, privilege 1-4, Command Panel 2/6, ciGate, worker 9/9, pgproofs ncmecReportState 11 / childSafetyL1Evidence 28, L11 11/11; hosted CI 10/10 on ca52807d (iMac #2374)
+Client: vc 124/124 (14 files; +2 from 4322fbc4); callPermissionActivity + callReport + callAdmission + callPolling226 + storeControls + masonry + pexelsAsPosts228 + versePostCounts 80/80
+Legal pages (src/pages/legal CurrentPolicy + UpcomingPolicy): 8/8 (the r10 pin now /2026-11-10\.r11/, coordinator-approved)
+Browser call fixtures: callDevice.browser.mjs 9 passed; call227.browser.mjs 27 passed (first run; evidence/round-2213/call-browser.json)
+Frontend Lint And Build: not run here (check_go client-build-check not in this task); the hosted job on the exact head is the proof

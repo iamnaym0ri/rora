@@ -71,3 +71,22 @@ approval note.
 and both installs).
 
 MAIN UI TOUCHED: none by the server. SWEEP-SOCIAL delta 0. Skills used: none.
+
+## 5. Address review (iMac #2374, PS-REL-SOURCE-784) — `server-address-review` / `server-mw9zdg0n-n7evj`
+
+- **784 fixed:** `origin/coord/release-2213` `b2c2bd95` (adds `4322fbc4`, PS-FUNC-IOS-782/783) is merged into
+  `ca52807d` as ONE merge commit, with no rewrite. `b2c2bd95`, `4322fbc4` and `ca52807d` are all ancestors of the
+  head. `git diff b2c2bd95 HEAD` equals `git diff ecc92a9b ca52807d`, so r11, L11 and the proposal are preserved
+  exactly.
+- **Coordinator decisions on #2372, applied:**
+  - (a) the merge above;
+  - (b) `UpcomingPolicy.test.mjs:53` → `/2026-11-10\.r11/` (a coordinator-approved client test edit; the legal page
+    tests now pass 8/8);
+  - (c) the NCMEC variables come after the API deploy. Proposal §4 now deploys R with the variables absent, then the
+    owner applies A2, which redeploys R itself. The rollback removes the variables before any rollback to R2.2.9, so
+    the older reporter never runs with them.
+- **Accepted and carried (#2374):** the Child Safety wording; r11 word for word; L11; the 4322 call code; hosted CI
+  10/10 on `ca52807d`.
+- **Re-run:** backend vitest 4874/4874 (ncmecReporter 30/30); vc 124/124; 80/80; legal pages 8/8; browser fixtures
+  `callDevice` 9/9 and `call227` 27/27; legal integrity OK.
+- **Unchanged:** the backend, shared, worker, infra and portal trees are byte-identical to `ca52807d`.

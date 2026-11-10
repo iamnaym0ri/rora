@@ -1,8 +1,9 @@
 # Release 2.2.13: owner grant proposal (API, web, Android and iOS)
 
 PLATFORM-SWEEP r4, release finding **PS-REL-2213** (#2368): ship release 2.2.13 exactly as board **#2366**, with Privacy
-Policy r11 (#2366 C). Prepared in `server-fix-release` / `server-mw9ykhd0-0ic37`. **Nothing is deployed, applied,
-set or installed by the relay.**
+Policy r11 (#2366 C). Prepared in `server-fix-release` / `server-mw9ykhd0-0ic37`; updated in `server-address-review` /
+`server-mw9zdg0n-n7evj` (iMac #2374, PS-REL-SOURCE-784: `b2c2bd95` merged; coordinator: deploy first, then the NCMEC
+variables). **Nothing is deployed, applied, set or installed by the relay.**
 
 - **Source:** the server-source head on `server/platform-sweep-2213`, also pushed as `server/platform-sweep-2213-r`
   for the full CI (the handoff names the SHA).
@@ -17,14 +18,17 @@ set or installed by the relay.**
 | Candidate `coord/release-2213` | `ecc92a9bd3a5e446d25520d32b4e0d40cf2f9017` (tree `8de96781`) | a no-conflict merge of A and B below; R2.2.9 and `a117c860` are ancestors; the commits are kept, with no rewrite or squash |
 | A. Client `coord/fix-2212-calls` | `f5b4c195afc0db3b2cf9ce757cca710ed30e6662` | the owner-direct fixes 2.2.10–2.2.12; iMac parity PASS #2362 (781 closed); the camera flip on the iPhone is unverified (#2365) |
 | B. Server `coord/ncmec-api` | `4eed3a5fca6aced1cedeb9d91324f7053853d2c6` | the automated NCMEC CyberTipline reporter, PS-MON-API-780 and the Child Safety wording; iMac PASS #2352/#2354; the owner's NCMEC test-environment run PASS (A/B/C), XSD 12/12 |
-| C. This server-source | the handoff SHA | Privacy Policy r11, grant step L11 and this proposal (`round-2213.md`) |
+| C. Privacy r11 commit | `ca52807d16dd0fc2e294c2b443a4675d415a5523` | Privacy Policy r11, grant step L11 and this proposal (`round-2213.md`); iMac #2374 accepted r11, L11 and the wording (hosted CI 10/10 on it) |
+| D. Candidate update `coord/release-2213` | `b2c2bd95bce1ae3a76b5e4a0fef67649bf3c112e` (adds `4322fbc4`) | PS-FUNC-IOS-782 (own preview after a camera flip) and PS-UX-IOS-783 (720p capture, device-pixel layers); 5 client files, none bound; merged into C as one merge commit (no rewrite) |
+| E. This server-source | the handoff SHA | C + D merged, plus the client legal test pin to r11 (coordinator-approved) and this update |
 
 ## 1. What changes against live R2.2.9
 
 | Area | Change | Deploy |
 |---|---|---|
 | API (`backend-logic`) | `reporters/ncmecCyberTipline.js` (matched to NCMEC's API docs: multipart finish/retract, GET /status, Request-IDs, the past-time margin; 780), `scripts/ncmecTestRun.mjs` (test environment only: its target is fixed to the test URL in code), tests; the shared legal catalog (r11) | **yes** |
-| Web (`rora-frontend/src`) | 2.2.10 Aesthetic feed tiles, Info overlay and masonry; 2.2.11/2.2.12 calls (always ask for camera and mic, a mic-only preflight, the call notice island, capture kept across a same-page route update, honest capture messages, 0px tiles fixed, the camera flip); the Child Safety page wording; r11 bundled for `/legal/upcoming` and the `/privacy` notice link | **yes** (Vercel) |
+| Web (`rora-frontend/src`) | 2.2.10 Aesthetic feed tiles, Info overlay and masonry; 2.2.11/2.2.12 calls (always ask for camera and mic, a mic-only preflight, the call notice island, capture kept across a same-page route update, honest capture messages, 0px tiles fixed, the camera flip, the own preview kept after a flip and 720p capture with
+device-pixel layers (782/783)); the Child Safety page wording; r11 bundled for `/legal/upcoming` and the `/privacy` notice link | **yes** (Vercel) |
 | Android native | `CallService` as a microphone foreground service plus the manifest; call audio as a voice call; call capture policy | both phones install R |
 | iOS native | `UIBackgroundModes` audio (`Info.plist`), `RoraCallDevice.swift` | both phones install R |
 | Legal | r11 (below); the three privacy notices that cover r9/r10 also list r11; `intendedSelection`/`documentHashes` privacy = r11, terms stay r10; **`reviewedFinalDocuments=false`** until the owner confirms the full r11 text (A1); 357 bindings, 1 client binding refreshed in the candidate (`AestheticPhonePostFocus.jsx`); `activationAllowed=false` | with the API and web |
@@ -72,7 +76,7 @@ set or installed by the relay.**
 2. **API:** expect the active deployment **`3a0d981b-dddb-4acd-8ca7-8295523374ef`** on `4b679c6d`. Then:
    - re-read canRollback=true;
    - exactly one prod-pin trigger; prod-pin = `4b679c6d`;
-   - record the variable fingerprint (expected `9606481ce9f8bc4e` before A2).
+   - record the variable fingerprint (expected `9606481ce9f8bc4e`; A2 runs only after the API deploy).
    - Never use the Railway dashboard Deploy. Never redeploy `446995f5`, `79b56524` or `4d2327da`.
 3. **Record:**
    - the web, `dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e` (the web rollback target);
@@ -84,21 +88,22 @@ set or installed by the relay.**
 
 ## 4. Order
 
-1. **A2, variables (owner),** before the guarded deploy, as the coordinator set.
-   - Applying the staged change redeploys the live commit, as in release 2 (`e192f47f`). That deployment becomes the
-     prior and the rollback target: re-read it and record its id and the new fingerprint.
-   - `rel.mjs envnames NCMEC_CYBERTIP_USERNAME NCMEC_CYBERTIP_PASSWORD NCMEC_CYBERTIP_ENVIRONMENT` → all true.
-   - **Risk (coordinator choice; UNRESOLVED in the handoff):** until step 2, the R2.2.9 reporter (the version before
-     the API-doc alignment) is ON. Any failure falls back to the manual path, but a match in that window would go
-     through untested code.
-   - **The safer order:** step 2 first with the variables absent (the manual reporter, unchanged), then apply A2. That
-     redeploys exactly R, which is then verified with `envnames` and the log check in step 5.
-2. **API:** `node infra/release/rel.mjs deploy R <the P0/A2 prior id> 4b679c6d2d87ff67f0890fc0ebfed2393c2fe747` (the guarded
-   GitHub-sourced method). The owner moves prod-pin (fast-forward from `4b679c6d`). Require:
+1. **API (variables absent):** `node infra/release/rel.mjs deploy R 3a0d981b-dddb-4acd-8ca7-8295523374ef 4b679c6d2d87ff67f0890fc0ebfed2393c2fe747`
+   (the guarded GitHub-sourced method). The owner moves prod-pin (fast-forward from `4b679c6d`). Require:
    - SUCCESS, and `/health` deployedSha = R;
    - every worker healthy except `account_deletion` (review-pending);
    - known content `ready`, PhotoDNA off;
-   - the fingerprint unchanged during the deploy.
+   - the fingerprint unchanged during the deploy;
+   - `rel.mjs envnames NCMEC_CYBERTIP_USERNAME NCMEC_CYBERTIP_PASSWORD NCMEC_CYBERTIP_ENVIRONMENT` → all false. The
+     manual reporter is in use, exactly as on R2.2.9.
+2. **A2, variables (owner), only after step 1 passed** (coordinator decision on #2372: the older R2.2.9 reporter must
+   never run with them).
+   - The owner sets the three variables, with `NCMEC_CYBERTIP_ENVIRONMENT=production` and never `test`, and applies
+     the staged change. As in release 2 (`e192f47f`), applying it redeploys the active commit, which is now **R
+     itself**.
+   - Then require: the new deployment SUCCESS on R; `/health` deployedSha = R; `envnames` → all three true; the API log
+     since that deployment has no "NCMEC reporter partly configured" line; the new fingerprint recorded.
+   - **Never apply A2 while R2.2.9 is active.** If step 1 failed or was rolled back, A2 waits.
 3. **Web:** a deliberate owner-granted Vercel production deploy from exact R, with the existing configuration and
    guards. The three hosts serve the new bundle; `/.well-known` is unchanged.
 4. **L11 (SENSITIVE legal data):** `release-2-2-13/legal-r11-notice.sql` (sha256 `8087719c28f9308202440dce9667686b563b22e75ae28ad2dccf84fc129983ec`),
@@ -129,9 +134,9 @@ set or installed by the relay.**
 2. **L11:** `legal-r11-notice.rollback.sql` (sha256 `a839188515ca5d0cf25ba0e9180f651ed3f738de9c918c2cac4909efbb3cf990`)
    points the record back at the r10 pair with the same events. The r11 row stays (append-only).
 3. **Web:** promote `dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e`.
-4. **API:** guarded rollback to the recorded prior (the A2 apply deployment, or `3a0d981b` if A2 runs after the deploy).
-   To turn the automated reporter off, the owner removes the three NCMEC variables; the manual reporter then runs as
-   before.
+4. **API:** if A2 was applied, the owner FIRST removes the three NCMEC variables and applies that change, which
+   redeploys R with the manual reporter. Only then, a guarded rollback to `3a0d981b` (R2.2.9). So the older reporter
+   never runs with the variables.
 5. Reconcile prod-pin under the owner. Phones: separate instructions; no uninstall or data clearing.
 
 Never `446995f5`, `79b56524` or `4d2327da`.
@@ -144,16 +149,17 @@ Never `446995f5`, `79b56524` or `4d2327da`.
 
 ## 7. Local checks (`evidence/round-2213/ci-local.txt`)
 
-- **Backend:** whole vitest **4874/4874** (313 files), including `ncmecReporter` 30/30 and `legalR11Correction` 7/7.
-  Also: syntax, protected data, privilege phases 1–4, Command Panel phases 2 and 6, ciGate, worker 9/9.
+- **Backend** (identical between `ca52807d` and this head): whole vitest **4874/4874** (313 files), including
+  `ncmecReporter` 30/30 and `legalR11Correction` 7/7. Also: syntax, protected data, privilege phases 1–4, Command Panel
+  phases 2 and 6, ciGate, worker 9/9.
 - **Database proofs:** `ncmecReportState` 11 and `childSafetyL1Evidence` 28 (`postgres:17`). L11 11/11.
-- **Legal:** integrity OK; `checkLegalRelease` shows the 4 pre-activation issues only.
-- **Client call tests:** vc 122/122, call permissions 8/8, call report/admission/polling 13/13, the changed contracts
-  59/59. Browser fixtures: `callDevice` 9/9, `call227` 25/25.
-- **Not run here:** the frontend build and lint (`check_go client-build-check` is refused in this task). The hosted
-  job on R is the proof.
-- **One client test** (`UpcomingPolicy.test.mjs:53`) pins the upcoming privacy id to r10 and needs android's one-line
-  update to r11. It is not in a required CI job.
+- **Legal:** integrity OK; `checkLegalRelease` shows the 4 pre-activation issues only. Legal page tests 8/8, with
+  `UpcomingPolicy.test.mjs:53` now pinning r11 (a coordinator-approved client test edit).
+- **Client call tests:** vc 124/124; call permissions, report, admission and polling plus the changed contracts 80/80.
+  Browser fixtures: `callDevice` 9/9, `call227` 27/27.
+- **Hosted CI:** 10/10 on `ca52807d` (iMac #2374). It must be 10/10 again on this exact head.
+- **Not run here:** the frontend build and lint (`check_go client-build-check` is not in this task). The hosted job is
+  the proof.
 
 MAIN UI TOUCHED: none by the server. The candidate's client changes are the owner-direct 2.2.10–2.2.12 fixes
 (Aesthetic and calls), already accepted.

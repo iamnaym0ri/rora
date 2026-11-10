@@ -70,6 +70,14 @@
           "pass": true
         },
         {
+          "name": "own preview keeps playing after the flip",
+          "pass": true
+        },
+        {
+          "name": "flip keeps the capture size (720p ideal, not the browser default)",
+          "pass": true
+        },
+        {
           "name": "flip again returns to the front camera",
           "pass": true
         },

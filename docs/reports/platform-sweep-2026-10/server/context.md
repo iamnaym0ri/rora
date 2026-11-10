@@ -1,40 +1,32 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — release 2.2.13: SERVER-SOURCE on `server/platform-sweep-2213` (+ `-2213-r`), iMac review next
+## 1. RESUME HERE — release 2.2.13: SERVER-SOURCE (784 addressed) on `server/platform-sweep-2213` (+ `-2213-r`); iMac re-review next
 
-- **Last task:** `server-fix-release` / exec `server-mw9ykhd0-0ic37`, causation `36ef82bd-…` (release finding #2368,
-  PS-REL-2213). Report: `round-2213.md`. Proposal: `release-proposal-2-2-13.md`. Evidence:
-  `evidence/round-2213/`, `release-2-2-13/` (r11 build, L11 generator, SQL, rollback, proof 11/11).
-- **Source = the handoff SHA:** `origin/coord/release-2213` `ecc92a9b` (client `f5b4c195` + NCMEC server `4eed3a5f`,
-  commits kept) + ONE server commit:
-  - Privacy r11 `privacy:2026-11-10.r11:d28d9ff3fd6170fe` (#2366 C paragraph + one changelog line; terms stay r10);
-  - `release.json` privacy = r11, `reviewedFinalDocuments=false` until the owner confirms the r11 text;
-  - legal tests (r11 new; r10 and interim notices updated);
-  - L11 grant step;
-  - the proposal;
-  - my 2.2.9 docs (`7629004b`: `release-receipt-2-2-9.md`, findings, context).
+- **Last task:** `server-address-review` / exec `server-mw9zdg0n-n7evj`, causation `77cc62a7-…` (iMac #2374 on
+  `ca52807d`: only PS-REL-SOURCE-784, the merge of `b2c2bd95`). Report: `round-2213.md` §5. Proposal:
+  `release-proposal-2-2-13.md`.
+- **Source = the handoff SHA:**
+  - `ca52807d` (candidate `ecc92a9b` + r11 + L11 + the proposal; iMac-accepted; hosted 10/10);
+  - plus ONE merge of `coord/release-2213` `b2c2bd95` (`4322fbc4` = 782/783, 5 client files);
+  - plus one commit: the `UpcomingPolicy.test.mjs:53` r11 pin (coordinator-approved) and the docs.
+  - The backend, shared, worker and portal trees equal `ca52807d`.
+- **Coordinator decisions (#2372):** merge `b2c2bd95` (done); the client test pin (done); NCMEC variables AFTER the API
+  deploy, and removed before any rollback to R2.2.9 (proposal §4 and §5).
+- **r11:** `privacy:2026-11-10.r11:d28d9ff3fd6170fe`; `reviewedFinalDocuments=false` until the owner confirms the full
+  text (A1). L11 SQL `8087719c` / rollback `a8391885`, proof 11/11.
 - **Live = R2.2.9 `4b679c6d`** (API `3a0d981b`, web `dpl_7zzpcjfq…`, worker `8934d6d5`); installed on both phones.
-- **2.2.13 plan:** no migration; L11 = a legal data step (SENSITIVE); API, web and both phones deploy; worker and portal
-  unchanged; NCMEC variables at the grant (A2: `production` only).
 
 ## 2. NEXT STEP
 
-1. The iMac reviews this server-source. Hosted CI on `-2213-r` must be 10/10 (not readable here).
-2. **android:** update `rora-frontend/src/pages/legal/UpcomingPolicy.test.mjs:53` from `/2026-11-07\.r10/` to
-   `/2026-11-10\.r11/`. This is the only client test pinning r10, and it is not in required CI.
-3. **Coordinator decisions:**
-   - include `coord/release-2213` `b2c2bd95` (782/783 client fix; 5 unbound files; clean merge), which isn't in this
-     source because the note fixed the base at `ecc92a9b`;
-   - the A2 order: before the deploy (as set), or after it (safer; proposal §4.1);
-   - relay the owner's r11 text confirmation (A1). On confirmation, set `reviewedFinalDocuments: true` at assembly.
-4. **Then:** `server-assemble` the release source (docs only on top) → the owner's grant → deploy verification → both
-   phones install.
-5. **Owner choices:** the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2 review-pending
+1. The iMac re-reviews this head as a delta of `ca52807d` (the merge + the one test line + docs) and reads hosted CI
+   10/10 on `-2213-r`.
+2. The owner confirms the full r11 text (A1). Then set `reviewedFinalDocuments: true` at assembly.
+3. `server-assemble` the release source (docs only on top), then the owner's grant per the proposal: API first, then
+   A2, web and L11. Then deploy verification, then both phones install; the 782/783 device proof comes at install.
+4. **Owner choices:** the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2 review-pending
    deletions.
-6. **Backlog:**
-   - PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH;
-   - the feed page-boundary repeat;
-   - the P3 @rora activity log noise.
+5. **Backlog:** PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH; the feed page-boundary repeat; the P3 @rora
+   activity log noise.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 
