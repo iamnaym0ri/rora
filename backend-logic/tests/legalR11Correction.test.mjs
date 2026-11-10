@@ -94,8 +94,9 @@ describe("legal r11: r10 plus only the NCMEC-report correction", () => {
     expect(release.documentHashes).toEqual({ terms: catalog.documents[R10_TERMS].sha256, privacy: catalog.documents[R11].sha256 });
     expect(release.effectiveDate).toBe("2026-12-02");
     expect(release.activationAllowed).toBe(false);
-    // The owner approved the paragraph; the full r11 text (with its changelog line) is confirmed at the grant.
-    expect(release.requirements.reviewedFinalDocuments).toBe(false);
+    // The owner confirmed the full r11 text, changelog line included, on 10 Nov (coordinator note on server-assemble
+    // server-mwa0b9dn-jfxnp), as the r10 confirmation did (16d75ba3). Activation itself stays off until the seal.
+    expect(release.requirements.reviewedFinalDocuments).toBe(true);
     expect(catalog.upcoming).toEqual({ terms: R10_TERMS, privacy: R11 });
   });
 

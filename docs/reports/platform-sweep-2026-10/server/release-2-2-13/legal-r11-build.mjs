@@ -53,8 +53,9 @@ if (release.intendedSelection.terms !== R10_TERMS || ![R10.id, id].includes(rele
 if (release.activationAllowed !== false || release.effectiveDate !== '2026-12-02') throw Error('release_date_or_activation_unexpected');
 release.intendedSelection.privacy = id;
 release.documentHashes.privacy = digest;
-// The owner approved the replacement paragraph; the full r11 text (with its changelog line) is confirmed at the grant.
-release.requirements.reviewedFinalDocuments = false;
+// The owner approved the replacement paragraph; the full r11 text (with its changelog line) is confirmed separately.
+// Only a NEW r11 resets the flag: a re-run after the owner's confirmation (10 Nov) leaves it as recorded.
+if (!existing) release.requirements.reviewedFinalDocuments = false;
 fs.writeFileSync(CATALOG, JSON.stringify(catalog, null, 2) + '\n');
 fs.writeFileSync(RELEASE, JSON.stringify(release, null, 2) + '\n');
 console.log(JSON.stringify({ id, sha256: digest, bytes: Buffer.byteLength(contentText), effectiveDate: r10.effectiveDate, notices: NOTICES }));
