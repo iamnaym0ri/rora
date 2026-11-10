@@ -145,7 +145,7 @@
     "express": "^5.1.0",
     "express-session": "^1.18.1",
     "helmet": "^8.1.0",
-    "ioredis": "^5.10.0",
+    "ioredis": "^6.0.0",
     "livekit-server-sdk": "^2.15.0",
     "mime-types": "^3.0.2",
     "multer": "2.5.0",
