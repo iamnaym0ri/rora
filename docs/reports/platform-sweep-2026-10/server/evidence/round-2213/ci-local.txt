@@ -1,0 +1,39 @@
+# Release 2.2.13 server-source: local reproduction on the working tree (rora-Server, 2026-11-10T00:46:43Z)
+Base: origin/coord/release-2213 ecc92a9bd3a5e446d25520d32b4e0d40cf2f9017 + the r11 legal change (this commit). Lockfiles = R2.2.9 (unchanged).
+## Backend Vitest (whole suite; CI placeholder env)
+tests 4874 passed 4874 failed 0; test files 313
+   tests/childSafetyL1Stage.test.mjs 16 / 16
+   tests/cloudflareNotice.test.mjs 21 / 21
+   tests/legalInterimNotices.test.mjs 7 / 7
+   tests/legalR10Correction.test.mjs 9 / 9
+   tests/legalR11Correction.test.mjs 7 / 7
+   tests/ncmecReporter.test.mjs 30 / 30
+## Baseline: Backend Syntax Gate, Protected Data Codec, Admin Control Plane contracts; Release CI gate; Worker
+check:syntax exit 0
+test:protected-data exit 0
+test:privilege:phase1 exit 0
+test:privilege:phase2 exit 0
+test:privilege:phase3 exit 0
+test:privilege:phase4 exit 0
+test:privilege exit 0
+test:command-panel-phase6 exit 0
+test:command-panel-phase2 exit 0
+ciGate exit 0
+worker exit 0 9/9 proof files passed
+node:test tests/legalArtifactGuard.test.mjs 2/2
+## Security Node Suites (docker postgres:17), run here: the two the release touches
+tests/ncmecReportState.pgproof.mjs exit 0 11 checks; tests/childSafetyL1Evidence.pgproof.mjs exit 0 28 checks
+The other 32 pgproofs: no SQL file changed since R2.2.9 4b679c6d, where all 34 passed (evidence/round-229/ci-local.txt); hosted Backend Suites on the -r head reruns all 34.
+## L11 grant step proof (disposable postgres:17): release-2-2-13/legal-r11-notice.pgproof.txt
+11/11 checks passed (disposable postgres:17; real legal migrations + real release-2 step L + real L10 as the live baseline)
+## Legal
+assertLegalArtifactIntegrity({verifySources:true}) OK: 357 bound, activationAllowed=false, selection terms r10 / privacy r11
+checkLegalRelease: {"ready":false,"code":"legal_release_not_ready","issues":["release_prerequisites_unresolved","terms_selection_mismatch","privacy_selection_mismatch","release_evidence_incomplete"]} (the 4 pre-activation issues only)
+## Client tests (node:test; the call and changed contract suites)
+src/main/messages/vc/__tests__ 14 files: 122/122; src/platform/callPermissionActivity 8/8; tests/callReport + callAdmission + contracts/callPolling226 13/13
+storeControls + aestheticFeedMasonry2210 + pexelsAsPosts228 + versePostCounts 59/59
+src/pages/legal CurrentPolicy + UpcomingPolicy: 7/8. The 1 failure is UpcomingPolicy.test.mjs:53, a pin of the upcoming privacy id to r10 (/2026-11-07\.r10/); r11 is now upcoming. Client file (android's). Not in any required CI job.
+## Browser call fixtures (npx vite --config tests/fixtures/callAdapters.vite.mjs; node tests/fixtures/runCall227.mjs)
+run 1: callDevice 9 passed; call227 failed on an empty page: Vite's one-time 'new dependencies optimized ... reloading' on a cold start (vite log 4:42:25 PM)
+run 2 (same server, no change): callDevice.browser.mjs 9 passed; call227.browser.mjs 25 passed (evidence/round-2213/call-browser.json)
+## Frontend Lint And Build: NOT run here. check_go client-build-check is refused in server-fix-release (allowed: backend-dependency-update, admin-portal-build). Its legal guard is the same assertLegalArtifactIntegrity (OK above); its prebuild test:command-panel-phase2 passes above. The hosted job on the exact head is the proof.

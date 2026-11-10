@@ -1,32 +1,40 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — round 2.2.9: R2.2.9 LIVE and DEPLOY-VERIFIED (phones install next)
+## 1. RESUME HERE — release 2.2.13: SERVER-SOURCE on `server/platform-sweep-2213` (+ `-2213-r`), iMac review next
 
-- **Last task:** `server-verify-deploy` / exec `server-mw8xp28y-87guj`, causation `496e7eac-…` (owner backend-live
-  #2335). Verdict: **deploy-verified** (bound to R). Report: `release-2-2-9-verification.md`. Evidence:
-  `evidence/release-2-2-9-verification/` (catalog 66/66 in 79 audit-role queries, web, health, Railway, Vercel, log
-  aggregate).
-- **Live = R2.2.9 `4b679c6d`** (`server/platform-sweep-229-r`; prod-pin = R; main `b4642c05`):
-  - API `3a0d981b` (rollback `9782c7b5` on `dd94c0f1`, canRollback=true per the receipt);
-  - web `dpl_7zzpcjfq1ah2Pg4SR5672H6boH7e` (unchanged; it serves this client);
-  - worker `8934d6d5` (unchanged);
-  - no migration (05–50 as 2.2.8).
-- **Operator receipt:** `evidence/release-2-2-9-application.md` at `1292cdef`. Smoke as account 30 on @rora post 3441:
-  like/unlike, comment/delete, `[sweep-test]` board save/unsave then deleted, all 200 and reversed.
-- **PS-FUNC-API-501: verified** (live positive paths; refused cases source + fixture only).
-- 2.2.8's receipt and verification are on `server/platform-sweep-228-r` (`eab8e6bd`, `70220bc5`).
+- **Last task:** `server-fix-release` / exec `server-mw9ykhd0-0ic37`, causation `36ef82bd-…` (release finding #2368,
+  PS-REL-2213). Report: `round-2213.md`. Proposal: `release-proposal-2-2-13.md`. Evidence:
+  `evidence/round-2213/`, `release-2-2-13/` (r11 build, L11 generator, SQL, rollback, proof 11/11).
+- **Source = the handoff SHA:** `origin/coord/release-2213` `ecc92a9b` (client `f5b4c195` + NCMEC server `4eed3a5f`,
+  commits kept) + ONE server commit:
+  - Privacy r11 `privacy:2026-11-10.r11:d28d9ff3fd6170fe` (#2366 C paragraph + one changelog line; terms stay r10);
+  - `release.json` privacy = r11, `reviewedFinalDocuments=false` until the owner confirms the r11 text;
+  - legal tests (r11 new; r10 and interim notices updated);
+  - L11 grant step;
+  - the proposal;
+  - my 2.2.9 docs (`7629004b`: `release-receipt-2-2-9.md`, findings, context).
+- **Live = R2.2.9 `4b679c6d`** (API `3a0d981b`, web `dpl_7zzpcjfq…`, worker `8934d6d5`); installed on both phones.
+- **2.2.13 plan:** no migration; L11 = a legal data step (SENSITIVE); API, web and both phones deploy; worker and portal
+  unchanged; NCMEC variables at the grant (A2: `production` only).
 
 ## 2. NEXT STEP
 
-1. Both phones install R2.2.9 in place under `phones-available` (it carries the 2.2.8 client). The owner checks the
-   report sheet on the phones.
-2. Then `server-verify-release`: bind both install receipts to R `4b679c6d`, then the release report.
-3. Owner choices: the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2 review-pending
+1. The iMac reviews this server-source. Hosted CI on `-2213-r` must be 10/10 (not readable here).
+2. **android:** update `rora-frontend/src/pages/legal/UpcomingPolicy.test.mjs:53` from `/2026-11-07\.r10/` to
+   `/2026-11-10\.r11/`. This is the only client test pinning r10, and it is not in required CI.
+3. **Coordinator decisions:**
+   - include `coord/release-2213` `b2c2bd95` (782/783 client fix; 5 unbound files; clean merge), which isn't in this
+     source because the note fixed the base at `ecc92a9b`;
+   - the A2 order: before the deploy (as set), or after it (safer; proposal §4.1);
+   - relay the owner's r11 text confirmation (A1). On confirmation, set `reviewedFinalDocuments: true` at assembly.
+4. **Then:** `server-assemble` the release source (docs only on top) → the owner's grant → deploy verification → both
+   phones install.
+5. **Owner choices:** the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2 review-pending
    deletions.
-4. Backlog:
+6. **Backlog:**
    - PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH;
-   - the feed page-boundary repeat (observation);
-   - P3 log noise: `activityGuardedWrite` WARNs `…activity.weird` on the intended @rora system-author skip.
+   - the feed page-boundary repeat;
+   - the P3 @rora activity log noise.
 
 ## 3. OPEN ITEMS / REGISTER / DECISIONS
 
@@ -73,8 +81,9 @@ Standing rules:
 
 ## 4. PHONE / PRESERVATION STATE
 
-- No server phone action. The phones run 2.2.7 (installed in place; A16 account 30, iPhone account 28). 2.2.8 was
-  never installed (held by 501); R2.2.9 is the next install.
+- No server phone action. Both phones installed R2.2.9 in place (#2343, #2345; A16 account 30, iPhone account 28),
+  then the owner-direct 2.2.10–2.2.12 client fixes (outside the relay). The iPhone 2.2.12c (camera flip) is blocked
+  on UI Automation (#2365).
 - No install before android-release / ios-release; the owner tests the phones.
 - Historical unknowns stay UNKNOWN, with no replay.
 - Photo312/event1917, Video323/event1928 and the closed recovery proof are untouched.
@@ -82,8 +91,10 @@ Standing rules:
 
 ## 5. WHAT NOT TO REDO
 
-- The 2.2.9 deploy verification is done (`release-2-2-9-verification.md`); do not redo it. Next is the install
-  reconciliation.
+- The 2.2.9 deploy verification and install reconciliation are done (`release-2-2-9-verification.md`,
+  `release-receipt-2-2-9.md`); do not redo them.
+- The r11 build and the L11 SQL are generated: re-run `legal-r11-build.mjs` (idempotent) and `legal-r11-notice.gen.mjs`
+  only if the catalog changes. `client-build-check` is refused in `server-fix-release`, so don't retry it there.
 - The S-01 catalog read is done (`evidence/round-226/catalog-prereq*.json`).
 - Do not rewrite S-05, S-06, S-08 or S-02: cherry-pick them.
 - No reset, clean or discard of the worktree. No other checkout. No daemon restart. Never use the parking files

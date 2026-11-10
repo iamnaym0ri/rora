@@ -78,11 +78,14 @@ describe("legal r10: r9 plus only the deletion correction", () => {
     });
   }
 
-  test("the release selects r10 (not activated), and the catalog announces r10 as upcoming", () => {
-    expect(release.intendedSelection).toEqual({ terms: R10.terms, privacy: R10.privacy });
-    expect(release.documentHashes).toEqual({ terms: catalog.documents[R10.terms].sha256, privacy: catalog.documents[R10.privacy].sha256 });
+  // Release 2.2.13: the privacy selection moved on to r11 (r10 plus the NCMEC-report correction; pinned in
+  // legalR11Correction.test.mjs). The r10 terms stay selected, and both r10 documents stay in the catalog.
+  test("the release selects the r10 terms (not activated), and the catalog announces them as upcoming", () => {
+    expect(release.intendedSelection.terms).toBe(R10.terms);
+    expect(release.documentHashes.terms).toBe(catalog.documents[R10.terms].sha256);
     expect(release.effectiveDate).toBe("2026-12-02");
     expect(release.activationAllowed).toBe(false);
-    expect(catalog.upcoming).toEqual({ terms: R10.terms, privacy: R10.privacy });
+    expect(catalog.upcoming.terms).toBe(R10.terms);
+    expect(catalog.documents[R10.privacy].sha256).toBe("d9d31006a4682a3df91cfb4901c726cbd1bb7f00582099f0becc8829cfe4b222");
   });
 });
