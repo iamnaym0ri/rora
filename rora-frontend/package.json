@@ -33,6 +33,7 @@
     "phone:freeze-check": "node scripts/mobile/phoneFreeze.mjs check",
     "phone:freeze-gate": "node scripts/mobile/phoneFreeze.mjs gate",
     "phone:freeze-record": "node scripts/mobile/phoneFreeze.mjs record",
+    "phone:freeze-record-web-phone": "node scripts/mobile/phoneFreeze.mjs record-web-phone --approved-web-phone-change",
     "test:account-state": "node --test src/main/contracts/*.test.mjs"
   },
   "dependencies": {

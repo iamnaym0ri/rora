@@ -27,6 +27,7 @@ import { confirmRora } from '../../platform/confirmRora.js';
 import { MESSAGE_ATTACHMENT_RELEASE } from './lib/attachmentRelease.js';
 import { NATIVE_STAGED_ENDPOINT, nativeAttachmentRefusal } from './lib/nativeAttachmentActions.js';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
+import { isWebPhone } from '../../webPhone/zone.js';
 import { useDurableDraft } from '../../platform/useDurableDraft.js';
 import { isEmptyMessageDraft } from '../../platform/emptyMessageDraft.js';
 import { composingAttachments, composingHubAttachments, useReliableSubmissions } from '../../platform/useReliableAction.js';
@@ -3367,7 +3368,7 @@ export default function MessagesSection({ versePriorityContext = null, refreshVe
           : row
       )));
       // The reason is on the row itself; the website also says it in a toast.
-      if (stopped.outcome === "refused" && stopped.reason && !isNativeTrial()) toast.error(stopped.reason);
+      if (stopped.outcome === "refused" && stopped.reason && !isNativeTrial() && (import.meta.env.VITE_MOBILE_BUNDLED === '1' || !isWebPhone())) toast.error(stopped.reason);
       return undefined;
     }
     unsentSends.drop(user?.id, job.threadId, job.optimisticId);

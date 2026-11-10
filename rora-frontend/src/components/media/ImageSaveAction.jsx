@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
 import { nativeSessionBoundary } from '../../platform/sessionBoundary.js';
 import { isNativeTrial } from '../../platform/native.js';
+import { isWebPhone } from '../../webPhone/zone.js';
 import { isSaveableAttachment, saveAttachmentToDevice } from '../threadActions/attachmentSave.js';
 import useImageSavePolicy from './useImageSavePolicy.js';
 import { IMAGE_SAVE_RESTRICTED, requestImageSave } from './contentPolicy.js';
@@ -30,7 +31,7 @@ export default function ImageSaveAction({ attachment, verseId, publicShowcaseSlu
   };
   return <div className="rora-image-save">
     {policy.restricted ? <small>{IMAGE_SAVE_RESTRICTED}</small> : policy.allowed && isSaveableAttachment(attachment)
-      ? <button type="button" disabled={busy} onClick={save}><Download size={20} aria-hidden="true" />Save to {isNativeTrial() ? 'phone' : 'device'}</button> : null}
+      ? <button type="button" disabled={busy} onClick={save}><Download size={20} aria-hidden="true" />Save to {import.meta.env.VITE_MOBILE_BUNDLED === '1' ? (isNativeTrial() ? 'phone' : 'device') : (isWebPhone() ? 'phone' : 'device')}</button> : null}
     {notice && !policy.restricted && <small role="status">{notice}</small>}
   </div>;
 }

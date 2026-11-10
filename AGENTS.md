@@ -21,12 +21,13 @@
   - the phone apps (Android and iPhone);
   - the website on phones, which mirrors the app;
   - the website on tablets, a separate later phase.
-- **Website work is desktop-only:** at least 1024 px wide with a mouse or trackpad.
+- **Website work is desktop-only:** neither Rora's phone layout (`max-width: 599.98px`) nor its tablet-like layout (`MAIN_TABLET_MEDIA_QUERY`).
+- **The website on a phone mirrors the app** (web-phone parity, `src/webPhone/`). Changing it is a phone change that needs owner approval.
 - **Before every commit that goes to `main`, run both checks; both must PASS:**
   - `npm --prefix rora-frontend run phone:freeze-check`: app bundle, native shells, locked dependencies, and the website with desktop compiled out;
   - `npm --prefix rora-frontend run phone:freeze-gate`: in a real browser, no `src/desktop/` file loads at phone or tablet sizes.
 - The pre-push hook runs them when you push `main`. Enable it once per clone: `git config core.hooksPath .githooks`.
-- **Desktop UI lives in `rora-frontend/src/desktop/`.** Enter it only through the three-part gate in `rora-frontend/PHONE-FREEZE.md`: `VITE_MOBILE_BUNDLED !== '1'` && `VITE_RORA_DESKTOP !== '0'` && `matchMedia(DESKTOP_QUERY)`.
+- **Desktop UI lives in `rora-frontend/src/desktop/`.** Enter it only through the gate in `rora-frontend/PHONE-FREEZE.md`: `VITE_MOBILE_BUNDLED !== '1'` && `VITE_RORA_DESKTOP !== '0'` && not phone && not tablet-like.
 - Don't edit shared components for desktop, and don't put desktop files in `public/`.
 - Making the website on phones match the app, tablet work and locked-dependency upgrades are phone changes, and each needs owner approval.
 - **Never re-record the freeze (`phone:freeze-record`) without an owner-approved phone release** that the phones (app and browser) were retested on.

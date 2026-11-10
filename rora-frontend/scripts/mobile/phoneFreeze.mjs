@@ -22,8 +22,8 @@
 //
 // The desktop entry gate, written inline so both phone builds delete it at build time:
 //   if (import.meta.env.VITE_MOBILE_BUNDLED !== '1' && import.meta.env.VITE_RORA_DESKTOP !== '0'
-//       && window.matchMedia(DESKTOP_QUERY).matches) import('./desktop/…');
-// with DESKTOP_QUERY = '(min-width: 1024px) and (hover: hover) and (pointer: fine)'.
+//       && !matchMedia('(max-width: 599.98px)').matches && !matchMedia(MAIN_TABLET_MEDIA_QUERY).matches) import('./desktop/…');
+// Desktop is everything that is neither Rora's phone layout nor its tablet-like layout (DESKTOP_QUERY below).
 // See ../../PHONE-FREEZE.md.
 import { build, preview } from 'vite';
 import { createHash } from 'node:crypto';
@@ -32,13 +32,14 @@ import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withStartScreen } from './startScreen.mjs';
 
 const frontend = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const repo = path.resolve(frontend, '..');
 const MANIFEST = path.join(frontend, 'phone-freeze.json');
 const APP_OUT = path.join(frontend, 'dist-mobile'); // vite.mobile.config.mjs always writes here (closeBundle copies public/)
 const NATIVE_PATHS = ['rora-frontend/android', 'rora-frontend/ios', 'rora-frontend/capacitor.config.ts'];
-export const DESKTOP_QUERY = '(min-width: 1024px) and (hover: hover) and (pointer: fine)';
+export const DESKTOP_QUERY = 'neither (max-width: 599.98px) nor MAIN_TABLET_MEDIA_QUERY (src/main/utils/tabletMedia.js)';
 // Fixed, like-for-like build inputs. Neither profile is a store or production profile, and neither ships.
 const APP_PROFILE = {
   RORA_RELEASE_CHANNEL: 'release', VITE_BACKEND_URL: 'https://api.rorasocial.com', VITE_MOBILE_SITE_ORIGIN: 'https://app.rorasocial.com',
@@ -91,6 +92,9 @@ async function isolatedBuild(profile, inlineConfig) {
 async function buildApp() {
   try {
     await isolatedBuild(APP_PROFILE, { configFile: path.join(frontend, 'vite.mobile.config.mjs'), mode: 'native-trial' });
+    // Exactly as scripts/mobile/build.mjs: the app's start screen goes into the app's index.html after the build.
+    const appIndex = path.join(APP_OUT, 'index.html');
+    writeFileSync(appIndex, withStartScreen(readFileSync(appIndex, 'utf8')));
     return hashTree(APP_OUT);
   } catch (error) {
     // vite.mobile.config's closeBundle runs even after a failed build and masks the real cause.
@@ -162,7 +166,7 @@ async function check() {
   if (findings.length > 40) console.error(`  ... and ${findings.length - 40} more`);
   console.error('\nDesktop-only code goes in rora-frontend/src/desktop/ and is entered only through the gate:');
   console.error(`  if (import.meta.env.VITE_MOBILE_BUNDLED !== '1' && import.meta.env.VITE_RORA_DESKTOP !== '0'`);
-  console.error(`      && window.matchMedia('${DESKTOP_QUERY}').matches) import('./desktop/...');`);
+  console.error(`      && !matchMedia('(max-width: 599.98px)').matches && !matchMedia(MAIN_TABLET_MEDIA_QUERY).matches) import('./desktop/...');`);
   console.error(`Shared files you changed: git diff --stat ${commit.slice(0, 12)} -- rora-frontend/src rora-frontend/public ':!rora-frontend/src/desktop'`);
   console.error('See rora-frontend/PHONE-FREEZE.md. Changing what phones show needs an owner-approved phone release.');
   return 1;
@@ -208,7 +212,7 @@ async function gate() {
     if (failures.length) {
       console.error('PHONE UI GATE: FAIL. Desktop code loads on a phone or tablet:');
       for (const f of failures) console.error(`  - ${f}`);
-      console.error(`Gate every desktop entry with window.matchMedia('${DESKTOP_QUERY}').matches.`);
+      console.error('Gate every desktop entry with the phone and tablet queries (rora-frontend/PHONE-FREEZE.md).');
       return 1;
     }
     console.log(`PHONE UI GATE: PASS. ${desktopFiles.size} desktop file(s): none requested at phone or tablet sizes; ${desktopLoaded ? 'loaded at desktop size' : 'NOT loaded at desktop size (check that the desktop entry is reached)'}.`);
@@ -243,12 +247,36 @@ async function record(refName) {
   return 0;
 }
 
+// An owner-approved change to what phone/tablet BROWSERS show (for example web-phone parity with the
+// app). The app must still be byte-identical, with its native shells and locked dependencies
+// unchanged. Only the web-phone reference is re-recorded.
+async function recordWebPhone(note) {
+  if (!note) throw new Error('record-web-phone needs --approved-web-phone-change "<what the owner approved>"');
+  const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
+  const findings = nativeAndDependencyFindings(manifest.reference.commit);
+  const app = await buildApp();
+  compare('app (phone apps)', manifest.targets.app.bundle, app, findings);
+  if (findings.length) throw new Error(`the app is not unchanged, so this is not a website-only change:\n  ${findings.slice(0, 20).join('\n  ')}`);
+  const web = await buildWebPhone();
+  const head = git('rev-parse', 'HEAD').trim();
+  const dirty = git('status', '--porcelain', '--', 'rora-frontend', 'shared').split('\n').filter(Boolean).length > 0;
+  manifest.targets.webPhone = {
+    profile: { ...WEB_PROFILE, VITE_RORA_DESKTOP: '0' },
+    approvedChange: { note, baseCommit: head, workingTreeDirty: dirty },
+    bundle: web,
+  };
+  writeFileSync(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(`Recorded the web-phone reference (${note}): ${Object.keys(web.files).length} files ${web.combined.slice(0, 16)}. App unchanged: ${app.combined.slice(0, 16)}.`);
+  return 0;
+}
+
 const [command = 'check', flag, value] = process.argv.slice(2);
 try {
   process.exitCode = command === 'record' && flag === '--approved-phone-release' ? await record(value)
     : command === 'check' ? await check()
     : command === 'gate' ? await gate()
-    : (console.error('usage: phoneFreeze.mjs check | gate | record --approved-phone-release <git ref>'), 2);
+    : command === 'record-web-phone' && flag === '--approved-web-phone-change' ? await recordWebPhone(value)
+    : (console.error('usage: phoneFreeze.mjs check | gate | record --approved-phone-release <git ref> | record-web-phone --approved-web-phone-change "<note>"'), 2);
 } catch (error) {
   console.error(`PHONE UI FREEZE: ERROR. ${error.stack || error.message}`);
   process.exitCode = 2;
