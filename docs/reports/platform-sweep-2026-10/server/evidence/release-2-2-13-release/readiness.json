@@ -1,0 +1,79 @@
+{
+ "at": "2026-11-10T03:53:17.571Z",
+ "identity": "rora_audit_ro",
+ "readOnly": "on",
+ "queries": [
+  {
+   "label": "database size",
+   "sql": "SELECT pg_database_size(current_database())::bigint AS bytes"
+  },
+  {
+   "label": "max_connections",
+   "sql": "SELECT current_setting('max_connections') AS v"
+  },
+  {
+   "label": "connections now (count only)",
+   "sql": "SELECT count(*)::int n FROM pg_stat_activity"
+  },
+  {
+   "label": "server version",
+   "sql": "SELECT current_setting('server_version') AS v"
+  },
+  {
+   "label": "accounts (rora rows)",
+   "sql": "SELECT sweep_audit.row_count('public.rora') AS n"
+  },
+  {
+   "label": "accounts created in the last 30 days",
+   "sql": "SELECT sweep_audit.row_count('public.rora','created_at', now() - interval '30 days') AS n"
+  },
+  {
+   "label": "storage objects",
+   "sql": "SELECT sweep_audit.row_count('storage.objects') AS n"
+  },
+  {
+   "label": "verses",
+   "sql": "SELECT sweep_audit.row_count('public.verse_configs') AS n"
+  }
+ ],
+ "result": {
+  "databaseBytes": [
+   {
+    "bytes": "773385363"
+   }
+  ],
+  "maxConnections": [
+   {
+    "v": "100"
+   }
+  ],
+  "connectionsNow": [
+   {
+    "n": 43
+   }
+  ],
+  "pgVersion": [
+   {
+    "v": "17.6"
+   }
+  ],
+  "accounts": [
+   {
+    "n": "42"
+   }
+  ],
+  "accountsCreated30d": [
+   {
+    "n": "1"
+   }
+  ],
+  "storageObjects": {
+   "error": "42501"
+  },
+  "verses": [
+   {
+    "n": "70"
+   }
+  ]
+ }
+}

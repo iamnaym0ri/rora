@@ -1,26 +1,31 @@
 # Server context — PLATFORM-SWEEP r4 (round 2.2.6)
 
-## 1. RESUME HERE — release 2.2.13: R `c1e0562f` LIVE and DEPLOY-VERIFIED (phones install next)
+## 1. RESUME HERE — release 2.2.13 RELEASE-VERIFIED (owner-accepted-stable beta base)
 
-- **Last task:** `server-verify-deploy` / exec `server-mwa3rk02-273sc`, causation `771006e2-…` (owner backend-live
-  #2383). Verdict: **deploy-verified**. Report: `release-2-2-13-verification.md`. Evidence:
-  `evidence/release-2-2-13-verification/` (catalog 67/67, web, legal record, log aggregate).
-- **Live = R2.2.13 `c1e0562f`** (`server/platform-sweep-2213-r`; receipt `cf5dfde9`):
-  - API `108e1616` (the NCMEC variable Apply on R; rollback `3a0d981b` only after the NCMEC variables are removed);
+- **Last task:** `server-verify-release` / exec `server-mwa4mynu-vtp8b`, causation `fc4f1c90-…` (iMac #2391, android
+  #2390). Verdict: **release-verified**. Report: `release-receipt-2-2-13.md` (with the READINESS SNAPSHOT).
+- **Live and installed = R2.2.13 `c1e0562f`** (`server/platform-sweep-2213-r`):
+  - API `108e1616` (NCMEC variables set; rollback `3a0d981b` only after they come off);
   - web `dpl_631up54bANGLjHi6UbqfgWZQ97Bi` (rollback `dpl_7zzpcjfq…`);
-  - worker `8934d6d5` (unchanged);
-  - prod-pin = R; `main` `b4642c05`.
-  - L11 applied: upcoming = r10 terms + r11 privacy, the same 2026-10-31 events, 2026-12-02.
-  - NCMEC automated reporter configured: names only; never exercised.
-  - The owner added the www origin to `FRONTEND_ALLOWED_ORIGINS`, fixing a pre-existing www CORS gap.
+  - worker `8934d6d5`; prod-pin = R; `main` `b4642c05`.
+  - A16 APK `0e647eb4`, iPhone ZIP `79af2339`; preservation held.
+- **Owner (10 Nov):** 2.2.13 is stable and the beta base; "some small defects here and there", not itemized.
+- **Register:** PS-REL-2213 verified; PS-FUNC-APP-118 verified (owner: video both ways); PS-FUNC-APP-121
+  fixed-unverified (iPhone mic: the owner's word needed).
 
 ## 2. NEXT STEP
 
-1. Both phones install R2.2.13 in place under `phones-available`. The owner tests calls, the Aesthetic feed and the
-   Child Safety page; the iMac checks 782/783 on the device.
-2. Then `server-verify-release`: bind both receipts to R `c1e0562f`; PS-REL-2213 → verified.
-3. **Owner choices:** the 5-minute promoter (default stays). Portal: 3 class-A + 1 class-D held; 2 review-pending
-   deletions. The Play FGS microphone declaration.
+1. Wait for the coordinator: the beta and store evaluation (the snapshot is in the receipt), then the seal (PS-4.x) and
+   the legal activation before 2 Dec.
+2. **Store blockers:** imac 703 (Apple sign-in), android 410 (Play closed test after registration), server 041 (10 of 14
+   legal requirements false); server 013 needs re-triage now that NCMEC automation is live.
+3. **Owner items:**
+   - the Resend, LiveKit, Railway and Vercel plans (the snapshot's UNKNOWNs);
+   - an external uptime monitor (none in source);
+   - a reviewer demo account at store registration;
+   - the Play FGS declaration;
+   - the portal held items and deletions;
+   - the 5-minute promoter.
 4. **Backlog:** PS-SAFE-WORKER-775, PS-FUNC-WEB-495, PS-FEAT-CALL-PUSH; the feed page-boundary repeat; the P3 @rora
    activity log noise.
 
@@ -69,9 +74,8 @@ Standing rules:
 
 ## 4. PHONE / PRESERVATION STATE
 
-- No server phone action. Both phones installed R2.2.9 in place (#2343, #2345; A16 account 30, iPhone account 28),
-  then the owner-direct 2.2.10–2.2.12 client fixes (outside the relay). The iPhone 2.2.12c (camera flip) is blocked
-  on UI Automation (#2365).
+- No server phone action. Both phones run R2.2.13 `c1e0562f`, installed in place (#2390 A16 account 30, #2391 iPhone
+  account 28; preservation held).
 - No install before android-release / ios-release; the owner tests the phones.
 - Historical unknowns stay UNKNOWN, with no replay.
 - Photo312/event1917, Video323/event1928 and the closed recovery proof are untouched.

@@ -1,0 +1,56 @@
+{
+ "window": {
+  "since": "2026-11-09T03:52:16.132255+00:00",
+  "until": "2026-11-10T03:52:16.132255+00:00"
+ },
+ "perDeployment": {
+  "108e1616": {
+   "rows": 3876,
+   "pages": 1,
+   "first": "2026-11-10T02:32:33.290229184Z",
+   "last": "2026-11-10T03:51:35.767369438Z",
+   "rc": 0
+  },
+  "426b7faf": {
+   "rows": 1608,
+   "pages": 1,
+   "first": "2026-11-10T01:59:39.351709766Z",
+   "last": "2026-11-10T02:32:32.525550932Z",
+   "rc": 0
+  },
+  "3a0d981b": {
+   "rows": 41738,
+   "pages": 9,
+   "first": "2026-11-09T06:31:21.037556619Z",
+   "last": "2026-11-10T01:59:42.238534123Z",
+   "rc": 0
+  }
+ },
+ "byClass": {
+  "2xx": 46606,
+  "4xx": 345,
+  "3xx": 271
+ },
+ "fiveXX": [],
+ "note": "railway logs --http <deployment> (API service, read-only), paged backwards, de-duplicated by requestId; route patterns, statuses and counts only (no IP, UA, query or body).",
+ "earlierWindow": {
+  "deployment": "9782c7b5",
+  "since": "2026-11-09T03:52:16Z",
+  "until": "2026-11-09T06:31:21Z",
+  "rows": 3213,
+  "byClass": {
+   "2xx": 2582,
+   "4xx": 631
+  },
+  "fiveXX": 0,
+  "first": "2026-11-09T04:11:21Z"
+ },
+ "total24h": {
+  "requests": 50435,
+  "2xx": 49188,
+  "3xx": 271,
+  "4xx": 976,
+  "5xx": 0,
+  "covers": "2026-11-09T04:11Z..2026-11-10T03:51Z (deployments 9782c7b5, 3a0d981b, 426b7faf, 108e1616)"
+ }
+}
