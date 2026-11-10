@@ -13,4 +13,6 @@ if [ "$(git rev-parse HEAD)" != "$pushed" ] || [ -n "$(git status --porcelain --
   echo "so the check measures exactly what ships. Then push again."
   exit 1
 fi
-cd "$root/rora-frontend" && node scripts/mobile/phoneFreeze.mjs check
+cd "$root/rora-frontend" || exit 1
+node scripts/mobile/phoneFreeze.mjs check || exit 1
+node scripts/mobile/phoneFreeze.mjs gate
