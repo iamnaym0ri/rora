@@ -9,6 +9,9 @@ import { createBackgroundCamera } from '../lib/callBackground.js';
 import { CALL_AUDIO_MESSAGE, callCaptureMessage, configureCallAudio, ensureCallPermissions, runCallCapture, setCallAudioActive } from '../lib/callDevice.js';
 
 const encoder = new TextEncoder();
+// The camera a call uses: 'user' (front) or 'environment' (back). It stays through camera off/on and the background
+// pause; a new call starts on the front camera (owner, 10 Nov 2026: camera flip button in the call's island).
+const cameraCapture = facing => ({ facingMode: facing === 'environment' ? 'environment' : 'user' });
 const decoder = new TextDecoder();
 
 function parseJsonSafe(raw) {
@@ -64,12 +67,14 @@ export default function useLiveKitRoom() {
   const connectArgsRef = useRef(null);
   const mediaIntentRef = useRef({ micEnabled: true, camEnabled: false });
   const backgroundCameraRef = useRef(null);
+  const facingRef = useRef('user');
   if (!backgroundCameraRef.current) backgroundCameraRef.current = createBackgroundCamera();
   const [roomInstance, setRoomInstance] = useState(null);
   const [roomStatus, setRoomStatus] = useState("idle");
   const [participants, setParticipants] = useState([]);
   const [chatMessages, setChatMessages] = useState([]);
   const [mediaState, setMediaState] = useState({ micEnabled: true, camEnabled: false });
+  const [cameraFacing, setCameraFacing] = useState('user');
   const [canChat, setCanChat] = useState(false);
   const [lastError, setLastError] = useState("");
 
@@ -100,6 +105,7 @@ export default function useLiveKitRoom() {
     setChatMessages([]);
     setCanChat(false);
     setMediaState({ micEnabled: false, camEnabled: false });
+    facingRef.current = 'user'; setCameraFacing('user');
     setRoomStatus("disconnected");
   }, []);
 
@@ -247,7 +253,7 @@ export default function useLiveKitRoom() {
       if (!valid()) return { ok: false, reason: "interrupted" };
       if (camEnabled) {
         try {
-          const publication = await runCallCapture(() => room.localParticipant.setCameraEnabled(true));
+          const publication = await runCallCapture(() => room.localParticipant.setCameraEnabled(true, cameraCapture(facingRef.current)));
           if (!valid(publication)) return { ok: false, reason: "interrupted" };
           nextMediaState.camEnabled = !!publication && !publication.isMuted;
           if (!nextMediaState.camEnabled) mediaErrors.push("Camera did not start.");
@@ -328,7 +334,7 @@ export default function useLiveKitRoom() {
       // The camera's own capture is its permission request (callDevice.js).
       if (next) setLastError('');
       mediaIntentRef.current.camEnabled = next;
-      const publication = await runCallCapture(() => room.localParticipant.setCameraEnabled(next));
+      const publication = await runCallCapture(() => room.localParticipant.setCameraEnabled(next, next ? cameraCapture(facingRef.current) : undefined));
       if (!lifetimeRef.current.valid(room, ticket, publication)) return { ok: false, reason: "interrupted" };
       const actual = next ? !!publication && !publication.isMuted : false;
       setMediaState((prev) => ({ ...prev, camEnabled: actual }));
@@ -378,6 +384,29 @@ export default function useLiveKitRoom() {
 
   const clearError = useCallback(() => setLastError(""), []);
 
+  // The island's camera flip: the live camera track restarts on the other camera, through the same capture gate and
+  // media lock as the camera button. Nothing is republished; the call keeps its camera publication.
+  const flipCamera = useCallback(async () => {
+    const room = roomRef.current;
+    if (!room?.localParticipant?.isCameraEnabled) return { ok: false, reason: 'camera_off' };
+    const track = room.localParticipant.getTrackPublication?.(Track.Source.Camera)?.track;
+    if (typeof track?.restartTrack !== 'function') return { ok: false, reason: 'no_camera_track' };
+    const release = takeCallMediaLock(room);
+    if (!release) return { ok: false, reason: 'media_busy' };
+    const ticket = lifetimeRef.current.capture();
+    const next = facingRef.current === 'environment' ? 'user' : 'environment';
+    try {
+      await runCallCapture(() => track.restartTrack(cameraCapture(next)));
+      if (!lifetimeRef.current.valid(room, ticket)) return { ok: false, reason: 'interrupted' };
+      facingRef.current = next; setCameraFacing(next); setLastError('');
+      return { ok: true, value: next };
+    } catch (error) {
+      if (error?.name === 'AbortError' || !lifetimeRef.current.valid(room, ticket)) return { ok: false, reason: 'interrupted' };
+      setLastError(next === 'environment' ? "The back camera didn't start. Try again." : "The front camera didn't start. Try again.");
+      return { ok: false, error };
+    } finally { release(); }
+  }, []);
+
   // Leaving the screen keeps the call (lib/callBackground.js): only the camera
   // pauses, and it comes back on return through the camera button's own path.
   const followForeground = useCallback(async active => {
@@ -393,7 +422,7 @@ export default function useLiveKitRoom() {
     if (!release) return;
     const ticket = lifetimeRef.current.capture();
     try {
-      const publication = await runCallCapture(() => room.localParticipant.setCameraEnabled(true));
+      const publication = await runCallCapture(() => room.localParticipant.setCameraEnabled(true, cameraCapture(facingRef.current)));
       if (!lifetimeRef.current.valid(room, ticket, publication)) return;
       const on = !!publication && !publication.isMuted;
       setMediaState((prev) => ({ ...prev, camEnabled: on }));
@@ -419,6 +448,7 @@ export default function useLiveKitRoom() {
     participants,
     chatMessages,
     mediaState,
+    cameraFacing,
     canChat,
     lastError,
     connectRoom,
@@ -426,16 +456,19 @@ export default function useLiveKitRoom() {
     disconnectRoom,
     toggleMic,
     toggleCamera,
+    flipCamera,
     sendChat,
     clearError,
     getMediaIntent: () => ({ ...mediaIntentRef.current }),
   }), [
     roomInstance,
+    cameraFacing,
     canChat,
     chatMessages,
     clearError,
     connectRoom,
     disconnectRoom,
+    flipCamera,
     lastError,
     mediaState,
     participants,

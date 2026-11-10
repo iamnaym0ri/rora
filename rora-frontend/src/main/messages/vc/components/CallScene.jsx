@@ -24,6 +24,7 @@ function shuffled(values) {
 export default function CallScene({ participants = [], profilesByIdentity, mediaState = {}, busy = false,
   title: suppliedTitle, callKind = 'group', groupName, initiatorUsername, status = 'connected', onMic, onDeafen, onCamera, onEnd, onMinimize,
   onReport, reportContext, children, preview = false, onProfile, onRename, startedAt, sparkles: controlledSparkles, onSparkles, active = true,
+  onFlipCamera, cameraFacing = 'user',
   volume, onVolume, inputVolume, onInputVolume, onGoToProfile, onMessage, messageNotice, calling = false, waiting = false,
   participantVolumes, mutedParticipants, onParticipantVolume, onParticipantMute }) {
   const title = suppliedTitle || defaultCallTitle({ kind: callKind, groupName, initiatorUsername });
@@ -56,6 +57,8 @@ export default function CallScene({ participants = [], profilesByIdentity, media
     return { ...person, isFriend: profile.isFriend, userId: profile.userId, avatar: profile.avatar, username: profile.username, banner: profile.banner, label: profile.displayName || person.name || (person.isLocal ? 'You' : 'Participant') };
   });
   const cameras = people.filter(person => person.camOn);
+  // The flip button shows while this phone's own camera is on in the call.
+  const flip = onFlipCamera && people.some(person => person.isLocal && person.camOn) ? { facing: cameraFacing, run: onFlipCamera, disabled: busy } : null;
   const cameraKey = cameras.map(person => person.sid).join('|');
   const priorCameras = useRef([]);
   useEffect(() => {
@@ -160,7 +163,7 @@ export default function CallScene({ participants = [], profilesByIdentity, media
         <time className="call-elapsed" aria-label={`Call duration ${elapsed}`}>{elapsed}</time>
       </div><small>{titleError || (preview ? 'Call preview' : status === 'connected' ? 'Encrypted in transit · not recorded' : status)}</small></div>
     </header>
-    {cameras.length ? <div className="call-scene-island"><CallParticipantIsland people={people} hiddenCameras={hiddenCameras} onPerson={toggleFeed} /></div> : null}
+    {cameras.length ? <div className="call-scene-island"><CallParticipantIsland people={people} hiddenCameras={hiddenCameras} onPerson={toggleFeed} flip={flip} /></div> : null}
     {calling || waiting ? <div className="call-calling" role="status" aria-label={calling ? 'Calling' : 'Waiting for others'}><span aria-hidden="true">{calling ? <>Calling<span className="call-calling-dots"><i /><i /><i /></span></> : 'Waiting for others'}</span></div> : null}
     <nav className="call-island" aria-label="Call controls">
       <button className="call-audio-toggle" aria-label={mediaState.micEnabled ? 'Mute microphone' : 'Unmute microphone'} aria-pressed={!mediaState.micEnabled} disabled={busy || mediaState.deafened} onClick={onMic}>{mediaState.micEnabled ? <Mic /> : <MicOff />}</button>

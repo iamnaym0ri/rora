@@ -92,3 +92,51 @@ test('Android plays call audio as a voice call (no WebAudio mix); other platform
   assert.match(hook, /webAudioMix: Capacitor\.getPlatform\(\) !== 'android',/);
   assert.match(read('src/main/messages/vc/lib/remoteAudioPlayback.js'), /entry\.el\.muted = Boolean\(room\.options\?\.webAudioMix\) \|\| volume === 0;/, 'without the mix the <audio> element itself plays');
 });
+
+// Owner, 10 Nov 2026: a camera flip button in the call's island; pressed, the phone switches to the back camera.
+const { sourceFunction } = await import('../../../../../tests/contracts/cpSourceHarness.mjs');
+const { takeCallMediaLock } = await import('../lib/callMediaLock.js');
+function flipRig({ on = true, fail = null } = {}) {
+  const restarts = [], errors = [], facings = [];
+  const track = { restartTrack: async options => { if (fail) throw fail; restarts.push(options.facingMode); } };
+  const room = { localParticipant: { isCameraEnabled: on, getTrackPublication: source => (source === 'camera' ? { track } : null) } };
+  const facingRef = { current: 'user' };
+  const flip = sourceFunction('main/messages/vc/hooks/useLiveKitRoom.js', 'flipCamera', {
+    roomRef: { current: room }, takeCallMediaLock, lifetimeRef: { current: { capture: () => 1, valid: () => true } },
+    facingRef, runCallCapture: operation => operation(), Track: { Source: { Camera: 'camera' } },
+    cameraCapture: facing => ({ facingMode: facing === 'environment' ? 'environment' : 'user' }),
+    setCameraFacing: value => facings.push(value), setLastError: value => errors.push(value),
+  });
+  return { flip, restarts, errors, facings, facingRef };
+}
+
+test('camera flip: front -> back -> front on the live track; camera off does nothing', async () => {
+  const rig = flipRig();
+  assert.deepEqual(await rig.flip(), { ok: true, value: 'environment' });
+  assert.deepEqual(await rig.flip(), { ok: true, value: 'user' });
+  assert.deepEqual(rig.restarts, ['environment', 'user']); assert.deepEqual(rig.facings, ['environment', 'user']);
+  const off = flipRig({ on: false });
+  assert.equal((await off.flip()).reason, 'camera_off'); assert.deepEqual(off.restarts, []);
+});
+
+test('camera flip: a failed switch keeps the current camera and says which camera did not start', async () => {
+  const rig = flipRig({ fail: new DOMException('busy', 'NotReadableError') });
+  const result = await rig.flip();
+  assert.equal(result.ok, false); assert.equal(rig.facingRef.current, 'user');
+  assert.deepEqual(rig.errors, ["The back camera didn't start. Try again."]);
+  const interrupted = flipRig({ fail: new DOMException('Call capture interrupted', 'AbortError') });
+  assert.equal((await interrupted.flip()).reason, 'interrupted'); assert.deepEqual(interrupted.errors, []);
+});
+
+test('the chosen camera is kept through camera off/on and the background resume; a new call starts on the front', () => {
+  const hook = read('src/main/messages/vc/hooks/useLiveKitRoom.js');
+  assert.equal((hook.match(/setCameraEnabled\(true, cameraCapture\(facingRef\.current\)\)/g) || []).length, 2, 'connect + background resume');
+  assert.match(hook, /setCameraEnabled\(next, next \? cameraCapture\(facingRef\.current\) : undefined\)/);
+  assert.match(hook, /facingRef\.current = 'user'; setCameraFacing\('user'\);/);
+  const island = read('src/main/messages/vc/components/CallParticipantIsland.jsx');
+  assert.match(island, /<SwitchCamera /);
+  assert.ok(island.indexOf('call-participant-scroll') < island.indexOf('call-flip-camera'), 'after the avatars: the right end');
+  assert.match(island, /\(flip \? 36 : 0\)/);
+  assert.match(read('src/main/messages/vc/components/callScene.css'), /\.call-flip-camera\{[^}]*width:32px;height:32px;flex:0 0 32px/);
+  assert.match(read('src/main/messages/vc/components/CallScene.jsx'), /people\.some\(person => person\.isLocal && person\.camOn\)/);
+});

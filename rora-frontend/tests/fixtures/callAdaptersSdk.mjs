@@ -7,14 +7,15 @@ function videoTrack() {
   const context = canvas.getContext('2d'); context.fillStyle = '#aaff55'; context.fillRect(0, 0, 80, 60);
   const stream = canvas.captureStream(1);
   return { attach(element) { element.srcObject = stream; void element.play().catch(() => {}); return element; },
-    detach(element) { if (element) element.srcObject = null; }, stop() { stream.getTracks().forEach(track => track.stop()); } };
+    detach(element) { if (element) element.srcObject = null; }, stop() { stream.getTracks().forEach(track => track.stop()); },
+    restartTrack: async options => { (window.fixture.restarts ||= []).push(options); } };
 }
 export class Room {
   constructor(options) {
     this.options = options; this.events = new Map(); this.remoteParticipants = new Map(); this.state = 'disconnected';
     this.localParticipant = { sid: 'self', identity: 'user:999', isMicrophoneEnabled: false, isCameraEnabled: false,
       audioTrackPublications: new Map(), videoTrackPublications: new Map(), trackPublications: new Map(),
-      getTrackPublication: () => null,
+      getTrackPublication: source => (source === 'camera' ? this.localParticipant.videoTrackPublications.get('camera') || null : null),
       setMicrophoneEnabled: async value => {
         const pub = { source: 'microphone', isMuted: !value, track: { stop() {} } };
         this.localParticipant.audioTrackPublications.set('mic', pub); this.localParticipant.trackPublications.set('mic', pub);

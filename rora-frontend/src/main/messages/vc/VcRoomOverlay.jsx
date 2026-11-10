@@ -36,6 +36,8 @@ export default function VcRoomOverlay({
   onEnd,
   onToggleMic,
   onToggleCam,
+  onFlipCamera,
+  cameraFacing,
   onSendChat, startedAt, lifecycle, onGoToProfile, onMessage, messageNotice, onRestore,
 }) {
   const [chatOpen, setChatOpen] = useState(false);
@@ -117,7 +119,7 @@ export default function VcRoomOverlay({
         inputVolume={input.level} onInputVolume={input.set} onGoToProfile={onGoToProfile} onMessage={onMessage} messageNotice={messageNotice}
         volume={levels.output} onVolume={levels.setOutput} participantVolumes={levels.people}
         mutedParticipants={levels.muted} onParticipantVolume={levels.setPerson} onParticipantMute={levels.togglePerson}
-        onMic={onToggleMic} onCamera={onToggleCam} onDeafen={deafen.toggle}
+        onMic={onToggleMic} onCamera={onToggleCam} onDeafen={deafen.toggle} onFlipCamera={onFlipCamera} cameraFacing={cameraFacing}
         onEnd={onLeave} onMinimize={onClose} onReport={onReport} reportContext={reportContext}>
         {canEnd ? <button disabled={busy} onClick={onEnd}>End for everyone</button> : null}
         <button onClick={() => setChatOpen(value => !value)}>Chat</button>

@@ -46,7 +46,7 @@ test('background: leaving turns the camera off without ending the call; returnin
     roomRef: { current: room }, backgroundCameraRef: { current: camera }, takeCallMediaLock,
     lifetimeRef: { current: { capture: () => 1, valid: () => true } }, runCallCapture: operation => operation(),
     setMediaState: update => states.push(update({ camEnabled: false })), setLastError: value => errors.push(value),
-    refreshParticipants() {}, callCaptureMessage,
+    refreshParticipants() {}, callCaptureMessage, cameraCapture: facing => ({ facingMode: facing }), facingRef: { current: 'user' },
   });
   await follow(false);
   assert.deepEqual(calls, [false]);

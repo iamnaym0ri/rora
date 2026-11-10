@@ -30,6 +30,21 @@ async page => {
   check('owned iOS prompt survives: video create, unmuted mic and enabled camera', await page.evaluate(() => window.fixture.calls.find(c => c.url.endsWith('/create'))?.body.video === true && window.fixture.state.media.micEnabled));
   await page.waitForFunction(() => [...document.querySelectorAll('.call-person-media video')].filter(v => v.videoWidth > 0).length >= 2);
   check('actual local and remote video tiles render benign generated tracks', true);
+  // Owner, 10 Nov 2026: a camera flip button, avatar-sized, at the island's right end, while this phone's camera is on.
+  const flipButton = page.locator('[data-role="call-flip-camera"]');
+  await flipButton.waitFor();
+  check('camera flip: avatar-sized at the island right end, offers the back camera', await page.evaluate(() => {
+    const b = document.querySelector('[data-role="call-flip-camera"]'), island = b.closest('.call-participant-island');
+    const r = b.getBoundingClientRect(), i = island.getBoundingClientRect(), avatar = island.querySelector('.call-mini-person').getBoundingClientRect();
+    return Math.round(r.width) === Math.round(avatar.width) && Math.round(r.height) === Math.round(avatar.height) && i.right - r.right <= 7 && r.left > avatar.left
+      && b.getAttribute('aria-label') === 'Switch to the back camera';
+  }));
+  await flipButton.click();
+  await page.waitForFunction(() => document.querySelector('[data-role="call-flip-camera"]')?.getAttribute('aria-label') === 'Switch to the front camera');
+  check('flip restarts the live camera on the back camera', await page.evaluate(() => window.fixture.restarts?.at(-1)?.facingMode === 'environment' && window.fixture.state.media.camEnabled));
+  await flipButton.click();
+  await page.waitForFunction(() => document.querySelector('[data-role="call-flip-camera"]')?.getAttribute('aria-label') === 'Switch to the back camera');
+  check('flip again returns to the front camera', await page.evaluate(() => window.fixture.restarts?.at(-1)?.facingMode === 'user'));
   await page.evaluate(async () => { window.fixture.deferCapture = false; await window.fixture.call.toggleMic(); await window.fixture.call.retryCallConnection(); });
   await connected();
   check('fresh-token reconnect keeps video and explicit microphone mute', await page.evaluate(() => !window.fixture.state.media.micEnabled && window.fixture.state.media.camEnabled));

@@ -59,6 +59,7 @@ test('turning the camera on is its own permission request; a capture finished af
     lifetimeRef: { current: { capture: () => 1, valid: (_room, _ticket, publication) => { if (!current) publication?.track?.stop(); return current; } } },
     ensureCallPermissions: () => { preflights++; return { ok: true }; }, runCallCapture: operation => operation(),
     setLastError() {}, setMediaState() {}, refreshParticipants() {}, callCaptureMessage,
+    cameraCapture: facing => ({ facingMode: facing }), facingRef: { current: 'user' },
   });
   assert.equal((await toggle()).reason, 'interrupted');
   assert.equal(preflights, 0, 'no camera preflight');
@@ -90,6 +91,7 @@ test('755: actual teardown releases native audio even without a connected room',
     lifetimeRef: { current: { release: () => events.push('release') } },
     setCallAudioActive: active => events.push(active), setRoomInstance() {}, setParticipants() {},
     setChatMessages() {}, setCanChat() {}, setMediaState() {}, setRoomStatus() {},
+    facingRef: { current: 'environment' }, setCameraFacing() {},
   });
   disconnect(); disconnect();
   assert.equal(roomRef.current, null); assert.equal(connectArgsRef.current, null);
